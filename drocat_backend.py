@@ -16,7 +16,9 @@ from pathlib import Path
 
 def _find_drocat() -> Path:
     override = os.environ.get("DROCAT_ROOT")
-    root = Path(override).expanduser().resolve() if override else Path(__file__).resolve().parents[1]
+    root = (
+        Path(override).expanduser().resolve() if override else Path(__file__).resolve().parents[1]
+    )
     if not (root / "src" / "comparison" / "mapping_validation.py").is_file():
         raise RuntimeError(
             f"{root} is not a DROCAT checkout; set DROCAT_ROOT to the clone that has src/"
