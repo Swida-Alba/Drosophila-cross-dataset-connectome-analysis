@@ -17,7 +17,8 @@ Outputs
     PowerPoint). ``figures/`` holds the newest only: a previous deck is moved to
     ``archive/<date>_superseded/`` rather than overwritten. The record folder keeps
     ``record.md``, ``plate_manifest.json`` and ``provenance.json``; the cropped
-    cells are regenerable and live under ``data/processed/plate_cells_<stamp>/``.
+    cells are regenerable and live under
+    ``data/processed/<producer>-plate_cells_<stamp>/``.
 
 Cropping — minimal, never square
     04 renders at a 1600x900 viewport, and a brain outline is roughly 2.4:1 wide,
