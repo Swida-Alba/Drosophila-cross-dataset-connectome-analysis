@@ -181,6 +181,9 @@ overrides the parent checkout.
 | 03 | Per-type membership for plates and figures, applying the curated male-CNS assignment and scoring it against the cited evidence | `python analysis/03_clock_profile_groups.py` | `data/processed/<producer>-clock_profile_groups.json`; process record archived with 02's |
 | 04 | Render profiles through visualization → skeleton's backend | `python analysis/04_export_clock_profiles.py --skeleton-mode tube --stamp <name>` | `data/raw/skeleton_profiles/<producer>-<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png` (63 cells, ignored); its run manifest is archived |
 | 05 | Minimal-crop the cells and build the A4 portrait plate — add `--single-page` for all 21 rows on one page | `python analysis/05_profile_plate_pptx.py --stamp <name> [--single-page] [--gap-mm 0.25]` | `figures/<producer>-clock_profile_plate.pptx` + `figures/<producer>-clock_profile_plate_<n>.png` (previous set → `archive/<date>_superseded/`), `records/<date>_<producer>-clock-profile-plate-<stamp>/{record.md,plate_manifest.json,provenance.json}`, cells → `data/processed/<producer>-plate_cells_<stamp>/` |
+| — | **TM VEV** (the other producer): validate §0's mapping at bodyId level over the whole opposite universe. Runs in DROCAT, strictly sequentially, ~6 h for 2 targets × 4 modes | `cd <DROCAT> && PY=<drocat python> scripts/maintenance/run_tmvev_matrix.sh --targets "male-cns:v1.0,banc_v888" --modes "restrictive,family,aggressive,pooling" --types circadian_clock --out local_data/tmvev-clock-matrix-<date>` | `<queue>/{manifest.tsv,queue.log,<label>.log,type-map-validation_FAFB_to_<X>_<stamp>/}` — read with `scripts/verify_tmvev_run_exports.py <queue>` |
+| 06 | Ingest finished TM VEV runs into this repo (results core only; scenes stay in DROCAT) | `python analysis/06_tmvev_ingest.py --queue local_data/<queue-dir> [--dry-run]` | `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<run>/{validation,expansion,gap_fill,mapping,pooling}/… + report.html + set_coverage.json + parameters.json + _scenes_not_here.txt`, previous run of the same cell → `archive/<date>_pre-<stamp>/data_raw/…`, `records/<date>_tmvev-ingest-<queue>/{ingest_manifest.json,provenance.json}` |
+
 
 **One-page mode (`--single-page`).** Height binds, so the cell width is solved
 from the page rather than the column budget: 21 rows at the male-CNS aspect
@@ -203,10 +206,24 @@ new producer value, not a rename of these files. What is *not* prefixed:
 `user_data/clock_plate_row_order.csv` and the §0 population, which both producers
 share, and the evidence runs, which are their own producers.
 
-**Row order is curated data, not a code constant:**
-`user_data/clock_plate_row_order.csv` lists the 21 types in plate order
-(anatomical grouping — lateral LNv first, the DN1p series together, the CPDN3
-blocks last). `05` refuses it if it names a type outside the §0 population or
+**What `06` copies and why:** a TM VEV run's *results core* is ~1-3 MB (the CSVs,
+`report.html`, `set_coverage.json`, `parameters.json`, `morphology_calibration.json`,
+`pipeline_progress.jsonl`) and its `visualization/` is **0.4-0.8 GB** — one folder per
+parent type, 21 of them — so scenes are never copied; the run folder gets a
+`_scenes_not_here.txt` naming where they are (serve that folder over `http://`, since
+macOS TCC can deny the `file://` links). A cell is **(target, mode)**: `06` ingests the
+newest run per cell, archives the run it replaces under
+`archive/<date>_pre-<stamp>/data_raw/…`, and **refuses to downgrade** a cell whose live
+run is newer than anything in the queue (an old queue cannot overwrite a new result).
+Re-running it on the same queue is a no-op that re-hashes every copied file. It records
+each run's own `input_fingerprint.git_rev`/`git_dirty` because **a queue runs against
+DROCAT's live worktree, so its cells are not necessarily one tree** — read provenance
+per run, never "HEAD certified" for a matrix.
+
+**Row order is curated data, not a code constant:** `user_data/clock_plate_row_order.csv`
+lists the 21 types in plate order (anatomical grouping — lateral LNv first, the DN1p
+series together, the CPDN3 blocks last). `05` refuses it if it names a type outside
+the §0 population or
 omits a plated type, so a typo cannot silently drop a row. Colours are unaffected:
 they are keyed to the type, not the row position, so a reordered plate keeps the
 same colour per type as every other artifact. Re-ordering needs only `05` — the
