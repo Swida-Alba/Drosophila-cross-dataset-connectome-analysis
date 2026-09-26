@@ -99,6 +99,16 @@ date-only path, so a second re-run overwrote the deck the first had archived -
 those intermediate decks survive only in git history (`469c8e8` and later), which
 is why the rule matters. Supersede paths now carry a time component.
 
+## Row order
+
+Re-composed (renders untouched) with `user_data/clock_plate_row_order.csv`:
+l-LNv, s-LNv, 5th-LNv, LNd_CRY+_ITP+, LNd_CRY+, LNd_CRY-, LPN, DN1a, DN1pA,
+DN1pB, DN1pC, DN1pD, DN1pE, DN2, APDN3, l-CPDN3, s-CPDN3A, s-CPDN3B, s-CPDN3C,
+s-CPDN3D, s-CPDN3E — read back from the saved deck and matched against the file,
+21/21 in order. Colours are keyed to the type rather than the row, so each type
+keeps the colour every other artifact uses. The preview PNG draws the title line
+only; the provenance note is in the deck's header text box, verified.
+
 ## Caveats
 
 `provenance.json` reads `drocat_sha: 54e7ad9` with **`drocat_dirty: true`** (the

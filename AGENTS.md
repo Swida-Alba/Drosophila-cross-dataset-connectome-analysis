@@ -192,6 +192,15 @@ the block (label + 3 columns = 104 mm) is centred on the page. `--gap-mm` and
 `--top-band-mm` override the defaults, and the build fails loudly if the rows
 cannot fit rather than spilling onto a second slide.
 
+**Row order is curated data, not a code constant:**
+`user_data/clock_plate_row_order.csv` lists the 21 types in plate order
+(anatomical grouping — lateral LNv first, the DN1p series together, the CPDN3
+blocks last). `05` refuses it if it names a type outside the §0 population or
+omits a plated type, so a typo cannot silently drop a row. Colours are unaffected:
+they are keyed to the type, not the row position, so a reordered plate keeps the
+same colour per type as every other artifact. Re-ordering needs only `05` — the
+63 renders in `data/raw/skeleton_profiles/<stamp>/` are untouched.
+
 **Plate spec the article settled on (04/05 defaults):** tube mode; viewport
 1600×900 at scale 2; `brain_mesh='native'` (the tab's own default,
 `ui/config.py:539`) with `vnc_mesh=False` and `mesh_roi=[]`; `neuron_alpha=0.5`;
@@ -237,7 +246,9 @@ holds only `record.md`, its manifest and `provenance.json`.
   other and the labels look garbled — that is a preview defect, not a deck one.
   05 writes `figures/clock_profile_plate_<slide>.png`, one canvas per slide, and
   the deck is inspected through it because the geometry gates cannot see a layout
-  that merely numbers correctly.
+  that merely numbers correctly. The preview draws the title line only, not the
+  provenance note beneath it — the deck carries both, so do not read the preview
+  as the whole header.
 
 **Look at the output.** Three of the four traps above produced files that passed
 every numeric check; they were caught by rendering a preview and inspecting it.

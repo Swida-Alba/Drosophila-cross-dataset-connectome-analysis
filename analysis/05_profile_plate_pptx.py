@@ -37,6 +37,7 @@ Why the deck is built here rather than by DROCAT
 """
 
 import argparse
+import csv
 import hashlib
 import json
 import math
@@ -285,6 +286,9 @@ def main() -> int:
     parser.add_argument("--top-band-mm", type=float, default=None,
                         help="header depth; defaults to 26mm, or 13mm with --single-page")
     parser.add_argument("--allow-clipped", action="store_true")
+    parser.add_argument("--row-order", default="clock_plate_row_order.csv",
+                        help="user_data file listing one FAFB type per line in plate "
+                             "order; empty or absent falls back to alphabetical")
     args = parser.parse_args()
     LABEL_MM_GLOBAL = args.label_mm
 
@@ -292,10 +296,28 @@ def main() -> int:
     src_root = be.RAW / "skeleton_profiles" / args.stamp
     groups = json.loads((be.PROCESSED / "clock_profile_groups.json").read_text(encoding="utf-8"))
     all_types = sorted(groups["groups"])
-    rows = [t for t in all_types
-            if all((src_root / c / f"{t}.png").is_file() for c in COLUMNS)]
-    if len(rows) < len(all_types):
-        print(f"[05] plating {len(rows)}/{len(all_types)} types")
+    plated = [t for t in all_types
+              if all((src_root / c / f"{t}.png").is_file() for c in COLUMNS)]
+    if len(plated) < len(all_types):
+        print(f"[05] plating {len(plated)}/{len(all_types)} types")
+
+    # Row order is curated presentation, not a code constant: it lives in
+    # user_data/ so the plate can be re-ordered without touching the script.
+    rows = plated
+    order_file = be.USER_DATA / args.row_order if args.row_order else None
+    if order_file and order_file.is_file():
+        wanted = [r["fafb_type"].strip() for r in csv.DictReader(
+            order_file.read_text(encoding="utf-8").splitlines())]
+        unknown = [t for t in wanted if t not in all_types]
+        if unknown:
+            raise SystemExit(f"[05] {order_file.name} names types outside the §0 "
+                             f"population: {unknown}")
+        missing = [t for t in plated if t not in wanted]
+        if missing:
+            raise SystemExit(f"[05] {order_file.name} omits plated types: {missing} "
+                             f"(refusing to drop rows silently)")
+        rows = [t for t in wanted if t in plated]
+        print(f"[05] row order from {order_file.name}: {rows[0]} ... {rows[-1]}")
 
     record = be.new_record(f"clock-profile-plate-{args.stamp}")
     # Intermediates are regenerable derived data, so they live under
