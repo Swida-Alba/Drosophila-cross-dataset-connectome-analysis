@@ -71,10 +71,18 @@ _clock_production/
   `analysis/`. No manual spreadsheet edits of derived data.
 - Every raw file gets provenance in its run record: which DROCAT script, which
   dataset version, when, with which parameters.
+- **Only final-used data lives in the main folders.** Superseded runs — pilots,
+  re-renders, an older snapshot of anything the newest file replaces — move to
+  `archive/<date>_<what-supersedes-it>/` mirroring their original path, never
+  deleted and never left beside their replacement. Data changes; the main
+  `data/` and `records/` trees hold the newest only, and `archive/` is the history.
+  Use `git mv` for tracked files so the move is one rename in history.
 - Connectome exports are large, so **`data/` is git-ignored** (see
   `.gitignore`). Small text tables (< ~1 MB) that a published result depends on
   may be force-added with `git add -f` — that exception exists because a force-
   added table is the only versioned copy of a run DROCAT has since moved past.
+  Cited evidence folders that a curation decision rests on are force-added whole
+  (the profiling run behind `user_data/mcns_5thsLNv_LNd6_assignment.csv` is 7.2 MB).
 - Never commit a file over 100 MB: GitHub rejects the push, and the only way
   out is a history rewrite.
 
@@ -143,14 +151,20 @@ overrides the parent checkout.
 | --- | --- | --- | --- |
 | 01 | Type-map the §0 clock population into both volumes (the app's own exports) | `python analysis/01_type_mapping_clock_baseline.py` | `data/raw/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*_<stamp>.{csv,html}`, `records/<date>_type-mapping-clock-baseline/{record.md,provenance.json,run_summary.json}` |
 | 02 | Recompute the **claim set** (adopted flows only) vs the pool union | `python analysis/02_clock_claim_set_bodyids.py` | `records/<date>_clock-claim-set-vs-pool-union/{record.md,claim_set.json}` |
-| 03 | Per-type membership for plates and figures | `python analysis/03_clock_profile_groups.py` | `data/processed/clock_profile_groups.json`, `records/<date>_clock-profile-groups/{groups_summary.json,provenance.json}` |
-| 04 | Render profiles through visualization → skeleton's backend | `python analysis/04_export_clock_profiles.py --skeleton-mode tube --stamp <name>` | `data/raw/skeleton_profiles/<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png` (63 cells, ~105 MB, ignored), `records/<date>_clock-profile-plates-<stamp>/run_manifest.json` |
-| 05 | Crop to one size and build the A4 portrait plate | `python analysis/05_profile_plate_pptx.py --stamp <name>` | `records/<date>_clock-profile-plate-<stamp>/{clock_profile_plate.pptx,plate_manifest.json,record.md}` (cropped intermediates ignored) |
+| 03 | Per-type membership for plates and figures, applying the curated male-CNS assignment and scoring it against the cited evidence | `python analysis/03_clock_profile_groups.py` | `data/processed/clock_profile_groups.json`, `records/<date>_clock-profile-groups/{groups_summary.json,provenance.json}` |
+| 04 | Render profiles through visualization → skeleton's backend | `python analysis/04_export_clock_profiles.py --skeleton-mode tube --stamp <name>` | `data/raw/skeleton_profiles/<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png` (63 cells, ignored), `records/<date>_clock-profile-plates-<stamp>/run_manifest.json` |
+| 05 | Minimal-crop the cells and build the A4 portrait plate | `python analysis/05_profile_plate_pptx.py --stamp <name>` | `records/<date>_clock-profile-plate-<stamp>/{clock_profile_plate.pptx,plate_preview_<n>.png,plate_manifest.json,record.md}` (cropped intermediates ignored) |
+
+**Plate spec the article settled on (04/05 defaults):** tube mode; viewport
+1600×900 at scale 2; `brain_mesh='native'` (the tab's own default,
+`ui/config.py:539`) with `vnc_mesh=False` and `mesh_roi=[]`; `neuron_alpha=0.5`;
+one shared **minimal** content box per column (never padded to a square), then
+aspect-fitted into a slot whose height is derived from the columns' own aspects.
 
 Useful switches on 04: `--types A,B` (subset; colours stay stable because the
 palette is sliced from the global type order), `--columns FAFB,MCNS,BANC`,
-`--viewport 1600x900`, `--views front`, `--auto-crop`, `--brain-mesh none|native`,
-`--skeleton-mode line|tube`.
+`--viewport 1600x900`, `--views front`, `--auto-crop`, `--neuron-alpha 0.5`,
+`--brain-mesh none|native`, `--skeleton-mode line|tube`.
 
 **Run order:** 04 and 05 read `data/processed/clock_profile_groups.json`, which
 §3 keeps untracked because 03 regenerates it — so a fresh clone runs 01 → 02 → 03
@@ -171,6 +185,17 @@ ignored for the same reason.
 - *Line mode.* It bakes an advisory banner into every exported profile and
   DROCAT labels it non-export-quality; plates are rendered in tube mode (63
   profiles ≈ 8 min).
+- *Square padding.* Padding each cell to a square to force "same size" wastes
+  more than half the row on vertical white space, because a brain outline is
+  ~1.7–3.2:1. Cells share one minimal crop box per column and are then
+  aspect-fitted; "same size" means same box within a column, not square.
+- *Preview canvas.* One shared preview canvas makes the slides overprint each
+  other and the labels look garbled — that is a preview defect, not a deck one.
+  05 writes `plate_preview_<slide>.png` per slide, and the deck is inspected
+  through it because the geometry gates cannot see a bad layout.
+
+**Look at the output.** Three of the four traps above produced files that passed
+every numeric check; they were caught by rendering a preview and inspecting it.
 
 **Backend seams worth knowing:** the type mapper has no CLI — 01/02/03 call
 `ui.components.type_mapping_panel._compute_type_mapping` (module-level, no UI

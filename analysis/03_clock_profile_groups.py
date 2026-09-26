@@ -47,6 +47,65 @@ def fafb_groups():
             len(clock))
 
 
+def apply_curated_override(claimed_mcns):
+    """Move hand-assigned male-CNS neurons out of the mapper's double-claim.
+
+    ``user_data/mcns_5thsLNv_LNd6_assignment.csv`` settles the four
+    ``5thsLNv_LNd6`` neurons the mapper claimed for both ``5th-LNv`` and
+    ``LNd_CRY+_ITP+``. Each bodyId is removed from every group and re-added to
+    its assigned one, so the MCNS rows become a partition.
+    """
+    csv = be.USER_DATA / "mcns_5thsLNv_LNd6_assignment.csv"
+    if not csv.is_file():
+        return []
+    moved = []
+    for row in csv.read_text(encoding="utf-8").strip().splitlines()[1:]:
+        body_id, _lat, target = row.split(",")[:3]
+        for group in claimed_mcns.values():
+            group.discard(body_id)
+        claimed_mcns.setdefault(target, set()).add(body_id)
+        moved.append((body_id, target))
+    return moved
+
+
+def score_assignment_from_evidence(run_dir, pairs_by_type):
+    """Rank the three ways to split four ids into two pairs, using the copied
+    profiling matrices. The curated assignment must come out best, or the
+    override is unsupported by the evidence it cites.
+    """
+    import pandas as pd
+
+    ids = sorted(b for bs in pairs_by_type.values() for b in bs)
+    if len(ids) != 4:
+        return {"skipped": f"{len(ids)} ids in the assignment file"}
+
+    fixed, *rest = ids
+    partitions = {}
+    for other in rest:
+        first = tuple(sorted((fixed, other)))
+        second = tuple(sorted(x for x in rest if x != other))
+        partitions[f"{first[0]}/{first[1]} + {second[0]}/{second[1]}"] = (first, second)
+    curated = sorted(tuple(sorted(bs)) for bs in pairs_by_type.values())
+    curated_label = next((label for label, ps in partitions.items()
+                          if sorted(ps) == curated), None)
+
+    out = {}
+    for metric in ("jaccard", "weighted_jaccard", "cosine"):
+        path = (run_dir / "type_level" / "results"
+                / f"type_similarity_{metric}_overall.csv")
+        if not path.is_file():
+            continue
+        frame = pd.read_csv(path, index_col=0)
+        frame.index = [str(i).split("_")[0] for i in frame.index]
+        frame.columns = [str(c).split("_")[0] for c in frame.columns]
+        scores = {label: round(sum(float(frame.loc[a, b]) for a, b in ps), 4)
+                  for label, ps in partitions.items()}
+        best = max(scores, key=scores.get)
+        out[metric] = dict(scores, curated_label=curated_label,
+                           curated_is_best=(best == curated_label))
+    return out
+
+
 def main() -> int:
     be.use_drocat()
     from comparison.mapping_visualization import flow_is_claimed, mapping_pool_key
@@ -67,8 +126,31 @@ def main() -> int:
             bucket = claimed[folder].setdefault(str(src_type), set())
             bucket.update(str(b) for b in (pool.get("target_body_ids") or []))
 
+    moved = apply_curated_override(claimed["FAFB-to-MCNS"])
+    evidence = {}
+    if moved:
+        by_type = {}
+        for body_id, target in moved:
+            by_type.setdefault(target, []).append(body_id)
+        run_dir = be.RAW / "profiling" / "profiling_MCNS_5thsLNv_LNd6_20260924_170711"
+        evidence = score_assignment_from_evidence(run_dir, by_type)
+        print(f"[03] curated override moved {len(moved)} male-CNS neuron(s): {moved}")
+        for metric, scores in evidence.items():
+            print(f"[03]   {metric}: {scores}")
+        unsupported = [m for m, s in evidence.items() if not s.get("curated_is_best")]
+        if unsupported:
+            raise SystemExit(
+                f"the curated assignment is not the best partition under "
+                f"{unsupported}; not applying it — check "
+                f"user_data/mcns_5thsLNv_LNd6_assignment.csv against the evidence")
+
     manifest = {"query": QUERY, "mode": MODE, "source_dataset": SRC,
                 "fafb_population_expected": 242, "fafb_population_measured": fafb_total,
+                "assignment_override": {
+                    "file": "user_data/mcns_5thsLNv_LNd6_assignment.csv",
+                    "moved": [{"bodyId": b, "assigned_to": t} for b, t in moved],
+                    "evidence_run": "profiling_MCNS_5thsLNv_LNd6_20260924_170711",
+                    "partition_scores": evidence},
                 "directions": {}, "groups": {}}
 
     for folder, tgt in DIRECTIONS.items():

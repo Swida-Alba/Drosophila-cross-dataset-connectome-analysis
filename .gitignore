@@ -16,6 +16,11 @@ data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
+# Superseded raw exports are archived on disk for provenance, not committed —
+# the same rule that keeps data/raw/ out applies after a run is replaced.
+# Files already tracked (e.g. the force-added legacy mapping CSVs) stay tracked.
+archive/*/data_raw/
+
 # DROCAT runtime caches, in case any get copied here
 cache/
 outputs/

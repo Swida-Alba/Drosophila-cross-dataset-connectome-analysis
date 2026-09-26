@@ -1,0 +1,87 @@
+{
+  "stamp": "full2",
+  "rows": [
+    "5th-LNv",
+    "APDN3",
+    "DN1a",
+    "DN1pA",
+    "DN1pB",
+    "DN1pC",
+    "DN1pD",
+    "DN1pE",
+    "DN2",
+    "LNd_CRY+",
+    "LNd_CRY+_ITP+",
+    "LNd_CRY-",
+    "LPN",
+    "l-CPDN3",
+    "l-LNv",
+    "s-CPDN3A",
+    "s-CPDN3B",
+    "s-CPDN3C",
+    "s-CPDN3D",
+    "s-CPDN3E",
+    "s-LNv"
+  ],
+  "columns": {
+    "FAFB": {
+      "cells": 21,
+      "unified_crop_bounds": [
+        557,
+        1217,
+        931,
+        2280
+      ],
+      "cell_size_px": [
+        1400,
+        697
+      ],
+      "aspect": 2.009
+    },
+    "MCNS": {
+      "cells": 21,
+      "unified_crop_bounds": [
+        521,
+        1254,
+        964,
+        2239
+      ],
+      "cell_size_px": [
+        1400,
+        816
+      ],
+      "aspect": 1.716
+    },
+    "BANC": {
+      "cells": 21,
+      "unified_crop_bounds": [
+        614,
+        1182,
+        710,
+        2554
+      ],
+      "cell_size_px": [
+        1400,
+        444
+      ],
+      "aspect": 3.153
+    }
+  },
+  "note": "\u00a70 clock population: 242 FAFB neurons in 21 types; claimed targets 204 male-CNS / 198 BANC. Native coordinates, tab-default brain mesh, no VNC mesh, neuron alpha 0.5, tube mode. DROCAT d959c7f (dirty tree \u2014 not quotable), stamp full2.",
+  "slides": 3,
+  "rows_per_slide": 8,
+  "cell_slot_mm": [
+    49.3,
+    28.7
+  ],
+  "page_mm": [
+    210.0,
+    297.0
+  ],
+  "shapes_overflowing_page": [],
+  "previews": [
+    "plate_preview_1.png",
+    "plate_preview_2.png",
+    "plate_preview_3.png"
+  ]
+}

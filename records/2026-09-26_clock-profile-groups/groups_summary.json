@@ -4,10 +4,55 @@
   "source_dataset": "flywire_FAFB_v783",
   "fafb_population_expected": 242,
   "fafb_population_measured": 242,
+  "assignment_override": {
+    "file": "user_data/mcns_5thsLNv_LNd6_assignment.csv",
+    "moved": [
+      {
+        "bodyId": "12254",
+        "assigned_to": "5th-LNv"
+      },
+      {
+        "bodyId": "13531",
+        "assigned_to": "5th-LNv"
+      },
+      {
+        "bodyId": "11901",
+        "assigned_to": "LNd_CRY+_ITP+"
+      },
+      {
+        "bodyId": "14633",
+        "assigned_to": "LNd_CRY+_ITP+"
+      }
+    ],
+    "evidence_run": "profiling_MCNS_5thsLNv_LNd6_20260924_170711",
+    "partition_scores": {
+      "jaccard": {
+        "11901/12254 + 13531/14633": 1.3205,
+        "11901/13531 + 12254/14633": 1.3191,
+        "11901/14633 + 12254/13531": 1.3867,
+        "curated_label": "11901/14633 + 12254/13531",
+        "curated_is_best": true
+      },
+      "weighted_jaccard": {
+        "11901/12254 + 13531/14633": 1.3169,
+        "11901/13531 + 12254/14633": 1.2759,
+        "11901/14633 + 12254/13531": 1.4436,
+        "curated_label": "11901/14633 + 12254/13531",
+        "curated_is_best": true
+      },
+      "cosine": {
+        "11901/12254 + 13531/14633": 1.8878,
+        "11901/13531 + 12254/14633": 1.8559,
+        "11901/14633 + 12254/13531": 1.9202,
+        "curated_label": "11901/14633 + 12254/13531",
+        "curated_is_best": true
+      }
+    }
+  },
   "directions": {
     "FAFB-to-MCNS": {
       "target_dataset": "male-cns:v1.0",
-      "per_group_sum": 211,
+      "per_group_sum": 207,
       "claim_set_union": 204,
       "groups_disjoint": false,
       "empty_groups": []

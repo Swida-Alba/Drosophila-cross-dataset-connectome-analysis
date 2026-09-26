@@ -15,6 +15,8 @@
 
 # Exports are immutable evidence: store their exact bytes so a checkout
 # reproduces what DROCAT wrote. The 2026-09-10 mapping tables are CRLF, and a
-# `text=auto` normalization silently changes every line of them.
+# `text=auto` normalization silently changes every line of them. Archives count
+# too — moving a file into archive/ must not re-normalize it.
 data/raw/** -text
 data/processed/** -text
+archive/** -text

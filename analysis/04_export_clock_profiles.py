@@ -22,7 +22,8 @@ Backend
     Deliberate choices, all re-configurable from the CLI below:
       * ``skeleton_mode='line'`` — tube meshing of ~650 neurons is the multi-hour
         path; line is what profile_comparator forces.
-      * ``brain_mesh='native'`` + ``vnc_mesh=False`` + ``mesh_roi=[]`` — each
+      * ``brain_mesh='native'`` (the tab's own default) + ``vnc_mesh=False`` +
+        ``mesh_roi=[]`` — each
         dataset stays in its own native space with no VNC mesh. Note
         ``export_individuals_webdriver`` cannot hide a mesh at export time
         (background traces stay visible in every profile), so the envelope you
@@ -30,8 +31,8 @@ Backend
         outline at all.
       * ``auto_crop=False`` — every PNG comes back at one fixed viewport size;
         the shared crop is applied across the whole plate in 05.
-      * ``neuron_alpha=1.0`` — profiles inherit 0.2 unless overridden, which is
-        unreadable at plate size.
+      * ``neuron_alpha`` — 0.5 by default here (the tab ships 0.3, the backend 0.2);
+        profiles inherit the figure's alpha unless it is passed again to the export.
       * ``summary_format=[]`` — DROCAT's own deck is widescreen only; the A4
         portrait plate is 05's job.
 """
@@ -73,11 +74,16 @@ def main() -> int:
                              "900x900 clips wide arbors at both side edges "
                              "(measured: content bbox L=0 R=0); 1600x900 leaves "
                              "the standard 30px margin all round")
-    parser.add_argument("--brain-mesh", default="none",
-                        help="'none' = neurons only, native space still set by dataset; "
-                             "'native' redraws the template envelope in every profile "
-                             "(it cannot be hidden at export time)")
+    parser.add_argument("--brain-mesh", default="native",
+                        help="the visualization>skeleton default (ui/config.py:539) is "
+                             "'native': the dataset's own template outline in its own "
+                             "space. 'none' = neurons only, native space still set by "
+                             "dataset. A mesh that is shown cannot be hidden at export "
+                             "time, so this decides what every profile contains.")
     parser.add_argument("--skeleton-mode", default="line", choices=["line", "tube"])
+    parser.add_argument("--neuron-alpha", type=float, default=0.5,
+                        help="0.5 per the article's plate spec (the tab defaults "
+                             "to 0.3, the backend to 0.2)")
     parser.add_argument("--auto-crop", action="store_true",
                         help="let DROCAT crop each profile to its own content "
                              "(cells then differ in size; 05 squares them anyway)")
@@ -121,7 +127,7 @@ def main() -> int:
             dataset=dataset, token="", output_dir=str(out_dir),
             neuron_layers=layers, custom_layer_names=names,
             neuron_colors=layer_colors, legend_mode="layer",
-            skip_synapse=True, neuron_alpha=1.0,
+            skip_synapse=True, neuron_alpha=args.neuron_alpha,
             skeleton_mode=args.skeleton_mode, synapse_mode="cone",
             brain_mesh=args.brain_mesh, vnc_mesh=False, mesh_roi=[],
             cache_neurons=True, cache_synapses=True,
