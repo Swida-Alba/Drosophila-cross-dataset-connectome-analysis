@@ -91,7 +91,8 @@ def main() -> int:
     parser.add_argument("--stamp", default=time.strftime("%Y%m%d_%H%M%S"))
     args = parser.parse_args()
 
-    manifest = json.loads((be.PROCESSED / "clock_profile_groups.json").read_text(encoding="utf-8"))
+    manifest = json.loads(
+        (be.PROCESSED / f"{be.PRODUCER}-clock_profile_groups.json").read_text(encoding="utf-8"))
     all_types = sorted(manifest["groups"])
     wanted = [t.strip() for t in args.types.split(",") if t.strip()] or all_types
     missing = sorted(set(wanted) - set(all_types))
