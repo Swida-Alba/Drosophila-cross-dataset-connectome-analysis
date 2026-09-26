@@ -54,6 +54,18 @@ COLUMN_OF_DATASET = {
     "MCNS": ("male-cns:v1.0", "FAFB-to-MCNS"),
     "BANC": ("banc_v888", "FAFB-to-BANC"),
 }
+# The brain outline is the column's identity, so each dataset gets its own hue
+# at a fixed alpha. brain_mesh_color takes the alpha embedded (an rgba() string or
+# an (r, g, b, a) tuple) -- there is no separate brain_mesh_alpha field.
+BRAIN_MESH_HEX = {"FAFB": "#FF7F0E", "MCNS": "#1F77B4", "BANC": "#2CA02C"}
+
+
+def rgba(hex_color, alpha):
+    h = hex_color.lstrip('#')
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return f'rgba({r},{g},{b},{alpha})'
+
+
 # 20 distinguishable hues plus one dark; positional per layer, so a subset run
 # keeps each type's colour by slicing this list in the same order.
 PALETTE = [
@@ -82,6 +94,8 @@ def main() -> int:
                              "dataset. A mesh that is shown cannot be hidden at export "
                              "time, so this decides what every profile contains.")
     parser.add_argument("--skeleton-mode", default="line", choices=["line", "tube"])
+    parser.add_argument("--mesh-alpha", type=float, default=0.02,
+                        help="opacity of the per-dataset brain outline")
     parser.add_argument("--neuron-alpha", type=float, default=0.5,
                         help="0.5 per the article's plate spec (the tab defaults "
                              "to 0.3, the backend to 0.2)")
@@ -109,6 +123,8 @@ def main() -> int:
     out_root = be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-{args.stamp}"
     run = {"stamp": args.stamp, "types": wanted, "views": views,
            "brain_mesh": args.brain_mesh, "skeleton_mode": args.skeleton_mode,
+           "brain_mesh_color": {c: rgba(h, args.mesh_alpha)
+                                for c, h in BRAIN_MESH_HEX.items()},
            "columns": {}}
 
     for column in columns:
@@ -131,7 +147,9 @@ def main() -> int:
             neuron_colors=layer_colors, legend_mode="layer",
             skip_synapse=True, neuron_alpha=args.neuron_alpha,
             skeleton_mode=args.skeleton_mode, synapse_mode="cone",
-            brain_mesh=args.brain_mesh, vnc_mesh=False, mesh_roi=[],
+            brain_mesh=args.brain_mesh,
+            brain_mesh_color=rgba(BRAIN_MESH_HEX[column], args.mesh_alpha),
+            vnc_mesh=False, mesh_roi=[],
             cache_neurons=True, cache_synapses=True,
             export_views=False, show_fig=False, verbose="simple",
             export_method="webdriver", export_scale=args.export_scale,

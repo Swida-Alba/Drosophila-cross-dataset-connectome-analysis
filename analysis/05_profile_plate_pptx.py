@@ -53,7 +53,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import drocat_backend as be  # noqa: E402
 
-COLUMNS = ("FAFB", "MCNS", "BANC")
+# MCNS - FAFB - BANC: the reference volume sits in the middle, between
+# the two it is being mapped onto.
+COLUMNS = ("MCNS", "FAFB", "BANC")
 COLUMN_LABEL = {"FAFB": "FAFB (v783)", "MCNS": "male-CNS (v1.0)", "BANC": "BANC (v888)"}
 GROUP_KEY = {"FAFB": "fafb_bodyIds", "MCNS": "FAFB-to-MCNS", "BANC": "FAFB-to-BANC"}
 CROP_MARGIN = 12  # px of white kept around the column's union content box

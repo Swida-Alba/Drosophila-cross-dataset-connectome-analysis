@@ -215,6 +215,12 @@ same colour per type as every other artifact. Re-ordering needs only `05` — th
 **Plate spec the article settled on (04/05 defaults):** tube mode; viewport
 1600×900 at scale 2; `brain_mesh='native'` (the tab's own default,
 `ui/config.py:539`) with `vnc_mesh=False` and `mesh_roi=[]`; `neuron_alpha=0.5`;
+**column order male-CNS – FAFB – BANC** (the reference volume sits between the two
+it is mapped onto, `05.COLUMNS`); and a per-dataset brain outline hue so the
+columns are identifiable by their template — male-CNS `#1F77B4`, FAFB `#FF7F0E`,
+BANC `#2CA02C`, all at `--mesh-alpha 0.02`. `brain_mesh_color` takes the alpha
+*embedded* (`rgba(...)` or an `(r,g,b,a)` tuple): there is no `brain_mesh_alpha`
+field, and 04 converts the hex for you.
 one shared **minimal** content box per column (never padded to a square), then
 aspect-fitted into a slot whose height is derived from the columns' own aspects.
 
