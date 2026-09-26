@@ -220,12 +220,12 @@ it is mapped onto, `05.COLUMNS`); and a per-dataset brain outline hue so the
 columns are identifiable by their template — male-CNS `#1F77B4`, FAFB `#FF7F0E`,
 BANC `#2CA02C`, all at `--mesh-alpha 0.02`. `brain_mesh_color` takes the alpha
 *embedded* (`rgba(...)` or an `(r,g,b,a)` tuple): there is no `brain_mesh_alpha`
-field, and 04 converts the hex for you.
-one shared **minimal** content box per column (never padded to a square), then
-aspect-fitted into a slot whose height is derived from the columns' own aspects.
+field, and 04 converts the hex for you. One shared **minimal** content box per
+column (never padded to a square), then aspect-fitted into a slot whose height is
+derived from the columns' own aspects.
 
 Useful switches on 04: `--types A,B` (subset; colours stay stable because the
-palette is sliced from the global type order), `--columns FAFB,MCNS,BANC`,
+palette is sliced from the global type order), `--columns MCNS,FAFB,BANC` (which datasets to render; the plate's column order is 05's),
 `--viewport 1600x900`, `--views front`, `--auto-crop`, `--neuron-alpha 0.5`,
 `--brain-mesh none|native`, `--skeleton-mode line|tube`.
 
