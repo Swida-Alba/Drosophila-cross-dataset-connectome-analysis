@@ -8,7 +8,7 @@ replaced — move to `archive/<date>_<what-supersedes-it>/records/` under AGENTS
 | Date | Folder | Question | Dataset | Status |
 | ---- | ------ | -------- | ------- | ------ |
 | 2026-09-26 | `2026-09-26_type-mapper-baseline/` | What does the type mapper say about the 242 FAFB clock neurons in BANC and male CNS? | `flywire_FAFB_v783` → `banc_v888`, `male-cns:v1.0` | Done, **not quotable** (DROCAT dirty) |
-| 2026-09-26 | `2026-09-26_clock-profile-plate-full3/` | What does each of the 21 clock types look like in each volume, with every male-CNS double-claim resolved? | same | Deck built → `figures/`, **not quotable** |
+| 2026-09-26 | `2026-09-26_type_mapper-clock-profile-plate-full3/` | What does each of the 21 clock types look like in each volume, with every male-CNS double-claim resolved? | same | Deck built → `figures/`, **not quotable** |
 
 Deliverables are not filed here: they live in `figures/` (newest only) and
 `data/raw/` (exports, ignored except the force-added evidence).
@@ -21,6 +21,10 @@ Deliverables are not filed here: they live in `figures/` (newest only) and
 | `2026-09-26_clock-claim-set-vs-pool-union/` | The 198/204 claim-set correction; its rule is now AGENTS.md §9 and the live records cite the archive path. |
 | `2026-09-26_clock-profile-groups/` | 03's group manifest summary; the manifest itself regenerates to `data/processed/`. |
 | `2026-09-26_clock-profile-plates-full2/` | 04's render timings; the renders and the plate record carry them. |
+
+Under `archive/2026-09-26_pre-201736/data_raw/`: the `20260926_142514` mapping
+exports and viewer HTMLs, replaced by the `201736` re-export that differs only in
+`pool_coverage_basis` prose.
 
 Under `archive/2026-09-26_pre-full3/records/`: the full2 plate record (replaced by
 full3's partitioned male-CNS column), 04's full3 run manifest, and 03's re-run

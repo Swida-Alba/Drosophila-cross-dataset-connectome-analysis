@@ -21,7 +21,7 @@ Outputs
       ``mapping_<src>_<tgt>_<stamp>.csv``            extended bridge table
       ``mapping_network_type_<tgt>_<stamp>.html``    bridge graph
       ``mapping_network_linker_<tgt>_<stamp>.html``  linker resolution
-    ``records/<date>_type-mapper-baseline/`` (deliverable run; the producer is
+    ``records/<date>_<producer>-baseline/`` (deliverable run; the producer is
     stamped as ``type_mapper`` in ``run_summary.json``)
       ``provenance.json`` (DROCAT sha/branch/dirty + interpreter) and
       ``run_summary.json`` (the counts quoted in ``record.md``).
@@ -93,7 +93,7 @@ def main() -> int:
     pools = outcome["pools"]
     orphans = outcome.get("orphans") or {}
     stamp = time.strftime("%Y%m%d_%H%M%S")
-    record = be.new_record("type-mapper-baseline")
+    record = be.new_record(f"{be.PRODUCER}-baseline")
     summary = {
         "stamp": stamp,
         "produced_by": "type_mapper",

@@ -40,6 +40,11 @@ RAW = PROJECT / "data" / "raw"
 PROCESSED = PROJECT / "data" / "processed"
 USER_DATA = PROJECT / "user_data"
 RECORDS = PROJECT / "records"
+
+#: Which pipeline produced the groups behind a plate. Namespaces every derived
+#: artifact, because the TM VEV version of the same plots will carry validated
+#: groups rather than the type mapper's claim sets.
+PRODUCER = "type_mapper"
 FIGURES = PROJECT / "figures"
 ARCHIVE = PROJECT / "archive"
 

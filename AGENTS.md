@@ -176,11 +176,11 @@ overrides the parent checkout.
 
 | # | Operation | Command | Outputs |
 | --- | --- | --- | --- |
-| 01 | Type-map the §0 clock population into both volumes (the app's own exports) | `python analysis/01_type_mapping_clock_baseline.py` | `data/raw/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*_<stamp>.{csv,html}` (producer marked `type_mapper` in `run_summary.json`), `records/2026-09-26_type-mapper-baseline/` |
+| 01 | Type-map the §0 clock population into both volumes (the app's own exports) | `python analysis/01_type_mapping_clock_baseline.py` | `data/raw/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*_<stamp>.{csv,html}` (producer marked `type_mapper` in `run_summary.json`), `records/<date>_type_mapper-baseline/` |
 | 02 | Recompute the **claim set** (adopted flows only) vs the pool union | `python analysis/02_clock_claim_set_bodyids.py` | process record → `archive/2026-09-26_records-trim/records/2026-09-26_clock-claim-set-vs-pool-union/` |
-| 03 | Per-type membership for plates and figures, applying the curated male-CNS assignment and scoring it against the cited evidence | `python analysis/03_clock_profile_groups.py` | `data/processed/clock_profile_groups.json`; process record archived with 02's |
-| 04 | Render profiles through visualization → skeleton's backend | `python analysis/04_export_clock_profiles.py --skeleton-mode tube --stamp <name>` | `data/raw/skeleton_profiles/<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png` (63 cells, ignored); its run manifest is archived |
-| 05 | Minimal-crop the cells and build the A4 portrait plate — add `--single-page` for all 21 rows on one page | `python analysis/05_profile_plate_pptx.py --stamp <name> [--single-page] [--gap-mm 0.25]` | `figures/clock_profile_plate.pptx` + `figures/clock_profile_plate_<n>.png` (previous set → `archive/<date>_superseded/`), `records/<date>_clock-profile-plate-<stamp>/{record.md,plate_manifest.json,provenance.json}`, cells → `data/processed/plate_cells_<stamp>/` |
+| 03 | Per-type membership for plates and figures, applying the curated male-CNS assignment and scoring it against the cited evidence | `python analysis/03_clock_profile_groups.py` | `data/processed/<producer>-clock_profile_groups.json`; process record archived with 02's |
+| 04 | Render profiles through visualization → skeleton's backend | `python analysis/04_export_clock_profiles.py --skeleton-mode tube --stamp <name>` | `data/raw/skeleton_profiles/<producer>-<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png` (63 cells, ignored); its run manifest is archived |
+| 05 | Minimal-crop the cells and build the A4 portrait plate — add `--single-page` for all 21 rows on one page | `python analysis/05_profile_plate_pptx.py --stamp <name> [--single-page] [--gap-mm 0.25]` | `figures/<producer>-clock_profile_plate.pptx` + `figures/<producer>-clock_profile_plate_<n>.png` (previous set → `archive/<date>_superseded/`), `records/<date>_<producer>-clock-profile-plate-<stamp>/{record.md,plate_manifest.json,provenance.json}`, cells → `data/processed/<producer>-plate_cells_<stamp>/` |
 
 **One-page mode (`--single-page`).** Height binds, so the cell width is solved
 from the page rather than the column budget: 21 rows at the male-CNS aspect
@@ -192,6 +192,17 @@ the block (label + 3 columns = 104 mm) is centred on the page. `--gap-mm` and
 `--top-band-mm` override the defaults, and the build fails loudly if the rows
 cannot fit rather than spilling onto a second slide.
 
+**Producer prefix.** `drocat_backend.PRODUCER = "type_mapper"` namespaces
+everything derived from the mapper's groups, because the TM VEV version of these
+plots will carry validated groups instead: renders live under
+`data/raw/skeleton_profiles/<producer>-<stamp>/`, the group manifest is
+`data/processed/<producer>-clock_profile_groups.json`, the plate is
+`figures/<producer>-clock_profile_plate.pptx` + `_<n>.png`, and the record folder
+is `records/<date>_<producer>-clock-profile-plate-<stamp>/`. A TM VEV plate is a
+new producer value, not a rename of these files. What is *not* prefixed:
+`user_data/clock_plate_row_order.csv` and the §0 population, which both producers
+share, and the evidence runs, which are their own producers.
+
 **Row order is curated data, not a code constant:**
 `user_data/clock_plate_row_order.csv` lists the 21 types in plate order
 (anatomical grouping — lateral LNv first, the DN1p series together, the CPDN3
@@ -199,7 +210,7 @@ blocks last). `05` refuses it if it names a type outside the §0 population or
 omits a plated type, so a typo cannot silently drop a row. Colours are unaffected:
 they are keyed to the type, not the row position, so a reordered plate keeps the
 same colour per type as every other artifact. Re-ordering needs only `05` — the
-63 renders in `data/raw/skeleton_profiles/<stamp>/` are untouched.
+63 renders in `data/raw/skeleton_profiles/<producer>-<stamp>/` are untouched.
 
 **Plate spec the article settled on (04/05 defaults):** tube mode; viewport
 1600×900 at scale 2; `brain_mesh='native'` (the tab's own default,
@@ -212,10 +223,10 @@ palette is sliced from the global type order), `--columns FAFB,MCNS,BANC`,
 `--viewport 1600x900`, `--views front`, `--auto-crop`, `--neuron-alpha 0.5`,
 `--brain-mesh none|native`, `--skeleton-mode line|tube`.
 
-**Run order:** 04 and 05 read `data/processed/clock_profile_groups.json`, which
+**Run order:** 04 and 05 read `data/processed/<producer>-clock_profile_groups.json`, which
 §3 keeps untracked because 03 regenerates it — so a fresh clone runs 01 → 02 → 03
 before 04/05. The plate's cropped intermediates land in
-`data/processed/plate_cells_<stamp>/` and the deck in `figures/` — a record folder
+`data/processed/<producer>-plate_cells_<stamp>/` and the deck in `figures/` — a record folder
 holds only `record.md`, its manifest and `provenance.json`.
 
 **Four things here fail silently, so they are gated rather than remembered:**
@@ -244,7 +255,7 @@ holds only `record.md`, its manifest and `provenance.json`.
   component, and two successive supersedes coexist (verified).
 - *Preview canvas.* One shared preview canvas makes the slides overprint each
   other and the labels look garbled — that is a preview defect, not a deck one.
-  05 writes `figures/clock_profile_plate_<slide>.png`, one canvas per slide, and
+  05 writes `figures/<producer>-clock_profile_plate_<slide>.png`, one canvas per slide, and
   the deck is inspected through it because the geometry gates cannot see a layout
   that merely numbers correctly. The preview draws the title line only, not the
   provenance note beneath it — the deck carries both, so do not read the preview

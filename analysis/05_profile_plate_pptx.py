@@ -7,11 +7,12 @@ Question
     the type name printed beside its row.
 
 Inputs
-    ``data/raw/skeleton_profiles/<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png`` and
-    ``data/processed/clock_profile_groups.json`` (for the per-cell neuron counts).
+    ``data/raw/skeleton_profiles/<producer>-<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png``
+    and ``data/processed/<producer>-clock_profile_groups.json`` (for the per-cell neuron counts).
 
 Outputs
-    ``figures/clock_profile_plate.pptx`` and ``figures/clock_profile_plate_<n>.png``
+    ``figures/<producer>-clock_profile_plate.pptx`` and
+    ``figures/<producer>-clock_profile_plate_<n>.png``
     (the deck's own geometry, drawn so the layout can be inspected without
     PowerPoint). ``figures/`` holds the newest only: a previous deck is moved to
     ``archive/<date>_superseded/`` rather than overwritten. The record folder keeps
@@ -293,8 +294,9 @@ def main() -> int:
     LABEL_MM_GLOBAL = args.label_mm
 
     be.use_drocat()
-    src_root = be.RAW / "skeleton_profiles" / args.stamp
-    groups = json.loads((be.PROCESSED / "clock_profile_groups.json").read_text(encoding="utf-8"))
+    src_root = be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-{args.stamp}"
+    groups = json.loads((be.PROCESSED / f"{be.PRODUCER}-clock_profile_groups.json")
+                        .read_text(encoding="utf-8"))
     all_types = sorted(groups["groups"])
     plated = [t for t in all_types
               if all((src_root / c / f"{t}.png").is_file() for c in COLUMNS)]
@@ -319,10 +321,10 @@ def main() -> int:
         rows = [t for t in wanted if t in plated]
         print(f"[05] row order from {order_file.name}: {rows[0]} ... {rows[-1]}")
 
-    record = be.new_record(f"clock-profile-plate-{args.stamp}")
+    record = be.new_record(f"{be.PRODUCER}-clock-profile-plate-{args.stamp}")
     # Intermediates are regenerable derived data, so they live under
     # data/processed/ (ignored) rather than inflating the record folder.
-    work = be.PROCESSED / f"plate_cells_{args.stamp}"
+    work = be.PROCESSED / f"{be.PRODUCER}-plate_cells_{args.stamp}"
     work.mkdir(parents=True, exist_ok=True)
 
     cells, counts, report = {}, {}, {}
@@ -369,13 +371,14 @@ def main() -> int:
             f"no VNC mesh, neuron alpha 0.5, tube mode. DROCAT {prov['drocat_sha'][:7]}"
             f"{' (dirty tree — not quotable)' if prov['drocat_dirty'] else ''}, "
             f"stamp {args.stamp}.")
-    deck = be.FIGURES / "clock_profile_plate.pptx"
+    stem = f"{be.PRODUCER}-clock_profile_plate"
+    deck = be.FIGURES / f"{stem}.pptx"
     deck.parent.mkdir(parents=True, exist_ok=True)
     # The previews are named clock_profile_plate_<slide>.png by build_deck, so the
     # glob has to match that or a re-run overwrites them in place instead of
     # superseding them (a `_s*` pattern silently missed all three).
     moved = [be.archive_superseded(candidate) for candidate in
-             [deck, *be.FIGURES.glob("clock_profile_plate_[0-9]*.png")]]
+             [deck, *be.FIGURES.glob(f"{stem}_[0-9]*.png")]]
     moved = [m for m in moved if m]
     if moved:
         print(f"[05] superseded {len(moved)} previous deliverable(s) -> archive/")
@@ -396,7 +399,7 @@ def main() -> int:
         cell_w=cell_w, row_h=row_h, rows_per_slide=rows_per_slide,
         gap_mm=gap_mm, top_band_mm=top_band,
         label_pt=9.0 if args.single_page else 11.0,
-        preview_path=str(be.FIGURES / "clock_profile_plate.png"))
+        preview_path=str(be.FIGURES / f"{stem}.png"))
     overflow = check_geometry(deck)
     be.write_provenance(record)
     (record / "plate_manifest.json").write_text(json.dumps(

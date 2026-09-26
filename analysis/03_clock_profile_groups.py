@@ -15,7 +15,8 @@ Inputs
     FAFB side is the §0 population read from ``neuron_index.parquet``.
 
 Outputs
-    ``data/processed/clock_profile_groups.json`` — one entry per source type:
+    ``data/processed/<producer>-clock_profile_groups.json`` — one entry per
+    source type:
     ``fafb_bodyIds`` (all members), and per direction the claimed target bodyIds
     plus their display names; ``provenance.json`` beside it in the record.
 
@@ -214,7 +215,7 @@ def main() -> int:
                for folder in DIRECTIONS},
         }
 
-    out = be.PROCESSED / "clock_profile_groups.json"
+    out = be.PROCESSED / f"{be.PRODUCER}-clock_profile_groups.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     record = be.new_record("clock-profile-groups")

@@ -112,3 +112,15 @@ old files carry the generic "Neural Pathway Network - Selected Paths".
    until timed. Note the side effect either way: a cold build **rewrites**
    `neuron_indexes/type_mapper_snapshot_v2.pkl` inside DROCAT (gitignored there),
    so an article run can touch DROCAT state without editing DROCAT code.
+
+## Addendum, 20:17 — re-exported under the producer prefix
+
+01 was re-run while renaming artifacts to `type_mapper-` names, producing stamp
+`20260926_201736`. Compared column by column against the `142514` export this
+record was written from: **every semantic column is identical** in both directions
+(`mapping_status`, `relationship`, `selected_bridge`, `selected_linker_values`,
+`source_body_ids`, `target_body_ids`, and both neuron counts). The only change is
+the `pool_coverage_basis` prose, which in the earlier stamp appended a "source side
+from another supported chain: …" clause. So the mapping did not move, and the plate
+and group manifest are unaffected. Per §3 the `142514` CSVs and their viewer HTMLs
+moved to `archive/2026-09-26_pre-201736/data_raw/`, leaving one stamp live.

@@ -7,10 +7,11 @@ Question
     so 05 can assemble the 21x3 plate.
 
 Inputs
-    ``data/processed/clock_profile_groups.json`` (from 03).
+    ``data/processed/<producer>-clock_profile_groups.json`` (from 03).
 
 Outputs
-    ``data/raw/skeleton_profiles/<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png`` plus
+    ``data/raw/skeleton_profiles/<producer>-<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png``
+    plus
     ``run_manifest.json`` (per-dataset timing, group sizes, the exact kwargs used).
 
 Backend
@@ -104,7 +105,7 @@ def main() -> int:
     be.use_drocat()
     from visualize_skeleton import VisualizeSkeleton
 
-    out_root = be.RAW / "skeleton_profiles" / args.stamp
+    out_root = be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-{args.stamp}"
     run = {"stamp": args.stamp, "types": wanted, "views": views,
            "brain_mesh": args.brain_mesh, "skeleton_mode": args.skeleton_mode,
            "columns": {}}
