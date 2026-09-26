@@ -1,0 +1,25 @@
+{
+  "compute_seconds": 3.4,
+  "pairs": {
+    "FAFB-to-BANC": {
+      "target_dataset": "banc_v888",
+      "flows": 44,
+      "claimed_flows": 39,
+      "claim_set_target_bodyIds": 198,
+      "claim_set_source_bodyIds": 242,
+      "source_neurons_out_map": 0,
+      "pool_union_target_bodyIds": 205,
+      "disclosure_only_target_bodyIds": 7
+    },
+    "FAFB-to-MCNS": {
+      "target_dataset": "male-cns:v1.0",
+      "flows": 43,
+      "claimed_flows": 43,
+      "claim_set_target_bodyIds": 204,
+      "claim_set_source_bodyIds": 212,
+      "source_neurons_out_map": 30,
+      "pool_union_target_bodyIds": 204,
+      "disclosure_only_target_bodyIds": 0
+    }
+  }
+}

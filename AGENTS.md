@@ -154,6 +154,16 @@ caches are rebuilt in place.
 - **Never state an enrichment factor without naming its null.** Uniform-random
   and degree-matched nulls differ by more than an order of magnitude on the
   clock subgraph (42× vs ~190× on hemibrain).
+- **A bodyId count is meaningless without its basis.** One `circadian_clock`
+  query yields 242 (the §0 population), 219/207 (union of the exported CSV's
+  `*_body_ids` pool columns), 205/204 (pool union over the pair's flows, disclosure
+  included) and **198/204 (the claim set — adopted flows only**, BANC/MCNS). Only
+  the claim set may back an assertion that the mapping *maps* something; the pool
+  figures answer "how many neurons do the involved types have". Source side has the
+  same trap: MCNS claims 212 of the 242, so 30 clock neurons are out-map members of
+  in-map types. `analysis/02_clock_claim_set_bodyids.py` is the recipe; DROCAT's
+  own panel carries the same warning (`ui/components/type_mapping_panel.py:404-408`,
+  which names 205-vs-198 on this query).
 - **Subgraph edge overlap cannot validate a mapping over a dense class** — on the
   clock sets, observed presence and the within-branch-pool null differed by less
   than two points.

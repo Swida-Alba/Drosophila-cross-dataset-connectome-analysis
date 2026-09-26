@@ -19,22 +19,27 @@ everything read from `neuron_indexes/` and `datasets/`.
 
 ## Results
 
-| Pair | Rows | Source types | Target types | Unique source bodyIds | Unique target bodyIds | `mapping_status` | `relationship` |
+| Pair | Rows | Source types | Target types | Pool-column bodyIds, source | Pool-column bodyIds, target | `mapping_status` | `relationship` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | FAFB→BANC | 44 | 21 | 42 | **242** | 207 | 15 `mapped`, 29 `valid_split_evidence` | 28 1-to-N, 12 1-to-1, 4 N-to-N |
 | FAFB→MCNS | 43 | 21 | 40 | **242** | 219 | 11 `mapped`, 32 `evidence_only` | 29 1-to-N, 9 1-to-1, 3 N-to-N, 2 N-to-1 |
 
-Both directions reach **all 242** clock neurons, so the mapper's coverage of the
-source population is complete in both volumes; the target side is where the
-volumes differ (42 BANC names / 207 neurons vs 40 male-CNS names / 219 neurons).
-The MCNS 219 matches the parity figure pinned in DROCAT's
-`docs/AUTO_TYPE_MAPPING.md`, which is an independent cross-check that this run
-used the same resolution path as the app.
+Both directions reach **all 242** clock neurons *in the returned pools*, and
+those bodyId figures are disclosure-inclusive unions over every row — **not the
+claim set**. The set the Type Mapping panel shows is **198 (BANC) / 204 (MCNS)**
+target neurons, and MCNS claims only **212 of the 242** source neurons (30 out-map
+members of in-map types) where BANC claims all 242;
+`analysis/02_clock_claim_set_bodyids.py` recomputes both, with the breakdown in
+`2026-09-26_clock-claim-set-vs-pool-union/`. Read "242 → 207 / 219" as "every
+source neuron appears somewhere in the pools", never as "the mapping asserts these
+neurons". The 219 is DROCAT's own pinned mapped-target count via
+`mapped_type_targets()` (`docs/AUTO_TYPE_MAPPING.md:305-312`), so the run does
+reproduce the app's figure — for a larger question than what the decision claims.
 
 **Rows are (source type, target type) pairs, not neurons** — 44 and 43 must never
 be quoted as "mapped types". The `source_neurons` / `target_neurons` columns are
 per-row and over-count across rows (their sums are 887/230 and 795/235); the
-unique-bodyId counts above are the honest figures.
+bodyId figures need their basis named, and the claim set lives in `02_`.
 
 ## Against the 2026-09-10 snapshot
 
