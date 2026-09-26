@@ -63,6 +63,7 @@ CROP_MARGIN = 12  # px of white kept around the column's union content box
 PAGE_W_MM, PAGE_H_MM = 210.0, 297.0     # A4 portrait
 MARGIN_X_MM, TOP_BAND_MM, BOTTOM_MM = 12.0, 26.0, 10.0
 GAP_MM, ROW_GAP_MM = 2.0, 3.0
+LABEL_MM_GLOBAL = 34.0  # width of the type-name gutter; overridden by --label-mm
 
 
 def content_bbox(image, threshold=12):
@@ -133,36 +134,52 @@ def fit(width, height, slot_w, slot_h):
     return width * scale, height * scale
 
 
-def layout(aspects, rows_per_slide, gap_mm, single_page, top_band_mm):
-    """Slot geometry driven by the cells' own aspects and the page budget.
+def plan_layout(aspects, n_rows_page, gap_v, gap_h, single_page, top_band_mm):
+    """Per-column heights and the base width that fills the page.
 
-    All three columns are whole-brain views, so equal *width* is what makes them
-    comparable; the row height then follows the tallest fitted column, i.e. the
-    smallest aspect (male-CNS at ~1.72, so it sets the pitch and the other two
-    centre inside it). Normally the width binds and the rows-per-slide count falls
-    out of the page. In single-page mode the *height* binds instead: 21 rows must
-    fit, so the cell width is solved from the remaining height and shrinks.
+    Three rules, in order:
+      1. male-CNS is scaled (aspect kept) until its *height* equals FAFB's, so the
+         two read at the same vertical extent;
+      2. BANC is drawn 20% larger than its own equal-width fit;
+      3. the base width F (FAFB's width) is then solved so the rows exactly fill
+         the page height, leaving only ``gap_v`` between them.
+
+    Row height is the tallest column, which after (1) and (2) is still FAFB /
+    male-CNS: 1.2/3.153 < 1/2.009. Widths follow from each column's aspect, so
+    nothing is ever stretched.
     """
-    usable_w = PAGE_W_MM - 2 * MARGIN_X_MM - LABEL_MM_GLOBAL - gap_mm * (len(COLUMNS) - 1)
     usable_h = PAGE_H_MM - top_band_mm - BOTTOM_MM
-    min_aspect = min(aspects[c] for c in COLUMNS)
-    cell_w = usable_w / len(COLUMNS)
+    usable_w = PAGE_W_MM - 2 * MARGIN_X_MM
+    aF, aM, aB = aspects["FAFB"], aspects["MCNS"], aspects["BANC"]
+    BANC_BOOST = 1.2
+    # block width as a multiple of F: w_MCNS = F*aM/aF, w_FAFB = F, w_BANC = 1.2F
+    per_F = (aM / aF) + 1.0 + BANC_BOOST
+    h_per_F = 1.0 / aF          # FAFB and male-CNS height per unit F
+    row_per_F = max(h_per_F, BANC_BOOST / aB)
+
     if single_page:
-        n = rows_per_slide
-        cell_w = min(cell_w, (usable_h - gap_mm * (n - 1)) * min_aspect / n)
-    row_h = max(cell_w / aspects[c] for c in COLUMNS)
-    if not single_page:
-        rows_per_slide = max(1, min(int((usable_h + gap_mm) // (row_h + gap_mm)),
-                                    rows_per_slide))
-    return cell_w, row_h, rows_per_slide
+        n = n_rows_page
+        f_from_h = (usable_h - gap_v * (n - 1)) / (n * row_per_F)
+        f_from_w = (usable_w - LABEL_MM_GLOBAL - gap_h * (len(COLUMNS) - 1)) / per_F
+        F = min(f_from_h, f_from_w)
+        rows_per_slide = n
+    else:
+        # Multi-page: the width budget sets F, and the rows per slide follows from
+        # the resulting row height, capped by --max-rows-per-slide.
+        F = (usable_w - LABEL_MM_GLOBAL - gap_h * (len(COLUMNS) - 1)) / per_F
+        rows_per_slide = max(1, min(
+            int((usable_h + gap_v) // (F * row_per_F + gap_v)), n_rows_page))
+
+    col_h = {"FAFB": F * h_per_F, "MCNS": F * h_per_F, "BANC": F * BANC_BOOST / aB}
+    row_h = max(col_h.values())
+    widths = {c: col_h[c] * aspects[c] for c in COLUMNS}
+    block_w = LABEL_MM_GLOBAL + sum(widths.values()) + gap_h * (len(COLUMNS) - 1)
+    return F, col_h, row_h, widths, block_w, rows_per_slide
 
 
-LABEL_MM_GLOBAL = 34.0
-
-
-def build_deck(rows, cells, counts, out_pptx, *, title, note, cell_w, row_h,
-               rows_per_slide, gap_mm, top_band_mm, label_pt, preview_path,
-               px_per_mm=8):
+def build_deck(rows, cells, counts, out_pptx, *, title, note, col_h, col_w,
+               row_h, rows_per_slide, gap_v, gap_h, top_band_mm, label_pt,
+               block_w, preview_path, px_per_mm=8):
     from pptx import Presentation
     from pptx.util import Mm, Pt
     from pptx.enum.text import PP_ALIGN
@@ -171,9 +188,6 @@ def build_deck(rows, cells, counts, out_pptx, *, title, note, cell_w, row_h,
     prs.slide_width = Mm(PAGE_W_MM)
     prs.slide_height = Mm(PAGE_H_MM)
     blank = prs.slide_layouts[6]
-    # Height binds in single-page mode, so the grid is far narrower than the page
-    # and would otherwise sit hard against the left margin with a dead right half.
-    block_w = LABEL_MM_GLOBAL + cell_w * len(COLUMNS) + gap_mm * (len(COLUMNS) - 1)
     margin_x = max(8.0, (PAGE_W_MM - block_w) / 2)
 
     # One canvas per slide: a single shared canvas makes the slides overprint
@@ -199,7 +213,7 @@ def build_deck(rows, cells, counts, out_pptx, *, title, note, cell_w, row_h,
         pdraw = ImageDraw.Draw(preview)
 
         for row_index, type_name in enumerate(chunk):
-            slot_top = top_band_mm + row_index * (row_h + gap_mm)
+            slot_top = top_band_mm + row_index * (row_h + gap_v)
             label = slide.shapes.add_textbox(Mm(margin_x),
                                              Mm(slot_top + row_h / 2 - 4),
                                              Mm(LABEL_MM_GLOBAL), Mm(8)).text_frame
@@ -217,24 +231,27 @@ def build_deck(rows, cells, counts, out_pptx, *, title, note, cell_w, row_h,
                 path = cells[column].get(type_name)
                 if path and Path(path).is_file():
                     with Image.open(path) as im:
-                        w, h = fit(im.width, im.height, cell_w, row_h)
-                    left = x + (cell_w - w) / 2
+                        # Height is planned per column; the width follows from the
+                        # image's own aspect, so the aspect ratio is preserved.
+                        h = col_h[column]
+                        w = h * im.width / im.height
+                    left = x + (col_w[column] - w) / 2
                     top = slot_top + (row_h - h) / 2
                     slide.shapes.add_picture(str(path), Mm(left), Mm(top),
                                              width=Mm(w), height=Mm(h))
                     preview.paste(Image.open(path).resize(
                         (int(w * px_per_mm), int(h * px_per_mm))),
                         (int(left * px_per_mm), int(top * px_per_mm)))
-                x += cell_w + gap_mm
+                x += col_w[column] + gap_h
 
         header_x = margin_x + LABEL_MM_GLOBAL
         for column in COLUMNS:
             box = slide.shapes.add_textbox(Mm(header_x), Mm(top_band_mm - 5),
-                                           Mm(cell_w), Mm(4)).text_frame
+                                           Mm(col_w[column]), Mm(4)).text_frame
             box.text = COLUMN_LABEL[column]
             box.paragraphs[0].font.size = Pt(max(6.0, label_pt - 2))
             box.paragraphs[0].alignment = PP_ALIGN.CENTER
-            header_x += cell_w + gap_mm
+            header_x += col_w[column] + gap_h
         pdraw.text((margin_x * px_per_mm, 4 * px_per_mm),
                    (title if start == 0 else f"{title} (cont.)"), fill="black")
 
@@ -247,7 +264,7 @@ def build_deck(rows, cells, counts, out_pptx, *, title, note, cell_w, row_h,
             target = base.with_name(f"{base.stem}_{slide_no}{base.suffix}")
             canvas.save(target)
             written.append(target.name)
-    return math.ceil(len(rows) / rows_per_slide), cell_w, row_h, written
+    return math.ceil(len(rows) / rows_per_slide), row_h, written
 
 
 def _digest(path):
@@ -386,34 +403,39 @@ def main() -> int:
     if moved:
         print(f"[05] superseded {len(moved)} previous deliverable(s) -> archive/")
     aspects = {c: report[c]["aspect"] for c in COLUMNS}
-    gap_mm = args.gap_mm if args.gap_mm is not None else (0.25 if args.single_page else 3.0)
+    gap_v = args.gap_mm if args.gap_mm is not None else (0.25 if args.single_page else 3.0)
     top_band = args.top_band_mm or (13.0 if args.single_page else TOP_BAND_MM)
-    rows_per_slide = len(rows) if args.single_page else args.max_rows_per_slide
-    cell_w, row_h, rows_per_slide = layout(aspects, rows_per_slide, gap_mm,
-                                           args.single_page, top_band)
+    F, col_h, row_h, col_w, block_w, rows_per_slide = plan_layout(
+        aspects, len(rows) if args.single_page else args.max_rows_per_slide,
+        gap_v, GAP_MM, args.single_page, top_band)
     if args.single_page and rows_per_slide < len(rows):
         raise SystemExit(f"[05] --single-page cannot fit {len(rows)} rows: "
                          f"{rows_per_slide} fit at {row_h:.1f}mm")
-    print(f"[05] aspects {aspects} -> cell {cell_w:.2f}mm wide, row {row_h:.2f}mm, "
-          f"gap {gap_mm}mm, {rows_per_slide} rows/slide, top band {top_band}mm")
-    slides, cell_w, row_h, previews_written = build_deck(
+    print(f"[05] aspects {aspects} -> FAFB width {F:.2f}mm; heights "
+          + ", ".join(f"{c} {col_h[c]:.2f}mm/{col_w[c]:.2f}mm wide" for c in COLUMNS)
+          + f"; row {row_h:.2f}mm, pitch {gap_v}mm, {rows_per_slide} rows/slide, "
+            f"block {block_w:.1f}mm of {PAGE_W_MM}mm")
+    slides, row_h, previews_written = build_deck(
         rows, cells, counts, deck,
         title="Circadian clock types across three connectomes", note=note,
-        cell_w=cell_w, row_h=row_h, rows_per_slide=rows_per_slide,
-        gap_mm=gap_mm, top_band_mm=top_band,
-        label_pt=9.0 if args.single_page else 11.0,
+        col_h=col_h, col_w=col_w, row_h=row_h, rows_per_slide=rows_per_slide,
+        gap_v=gap_v, gap_h=GAP_MM, top_band_mm=top_band,
+        label_pt=9.0 if args.single_page else 11.0, block_w=block_w,
         preview_path=str(be.FIGURES / f"{stem}.png"))
     overflow = check_geometry(deck)
     be.write_provenance(record)
     (record / "plate_manifest.json").write_text(json.dumps(
         {"stamp": args.stamp, "rows": rows, "columns": report, "note": note,
          "slides": slides, "rows_per_slide": rows_per_slide,
-         "cell_slot_mm": [round(cell_w, 1), round(row_h, 1)],
+         "fafb_width_mm": round(F, 2), "row_h_mm": round(row_h, 2),
+         "column_heights_mm": {c: round(col_h[c], 2) for c in COLUMNS},
+         "column_widths_mm": {c: round(col_w[c], 2) for c in COLUMNS},
+         "block_width_mm": round(block_w, 1), "gap_v_mm": gap_v,
          "page_mm": [PAGE_W_MM, PAGE_H_MM],
          "shapes_overflowing_page": overflow,
          "previews": previews_written}, indent=2) + "\n", encoding="utf-8")
     print(f"[05] {deck.name}: {slides} slides x {rows_per_slide} rows, "
-          f"slot {cell_w:.0f}x{row_h:.0f}mm, overflow={len(overflow)}")
+          f"rows {row_h:.2f}mm tall, overflow={len(overflow)}")
     return 2 if overflow else 0
 
 

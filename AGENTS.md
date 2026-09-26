@@ -224,6 +224,17 @@ field, and 04 converts the hex for you. One shared **minimal** content box per
 column (never padded to a square), then aspect-fitted into a slot whose height is
 derived from the columns' own aspects.
 
+**Column scaling (`05.plan_layout`), aspect preserved throughout — no stretching:**
+male-CNS is scaled down until its **height equals FAFB's** (its 1.718 aspect makes it
+the tallest at equal width, so it shrinks to ~86% of FAFB's width), BANC is drawn
+**20% larger** than its own equal-width fit, and the base width F (FAFB's width) is
+then solved so the rows exactly fill the page height at `--gap-mm` pitch. At the
+current crop aspects that gives F = 25.73 mm: male-CNS 12.81 × 22.01, FAFB
+12.81 × 25.73, BANC 9.79 × 30.88 mm, row 12.81 mm, 21 rows filling 274.0 mm of
+usable height with a 0.25 mm pitch. Measured back out of the saved deck, not just
+predicted. Multi-page mode instead takes F from the width budget and derives the
+rows per slide.
+
 Useful switches on 04: `--types A,B` (subset; colours stay stable because the
 palette is sliced from the global type order), `--columns MCNS,FAFB,BANC` (which datasets to render; the plate's column order is 05's),
 `--viewport 1600x900`, `--views front`, `--auto-crop`, `--neuron-alpha 0.5`,

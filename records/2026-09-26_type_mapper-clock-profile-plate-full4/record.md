@@ -54,6 +54,26 @@ Inspected as `figures/type_mapper-clock_profile_plate_1.png`: the three columns 
 separable by tint at a glance, per-type colours are unchanged from full3 (colour
 keys to the type, not the column), and no arbor is cut at a frame edge.
 
+## Addendum — column scaling (compose-only, renders untouched)
+
+Male-CNS is scaled until its height matches FAFB's, BANC is drawn 20% larger than
+its own equal-width fit, and the base width is then solved so 21 rows exactly fill
+the page. Aspect ratios are preserved throughout: each image's width follows from
+its own aspect at the planned height, so nothing is stretched.
+
+| Column | Height | Width | Pitch to next image |
+| --- | --- | --- | --- |
+| male-CNS | 12.81 mm | 22.01 mm | 0.25 mm |
+| FAFB | 12.81 mm | 25.73 mm | 0.25 mm |
+| BANC | 9.79 mm | 30.88 mm | 3.27 mm (centred in the 12.81 mm row) |
+
+Read back from the saved deck rather than taken on trust: 1 slide, 63 pictures,
+21 rows per column, last row bottom at 287.0 mm of 297, zero overflow. The vertical
+space is now minimal by construction — 21 × 12.81 + 20 × 0.25 = 274.0 mm, which is
+exactly the usable height between the 13 mm header and the 10 mm footer. No
+re-render: `data/raw/skeleton_profiles/type_mapper-full4/` is unchanged, only the
+composition moved.
+
 ## Superseded
 
 full3's plate record, its 63 renders and its cropped intermediates moved to
