@@ -1,0 +1,23 @@
+{
+  "stamp": "pilot5",
+  "types": [
+    "5th-LNv"
+  ],
+  "views": [
+    "front"
+  ],
+  "brain_mesh": "none",
+  "skeleton_mode": "tube",
+  "columns": {
+    "BANC": {
+      "dataset": "banc_v888",
+      "layers": 1,
+      "neurons": 2,
+      "plot_neurons_s": 12.7,
+      "plot_individuals_s": 6.2,
+      "png_dir": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/pilot5/BANC",
+      "pngs": 1,
+      "expected_pngs": 1
+    }
+  }
+}

@@ -25,7 +25,7 @@ separate repository. Follow them in every session working here.
 
 - Read bodyIds as **strings** (`dtype=str`, `dtype=object`). The mapper's own
   index already stores them as `object`; a float widen silently rounds 18-digit
-  FAFB ids (§7).
+  FAFB ids (§9).
 - When querying the mapper for this population use match mode **`exact`**, never
   `contains`: BANC carries a differently-spelled `circadian_neuron` label that
   `contains` also matches, which changes the row set.
@@ -133,7 +133,64 @@ _clock_production/
   repository as a standalone branch, never merged into `v4.5.0`
   (see `README.md`).
 
-## 7. Data caveats already paid for
+## 7. Reusable operations
+
+Every analysis operation asked for so far, with the command that repeats it and
+the files it produces. Interpreter paths: §"Running" in `README.md`; `DROCAT_ROOT`
+overrides the parent checkout.
+
+| # | Operation | Command | Outputs |
+| --- | --- | --- | --- |
+| 01 | Type-map the §0 clock population into both volumes (the app's own exports) | `python analysis/01_type_mapping_clock_baseline.py` | `data/raw/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*_<stamp>.{csv,html}`, `records/<date>_type-mapping-clock-baseline/{record.md,provenance.json,run_summary.json}` |
+| 02 | Recompute the **claim set** (adopted flows only) vs the pool union | `python analysis/02_clock_claim_set_bodyids.py` | `records/<date>_clock-claim-set-vs-pool-union/{record.md,claim_set.json}` |
+| 03 | Per-type membership for plates and figures | `python analysis/03_clock_profile_groups.py` | `data/processed/clock_profile_groups.json`, `records/<date>_clock-profile-groups/{groups_summary.json,provenance.json}` |
+| 04 | Render profiles through visualization → skeleton's backend | `python analysis/04_export_clock_profiles.py --skeleton-mode tube --stamp <name>` | `data/raw/skeleton_profiles/<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png` (63 cells, ~105 MB, ignored), `records/<date>_clock-profile-plates-<stamp>/run_manifest.json` |
+| 05 | Crop to one size and build the A4 portrait plate | `python analysis/05_profile_plate_pptx.py --stamp <name>` | `records/<date>_clock-profile-plate-<stamp>/{clock_profile_plate.pptx,plate_manifest.json,record.md}` (cropped intermediates ignored) |
+
+Useful switches on 04: `--types A,B` (subset; colours stay stable because the
+palette is sliced from the global type order), `--columns FAFB,MCNS,BANC`,
+`--viewport 1600x900`, `--views front`, `--auto-crop`, `--brain-mesh none|native`,
+`--skeleton-mode line|tube`.
+
+**Run order:** 04 and 05 read `data/processed/clock_profile_groups.json`, which
+§3 keeps untracked because 03 regenerates it — so a fresh clone runs 01 → 02 → 03
+before 04/05. The plate's cropped intermediates under `records/*/cropped/` are
+ignored for the same reason.
+
+**Four things here fail silently, so they are gated rather than remembered:**
+
+- *Viewport.* A 900×900 render **cuts** wide arbors at both side edges; a crop
+  cannot recover it. 04's default viewport is 1600×900 and 05 refuses to plate a
+  cell whose content touches its frame.
+- *Crop order.* `_compute_unified_crop_bounds` returns
+  `(row_min, row_max, col_min, col_max)`, not PIL's `(left, top, right, bottom)`.
+  The wrong unpacking still yields a structurally valid deck, with every cell a
+  sliver — check the reported `square=` numbers, not the slide count.
+- *Intermediates.* Cells are named `<TYPE>.png` in every column, so 05 namespaces
+  them by column and aborts if one type's three cells hash equal.
+- *Line mode.* It bakes an advisory banner into every exported profile and
+  DROCAT labels it non-export-quality; plates are rendered in tube mode (63
+  profiles ≈ 8 min).
+
+**Backend seams worth knowing:** the type mapper has no CLI — 01/02/03 call
+`ui.components.type_mapping_panel._compute_type_mapping` (module-level, no UI
+state) and the pure writers in `comparison.mapping_visualization`. A4 portrait
+exists nowhere in DROCAT (`_create_individual_pptx` is widescreen; `img2pptx`'s
+`a4` preset is landscape), so 05 builds the deck with python-pptx from DROCAT's
+PNGs. A cold mapper build rewrites DROCAT's own
+`neuron_indexes/type_mapper_snapshot_v2.pkl`; that is a cache, not a code edit.
+
+## 8. Reproducibility state of each artifact
+
+| Artifact | DROCAT commit | Quotable? |
+| --- | --- | --- |
+| 01/02 mapping + claim-set numbers | `d7da979`, **dirty tree** | no — re-run after DROCAT commits |
+| 04/05 profile plate | `d7da979`, **dirty tree** | no — same |
+
+`drocat_dirty: true` means the modules that produced the artifact were uncommitted
+at the time, which is exactly the state §5 refuses to publish.
+
+## 9. Data caveats already paid for
 
 Measured against the caches on 2026-09-23; re-verify before quoting, since the
 caches are rebuilt in place.

@@ -49,7 +49,7 @@ target-neuron count, resolved through `mapped_type_targets()`
 targets have", which is a larger question than "how many does this decision
 claim".
 
-**Rule adopted (now AGENTS.md §7):** quote the claim set for any mapping the
+**Rule adopted (now AGENTS.md §9):** quote the claim set for any mapping the
 article asserts, and name the column basis whenever a pool number is used.
 
 ## Caveats

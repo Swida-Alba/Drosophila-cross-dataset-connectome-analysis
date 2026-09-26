@@ -1,0 +1,63 @@
+{
+  "stamp": "full1",
+  "types": [
+    "5th-LNv",
+    "APDN3",
+    "DN1a",
+    "DN1pA",
+    "DN1pB",
+    "DN1pC",
+    "DN1pD",
+    "DN1pE",
+    "DN2",
+    "LNd_CRY+",
+    "LNd_CRY+_ITP+",
+    "LNd_CRY-",
+    "LPN",
+    "l-CPDN3",
+    "l-LNv",
+    "s-CPDN3A",
+    "s-CPDN3B",
+    "s-CPDN3C",
+    "s-CPDN3D",
+    "s-CPDN3E",
+    "s-LNv"
+  ],
+  "views": [
+    "front"
+  ],
+  "brain_mesh": "none",
+  "skeleton_mode": "tube",
+  "columns": {
+    "FAFB": {
+      "dataset": "flywire_FAFB_v783",
+      "layers": 21,
+      "neurons": 242,
+      "plot_neurons_s": 126.1,
+      "plot_individuals_s": 36.3,
+      "png_dir": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/full1/FAFB",
+      "pngs": 21,
+      "expected_pngs": 21
+    },
+    "MCNS": {
+      "dataset": "male-cns:v1.0",
+      "layers": 21,
+      "neurons": 211,
+      "plot_neurons_s": 42.0,
+      "plot_individuals_s": 35.7,
+      "png_dir": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/full1/MCNS",
+      "pngs": 21,
+      "expected_pngs": 21
+    },
+    "BANC": {
+      "dataset": "banc_v888",
+      "layers": 21,
+      "neurons": 198,
+      "plot_neurons_s": 191.1,
+      "plot_individuals_s": 39.6,
+      "png_dir": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/full1/BANC",
+      "pngs": 21,
+      "expected_pngs": 21
+    }
+  }
+}

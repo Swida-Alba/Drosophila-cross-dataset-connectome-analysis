@@ -1,0 +1,23 @@
+{
+  "query": "circadian_clock",
+  "mode": "exact",
+  "source_dataset": "flywire_FAFB_v783",
+  "fafb_population_expected": 242,
+  "fafb_population_measured": 242,
+  "directions": {
+    "FAFB-to-MCNS": {
+      "target_dataset": "male-cns:v1.0",
+      "per_group_sum": 211,
+      "claim_set_union": 204,
+      "groups_disjoint": false,
+      "empty_groups": []
+    },
+    "FAFB-to-BANC": {
+      "target_dataset": "banc_v888",
+      "per_group_sum": 198,
+      "claim_set_union": 198,
+      "groups_disjoint": true,
+      "empty_groups": []
+    }
+  }
+}
