@@ -1,0 +1,26 @@
+# Raw inputs and caches live in the DROCAT checkout and are read by path
+# (drocat_backend.py). A single file over 100 MB makes a push rejectable, and a
+# history rewrite is the only way back out.
+*.parquet
+*.feather
+*.h5
+*.hdf5
+*.nii
+*.nii.gz
+*.zarr/
+*.zip
+*.tar
+*.tar.gz
+*.pkl
+*.npy
+*.npz
+
+# Regenerable scratch. Evidence CSVs under analysis/out/ are tracked on purpose:
+# they are what the manuscript cites.
+scratch/
+
+__pycache__/
+*.py[cod]
+.DS_Store
+.ipynb_checkpoints/
+*.log

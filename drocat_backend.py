@@ -1,0 +1,74 @@
+"""The only module in this repo that knows where DROCAT lives.
+
+DROCAT (the parent checkout) owns every pipeline module, dataset table and
+cache. Import through here instead of hardcoding paths in each analysis script.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+
+def _find_drocat() -> Path:
+    override = os.environ.get("DROCAT_ROOT")
+    root = Path(override).expanduser().resolve() if override else Path(__file__).resolve().parents[1]
+    if not (root / "src" / "comparison" / "mapping_validation.py").is_file():
+        raise RuntimeError(
+            f"{root} is not a DROCAT checkout; set DROCAT_ROOT to the clone that has src/"
+        )
+    return root
+
+
+DROCAT = _find_drocat()
+SRC = DROCAT / "src"
+SCRIPTS = DROCAT / "scripts"
+DATASETS = DROCAT / "datasets"
+CACHE = DROCAT / "cache"
+NEURON_INDEXES = DROCAT / "neuron_indexes"
+DOCS = DROCAT / "docs"
+
+
+def output_root() -> Path:
+    # DROCAT's own per-tab setting; hardcoding it here would drift on the Windows box.
+    cfg = DROCAT / "ui" / "local_config.json"
+    if cfg.is_file():
+        return Path(json.loads(cfg.read_text(encoding="utf-8"))["default_output_dir"])
+    return DROCAT
+
+
+def use_drocat() -> None:
+    """Match the sys.path setup of DROCAT's scripts/ so `from comparison...` works."""
+    for path in (str(DROCAT), str(SRC)):
+        if path not in sys.path:
+            sys.path.insert(0, path)
+
+
+def provenance() -> dict:
+    """State to record beside every artifact. dirty=True means the numbers in the
+    run tie to no commit, so re-run after DROCAT is committed before quoting."""
+
+    def git(*args: str) -> str:
+        run = subprocess.run(
+            ("git", "-C", str(DROCAT), *args), capture_output=True, text=True, check=False
+        )
+        return run.stdout.strip()
+
+    return {
+        "drocat_sha": git("rev-parse", "HEAD"),
+        "drocat_branch": git("rev-parse", "--abbrev-ref", "HEAD"),
+        "drocat_dirty": bool(git("status", "--porcelain")),
+        "data_root": str(output_root()),
+        "python": sys.executable,
+    }
+
+
+def write_provenance(folder: Path) -> Path:
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    out = folder / "provenance.json"
+    out.write_text(json.dumps(provenance(), indent=2) + "\n", encoding="utf-8")
+    return out

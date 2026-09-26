@@ -1,0 +1,14 @@
+* text=auto
+
+# Analysis scripts stay LF everywhere; the Windows box edits the same files.
+*.py text eol=lf
+*.md text
+*.csv text
+*.json text
+
+*.png binary
+*.jpg binary
+*.pdf binary
+*.parquet binary
+*.h5 binary
+*.nii binary
