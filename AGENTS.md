@@ -1,4 +1,4 @@
-# `_data_production` — Project Rules
+# `_clock_production` — Project Rules
 
 Article-facing analysis of the *Drosophila* connectome data, run on the DROCAT
 toolkit. These rules carry over unchanged in intent from the `clock-connectome`
@@ -25,7 +25,7 @@ separate repository. Follow them in every session working here.
 ## 2. Repository layout
 
 ```
-_data_production/
+_clock_production/
 ├── AGENTS.md        # these rules
 ├── README.md        # front door: git model, how to reach the backend
 ├── drocat_backend.py# the only module that resolves DROCAT (+ provenance)
@@ -96,7 +96,7 @@ _data_production/
 
 ## 6. Git rules
 
-- This folder is its **own repository** (`data-production`), with history
+- This folder is its **own repository** (`clock-production`), with history
   unrelated to DROCAT, and DROCAT ignores it through `.git/info/exclude`. So:
   `git` commands here must run with this folder as the working directory —
   a `git add` from the DROCAT root cannot reach it, and must never be made to.

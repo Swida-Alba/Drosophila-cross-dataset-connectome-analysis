@@ -7,18 +7,25 @@ without putting a single commit on DROCAT's `v4.5.0`.
 
 ## What this folder is
 
-`_data_production/` is a repository of its own, nested inside the DROCAT
+`_clock_production/` is a repository of its own, nested inside the DROCAT
 checkout, with history unrelated to DROCAT — chosen over a real orphan branch
 because an orphan branch deletes the folder from the working tree on every
 `git switch v4.5.0`, and DROCAT's tree had uncommitted work throughout.
 
-- DROCAT side: one line, `/_data_production/`, in `.git/info/exclude` (a local
-  file), plus `_data_production` added to `tool.black`'s `extend-exclude` in
+**Named `_data_production` when it was created, renamed the same day** to
+`_clock_production`, with the branch following (`data-production` →
+`clock-production`). A `git mv` of the folder carries `.git` with it, so all four
+commits and the `archive/clock-connectome` branch are the same objects as before;
+the pre-rename paths in the black measurement below are the same files under
+their old directory name.
+
+- DROCAT side: one line, `/_clock_production/`, in `.git/info/exclude` (a local
+  file), plus `_clock_production` added to `tool.black`'s `extend-exclude` in
   `pyproject.toml` so a root-level `black .` cannot reformat these files.
   Measured, not assumed: `black --check .` from the DROCAT root named 438 files
-  before the edit — including `_data_production/drocat_backend.py` and a
+  before the edit — including `_clock_production/drocat_backend.py` and a
   deliberately mis-formatted probe — and 436 after, with the two
-  `_data_production` paths the only difference and no new paths appearing.
+  `_clock_production` paths the only difference and no new paths appearing.
   Black is not installed in either interpreter (`drocat-4.5.0` has none, and
   `black==22.0.0` as pinned in `pyproject.toml` does not exist on PyPI; 22.12.0
   was used from a throwaway venv, since 22.3.0 rejects the repo's `py311`

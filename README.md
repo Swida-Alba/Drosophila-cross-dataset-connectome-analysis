@@ -1,4 +1,4 @@
-# `_data_production`
+# `_clock_production`
 
 Article codebase and derived data for the research written from
 [DROCAT](https://github.com/Swida-Alba/Drosophila-cross-dataset-connectome-analysis).
@@ -21,13 +21,13 @@ This folder is a repository of its own, with history unrelated to DROCAT — the
 effect of an orphan branch, without the coupling: a real branch of DROCAT would
 delete this folder every time you `git switch` back to `v4.5.0`.
 
-- branch `data-production`; `archive/clock-connectome` holds the two commits
+- branch `clock-production`; `archive/clock-connectome` holds the two commits
   inherited from the retired `~/Desktop/clock-connectome` skeleton
 - **no remote** — this lives on this machine only, and DROCAT ignores it through
   `.git/info/exclude`, a local file, so `v4.5.0` carries no commit for it and
   nothing here can be staged into the app by accident
 - to publish later, as a standalone branch beside `v4.5.0` in the same GitHub
-  repo: `git remote add origin https://github.com/Swida-Alba/Drosophila-cross-dataset-connectome-analysis.git && git push -u origin data-production`
+  repo: `git remote add origin https://github.com/Swida-Alba/Drosophila-cross-dataset-connectome-analysis.git && git push -u origin clock-production`
 
 ## Reaching the backend
 
@@ -92,7 +92,7 @@ them; nothing here re-implements them.
 ## What DROCAT tooling does NOT see this folder
 
 Deliberate, and verified 2026-09-26: `tool.black`'s `extend-exclude` in
-DROCAT's `pyproject.toml` lists `_data_production`, so a `black .` from the app
+DROCAT's `pyproject.toml` lists `_clock_production`, so a `black .` from the app
 root skips these files; `pyrightconfig.json` `include` is an explicit list that
 omits this folder; `pytest` `testpaths` is `tests`. So formatting and type
-checking here are this repo's own business — run tools from inside `_data_production`.
+checking here are this repo's own business — run tools from inside `_clock_production`.
