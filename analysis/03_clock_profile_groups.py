@@ -23,6 +23,7 @@ Versions
     flywire_FAFB_v783 / banc_v888 / male-cns:v1.0; mode ``exact``; §0 axiom.
 """
 
+import csv
 import json
 import sys
 from pathlib import Path
@@ -37,6 +38,7 @@ SRC = "flywire_FAFB_v783"
 DIRECTIONS = {"FAFB-to-MCNS": "male-cns:v1.0", "FAFB-to-BANC": "banc_v888"}
 QUERY = "circadian_clock"
 MODE = "exact"
+ASSIGNMENT_FILE = "mcns_double_claimed_assignments.csv"
 
 
 def fafb_groups():
@@ -50,22 +52,51 @@ def fafb_groups():
 def apply_curated_override(claimed_mcns):
     """Move hand-assigned male-CNS neurons out of the mapper's double-claim.
 
-    ``user_data/mcns_5thsLNv_LNd6_assignment.csv`` settles the four
-    ``5thsLNv_LNd6`` neurons the mapper claimed for both ``5th-LNv`` and
-    ``LNd_CRY+_ITP+``. Each bodyId is removed from every group and re-added to
+    ``user_data/mcns_double_claimed_assignments.csv`` settles the seven
+    male-CNS neurons the mapper claimed for two source types each: the four
+    ``5thsLNv_LNd6`` neurons (``5th-LNv`` vs ``LNd_CRY+_ITP+``, checked as a
+    pairing) and ``42274/94735/124307`` (``s-CPDN3C`` vs ``s-CPDN3D``, checked as
+    a bodyId-level best homolog match). Each bodyId is removed from every group and re-added to
     its assigned one, so the MCNS rows become a partition.
     """
-    csv = be.USER_DATA / "mcns_5thsLNv_LNd6_assignment.csv"
-    if not csv.is_file():
+    table = be.USER_DATA / ASSIGNMENT_FILE
+    if not table.is_file():
         return []
     moved = []
-    for row in csv.read_text(encoding="utf-8").strip().splitlines()[1:]:
-        body_id, _lat, target = row.split(",")[:3]
+    for row in table.read_text(encoding="utf-8").strip().splitlines()[1:]:
+        cols = next(csv.reader([row]))
+        body_id, target, kind = cols[0], cols[2], cols[4]
         for group in claimed_mcns.values():
             group.discard(body_id)
         claimed_mcns.setdefault(target, set()).add(body_id)
-        moved.append((body_id, target))
+        moved.append((body_id, target, kind, cols[3]))
     return moved
+
+
+def verify_best_match(run_dir, rows):
+    """Homologs evidence: the assigned FAFB type must be this neuron's top
+    bodyId-level match. The pooled ``type_level_results.csv`` is deliberately not
+    used -- it ranks type-pooled adjacency, and its top rows are small-member
+    types, so it neither answers nor contradicts a per-neuron question.
+    """
+    import pandas as pd
+
+    out = {}
+    for body_id, target in rows:
+        path = run_dir / "by_type" / body_id / "results" / "bodyid_results.csv"
+        if not path.is_file():
+            out[body_id] = {"error": f"no {path.name}", "ok": False}
+            continue
+        frame = pd.read_csv(path).sort_values("jaccard", ascending=False)
+        top = frame.iloc[0]
+        top10 = frame.head(10)["target_type"].value_counts().to_dict()
+        out[body_id] = {
+            "assigned": target, "best_match_type": str(top["target_type"]),
+            "best_match_jaccard": round(float(top["jaccard"]), 4),
+            "top10_type_counts": top10,
+            "ok": str(top["target_type"]) == target,
+        }
+    return out
 
 
 def score_assignment_from_evidence(run_dir, pairs_by_type):
@@ -127,29 +158,40 @@ def main() -> int:
             bucket.update(str(b) for b in (pool.get("target_body_ids") or []))
 
     moved = apply_curated_override(claimed["FAFB-to-MCNS"])
-    evidence = {}
+    evidence = {"pairing": {}, "best_match": {}}
     if moved:
-        by_type = {}
-        for body_id, target in moved:
-            by_type.setdefault(target, []).append(body_id)
-        run_dir = be.RAW / "profiling" / "profiling_MCNS_5thsLNv_LNd6_20260924_170711"
-        evidence = score_assignment_from_evidence(run_dir, by_type)
-        print(f"[03] curated override moved {len(moved)} male-CNS neuron(s): {moved}")
-        for metric, scores in evidence.items():
-            print(f"[03]   {metric}: {scores}")
-        unsupported = [m for m, s in evidence.items() if not s.get("curated_is_best")]
-        if unsupported:
-            raise SystemExit(
-                f"the curated assignment is not the best partition under "
-                f"{unsupported}; not applying it — check "
-                f"user_data/mcns_5thsLNv_LNd6_assignment.csv against the evidence")
+        print(f"[03] curated override moved {len(moved)} male-CNS neuron(s)")
+        pairing = [(b, t) for b, t, k, _r in moved if k == "pairing"]
+        best = [(b, t) for b, t, k, _r in moved if k == "best_match"]
+        if pairing:
+            by_type = {}
+            for body_id, target in pairing:
+                by_type.setdefault(target, []).append(body_id)
+            run = be.RAW / "profiling" / "profiling_MCNS_5thsLNv_LNd6_20260924_170711"
+            evidence["pairing"] = score_assignment_from_evidence(run, by_type)
+            for metric, scores in evidence["pairing"].items():
+                print(f"[03]   pairing {metric}: {scores}")
+            bad = [m for m, s in evidence["pairing"].items() if not s.get("curated_is_best")]
+            if bad:
+                raise SystemExit(f"pairing evidence does not support the assignment "
+                                 f"under {bad}; not applying it")
+        if best:
+            run = (be.RAW / "homologs" /
+                   "homologs_MCNS_to_FAFB_100133_105297_124307_94735_84060_42274_"
+                   "20260926_184810")
+            evidence["best_match"] = verify_best_match(run, best)
+            for body_id, res in evidence["best_match"].items():
+                print(f"[03]   best_match {body_id}: {res}")
+            if not all(r.get("ok") for r in evidence["best_match"].values()):
+                raise SystemExit("the homologs evidence does not make the assigned "
+                                 "type the top bodyId match; not applying it")
 
     manifest = {"query": QUERY, "mode": MODE, "source_dataset": SRC,
                 "fafb_population_expected": 242, "fafb_population_measured": fafb_total,
                 "assignment_override": {
-                    "file": "user_data/mcns_5thsLNv_LNd6_assignment.csv",
-                    "moved": [{"bodyId": b, "assigned_to": t} for b, t in moved],
-                    "evidence_run": "profiling_MCNS_5thsLNv_LNd6_20260924_170711",
+                    "file": f"user_data/{ASSIGNMENT_FILE}",
+                    "moved": [{"bodyId": b, "assigned_to": t, "evidence_kind": k,
+                               "evidence_run": r} for b, t, k, r in moved],
                     "partition_scores": evidence},
                 "directions": {}, "groups": {}}
 

@@ -1,5 +1,5 @@
 {
-  "stamp": "full2",
+  "stamp": "full3",
   "rows": [
     "5th-LNv",
     "APDN3",
@@ -67,7 +67,7 @@
       "aspect": 3.153
     }
   },
-  "note": "\u00a70 clock population: 242 FAFB neurons in 21 types; claimed targets 204 male-CNS / 198 BANC. Native coordinates, tab-default brain mesh, no VNC mesh, neuron alpha 0.5, tube mode. DROCAT d959c7f (dirty tree \u2014 not quotable), stamp full2.",
+  "note": "\u00a70 clock population: 242 FAFB neurons in 21 types; claimed targets 204 male-CNS / 198 BANC. Native coordinates, tab-default brain mesh, no VNC mesh, neuron alpha 0.5, tube mode. DROCAT 54e7ad9 (dirty tree \u2014 not quotable), stamp full3.",
   "slides": 3,
   "rows_per_slide": 8,
   "cell_slot_mm": [

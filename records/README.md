@@ -8,7 +8,7 @@ replaced — move to `archive/<date>_<what-supersedes-it>/records/` under AGENTS
 | Date | Folder | Question | Dataset | Status |
 | ---- | ------ | -------- | ------- | ------ |
 | 2026-09-26 | `2026-09-26_type-mapper-baseline/` | What does the type mapper say about the 242 FAFB clock neurons in BANC and male CNS? | `flywire_FAFB_v783` → `banc_v888`, `male-cns:v1.0` | Done, **not quotable** (DROCAT dirty) |
-| 2026-09-26 | `2026-09-26_clock-profile-plate-full2/` | What does each of the 21 clock types look like in each volume? | same | Deck built → `figures/`, **not quotable** |
+| 2026-09-26 | `2026-09-26_clock-profile-plate-full3/` | What does each of the 21 clock types look like in each volume, with every male-CNS double-claim resolved? | same | Deck built → `figures/`, **not quotable** |
 
 Deliverables are not filed here: they live in `figures/` (newest only) and
 `data/raw/` (exports, ignored except the force-added evidence).
@@ -22,5 +22,8 @@ Deliverables are not filed here: they live in `figures/` (newest only) and
 | `2026-09-26_clock-profile-groups/` | 03's group manifest summary; the manifest itself regenerates to `data/processed/`. |
 | `2026-09-26_clock-profile-plates-full2/` | 04's render timings; the renders and the plate record carry them. |
 
-Earlier superseded artifacts (the full1 plate and renders, four pilot stamps, the
-2026-09-10 mapping CSVs) are under `archive/2026-09-26_pre-full2/`.
+Under `archive/2026-09-26_pre-full3/records/`: the full2 plate record (replaced by
+full3's partitioned male-CNS column), 04's full3 run manifest, and 03's re-run
+group summary. Earlier superseded artifacts (the full1 plate and renders, four
+pilot stamps, the 2026-09-10 mapping CSVs and viewer HTMLs) are under
+`archive/2026-09-26_pre-full2/`.

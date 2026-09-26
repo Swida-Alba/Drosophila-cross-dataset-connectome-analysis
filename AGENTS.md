@@ -97,7 +97,9 @@ belongs to which — the two must never be cited as each other.
   may be force-added with `git add -f` — that exception exists because a force-
   added table is the only versioned copy of a run DROCAT has since moved past.
   Cited evidence folders that a curation decision rests on are force-added whole
-  (the profiling run behind `user_data/mcns_5thsLNv_LNd6_assignment.csv` is 7.2 MB).
+  (the profiling run and the find-homologs run behind
+  `user_data/mcns_double_claimed_assignments.csv` are 7.2 MB and 94 MB on disk,
+  with their results core — 300 KB of CSV and JSON — tracked).
 - Never commit a file over 100 MB: GitHub rejects the push, and the only way
   out is a history rewrite.
 
@@ -217,7 +219,7 @@ holds only `record.md`, its manifest and `provenance.json`.
   aspect-fitted; "same size" means same box within a column, not square.
 - *Preview canvas.* One shared preview canvas makes the slides overprint each
   other and the labels look garbled — that is a preview defect, not a deck one.
-  05 writes `figures/clock_profile_plate_s<slide>.png`, one canvas per slide, and
+  05 writes `figures/clock_profile_plate_<slide>.png`, one canvas per slide, and
   the deck is inspected through it because the geometry gates cannot see a layout
   that merely numbers correctly.
 

@@ -11,7 +11,7 @@ Inputs
     ``data/processed/clock_profile_groups.json`` (for the per-cell neuron counts).
 
 Outputs
-    ``figures/clock_profile_plate.pptx`` and ``figures/clock_profile_plate_s<n>.png``
+    ``figures/clock_profile_plate.pptx`` and ``figures/clock_profile_plate_<n>.png``
     (the deck's own geometry, drawn so the layout can be inspected without
     PowerPoint). ``figures/`` holds the newest only: a previous deck is moved to
     ``archive/<date>_superseded/`` rather than overwritten. The record folder keeps
@@ -322,8 +322,11 @@ def main() -> int:
             f"stamp {args.stamp}.")
     deck = be.FIGURES / "clock_profile_plate.pptx"
     deck.parent.mkdir(parents=True, exist_ok=True)
+    # The previews are named clock_profile_plate_<slide>.png by build_deck, so the
+    # glob has to match that or a re-run overwrites them in place instead of
+    # superseding them (a `_s*` pattern silently missed all three).
     moved = [be.archive_superseded(candidate) for candidate in
-             [deck, *be.FIGURES.glob("clock_profile_plate_s*.png")]]
+             [deck, *be.FIGURES.glob("clock_profile_plate_[0-9]*.png")]]
     moved = [m for m in moved if m]
     if moved:
         print(f"[05] superseded {len(moved)} previous deliverable(s) -> archive/")
