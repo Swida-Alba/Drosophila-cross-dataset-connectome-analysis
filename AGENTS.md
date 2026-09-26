@@ -183,6 +183,8 @@ overrides the parent checkout.
 | 05 | Minimal-crop the cells and build the A4 portrait plate — add `--single-page` for all 21 rows on one page | `python analysis/05_profile_plate_pptx.py --stamp <name> [--single-page] [--gap-mm 0.25]` | `figures/<producer>-clock_profile_plate.pptx` + `figures/<producer>-clock_profile_plate_<n>.png` (previous set → `archive/<date>_superseded/`), `records/<date>_<producer>-clock-profile-plate-<stamp>/{record.md,plate_manifest.json,provenance.json}`, cells → `data/processed/<producer>-plate_cells_<stamp>/` |
 | — | **TM VEV** (the other producer): validate §0's mapping at bodyId level over the whole opposite universe. Runs in DROCAT, strictly sequentially, ~6 h for 2 targets × 4 modes | `cd <DROCAT> && PY=<drocat python> scripts/maintenance/run_tmvev_matrix.sh --targets "male-cns:v1.0,banc_v888" --modes "restrictive,family,aggressive,pooling" --types circadian_clock --out local_data/tmvev-clock-matrix-<date>` | `<queue>/{manifest.tsv,queue.log,<label>.log,type-map-validation_FAFB_to_<X>_<stamp>/}` — read with `scripts/verify_tmvev_run_exports.py <queue>` |
 | 06 | Ingest finished TM VEV runs into this repo (results core only; scenes stay in DROCAT) | `python analysis/06_tmvev_ingest.py --queue local_data/<queue-dir> [--dry-run]` | `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<run>/{validation,expansion,gap_fill,mapping,pooling}/… + report.html + set_coverage.json + parameters.json + _scenes_not_here.txt`, previous run of the same cell → `archive/<date>_pre-<stamp>/data_raw/…`, `records/<date>_tmvev-ingest-<queue>/{ingest_manifest.json,provenance.json}` |
+| 07 | Overlay all 21 clock types into one panel per volume and add it as a new deck page, at the plate's scale | `python analysis/07_clock_population_panels.py --stamp <name> [--no-page] [--neuron-alpha 0.2]` | `data/raw/skeleton_profiles/<producer>-population-<stamp>/<COL>/{page HTML, profile, <COL>.png}`, a new LAST page on `figures/<producer>-clock_profile_plate.pptx` + its `_<n>.png` preview, `records/<date>_<producer>-clock-population-<stamp>/` |
+
 
 
 **One-page mode (`--single-page`).** Height binds, so the cell width is solved
@@ -220,11 +222,24 @@ each run's own `input_fingerprint.git_rev`/`git_dirty` because **a queue runs ag
 DROCAT's live worktree, so its cells are not necessarily one tree** — read provenance
 per run, never "HEAD certified" for a matrix.
 
+**How 07 gets a whole population into one profile at the plate's scale:** give all 21
+type layers ONE `custom_layer_name` and call `export_individuals_from_html(
+granularity='legend')` — at that granularity the profile key is the trace label, so the
+layers collapse into a single profile while each neuron keeps its own colour, and the
+exporter/viewport/camera/mesh are exactly 04's, so the plate's crop box reproduces its
+framing (measured: drawn extent within 0–2 px of a plate cell). Two alternatives fail:
+`export_views=['front']` is pinned to a 1200×900 viewport and came out a **non-uniform**
+rescale of the plate (x 0.534 against y 0.412), and `export_png_webdriver()` waits for an
+element of class `plotly` while DROCAT's pages carry `plotly-graph-div`, so it times out
+on every page the toolkit writes. `07` also proves the append was additive: page 1's 63
+pictures still hash-match their cells.
+
 **Row order is curated data, not a code constant:** `user_data/clock_plate_row_order.csv`
 lists the 21 types in plate order (anatomical grouping — lateral LNv first, the DN1p
 series together, the CPDN3 blocks last). `05` refuses it if it names a type outside
-the §0 population or
-omits a plated type, so a typo cannot silently drop a row. Colours are unaffected:
+the §0 population or omits a plated type, so a typo cannot silently drop a row.
+Colours are unaffected:
+
 they are keyed to the type, not the row position, so a reordered plate keeps the
 same colour per type as every other artifact. Re-ordering needs only `05` — the
 63 renders in `data/raw/skeleton_profiles/<producer>-<stamp>/` are untouched. The
