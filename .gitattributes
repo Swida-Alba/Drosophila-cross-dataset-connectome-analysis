@@ -12,3 +12,9 @@
 *.parquet binary
 *.h5 binary
 *.nii binary
+
+# Exports are immutable evidence: store their exact bytes so a checkout
+# reproduces what DROCAT wrote. The 2026-09-10 mapping tables are CRLF, and a
+# `text=auto` normalization silently changes every line of them.
+data/raw/** -text
+data/processed/** -text
