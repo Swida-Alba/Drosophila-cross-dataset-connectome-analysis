@@ -5,6 +5,31 @@ toolkit. These rules carry over unchanged in intent from the `clock-connectome`
 skeleton (commit `5b4288a`), adapted for living inside the DROCAT checkout as a
 separate repository. Follow them in every session working here.
 
+## 0. The source population (article axiom)
+
+- **Clock neurons = every FAFB neuron whose `cell_type` is `circadian_clock`** in
+  `flywire_FAFB_v783`: **242 neurons across 21 distinct `type` values**, matching
+  the clock inventory of Zandawala et al. 2024 (*Nat Commun*),
+  `background_research/papers/clock/2024-NatCommun-Zandawala_Synaptic_connectome_of_the_Drosophila_circadian_clock.pdf`.
+  Every article figure starts from this set; do not substitute a hand-picked
+  subset or a different dataset's clock label without saying so in the record.
+- The 21 types: `5th-LNv, APDN3, DN1a, DN1pA–E, DN2, LNd_CRY+, LNd_CRY+_ITP+,
+  LNd_CRY-, LPN, l-CPDN3, l-LNv, s-CPDN3A–E, s-LNv`.
+- Re-derive the axiom rather than trusting this file — it is a two-line read of a
+  pull-built index that can be rebuilt:
+
+  ```python
+  d = pd.read_parquet('neuron_indexes/flywire_FAFB_v783/neuron_index.parquet')
+  c = d[d.cell_type == 'circadian_clock']          # 242 rows, 21 c['type'].nunique()
+  ```
+
+- Read bodyIds as **strings** (`dtype=str`, `dtype=object`). The mapper's own
+  index already stores them as `object`; a float widen silently rounds 18-digit
+  FAFB ids (§7).
+- When querying the mapper for this population use match mode **`exact`**, never
+  `contains`: BANC carries a differently-spelled `circadian_neuron` label that
+  `contains` also matches, which changes the row set.
+
 ## 1. Data & analysis tool: DROCAT (mandatory)
 
 - All connectome data grabbing and analysis goes through the local DROCAT

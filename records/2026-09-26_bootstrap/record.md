@@ -43,10 +43,13 @@ their old directory name.
   exposes `RAW/PROCESSED/USER_DATA/RECORDS/output_root()`, and records
   `provenance.json` per run — sha, branch, **dirty flag**, interpreter.
 
-## Inherited data: `data/raw/type_mapping/`
+## Inherited data: `data/raw/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/`
 
 Six files came out of `clock-connectome/user_data/type_mapping/`, all from one
-DROCAT Inter-Dataset / type-mapping session.
+DROCAT Inter-Dataset / type-mapping session. They now sit beside the 2026-09-26
+re-run in the per-direction folders, so the two snapshots are comparable in
+place (their hashes are unchanged; `record.md` in
+`2026-09-26_type-mapping-clock-baseline/` holds the pair-level diff).
 
 - **Produced by:** the DROCAT UI's type-mapping export, stamped
   `20260910_135121` (2026-09-10 13:51:21). The latest DROCAT commit before that

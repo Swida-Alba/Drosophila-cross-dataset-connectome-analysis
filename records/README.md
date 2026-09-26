@@ -5,3 +5,4 @@ Chronological index of analysis runs. Newest at the bottom.
 | Date | Folder | Question | Dataset | Status |
 | ---- | ------ | -------- | ------- | ------ |
 | 2026-09-26 | `2026-09-26_bootstrap/` | Set up the article repo from the retired `clock-connectome` skeleton | — | Done |
+| 2026-09-26 | `2026-09-26_type-mapping-clock-baseline/` | What does the type mapper say about the 242 FAFB clock neurons in BANC and male CNS? | `flywire_FAFB_v783` → `banc_v888`, `male-cns:v1.0` | Done, **not quotable** (DROCAT dirty) |
