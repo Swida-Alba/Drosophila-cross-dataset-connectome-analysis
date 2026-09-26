@@ -210,7 +210,12 @@ blocks last). `05` refuses it if it names a type outside the §0 population or
 omits a plated type, so a typo cannot silently drop a row. Colours are unaffected:
 they are keyed to the type, not the row position, so a reordered plate keeps the
 same colour per type as every other artifact. Re-ordering needs only `05` — the
-63 renders in `data/raw/skeleton_profiles/<producer>-<stamp>/` are untouched.
+63 renders in `data/raw/skeleton_profiles/<producer>-<stamp>/` are untouched. The
+one failure a reorder can cause is a label over another type's cells, and geometry
+cannot detect it: SHA-1 each embedded picture against
+`data/processed/<producer>-plate_cells_<stamp>/px_<COL>_<TYPE>.png` (the deck embeds
+the *resampled crop*, not the render) and confirm every band holds the three cells of
+its own labelled type in `05.COLUMNS` order.
 
 **Plate spec the article settled on (04/05 defaults):** tube mode; viewport
 1600×900 at scale 2; `brain_mesh='native'` (the tab's own default,
