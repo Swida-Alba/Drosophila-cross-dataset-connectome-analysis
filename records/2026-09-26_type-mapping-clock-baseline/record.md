@@ -36,12 +36,17 @@ be quoted as "mapped types". The `source_neurons` / `target_neurons` columns are
 per-row and over-count across rows (their sums are 887/230 and 795/235); the
 unique-bodyId counts above are the honest figures.
 
-## Against the 2026-09-10 snapshot (pair-level diff, BANC)
+## Against the 2026-09-10 snapshot
 
-Same 44 pairs, no pair added or dropped. `selected_bridge`,
+**`FAFB→MCNS` is byte-identical**: `sha256 = cbab9a14…dbbf18` for both the
+2026-09-10 and the 2026-09-26 table, so 16 days of mapper drift — including the
+`flow_is_claimed` adoption change — moved the male-CNS mapping not at all. That
+makes the BANC movement below a targeted difference rather than general churn.
+
+Same 44 pairs on BANC, no pair added or dropped. `selected_bridge`,
 `selected_bridge_rank`, `relationship`, `source_neurons` and `target_neurons`
 are **identical on all 44 rows**. Exactly three rows changed, all one source
-type:
+type (which is why the two BANC hashes differ while every other field matches):
 
 | Pair | 2026-09-10 | 2026-09-26 |
 | --- | --- | --- |
@@ -53,9 +58,11 @@ So DROCAT now **asserts** the APDN3 split that in September it only offered as
 evidence — the pool that reaches `LMTe01`/`LTe71`. Cause is not established by
 this run; the candidates are the 12 mapper commits since 2026-09-10, among them
 the `flow_is_claimed` same-name-first adoption change (DROCAT's own docs pin the
-circadian claim set at 204 bodyIds after it, against 198/205 before). The MCNS
-direction moved nowhere at all (11 mapped / 32 evidence_only in both snapshots),
-which is what makes the BANC-only flip worth flagging rather than dismissing.
+circadian claim set at 204 bodyIds after it, against 198/205 before). What is
+established is the shape of the change: **three APDN3 rows and nothing else**, on
+a run whose male-CNS counterpart did not move by a single byte — so if the article
+quotes the APDN3 pool as an asserted mapping, it must cite this 2026-09-26 run,
+not any artifact made before 2026-09-10.
 
 ## Provenance caveat — this baseline is not quotable yet
 
