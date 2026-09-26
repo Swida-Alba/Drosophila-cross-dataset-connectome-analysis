@@ -82,6 +82,23 @@ rule was violated by my glob, not by the policy.
 `archive/2026-09-26_pre-full3/records/` per §3, along with 04's full3 run manifest
 (process record). `figures/` holds only this revision's deck and previews.
 
+## Single-page compaction (same renders, one page)
+
+Re-composed with `05 --single-page`: all 21 rows on one A4 portrait slide. Height
+binds, so the cell width is solved from the page — **21.98 mm cells, 12.81 mm
+rows, 0.25 mm pitch** (about 1 px between consecutive male-CNS images, the floor
+asked for), with FAFB (10.94 mm) and BANC (6.97 mm) centred inside the same row so
+each column keeps its own aspect. Measured from the saved deck: 1 slide, 63
+pictures, 21 rows, grid spanning 88.8-155.2 mm with the label column centred, last
+row ending at 287 mm of 297.
+
+Two defects this surfaced, both fixed and verified. `fit()` returned `int()` of a
+millimetre value, cutting every cell by up to 1 mm (male-CNS 12.00 instead of
+12.81 mm) and inflating the pitch to 1.06 mm; and `archive_superseded()` used a
+date-only path, so a second re-run overwrote the deck the first had archived -
+those intermediate decks survive only in git history (`469c8e8` and later), which
+is why the rule matters. Supersede paths now carry a time component.
+
 ## Caveats
 
 `provenance.json` reads `drocat_sha: 54e7ad9` with **`drocat_dirty: true`** (the

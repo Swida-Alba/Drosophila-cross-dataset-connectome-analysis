@@ -41,3 +41,6 @@ outputs/
 *.npy
 *.npz
 *.log
+
+# Office lock/owner files (the deck is often open while figures regenerate)
+~$*

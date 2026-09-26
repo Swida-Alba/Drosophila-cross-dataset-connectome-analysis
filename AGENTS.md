@@ -180,7 +180,17 @@ overrides the parent checkout.
 | 02 | Recompute the **claim set** (adopted flows only) vs the pool union | `python analysis/02_clock_claim_set_bodyids.py` | process record → `archive/2026-09-26_records-trim/records/2026-09-26_clock-claim-set-vs-pool-union/` |
 | 03 | Per-type membership for plates and figures, applying the curated male-CNS assignment and scoring it against the cited evidence | `python analysis/03_clock_profile_groups.py` | `data/processed/clock_profile_groups.json`; process record archived with 02's |
 | 04 | Render profiles through visualization → skeleton's backend | `python analysis/04_export_clock_profiles.py --skeleton-mode tube --stamp <name>` | `data/raw/skeleton_profiles/<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png` (63 cells, ignored); its run manifest is archived |
-| 05 | Minimal-crop the cells and build the A4 portrait plate | `python analysis/05_profile_plate_pptx.py --stamp <name>` | `figures/clock_profile_plate.pptx` + `figures/clock_profile_plate_s<n>.png` (previous set → `archive/<date>_superseded/`), `records/<date>_clock-profile-plate-<stamp>/{record.md,plate_manifest.json,provenance.json}`, cells → `data/processed/plate_cells_<stamp>/` |
+| 05 | Minimal-crop the cells and build the A4 portrait plate — add `--single-page` for all 21 rows on one page | `python analysis/05_profile_plate_pptx.py --stamp <name> [--single-page] [--gap-mm 0.25]` | `figures/clock_profile_plate.pptx` + `figures/clock_profile_plate_s<n>.png` (previous set → `archive/<date>_superseded/`), `records/<date>_clock-profile-plate-<stamp>/{record.md,plate_manifest.json,provenance.json}`, cells → `data/processed/plate_cells_<stamp>/` |
+
+**One-page mode (`--single-page`).** Height binds, so the cell width is solved
+from the page rather than the column budget: 21 rows at the male-CNS aspect
+(1.716, the shortest and therefore the tallest fitted cell) give **21.98 mm cells,
+12.81 mm rows, 0.25 mm pitch** — about 1 px between consecutive male-CNS images,
+which is the floor the article asked for. FAFB (10.94 mm) and BANC (6.97 mm) centre
+inside the same row, so each column keeps its own aspect and nothing is stretched;
+the block (label + 3 columns = 104 mm) is centred on the page. `--gap-mm` and
+`--top-band-mm` override the defaults, and the build fails loudly if the rows
+cannot fit rather than spilling onto a second slide.
 
 **Plate spec the article settled on (04/05 defaults):** tube mode; viewport
 1600×900 at scale 2; `brain_mesh='native'` (the tab's own default,
@@ -217,6 +227,12 @@ holds only `record.md`, its manifest and `provenance.json`.
   more than half the row on vertical white space, because a brain outline is
   ~1.7–3.2:1. Cells share one minimal crop box per column and are then
   aspect-fitted; "same size" means same box within a column, not square.
+- *Millimetre truncation.* `fit()` returned `int()` of a millimetre value, which
+  silently cut every cell by up to 1 mm (male-CNS 12.00 instead of 12.81) and
+  widened the row pitch. Lengths stay floats until python-pptx converts them.
+- *Archive clobbering.* `archive_superseded()` wrote to a date-only path, so a
+  second re-run overwrote the first superseded deck. The path now carries a time
+  component, and two successive supersedes coexist (verified).
 - *Preview canvas.* One shared preview canvas makes the slides overprint each
   other and the labels look garbled — that is a preview defect, not a deck one.
   05 writes `figures/clock_profile_plate_<slide>.png`, one canvas per slide, and

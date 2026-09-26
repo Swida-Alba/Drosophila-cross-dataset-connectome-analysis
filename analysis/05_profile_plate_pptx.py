@@ -119,31 +119,45 @@ def crop_column(by_type, work_dir, tag):
 
 
 def fit(width, height, slot_w, slot_h):
-    """Aspect-fit a cell into its slot; never stretch, never pad to square."""
+    """Aspect-fit a cell into its slot; never stretch, never pad to square.
+
+    Returns millimetres as floats: int() here truncated each cell by up to 1mm,
+    which cost the tallest column ~8% of its height and widened the row pitch.
+    """
     scale = min(slot_w / width, slot_h / height)
-    return max(1, int(width * scale)), max(1, int(height * scale))
+    return width * scale, height * scale
 
 
-def layout(aspects, max_rows):
-    """Slot geometry driven by the cells' own aspects, not a fixed row count.
+def layout(aspects, rows_per_slide, gap_mm, single_page, top_band_mm):
+    """Slot geometry driven by the cells' own aspects and the page budget.
 
     All three columns are whole-brain views, so equal *width* is what makes them
-    comparable; the row height then follows the tallest fitted column, and the
-    rows-per-slide count falls out of the page. Hardcoding 7 rows leaves ~10mm of
-    dead space per row once the crop is minimal.
+    comparable; the row height then follows the tallest fitted column, i.e. the
+    smallest aspect (male-CNS at ~1.72, so it sets the pitch and the other two
+    centre inside it). Normally the width binds and the rows-per-slide count falls
+    out of the page. In single-page mode the *height* binds instead: 21 rows must
+    fit, so the cell width is solved from the remaining height and shrinks.
     """
-    usable_w = PAGE_W_MM - 2 * MARGIN_X_MM - LABEL_MM_GLOBAL - GAP_MM * (len(COLUMNS) - 1)
+    usable_w = PAGE_W_MM - 2 * MARGIN_X_MM - LABEL_MM_GLOBAL - gap_mm * (len(COLUMNS) - 1)
+    usable_h = PAGE_H_MM - top_band_mm - BOTTOM_MM
+    min_aspect = min(aspects[c] for c in COLUMNS)
     cell_w = usable_w / len(COLUMNS)
+    if single_page:
+        n = rows_per_slide
+        cell_w = min(cell_w, (usable_h - gap_mm * (n - 1)) * min_aspect / n)
     row_h = max(cell_w / aspects[c] for c in COLUMNS)
-    rows = int((PAGE_H_MM - TOP_BAND_MM - BOTTOM_MM + ROW_GAP_MM) // (row_h + ROW_GAP_MM))
-    return cell_w, row_h, max(1, min(rows, max_rows))
+    if not single_page:
+        rows_per_slide = max(1, min(int((usable_h + gap_mm) // (row_h + gap_mm)),
+                                    rows_per_slide))
+    return cell_w, row_h, rows_per_slide
 
 
 LABEL_MM_GLOBAL = 34.0
 
 
-def build_deck(rows, cells, counts, out_pptx, *, title, note,
-               cell_w, row_h, rows_per_slide, preview_path, px_per_mm=8):
+def build_deck(rows, cells, counts, out_pptx, *, title, note, cell_w, row_h,
+               rows_per_slide, gap_mm, top_band_mm, label_pt, preview_path,
+               px_per_mm=8):
     from pptx import Presentation
     from pptx.util import Mm, Pt
     from pptx.enum.text import PP_ALIGN
@@ -152,6 +166,10 @@ def build_deck(rows, cells, counts, out_pptx, *, title, note,
     prs.slide_width = Mm(PAGE_W_MM)
     prs.slide_height = Mm(PAGE_H_MM)
     blank = prs.slide_layouts[6]
+    # Height binds in single-page mode, so the grid is far narrower than the page
+    # and would otherwise sit hard against the left margin with a dead right half.
+    block_w = LABEL_MM_GLOBAL + cell_w * len(COLUMNS) + gap_mm * (len(COLUMNS) - 1)
+    margin_x = max(8.0, (PAGE_W_MM - block_w) / 2)
 
     # One canvas per slide: a single shared canvas makes the slides overprint
     # each other, which reads as garbled labels in the preview but is not a
@@ -161,8 +179,8 @@ def build_deck(rows, cells, counts, out_pptx, *, title, note,
     for start in range(0, len(rows), rows_per_slide):
         chunk = rows[start:start + rows_per_slide]
         slide = prs.slides.add_slide(blank)
-        head = slide.shapes.add_textbox(Mm(MARGIN_X_MM), Mm(6),
-                                        Mm(PAGE_W_MM - 2 * MARGIN_X_MM), Mm(14)).text_frame
+        head = slide.shapes.add_textbox(Mm(margin_x), Mm(3),
+                                        Mm(block_w), Mm(top_band_mm - 5)).text_frame
         head.text = title if start == 0 else f"{title} (cont.)"
         para = head.add_paragraph()
         para.text = note
@@ -176,20 +194,20 @@ def build_deck(rows, cells, counts, out_pptx, *, title, note,
         pdraw = ImageDraw.Draw(preview)
 
         for row_index, type_name in enumerate(chunk):
-            slot_top = TOP_BAND_MM + row_index * (row_h + ROW_GAP_MM)
-            label = slide.shapes.add_textbox(Mm(MARGIN_X_MM),
+            slot_top = top_band_mm + row_index * (row_h + gap_mm)
+            label = slide.shapes.add_textbox(Mm(margin_x),
                                              Mm(slot_top + row_h / 2 - 4),
                                              Mm(LABEL_MM_GLOBAL), Mm(8)).text_frame
             pdraw.text(((MARGIN_X_MM + 1) * px_per_mm, (slot_top + row_h / 2 - 3) * px_per_mm),
                        type_name, fill=(20, 20, 120))
             label.text = type_name
-            label.paragraphs[0].font.size = Pt(11)
+            label.paragraphs[0].font.size = Pt(label_pt)
             label.paragraphs[0].font.bold = True
             sub = label.add_paragraph()
             sub.text = " / ".join(f"{counts[c].get(type_name, 0)} {c}" for c in COLUMNS)
-            sub.font.size = Pt(7)
+            sub.font.size = Pt(max(5.0, label_pt - 4))
 
-            x = MARGIN_X_MM + LABEL_MM_GLOBAL
+            x = margin_x + LABEL_MM_GLOBAL
             for column in COLUMNS:
                 path = cells[column].get(type_name)
                 if path and Path(path).is_file():
@@ -202,17 +220,17 @@ def build_deck(rows, cells, counts, out_pptx, *, title, note,
                     preview.paste(Image.open(path).resize(
                         (int(w * px_per_mm), int(h * px_per_mm))),
                         (int(left * px_per_mm), int(top * px_per_mm)))
-                x += cell_w + GAP_MM
+                x += cell_w + gap_mm
 
-        header_x = MARGIN_X_MM + LABEL_MM_GLOBAL
+        header_x = margin_x + LABEL_MM_GLOBAL
         for column in COLUMNS:
-            box = slide.shapes.add_textbox(Mm(header_x), Mm(TOP_BAND_MM - 6),
-                                           Mm(cell_w), Mm(5)).text_frame
+            box = slide.shapes.add_textbox(Mm(header_x), Mm(top_band_mm - 5),
+                                           Mm(cell_w), Mm(4)).text_frame
             box.text = COLUMN_LABEL[column]
-            box.paragraphs[0].font.size = Pt(9)
+            box.paragraphs[0].font.size = Pt(max(6.0, label_pt - 2))
             box.paragraphs[0].alignment = PP_ALIGN.CENTER
-            header_x += cell_w + GAP_MM
-        pdraw.text((MARGIN_X_MM * px_per_mm, 4 * px_per_mm),
+            header_x += cell_w + gap_mm
+        pdraw.text((margin_x * px_per_mm, 4 * px_per_mm),
                    (title if start == 0 else f"{title} (cont.)"), fill="black")
 
     out_pptx.parent.mkdir(parents=True, exist_ok=True)
@@ -257,6 +275,15 @@ def main() -> int:
                         help="resample each cropped cell to this width")
     parser.add_argument("--label-mm", type=float, default=LABEL_MM_GLOBAL)
     parser.add_argument("--max-rows-per-slide", type=int, default=12)
+    parser.add_argument("--single-page", action="store_true",
+                        help="fit every row on one A4 page: the cell width is then "
+                             "solved from the height budget instead of the width")
+    parser.add_argument("--gap-mm", type=float, default=None,
+                        help="vertical pitch between rows; with --single-page the "
+                             "tallest column nearly touches the next, so ~0.25mm "
+                             "(about 1px) is the floor")
+    parser.add_argument("--top-band-mm", type=float, default=None,
+                        help="header depth; defaults to 26mm, or 13mm with --single-page")
     parser.add_argument("--allow-clipped", action="store_true")
     args = parser.parse_args()
     LABEL_MM_GLOBAL = args.label_mm
@@ -331,13 +358,22 @@ def main() -> int:
     if moved:
         print(f"[05] superseded {len(moved)} previous deliverable(s) -> archive/")
     aspects = {c: report[c]["aspect"] for c in COLUMNS}
-    cell_w, row_h, rows_per_slide = layout(aspects, args.max_rows_per_slide)
-    print(f"[05] aspects {aspects} -> slot {cell_w:.1f}x{row_h:.1f}mm, "
-          f"{rows_per_slide} rows/slide")
+    gap_mm = args.gap_mm if args.gap_mm is not None else (0.25 if args.single_page else 3.0)
+    top_band = args.top_band_mm or (13.0 if args.single_page else TOP_BAND_MM)
+    rows_per_slide = len(rows) if args.single_page else args.max_rows_per_slide
+    cell_w, row_h, rows_per_slide = layout(aspects, rows_per_slide, gap_mm,
+                                           args.single_page, top_band)
+    if args.single_page and rows_per_slide < len(rows):
+        raise SystemExit(f"[05] --single-page cannot fit {len(rows)} rows: "
+                         f"{rows_per_slide} fit at {row_h:.1f}mm")
+    print(f"[05] aspects {aspects} -> cell {cell_w:.2f}mm wide, row {row_h:.2f}mm, "
+          f"gap {gap_mm}mm, {rows_per_slide} rows/slide, top band {top_band}mm")
     slides, cell_w, row_h, previews_written = build_deck(
         rows, cells, counts, deck,
         title="Circadian clock types across three connectomes", note=note,
         cell_w=cell_w, row_h=row_h, rows_per_slide=rows_per_slide,
+        gap_mm=gap_mm, top_band_mm=top_band,
+        label_pt=9.0 if args.single_page else 11.0,
         preview_path=str(be.FIGURES / "clock_profile_plate.png"))
     overflow = check_geometry(deck)
     be.write_provenance(record)

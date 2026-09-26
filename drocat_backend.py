@@ -102,8 +102,11 @@ def archive_superseded(path: Path) -> Path | None:
     path = Path(path)
     if not path.is_file():
         return None
-    target_dir = ARCHIVE / f"{datetime.now():%Y-%m-%d}_superseded" / path.parent.relative_to(
-        PROJECT)
+    # The time component keeps successive supersedes apart: without it a second
+    # re-run moves its deck onto the same archive path and destroys the first.
+    target_dir = (ARCHIVE / f"{datetime.now():%Y-%m-%d}_superseded"
+                  / datetime.now().strftime("%H%M%S")
+                  / path.parent.relative_to(PROJECT))
     target_dir.mkdir(parents=True, exist_ok=True)
     target = target_dir / path.name
     path.replace(target)

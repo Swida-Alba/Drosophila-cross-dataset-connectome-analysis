@@ -68,11 +68,11 @@
     }
   },
   "note": "\u00a70 clock population: 242 FAFB neurons in 21 types; claimed targets 204 male-CNS / 198 BANC. Native coordinates, tab-default brain mesh, no VNC mesh, neuron alpha 0.5, tube mode. DROCAT 54e7ad9 (dirty tree \u2014 not quotable), stamp full3.",
-  "slides": 3,
-  "rows_per_slide": 8,
+  "slides": 1,
+  "rows_per_slide": 21,
   "cell_slot_mm": [
-    49.3,
-    28.7
+    22.0,
+    12.8
   ],
   "page_mm": [
     210.0,
@@ -80,8 +80,6 @@
   ],
   "shapes_overflowing_page": [],
   "previews": [
-    "clock_profile_plate_1.png",
-    "clock_profile_plate_2.png",
-    "clock_profile_plate_3.png"
+    "clock_profile_plate_1.png"
   ]
 }
