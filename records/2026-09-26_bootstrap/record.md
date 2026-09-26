@@ -27,10 +27,14 @@ their old directory name.
   deliberately mis-formatted probe — and 436 after, with the two
   `_clock_production` paths the only difference and no new paths appearing.
   Black is not installed in either interpreter (`drocat-4.5.0` has none, and
-  `black==22.0.0` as pinned in `pyproject.toml` does not exist on PyPI; 22.12.0
-  was used from a throwaway venv, since 22.3.0 rejects the repo's `py311`
-  target). The `pyproject.toml` edit is uncommitted, riding along with the
-  DROCAT work already in the tree.
+  `black==22.0.0` as pinned in `pyproject.toml` does not exist on PyPI — the 22.x
+  line starts at 22.1.0; 22.12.0 was used from a throwaway venv, since 22.3.0
+  rejects the repo's `py311` target). **Committed as DROCAT `d7da979`**, which
+  also moved the dev pin to 22.12.0 and updated the two commented restatements in
+  `requirements*.txt`. Until then these hunks were swept once by a concurrent
+  session's `git stash` (13:41:53) and restored by its pop — uncommitted work in
+  a shared tree has no durability, which is why the exclusion is now in history
+  rather than left in the working copy.
 - Rules inherited from the `clock-connectome` skeleton (AGENTS.md §1–§6, kept in
   intent); its two commits are reachable here as branch `archive/clock-connectome`
   (`2590ada`, `5b4288a`). The skeleton folder itself was removed from the
