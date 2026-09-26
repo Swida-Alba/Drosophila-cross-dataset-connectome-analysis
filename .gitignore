@@ -1,6 +1,27 @@
-# Raw inputs and caches live in the DROCAT checkout and are read by path
-# (drocat_backend.py). A single file over 100 MB makes a push rejectable, and a
-# history rewrite is the only way back out.
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# Connectome exports are large and stay out of git (AGENTS.md §3). The §3
+# force-add exception is how a small table a result depends on gets tracked:
+#   git add -f data/raw/<file>
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# DROCAT runtime caches, in case any get copied here
+cache/
+outputs/
+
+# Belt-and-braces for the 100 MB rule in AGENTS.md §3: these formats are read
+# from the DROCAT checkout by path (drocat_backend.py), never committed here.
 *.parquet
 *.feather
 *.h5
@@ -14,13 +35,4 @@
 *.pkl
 *.npy
 *.npz
-
-# Regenerable scratch. Evidence CSVs under analysis/out/ are tracked on purpose:
-# they are what the manuscript cites.
-scratch/
-
-__pycache__/
-*.py[cod]
-.DS_Store
-.ipynb_checkpoints/
 *.log

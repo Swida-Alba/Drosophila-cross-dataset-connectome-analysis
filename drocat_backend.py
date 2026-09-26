@@ -10,6 +10,7 @@ import json
 import os
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 
@@ -30,6 +31,20 @@ DATASETS = DROCAT / "datasets"
 CACHE = DROCAT / "cache"
 NEURON_INDEXES = DROCAT / "neuron_indexes"
 DOCS = DROCAT / "docs"
+
+PROJECT = Path(__file__).resolve().parent
+ANALYSIS = PROJECT / "analysis"
+RAW = PROJECT / "data" / "raw"
+PROCESSED = PROJECT / "data" / "processed"
+USER_DATA = PROJECT / "user_data"
+RECORDS = PROJECT / "records"
+
+
+def new_record(topic: str) -> Path:
+    """Create this run's records/<YYYY-MM-DD_topic>/ folder (AGENTS.md §5)."""
+    folder = RECORDS / f"{datetime.now():%Y-%m-%d}_{topic}"
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
 
 
 def output_root() -> Path:
