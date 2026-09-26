@@ -1,11 +1,26 @@
 # Analysis Run Index
 
-Chronological index of analysis runs. Newest at the bottom.
+Runs whose **deliverable is current** live here, newest at the bottom. Process
+runs — a measurement that fed a later one, a setup record, a re-render that was
+replaced — move to `archive/<date>_<what-supersedes-it>/records/` under AGENTS.md
+§3, so this folder never holds a stale result.
 
 | Date | Folder | Question | Dataset | Status |
 | ---- | ------ | -------- | ------- | ------ |
-| 2026-09-26 | `2026-09-26_bootstrap/` | Set up the article repo from the retired `clock-connectome` skeleton | — | Done |
-| 2026-09-26 | `2026-09-26_type-mapping-clock-baseline/` | What does the type mapper say about the 242 FAFB clock neurons in BANC and male CNS? | `flywire_FAFB_v783` → `banc_v888`, `male-cns:v1.0` | Done, **not quotable** (DROCAT dirty) |
-| 2026-09-26 | `2026-09-26_clock-claim-set-vs-pool-union/` | How many bodyIds does the decision actually claim, vs how many its pools mention? | same | Done — **claim set 198 BANC / 204 MCNS** |
-| 2026-09-26 | `2026-09-26_clock-profile-plate-full1/` | — superseded by full2 | — | **Archived** (`archive/2026-09-26_pre-full2/`) |
-| 2026-09-26 | `2026-09-26_clock-profile-plate-full2/` | Plate with alpha 0.5, tab-default brain mesh, curated male-CNS assignment, minimal crop | same | Deck built, **not quotable** (DROCAT dirty) |
+| 2026-09-26 | `2026-09-26_type-mapper-baseline/` | What does the type mapper say about the 242 FAFB clock neurons in BANC and male CNS? | `flywire_FAFB_v783` → `banc_v888`, `male-cns:v1.0` | Done, **not quotable** (DROCAT dirty) |
+| 2026-09-26 | `2026-09-26_clock-profile-plate-full2/` | What does each of the 21 clock types look like in each volume? | same | Deck built → `figures/`, **not quotable** |
+
+Deliverables are not filed here: they live in `figures/` (newest only) and
+`data/raw/` (exports, ignored except the force-added evidence).
+
+## Archived process records
+
+| Folder (under `archive/2026-09-26_records-trim/records/`) | Why it moved |
+| --- | --- |
+| `2026-09-26_bootstrap/` | Repo setup history; no data product. |
+| `2026-09-26_clock-claim-set-vs-pool-union/` | The 198/204 claim-set correction; its rule is now AGENTS.md §9 and the live records cite the archive path. |
+| `2026-09-26_clock-profile-groups/` | 03's group manifest summary; the manifest itself regenerates to `data/processed/`. |
+| `2026-09-26_clock-profile-plates-full2/` | 04's render timings; the renders and the plate record carry them. |
+
+Earlier superseded artifacts (the full1 plate and renders, four pilot stamps, the
+2026-09-10 mapping CSVs) are under `archive/2026-09-26_pre-full2/`.

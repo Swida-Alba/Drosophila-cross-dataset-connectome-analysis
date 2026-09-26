@@ -57,10 +57,25 @@ _clock_production/
 ├── analysis/        # analysis scripts (Python, driving DROCAT)
 ├── data/
 │   ├── raw/         # immutable exports from DROCAT — never edit by hand
+│   │   └── type_mapping/<direction>/{type_mapper_results, TM VEV}/
 │   └── processed/   # derived files — regenerable by scripts in analysis/
+├── figures/         # the current deliverables (deck + per-slide previews)
 ├── user_data/       # manually prepared data (curated by hand, not from DROCAT)
-└── records/         # one dated folder per analysis run
+├── records/         # one dated folder per *deliverable* run
+└── archive/         # everything superseded, mirrored by path
 ```
+
+`figures/` holds the newest deliverable under its plain name; `05` moves a
+previous deck and its previews to `archive/<date>_superseded/` rather than
+overwriting them. `records/` holds a folder per run **whose product is current** —
+process runs and replaced renders go to `archive/` with their record (see §3, §5).
+
+`data/raw/type_mapping/` separates its two producers on purpose:
+`type_mapper_results/` is the cross-dataset type mapper (`analysis/01`, type-level
+pairs with bodyId pools), and `TM VEV/` is reserved for
+`scripts/RunMappingValidation.py` (bodyId-level validation of that mapping). Each
+folder carries a README stating which producer writes it and which filename shape
+belongs to which — the two must never be cited as each other.
 
 ## 3. Data rules
 
@@ -116,10 +131,20 @@ _clock_production/
 
 ## 5. Records rules
 
-- Every analysis run gets a folder `records/YYYY-MM-DD_short-topic/` containing
+- Every analysis run is documented in a `YYYY-MM-DD_short-topic/` folder holding
   `record.md` (date, question, script(s) run, dataset + version, key parameters,
-  main results, decisions, next steps), `provenance.json`, plus the figures and
-  small summary tables from that run.
+  main results, decisions, next steps) and `provenance.json`.
+- **Where that folder lands depends on what the run produced.** A run whose
+  product is current goes in `records/`. A run that was scaffolding for a later
+  one — a measurement that only corrected a number, a manifest another script
+  regenerates, a render that was replaced — goes to
+  `archive/<date>_<what-supersedes-it>/records/`, listed under "archived process
+  records" in `records/README.md` with the reason. `records/` never holds a result
+  a newer one has replaced.
+- Deliverables are not records: the deck and its previews go to `figures/` (newest
+  only; `05` supersedes the previous set into `archive/`), cropped cells and other
+  regenerable intermediates go to `data/processed/`, and neither inflates a record
+  folder.
 - Write the record at the time of the run. A follow-up run updates the same
   folder or opens a new one — never leave a run undocumented.
 - `records/README.md` is the chronological index of run folders, newest last.
@@ -149,11 +174,11 @@ overrides the parent checkout.
 
 | # | Operation | Command | Outputs |
 | --- | --- | --- | --- |
-| 01 | Type-map the §0 clock population into both volumes (the app's own exports) | `python analysis/01_type_mapping_clock_baseline.py` | `data/raw/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*_<stamp>.{csv,html}`, `records/<date>_type-mapping-clock-baseline/{record.md,provenance.json,run_summary.json}` |
-| 02 | Recompute the **claim set** (adopted flows only) vs the pool union | `python analysis/02_clock_claim_set_bodyids.py` | `records/<date>_clock-claim-set-vs-pool-union/{record.md,claim_set.json}` |
-| 03 | Per-type membership for plates and figures, applying the curated male-CNS assignment and scoring it against the cited evidence | `python analysis/03_clock_profile_groups.py` | `data/processed/clock_profile_groups.json`, `records/<date>_clock-profile-groups/{groups_summary.json,provenance.json}` |
-| 04 | Render profiles through visualization → skeleton's backend | `python analysis/04_export_clock_profiles.py --skeleton-mode tube --stamp <name>` | `data/raw/skeleton_profiles/<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png` (63 cells, ignored), `records/<date>_clock-profile-plates-<stamp>/run_manifest.json` |
-| 05 | Minimal-crop the cells and build the A4 portrait plate | `python analysis/05_profile_plate_pptx.py --stamp <name>` | `records/<date>_clock-profile-plate-<stamp>/{clock_profile_plate.pptx,plate_preview_<n>.png,plate_manifest.json,record.md}` (cropped intermediates ignored) |
+| 01 | Type-map the §0 clock population into both volumes (the app's own exports) | `python analysis/01_type_mapping_clock_baseline.py` | `data/raw/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*_<stamp>.{csv,html}` (producer marked `type_mapper` in `run_summary.json`), `records/2026-09-26_type-mapper-baseline/` |
+| 02 | Recompute the **claim set** (adopted flows only) vs the pool union | `python analysis/02_clock_claim_set_bodyids.py` | process record → `archive/2026-09-26_records-trim/records/2026-09-26_clock-claim-set-vs-pool-union/` |
+| 03 | Per-type membership for plates and figures, applying the curated male-CNS assignment and scoring it against the cited evidence | `python analysis/03_clock_profile_groups.py` | `data/processed/clock_profile_groups.json`; process record archived with 02's |
+| 04 | Render profiles through visualization → skeleton's backend | `python analysis/04_export_clock_profiles.py --skeleton-mode tube --stamp <name>` | `data/raw/skeleton_profiles/<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png` (63 cells, ignored); its run manifest is archived |
+| 05 | Minimal-crop the cells and build the A4 portrait plate | `python analysis/05_profile_plate_pptx.py --stamp <name>` | `figures/clock_profile_plate.pptx` + `figures/clock_profile_plate_s<n>.png` (previous set → `archive/<date>_superseded/`), `records/<date>_clock-profile-plate-<stamp>/{record.md,plate_manifest.json,provenance.json}`, cells → `data/processed/plate_cells_<stamp>/` |
 
 **Plate spec the article settled on (04/05 defaults):** tube mode; viewport
 1600×900 at scale 2; `brain_mesh='native'` (the tab's own default,
@@ -168,8 +193,9 @@ palette is sliced from the global type order), `--columns FAFB,MCNS,BANC`,
 
 **Run order:** 04 and 05 read `data/processed/clock_profile_groups.json`, which
 §3 keeps untracked because 03 regenerates it — so a fresh clone runs 01 → 02 → 03
-before 04/05. The plate's cropped intermediates under `records/*/cropped/` are
-ignored for the same reason.
+before 04/05. The plate's cropped intermediates land in
+`data/processed/plate_cells_<stamp>/` and the deck in `figures/` — a record folder
+holds only `record.md`, its manifest and `provenance.json`.
 
 **Four things here fail silently, so they are gated rather than remembered:**
 
@@ -191,8 +217,9 @@ ignored for the same reason.
   aspect-fitted; "same size" means same box within a column, not square.
 - *Preview canvas.* One shared preview canvas makes the slides overprint each
   other and the labels look garbled — that is a preview defect, not a deck one.
-  05 writes `plate_preview_<slide>.png` per slide, and the deck is inspected
-  through it because the geometry gates cannot see a bad layout.
+  05 writes `figures/clock_profile_plate_s<slide>.png`, one canvas per slide, and
+  the deck is inspected through it because the geometry gates cannot see a layout
+  that merely numbers correctly.
 
 **Look at the output.** Three of the four traps above produced files that passed
 every numeric check; they were caught by rendering a preview and inspecting it.

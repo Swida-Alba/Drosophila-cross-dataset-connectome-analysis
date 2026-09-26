@@ -25,10 +25,6 @@ archive/*/data_raw/
 cache/
 outputs/
 
-# Regenerable plate intermediates from 05 (the cropped + squared cells its deck
-# is built from). The deck, manifests and record.md are committed; these are not.
-records/*/cropped/
-
 # Belt-and-braces for the 100 MB rule in AGENTS.md §3: these formats are read
 # from the DROCAT checkout by path (drocat_backend.py), never committed here.
 *.parquet

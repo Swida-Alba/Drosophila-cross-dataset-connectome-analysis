@@ -67,18 +67,20 @@ version needed 7 at 34 mm with dead air between rows. Deck: 3 slides
 
 **Two things only inspection caught.** The first preview canvas was shared across
 slides, so slides overprinted and the labels read as garbled — a preview defect,
-not a deck one; 05 now writes `plate_preview_<n>.png` per slide. And with the
-native mesh restored the honest reading is that **each column is scaled to its own
-brain**, so neuron size across columns is comparable relative to that brain, not
-in absolute terms — which is the usual convention for these panels, but a caption
-must say it. The BANC column also reads visually small at equal width, because its
-outline is the flattest of the three.
+not a deck one; 05 now writes `figures/clock_profile_plate_s<n>.png` per slide.
+And with the native mesh restored the honest reading is that **each column is
+scaled to its own brain**, so neuron size across columns is comparable relative to
+that brain, not in absolute terms — which is the usual convention for these
+panels, but a caption must say it. The BANC column also reads visually small at
+equal width, because its outline is the flattest of the three.
 
 ## Artifacts
 
-`clock_profile_plate.pptx` (deck), `plate_preview_1..3.png`, `plate_manifest.json`,
-`provenance.json`; cells under `data/raw/skeleton_profiles/full2/` (ignored),
-cropped intermediates under `cropped/` (ignored).
+Deliverables: `figures/clock_profile_plate.pptx` (3 slides, 8+8+5 rows) and
+`figures/clock_profile_plate_s1..3.png`. This record holds `record.md`,
+`plate_manifest.json` and `provenance.json`; the cells are at
+`data/raw/skeleton_profiles/full2/` and the cropped intermediates at
+`data/processed/plate_cells_full2/`, both ignored as regenerable.
 
 **Superseded, archived not deleted:** full1's plate record and renders, the four
 pilot stamps, and the 2026-09-10 mapping CSVs that the 09-26 run replaces →

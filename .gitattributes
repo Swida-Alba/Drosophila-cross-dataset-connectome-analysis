@@ -9,6 +9,7 @@
 *.png binary
 *.jpg binary
 *.pdf binary
+*.pptx binary
 *.parquet binary
 *.h5 binary
 *.nii binary

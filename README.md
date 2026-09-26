@@ -11,8 +11,10 @@ and cache lives in the parent checkout and is read from here through
 analysis/         numbered analysis scripts, driving DROCAT
 data/raw/         immutable DROCAT exports          (git-ignored)
 data/processed/   regenerable derived files         (git-ignored)
+figures/          the current deliverables          (in git, newest only)
 user_data/        hand-curated inputs, indexed      (in git)
-records/          one dated folder per run          (in git)
+records/          one dated folder per deliverable run
+archive/          everything superseded, mirrored by path
 ```
 
 ## Git model

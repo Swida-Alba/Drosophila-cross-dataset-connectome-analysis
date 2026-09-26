@@ -30,7 +30,8 @@ claim set**. The set the Type Mapping panel shows is **198 (BANC) / 204 (MCNS)**
 target neurons, and MCNS claims only **212 of the 242** source neurons (30 out-map
 members of in-map types) where BANC claims all 242;
 `analysis/02_clock_claim_set_bodyids.py` recomputes both, with the breakdown in
-`2026-09-26_clock-claim-set-vs-pool-union/`. Read "242 → 207 / 219" as "every
+`archive/2026-09-26_records-trim/records/2026-09-26_clock-claim-set-vs-pool-union/`.
+Read "242 → 207 / 219" as "every
 source neuron appears somewhere in the pools", never as "the mapping asserts these
 neurons". The 219 is DROCAT's own pinned mapped-target count via
 `mapped_type_targets()` (`docs/AUTO_TYPE_MAPPING.md:305-312`), so the run does

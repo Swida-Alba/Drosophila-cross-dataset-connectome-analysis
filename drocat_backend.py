@@ -40,6 +40,8 @@ RAW = PROJECT / "data" / "raw"
 PROCESSED = PROJECT / "data" / "processed"
 USER_DATA = PROJECT / "user_data"
 RECORDS = PROJECT / "records"
+FIGURES = PROJECT / "figures"
+ARCHIVE = PROJECT / "archive"
 
 
 def new_record(topic: str) -> Path:
@@ -89,3 +91,20 @@ def write_provenance(folder: Path) -> Path:
     out = folder / "provenance.json"
     out.write_text(json.dumps(provenance(), indent=2) + "\n", encoding="utf-8")
     return out
+
+
+def archive_superseded(path: Path) -> Path | None:
+    """Move an existing deliverable aside instead of overwriting it (AGENTS.md §3).
+
+    Main folders keep the newest file under its plain name; the previous one goes
+    to archive/<date>_superseded/ so a re-run never silently destroys a figure.
+    """
+    path = Path(path)
+    if not path.is_file():
+        return None
+    target_dir = ARCHIVE / f"{datetime.now():%Y-%m-%d}_superseded" / path.parent.relative_to(
+        PROJECT)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / path.name
+    path.replace(target)
+    return target

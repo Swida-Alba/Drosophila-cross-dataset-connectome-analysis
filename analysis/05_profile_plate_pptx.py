@@ -11,10 +11,12 @@ Inputs
     ``data/processed/clock_profile_groups.json`` (for the per-cell neuron counts).
 
 Outputs
-    ``records/<date>_clock-profile-plate-<stamp>/clock_profile_plate.pptx``,
-    ``plate_preview.png`` (the deck's own geometry, drawn here so the layout can
-    be inspected without PowerPoint), the cropped cells under ``cropped/`` (which
-    §3 keeps untracked), ``plate_manifest.json`` and ``provenance.json``.
+    ``figures/clock_profile_plate.pptx`` and ``figures/clock_profile_plate_s<n>.png``
+    (the deck's own geometry, drawn so the layout can be inspected without
+    PowerPoint). ``figures/`` holds the newest only: a previous deck is moved to
+    ``archive/<date>_superseded/`` rather than overwritten. The record folder keeps
+    ``record.md``, ``plate_manifest.json`` and ``provenance.json``; the cropped
+    cells are regenerable and live under ``data/processed/plate_cells_<stamp>/``.
 
 Cropping — minimal, never square
     04 renders at a 1600x900 viewport, and a brain outline is roughly 2.4:1 wide,
@@ -269,7 +271,9 @@ def main() -> int:
         print(f"[05] plating {len(rows)}/{len(all_types)} types")
 
     record = be.new_record(f"clock-profile-plate-{args.stamp}")
-    work = record / "cropped"
+    # Intermediates are regenerable derived data, so they live under
+    # data/processed/ (ignored) rather than inflating the record folder.
+    work = be.PROCESSED / f"plate_cells_{args.stamp}"
     work.mkdir(parents=True, exist_ok=True)
 
     cells, counts, report = {}, {}, {}
@@ -316,7 +320,13 @@ def main() -> int:
             f"no VNC mesh, neuron alpha 0.5, tube mode. DROCAT {prov['drocat_sha'][:7]}"
             f"{' (dirty tree — not quotable)' if prov['drocat_dirty'] else ''}, "
             f"stamp {args.stamp}.")
-    deck = record / "clock_profile_plate.pptx"
+    deck = be.FIGURES / "clock_profile_plate.pptx"
+    deck.parent.mkdir(parents=True, exist_ok=True)
+    moved = [be.archive_superseded(candidate) for candidate in
+             [deck, *be.FIGURES.glob("clock_profile_plate_s*.png")]]
+    moved = [m for m in moved if m]
+    if moved:
+        print(f"[05] superseded {len(moved)} previous deliverable(s) -> archive/")
     aspects = {c: report[c]["aspect"] for c in COLUMNS}
     cell_w, row_h, rows_per_slide = layout(aspects, args.max_rows_per_slide)
     print(f"[05] aspects {aspects} -> slot {cell_w:.1f}x{row_h:.1f}mm, "
@@ -325,7 +335,7 @@ def main() -> int:
         rows, cells, counts, deck,
         title="Circadian clock types across three connectomes", note=note,
         cell_w=cell_w, row_h=row_h, rows_per_slide=rows_per_slide,
-        preview_path=str(record / "plate_preview.png"))
+        preview_path=str(be.FIGURES / "clock_profile_plate.png"))
     overflow = check_geometry(deck)
     be.write_provenance(record)
     (record / "plate_manifest.json").write_text(json.dumps(
