@@ -342,13 +342,22 @@ PNGs. A cold mapper build rewrites DROCAT's own
 
 ## 8. Reproducibility state of each artifact
 
-| Artifact | DROCAT commit | Quotable? |
+| Artifact | DROCAT commit at its own run | Quotable? |
 | --- | --- | --- |
-| 01/02 mapping + claim-set numbers | `d7da979`, **dirty tree** | no — re-run after DROCAT commits |
-| 04/05 profile plate | `d7da979`, **dirty tree** | no — same |
+| 01 mapping exports + 03 claim sets (242/204/198) | `8bd99e6`, **dirty** | no — re-run 01→03 after DROCAT commits |
+| 04's 63 profile renders (stamp `full4`) | `85ceaf0`, **dirty** | no — this is the binding one: 05/07/08 all compose these pixels |
+| 05 plate, deck page 1 | `f8c2005` clean compose over dirty renders | no — a clean flag on the compose does not certify the pixels |
+| 07 population page (deck page 2) | `dcee2fb`, **dirty** | no |
+| 08 BANC set-comparison page (deck page 3) | `6ea9952`/`8bd99e6`, **dirty** | no — but its membership table is byte-identical when rebuilt from the 09-28 export |
+| 06 TM VEV ingest, 6 cells | per-cell `f8c2005` / `dcee2fb`, **every cell dirty** | no — and the BANC ladder FAIL is unresolved for the same reason |
 
-`drocat_dirty: true` means the modules that produced the artifact were uncommitted
-at the time, which is exactly the state §5 refuses to publish.
+`drocat_dirty: true` means the modules that produced the artifact were uncommitted at
+the time, which is exactly the state §5 refuses to publish. Two traps measured on
+2026-09-27/28: **a compose-only re-run can flip the flag to false without earning it**
+(the deck reads clean while the renders underneath it do not), and **a queue that runs
+against the live worktree is a sequence of trees**, so read provenance per run — DROCAT's
+head moved five times in one day (`f8c2005 → dcee2fb → e0b148b → a63a9ab → 8bd99e6`)
+while a sibling session edited the mapper, the morphology engine and TM VEV.
 
 ## 9. Data caveats already paid for
 

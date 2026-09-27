@@ -7,8 +7,11 @@ replaced — move to `archive/<date>_<what-supersedes-it>/records/` under AGENTS
 
 | Date | Folder | Question | Dataset | Status |
 | ---- | ------ | -------- | ------- | ------ |
-| 2026-09-26 | `2026-09-26_type_mapper-baseline/` | What does the type mapper say about the 242 FAFB clock neurons in BANC and male CNS? | `flywire_FAFB_v783` → `banc_v888`, `male-cns:v1.0` | Done, **not quotable** (DROCAT dirty) |
-| 2026-09-27 | `2026-09-27_type_mapper-clock-profile-plate-full4/` | What does each of the 21 clock types look like in each volume — male-CNS – FAFB – BANC, each with its own outline hue, s-CPDN3 in A-D-B-C-E order? | same | Deck built → `figures/`, **renders not quotable**: the compose ran at a clean head but the pixels came from a dirty one |
+| 2026-09-27 | `2026-09-27_type_mapper-clock-profile-plate-full4/` | What does each of the 21 clock types look like in each volume — male-CNS – FAFB – BANC, each with its own outline hue, s-CPDN3 in A-D-B-C-E order? | `flywire_FAFB_v783` → `banc_v888`, `male-cns:v1.0` | Deck page 1 → `figures/`, **renders not quotable**: the compose ran at a clean head but the pixels came from a dirty one |
+| 2026-09-27 | `2026-09-27_type_mapper-clock-population-pop1/` | What does the whole clock population look like in each volume at once, at the plate's scale? | same | Deck page 2 → `figures/`, same caveat |
+| 2026-09-27 | `2026-09-27_type_mapper-banc-clock-sets-sets2/` | How does BANC's own `circadian_neuron` class (162) compare with the 198 FAFB's clock maps onto it? | `banc_v888` | Deck page 3 + 207-row membership export, **not quotable** (dirty tree) |
+| 2026-09-27 | `2026-09-27_tmvev-ingest-tmvev-clock-matrix-20260927/` | What does bodyId-level validation say about the clock mapping, in all four modes and both volumes? | both | 6 of 8 cells ingested; **BANC ladder FAILs** recorded; matrix abandoned |
+| 2026-09-28 | `2026-09-28_type_mapper-baseline/` | The mapper backend changed — did the claim sets move? | both | **No**: identical per type and per bodyId (242/204/198); only the export's provenance columns changed |
 
 Deliverables are not filed here: they live in `figures/` (newest only) and
 `data/raw/` (exports, ignored except the force-added evidence).
@@ -39,3 +42,21 @@ full3's partitioned male-CNS column), 04's full3 run manifest, and 03's re-run
 group summary. Earlier superseded artifacts (the full1 plate and renders, four
 pilot stamps, the 2026-09-10 mapping CSVs and viewer HTMLs) are under
 `archive/2026-09-26_pre-full2/`.
+
+Under `archive/2026-09-27_pre-pop1/records/`: the single-column `pop-test2` probe record
+from developing `07`, superseded by `pop1`.
+
+Under `archive/2026-09-27_pre-sets2/records/`: the five-panel `sets1` record, replaced
+when the A ∪ B union panel was added.
+
+Under `archive/2026-09-28_pre-mapper-rerun/`: **nine generations** of mapping exports
+(27 files per direction — 09-26 20:17 and 09-27 at 15:03, 15:21, 15:30 ×2, 15:41, 15:42,
+21:59), the 09-26 baseline manifest they fed, and the two superseded baseline records
+(09-26 and the 09-27 21:59 re-run). `01` never archived its outputs, which is how nine
+generations accumulated; the folder is `data_raw/`-mirrored so it stays off git like the
+live exports.
+
+Under `archive/2026-09-28_records-trim/records/`: 03's process record from the 09-28
+re-run — its numbers are carried in the baseline record above and the manifest
+regenerates to `data/processed/`.
+
