@@ -1,0 +1,96 @@
+{
+  "stamp": "sets2",
+  "dataset": "banc_v888",
+  "neuron_alpha": 0.2,
+  "viewport": "1600x900",
+  "brain_mesh_color": "rgba(44,160,44,0.02)",
+  "sets": {
+    "A_native": 162,
+    "B_mapped": 198,
+    "A_or_B": 207,
+    "A_and_B": 153,
+    "B_only": 45,
+    "A_only": 9
+  },
+  "jaccard": 0.7391,
+  "proofread_share": {
+    "A_native": 0.901,
+    "B_mapped": 0.884,
+    "A_or_B": 0.884,
+    "A_and_B": 0.902,
+    "B_only": 0.822,
+    "A_only": 0.889
+  },
+  "membership_csv": "banc_clock_set_membership.csv",
+  "panels": {
+    "A_native": {
+      "n": 162,
+      "seconds": 178.7,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets2/A_native/profiles/front_clock_set.png",
+      "panel_px": [
+        1841,
+        589
+      ],
+      "clipped": []
+    },
+    "B_mapped": {
+      "n": 198,
+      "seconds": 193.2,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets2/B_mapped/profiles/front_clock_set.png",
+      "panel_px": [
+        1841,
+        589
+      ],
+      "clipped": []
+    },
+    "A_or_B": {
+      "n": 207,
+      "seconds": 204.8,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets2/A_or_B/profiles/front_clock_set.png",
+      "panel_px": [
+        1841,
+        589
+      ],
+      "clipped": []
+    },
+    "A_and_B": {
+      "n": 153,
+      "seconds": 176.8,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets2/A_and_B/profiles/front_clock_set.png",
+      "panel_px": [
+        1841,
+        589
+      ],
+      "clipped": []
+    },
+    "B_only": {
+      "n": 45,
+      "seconds": 28.9,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets2/B_only/profiles/front_clock_set.png",
+      "panel_px": [
+        1841,
+        589
+      ],
+      "clipped": []
+    },
+    "A_only": {
+      "n": 9,
+      "seconds": 16.5,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets2/A_only/profiles/front_clock_set.png",
+      "panel_px": [
+        1841,
+        589
+      ],
+      "clipped": []
+    }
+  },
+  "shared_crop_box": [
+    709,
+    604,
+    2550,
+    1193
+  ],
+  "deck": "figures/type_mapper-clock_profile_plate.pptx",
+  "preview": "type_mapper-clock_profile_plate_3.png",
+  "overflowing_shapes": []
+}

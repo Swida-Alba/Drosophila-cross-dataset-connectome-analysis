@@ -56,13 +56,17 @@ _SPEC05 = importlib.util.spec_from_file_location("plate05", be.ANALYSIS / "05_pr
 p05 = importlib.util.module_from_spec(_SPEC05); _SPEC05.loader.exec_module(p05)
 
 DATASET = "banc_v888"
-SETS = ("A_native", "B_mapped", "A_and_B", "B_only", "A_only")
-SET_HUE = {"A_native": "#1F77B4", "B_mapped": "#D62728", "A_and_B": "#2CA02C",
-           "B_only": "#9467BD", "A_only": "#E377C2"}
+# Order reads as an argument: the two definitions, what they say together, then the two
+# residues that explain where they disagree.
+SETS = ("A_native", "B_mapped", "A_or_B", "A_and_B", "B_only", "A_only")
+SET_HUE = {"A_native": "#1F77B4", "B_mapped": "#D62728", "A_or_B": "#393B79",
+           "A_and_B": "#2CA02C", "B_only": "#9467BD", "A_only": "#E377C2"}
 SET_LABEL = {"A_native": "A — BANC native circadian_neuron",
              "B_mapped": "B — mapped from FAFB circadian_clock",
+             "A_or_B": "A ∪ B — union of both",
              "A_and_B": "A ∩ B — both", "B_only": "B − A — mapped only",
              "A_only": "A − B — native only"}
+
 # PIL's built-in bitmap font has no glyphs for — ∩ −, and silently substitutes them
 # (measured: "A ∩ B — both" came out "A B∩B both"). The deck's text boxes render
 # Unicode fine, so only the preview canvas needs the ASCII form.
@@ -175,8 +179,10 @@ def main() -> int:
     args = ap.parse_args()
 
     d, A, B, groups = load_sets()
-    sets = {"A_native": A, "B_mapped": B, "A_and_B": A & B, "B_only": B - A, "A_only": A - B}
-    print(f"[08] A={len(A)} B={len(B)} A∩B={len(A&B)} B−A={len(B-A)} A−B={len(A-B)}")
+    sets = {"A_native": A, "B_mapped": B, "A_or_B": A | B,
+            "A_and_B": A & B, "B_only": B - A, "A_only": A - B}
+    print(f"[08] A={len(A)} B={len(B)} A∪B={len(A|B)} A∩B={len(A&B)} "
+          f"B−A={len(B-A)} A−B={len(A-B)}")
 
     by_id, flows = claim_map(groups, be.RAW / "type_mapping" / "FAFB-to-BANC" /
                              "type_mapper_results" /
@@ -204,6 +210,13 @@ def main() -> int:
     out = pd.DataFrame(rows)
 
     record = be.new_record(f"{be.PRODUCER}-banc-clock-sets-{args.stamp}")
+    deck = be.FIGURES / f"{be.PRODUCER}-clock_profile_plate.pptx"
+    if not args.no_figures and not args.no_page and not deck.is_file():
+        # Checked BEFORE the ~12 min of rendering: this script once spent all of it and
+        # then died at the deck step because the file had been deleted underneath it.
+        raise SystemExit(f"[08] {deck} is missing — restore it (git checkout) or re-run "
+                         f"05 → 07 first; not rendering {len(SETS)} panels to fail at the end")
+
     csv_path = record / "banc_clock_set_membership.csv"
     out.to_csv(csv_path, index=False)
     summary = (out.assign(n=1)
@@ -274,13 +287,27 @@ def main() -> int:
     from pptx import Presentation
     from pptx.util import Mm, Pt
     title = "BANC clock: its own annotation vs the FAFB mapping"
-    deck = be.FIGURES / f"{be.PRODUCER}-clock_profile_plate.pptx"
     prs = Presentation(str(deck))
-    for slide in prs.slides:
-        first = next((s.text_frame.text for s in slide.shapes if s.has_text_frame), "")
-        if first.strip().startswith(title):
-            raise SystemExit("[08] the deck already holds this page; re-run 05, then 07, then 08")
+
+    def page_title(slide):
+        return next((s.text_frame.text for s in slide.shapes if s.has_text_frame), "") \
+            .strip().split("\n")[0]
+
+    # Re-running 08 replaces ITS OWN page rather than refusing, because the panel set is
+    # data this script owns and a change to it must not force a 05→07 rebuild. Only ever
+    # true for the last page, which is where add_slide puts it again.
+    existing = [i for i, s in enumerate(prs.slides) if page_title(s) == title]
+    dropped = 0
+    if existing:
+        if existing != [len(prs.slides._sldIdLst) - 1]:
+            raise SystemExit(f"[08] this page is at index {existing}, not last — refusing "
+                             f"to reorder the deck; re-run 05, then 07, then 08")
+        sldId = list(prs.slides._sldIdLst)[existing[0]]
+        prs.part.drop_rel(sldId.rId)
+        prs.slides._sldIdLst.remove(sldId)
+        dropped = 1
     slide = prs.slides.add_slide(prs.slide_layouts[6])
+
     prov = be.provenance()
     head = slide.shapes.add_textbox(Mm(12), Mm(3), Mm(186), Mm(16)).text_frame
     head.text = title
