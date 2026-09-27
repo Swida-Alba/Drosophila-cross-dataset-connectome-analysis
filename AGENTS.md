@@ -184,6 +184,8 @@ overrides the parent checkout.
 | — | **TM VEV** (the other producer): validate §0's mapping at bodyId level over the whole opposite universe. Runs in DROCAT, strictly sequentially, ~6 h for 2 targets × 4 modes | `cd <DROCAT> && PY=<drocat python> scripts/maintenance/run_tmvev_matrix.sh --targets "male-cns:v1.0,banc_v888" --modes "restrictive,family,aggressive,pooling" --types circadian_clock --out local_data/tmvev-clock-matrix-<date>` | `<queue>/{manifest.tsv,queue.log,<label>.log,type-map-validation_FAFB_to_<X>_<stamp>/}` — read with `scripts/verify_tmvev_run_exports.py <queue>` |
 | 06 | Ingest finished TM VEV runs into this repo (results core only; scenes stay in DROCAT) | `python analysis/06_tmvev_ingest.py --queue local_data/<queue-dir> [--dry-run]` | `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<run>/{validation,expansion,gap_fill,mapping,pooling}/… + report.html + set_coverage.json + parameters.json + _scenes_not_here.txt`, previous run of the same cell → `archive/<date>_pre-<stamp>/data_raw/…`, `records/<date>_tmvev-ingest-<queue>/{ingest_manifest.json,provenance.json}` |
 | 07 | Overlay all 21 clock types into one panel per volume and add it as a new deck page, at the plate's scale | `python analysis/07_clock_population_panels.py --stamp <name> [--no-page] [--neuron-alpha 0.2]` | `data/raw/skeleton_profiles/<producer>-population-<stamp>/<COL>/{page HTML, profile, <COL>.png}`, a new LAST page on `figures/<producer>-clock_profile_plate.pptx` + its `_<n>.png` preview, `records/<date>_<producer>-clock-population-<stamp>/` |
+| 08 | Compare BANC's own `Class=='circadian_neuron'` (162) with the 198 the FAFB clock maps onto it: per-neuron export + five labelled panels | `python analysis/08_banc_clock_sets_vs_mapped.py --stamp <name> [--no-figures] [--no-page]` | `records/<date>_<producer>-banc-clock-sets-<stamp>/{banc_clock_set_membership.csv, banc_clock_set_summary.csv, run_manifest.json, provenance.json}`, `data/raw/skeleton_profiles/<producer>-banc-sets-<stamp>/<SET>.png` (+ `preview.png` under `--no-page`), a new LAST deck page + its `_<n>.png` |
+
 
 
 
@@ -313,7 +315,12 @@ holds only `record.md`, its manifest and `provenance.json`.
   the deck is inspected through it because the geometry gates cannot see a layout
   that merely numbers correctly. The preview draws the title line only, not the
   provenance note beneath it — the deck carries both, so do not read the preview
-  as the whole header.
+  as the whole header. `08` is the exception: its canvas draws the panel captions
+  too, because an unlabelled five-panel comparison cannot be reviewed at all.
+- *Preview typography.* PIL's built-in bitmap font has no glyphs for `— ∩ −` and
+  substitutes silently: `"A ∩ B — both"` rendered as `"A B∩B both"`. Preview captions go
+  through `08.ASCII_LABEL`; python-pptx text boxes are unaffected, so only the canvas
+  needs the ASCII form.
 
 **Look at the output.** Three of the four traps above produced files that passed
 every numeric check; they were caught by rendering a preview and inspecting it.
