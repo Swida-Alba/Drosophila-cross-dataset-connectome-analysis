@@ -140,7 +140,39 @@ actively edited working tree, and a clean back-to-back restrictive+family pair i
 test that settles whether #60's invariant still holds on BANC at all.
 
 
+## Decision, 11:35 — the whole matrix will be re-run once DROCAT's tree settles
+
+The two-cell resume was considered and **abandoned by the user**: `src/comparison/mapping_validation.py`
+itself was modified at 11:26:08 (the three dirty pipeline files carry +452/−157), so a
+partial resume would have run cells 7 and 8 over an engine still being rewritten — and the
+open question (is the BANC null-bar/ladder FAIL real, or an artifact of the edited tree?)
+needs *one* code version across the whole ladder, not two more cells on another one.
+
+**Plan when the tree is committed and quiet:** re-run all 8 cells into a fresh queue dir,
+then `06` ingests it and archives these six under the newest-only rule (24 MB live + 24 MB
+archived — the per-cell archive path is already built and tested).
+
+    cd <DROCAT> && PY=<drocat python> scripts/maintenance/run_tmvev_matrix.sh \
+        --targets "male-cns:v1.0,banc_v888" \
+        --modes "restrictive,family,aggressive,pooling" \
+        --types circadian_clock \
+        --out local_data/tmvev-clock-matrix-<date>
+    python _clock_production/analysis/06_tmvev_ingest.py \
+        --queue local_data/tmvev-clock-matrix-<date>
+
+**Cost, from this matrix's own stage ladder:** the six closed cells took 21,644 s and the
+two unfinished ones project at ~13,200 + ~4,000 s, i.e. **~10.8 h cold**. It should come in
+under that now: stage 4's dominant cost is a one-time skeleton-warming lead per cell
+(measured 383–926 s), and this run left `cache/banc_v888/skeletons` at 5,190 files, of
+which **2,231 were fetched during cell 7 alone** at 2.2 s each. Budget **9–10 h** and read
+the real rate off the first cell's `pipeline_progress.jsonl`.
+
+**What cell 7 proved about the "hang" I reported at 10:45:** it was never stuck. It was
+fetching, and the scene cost is bounded and normal — my read of one 76-minute scene as
+pathological was wrong, and the corrected model is in the cost section above.
+
 ## Also in this run
+
 
 - Cell 1's stage-2 seed scanned **212 source neurons of 242**, reproducing the type
   mapper's source claim envelope exactly; the per-type shortfalls (s-LNv 7/8,
