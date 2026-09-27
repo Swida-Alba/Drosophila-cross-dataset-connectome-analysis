@@ -171,7 +171,32 @@ the real rate off the first cell's `pipeline_progress.jsonl`.
 fetching, and the scene cost is bounded and normal — my read of one 76-minute scene as
 pathological was wrong, and the corrected model is in the cost section above.
 
+## Follow-up at 11:32 — the `nan` defect is half fixed, and my ingested reports are stale
+
+A sibling session regenerated `report.html` inside all four closed male-CNS run folders
+(11:32:11–11:32:18) and is running its own `matrix_mcns_restrictive_nanfix` into
+`local_data/tmvev-nanfix-20260927/`. Measured on the `…_010058` cell:
+
+| file | live after the regen | what `06` ingested at 10:15 |
+| --- | --- | --- |
+| `report.html` | **0** `>nan<` cells | 54 `>nan<` cells (01:55 build) |
+| `expansion/target_matches.csv` | **still 54 `,nan,` rows** | still 54 |
+
+So the fix is at the **report layer only**: the auditor's "no blank-cell leakage" FAIL is
+resolved for regenerated reports, but its "no float placeholder in an identity column"
+FAIL is not — the export still writes `nan` into `target_type`, which is the half that
+AGENTS §9 cares about, since a downstream reader with default pandas options widens that
+column and never sees a string at all.
+
+**Consequence for this record's artifacts:** the ingested `report.html` copies are the
+pre-fix build. Deliberately not re-ingested — the full 8-cell rerun supersedes all six
+cells anyway, and `06`'s hash check will re-copy anything whose source has moved. Re-check
+with: `python analysis/06_tmvev_ingest.py --queue local_data/tmvev-clock-matrix-20260927`
+(it reports `already ingested, N files re-hashed clean` per cell, or refreshes the ones
+that changed).
+
 ## Also in this run
+
 
 
 - Cell 1's stage-2 seed scanned **212 source neurons of 242**, reproducing the type
