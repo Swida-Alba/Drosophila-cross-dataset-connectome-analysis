@@ -98,6 +98,48 @@ in the matrix so far. Budget the 2×4 matrix at **~9 h, not the ~6 h** the 09-25
 implies.
 
 
+## Stopped at 6/8 — the queue was killed by the user at 10:45
+
+Cell 7 (`banc_v888`/aggressive, started 07:01:40) was **3 h 44 min** in and sitting on
+**scene 5 of 21**: scenes 1–4 took 3.5 min total (09:24→09:27), then scene 5 ran 76+ min
+at ~1.5 cores and 7.2 GB RSS. It was computing, not hung (CPU time advanced 47 s per 30 s
+wall), but the per-scene cost was not extrapolable, and cell 8 had not started.
+
+The reason to stop rather than wait is a fact about the pipeline, not a mood: **a cell's
+evidence CSVs are written in stage 6, after its scenes.** The closed male-CNS/aggressive
+run proves it — last scene folder 03:54:46, every CSV 03:55:30. So cell 7 had produced
+**no evidence at all** after 3.7 h, only 321 MB of scene HTML, and killing it during
+scenes forfeits the whole cell. Its non-scene stages cost 4,566 s (76 min), i.e. about
+what scene 5 alone had taken.
+
+`kill -TERM` on the queue script (PIDs 45226, 72841) first so it could not launch cell 8,
+then on the run (72842); its multiprocessing resource-tracker child exited with it. The
+user's Chrome and the rest of the machine were untouched.
+
+**State left behind:** `manifest.tsv` has 6 rows and no `DONE` marker;
+`type-map-validation_FAFB_to_BANC_20260927_070148/` holds only `pipeline_progress.jsonl`
+and `visualization/` and is **not a run** — `06` skips it for want of a `run_done` event
+(verified by `--dry-run` after the kill), so it cannot be ingested by accident. Delete it
+before the rerun, or it will sit in the queue dir as a 321 MB red herring.
+
+**To resume:** re-run only the two missing cells, and decide scenes deliberately —
+
+```
+cd <DROCAT> && PY=<drocat python> scripts/RunMappingValidation.py \
+    --source flywire_FAFB_v783 --target banc_v888 --types circadian_clock \
+    --mode aggressive --label matrix_banc_aggressive --scene-selfcheck \
+    --output-dir local_data/tmvev-clock-matrix-20260927      # drop the scene flag for --no-visualize
+# then the same with --mode pooling, then:
+python _clock_production/analysis/06_tmvev_ingest.py --queue local_data/tmvev-clock-matrix-20260927
+```
+
+Budget 76 min per BANC cell without scenes; with scenes, the aggressive cell's scene cost
+is unbounded by any measurement on disk. Do this **on a committed, quiet DROCAT tree** —
+the reason the BANC ladder failed is unresolved precisely because this matrix spanned an
+actively edited working tree, and a clean back-to-back restrictive+family pair is the
+test that settles whether #60's invariant still holds on BANC at all.
+
+
 ## Also in this run
 
 - Cell 1's stage-2 seed scanned **212 source neurons of 242**, reproducing the type
