@@ -184,9 +184,16 @@ def main() -> int:
     print(f"[08] A={len(A)} B={len(B)} A∪B={len(A|B)} A∩B={len(A&B)} "
           f"B−A={len(B-A)} A−B={len(A-B)}")
 
-    by_id, flows = claim_map(groups, be.RAW / "type_mapping" / "FAFB-to-BANC" /
-                             "type_mapper_results" /
-                             "mapping_flywire_FAFB_v783_banc_v888_20260926_201736.csv")
+    # The newest export, not a pinned stamp: 01 re-stamps on every run and the older
+    # generations get archived, so a hardcoded name would silently age out and leave
+    # claiming_flows empty (the `if f.is_file()` guard hides it).
+    results = be.RAW / "type_mapping" / "FAFB-to-BANC" / "type_mapper_results"
+    exports = sorted(results.glob("mapping_flywire_FAFB_v783_banc_v888_*.csv"))
+    if not exports:
+        raise SystemExit(f"[08] no mapping export in {results} — run 01 first")
+    by_id, flows = claim_map(groups, exports[-1])
+    print(f"[08] claiming flows from {exports[-1].name}")
+
     r = d.set_index("bodyId")
     rows = []
     for bid in sorted(A | B):
