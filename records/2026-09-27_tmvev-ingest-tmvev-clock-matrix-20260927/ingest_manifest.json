@@ -1,0 +1,107 @@
+{
+  "queue": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/local_data/tmvev-clock-matrix-20260927",
+  "runs": {
+    "type-map-validation_FAFB_to_BANC_20260927_053947": {
+      "run": "type-map-validation_FAFB_to_BANC_20260927_053947",
+      "short": "BANC",
+      "target": "banc_v888",
+      "mode": "family",
+      "label": "matrix_banc_family",
+      "elapsed_s": 4908.9,
+      "git_rev": "dcee2fb",
+      "git_dirty": true,
+      "files": 27,
+      "bytes": 6710241,
+      "dest": "data/raw/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_20260927_053947",
+      "superseded": []
+    },
+    "type-map-validation_FAFB_to_BANC_20260927_044235": {
+      "run": "type-map-validation_FAFB_to_BANC_20260927_044235",
+      "short": "BANC",
+      "target": "banc_v888",
+      "mode": "restrictive",
+      "label": "matrix_banc_restrictive",
+      "elapsed_s": 3420.1,
+      "git_rev": "dcee2fb",
+      "git_dirty": true,
+      "files": 27,
+      "bytes": 5040479,
+      "dest": "data/raw/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_20260927_044235",
+      "superseded": []
+    },
+    "type-map-validation_FAFB_to_MCNS_20260927_024809": {
+      "run": "type-map-validation_FAFB_to_MCNS_20260927_024809",
+      "short": "MCNS",
+      "target": "male-cns:v1.0",
+      "mode": "aggressive",
+      "label": "matrix_mcns_aggressive",
+      "elapsed_s": 4040.9,
+      "git_rev": "dcee2fb",
+      "git_dirty": true,
+      "files": 27,
+      "bytes": 4875289,
+      "dest": "data/raw/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_20260927_024809",
+      "superseded": []
+    },
+    "type-map-validation_FAFB_to_MCNS_20260927_015520": {
+      "run": "type-map-validation_FAFB_to_MCNS_20260927_015520",
+      "short": "MCNS",
+      "target": "male-cns:v1.0",
+      "mode": "family",
+      "label": "matrix_mcns_family",
+      "elapsed_s": 3155.9,
+      "git_rev": "f8c2005",
+      "git_dirty": true,
+      "files": 27,
+      "bytes": 3141619,
+      "dest": "data/raw/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_20260927_015520",
+      "superseded": []
+    },
+    "type-map-validation_FAFB_to_MCNS_20260927_035536": {
+      "run": "type-map-validation_FAFB_to_MCNS_20260927_035536",
+      "short": "MCNS",
+      "target": "male-cns:v1.0",
+      "mode": "pooling",
+      "label": "matrix_mcns_pooling",
+      "elapsed_s": 2768.2,
+      "git_rev": "dcee2fb",
+      "git_dirty": true,
+      "files": 31,
+      "bytes": 2936102,
+      "dest": "data/raw/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_20260927_035536",
+      "superseded": []
+    },
+    "type-map-validation_FAFB_to_MCNS_20260927_010058": {
+      "run": "type-map-validation_FAFB_to_MCNS_20260927_010058",
+      "short": "MCNS",
+      "target": "male-cns:v1.0",
+      "mode": "restrictive",
+      "label": "matrix_mcns_restrictive",
+      "elapsed_s": 3248.5,
+      "git_rev": "f8c2005",
+      "git_dirty": true,
+      "files": 27,
+      "bytes": 2322612,
+      "dest": "data/raw/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_20260927_010058",
+      "superseded": []
+    }
+  },
+  "cells": [
+    "BANC/family",
+    "BANC/restrictive",
+    "MCNS/aggressive",
+    "MCNS/family",
+    "MCNS/pooling",
+    "MCNS/restrictive"
+  ],
+  "distinct_trees": [
+    {
+      "git_rev": "dcee2fb",
+      "dirty": true
+    },
+    {
+      "git_rev": "f8c2005",
+      "dirty": true
+    }
+  ]
+}
