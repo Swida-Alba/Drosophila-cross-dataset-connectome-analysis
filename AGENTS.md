@@ -182,7 +182,7 @@ overrides the parent checkout.
 | 04 | Render profiles through visualization → skeleton's backend | `python analysis/04_export_clock_profiles.py --skeleton-mode tube --stamp <name>` | `data/raw/skeleton_profiles/<producer>-<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png` (63 cells, ignored); its run manifest is archived |
 | 05 | Minimal-crop the cells and build the A4 portrait plate — add `--single-page` for all 21 rows on one page | `python analysis/05_profile_plate_pptx.py --stamp <name> [--single-page] [--gap-mm 0.25]` | `figures/<producer>-clock_profile_plate.pptx` + `figures/<producer>-clock_profile_plate_<n>.png` (previous set → `archive/<date>_superseded/`), `records/<date>_<producer>-clock-profile-plate-<stamp>/{record.md,plate_manifest.json,provenance.json}`, cells → `data/processed/<producer>-plate_cells_<stamp>/` |
 | — | **TM VEV** (the other producer): validate §0's mapping at bodyId level over the whole opposite universe. Runs in DROCAT, strictly sequentially, ~6 h for 2 targets × 4 modes | `cd <DROCAT> && PY=<drocat python> scripts/maintenance/run_tmvev_matrix.sh --targets "male-cns:v1.0,banc_v888" --modes "restrictive,family,aggressive,pooling" --types circadian_clock --out local_data/tmvev-clock-matrix-<date>` | `<queue>/{manifest.tsv,queue.log,<label>.log,type-map-validation_FAFB_to_<X>_<stamp>/}` — read with `scripts/verify_tmvev_run_exports.py <queue>` |
-| 06 | Ingest finished TM VEV runs into this repo (results core only; scenes stay in DROCAT) | `python analysis/06_tmvev_ingest.py --queue local_data/<queue-dir> [--dry-run]` | `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<run>/{validation,expansion,gap_fill,mapping,pooling}/… + report.html + set_coverage.json + parameters.json + _scenes_not_here.txt`, previous run of the same cell → `archive/<date>_pre-<stamp>/data_raw/…`, `records/<date>_tmvev-ingest-<queue>/{ingest_manifest.json,provenance.json}` |
+| 06 | Ingest finished TM VEV runs into this repo (results core only; scenes stay in DROCAT) | `python analysis/06_tmvev_ingest.py --queue local_data/<queue-dir> [--dry-run]` | `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<run>/{validation,expansion,gap_fill,mapping,pooling}/… + report.html + set_coverage.json + parameters.json + _scenes_not_here.txt`, previous run of the same cell → `archive/<date>_pre-<stamp>/<HHMMSS>/data_raw/…`, `records/<date>_tmvev-ingest-<queue>/{ingest_manifest.json,provenance.json}` |
 | 07 | Overlay all 21 clock types into one panel per volume and add it as a new deck page, at the plate's scale | `python analysis/07_clock_population_panels.py --stamp <name> [--no-page] [--neuron-alpha 0.2]` | `data/raw/skeleton_profiles/<producer>-population-<stamp>/<COL>/{page HTML, profile, <COL>.png}`, a new LAST page on `figures/<producer>-clock_profile_plate.pptx` + its `_<n>.png` preview, `records/<date>_<producer>-clock-population-<stamp>/` |
 | 08 | Compare BANC's own `Class=='circadian_neuron'` (162) with the 198 the FAFB clock maps onto it: per-neuron export + six labelled panels (A, B, **A∪B 207**, A∩B 153, B−A 45, A−B 9) | `python analysis/08_banc_clock_sets_vs_mapped.py --stamp <name> [--no-figures] [--no-page]` | `records/<date>_<producer>-banc-clock-sets-<stamp>/{banc_clock_set_membership.csv, banc_clock_set_summary.csv, run_manifest.json, provenance.json}`, `data/raw/skeleton_profiles/<producer>-banc-sets-<stamp>/<SET>.png` (+ `preview.png` under `--no-page`), its page on `figures/<producer>-clock_profile_plate.pptx` + the `_<n>.png` preview |
 
@@ -217,12 +217,17 @@ parent type, 21 of them — so scenes are never copied; the run folder gets a
 `_scenes_not_here.txt` naming where they are (serve that folder over `http://`, since
 macOS TCC can deny the `file://` links). A cell is **(target, mode)**: `06` ingests the
 newest run per cell, archives the run it replaces under
-`archive/<date>_pre-<stamp>/data_raw/…`, and **refuses to downgrade** a cell whose live
-run is newer than anything in the queue (an old queue cannot overwrite a new result).
+`archive/<date>_pre-<stamp>/<HHMMSS>/data_raw/…` — the move-time nests because two cells
+archived on one day would otherwise collide on the same path, and `.gitignore` has to
+match that depth (`archive/**/data_raw/`; the single-level `archive/*/data_raw/` left 48
+MB of archived runs sitting as untracked candidates), and **refuses to downgrade** a cell
+whose live run is newer than anything in the queue (an old queue cannot overwrite a new
+result).
 Re-running it on the same queue is a no-op that re-hashes every copied file. It records
 each run's own `input_fingerprint.git_rev`/`git_dirty` because **a queue runs against
 DROCAT's live worktree, so its cells are not necessarily one tree** — read provenance
-per run, never "HEAD certified" for a matrix.
+per run, never "HEAD certified" for a matrix. Launching after the commits land is what
+makes them one tree (the 09-28 matrix: eight cells, all `8bd99e6`); see §8.
 
 **How 07 gets a whole population into one profile at the plate's scale:** give all 21
 type layers ONE `custom_layer_name` and call `export_individuals_from_html(
@@ -349,7 +354,7 @@ PNGs. A cold mapper build rewrites DROCAT's own
 | 05 plate, deck page 1 | `f8c2005` clean compose over dirty renders | no — a clean flag on the compose does not certify the pixels |
 | 07 population page (deck page 2) | `dcee2fb`, **dirty** | no |
 | 08 BANC set-comparison page (deck page 3) | `6ea9952`/`8bd99e6`, **dirty** | no — but its membership table is byte-identical when rebuilt from the 09-28 export |
-| 06 TM VEV ingest, 6 cells | per-cell `f8c2005` / `dcee2fb`, **every cell dirty** | no — and the BANC ladder FAIL is unresolved for the same reason |
+| 06 TM VEV ingest, **8 cells** (09-28) | every cell `8bd99e6`, **dirty** — but one tree, and the dirty set was verified at launch to be 10 files of `docs/` + `vispath`, none on the TM VEV import path | no — §5 does not grade *which* files are dirty; re-run 01→08 + 06 after the next DROCAT commit if a quotable matrix is needed |
 
 `drocat_dirty: true` means the modules that produced the artifact were uncommitted at
 the time, which is exactly the state §5 refuses to publish. Two traps measured on
@@ -358,6 +363,16 @@ the time, which is exactly the state §5 refuses to publish. Two traps measured 
 against the live worktree is a sequence of trees**, so read provenance per run — DROCAT's
 head moved five times in one day (`f8c2005 → dcee2fb → e0b148b → a63a9ab → 8bd99e6`)
 while a sibling session edited the mapper, the morphology engine and TM VEV.
+
+The second trap is avoidable and was: launching the matrix *after* the commits landed
+made all eight cells record `8bd99e6`, and that alone resolved the 09-27 ladder FAIL —
+BANC's run null bar and backdrop sample (n=1054) are identical across the three graded
+modes on one tree, where they moved on the shifting one. So a cross-cell invariant FAIL
+on a dirty queue is evidence about the queue before it is evidence about the code; re-run
+on a stable head before filing it as a defect. What survived the clean re-run is a real
+defect: the top-N window cut is positional rather than chain-ordered, so a perfect tie
+block at the boundary can swap members between modes (the 09-28 record's single auditor
+FAIL).
 
 ## 9. Data caveats already paid for
 

@@ -106,12 +106,23 @@ kept MCNS 23–26 % cheaper than 09-27 (restrictive 2,490 vs 3,255 s).
 
 ## Saved
 
-`data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<run>/` — **8 runs, 48 MB** (27–32 files
-each: the evidence CSVs, `report.html`, `set_coverage.json`, `parameters.json`,
-`morphology_calibration.json`, `pipeline_progress.jsonl`, `_scenes_not_here.txt`). Largest
-single file 8.1 MB, far under §3's cap. The six 09-27 cells were moved to
-`archive/…/data_raw/` by `06`'s newest-only rule; scenes (0.4–0.8 GB per cell) stay in
-DROCAT's `local_data/` and are named in each run folder.
+`data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<run>/` — **8 runs, 228 core files,
+49.6 MB** (27–32 files per run: the evidence CSVs, `report.html`, `set_coverage.json`,
+`parameters.json`, `morphology_calibration.json`, `pipeline_progress.jsonl`,
+`_scenes_not_here.txt`). Largest single file 8.1 MB (BANC aggressive's `report.html`),
+far under §3's cap. The six 09-27 cells were moved to `archive/…/data_raw/` by `06`'s
+newest-only rule; scenes (0.4–0.8 GB per cell) stay in DROCAT's `local_data/` and are
+named in each run folder.
+
+Idempotence verified without a rewrite: `06`'s own `discover → describe → core_files →
+already_ingested` over the live queue resolves **8 cells, 8/8 byte-identical, 0 stray
+files in any destination, 0 bytes written** — each source run holds exactly 21 scene
+HTMLs, which is what stayed behind. The repo's `TM VEV/` folders contain no run folder
+that is not `20260928`, so the newest-only rule is satisfied on disk, not just in git.
+The tree was verified this way rather than by re-running `06` for real because a re-run
+would also rewrite this record's `provenance.json` against DROCAT's *current* head, which
+is now dirty on a vispath file a sibling session is editing — a different fact, wrongly
+recorded.
 
 Read with `scripts/verify_tmvev_run_exports.py local_data/tmvev-clock-matrix-20260928` and
 each run's `report.html`; serve a run folder over `http://` for its scenes.

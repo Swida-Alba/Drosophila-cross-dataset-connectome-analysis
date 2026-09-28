@@ -8,7 +8,7 @@ rest on versioned evidence.
 
 Inputs : a queue directory produced by
          `scripts/maintenance/run_tmvev_matrix.sh` (default
-         `<DROCAT>/local_data/tmvev-clock-matrix-20260927`), holding
+         `<DROCAT>/local_data/tmvev-clock-matrix-20260928`), holding
          `type-map-validation_FAFB_to_{MCNS,BANC}_<stamp>/` run folders.
 Outputs: `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<run folder name>/` —
          every file of the run EXCEPT `visualization/` (the 3D scene HTMLs are
@@ -159,7 +159,7 @@ def scene_note(src: Path) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--queue", default="local_data/tmvev-clock-matrix-20260927",
+    ap.add_argument("--queue", default="local_data/tmvev-clock-matrix-20260928",
                     help="run folder directory, relative to DROCAT or absolute")
     ap.add_argument("--dry-run", action="store_true",
                     help="report what would be copied without writing")
