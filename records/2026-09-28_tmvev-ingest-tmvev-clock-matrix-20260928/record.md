@@ -159,5 +159,27 @@ would also rewrite this record's `provenance.json` against DROCAT's *current* he
 is now dirty on a vispath file a sibling session is editing — a different fact, wrongly
 recorded.
 
+### Folder names now carry the mode (later the same day)
+
+The eight destinations were `…_FAFB_to_{MCNS,BANC}_<stamp>`, i.e. DROCAT's own names, so
+four cells of one direction sat in one listing distinguishable only by timestamp. They are
+now `…_<target>_<mode>_<stamp>/` (`type-map-validation_FAFB_to_BANC_family_20260928_053740`),
+migrated by `git mv` (236 files, one rename each, no content edit) and the same label
+applied to the six archived 09-27 cells. `06` produces labelled names from here on, and its
+refuse-to-downgrade guard compares the `YYYYMMDD_HHMMSS` stamp rather than whole names — a
+string compare across the label boundary would rank `restrictive` after `2026…` and report
+every live run as newer, ingesting nothing (§7).
+
+Verification after the rename, this time by running `06` for real: **8/8 "already
+ingested, 228 files re-hashed clean"**, and the regenerated `ingest_manifest.json` keeps
+both names per cell (`run` = DROCAT's unlabelled folder, `dest` = the labelled one here),
+which is the mapping a reader needs to find the scenes in `local_data/`. That re-run also
+rewrote `provenance.json`, and it now reads **`drocat_dirty: true` at `7d78fe4`** — the
+state of DROCAT's tree at the re-verification, not at the 11:36 ingest (which was clean).
+The eight folders' own `parameters.json → input_fingerprint` (`8bd99e6`, dirty) remains the
+authority for what produced the data. The eight `_scenes_not_here.txt` files predate the
+label, so they do not carry the sentence `06` now writes about the name mapping; nothing
+else in them changed.
+
 Read with `scripts/verify_tmvev_run_exports.py local_data/tmvev-clock-matrix-20260928` and
 each run's `report.html`; serve a run folder over `http://` for its scenes.

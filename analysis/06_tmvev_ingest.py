@@ -10,7 +10,11 @@ Inputs : a queue directory produced by
          `scripts/maintenance/run_tmvev_matrix.sh` (default
          `<DROCAT>/local_data/tmvev-clock-matrix-20260928`), holding
          `type-map-validation_FAFB_to_{MCNS,BANC}_<stamp>/` run folders.
-Outputs: `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<run folder name>/` —
+Outputs: `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<target>_<mode>_<stamp>/` —
+         the queue's run folder name with `validation_mode` inserted before its
+         timestamp, because four cells of one direction otherwise sit side by side
+         distinguishable only by stamp (scenes and `local_data/` keep DROCAT's own
+         unlabelled name, and each run folder says so) —
          every file of the run EXCEPT `visualization/` (the 3D scene HTMLs are
          400-590 MB per run, so they stay in `local_data/` and the run folder gets a
          `_scenes_not_here.txt` naming where they are), plus
@@ -30,6 +34,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import sys
 from datetime import datetime
@@ -102,6 +107,32 @@ def mode_of_live(folder: Path) -> str | None:
         return None
 
 
+#: DROCAT names a run `…_<target>_<YYYYMMDD>_<HHMMSS>` and keeps its mode only inside
+#: `parameters.json`, so four cells of one direction sit side by side distinguishable by
+#: nothing but the timestamp. Locally the mode goes into the folder name, before the stamp.
+STAMP_RE = re.compile(r"_(\d{8}_\d{6})$")
+
+
+def stamp_of(name: str) -> str:
+    """The trailing `YYYYMMDD_HHMMSS` of a run folder name, or '' if it has none."""
+    m = STAMP_RE.search(name)
+    return m.group(1) if m else ""
+
+
+def labelled(run_name: str, mode: str) -> str:
+    """`…_MCNS_20260928_011922` + `restrictive` -> `…_MCNS_restrictive_20260928_011922`.
+
+    Idempotent, and it leaves a name alone if no stamp is present, so a DROCAT-side name
+    (which is what `--queue` holds) never gets a label appended twice or out of order.
+    """
+    if f"_{mode}_" in run_name:
+        return run_name
+    stamp = stamp_of(run_name)
+    if not stamp:
+        return run_name
+    return f"{run_name[:len(run_name) - len(stamp) - 1]}_{mode}_{stamp}"
+
+
 def archive_cell(dest_root: Path, keep: str, mode: str) -> list[Path]:
     """Move the PREVIOUS run of this one cell aside (AGENTS.md §3, newest only).
 
@@ -119,7 +150,7 @@ def archive_cell(dest_root: Path, keep: str, mode: str) -> list[Path]:
             continue
         mirrored = (Path("data_raw") / existing.relative_to(be.RAW).parent.parent.name
                     / dest_root.name / existing.name)
-        target = (be.ARCHIVE / f"{datetime.now():%Y-%m-%d}_pre-{keep[-15:]}"
+        target = (be.ARCHIVE / f"{datetime.now():%Y-%m-%d}_pre-{stamp_of(keep) or keep[-15:]}"
                   / datetime.now().strftime("%H%M%S") / mirrored)
         target.parent.mkdir(parents=True, exist_ok=True)
         existing.replace(target)
@@ -152,7 +183,10 @@ def scene_note(src: Path) -> str:
             f"committed file at 100 MB and a run's scenes run to 0.5-0.8 GB.\n"
             f"Open them from {viz} — serve the folder "
             f"(`python3 -m http.server 8791` there) rather than file:// links, which macOS "
-            f"TCC can deny on these pages.\n")
+            f"TCC can deny on these pages.\n"
+            f"This folder is DROCAT's `{src.name}` with the mode inserted before the timestamp "
+            f"(AGENTS.md §3: the four cells of a direction otherwise differ only by stamp); "
+            f"`parameters.json -> validation_mode` is the authority.\n")
 
 
 
@@ -197,10 +231,15 @@ def main() -> int:
         src = queue / newest["run"]
         dest_root = be.RAW / "type_mapping" / f"FAFB-to-{short}" / "TM VEV"
         dest_root.mkdir(parents=True, exist_ok=True)
-        dest = dest_root / newest["run"]
+        keep = labelled(newest["run"], mode)
+        dest = dest_root / keep
 
+        # Newness is the STAMP, not a string comparison: a labelled live folder and an
+        # unlabelled queue name differ at the mode token, and `restrictive` > `20260928`
+        # lexically — comparing whole names would make every live run look "ahead".
+        mine = stamp_of(newest["run"])
         ahead = [d for d in dest_root.glob(f"{RUN_PREFIX}*")
-                 if d.is_dir() and d.name > newest["run"] and mode_of_live(d) == mode]
+                 if d.is_dir() and mode_of_live(d) == mode and stamp_of(d.name) > mine]
         if ahead:
             print(f"[06] {short}/{mode}: live run(s) "
                   f"{', '.join(sorted(d.name for d in ahead))} are NEWER than this "
@@ -222,7 +261,7 @@ def main() -> int:
                   f"{len(files)} files re-hashed clean")
             continue
         superseded = [str(p.relative_to(be.PROJECT))
-                      for p in archive_cell(dest_root, newest["run"], mode)]
+                      for p in archive_cell(dest_root, keep, mode)]
         dest.mkdir(parents=True, exist_ok=True)
         bad = []
         for f in files:

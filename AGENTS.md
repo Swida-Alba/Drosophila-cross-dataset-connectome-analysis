@@ -81,7 +81,14 @@ belongs to which — the two must never be cited as each other.
 
 - `data/raw/` is append-only: written once by an export script, then never
   edited, renamed or deleted. Corrections happen downstream in
-  `data/processed/`, never in place.
+  `data/processed/`, never in place. The one permitted *name* change is `06`'s
+  mode label: an ingested TM VEV folder is named `…_<mode>_<stamp>` while DROCAT's own
+  run folder is `…_<stamp>`, because four cells of one direction are otherwise
+  indistinguishable in a directory listing. The label is added **at ingest**, never
+  afterwards, and `parameters.json → validation_mode` remains the authority over any
+  name. (The 09-28 migration of the already-ingested generation used `git mv`, so each
+  file is one rename in history and no content changed — re-verified by re-hashing all
+  228 core files against DROCAT's queue.)
 - Everything in `data/processed/` must be reproducible by a script in
   `analysis/`. No manual spreadsheet edits of derived data.
 - Every raw file gets provenance in its run record: which DROCAT script, which
@@ -182,7 +189,7 @@ overrides the parent checkout.
 | 04 | Render profiles through visualization → skeleton's backend | `python analysis/04_export_clock_profiles.py --skeleton-mode tube --stamp <name>` | `data/raw/skeleton_profiles/<producer>-<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png` (63 cells, ignored); its run manifest is archived |
 | 05 | Minimal-crop the cells and build the A4 portrait plate — add `--single-page` for all 21 rows on one page | `python analysis/05_profile_plate_pptx.py --stamp <name> [--single-page] [--gap-mm 0.25]` | `figures/<producer>-clock_profile_plate.pptx` + `figures/<producer>-clock_profile_plate_<n>.png` (previous set → `archive/<date>_superseded/`), `records/<date>_<producer>-clock-profile-plate-<stamp>/{record.md,plate_manifest.json,provenance.json}`, cells → `data/processed/<producer>-plate_cells_<stamp>/` |
 | — | **TM VEV** (the other producer): validate §0's mapping at bodyId level over the whole opposite universe. Runs in DROCAT, strictly sequentially, ~6 h for 2 targets × 4 modes | `cd <DROCAT> && PY=<drocat python> scripts/maintenance/run_tmvev_matrix.sh --targets "male-cns:v1.0,banc_v888" --modes "restrictive,family,aggressive,pooling" --types circadian_clock --out local_data/tmvev-clock-matrix-<date>` | `<queue>/{manifest.tsv,queue.log,<label>.log,type-map-validation_FAFB_to_<X>_<stamp>/}` — read with `scripts/verify_tmvev_run_exports.py <queue>` |
-| 06 | Ingest finished TM VEV runs into this repo (results core only; scenes stay in DROCAT) | `python analysis/06_tmvev_ingest.py --queue local_data/<queue-dir> [--dry-run]` | `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<run>/{validation,expansion,gap_fill,mapping,pooling}/… + report.html + set_coverage.json + parameters.json + _scenes_not_here.txt`, previous run of the same cell → `archive/<date>_pre-<stamp>/<HHMMSS>/data_raw/…`, `records/<date>_tmvev-ingest-<queue>/{ingest_manifest.json,provenance.json}` |
+| 06 | Ingest finished TM VEV runs into this repo (results core only; scenes stay in DROCAT) | `python analysis/06_tmvev_ingest.py --queue local_data/<queue-dir> [--dry-run]` | `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<target>_<mode>_<stamp>/{validation,expansion,gap_fill,mapping,pooling}/… + report.html + set_coverage.json + parameters.json + _scenes_not_here.txt`, previous run of the same cell → `archive/<date>_pre-<stamp>/<HHMMSS>/data_raw/…`, `records/<date>_tmvev-ingest-<queue>/{ingest_manifest.json,provenance.json}` |
 | 07 | Overlay all 21 clock types into one panel per volume and add it as a new deck page, at the plate's scale | `python analysis/07_clock_population_panels.py --stamp <name> [--no-page] [--neuron-alpha 0.2]` | `data/raw/skeleton_profiles/<producer>-population-<stamp>/<COL>/{page HTML, profile, <COL>.png}`, a new LAST page on `figures/<producer>-clock_profile_plate.pptx` + its `_<n>.png` preview, `records/<date>_<producer>-clock-population-<stamp>/` |
 | 08 | Compare BANC's own `Class=='circadian_neuron'` (162) with the 198 the FAFB clock maps onto it: per-neuron export + six labelled panels (A, B, **A∪B 207**, A∩B 153, B−A 45, A−B 9) | `python analysis/08_banc_clock_sets_vs_mapped.py --stamp <name> [--no-figures] [--no-page]` | `records/<date>_<producer>-banc-clock-sets-<stamp>/{banc_clock_set_membership.csv, banc_clock_set_summary.csv, run_manifest.json, provenance.json}`, `data/raw/skeleton_profiles/<producer>-banc-sets-<stamp>/<SET>.png` (+ `preview.png` under `--no-page`), its page on `figures/<producer>-clock_profile_plate.pptx` + the `_<n>.png` preview |
 
@@ -223,7 +230,12 @@ match that depth (`archive/**/data_raw/`; the single-level `archive/*/data_raw/`
 MB of archived runs sitting as untracked candidates), and **refuses to downgrade** a cell
 whose live run is newer than anything in the queue (an old queue cannot overwrite a new
 result).
-Re-running it on the same queue is a no-op that re-hashes every copied file. It records
+Re-running it on the same queue is a no-op that re-hashes every copied file. The local
+folder name carries the mode before the timestamp (`…_BANC_family_20260928_053740` from
+DROCAT's `…_BANC_20260928_053740`) — that is why the refuse-to-downgrade guard compares
+the **`YYYYMMDD_HHMMSS` stamp**, not whole names: `restrictive` sorts after `2026…`
+lexically, so a string compare between a labelled live folder and an unlabelled queue
+name would report every live run as newer and ingest nothing. It records
 each run's own `input_fingerprint.git_rev`/`git_dirty` because **a queue runs against
 DROCAT's live worktree, so its cells are not necessarily one tree** — read provenance
 per run, never "HEAD certified" for a matrix. Launching after the commits land is what
