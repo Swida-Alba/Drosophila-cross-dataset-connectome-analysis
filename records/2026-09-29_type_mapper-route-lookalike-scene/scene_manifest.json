@@ -1,0 +1,611 @@
+{
+  "scenes": [
+    "data/raw/skeleton_profiles/type_mapper-lookalike1/BANC/plot-3d_BANC_CB1393_LC12-lobula_columnar-_etc6_20260929_023358",
+    "data/raw/skeleton_profiles/type_mapper-lookalike2/BANC/plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620",
+    "data/raw/skeleton_profiles/type_mapper-lookalike3/BANC/plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031"
+  ],
+  "this_scene": "data/raw/skeleton_profiles/type_mapper-lookalike3/BANC/plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031",
+  "dataset": "banc_v888",
+  "skeleton_mode": "tube",
+  "skip_synapse": true,
+  "mode": "per-neuron",
+  "granularity": "legend",
+  "layers": {
+    "CB1393 \u00b7 720575941432062089": [
+      "720575941432062089"
+    ],
+    "Unknown \u00b7 720575941440890847": [
+      "720575941440890847"
+    ],
+    "Unknown \u00b7 720575941460931654": [
+      "720575941460931654"
+    ],
+    "aMe24 (amacrine_medulla) \u00b7 720575941462587588": [
+      "720575941462587588"
+    ],
+    "SMP217 \u00b7 720575941485617037": [
+      "720575941485617037"
+    ],
+    "SMP217 \u00b7 720575941504713666": [
+      "720575941504713666"
+    ],
+    "LC12 (lobula_columnar) \u00b7 720575941505442498": [
+      "720575941505442498"
+    ],
+    "aMe24 (amacrine_medulla) \u00b7 720575941509451614": [
+      "720575941509451614"
+    ],
+    "SLP290 \u00b7 720575941577806440": [
+      "720575941577806440"
+    ],
+    "SMP217 \u00b7 720575941592219688": [
+      "720575941592219688"
+    ],
+    "Unknown \u00b7 720575941621235583": [
+      "720575941621235583"
+    ],
+    "aMe15 (amacrine_medulla) \u00b7 720575941626272411": [
+      "720575941626272411"
+    ],
+    "LC17 (lobula_columnar) \u00b7 720575941631977698": [
+      "720575941631977698"
+    ],
+    "LC12 (lobula_columnar) \u00b7 720575941646288584": [
+      "720575941646288584"
+    ]
+  },
+  "route_only": {
+    "transitive_banc": 79,
+    "direct_pool": 207,
+    "difference": 14,
+    "banc_native_clock_in_difference": 0
+  },
+  "views": {
+    "front": [
+      18,
+      17,
+      84
+    ],
+    "left": [
+      89,
+      19,
+      167
+    ],
+    "top": [
+      13,
+      74,
+      121
+    ]
+  },
+  "viewport": "1200x900",
+  "scale": 2,
+  "contact_sheets": [
+    {
+      "path": "data/processed/type_mapper-lookalike_sheet-lookalike3.png",
+      "cells": 42,
+      "pixels": [
+        5400,
+        2394
+      ],
+      "tight_crop": false
+    },
+    {
+      "path": "data/processed/type_mapper-lookalike_sheet-lookalike3-tight.png",
+      "cells": 42,
+      "pixels": [
+        4200,
+        3094
+      ],
+      "tight_crop": true
+    }
+  ],
+  "tiny_in_every_view": [
+    "720575941432062089",
+    "720575941460931654",
+    "720575941505442498",
+    "720575941631977698",
+    "720575941646288584"
+  ],
+  "render_extent": [
+    {
+      "banc_bodyId": "720575941432062089",
+      "banc_type": "CB1393",
+      "banc_Class": "None",
+      "views": "front|left|top",
+      "max_extent_px": "84x76",
+      "skeleton_px_sum": 556,
+      "tiny_in_every_view": true,
+      "proofread": "False",
+      "status": "None",
+      "connection_count": "0"
+    },
+    {
+      "banc_bodyId": "720575941440890847",
+      "banc_type": "Unknown",
+      "banc_Class": "None",
+      "views": "front|left|top",
+      "max_extent_px": "361x267",
+      "skeleton_px_sum": 4659,
+      "tiny_in_every_view": false,
+      "proofread": "True",
+      "status": "None",
+      "connection_count": "231"
+    },
+    {
+      "banc_bodyId": "720575941460931654",
+      "banc_type": "Unknown",
+      "banc_Class": "None",
+      "views": "front|left|top",
+      "max_extent_px": "146x100",
+      "skeleton_px_sum": 1663,
+      "tiny_in_every_view": true,
+      "proofread": "True",
+      "status": "None",
+      "connection_count": "93"
+    },
+    {
+      "banc_bodyId": "720575941462587588",
+      "banc_type": "aMe24",
+      "banc_Class": "amacrine_medulla",
+      "views": "front|left|top",
+      "max_extent_px": "448x274",
+      "skeleton_px_sum": 8998,
+      "tiny_in_every_view": false,
+      "proofread": "True",
+      "status": "None",
+      "connection_count": "617"
+    },
+    {
+      "banc_bodyId": "720575941485617037",
+      "banc_type": "SMP217",
+      "banc_Class": "None",
+      "views": "front|left|top",
+      "max_extent_px": "354x248",
+      "skeleton_px_sum": 3129,
+      "tiny_in_every_view": false,
+      "proofread": "True",
+      "status": "None",
+      "connection_count": "102"
+    },
+    {
+      "banc_bodyId": "720575941504713666",
+      "banc_type": "SMP217",
+      "banc_Class": "None",
+      "views": "front|left|top",
+      "max_extent_px": "411x190",
+      "skeleton_px_sum": 3397,
+      "tiny_in_every_view": false,
+      "proofread": "True",
+      "status": "None",
+      "connection_count": "117"
+    },
+    {
+      "banc_bodyId": "720575941505442498",
+      "banc_type": "LC12",
+      "banc_Class": "lobula_columnar",
+      "views": "front|left|top",
+      "max_extent_px": "117x95",
+      "skeleton_px_sum": 440,
+      "tiny_in_every_view": true,
+      "proofread": "False",
+      "status": "None",
+      "connection_count": "0"
+    },
+    {
+      "banc_bodyId": "720575941509451614",
+      "banc_type": "aMe24",
+      "banc_Class": "amacrine_medulla",
+      "views": "front|left|top",
+      "max_extent_px": "789x325",
+      "skeleton_px_sum": 16013,
+      "tiny_in_every_view": false,
+      "proofread": "True",
+      "status": "None",
+      "connection_count": "1097"
+    },
+    {
+      "banc_bodyId": "720575941577806440",
+      "banc_type": "SLP290",
+      "banc_Class": "None",
+      "views": "front|left|top",
+      "max_extent_px": "331x244",
+      "skeleton_px_sum": 2079,
+      "tiny_in_every_view": false,
+      "proofread": "True",
+      "status": "None",
+      "connection_count": "22"
+    },
+    {
+      "banc_bodyId": "720575941592219688",
+      "banc_type": "SMP217",
+      "banc_Class": "None",
+      "views": "front|left|top",
+      "max_extent_px": "405x320",
+      "skeleton_px_sum": 4163,
+      "tiny_in_every_view": false,
+      "proofread": "True",
+      "status": "None",
+      "connection_count": "141"
+    },
+    {
+      "banc_bodyId": "720575941621235583",
+      "banc_type": "Unknown",
+      "banc_Class": "None",
+      "views": "front|left|top",
+      "max_extent_px": "288x217",
+      "skeleton_px_sum": 2075,
+      "tiny_in_every_view": false,
+      "proofread": "True",
+      "status": "None",
+      "connection_count": "60"
+    },
+    {
+      "banc_bodyId": "720575941626272411",
+      "banc_type": "aMe15",
+      "banc_Class": "amacrine_medulla",
+      "views": "front|left|top",
+      "max_extent_px": "846x276",
+      "skeleton_px_sum": 6766,
+      "tiny_in_every_view": false,
+      "proofread": "True",
+      "status": "None",
+      "connection_count": "1134"
+    },
+    {
+      "banc_bodyId": "720575941631977698",
+      "banc_type": "LC17",
+      "banc_Class": "lobula_columnar",
+      "views": "front|left|top",
+      "max_extent_px": "72x59",
+      "skeleton_px_sum": 556,
+      "tiny_in_every_view": true,
+      "proofread": "False",
+      "status": "TOO_SMALL",
+      "connection_count": "0"
+    },
+    {
+      "banc_bodyId": "720575941646288584",
+      "banc_type": "LC12",
+      "banc_Class": "lobula_columnar",
+      "views": "front|left|top",
+      "max_extent_px": "89x74",
+      "skeleton_px_sum": 372,
+      "tiny_in_every_view": true,
+      "proofread": "True",
+      "status": "None",
+      "connection_count": "3"
+    }
+  ],
+  "pngs": 42,
+  "compute_seconds": 5.1,
+  "files": {
+    "plot-3d_BANC_CB1393_LC12-lobula_columnar-_etc6_20260929_023358/CB1393_LC12 (lobula_columnar)_etc6.html": {
+      "bytes": 21724240,
+      "sha256": "62b1ad6c4f10793ce47b7dd6f2230f25dbde8674ddb439e2c0149a74e79f7da0"
+    },
+    "plot-3d_BANC_CB1393_LC12-lobula_columnar-_etc6_20260929_023358/CB1393_LC12 (lobula_columnar)_etc6_neuron_info.csv": {
+      "bytes": 7161,
+      "sha256": "ef600f9206f205664a5c98a41fe8b40bdae78e527f409707d77f0a13b27e6d90"
+    },
+    "plot-3d_BANC_CB1393_LC12-lobula_columnar-_etc6_20260929_023358/individual_profiles/front_CB1393.png": {
+      "bytes": 115431,
+      "sha256": "df1897ba965be7415cf7f826f4e524fab0f4b670e5c5c0d59cac9124c2cd8791"
+    },
+    "plot-3d_BANC_CB1393_LC12-lobula_columnar-_etc6_20260929_023358/individual_profiles/front_LC12_lobula_columnar.png": {
+      "bytes": 115248,
+      "sha256": "fcd2d2823b09959beb5e98c2b52469674eb9147bb93ad7387394510dd247ed1f"
+    },
+    "plot-3d_BANC_CB1393_LC12-lobula_columnar-_etc6_20260929_023358/individual_profiles/front_LC17_lobula_columnar.png": {
+      "bytes": 114595,
+      "sha256": "c9331645fa1359e55744282b01e1d1719627c8876dc5764f0f112317a86c25dc"
+    },
+    "plot-3d_BANC_CB1393_LC12-lobula_columnar-_etc6_20260929_023358/individual_profiles/front_SLP290.png": {
+      "bytes": 116696,
+      "sha256": "6b473a8bc4d1c0426f92d9b1e0411054ec2a964962ac52efb66383c63c03d2c7"
+    },
+    "plot-3d_BANC_CB1393_LC12-lobula_columnar-_etc6_20260929_023358/individual_profiles/front_SMP217.png": {
+      "bytes": 137974,
+      "sha256": "509032e058c677fe50ab7d6258fedb8d0e792bc57af2ac35755fb27f9327a32e"
+    },
+    "plot-3d_BANC_CB1393_LC12-lobula_columnar-_etc6_20260929_023358/individual_profiles/front_Unknown.png": {
+      "bytes": 126990,
+      "sha256": "c5a5c930dca09a20946e6e461fca7da0d9d1e56b27efa43d0a38dfe0a8df2714"
+    },
+    "plot-3d_BANC_CB1393_LC12-lobula_columnar-_etc6_20260929_023358/individual_profiles/front_aMe15_amacrine_medulla.png": {
+      "bytes": 137911,
+      "sha256": "549887353b313ef0a69a00ae31ebd1707633d8059e36aceb9a6f17157b0ab988"
+    },
+    "plot-3d_BANC_CB1393_LC12-lobula_columnar-_etc6_20260929_023358/individual_profiles/front_aMe24_amacrine_medulla.png": {
+      "bytes": 163903,
+      "sha256": "9fd432228eadf6f15ea817a2464f9f76c3c4d52b054b5fc01977ee94eeb40ad0"
+    },
+    "plot-3d_BANC_CB1393_LC12-lobula_columnar-_etc6_20260929_023358/parameters.txt": {
+      "bytes": 2705,
+      "sha256": "0a60d5a75f8925622c0111aa7a78e365374ced1f386504ba17a8a9407f0f216b"
+    },
+    "plot-3d_BANC_CB1393_LC12-lobula_columnar-_etc6_20260929_023358/user_warning_notes.txt": {
+      "bytes": 415,
+      "sha256": "205575946d9f7323fcd29f96af814a9bb035c48df4bec2c0b0f338bfc339db46"
+    },
+    "plot-3d_BANC_CB1393_LC12-lobula_columnar-_etc6_20260929_023358/visualization_manifest.json": {
+      "bytes": 7840,
+      "sha256": "e16f07e67487b9ded7e4bb6f6a5090e92a8fb477d08be57fb65720a7599460f9"
+    },
+    "plot-3d_BANC_CB1393_LC12-lobula_columnar-_etc6_20260929_023358/viz_layer_info.csv": {
+      "bytes": 695,
+      "sha256": "62229036e3a7099db6a4e0f1b61a3dcd68902fad799203c26b4fa143d10ca7b5"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/CB1393 \u00b7 720575941432062089_Unknown \u00b7 720575941440890847_etc12.html": {
+      "bytes": 21727146,
+      "sha256": "f0b631147dbe481f1c62c5394a88908b42ceaaa901f774db09e57ab5f74fba97"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/CB1393 \u00b7 720575941432062089_Unknown \u00b7 720575941440890847_etc12_neuron_info.csv": {
+      "bytes": 7165,
+      "sha256": "9cc36282e7c5c604e337ab73a99ecdfe63bdf85a458bd92ad98ca7ba0faf71b6"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/individual_profiles/front_CB1393_720575941432062089.png": {
+      "bytes": 115431,
+      "sha256": "df1897ba965be7415cf7f826f4e524fab0f4b670e5c5c0d59cac9124c2cd8791"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/individual_profiles/front_LC12_lobula_columnar_720575941505442498.png": {
+      "bytes": 114949,
+      "sha256": "2c259359e5ff7e771aeb636057e1f1525403ec5ba12028f55ace2fa44cb17acb"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/individual_profiles/front_LC12_lobula_columnar_720575941646288584.png": {
+      "bytes": 114385,
+      "sha256": "96270f3bcb5092795d89f98a7731733c51395d5d86c9f408201e54d6491a6b13"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/individual_profiles/front_LC17_lobula_columnar_720575941631977698.png": {
+      "bytes": 114595,
+      "sha256": "c9331645fa1359e55744282b01e1d1719627c8876dc5764f0f112317a86c25dc"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/individual_profiles/front_SLP290_720575941577806440.png": {
+      "bytes": 116696,
+      "sha256": "6b473a8bc4d1c0426f92d9b1e0411054ec2a964962ac52efb66383c63c03d2c7"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/individual_profiles/front_SMP217_720575941485617037.png": {
+      "bytes": 124359,
+      "sha256": "91fdc42858aa52c6dbda5e143e31f63759f08cadc5bad6871585f44f6c230437"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/individual_profiles/front_SMP217_720575941504713666.png": {
+      "bytes": 123737,
+      "sha256": "a6c3aa7b4e583b07acaa8822cb05a780d988847413950f653b4239ce676b345d"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/individual_profiles/front_SMP217_720575941592219688.png": {
+      "bytes": 127636,
+      "sha256": "af8f244b4c1953d02bbba1ae88a70b33d0967e29fe44a2a773af73c8a2db003e"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/individual_profiles/front_Unknown_720575941440890847.png": {
+      "bytes": 122006,
+      "sha256": "61cc17de7e63785bee86c31e38d2ebb72f50d738ceb9bdbe93ce8be854a01c96"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/individual_profiles/front_Unknown_720575941460931654.png": {
+      "bytes": 116652,
+      "sha256": "94a1d0d28476723777726031ac599739120355de58c4f5a468108e1a4ff2f8d2"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/individual_profiles/front_Unknown_720575941621235583.png": {
+      "bytes": 116491,
+      "sha256": "86aafa9c4861fb502aaba299b08ca921d2a6f1a38f55ec440d47572532d560d1"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/individual_profiles/front_aMe15_amacrine_medulla_720575941626272411.png": {
+      "bytes": 137911,
+      "sha256": "549887353b313ef0a69a00ae31ebd1707633d8059e36aceb9a6f17157b0ab988"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/individual_profiles/front_aMe24_amacrine_medulla_720575941462587588.png": {
+      "bytes": 136512,
+      "sha256": "8c05602db84a5da861ab9c752d198e5b0dbe0a3746fb4ffeac2a20370fc99531"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/individual_profiles/front_aMe24_amacrine_medulla_720575941509451614.png": {
+      "bytes": 147675,
+      "sha256": "bd57ef885c285984e5d1c28c4a265e9c36fbb80a1eb56505173083804e5f4aa5"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/parameters.txt": {
+      "bytes": 3577,
+      "sha256": "1ae7ccb2d8e759bb75464187f2349436066e6046a3f1c1490c59d7c6f733ffa4"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/user_warning_notes.txt": {
+      "bytes": 415,
+      "sha256": "205575946d9f7323fcd29f96af814a9bb035c48df4bec2c0b0f338bfc339db46"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/visualization_manifest.json": {
+      "bytes": 10994,
+      "sha256": "4dfedf08b648ef1f17fa46f37f5aebc4c10b64ac80ef43605bc47b5551189fef"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_023620/viz_layer_info.csv": {
+      "bytes": 1003,
+      "sha256": "42bfd4ceefb8219c0bef9a4c70f429e5db4d92407cb14e01a8460d1fe4c4b05d"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/CB1393 \u00b7 720575941432062089_Unknown \u00b7 720575941440890847_etc12.html": {
+      "bytes": 21727146,
+      "sha256": "19e8b38082178dcd22fceb15d98e07014875e945f6265b91f5c57263349155ca"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/CB1393 \u00b7 720575941432062089_Unknown \u00b7 720575941440890847_etc12_neuron_info.csv": {
+      "bytes": 7165,
+      "sha256": "9cc36282e7c5c604e337ab73a99ecdfe63bdf85a458bd92ad98ca7ba0faf71b6"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/front_CB1393_720575941432062089.png": {
+      "bytes": 115431,
+      "sha256": "df1897ba965be7415cf7f826f4e524fab0f4b670e5c5c0d59cac9124c2cd8791"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/front_LC12_lobula_columnar_720575941505442498.png": {
+      "bytes": 114949,
+      "sha256": "2c259359e5ff7e771aeb636057e1f1525403ec5ba12028f55ace2fa44cb17acb"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/front_LC12_lobula_columnar_720575941646288584.png": {
+      "bytes": 114385,
+      "sha256": "96270f3bcb5092795d89f98a7731733c51395d5d86c9f408201e54d6491a6b13"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/front_LC17_lobula_columnar_720575941631977698.png": {
+      "bytes": 114595,
+      "sha256": "c9331645fa1359e55744282b01e1d1719627c8876dc5764f0f112317a86c25dc"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/front_SLP290_720575941577806440.png": {
+      "bytes": 116696,
+      "sha256": "6b473a8bc4d1c0426f92d9b1e0411054ec2a964962ac52efb66383c63c03d2c7"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/front_SMP217_720575941485617037.png": {
+      "bytes": 124359,
+      "sha256": "91fdc42858aa52c6dbda5e143e31f63759f08cadc5bad6871585f44f6c230437"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/front_SMP217_720575941504713666.png": {
+      "bytes": 123737,
+      "sha256": "a6c3aa7b4e583b07acaa8822cb05a780d988847413950f653b4239ce676b345d"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/front_SMP217_720575941592219688.png": {
+      "bytes": 127636,
+      "sha256": "af8f244b4c1953d02bbba1ae88a70b33d0967e29fe44a2a773af73c8a2db003e"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/front_Unknown_720575941440890847.png": {
+      "bytes": 122006,
+      "sha256": "61cc17de7e63785bee86c31e38d2ebb72f50d738ceb9bdbe93ce8be854a01c96"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/front_Unknown_720575941460931654.png": {
+      "bytes": 116652,
+      "sha256": "94a1d0d28476723777726031ac599739120355de58c4f5a468108e1a4ff2f8d2"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/front_Unknown_720575941621235583.png": {
+      "bytes": 116491,
+      "sha256": "86aafa9c4861fb502aaba299b08ca921d2a6f1a38f55ec440d47572532d560d1"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/front_aMe15_amacrine_medulla_720575941626272411.png": {
+      "bytes": 137911,
+      "sha256": "549887353b313ef0a69a00ae31ebd1707633d8059e36aceb9a6f17157b0ab988"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/front_aMe24_amacrine_medulla_720575941462587588.png": {
+      "bytes": 136512,
+      "sha256": "8c05602db84a5da861ab9c752d198e5b0dbe0a3746fb4ffeac2a20370fc99531"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/front_aMe24_amacrine_medulla_720575941509451614.png": {
+      "bytes": 147675,
+      "sha256": "bd57ef885c285984e5d1c28c4a265e9c36fbb80a1eb56505173083804e5f4aa5"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/left_CB1393_720575941432062089.png": {
+      "bytes": 108678,
+      "sha256": "98accca1eb37b67ae88bf2f04769f701112afb391036d1d02c593d46c239a55d"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/left_LC12_lobula_columnar_720575941505442498.png": {
+      "bytes": 108642,
+      "sha256": "03bc6e8263ac2c8681938121aecb200f65edfddd8132fcc965d504af5b5bf2ca"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/left_LC12_lobula_columnar_720575941646288584.png": {
+      "bytes": 108007,
+      "sha256": "e6a1d1bb0852fe4c6aceea38d147caf2a276979b650692eed700de00dbd09f7e"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/left_LC17_lobula_columnar_720575941631977698.png": {
+      "bytes": 108206,
+      "sha256": "99d5ff3fce4d74d5851414ab4170759911be634eed22ea35045586edab383824"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/left_SLP290_720575941577806440.png": {
+      "bytes": 112036,
+      "sha256": "5dec0a86907da346ad884efe1ca3c75e05f9c35c9d14928a48d1be3b289df611"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/left_SMP217_720575941485617037.png": {
+      "bytes": 113215,
+      "sha256": "72daebb558bde2751420df9442a6c40c3603b5018da83c631453064849408946"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/left_SMP217_720575941504713666.png": {
+      "bytes": 112454,
+      "sha256": "c5fccb9787cb74c9b5618736144eab56e52097c8573b74743bf090ae93e855cb"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/left_SMP217_720575941592219688.png": {
+      "bytes": 115131,
+      "sha256": "8138943423b183c641d81ee6e802f4b1e482f6c50ad5babb683f3d522de71231"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/left_Unknown_720575941440890847.png": {
+      "bytes": 116441,
+      "sha256": "2f75f03930b179cb599b74746c080fea38cb69a8b010feccfc68a74a41b39fca"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/left_Unknown_720575941460931654.png": {
+      "bytes": 110415,
+      "sha256": "9ba6e9ffaf791685b85f98194da75583e7c26e5c5ce789e7188c38d3e934f148"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/left_Unknown_720575941621235583.png": {
+      "bytes": 112147,
+      "sha256": "4839676f8bbedd74a10ea5180ce061c57f5ac758471ffc069c8c20c85ed156da"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/left_aMe15_amacrine_medulla_720575941626272411.png": {
+      "bytes": 123139,
+      "sha256": "e5c38a011d0fba42b20a4c28c91a66abca747bcd094d6a60e59553b5dfe2e1f5"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/left_aMe24_amacrine_medulla_720575941462587588.png": {
+      "bytes": 122428,
+      "sha256": "20421469ddf847687e35eaff8c10ab96d0a02ea635c562152ebf249477119a8c"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/left_aMe24_amacrine_medulla_720575941509451614.png": {
+      "bytes": 134688,
+      "sha256": "a5b6bec81fd29ff7afca7ab5366d75e75e8585b673f398d7755bdf649621f4bd"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/top_CB1393_720575941432062089.png": {
+      "bytes": 114192,
+      "sha256": "779c350685f61c852dc1aced181a543702c945067fa8a718f99ea64cb11a25f2"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/top_LC12_lobula_columnar_720575941505442498.png": {
+      "bytes": 114197,
+      "sha256": "cd18ef5042fdc23e1cfdb5d0cd09c0225a734114f15685633dda356f617da6b1"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/top_LC12_lobula_columnar_720575941646288584.png": {
+      "bytes": 113771,
+      "sha256": "9ea973e8cd2101c9e0b7aed6bf725dd60ad25542affed6f489f6511911f28501"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/top_LC17_lobula_columnar_720575941631977698.png": {
+      "bytes": 113271,
+      "sha256": "e28f112cba7a8e9ed3d186d015fa8e31517a43481c2a13e331c20121852ad136"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/top_SLP290_720575941577806440.png": {
+      "bytes": 115494,
+      "sha256": "0035e5f8b0a0d7905db8af2fa15d78fa6a523fb6fc682b43409569f00fdd22bb"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/top_SMP217_720575941485617037.png": {
+      "bytes": 120710,
+      "sha256": "3e4c68a795c143a36bf1d25098ea692bb26d504953a770130a6b28261c6e4091"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/top_SMP217_720575941504713666.png": {
+      "bytes": 121390,
+      "sha256": "ece17d3fba0b880303e16857d69c4302f459fe570a60f1db1ca1408ec6e5f288"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/top_SMP217_720575941592219688.png": {
+      "bytes": 122365,
+      "sha256": "fef52366d1c66bbc5219e133c9e7a98b00eb92a0e93dff86dbfda0cd117db9f3"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/top_Unknown_720575941440890847.png": {
+      "bytes": 123033,
+      "sha256": "0fbce14349d935a771445022eef6a341487278c0a8a829973804a66ea9899521"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/top_Unknown_720575941460931654.png": {
+      "bytes": 114634,
+      "sha256": "ebf10fec7f2baee1af9912a1c0c62e74f88f8c5bfda76b55d0f5161bd87c11cc"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/top_Unknown_720575941621235583.png": {
+      "bytes": 116274,
+      "sha256": "421c569a552316c14555b355226487e0deaa189d32286b649b8d69bf2cf2cefc"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/top_aMe15_amacrine_medulla_720575941626272411.png": {
+      "bytes": 132808,
+      "sha256": "4823bffbe6ee2c02c72a71a467aeeb452b31802132cc3c1108b34ceb85d82830"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/top_aMe24_amacrine_medulla_720575941462587588.png": {
+      "bytes": 134882,
+      "sha256": "f9307d61021064874be912777dbd35652fb630c421a520298ac8c643b6d6f74b"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/individual_profiles/top_aMe24_amacrine_medulla_720575941509451614.png": {
+      "bytes": 143631,
+      "sha256": "ce0cf742464a4fd1257d23e587610cb03bf1564423007ae1b0e05c1e42443155"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/parameters.txt": {
+      "bytes": 3577,
+      "sha256": "7305780d3fa850143c2092137173d1b2af2fd3040d15f5e6a6646ada5b1f85f5"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/user_warning_notes.txt": {
+      "bytes": 415,
+      "sha256": "205575946d9f7323fcd29f96af814a9bb035c48df4bec2c0b0f338bfc339db46"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/visualization_manifest.json": {
+      "bytes": 10994,
+      "sha256": "4dfedf08b648ef1f17fa46f37f5aebc4c10b64ac80ef43605bc47b5551189fef"
+    },
+    "plot-3d_BANC_CB1393-720575941432062089_Unknown-720575941440890847_etc12_20260929_024031/viz_layer_info.csv": {
+      "bytes": 1003,
+      "sha256": "42bfd4ceefb8219c0bef9a4c70f429e5db4d92407cb14e01a8460d1fe4c4b05d"
+    }
+  }
+}

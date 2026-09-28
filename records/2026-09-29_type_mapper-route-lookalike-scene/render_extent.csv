@@ -1,0 +1,15 @@
+banc_bodyId,banc_type,banc_Class,views,max_extent_px,skeleton_px_sum,tiny_in_every_view,proofread,status,connection_count
+720575941432062089,CB1393,None,front|left|top,84x76,556,True,False,None,0
+720575941440890847,Unknown,None,front|left|top,361x267,4659,False,True,None,231
+720575941460931654,Unknown,None,front|left|top,146x100,1663,True,True,None,93
+720575941462587588,aMe24,amacrine_medulla,front|left|top,448x274,8998,False,True,None,617
+720575941485617037,SMP217,None,front|left|top,354x248,3129,False,True,None,102
+720575941504713666,SMP217,None,front|left|top,411x190,3397,False,True,None,117
+720575941505442498,LC12,lobula_columnar,front|left|top,117x95,440,True,False,None,0
+720575941509451614,aMe24,amacrine_medulla,front|left|top,789x325,16013,False,True,None,1097
+720575941577806440,SLP290,None,front|left|top,331x244,2079,False,True,None,22
+720575941592219688,SMP217,None,front|left|top,405x320,4163,False,True,None,141
+720575941621235583,Unknown,None,front|left|top,288x217,2075,False,True,None,60
+720575941626272411,aMe15,amacrine_medulla,front|left|top,846x276,6766,False,True,None,1134
+720575941631977698,LC17,lobula_columnar,front|left|top,72x59,556,True,False,TOO_SMALL,0
+720575941646288584,LC12,lobula_columnar,front|left|top,89x74,372,True,True,None,3

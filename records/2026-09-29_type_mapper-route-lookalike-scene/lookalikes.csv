@@ -1,0 +1,15 @@
+banc_bodyId,banc_type,banc_Class,banc_sub_class,region,root_region,lane,pulled_in_by_mcns_types,banc_native_clock
+720575941432062089,CB1393,None,None,central_brain,ITO_midbrain_LH_L,,SLP266,False
+720575941440890847,Unknown,None,None,optic_lobe,ITO_optic_ME_L,,l-LNv,False
+720575941460931654,Unknown,None,None,optic_lobe,ITO_optic_ME_L,,l-LNv,False
+720575941462587588,aMe24,amacrine_medulla,None,optic_lobe,ITO_midbrain_SLP_R,,5thsLNv_LNd6,False
+720575941485617037,SMP217,None,DN3,central_brain,ITO_midbrain_LH_R,,SMP217,False
+720575941504713666,SMP217,None,DN3,central_brain,ITO_midbrain_LH_R,,SMP228,False
+720575941505442498,LC12,lobula_columnar,None,optic_lobe,ITO_midbrain_AVLP_L,,s-LNv,False
+720575941509451614,aMe24,amacrine_medulla,None,optic_lobe,ITO_midbrain_SLP_L,,5thsLNv_LNd6,False
+720575941577806440,SLP290,None,None,central_brain,ITO_optic_ME_L,,l-LNv,False
+720575941592219688,SMP217,None,DN3,central_brain,ITO_midbrain_LH_R,,SMP217,False
+720575941621235583,Unknown,None,None,central_brain,ITO_optic_ME_L,,l-LNv,False
+720575941626272411,aMe15,amacrine_medulla,None,optic_lobe,ITO_midbrain_LH_R,,SLP250,False
+720575941631977698,LC17,lobula_columnar,None,optic_lobe,ITO_midbrain_AVLP_L,,s-LNv,False
+720575941646288584,LC12,lobula_columnar,None,optic_lobe,ITO_midbrain_AVLP_L,,s-LNv,False
