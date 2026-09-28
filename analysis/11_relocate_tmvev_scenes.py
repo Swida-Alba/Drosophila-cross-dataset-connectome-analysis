@@ -133,6 +133,13 @@ def main() -> int:
         print(f"[11] dry run: {len(runs)} run folder(s) inspected, nothing moved")
         return 0
 
+    if not moved:
+        # §5: a run that produced nothing gets no record folder. Without this, every
+        # idempotence re-check minted a new dated folder holding a duplicate manifest.
+        print(f"[11] nothing to relocate — {len(skipped)} run(s) already hold their "
+              f"scenes with 0 dead links. No record folder for a no-op (AGENTS.md §5).")
+        return 0
+
     rec = be.new_record(f"tmvev-scenes-relocated-{__import__('time').strftime('%Y%m%d')}")
     total = sum(m["bytes"] for m in moved)
     (rec / "relocation_manifest.json").write_text(json.dumps(
