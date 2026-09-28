@@ -70,12 +70,14 @@ previous deck and its previews to `archive/<date>_superseded/` rather than
 overwriting them. `records/` holds a folder per run **whose product is current** —
 process runs and replaced renders go to `archive/` with their record (see §3, §5).
 
-`data/raw/type_mapping/` separates its two producers on purpose:
+`data/raw/type_mapping/` separates its producers on purpose:
 `type_mapper_results/` is the cross-dataset type mapper (`analysis/01`, type-level
-pairs with bodyId pools), and `TM VEV/` is reserved for
-`scripts/RunMappingValidation.py` (bodyId-level validation of that mapping). Each
-folder carries a README stating which producer writes it and which filename shape
-belongs to which — the two must never be cited as each other.
+pairs with bodyId pools), `TM VEV/` is reserved for
+`scripts/RunMappingValidation.py` (bodyId-level validation of that mapping), and
+`bridges/` is direction-agnostic — the mapper's bridge *vocabulary* as graphs
+(`analysis/09`), never citable as a pair's export. Each folder carries a README stating
+which producer writes it and which filename shape belongs to which — the three must never
+be cited as each other.
 
 ## 3. Data rules
 
@@ -192,6 +194,8 @@ overrides the parent checkout.
 | 06 | Ingest finished TM VEV runs into this repo (results core only; scenes stay in DROCAT) | `python analysis/06_tmvev_ingest.py --queue local_data/<queue-dir> [--dry-run]` | `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<target>_<mode>_<stamp>/{validation,expansion,gap_fill,mapping,pooling}/… + report.html + set_coverage.json + parameters.json + _scenes_not_here.txt`, previous run of the same cell → `archive/<date>_pre-<stamp>/<HHMMSS>/data_raw/…`, `records/<date>_tmvev-ingest-<queue>/{ingest_manifest.json,provenance.json}` |
 | 07 | Overlay all 21 clock types into one panel per volume and add it as a new deck page, at the plate's scale | `python analysis/07_clock_population_panels.py --stamp <name> [--no-page] [--neuron-alpha 0.2]` | `data/raw/skeleton_profiles/<producer>-population-<stamp>/<COL>/{page HTML, profile, <COL>.png}`, a new LAST page on `figures/<producer>-clock_profile_plate.pptx` + its `_<n>.png` preview, `records/<date>_<producer>-clock-population-<stamp>/` |
 | 08 | Compare BANC's own `Class=='circadian_neuron'` (162) with the 198 the FAFB clock maps onto it: per-neuron export + six labelled panels (A, B, **A∪B 207**, A∩B 153, B−A 45, A−B 9) | `python analysis/08_banc_clock_sets_vs_mapped.py --stamp <name> [--no-figures] [--no-page]` | `records/<date>_<producer>-banc-clock-sets-<stamp>/{banc_clock_set_membership.csv, banc_clock_set_summary.csv, run_manifest.json, provenance.json}`, `data/raw/skeleton_profiles/<producer>-banc-sets-<stamp>/<SET>.png` (+ `preview.png` under `--no-page`), its page on `figures/<producer>-clock_profile_plate.pptx` + the `_<n>.png` preview |
+| 09 | Ingest an exported **graph view** plus the curated state that makes it reprovable — shape A: a Net-Viz `plot-network_` run folder + edge list + layout; shape B: a type-mapping **panel** `mapping_graph_<stamp>.html` + its saved layout (`--network-html … --kind mapping_graph`) | `python analysis/09_bridge_flow_network.py [--stamp <YYYYMMDD_HHMMSS>] [--dry-run]` or `… --network-html <html> --layout <json> --kind mapping_graph` | `figures/<producer>-<kind>-<stamp>.html` (the view; a viewer re-save may sit beside it as `<same>-layout-bak.json` — index that in the run's record, with the measured difference from the `user_data/` layout), for shape A also `data/raw/type_mapping/bridges/<producer>-flow_network-<stamp>/{_sankey,_heatmap,_xlsx,_guide}` and `user_data/type_mapper_bridges_{edgelist.csv,layout.json}`; for shape B `user_data/type_mapper_mapping_graph_<stamp>_layout.json` (tracked: hand-made inputs, so DROCAT cannot regenerate them), `records/<date>_<producer>-<kind>-<stamp>/{record.md,run_manifest.json,provenance.json}` |
+| 10 | Name the **A−B neurons** — BANC's own `circadian_neuron` that FAFB's clock does not claim — and read each one in BOTH mapper directions | `python analysis/10_banc_only_clock_neurons.py` | `data/raw/type_mapping/banc_only_clock_neurons.csv` (9×24, force-added per §3 — a published claim rests on it), `records/<date>_<producer>-banc-only-clock-neurons-nine/{per_type_reverse.csv, record.md, run_manifest.json, provenance.json}` |
 
 
 
@@ -415,8 +419,10 @@ caches are rebuilt in place.
   figures answer "how many neurons do the involved types have". Source side has the
   same trap: MCNS claims 212 of the 242, so 30 clock neurons are out-map members of
   in-map types. `analysis/02_clock_claim_set_bodyids.py` is the recipe; DROCAT's
-  own panel carries the same warning (`ui/components/type_mapping_panel.py:404-408`,
-  which names 205-vs-198 on this query).
+  own panel carries the same warning (in
+  `ui/components/type_mapping_panel.py`, grep `205 vs 198` in its claim-vs-reach comment
+  block — cited by string, not line: the panel has been refactored repeatedly and a line
+  number here went stale within one day), which names that pair on this query.
 - **Subgraph edge overlap cannot validate a mapping over a dense class** — on the
   clock sets, observed presence and the within-branch-pool null differed by less
   than two points.

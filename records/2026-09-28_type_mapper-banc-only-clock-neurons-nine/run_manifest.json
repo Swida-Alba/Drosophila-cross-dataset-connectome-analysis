@@ -1,0 +1,14 @@
+{
+  "script": "analysis/10_banc_only_clock_neurons.py",
+  "membership_source": "records/2026-09-27_type_mapper-banc-clock-sets-sets2/banc_clock_set_membership.csv",
+  "compute_seconds": 2.9,
+  "forward_flows": 44,
+  "reverse_flows": 3,
+  "types": [
+    "CB3508",
+    "CB3767",
+    "LMTe01",
+    "LTe71",
+    "l-LNv"
+  ]
+}

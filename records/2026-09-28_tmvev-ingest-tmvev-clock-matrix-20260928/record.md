@@ -72,7 +72,10 @@ dict join on `source_bodyId` silently drops rows where one source contributes tw
 
 The mechanism is the **qualification floor**, not the tier vocabulary. `track_a_null_bar` is
 the p95 of the run's own null morph sample and `track_a_null_bar_lo` its **median**, and both
-feed `compute_branch_bars()` as per-branch floors (`mapping_validation.py:4474-4484`). BANC
+feed `compute_branch_bars()` as per-branch floors (**defined in
+`src/comparison/morph_bars.py:78`, called by `src/comparison/mapping_validation.py`** with
+`null_bar=` / `null_bar_lo=`; cited by symbol because that call site moved while the queue
+ran). BANC
 lost the cross-cell bug and gained a lower floor: bar 0.26322 (r) / 0.26030 (f) → **0.26552
 in both**, and `null_bar_lo` 0.010702 (r) / 0.005086 (f) → **0.001900 in both**. A lower floor
 admits more candidates, which is exactly what the `beyond_cap` / advice / relatives
