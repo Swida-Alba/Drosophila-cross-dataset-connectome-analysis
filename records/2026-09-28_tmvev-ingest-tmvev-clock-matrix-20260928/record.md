@@ -46,10 +46,45 @@ a regression in the shipped code**. #60's pinned backdrop holds on both datasets
 Monotone everywhere, no shared row's category moves, **21/21 scene self-checks in all
 eight cells with zero `!` lines**. Cross-cell checker: **0 FAIL over 8 runs**.
 
-BANC's absolute bins are far larger than yesterday's (`relatives` 462 → 3060, fill levels
-287 → 2962) — that is the backend change itself (three-tier readout plus the narrowed
-linker-row pools measured in the mapper diff), so the 09-27 BANC cells are **superseded,
-not contradicted**.
+### What actually moved between the two days — measured row-by-row, correcting this section's first version
+
+The first version of this paragraph cited "`relatives` 462 → 3060, fill levels 287 → 2962"
+and called the 09-27 BANC cells "superseded, not contradicted". Both are wrong. Joining each
+archived 09-27 cell to its 09-28 replacement row by row (row order checked first, because a
+dict join on `source_bodyId` silently drops rows where one source contributes two lines):
+
+- **Wrong columns.** BANC family's real counts are `relatives.csv` **537 → 3060** and
+  `gap_fill_levels.csv` **461 → 2962**. (462/287 were other cells' bins, mis-transcribed.)
+- **male-CNS is byte-stable across the days.** All four cells: 223 rows in the same order,
+  0 verdict differences, 0 connectivity differences, identical verdict distribution
+  (verified 140 / verified_strong 51 / borderline 26 / unmatched 6), null bar
+  `0.1429839803800293` n=1071 both days.
+- **BANC family is contradicted only in its disclosure bins.** Graded: 0 connectivity
+  differences, 2 verdict moves of 223 (`verified → borderline`), 2 category moves of the 198
+  pool pairs. What multiplied is out-of-cap disclosure — `parameters.json →
+  backward_evidence.beyond_cap` **247 → 2735**, advice-level rows **382 → 2878**, relatives
+  537 → 3060 — while rows carrying an actual `bar_value` went 79 → 84 and backward evidence
+  high/medium/low moved by one (52/25/201 → 53/24/213).
+- **BANC restrictive IS contradicted at pair level:** 17 kept targets moved, **24 of 223
+  verdicts moved** (18 toward `verified`, 6 away), 8 of 198 pool categories moved;
+  distribution verified 106 → 111, unmatched 53 → 41, borderline 48 → 55. Morphology
+  coverage rose 179/223 → 190/223 (`morph_pairs_requested` 2689 → 2708).
+
+The mechanism is the **qualification floor**, not the tier vocabulary. `track_a_null_bar` is
+the p95 of the run's own null morph sample and `track_a_null_bar_lo` its **median**, and both
+feed `compute_branch_bars()` as per-branch floors (`mapping_validation.py:4474-4484`). BANC
+lost the cross-cell bug and gained a lower floor: bar 0.26322 (r) / 0.26030 (f) → **0.26552
+in both**, and `null_bar_lo` 0.010702 (r) / 0.005086 (f) → **0.001900 in both**. A lower floor
+admits more candidates, which is exactly what the `beyond_cap` / advice / relatives
+multiplication measures; the graded side tracks the bar with no slack, since restrictive's
+`bar_value` p10 *is* its null bar (0.2632 → 0.2655). No commit in `dcee2fb..8bd99e6` touches
+the relatives / advice / `beyond_cap` generation (`git log -S` on each returns nothing), so
+this is a **recalibrated** run, not a re-specified one — and the 09-27 cells ran on an
+uncommitted `profile_comparator.py`, so their bars never belonged to a committed pipeline.
+
+The right sentence: male-CNS needs no re-derivation; BANC family's graded claim stands and
+only its disclosure widened; **BANC restrictive's 09-27 graded readouts are contradicted**
+for 24 of 223 sources, in both directions.
 
 ## The one FAIL the shipped auditor found, and what it actually is
 
