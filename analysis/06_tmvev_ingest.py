@@ -90,10 +90,19 @@ def describe(run: Path) -> dict:
     if short is None:
         raise SystemExit(f"[06] {run.name}: target {target!r} has no direction "
                          f"folder in this repo — extend 06 rather than guessing one")
+    # The store identity, not just the code identity. A ladder is only comparable when the
+    # scanned universe and the mapper snapshot are identical; git_rev alone hid a mid-queue
+    # store growth on the 09-28 BANC matrix (102144 -> 102145, snapshot +2.09 MB), which read
+    # as a window-cut defect until it was measured (DROCAT-side I-3, refuted by cb1221a).
+    snap = fp.get("mapper_snapshot") or {}
+    store = {"scanned_target_universe": fp.get("scanned_target_universe"),
+             "target_vectors_built": fp.get("target_vectors_built"),
+             "mapper_snapshot_bytes": snap.get("bytes"),
+             "mapper_snapshot_mtime_s": snap.get("mtime_s")}
     return {"run": run.name, "short": short, "target": target,
             "mode": params["validation_mode"], "label": params.get("run_label"),
             "elapsed_s": elapsed, "git_rev": fp.get("git_rev"),
-            "git_dirty": fp.get("git_dirty")}
+            "git_dirty": fp.get("git_dirty"), "store": store}
 
 
 def core_files(run: Path) -> list[Path]:
@@ -291,14 +300,35 @@ def main() -> int:
               + (f"  superseded {len(superseded)}" if superseded else ""))
 
     revs = sorted({(w["git_rev"], bool(w["git_dirty"])) for w in written.values()})
-    if not written:
+    # A cell is comparable only against cells sharing its store. Report per target volume which
+    # distinct stores the ingested runs actually ran on.
+    by_store: dict[str, dict] = {}
+    for w in written.values():
+        by_store.setdefault(w["short"], []).append(
+            (json.dumps(w.get("store"), sort_keys=True), w["mode"]))
+    store_drift = {}
+    for short, pairs in sorted(by_store.items()):
+        seen = sorted({p[0] for p in pairs})
+        if len(seen) > 1:
+            store_drift[short] = seen
+            print(f"[06] ⚠ {short}: the ingested cells ran against {len(seen)} different "
+                  f"stores — " + "; ".join(f"{m}: {s}" for s, m in pairs)
+                  + ". Ladder invariants (family ⊆ aggressive) are NOT comparable across "
+                  "those cells; read them as different measurements, not as a code change.")
+    copied = [w for w in written.values() if not w.get("verified_only")]
+    if not copied:
         record.rmdir()
-        print("[06] nothing ingested — every cell already holds a newer run. No "
-              "record folder for a run that produced nothing (AGENTS.md §5).")
-        return 1
+        print("[06] nothing copied — "
+              + (f"{len(written)} cell(s) re-hashed clean, so the store census printed above "
+                 "lives only on stdout and in the record that actually copied"
+                 if written else
+                 "every cell already holds a newer run")
+              + ". No record folder for a run that produced nothing (AGENTS.md §5).")
+        return 0 if written else 1
     manifest = {"queue": str(queue), "runs": written,
                 "cells": sorted(f"{s}/{m}" for s, m in by_cell),
-                "distinct_trees": [{"git_rev": r, "dirty": d} for r, d in revs]}
+                "distinct_trees": [{"git_rev": r, "dirty": d} for r, d in revs],
+                "store_drift": store_drift}
     (record / "ingest_manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     be.write_provenance(record)

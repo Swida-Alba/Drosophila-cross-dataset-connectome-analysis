@@ -332,7 +332,7 @@ before 04/05. The plate's cropped intermediates land in
 `data/processed/<producer>-plate_cells_<stamp>/` and the deck in `figures/` — a record folder
 holds only `record.md`, its manifest and `provenance.json`.
 
-**Four things here fail silently, so they are gated rather than remembered:**
+**Things that fail silently, so they are gated rather than remembered:**
 
 - *Viewport.* A 900×900 render **cuts** wide arbors at both side edges; a crop
   cannot recover it. 04's default viewport is 1600×900 and 05 refuses to plate a
@@ -362,6 +362,19 @@ holds only `record.md`, its manifest and `provenance.json`.
   0 resolving, in all eight 09-28 cells, and no tool complained. `analysis/11` is the fix and
   it **asserts** every href resolves both in the repo copy and through the symlink it leaves
   behind; run `06 → 11` as one operation.
+- *Ladder store drift.* A cross-cell invariant ("aggressive keeps family's window rows")
+  compares runs, and identical `git_rev` does **not** make them comparable: the four 09-28 BANC
+  cells share `8bd99e6` yet ran against four different stores (`scanned_target_universe`
+  102,144 → 102,145 mid-queue, mapper snapshot +2.09 MB), which moves `rank_union` — a
+  universe-normalized quantity — and with it a tie block. This read as a DROCAT cut defect and
+  was not (I-3, refuted by `cb1221a`). `analysis/06` now records `store` per cell and
+  `store_drift` per volume in `ingest_manifest.json`, and prints `⚠ … ran against N different
+  stores` — treat that line as blocking for any ladder claim, and read
+  `parameters.json → input_fingerprint` before quoting cross-cell deltas.
+- *No-op re-runs.* `06` and `11` re-hash what is already in place and used to mint a fresh
+  dated record folder holding a duplicate manifest; both now return **without** a record when
+  they copied nothing (AGENTS.md §5), which is why the 09-29 re-verification of the matrix
+  lives in the 09-28 ingest record instead of beside it.
 - *Preview canvas.* One shared preview canvas makes the slides overprint each
   other and the labels look garbled — that is a preview defect, not a deck one.
   05 writes `figures/<producer>-clock_profile_plate_<slide>.png`, one canvas per slide, and
@@ -375,7 +388,7 @@ holds only `record.md`, its manifest and `provenance.json`.
   through `08.ASCII_LABEL`; python-pptx text boxes are unaffected, so only the canvas
   needs the ASCII form.
 
-**Look at the output.** Three of the four traps above produced files that passed
+**Look at the output.** Several of the traps above produced files that passed
 every numeric check; they were caught by rendering a preview and inspecting it.
 
 **Backend seams worth knowing:** the type mapper has no CLI — 01/02/03 call
@@ -410,10 +423,21 @@ made all eight cells record `8bd99e6`, and that alone resolved the 09-27 ladder 
 BANC's run null bar and backdrop sample (n=1054) are identical across the three graded
 modes on one tree, where they moved on the shifting one. So a cross-cell invariant FAIL
 on a dirty queue is evidence about the queue before it is evidence about the code; re-run
-on a stable head before filing it as a defect. What survived the clean re-run is a real
-defect: the top-N window cut is positional rather than chain-ordered, so a perfect tie
-block at the boundary can swap members between modes (the 09-28 record's single auditor
-FAIL).
+on a stable head before filing it as a defect.
+
+**And one commit's lesson is itself worth the rule: `git_rev` is not the control.** What
+"survived the clean re-run" was filed as a DROCAT defect (I-3: the top-N window cut claimed
+positional rather than chain-ordered). It is not a cut bug — the cut is `order_by_chain` under
+a per-band budget, and a chain cut legitimately returns a set that is not bodyId-first, so
+inferring a mechanism from the *shape* of the kept rows was invalid. The 09-28 BANC ladder's
+four cells ran against **four different stores**: `scanned_target_universe` grew 102,144 →
+102,145 mid-queue and the mapper snapshot put on ~2.09 MB, which moves `rank_union`
+(a universe-normalized quantity) and with it the tie block and one `APDN3` row. The MCNS
+ladder, whose four cells share universe 172,516 and a byte-identical snapshot, came out
+byte-stable — that is what a comparable ladder looks like. **Read
+`parameters.json → input_fingerprint` for the store, not only for the commit** (06 records
+`store` per cell and `store_drift` per volume, and warns when a queue straddles a store
+change).
 
 ## 9. Data caveats already paid for
 
