@@ -1,0 +1,119 @@
+{
+  "adoption": "one-off; no analysis script owns it (see record.md for the exact operation)",
+  "source_path": "/Users/apple/Local/connection_data/DROCAT_data/plot-3d_FAFB_CB1537_CB1789_etc5_20260928_223502",
+  "dest": "data/raw/type_mapping/FAFB-to-MCNS/TM VEV/plot-3d_FAFB_CB1537_CB1789_etc5_20260928_223502-CB4091_homolog_candidates",
+  "folder_renamed_to": "plot-3d_FAFB_CB1537_CB1789_etc5_20260928_223502-CB4091_homolog_candidates",
+  "contents_untouched": true,
+  "internal_reference_check": {
+    "canonical_page resolves": true,
+    "run guide resolves": true,
+    "exported_views entries": 6
+  },
+  "scene": {
+    "dataset": "flywire_FAFB_v783",
+    "saveas": "CB1537_CB1789_etc5",
+    "layers": [
+      "CB1537",
+      "CB1789",
+      "CB2021",
+      "CB1379",
+      "CB1798",
+      "CB1508",
+      "CB1749"
+    ],
+    "neurons_total": 44,
+    "neurons_per_layer": {
+      "0 (CB1537)": 6,
+      "1 (CB1789)": 11,
+      "2 (CB2021)": 7,
+      "3 (CB1379)": 9,
+      "4 (CB1798)": 2,
+      "5 (CB1508)": 5,
+      "6 (CB1749)": 4
+    },
+    "neuron_alpha": 0.2,
+    "export_method": "webdriver",
+    "export_scale": 3,
+    "legend_mode": "tree",
+    "brain_mesh": "native",
+    "freeze_view": true,
+    "parameters_txt_skeleton_mode": "tube (from parameters.txt)"
+  },
+  "name_claim_check": {
+    "folder name asserts": "these 7 FAFB types are CB4091 homolog candidates",
+    "type mapper CB4091 -> FAFB (exact)": "0 flows",
+    "type mapper scene -> male-cns (exact)": "targets reached are CB1379, CB1537, CB1789 \u2014 none is CB4091",
+    "clock TM VEV runs, CB4091 primary source": "s-CPDN3C (male-CNS family/aggressive/restrictive/pooling target_matches)",
+    "scene types among the 283 FAFB source types scanned by those runs": [
+      "CB1537",
+      "CB2021",
+      "CB1379",
+      "CB1798",
+      "CB1508",
+      "CB1749"
+    ],
+    "conclusion": "the 7 layers are the user's own candidate selection (similarity/homolog route), NOT a type-mapper result for CB4091 \u2014 do not cite this scene as mapper evidence"
+  },
+  "files": {
+    "CB1537_CB1789_etc5.html": {
+      "bytes": 8175878,
+      "sha256": "f303696da9abaec7160493fe2f4bf9ac9beee61498b2841c8ccf4509396be6a8"
+    },
+    "CB1537_CB1789_etc5.png": {
+      "bytes": 546407,
+      "sha256": "7125604c35be7b1b5d4100751ad699d61a3682f8e8e8c820f8714873b83e484f"
+    },
+    "CB1537_CB1789_etc5_neuron_info.csv": {
+      "bytes": 8126,
+      "sha256": "4f4fd354f2200c05050f34b1978074192326839025663e66b0729e4bd5ff76d2"
+    },
+    "_UserGuide_please_read_me.html": {
+      "bytes": 6397,
+      "sha256": "d83add8be504751c890eb5323d787fbd34e138656b466b2e1149fd8457a35be0"
+    },
+    "exported_views/CB1537_CB1789_etc5_back.png": {
+      "bytes": 541232,
+      "sha256": "046f355b5b989139073b84f16ded3656b1b881a4115f57ca25dfe566257084f1"
+    },
+    "exported_views/CB1537_CB1789_etc5_bottom.png": {
+      "bytes": 532674,
+      "sha256": "295205ef4993ae9a8dfefcbf2cd3f5186741e74cb776b06e517d510ec1285214"
+    },
+    "exported_views/CB1537_CB1789_etc5_front.png": {
+      "bytes": 546407,
+      "sha256": "7125604c35be7b1b5d4100751ad699d61a3682f8e8e8c820f8714873b83e484f"
+    },
+    "exported_views/CB1537_CB1789_etc5_left.png": {
+      "bytes": 464395,
+      "sha256": "b0e1176dde7dd20a02dd814c417548406c96b14002b2e5dc3f558b0176d0c576"
+    },
+    "exported_views/CB1537_CB1789_etc5_right.png": {
+      "bytes": 475712,
+      "sha256": "13c3752b1e120bf8d8440b8299a3ba1d90f70e03fa911d0875d7e11e5ab0d706"
+    },
+    "exported_views/CB1537_CB1789_etc5_top.png": {
+      "bytes": 569779,
+      "sha256": "74c0554c58e815c11e553a3df279b344d6e7507468eac7c47110993bf2382047"
+    },
+    "parameters.txt": {
+      "bytes": 2606,
+      "sha256": "0d303a9f38d8b3e0321a0110d2e18e4a8c21bbfea5358a60642e3967ec43f75d"
+    },
+    "user_warning_notes.txt": {
+      "bytes": 423,
+      "sha256": "936ac51a4496dcbc0cb068dcb0579e3b127bac6907383b2b13355e82a02cbf8d"
+    },
+    "visualization_manifest.json": {
+      "bytes": 15016,
+      "sha256": "f29836d6812a2b55050f2e20d9a525a9ddf6aae426be3a82238ff5d3d58d5d0d"
+    },
+    "viz_layer_info.csv": {
+      "bytes": 212,
+      "sha256": "adfbf10f3f5992329e9a895d5fdfba22d355c3aa3797d4116cad4a9822dd6901"
+    }
+  },
+  "totals": {
+    "files": 14,
+    "bytes": 11885264
+  }
+}
