@@ -79,6 +79,15 @@ pairs with bodyId pools), `TM VEV/` is reserved for
 which producer writes it and which filename shape belongs to which — the three must never
 be cited as each other.
 
+**Two adopted shapes sit inside `FAFB-to-MCNS/TM VEV/` by the user's choice (2026-09-28/29),
+not by producer design:** `plot-3d_*` (a standalone skeleton scene) and
+`homologs_*` (a Find Homologs run). They are *not* TM VEV output and must never be cited as
+validation evidence — `06` and `11` key on `type-map-validation_*`, so their globs and the
+21-scenes-per-run invariant ignore both shapes (verified). Note also that
+`homologs_MCNS_to_BANC_*` sits under a `FAFB-to-MCNS/` directory: adjacency was chosen over
+direction-accurate placement, so **read the folder's own name and its record before quoting
+its datasets.**
+
 ## 3. Data rules
 
 - `data/raw/` is append-only: written once by an export script, then never

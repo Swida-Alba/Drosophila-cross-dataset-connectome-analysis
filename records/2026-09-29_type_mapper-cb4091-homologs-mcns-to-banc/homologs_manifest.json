@@ -1,0 +1,248 @@
+{
+  "adoption": "one-off (os.replace on the same volume); no analysis script owns it",
+  "source_path": "/Users/apple/Local/connection_data/DROCAT_data/homologs_MCNS_to_BANC_CB4091_20260928_235945",
+  "dest": "data/raw/type_mapping/FAFB-to-MCNS/TM VEV/homologs_MCNS_to_BANC_CB4091_20260928_235945",
+  "producer": "profile_comparator Find Homologs (NOT RunMappingValidation)",
+  "direction": {
+    "source_dataset": "male-cns:v1.0",
+    "target_dataset": "banc_v888",
+    "note": "the folder name is accurate; it is a MCNS -> BANC finding, not -> FAFB"
+  },
+  "query": "CB4091",
+  "counts": {
+    "type_level_results": 100,
+    "homolog_results": 2000,
+    "bodyid_results": 2000,
+    "type_summary": 206,
+    "files": 40,
+    "bytes": 36818366
+  },
+  "top_candidates_by_jaccard": [
+    [
+      "CB1379",
+      0.192878,
+      -0.41978
+    ],
+    [
+      "SMP286",
+      0.182143,
+      -0.421567
+    ],
+    [
+      "CB1508",
+      0.159363,
+      -0.34055
+    ],
+    [
+      "SLP389",
+      0.158088,
+      -0.428247
+    ],
+    [
+      "CB1537",
+      0.157447,
+      -0.334979
+    ],
+    [
+      "CB1791",
+      0.156584,
+      -0.463718
+    ],
+    [
+      "LNd_c",
+      0.155642,
+      -0.391479
+    ],
+    [
+      "CB3449",
+      0.153025,
+      -0.448732
+    ],
+    [
+      "SMP083",
+      0.15,
+      -0.525411
+    ],
+    [
+      "SMP285",
+      0.144144,
+      -0.534694
+    ]
+  ],
+  "relation_to_the_adopted_scene": {
+    "scene_folder": "plot-3d_FAFB_CB1537_CB1789_etc5_20260928_223502-CB4091_homolog_candidates",
+    "shared_type_names": [
+      "CB1379",
+      "CB1508",
+      "CB1537",
+      "CB2021"
+    ],
+    "note": "the scene renders FAFB neurons; this run compares MCNS CB4091 against BANC types. The overlap is by type NAME across datasets, not the same neurons."
+  },
+  "own_scenes": [
+    "visualization/bodyId_level/plot-3d_BANC_CB3764_720575941461858704_CB1379_720575941491340853_etc50_20260929_000944",
+    "visualization/type_level/plot-3d_BANC_CB1379_SMP286_etc3_20260929_001026"
+  ],
+  "files": {
+    "README.txt": {
+      "bytes": 3106,
+      "sha256": "3561a4177ed5aafb8417eb6d7bf6257b5da910d23f3505c33eb3211e58005a19"
+    },
+    "_UserGuide_please_read_me.html": {
+      "bytes": 22201,
+      "sha256": "fee93c0fdfde8166e688cbd12aa32c98ba9a13ec3b2722a0750dc06c7ec9da69"
+    },
+    "auto_type_mapping.json": {
+      "bytes": 1074,
+      "sha256": "bc873512ed1de46014ffa3b65b49e6b39bf387f75593d192070ebd25a0e61641"
+    },
+    "overlaps/CB4091_vs_CB1011.csv": {
+      "bytes": 2076,
+      "sha256": "4f9bc03167b17875fe0395f7f42164169dfc18381a0afb0ca334cf8d75ca9f86"
+    },
+    "overlaps/CB4091_vs_CB1379.csv": {
+      "bytes": 1291,
+      "sha256": "6fee1fccf9134976cf43d35e07a79ae33b9345922e67a70a9e3651476d2c9455"
+    },
+    "overlaps/CB4091_vs_CB3508.csv": {
+      "bytes": 2036,
+      "sha256": "8572a955ad81e7643c1b9bcafb10fa0d6da9dd17a27070bc01dae7a84b2459a9"
+    },
+    "overlaps/CB4091_vs_CB3764.csv": {
+      "bytes": 1886,
+      "sha256": "4cf48dd0048f52f5dd4f487c3aaba3a3ccac1aec8e536824d2c0f10c125eb397"
+    },
+    "overlaps/CB4091_vs_CB3767.csv": {
+      "bytes": 1957,
+      "sha256": "e5978b36d0051370f052fbcf03e6314e4aeffbe27d8ce9d446c7ab66d4aed02c"
+    },
+    "overlaps/CB4091_vs_SMP406.csv": {
+      "bytes": 1563,
+      "sha256": "550a25433921df3e1df60e77c519ce7ed8f77f7a480be029c8cdefd5b32f235f"
+    },
+    "overlaps/CB4091_vs_SMP523,SMP524.csv": {
+      "bytes": 1715,
+      "sha256": "bf39c5b2e0e8c8821813f2f3c7a6b4b675546b5ca17f464a7b5ffa8171079d7f"
+    },
+    "overlaps/CB4091_vs_SMP538,SMP599.csv": {
+      "bytes": 1801,
+      "sha256": "5d6d22db0ee42492b4cd001797a9ed457359ec9bf39061bd772cdc7529d8f36b"
+    },
+    "profiles/matches/CB1011.csv": {
+      "bytes": 1160,
+      "sha256": "7e2f11d3ac94046fd380d3af3a81b9c5704153e30348736f78df0212fe2c29d5"
+    },
+    "profiles/matches/CB1379.csv": {
+      "bytes": 528,
+      "sha256": "6d4aaefdc6b2629c1796216d0f7f211acdd61a7d7b8ac48a44604d957c268225"
+    },
+    "profiles/matches/CB3508.csv": {
+      "bytes": 1127,
+      "sha256": "16a8f9f491de4dcbb42896181d43c3a5400e3f93889b22afcff641f2b2bc3f4d"
+    },
+    "profiles/matches/CB3764.csv": {
+      "bytes": 1029,
+      "sha256": "ebc2768580b2ca37a59bd3576b03b50f6ccb7916ee38f753ecadc72c69e679e8"
+    },
+    "profiles/matches/CB3767.csv": {
+      "bytes": 1021,
+      "sha256": "e028626e78036937c224cc01b34e2058a279f04fbc8bd5439d69eb820463651f"
+    },
+    "profiles/matches/SMP406.csv": {
+      "bytes": 722,
+      "sha256": "27348407c64ec6a27b244152fe343e6c3110bb6c0530d277c3286030965025fc"
+    },
+    "profiles/matches/SMP523,SMP524.csv": {
+      "bytes": 992,
+      "sha256": "ff5b3a997c329da157162a37b9a14e2e09d0451e3280293fdc502844e207552e"
+    },
+    "profiles/matches/SMP538,SMP599.csv": {
+      "bytes": 1082,
+      "sha256": "4014c51af60576e64ac0507ed50a492daefc15be5a0c4672cb6239ed24f57ea7"
+    },
+    "profiles/matches/top_target_bodyids.csv": {
+      "bytes": 1001,
+      "sha256": "ec159ba95228e414d63eeb45315387c0576c4e2469eca8b02e0abe4eab5af461"
+    },
+    "profiles/query/CB4091.csv": {
+      "bytes": 751,
+      "sha256": "0d15fc9dd22d79444cfbcdbe6d64f17ffe3173d2613027cf00e2faa5214da984"
+    },
+    "profiles/query/source_bodyids.csv": {
+      "bytes": 799,
+      "sha256": "036e31c126dee63d37edb1867f9ec1c3d8492bc6b3e7c308b1c209b000841298"
+    },
+    "results/bodyid_results.csv": {
+      "bytes": 272357,
+      "sha256": "34f6456d6c2aad62243dfedef7c26be6eb8b9c21e9a6adfb4f5b0c8f0734e755"
+    },
+    "results/homolog_results.csv": {
+      "bytes": 332500,
+      "sha256": "722eae455f36d1bc68791b15da93befad35a6f8df377a91f83c2a609460cdc1a"
+    },
+    "results/source_status_summary.json": {
+      "bytes": 801,
+      "sha256": "f0f632e60a78876f1d5080bfd6308c7fa1ab71c85ecf6de3ae2957de05ddda35"
+    },
+    "results/type_level_results.csv": {
+      "bytes": 7339,
+      "sha256": "e6121d3ea482d182c1129924391cf13e4bab422f0cab04ca82b8409c255dadd7"
+    },
+    "results/type_summary.csv": {
+      "bytes": 20078,
+      "sha256": "ff08da27242c73bde19c15162f9623c1bc7525ac0017a0cdacec6dcd7847e99f"
+    },
+    "user_warning_notes.txt": {
+      "bytes": 580,
+      "sha256": "bbedd968d1bbc471d1d78cfb0c3fa3b3c04611adfe5ceace712fcf9ee17581c7"
+    },
+    "visualization/bodyId_level/plot-3d_BANC_CB3764_720575941461858704_CB1379_720575941491340853_etc50_20260929_000944/CB3764_720575941461858704_CB1379_720575941491340853_etc50.html": {
+      "bytes": 18060397,
+      "sha256": "f208721c91660a494b4c98d0961c65cd48791e51d7dd23077be6fc08318d789a"
+    },
+    "visualization/bodyId_level/plot-3d_BANC_CB3764_720575941461858704_CB1379_720575941491340853_etc50_20260929_000944/CB3764_720575941461858704_CB1379_720575941491340853_etc50_neuron_info.csv": {
+      "bytes": 37075,
+      "sha256": "ebf64a808dae7cd1168f1e9f7cc635eb918cecd3809761abec70fd60f31f867f"
+    },
+    "visualization/bodyId_level/plot-3d_BANC_CB3764_720575941461858704_CB1379_720575941491340853_etc50_20260929_000944/parameters.txt": {
+      "bytes": 7652,
+      "sha256": "ba73993c0d2c75b6c4efa792cd8e52b1993a6040d45c49649c0dc48712d5e820"
+    },
+    "visualization/bodyId_level/plot-3d_BANC_CB3764_720575941461858704_CB1379_720575941491340853_etc50_20260929_000944/user_warning_notes.txt": {
+      "bytes": 492,
+      "sha256": "2083dc060737570e80347c8de15fd17b87d0f7f74b3bf251ba64a492822a162e"
+    },
+    "visualization/bodyId_level/plot-3d_BANC_CB3764_720575941461858704_CB1379_720575941491340853_etc50_20260929_000944/visualization_manifest.json": {
+      "bytes": 40751,
+      "sha256": "89f3b2ce0fea92de00ac3bed0152bdb8ef87a1d6ede1c390d2adc336990af653"
+    },
+    "visualization/bodyId_level/plot-3d_BANC_CB3764_720575941461858704_CB1379_720575941491340853_etc50_20260929_000944/viz_layer_info.csv": {
+      "bytes": 3987,
+      "sha256": "7a30d4bf4b9ae041dbfb432efe654f67bb778da084b6961cfcd1d26987e0ffbb"
+    },
+    "visualization/type_level/plot-3d_BANC_CB1379_SMP286_etc3_20260929_001026/CB1379_SMP286_etc3.html": {
+      "bytes": 17923089,
+      "sha256": "ed3d2080c838ba2f161e7a061358a3cbcbf35a929b0daabff37bb22431cf8d6d"
+    },
+    "visualization/type_level/plot-3d_BANC_CB1379_SMP286_etc3_20260929_001026/CB1379_SMP286_etc3_neuron_info.csv": {
+      "bytes": 33667,
+      "sha256": "456952c7efdc19bb2a9b7b8bc81e2401a7d148b633b1cef0c2d564135ff612c8"
+    },
+    "visualization/type_level/plot-3d_BANC_CB1379_SMP286_etc3_20260929_001026/parameters.txt": {
+      "bytes": 2473,
+      "sha256": "a2fe37ff1b8c60efa333b3ad0a899b7ff697436bf69de87f09ad44f7ba2bb51e"
+    },
+    "visualization/type_level/plot-3d_BANC_CB1379_SMP286_etc3_20260929_001026/user_warning_notes.txt": {
+      "bytes": 492,
+      "sha256": "2083dc060737570e80347c8de15fd17b87d0f7f74b3bf251ba64a492822a162e"
+    },
+    "visualization/type_level/plot-3d_BANC_CB1379_SMP286_etc3_20260929_001026/visualization_manifest.json": {
+      "bytes": 21028,
+      "sha256": "fc5ff44b8bd1337c3b3a35d812a55f999e18156f3363f0561913caae8d31d780"
+    },
+    "visualization/type_level/plot-3d_BANC_CB1379_SMP286_etc3_20260929_001026/viz_layer_info.csv": {
+      "bytes": 2690,
+      "sha256": "18db1cb83f1915ed5adf7e3eed7410f39bd46791aabb15bdfc827b215d44e244"
+    }
+  }
+}
