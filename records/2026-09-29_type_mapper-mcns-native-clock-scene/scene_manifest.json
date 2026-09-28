@@ -1,0 +1,90 @@
+{
+  "adoption": {
+    "moved_at": "2026-09-29T02:21:31",
+    "mechanism": "os.replace on the same APFS volume (disk3s5) \u2014 a rename, not a copy",
+    "source_path": "/Users/apple/Local/connection_data/DROCAT_data/plot-3d_MCNS_native_clock_20260929_020628",
+    "dest": "data/raw/type_mapping/plot-3d_MCNS_native_clock_20260929_020628",
+    "files_before": 14,
+    "files_after": 14,
+    "names_and_sizes_identical": true,
+    "bytes": 20121464
+  },
+  "producer": {
+    "tool": "DROCAT VisualizeSkeleton tab (plotly, tube, freeze view)",
+    "dataset": "male-cns:v1.0",
+    "save_filename": "l-LNv_s-LNv_etc8",
+    "stamp": "20260929_020628",
+    "layers": 10,
+    "neurons": 52,
+    "types": [
+      "l-LNv",
+      "s-LNv",
+      "5thsLNv_LNd6",
+      "LNd_c",
+      "LNd_b",
+      "LPN_a",
+      "LPN_b",
+      "DN1a",
+      "DN1pA",
+      "DN1pB"
+    ]
+  },
+  "files": {
+    "_UserGuide_please_read_me.html": {
+      "bytes": 6388,
+      "sha256": "fd6361d9be99de08b6b303dae3bdf09d656d3c9ddb52e573a68b6ff22658e91a"
+    },
+    "exported_views/l-LNv_s-LNv_etc8_back.png": {
+      "bytes": 1556252,
+      "sha256": "bd7af76d3e36ce0f07e36f01e5d1a1995eded31c21c1f5fecf7261f6cb3199bb"
+    },
+    "exported_views/l-LNv_s-LNv_etc8_bottom.png": {
+      "bytes": 1120871,
+      "sha256": "2aa2225fa4df05e1a6968be35b66730f42653942063aaaa0c6e1213ab9b44a82"
+    },
+    "exported_views/l-LNv_s-LNv_etc8_front.png": {
+      "bytes": 1394191,
+      "sha256": "0811df14592913f0cb251b169460f2b09a1a0c28e3b6fa2c389bb12b61d3767b"
+    },
+    "exported_views/l-LNv_s-LNv_etc8_left.png": {
+      "bytes": 957064,
+      "sha256": "462199d46d94e59b7aebfdf1df80866e1ca8e502ffe9942c738c17d6d674aaae"
+    },
+    "exported_views/l-LNv_s-LNv_etc8_right.png": {
+      "bytes": 935743,
+      "sha256": "50d784d930bd2245d29cbd077e0ab45113d619bb133490526d6c00b1512c7b7f"
+    },
+    "exported_views/l-LNv_s-LNv_etc8_top.png": {
+      "bytes": 1101749,
+      "sha256": "71f481b433fb2cc9ee021e734c836fdbf950afc5edeca2950491d5af834e3013"
+    },
+    "l-LNv_s-LNv_etc8.html": {
+      "bytes": 11616840,
+      "sha256": "052cf4f6e2dbb5f87ee4cc0d18efc779be9617dd8dc576c11318b7898c58d9da"
+    },
+    "l-LNv_s-LNv_etc8.png": {
+      "bytes": 1394191,
+      "sha256": "0811df14592913f0cb251b169460f2b09a1a0c28e3b6fa2c389bb12b61d3767b"
+    },
+    "l-LNv_s-LNv_etc8_neuron_info.csv": {
+      "bytes": 17633,
+      "sha256": "9401bebf0f75d80a994d4fe40df64b7c14bca3634a8a1a7a90d31cf10cbc45bc"
+    },
+    "parameters.txt": {
+      "bytes": 2668,
+      "sha256": "83cdc0f62f224439e32e7cc26a9bf28e3bed3df5fd533d2e63a980415c11f85d"
+    },
+    "user_warning_notes.txt": {
+      "bytes": 419,
+      "sha256": "8dd1b06a60473d26a920f3246356d97ac8cdd518b027f2977685bc08a4afd388"
+    },
+    "visualization_manifest.json": {
+      "bytes": 17186,
+      "sha256": "ca4fd72bbe5be2a8c70ba084cb0dfa5c8d9f86eda9973b66c3bd179a78e9c99a"
+    },
+    "viz_layer_info.csv": {
+      "bytes": 269,
+      "sha256": "5064f34db1d206b8a4cbfd9deb659dcbf921d90fb338923f63740f85e67e8f03"
+    }
+  }
+}
