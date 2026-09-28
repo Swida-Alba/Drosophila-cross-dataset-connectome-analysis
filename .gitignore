@@ -19,7 +19,10 @@ data/processed/*
 # Superseded raw exports are archived on disk for provenance, not committed —
 # the same rule that keeps data/raw/ out applies after a run is replaced.
 # Files already tracked (e.g. the force-added legacy mapping CSVs) stay tracked.
-archive/*/data_raw/
+# `**` not `*` because 06 nests the move-time under the stamp
+# (archive/<date>_pre-<stamp>/<HHMMSS>/data_raw/...) so two cells archived the
+# same day cannot collide.
+archive/**/data_raw/
 
 # DROCAT runtime caches, in case any get copied here
 cache/
