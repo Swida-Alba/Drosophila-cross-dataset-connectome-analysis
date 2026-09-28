@@ -1,0 +1,145 @@
+{
+  "queue": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/local_data/tmvev-clock-matrix-20260928",
+  "runs": {
+    "type-map-validation_FAFB_to_BANC_20260928_074527": {
+      "run": "type-map-validation_FAFB_to_BANC_20260928_074527",
+      "short": "BANC",
+      "target": "banc_v888",
+      "mode": "aggressive",
+      "label": "matrix_banc_aggressive",
+      "elapsed_s": 8549.6,
+      "git_rev": "8bd99e6",
+      "git_dirty": true,
+      "files": 28,
+      "bytes": 14032562,
+      "dest": "data/raw/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_20260928_074527",
+      "superseded": []
+    },
+    "type-map-validation_FAFB_to_BANC_20260928_053740": {
+      "run": "type-map-validation_FAFB_to_BANC_20260928_053740",
+      "short": "BANC",
+      "target": "banc_v888",
+      "mode": "family",
+      "label": "matrix_banc_family",
+      "elapsed_s": 7653.5,
+      "git_rev": "8bd99e6",
+      "git_dirty": true,
+      "files": 28,
+      "bytes": 12261884,
+      "dest": "data/raw/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_20260928_053740",
+      "superseded": [
+        "archive/2026-09-28_pre-20260928_053740/113633/data_raw/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_20260927_053947"
+      ]
+    },
+    "type-map-validation_FAFB_to_BANC_20260928_100810": {
+      "run": "type-map-validation_FAFB_to_BANC_20260928_100810",
+      "short": "BANC",
+      "target": "banc_v888",
+      "mode": "pooling",
+      "label": "matrix_banc_pooling",
+      "elapsed_s": 4097.3,
+      "git_rev": "8bd99e6",
+      "git_dirty": true,
+      "files": 32,
+      "bytes": 5403777,
+      "dest": "data/raw/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_20260928_100810",
+      "superseded": []
+    },
+    "type-map-validation_FAFB_to_BANC_20260928_044254": {
+      "run": "type-map-validation_FAFB_to_BANC_20260928_044254",
+      "short": "BANC",
+      "target": "banc_v888",
+      "mode": "restrictive",
+      "label": "matrix_banc_restrictive",
+      "elapsed_s": 3273.5,
+      "git_rev": "8bd99e6",
+      "git_dirty": true,
+      "files": 28,
+      "bytes": 4648308,
+      "dest": "data/raw/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_20260928_044254",
+      "superseded": [
+        "archive/2026-09-28_pre-20260928_044254/113633/data_raw/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_20260927_044235"
+      ]
+    },
+    "type-map-validation_FAFB_to_MCNS_20260928_024959": {
+      "run": "type-map-validation_FAFB_to_MCNS_20260928_024959",
+      "short": "MCNS",
+      "target": "male-cns:v1.0",
+      "mode": "aggressive",
+      "label": "matrix_mcns_aggressive",
+      "elapsed_s": 3959.4,
+      "git_rev": "8bd99e6",
+      "git_dirty": true,
+      "files": 27,
+      "bytes": 4880661,
+      "dest": "data/raw/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_20260928_024959",
+      "superseded": [
+        "archive/2026-09-28_pre-20260928_024959/113634/data_raw/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_20260927_024809"
+      ]
+    },
+    "type-map-validation_FAFB_to_MCNS_20260928_020058": {
+      "run": "type-map-validation_FAFB_to_MCNS_20260928_020058",
+      "short": "MCNS",
+      "target": "male-cns:v1.0",
+      "mode": "family",
+      "label": "matrix_mcns_family",
+      "elapsed_s": 2935.1,
+      "git_rev": "8bd99e6",
+      "git_dirty": true,
+      "files": 27,
+      "bytes": 3146774,
+      "dest": "data/raw/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_20260928_020058",
+      "superseded": [
+        "archive/2026-09-28_pre-20260928_020058/113634/data_raw/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_20260927_015520"
+      ]
+    },
+    "type-map-validation_FAFB_to_MCNS_20260928_035605": {
+      "run": "type-map-validation_FAFB_to_MCNS_20260928_035605",
+      "short": "MCNS",
+      "target": "male-cns:v1.0",
+      "mode": "pooling",
+      "label": "matrix_mcns_pooling",
+      "elapsed_s": 2796.8,
+      "git_rev": "8bd99e6",
+      "git_dirty": true,
+      "files": 31,
+      "bytes": 2941218,
+      "dest": "data/raw/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_20260928_035605",
+      "superseded": [
+        "archive/2026-09-28_pre-20260928_035605/113634/data_raw/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_20260927_035536"
+      ]
+    },
+    "type-map-validation_FAFB_to_MCNS_20260928_011922": {
+      "run": "type-map-validation_FAFB_to_MCNS_20260928_011922",
+      "short": "MCNS",
+      "target": "male-cns:v1.0",
+      "mode": "restrictive",
+      "label": "matrix_mcns_restrictive",
+      "elapsed_s": 2490.4,
+      "git_rev": "8bd99e6",
+      "git_dirty": true,
+      "files": 27,
+      "bytes": 2327676,
+      "dest": "data/raw/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_20260928_011922",
+      "superseded": [
+        "archive/2026-09-28_pre-20260928_011922/113634/data_raw/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_20260927_010058"
+      ]
+    }
+  },
+  "cells": [
+    "BANC/aggressive",
+    "BANC/family",
+    "BANC/pooling",
+    "BANC/restrictive",
+    "MCNS/aggressive",
+    "MCNS/family",
+    "MCNS/pooling",
+    "MCNS/restrictive"
+  ],
+  "distinct_trees": [
+    {
+      "git_rev": "8bd99e6",
+      "dirty": true
+    }
+  ]
+}
