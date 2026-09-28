@@ -109,6 +109,13 @@ be cited as each other.
   (the profiling run and the find-homologs run behind
   `user_data/mcns_double_claimed_assignments.csv` are 7.2 MB and 94 MB on disk,
   with their results core — 300 KB of CSV and JSON — tracked).
+- **Large run data lives HERE and stays OUT of git.** The `data/` ignore rule is the
+  mechanism, not a reason to leave evidence in DROCAT's disposable `local_data/`: a TM VEV
+  run's 21 scene folders (0.4-1.2 GB per run) were relocated into their ingested run folder
+  by `analysis/11`, which leaves a symlink at the old queue path so DROCAT's own auditor
+  still resolves them. Ignored ≠ unindexed: every such relocation writes
+  `records/<date>_…/relocation_manifest.json` with per-run folder counts, bytes and the
+  link-resolution result.
 - Never commit a file over 100 MB: GitHub rejects the push, and the only way
   out is a history rewrite.
 
@@ -191,11 +198,12 @@ overrides the parent checkout.
 | 04 | Render profiles through visualization → skeleton's backend | `python analysis/04_export_clock_profiles.py --skeleton-mode tube --stamp <name>` | `data/raw/skeleton_profiles/<producer>-<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png` (63 cells, ignored); its run manifest is archived |
 | 05 | Minimal-crop the cells and build the A4 portrait plate — add `--single-page` for all 21 rows on one page | `python analysis/05_profile_plate_pptx.py --stamp <name> [--single-page] [--gap-mm 0.25]` | `figures/<producer>-clock_profile_plate.pptx` + `figures/<producer>-clock_profile_plate_<n>.png` (previous set → `archive/<date>_superseded/`), `records/<date>_<producer>-clock-profile-plate-<stamp>/{record.md,plate_manifest.json,provenance.json}`, cells → `data/processed/<producer>-plate_cells_<stamp>/` |
 | — | **TM VEV** (the other producer): validate §0's mapping at bodyId level over the whole opposite universe. Runs in DROCAT, strictly sequentially, ~6 h for 2 targets × 4 modes | `cd <DROCAT> && PY=<drocat python> scripts/maintenance/run_tmvev_matrix.sh --targets "male-cns:v1.0,banc_v888" --modes "restrictive,family,aggressive,pooling" --types circadian_clock --out local_data/tmvev-clock-matrix-<date>` | `<queue>/{manifest.tsv,queue.log,<label>.log,type-map-validation_FAFB_to_<X>_<stamp>/}` — read with `scripts/verify_tmvev_run_exports.py <queue>` |
-| 06 | Ingest finished TM VEV runs into this repo (results core only; scenes stay in DROCAT) | `python analysis/06_tmvev_ingest.py --queue local_data/<queue-dir> [--dry-run]` | `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<target>_<mode>_<stamp>/{validation,expansion,gap_fill,mapping,pooling}/… + report.html + set_coverage.json + parameters.json + _scenes_not_here.txt`, previous run of the same cell → `archive/<date>_pre-<stamp>/<HHMMSS>/data_raw/…`, `records/<date>_tmvev-ingest-<queue>/{ingest_manifest.json,provenance.json}` |
+| 06 | Ingest finished TM VEV runs into this repo (results core; scenes follow via `11`, which must be run after it) | `python analysis/06_tmvev_ingest.py --queue local_data/<queue-dir> [--dry-run]` | `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<target>_<mode>_<stamp>/{validation,expansion,gap_fill,mapping,pooling}/… + report.html + set_coverage.json + parameters.json + _scenes_not_here.txt`, previous run of the same cell → `archive/<date>_pre-<stamp>/<HHMMSS>/data_raw/…`, `records/<date>_tmvev-ingest-<queue>/{ingest_manifest.json,provenance.json}` |
 | 07 | Overlay all 21 clock types into one panel per volume and add it as a new deck page, at the plate's scale | `python analysis/07_clock_population_panels.py --stamp <name> [--no-page] [--neuron-alpha 0.2]` | `data/raw/skeleton_profiles/<producer>-population-<stamp>/<COL>/{page HTML, profile, <COL>.png}`, a new LAST page on `figures/<producer>-clock_profile_plate.pptx` + its `_<n>.png` preview, `records/<date>_<producer>-clock-population-<stamp>/` |
 | 08 | Compare BANC's own `Class=='circadian_neuron'` (162) with the 198 the FAFB clock maps onto it: per-neuron export + six labelled panels (A, B, **A∪B 207**, A∩B 153, B−A 45, A−B 9) | `python analysis/08_banc_clock_sets_vs_mapped.py --stamp <name> [--no-figures] [--no-page]` | `records/<date>_<producer>-banc-clock-sets-<stamp>/{banc_clock_set_membership.csv, banc_clock_set_summary.csv, run_manifest.json, provenance.json}`, `data/raw/skeleton_profiles/<producer>-banc-sets-<stamp>/<SET>.png` (+ `preview.png` under `--no-page`), its page on `figures/<producer>-clock_profile_plate.pptx` + the `_<n>.png` preview |
 | 09 | Ingest an exported **graph view** plus the curated state that makes it reprovable — shape A: a Net-Viz `plot-network_` run folder + edge list + layout; shape B: a type-mapping **panel** `mapping_graph_<stamp>.html` + its saved layout (`--network-html … --kind mapping_graph`) | `python analysis/09_bridge_flow_network.py [--stamp <YYYYMMDD_HHMMSS>] [--dry-run]` or `… --network-html <html> --layout <json> --kind mapping_graph` | `figures/<producer>-<kind>-<stamp>.html` (the view; a viewer re-save may sit beside it as `<same>-layout-bak.json` — index that in the run's record, with the measured difference from the `user_data/` layout), for shape A also `data/raw/type_mapping/bridges/<producer>-flow_network-<stamp>/{_sankey,_heatmap,_xlsx,_guide}` and `user_data/type_mapper_bridges_{edgelist.csv,layout.json}`; for shape B `user_data/type_mapper_mapping_graph_<stamp>_layout.json` (tracked: hand-made inputs, so DROCAT cannot regenerate them), `records/<date>_<producer>-<kind>-<stamp>/{record.md,run_manifest.json,provenance.json}` |
 | 10 | Name the **A−B neurons** — BANC's own `circadian_neuron` that FAFB's clock does not claim — and read each one in BOTH mapper directions | `python analysis/10_banc_only_clock_neurons.py` | `data/raw/type_mapping/banc_only_clock_neurons.csv` (9×24, force-added per §3 — a published claim rests on it), `records/<date>_<producer>-banc-only-clock-neurons-nine/{per_type_reverse.csv, record.md, run_manifest.json, provenance.json}` |
+| 11 | Relocate a TM VEV run's **scenes** into its ingested folder (they were skipped by `06`, which left every `report.html` scene link dead) | `python analysis/11_relocate_tmvev_scenes.py [--dry-run] [--run <substring>]` | `…/TM VEV/<run>/visualization/plot-3d_*` (git-ignored), a symlink back at the queue path, an append-only addendum in each `_scenes_not_here.txt`, `records/<date>_tmvev-scenes-relocated-<stamp>/{relocation_manifest.json,record.md,provenance.json}` |
 
 
 
@@ -223,10 +231,12 @@ share, and the evidence runs, which are their own producers.
 
 **What `06` copies and why:** a TM VEV run's *results core* is ~1-3 MB (the CSVs,
 `report.html`, `set_coverage.json`, `parameters.json`, `morphology_calibration.json`,
-`pipeline_progress.jsonl`) and its `visualization/` is **0.4-0.8 GB** — one folder per
-parent type, 21 of them — so scenes are never copied; the run folder gets a
-`_scenes_not_here.txt` naming where they are (serve that folder over `http://`, since
-macOS TCC can deny the `file://` links). A cell is **(target, mode)**: `06` ingests the
+`pipeline_progress.jsonl`) and its `visualization/` is **0.4-1.2 GB** — one folder per
+parent type, 21 of them — so `06` skips it and **`analysis/11` must be run right after**,
+which relocates the scenes into the run folder (git-ignored, §3) and leaves a symlink at the
+queue path; the run folder gets a
+`_scenes_not_here.txt` naming the queue path they came from (serve a run folder over
+`http://`, since macOS TCC can deny the `file://` links DROCAT's own report uses). A cell is **(target, mode)**: `06` ingests the
 newest run per cell, archives the run it replaces under
 `archive/<date>_pre-<stamp>/<HHMMSS>/data_raw/…` — the move-time nests because two cells
 archived on one day would otherwise collide on the same path, and `.gitignore` has to
@@ -337,6 +347,12 @@ holds only `record.md`, its manifest and `provenance.json`.
 - *Archive clobbering.* `archive_superseded()` wrote to a date-only path, so a
   second re-run overwrote the first superseded deck. The path now carries a time
   component, and two successive supersedes coexist (verified).
+- *Ingested report scene links.* `report.html` links its scenes **relatively**
+  (`href='visualization/plot-3d_…/branches_….html'`), so copying it without `visualization/`
+  yields a structurally valid report whose every scene link is dead — measured 21 links,
+  0 resolving, in all eight 09-28 cells, and no tool complained. `analysis/11` is the fix and
+  it **asserts** every href resolves both in the repo copy and through the symlink it leaves
+  behind; run `06 → 11` as one operation.
 - *Preview canvas.* One shared preview canvas makes the slides overprint each
   other and the labels look garbled — that is a preview defect, not a deck one.
   05 writes `figures/<producer>-clock_profile_plate_<slide>.png`, one canvas per slide, and

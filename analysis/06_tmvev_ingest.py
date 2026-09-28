@@ -16,9 +16,15 @@ Outputs: `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<target>_<mode>_<stam
          distinguishable only by stamp (scenes and `local_data/` keep DROCAT's own
          unlabelled name, and each run folder says so) —
          every file of the run EXCEPT `visualization/` (the 3D scene HTMLs are
-         400-590 MB per run, so they stay in `local_data/` and the run folder gets a
-         `_scenes_not_here.txt` naming where they are), plus
+         400-590 MB per run), plus
          `records/<date>_tmvev-ingest-<queue>/ingest_manifest.json` + provenance.
+
+         **Run `analysis/11_relocate_tmvev_scenes.py` immediately after this script.**
+         `report.html` links its scenes RELATIVELY (`href='visualization/plot-3d_…'`), so a
+         core-only copy leaves every scene link in the ingested report dead — silently, with
+         no error from any tool. `11` moves the scenes into the run folder (git-ignored, per
+         AGENTS.md §3) and leaves a symlink at the queue path so DROCAT's auditor still
+         resolves them, asserting that every href works from both places.
 
 Rules enforced here, from AGENTS.md §3: append-only raw data (a run folder is never
 edited in place), and newest only — one run per (target, mode) cell lives in the main
@@ -179,9 +185,10 @@ def scene_note(src: Path) -> str:
         return ("visualization/ holds no scene HTML: this run rendered none "
                 "(--no-visualize) or had no parents to render. Nothing to open.\n")
     return (f"visualization/ — {len(scenes)} scene HTMLs in {len(sorted(p.parent for p in scenes))} "
-            f"per-parent folders, {size / 1e6:.0f} MB — was NOT copied: AGENTS.md §3 caps a "
-            f"committed file at 100 MB and a run's scenes run to 0.5-0.8 GB.\n"
-            f"Open them from {viz} — serve the folder "
+            f"per-parent folders, {size / 1e6:.0f} MB — NOT copied by 06 (AGENTS.md §3 caps a "
+            f"committed file at 100 MB). Run `analysis/11_relocate_tmvev_scenes.py` to move them "
+            f"into THIS folder, where report.html's relative links resolve.\n"
+            f"Until then they are at {viz} — serve the folder "
             f"(`python3 -m http.server 8791` there) rather than file:// links, which macOS "
             f"TCC can deny on these pages.\n"
             f"This folder is DROCAT's `{src.name}` with the mode inserted before the timestamp "

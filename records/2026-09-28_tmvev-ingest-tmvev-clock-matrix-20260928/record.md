@@ -149,8 +149,11 @@ kept MCNS 23–26 % cheaper than 09-27 (restrictive 2,490 vs 3,255 s).
 `parameters.json`, `morphology_calibration.json`, `pipeline_progress.jsonl`,
 `_scenes_not_here.txt`). Largest single file 8.1 MB (BANC aggressive's `report.html`),
 far under §3's cap. The six 09-27 cells were moved to `archive/…/data_raw/` by `06`'s
-newest-only rule; scenes (0.4–0.8 GB per cell) stay in DROCAT's `local_data/` and are
-named in each run folder.
+newest-only rule; scenes (0.4–1.2 GB per cell) were at that time left in DROCAT's
+`local_data/` and named in each run folder — **superseded same day:** `analysis/11`
+relocated all 168 scene folders (4.65 GiB) into these run folders as `visualization/`,
+because `report.html` links them relatively and every one of the 21 links per cell was dead
+in the copy. See `records/2026-09-28_tmvev-scenes-relocated-20260928/record.md`.
 
 Idempotence verified without a rewrite: `06`'s own `discover → describe → core_files →
 already_ingested` over the live queue resolves **8 cells, 8/8 byte-identical, 0 stray
