@@ -14,7 +14,9 @@ volume — a rename, no extra disk), and a symlink is left at the old queue path
 own auditor (`scripts/verify_tmvev_run_exports.py`, which globs `run/visualization/plot-3d_*`)
 and any DROCAT-side tooling keep seeing 21 scene folders.
 
-Inputs : `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<target>_<mode>_<stamp>/` — each
+Inputs : `data/raw/type_mapping/<direction>/TM VEV/<mode>_<stamp>/…` — every direction `06` docks
+         (one glob, not a per-target list: a new direction must not be invisible here, which is
+         how a MCNS-to-FAFB run's 40 scene links stayed dead through a clean 11 run), each
          must hold `report.html` and `_scenes_not_here.txt` (the note names the queue path).
 Outputs: `…/<run>/visualization/plot-3d_*` (git-ignored), a symlink back at the queue path,
          an append-only addendum line in each `_scenes_not_here.txt` (never rewritten — §3),
@@ -51,8 +53,14 @@ ADDENDUM = ("UPDATE (analysis/11, {date}): the {n} scene folders were RELOCATED 
 
 
 def queue_run(note_text: str) -> Path | None:
-    """The queue run directory named by `_scenes_not_here.txt`."""
-    m = re.search(r"Open them from (\S+/visualization)", note_text)
+    """The queue run directory named by `_scenes_not_here.txt`.
+
+    Matched by the PATH, not by the sentence around it: `06`'s note wording has already
+    changed once ("Open them from" -> "they are at"), and a phrasing-bound parser silently
+    stops finding the queue path — which reads as "no scene dir at None", not as a moved
+    contract. First match wins, since `11` only ever appends below it.
+    """
+    m = re.search(r"(/[^\s]+/visualization)", note_text)
     return Path(m.group(1)).parent if m else None
 
 
@@ -67,7 +75,7 @@ def main() -> int:
     ap.add_argument("--run", default="", help="only move runs whose folder name contains this")
     args = ap.parse_args()
 
-    runs = sorted((be.RAW / "type_mapping").glob("FAFB-to-*/TM VEV/type-map-validation_*"))
+    runs = sorted((be.RAW / "type_mapping").glob("*/TM VEV/type-map-validation_*"))
     runs = [r for r in runs if r.is_dir() and (not args.run or args.run in r.name)]
     if not runs:
         raise SystemExit("[11] no ingested TM VEV run folders found")

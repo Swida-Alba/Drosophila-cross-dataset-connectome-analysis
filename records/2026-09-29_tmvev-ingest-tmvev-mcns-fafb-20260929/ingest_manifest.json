@@ -1,0 +1,29 @@
+{
+  "queue": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/local_data/tmvev-mcns-fafb-20260929",
+  "runs": {
+    "type-map-validation_MCNS_to_FAFB_20260929_144603": {
+      "run": "type-map-validation_MCNS_to_FAFB_20260929_144603",
+      "direction": "MCNS-to-FAFB",
+      "source": "male-cns:v1.0",
+      "target": "flywire_FAFB_v783",
+      "mode": "family",
+      "label": "matrix_tgt_family",
+      "elapsed_s": 6650.4,
+      "git_rev": "7e51c97",
+      "git_dirty": true,
+      "files": 28,
+      "bytes": 3522465,
+      "dest": "data/raw/type_mapping/MCNS-to-FAFB/TM VEV/type-map-validation_MCNS_to_FAFB_family_20260929_144603",
+      "superseded": []
+    }
+  },
+  "cells": [
+    "MCNS-to-FAFB/family"
+  ],
+  "distinct_trees": [
+    {
+      "git_rev": "7e51c97",
+      "dirty": true
+    }
+  ]
+}

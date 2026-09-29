@@ -60,7 +60,8 @@ core) and `11` (scenes).
 
 | Pattern | Script → DROCAT-side call | Answers |
 | --- | --- | --- |
-| `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<target>_<mode>_<stamp>/…` | `analysis/06_tmvev_ingest.py` (`labelled()` names it) | the ingested TM VEV **results core**: `validation/ expansion/ gap_fill/ mapping/ pooling/`, `report.html`, `set_coverage.json`, `parameters.json`, `morphology_calibration.json`, `pipeline_progress.jsonl`. Column meaning: open the run's own `_UserGuide_please_read_me.html` if it has one, else DROCAT's index §3 |
+| `data/raw/type_mapping/<SRC>-to-<TGT>/TM VEV/<mode>_<stamp>/…` | `analysis/06_tmvev_ingest.py` (`labelled()` names it; `direction_of()` derives the folder from **both** datasets) | the ingested TM VEV **results core**: `validation/ expansion/ gap_fill/ mapping/ pooling/`, `report.html`, `set_coverage.json`, `parameters.json`, `morphology_calibration.json`, `pipeline_progress.jsonl`. Directions present: `FAFB-to-MCNS`, `FAFB-to-BANC`, `MCNS-to-FAFB`. Column meaning: open the run's own `_UserGuide_please_read_me.html` if it has one, else DROCAT's index §3 |
+| `data/raw/type_mapping/MCNS-to-FAFB/TM VEV/type-map-validation_MCNS_to_FAFB_family_20260929_144603/` | the one `family` cell of queue `local_data/tmvev-mcns-fafb-20260929` (`--source male-cns:v1.0 --types <the 42 route types>`) | **the reverse route**: 43 claimed pairs, 211 verdict rows, **107 distinct FAFB targets — all inside the 242 clock population, across all 21 types** (101 verified-tier); `in_branch_pool` 212, **holes 19**, candidates-only 32. Morph gate INACTIVE (AUC 0.482), 273 `no skeleton` skips, gap fill has **no `high` rows**. 6,659 s, of which **scenes are 4,367 s at 105 s/parent** — 2.2× a FAFB→MCNS family cell. Record: `records/2026-09-29_tmvev-ingest-tmvev-mcns-fafb-20260929/` |
 | `…/TM VEV/<run>/visualization/plot-3d_*/branches_*.html` | `analysis/11_relocate_tmvev_scenes.py` | the 21 scenes per run, **relocated into this repo** (git-ignored) with a relative symlink left at DROCAT's queue path. Measured for the 09-28 matrix: 168 folders, 4.65 GiB, gate 168/168 `report.html` hrefs resolving in the repo copy *and* through the symlink. Index: `records/2026-09-28_tmvev-scenes-relocated-20260928/relocation_manifest.json` |
 | `…/TM VEV/_scenes_not_here.txt` | appended by `11`, never rewritten | the queue path the scenes came from. Serve a run folder over `http://` — macOS TCC can deny the `file://` links DROCAT's own report writes |
 | `…/FAFB-to-MCNS/TM VEV/plot-3d_<dataset>_<saveas>_<stamp>[-<topic>]/` | **adopted by hand** (`os.replace` + a manifest; no script owns it) from DROCAT's `<output_root>/` | a standalone `VisualizeSkeleton` scene: 7 FAFB CB-types / 44 neurons. Its `…-CB4091_homolog_candidates` label is **not** a type-mapper result — `CB4091 → flywire_FAFB_v783` returns 0 flows, and those 7 types map to CB1379/CB1537/CB1789. Index: `records/2026-09-28_type_mapper-cb4091-homolog-scene/` |
@@ -121,9 +122,12 @@ stop (`AGENTS.md` §9).
 | --- | --- | --- |
 | **242** | the §0 source population (21 FAFB types) | `neuron_indexes/flywire_FAFB_v783/neuron_index.parquet`, `cell_type == 'circadian_clock'` |
 | **212** | source-side clock neurons *claimed* by a male-CNS adopted flow | `analysis/02` — so 30 clock neurons are out-map members of in-map types |
-| **219 / 207** | union of the exported CSV's `*_body_ids` **pool** columns (BANC / MCNS) | `mapping_branch_bodyids_*.csv`; a pool answers "how many neurons do the involved types have" |
+| **219 / 207** | union of the exported CSV's `*_body_ids` **pool** columns (**MCNS / BANC** — measured 2026-09-29; the earlier ordering label here was inverted) | `mapping_*.csv` pool columns, parsed with `ast.literal_eval` (the cells are Python **set literals**, so a comma split fakes orphan ids); a pool answers "how many neurons do the involved types have" |
 | **205 / 204** | pool union over the pair's flows, **disclosure included** (BANC / MCNS) | `flow_is_claimed`'s complement is disclosure |
 | **198 / 204** | the **claim set** — adopted flows only (BANC / MCNS) | `analysis/02_clock_claim_set_bodyids.py`. Only this basis may back "the mapping maps X neurons" |
+| **245** | the **route population**: 204 claim + 15 pool-only + MCNS `CB4091` (20) + `SMP217` (6), and exactly the closure of its 42 MCNS types | `_plan/plan-mcns-clock-route-to-banc.md` §0 — the request's "255" is not reachable from any committed export |
+| **107 / 101 of 242** | FAFB neurons the **reverse** route reaches: 107 with a verdict row, 101 at the verified tier | `MCNS-to-FAFB/TM VEV/…/validation/validation_results.csv` — all 107 are inside the 242, across all 21 clock types |
+| **204 vs 219 in one run** | the MCNS→FAFB `family` cell scanned **204** sources (claim basis) while `set_coverage.source.total_queried` says **219** (pool basis) | same run folder — `CB4091`/`SMP217` (26 neurons) were excluded at stage 1 with `empty target pool`, so neither basis is 245 |
 | **198(39) vs 205(42)** | BANC claim vs evidence reach, in types (`docs/AUTO_TYPE_MAPPING.md`, "Evidence reach (all flows)") | the reason `figures/type_mapper-mapping_graph-*.html` is labelled reach: the three reach-only types (LMTe01, LTe71, CB3767) are exactly 7 of the nine A−B neurons |
 | **162** | BANC's own `Class == 'circadian_neuron'`, a different label in a different volume | `analysis/08` — never comparable to 198 without the A/B set arithmetic |
 
@@ -153,6 +157,8 @@ the queue ran against DROCAT's live worktree.
 | `2026-09-29_type_mapper-cb4091-homologs-mcns-to-banc/` | the adopted Find Homologs run, and that it is MCNS → BANC |
 | `2026-09-29_type_mapper-mcns-native-clock-scene/` | the adopted male-CNS scene: 52 neurons / 10 clock-named types, all inside the 204 claim set — and that male-CNS carries **no** clock annotation column, so "native" is a curation, not a label |
 | `2026-09-29_type_mapper-route-lookalike-scene/` | the 14 route-only BANC skeletons rendered, and that 3 of them are unproofread stubs (`render_extent.csv`) |
+| `2026-09-29_tmvev-ingest-tmvev-mcns-fafb-20260929/` | the reverse route: 107 of the 242 clock neurons come back, and the two source bases (204 scanned vs 219 queried) inside one run |
+| `2026-09-29_tmvev-scenes-relocated-20260929/` | the new run's 40 scenes / 0.59 GiB moved in; the direction-glob and prose-coupling breaks this exposed |
 
 Superseded runs and process records sit in `archive/<date>_…/` mirroring their original path
 (§3), and `.gitignore` has to match that nesting — `archive/**/data_raw/` (the single-level
@@ -166,9 +172,10 @@ and a new record folder can land here before this file is re-checked.
   small, and few: the two per-neuron evidence CSVs above, the two README files that label a
   folder's producer, and `user_data/`.
 - Large run data still lives *in this repo*, ignored — `11` relocated 4.65 GiB of scenes and
-  `06`'s ingest cores sit beside them; the 35 MB homologs run and the 11.9 MB scene are the
-  same pattern. Ignored ≠ unindexed: each adoption writes a per-file SHA-256 manifest into
-  its record folder.
+  `06`'s ingest cores sit beside them; the 35 MB homologs run, the 11.9 MB scene and the
+  **0.59 GiB / 40 scenes of the MCNS→FAFB cell** are the same pattern. Ignored ≠ unindexed: each
+  adoption writes a per-file SHA-256 manifest into its record folder, and each `11` run writes a
+  `relocation_manifest.json`.
 - Never commit a file over 100 MB; superseded material moves to `archive/`, never deleted.
 - Per-adoption manifests: `relocation_manifest.json` (scenes, by `11`), `scene_manifest.json`
   and `homologs_manifest.json` (the two hand-adopted folders), `ingest_manifest.json` (`06`),
