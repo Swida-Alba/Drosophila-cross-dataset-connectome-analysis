@@ -1,0 +1,213 @@
+# `_clock_production` artifact index — exported file → script → DROCAT call → record
+
+Lookup table for **citing a file this repo produced**. Paste any path (an exact run folder
+is best) and this map resolves it to: the script that wrote it, the DROCAT symbol it drove,
+the record folder that holds its provenance, and — for every count — which *basis* that
+number is on.
+
+This was §7 of DROCAT's `docs/ARTIFACT_INDEX.md` until 2026-09-29, when it moved here so the
+toolkit's shipped docs carry no pointers into a repo that repo `.git/info/exclude`s. The
+cross-repo fact stays over there: which DROCAT entry point each producer here uses. The
+per-artifact rows live here, beside `AGENTS.md`.
+
+**Two path spaces.** `_clock_production/…` means this repo; an un-prefixed `src/…`, `ui/…`,
+`scripts/…`, `docs/…` or `skills/…` is DROCAT-root-relative (the DROCAT root itself is
+resolved only by `_clock_production/drocat_backend.py`, never hardcoded — `AGENTS.md` §1).
+
+**Cite form.** Anything under `analysis/` is cited by **symbol or grep-able string, not line
+number** — these scripts are edited in place, and a stale number routes a reader to unrelated
+code (the same rule DROCAT's index applies to its three hottest files). `<producer>` is
+`_clock_production/drocat_backend.py:47 PRODUCER = "type_mapper"`; record folders come from
+`:52 new_record()`.
+
+## 1. Naming grammar (what a filename here can tell you)
+
+| Token | Meaning | Composed at |
+| --- | --- | --- |
+| `<producer>` | `type_mapper` for everything derived from the mapper's groups; a TM VEV plate would be a **new producer value, not a rename** (`AGENTS.md` §"Producer prefix") | `drocat_backend.PRODUCER` |
+| `<stamp>` / `<ts>` | `YYYYMMDD_HHMMSS` of the run or export | passed in by the caller (`04`/`05`/`07`/`08` take `--stamp`); `09` defaults to `DEFAULT_STAMP` |
+| `<mode>` | `restrictive · family · aggressive · pooling` — **inserted at ingest, never by DROCAT**, because four cells of one direction are otherwise indistinguishable in a listing | `analysis/06_tmvev_ingest.py`, `labelled()` (with `stamp_of()`, `mode_of_live()`); authority remains `parameters.json → validation_mode` |
+| `<COL>` | a plate column code: `MCNS` `FAFB` `BANC` — deck column order is male-CNS – FAFB – BANC (`05.COLUMNS`) | `analysis/05_profile_plate_pptx.py` |
+| `<SET>` | a BANC set-comparison panel: `A` `B` `A_union_B` `A_intersect_B` `B_minus_A` `A_minus_B` | `analysis/08_banc_clock_sets_vs_mapped.py` |
+| `plot-3d_*`, `homologs_*` | **adopted shapes**, not this repo's producers — see §2.2 | adopted by hand |
+
+A folder name is not the parameter record: the mode label is added at ingest, DROCAT's own
+name carries no mode, and an adopted folder keeps whatever name the toolkit gave it. Read
+the folder's own name **and** its record before quoting a dataset.
+
+## 2. Per-artifact rows
+
+### 2.1 The type mapper — type-level pairs (`analysis/01`, `02`, `03`, `10`)
+
+Reached headlessly through `ui.components.type_mapping_panel._compute_type_mapping`
+(module-level, no UI state; **mode `exact`**, per `AGENTS.md` §0 — `contains` also matches
+BANC's differently-spelled `circadian_neuron`) and the pure writers in
+`comparison.mapping_visualization`.
+
+| Pattern | Script → DROCAT-side call | Answers |
+| --- | --- | --- |
+| `_clock_production/data/raw/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*_<stamp>.{csv,html}` | `analysis/01_type_mapping_clock_baseline.py` (`_compute_type_mapping`, then `comparison.mapping_visualization.build_bridges_csv`) | the §0 clock population's type-level mapping into both volumes, as the app's own exports |
+| `…/type_mapper_results/mapping_branch_bodyids_*.csv` | same run; pool keys via `mapping_pool_key` / `get_mapping_pool` | per-branch bodyId pools **including `target_out_map` ids** — a pool, not a claim set (§3) |
+| `_clock_production/data/processed/type_mapper-clock_profile_groups.json` | `analysis/03_clock_profile_groups.py` → `flow_is_claimed` + `mapping_pool_key` | the per-type **claim** groups (adopted flows only) feeding every figure; §3 keeps it untracked because `03` regenerates it |
+| `data/raw/type_mapping/banc_only_clock_neurons.csv` (force-added) + `records/<date>_…-banc-only-clock-neurons-nine/per_type_reverse.csv` | `analysis/10_banc_only_clock_neurons.py` — one `_compute_type_mapping` call per direction, both `exact`; per-neuron rows in its row-building loop | who the nine A−B neurons are: BANC's own `circadian_neuron` members that FAFB's clock does not claim, forward flow (`mapping_status`, whether `flow_is_claimed` adopted it, whether the bodyId is in that flow's target pool) beside the reverse verdict. Three distinct causes, not one: 7 sit on unadopted flows, 2 sit inside adopted flows whose pool excludes them (one of those has an empty `fafb_cell_type`) |
+| `neuron_indexes/<dataset>/type_mapper_snapshot_v2.pkl` | rewritten by a cold mapper build | a **cache, not evidence** — never cite it (`AGENTS.md` §"Backend seams"; DROCAT's index §2) |
+
+### 2.2 TM VEV — bodyId-level validation, plus the adopted neighbours (`06`, `11`)
+
+The runs are produced by DROCAT (`scripts/RunMappingValidation.py`, or queued by
+`scripts/maintenance/run_tmvev_matrix.sh`) and read back into this repo by `06` (results
+core) and `11` (scenes).
+
+| Pattern | Script → DROCAT-side call | Answers |
+| --- | --- | --- |
+| `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<target>_<mode>_<stamp>/…` | `analysis/06_tmvev_ingest.py` (`labelled()` names it) | the ingested TM VEV **results core**: `validation/ expansion/ gap_fill/ mapping/ pooling/`, `report.html`, `set_coverage.json`, `parameters.json`, `morphology_calibration.json`, `pipeline_progress.jsonl`. Column meaning: open the run's own `_UserGuide_please_read_me.html` if it has one, else DROCAT's index §3 |
+| `…/TM VEV/<run>/visualization/plot-3d_*/branches_*.html` | `analysis/11_relocate_tmvev_scenes.py` | the 21 scenes per run, **relocated into this repo** (git-ignored) with a relative symlink left at DROCAT's queue path. Measured for the 09-28 matrix: 168 folders, 4.65 GiB, gate 168/168 `report.html` hrefs resolving in the repo copy *and* through the symlink. Index: `records/2026-09-28_tmvev-scenes-relocated-20260928/relocation_manifest.json` |
+| `…/TM VEV/_scenes_not_here.txt` | appended by `11`, never rewritten | the queue path the scenes came from. Serve a run folder over `http://` — macOS TCC can deny the `file://` links DROCAT's own report writes |
+| `…/FAFB-to-MCNS/TM VEV/plot-3d_<dataset>_<saveas>_<stamp>[-<topic>]/` | **adopted by hand** (`os.replace` + a manifest; no script owns it) from DROCAT's `<output_root>/` | a standalone `VisualizeSkeleton` scene: 7 FAFB CB-types / 44 neurons. Its `…-CB4091_homolog_candidates` label is **not** a type-mapper result — `CB4091 → flywire_FAFB_v783` returns 0 flows, and those 7 types map to CB1379/CB1537/CB1789. Index: `records/2026-09-28_type_mapper-cb4091-homolog-scene/` |
+| `…/FAFB-to-MCNS/TM VEV/homologs_<src>_to_<tgt>_<query>_<stamp>/` | **adopted by hand**, same route; DROCAT-side layout in `src/comparison/profile_comparator.py` (`results/{homolog_results,bodyid_results,type_summary,type_level_results}.csv`, `profiles/`, `overlaps/`, `auto_type_mapping.json`, its own `visualization/`) | a **Find Homologs** run: MCNS `CB4091` → **`banc_v888`** (all 100 type-level rows say `banc_v888`; 35 MB, 40 files). Top candidates by jaccard CB1379 0.1929, SMP286 0.1821, CB1508 0.1594. It sits under `FAFB-to-MCNS/` because adjacency was chosen over direction-accurate placement — read **its** name, not the directory's. Index: `records/2026-09-29_type_mapper-cb4091-homologs-mcns-to-banc/` |
+| the scene's and the run's shared type names | — | they share 4 type *names* (CB1379, CB1508, CB1537, CB2021), **not neurons**: BANC and FAFB both use CB-numbering, so a name match is not an identity match. Cite them as two artifacts, never one candidate list |
+| `data/raw/type_mapping/plot-3d_<topic>_<stamp>/` (at the **root**, not inside a direction) | **adopted by hand**, same route (`os.replace` + `scene_manifest.json`; no script owns it) | a `VisualizeSkeleton` scene of **male-CNS's clock-*named* group**: 10 layers / **52 neurons**, 14 files / 20 MB. `…_MCNS_native_clock_20260929_020628` — **"native" is not an annotation**: no value in any of the 57 columns of `neuron_indexes/male-cns_v1_0/neuron_index.parquet` contains `clock`/`circadian`, so this is a curated group, unlike BANC's real `Class == circadian_neuron` (162, `08`). All 52 ids sit **inside the 204 claim set** and the 10 types' full MCNS membership is exactly these 52 (closed). Per type it carries the name-lane/id-lane asymmetry `_plan/plan-mcns-clock-route-to-banc.md` measures: 10 BANC neurons via `malecns_cell_type` (4 of 10 names present) vs **32** via `malecns_match`+`malecns_nblast_match`. Index: `records/2026-09-29_type_mapper-mcns-native-clock-scene/` |
+
+These three adopted shapes are **not validation output and must never be cited as such**; `06` and
+`11` key on `type-map-validation_*`, so their globs and the 21-scenes-per-run invariant ignore
+them (`AGENTS.md` §2) — verified again on 2026-09-29 with the male-CNS scene sitting at the
+`type_mapping/` root (`06 --dry-run` still 8 cells, `11 --dry-run` still 8 runs · 21 folders ·
+0 dead links).
+
+### 2.3 Profiles, plate, deck pages (`04`, `05`, `07`, `08`)
+
+| Pattern | Script → DROCAT-side call | Answers |
+| --- | --- | --- |
+| `data/raw/skeleton_profiles/type_mapper-<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png` | `analysis/04_export_clock_profiles.py` → `src/visualize_skeleton.py:837 export_individuals_from_html` | the 63 profile cells (21 types × 3 volumes), tube mode, 1600×900 at scale 2 |
+| `figures/type_mapper-clock_profile_plate.pptx` + `_<n>.png` previews | `analysis/05_profile_plate_pptx.py` (geometry gate `check_geometry`, layout `plan_layout`) | deck page 1, the A4 portrait plate. A4 portrait exists nowhere in DROCAT, so `05` builds it with python-pptx from `04`'s PNGs |
+| `data/raw/skeleton_profiles/type_mapper-population-<stamp>/<COL>/` + deck page 2 | `analysis/07_clock_population_panels.py` (same `export_individuals_from_html` route, `granularity='legend'`) | all 21 clock types overlaid into one profile per volume, at the plate's scale |
+| `records/<date>_…-banc-clock-sets-<stamp>/banc_clock_set_membership.csv` (+summary, manifest) + deck page 3 | `analysis/08_banc_clock_sets_vs_mapped.py` | BANC's own `circadian_neuron` (162) vs the 198 FAFB's clock maps onto it — six panels, incl. A∪B 207, A∩B 153, B−A 45, **A−B 9** |
+| `data/processed/type_mapper-plate_cells_<stamp>/px_<COL>_<TYPE>.png` | `05` | the *resampled crops* the deck embeds — SHA-1 page-1 pictures against these, never against `04`'s renders |
+| `data/raw/skeleton_profiles/type_mapper-lookalike<N>/BANC/plot-3d_BANC_*/` + `data/processed/type_mapper-lookalike_sheet-<stamp>{,-tight}.png` | `analysis/12_route_lookalike_scene.py` → `VisualizeSkeleton.plot_neurons()` + `export_individuals_from_html` | the **14 route-only BANC skeletons** (what the FAFB→MCNS→BANC composition reaches that the direct route's 207 pool does not). Recomputes 245 / 79 / 207 / **14** from the exports and stops if any of the 14 is `circadian_neuron`. Per-neuron = per-**layer**: `granularity='body'` gives one image per layer (measured 8 for 14). Three views per neuron because a stub and an edge-on arbor are indistinguishable in one; the tight sheet crops at grey < 200 (the mesh sits at 241–255). `render_extent.csv` is the measurement: 5 of 14 are ≤ 146 px in every view and **3 of those are `proofread False`** (`LC17` carries status `TOO_SMALL`), so they are unassessable rather than sparse |
+
+Page ownership: `05` rebuilds the deck with **one** page, `07` appends the population page,
+`08` replaces only its own page — so the order after any `05` run is `05 → 07 → 08`.
+
+### 2.4 Graph views (`09`)
+
+| Pattern | Script → DROCAT-side call | Answers |
+| --- | --- | --- |
+| `figures/type_mapper-flow_network-<stamp>.html` + `data/raw/type_mapping/bridges/type_mapper-flow_network-<stamp>/{_sankey,_heatmap,_xlsx,_guide}` | `analysis/09_bridge_flow_network.py` (shape A: a Net-Viz `plot-network_` run folder + edge list + layout) | the mapper's bridge **vocabulary** as one graph (5 dataset codes + 9 bridge columns, 44 edges). Direction-agnostic and every input `weight = 1`, so it is a schematic of the lanes — never a pair's mapping, never a flow quantity |
+| `figures/type_mapper-mapping_graph-<stamp>.html` (+ `-layout-bak.json` beside it) | same script, shape B (`--network-html … --kind mapping_graph`) driving `src/comparison/mapping_visualization.py:3071 render_composed_mapping_html` | the panel's composed multi-pair view: **103 nodes (FAFB 21, male-CNS 40, BANC 42) over 87 edges**. Gate: the HTML's embedded node ids equal the layout's 103 keys, no diff |
+| `figures/type_mapper-<kind>-<stamp>-layout-bak.json` | a viewer re-save, filed by `09`'s record | the arranged state a person left in the browser. Index it in the run's record **with the measured difference** from the `user_data/` layout — do not overwrite the curated input silently |
+
+**`mapping_graph_` is drawn on the reach basis, not the claim basis** — see §3. Never caption
+its type counts as claim counts.
+
+### 2.5 Curated inputs (`user_data/`, tracked by design)
+
+`user_data/` is hand-made, read-only to scripts, and **committed** (index:
+`user_data/README.md`). The rows that matter for citing an artifact's inputs:
+
+| File | Why it is here rather than regenerable |
+| --- | --- |
+| `clock_plate_row_order.csv` | plate row order is curation, not a code constant; `05` refuses it if it names a type outside the §0 population or omits a plated type |
+| `type_mapper_bridges_edgelist.csv` + `type_mapper_bridges_layout.json` | tracked precisely because **DROCAT cannot regenerate them**; `09` refuses the pair unless the layout's node keys equal the edge list's node set |
+| `type_mapper_mapping_graph_<stamp>_layout.json` | the same state for shape B's composed view |
+| `mcns_double_claimed_assignments.csv` | a curation decision, backed by two cited evidence runs (a profiling run and a find-homologs run) force-added where §3 allows |
+
+## 3. Which basis a count on these files carries
+
+Every number below is the *same query* on the *same* `circadian_clock` population, differing
+only by basis. Naming a count without its basis is the failure mode this section exists to
+stop (`AGENTS.md` §9).
+
+| Count | Basis | Where it comes from |
+| --- | --- | --- |
+| **242** | the §0 source population (21 FAFB types) | `neuron_indexes/flywire_FAFB_v783/neuron_index.parquet`, `cell_type == 'circadian_clock'` |
+| **212** | source-side clock neurons *claimed* by a male-CNS adopted flow | `analysis/02` — so 30 clock neurons are out-map members of in-map types |
+| **219 / 207** | union of the exported CSV's `*_body_ids` **pool** columns (BANC / MCNS) | `mapping_branch_bodyids_*.csv`; a pool answers "how many neurons do the involved types have" |
+| **205 / 204** | pool union over the pair's flows, **disclosure included** (BANC / MCNS) | `flow_is_claimed`'s complement is disclosure |
+| **198 / 204** | the **claim set** — adopted flows only (BANC / MCNS) | `analysis/02_clock_claim_set_bodyids.py`. Only this basis may back "the mapping maps X neurons" |
+| **198(39) vs 205(42)** | BANC claim vs evidence reach, in types (`docs/AUTO_TYPE_MAPPING.md`, "Evidence reach (all flows)") | the reason `figures/type_mapper-mapping_graph-*.html` is labelled reach: the three reach-only types (LMTe01, LTe71, CB3767) are exactly 7 of the nine A−B neurons |
+| **162** | BANC's own `Class == 'circadian_neuron'`, a different label in a different volume | `analysis/08` — never comparable to 198 without the A/B set arithmetic |
+
+Also: `matched` is a target-side pool `category`, `best` is the mutual-best count in
+`pair_summary.csv` (artifacts older than 2026-09-24 use the old naming); and a pool is never
+a claim set.
+
+## 4. Live records
+
+`records/README.md` is the chronological index; this is the artifact each current record
+certifies. A record whose provenance says `drocat_dirty: true` is **working, not quotable**
+(`AGENTS.md` §5) — as of 2026-09-29 that is still every render-derived artifact here, because
+the queue ran against DROCAT's live worktree.
+
+| Record folder | Certifies |
+| --- | --- |
+| `2026-09-28_type_mapper-baseline/` | the `01` mapping exports and the 242/204/198 claim sets |
+| `2026-09-27_type_mapper-clock-profile-plate-full4/` | deck page 1 from the `full4` renders |
+| `2026-09-27_type_mapper-clock-population-pop1/` | deck page 2 (`pop1`) |
+| `2026-09-27_type_mapper-banc-clock-sets-sets2/` | deck page 3 (`sets2`) + the 207-row membership export |
+| `2026-09-28_tmvev-ingest-tmvev-clock-matrix-20260928/` | the 8 ingested TM VEV cells, one `git_rev`, with the cross-day correction |
+| `2026-09-28_tmvev-scenes-relocated-20260928/` | `relocation_manifest.json` — 168 scene folders, 4.65 GiB, 0 dead links |
+| `2026-09-28_type_mapper-flow_network-20260928_113705/` | shape A's bridge view + its tracked inputs |
+| `2026-09-28_type_mapper-mapping_graph-20260928_113626/` | shape B's composed graph + its layout |
+| `2026-09-28_type_mapper-banc-only-clock-neurons-nine/` | the nine A−B neurons, both mapper directions |
+| `2026-09-28_type_mapper-cb4091-homolog-scene/` | the adopted FAFB scene, and why its label is not a mapper result |
+| `2026-09-29_type_mapper-cb4091-homologs-mcns-to-banc/` | the adopted Find Homologs run, and that it is MCNS → BANC |
+| `2026-09-29_type_mapper-mcns-native-clock-scene/` | the adopted male-CNS scene: 52 neurons / 10 clock-named types, all inside the 204 claim set — and that male-CNS carries **no** clock annotation column, so "native" is a curation, not a label |
+| `2026-09-29_type_mapper-route-lookalike-scene/` | the 14 route-only BANC skeletons rendered, and that 3 of them are unproofread stubs (`render_extent.csv`) |
+
+Superseded runs and process records sit in `archive/<date>_…/` mirroring their original path
+(§3), and `.gitignore` has to match that nesting — `archive/**/data_raw/` (the single-level
+`archive/*/data_raw/` once left 48 MB sitting as untracked candidates). `records/` holds the
+newest only, so the table above is a 2026-09-29 snapshot: `records/README.md` is authoritative
+and a new record folder can land here before this file is re-checked.
+
+## 5. What is not in git
+
+- Everything under `data/` is ignored (`.gitignore`). Tracked exceptions are force-added,
+  small, and few: the two per-neuron evidence CSVs above, the two README files that label a
+  folder's producer, and `user_data/`.
+- Large run data still lives *in this repo*, ignored — `11` relocated 4.65 GiB of scenes and
+  `06`'s ingest cores sit beside them; the 35 MB homologs run and the 11.9 MB scene are the
+  same pattern. Ignored ≠ unindexed: each adoption writes a per-file SHA-256 manifest into
+  its record folder.
+- Never commit a file over 100 MB; superseded material moves to `archive/`, never deleted.
+- Per-adoption manifests: `relocation_manifest.json` (scenes, by `11`), `scene_manifest.json`
+  and `homologs_manifest.json` (the two hand-adopted folders), `ingest_manifest.json` (`06`),
+  `run_manifest.json` (`09`, `10`).
+- CSVs written into this repo use `lineterminator="\n"`: a CRLF export shows as modified on
+  every checkout and makes `06`'s refuse-to-downgrade gate unreadable.
+
+## 6. Failures that are silent here (register)
+
+Each of these produced a structurally valid file that no tool complained about, and is now
+gated in the script named beside it:
+
+| Failure | Gate |
+| --- | --- |
+| `report.html` copied without its `visualization/` → every scene link dead (21 links, 0 resolving, in all eight 09-28 cells) | `11` asserts each href resolves in the repo copy *and* through the symlink; run `06 → 11` as one operation |
+| an ingested folder name carrying a mode label makes a **lexical** newness compare report every live run as newer, so nothing ingests | `06` compares the `YYYYMMDD_HHMMSS` stamp (`stamp_of()`), not whole names |
+| a compose-only re-run flips `drocat_dirty` to false without earning it | §8 of `AGENTS.md`: grade the *renders*, not the deck |
+| a layout re-save whose node set differs from the edge list's, silently drawing a different graph | `09` refuses on a node-set difference and on differing bytes |
+| a no-op re-run minting a duplicate dated record folder | `11` returns before `new_record()` when nothing moved |
+| a 900×900 viewport cutting wide arbors at both edges; `_compute_unified_crop_bounds` unpacked as PIL's `(left, top, right, bottom)` | `04`'s 1600×900 default + `05` refusing a cell whose content touches its frame, and `05`'s `check_geometry` |
+
+## 7. How to check this index
+
+DROCAT's cite checker reaches this repo, run from the DROCAT root:
+
+```
+python scripts/maintenance/verify_doc_cites.py --docs _clock_production
+```
+
+It walks every `*.md` here — this file, `AGENTS.md`, `records/`, `archive/` — asserts each
+`path:LINE` cite resolves, and that the symbol named next to it is within ±3 lines. Measured
+2026-09-29: **15 cites, 13 ok, 2 stale**, and both stale ones are in
+`archive/2026-09-26_records-trim/…/record.md`, which states what the panel looked like on
+2026-09-26 and is not rewritten (§3 append-only; the panel has since moved ~+300 lines). This
+file contributes 3 cites and 0 stale.
+
+The reason the count is so low is deliberate: rows above cite **symbols and grep-able strings**
+for anything that moves — every `analysis/` script and DROCAT's hottest files. Bare `:NNNN`
+cites are invisible to that checker (`CITE_RE` needs a path before the colon), so a new row
+should name the function, not the line. Column-level meaning of a DROCAT run's own files is
+still the run's `_UserGuide_please_read_me.html`; the toolkit-wide map is
+`docs/ARTIFACT_INDEX.md`, whose §7 now points here.
