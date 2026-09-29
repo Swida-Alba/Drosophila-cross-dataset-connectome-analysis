@@ -96,6 +96,44 @@ a flat per-cell number.
   out — if it returns, it must key on `direction`, or `06` raises `KeyError` at the end of a
   successful ingest.
 
+## Does the reverse route reach FAFB neurons outside the 242?
+
+Measured per id-bearing column (source-side columns are male-CNS ids and were excluded by
+classification, not by eye — a first pass that unioned every `*bodyId` column reported
+"910 outside the 242", which was mostly the 204 MCNS sources):
+
+**At every asserted tier, no.** `validation_results.target_bodyId` 107/107 inside,
+`pool_categories.target_bodyId` 212/212, `source_candidates.target_bodyId` 58/58,
+`family_candidates.ahead_target_bodyId` 29/29, and all `best_pool_target_bodyId` columns —
+every claimed or pooled FAFB neuron is a clock neuron.
+
+**Once candidates are included, extensively: 536 distinct non-clock FAFB neurons.** The run's
+target-side universe is **778 ids = 242 in + 536 out**, and the outside set is the **visual
+system**: `L1-3` 344, `R1-6` 29, `photo_receptor` cell_type 28, `PLP160` 10, `SMP523` 10, lamina
+types — and **0 of the 536 carries any of the 21 clock type names**, so no clock type is being
+reached outside the population.
+
+| Column (target side) | ids | in 242 | outside |
+| --- | --- | --- | --- |
+| `expansion/target_matches.csv / target_bodyId` (stage 5e) | 778 | 242 | **536** |
+| `gap_fill/gap_fill_dedup.csv / target_bodyId` | 676 | 242 | 434 |
+| `expansion/relatives.csv / ahead_target_bodyId` | 415 | **0** | 415 |
+| `expansion/backward_matches.csv / member_bodyId` | 162 | 32 | 130 |
+| `validation/deep_candidates.csv / ahead_target_bodyId` | 190 | 84 | 106 |
+| `expansion/out_map_expansion.csv / target_bodyId` | 57 | 21 | 36 |
+| `validation/noise_filtered_candidates.csv / ahead_target_bodyId` | 50 | 24 | 26 |
+| `validation/examinees.csv / ahead_target_bodyId` | 43 | 36 | 7 |
+| `validation/forward_matches.csv / primary_target_bodyId` | 106 | 105 | **1** |
+
+**The one exception is worth keeping.** `720575940620627836` = FAFB **`SMP538`** (`cell_type`
+empty) is the *primary* forward match of MCNS source `22691` (`SMP539`): jaccard **0.1600** beat
+the clock neuron `720575940631583519` (`DN1pD`) at **0.1569** — a 0.003 margin — with
+`rank_union −0.71` and `primary_in_branch=False`. So the leak is not the claim machinery
+over-reaching; it is a window ranking that preferred a same-neighbourhood non-clock type by three
+thousandths. That is the shape of defect I-3 (the positional top-window cut) looks like from the
+inside, and it is the reason the `ahead_target_bodyId` columns must never be captioned as
+mapping results.
+
 ## Next steps
 
 - Re-run on a clean DROCAT head if any of these numbers is going into the article (§5).
