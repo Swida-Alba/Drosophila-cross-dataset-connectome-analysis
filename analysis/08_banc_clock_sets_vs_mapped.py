@@ -10,7 +10,9 @@ Question
          leaves unlabelled.
       D  a curation (``user_data/banc_clock_type_set.csv``) of the 14 conventional clock-nucleus
          ``type`` names — 64 neurons.
-    A∪B∪C is 213. Which neurons does each definition reach, and what do they look like?
+    A ∪ C is 213 neurons, and the page's headline is what that leaves out: **B ⊆ A ∪ C**, so the
+    volume's own two definitions already cover every neuron the mapper claims — B − (A ∪ C) is
+    empty, and A ∪ C is the same set as A ∪ B ∪ C.
 
 Inputs
     ``datasets/banc_v888/banc_v888_allneurons_neuron_df.parquet`` (read through the DROCAT path,
@@ -24,14 +26,19 @@ Inputs
 
 Outputs
     ``records/<date>_<producer>-banc-clock-sets-<stamp>/``
-        ``banc_clock_set_membership.csv``  one row per BANC neuron in A∪B∪C∪D (= A∪B∪C, since D ⊆ A):
+        ``banc_clock_set_membership.csv``  one row per BANC neuron in A∪B∪C∪D (= A∪C, since D ⊆ A
+        and B ⊆ A ∪ C):
             bodyId, BANC type/Class/Sub Class/cell_type/fafb_cell_type/status/region/proofread,
             ``in_A_native_circadian`` / ``in_B_mapped_from_FAFB_clock`` / ``in_C_banc_subclass_DN3`` /
             ``in_D_curated_clock_types``, ``belonged_set`` (the letters it is in, e.g. ``ABC``),
             and the FAFB clock type + flow that claimed it
         ``banc_clock_set_summary.csv``     per-type counts across the ``belonged_set`` codes
+        ``banc_native_annotations.csv``    the 213 of A ∪ C with BANC's own three columns —
+            ``banc_type`` / ``banc_Sub_Class`` / ``banc_Class`` — plus region, proofread and the
+            in-A / in-C flags, sorted by Sub Class so each lineage block reads together. The
+            ``Class`` column is empty on exactly the neurons only the lineage label reaches
         ``run_manifest.json`` / ``provenance.json``
-    ``data/raw/skeleton_profiles/<producer>-banc-sets-<stamp>/<SET>.png``  14 panels, and a new
+    ``data/raw/skeleton_profiles/<producer>-banc-sets-<stamp>/<SET>.png``  10 panels, and a new
     LAST page on ``figures/<producer>-clock_profile_plate.pptx``.
 
 Render parameters — the ones the plate settled on (AGENTS.md §7)
@@ -39,17 +46,18 @@ Render parameters — the ones the plate settled on (AGENTS.md §7)
     BANC's own outline hue ``rgba(44,160,44,0.02)`` (#2CA02C), ``skip_synapse=True``, 1600x900
     viewport at scale 2, ``neuron_alpha=0.2`` as in the population page. Each set is drawn in ONE
     hue (its own), because the figure's job is the set comparison; the per-neuron types are in the
-    CSV, not in the picture. All fourteen panels share ONE crop box, so they are mutually
-    comparable in scale and position — and that box is the dataset's own envelope, not the neurons:
-    measured, all six sets2 profiles returned the identical ``content_bbox`` whether the set held 9
-    or 207 neurons, so no set can widen it.
+    CSV, not in the picture. All ten panels share ONE crop box, so they are mutually comparable in
+    scale and position — and that box is the dataset's own envelope, not the neurons: measured
+    across sets3's fourteen profiles, every one returned the identical ``content_bbox`` whether the
+    set held 9 or 213 neurons, so no set can widen it.
 
 Page layout
     A4 portrait, **2-column grid**, captions under the panels. The stack 08 used until now centred
     each panel and hung its caption outside, which left ~52 mm of the page empty while the row
     height was pinned by the page's own height. The grid spends that width on a second column, so
-    14 panels draw at 86.62 x 27.71 mm (82% of the plate row's 34 mm) instead of the 65.6 x 21.0 mm
-    the stack formula would have given them.
+    these 10 panels draw at 90.00 x 28.79 mm (85% of the plate row's 34 mm); the same function gave
+    sets3's 14 panels 86.62 x 27.71 mm, and it would have given 14 panels in the old stack only
+    65.6 x 21.0 mm.
     ``place()`` is the single source of that geometry: the deck page and the preview canvas are
     computed from the same slots, because the two formulas drifting apart is how a preview stops
     being evidence of the deck. Its ``overflows`` flag is a hard stop — it is what caught a first
@@ -60,8 +68,11 @@ Silent failures gated here
       panel — BANC writes ``DN1pA``, not the ``DN1p_A`` a reader would guess, and ``contains`` on
       ``DN3`` would sweep in ``APDN3`` and make C 145.
     * Two panels with identical membership, or an empty panel, are refused before any rendering:
-      ``A ∩ D ≡ D`` (D ⊆ A) and ``A ∪ B ∪ C ∪ D ≡ A ∪ B ∪ C`` (D adds 0) are true of this data, so
+      ``A ∩ D ≡ D`` (D ⊆ A) and ``A ∪ B ∪ C ≡ A ∪ C`` (B ⊆ A ∪ C) are true of this data, so
       offering them as panels would draw the same picture twice on a page that is paying for it.
+    * A relation the page *chose* not to draw is asserted, not remembered: ``B − (A ∪ C)`` is
+      empty because B ⊆ A ∪ C, and ``relations_not_plated`` stops the run if that ever changes —
+      a caption announcing an absence is only honest while the absence holds.
     * The preview font is asked whether it can actually draw ``∪ ∩ − —`` (Pillow's default is
       Aileron, which cannot: all four come back as one identical hollow box).
 """
@@ -92,33 +103,28 @@ CURATION = "banc_clock_type_set.csv"
 #: labels itself. One constant, so the two cannot drift apart the way 06's note and 11's reader did.
 PAGE_TITLE = "BANC clock: its own annotation vs the FAFB mapping"
 
-#: Order reads as an argument: the four definitions, then what they say together, then the
-#: intersections, then the residues that explain where they disagree.
+#: Order reads as an argument: the four definitions, the union that covers the mapping, the two
+#: agreements, then the residues that say where they part.
 SETS = ("A_native", "B_mapped", "C_DN3", "D_curated",
-        "A_or_B", "A_or_B_or_C",
-        "A_and_B", "A_and_C", "B_and_C", "A_minus_D",
-        "B_only", "A_only", "C_only", "D_not_mapped")
+        "A_or_C",
+        "A_and_B", "A_and_C",
+        "B_only", "A_only", "AC_not_B")
 SET_HUE = {"A_native": "#1F77B4", "B_mapped": "#D62728", "C_DN3": "#8C564B",
-           "D_curated": "#17BECF", "A_or_B": "#393B79", "A_or_B_or_C": "#BCBD22",
-           "A_and_B": "#2CA02C", "A_and_C": "#C44E52", "B_and_C": "#F7B64F",
-           "A_minus_D": "#8C4A73", "B_only": "#9467BD", "A_only": "#E377C2",
-           "C_only": "#D67F0E", "D_not_mapped": "#373737"}
+           "D_curated": "#17BECF", "A_or_C": "#393B79",
+           "A_and_B": "#2CA02C", "A_and_C": "#C44E52",
+           "B_only": "#9467BD", "A_only": "#E377C2", "AC_not_B": "#D67F0E"}
 #: The caption names the KIND of definition, not just the letter: A is a BANC annotation, B is the
 #: mapper's claim, C is a BANC column, D is this repo's curation (AGENTS.md §0).
 SET_LABEL = {"A_native": "A — annotation: BANC Class 'circadian_neuron'",
              "B_mapped": "B — mapper claim: FAFB circadian_clock → BANC",
              "C_DN3": "C — column: BANC Sub Class 'DN3'",
              "D_curated": "D — curation: 14 clock type names (user_data)",
-             "A_or_B": "A ∪ B — union of the two definitions",
-             "A_or_B_or_C": "A ∪ B ∪ C — union incl. the DN3 lineage",
+             "A_or_C": "A ∪ C — the two BANC definitions together, and they cover B",
              "A_and_B": "A ∩ B — annotation and mapping agree",
              "A_and_C": "A ∩ C — native class that is DN3",
-             "B_and_C": "B ∩ C — mapped and DN3",
-             "A_minus_D": "A − D — circadian by class, not classically named",
              "B_only": "B − A — mapped only",
              "A_only": "A − B — native only",
-             "C_only": "C − (A ∪ B) — DN3 only",
-             "D_not_mapped": "D − B — classically named, mapping declined"}
+             "AC_not_B": "(A ∪ C) − B — named or DN3, mapping declined"}
 
 #: Fallback for a font that cannot draw the set operators (see caption_font). PIL's built-in bitmap
 #: font has no glyphs for them and substitutes a hollow box silently — measured: "A ∩ B — both"
@@ -222,10 +228,35 @@ def gate_panels(sets, order=SETS):
 
 
 def build_sets(A, B, C, D):
+    AC = A | C
     return {"A_native": A, "B_mapped": B, "C_DN3": C, "D_curated": D,
-            "A_or_B": A | B, "A_or_B_or_C": A | B | C,
-            "A_and_B": A & B, "A_and_C": A & C, "B_and_C": B & C, "A_minus_D": A - D,
-            "B_only": B - A, "A_only": A - B, "C_only": C - A - B, "D_not_mapped": D - B}
+            "A_or_C": AC, "A_and_B": A & B, "A_and_C": A & C,
+            "B_only": B - A, "A_only": A - B, "AC_not_B": AC - B}
+
+
+def relations_not_plated(A, B, C, D):
+    """The relations this page does not draw, each asserted against the data rather than remembered.
+
+    A panel is absent only because it cannot exist: B ⊆ A ∪ C, so `B − (A ∪ C)` is empty, and
+    `A ∪ B ∪ C` is the same 213 neurons as the plated `A ∪ C`. If a future BANC release or a re-run
+    mapping breaks either inclusion, this stops the run — a caption that announces an absence is
+    only honest while the absence holds.
+    """
+    AC = A | C
+    bad = []
+    if B - AC:
+        bad.append(f"B − (A ∪ C) is no longer empty ({len(B - AC)} neurons) — the page lost its "
+                   f"headline, and that panel now has to be drawn")
+    if (A | B | C) != AC:
+        bad.append(f"A ∪ B ∪ C ({len(A | B | C)}) is no longer the set A ∪ C ({len(AC)}) — the "
+                   f"union panel's caption is now wrong")
+    if bad:
+        raise SystemExit("[08] " + "; ".join(bad))
+    return [{"relation": "B − (A ∪ C)", "n": 0,
+             "because": "B ⊆ A ∪ C — every claimed neuron is either in BANC's own class or in its "
+                        "DN3 lineage, so there is nothing left to draw"},
+            {"relation": "A ∪ B ∪ C", "n": len(AC),
+             "because": f"the identical set to the plated A ∪ C ({len(AC)} neurons)"}]
 
 
 def caption_font(size=11):
@@ -301,6 +332,47 @@ def place(n, aspect, reserve=0):
             "col_w_mm": round(col_w, 2), "usable_mm": round(usable, 2),
             "bottom_mm": round(bottom, 2), "aspect": round(aspect, 4),
             "overflows": bottom > p05.PAGE_H_MM - p05.BOTTOM_MM + 1e-6, "slots": slots}
+
+
+def page_title(slide):
+    return next((s.text_frame.text for s in slide.shapes if s.has_text_frame), "") \
+        .strip().split("\n")[0]
+
+
+def own_slide(prs, title, tag="[08]"):
+    """Return the slide this script owns with its shapes cleared, or append a new one.
+
+    Editing in place, NOT drop-and-re-append. Removing a non-last slide and appending a fresh one
+    hands python-pptx a partname it thinks is free, and that name can already belong to a slide
+    still in the deck: measured on the 4-page deck, re-running 08 pointed BOTH page 3 and page 4 at
+    `slide4.xml` and destroyed the male-CNS page's content. A deck whose pages share a part is
+    structurally valid and opens fine, so nothing else would have noticed.
+    """
+    hits = [s for s in prs.slides if page_title(s) == title]
+    if len(hits) > 1:
+        raise SystemExit(f"{tag} {len(hits)} pages carry the title {title!r} — refusing to guess "
+                         f"which one is mine")
+    if not hits:
+        return prs.slides.add_slide(prs.slide_layouts[6]), False
+    slide = hits[0]
+    for sh in list(slide.shapes):
+        sh._element.getparent().remove(sh._element)
+    for rid in [r for r, rel in list(slide.part.rels.items()) if "image" in rel.reltype]:
+        slide.part.drop_rel(rid)          # otherwise every re-run leaves its media in the package
+    return slide, True
+
+
+def check_deck(prs, tag="[08]"):
+    """Every page must be its own part, and every page must still have a title."""
+    parts = [s.part.partname for s in prs.slides]
+    dupes = {p for p in parts if parts.count(p) > 1}
+    if dupes:
+        raise SystemExit(f"{tag} pages share slide parts {sorted(str(d) for d in dupes)} — the "
+                         f"deck is corrupt; restore it with git before writing again")
+    blank = [i + 1 for i, s in enumerate(prs.slides) if not page_title(s)]
+    if blank:
+        raise SystemExit(f"{tag} pages {blank} have no title text box")
+    return {"pages": len(parts), "slide_parts": [str(p) for p in parts]}
 
 
 def render_panel(ids, hue, out_dir, neuron_alpha, view, scale, dataset=DATASET,
@@ -391,10 +463,12 @@ def main() -> int:
 
     d, A, B, C, D, groups, d_names, census = load_sets()
     sets = build_sets(A, B, C, D)
-    print(f"[08] A={len(A)} B={len(B)} C={len(C)} D={len(D)} | "
-          f"A∪B={len(A|B)} A∪B∪C={len(A | B | C)} A∪B∪C∪D={len(A|B|C|D)} | "
-          f"A∩B={len(A&B)} A∩C={len(A&C)} B∩C={len(B&C)} A−D={len(A-D)}")
-    print(f"[08] residues B−A={len(B-A)} A−B={len(A-B)} C−(A∪B)={len(C-A-B)} D−B={len(D-B)}")
+    print(f"[08] A={len(A)} B={len(B)} C={len(C)} D={len(D)} | A∪C={len(A|C)} "
+          f"(A∪B was {len(A|B)}, A∪B∪C {len(A|B|C)}) | A∩B={len(A&B)} A∩C={len(A&C)}")
+    print(f"[08] residues B−A={len(B-A)} A−B={len(A-B)} (A∪C)−B={len((A|C)-B)}")
+    not_plated = relations_not_plated(A, B, C, D)
+    for x in not_plated:
+        print(f"[08] not plated: {x['relation']} (n={x['n']}) — {x['because']}")
     print(f"[08] Sub Class values containing 'DN3': {census['DN3_subclass_values']} "
           f"(exact match keeps APDN3 out of C) | LPN: {census['lpn_equivalence']}")
     print("[08] set D by name: " + ", ".join(f"{r['value']}={r['neurons']}" for r in d_names))
@@ -459,17 +533,32 @@ def main() -> int:
     summary.to_csv(record / "banc_clock_set_summary.csv", index=False)
     print(f"[08] {len(out)} rows -> {csv_path.name}; {len(summary)} type rows -> summary")
 
+    # The 213 of A ∪ C with BANC's own three annotation columns, grouped so each lineage reads as
+    # one block. Derived from `out` rather than re-read from the parquet, so the two tables cannot
+    # disagree about who is in the set.
+    ann = out[(out.in_A_native_circadian) | (out.in_C_banc_subclass_DN3)][
+        ["bodyId", "banc_type", "banc_Sub_Class", "banc_Class",
+         "in_A_native_circadian", "in_C_banc_subclass_DN3", "region", "proofread"]].copy()
+    ann = ann.sort_values(["banc_Sub_Class", "banc_type", "bodyId"], kind="stable")
+    ann_path = record / "banc_native_annotations.csv"
+    ann.to_csv(ann_path, index=False)
+    partition = ann.banc_Sub_Class.replace("", "(no Sub Class)").value_counts().to_dict()
+    print(f"[08] {len(ann)} rows -> {ann_path.name}; Sub Class partition: {partition}")
+
     manifest = {"stamp": args.stamp, "dataset": DATASET,
                 "neuron_alpha": args.neuron_alpha, "viewport": args.viewport,
                 "brain_mesh_color": p04.rgba("2CA02C", 0.02),
                 "sets": {k: len(v) for k, v in sets.items()},
+                "relations_not_plated": not_plated,
                 "census": census, "curated_D_by_name": d_names,
                 "jaccard_AB": round(len(A & B) / len(A | B), 4),
                 "jaccard_AC": round(len(A & C) / len(A | C), 4),
                 "jaccard_AD": round(len(A & D) / len(A | D), 4),
                 "proofread_share": {k: round(float(r.loc[[i for i in v if i in r.index], "pf"].mean()), 3)
                                     for k, v in sets.items()},
-                "membership_csv": csv_path.name, "panel_gate": gate, "panels": {}}
+                "membership_csv": csv_path.name, "panel_gate": gate,
+                "annotations_csv": ann_path.name, "annotations_partition": partition,
+                "annotations_unclassed": int((ann.banc_Class == "").sum()), "panels": {}}
 
     if args.no_figures:
         (record / "run_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",
@@ -480,16 +569,26 @@ def main() -> int:
 
     view = tuple(int(v) for v in args.viewport.lower().split("x"))
     root = be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-banc-sets-{args.stamp}"
+    # A reuse pass must not lose the timings the render pass measured: they live only in this
+    # manifest, and nulls would read as "not measured".
+    prior = {}
+    if (record / "run_manifest.json").is_file():
+        try:
+            prior = json.loads((record / "run_manifest.json").read_text(encoding="utf-8"))
+            prior = {k: v.get("seconds") for k, v in (prior.get("panels") or {}).items()
+                     if v.get("seconds")}
+        except json.JSONDecodeError:
+            prior = {}
     raw = {}
     for name in SETS:
-        prior = root / name / "profiles" / "front_clock_set.png"
-        if args.skip_render and prior.is_file():
-            raw[name] = prior          # this stamp's own pixels, from the same DROCAT head
-            manifest["panels"][name] = {"n": len(sets[name]), "seconds": None,
-                                        "reused_raw": True, "raw": str(prior)}
+        prior_png = root / name / "profiles" / "front_clock_set.png"
+        if args.skip_render and prior_png.is_file():
+            raw[name] = prior_png          # this stamp's own pixels, from the same DROCAT head
+            manifest["panels"][name] = {"n": len(sets[name]), "seconds": prior.get(name),
+                                        "reused_raw": True, "raw": str(prior_png)}
             continue
         if args.skip_render:
-            raise SystemExit(f"[08] --skip-render: {prior} is missing — refusing to plate half a "
+            raise SystemExit(f"[08] --skip-render: {prior_png} is missing — refusing to plate half a "
                              f"page from a re-render and half from an older run")
         png, secs = render_panel(sorted(sets[name]), SET_HUE[name], root / name,
                                  args.neuron_alpha, view, args.export_scale)
@@ -498,14 +597,16 @@ def main() -> int:
         print(f"[08] {name:14s} n={len(sets[name]):3d} rendered in {secs}s")
     manifest["panels_reused"] = bool(args.skip_render)
     if args.skip_render:
-        print(f"[08] --skip-render: {len(SETS)} raw profiles reused from {root.name}")
+        carried = [k for k in SETS if manifest["panels"][k]["seconds"]]
+        print(f"[08] --skip-render: {len(SETS)} raw profiles reused from {root.name}; timings carried "
+              f"forward for {len(carried)}/{len(SETS)} panels")
     else:
-        # Written as soon as the render ends: a later gate failing (a crop, a layout overflow) must
-        # not discard the per-panel timings this pass is the only holder of.
+        # Written as soon as the render ends: a later gate failing (a crop, a layout overflow, a
+        # deck problem) must not discard the per-panel timings this pass is the only holder of.
         (record / "run_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",
                                                   encoding="utf-8")
 
-    # one shared crop box across all fourteen panels, so scale and position compare
+    # one shared crop box across all the panels, so scale and position compare
     boxes = [p05.content_bbox(Image.open(p)) for p in raw.values()]
     lo_r = min(b[1] for b in boxes); hi_r = max(b[3] for b in boxes)
     lo_c = min(b[0] for b in boxes); hi_c = max(b[2] for b in boxes)
@@ -554,24 +655,10 @@ def main() -> int:
     title = PAGE_TITLE
     prs = Presentation(str(deck))
 
-    def page_title(slide):
-        return next((s.text_frame.text for s in slide.shapes if s.has_text_frame), "") \
-            .strip().split("\n")[0]
-
-    # Re-running 08 replaces ITS OWN page rather than refusing, because the panel set is
-    # data this script owns and a change to it must not force a 05→07 rebuild. Only ever
-    # true for the last page, which is where add_slide puts it again.
-    existing = [i for i, s in enumerate(prs.slides) if page_title(s) == title]
-    dropped = 0
-    if existing:
-        if existing != [len(prs.slides._sldIdLst) - 1]:
-            raise SystemExit(f"[08] this page is at index {existing}, not last — refusing "
-                             f"to reorder the deck; re-run 05, then 07, then 08")
-        sldId = list(prs.slides._sldIdLst)[existing[0]]
-        prs.part.drop_rel(sldId.rId)
-        prs.slides._sldIdLst.remove(sldId)
-        dropped = 1
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    # Re-running 08 replaces ITS OWN page in place: the panel set is data this script owns, and a
+    # change to it must not force a 05→07→13 rebuild or reorder the deck.
+    slide, existed = own_slide(prs, title)
+    dropped = 1 if existed else 0
 
     prov = be.provenance()
     head = slide.shapes.add_textbox(Mm(p05.MARGIN_X_MM), Mm(3), Mm(p05.PAGE_W_MM - 2 * p05.MARGIN_X_MM),
@@ -583,7 +670,10 @@ def main() -> int:
                  f"position as well as extent. Four definitions of BANC's clock population: "
                  f"A = its own Class annotation, B = the type mapper's claim set, C = its "
                  f"Sub Class 'DN3' lineage, D = a curation of 14 clock type names (this repo, not a "
-                 f"BANC label). Each panel is one set, drawn in one hue; per-neuron types are in "
+                 f"BANC label). B ⊆ A ∪ C measured: B − (A ∪ C) = {len(B - (A | C))} neurons, so "
+                 f"A ∪ C ({len(A | C)}) is also A ∪ B ∪ C — the volume's own two definitions already "
+                 f"cover every neuron the mapper claims, which is why no B − (A ∪ C) panel exists. "
+                 f"Each panel is one set, drawn in one hue; per-neuron types are in "
                  f"banc_clock_set_membership.csv. banc_v888 tube, native outline "
                  f"rgba(44,160,44,0.02), neuron alpha {args.neuron_alpha}. DROCAT "
                  f"{prov['drocat_sha'][:7]}{' (dirty tree — not quotable)' if prov['drocat_dirty'] else ''}.")
@@ -601,11 +691,17 @@ def main() -> int:
         sub = cap.add_paragraph()
         sub.text = f"{len(sets[name])} neurons"
         sub.font.size = Pt(font_pt); sub.font.bold = True
+    manifest["deck_structure"] = check_deck(prs)
+    # matched by partname, not object identity: python-pptx hands out a fresh Slide wrapper on every
+    # iteration, so `s is slide` would never be true after save()
+    mine = str(slide.part.partname)
+    page_no = [str(s.part.partname) for s in prs.slides].index(mine) + 1
     prs.save(str(deck))
-    preview_path = deck.with_name(f"{deck.stem}_{len(list(prs.slides))}.png")
+    preview_path = deck.with_name(f"{deck.stem}_{page_no}.png")
     manifest.update(draw_preview(panels, sets, layout, preview_path))
     manifest["deck"] = str(deck.relative_to(be.PROJECT))
     manifest["deck_pages"] = len(list(prs.slides))
+    manifest["deck_page_written"] = page_no
     manifest["dropped_own_page"] = dropped
     manifest["overflowing_shapes"] = p05.check_geometry(deck)
     (record / "run_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",

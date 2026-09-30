@@ -216,21 +216,10 @@ def main() -> int:
     from pptx.util import Mm, Pt
     prs = Presentation(str(deck))
 
-    def page_title(slide):
-        return next((s.text_frame.text for s in slide.shapes if s.has_text_frame), "") \
-            .strip().split("\n")[0]
-
-    existing = [i for i, s in enumerate(prs.slides) if page_title(s) == PAGE_TITLE]
-    if existing and existing != [len(prs.slides._sldIdLst) - 1]:
-        raise SystemExit(f"[13] this page is at index {existing}, not last — refusing to reorder "
-                         f"the deck; the order is 05 -> 07 -> 08 -> 13")
-    if existing:
-        sldId = list(prs.slides._sldIdLst)[existing[0]]
-        prs.part.drop_rel(sldId.rId)
-        prs.slides._sldIdLst.remove(sldId)
-
+    # Same page-ownership rule as 08, shared rather than copied: edit my own page in place, so a
+    # re-run can neither reorder the deck nor hand python-pptx a partname another page still uses.
+    slide, existed = p08.own_slide(prs, PAGE_TITLE, tag="[13]")
     prov = be.provenance()
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
     head = slide.shapes.add_textbox(Mm(p05.MARGIN_X_MM), Mm(3),
                                     Mm(p05.PAGE_W_MM - 2 * p05.MARGIN_X_MM), Mm(20)).text_frame
     head.text = PAGE_TITLE
@@ -266,12 +255,16 @@ def main() -> int:
     for line in note_lines[1:]:
         q = box_tf.add_paragraph(); q.text = line; q.font.size = Pt(6)
 
+    manifest["deck_structure"] = p08.check_deck(prs, tag="[13]")
+    mine = str(slide.part.partname)
+    page_no = [str(s.part.partname) for s in prs.slides].index(mine) + 1
     prs.save(str(deck))
-    preview_path = deck.with_name(f"{deck.stem}_{len(list(prs.slides))}.png")
+    preview_path = deck.with_name(f"{deck.stem}_{page_no}.png")
     manifest.update(p08.draw_preview(panels, sets, layout, preview_path, order=SETS,
                                      labels=SET_LABEL, title=PAGE_TITLE, note=note_lines))
     manifest["deck"] = str(deck.relative_to(be.PROJECT))
     manifest["deck_pages"] = len(list(prs.slides))
+    manifest["deck_page_written"] = page_no
     manifest["overflowing_shapes"] = p05.check_geometry(deck)
     (record / "run_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     be.write_provenance(record)
