@@ -72,3 +72,25 @@ page does, in the §5 sense: treat the pixels as working, not as quotable eviden
 folder sits at the `type_mapping/` root rather than inside a direction, so neither glob sees it —
 re-verified after the move (`06 --dry-run` still resolves 8 cells; `11 --dry-run` still 8 runs ·
 21 scene folders · 0 dead links).
+
+## Correction, 2026-09-30 — the column count above is wrong
+
+The paragraph at "male-CNS has no clock annotation" says **57 columns**. Measured again while
+building `analysis/13`: `neuron_indexes/male-cns_v1_0/neuron_index.parquet` has **53** columns and
+`datasets/male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv` has **51**. Neither is 57; the 57 was
+counted from neither file and is not reproducible. **The finding itself survives** — no value in any
+of the 53 columns contains `clock` or `circadian`, re-scanned cell by cell on 2026-09-30 — so the
+sentence stands and only its number is corrected here, in the append-only spirit of §3 rather than by
+rewriting the original.
+
+Two other facts that were scene-local then are dataset-wide now: the same ten type names resolve to
+the same 52 unique bodyIds (176,422-row index, `type` exact match), all 52 still inside the 204
+FAFB→MCNS claims, and they carry `status == 'Traced'` for all 52 with `class == 'ol_bilateral'` on 8 —
+male-CNS has no `proofread` and no `region` column, which is why `13`'s manifest records `status`
+where `08`'s records a proofread share.
+
+The population this scene showed unnamed now has one: `user_data/mcns_native_clock_types.csv` is its
+definition, and deck **page 4** (`analysis/13_mcns_native_clock_sets.py`) compares it against the
+mapping. So this folder is no longer the only citation for the 52 — it stays the evidence that the
+scene was handed over and adopted, and the record above about "native" being a curation is now
+reinforced by having a curated file to point at.
