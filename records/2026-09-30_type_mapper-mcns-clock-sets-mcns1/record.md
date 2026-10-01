@@ -110,6 +110,54 @@ it. That record's scene (10 layers / 52 neurons) is **the same population as M**
 written definition (`user_data/mcns_native_clock_types.csv`) and a comparison page, so the 52 no
 longer have to be cited by folder name.
 
+## Server re-verification, later the same day — the caveat is closed
+
+The section above relied on a column-count and a 7-column text scan of the **local** index. That was
+widened to a per-bodyId, per-column diff against the live NeuPrint server, reading only: nothing in
+`datasets/` or `neuron_indexes/` was overwritten, because a refresh would move the ground under
+`06`'s ingested runs' `input_fingerprint` for no annotation gain.
+
+Route note: the REST paths `https://neuprint.janelia.org/api/datasets` and
+`/api/dataset/<ds>/cypher` both answer `404 {"message":"Not Found"}` — **for every dataset, including
+`hemibrain:v1.2.1`** — so a 404 there says the route is wrong, not that the dataset is gone. What
+works is the installed `neuprint` client: `Client('neuprint.janelia.org', dataset='male-cns:v1.0',
+token=…)` then `c.fetch_custom(cypher)` (its `format='raw'` raises `AssertionError`; the default
+pandas frame is the working form). Token from `config_local.json → tokens.neuprint`.
+
+```python
+COLS = [the 50 keys the server reports for this dataset]        # c.fetch_neuron_keys()
+for skip in range(0, 176422, 5000):
+    c.fetch_custom(f"MATCH (n:Neuron) RETURN {sel} ORDER BY n.bodyId SKIP {skip} LIMIT 5000")
+# 36 pages, 59 s total, 176,422 × 49
+```
+
+| check | result |
+| --- | --- |
+| bodyId sets | server 176,422 = local 176,422, **identical**, 0 either way |
+| columns with 0 differing cells | 46 of 49 raw |
+| `somaLocation` (141,781 raw diffs) | server returns a GeoJSON Point `{'coordinates': array([…]), 'crs': …}`, the local index stores the bare `[x,y,z]` → **0 differing cells** after numeric extraction |
+| `tosomaLocation` (995 raw diffs) | same serialization gap → **0 differing cells** |
+| `supertype` (34,096 raw diffs) | server `28708` vs local `28708.0` (a float dtype in the local parquet) → **0 differing cells** numerically, and the blank patterns agree exactly |
+| clock / circadian / PDF text, **all 50 columns, every cell** | **0 hits** (`clock`, `circadian`, `pdf-`, `pigment dispersing`) |
+| the ten M types | counts identical (8/8/4/4/6/4/2/4/8/4) and **M as a bodyId set is identical**, 52 = 52 |
+
+So the statement in this record is now server-backed rather than local-only: **male-cns:v1.0 carries
+no clock annotation, and nothing in it has moved since the 2026-08-16 fetch.** Set M stays a
+curation, and `user_data/mcns_native_clock_types.csv` stays its only definition.
+
+**The trap this closed on**, worth carrying: a naive string diff of `neuron_index.parquet` against
+its NeuPrint source reports **176,872 false differences** out of 8.6 M cells — 142k of them from one
+column's GeoJSON-vs-list serialization and 34k from a float dtype. Anyone re-verifying dataset
+currency must normalize those two things or they will "find" a mass of changes that does not exist.
+The `supertype` float is the AGENTS.md §9 id-widening family in a harmless column — it is not an id
+here, so nothing downstream is affected.
+
+BANC needed no such work: its annotation source is one object, and
+`datasets/banc_v888/downloads/banc_888_meta.feather` (57,503,026 B, md5 `8c2b93a6…756ff4`) is
+**byte-identical** to the bucket copy, whose `last-modified` is 2026-08-21 — two weeks before our
+fetch. `compiled_data/` publishes no newer BANC release. So A = 162, C = 133, APDN3 = 12, LPN = 7
+stand without re-measurement.
+
 ## Next
 
 - If the article cites M, cite it as a curation of the ten named types, never as male-CNS's own clock
