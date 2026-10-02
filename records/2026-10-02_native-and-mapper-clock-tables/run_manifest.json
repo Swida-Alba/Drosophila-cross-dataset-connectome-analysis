@@ -28,6 +28,7 @@
         "evidence_reached": 7,
         "not_mapped": 6,
         "pooled": 2,
+        "rows_without_own_type": 0,
         "page3_ac_not_b_agreement": 15
       },
       "native_only": 6,
@@ -49,7 +50,8 @@
       ],
       "mapper_status": {
         "claimed": 204,
-        "pooled": 15
+        "pooled": 15,
+        "rows_without_own_type": 0
       },
       "native_only": 0,
       "mapped_only": 167,

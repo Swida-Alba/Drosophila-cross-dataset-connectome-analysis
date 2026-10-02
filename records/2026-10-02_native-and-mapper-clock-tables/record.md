@@ -16,10 +16,25 @@ can be cross-tabulated instead of reconciled by hand across two tables.
 | `data/clock_native_and_mapper/BANC_native_and_mapper.csv` | **213** | `bodyId, type, instance, Class, Sub Class, is_native, mapper_status, fafb_mapped_type` |
 | `data/clock_native_and_mapper/MCNS_native_and_mapper.csv` | **219** | `bodyId, type, instance, fafb_clock_type, is_native, mapper_status, fafb_mapped_type` |
 
-Every row carries the native table's own columns (`14`), then `is_native`, `mapper_status`, and
-`fafb_mapped_type` — the FAFB clock type(s) whose flow claimed or reached this neuron. A neuron
-that is mapped but not native has blank native cells by construction, which is why male-CNS's 219
-rows include 167 with an empty `type`.
+Every row carries the volume's own annotation columns, then `is_native`, `mapper_status`, and
+`fafb_mapped_type` — the FAFB clock type(s) whose flow claimed or reached this neuron.
+
+**2026-10-02, second pass:** the native columns are no longer blank on mapped-only rows. A neuron
+the mapping brings in still *has* a male-CNS `type` and `instance`, and hiding that behind `is_native`
+threw the information away, so `16` now fills `type`/`instance` (and BANC's `Class`/`Sub Class`) from
+the volume's own index for every row — all **167** mapped-only male-CNS rows carry their own name,
+and `rows_without_own_type` is 0 in both volumes. `is_native` remains the flag that says whether the
+volume's annotation makes it a clock neuron. `fafb_clock_type` stays `14`'s native-only column, so it
+is blank on mapped-only rows by design.
+
+Rows are **sorted by `fafb_mapped_type`**, unreached neurons last (an empty string would otherwise
+sort to the top), then by `bodyId`.
+
+Two guards back this. A native row's own annotation must equal the volume's index for the shared
+columns — `14` read that index, so a disagreement means one side moved — and it caught a real
+artifact on first run: BANC's `Class` is NaN in the parquet and `""` in the CSV, which looked like
+51 conflicts until normalised, and 51 is exactly the count of BANC's unannotated rows. Second, no
+row may come out without its own `type`.
 
 ## The four labels, and what each is keyed on
 
@@ -76,6 +91,12 @@ DROCAT `743746d` at write time. Reads only: `14`'s and `15`'s committed tables p
 
 ## Next
 
-`fafb_mapped_type` is `;`-joined where several FAFB clock types reach one neuron — the male-CNS
-double-claim cases `03` curated. If the article needs one type per neuron, that is a curation
-decision, not a filter, and belongs in `user_data/`.
+`fafb_mapped_type` is `;`-joined where several FAFB clock types reach one neuron — but measured,
+**no cell in either volume is multi-valued**, because `03`'s curated override already resolved the
+male-CNS double claims to one type each. So the join is a container for a case the curation has
+since closed.
+
+For male-CNS the two FAFB-name columns now agree on all 52 native rows (`fafb_clock_type` ==
+`fafb_mapped_type` on 52/52), so `fafb_clock_type` is redundant wherever it is filled. It is kept
+because it is `14`'s column and the native table's separated-names promise, but if the article
+reads only one of them, it should be `fafb_mapped_type`, which is defined for every mapped row.

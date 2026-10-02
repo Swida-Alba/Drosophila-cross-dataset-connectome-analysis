@@ -57,6 +57,11 @@ VOLUMES = {
         "native": "data/native_clock/banc_clock_annotated.csv",
         "mapped": "data/mapped_clock/fafb_clock_to_banc_v888.csv",
         "target_dataset": "banc_v888",
+        # the volume's own index, so a neuron the mapping brings in still carries its own
+        # annotation instead of a blank -- is_native says whether that annotation makes it clock
+        "index": lambda: (lambda d: d[["bodyId", "type", "instance", "Class", "Sub Class"]])(
+            pd.read_parquet(be.DATASETS / "banc_v888"
+                            / "banc_v888_allneurons_neuron_df.parquet")),
         "expect": {"claimed": 198, "pooled": 2, "evidence_reached": 7, "pool_union": 207},
         "cross_check": "data/raw/type_mapping/banc_only_clock_neurons.csv",
         "page3_check": True,
@@ -65,6 +70,8 @@ VOLUMES = {
         "native": "data/native_clock/mcns_native_clock.csv",
         "mapped": "data/mapped_clock/fafb_clock_to_mcns_v1_0.csv",
         "target_dataset": "male-cns:v1.0",
+        "index": lambda: (lambda d: d[["bodyId", "type", "instance"]])(
+            pd.read_parquet(be.NEURON_INDEXES / "male-cns_v1_0" / "neuron_index.parquet")),
         "expect": {"claimed": 204, "pooled": 15, "evidence_reached": 0, "pool_union": 219},
         "cross_check": None,
         "page3_check": False,
@@ -110,23 +117,58 @@ def build(vol, cfg):
     native_cols = list(native.columns)
     if native_cols[0] != "bodyId":
         raise SystemExit(f"[16] {cfg['native']}: first column is {native_cols[0]!r}, not bodyId")
-    status, fafb, meta = tiers(cfg, mapped)
+    idx = cfg["index"]()
+    idx["bodyId"] = idx.bodyId.astype(str)
+    # NaN and "" are the same fact here -- an unannotated neuron -- but the parquet says NaN while
+    # the CSV says "". Without this the agreement check below reports 51 disagreements on Class,
+    # which is exactly the count of BANC's unannotated rows, not a real conflict.
+    idx = idx.fillna("").astype(str)
+    own = idx.set_index("bodyId").to_dict("index")
     native_ids = set(native.bodyId)
+    status, fafb, meta = tiers(cfg, mapped)
     universe = sorted(native_ids | set(status))
+
+    # A native row's own annotation must agree with the volume's index: `14` read that index, so a
+    # disagreement means one of the two moved and the table would carry two answers at once.
+    sample = next(iter(own.values())) if own else {}
+    shared = [c for c in native_cols[1:] if c in sample]
+    nat = native.set_index("bodyId")
+    clash = {}
+    for c in shared:
+        bad = sum(1 for b in nat.index if str(own.get(b, {}).get(c, "")) != str(nat[c][b]))
+        if bad:
+            clash[c] = bad
+    if clash:
+        raise SystemExit(f"[16] {vol}: native table and the {cfg['target_dataset']} index "
+                         f"disagree on {clash} -- regenerate 14 before 16")
+
     by_id = native.set_index("bodyId").to_dict("index")
     rows = []
     for b in universe:
         n = by_id.get(b, {})
+        o = own.get(b, {})
         row = {"bodyId": b}
         for c in native_cols[1:]:
-            row[c] = n.get(c, "") if b in native_ids else ""
+            # native rows keep 14's value; a mapped-only neuron still carries its own annotation
+            row[c] = n.get(c, "") if b in native_ids else str(o.get(c, ""))
         row["is_native"] = str(b in native_ids).lower()
         row["mapper_status"] = status.get(b, "not_mapped")
         row["fafb_mapped_type"] = ";".join(sorted(set(fafb.get(b, []))))
         rows.append(row)
     out = pd.DataFrame(rows)
+    # sorted by the FAFB clock type that reached each neuron, so the table reads in source order;
+    # a multi-type cell sorts on its joined string, and the neurons no flow reached sort last
+    # rather than to the top of an alphabetical sort
+    out = (out.assign(_unreached=out.fafb_mapped_type.eq(""))
+              .sort_values(["_unreached", "fafb_mapped_type", "bodyId"])
+              .drop(columns="_unreached").reset_index(drop=True))
+    missing = out[out.type.astype(str).eq("") & out.is_native.eq("false")]
     counts = out.mapper_status.value_counts().to_dict()
+    counts["rows_without_own_type"] = len(missing)
     problems = []
+    if len(missing):
+        problems.append(f"{len(missing)} mapped rows carry no {vol} type/instance "
+                        f"({list(missing.bodyId)[:4]}) -- the volume's index does not name them")
     for tier, want in cfg["expect"].items():
         got = counts.get(tier, 0) if tier != "pool_union" else int(out.mapper_status.ne(
             "not_mapped").sum())
