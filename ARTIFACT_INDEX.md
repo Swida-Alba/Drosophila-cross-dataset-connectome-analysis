@@ -162,6 +162,15 @@ column as **`pair_derivation`**, and adoption lives only in `claimed_neurons` /
 | `data/clock_native_and_mapper/BANC_native_and_mapper.csv` (213 rows) | `analysis/16_native_and_mapper_tables.py` → `14`'s native table + `15`'s pair table | one row per BANC neuron, sorted by `fafb_mapped_type`, with `is_native`, `mapper_status` and `fafb_mapped_type`; the volume's own annotation columns are filled from its index on **every** row, not only on native ones: **claimed 198 · pooled 2 · evidence_reached 7 · not_mapped 6**. All 213 are native and **no neuron is mapped in that BANC does not itself call clock** — the six `not_mapped` are all `SMP217` (`Sub Class 'DN3'`, `Class` empty), the set the direct FAFB→BANC route never reaches |
 | `data/clock_native_and_mapper/MCNS_native_and_mapper.csv` (219 rows) | same script, male-CNS side | **claimed 204 · pooled 15 · evidence_reached 0**, of which **167 are mapped-only** — male-CNS calls no clock neuron for them, and each still carries its own `type`/`instance` from the v1.0 index. The mirror image of BANC: all 52 native are claimed (`M ⊆ B`), and 152 of the 204 claims sit beyond the conventional nuclei. `fafb_clock_type` (from `14`) agrees with `fafb_mapped_type` on all 52 native rows, so read the latter |
 
+**The mapper does not resolve every neuron to one FAFB type.** Counting how many FAFB clock types'
+pools mention each neuron: **10 male-CNS** (`5thsLNv_LNd6` × 4 between `5th-LNv` and
+`LNd_CRY+_ITP+`; `SMP227` × 6 between `s-CPDN3B/C/D`) and **23 BANC** (all `s-CPDN3A` vs
+`s-CPDN3D`) are ambiguous. `custom_annotation` carries the FAFB type a person assigned — 7 rows,
+from `user_data/mcns_double_claimed_assignments.csv` — and is empty on the other 26, which is the
+finding: `fafb_mapped_type` on those rows is the pipeline's collapse of a disagreement, not a
+resolution. BANC has **no** curation file for its 23. A `custom_annotation` must be a type whose
+pool actually reached that neuron, and must equal `fafb_mapped_type` where present; both gates hold.
+
 `mapper_status` tiers are **disjoint and sum to §9's pool union** (207 / 219), and the script
 refuses to write unless three published numbers reproduce: `03`'s claim sets neuron-for-neuron,
 `10`'s nine A−B neurons (= pooled + evidence_reached, with its 7-disclosure / 2-adopted-pool

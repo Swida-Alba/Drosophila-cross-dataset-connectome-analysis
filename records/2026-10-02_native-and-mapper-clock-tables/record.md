@@ -13,8 +13,8 @@ can be cross-tabulated instead of reconciled by hand across two tables.
 
 | file | rows | columns |
 | --- | --- | --- |
-| `data/clock_native_and_mapper/BANC_native_and_mapper.csv` | **213** | `bodyId, type, instance, Class, Sub Class, is_native, mapper_status, fafb_mapped_type` |
-| `data/clock_native_and_mapper/MCNS_native_and_mapper.csv` | **219** | `bodyId, type, instance, fafb_clock_type, is_native, mapper_status, fafb_mapped_type` |
+| `data/clock_native_and_mapper/BANC_native_and_mapper.csv` | **213** | `bodyId, type, instance, Class, Sub Class, is_native, mapper_status, fafb_mapped_type, custom_annotation` |
+| `data/clock_native_and_mapper/MCNS_native_and_mapper.csv` | **219** | `bodyId, type, instance, fafb_clock_type, is_native, mapper_status, fafb_mapped_type, custom_annotation` |
 
 Every row carries the volume's own annotation columns, then `is_native`, `mapper_status`, and
 `fafb_mapped_type` — the FAFB clock type(s) whose flow claimed or reached this neuron.
@@ -95,6 +95,33 @@ DROCAT `743746d` at write time. Reads only: `14`'s and `15`'s committed tables p
 **no cell in either volume is multi-valued**, because `03`'s curated override already resolved the
 male-CNS double claims to one type each. So the join is a container for a case the curation has
 since closed.
+
+## `custom_annotation` — where the mapper did not resolve the FAFB type
+
+**2026-10-02, third pass.** A single `fafb_mapped_type` is not always a mapper *resolution*. Counting
+how many FAFB clock types' pools mention each neuron, the mapper leaves **10 male-CNS neurons** and
+**23 BANC neurons** ambiguous — reached by more than one FAFB clock type — and the table's `custom_annotation`
+column now carries the FAFB type a person assigned where one exists.
+
+| volume | ambiguous neurons | the disagreement | annotated | unannotated |
+| --- | --- | --- | --- | --- |
+| male-CNS | **10** | `5thsLNv_LNd6` × 4 reached by `5th-LNv` *and* `LNd_CRY+_ITP+`; `SMP227` × 6 reached by `s-CPDN3B`/`C`/`D` | 7, from `user_data/mcns_double_claimed_assignments.csv` | 3: `100133`, `84060` (both carried as `s-CPDN3B`), `105297` (`s-CPDN3C`, pooled) |
+| BANC | **23** | all `s-CPDN3A` vs `s-CPDN3D` | 0 — **no curation file exists for BANC's mapping ambiguity** | all 23 |
+
+So for those 10+23 neurons `fafb_mapped_type` is either a human assignment (the 7) or the mapper's
+own single pick among several that reached the neuron (the 3 + BANC's 23). The column makes that
+difference readable per row instead of buried in `03`.
+
+**This corrects what I wrote about the same table an hour earlier** — "no cell is multi-valued,
+because `03`'s curated override already resolved the male-CNS double claims". The first half was
+true and the reasoning was wrong: nothing is multi-valued because the pipeline *collapses* the
+ambiguity to one type, and for 26 of the 33 ambiguous neurons that collapse is not backed by a
+recorded decision.
+
+Two gates on the column: a `custom_annotation` must be one of the FAFB types whose pool actually
+reached that neuron (it cannot invent a mapping), and where present it must equal
+`fafb_mapped_type` — `03` applied the assignment, so a divergence would mean the table and the
+claim set disagree. Both hold on all 7 rows.
 
 For male-CNS the two FAFB-name columns now agree on all 52 native rows (`fafb_clock_type` ==
 `fafb_mapped_type` on 52/52), so `fafb_clock_type` is redundant wherever it is filled. It is kept

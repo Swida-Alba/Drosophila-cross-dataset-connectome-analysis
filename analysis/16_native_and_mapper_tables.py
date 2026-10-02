@@ -65,6 +65,9 @@ VOLUMES = {
         "expect": {"claimed": 198, "pooled": 2, "evidence_reached": 7, "pool_union": 207},
         "cross_check": "data/raw/type_mapping/banc_only_clock_neurons.csv",
         "page3_check": True,
+        # no curated FAFB-type assignment exists for BANC's 23 ambiguous neurons -- the column is
+        # there so the two tables join, and its emptiness is the finding, reported in the census
+        "custom": None,
     },
     "MCNS": {
         "native": "data/native_clock/mcns_native_clock.csv",
@@ -75,12 +78,24 @@ VOLUMES = {
         "expect": {"claimed": 204, "pooled": 15, "evidence_reached": 0, "pool_union": 219},
         "cross_check": None,
         "page3_check": False,
+        "custom": "user_data/mcns_double_claimed_assignments.csv",
     },
 }
 
 
 def split(cell):
     return [s for s in str(cell).split(";") if s]
+
+
+def custom_map(cfg):
+    """bodyId -> the FAFB clock type a person assigned where the mapper left more than one."""
+    if not cfg.get("custom"):
+        return {}, None
+    cur = pd.read_csv(be.PROJECT / cfg["custom"], dtype=str, keep_default_na=False)
+    need = {"bodyId", "assigned_fafb_type"}
+    if not need <= set(cur.columns):
+        raise SystemExit(f"[16] {cfg['custom']} lacks {sorted(need - set(cur.columns))}")
+    return dict(zip(cur.bodyId.astype(str), cur.assigned_fafb_type.str.strip())), cfg["custom"]
 
 
 def tiers(cfg, mapped):
@@ -126,6 +141,13 @@ def build(vol, cfg):
     own = idx.set_index("bodyId").to_dict("index")
     native_ids = set(native.bodyId)
     status, fafb, meta = tiers(cfg, mapped)
+    custom, custom_src = custom_map(cfg)
+    # the mapper's own ambiguity: which FAFB clock types' pools mention each neuron, adopted or not
+    reached = {}
+    for _, r in mapped.iterrows():
+        for i in split(r.pool_target_body_ids):
+            reached.setdefault(i, set()).add(r.source_type)
+    ambiguous = {i: sorted(v) for i, v in reached.items() if len(v) > 1}
     universe = sorted(native_ids | set(status))
 
     # A native row's own annotation must agree with the volume's index: `14` read that index, so a
@@ -154,6 +176,7 @@ def build(vol, cfg):
         row["is_native"] = str(b in native_ids).lower()
         row["mapper_status"] = status.get(b, "not_mapped")
         row["fafb_mapped_type"] = ";".join(sorted(set(fafb.get(b, []))))
+        row["custom_annotation"] = custom.get(b, "")
         rows.append(row)
     out = pd.DataFrame(rows)
     # sorted by the FAFB clock type that reached each neuron, so the table reads in source order;
@@ -166,6 +189,21 @@ def build(vol, cfg):
     counts = out.mapper_status.value_counts().to_dict()
     counts["rows_without_own_type"] = len(missing)
     problems = []
+    # a custom annotation must be one of the types the mapper actually reached this neuron with,
+    # and where it exists it must be what fafb_mapped_type now carries (03 applied it) -- a value
+    # that matches neither would silently rewrite the mapping
+    for r in out[out.custom_annotation != ""].itertuples():
+        reach = reached.get(r.bodyId, set())
+        if r.custom_annotation not in reach:
+            problems.append(f"{r.bodyId}: custom_annotation {r.custom_annotation!r} is not one of "
+                            f"the FAFB types whose pool reached it {sorted(reach)}")
+        if r.custom_annotation != r.fafb_mapped_type:
+            problems.append(f"{r.bodyId}: custom_annotation {r.custom_annotation!r} != "
+                            f"fafb_mapped_type {r.fafb_mapped_type!r}")
+    counts["mapper_ambiguous_neurons"] = len(ambiguous)
+    counts["ambiguous_with_custom_annotation"] = sum(
+        1 for i in ambiguous if custom.get(i))
+    counts["custom_annotations_written"] = int((out.custom_annotation != "").sum())
     if len(missing):
         problems.append(f"{len(missing)} mapped rows carry no {vol} type/instance "
                         f"({list(missing.bodyId)[:4]}) -- the volume's index does not name them")
@@ -201,6 +239,9 @@ def build(vol, cfg):
     if problems:
         raise SystemExit(f"[16] {vol}: mapper tiers do not reproduce the published bases -- "
                          + "; ".join(problems))
+    meta.update({"custom_annotation_source": custom_src,
+                 "ambiguous_neurons": sorted(ambiguous),
+                 "ambiguous_unannotated": sorted(i for i in ambiguous if not custom.get(i))})
     return out, native_cols, counts, meta
 
 
@@ -227,6 +268,12 @@ def main() -> int:
               f"+ mapped-only {census[vol]['mapped_only']}; both {both}")
         print(f"     mapper_status {json.dumps(counts)} | tiers verified against the "
               f"published bases")
+        amb = meta["ambiguous_neurons"]
+        print(f"     mapper ambiguity: {len(amb)} neurons reached by >1 FAFB clock type, "
+              f"{counts['ambiguous_with_custom_annotation']} annotated in "
+              f"{meta['custom_annotation_source'] or '(no curation file for this volume)'}"
+              + (f"; unannotated: {meta['ambiguous_unannotated']}"
+                 if meta["ambiguous_unannotated"] else ""))
 
     record = be.new_record("native-and-mapper-clock-tables")
     man = {"stamp": args.stamp, "source_dataset": "flywire_FAFB_v783", "mode": "exact",
