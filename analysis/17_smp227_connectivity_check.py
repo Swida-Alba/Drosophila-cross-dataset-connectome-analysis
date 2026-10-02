@@ -55,6 +55,8 @@ Outputs
       ``smp227_calibration.csv`` pooled over cells: the same, which is what the verdict scores against
       ``smp227_calls.csv``       per probe x view: votes, call, log Bayes factor against the runner-up
       ``smp227_verdict.csv``     per probe: both views' calls, and whether they agree with the label
+      ``smp227_siblings.csv``    the cluster's own substructure: each neuron vs the B-side and D-side
+      ``smp227_fafb_homologs.csv`` the same six read against FAFB, from the cited find-homologs run
       ``smp227_context.csv``     is SMP227 one connectivity unit? its internal pair scores
       ``run_manifest.json``  ``provenance.json``
 
@@ -82,6 +84,9 @@ CONTROLS_PER_TYPE = 5
 SMOOTHING = 0.5  # Laplace, so a zero cell in a control distribution cannot veto a probe
 # the 09-24 run's parameters.json, so a comparison across the two runs is a like-for-like
 PARAMS = dict(top_k=25, top_m=5, min_synapse_threshold=3, direction="both")
+# the find-homologs run `user_data/mcns_mapped_type_annotations.csv` cites as its evidence
+HOMOLOG_DIR = ("homologs/homologs_MCNS_to_FAFB_100133_105297_124307_94735_84060_42274_"
+               "20260926_184810/by_type")
 # (view label, DROCAT's matrix file stem) -- 'type_avg' is read only to be proven a duplicate
 VIEWS = (("group", "group"), ("pair_mean", "bodyid"), ("type_avg", "type_avg_bodyid"))
 
@@ -318,6 +323,79 @@ def coherence(run_dir: Path, probe_ids: list, ref_members: dict) -> pd.DataFrame
     return pd.DataFrame(rows)
 
 
+def sibling_block(run_dir: Path, probe_ids: list, claims: dict) -> pd.DataFrame:
+    """The one read that uses neither FAFB nor the mapper's claim blocks as its reference: how the
+    six neurons sit among *each other*. Each neuron's mean similarity to the SMP227 neurons claimed
+    for B is compared with its mean to those claimed for D, so the cluster's own substructure is
+    tested against the partition the mapper drew -- an independent route to the same two groups, and
+    the check that tells whether a neuron sitting between them is intermediate or just close to D."""
+    rows = []
+    by_side = {t: [b for b in probe_ids if claims.get(b) == t] for t in SERIES}
+    for f in sorted((run_dir / "bodyid_level" / "results").glob("bodyid_similarity_*.csv")):
+        parsed = split_name(f.stem)
+        if parsed is None:
+            continue
+        _, metric, direction = parsed
+        mat = pd.read_csv(f, index_col=0, dtype=str, keep_default_na=False)
+        lab = {str(i).split("_")[0]: i for i in mat.index}
+        if not all(b in lab for b in probe_ids):
+            continue
+
+        def mean_to(a, others):
+            v = [float(mat.loc[lab[a], lab[o]]) for o in others if o != a and o in lab]
+            return round(float(np.mean(v)), 4) if v else float("nan")
+
+        row = {"metric": metric, "direction": direction}
+        for b in probe_ids:
+            for t in SERIES:
+                row[f"{b}_vs{t[-1]}"] = mean_to(b, by_side[t]) if by_side[t] else float("nan")
+            sides = {t[-1]: row[f"{b}_vs{t[-1]}"] for t in SERIES
+                     if by_side[t] and pd.notna(row[f"{b}_vs{t[-1]}"])}
+            row[f"{b}_side"] = max(sides, key=sides.get) if len(sides) > 1 else ""
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def homolog_lines(probe_ids: list, claims: dict) -> pd.DataFrame:
+    """The other instrument, read from the tracked find-homologs run rather than re-run here: for
+    each of the six, this neuron's similarity to every FAFB clock neuron of each rival type. This is
+    the only line that faces FAFB directly, so it is scored the same way the annotation was -- by the
+    best partner -- and also by top-3 mean and mean, because a max over a type's partners is biased
+    toward whichever type has more of them (B 6 vs C 15 vs D 12 for 105297, so a B win on the max is
+    not the pool-size artifact it could have been)."""
+    base = be.RAW / HOMOLOG_DIR
+    if not base.is_dir():
+        raise SystemExit(f"[17] the cited find-homologs run is not where the annotation says it is: "
+                         f"{base}")
+    rows = []
+    for b in probe_ids:
+        f = base / str(b) / "results" / "homolog_results.csv"
+        if not f.is_file():
+            raise SystemExit(f"[17] no homolog results for {b} at {f}")
+        h = pd.read_csv(f)
+        h = h[h.target_type.isin(SERIES)]
+        row = {"bodyId": b, "claimed": claims.get(b, "")}
+        for t in SERIES:
+            s = h[h.target_type == t].sort_values("rank_union", ascending=False)
+            k = t[-1]
+            row[f"n{k}"] = len(s)
+            row[f"max{k}"] = round(float(s.rank_union.max()), 4) if len(s) else float("nan")
+            row[f"top3{k}"] = round(float(s.rank_union.nlargest(3).mean()), 4) if len(s) else float("nan")
+            row[f"mean{k}"] = round(float(s.rank_union.mean()), 4) if len(s) else float("nan")
+            if len(s):
+                row[f"best{k}"] = f"{s.iloc[0].target_instance} j={s.iloc[0].jaccard:.4f} " \
+                                  f"c={s.iloc[0].cosine:.4f}"
+        for stat in ("max", "top3", "mean"):
+            pick = max((t[-1] for t in SERIES if row[f"n{t[-1]}"] > 0), key=lambda k: row[f"{stat}{k}"])
+            row[f"by_{stat}"] = f"s-CPDN3{pick}"
+            # 'yes'/'no' not True/False: beside an empty cell the bools parse back as a mixed
+            # object column, and a reader comparing to "True" silently counts zero.
+            row[f"correct_by_{stat}"] = ("yes" if claims.get(b) and row[f"by_{stat}"] == claims[b]
+                                         else "no" if claims.get(b) else "")
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--stamp", default=time.strftime("%Y%m%d_%H%M%S"))
@@ -406,6 +484,10 @@ def main() -> int:
     print(vdf.to_string(index=False))
 
     ctx = coherence(run_dir, probe_ids, ref_members)
+    claims = {p: assign[p]["single_claim"] for p in probe_ids}
+    by_side_report = {t[-1]: [b for b in probe_ids if claims[b] == t] for t in SERIES}
+    sib = sibling_block(run_dir, probe_ids, claims)
+    hom = homolog_lines(probe_ids, claims)
     ctl = df[(df.role == "control") & (df.view != "type_avg")]
     rate = float((ctl.best_match == ctl.true_type).mean())
     print(f"\n[17] controls overall: {rate:.1%} recovered "
@@ -413,12 +495,30 @@ def main() -> int:
     if not ctx.empty:
         print("\n[17] is SMP227 one unit? its internal pair mean vs each reference group's own")
         print(ctx.to_string(index=False))
+    if not sib.empty:
+        print("\n[17] the cluster's own substructure (no FAFB and no claim block as reference):")
+        for p in probe_ids:
+            vb, vd = sib[f"{p}_vsB"].mean(), sib[f"{p}_vsD"].mean()
+            side_votes = sib[f"{p}_side"].value_counts().to_dict()
+            print(f"  {p} ({claims.get(p) or 'unclaimed'}): mean vs B-side {vb:.4f} "
+                  f"({len(by_side_report['B'])} neurons), vs D-side {vd:.4f} "
+                  f"({len(by_side_report['D'])}) -> per-cell "
+                  + " ".join(f"{k}={v}" for k, v in sorted(side_votes.items())))
+        print(f"  the mapper claims {len(by_side_report['B'])} of the six as B and "
+              f"{len(by_side_report['D'])} as D; s-CPDN3C claims none of them")
+        print("\n[17] the FAFB-facing line, from the tracked find-homologs run this annotation cited")
+        cols = ["bodyId", "claimed", "nB", "maxB", "top3B", "meanB", "nC", "maxC", "top3C", "meanC",
+                "nD", "maxD", "top3D", "meanD", "by_max", "by_top3", "by_mean",
+                "correct_by_max", "correct_by_top3", "correct_by_mean"]
+        print(hom[[c for c in cols if c in hom]].to_string(index=False))
 
     record = be.new_record(f"profiling-smp227-connectivity-{args.stamp}")
     df.to_csv(record / "smp227_best_match.csv", index=False)
     cells.to_csv(record / "smp227_resolution.csv", index=False)
     cal.to_csv(record / "smp227_calibration.csv", index=False)
     calls.to_csv(record / "smp227_calls.csv", index=False)
+    sib.to_csv(record / "smp227_siblings.csv", index=False)
+    hom.to_csv(record / "smp227_fafb_homologs.csv", index=False)
     vdf.to_csv(record / "smp227_verdict.csv", index=False)
     ctx.to_csv(record / "smp227_context.csv", index=False)
     man = {
@@ -436,6 +536,11 @@ def main() -> int:
         "control_recovery_overall": round(rate, 4),
         "calibration": cal.to_dict("records"),
         "verdict": verdict, "coherence": ctx.to_dict("records"),
+        "sibling_block": {"claimed_by_side": dict(by_side_report),
+                          "cells": sib.to_dict("records")},
+        "fafb_homolog_lines": {
+            "source": "data/raw/" + HOMOLOG_DIR,
+            "rows": hom.to_dict("records")},
         "rows": int(len(df)),
     }
     (record / "run_manifest.json").write_text(json.dumps(man, indent=2) + "\n", encoding="utf-8")

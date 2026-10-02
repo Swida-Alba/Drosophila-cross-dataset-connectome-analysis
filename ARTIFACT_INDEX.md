@@ -174,14 +174,20 @@ pool actually reached that neuron, and must equal `fafb_mapped_type` where prese
 than one FAFB type gives **0 split names for BANC** (all 21 CB1791 → `s-CPDN3A`, both CB3612 →
 `s-CPDN3D` — each cluster adopted once, none cut in half) against **2 for male-CNS** —
 `5thsLNv_LNd6`, which splits correctly because the name conflates two groups, and `SMP227`, whose
-six same-named neurons go three ways (`s-CPDN3D` 3 / `s-CPDN3B` 2 / `s-CPDN3C` 1). BANC's 23 need no
-annotation; `SMP227` is the real ambiguity.
+six same-named neurons the mapping claims **two ways** (`s-CPDN3B` 2 / `s-CPDN3D` 3) while
+`s-CPDN3C` claims **none of them** — its pair row carries 0 claimed ids and names all six only in its
+pool. The sixth neuron, `105297`, is claimed by nobody and is the one a person has to place. BANC's 23
+need no annotation; `SMP227` is the real ambiguity.
 `custom_annotation` now carries a human assignment for what the mapper leaves unresolved — read from
 **two** curated files that mean different things: `mcns_double_claimed_assignments.csv` is an input
 to `03` and moved the claim set, while `mcns_mapped_type_annotations.csv` is read only here and does
 **not** (so `SMP227_R` `105297` is annotated `s-CPDN3B` on its find-homologs ranking, best
 `rank_union` −0.1839 vs `s-CPDN3D` −0.3406 and `s-CPDN3C` −0.3868, while still `mapper_status =
-pooled` and B still 204). 8 of male-CNS's 10 ambiguous neurons are now annotated; the two that are
+pooled` and B still 204). **That annotation is contested**: `analysis/17` re-read the connectivity
+three ways and both intra-male-CNS instruments put `105297` on the `s-CPDN3D` side (see
+`records/2026-10-02_profiling-smp227-connectivity-smp227_3/record.md`), while the find-homologs max
+that supports `s-CPDN3B` also misplaces a *claimed* D neuron (`42274`) in the same direction. 8 of
+male-CNS's 10 ambiguous neurons are now annotated; the two that are
 not are claimed by `s-CPDN3B` and corroborated by their own best homolog.
 
 `mapper_status` tiers are **disjoint and sum to §9's pool union** (207 / 219), and the script
