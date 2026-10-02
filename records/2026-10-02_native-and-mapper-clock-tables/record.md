@@ -112,6 +112,31 @@ So for those 10+23 neurons `fafb_mapped_type` is either a human assignment (the 
 own single pick among several that reached the neuron (the 3 + BANC's 23). The column makes that
 difference readable per row instead of buried in `03`.
 
+## Rival pools are not rival answers — the test that separates the two volumes
+
+Being mentioned by two flows is only a problem if the decision then splits a cluster. So each
+target volume's own cluster name was tested for landing on more than one FAFB clock type
+(`cluster_names_split_across_fafb_types` in the manifest):
+
+| volume | cluster names with a claimed FAFB type | names split across two FAFB types |
+| --- | --- | --- |
+| BANC | 42 | **0** |
+| male-CNS | 40 | **2** — `5thsLNv_LNd6` (2 → `5th-LNv`, 2 → `LNd_CRY+_ITP+`) and `SMP227` (3 → `s-CPDN3D`, 2 → `s-CPDN3B`, 1 → `s-CPDN3C`) |
+
+BANC's 23 are therefore **rival pools, not rival answers**: `s-CPDN3A`'s candidate list mentions
+CB3612 and `s-CPDN3D`'s mentions CB1791, and the decision adopted each cluster for exactly one FAFB
+type — all 21 CB1791 → `s-CPDN3A`, both CB3612 → `s-CPDN3D`, no cluster cut in half. Nothing there
+needs a custom annotation, and the earlier line in this record ("no curation file exists for BANC's
+mapping ambiguity", written as though that were a gap) describes a non-problem; the gap is real only
+where a name splits.
+
+male-CNS is where the ambiguity is genuine, and it is exactly the two names raised: `5thsLNv_LNd6`
+splits **correctly** — the name conflates two groups, which is why `14` separates them — while
+`SMP227` splits **six neurons that share one male-CNS name across three FAFB types**, of which the
+curation resolves 3 to `s-CPDN3D` and the mapper's own pick stands for the other 3
+(`100133`, `84060` → `s-CPDN3B`; `105297` → `s-CPDN3C`, pooled not claimed). That is the case worth
+a `custom_annotation` column and, if the article leans on SMP227, a look at the evidence.
+
 **This corrects what I wrote about the same table an hour earlier** — "no cell is multi-valued,
 because `03`'s curated override already resolved the male-CNS double claims". The first half was
 true and the reasoning was wrong: nothing is multi-valued because the pipeline *collapses* the

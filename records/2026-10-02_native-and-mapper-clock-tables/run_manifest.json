@@ -30,6 +30,7 @@
         "pooled": 2,
         "rows_without_own_type": 0,
         "mapper_ambiguous_neurons": 23,
+        "cluster_names_split_across_fafb_types": {},
         "ambiguous_with_custom_annotation": 0,
         "custom_annotations_written": 0,
         "page3_ac_not_b_agreement": 15
@@ -107,6 +108,17 @@
         "pooled": 15,
         "rows_without_own_type": 0,
         "mapper_ambiguous_neurons": 10,
+        "cluster_names_split_across_fafb_types": {
+          "5thsLNv_LNd6": {
+            "5th-LNv": 2,
+            "LNd_CRY+_ITP+": 2
+          },
+          "SMP227": {
+            "s-CPDN3D": 3,
+            "s-CPDN3B": 2,
+            "s-CPDN3C": 1
+          }
+        },
         "ambiguous_with_custom_annotation": 7,
         "custom_annotations_written": 7
       },

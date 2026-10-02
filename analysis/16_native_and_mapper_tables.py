@@ -200,7 +200,17 @@ def build(vol, cfg):
         if r.custom_annotation != r.fafb_mapped_type:
             problems.append(f"{r.bodyId}: custom_annotation {r.custom_annotation!r} != "
                             f"fafb_mapped_type {r.fafb_mapped_type!r}")
+    # Rival pools are not rival answers. If a target volume's own cluster name always lands on one
+    # FAFB type, the "ambiguity" above is two flows mentioning the same pool and the decision taking
+    # each cluster once -- corroborated. A name that DOES split is the real problem, so it is
+    # reported rather than refused: 5thsLNv_LNd6 legitimately splits (the name conflates two groups)
+    # and SMP227 splits because the mapper disagreed with itself.
+    named = out[out.fafb_mapped_type != ""]
+    per_name = named.groupby("type").fafb_mapped_type.nunique()
     counts["mapper_ambiguous_neurons"] = len(ambiguous)
+    counts["cluster_names_split_across_fafb_types"] = {
+        n: named[named.type == n].fafb_mapped_type.value_counts().to_dict()
+        for n in per_name[per_name > 1].index}
     counts["ambiguous_with_custom_annotation"] = sum(
         1 for i in ambiguous if custom.get(i))
     counts["custom_annotations_written"] = int((out.custom_annotation != "").sum())
@@ -273,7 +283,9 @@ def main() -> int:
               f"{counts['ambiguous_with_custom_annotation']} annotated in "
               f"{meta['custom_annotation_source'] or '(no curation file for this volume)'}"
               + (f"; unannotated: {meta['ambiguous_unannotated']}"
-                 if meta["ambiguous_unannotated"] else ""))
+                 if meta["ambiguous_unannotated"] else "")
+              + f" | cluster names split across two FAFB types: "
+              f"{json.dumps(counts['cluster_names_split_across_fafb_types']) or '{}'}")
 
     record = be.new_record("native-and-mapper-clock-tables")
     man = {"stamp": args.stamp, "source_dataset": "flywire_FAFB_v783", "mode": "exact",
