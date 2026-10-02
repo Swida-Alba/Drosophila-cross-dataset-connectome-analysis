@@ -1,0 +1,13 @@
+source_bodyId,instrument,vs_B,vs_C,vs_D,side,gap
+100133,MCNS morph_vector_v2,0.5943,,0.4767,B,0.1176
+105297,MCNS morph_vector_v2,0.654,,0.6012,B,0.0528
+124307,MCNS morph_vector_v2,0.5088,,0.7223,D,0.2135
+42274,MCNS morph_vector_v2,0.371,,0.7355,D,0.3645
+84060,MCNS morph_vector_v2,0.5943,,0.4022,B,0.1921
+94735,MCNS morph_vector_v2,0.4384,,0.6361,D,0.1977
+100133,MCNS morph_nblast,0.0014,,0.3355,D,0.3341
+105297,MCNS morph_nblast,0.4691,,0.3619,B,0.1072
+124307,MCNS morph_nblast,0.4765,,0.5042,D,0.0277
+42274,MCNS morph_nblast,0.4704,,0.5044,D,0.034
+84060,MCNS morph_nblast,0.0014,,0.6114,D,0.61
+94735,MCNS morph_nblast,0.4735,,0.0972,B,0.3763

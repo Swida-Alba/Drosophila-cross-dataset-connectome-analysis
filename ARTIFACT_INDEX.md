@@ -183,10 +183,16 @@ need no annotation; `SMP227` is the real ambiguity.
 to `03` and moved the claim set, while `mcns_mapped_type_annotations.csv` is read only here and does
 **not** (so `SMP227_R` `105297` is annotated `s-CPDN3B` on its find-homologs ranking, best
 `rank_union` −0.1839 vs `s-CPDN3D` −0.3406 and `s-CPDN3C` −0.3868, while still `mapper_status =
-pooled` and B still 204). **That annotation is contested**: `analysis/17` re-read the connectivity
-three ways and both intra-male-CNS instruments put `105297` on the `s-CPDN3D` side (see
-`records/2026-10-02_profiling-smp227-connectivity-smp227_3/record.md`), while the find-homologs max
-that supports `s-CPDN3B` also misplaces a *claimed* D neuron (`42274`) in the same direction. 8 of
+pooled` and B still 204). **That annotation is contested, and stays as it is**: `analysis/17`
+(connectivity) and `analysis/18` (morphology) each read the same six two ways, and they **disagree** —
+connectivity puts `105297` on the `s-CPDN3D` side (both views, logBF 32.9/21.7, and 5/5 on the cluster's
+own sibling structure), morphology puts it on the `s-CPDN3B` side (5/5 on the same sibling test), while
+the FAFB-facing homolog ranking the annotation quotes also says B on all three summaries. Neither
+instrument is wrong about the five neurons whose placement is already adopted, so the honest reading is
+that this one neuron's arbor and connectome sit on different sub-blocks — and it has the smallest gap in
+the cluster on both (0.110 connectivity, 0.053 morphology). Records:
+`records/2026-10-02_profiling-smp227-connectivity-smp227_4/` and
+`records/2026-10-02_profiling-smp227-morphology-morph1/`. 8 of
 male-CNS's 10 ambiguous neurons are now annotated; the two that are
 not are claimed by `s-CPDN3B` and corroborated by their own best homolog.
 
@@ -196,6 +202,22 @@ refuses to write unless three published numbers reproduce: `03`'s claim sets neu
 causes), and `08`'s `(A ∪ C) − B = 15` (= every BANC native row that is not claimed, matched
 neuron for neuron). It is deliberately **not** keyed on the export's `mapping_status`, which is a
 derivation label — see §6.
+
+### 2.9 The SMP227 probe (`17`, `18`) — one ambiguous neuron, read four ways
+
+The tables behind the contested `custom_annotation`. They live in their run folders, not in `data/`,
+because they are a question asked once about six neurons rather than a product every figure reads.
+
+| Artifact | Script → sources | Answers |
+| --- | --- | --- |
+| `records/<date>_profiling-smp227-connectivity-<stamp>/` — `smp227_best_match.csv`, `_resolution.csv`, `_calibration.csv`, `_calls.csv`, `_verdict.csv`, `_siblings.csv`, `_context.csv`, `_fafb_homologs.csv` | `analysis/17_smp227_connectivity_check.py` → `15`'s claimed blocks + `16`'s per-neuron table + the tracked find-homologs run; DROCAT `ConnectivityProfileComparer(aggregation_level='custom')` | Connectivity, three readings. **Calibration first**: of the 15 controls held out of their own groups, `group`-view recovery is B 0.973 / C 1.000 / **D 0.573** — D's 62 wrong reads all land on C, never on B — so a plurality for C is not a reading and probes are called by likelihood under their own type's control distribution. All six calls, both views, agree; five claimed placements recovered at logBF 10.1–41.3; `105297` → **D** (32.9/21.7). `_siblings.csv` is the read with no reference at all (six neurons against each other): it reproduces the mapper's 2-vs-3 partition 5/5 and puts `105297` D-side with the cluster's smallest gap (0.110). `_fafb_homologs.csv` re-reads the annotation's own evidence — B wins on max, top-3 mean and mean with the pool-size bias against it, and the same statistic is 4/5 on the known cases |
+| `records/<date>_profiling-smp227-morphology-<stamp>/` — `morph_pairs.csv`, `morph_by_type.csv`, `morph_calibration.csv`, `morph_verdict.csv`, `morph_siblings.csv` | `analysis/18_smp227_morphology_check.py` → same populations; DROCAT `MorphologyProfileComparer(aggregation_level='bodyid')` for frame A, and `fetch_source_skeletons → transform_queries → score_pairs → null_baselines` for frame B (21 queries × 94 FAFB neurons, 1974 pairs, a 200-neuron null per query) | Morphology, same discipline. Calibration excludes two of its three instruments: against claim blocks `vector_v2` recovers B 5/5 and C 5/5 but **D 1/5**, NBLAST is **0/5 on D** with every read collapsing onto C (it scores the two B siblings 0.0014 apart where vector_v2 says 0.5943 — unusable on male-CNS, kept as a measured non-instrument), and cross-dataset `vector_v2` is 8/15 against a 1/3 chance floor. The sibling frame is fully calibrated (**5/5**) and says **B** for `105297` (0.6540 vs B-side against 0.6012 D-side, gap 0.053 — again the cluster's smallest). So arbor and connectome disagree about this one neuron, which is why the label stays `s-CPDN3B` with the conflict stated rather than flipped |
+
+Provenance is the reason there are two connectivity stamps: `smp227_3` ran on a tree `git status -uno`
+showed clean but `--porcelain` marked dirty for two untracked directories, so §5 refused it;
+`smp227_4` repeats it on a genuinely clean head and **all eight CSVs reproduce byte-for-byte**. Frame A
+runs are idempotent by `saveas`, so `--frames A,B --methods vector_v2,nblast` with one stamp writes a
+single complete record instead of a folder per instrument.
 
 ## 3. Which basis a count on these files carries
 
@@ -244,6 +266,8 @@ the queue ran against DROCAT's live worktree.
 | `2026-10-02_mapped-clock-type-tables/` | the two pair-level mapping tables in `data/mapped_clock/` (§2.7): 44 pairs → BANC with **198 claimed** (207 pool), 43 pairs → male-CNS with **204 claimed** (219 pool), each equal to `03`'s claim manifest, and the finding that `mapping_status` is a derivation label rather than an adoption verdict |
 | `2026-09-28_tmvev-ingest-tmvev-clock-matrix-20260928/` | the 8 ingested TM VEV cells, one `git_rev`, with the cross-day correction |
 | `2026-10-02_native-and-mapper-clock-tables/` | the two per-neuron tables in `data/clock_native_and_mapper/` (§2.8): BANC 213 = claimed 198 · pooled 2 · evidence_reached 7 · not_mapped 6; male-CNS 219 = claimed 204 · pooled 15, 167 of them mapped-only. Tier boundaries verified against `03`, `10` and `08` neuron-for-neuron |
+| `2026-10-02_profiling-smp227-connectivity-smp227_4/` | §2.9's connectivity readings, on a **clean** DROCAT head (`0f57036`, `drocat_dirty: false`) — the first quotable record in this thread, and it reproduces the dirty-head `smp227_3` byte-for-byte across all eight CSVs |
+| `2026-10-02_profiling-smp227-morphology-morph1/` | §2.9's morphology readings, also `drocat_dirty: false`: two of its three instruments are excluded **by their own control calibration** (NBLAST 0/5 on D, cross-dataset 8/15 against a 1/3 floor), and the one that survives says B where `17` says D |
 | `2026-09-28_tmvev-scenes-relocated-20260928/` | `relocation_manifest.json` — 168 scene folders, 4.65 GiB, 0 dead links |
 | `2026-09-28_type_mapper-flow_network-20260928_113705/` | shape A's bridge view + its tracked inputs |
 | `2026-09-28_type_mapper-mapping_graph-20260928_113626/` | shape B's composed graph + its layout |

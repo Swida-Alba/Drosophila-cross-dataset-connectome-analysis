@@ -1,5 +1,5 @@
 {
-  "stamp": "smp227_3",
+  "stamp": "smp227_4",
   "dataset": "male-cns:v1.0",
   "params": {
     "top_k": 25,
@@ -8,7 +8,7 @@
     "direction": "both"
   },
   "aggregation_level": "custom",
-  "run_dir": "data/raw/profiling/profiling_MCNS_ref_s-CPDN3B_etc_20261002_202832",
+  "run_dir": "data/raw/profiling/profiling_MCNS_ref_s-CPDN3B_etc_20261002_211539",
   "reference_sizes": {
     "s-CPDN3B": 15,
     "s-CPDN3C": 11,

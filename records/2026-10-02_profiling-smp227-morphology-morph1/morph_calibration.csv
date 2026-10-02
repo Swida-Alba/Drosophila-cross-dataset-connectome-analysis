@@ -1,0 +1,10 @@
+instrument,claimed_type,n_controls,correct,resolution,lands
+MCNS morph_nblast,s-CPDN3B,5,2,0.4,s-CPDN3B=2;s-CPDN3C=3;s-CPDN3D=0
+MCNS morph_nblast,s-CPDN3C,5,5,1.0,s-CPDN3B=0;s-CPDN3C=5;s-CPDN3D=0
+MCNS morph_nblast,s-CPDN3D,5,0,0.0,s-CPDN3B=0;s-CPDN3C=5;s-CPDN3D=0
+MCNS morph_vector_v2,s-CPDN3B,5,5,1.0,s-CPDN3B=5;s-CPDN3C=0;s-CPDN3D=0
+MCNS morph_vector_v2,s-CPDN3C,5,5,1.0,s-CPDN3B=0;s-CPDN3C=5;s-CPDN3D=0
+MCNS morph_vector_v2,s-CPDN3D,5,1,0.2,s-CPDN3B=2;s-CPDN3C=2;s-CPDN3D=1
+MCNS->FAFB morph_v2,s-CPDN3B,5,3,0.6,s-CPDN3B=3;s-CPDN3C=0;s-CPDN3D=2
+MCNS->FAFB morph_v2,s-CPDN3C,5,2,0.4,s-CPDN3B=0;s-CPDN3C=2;s-CPDN3D=3
+MCNS->FAFB morph_v2,s-CPDN3D,5,3,0.6,s-CPDN3B=2;s-CPDN3C=0;s-CPDN3D=3
