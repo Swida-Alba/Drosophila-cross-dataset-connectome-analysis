@@ -67,9 +67,13 @@ were compared cell for cell rather than trusted:
 
 DROCAT `743746d` at write time — the head has moved five times today, so read provenance per run
 (§8). These are index reads, not renders, so the dirty flag does not put the numbers in doubt the
-way it does a figure; the tables are reproducible from the committed script against the same
-parquet sources. `data/` is git-ignored (§3), and nothing here depends on a force-add: `14`
-regenerates all three files.
+way it does a figure.
+
+**The three CSVs are committed.** `.gitignore` covers `data/raw/*` and `data/processed/*` but not
+`data/native_clock/`, and all three together are 48 KB, so they sit under §3's small-text-table
+exception rather than as ignored scratch: a count the article cites from them then has a versioned
+copy, which matters because the source indexes are pull-built and can move underneath a claim.
+`14` still regenerates all three from the committed script.
 
 ## Next
 
