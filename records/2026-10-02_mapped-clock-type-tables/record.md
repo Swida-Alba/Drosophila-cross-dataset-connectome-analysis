@@ -66,3 +66,41 @@ these tables carry is `01`'s 09-28 run, whose own grade is in §8.
 
 If the article cites a pair-level count from here, `ARTIFACT_INDEX.md` §3 already owns the
 basis sentence: 198/204 claim, 207/219 pool, 205/204 disclosure-inclusive.
+
+---
+
+# Second pass the same day: re-baselined onto 2026-10-02's curated exports
+
+**Re-run** `analysis/15_mapped_clock_type_tables.py --stamp rebaseline` · pins now
+`mapping_flywire_FAFB_v783_{banc_v888,male-cns_v1.0}_curated_20261002_234058.csv`
+
+The user's call after `01`'s route-scope run: today's mapping is the correct one, so the pinned basis
+moves. What that actually changes is small enough to state exactly, because it was measured pair by
+pair against the 09-28 generation first:
+
+| | pinned 09-28 | today's curated | changed |
+| --- | --- | --- | --- |
+| FAFB → BANC pairs | 44 | **42** | the two rival disclosure rows `s-CPDN3A→CB3612`, `s-CPDN3D→CB1791` are **gone**; no pair added |
+| BANC pool universe | 207 | 207 | **symmetric difference 0** — same neurons, same pools |
+| BANC per-pair claimed / pool counts | — | — | **0 pairs changed** any count; claimed ids 198 → 198 |
+| FAFB → MCNS pairs | 43 | 43 | nothing: identical pairs, identical pools, 219 universe, 10 ambiguous |
+
+So both tables keep every published fact — **198** BANC claims (== `03`, gate passes), **207** pool,
+**204** male-CNS claims, **219** pool — and `16`'s per-neuron tables come out **order-independent
+identical** to the previous pass. The one substantive change is that BANC's rival-pool rows no longer
+exist, which is `16`'s `mapper_ambiguous_neurons` going **23 → 0**.
+
+## Two generations stay on disk, and which script reads which
+
+`15` reads today's pair; `12` (the route-lookalike scene) stays pinned to the 09-28 pair because its
+14-neuron set and its `DIRECT_POOL 207 / TRANSITIVE 79` constants were certified against that render,
+and re-pointing it would mean re-rendering to re-derive a set that the measurement above says cannot
+have changed. The 09-28 exports are therefore **not** archived in place of their replacement — §3's
+newest-only rule is deliberately held aside here, because a pinned-by-name script is a live consumer
+of them and they are force-added as the only versioned copy of a generation DROCAT has moved past.
+
+`01` also gained the fix for a real self-inflicted loss found while doing this: it wrote
+`run_summary.json` into `records/<date>_<producer>-baseline/` regardless of stamp, so the
+re-baselining run **overwrote** the mixed-scope run's summary in the committed folder. The record topic
+now carries the export stamp (`-baseline-<stamp>`), one folder per run, and the two runs are split
+again in git.

@@ -260,3 +260,27 @@ union 207, `10`'s nine reproduced, `08`'s `(A ∪ C) − B = 15` neuron-for-neur
   different population, so `ambiguous_with_custom_annotation` stays 0 for this volume.
 
 No count on any deck page depends on these files, and no claim set moved: B stays 198, MCNS 204.
+
+---
+
+# Third pass the same day: the BANC ambiguity retires
+
+**Re-run** `analysis/16_native_and_mapper_tables.py --stamp rebaseline`, on `15`'s re-baselined pins
+(see that record). Every gate re-passed unmodified: tiers **198 claimed · 2 pooled · 7
+evidence_reached · 6 not_mapped**, pool union 207, `10`'s nine neurons exactly, `08`'s
+`(A ∪ C) − B = 15` neuron-for-neuron, `rows_without_own_type 0`.
+
+What moved is the mapper-ambiguity census, and only for BANC:
+
+| census field | second pass (09-28 basis) | this pass (10-02 basis) |
+| --- | --- | --- |
+| `mapper_ambiguous_neurons` BANC | 23 | **0** |
+| `cluster_names_split_across_fafb_types` BANC | `{}` | `{}` |
+| `custom_annotations_written` BANC | 6 (`SMP217`, no mapper evidence) | 6 — unchanged, they are `not_mapped`, a different population |
+| male-CNS, all three fields | 10 / 2 split names / 8 annotated | **identical** |
+
+**BANC's 23 "reached by more than one FAFB clock type" neurons were two disclosure rows, not 23
+decisions.** On the current mapper they are gone, so §2.8's caveat that *rival pools are not rival
+answers* is now settled by the mapper itself rather than by the cluster-split test alone — every BANC
+cluster name lands on exactly one FAFB type. The per-neuron tables are byte-order-independent
+identical, because those two rows claimed no neurons and named no neuron the surviving rows don't.

@@ -46,7 +46,7 @@ GROUPS = "type_mapper-clock_profile_groups.json"
 DIRECTIONS = {
     "FAFB-to-BANC": {
         "csv": "data/raw/type_mapping/FAFB-to-BANC/type_mapper_results/"
-               "mapping_flywire_FAFB_v783_banc_v888_20260928_005147.csv",
+               "mapping_flywire_FAFB_v783_banc_v888_curated_20261002_234058.csv",
         "out": "fafb_clock_to_banc_v888.csv",
         "target_dataset": "banc_v888",
         "type_of": lambda: (lambda d: dict(zip(d.bodyId.astype(str), d.type.astype(str))))(
@@ -55,16 +55,18 @@ DIRECTIONS = {
     },
     "FAFB-to-MCNS": {
         "csv": "data/raw/type_mapping/FAFB-to-MCNS/type_mapper_results/"
-               "mapping_flywire_FAFB_v783_male-cns_v1.0_20260928_005147.csv",
+               "mapping_flywire_FAFB_v783_male-cns_v1.0_curated_20261002_234058.csv",
         "out": "fafb_clock_to_mcns_v1_0.csv",
         "target_dataset": "male-cns:v1.0",
         "type_of": lambda: (lambda d: dict(zip(d.bodyId.astype(str), d.type.astype(str))))(
             pd.read_parquet(be.NEURON_INDEXES / "male-cns_v1_0" / "neuron_index.parquet")),
     },
 }
-# These pins are the point. The published claim bases (B 198 / MCNS 204) are the 2026-09-28
-# CURATED generation, and `01` now writes its route scope into every filename, so a full-map export
-# can never be mistaken for a newer generation of this one. If a pin ever carries `_full_`, the claim
+# These pins are the point. The published claim bases (B 198 / MCNS 204) are the CURATED
+# generation, re-baselined on 2026-10-02 to one run and one DROCAT head (they are the
+# 20261002_234058 pair; the 09-28 generation they replaced is in archive/, mirrored by path,
+# and is what every pre-2026-10-02 number rests on). `01` writes its route scope into every
+# filename, so a full-map export can never be mistaken for a newer generation of this one. If a pin ever carries `_full_`, the claim
 # tables have moved mode -- refused here rather than discovered in a figure.
 for _d, _spec in DIRECTIONS.items():
     if "_full_" in _spec["csv"]:

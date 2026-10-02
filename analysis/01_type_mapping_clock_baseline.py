@@ -165,7 +165,9 @@ def main(argv=None) -> int:
         print(f"[01] {scope}: computed {len(targets)} target(s) in {time.time() - started:.1f} s")
 
     stamp = args.stamp or time.strftime("%Y%m%d_%H%M%S")
-    record = be.new_record(f"{be.PRODUCER}-baseline")
+    # one folder per run: two exports on the same day are two measurements, and the
+    # second must not overwrite the first's run_summary.json (it did, on 2026-10-02)
+    record = be.new_record(f"{be.PRODUCER}-baseline-{stamp}")
     summary = {
         "stamp": stamp,
         "produced_by": "type_mapper",
