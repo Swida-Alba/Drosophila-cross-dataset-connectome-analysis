@@ -123,6 +123,21 @@ its type counts as claim counts.
 | `mcns_native_clock_types.csv` | **set M's definition** — 10 male-CNS `type` names, 52 neurons. Here because male-CNS has *no* clock column to read: a curated list is the only possible definition, and citing 52 without naming these ten names would be unciteable. `13` refuses to plate it unless M ⊆ the 204 claims holds |
 | `clock_neuron_palette.csv` | **the colour of each of the 21 §0 types** — `fafb_type,family,color`. Here because a colour assignment is a design decision, not something DROCAT can produce, and because keying it to the *type name* is what makes a subset render and a full render agree. It replaces `04`'s positional 21-hue list, which was sliced by sorted index: `#000000` at position 20 landed on **s-LNv**, and DN1pA–E came out red/purple/brown/pink/grey. **It is the same 20 hex values, reassigned** — row order walks the wheel in runs (pale blue · blue, pale orange · orange, pale red · red, purple · pale purple, pale pink · pink · brown · tan · grey, indigo, pale cyan · cyan, then green→olive down s-CPDN3A-E) — and exactly one value is new: `#70883a` stands in for the retired black. `04.load_palette` is the single reader (`07` calls it) and refuses an unknown type, a black value, an empty cell, and one colour serving two types — all four measured firing. **A row edit repaints the plate, so it forces `04 → 05 → 07`, not just `05`** |
 
+### 2.6 Native clock annotation tables (`14`)
+
+| Pattern | Script → source | Answers |
+| --- | --- | --- |
+| `data/native_clock/fafb_circadian_clock.csv` (242 × 9) | `analysis/14_native_clock_annotation_tables.py` → `neuron_indexes/flywire_FAFB_v783/neuron_index.parquet` | the §0 population as neuron rows: `bodyId, type, instance` plus `cell_type, super_class, cell_class, hemilineage, post, additional_type(s)`. 21 types, `instance` filled for all 242 |
+| `data/native_clock/mcns_native_clock.csv` (52 × 8) | same script → `neuron_indexes/male-cns_v1_0/neuron_index.parquet` + `user_data/mcns_native_clock_types.csv` + `13`'s membership CSV | male-CNS's conventional clock nuclei by their own names, **with the composite names separated**: `fafb_clock_type` carries the FAFB clock type each neuron is claimed for, so `5thsLNv_LNd6` splits 2/2 into `5th-LNv` (`12254`, `13531`) and `LNd_CRY+_ITP+` (`11901`, `14633`) — the same assignment `user_data/mcns_double_claimed_assignments.csv` reaches from the profiling and find-homologs evidence |
+| `data/native_clock/banc_clock_annotated.csv` (213 × 13) | same script → `datasets/banc_v888/banc_v888_allneurons_neuron_df.parquet` | every BANC neuron touched by **any** of `Class == 'circadian_neuron'` (162), `Sub Class == 'DN3'` (133), APDN3 (12), `Sub Class == 'LPN'` (7), with one boolean per criterion. **The union is exactly A ∪ C = 213**: APDN3 and LPN sit wholly inside `Class`, so BANC's four named annotations add no neuron beyond its own two axes. `type == 'APDN3'` (7) is a strict subset of `Sub Class == 'APDN3'` (12) |
+
+**Every criterion is exact `==`, and that is load-bearing here**: `contains('LPN')` on BANC's
+`type` matches **107** rows, because that column holds 22 peripheral `*_lPN` names (`DA1_lPN`,
+`VA4_lPN`, …) that are lateral paired neurons, not the 7-neuron clock LPN nucleus. Cross-checked
+against the deck's own producers: `0 differing cells` vs `08`'s `banc_native_annotations.csv`
+across `type` / `Sub Class` / `Class` on the identical 213 bodyIds, and the identical 52 vs `13`'s
+set M.
+
 ## 3. Which basis a count on these files carries
 
 Every number below is the *same query* on the *same* `circadian_clock` population, differing
@@ -131,7 +146,7 @@ stop (`AGENTS.md` §9).
 
 | Count | Basis | Where it comes from |
 | --- | --- | --- |
-| **242** | the §0 source population (21 FAFB types) | `neuron_indexes/flywire_FAFB_v783/neuron_index.parquet`, `cell_type == 'circadian_clock'` |
+ **242** | the §0 source population (21 FAFB types) | `neuron_indexes/flywire_FAFB_v783/neuron_index.parquet`, `cell_type == 'circadian_clock'` Neuron table: `data/native_clock/fafb_circadian_clock.csv` (`14`). |
 | **212** | source-side clock neurons *claimed* by a male-CNS adopted flow | `analysis/02` — so 30 clock neurons are out-map members of in-map types |
 | **219 / 207** | union of the exported CSV's `*_body_ids` **pool** columns (**MCNS / BANC** — measured 2026-09-29; the earlier ordering label here was inverted) | `mapping_*.csv` pool columns, parsed with `ast.literal_eval` (the cells are Python **set literals**, so a comma split fakes orphan ids); a pool answers "how many neurons do the involved types have" |
 | **205 / 204** | pool union over the pair's flows, **disclosure included** (BANC / MCNS) | `flow_is_claimed`'s complement is disclosure |
@@ -143,8 +158,8 @@ stop (`AGENTS.md` §9).
 | **162** | BANC's own `Class == 'circadian_neuron'`, a different label in a different volume | `analysis/08` — never comparable to 198 without the A/B set arithmetic |
 | **133** | BANC `Sub Class == 'DN3'` — a **column**, exact match. `contains('DN3')` would return **145** by sweeping in `APDN3` (12) | `analysis/08`, printed as `DN3_subclass_values` in its manifest |
 | **64** | set **D**, the 14 conventional clock `type` names in `user_data/banc_clock_type_set.csv` — a **curation**, not a BANC label. ⊆ A (D−A = 0), ∩ C = ∅, and it adds 0 to A∪B∪C | `analysis/08`; per-name counts in its manifest's `curated_D_by_name` |
-| **213** | **A ∪ C** — the widest BANC clock basis this repo publishes (A∪B is 207). Equals A∪B∪C, because **B ⊆ A ∪ C**: the mapper's 198 claims split 153 / 45 between BANC's `Class` and its `Sub Class == 'DN3'` | `analysis/08`'s membership table row count; `banc_native_annotations.csv` partitions it as DN3 133 / DN1p 27 / *(no Sub Class)* 18 / APDN3 12 / LNd 12 / LPN 7 / DN1a 4, of which **51 carry no `Class` at all** |
-| **52** | set **M**, the 10 male-CNS conventional clock `type` names in `user_data/mcns_native_clock_types.csv` — the only definition available, since male-CNS carries no clock value in any of its 53 local index columns **nor in any of the 50 the NeuPrint server reports** (per-cell scan over all 176,422 neurons, 2026-09-30, which also found the server's data identical to the index cell for cell). All 52 are inside the 204 MCNS claims (M−B = 0) | `analysis/13_mcns_native_clock_sets.py`; same population as the adopted `plot-3d_MCNS_native_clock_*` scene |
+ **213** | **A ∪ C** — the widest BANC clock basis this repo publishes (A∪B is 207). Equals A∪B∪C, because **B ⊆ A ∪ C**: the mapper's 198 claims split 153 / 45 between BANC's `Class` and its `Sub Class == 'DN3'` | `analysis/08`'s membership table row count; `banc_native_annotations.csv` partitions it as DN3 133 / DN1p 27 / *(no Sub Class)* 18 / APDN3 12 / LNd 12 / LPN 7 / DN1a 4, of which **51 carry no `Class` at all** Now also a neuron table: `data/native_clock/banc_clock_annotated.csv` (`14`), whose four-criterion union is the same 213. |
+| **52** | set **M**, the 10 male-CNS conventional clock `type` names in `user_data/mcns_native_clock_types.csv` — the only definition available, since male-CNS carries no clock value in any of its 53 local index columns **nor in any of the 50 the NeuPrint server reports** (per-cell scan over all 176,422 neurons, 2026-09-30, which also found the server's data identical to the index cell for cell). All 52 are inside the 204 MCNS claims (M−B = 0) | `analysis/13_mcns_native_clock_sets.py`; same population as the adopted `plot-3d_MCNS_native_clock_*` scene — neuron table `data/native_clock/mcns_native_clock.csv` (`14`), which carries the separated FAFB names |
 | **152** | the 204 male-CNS claims **minus** M — the mapping's reach beyond the conventional nuclei | `13`, panel `B_not_native` |
 
 Also: `matched` is a target-side pool `category`, `best` is the mutual-best count in
@@ -166,6 +181,7 @@ the queue ran against DROCAT's live worktree.
 | `2026-10-02_type_mapper-banc-clock-sets-sets5/` | deck page 3 (`sets5`): the four BANC definitions (A 162 / B 198 / C `Sub Class 'DN3'` 133 / D curated 64) over **12 panels** at 90.00 × 28.79 mm, 6 rows × 2 — the two BANC definitions now partitioned in all three parts, `(A−C) ⊔ (A∩C) ⊔ (C−A)` = 80 + 82 + 51 = 213. 1231 s for 1205 neuron-draws = 1.02 s per neuron. **A grade regression to note**: `sets4` was the one render-derived page whose pixels were quotable (`df2e14e`, clean); re-cutting it here ran on a dirty tree, so page 3 is working again. `08` edits its own page in place, so a clean-head `08 --stamp sets6` re-grades it without touching pages 1–2 |
 | `2026-10-02_type_mapper-mcns-clock-sets-mcns2/` | deck page 4: male-CNS set **M** (52, curated from 10 `type` names) vs the 204 claims — **M ⊆ B measured** (M − B = 0, B − M = 152), which is why the page has three panels and a name table rather than five. Re-rendered only because `05` rebuilds the deck; it now inherits `04.MESH_ALPHA` |
 | `archive/2026-10-02_pre-mcns2/records/2026-09-30_type_mapper-mcns-clock-sets-mcns1/` | the superseded page 4, **and the only copy of the male-CNS server re-verification**: cell-for-cell 0 differing cells across all 49 server-backed columns × 176,422 neurons, 0 clock hits in all 50 columns, and the working `neuprint.Client.fetch_custom` route |
+| `2026-10-02_native-clock-annotation-tables/` | the three neuron tables in `data/native_clock/` (§2.6): FAFB 242, male-CNS 52 with the composite names separated, BANC 213 as the union of its four annotations — measured to equal A ∪ C exactly. Cross-checked cell-for-cell against `08`'s and `13`'s own exports: 0 differing |
 | `2026-09-28_tmvev-ingest-tmvev-clock-matrix-20260928/` | the 8 ingested TM VEV cells, one `git_rev`, with the cross-day correction |
 | `2026-09-28_tmvev-scenes-relocated-20260928/` | `relocation_manifest.json` — 168 scene folders, 4.65 GiB, 0 dead links |
 | `2026-09-28_type_mapper-flow_network-20260928_113705/` | shape A's bridge view + its tracked inputs |

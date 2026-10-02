@@ -1,0 +1,93 @@
+{
+  "stamp": "native1",
+  "tables": {
+    "FAFB circadian_clock": "data/native_clock/fafb_circadian_clock.csv",
+    "male-CNS native clock": "data/native_clock/mcns_native_clock.csv",
+    "BANC clock annotations": "data/native_clock/banc_clock_annotated.csv"
+  },
+  "census": {
+    "FAFB circadian_clock": {
+      "n": 242,
+      "types": 21,
+      "instance_nonempty": 242,
+      "pruned_empty_columns": [],
+      "file": "fafb_circadian_clock.csv",
+      "columns": 9
+    },
+    "male-CNS native clock": {
+      "pruned_empty_columns": [
+        "subclass"
+      ],
+      "n": 52,
+      "types": 10,
+      "by_name": {
+        "l-LNv": 8,
+        "s-LNv": 8,
+        "5thsLNv_LNd6": 4,
+        "LNd_b": 4,
+        "LNd_c": 6,
+        "LPN_a": 4,
+        "LPN_b": 2,
+        "DN1a": 4,
+        "DN1pA": 8,
+        "DN1pB": 4
+      },
+      "with_fafb_name": 52,
+      "5thsLNv_LNd6_split": [
+        {
+          "bodyId": "13531",
+          "fafb_clock_type": "5th-LNv"
+        },
+        {
+          "bodyId": "14633",
+          "fafb_clock_type": "LNd_CRY+_ITP+"
+        },
+        {
+          "bodyId": "11901",
+          "fafb_clock_type": "LNd_CRY+_ITP+"
+        },
+        {
+          "bodyId": "12254",
+          "fafb_clock_type": "5th-LNv"
+        }
+      ],
+      "file": "mcns_native_clock.csv",
+      "columns": 8
+    },
+    "BANC clock annotations": {
+      "pruned_empty_columns": [],
+      "n": 213,
+      "criteria": {
+        "in_Class_circadian_neuron": 162,
+        "in_SubClass_DN3": 133,
+        "in_APDN3": 12,
+        "in_SubClass_LPN": 7
+      },
+      "apdn3_type_is_subset_of_subclass": true,
+      "apdn3_by_type": 7,
+      "apdn3_by_SubClass": 12,
+      "union_equals_A_or_C": true,
+      "contains_LPN_would_match_rows": {
+        "contains LPN in type (the trap)": 107
+      },
+      "SubClass_partition": {
+        "DN3": 133,
+        "DN1p": 27,
+        "None": 18,
+        "APDN3": 12,
+        "LNd": 12,
+        "LPN": 7,
+        "DN1a": 4
+      },
+      "file": "banc_clock_annotated.csv",
+      "columns": 13
+    }
+  },
+  "datasets": [
+    "flywire_FAFB_v783",
+    "male-cns:v1.0",
+    "banc_v888"
+  ],
+  "match_rule": "exact == only (AGENTS.md \u00a70)",
+  "membership_source": "records/2026-10-02_type_mapper-mcns-clock-sets-mcns2/mcns_clock_set_membership.csv"
+}
