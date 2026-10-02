@@ -138,6 +138,23 @@ against the deck's own producers: `0 differing cells` vs `08`'s `banc_native_ann
 across `type` / `Sub Class` / `Class` on the identical 213 bodyIds, and the identical 52 vs `13`'s
 set M.
 
+### 2.7 Mapped clock type tables (`15`)
+
+| Pattern | Script → sources | Answers |
+| --- | --- | --- |
+| `data/mapped_clock/fafb_clock_to_banc_v888.csv` (44 pairs) | `analysis/15_mapped_clock_type_tables.py` → `01`'s committed export + `03`'s claim manifest + BANC's own index | what the mapper decided for §0's clock population, pair by pair, into `banc_v888`: **198 claimed neurons** on the claim basis, 207 on the pool basis, per-row `claimed_body_ids` beside `pool_target_body_ids` |
+| `data/mapped_clock/fafb_clock_to_mcns_v1_0.csv` (43 pairs) | same script, `male-cns:v1.0` side | the same table for the male-CNS pair: **204 claimed**, 219 pool, carrying `03`'s curated double-claim override |
+
+**`15` never re-queries the mapper** — it inherits the adoption decision from `03`, which is the
+run that applied `flow_is_claimed`. A re-query would let a published table move when the mapper's
+cold cache rebuilds (§8's 09-27 lesson). The script refuses to write if any neuron `03` attributes
+to no pair row, and the per-row sums equal the deduped unions with 0 cross-row duplicates.
+
+**The export's `mapping_status` is not an adoption verdict** — see §6. `15` therefore ships that
+column as **`pair_derivation`**, and adoption lives only in `claimed_neurons` /
+`claimed_body_ids`. Measured: 139 of BANC's 198 claimed neurons sit on rows labelled
+`valid_split_evidence`, and 152 of male-CNS's 204 on rows labelled `evidence_only`.
+
 ## 3. Which basis a count on these files carries
 
 Every number below is the *same query* on the *same* `circadian_clock` population, differing
@@ -182,6 +199,7 @@ the queue ran against DROCAT's live worktree.
 | `2026-10-02_type_mapper-mcns-clock-sets-mcns2/` | deck page 4: male-CNS set **M** (52, curated from 10 `type` names) vs the 204 claims — **M ⊆ B measured** (M − B = 0, B − M = 152), which is why the page has three panels and a name table rather than five. Re-rendered only because `05` rebuilds the deck; it now inherits `04.MESH_ALPHA` |
 | `archive/2026-10-02_pre-mcns2/records/2026-09-30_type_mapper-mcns-clock-sets-mcns1/` | the superseded page 4, **and the only copy of the male-CNS server re-verification**: cell-for-cell 0 differing cells across all 49 server-backed columns × 176,422 neurons, 0 clock hits in all 50 columns, and the working `neuprint.Client.fetch_custom` route |
 | `2026-10-02_native-clock-annotation-tables/` | the three neuron tables in `data/native_clock/` (§2.6): FAFB 242, male-CNS 52 with the composite names separated, BANC 213 as the union of its four annotations — measured to equal A ∪ C exactly. Cross-checked cell-for-cell against `08`'s and `13`'s own exports: 0 differing |
+| `2026-10-02_mapped-clock-type-tables/` | the two pair-level mapping tables in `data/mapped_clock/` (§2.7): 44 pairs → BANC with **198 claimed** (207 pool), 43 pairs → male-CNS with **204 claimed** (219 pool), each equal to `03`'s claim manifest, and the finding that `mapping_status` is a derivation label rather than an adoption verdict |
 | `2026-09-28_tmvev-ingest-tmvev-clock-matrix-20260928/` | the 8 ingested TM VEV cells, one `git_rev`, with the cross-day correction |
 | `2026-09-28_tmvev-scenes-relocated-20260928/` | `relocation_manifest.json` — 168 scene folders, 4.65 GiB, 0 dead links |
 | `2026-09-28_type_mapper-flow_network-20260928_113705/` | shape A's bridge view + its tracked inputs |
@@ -236,6 +254,8 @@ gated in the script named beside it:
 | a name in a curated list resolving to **0** neurons (BANC writes `DN1pA`, not `DN1p_A`; `Sub Class` has `DN3` **and** `APDN3`; male-CNS has `LN-DN2` but no `DN2`) | `08.curated_ids` refuses on a zero-row name and prints the per-name census; C is an exact `==` match with the `contains` candidates printed (`DN3_subclass_values`) |
 | a grid formula that charges the gaps *between* rows but not the last row's caption — it planned a 14-panel page 7 mm past the page bottom and still reported numbers | `08.place()` returns `overflows` and both `08` and `13` stop before writing |
 | **two deck pages sharing one slide part.** Re-running a script whose page is not last used to be refused; the obvious fix (drop the slide, append a new one, move it back) made python-pptx hand the new slide a partname another page already owned, so pages 3 and 4 both resolved to `slide4.xml` and the male-CNS page's content was gone. The file still opened, still had 4 pages, and every picture still hashed right | `08.own_slide()` edits the existing slide in place (shapes cleared, image rels dropped) instead of remove-and-append, and `08.check_deck()` asserts before every save that no two pages share a `part.partname` and every page has a title. Verified idempotent: two consecutive re-runs leave 4 distinct parts and page 4 byte-identical |
+| reading the mapper export's **`mapping_status` as an adoption verdict**: it is not one. `flow_is_claimed` (`src/comparison/mapping_visualization.py:73`) asks only whether the target type is in the decision's `mapping_target_types`, so a row labelled `valid_split_evidence` / `evidence_only` can still be adopted — measured, **139 of BANC's 198** and **152 of male-CNS's 204** claimed neurons sit on such rows. Taking the label for the verdict would understate the mapping by two-thirds of itself | `15` renames the column to `pair_derivation` in the derived table (the raw export keeps its own name) and carries adoption only in `claimed_neurons` / `claimed_body_ids`; the claim totals are checked equal to `03`'s and the write refuses on any unattributed neuron |
+| a dataset id left implicit: DROCAT's tree carries `banc_v626` beside `banc_v888` and `male-cns_v0_9` beside `male-cns:v1.0`, so "BANC" or "MCNS" in a filename or a query can resolve to a release this article never used | the produced tables name the version in the filename (`fafb_clock_to_banc_v888.csv`, `fafb_clock_to_mcns_v1_0.csv`), every script docstring states the full id, and `AGENTS.md` §1 bans mixing versions unless that is the documented point |
 | a **positional** palette: `04` sliced a 21-hue list by *sorted type name*, so hue assignment was an accident of alphabetical order — index 20 (`#000000`) landed on **s-LNv**, and the five DN1p neighbours came out red/purple/brown/pink/grey. Every cell rendered fine; only reading the plate showed a black nucleus and a family with no visual kinship | `user_data/clock_neuron_palette.csv` keys colour to the **type name**, and `04.load_palette` is the single reader (`07` calls it, so the population page cannot drift from the plate). It refuses a type with no entry, a black value, an empty cell, and one colour serving two types — all four measured firing on doctored copies. **The fix was a reassignment, not a redesign**: the same 20 hexes, walked so each family gets one contiguous run, with `#70883a` standing in for the retired black |
 | a dataset-currency check that **"finds" 176,872 changes which do not exist**: string-diffing `neuron_indexes/male-cns_v1_0/neuron_index.parquet` against its NeuPrint source differs on 3 of 49 columns for serialization reasons alone — the server answers `somaLocation`/`tosomaLocation` as GeoJSON Points where the index keeps `[x,y,z]`, and sends `supertype` as `28708` against the index's `28708.0` | normalize both before reporting anything (extract the coordinate triple; compare numerically), then the measured result is **0 differing cells** across all 49 server-backed columns × 176,422 neurons, with identical bodyId sets. The recipe, the working client route (`neuprint.Client.fetch_custom` — the `/api/datasets` and `/api/dataset/<ds>/cypher` paths 404 for *every* dataset including `hemibrain:v1.2.1`, so a 404 there means the route is wrong, never that a dataset is gone) and the 0-hit clock scan over all 50 columns are in `archive/2026-10-02_pre-mcns2/records/2026-09-30_type_mapper-mcns-clock-sets-mcns1/record.md` |
 
