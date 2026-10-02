@@ -78,7 +78,10 @@ VOLUMES = {
         "expect": {"claimed": 204, "pooled": 15, "evidence_reached": 0, "pool_union": 219},
         "cross_check": None,
         "page3_check": False,
-        "custom": "user_data/mcns_double_claimed_assignments.csv",
+        "custom": ["user_data/mcns_double_claimed_assignments.csv",
+                   # the second file annotates what the mapping left unresolved and is NOT an input
+                   # to 03's claim set -- adopting 105297 into the claims would move B from 204
+                   "user_data/mcns_mapped_type_annotations.csv"],
     },
 }
 
@@ -88,14 +91,28 @@ def split(cell):
 
 
 def custom_map(cfg):
-    """bodyId -> the FAFB clock type a person assigned where the mapper left more than one."""
-    if not cfg.get("custom"):
-        return {}, None
-    cur = pd.read_csv(be.PROJECT / cfg["custom"], dtype=str, keep_default_na=False)
-    need = {"bodyId", "assigned_fafb_type"}
-    if not need <= set(cur.columns):
-        raise SystemExit(f"[16] {cfg['custom']} lacks {sorted(need - set(cur.columns))}")
-    return dict(zip(cur.bodyId.astype(str), cur.assigned_fafb_type.str.strip())), cfg["custom"]
+    """bodyId -> the FAFB clock type a person assigned where the mapper left more than one.
+
+    Two curated files feed this, and they mean different things: the double-claim assignments are
+    an input to `03` (they moved the claim set), the mapped-type annotations are not (B stays 204).
+    A bodyId named by both must be named the same type by both.
+    """
+    out, src = {}, {}
+    for rel in cfg.get("custom") or []:
+        f = be.PROJECT / rel
+        if not f.is_file():
+            raise SystemExit(f"[16] {rel} is named as a custom source but does not exist")
+        cur = pd.read_csv(f, dtype=str, keep_default_na=False)
+        need = {"bodyId", "assigned_fafb_type"}
+        if not need <= set(cur.columns):
+            raise SystemExit(f"[16] {rel} lacks {sorted(need - set(cur.columns))}")
+        for r in cur.itertuples():
+            b, v = str(r.bodyId).strip(), str(r.assigned_fafb_type).strip()
+            if b in out and out[b] != v:
+                raise SystemExit(f"[16] {b}: curated sources disagree ({out[b]} vs {v})")
+            out[b] = v
+            src.setdefault(b, []).append(rel.split("/")[-1])
+    return out, src
 
 
 def tiers(cfg, mapped):
@@ -205,9 +222,18 @@ def build(vol, cfg):
         if r.custom_annotation not in reach:
             problems.append(f"{r.bodyId}: custom_annotation {r.custom_annotation!r} is not one of "
                             f"the FAFB types whose pool reached it {sorted(reach)}")
-        if r.custom_annotation != r.fafb_mapped_type:
-            problems.append(f"{r.bodyId}: custom_annotation {r.custom_annotation!r} != "
-                            f"fafb_mapped_type {r.fafb_mapped_type!r}")
+        if r.mapper_status == "claimed":
+            # 03 applied the assignment, so a claimed row's annotation and its mapped type are the
+            # same fact and must read the same
+            if r.custom_annotation != r.fafb_mapped_type:
+                problems.append(f"{r.bodyId}: custom_annotation {r.custom_annotation!r} != "
+                                f"fafb_mapped_type {r.fafb_mapped_type!r}")
+        elif r.custom_annotation not in r.fafb_mapped_type.split(";"):
+            # pooled / evidence_reached rows list every type that reached them, so the annotation
+            # must be one of that set rather than equal to it
+            problems.append(f"{r.bodyId} ({r.mapper_status}): custom_annotation "
+                            f"{r.custom_annotation!r} is not among fafb_mapped_type "
+                            f"{r.fafb_mapped_type!r}")
     # Rival pools are not rival answers. If a target volume's own cluster name always lands on one
     # FAFB type, the "ambiguity" above is two flows mentioning the same pool and the decision taking
     # each cluster once -- corroborated. A name that DOES split is the real problem, so it is
@@ -257,7 +283,7 @@ def build(vol, cfg):
     if problems:
         raise SystemExit(f"[16] {vol}: mapper tiers do not reproduce the published bases -- "
                          + "; ".join(problems))
-    meta.update({"custom_annotation_source": custom_src,
+    meta.update({"custom_annotation_sources": custom_src,
                  "ambiguous_neurons": sorted(ambiguous),
                  "ambiguous_unannotated": sorted(i for i in ambiguous if not custom.get(i))})
     return out, native_cols, counts, meta
@@ -289,7 +315,7 @@ def main() -> int:
         amb = meta["ambiguous_neurons"]
         print(f"     mapper ambiguity: {len(amb)} neurons reached by >1 FAFB clock type, "
               f"{counts['ambiguous_with_custom_annotation']} annotated in "
-              f"{meta['custom_annotation_source'] or '(no curation file for this volume)'}"
+              f"{len(set(sum(meta['custom_annotation_sources'].values(), [])))} source file(s)"
               + (f"; unannotated: {meta['ambiguous_unannotated']}"
                  if meta["ambiguous_unannotated"] else "")
               + f" | cluster names split across two FAFB types: "

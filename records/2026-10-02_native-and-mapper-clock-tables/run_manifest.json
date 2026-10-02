@@ -41,7 +41,7 @@
       "union_of_native_and_mapped": 213,
       "adopted_pairs": 39,
       "pairs": 44,
-      "custom_annotation_source": null,
+      "custom_annotation_sources": {},
       "ambiguous_neurons": [
         "720575941413909140",
         "720575941415325585",
@@ -119,8 +119,8 @@
             "s-CPDN3B;s-CPDN3C;s-CPDN3D": 1
           }
         },
-        "ambiguous_with_custom_annotation": 7,
-        "custom_annotations_written": 7
+        "ambiguous_with_custom_annotation": 8,
+        "custom_annotations_written": 8
       },
       "native_only": 0,
       "mapped_only": 167,
@@ -128,7 +128,32 @@
       "union_of_native_and_mapped": 219,
       "adopted_pairs": 42,
       "pairs": 43,
-      "custom_annotation_source": "user_data/mcns_double_claimed_assignments.csv",
+      "custom_annotation_sources": {
+        "12254": [
+          "mcns_double_claimed_assignments.csv"
+        ],
+        "13531": [
+          "mcns_double_claimed_assignments.csv"
+        ],
+        "11901": [
+          "mcns_double_claimed_assignments.csv"
+        ],
+        "14633": [
+          "mcns_double_claimed_assignments.csv"
+        ],
+        "42274": [
+          "mcns_double_claimed_assignments.csv"
+        ],
+        "94735": [
+          "mcns_double_claimed_assignments.csv"
+        ],
+        "124307": [
+          "mcns_double_claimed_assignments.csv"
+        ],
+        "105297": [
+          "mcns_mapped_type_annotations.csv"
+        ]
+      },
       "ambiguous_neurons": [
         "100133",
         "105297",
@@ -143,7 +168,6 @@
       ],
       "ambiguous_unannotated": [
         "100133",
-        "105297",
         "84060"
       ]
     }

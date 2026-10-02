@@ -134,8 +134,35 @@ male-CNS is where the ambiguity is genuine, and it is exactly the two names rais
 splits **correctly** — the name conflates two groups, which is why `14` separates them — while
 `SMP227` splits **six neurons that share one male-CNS name across three FAFB types**, of which the
 curation resolves 3 to `s-CPDN3D` and the mapper's own pick stands for the other 3
-(`100133`, `84060` → `s-CPDN3B`; `105297` → `s-CPDN3C`, pooled not claimed). That is the case worth
-a `custom_annotation` column and, if the article leans on SMP227, a look at the evidence.
+(`100133`, `84060` → `s-CPDN3B`; `105297` reached by all three and claimed by none). That is the case
+worth a `custom_annotation` column.
+
+### 105297 annotated on the homolog evidence — and a bug it exposed
+
+Inspecting `105297` (`SMP227_R`) found that its `fafb_mapped_type` read `s-CPDN3C` alone when all
+three pools mention it: `fafb = {**by_type, **pooled_map, **evidence_map}` **overwrites** per key
+rather than merging, so a neuron in both an adopted pair's pool and a non-adopted one's printed only
+the non-adopted types. Fixed by merging; exactly 1 of 219 male-CNS rows changed, and
+`cluster_names_split_across_fafb_types` now reports SMP227 as `{s-CPDN3D 3, s-CPDN3B 2, all-three 1}`
+instead of hiding the third case.
+
+The user then assigned it to **`s-CPDN3B`**, recorded in
+`user_data/mcns_mapped_type_annotations.csv` with the evidence from
+`data/raw/homologs/homologs_MCNS_to_FAFB_100133_105297_124307_94735_84060_42274_20260926_184810`
+(tracked, 32 files): best `rank_union` per FAFB type `s-CPDN3B` **−0.1839** (FAFB `SMP.2022`, jaccard
+0.25, cosine 0.5692, n=6) > `s-CPDN3D` −0.3406 (n=12) > `s-CPDN3C` −0.3868 (n=15), and `s-CPDN3B`
+first of the clock types in the pooled type-level jaccard (0.158730 vs 0.116279 / 0.116162).
+
+Two things the annotation deliberately does **not** do. It does not enter the claim set — `03`'s
+basis is untouched, so B stays **204** and `105297` remains `mapper_status = pooled`; adopting it
+would be a separate decision with a cascade through `03 → 13 → 15 → 16` and deck page 4. And it does
+not hide its counter-evidence: male-CNS's own `group` field for `105297` is `42274`, which the
+curation put on `s-CPDN3D` — where `42274`'s own best homolog is `s-CPDN3B` (−0.0222) narrowly ahead
+of `s-CPDN3D` (−0.0712).
+
+`custom_annotations_written` is now **8** of the 10 ambiguous male-CNS neurons. The two left are
+`100133` and `84060`, both **claimed** by `s-CPDN3B` and both corroborated by their best homolog
+(−0.115 and −0.197), so the mapper resolved them and no annotation is owed.
 
 **This corrects what I wrote about the same table an hour earlier** — "no cell is multi-valued,
 because `03`'s curated override already resolved the male-CNS double claims". The first half was

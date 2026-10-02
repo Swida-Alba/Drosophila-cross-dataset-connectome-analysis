@@ -175,8 +175,14 @@ than one FAFB type gives **0 split names for BANC** (all 21 CB1791 → `s-CPDN3A
 `s-CPDN3D` — each cluster adopted once, none cut in half) against **2 for male-CNS** —
 `5thsLNv_LNd6`, which splits correctly because the name conflates two groups, and `SMP227`, whose
 six same-named neurons go three ways (`s-CPDN3D` 3 / `s-CPDN3B` 2 / `s-CPDN3C` 1). BANC's 23 need no
-annotation; `SMP227` is the real ambiguity, and 3 of its 6 rest on the mapper's own pick rather than
-a recorded decision.
+annotation; `SMP227` is the real ambiguity.
+`custom_annotation` now carries a human assignment for what the mapper leaves unresolved — read from
+**two** curated files that mean different things: `mcns_double_claimed_assignments.csv` is an input
+to `03` and moved the claim set, while `mcns_mapped_type_annotations.csv` is read only here and does
+**not** (so `SMP227_R` `105297` is annotated `s-CPDN3B` on its find-homologs ranking, best
+`rank_union` −0.1839 vs `s-CPDN3D` −0.3406 and `s-CPDN3C` −0.3868, while still `mapper_status =
+pooled` and B still 204). 8 of male-CNS's 10 ambiguous neurons are now annotated; the two that are
+not are claimed by `s-CPDN3B` and corroborated by their own best homolog.
 
 `mapper_status` tiers are **disjoint and sum to §9's pool union** (207 / 219), and the script
 refuses to write unless three published numbers reproduce: `03`'s claim sets neuron-for-neuron,
