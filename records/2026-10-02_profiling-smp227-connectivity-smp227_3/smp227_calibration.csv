@@ -1,0 +1,7 @@
+view,claimed_type,n_reads,correct,resolution,p_CPDN3B,p_CPDN3C,p_CPDN3D
+group,s-CPDN3B,75,73,0.9733,0.9608,0.0327,0.0065
+group,s-CPDN3C,75,75,1.0,0.0065,0.9869,0.0065
+group,s-CPDN3D,75,43,0.5733,0.0065,0.4248,0.5686
+pair_mean,s-CPDN3B,75,75,1.0,0.9869,0.0065,0.0065
+pair_mean,s-CPDN3C,75,75,1.0,0.0065,0.9869,0.0065
+pair_mean,s-CPDN3D,75,45,0.6,0.0065,0.3987,0.5948

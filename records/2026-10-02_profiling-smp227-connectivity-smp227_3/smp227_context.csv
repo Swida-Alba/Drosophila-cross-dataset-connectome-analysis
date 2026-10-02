@@ -1,0 +1,16 @@
+metric,direction,n_probes,smp227_internal,s-CPDN3B_internal,s-CPDN3C_internal,s-CPDN3D_internal
+cosine,downstream,6,0.7282,0.3647,0.2881,0.2861
+cosine,overall,6,0.6575,0.3225,0.4174,0.2873
+cosine,upstream,6,0.3331,0.2464,0.4648,0.3033
+jaccard,downstream,6,0.3628,0.2139,0.1659,0.1663
+jaccard,overall,6,0.3374,0.1903,0.2568,0.1752
+jaccard,upstream,6,0.2349,0.1365,0.2683,0.1466
+rank_corr,downstream,6,0.4428,-0.0922,-0.3082,-0.3134
+rank_corr,overall,6,0.133,-0.2665,-0.1489,-0.3003
+rank_corr_union,downstream,6,0.153,-0.3209,-0.4407,-0.4166
+rank_corr_union,overall,6,0.0073,-0.3851,-0.2365,-0.4059
+rank_corr_union,upstream,6,-0.3494,-0.4871,-0.1882,-0.4568
+rank_corr,upstream,6,-0.1768,-0.4409,0.0103,-0.2872
+weighted_jaccard,downstream,6,0.3659,0.1729,0.13,0.1395
+weighted_jaccard,overall,6,0.3134,0.1541,0.1946,0.1431
+weighted_jaccard,upstream,6,0.1697,0.1191,0.2045,0.1348
