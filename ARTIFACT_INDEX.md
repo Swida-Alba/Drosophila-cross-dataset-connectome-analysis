@@ -155,6 +155,20 @@ column as **`pair_derivation`**, and adoption lives only in `claimed_neurons` /
 `claimed_body_ids`. Measured: 139 of BANC's 198 claimed neurons sit on rows labelled
 `valid_split_evidence`, and 152 of male-CNS's 204 on rows labelled `evidence_only`.
 
+### 2.8 Native + mapper status per neuron (`16`)
+
+| Pattern | Script → sources | Answers |
+| --- | --- | --- |
+| `data/clock_native_and_mapper/BANC_native_and_mapper.csv` (213 rows) | `analysis/16_native_and_mapper_tables.py` → `14`'s native table + `15`'s pair table | one row per BANC neuron with `is_native`, `mapper_status` and `fafb_mapped_type`: **claimed 198 · pooled 2 · evidence_reached 7 · not_mapped 6**. All 213 are native and **no neuron is mapped in that BANC does not itself call clock** — the six `not_mapped` are all `SMP217` (`Sub Class 'DN3'`, `Class` empty), the set the direct FAFB→BANC route never reaches |
+| `data/clock_native_and_mapper/MCNS_native_and_mapper.csv` (219 rows) | same script, male-CNS side | **claimed 204 · pooled 15 · evidence_reached 0**, of which **167 are mapped-only** — male-CNS calls no clock neuron for them. The mirror image of BANC: all 52 native are claimed (`M ⊆ B`), and 152 of the 204 claims sit beyond the conventional nuclei |
+
+`mapper_status` tiers are **disjoint and sum to §9's pool union** (207 / 219), and the script
+refuses to write unless three published numbers reproduce: `03`'s claim sets neuron-for-neuron,
+`10`'s nine A−B neurons (= pooled + evidence_reached, with its 7-disclosure / 2-adopted-pool
+causes), and `08`'s `(A ∪ C) − B = 15` (= every BANC native row that is not claimed, matched
+neuron for neuron). It is deliberately **not** keyed on the export's `mapping_status`, which is a
+derivation label — see §6.
+
 ## 3. Which basis a count on these files carries
 
 Every number below is the *same query* on the *same* `circadian_clock` population, differing
@@ -201,6 +215,7 @@ the queue ran against DROCAT's live worktree.
 | `2026-10-02_native-clock-annotation-tables/` | the three neuron tables in `data/native_clock/` (§2.6): FAFB 242, male-CNS 52 with the composite names separated, BANC 213 as the union of its four annotations — measured to equal A ∪ C exactly. Cross-checked cell-for-cell against `08`'s and `13`'s own exports: 0 differing |
 | `2026-10-02_mapped-clock-type-tables/` | the two pair-level mapping tables in `data/mapped_clock/` (§2.7): 44 pairs → BANC with **198 claimed** (207 pool), 43 pairs → male-CNS with **204 claimed** (219 pool), each equal to `03`'s claim manifest, and the finding that `mapping_status` is a derivation label rather than an adoption verdict |
 | `2026-09-28_tmvev-ingest-tmvev-clock-matrix-20260928/` | the 8 ingested TM VEV cells, one `git_rev`, with the cross-day correction |
+| `2026-10-02_native-and-mapper-clock-tables/` | the two per-neuron tables in `data/clock_native_and_mapper/` (§2.8): BANC 213 = claimed 198 · pooled 2 · evidence_reached 7 · not_mapped 6; male-CNS 219 = claimed 204 · pooled 15, 167 of them mapped-only. Tier boundaries verified against `03`, `10` and `08` neuron-for-neuron |
 | `2026-09-28_tmvev-scenes-relocated-20260928/` | `relocation_manifest.json` — 168 scene folders, 4.65 GiB, 0 dead links |
 | `2026-09-28_type_mapper-flow_network-20260928_113705/` | shape A's bridge view + its tracked inputs |
 | `2026-09-28_type_mapper-mapping_graph-20260928_113626/` | shape B's composed graph + its layout |

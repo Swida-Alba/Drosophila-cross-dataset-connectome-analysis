@@ -1,0 +1,204 @@
+#!/usr/bin/env python
+"""16: native clock annotation + mapper status, one row per neuron, per target volume.
+
+Question
+    For each volume, which neurons are clock neurons **by its own annotation**, which does the
+    FAFB mapping **reach**, and how far does it reach? One row per neuron, carrying the native
+    columns plus `is_native`, `mapper_status` and `fafb_mapped_type`.
+
+`mapper_status` -- three tiers, defined on DROCAT's own decision and verified against published
+numbers rather than assumed:
+
+  claimed            the neuron is in an **adopted flow's** pool -- `03`'s claim set, the only
+                     basis AGENTS.md §9 allows behind "the mapping maps something". 198 / 204.
+  pooled             not claimed, but it sits in the pool of a pair the decision DID adopt
+                     (that pair claims other neurons). BANC 2, male-CNS 15.
+  evidence_reached   not claimed, and reached only through pairs the decision never adopted --
+                     disclosure flows. BANC 7, male-CNS 0.
+
+  The three are disjoint and their union is exactly the export's pool union: 207 BANC / 219
+  male-CNS, which is §9's published pool basis. BANC's 2 + 7 are checked against
+  `data/raw/type_mapping/banc_only_clock_neurons.csv` -- the nine A-B neurons `10` published --
+  and against its stated causes (7 on unadopted flows: LMTe01 4, LTe71 1, CB3767 2; 2 inside an
+  adopted flow whose pool excludes their bodyId: CB3508, l-LNv). A tier boundary that does not
+  reproduce that decomposition is a bug, and this script says so and stops.
+
+  Note what the tiers are NOT keyed on: the export's `mapping_status` is a derivation label, not
+  the adoption verdict (`flow_is_claimed` asks only whether the target is in
+  `mapping_target_types`), and 139 of BANC's 198 claimed neurons sit on rows it labels
+  `valid_split_evidence`. Adoption here comes from `15`'s `claimed_body_ids`.
+
+Inputs
+    `data/native_clock/{banc_clock_annotated.csv, mcns_native_clock.csv}` (`14`),
+    `data/mapped_clock/fafb_clock_to_{banc_v888,mcns_v1_0}.csv` (`15`),
+    `data/raw/type_mapping/banc_only_clock_neurons.csv` (`10`, the verification target).
+
+Outputs
+    `data/clock_native_and_mapper/{BANC,MCNS}_native_and_mapper.csv`
+    `records/<date>_native-and-mapper-clock-tables/{record.md, run_manifest.json, provenance.json}`
+
+Versions
+    targets `banc_v888` and `male-cns:v1.0`; source `flywire_FAFB_v783`; mode `exact`.
+"""
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import drocat_backend as be  # noqa: E402
+
+VOLUMES = {
+    "BANC": {
+        "native": "data/native_clock/banc_clock_annotated.csv",
+        "mapped": "data/mapped_clock/fafb_clock_to_banc_v888.csv",
+        "target_dataset": "banc_v888",
+        "expect": {"claimed": 198, "pooled": 2, "evidence_reached": 7, "pool_union": 207},
+        "cross_check": "data/raw/type_mapping/banc_only_clock_neurons.csv",
+        "page3_check": True,
+    },
+    "MCNS": {
+        "native": "data/native_clock/mcns_native_clock.csv",
+        "mapped": "data/mapped_clock/fafb_clock_to_mcns_v1_0.csv",
+        "target_dataset": "male-cns:v1.0",
+        "expect": {"claimed": 204, "pooled": 15, "evidence_reached": 0, "pool_union": 219},
+        "cross_check": None,
+        "page3_check": False,
+    },
+}
+
+
+def split(cell):
+    return [s for s in str(cell).split(";") if s]
+
+
+def tiers(cfg, mapped):
+    """claimed / pooled / evidence_reached, plus the FAFB type names behind each."""
+    claimed, by_type = set(), {}
+    adopted_pairs = set()
+    for _, r in mapped.iterrows():
+        ids = split(r.claimed_body_ids)
+        if ids:
+            adopted_pairs.add((r.source_type, r.target_type))
+        for i in ids:
+            claimed.add(i)
+            by_type.setdefault(i, []).append(r.source_type)
+    pooled_map, evidence_map = {}, {}
+    for _, r in mapped.iterrows():
+        pair = (r.source_type, r.target_type)
+        for i in split(r.pool_target_body_ids):
+            if i in claimed:
+                continue
+            bucket = pooled_map if pair in adopted_pairs else evidence_map
+            bucket.setdefault(i, []).append(r.source_type)
+    status = {i: "claimed" for i in claimed}
+    for i in pooled_map:
+        status.setdefault(i, "pooled")
+    for i in evidence_map:
+        status.setdefault(i, "evidence_reached")
+    fafb = {**by_type, **pooled_map, **evidence_map}
+    return status, fafb, {"adopted_pairs": len(adopted_pairs), "pairs": len(mapped)}
+
+
+def build(vol, cfg):
+    native = pd.read_csv(be.PROJECT / cfg["native"], dtype=str, keep_default_na=False)
+    mapped = pd.read_csv(be.PROJECT / cfg["mapped"], dtype=str, keep_default_na=False)
+    native_cols = list(native.columns)
+    if native_cols[0] != "bodyId":
+        raise SystemExit(f"[16] {cfg['native']}: first column is {native_cols[0]!r}, not bodyId")
+    status, fafb, meta = tiers(cfg, mapped)
+    native_ids = set(native.bodyId)
+    universe = sorted(native_ids | set(status))
+    by_id = native.set_index("bodyId").to_dict("index")
+    rows = []
+    for b in universe:
+        n = by_id.get(b, {})
+        row = {"bodyId": b}
+        for c in native_cols[1:]:
+            row[c] = n.get(c, "") if b in native_ids else ""
+        row["is_native"] = str(b in native_ids).lower()
+        row["mapper_status"] = status.get(b, "not_mapped")
+        row["fafb_mapped_type"] = ";".join(sorted(set(fafb.get(b, []))))
+        rows.append(row)
+    out = pd.DataFrame(rows)
+    counts = out.mapper_status.value_counts().to_dict()
+    problems = []
+    for tier, want in cfg["expect"].items():
+        got = counts.get(tier, 0) if tier != "pool_union" else int(out.mapper_status.ne(
+            "not_mapped").sum())
+        if got != want:
+            problems.append(f"{tier}: got {got}, published basis says {want}")
+    if cfg["cross_check"]:
+        nine = set(out.loc[out.mapper_status.isin(["pooled", "evidence_reached"]), "bodyId"])
+        pub = set(pd.read_csv(be.PROJECT / cfg["cross_check"], dtype=str,
+                              keep_default_na=False).bodyId.unique())
+        if nine != pub:
+            problems.append(f"the 2+7 non-claimed neurons != 10's published A-B nine "
+                            f"{sorted(nine ^ pub)[:4]}")
+    # The strongest check available: `08` published (A u C) - B = 15 for this volume, the native
+    # clock neurons the mapping does not claim. Here that same population is every native row the
+    # mapper did not claim, so the two must agree neuron for neuron -- not just in count.
+    page3 = sorted(be.RECORDS.glob("*_type_mapper-banc-clock-sets-*/"
+                                  "banc_clock_set_membership.csv")) if cfg["page3_check"] else []
+    if page3:
+        mm = pd.read_csv(page3[-1], dtype=str, keep_default_na=False)
+        t = lambda c: mm[c].str.upper() == "TRUE"
+        ac_not_b = set(mm.loc[(t("in_A_native_circadian") | t("in_C_banc_subclass_DN3"))
+                              & ~t("in_B_mapped_from_FAFB_clock"), "bodyId"])
+        here = set(out.loc[out.is_native.eq("true") & out.mapper_status.ne("claimed"), "bodyId"])
+        if ac_not_b != here:
+            problems.append(f"native-but-not-claimed is {len(here)} neurons here vs `08`'s "
+                            f"{len(ac_not_b)} for (A u C) - B; differs on "
+                            f"{sorted(ac_not_b ^ here)[:4]}")
+        else:
+            counts["page3_ac_not_b_agreement"] = len(here)
+    if problems:
+        raise SystemExit(f"[16] {vol}: mapper tiers do not reproduce the published bases -- "
+                         + "; ".join(problems))
+    return out, native_cols, counts, meta
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--stamp", default=time.strftime("%Y%m%d_%H%M%S"))
+    args = ap.parse_args()
+
+    out_dir = be.PROJECT / "data" / "clock_native_and_mapper"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    census = {}
+    for vol, cfg in VOLUMES.items():
+        df, native_cols, counts, meta = build(vol, cfg)
+        path = out_dir / f"{vol}_native_and_mapper.csv"
+        df.to_csv(path, index=False)
+        both = int((df.is_native.eq("true") & df.mapper_status.ne("not_mapped")).sum())
+        census[vol] = {"file": path.name, "rows": len(df), "target_dataset": cfg["target_dataset"],
+                       "native_columns": native_cols, "mapper_status": counts,
+                       "native_only": int((df.is_native.eq("true")
+                                           & df.mapper_status.eq("not_mapped")).sum()),
+                       "mapped_only": int((df.is_native.eq("false")).sum()),
+                       "both": both, "union_of_native_and_mapped": len(df), **meta}
+        print(f"[16] {vol}: {len(df)} rows = native {int(df.is_native.eq('true').sum())} "
+              f"+ mapped-only {census[vol]['mapped_only']}; both {both}")
+        print(f"     mapper_status {json.dumps(counts)} | tiers verified against the "
+              f"published bases")
+
+    record = be.new_record("native-and-mapper-clock-tables")
+    man = {"stamp": args.stamp, "source_dataset": "flywire_FAFB_v783", "mode": "exact",
+           "tier_definitions": {"claimed": "in 03's claim set (adopted flows)",
+                                "pooled": "in an adopted pair's pool, not claimed",
+                                "evidence_reached": "only in pools of pairs never adopted",
+                                "not_mapped": "native annotation only; no mapper pool reached it"},
+           "verified_against": {v: c["cross_check"] for v, c in VOLUMES.items() if c["cross_check"]},
+           "census": census}
+    (record / "run_manifest.json").write_text(json.dumps(man, indent=2) + "\n", encoding="utf-8")
+    be.write_provenance(record)
+    print(f"[16] record -> {record.name}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -58,8 +58,8 @@ inside one analysis; a bare "BANC" in prose is how that starts.
 
 ## Status
 
-DROCAT `743746d` at write time. These are reads of committed exports plus one manifest, so the
-dirty flag does not put the numbers in doubt the way it does a render — but the mapper decision
+DROCAT `6ddc867` at write time. These are reads of committed exports plus one manifest, so the
+dirty flag does not put the numbers in doubt the way it does a render. Re-running the script at a later head produced byte-identical files, which is the point: these tables read committed artefacts, so a moving DROCAT head cannot change them. — but the mapper decision
 these tables carry is `01`'s 09-28 run, whose own grade is in §8.
 
 ## Next

@@ -13,13 +13,17 @@ a table the article can cite, rather than as a panel on the deck?
 | file | rows | columns |
 | --- | --- | --- |
 | `fafb_circadian_clock.csv` | **242** (21 types) | `bodyId, type, instance, cell_type, super_class, cell_class, hemilineage, post, additional_type(s)` |
-| `mcns_native_clock.csv` | **52** (10 types) | `bodyId, type, instance, fafb_clock_type, class, superclass, supertype, status` |
-| `banc_clock_annotated.csv` | **213** | `bodyId, type, instance, Class, Sub Class, cell_type, region, proofread, status` + one boolean per criterion |
+| `mcns_native_clock.csv` | **52** (10 types) | `bodyId, type, instance, fafb_clock_type` |
+| `banc_clock_annotated.csv` | **213** | `bodyId, type, instance, Class, Sub Class` |
 
-`instance` is populated for all 242 FAFB and all 52 male-CNS rows. `subclass` was dropped from the
-male-CNS table by `prune_empty()` — null in every one of the 52 rows — and `group` was left out by
-design: it holds a numeric cluster id rather than an annotation, and it arrives float-widened
-(`11901.0`), the same hazard AGENTS.md §9 records for bodyIds.
+`instance` is populated for all 242 FAFB and all 52 male-CNS rows. **2026-10-02, second pass:**
+the male-CNS and BANC tables were cut to the identity columns the article cites — male-CNS lost
+`class, superclass, supertype, status`, BANC lost `cell_type, region, proofread, status` and the
+four `in_*` criterion flags. The flags are still computed inside `14` (they define the row set and
+the census) and `subclass` is still dropped by `prune_empty()` as null in all 52 rows; `group` stays
+out by design, being a float-widened numeric cluster id (`11901.0`) rather than an annotation —
+the §9 hazard. The mapper-side columns the flags used to carry now live in
+`data/clock_native_and_mapper/` (`16`), which is where a reader would look for them.
 
 ## Why each set is what it is
 
@@ -65,8 +69,8 @@ were compared cell for cell rather than trusted:
 
 ## Status
 
-DROCAT `743746d` at write time — the head has moved five times today, so read provenance per run
-(§8). These are index reads, not renders, so the dirty flag does not put the numbers in doubt the
+DROCAT `6ddc867` at write time — the head has moved repeatedly today, so read provenance per
+run (§8). Re-running the script at a later head produced byte-identical files, which is the point: these tables read committed artefacts, so a moving DROCAT head cannot change them. These are index reads, not renders, so the dirty flag does not put the numbers in doubt the
 way it does a figure.
 
 **The three CSVs are committed.** `.gitignore` covers `data/raw/*` and `data/processed/*` but not

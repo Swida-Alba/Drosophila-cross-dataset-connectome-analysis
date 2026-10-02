@@ -15,9 +15,7 @@
       "columns": 9
     },
     "male-CNS native clock": {
-      "pruned_empty_columns": [
-        "subclass"
-      ],
+      "pruned_empty_columns": [],
       "n": 52,
       "types": 10,
       "by_name": {
@@ -52,7 +50,7 @@
         }
       ],
       "file": "mcns_native_clock.csv",
-      "columns": 8
+      "columns": 4
     },
     "BANC clock annotations": {
       "pruned_empty_columns": [],
@@ -80,7 +78,7 @@
         "DN1a": 4
       },
       "file": "banc_clock_annotated.csv",
-      "columns": 13
+      "columns": 5
     }
   },
   "datasets": [

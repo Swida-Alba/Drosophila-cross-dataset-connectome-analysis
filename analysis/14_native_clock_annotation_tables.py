@@ -105,8 +105,7 @@ def mcns_table():
     sel["fafb_clock_type"] = sel.bodyId.map(fafb_by_bodyid).fillna("")
     # `group` is left out deliberately: it holds a numeric cluster id, not an annotation, and it
     # arrives float-widened ("11901.0") -- the same trap AGENTS.md §9 records for bodyIds.
-    cols = ["bodyId", "type", "instance", "fafb_clock_type", "class", "subclass", "superclass",
-            "supertype", "status"]
+    cols = ["bodyId", "type", "instance", "fafb_clock_type"]
     missing = [c for c in cols if c not in sel.columns]
     if missing:
         raise SystemExit(f"[14] male-CNS index lacks columns {missing}")
@@ -130,9 +129,8 @@ def banc_table():
     ids = set().union(*crit.values())
     sel = d[d.bodyId.isin(ids)].copy()
     for k, v in crit.items():
-        sel[k] = sel.bodyId.isin(v)
-    cols = ["bodyId", "type", "instance", "Class", "Sub Class", "cell_type", "region",
-            "proofread", "status"] + list(crit)
+        sel[k] = sel.bodyId.isin(v)   # used for the census below, then dropped from the output
+    cols = ["bodyId", "type", "instance", "Class", "Sub Class"]
     sel = sel[cols].sort_values(["Sub Class", "type", "instance", "bodyId"],
                                 key=lambda s: s.astype(str))
     sel, pruned = prune_empty(sel)

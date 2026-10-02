@@ -1,0 +1,62 @@
+{
+  "stamp": "natmap1",
+  "source_dataset": "flywire_FAFB_v783",
+  "mode": "exact",
+  "tier_definitions": {
+    "claimed": "in 03's claim set (adopted flows)",
+    "pooled": "in an adopted pair's pool, not claimed",
+    "evidence_reached": "only in pools of pairs never adopted",
+    "not_mapped": "native annotation only; no mapper pool reached it"
+  },
+  "verified_against": {
+    "BANC": "data/raw/type_mapping/banc_only_clock_neurons.csv"
+  },
+  "census": {
+    "BANC": {
+      "file": "BANC_native_and_mapper.csv",
+      "rows": 213,
+      "target_dataset": "banc_v888",
+      "native_columns": [
+        "bodyId",
+        "type",
+        "instance",
+        "Class",
+        "Sub Class"
+      ],
+      "mapper_status": {
+        "claimed": 198,
+        "evidence_reached": 7,
+        "not_mapped": 6,
+        "pooled": 2,
+        "page3_ac_not_b_agreement": 15
+      },
+      "native_only": 6,
+      "mapped_only": 0,
+      "both": 207,
+      "union_of_native_and_mapped": 213,
+      "adopted_pairs": 39,
+      "pairs": 44
+    },
+    "MCNS": {
+      "file": "MCNS_native_and_mapper.csv",
+      "rows": 219,
+      "target_dataset": "male-cns:v1.0",
+      "native_columns": [
+        "bodyId",
+        "type",
+        "instance",
+        "fafb_clock_type"
+      ],
+      "mapper_status": {
+        "claimed": 204,
+        "pooled": 15
+      },
+      "native_only": 0,
+      "mapped_only": 167,
+      "both": 52,
+      "union_of_native_and_mapped": 219,
+      "adopted_pairs": 42,
+      "pairs": 43
+    }
+  }
+}
