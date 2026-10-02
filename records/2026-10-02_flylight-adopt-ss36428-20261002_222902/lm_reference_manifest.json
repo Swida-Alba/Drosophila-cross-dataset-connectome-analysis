@@ -1,0 +1,572 @@
+{
+  "stamp": "lmref1",
+  "label": "5thsLNv_LNd_morphology_variants_LM_reference",
+  "labelled_by": "user",
+  "line": "SS36428",
+  "run_stamp": "20261002_222902",
+  "producer": "DROCAT FlyLight Image Download tab",
+  "moved_from": "/Users/apple/Local/connection_data/DROCAT_data/flylight-downloads_SS36428_20261002_222902",
+  "location": "data/raw/lm_reference/5thsLNv_LNd_morphology_variants_LM_reference_SS36428_20261002_222902",
+  "link_back": "/Users/apple/Local/connection_data/DROCAT_data/flylight-downloads_SS36428_20261002_222902",
+  "files": 98,
+  "bytes": 254887832,
+  "kinds": {
+    "JRC2018_Unisex_20x_HR-CDM": 32,
+    "multichannel_mip": 32,
+    "other": 2,
+    "signals_mip": 32
+  },
+  "slides": [
+    {
+      "collection": "20180420_46_A5",
+      "mag": "20",
+      "region": "brain",
+      "files": 4
+    },
+    {
+      "collection": "20180720_31_F1",
+      "mag": "20",
+      "region": "brain",
+      "files": 4
+    },
+    {
+      "collection": "20180720_31_F2",
+      "mag": "20",
+      "region": "brain",
+      "files": 4
+    },
+    {
+      "collection": "20180720_31_F2",
+      "mag": "63",
+      "region": "brain",
+      "files": 5
+    },
+    {
+      "collection": "20180720_31_F2",
+      "mag": "63",
+      "region": "left_dorsal",
+      "files": 2
+    },
+    {
+      "collection": "20180720_31_F2",
+      "mag": "63",
+      "region": "left_optic_lobe",
+      "files": 2
+    },
+    {
+      "collection": "20180720_31_F2",
+      "mag": "63",
+      "region": "right_dorsal",
+      "files": 2
+    },
+    {
+      "collection": "20180720_31_F2",
+      "mag": "63",
+      "region": "right_optic_lobe",
+      "files": 2
+    },
+    {
+      "collection": "20180720_31_F2",
+      "mag": "63",
+      "region": "ventral",
+      "files": 2
+    },
+    {
+      "collection": "20180720_31_F3",
+      "mag": "20",
+      "region": "brain",
+      "files": 4
+    },
+    {
+      "collection": "20180720_31_F3",
+      "mag": "63",
+      "region": "brain",
+      "files": 5
+    },
+    {
+      "collection": "20180720_31_F3",
+      "mag": "63",
+      "region": "left_dorsal",
+      "files": 2
+    },
+    {
+      "collection": "20180720_31_F3",
+      "mag": "63",
+      "region": "left_optic_lobe",
+      "files": 2
+    },
+    {
+      "collection": "20180720_31_F3",
+      "mag": "63",
+      "region": "right_dorsal",
+      "files": 2
+    },
+    {
+      "collection": "20180720_31_F3",
+      "mag": "63",
+      "region": "right_optic_lobe",
+      "files": 2
+    },
+    {
+      "collection": "20180720_31_F3",
+      "mag": "63",
+      "region": "ventral",
+      "files": 2
+    },
+    {
+      "collection": "20180720_31_F4",
+      "mag": "20",
+      "region": "brain",
+      "files": 4
+    },
+    {
+      "collection": "20180720_31_F5",
+      "mag": "20",
+      "region": "brain",
+      "files": 4
+    },
+    {
+      "collection": "20180720_31_F6",
+      "mag": "20",
+      "region": "brain",
+      "files": 4
+    },
+    {
+      "collection": "20180824_21_B1",
+      "mag": "20",
+      "region": "brain",
+      "files": 9
+    },
+    {
+      "collection": "20180824_21_C1",
+      "mag": "20",
+      "region": "brain",
+      "files": 9
+    },
+    {
+      "collection": "20180824_21_C1",
+      "mag": "63",
+      "region": "brain",
+      "files": 5
+    },
+    {
+      "collection": "20180824_21_C1",
+      "mag": "63",
+      "region": "dorsal_medial",
+      "files": 6
+    },
+    {
+      "collection": "20180824_21_C1",
+      "mag": "63",
+      "region": "left_dorsal",
+      "files": 6
+    },
+    {
+      "collection": "20180824_21_C5",
+      "mag": "20",
+      "region": "brain",
+      "files": 3
+    }
+  ],
+  "per_file_sha256": {
+    "SS36428/SS36428-20180420_46_A5-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_1.png": {
+      "bytes": 878704,
+      "sha256": "e50cb5c65268239ebb2658564b5cfe40b10273a3439b05745ab94fefad09b42e"
+    },
+    "SS36428/SS36428-20180420_46_A5-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_2.png": {
+      "bytes": 1110323,
+      "sha256": "c5d2eb1bc65cff7a7547adfeed2faa547f8d24a57be28abc75e0f3629aecde0a"
+    },
+    "SS36428/SS36428-20180420_46_A5-f-20x-brain-Split_GAL4-multichannel_mip.png": {
+      "bytes": 1645949,
+      "sha256": "5f3e85d6cf915cef299aa80b7bd73268c2754fb33e55e7a56819552e47536f76"
+    },
+    "SS36428/SS36428-20180420_46_A5-f-20x-brain-Split_GAL4-signals_mip.png": {
+      "bytes": 556840,
+      "sha256": "e1b2bedeb58872af8453c5445709d062565f7b7bcde2ca19d445f574f208c044"
+    },
+    "SS36428/SS36428-20180720_31_F1-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_1.png": {
+      "bytes": 1018458,
+      "sha256": "5a2a635b3ca091b8cd873d98d17360fb18d9d9f5d3b684fe69e298d33979ed20"
+    },
+    "SS36428/SS36428-20180720_31_F1-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_2.png": {
+      "bytes": 1586085,
+      "sha256": "e10cdfe0e75070216d059b9032bcb4236088ce2cf6a88986c0ba79c1cc23237a"
+    },
+    "SS36428/SS36428-20180720_31_F1-f-20x-brain-Split_GAL4-multichannel_mip.png": {
+      "bytes": 1339579,
+      "sha256": "9a690183137e5c9197533cccec49dfb2103b0e1d30d98823c3c1b4c4d04decd7"
+    },
+    "SS36428/SS36428-20180720_31_F1-f-20x-brain-Split_GAL4-signals_mip.png": {
+      "bytes": 490994,
+      "sha256": "c5709bff251922fcf0cc89e5f058d4431ae59b227f4b26f514f37e623b195e92"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_1.png": {
+      "bytes": 1056788,
+      "sha256": "6492bfe58ce9442b2f5a755111f73aff5866380c013e03728bab75b3e4b3898c"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_2.png": {
+      "bytes": 1608839,
+      "sha256": "78ad76e819dc3af49b29d19374070a9cf5f1db4ead6e6cf5247ef46444e6f908"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-20x-brain-Split_GAL4-multichannel_mip.png": {
+      "bytes": 1396096,
+      "sha256": "4d919550ee7de3297e0236725400cb19e2c518735e092bdb12b3cbb70abaf808"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-20x-brain-Split_GAL4-signals_mip.png": {
+      "bytes": 504307,
+      "sha256": "b8d4df58f4faaf46606fe736c57d2b8c7e6edbc1f865c5a7673cbe4bef01e575"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-63x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_1.png": {
+      "bytes": 1010576,
+      "sha256": "864829e4ba818a83e6e6af44e4923580f6f1a7220214edf625e1352679d984b6"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-63x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_2.png": {
+      "bytes": 797410,
+      "sha256": "6e3902ca62ae1f782c7edb56b80d0dd5d1e74eaa4609dc3f1670165ed547e38d"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-63x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_3.png": {
+      "bytes": 1143121,
+      "sha256": "0077303d798c8cf6052cc8688c4002145a42fa7008ec80c3b488f341b92fa6af"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-63x-brain-Split_GAL4-multichannel_mip.png": {
+      "bytes": 4413334,
+      "sha256": "311f2544feec6f97557581b3509dacab957952a27119496b5689cbecb95d7a31"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-63x-brain-Split_GAL4-signals_mip.png": {
+      "bytes": 1683981,
+      "sha256": "fbadc663bc98973b4b450d0ad9c185eb8c4d06a751b9f8c925015aed00c23854"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-63x-left_dorsal-Split_GAL4-image1-multichannel_mip.png": {
+      "bytes": 881756,
+      "sha256": "978f671b83180602b3053ee5d9913a4b6c5c79938932f6424e97f44c0101384f"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-63x-left_dorsal-Split_GAL4-image1-signals_mip.png": {
+      "bytes": 248079,
+      "sha256": "771e1fc8757eb486c8b960199db2fd010e246e0cdb00a49f35f31ed4e8c55a26"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-63x-left_optic_lobe-Split_GAL4-image1-multichannel_mip.png": {
+      "bytes": 963751,
+      "sha256": "cb1d315a9de43077c7c0beb28c92e6e1b5a07e21f6c67ac24dcc41b1a2375c93"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-63x-left_optic_lobe-Split_GAL4-image1-signals_mip.png": {
+      "bytes": 290880,
+      "sha256": "6a46a307b9595aa111f1c498e80b0578ef1b9dc16bb540b847003678850aae94"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-63x-right_dorsal-Split_GAL4-image1-multichannel_mip.png": {
+      "bytes": 981201,
+      "sha256": "74acfbf7ac7b042ce5d66784e3c0adf3db1d7f3746cccedad38ae20d4446ec11"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-63x-right_dorsal-Split_GAL4-image1-signals_mip.png": {
+      "bytes": 272747,
+      "sha256": "9053220c67110f3a76efa1506d6bfaf7a2f892f013f57db52e12f3701e8c8fea"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-63x-right_optic_lobe-Split_GAL4-image1-multichannel_mip.png": {
+      "bytes": 1004288,
+      "sha256": "cc9c937392a16445114f36fdd6cff4e63dee8119af41acbcc2ca7418be199f2c"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-63x-right_optic_lobe-Split_GAL4-image1-signals_mip.png": {
+      "bytes": 323838,
+      "sha256": "c97f43f83b9a8fd49fc9391b276554877f1f8d45ddb4d5abe2bbb94e8ae8360c"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-63x-ventral-Split_GAL4-image1-multichannel_mip.png": {
+      "bytes": 1096031,
+      "sha256": "0bc9fb4063d4a3479ae45f8a79e5fd01cef5f439eae13b8a06e882a22a582982"
+    },
+    "SS36428/SS36428-20180720_31_F2-f-63x-ventral-Split_GAL4-image1-signals_mip.png": {
+      "bytes": 351062,
+      "sha256": "bf07ba77169145ecd92af5062bf4e7b00d942a6734a6065b5b6c3fbf9d462d48"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_1.png": {
+      "bytes": 1138252,
+      "sha256": "85122f24915b7fddd3558c891f412033c1774c5a9f0a653336622761b130c7ff"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_2.png": {
+      "bytes": 1600868,
+      "sha256": "46fca4776f0ddab4c42adbc13e210eefe6f8b770ac4a89b207d376d21e970ddb"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-20x-brain-Split_GAL4-multichannel_mip.png": {
+      "bytes": 1399905,
+      "sha256": "e86f3fa72fdda0324ec103724bee0122b4292ca199a4ba3f0cb96c169b9d8cfe"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-20x-brain-Split_GAL4-signals_mip.png": {
+      "bytes": 553140,
+      "sha256": "6950ca9a4f57e5f3c8221b8c7eafcdac5848dd418aeeb9b9767db62c6a96a409"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-63x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_1.png": {
+      "bytes": 1078126,
+      "sha256": "3ed025e6688b4f16633b10b334e41a49eb853d2db6f810b52f4872df37592dfc"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-63x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_2.png": {
+      "bytes": 871127,
+      "sha256": "7a7cf4ff36bb0e79ee4d6450b0803e6771062a75d160e286215cc1fa02f8195f"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-63x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_3.png": {
+      "bytes": 1130249,
+      "sha256": "dd64717ae8aa39ccfa6a4b104e6280b1b79d7479d24c3aa176fb47d3a10bb37d"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-63x-brain-Split_GAL4-multichannel_mip.png": {
+      "bytes": 4347508,
+      "sha256": "deb3ac94df7980028f7a5acfa0bc2e3d9d16b94942d72d874cbe8bc38a9def75"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-63x-brain-Split_GAL4-signals_mip.png": {
+      "bytes": 1663510,
+      "sha256": "60e2cfb68a08f5b5b808798a010a551f7761423f839fcaa1154dc9f0074bc3bd"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-63x-left_dorsal-Split_GAL4-image1-multichannel_mip.png": {
+      "bytes": 963928,
+      "sha256": "206c792a74ca9b459f25d47bf7876a2ecca72cd973627a7276c86e1a8c3b494f"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-63x-left_dorsal-Split_GAL4-image1-signals_mip.png": {
+      "bytes": 292561,
+      "sha256": "11cbca3d29cf73136a9a6a0ca268cc74494abf25a1c9c82a75abdfea2ab4b250"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-63x-left_optic_lobe-Split_GAL4-image1-multichannel_mip.png": {
+      "bytes": 1178856,
+      "sha256": "603f654561a70aac7f25d81fe48a59b1f1373d84eadfe2091e4597f4bbe0e71e"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-63x-left_optic_lobe-Split_GAL4-image1-signals_mip.png": {
+      "bytes": 429090,
+      "sha256": "16a79de85de3f47c4ee6ca7f3dd18d38c6fa9a1b64276a487eb38c195ae39288"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-63x-right_dorsal-Split_GAL4-image1-multichannel_mip.png": {
+      "bytes": 1042021,
+      "sha256": "8429f19e9e76b5ef9c3b4236d89e27f1da0c2f09a55cfa960598f248707a1e42"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-63x-right_dorsal-Split_GAL4-image1-signals_mip.png": {
+      "bytes": 293068,
+      "sha256": "8e891e11e7abe24af4aad770a219238d0b7f5c2144e2abec46ba80c76f187aa5"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-63x-right_optic_lobe-Split_GAL4-image1-multichannel_mip.png": {
+      "bytes": 1059248,
+      "sha256": "6b5df9f30696e3999839a3c91696102092eccaf61784161e5eef395db8f7275e"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-63x-right_optic_lobe-Split_GAL4-image1-signals_mip.png": {
+      "bytes": 340931,
+      "sha256": "b92f4ee12319bedeac092422d099b099e7364083cbf3f098f21bd2ad0cf7e598"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-63x-ventral-Split_GAL4-image1-multichannel_mip.png": {
+      "bytes": 1040025,
+      "sha256": "a8a0b41853714d5380160925ab9f5eacc931af317e7f507d84586d27de931317"
+    },
+    "SS36428/SS36428-20180720_31_F3-f-63x-ventral-Split_GAL4-image1-signals_mip.png": {
+      "bytes": 341272,
+      "sha256": "567a3ffdd61953a94f6f60aecc0678f410bd693963cfca99f023961c244a014e"
+    },
+    "SS36428/SS36428-20180720_31_F4-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_1.png": {
+      "bytes": 1293132,
+      "sha256": "e80c52bdf0adc0ac3e66be70a775be7983bbc3dd7d169af27747e1894b7aacc1"
+    },
+    "SS36428/SS36428-20180720_31_F4-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_2.png": {
+      "bytes": 1621604,
+      "sha256": "210a7e9eecc7d48a124eb885b232beb2d4e601428836da2591d92ad39db126cb"
+    },
+    "SS36428/SS36428-20180720_31_F4-f-20x-brain-Split_GAL4-multichannel_mip.png": {
+      "bytes": 1541010,
+      "sha256": "3a016d707a5b8497348d2b9c151430c7b8e32512e8c6f6c77347605d04c72e1d"
+    },
+    "SS36428/SS36428-20180720_31_F4-f-20x-brain-Split_GAL4-signals_mip.png": {
+      "bytes": 589610,
+      "sha256": "9c3c35567702180fcd91f311c35266ff35fc92dd467f7376db51f8b20dfa07fc"
+    },
+    "SS36428/SS36428-20180720_31_F5-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_1.png": {
+      "bytes": 1390407,
+      "sha256": "2854e91b02ecc957790d921e1e15ef6681a040e1ec9a270c89ab0d2c6532ce7e"
+    },
+    "SS36428/SS36428-20180720_31_F5-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_2.png": {
+      "bytes": 1632418,
+      "sha256": "7816891e3ca3ee0c09bca81c17019702afc4cbc3a319ff0c13b0792f93e59a05"
+    },
+    "SS36428/SS36428-20180720_31_F5-f-20x-brain-Split_GAL4-multichannel_mip.png": {
+      "bytes": 1431167,
+      "sha256": "8f510738a99552e2e258fab6965d18ba3a205994bac32baa0cfd1af2f711ecdc"
+    },
+    "SS36428/SS36428-20180720_31_F5-f-20x-brain-Split_GAL4-signals_mip.png": {
+      "bytes": 599226,
+      "sha256": "efba14a2a46cc7461cef5271454c57f223f8aa22c790414a471f43ce9c527d1b"
+    },
+    "SS36428/SS36428-20180720_31_F6-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_1.png": {
+      "bytes": 1134988,
+      "sha256": "b2f97bd0e5d4e23843cd7c04185d70a2274b9578e940c27a1051501fc2b53f58"
+    },
+    "SS36428/SS36428-20180720_31_F6-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_2.png": {
+      "bytes": 1566156,
+      "sha256": "0503155375596064d1bec030e3e6d95c8f1d6f5f41441de2319a4113b36009a7"
+    },
+    "SS36428/SS36428-20180720_31_F6-f-20x-brain-Split_GAL4-multichannel_mip.png": {
+      "bytes": 1330462,
+      "sha256": "452a3ac3cad110bbdc4ec2b97218d0f9339123b903798589a8aaadbdee756b53"
+    },
+    "SS36428/SS36428-20180720_31_F6-f-20x-brain-Split_GAL4-signals_mip.png": {
+      "bytes": 526622,
+      "sha256": "24124862708ede442f14f430ade8cab5ad6b0f036dbe10dac33f3e3fd26277ac"
+    },
+    "SS36428/SS36428-20180824_21_B1-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_1.png": {
+      "bytes": 1064474,
+      "sha256": "0efb40a82b904a15b327ef2c926a09c23fbd31c0f2d683fd1769103ca42e600f"
+    },
+    "SS36428/SS36428-20180824_21_B1-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_2.png": {
+      "bytes": 1436088,
+      "sha256": "8558c244550031c928690b260af72cc11cc353fcc66fa6db87a7a309b6729d1d"
+    },
+    "SS36428/SS36428-20180824_21_B1-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_3.png": {
+      "bytes": 1124991,
+      "sha256": "256362c158d6203c663a443713d796dbafe680286b00fe62aabf65b7b69ce049"
+    },
+    "SS36428/SS36428-20180824_21_B1-f-20x-brain-Split_GAL4-image1-multichannel_mip.png": {
+      "bytes": 1319806,
+      "sha256": "3de4a63f9b4a904ab2eb8e9ef38afb1b9b81a68db64ff54fb381d5eb7e1d661f"
+    },
+    "SS36428/SS36428-20180824_21_B1-f-20x-brain-Split_GAL4-image1-signals_mip.png": {
+      "bytes": 615639,
+      "sha256": "65754679b5f0e8de08a11b1682afee9546d8c87c6bec6213f833fe4db9ca3695"
+    },
+    "SS36428/SS36428-20180824_21_B1-f-20x-brain-Split_GAL4-image2-multichannel_mip.png": {
+      "bytes": 1571983,
+      "sha256": "5a5cf7bdf384bc49d6e54756ea865d59e20a27c723fb869c246101fb166f3e7d"
+    },
+    "SS36428/SS36428-20180824_21_B1-f-20x-brain-Split_GAL4-image2-signals_mip.png": {
+      "bytes": 950625,
+      "sha256": "0ed2ee1402e2e6c254a31b140d5772c3b15f9ad55834b3bfa914b04da93c2fda"
+    },
+    "SS36428/SS36428-20180824_21_B1-f-20x-brain-Split_GAL4-multichannel_mip.png": {
+      "bytes": 1784394,
+      "sha256": "f47a7027787d0dcfd52e45b2d2624d2052f40547576826547ce77ec3d54c5c06"
+    },
+    "SS36428/SS36428-20180824_21_B1-f-20x-brain-Split_GAL4-signals_mip.png": {
+      "bytes": 1427461,
+      "sha256": "ccefee9bb9e613780aa26d39dc8f7e6bd14144c1d73c47c3805111765352e938"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_1.png": {
+      "bytes": 470722,
+      "sha256": "4c3e213b50b31ab0fd762ab26f570c19a72cb15b09daee233fba962b15b54a9c"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_2.png": {
+      "bytes": 1545185,
+      "sha256": "34dd429d6371aa192ecd4aa95d95fe67f1153e39459d91cd82cc7f752c3792eb"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_3.png": {
+      "bytes": 1079091,
+      "sha256": "f688e79724b0c3d56c929d566cf006ae8b5fc5cc8e474ab70d3d9b1615c67831"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-20x-brain-Split_GAL4-image1-multichannel_mip.png": {
+      "bytes": 1306460,
+      "sha256": "6d29c82e754bdc002e25cedbe03abc97dacfea8fd5ed09501c53730de2874f45"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-20x-brain-Split_GAL4-image1-signals_mip.png": {
+      "bytes": 601328,
+      "sha256": "941b6e65692da650e66bba63936c06a583ed7941ae5874dee4d1ac4953e486d0"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-20x-brain-Split_GAL4-image2-multichannel_mip.png": {
+      "bytes": 1665777,
+      "sha256": "6a9968a7ec5e160b17320bb7e63b00b9aa8ecd38a079b4c2586d273e709f02ea"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-20x-brain-Split_GAL4-image2-signals_mip.png": {
+      "bytes": 967455,
+      "sha256": "746f3978c616a0eeec98b5966e78c27cf22ea19e956dfc39554343851f7d406f"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-20x-brain-Split_GAL4-multichannel_mip.png": {
+      "bytes": 1879636,
+      "sha256": "85835e96c9ae1a828c7859b4879cd405cd6e9d110441c2e28c128f8d80512833"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-20x-brain-Split_GAL4-signals_mip.png": {
+      "bytes": 1467797,
+      "sha256": "d9cc5955411da1433436ff9ee33444ccb7860b32c3941aed38b6f51f2dd88155"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_1.png": {
+      "bytes": 104040,
+      "sha256": "e3d2c2fcb47e20ece4a98aa51a7c50f45a8a17a3c5e718d6ae917722523ddc7d"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_2.png": {
+      "bytes": 360932,
+      "sha256": "0601f2b47c98b49b4f770c91bfadce5ab3d7f2f8201ffac96b57c8328db5d75a"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_3.png": {
+      "bytes": 351524,
+      "sha256": "9b2e3f46484fd9cb69dcc20bf2f6577d70b42ad3a64be1171a8a15428b2b5ccc"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-brain-Split_GAL4-multichannel_mip.png": {
+      "bytes": 3209943,
+      "sha256": "a4b8846f02a9ae43f7dc14ffcec06f155f9e95c8e3dfac145daec2a224debdac"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-brain-Split_GAL4-signals_mip.png": {
+      "bytes": 1713741,
+      "sha256": "e18edcfd844eceaabb0574964c3355da8779a2af25abc232b030493cd92f739d"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-dorsal_medial-Split_GAL4-image1-multichannel_mip.png": {
+      "bytes": 1746786,
+      "sha256": "337f9d3eff3dacfd81e09d41d0f01bc11ecfd4e65f966fb70e5e535a61871bd4"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-dorsal_medial-Split_GAL4-image1-signals_mip.png": {
+      "bytes": 487252,
+      "sha256": "bf571884079ecb45c5496783d7ff4f23e34c12d51f31b58d15dc173f7a451972"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-dorsal_medial-Split_GAL4-image2-multichannel_mip.png": {
+      "bytes": 2176350,
+      "sha256": "b2c61d59bc13baa789cdd578485edf296ece2d0a6b57edb761ee0b8f18c77be6"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-dorsal_medial-Split_GAL4-image2-signals_mip.png": {
+      "bytes": 942054,
+      "sha256": "4993fa6c77591e902ffedaf61c92bdfa4085296ac3e1021e2e1e9371f4729464"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-dorsal_medial-Split_GAL4-multichannel_mip.png": {
+      "bytes": 1976449,
+      "sha256": "c75fab4612b4c88bc1aa67e367d0425fbe0db29e35b9dfc545f65fdaf7632864"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-dorsal_medial-Split_GAL4-signals_mip.png": {
+      "bytes": 1050571,
+      "sha256": "de93e51d06e1719f54ad8552f0e3b99ab922ddf4e8ba72dbbd5127c08ac1b3c8"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-left_dorsal-Split_GAL4-image1-multichannel_mip.png": {
+      "bytes": 1931021,
+      "sha256": "502a682037aa7cfa191b6d7a3b34fd10f95ca2b90aa2e117347e552fe8ffae83"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-left_dorsal-Split_GAL4-image1-signals_mip.png": {
+      "bytes": 569612,
+      "sha256": "7f5da7b77797b937ae5efaecf9e7e5385c40034873483fe25ca4bb7b76b9c836"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-left_dorsal-Split_GAL4-image2-multichannel_mip.png": {
+      "bytes": 2399976,
+      "sha256": "44c11e326afecb01c91e2ce02a6516903caa8cf4a285ca5c9586f9227c03b314"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-left_dorsal-Split_GAL4-image2-signals_mip.png": {
+      "bytes": 1062655,
+      "sha256": "36b59291ee3c65cdccd082b663380f07c67bc7f55b6c5aff5529c94a7d7370c3"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-left_dorsal-Split_GAL4-multichannel_mip.png": {
+      "bytes": 2243578,
+      "sha256": "69dd83860d3ac0513d8161ad7a2823ba2a641ab77a9e1149873bc9b4477ecaac"
+    },
+    "SS36428/SS36428-20180824_21_C1-f-63x-left_dorsal-Split_GAL4-signals_mip.png": {
+      "bytes": 1224673,
+      "sha256": "7d800e0cf7885e7140ece23e761f8d9d717c4f0a464652df404d42fe03017e1e"
+    },
+    "SS36428/SS36428-20180824_21_C5-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_1.png": {
+      "bytes": 449975,
+      "sha256": "ce028681dcb54bbd9455da08be67560530307a7cceb455af0065292f5f76880f"
+    },
+    "SS36428/SS36428-20180824_21_C5-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_2.png": {
+      "bytes": 511538,
+      "sha256": "9566d31fc1569a62e0998b25b2c70789d1a7aa720ab4beb777ea426df8422489"
+    },
+    "SS36428/SS36428-20180824_21_C5-f-20x-brain-Split_GAL4-JRC2018_Unisex_20x_HR-CDM_3.png": {
+      "bytes": 1284678,
+      "sha256": "a40ca89c51b488d141c58080317acf824907073d9de4fc58772e9e0d6fe549b2"
+    },
+    "SS36428_20261002_222902_summary.pdf": {
+      "bytes": 142727683,
+      "sha256": "847247ee41eec16f9af53b4e779bf77b63fda3c5b50c046a1dd03b7d746c15ad"
+    },
+    "_UserGuide_please_read_me.html": {
+      "bytes": 8385,
+      "sha256": "a34ecdcc2f6f32d6d307d64cce61350a47105dfafe4fc5b9848350b4b65a20cf"
+    }
+  },
+  "git": "ignored (data/raw); the PDF alone is 136 MB, over AGENTS.md \u00a73's 100 MB rule",
+  "verified": {
+    "count_equal": true,
+    "all_digests_match": true
+  },
+  "label_as_given": "5thsLNv_LNd_morphology_variants_LM_reference",
+  "note": "folder renamed 2026-10-02 to restore the label's case (5thsLNv_LNd6 is an exact-match name, so a lower-cased label would not join to any query); all 98 digests re-verified unchanged after the rename"
+}

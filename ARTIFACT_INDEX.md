@@ -31,6 +31,7 @@ code (the same rule DROCAT's index applies to its three hottest files). `<produc
 | `<COL>` | a plate column code: `MCNS` `FAFB` `BANC` — deck column order is male-CNS – FAFB – BANC (`05.COLUMNS`) | `analysis/05_profile_plate_pptx.py` |
 | `<SET>` | a BANC set-comparison panel directory: `A_native` `B_mapped` `C_DN3` `D_curated` `A_or_C` `A_and_B` `A_and_C` `AC_not_B` `A_minus_C` `C_minus_A` `B_only` `A_only` — the keys of `08.SETS`, which is the authority; and `M_native` `B_mapped` `B_not_native` for `13` | `analysis/08_banc_clock_sets_vs_mapped.py`, `analysis/13_mcns_native_clock_sets.py` |
 | `plot-3d_*`, `homologs_*` | **adopted shapes**, not this repo's producers — see §2.2 | adopted by hand |
+| `lm_reference/<label>_<LINE>_<run-stamp>` | an **adopted DROCAT export** from the FlyLight Image Download tab: `<label>` is the curator's words for what the line marks (case preserved — `5thsLNv_LNd6` is exact-matched), `<LINE>` is the FlyLight line id `SS\d+`, `<run-stamp>` is DROCAT's own `YYYYMMDD_HHMMSS` | `analysis/19_adopt_flylight_lm_reference.py` (`--label`) |
 
 A folder name is not the parameter record: the mode label is added at ingest, DROCAT's own
 name carries no mode, and an adopted folder keeps whatever name the toolkit gave it. Read
@@ -234,6 +235,18 @@ showed clean but `--porcelain` marked dirty for two untracked directories, so §
 runs are idempotent by `saveas`, so `--frames A,B --methods vector_v2,nblast` with one stamp writes a
 single complete record instead of a folder per instrument.
 
+### 2.10 Light-microscopy references (`19`) — adopted, labelled, cited for anatomy only
+
+| Pattern | Script → producer | Answers |
+| --- | --- | --- |
+| `data/raw/lm_reference/<label>_<LINE>_<run-stamp>/` (ignored; 254.9 MB for the run below) + `lm_reference/README.md` (tracked) | `analysis/19_adopt_flylight_lm_reference.py` → DROCAT's **FlyLight Image Download** tab (writes to `be.output_root()`, i.e. outside both repos) | Confocal MIPs of a Split-GAL4 **driver line**, moved in with every SHA-256 verified before and after the move, and a symlink left at DROCAT's path so its own run guide still resolves. `5thsLNv_LNd_morphology_variants_LM_reference_SS36428_20261002_222902/`: 98 files (32 `multichannel_mip` + 32 `signals_mip` + **32 registered into `JRC2018_Unisex_20x_HR`** — the only kind placeable beside an EM render — + guide + a 142.7 MB summary PDF that §3's 100 MB rule bars from git), 10 slide sets over 3 dates, 20× and 63×, regions `brain/ventral/dorsal_medial/left+right_dorsal/left+right_optic_lobe`, all `-f-` (female). **What it is:** the anatomy behind the `5thsLNv_LNd6` question, whose 4 male-CNS neurons the mapping splits 2 → `5th-LNv` / 2 → `LNd_CRY+_ITP+`. **What it is not:** evidence of a mapping — no `bodyId` joins to an image, so it can no more support a FAFB↔male-CNS claim than the `plot-3d_…-CB4091_homolog_candidates` scene's label can. `19` never writes inside the run folder (`data/raw/` is append-only); the label and census live in the README and the record |
+
+Two rules learned adopting it: the **label keeps the case of the biology name** (`5thsLNv_LNd6` is
+matched by exact `==`, so a lower-cased label cannot join back to the name it describes — `19`'s first
+pass did exactly that, and the fix re-verified all 98 digests after the rename), and a
+**`user_data/` curation file** is the only way to make an image joinable to neurons, which nobody has
+written yet.
+
 ## 3. Which basis a count on these files carries
 
 Every number below is the *same query* on the *same* `circadian_clock` population, differing
@@ -284,6 +297,7 @@ the queue ran against DROCAT's live worktree.
 | `2026-10-02_native-and-mapper-clock-tables/` | the two per-neuron tables in `data/clock_native_and_mapper/` (§2.8): BANC 213 = claimed 198 · pooled 2 · evidence_reached 7 · not_mapped 6; male-CNS 219 = claimed 204 · pooled 15, 167 of them mapped-only. Tier boundaries verified against `03`, `10` and `08` neuron-for-neuron |
 | `2026-10-02_profiling-smp227-connectivity-smp227_4/` | §2.9's connectivity readings, on a **clean** DROCAT head (`0f57036`, `drocat_dirty: false`) — the first quotable record in this thread, and it reproduces the dirty-head `smp227_3` byte-for-byte across all eight CSVs |
 | `2026-10-02_profiling-smp227-morphology-morph1/` | §2.9's morphology readings, also `drocat_dirty: false`: two of its three instruments are excluded **by their own control calibration** (NBLAST 0/5 on D, cross-dataset 8/15 against a 1/3 floor), and the one that survives says B where `17` says D |
+| `2026-10-02_flylight-adopt-ss36428-20261002_222902/` | the SS36428 LM reference adopted as the `5thsLNv_LNd` morphology-variant reference (§2.10): 98 files / 254,887,832 bytes with every SHA-256 matched across the move, the symlink back resolving, and the case-restoring rename re-verified after the fact |
 | `2026-09-28_tmvev-scenes-relocated-20260928/` | `relocation_manifest.json` — 168 scene folders, 4.65 GiB, 0 dead links |
 | `2026-09-28_type_mapper-flow_network-20260928_113705/` | shape A's bridge view + its tracked inputs |
 | `2026-09-28_type_mapper-mapping_graph-20260928_113626/` | shape B's composed graph + its layout |
@@ -311,6 +325,7 @@ and a new record folder can land here before this file is re-checked.
   **0.59 GiB / 40 scenes of the MCNS→FAFB cell** are the same pattern. Ignored ≠ unindexed: each
   adoption writes a per-file SHA-256 manifest into its record folder, and each `11` run writes a
   `relocation_manifest.json`.
+- `data/raw/lm_reference/` is 254.9 MB of confocal MIPs and stays ignored; its run's summary PDF alone is 142,727,683 bytes, and only `lm_reference/README.md` is force-added, because the contract for what belongs in that folder is a text file a published call refers to.
 - Never commit a file over 100 MB; superseded material moves to `archive/`, never deleted.
 - Per-adoption manifests: `relocation_manifest.json` (scenes, by `11`), `scene_manifest.json`
   and `homologs_manifest.json` (the two hand-adopted folders), `ingest_manifest.json` (`06`),
