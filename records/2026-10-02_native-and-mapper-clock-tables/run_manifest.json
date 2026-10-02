@@ -116,7 +116,7 @@
           "SMP227": {
             "s-CPDN3D": 3,
             "s-CPDN3B": 2,
-            "s-CPDN3C": 1
+            "s-CPDN3B;s-CPDN3C;s-CPDN3D": 1
           }
         },
         "ambiguous_with_custom_annotation": 7,

@@ -122,7 +122,15 @@ def tiers(cfg, mapped):
         status.setdefault(i, "pooled")
     for i in evidence_map:
         status.setdefault(i, "evidence_reached")
-    fafb = {**by_type, **pooled_map, **evidence_map}
+    # Merge, do not overwrite. The dict-unpack form of this line let evidence_map replace
+    # pooled_map wholesale, so a neuron mentioned by three pools -- two adopted, one not --
+    # printed only the non-adopted type. male-CNS 105297 (SMP227_R) is that case: s-CPDN3B and
+    # s-CPDN3D claim other neurons and mention it, s-CPDN3C claims nothing and mentions it, and
+    # the row read "s-CPDN3C" alone.
+    fafb = {}
+    for src in (by_type, pooled_map, evidence_map):
+        for i, v in src.items():
+            fafb.setdefault(i, []).extend(v)
     return status, fafb, {"adopted_pairs": len(adopted_pairs), "pairs": len(mapped)}
 
 
