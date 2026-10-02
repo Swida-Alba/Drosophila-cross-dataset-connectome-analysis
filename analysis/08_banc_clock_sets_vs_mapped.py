@@ -203,6 +203,25 @@ def load_sets():
     return d, A, B, C, D, groups, d_names, census
 
 
+def curated_export(paths, who):
+    """The newest **curated** mapping export, refusing to read set B off another mode.
+
+    `01` writes its route scope into the filename (`mapping_<src>_<tgt>_curated_<stamp>.csv`, and
+    `..._full_...` for the full-map parallel mode). Sorted by name a `full` file lands *last*, so a
+    plain `glob(...)[-1]` would quietly re-define set B on the full-map universe — a different
+    measurement, not a newer one. The scope filter is load-bearing, and what it drops is printed
+    rather than swallowed (AGENTS.md §7: a silent skip is how a stale file becomes the live one).
+    """
+    kept, dropped = [], []
+    for p in sorted(paths):
+        (dropped if "_full_" in p.name else kept).append(p)
+    for p in dropped:
+        print(f"[{who}] skipping a full-map export, which is not set B's basis: {p.name}")
+    if not kept:
+        raise SystemExit(f"[{who}] no curated mapping export among {len(list(paths))} file(s)")
+    return kept[-1]
+
+
 def claim_map(groups, csv_path, key="FAFB-to-BANC"):
     """Which FAFB clock type and which flow each claimed target neuron came from."""
     by_id = {}
@@ -483,14 +502,13 @@ def main() -> int:
     print("[08] set D by name: " + ", ".join(f"{r['value']}={r['neurons']}" for r in d_names))
     gate = gate_panels(sets)
 
-    # The newest export, not a pinned stamp: 01 re-stamps on every run and the older generations get
-    # archived, so a hardcoded name would silently age out and leave claiming_flows empty.
+    # The newest CURATED export, not a pinned stamp and not just the newest name: 01 re-stamps on
+    # every run and the older generations get archived, so a hardcoded name would silently age out;
+    # and since 01 labels its route scope, a full-map export must never be mistaken for a newer B.
     results = be.RAW / "type_mapping" / "FAFB-to-BANC" / "type_mapper_results"
-    exports = sorted(results.glob("mapping_flywire_FAFB_v783_banc_v888_*.csv"))
-    if not exports:
-        raise SystemExit(f"[08] no mapping export in {results} — run 01 first")
-    by_id, flows = claim_map(groups, exports[-1])
-    print(f"[08] claiming flows from {exports[-1].name}")
+    export = curated_export(results.glob("mapping_flywire_FAFB_v783_banc_v888_*.csv"), "08")
+    by_id, flows = claim_map(groups, export)
+    print(f"[08] claiming flows from {export.name}")
 
     r = d.set_index("bodyId")
     rows = []

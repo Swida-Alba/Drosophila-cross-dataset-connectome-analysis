@@ -62,6 +62,14 @@ DIRECTIONS = {
             pd.read_parquet(be.NEURON_INDEXES / "male-cns_v1_0" / "neuron_index.parquet")),
     },
 }
+# These pins are the point. The published claim bases (B 198 / MCNS 204) are the 2026-09-28
+# CURATED generation, and `01` now writes its route scope into every filename, so a full-map export
+# can never be mistaken for a newer generation of this one. If a pin ever carries `_full_`, the claim
+# tables have moved mode -- refused here rather than discovered in a figure.
+for _d, _spec in DIRECTIONS.items():
+    if "_full_" in _spec["csv"]:
+        raise SystemExit(f"[15] {_d}: the pinned export {_spec['csv'].split('/')[-1]} is a "
+                         f"full-map run; the published basis is curated")
 KEEP = ["source_type", "target_type", "matched_column", "relationship", "pair_derivation",
         "mapping_origin", "selected_bridge", "source_neurons", "target_neurons",
         "claimed_neurons", "claimed_body_ids", "pool_target_neurons", "pool_target_body_ids"]

@@ -119,11 +119,10 @@ def main() -> int:
     gate = p08.gate_panels(sets, SETS)
 
     results = be.RAW / "type_mapping" / "FAFB-to-MCNS" / "type_mapper_results"
-    exports = sorted(results.glob("mapping_flywire_FAFB_v783_male-cns_v1.0_*.csv"))
-    if not exports:
-        raise SystemExit(f"[13] no mapping export in {results} — run 01 first")
-    by_id, flows = p08.claim_map(groups, exports[-1], key=GROUP_KEY)
-    print(f"[13] claiming flows from {exports[-1].name}")
+    export = p08.curated_export(
+        results.glob("mapping_flywire_FAFB_v783_male-cns_v1.0_*.csv"), "13")
+    by_id, flows = p08.claim_map(groups, export, key=GROUP_KEY)
+    print(f"[13] claiming flows from {export.name}")
 
     r = d.set_index("bodyId")
     rows = []
