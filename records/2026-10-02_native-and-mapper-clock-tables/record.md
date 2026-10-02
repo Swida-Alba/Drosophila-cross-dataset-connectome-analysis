@@ -173,9 +173,90 @@ recorded decision.
 Two gates on the column: a `custom_annotation` must be one of the FAFB types whose pool actually
 reached that neuron (it cannot invent a mapping), and where present it must equal
 `fafb_mapped_type` — `03` applied the assignment, so a divergence would mean the table and the
-claim set disagree. Both hold on all 7 rows.
+claim set disagree. Both hold on the 8 male-CNS rows written at that pass.
 
 For male-CNS the two FAFB-name columns now agree on all 52 native rows (`fafb_clock_type` ==
 `fafb_mapped_type` on 52/52), so `fafb_clock_type` is redundant wherever it is filled. It is kept
 because it is `14`'s column and the native table's separated-names promise, but if the article
 reads only one of them, it should be `fafb_mapped_type`, which is defined for every mapped row.
+
+---
+
+# Second pass the same day: row order, and BANC's first six annotations
+
+**Re-run** `analysis/16_native_and_mapper_tables.py --stamp 20261002_sorted` · DROCAT `8dcba41`,
+`drocat_dirty: true` (3 files: `tests/vispath/test_vispath_network.py`,
+`vispath-subproject/src/vispath_pkg/vispath.py`, one untracked harness). **That flag does not reach
+this run**: `16` imports no DROCAT module — `grep -c "use_drocat\|from comparison\|import ui\|from ui"`
+on the script is **0**, and the verification harness below called `build()` without ever entering
+`be.use_drocat()`. It reads committed CSVs and two neuron-index parquets. Recorded because §5 grades
+the flag, not the import graph.
+
+## 1. Row order is now FAFB type, then the volume's own type
+
+`sort_values(["_unreached", "fafb_mapped_type", "bodyId"])` → `["_unreached", "fafb_mapped_type",
+"type", "instance", "bodyId"]`, so within one FAFB clock type the rows group by the target volume's
+own cluster name. Re-verified after writing: reading the file back and sorting it again gives the same
+row order (`rows in the requested order: True`), and the neurons no flow reached still sort last
+rather than to the top of an alphabetical pass.
+
+## 2. `SMP217` — BANC's six `not_mapped` neurons, annotated `s-CPDN3A` by hand
+
+New curated input `user_data/banc_mapped_type_annotations.csv` (6 rows, one per bodyId, `assigned_by:
+user`, `assigned_on: 2026-10-02`). These are the six BANC neurons `Sub Class == 'DN3'` with `Class`
+empty that **no FAFB clock flow mentions at all** — measured, not assumed:
+
+| check | result |
+| --- | --- |
+| any FAFB clock pair pool mentioning any of the 6 | **none** (all 44 pairs scanned) |
+| reverse `_compute_type_mapping(['SMP217'], [banc_v888, flywire_FAFB_v783], 'exact')` | resolves 1 type / **6 neurons**, `mapped_types 0`, `reach_types 0`, `unmapped 1` — genuine mapper silence, not an unresolved name |
+| FAFB carrying the name `SMP217` | **0 rows** in `type`, **0** in `additional_type(s)` |
+
+So the assignment cannot come from the mapper, and the file says what it does rest on, per neuron:
+
+| bodyId | evidence available | strength |
+| --- | --- | --- |
+| `720575941504713666` | `12` rendered it (411×190 px, 3397 skeleton px, proofread, 117 connections, root `ITO_midbrain_LH_R`) **and** `12`'s composition lane names male-CNS **`SMP228`**, which FAFB `s-CPDN3A` claims (12 neurons) | the only transitive FAFB-type link any of the six has |
+| `720575941485617037`, `720575941592219688` | rendered by `12` — long-traverse, fine-clawed, "not the shape of an s-LNv/l-LNv clock cell"; lanes name male-CNS `SMP217`, which **no** FAFB clock type claims | lineage + arbor form, no FAFB type behind the lane |
+| `720575941535285226`, `720575941535961882`, `720575941637740405` | BANC's own `Sub Class 'DN3'` only — not in `12`'s 14-neuron render set, and no composition lane reaches them | **weakest**: no arbor inspection exists for these three |
+
+The choice of the **A** letter over B/C/D is the curator's; what the repo contributes is that FAFB
+`s-CPDN3A` already claims BANC `SMP229` (4) and `CB1791` (21) on adopted flows, i.e. A is the
+`s-CPDN3` the direct route reaches in this neighbourhood at all. The row notes state plainly that
+three of the six rest on lineage alone, so the table does not imply six equal calls.
+
+## 3. The gate had to change, and it was shown to still bite
+
+The old rule — a `custom_annotation` must be a type whose pool reached that neuron — would have
+**refused** all six, because their reaching set is empty. Rather than delete the rule, `build()` now
+branches: with a non-empty reaching set nothing changed; with an empty one the annotation is allowed
+only if the row is `not_mapped` **and** `fafb_mapped_type` is empty, so a curated value can never
+overwrite what the mapper said. A second clause checks every annotation against **AGENTS.md §0's 21
+types re-derived from the FAFB index** (`fafb_clock_types()`, 21 measured), not a restated list.
+
+Three refusals demonstrated by tampering with a copy of the curated file in `/tmp` and re-running
+`build()` (the file itself untouched):
+
+| tampered case | refusal |
+| --- | --- |
+| `s-CPDN3Z` on a SMP217 row | "is not one of the 21 FAFB clock types of AGENTS.md §0" |
+| `s-CPDN3E` on a row `claimed` by `5th-LNv` | "is not one of the FAFB types whose pool reached it ['5th-LNv']" + the equality clause |
+| `DN1a` on an `evidence_reached` row reached only by `APDN3` | "is not among fafb_mapped_type ['APDN3']" |
+
+## 4. Regeneration proof
+
+All tier gates re-passed: BANC `claimed 198 · pooled 2 · evidence_reached 7 · not_mapped 6`, pool
+union 207, `10`'s nine reproduced, `08`'s `(A ∪ C) − B = 15` neuron-for-neuron,
+`rows_without_own_type 0`; male-CNS `claimed 204 · pooled 15`, 10 ambiguous, 8 annotated.
+
+- **male-CNS: identical as a set of rows** — sorted by bodyId and compared against `HEAD`, `a.equals(b)`
+  is `True` across all 219 rows and 8 columns. Only the order moved.
+- **BANC: 6 cells differ, all in `custom_annotation`** — same bodyId-aligned comparison, columns
+  changed `['custom_annotation']`, differing cells 6. Nothing else in the 213 × 9 table moved.
+- Census now reports `custom_annotations_written 6` **and**
+  `custom_annotations_without_mapper_evidence 6` for BANC, so the table cannot be read as though
+  those six came from the mapping; male-CNS stays at 8 written / 0 without evidence.
+- BANC's 23 ambiguous neurons are still **17 unannotated** — the six new rows are `not_mapped`, a
+  different population, so `ambiguous_with_custom_annotation` stays 0 for this volume.
+
+No count on any deck page depends on these files, and no claim set moved: B stays 198, MCNS 204.

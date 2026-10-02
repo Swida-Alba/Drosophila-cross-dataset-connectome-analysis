@@ -31,7 +31,10 @@ numbers rather than assumed:
 Inputs
     `data/native_clock/{banc_clock_annotated.csv, mcns_native_clock.csv}` (`14`),
     `data/mapped_clock/fafb_clock_to_{banc_v888,mcns_v1_0}.csv` (`15`),
-    `data/raw/type_mapping/banc_only_clock_neurons.csv` (`10`, the verification target).
+    `data/raw/type_mapping/banc_only_clock_neurons.csv` (`10`, the verification target),
+    `user_data/banc_mapped_type_annotations.csv` and `user_data/mcns_{double_claimed_assignments,
+    mapped_type_annotations}.csv` (hand assignments; the FAFB clock type set they are checked against
+    is re-derived from `neuron_indexes/flywire_FAFB_v783/neuron_index.parquet`, not restated).
 
 Outputs
     `data/clock_native_and_mapper/{BANC,MCNS}_native_and_mapper.csv`
@@ -65,9 +68,10 @@ VOLUMES = {
         "expect": {"claimed": 198, "pooled": 2, "evidence_reached": 7, "pool_union": 207},
         "cross_check": "data/raw/type_mapping/banc_only_clock_neurons.csv",
         "page3_check": True,
-        # no curated FAFB-type assignment exists for BANC's 23 ambiguous neurons -- the column is
-        # there so the two tables join, and its emptiness is the finding, reported in the census
-        "custom": None,
+        # six assignments, all of them for `SMP217` -- the neurons no FAFB clock flow mentions at
+        # all. They are extra-mapper by definition (see the gate in build()), and 17 of BANC's 23
+        # ambiguous neurons still carry no decision, which stays the finding reported in the census
+        "custom": ["user_data/banc_mapped_type_annotations.csv"],
     },
     "MCNS": {
         "native": "data/native_clock/mcns_native_clock.csv",
@@ -88,6 +92,21 @@ VOLUMES = {
 
 def split(cell):
     return [s for s in str(cell).split(";") if s]
+
+
+_CLOCK_TYPES = None
+
+
+def fafb_clock_types():
+    """AGENTS.md §0's 21 FAFB clock `type` values, re-derived from the index rather than restated --
+    a curated annotation that names a type outside this set is a typo or a different vocabulary, and
+    the gate below refuses it."""
+    global _CLOCK_TYPES
+    if _CLOCK_TYPES is None:
+        d = pd.read_parquet(be.NEURON_INDEXES / "flywire_FAFB_v783" / "neuron_index.parquet",
+                            columns=["type", "cell_type"])
+        _CLOCK_TYPES = frozenset(d[d.cell_type == "circadian_clock"]["type"].dropna().astype(str))
+    return _CLOCK_TYPES
 
 
 def custom_map(cfg):
@@ -204,11 +223,11 @@ def build(vol, cfg):
         row["custom_annotation"] = custom.get(b, "")
         rows.append(row)
     out = pd.DataFrame(rows)
-    # sorted by the FAFB clock type that reached each neuron, so the table reads in source order;
-    # a multi-type cell sorts on its joined string, and the neurons no flow reached sort last
-    # rather than to the top of an alphabetical sort
+    # sorted by the FAFB clock type that reached each neuron, then by the volume's own `type`, so the
+    # table reads as source type -> target cluster -> neuron; a multi-type cell sorts on its joined
+    # string, and the neurons no flow reached sort last rather than to the top of an alphabetical sort
     out = (out.assign(_unreached=out.fafb_mapped_type.eq(""))
-              .sort_values(["_unreached", "fafb_mapped_type", "bodyId"])
+              .sort_values(["_unreached", "fafb_mapped_type", "type", "instance", "bodyId"])
               .drop(columns="_unreached").reset_index(drop=True))
     missing = out[out.type.astype(str).eq("") & out.is_native.eq("false")]
     counts = out.mapper_status.value_counts().to_dict()
@@ -219,6 +238,18 @@ def build(vol, cfg):
     # that matches neither would silently rewrite the mapping
     for r in out[out.custom_annotation != ""].itertuples():
         reach = reached.get(r.bodyId, set())
+        if r.custom_annotation not in fafb_clock_types():
+            problems.append(f"{r.bodyId}: custom_annotation {r.custom_annotation!r} is not one of "
+                            f"the {len(fafb_clock_types())} FAFB clock types of AGENTS.md §0")
+        if not reach:
+            # Nothing reached this neuron, so any assignment is extra-mapper by definition -- that is
+            # BANC's six SMP217. Legitimate, but it must be the not_mapped tier and the mapped-type
+            # cell must be empty, or the file is rewriting what the mapper said.
+            if r.mapper_status != "not_mapped" or r.fafb_mapped_type:
+                problems.append(f"{r.bodyId}: annotated {r.custom_annotation!r} with no FAFB type "
+                                f"reaching it, yet mapper_status={r.mapper_status!r} and "
+                                f"fafb_mapped_type={r.fafb_mapped_type!r}")
+            continue
         if r.custom_annotation not in reach:
             problems.append(f"{r.bodyId}: custom_annotation {r.custom_annotation!r} is not one of "
                             f"the FAFB types whose pool reached it {sorted(reach)}")
@@ -248,6 +279,10 @@ def build(vol, cfg):
     counts["ambiguous_with_custom_annotation"] = sum(
         1 for i in ambiguous if custom.get(i))
     counts["custom_annotations_written"] = int((out.custom_annotation != "").sum())
+    # the annotated rows the mapper says nothing about -- reported so the table cannot be read as
+    # "every annotation is a mapper result"
+    counts["custom_annotations_without_mapper_evidence"] = int(sum(
+        1 for b in out.loc[out.custom_annotation != "", "bodyId"] if not reached.get(b)))
     if len(missing):
         problems.append(f"{len(missing)} mapped rows carry no {vol} type/instance "
                         f"({list(missing.bodyId)[:4]}) -- the volume's index does not name them")

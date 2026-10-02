@@ -1,5 +1,5 @@
 {
-  "stamp": "natmap1",
+  "stamp": "20261002_sorted",
   "source_dataset": "flywire_FAFB_v783",
   "mode": "exact",
   "tier_definitions": {
@@ -32,7 +32,8 @@
         "mapper_ambiguous_neurons": 23,
         "cluster_names_split_across_fafb_types": {},
         "ambiguous_with_custom_annotation": 0,
-        "custom_annotations_written": 0,
+        "custom_annotations_written": 6,
+        "custom_annotations_without_mapper_evidence": 6,
         "page3_ac_not_b_agreement": 15
       },
       "native_only": 6,
@@ -41,7 +42,26 @@
       "union_of_native_and_mapped": 213,
       "adopted_pairs": 39,
       "pairs": 44,
-      "custom_annotation_sources": {},
+      "custom_annotation_sources": {
+        "720575941485617037": [
+          "banc_mapped_type_annotations.csv"
+        ],
+        "720575941504713666": [
+          "banc_mapped_type_annotations.csv"
+        ],
+        "720575941535285226": [
+          "banc_mapped_type_annotations.csv"
+        ],
+        "720575941535961882": [
+          "banc_mapped_type_annotations.csv"
+        ],
+        "720575941592219688": [
+          "banc_mapped_type_annotations.csv"
+        ],
+        "720575941637740405": [
+          "banc_mapped_type_annotations.csv"
+        ]
+      },
       "ambiguous_neurons": [
         "720575941413909140",
         "720575941415325585",
@@ -120,7 +140,8 @@
           }
         },
         "ambiguous_with_custom_annotation": 8,
-        "custom_annotations_written": 8
+        "custom_annotations_written": 8,
+        "custom_annotations_without_mapper_evidence": 0
       },
       "native_only": 0,
       "mapped_only": 167,

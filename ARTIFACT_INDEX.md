@@ -119,6 +119,8 @@ its type counts as claim counts.
 | `type_mapper_bridges_edgelist.csv` + `type_mapper_bridges_layout.json` | tracked precisely because **DROCAT cannot regenerate them**; `09` refuses the pair unless the layout's node keys equal the edge list's node set |
 | `type_mapper_mapping_graph_<stamp>_layout.json` | the same state for shape B's composed view |
 | `mcns_double_claimed_assignments.csv` | a curation decision, backed by two cited evidence runs (a profiling run and a find-homologs run) force-added where §3 allows |
+| `mcns_mapped_type_annotations.csv` | one male-CNS neuron (`105297`, `SMP227_R`) the mapping reaches but never resolves, assigned `s-CPDN3B`. Read only by `16`, and **not** an input to `03` — the claim set stays 204. Contested by `17`/`18`; see §2.9 |
+| `banc_mapped_type_annotations.csv` | BANC's six `not_mapped` `SMP217` neurons assigned `s-CPDN3A`. Here because **the mapper is silent on them in both directions** (0 pools mention them; the reverse query resolves 1 type / 6 neurons and maps 0), so no DROCAT output can produce these rows — and the file grades its own evidence per neuron: 1 has a transitive FAFB-type link through male-CNS `SMP228`, 2 have rendered arbors only, 3 have BANC's `Sub Class 'DN3'` alone. `16` counts them apart, as `custom_annotations_without_mapper_evidence` |
 | `banc_clock_type_set.csv` | **set D's definition** — 14 BANC `type` names, exact `==` matches, resolving to 64 neurons. Here because BANC has no column that means "the conventionally named clock nuclei": its `Class` (162) is broader and its `Sub Class` is a different axis. `08` refuses any name that resolves to 0 neurons, and asserts that `CB1215`+`PV7c11` still equals `Sub Class == 'LPN'` |
 | `mcns_native_clock_types.csv` | **set M's definition** — 10 male-CNS `type` names, 52 neurons. Here because male-CNS has *no* clock column to read: a curated list is the only possible definition, and citing 52 without naming these ten names would be unciteable. `13` refuses to plate it unless M ⊆ the 204 claims holds |
 | `clock_neuron_palette.csv` | **the colour of each of the 21 §0 types** — `fafb_type,family,color`. Here because a colour assignment is a design decision, not something DROCAT can produce, and because keying it to the *type name* is what makes a subset render and a full render agree. It replaces `04`'s positional 21-hue list, which was sliced by sorted index: `#000000` at position 20 landed on **s-LNv**, and DN1pA–E came out red/purple/brown/pink/grey. **It is the same 20 hex values, reassigned** — row order walks the wheel in runs (pale blue · blue, pale orange · orange, pale red · red, purple · pale purple, pale pink · pink · brown · tan · grey, indigo, pale cyan · cyan, then green→olive down s-CPDN3A-E) — and exactly one value is new: `#70883a` stands in for the retired black. `04.load_palette` is the single reader (`07` calls it) and refuses an unknown type, a black value, an empty cell, and one colour serving two types — all four measured firing. **A row edit repaints the plate, so it forces `04 → 05 → 07`, not just `05`** |
@@ -159,17 +161,25 @@ column as **`pair_derivation`**, and adoption lives only in `claimed_neurons` /
 
 | Pattern | Script → sources | Answers |
 | --- | --- | --- |
-| `data/clock_native_and_mapper/BANC_native_and_mapper.csv` (213 rows) | `analysis/16_native_and_mapper_tables.py` → `14`'s native table + `15`'s pair table | one row per BANC neuron, sorted by `fafb_mapped_type`, with `is_native`, `mapper_status` and `fafb_mapped_type`; the volume's own annotation columns are filled from its index on **every** row, not only on native ones: **claimed 198 · pooled 2 · evidence_reached 7 · not_mapped 6**. All 213 are native and **no neuron is mapped in that BANC does not itself call clock** — the six `not_mapped` are all `SMP217` (`Sub Class 'DN3'`, `Class` empty), the set the direct FAFB→BANC route never reaches |
+| `data/clock_native_and_mapper/BANC_native_and_mapper.csv` (213 rows) | `analysis/16_native_and_mapper_tables.py` → `14`'s native table + `15`'s pair table + `user_data/banc_mapped_type_annotations.csv` | one row per BANC neuron, sorted by `fafb_mapped_type` **then the volume's own `type`** (so a FAFB type reads as one block of target clusters), with `is_native`, `mapper_status` and `fafb_mapped_type`; the volume's own annotation columns are filled from its index on **every** row, not only on native ones: **claimed 198 · pooled 2 · evidence_reached 7 · not_mapped 6**. All 213 are native and **no neuron is mapped in that BANC does not itself call clock** — the six `not_mapped` are all `SMP217` (`Sub Class 'DN3'`, `Class` empty), the set the direct FAFB→BANC route never reaches, and the six that now carry a hand assignment to `s-CPDN3A` |
 | `data/clock_native_and_mapper/MCNS_native_and_mapper.csv` (219 rows) | same script, male-CNS side | **claimed 204 · pooled 15 · evidence_reached 0**, of which **167 are mapped-only** — male-CNS calls no clock neuron for them, and each still carries its own `type`/`instance` from the v1.0 index. The mirror image of BANC: all 52 native are claimed (`M ⊆ B`), and 152 of the 204 claims sit beyond the conventional nuclei. `fafb_clock_type` (from `14`) agrees with `fafb_mapped_type` on all 52 native rows, so read the latter |
 
 **The mapper does not resolve every neuron to one FAFB type.** Counting how many FAFB clock types'
 pools mention each neuron: **10 male-CNS** (`5thsLNv_LNd6` × 4 between `5th-LNv` and
 `LNd_CRY+_ITP+`; `SMP227` × 6 between `s-CPDN3B/C/D`) and **23 BANC** (all `s-CPDN3A` vs
-`s-CPDN3D`) are ambiguous. `custom_annotation` carries the FAFB type a person assigned — 7 rows,
-from `user_data/mcns_double_claimed_assignments.csv` — and is empty on the other 26, which is the
-finding: `fafb_mapped_type` on those rows is the pipeline's collapse of a disagreement, not a
-resolution. BANC has **no** curation file for its 23. A `custom_annotation` must be a type whose
-pool actually reached that neuron, and must equal `fafb_mapped_type` where present; both gates hold.
+`s-CPDN3D`) are ambiguous. `custom_annotation` carries the FAFB type a person assigned — **8 male-CNS
+rows**, 7 of them from `user_data/mcns_double_claimed_assignments.csv` (an input to `03`, so it moved
+the claim set) and 1 from `mcns_mapped_type_annotations.csv` (it did not) — and is empty on the other
+26, which is the finding: `fafb_mapped_type` on those rows is the pipeline's collapse of a
+disagreement, not a resolution. BANC now carries **6** assignments from
+`user_data/banc_mapped_type_annotations.csv`, and they are a **different population**: not the 23
+ambiguous but the six `not_mapped` `SMP217` neurons no FAFB pool mentions at all, which is why
+`ambiguous_with_custom_annotation` stays **0** for BANC and 17 of its 23 remain unannotated — and why
+`16` reports the count separately as `custom_annotations_without_mapper_evidence = 6`. The gate: an
+annotation must be a type whose pool reached the neuron, and must equal `fafb_mapped_type` where the
+row is claimed — **unless** the row is `not_mapped` with an empty mapped-type cell, which is the only
+way a hand call can exist at all — and every annotation must be one of §0's 21 types, re-derived from
+the FAFB index rather than restated here. All four refusals are demonstrated in the record.
 **But rival pools are not rival answers**: testing whether each target cluster name lands on more
 than one FAFB type gives **0 split names for BANC** (all 21 CB1791 → `s-CPDN3A`, both CB3612 →
 `s-CPDN3D` — each cluster adopted once, none cut in half) against **2 for male-CNS** —
