@@ -165,7 +165,7 @@ def main() -> int:
         note_lines.append(f"  {x['value']} {x['neurons']} -> {claim or '(unclaimed)'}")
 
     manifest = {"stamp": args.stamp, "dataset": DATASET, "neuron_alpha": args.neuron_alpha,
-                "viewport": args.viewport, "brain_mesh_color": p04.rgba(MESH_HEX.lstrip("#"), 0.02),
+                "viewport": args.viewport, "brain_mesh_color": p04.rgba(MESH_HEX.lstrip("#"), p04.MESH_ALPHA),
                 "sets": {k: len(v) for k, v in sets.items()},
                 "curated_M_by_name": m_names, "contains_would_have_added": near,
                 "relations_not_plated": collapse, "panel_gate": gate,

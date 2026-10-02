@@ -64,7 +64,7 @@ p04 = importlib.util.module_from_spec(_SPEC04)
 _SPEC04.loader.exec_module(p04)  # the palette, hues and rgba() the plate was built with
 
 POP_NAME = "clock population"
-MESH_THRESHOLD = 3   # a 0.02-alpha outline sits 5-19 levels off white; 05's default 12 misses it
+MESH_THRESHOLD = 3   # the outline sits 4-19 levels off white at 04.MESH_ALPHA; 05's 12 misses it
 
 
 def outline_bbox(image):
@@ -130,8 +130,9 @@ def main() -> int:
     if not args.no_page and not deck.is_file():
         raise SystemExit(f"[07] {deck} missing — run 05 first")
 
-    colors = p04.PALETTE[:len(types)]
-    color_of = {t: colors[i] for i, t in enumerate(types)}
+    # the same curated map the plate cells were rendered with — two sources of a type's colour is
+    # how page 1 and page 2 would start disagreeing about what DN1pC looks like
+    color_of = p04.load_palette(types)
     view_w, view_h = (int(v) for v in args.viewport.lower().split("x"))
     out_root = be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-population-{args.stamp}"
     be.use_drocat()
@@ -155,7 +156,7 @@ def main() -> int:
             neuron_colors=[color_of[t] for t in named],
             legend_mode="layer", skip_synapse=True, neuron_alpha=args.neuron_alpha,
             skeleton_mode="tube", synapse_mode="cone", brain_mesh="native",
-            brain_mesh_color=p04.rgba(p04.BRAIN_MESH_HEX[column], 0.02),
+            brain_mesh_color=p04.rgba(p04.BRAIN_MESH_HEX[column], p04.MESH_ALPHA),
             vnc_mesh=False, mesh_roi=[], cache_neurons=True, cache_synapses=True,
             export_views=False, show_fig=False, verbose="simple",
             export_method="webdriver", export_scale=args.export_scale)

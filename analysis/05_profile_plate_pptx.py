@@ -386,9 +386,28 @@ def main() -> int:
         return 2
 
     prov = be.provenance()
+    # The note names the alphas the pixels were actually drawn with, so it comes from 04's own
+    # render_params.json rather than a literal here: this sentence used to say "neuron alpha 0.5"
+    # through three palette changes because nothing tied it to the render.
+    params = json.loads((src_root / "render_params.json").read_text(encoding="utf-8"))
+    # The pixels carry the palette they were rendered with; the file on disk may have moved since.
+    # That is not hypothetical: a table edited after 04 ran yields a plate whose colours match
+    # neither the render nor the record, and every count on the page still looks right.
+    if not params.get("palette_file"):
+        raise SystemExit(f"[05] {src_root.name}/render_params.json records no palette file — it "
+                         f"predates the palette check. Re-run 04 so the render states which table "
+                         f"it consumed.")
+    now = hashlib.sha1((be.USER_DATA / params["palette_file"]).read_bytes()).hexdigest()
+    if now != params.get("palette_sha1"):
+        raise SystemExit(
+            f"[05] {src_root.name} was rendered from a different {params['palette_file']} "
+            f"(render {str(params.get('palette_sha1'))[:12]}…, on disk {now[:12]}…). Re-run 04 "
+            f"before plating: page 1 would show colours no record attributes to these pixels.")
     note = (f"§0 clock population: 242 FAFB neurons in 21 types; claimed targets "
-            f"204 male-CNS / 198 BANC. Native coordinates, tab-default brain mesh, "
-            f"no VNC mesh, neuron alpha 0.5, tube mode. DROCAT {prov['drocat_sha'][:7]}"
+            f"204 male-CNS / 198 BANC. Native coordinates, tab-default brain mesh at "
+            f"alpha {params['mesh_alpha']}, no VNC mesh, neuron alpha "
+            f"{params['neuron_alpha']}, {params['skeleton_mode']} mode. "
+            f"DROCAT {prov['drocat_sha'][:7]}"
             f"{' (dirty tree — not quotable)' if prov['drocat_dirty'] else ''}, "
             f"stamp {args.stamp}.")
     stem = f"{be.PRODUCER}-clock_profile_plate"

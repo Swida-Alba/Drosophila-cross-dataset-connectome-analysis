@@ -39,11 +39,14 @@ Backend
 """
 
 import argparse
+import hashlib
 import json
 import shutil
 import sys
 import time
 from pathlib import Path
+
+import pandas as pd  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -59,6 +62,13 @@ COLUMN_OF_DATASET = {
 # an (r, g, b, a) tuple) -- there is no separate brain_mesh_alpha field.
 BRAIN_MESH_HEX = {"FAFB": "#FF7F0E", "MCNS": "#1F77B4", "BANC": "#2CA02C"}
 
+#: The two opacities the whole figure set shares, in one place. `05` prints the neuron alpha into
+#: the deck's own provenance note and `07`/`08`/`13` draw the same template outline, so a literal
+#: in each script is how the four pages quietly stop matching each other — and how a note can
+#: state an alpha the pixels were not drawn with.
+MESH_ALPHA = 0.02
+NEURON_ALPHA = 0.6
+
 
 def rgba(hex_color, alpha):
     h = hex_color.lstrip('#')
@@ -66,13 +76,37 @@ def rgba(hex_color, alpha):
     return f'rgba({r},{g},{b},{alpha})'
 
 
-# 20 distinguishable hues plus one dark; positional per layer, so a subset run
-# keeps each type's colour by slicing this list in the same order.
-PALETTE = [
-    "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2",
-    "#7f7f7f", "#bcbd22", "#17becf", "#aec7e8", "#ffbb78", "#98df8a", "#ff9896",
-    "#c5b0d5", "#c49c94", "#f7b6d2", "#dbdb8d", "#9edae5", "#393b79", "#000000",
-]
+PALETTE_FILE = "clock_neuron_palette.csv"
+
+
+def load_palette(types):
+    """type -> colour, read from the curated table.
+
+    Colours are keyed to the **type name**, never to a row position: a subset run and a full run
+    agree, and re-ordering the plate repaints nothing (AGENTS.md §7). The old code sliced a 21-hue
+    list by sorted index, which scattered the anatomical families — DN1pA-E landed on red/purple/
+    brown/pink/grey, and s-LNv landed on black. The table keeps those same 20 values and only
+    reassigns them, so the plate's ink is unchanged apart from the retired black.
+    """
+    f = be.USER_DATA / PALETTE_FILE
+    if not f.is_file():
+        raise SystemExit(f"[04] {f} is missing — the clock palette is curated data, not a constant")
+    t = pd.read_csv(f, dtype=str, keep_default_na=False)
+    m = {r.fafb_type.strip(): r.color.strip().lower() for r in t.itertuples()}
+    unknown = sorted(set(types) - set(m))
+    if unknown:
+        raise SystemExit(f"[04] {f.name} has no entry for {unknown} — a type with no colour would "
+                         f"be rendered in whatever the backend defaults to")
+    black = sorted(k for k, v in m.items() if v in ("", "#000", "#000000"))
+    if black:
+        raise SystemExit(f"[04] {f.name}: {black} are black")
+    seen = {}
+    for k, v in m.items():
+        seen.setdefault(v, []).append(k)
+    clash = {v: names for v, names in seen.items() if len(names) > 1}
+    if clash:
+        raise SystemExit(f"[04] {f.name}: one colour serves two types {clash}")
+    return m
 
 
 def main() -> int:
@@ -94,11 +128,12 @@ def main() -> int:
                              "dataset. A mesh that is shown cannot be hidden at export "
                              "time, so this decides what every profile contains.")
     parser.add_argument("--skeleton-mode", default="line", choices=["line", "tube"])
-    parser.add_argument("--mesh-alpha", type=float, default=0.02,
+    parser.add_argument("--mesh-alpha", type=float, default=MESH_ALPHA,
                         help="opacity of the per-dataset brain outline")
-    parser.add_argument("--neuron-alpha", type=float, default=0.5,
-                        help="0.5 per the article's plate spec (the tab defaults "
-                             "to 0.3, the backend to 0.2)")
+    parser.add_argument("--neuron-alpha", type=float, default=NEURON_ALPHA,
+                        help="0.6 per the article's plate spec (the tab defaults to 0.3, the "
+                             "backend to 0.2); the overlay pages run 0.2 because ~200 arbors "
+                             "share one frame there")
     parser.add_argument("--auto-crop", action="store_true",
                         help="let DROCAT crop each profile to its own content "
                              "(cells then differ in size; 05 squares them anyway)")
@@ -114,8 +149,7 @@ def main() -> int:
         raise SystemExit(f"unknown types in --types: {missing}")
     columns = [c.strip() for c in args.columns.split(",") if c.strip()]
     views = [v.strip() for v in args.views.split(",") if v.strip()]
-    colors = PALETTE[:len(all_types)]
-    color_of = {t: colors[i] for i, t in enumerate(all_types)}
+    color_of = load_palette(all_types)
 
     be.use_drocat()
     from visualize_skeleton import VisualizeSkeleton
@@ -123,9 +157,22 @@ def main() -> int:
     out_root = be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-{args.stamp}"
     run = {"stamp": args.stamp, "types": wanted, "views": views,
            "brain_mesh": args.brain_mesh, "skeleton_mode": args.skeleton_mode,
+           "neuron_alpha": args.neuron_alpha, "mesh_alpha": args.mesh_alpha,
            "brain_mesh_color": {c: rgba(h, args.mesh_alpha)
                                 for c, h in BRAIN_MESH_HEX.items()},
            "columns": {}}
+    # The directory that holds the pixels also states how they were drawn, so the consumer that
+    # already reads this path (05) can put the real numbers in the deck's provenance note instead
+    # of restating them. Written before the first render: a failed pass still says what it tried.
+    out_root.mkdir(parents=True, exist_ok=True)
+    (out_root / "render_params.json").write_text(json.dumps({
+        "stamp": args.stamp, "skeleton_mode": args.skeleton_mode, "brain_mesh": args.brain_mesh,
+        "neuron_alpha": args.neuron_alpha, "mesh_alpha": args.mesh_alpha,
+        "viewport": args.viewport, "export_scale": args.export_scale,
+        "palette_file": PALETTE_FILE,
+        "palette_sha1": hashlib.sha1((be.USER_DATA / PALETTE_FILE).read_bytes()).hexdigest(),
+        "brain_mesh_color": run["brain_mesh_color"],
+    }, indent=2) + "\n", encoding="utf-8")
 
     for column in columns:
         dataset, key = COLUMN_OF_DATASET[column]

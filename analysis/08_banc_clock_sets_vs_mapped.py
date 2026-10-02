@@ -12,7 +12,8 @@ Question
          ``type`` names — 64 neurons.
     A ∪ C is 213 neurons, and the page's headline is what that leaves out: **B ⊆ A ∪ C**, so the
     volume's own two definitions already cover every neuron the mapper claims — B − (A ∪ C) is
-    empty, and A ∪ C is the same set as A ∪ B ∪ C.
+    empty, and A ∪ C is the same set as A ∪ B ∪ C. The A/C partition is plated in all three of its
+    parts, and closes on the union: ``(A − C) ⊔ (A ∩ C) ⊔ (C − A)`` = 80 + 82 + 51 = 213.
 
 Inputs
     ``datasets/banc_v888/banc_v888_allneurons_neuron_df.parquet`` (read through the DROCAT path,
@@ -38,15 +39,15 @@ Outputs
             in-A / in-C flags, sorted by Sub Class so each lineage block reads together. The
             ``Class`` column is empty on exactly the neurons only the lineage label reaches
         ``run_manifest.json`` / ``provenance.json``
-    ``data/raw/skeleton_profiles/<producer>-banc-sets-<stamp>/<SET>.png``  10 panels, and a new
+    ``data/raw/skeleton_profiles/<producer>-banc-sets-<stamp>/<SET>.png``  12 panels, and a new
     LAST page on ``figures/<producer>-clock_profile_plate.pptx``.
 
 Render parameters — the ones the plate settled on (AGENTS.md §7)
     banc_v888, tube mode, ``brain_mesh='native'`` with ``vnc_mesh=False`` and ``mesh_roi=[]``,
-    BANC's own outline hue ``rgba(44,160,44,0.02)`` (#2CA02C), ``skip_synapse=True``, 1600x900
+    BANC's own outline hue (#2CA02C) at ``04.MESH_ALPHA``, ``skip_synapse=True``, 1600x900
     viewport at scale 2, ``neuron_alpha=0.2`` as in the population page. Each set is drawn in ONE
     hue (its own), because the figure's job is the set comparison; the per-neuron types are in the
-    CSV, not in the picture. All ten panels share ONE crop box, so they are mutually comparable in
+    CSV, not in the picture. All twelve panels share ONE crop box, so they are mutually comparable in
     scale and position — and that box is the dataset's own envelope, not the neurons: measured
     across sets3's fourteen profiles, every one returned the identical ``content_bbox`` whether the
     set held 9 or 213 neurons, so no set can widen it.
@@ -55,9 +56,11 @@ Page layout
     A4 portrait, **2-column grid**, captions under the panels. The stack 08 used until now centred
     each panel and hung its caption outside, which left ~52 mm of the page empty while the row
     height was pinned by the page's own height. The grid spends that width on a second column, so
-    these 10 panels draw at 90.00 x 28.79 mm (85% of the plate row's 34 mm); the same function gave
-    sets3's 14 panels 86.62 x 27.71 mm, and it would have given 14 panels in the old stack only
-    65.6 x 21.0 mm.
+    these 12 panels draw at **90.00 x 28.79 mm** over 6 rows — the identical panel size 10 panels
+    get, because at two columns the width/aspect term binds before the page-height term until the
+    7th row. Measured out of ``place()`` at this crop aspect: 10 → 90.00 x 28.79, bottom 216.97 mm;
+    12 → 90.00 x 28.79, bottom 255.76; 14 → 86.62 x 27.71, bottom 287.00, exactly at the floor. A
+    row is free up to 12 panels. The old stack would have given 14 panels only 65.6 x 21.0 mm.
     ``place()`` is the single source of that geometry: the deck page and the preview canvas are
     computed from the same slots, because the two formulas drifting apart is how a preview stops
     being evidence of the deck. Its ``overflows`` flag is a hard stop — it is what caught a first
@@ -104,15 +107,18 @@ CURATION = "banc_clock_type_set.csv"
 PAGE_TITLE = "BANC clock: its own annotation vs the FAFB mapping"
 
 #: Order reads as an argument: the four definitions, the union that covers the mapping, the two
-#: agreements, then the residues that say where they part.
+#: agreements, the A/C partition, then the residues that say where BANC and the mapping part.
 SETS = ("A_native", "B_mapped", "C_DN3", "D_curated",
-        "A_or_C",
-        "A_and_B", "A_and_C",
-        "B_only", "A_only", "AC_not_B")
+        "A_or_C", "A_and_B",
+        "A_and_C", "AC_not_B",
+        "A_minus_C", "C_minus_A",
+        "B_only", "A_only")
 SET_HUE = {"A_native": "#1F77B4", "B_mapped": "#D62728", "C_DN3": "#8C564B",
            "D_curated": "#17BECF", "A_or_C": "#393B79",
            "A_and_B": "#2CA02C", "A_and_C": "#C44E52",
-           "B_only": "#9467BD", "A_only": "#E377C2", "AC_not_B": "#D67F0E"}
+           "A_minus_C": "#F7B64F", "C_minus_A": "#8C4A73",
+           "AC_not_B": "#D67F0E",
+           "B_only": "#9467BD", "A_only": "#E377C2"}
 #: The caption names the KIND of definition, not just the letter: A is a BANC annotation, B is the
 #: mapper's claim, C is a BANC column, D is this repo's curation (AGENTS.md §0).
 SET_LABEL = {"A_native": "A — annotation: BANC Class 'circadian_neuron'",
@@ -122,9 +128,11 @@ SET_LABEL = {"A_native": "A — annotation: BANC Class 'circadian_neuron'",
              "A_or_C": "A ∪ C — the two BANC definitions together, and they cover B",
              "A_and_B": "A ∩ B — annotation and mapping agree",
              "A_and_C": "A ∩ C — native class that is DN3",
+             "AC_not_B": "(A ∪ C) − B — named or DN3, mapping declined",
+             "A_minus_C": "A − C — native class, not DN3",
+             "C_minus_A": "C − A — DN3 lineage, no native class",
              "B_only": "B − A — mapped only",
-             "A_only": "A − B — native only",
-             "AC_not_B": "(A ∪ C) − B — named or DN3, mapping declined"}
+             "A_only": "A − B — native only"}
 
 #: Fallback for a font that cannot draw the set operators (see caption_font). PIL's built-in bitmap
 #: font has no glyphs for them and substitutes a hollow box silently — measured: "A ∩ B — both"
@@ -230,8 +238,9 @@ def gate_panels(sets, order=SETS):
 def build_sets(A, B, C, D):
     AC = A | C
     return {"A_native": A, "B_mapped": B, "C_DN3": C, "D_curated": D,
-            "A_or_C": AC, "A_and_B": A & B, "A_and_C": A & C,
-            "B_only": B - A, "A_only": A - B, "AC_not_B": AC - B}
+            "A_or_C": AC, "A_and_B": A & B, "A_and_C": A & C, "AC_not_B": AC - B,
+            "A_minus_C": A - C, "C_minus_A": C - A,
+            "B_only": B - A, "A_only": A - B}
 
 
 def relations_not_plated(A, B, C, D):
@@ -392,7 +401,7 @@ def render_panel(ids, hue, out_dir, neuron_alpha, view, scale, dataset=DATASET,
         neuron_layers=[[int(i) for i in ids]], custom_layer_names=[name],
         neuron_colors=[hue], legend_mode="layer", skip_synapse=True,
         neuron_alpha=neuron_alpha, skeleton_mode="tube", synapse_mode="cone",
-        brain_mesh="native", brain_mesh_color=p04.rgba(mesh_hex, 0.02),
+        brain_mesh="native", brain_mesh_color=p04.rgba(mesh_hex, p04.MESH_ALPHA),
         vnc_mesh=False, mesh_roi=[], cache_neurons=True, cache_synapses=True,
         export_views=False, show_fig=False, verbose="simple",
         export_method="webdriver", export_scale=scale)
@@ -547,7 +556,7 @@ def main() -> int:
 
     manifest = {"stamp": args.stamp, "dataset": DATASET,
                 "neuron_alpha": args.neuron_alpha, "viewport": args.viewport,
-                "brain_mesh_color": p04.rgba("2CA02C", 0.02),
+                "brain_mesh_color": p04.rgba("2CA02C", p04.MESH_ALPHA),
                 "sets": {k: len(v) for k, v in sets.items()},
                 "relations_not_plated": not_plated,
                 "census": census, "curated_D_by_name": d_names,
@@ -675,7 +684,7 @@ def main() -> int:
                  f"cover every neuron the mapper claims, which is why no B − (A ∪ C) panel exists. "
                  f"Each panel is one set, drawn in one hue; per-neuron types are in "
                  f"banc_clock_set_membership.csv. banc_v888 tube, native outline "
-                 f"rgba(44,160,44,0.02), neuron alpha {args.neuron_alpha}. DROCAT "
+                 f"rgba(44,160,44,{p04.MESH_ALPHA}), neuron alpha {args.neuron_alpha}. DROCAT "
                  f"{prov['drocat_sha'][:7]}{' (dirty tree — not quotable)' if prov['drocat_dirty'] else ''}.")
     para.font.size = Pt(8)
 
