@@ -170,6 +170,13 @@ from `user_data/mcns_double_claimed_assignments.csv` — and is empty on the oth
 finding: `fafb_mapped_type` on those rows is the pipeline's collapse of a disagreement, not a
 resolution. BANC has **no** curation file for its 23. A `custom_annotation` must be a type whose
 pool actually reached that neuron, and must equal `fafb_mapped_type` where present; both gates hold.
+**But rival pools are not rival answers**: testing whether each target cluster name lands on more
+than one FAFB type gives **0 split names for BANC** (all 21 CB1791 → `s-CPDN3A`, both CB3612 →
+`s-CPDN3D` — each cluster adopted once, none cut in half) against **2 for male-CNS** —
+`5thsLNv_LNd6`, which splits correctly because the name conflates two groups, and `SMP227`, whose
+six same-named neurons go three ways (`s-CPDN3D` 3 / `s-CPDN3B` 2 / `s-CPDN3C` 1). BANC's 23 need no
+annotation; `SMP227` is the real ambiguity, and 3 of its 6 rest on the mapper's own pick rather than
+a recorded decision.
 
 `mapper_status` tiers are **disjoint and sum to §9's pool union** (207 / 219), and the script
 refuses to write unless three published numbers reproduce: `03`'s claim sets neuron-for-neuron,
