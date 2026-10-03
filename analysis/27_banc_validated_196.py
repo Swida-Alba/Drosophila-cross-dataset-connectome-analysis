@@ -104,6 +104,8 @@ def main() -> int:
     args = ap.parse_args()
 
     native, ann = read(NATIVE_CSV), read(ANN_CSV)
+    mod16 = load_16()
+    clock_types = mod16.fafb_clock_types()
     tm = pd.read_csv(be.PROJECT / TARGET_MATCHES, dtype=str, keep_default_na=False)
     print(f"[27] {NATIVE_CSV}: {len(native)} rows | {ANN_CSV}: {len(ann)} rows | "
           f"{TARGET_MATCHES}: {len(tm)} rows")
@@ -180,6 +182,28 @@ def main() -> int:
                         f"not the published {EXPECTED['claims']}")
 
     out = native[~native.bodyId.isin(fail)].reset_index(drop=True)
+    # `16` now writes the curator's three disposition tokens into `custom_annotation` for exactly the
+    # rows this script removes (2026-10-04), so the roster and the removal list must say the same
+    # thing: each coded neuron carries the token for its own code, and no token survives here.
+    tok = mod16.DISPOSITIONS
+    wrong_token = sorted((r.target_bodyId, r.unmatched_annotation,
+                          native.loc[native.bodyId == r.target_bodyId, "custom_annotation"].iloc[0])
+                         for r in ann.itertuples() if r.unmatched_annotation in tok
+                         and r.target_bodyId in set(native.bodyId)
+                         and native.loc[native.bodyId == r.target_bodyId,
+                                        "custom_annotation"].iloc[0] != tok[r.unmatched_annotation])
+    if wrong_token:
+        problems.append(f"{len(wrong_token)} coded neurons do not carry their own token in 16's "
+                        f"custom_annotation: {wrong_token[:3]} -- 16 and the curator's file disagree "
+                        "about which disposition applies")
+    surviving = sorted(out.loc[out.custom_annotation.isin(set(tok.values())), "bodyId"])
+    if surviving:
+        problems.append(f"{len(surviving)} disposition rows survived into the validated table "
+                        f"({surviving[:5]}) -- the roster says the curator rejected them")
+    if int(native.custom_annotation.isin(set(tok.values())).sum()) != len(fail):
+        problems.append(f"16 carries {int(native.custom_annotation.isin(set(tok.values())).sum())} "
+                        f"disposition rows but the curator coded {len(fail)} -- one side moved "
+                        "without the other")
     if len(out) != EXPECTED["validated_rows"]:
         problems.append(f"{len(out)} rows after removing {len(fail)}, expected "
                         f"{EXPECTED['validated_rows']}")
@@ -271,6 +295,12 @@ def main() -> int:
                                        removed.fafb_mapped_type.value_counts().items()},
               "kept_empty_coded": len(set(kept) & set(out.bodyId)),
               "custom_annotation_filled": int((out.custom_annotation != "").sum()),
+              "dispositions_in_16": int(native.custom_annotation.isin(set(tok.values())).sum()),
+              "dispositions_removed": int(removed.custom_annotation.isin(set(tok.values())).sum()),
+              "dispositions_surviving": len(surviving),
+              "disposition_tokens_by_class": {str(k): int(v) for k, v in
+                                              removed.custom_annotation.value_counts().items()
+                                              if k in set(tok.values())},
               "settled_type_filled": len(out) - len(blank), "settled_type_blank": len(blank),
               "settled_basis_census": dict(sorted(branch_census.items())),
               "settled_basis_by_mapper_status": basis_by_status,
@@ -319,6 +349,7 @@ def main() -> int:
             {"bodyId": row["target_bodyId"], "type": row["type"], "instance": row["instance"],
              "Class": row["Class"], "Sub Class": row["Sub Class"],
              "mapper_status": row["mapper_status"], "fafb_mapped_type": row["fafb_mapped_type"],
+             "custom_annotation_in_16": row["custom_annotation"],
              "code": row["unmatched_annotation"], "definition": row["annotation_definition"],
              "branch_source_type": row["branch_source_type"],
              "rank_union_rank": row["rank_union_rank"], "jaccard_rank": row["jaccard_rank"],
@@ -349,6 +380,12 @@ def main() -> int:
             "deck pages 3 and 6 which draw the 213",
             "the 60 empty-coded neurons are kept on the curator's stated reason, and they are still "
             "`unmatched` in the run -- the miss is the ranking window, not the trace",
+            "since 2026-10-04 the roster itself records WHY a row is absent here: `16` writes "
+            "`unmatched_fragments` / `unmatched_soma_location` / `unmatched_excluded` into "
+            "custom_annotation for exactly these 17 neurons, and this script refuses if a token and "
+            "its code disagree, if any token survives into the 196, or if the two counts diverge. A "
+            "token is a disposition, not a FAFB type, so `settled_type` leaves those rows blank "
+            "(basis `curator_invalidated`) and never settles an invalidated mapping",
             f"{SETTLED_COL} is derived by `16.settled_type()` from the two columns beside it, not "
             "decided here: the annotation where there is one, else the mapper's sole named type, else "
             "blank. It is NOT a claim column -- the 6 `not_mapped` SMP217 rows settle to the curator's "

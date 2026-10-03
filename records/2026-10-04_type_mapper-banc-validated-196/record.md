@@ -62,6 +62,33 @@ numbers, for the same reason `27`'s 2026-10-03 pass gave. The curator's codes th
 `20261003_000849` cell, whose fingerprint is `dc24a1d` **dirty**; that limit is unchanged and is about
 which 17 rows leave, not about this column.
 
+## Second pass the same day: the roster now names the reason (stamp `dispositions1`)
+
+`16` began writing the curator's three disposition tokens into `custom_annotation` for exactly the 17
+neurons this script removes (`unmatched_fragments` 9 / `unmatched_soma_location` 4 /
+`unmatched_excluded` 4 — see
+`records/2026-10-04_native-and-mapper-clock-tables/record.md`), so `27` re-ran against the widened
+roster. **The published table did not change**: `BANC_validated_196.csv` is byte-identical at
+`88150edbdc1f46ab…`, because the 17 tokens sit precisely on the rows this file excludes. What moved:
+
+| | before | after |
+| --- | --- | --- |
+| `16`'s BANC input digest | `80dabfb42397ffd0…` | `810238738984f7e5…` (17 cells, all in `custom_annotation`) |
+| gates | 13 | 16 — each removed row must carry the token for its own code, no token may survive into the 196, and the roster's token count must equal the curator's code count |
+| manifest | — | `census.dispositions_in_16 / _removed / _surviving` = 17 / 17 / 0, `disposition_tokens_by_class`, and `custom_annotation_in_16` on every entry of `removed_rows` |
+
+The three new gates were each fired on a seeded defect in the same isolated tree
+(`/tmp/probe_disp`, restored between cases): a coded neuron carrying the neighbouring token → "1 coded
+neurons do not carry their own token in 16's custom_annotation: [('720575941434192910', 'f',
+'unmatched_soma_location')]"; a token on a neuron that survives → "1 disposition rows survived into the
+validated table… ; 16 carries 18"; a token cleared from the roster → both that and "16 carries 16
+disposition rows but the curator coded 17 — one side moved without the other". A token-count gate alone
+would have caught the last case; the token-per-code gate is what catches a *mislabelled* one, which is
+the failure that actually misinforms a reader.
+
+Because the roster and this table now state the same disposition twice, the two files cannot disagree
+quietly — which is the point of running `27` again rather than leaving the earlier manifest in place.
+
 ## Next
 
 1. `16` should publish `settled_type` so both validated tables and any future deck read one column

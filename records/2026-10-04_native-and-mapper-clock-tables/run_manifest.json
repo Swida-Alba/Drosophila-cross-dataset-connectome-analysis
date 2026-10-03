@@ -1,0 +1,253 @@
+{
+  "stamp": "dispositions1",
+  "source_dataset": "flywire_FAFB_v783",
+  "mode": "exact",
+  "tier_definitions": {
+    "claimed": "in 03's claim set (adopted flows)",
+    "pooled": "in an adopted pair's pool, not claimed",
+    "evidence_reached": "only in pools of pairs never adopted",
+    "not_mapped": "native annotation only; no mapper pool reached it"
+  },
+  "verified_against": {
+    "BANC": "data/type_mapping/banc_only_clock_neurons.csv"
+  },
+  "census": {
+    "BANC": {
+      "file": "BANC_native_and_mapper.csv",
+      "rows": 213,
+      "target_dataset": "banc_v888",
+      "native_columns": [
+        "bodyId",
+        "type",
+        "instance",
+        "Class",
+        "Sub Class"
+      ],
+      "mapper_status": {
+        "claimed": 198,
+        "evidence_reached": 7,
+        "not_mapped": 6,
+        "pooled": 2,
+        "rows_without_own_type": 0,
+        "unresolved_double_claims": 0,
+        "mapper_ambiguous_neurons": 0,
+        "double_claimed_neurons": 0,
+        "mapped_type_cells_naming_two_or_more": 0,
+        "double_claimed_cells": {},
+        "cluster_names_split_across_fafb_types": {},
+        "ambiguous_with_custom_annotation": 0,
+        "custom_annotations_written": 23,
+        "custom_annotations_are_dispositions": 17,
+        "dispositions_by_token": {
+          "unmatched_excluded": 4,
+          "unmatched_fragments": 9,
+          "unmatched_soma_location": 4
+        },
+        "custom_annotations_without_mapper_evidence": 6,
+        "page3_ac_not_b_agreement": 15
+      },
+      "native_only": 6,
+      "mapped_only": 0,
+      "both": 207,
+      "union_of_native_and_mapped": 213,
+      "adopted_pairs": 39,
+      "pairs": 42,
+      "custom_annotation_sources": {
+        "720575941485617037": [
+          "banc_mapped_type_annotations.csv"
+        ],
+        "720575941504713666": [
+          "banc_mapped_type_annotations.csv"
+        ],
+        "720575941535285226": [
+          "banc_mapped_type_annotations.csv"
+        ],
+        "720575941535961882": [
+          "banc_mapped_type_annotations.csv"
+        ],
+        "720575941592219688": [
+          "banc_mapped_type_annotations.csv"
+        ],
+        "720575941637740405": [
+          "banc_mapped_type_annotations.csv"
+        ],
+        "720575941434192910": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ],
+        "720575941537522714": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ],
+        "720575941646523080": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ],
+        "720575941599714752": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ],
+        "720575941522052791": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ],
+        "720575941660346704": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ],
+        "720575941453998919": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ],
+        "720575941556631123": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ],
+        "720575941504744939": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ],
+        "720575941433226711": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ],
+        "720575941492682471": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ],
+        "720575941552883262": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ],
+        "720575941450021813": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ],
+        "720575941482320579": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ],
+        "720575941507576229": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ],
+        "720575941569161006": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ],
+        "720575941442149071": [
+          "tmvev_banc_unmatched_annotations.csv"
+        ]
+      },
+      "ambiguous_neurons": [],
+      "ambiguous_unannotated": []
+    },
+    "MCNS": {
+      "file": "MCNS_native_and_mapper.csv",
+      "rows": 219,
+      "target_dataset": "male-cns:v1.0",
+      "native_columns": [
+        "bodyId",
+        "type",
+        "instance",
+        "fafb_clock_type"
+      ],
+      "mapper_status": {
+        "claimed": 204,
+        "pooled": 15,
+        "rows_without_own_type": 0,
+        "unresolved_double_claims": 0,
+        "mapper_ambiguous_neurons": 10,
+        "double_claimed_neurons": 7,
+        "mapped_type_cells_naming_two_or_more": 8,
+        "double_claimed_cells": {
+          "11901": {
+            "fafb_mapped_type": "5th-LNv;LNd_CRY+_ITP+",
+            "custom_annotation": "LNd_CRY+_ITP+",
+            "mapper_status": "claimed",
+            "type": "5thsLNv_LNd6"
+          },
+          "12254": {
+            "fafb_mapped_type": "5th-LNv;LNd_CRY+_ITP+",
+            "custom_annotation": "5th-LNv",
+            "mapper_status": "claimed",
+            "type": "5thsLNv_LNd6"
+          },
+          "13531": {
+            "fafb_mapped_type": "5th-LNv;LNd_CRY+_ITP+",
+            "custom_annotation": "5th-LNv",
+            "mapper_status": "claimed",
+            "type": "5thsLNv_LNd6"
+          },
+          "14633": {
+            "fafb_mapped_type": "5th-LNv;LNd_CRY+_ITP+",
+            "custom_annotation": "LNd_CRY+_ITP+",
+            "mapper_status": "claimed",
+            "type": "5thsLNv_LNd6"
+          },
+          "42274": {
+            "fafb_mapped_type": "s-CPDN3C;s-CPDN3D",
+            "custom_annotation": "s-CPDN3D",
+            "mapper_status": "claimed",
+            "type": "SMP227"
+          },
+          "94735": {
+            "fafb_mapped_type": "s-CPDN3C;s-CPDN3D",
+            "custom_annotation": "s-CPDN3D",
+            "mapper_status": "claimed",
+            "type": "SMP227"
+          },
+          "124307": {
+            "fafb_mapped_type": "s-CPDN3C;s-CPDN3D",
+            "custom_annotation": "s-CPDN3D",
+            "mapper_status": "claimed",
+            "type": "SMP227"
+          }
+        },
+        "cluster_names_split_across_fafb_types": {
+          "SMP227": {
+            "s-CPDN3C;s-CPDN3D": 3,
+            "s-CPDN3B": 2,
+            "s-CPDN3B;s-CPDN3C;s-CPDN3D": 1
+          }
+        },
+        "ambiguous_with_custom_annotation": 8,
+        "custom_annotations_written": 8,
+        "custom_annotations_are_dispositions": 0,
+        "custom_annotations_without_mapper_evidence": 0
+      },
+      "native_only": 0,
+      "mapped_only": 167,
+      "both": 52,
+      "union_of_native_and_mapped": 219,
+      "adopted_pairs": 42,
+      "pairs": 43,
+      "custom_annotation_sources": {
+        "12254": [
+          "mcns_double_claimed_assignments.csv"
+        ],
+        "13531": [
+          "mcns_double_claimed_assignments.csv"
+        ],
+        "11901": [
+          "mcns_double_claimed_assignments.csv"
+        ],
+        "14633": [
+          "mcns_double_claimed_assignments.csv"
+        ],
+        "42274": [
+          "mcns_double_claimed_assignments.csv"
+        ],
+        "94735": [
+          "mcns_double_claimed_assignments.csv"
+        ],
+        "124307": [
+          "mcns_double_claimed_assignments.csv"
+        ],
+        "105297": [
+          "mcns_mapped_type_annotations.csv"
+        ]
+      },
+      "ambiguous_neurons": [
+        "100133",
+        "105297",
+        "11901",
+        "12254",
+        "124307",
+        "13531",
+        "14633",
+        "42274",
+        "84060",
+        "94735"
+      ],
+      "ambiguous_unannotated": [
+        "100133",
+        "84060"
+      ]
+    }
+  }
+}
