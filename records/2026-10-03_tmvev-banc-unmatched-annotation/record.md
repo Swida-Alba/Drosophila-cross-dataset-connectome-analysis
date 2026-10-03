@@ -13,35 +13,36 @@ extract of the human part is **`user_data/tmvev_banc_unmatched_annotations.csv`*
 the branch pair it failed on, the code and its meaning, BANC's own `type`/`Class`, its
 `Cable length (nm)`, the `size` the export published, and a flag when that size is unusable).
 
-| code | meaning | n |
-| --- | --- | --- |
-| `f` | fragment | 9 |
-| `s` | soma | 4 |
-| `x` | excluded | 4 |
+**The definitions, as the curator gave them on 2026-10-03.** `f` = **fragments only**;
+`s` = **wrong soma location**; `x` = **wrong typing**; and an empty cell is not an absence of
+judgement — **the other 60 unmatched neurons fit the morphology of the branch.** That last clause is
+the finding of this record, and it inverts the reading I had: `unmatched` is not a statement that the
+neuron looks wrong, because **the majority of the 77 (60 of 77) look right** and fail only the
+ranking window. `unmatched` must therefore never be paraphrased as "not this cell type"; it says
+"no pool member was inside the top-`rank_top_k` of this source's whole opposite-universe ranking",
+and for 60 of these neurons the arbor itself is not in question.
 
-**The three words are the curator's shorthand, and their definitions are not written down yet.** I
-first filled this table with glosses I had invented (`partial arbour, not a usable match` / `cell body
-only, no neuropil arm to score` / `not a clock neuron`), and the render refuted one of them: three of
-the four `s` neurons — `SMP229` `720575941433226711`, `CB3508` `720575941450021813`, `CB3449`
-`720575941552883262` — carry substantial branched neuropil in both cameras, which is not "cell body
-only". So the column now holds only the letters and the words, and the meaning is an open question
-put to the curator rather than a claim in a record.
+| code | definition (curator's words) | n | BANC cable length |
+| --- | --- | --- | --- |
+| `f` | fragments only | 9 | 68–295 nm, median 102 |
+| `s` | wrong soma location | 4 | 114–1,046 nm, median 884 |
+| `x` | wrong typing | 4 | 714–1,140 nm, median 971 |
+| — | fits the morphology of the branch | 60 | 259–1,815 nm, median 647 |
 
-60 of the 77 are unannotated. Spread over 12 BANC cluster names in 5 FAFB source types:
-`s-CPDN3D` 6, `s-CPDN3A` 5, `s-CPDN3C` 3, `s-CPDN3E` 2, `LPN` 1.
+The cable length is a second, independent axis and it separates `f` cleanly from the rest — the
+fragments are the only group under 300 nm. **`s` cannot be checked from these artefacts at all:**
+BANC's index has no soma coordinate and the scene export carries only `Soma side`, so the branch-side
+comparison I attempted resolves for exactly one of the four `s` rows (its branches have <2 verified
+members to build a majority from). No soma-position claim is made here; the code stands on the
+curator's reading of the render.
 
-**The codes are corroborated by an independent axis.** BANC's own cable length separates them:
 
-| code | n | min | median | max |
-| --- | --- | --- | --- | --- |
-| `f` | 9 | 68 nm | 102 nm | 295 nm |
-| `s` | 4 | 114 nm | 884 nm | 1,046 nm |
-| `x` | 4 | 714 nm | 971 nm | 1,140 nm |
-
-Eight of nine fragments are among the shortest neurons in the set; the one exception is a `s` at
-113.5 nm (`CB2438`, `720575941492682471`) — a soma with a stub, which is exactly the case where the
-two codes meet. So length **supports** the labels without being their definition, and the record does
-not claim it as a test the codes pass.
+So length **supports** `f` without being its definition: the nine fragments are the only group under
+300 nm, and the 60 neurons the curator called morphologically sound run 259–1,815 nm. The one
+boundary case is `CB2438` `720575941492682471` at 113.5 nm — short enough to read as a fragment, coded
+`s` because its soma sits in the wrong place. That is exactly why the codes are not interchangeable
+with a length threshold: `s` is a claim about **where the soma is**, which cable length cannot see,
+and the record does not turn it into a test the codes pass.
 
 **A defect this surfaced in the export, not in the curation.** `pool_categories.csv → size` is
 **0 for 26 rows and negative for 2** — 28 of 198, i.e. 14 % of the cell's pool — while every one of

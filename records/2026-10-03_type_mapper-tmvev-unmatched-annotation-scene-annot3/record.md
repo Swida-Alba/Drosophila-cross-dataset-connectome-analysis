@@ -41,13 +41,20 @@ wrote it to be:
 - `f` (red) — a dot and a wisp. `CB3764 720575941522052791` is 72 nm of cable; `CB2989` 68 nm.
   All nine are 68–295 nm.
 - `x` (grey) — **complete-looking, densely branched neurons**: `CB1215 720575941482320579` is a real
-  arbor with a long anterior process, `CB1709`/`CB2568` similar. Consistent with "excluded" meaning a
-  good neuron that does not belong to this branch, not a bad trace.
+  arbor with a long anterior process, `CB1709`/`CB2568` similar. The curator's definition, given after
+  this render, is **wrong typing** — which is exactly what a good trace with a bad annotation looks
+  like. My earlier gloss ("does not belong to this branch") was close in spirit but not their term.
 - `s` (blue) — three of the four (`SMP229 720575941433226711`, `CB3508 720575941450021813`,
-  `CB3449 720575941552883262`) carry **substantial neuropil arbors**, so `s` cannot mean "cell body
-  only". I had written that gloss into the annotation table and the previous record; both are
-  corrected to carry only the curator's letter and word, and **the definition of the three codes is
-  an open question, not a claim in this repo.**
+  `CB3449 720575941552883262`) carry **substantial neuropil arbors**, which refuted the gloss I had
+  invented for `s` ("cell body only"). The real definition resolves it: **`s` = wrong soma location**,
+  a claim about *where the soma sits*, not about how much arbor exists. Note what the scene cannot do
+  here: it draws the soma but carries no ground truth for where it should be, so `s` is the one code
+  this render can neither confirm nor refute — and BANC's index offers no help, holding only
+  `Soma side` with no coordinate (see the annotation record).
+- The unannotated remainder is not unresolved: the curator states the other 60 **fit the morphology of
+  the branch**, so their `unmatched` is a ranking outcome on an arbor nobody doubts. That is the
+  finding this render was built to make visible, and the sheets show it — the blanks average 647 nm of
+  cable against the fragments' 102.
 
 **Defects found in my own tooling during this run, and fixed.**
 
@@ -71,7 +78,10 @@ wrote it to be:
 **Not changed by this run.** No claim set, no plate, no deck page: these 17 are pool members inside
 the published 198, and a code on an `unmatched` target adopts nothing.
 
-**Next steps.** (1) The curator's definition of `f`/`s`/`x` — the render already contradicts the
-reading I guessed at. (2) 60 of the 77 `unmatched` targets are still unannotated; the same script
-takes any subset once the table grows. (3) The `size <= 0` rows (5 of 17 here, 28 of 198 in the cell)
-are a DROCAT-side question, not an article one.
+**Next steps.** (1) ~~The curator's definition of `f`/`s`/`x`~~ — given on 2026-10-03, after this
+render, and recorded in `records/2026-10-03_tmvev-banc-unmatched-annotation/`: **fragments only /
+wrong soma location / wrong typing**, with the unannotated remainder meaning **fits the branch**.
+(2) The 60 that fit are now the interesting residue — morphologically sound pool members no source
+ranked in the top-`k`, which is a connectivity question, and `22` renders any subset unchanged.
+(3) The `size <= 0` rows (5 of these 77, 28 of 198 in the cell) are a DROCAT-side question, not an
+article one.
