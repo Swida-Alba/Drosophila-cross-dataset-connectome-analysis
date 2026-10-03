@@ -26,11 +26,18 @@ Inputs
 
 Outputs
     `data/raw/skeleton_profiles/<producer>-unmatched-annot-<stamp>/BANC/plot-3d_*/` — the scene
-    pages (the HTML skeleton data, one per grouping) plus `individual_profiles/*.png`;
-    `data/processed/<producer>-unmatched_portraits-<stamp>/px_*.png` — the minimal crops;
-    `data/processed/<producer>-unmatched_annotation_sheet-<stamp>{,-tight}.png`;
-    `data/processed/<producer>-unmatched_annotation_layers-<stamp>.csv`;
-    `figures/<producer>-tmvev_unmatched_portraits.pptx` + one `<...>_<n>.png` preview per slide.
+    pages (the HTML skeleton data, one per grouping) plus `individual_profiles/*.png`.
+    `--modes` picks the groupings: `per-neuron` (one layer per neuron), `per-type` (one aggregate
+    layer per mapped FAFB type) and `grouped` (`{FAFB type} :: {class}`).
+    `data/processed/<producer>-unmatched_portraits-<framing>-<stamp>/` and
+    `<producer>-unmatched_bytype-<stamp>/` — the pictures the decks embed; `--framing content`
+    stores the arbor alone (`12.content_crop`, the plate's cells), `full` stores the exporter's
+    whole-brain frame with the mesh.
+    `data/processed/<producer>-unmatched_annotation_sheet-<stamp>{,-tight}.png` and
+    `<producer>-unmatched_annotation_layers-<stamp>.csv`.
+    `figures/<producer>-tmvev_unmatched_portraits[-<scope>-<framing>].pptx` (individual portraits)
+    and `figures/<producer>-tmvev_unmatched_bytype.pptx` (the plate-style per-type page), each with
+    one `<...>_<n>.png` preview per slide.
     `records/<date>_<producer>-tmvev-unmatched-annotation-scene-<stamp>/{annotation_scene_manifest.json,
     record.md,provenance.json}`.
 
@@ -45,10 +52,10 @@ Versions
 from __future__ import annotations
 
 import argparse
-import hashlib
 import importlib.util
 import json
 import math
+import re
 import sys
 import time
 from pathlib import Path
@@ -76,8 +83,10 @@ CLASS_HUE = {"f": "#d62728", "s": "#1f77b4", "x": "#7f7f7f", "": "#bcbd22"}
 # 05's A4 frame, imported rather than restated so the two decks cannot drift apart.
 PAGE_W_MM, PAGE_H_MM = 210.0, 297.0
 MARGIN_X_MM, TOP_BAND_MM, BOTTOM_MM = 12.0, 26.0, 10.0
-CELLS_WIDE, CELLS_TALL = 2, 4               # 8 portraits per page
-GAP_H_MM, GAP_V_MM, CAPTION_MM = 5.0, 4.0, 6.0
+CELLS_WIDE, CAPTION_MM = 2, 6.0            # portrait grid: 2 columns, rows solved from the pixels
+GAP_H_MM, GAP_V_MM = 5.0, 4.0
+LABEL_MM_GLOBAL = 34.0                     # the by-type page's gutter, same as the plate's
+MAX_CELLS_TALL = 8
 
 
 def load_mod(stem, filename):
@@ -103,13 +112,28 @@ def agree(hand, run):
     return sorted(h)
 
 
+def plan_rows(aspects, slot_w):
+    """Rows per page, from the pictures themselves.
+
+    A full-brain frame is ~3:1, so four rows per page would leave half of A4 empty; a tight crop
+    of a stub is near-square and wants the taller grid. The row count is the largest that still
+    gives each cell its measured height plus the caption band, capped so a caption never has to
+    shrink below the point where it stops being readable.
+    """
+    usable_h = PAGE_H_MM - TOP_BAND_MM - BOTTOM_MM
+    a = sorted(aspects)[len(aspects) // 2]
+    row_need = slot_w / a + CAPTION_MM + GAP_V_MM
+    return max(1, min(MAX_CELLS_TALL, int((usable_h + GAP_V_MM) // row_need)))
+
+
 def build_portrait_deck(portraits, out_pptx, *, title, note, preview_path, px_per_mm=8):
-    """8 aspect-fit portrait cells per A4 page, built on 05's layout rules.
+    """An aspect-fit portrait grid on A4, built on 05's layout rules.
 
     `portraits` is a list of {"path", "code", "branch", "banc_type", "body_id"} dicts in plate
-    order. Each picture is cropped to its own content (`12.content_crop`) but placed through
-    `05.fit`, so a stub arbor stays small inside its slot instead of being blown up to fill it —
-    the same rule that keeps 05's columns from lying about how big a neuron is.
+    order. Each picture is placed through `05.fit`, so a stub arbor stays small inside its slot
+    instead of being blown up to fill it — the same rule that keeps 05's columns from lying about
+    how big a neuron is. The framing (whole brain or content crop) is the caller's: the deck draws
+    whatever pixels it is handed.
     """
     from PIL import Image, ImageDraw
     from pptx import Presentation
@@ -117,11 +141,16 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, preview_path, px_pe
     from pptx.util import Mm, Pt
 
     m05 = load_mod("plate05", "05_profile_plate_pptx.py")
-    per_slide = CELLS_WIDE * CELLS_TALL
     usable_w = PAGE_W_MM - 2 * MARGIN_X_MM
     usable_h = PAGE_H_MM - TOP_BAND_MM - BOTTOM_MM
     slot_w = (usable_w - GAP_H_MM * (CELLS_WIDE - 1)) / CELLS_WIDE
-    row_h = (usable_h - GAP_V_MM * (CELLS_TALL - 1)) / CELLS_TALL
+    aspects = []
+    for item in portraits:
+        with Image.open(item["path"]) as im:
+            aspects.append(im.width / im.height)
+    cells_tall = plan_rows(aspects, slot_w)
+    per_slide = CELLS_WIDE * cells_tall
+    row_h = (usable_h - GAP_V_MM * (cells_tall - 1)) / cells_tall
     img_h = row_h - CAPTION_MM
     block_w = CELLS_WIDE * slot_w + GAP_H_MM * (CELLS_WIDE - 1)
     margin_x = max(8.0, (PAGE_W_MM - block_w) / 2)
@@ -192,7 +221,71 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, preview_path, px_pe
             target = base.with_name(f"{base.stem}_{slide_no}{base.suffix}")
             canvas.save(target)
             written.append(str(target.relative_to(be.PROJECT)))
-    return math.ceil(len(portraits) / per_slide), written
+    return math.ceil(len(portraits) / per_slide), per_slide, written
+
+
+def build_bytype_deck(rows, cells, counts, out_pptx, *, title, note, preview_path):
+    """The per-mapped-type page, drawn by `05.build_deck` itself — the plate's own row builder.
+
+    One column instead of three: `05.COLUMNS` is a module constant the builder loops over, so it is
+    set to ("BANC",) for the call and restored after. Reimplementing that loop here would be a
+    second plate layout that can drift from the first, which is exactly what AGENTS §7's row-order
+    note warns about. Row height and column width come from the measured aspects, because
+    `05.plan_layout` solves for the male-CNS/FAFB/BANC triple and there is no triple here.
+    """
+    from PIL import Image
+
+    m05 = load_mod("plate05", "05_profile_plate_pptx.py")
+    usable_w = PAGE_W_MM - 2 * MARGIN_X_MM
+    usable_h = PAGE_H_MM - TOP_BAND_MM - BOTTOM_MM
+    col_w = usable_w - LABEL_MM_GLOBAL - 2.0
+    gap_v = 3.0
+    row_h = (usable_h - gap_v * (len(rows) - 1)) / len(rows)
+    aspects = []
+    for t in rows:
+        with Image.open(cells[t]) as im:
+            aspects.append(im.width / im.height)
+    # build_deck derives each cell's width from its own aspect at a shared height, so the height
+    # has to be one that keeps even the WIDEST row inside the column.
+    col_h = min(row_h - 2.0, col_w / max(aspects))
+    saved = m05.COLUMNS
+    m05.COLUMNS = ("BANC",)
+    try:
+        slides, _, written = m05.build_deck(
+            rows, {"BANC": cells}, {"BANC": counts}, out_pptx, title=title, note=note,
+            col_h={"BANC": col_h}, col_w={"BANC": col_w}, row_h=row_h,
+            rows_per_slide=len(rows), gap_v=gap_v, gap_h=0.0, top_band_mm=TOP_BAND_MM,
+            label_pt=11, block_w=LABEL_MM_GLOBAL + col_w, preview_path=preview_path)
+    finally:
+        m05.COLUMNS = saved
+    return slides, col_h, written
+
+
+def pptx_identity(path):
+    """Content identity of a .pptx: its entry names and CRCs, ignoring the zip timestamps.
+
+    A pptx is a zip, and python-pptx stamps each entry with the current time, so two saves of a
+    byte-identical deck hash differently. Measured: three re-compositions of decks that had not
+    changed filed three archive copies under that test. Names+CRCs are content-only, so this is
+    the comparison that actually answers "did the deck change?".
+    """
+    import zipfile
+
+    with zipfile.ZipFile(path) as zf:
+        return frozenset((i.filename, i.CRC) for i in zf.infolist())
+
+
+def place_deck(staged, live):
+    """Move a freshly built deck into `figures/`, archiving only a deck that really changed.
+
+    Returns True when the live deck was replaced.
+    """
+    if live.is_file() and pptx_identity(live) == pptx_identity(staged):
+        staged.unlink()
+        return False
+    be.archive_superseded(live)
+    staged.replace(live)
+    return True
 
 
 def check_deck(pptx_path, n_expected):
@@ -214,7 +307,13 @@ def check_deck(pptx_path, n_expected):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--stamp", default=time.strftime("%Y%m%d_%H%M%S"))
-    ap.add_argument("--mode", default="both", choices=["per-neuron", "grouped", "both"])
+    ap.add_argument("--modes", default="per-neuron,grouped",
+                    help="comma list of per-neuron, per-type, grouped "
+                         "(per-type = one aggregate layer per mapped FAFB type)")
+    ap.add_argument("--framing", default="content", choices=["content", "full"],
+                    help="content = 12.content_crop, the arbor alone (the plate's cells); "
+                         "full = the exporter's own frame, which keeps the whole brain mesh "
+                         "so the arbor's location in the brain stays readable")
     ap.add_argument("--scope", default="all", choices=["all", "annotated"],
                     help="all = every unmatched pool target (77); annotated = only the coded 17")
     ap.add_argument("--views", default="front")
@@ -282,9 +381,17 @@ def main() -> int:
 
     out_root = be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-unmatched-annot-{args.stamp}"
     manifest = {"stamp": args.stamp, "cell": CELL, "scope": args.scope, "views": views,
-                "definitions": DEFINITION, "class_hues": CLASS_HUE, "fafb_hues": hues,
-                "neurons": rows, "scenes": [], "sheets": [], "deck": None}
-    modes = ["per-neuron", "grouped"] if args.mode == "both" else [args.mode]
+                "framing": args.framing, "definitions": DEFINITION, "class_hues": CLASS_HUE,
+                "fafb_hues": hues, "neurons": rows, "scenes": [], "sheets": [],
+                "deck": None, "bytype_deck": None}
+    order = pd.read_csv(be.USER_DATA / "clock_plate_row_order.csv",
+                        dtype=str, keep_default_na=False)
+    rank = {r.fafb_type.strip(): int(r.rank) for r in order.itertuples()}
+    modes = [m.strip() for m in args.modes.split(",") if m.strip()]
+    unknown = sorted(set(modes) - {"per-neuron", "per-type", "grouped"})
+    if unknown:
+        raise SystemExit(f"[22] --modes: unknown {unknown} "
+                         "(per-neuron, per-type, grouped)")
 
     for mode in modes:
         if mode == "per-neuron":
@@ -295,6 +402,17 @@ def main() -> int:
             colors = [CLASS_HUE[r["unmatched_annotation"]] for r in rows]
             granularity = "legend"
             want = len(rows) * len(views)
+        elif mode == "per-type":
+            # One aggregate layer per MAPPED FAFB type: the plate's row, but for this population.
+            # Members of a type keep that type's palette hue, so the row reads as one ink — the
+            # same colour rule as 05/07, where a group is drawn in its type's colour.
+            types = sorted({r["branch_source_type"] for r in rows}, key=lambda t: rank[t])
+            labels = list(types)
+            groups = [[r["target_bodyId"] for r in rows
+                       if r["branch_source_type"] == t] for t in types]
+            colors = [hues[t] for t in types]
+            granularity = "layer"
+            want = len(labels) * len(views)
         else:
             # Layer label follows the run's own scene convention `{group} :: {category}`
             # (mapping_validation_visualize.py), so a reader can compare this page with the ones
@@ -419,6 +537,59 @@ def main() -> int:
                   f"{inv.relative_to(be.PROJECT)}")
             continue
 
+        if mode == "per-type":
+            # The aggregate page keeps the exporter's own frame: what an aggregate has to show is
+            # WHERE IN THE BRAIN each type's arbours sit, and a content crop answers that question
+            # by deleting it. `--framing content` therefore applies to the individual portraits
+            # only, and says so here rather than silently cropping the map away.
+            from PIL import Image
+
+            cell_dir = be.PROCESSED / f"{be.PRODUCER}-unmatched_bytype-{args.stamp}"
+            cell_dir.mkdir(parents=True, exist_ok=True)
+            cells, counts, unmatched = {}, {}, []
+            for l, g in zip(labels, groups):
+                toks = [t for t in re.split(r"\W+", l) if t]
+                hits = [p for p in pngs if all(t in p.name for t in toks)]
+                if len(hits) != 1:
+                    unmatched.append((l, [h.name for h in hits]))
+                    continue
+                with Image.open(hits[0]) as im:
+                    out = cell_dir / f"{l.replace('/', '-')}.png"
+                    im.convert("RGB").save(out)
+                cells[l], counts[l] = out, len(g)
+            if unmatched:
+                raise SystemExit(f"[22] per-type: {unmatched[:2]} — a layer whose profile cannot be "
+                                 "matched to its label cannot be placed on the page")
+            if args.framing == "content":
+                print("[22] per-type: keeping the full-brain frame — the aggregate's subject is "
+                      "where the arbours sit, which a content crop removes")
+            if not args.no_deck:
+                deck2 = be.FIGURES / f"{be.PRODUCER}-tmvev_unmatched_bytype.pptx"
+                staged2 = deck2.with_name(deck2.stem + ".staged.pptx")
+                title2 = (f"TM VEV FAFB->BANC {args.scope}: unmatched pool targets aggregated "
+                          f"per mapped FAFB type (BANC, front, whole brain)")
+                note2 = (f"{CELL.split('/')[-1]} | one row per mapped FAFB type, drawn in that "
+                         f"type's plate colour | n = neurons pooled on that branch | "
+                         f"run DROCAT dirty (see records/2026-10-03_tmvev-grid2x2-family)")
+                slides2, col_h2, prev2 = build_bytype_deck(
+                    labels, cells, counts, staged2, title=title2, note=note2,
+                    preview_path=be.FIGURES / f"{be.PRODUCER}-tmvev_unmatched_bytype.png")
+                prev2 = [str((be.FIGURES / p).relative_to(be.PROJECT)) for p in prev2]
+                n2, pics2 = check_deck(staged2, len(labels))
+                placed2 = place_deck(staged2, deck2)
+                manifest["bytype_deck"] = {
+                    "path": str(deck2.relative_to(be.PROJECT)), "slides": n2, "pictures": pics2,
+                    "row_mm": round(col_h2, 2), "previews": prev2,
+                    "replaced_a_deck": placed2,
+                    "rows": [{"fafb_type": l, "n_neurons": counts[l],
+                              "color": hues[l], "image": str(cells[l].relative_to(be.PROJECT))}
+                             for l in labels]}
+                print(f"[22] per-type: {n2} slide(s), {pics2} rows of {len(labels)}, "
+                      f"cell height {col_h2:.1f} mm, "
+                      f"{'replaced a changed deck' if placed2 else 'deck unchanged'} -> "
+                      f"{deck2.relative_to(be.PROJECT)}")
+            continue
+
         m12 = load_mod("lookalike12", "12_route_lookalike_scene.py")
         # 12's builder captions a cell `{banc_type} / {banc_Class}`, so those two keys are pointed
         # at what a reader of THIS sheet needs: the curator's class and the branch it failed on
@@ -443,10 +614,11 @@ def main() -> int:
 
         if args.no_deck:
             continue
-        # Portraits: the deck holds 05's resampled-crop convention — the embedded picture IS the
-        # minimal crop, so the intermediates that end up inside the pptx are written out first and
-        # can be hashed against the deck (AGENTS §7, row-order verification).
-        crop_dir = be.PROCESSED / f"{be.PRODUCER}-unmatched_portraits-{args.stamp}"
+        # Portraits: the deck embeds the intermediates it is built from, so those files are written
+        # out first and can be hashed against the deck (AGENTS §7, row-order verification).
+        # `--framing content` stores 12.content_crop (the arbor alone, the plate's cells);
+        # `full` stores the exporter's frame, which keeps the whole brain mesh around it.
+        crop_dir = be.PROCESSED / f"{be.PRODUCER}-unmatched_portraits-{args.framing}-{args.stamp}"
         crop_dir.mkdir(parents=True, exist_ok=True)
         from PIL import Image
 
@@ -458,13 +630,13 @@ def main() -> int:
                                  "cannot be attributed cannot be captioned")
             r = next(x for x in rows if x["target_bodyId"] == hits[0])
             with Image.open(p) as im:
-                cropped = m12.content_crop(im)
+                pic = m12.content_crop(im) if args.framing == "content" else im.convert("RGB")
                 target = crop_dir / f"px_{r['target_bodyId']}.png"
-                cropped.convert("RGB").save(target)
+                pic.save(target)
             portraits.append({"path": target, "code": r["unmatched_annotation"],
                               "branch": f"{r['branch_source_type']}->{r['branch_target_type']}",
                               "banc_type": r["banc_type"], "body_id": r["target_bodyId"],
-                              "crop_px": list(cropped.size)})
+                              "crop_px": list(pic.size)})
         if len(portraits) != len(rows):
             raise SystemExit(f"[22] {len(portraits)} portraits for {len(rows)} neurons")
         # The deck reads in PLATE order (user_data/clock_plate_row_order.csv), not the export's
@@ -472,45 +644,45 @@ def main() -> int:
         # anatomical sequence. The scene keeps the export's order on purpose, so its legend can
         # be diffed line-for-line against pool_categories_annotation.csv. 05's rule applies —
         # a type missing from the curated order is an error, never a silently dropped row.
-        order = pd.read_csv(be.USER_DATA / "clock_plate_row_order.csv",
-                            dtype=str, keep_default_na=False)
-        rank = {r.fafb_type.strip(): int(r.rank) for r in order.itertuples()}
         unknown = sorted({p["branch"].split("->")[0] for p in portraits} - set(rank))
         if unknown:
             raise SystemExit(f"[22] user_data/clock_plate_row_order.csv has no rank for {unknown} "
                              "— sorting would drop those portraits")
         portraits.sort(key=lambda p: (rank[p["branch"].split("->")[0]],
                                       CLASS_ORDER.index(p["code"]), p["body_id"]))
-        deck = be.FIGURES / f"{be.PRODUCER}-tmvev_unmatched_portraits.pptx"
+        # The plain name belongs to the run the article asked for first (every target, content
+        # crop); any other parameter set says so in its own filename rather than replacing it.
+        tag = "" if (args.scope, args.framing) == ("all", "content") \
+            else f"-{args.scope}-{args.framing}"
+        deck = be.FIGURES / f"{be.PRODUCER}-tmvev_unmatched_portraits{tag}.pptx"
         title = (f"TM VEV FAFB->BANC {args.scope}: {len(rows)} unmatched pool targets, front view")
         note = (f"{CELL.split('/')[-1]} | colour = annotation class "
                 f"({', '.join(f'{CLASS_SHORT[c]} {CLASS_HUE[c]}' for c in CLASS_ORDER)}) | "
+                f"{'whole-brain frame' if args.framing == 'full' else 'content crop'} | "
                 f"rows in plate order | run DROCAT dirty "
                 f"(see records/2026-10-03_tmvev-grid2x2-family)")
         # Build to a scratch path and move it in only if the bytes changed: a --skip-render rebuild
         # that reproduces the same deck must not file an archive copy of the deck it did not change
         # (§3 archives superseded deliverables, not no-op re-runs).
         staged = deck.with_name(deck.stem + ".staged.pptx")
-        slides, previews = build_portrait_deck(
+        slides, per_slide, previews = build_portrait_deck(
             portraits, staged, title=title, note=note,
-            preview_path=be.FIGURES / f"{be.PRODUCER}-tmvev_unmatched_portraits.png")
+            preview_path=be.FIGURES / f"{be.PRODUCER}-tmvev_unmatched_portraits{tag}.png")
         n_slides, pics = check_deck(staged, len(portraits))
-        same = deck.is_file() and hashlib.sha256(deck.read_bytes()).hexdigest() == \
-            hashlib.sha256(staged.read_bytes()).hexdigest()
-        if not same:
-            be.archive_superseded(deck)
-            staged.replace(deck)
-        else:
-            staged.unlink()
+        placed = place_deck(staged, deck)
         manifest["deck"] = {"path": str(deck.relative_to(be.PROJECT)), "slides": n_slides,
-                            "pictures": pics, "cells_per_slide": CELLS_WIDE * CELLS_TALL,
+                            "pictures": pics, "scope": args.scope, "framing": args.framing,
+                            "grid": f"{CELLS_WIDE} wide x {per_slide // CELLS_WIDE} tall",
+                            "cells_per_slide": per_slide, "replaced_a_deck": placed,
                             "previews": previews,
                             "portraits": [{"body_id": x["body_id"], "crop_px": x["crop_px"],
                                            "path": str(x["path"].relative_to(be.PROJECT))}
                                           for x in portraits]}
-        print(f"[22] deck {deck.relative_to(be.PROJECT)}: {n_slides} slides x "
-              f"{CELLS_WIDE * CELLS_TALL} cells, {pics} pictures embedded | previews "
-              f"{len(previews)} written")
+        print(f"[22] deck {deck.relative_to(be.PROJECT)}: {n_slides} slides of "
+              f"{CELLS_WIDE}x{per_slide // CELLS_WIDE} ({args.framing} framing), "
+              f"{pics} pictures embedded, "
+              f"{'replaced a changed deck' if placed else 'deck unchanged'} | "
+              f"previews {len(previews)} written")
 
     # The topic carries the stamp: a fixed topic makes a second run of the day overwrite the first's
     # manifest inside an already-described folder -- the same defect 01 carried until 2026-10-02.

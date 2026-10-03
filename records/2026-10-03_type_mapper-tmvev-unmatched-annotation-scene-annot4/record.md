@@ -16,8 +16,10 @@ python analysis/22_tmvev_unmatched_annotation_scene.py --stamp annot4 --mode bot
 
 Only the first drew pixels (~4 min: 77 layers, then 19). The second added the deck's plate order
 and re-composed from the first call's profiles; the third is that second call's own repair (see
-*Defects 1*), and it changed nothing — the rebuilt deck hashed equal to the live one, so no archive
-copy was filed.
+*Defects 1*), and it changed no picture. It did file an archive copy of a deck it had not changed:
+the no-op test then in place hashed the whole `.pptx`, and a pptx is a zip whose entry timestamps
+move on every save. Measured later the same day (`annot5`'s record names the four archived decks
+and which of them really differ), the test now compares entry names and CRCs instead.
 
 **Datasets / versions.** Renders read `banc_v888` (`neuron_indexes/banc_v888/neuron_index.parquet`
 for native `type`/`Class`/`Cable length (nm)`); the source run is
@@ -91,10 +93,9 @@ than vanishing.
 
 1. **A `--skip-render --mode per-neuron` rebuild rewrote the whole manifest** and left it listing
    only the per-neuron scene, while the grouped scene was still on disk — a manifest that
-   under-describes its own stamp. Fixed by rebuilding with `--mode both`, and the archive call made
-   content-aware: the deck is built to `…staged.pptx`, hashed against the live deck, and only moved
-   in (archiving the previous one) when the bytes differ. The second rebuild therefore filed no
-   archive copy of a deck it had not changed.
+   under-describes its own stamp. Fixed by rebuilding with `--mode both`. The archive call was made
+   content-aware in the same pass, but its first form (whole-file SHA-256) could not detect a
+   no-op, so it still filed a copy of an unchanged deck; see *Script* and `annot5`'s record.
 2. **`load_palette` returns the whole curated table**, so the first print claimed "21 mapped FAFB
    types resolved" for a set of 11. It now prints the subset it was asked about and fails through
    `04`'s own guard if a type has no entry or is black.
