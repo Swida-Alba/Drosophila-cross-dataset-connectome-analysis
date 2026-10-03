@@ -66,6 +66,20 @@ GAP_MM, ROW_GAP_MM = 2.0, 3.0
 LABEL_MM_GLOBAL = 34.0  # width of the type-name gutter; overridden by --label-mm
 
 
+def prune_previews(deck, n_slides):
+    """Delete `figures/<deck stem>/<n>.png` for n beyond the deck's last page.
+
+    A deck that shrinks by a page leaves that page's preview behind, and a preview with no page is
+    worse than none: a reader looks for slide 3. Returns the names removed.
+    """
+    gone = []
+    for p in sorted(preview_dir(deck).glob("*.png")):
+        if p.stem.isdigit() and int(p.stem) > n_slides:
+            p.unlink()
+            gone.append(p.name)
+    return gone
+
+
 def new_deck():
     """An empty A4 portrait Presentation — the page every deck in `figures/` uses."""
     from pptx import Presentation

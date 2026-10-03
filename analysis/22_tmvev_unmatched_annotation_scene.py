@@ -109,6 +109,19 @@ def agree(hand, run):
     return sorted(h)
 
 
+def parse_grid(text):
+    """`--grid 3x6` -> (3, 6). `auto` (or empty) means solve the grid from the pixels."""
+    if not text or text.lower() == "auto":
+        return None
+    m = re.fullmatch(r"\s*(\d+)\s*[x×]\s*(\d+)\s*", text)
+    if not m:
+        raise SystemExit(f"[22] --grid wants WxH (e.g. 3x6), got {text!r}")
+    w, h = int(m.group(1)), int(m.group(2))
+    if w < 1 or h < 1:
+        raise SystemExit(f"[22] --grid {text}: a grid needs at least one cell")
+    return w, h
+
+
 def plan_rows(aspects, slot_w):
     """Rows per page, from the pictures themselves.
 
@@ -124,7 +137,7 @@ def plan_rows(aspects, slot_w):
 
 
 def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_start=1,
-                        save=True, px_per_mm=8):
+                        save=True, grid=None, px_per_mm=8):
     """An aspect-fit portrait grid on A4, built on 05's layout rules.
 
     `portraits` is a list of {"path", "code", "branch", "banc_type", "body_id"} dicts in plate
@@ -132,6 +145,10 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_sta
     instead of being blown up to fill it — the same rule that keeps 05's columns from lying about
     how big a neuron is. The framing (whole brain or content crop) is the caller's: the deck draws
     whatever pixels it is handed. `prs`/`slide_start` let it append after another page kind.
+
+    `grid` is (columns, rows) from `--grid`; without it the grid is solved from the measured
+    aspect. A stated grid is held to: if it cannot hold every portrait on one page the run stops
+    rather than quietly spilling onto a second slide.
     """
     from PIL import Image, ImageDraw
     from pptx import Presentation
@@ -141,16 +158,24 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_sta
     m05 = load_mod("plate05", "05_profile_plate_pptx.py")
     usable_w = PAGE_W_MM - 2 * MARGIN_X_MM
     usable_h = PAGE_H_MM - TOP_BAND_MM - BOTTOM_MM
-    slot_w = (usable_w - GAP_H_MM * (CELLS_WIDE - 1)) / CELLS_WIDE
     aspects = []
     for item in portraits:
         with Image.open(item["path"]) as im:
             aspects.append(im.width / im.height)
-    cells_tall = plan_rows(aspects, slot_w)
-    per_slide = CELLS_WIDE * cells_tall
+    if grid:
+        cells_wide, cells_tall = grid
+        if cells_wide * cells_tall < len(portraits):
+            raise SystemExit(f"[22] --grid {cells_wide}x{cells_tall} holds "
+                             f"{cells_wide * cells_tall} cells, not {len(portraits)} — "
+                             "widen the grid rather than spill onto a second page")
+    else:
+        cells_wide = CELLS_WIDE
+        cells_tall = plan_rows(aspects, (usable_w - GAP_H_MM * (cells_wide - 1)) / cells_wide)
+    slot_w = (usable_w - GAP_H_MM * (cells_wide - 1)) / cells_wide
+    per_slide = cells_wide * cells_tall
     row_h = (usable_h - GAP_V_MM * (cells_tall - 1)) / cells_tall
     img_h = row_h - CAPTION_MM
-    block_w = CELLS_WIDE * slot_w + GAP_H_MM * (CELLS_WIDE - 1)
+    block_w = cells_wide * slot_w + GAP_H_MM * (cells_wide - 1)
     margin_x = max(8.0, (PAGE_W_MM - block_w) / 2)
 
     if prs is None:
@@ -168,7 +193,9 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_sta
                                         Mm(TOP_BAND_MM - 5)).text_frame
         head.text = title if slide_no == slide_start else f"{title} (cont.)"
         para = head.add_paragraph()
-        para.text = note
+        # The grid goes in the page's own text, not just the manifest: a stated --grid is a
+        # decision about this figure, and a re-run that forgets it would silently re-solve it.
+        para.text = f"{note} | grid {cells_wide} x {cells_tall}"
         para.font.size = Pt(8)
 
         # One canvas per slide: a shared canvas overprints the slides (AGENTS §7).
@@ -179,7 +206,7 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_sta
                    title if slide_no == slide_start else f"{title} (cont.)", fill="black")
 
         for index, item in enumerate(chunk):
-            row, col = divmod(index, CELLS_WIDE)
+            row, col = divmod(index, cells_wide)
             with Image.open(item["path"]) as im:
                 w_px, h_px = im.width, im.height
             w, h = m05.fit(w_px, h_px, slot_w, img_h)
@@ -219,7 +246,7 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_sta
     if save:
         out_pptx.parent.mkdir(parents=True, exist_ok=True)
         prs.save(out_pptx)
-    return len(previews), per_slide, written
+    return len(previews), cells_wide, cells_tall, written
 
 
 def build_bytype_deck(rows, cells, counts, out_pptx, *, title, note, prs=None, save=True):
@@ -315,6 +342,9 @@ def main() -> int:
     ap.add_argument("--scope", default="all", choices=["all", "annotated"],
                     help="all = every unmatched pool target (77); annotated = only the coded 17")
     ap.add_argument("--views", default="front")
+    ap.add_argument("--grid", default="auto",
+                    help="portrait grid as WxH (e.g. 3x6); 'auto' solves it from the measured "
+                         "aspect, which is what the 77-neuron deck uses")
     ap.add_argument("--viewport", default="1600x900")
     ap.add_argument("--scale", type=int, default=2)
     ap.add_argument("--no-deck", action="store_true")
@@ -329,6 +359,7 @@ def main() -> int:
         print("[22] note: only the front view is kept — a side view of a fragment cannot be "
               "told from a fragment, so the second camera added no evidence")
     views = [v.strip() for v in args.views.split(",") if v.strip()]
+    args.grid_raw, args.grid = args.grid, parse_grid(args.grid)
 
     hand = pd.read_csv(be.PROJECT / HAND, dtype=str, keep_default_na=False)
     run = pd.read_csv(be.PROJECT / CELL / "validation/pool_categories_annotation.csv",
@@ -663,13 +694,14 @@ def main() -> int:
             entry["previews"] += prev2
         if "portraits" in deck_parts:
             pr8 = deck_parts["portraits"]
-            n3, per_slide, prev3 = build_portrait_deck(
+            n3, cw, ct, prev3 = build_portrait_deck(
                 pr8, deck, title=f"{head} — individual portraits", note=note,
-                prs=prs, slide_start=page, save=False)
+                prs=prs, slide_start=page, save=False, grid=args.grid)
             entry["pages"].append({
                 "kind": "individual portraits", "slides": n3,
-                "grid": f"{CELLS_WIDE} wide x {per_slide // CELLS_WIDE} tall",
-                "cells_per_slide": per_slide,
+                "grid": f"{cw} wide x {ct} tall", "cells_per_slide": cw * ct,
+                "grid_source": (f"--grid {args.grid_raw}" if args.grid
+                                else "solved from the measured aspect"),
                 "portraits": [{"body_id": x["body_id"], "crop_px": x["crop_px"],
                                "path": str(x["path"].relative_to(be.PROJECT))} for x in pr8]})
             entry["previews"] += prev3
@@ -677,12 +709,17 @@ def main() -> int:
         prs.save(str(staged))
         n_slides, pics = check_deck(staged, want_pics)
         placed = place_deck(staged, deck)
-        entry.update({"slides": n_slides, "pictures": pics, "replaced_a_deck": placed})
+        # Unlike 05, this run does not archive the preview folder first, so a deck that loses a
+        # page (3 -> 2 when the portraits compact into one) would leave the old page 3 beside it.
+        gone = m05.prune_previews(deck, n_slides)
+        entry.update({"slides": n_slides, "pictures": pics, "replaced_a_deck": placed,
+                      "pruned_previews": gone})
         manifest["deck"] = entry
         print(f"[22] deck {deck.relative_to(be.PROJECT)}: {n_slides} page(s), {pics} pictures "
               f"({' + '.join(p['kind'] for p in entry['pages'])}), "
               f"{'replaced a changed deck' if placed else 'deck unchanged'} | "
-              f"previews {len(entry['previews'])} written")
+              f"previews {len(entry['previews'])} written"
+              + (f" | pruned {gone}" if gone else ""))
 
     # The topic carries the stamp: a fixed topic makes a second run of the day overwrite the first's
     # manifest inside an already-described folder -- the same defect 01 carried until 2026-10-02.

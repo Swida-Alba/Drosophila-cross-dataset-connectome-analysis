@@ -39,8 +39,8 @@ deck embeds (no `12.content_crop`).
 | --- | --- |
 | `data/raw/skeleton_profiles/type_mapper-unmatched-annot-annot5/BANC/plot-3d_…_202705/` | **per-neuron scene**, 17 layers named `{class} {FAFB type}->{BANC type} {bodyId}`, coloured by annotation class; 17 whole-brain front profiles; page HTML |
 | `…/plot-3d_…_202803/` | **per-type scene**, 5 aggregate layers (one per mapped FAFB type), each drawn in that type's plate hue; 5 whole-brain front profiles |
-| `figures/type_mapper-tmvev_unmatched-annotated.pptx` | **one deck, three pages**: page 1 the per-mapped-type rows (5), pages 2–3 the 17 individual portraits (2 columns × 6 rows, 12 + 5) |
-| `figures/type_mapper-tmvev_unmatched-annotated/{1,2,3}.png` | its page previews — one per slide, in a folder named after the deck |
+| `figures/type_mapper-tmvev_unmatched-annotated.pptx` | **two pages**: page 1 the per-mapped-type rows (5), page 2 all 17 individual portraits in a 3 × 6 grid |
+| `figures/type_mapper-tmvev_unmatched-annotated/{1,2}.png` | its page previews — one per slide, in a folder named after the deck |
 | `data/processed/type_mapper-unmatched-annot-annot5/portraits-full/`, `…/bytype/` | the 22 pictures the deck embeds (17 + 5), one folder for the run |
 | `data/processed/type_mapper-unmatched-annot-annot5/` | the run's derived files together; its contact sheets were dropped as redundant to the deck and the two that existed moved to `archive/2026-10-03_superseded-unmatched-sheets/` |
 | `records/2026-10-03_type_mapper-tmvev-unmatched-annotation-scene-annot5/` | this folder |
@@ -53,6 +53,23 @@ slide_start=2, save=False)` for the rest, into one `Presentation` saved once, so
 layout and the portrait grid share a file without either reimplementing the other. The two separate
 decks, their three loose previews and annot4's deck with its ten went to
 `archive/2026-10-03_superseded-unmatched-decks/figures/`.
+
+**Then the 17 compacted onto one page.** `--grid 3x6` puts every portrait on a single slide (18
+slots, 17 filled), so the deck is two pages: the map, then every neuron. The grid is now a stated
+parameter rather than only a measurement (`--grid auto` keeps the aspect-solved default the
+77-neuron deck uses); a grid too small for the population **fails the run** instead of spilling onto
+a second slide; and the page's own note line carries `| grid 3 x 6`, because a layout that lives
+only in the command is a layout that silently reverts on the next re-run. At 3 columns the slot is
+58.67 mm wide, so a 3.03:1 whole-brain cell draws 19.4 mm inside a 40.17 mm row and the two caption
+lines fit beneath it without touching the next row.
+
+That re-run also exposed a preview defect: the folder still held `3.png` after the deck lost its
+third page. A preview with no page is worse than none — a reader looks for slide 3 — so
+`05.prune_previews(deck, n)` now deletes any numbered preview past the last page, and the run
+reports `pruned ['3.png']`. (`05` itself cannot strand one: it archives the whole folder before
+rewriting it.) Verified after the relayout: 2 slides holding 5 and 17 pictures, all 22 embedded
+blobs hash-matching their source files, geometry clean, and the three-page deck filed at
+`archive/2026-10-03_superseded/214159/` because it genuinely changed.
 
 **Rows on the per-type page** (plate order, `n` = neurons pooled on that branch):
 `LPN 1` `#9467bd`, `s-CPDN3A 5` `#98df8a`, `s-CPDN3C 3` `#70883a`, `s-CPDN3D 6` `#dbdb8d`,

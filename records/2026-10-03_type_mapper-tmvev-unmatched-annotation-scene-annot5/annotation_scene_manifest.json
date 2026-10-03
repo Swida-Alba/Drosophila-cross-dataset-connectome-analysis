@@ -561,9 +561,10 @@
       },
       {
         "kind": "individual portraits",
-        "slides": 2,
-        "grid": "2 wide x 6 tall",
-        "cells_per_slide": 12,
+        "slides": 1,
+        "grid": "3 wide x 6 tall",
+        "cells_per_slide": 18,
+        "grid_source": "--grid 3x6",
         "portraits": [
           {
             "body_id": "720575941482320579",
@@ -706,11 +707,13 @@
     ],
     "previews": [
       "figures/type_mapper-tmvev_unmatched-annotated/1.png",
-      "figures/type_mapper-tmvev_unmatched-annotated/2.png",
-      "figures/type_mapper-tmvev_unmatched-annotated/3.png"
+      "figures/type_mapper-tmvev_unmatched-annotated/2.png"
     ],
-    "slides": 3,
+    "slides": 2,
     "pictures": 22,
-    "replaced_a_deck": false
+    "replaced_a_deck": false,
+    "pruned_previews": [
+      "3.png"
+    ]
   }
 }
