@@ -63,6 +63,43 @@ folders directly), or from these staged cores **labelled as staged**. Do not cit
 `data/raw/type_mapping/FAFB-to-*/TM VEV/…` for the 2026-10-03 grid — nothing landed there, and the
 09-28 runs in it are still the live cells for `family`.
 
+## Same day, later: renamed into a permanent home, and the scenes moved in
+
+`_incoming/` was a holding name, so the tree was renamed to
+**`data/raw/type_mapping/full-map TM VEV/`** and every cell relabelled
+`type-map-validation_FAFB_to_<X>_family_<scope>_<stamp>` — e.g.
+`type-map-validation_FAFB_to_BANC_family_curated_20261003_000849`.
+
+- **Both labels go in the name** (`<mode>_<scope>`) because `parameters.json` states the mode and
+  cannot state the scope. Deliberately `06.labelled()`-compatible: it returns a name unchanged once
+  `_family_` is present, so a future ingest keeps the scope instead of stacking a second token.
+- The name is composed with `06`'s own `labelled()`/`stamp_of()`, not by hand: a naive
+  `rsplit("_", 1)` inserts the label **after the date**
+  (`…_BANC_20261003_family_curated_000849`), which `stamp_of()` no longer reads as stamped and which
+  `06`'s refuse-to-downgrade compare would then mis-rank — the same class of bug §6 already records
+  for lexical stamp compares.
+- **All 110 core digests were re-verified after the rename**, 0 mismatches. The first version of that
+  check failed on *correct* data: it compared `len(core_files(dst))` (29, because `_scope.txt` is in
+  the core) against the manifest's recorded copy count (28). A gate that fires on the right thing is
+  a broken gate — it now checks the recorded paths only and lists the additions separately.
+- The rename script aborted on that bad check after renaming one cell, so it was made **idempotent**
+  (skip a cell whose new name already exists) and re-run. The emptied `_incoming/` also refused to
+  `rmdir`: a 6 KB `.DS_Store` Finder had dropped into it between the rename and the cleanup. Moved to
+  `/tmp` rather than deleted, then the directory was removed.
+- `analysis/11_relocate_tmvev_scenes.py` then moved the **2.2 GiB of scenes** (84 folders, four cells)
+  into these run folders and left a relative symlink at each queue path. That needed one change: its
+  discovery globbed `*/TM VEV/type-map-validation_*` only, and this tree is one level up, so it now
+  takes both shapes — still by run-folder **prefix**, never by folder name. `--dry-run` first:
+  **13 runs**, the 9 docked cells reporting `already relocated · 0 dead links` (8 × 21 plus the
+  40-folder MCNS→FAFB one) and the 4 grid cells queued for the move. After the real run all
+  **84/84** `report.html` scene hrefs resolve in the repo copy *and* through the symlink, re-checked
+  independently of `11`'s own assertion. Manifest: `records/2026-10-03_tmvev-scenes-relocated-20261003/`.
+- Each cell now carries a regenerated `_scope.txt` (22 lines: cell, folder, mode-vs-scope provenance,
+  gate-2 counts, launch head/dirty, start and finish, run fingerprint, core digests, the rename, the
+  scene relocation, and its STATUS) and `_scenes_not_here.txt` (`06`'s note shape plus `11`'s
+  addendum), and the parent a `README.md` stating that the name records the generation while **two of
+  the four cells are `curated`** — so a scope is read from a folder's own name, never from the parent.
+
 ## Next steps
 
 1. #13 — `06` gets a `route_scope`-aware cell key (its own commit, once the sibling's hunks land).
@@ -84,5 +121,8 @@ folders directly), or from these staged cores **labelled as staged**. Do not cit
    inside the core, so the scope travels into the docked folder instead of being lost. The same run also
    re-demonstrates the 4-into-2 collapse from the staging side. `--queue` resolves relative paths
    against DROCAT, so pass the absolute path here.
-3. If `local_data/` must be reclaimed before then, the scenes are the only remaining loss — 2.2 GB
-   across four `visualization/` trees; the cores here are already safe.
+3. ~~If `local_data/` must be reclaimed before then, the scenes are the only remaining loss.~~ Done:
+   `11` has moved all 84 scene folders (2.2 GiB) into these cells and left relative symlinks at the
+   queue paths, so `local_data/tmvev-grid2x2-20261003/` is now ~20 MB of duplicate cores plus four
+   symlinks and can be reclaimed at any time — the queue's own `report.html` still resolves through
+   the link. The cores stay copied in both places so `06` can ingest from either side.

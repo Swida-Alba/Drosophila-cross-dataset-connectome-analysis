@@ -186,8 +186,10 @@ name this article hand-annotated on the BANC side.
   the live 09-28 curated family runs as "the cells they replace". Task #13 is a measured blocker, not a
   convenience, and `06` is held dirty by a sibling session (their 48+/56− hunks restate the
   one-run-per-`(direction, mode)` rule, so the scope is not in them).
-  **Do not run `06` on `local_data/tmvev-grid2x2-20261003` until #13 lands.** The grid's result cores
-  were staged instead — see `records/2026-10-03_tmvev-grid2x2-staged/`.
+  **Do not run `06` on `local_data/tmvev-grid2x2-20261003` until #13 lands.** The grid was homed
+  instead, outside `TM VEV/`: `data/raw/type_mapping/full-map TM VEV/`, cells labelled
+  `<mode>_<scope>_<stamp>`, cores digest-copied and scenes relocated by `11` (84 folders, 2.2 GiB,
+  84/84 report links resolving both ways). Full account: `records/2026-10-03_tmvev-grid2x2-staged/`.
 - **Plan gate 2 was unsatisfiable as written** and is replaced (commit `fb53952`): `parameters.json`
   carries 54 keys in these cells and the identical key set to the 09-28 twins, no `route`/`scope` key,
   no file in a run folder mentions `route_scope`, and the log never echoes the flag. The discriminator

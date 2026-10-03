@@ -1,12 +1,12 @@
 {
   "staged_at": "2026-10-03T13:25:35+0800",
   "queue": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/local_data/tmvev-grid2x2-20261003",
-  "dest": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/type_mapping/_incoming/tmvev-grid2x2-20261003",
+  "dest": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/type_mapping/full-map TM VEV",
   "copied_not_moved": true,
   "why_not_06": "06 keys cells on (direction, mode); dry-run resolved 4 runs over 2 cells and would drop both curated cells and archive the live 09-28 curated runs. Task #13 first.",
   "cells": [
     {
-      "run": "type-map-validation_FAFB_to_BANC_20261003_000849",
+      "run": "type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
       "target": "banc_v888",
       "route_scope": "curated",
       "files": 28,
@@ -312,10 +312,16 @@
       "started_at": "2026-10-03T00:08:49",
       "finished_at": "2026-10-03T01:26:10+08:00",
       "ladder_last_event": "2026-10-03T01:26:05",
-      "started_at_source": "pipeline_progress.jsonl first event, read from the staged copy (not parsed from the folder name: type-map-validation_FAFB_to_MCNS_20261003_044418 splits into date and time as two fields, so the last field alone is only HHMMSS)"
+      "started_at_source": "pipeline_progress.jsonl first event, read from the staged copy (not parsed from the folder name: type-map-validation_FAFB_to_MCNS_20261003_044418 splits into date and time as two fields, so the last field alone is only HHMMSS)",
+      "run_renamed_from": "type-map-validation_FAFB_to_BANC_20261003_000849",
+      "relocation": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "added_files": [
+        "_scope.txt"
+      ],
+      "hashes_reverified_after_rename": true
     },
     {
-      "run": "type-map-validation_FAFB_to_MCNS_20261003_012612",
+      "run": "type-map-validation_FAFB_to_MCNS_family_curated_20261003_012612",
       "target": "male-cns:v1.0",
       "route_scope": "curated",
       "files": 27,
@@ -616,10 +622,16 @@
       "started_at": "2026-10-03T01:26:12",
       "finished_at": "2026-10-03T02:24:45+08:00",
       "ladder_last_event": "2026-10-03T02:24:40",
-      "started_at_source": "pipeline_progress.jsonl first event, read from the staged copy (not parsed from the folder name: type-map-validation_FAFB_to_MCNS_20261003_044418 splits into date and time as two fields, so the last field alone is only HHMMSS)"
+      "started_at_source": "pipeline_progress.jsonl first event, read from the staged copy (not parsed from the folder name: type-map-validation_FAFB_to_MCNS_20261003_044418 splits into date and time as two fields, so the last field alone is only HHMMSS)",
+      "run_renamed_from": "type-map-validation_FAFB_to_MCNS_20261003_012612",
+      "relocation": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_MCNS_family_curated_20261003_012612",
+      "added_files": [
+        "_scope.txt"
+      ],
+      "hashes_reverified_after_rename": true
     },
     {
-      "run": "type-map-validation_FAFB_to_BANC_20261003_023027",
+      "run": "type-map-validation_FAFB_to_BANC_family_full_20261003_023027",
       "target": "banc_v888",
       "route_scope": "full",
       "files": 28,
@@ -929,10 +941,16 @@
       "started_at": "2026-10-03T02:30:27",
       "finished_at": "2026-10-03T04:14:11+08:00",
       "ladder_last_event": "2026-10-03T04:13:55",
-      "started_at_source": "pipeline_progress.jsonl first event, read from the staged copy (not parsed from the folder name: type-map-validation_FAFB_to_MCNS_20261003_044418 splits into date and time as two fields, so the last field alone is only HHMMSS)"
+      "started_at_source": "pipeline_progress.jsonl first event, read from the staged copy (not parsed from the folder name: type-map-validation_FAFB_to_MCNS_20261003_044418 splits into date and time as two fields, so the last field alone is only HHMMSS)",
+      "run_renamed_from": "type-map-validation_FAFB_to_BANC_20261003_023027",
+      "relocation": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_full_20261003_023027",
+      "added_files": [
+        "_scope.txt"
+      ],
+      "hashes_reverified_after_rename": true
     },
     {
-      "run": "type-map-validation_FAFB_to_MCNS_20261003_044418",
+      "run": "type-map-validation_FAFB_to_MCNS_family_full_20261003_044418",
       "target": "male-cns:v1.0",
       "route_scope": "full",
       "files": 27,
@@ -1235,10 +1253,25 @@
       "started_at": "2026-10-03T04:44:18",
       "finished_at": "2026-10-03T05:54:27+08:00",
       "ladder_last_event": "2026-10-03T05:54:15",
-      "started_at_source": "pipeline_progress.jsonl first event, read from the staged copy (not parsed from the folder name: type-map-validation_FAFB_to_MCNS_20261003_044418 splits into date and time as two fields, so the last field alone is only HHMMSS)"
+      "started_at_source": "pipeline_progress.jsonl first event, read from the staged copy (not parsed from the folder name: type-map-validation_FAFB_to_MCNS_20261003_044418 splits into date and time as two fields, so the last field alone is only HHMMSS)",
+      "run_renamed_from": "type-map-validation_FAFB_to_MCNS_20261003_044418",
+      "relocation": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_MCNS_family_full_20261003_044418",
+      "added_files": [
+        "_scope.txt"
+      ],
+      "hashes_reverified_after_rename": true
     }
   ],
   "hash_mismatches": [],
   "notes_corrected_at": "2026-10-03T13:26:01+0800",
-  "regenerated_notes_at": "[\"type-map-validation_FAFB_to_BANC_20261003_000849\", \"type-map-validation_FAFB_to_MCNS_20261003_012612\", \"type-map-validation_FAFB_to_BANC_20261003_023027\", \"type-map-validation_FAFB_to_MCNS_20261003_044418\"]"
+  "regenerated_notes_at": "[\"type-map-validation_FAFB_to_BANC_20261003_000849\", \"type-map-validation_FAFB_to_MCNS_20261003_012612\", \"type-map-validation_FAFB_to_BANC_20261003_023027\", \"type-map-validation_FAFB_to_MCNS_20261003_044418\"]",
+  "renamed_at": "2026-10-03T13:37:56+0800",
+  "renames": {
+    "type-map-validation_FAFB_to_BANC_20261003_000849": "type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+    "type-map-validation_FAFB_to_MCNS_20261003_012612": "type-map-validation_FAFB_to_MCNS_family_curated_20261003_012612",
+    "type-map-validation_FAFB_to_BANC_20261003_023027": "type-map-validation_FAFB_to_BANC_family_full_20261003_023027",
+    "type-map-validation_FAFB_to_MCNS_20261003_044418": "type-map-validation_FAFB_to_MCNS_family_full_20261003_044418"
+  },
+  "rename_reason": "`_incoming/` was a holding name. The tree is now a permanent home: `data/raw/type_mapping/full-map TM VEV/`, cells named `<run>_<mode>_<scope>_<stamp>`. Parent is named for the generation (first full-map runs here); each cell states its own scope, because two of the four are curated.",
+  "hashes_reverified": 110
 }
