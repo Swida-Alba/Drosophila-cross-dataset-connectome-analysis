@@ -451,11 +451,15 @@ def main() -> int:
     deck.parent.mkdir(parents=True, exist_ok=True)
     # The previews live in figures/<stem>/, so the whole folder is superseded with the deck:
     # archiving only the pptx used to leave a previous generation's page PNGs beside the new deck.
+    # The legacy loose figures/<stem>_<n>.png are swept too — 08/13/21 still write that shape until
+    # their pending change lands, and a sweep that misses them leaves a superseded page on the
+    # folder that nothing will ever clean.
     # One move for the folder, not one per file — archive_superseded() stamps each call with the
     # current second, so a run crossing that boundary would scatter one deck's pages over two
     # archive folders.
     moved_deck = be.archive_superseded(deck)
-    png_dir, pngs = preview_dir(deck), sorted(preview_dir(deck).glob("*.png"))
+    png_dir = preview_dir(deck)
+    pngs = sorted(png_dir.glob("*.png")) + sorted(be.FIGURES.glob(f"{stem}_[0-9]*.png"))
     moved = []
     if moved_deck:
         moved.append(moved_deck)
@@ -464,7 +468,8 @@ def main() -> int:
         target.mkdir(parents=True, exist_ok=True)
         for p in pngs:
             p.replace(target / p.name)      # a re-run inside the same second must not crash here
-        png_dir.rmdir()
+        if png_dir.is_dir():
+            png_dir.rmdir()
         moved += [target / p.name for p in pngs]
     else:
         moved += [m for m in (be.archive_superseded(p) for p in pngs) if m]

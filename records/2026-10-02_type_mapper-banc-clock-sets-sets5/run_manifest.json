@@ -529,5 +529,9 @@
   "deck_pages": 3,
   "deck_page_written": 3,
   "dropped_own_page": 0,
-  "overflowing_shapes": []
+  "overflowing_shapes": [],
+  "previews_now_at": {
+    "type_mapper-clock_profile_plate_3.png": "figures/type_mapper-clock_profile_plate/3.png"
+  },
+  "previews_now_at_note": "figures/type_mapper-clock_profile_plate/ \u2014 page PNGs left the loose figures/ namespace on 2026-10-03; 05.preview_file() now writes figures/<deck stem>/<n>.png"
 }

@@ -91,5 +91,9 @@
   "shapes_overflowing_page": [],
   "previews": [
     "type_mapper-clock_profile_plate_1.png"
-  ]
+  ],
+  "previews_now_at": {
+    "type_mapper-clock_profile_plate_1.png": "figures/type_mapper-clock_profile_plate/1.png"
+  },
+  "previews_now_at_note": "figures/type_mapper-clock_profile_plate/ \u2014 page PNGs left the loose figures/ namespace on 2026-10-03; 05.preview_file() now writes figures/<deck stem>/<n>.png"
 }

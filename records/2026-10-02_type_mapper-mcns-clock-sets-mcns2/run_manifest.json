@@ -317,5 +317,9 @@
   "deck": "figures/type_mapper-clock_profile_plate.pptx",
   "deck_pages": 4,
   "deck_page_written": 4,
-  "overflowing_shapes": []
+  "overflowing_shapes": [],
+  "previews_now_at": {
+    "type_mapper-clock_profile_plate_4.png": "figures/type_mapper-clock_profile_plate/4.png"
+  },
+  "previews_now_at_note": "figures/type_mapper-clock_profile_plate/ \u2014 page PNGs left the loose figures/ namespace on 2026-10-03; 05.preview_file() now writes figures/<deck stem>/<n>.png"
 }
