@@ -516,28 +516,7 @@
       "rebuilt": true
     }
   ],
-  "sheets": [
-    {
-      "mode": "per-neuron",
-      "path": "data/processed/type_mapper-unmatched_annotation_sheet-annot5.png",
-      "cells": 17,
-      "pixels": [
-        5400,
-        1026
-      ],
-      "tight_crop": false
-    },
-    {
-      "mode": "per-neuron",
-      "path": "data/processed/type_mapper-unmatched_annotation_sheet-annot5-tight.png",
-      "cells": 17,
-      "pixels": [
-        4200,
-        1326
-      ],
-      "tight_crop": true
-    }
-  ],
+  "run_dir": "data/processed/type_mapper-unmatched-annot-annot5",
   "deck": {
     "path": "figures/type_mapper-tmvev_unmatched-annotated.pptx",
     "scope": "annotated",
@@ -552,31 +531,31 @@
             "fafb_type": "LPN",
             "n_neurons": 1,
             "color": "#9467bd",
-            "image": "data/processed/type_mapper-unmatched_bytype-annot5/LPN.png"
+            "image": "data/processed/type_mapper-unmatched-annot-annot5/bytype/LPN.png"
           },
           {
             "fafb_type": "s-CPDN3A",
             "n_neurons": 5,
             "color": "#98df8a",
-            "image": "data/processed/type_mapper-unmatched_bytype-annot5/s-CPDN3A.png"
+            "image": "data/processed/type_mapper-unmatched-annot-annot5/bytype/s-CPDN3A.png"
           },
           {
             "fafb_type": "s-CPDN3C",
             "n_neurons": 3,
             "color": "#70883a",
-            "image": "data/processed/type_mapper-unmatched_bytype-annot5/s-CPDN3C.png"
+            "image": "data/processed/type_mapper-unmatched-annot-annot5/bytype/s-CPDN3C.png"
           },
           {
             "fafb_type": "s-CPDN3D",
             "n_neurons": 6,
             "color": "#dbdb8d",
-            "image": "data/processed/type_mapper-unmatched_bytype-annot5/s-CPDN3D.png"
+            "image": "data/processed/type_mapper-unmatched-annot-annot5/bytype/s-CPDN3D.png"
           },
           {
             "fafb_type": "s-CPDN3E",
             "n_neurons": 2,
             "color": "#bcbd22",
-            "image": "data/processed/type_mapper-unmatched_bytype-annot5/s-CPDN3E.png"
+            "image": "data/processed/type_mapper-unmatched-annot-annot5/bytype/s-CPDN3E.png"
           }
         ]
       },
@@ -592,7 +571,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941482320579.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941482320579.png"
           },
           {
             "body_id": "720575941434192910",
@@ -600,7 +579,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941434192910.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941434192910.png"
           },
           {
             "body_id": "720575941537522714",
@@ -608,7 +587,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941537522714.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941537522714.png"
           },
           {
             "body_id": "720575941646523080",
@@ -616,7 +595,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941646523080.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941646523080.png"
           },
           {
             "body_id": "720575941433226711",
@@ -624,7 +603,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941433226711.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941433226711.png"
           },
           {
             "body_id": "720575941507576229",
@@ -632,7 +611,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941507576229.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941507576229.png"
           },
           {
             "body_id": "720575941492682471",
@@ -640,7 +619,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941492682471.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941492682471.png"
           },
           {
             "body_id": "720575941442149071",
@@ -648,7 +627,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941442149071.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941442149071.png"
           },
           {
             "body_id": "720575941569161006",
@@ -656,7 +635,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941569161006.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941569161006.png"
           },
           {
             "body_id": "720575941453998919",
@@ -664,7 +643,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941453998919.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941453998919.png"
           },
           {
             "body_id": "720575941522052791",
@@ -672,7 +651,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941522052791.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941522052791.png"
           },
           {
             "body_id": "720575941599714752",
@@ -680,7 +659,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941599714752.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941599714752.png"
           },
           {
             "body_id": "720575941660346704",
@@ -688,7 +667,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941660346704.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941660346704.png"
           },
           {
             "body_id": "720575941450021813",
@@ -696,7 +675,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941450021813.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941450021813.png"
           },
           {
             "body_id": "720575941552883262",
@@ -704,7 +683,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941552883262.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941552883262.png"
           },
           {
             "body_id": "720575941504744939",
@@ -712,7 +691,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941504744939.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941504744939.png"
           },
           {
             "body_id": "720575941556631123",
@@ -720,7 +699,7 @@
               1899,
               627
             ],
-            "path": "data/processed/type_mapper-unmatched_portraits-full-annot5/px_720575941556631123.png"
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941556631123.png"
           }
         ]
       }

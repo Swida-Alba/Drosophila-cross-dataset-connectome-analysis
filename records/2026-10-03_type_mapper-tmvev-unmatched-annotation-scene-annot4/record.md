@@ -44,9 +44,9 @@ settings; `views=['front']`. Deck: A4 portrait on `05`'s frame (`MARGIN_X 12`, `
 | `data/raw/skeleton_profiles/type_mapper-unmatched-annot-annot4/BANC/plot-3d_…_195125/` | **per-neuron scene**: 77 layers, one neuron each, named `{class} {FAFB type}->{BANC type} {bodyId}`, coloured by **annotation class**; 77 front profiles; page HTML 17.72 MB |
 | `…/plot-3d_…_195456/` | **grouped scene**: 19 layers named `{FAFB type} :: {class}` (the validator's own `group :: category` convention), coloured by **mapped FAFB type** from `user_data/clock_neuron_palette.csv` through `04.load_palette`; 19 front profiles; page HTML 17.70 MB |
 | `figures/type_mapper-tmvev_unmatched_portraits.pptx` + `_1.._10.png` | the deck: 77 portraits, 8 per A4 page, one preview canvas per slide |
-| `data/processed/type_mapper-unmatched_portraits-annot4/` | the 77 minimal crops the deck embeds |
-| `data/processed/type_mapper-unmatched_annotation_sheet-annot4{,-tight}.png` | contact sheets, 77 cells each (5400×4446 / 4200×5746) |
-| `data/processed/type_mapper-unmatched_annotation_layers-annot4.csv` | the 19 grouped layers with code, definition, member bodyIds and hue |
+| `data/processed/type_mapper-unmatched-annot-annot4/portraits-content/` | the 77 minimal crops the deck embeds (relocated from `…_portraits-annot4/` on 2026-10-03; see *Layout*) |
+| `archive/2026-10-03_superseded-unmatched-sheets/data_processed/…_sheet-annot4{,-tight}.png` | contact sheets, 77 cells each (5400×4446 / 4200×5746) — superseded by the deck as the review surface |
+| `data/processed/type_mapper-unmatched-annot-annot4/layers.csv` | the 19 grouped layers with code, definition, member bodyIds and hue |
 | `records/2026-10-03_type_mapper-tmvev-unmatched-annotation-scene-annot4/` | this folder |
 
 **Verified, not assumed.**
@@ -57,7 +57,8 @@ settings; `views=['front']`. Deck: A4 portrait on `05`'s frame (`MARGIN_X 12`, `
   split verdict cannot be drawn twice under two labels.
 - `viz_layer_info.csv` in each page: 77 layers / 77 neurons, and 19 layers / 77 neurons. The
   grouped page's own layer→neuron assignment was read back and compared with
-  `…_annotation_layers-annot4.csv`: **identical for all 19 layers**, 77 unique neurons, and every
+  `type_mapper-unmatched-annot-annot4/layers.csv`: **identical for all 19 layers**, 77 unique
+  neurons, and every
   layer's colour in the page equals the hue in the table. The HTML scene and the table cannot
   disagree silently.
 - All 77 pictures embedded in the deck hash-match their crop file **byte-for-byte** — python-pptx
@@ -129,6 +130,17 @@ DROCAT names a scene's page HTML from the raw layer labels, so these page files 
 (the grouped labels read `DN1pA :: fits branch`). Legal on APFS, illegal on NTFS. Nothing tracked
 carries them — `data/` is git-ignored — but a Windows re-test must re-render the scene, not copy
 this folder across.
+
+## Layout, settled after the run
+
+Later the same day `22` was restructured so a run's derived files live in **one folder** —
+`data/processed/<producer>-unmatched-annot-<stamp>/` with `portraits-<framing>/`, `bytype/` and
+`layers.csv` — instead of four loose names sharing a stamp, and the contact-sheet step was dropped:
+the deck is the review surface for exactly those profiles, and `12.build_sheet` remains `12`'s own
+tool. This run's two sheets went to
+`archive/2026-10-03_superseded-unmatched-sheets/data_processed/` rather than being deleted, and its
+manifest was repointed with a `processed_relocated` block naming every old→new pair, so the record
+still states what the run wrote where it wrote it.
 
 ## Next
 

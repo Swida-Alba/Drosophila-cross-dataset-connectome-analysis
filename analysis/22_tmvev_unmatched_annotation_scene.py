@@ -29,15 +29,13 @@ Outputs
     pages (the HTML skeleton data, one per grouping) plus `individual_profiles/*.png`.
     `--modes` picks the groupings: `per-neuron` (one layer per neuron), `per-type` (one aggregate
     layer per mapped FAFB type) and `grouped` (`{FAFB type} :: {class}`).
-    `data/processed/<producer>-unmatched_portraits-<framing>-<stamp>/` and
-    `<producer>-unmatched_bytype-<stamp>/` — the pictures the decks embed; `--framing content`
-    stores the arbor alone (`12.content_crop`, the plate's cells), `full` stores the exporter's
-    whole-brain frame with the mesh.
-    `data/processed/<producer>-unmatched_annotation_sheet-<stamp>{,-tight}.png` and
-    `<producer>-unmatched_annotation_layers-<stamp>.csv`.
-    `figures/<producer>-tmvev_unmatched_portraits[-<scope>-<framing>].pptx` (individual portraits)
-    and `figures/<producer>-tmvev_unmatched_bytype.pptx` (the plate-style per-type page), each with
-    one `<...>_<n>.png` preview per slide.
+    `data/processed/<producer>-unmatched-annot-<stamp>/` — everything the run derived, one folder:
+    `portraits-<framing>/px_<bodyId>.png` (what the deck embeds; `content` = the arbor alone via
+    `12.content_crop`, `full` = the exporter's whole-brain frame), `bytype/<FAFB type>.png` (the
+    aggregate cells) and `layers.csv` (the grouped scene's layer inventory).
+    `figures/<producer>-tmvev_unmatched-<scope>.pptx` — one deck: the per-mapped-type page first,
+    then the individual portraits — with its page previews in
+    `figures/<producer>-tmvev_unmatched-<scope>/<n>.png` (`05.preview_file`).
     `records/<date>_<producer>-tmvev-unmatched-annotation-scene-<stamp>/{annotation_scene_manifest.json,
     record.md,provenance.json}`.
 
@@ -45,8 +43,7 @@ Versions
     Dataset `banc_v888`; source run = the 2026-10-03 grid cell (DROCAT `dc24a1d`, dirty; see
     `records/2026-10-03_tmvev-grid2x2-family/`). DROCAT side: `visualize_skeleton.
     VisualizeSkeleton` -> `plot_neurons()`, then module-level `export_individuals_from_html` —
-    the same route `04`/`12` use, with `12.build_sheet`/`12.content_crop` imported rather than
-    restated. The deck reuses `05`'s A4 frame and `05.fit` rather than inventing a second page
+    the same route `04`/`12` use, with `12.content_crop` imported rather than restated. The deck reuses `05`'s A4 frame and `05.fit` rather than inventing a second page
     geometry: same page, same margins, aspect-fit cells, one preview canvas per slide.
 """
 from __future__ import annotations
@@ -381,9 +378,13 @@ def main() -> int:
           f"plate row)")
 
     out_root = be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-unmatched-annot-{args.stamp}"
+    # One folder per run under data/processed/, the way figures/ holds one folder per deck: the
+    # crops, the aggregate cells and the layer inventory of a run belong together, so a superseded
+    # run is one directory to move rather than four loose names to glob.
+    run_dir = be.PROCESSED / f"{be.PRODUCER}-unmatched-annot-{args.stamp}"
     manifest = {"stamp": args.stamp, "cell": CELL, "scope": args.scope, "views": views,
                 "framing": args.framing, "definitions": DEFINITION, "class_hues": CLASS_HUE,
-                "fafb_hues": hues, "neurons": rows, "scenes": [], "sheets": [], "deck": None}
+                "fafb_hues": hues, "neurons": rows, "scenes": [], "run_dir": None, "deck": None}
     deck_parts = {}
     order = pd.read_csv(be.USER_DATA / "clock_plate_row_order.csv",
                         dtype=str, keep_default_na=False)
@@ -525,8 +526,8 @@ def main() -> int:
                                  f"({cut[:3]}) — re-render at a wider viewport before citing them")
 
         if mode == "grouped":
-            inv = be.PROCESSED / f"{be.PRODUCER}-unmatched_annotation_layers-{args.stamp}.csv"
-            inv.parent.mkdir(parents=True, exist_ok=True)
+            run_dir.mkdir(parents=True, exist_ok=True)
+            inv = run_dir / "layers.csv"
             pd.DataFrame([{"layer": l, "fafb_type": t, "annotation_code": c,
                            "annotation_definition": DEFINITION[c],
                            "n_neurons": len(g), "body_ids": ";".join(g), "color": colors[i]}
@@ -545,7 +546,8 @@ def main() -> int:
             # only, and says so here rather than silently cropping the map away.
             from PIL import Image
 
-            cell_dir = be.PROCESSED / f"{be.PRODUCER}-unmatched_bytype-{args.stamp}"
+            run_dir.mkdir(parents=True, exist_ok=True)
+            cell_dir = run_dir / "bytype"
             cell_dir.mkdir(parents=True, exist_ok=True)
             cells, counts, unmatched = {}, {}, []
             for l, g in zip(labels, groups):
@@ -571,26 +573,14 @@ def main() -> int:
             continue
 
         m12 = load_mod("lookalike12", "12_route_lookalike_scene.py")
-        # 12's builder captions a cell `{banc_type} / {banc_Class}`, so those two keys are pointed
-        # at what a reader of THIS sheet needs: the curator's class and the branch it failed on
-        # first, BANC's own type second. Without this the sheet shows only a cluster name, and the
-        # code that is the whole subject of the picture appears nowhere but in the colour.
+        # BodyId -> what a caption needs. The contact sheet that used to be built from this is
+        # gone: the deck is the review surface for exactly these PNGs, and 12.build_sheet remains
+        # 12's own tool. The map still carries the curator's class and the branch the neuron
+        # failed on first, because that is what a caption must say.
         rows_by_id = {r["target_bodyId"]: {
             "banc_type": f"{CLASS_SHORT[r['unmatched_annotation']]} "
                          f"{r['branch_source_type']}->{r['branch_target_type']}",
             "banc_Class": r["banc_type"]} for r in rows}
-        for tight, tag in ((False, ""), (True, "-tight")):
-            if not pngs:
-                continue
-            sheet, n, size = m12.build_sheet(
-                pngs, rows_by_id,
-                be.PROCESSED / f"{be.PRODUCER}-unmatched_annotation_sheet-{args.stamp}{tag}.png",
-                view_order=views, tight=tight, cell_w=900 if not tight else 700,
-                cell_h=320 if not tight else 420)
-            manifest["sheets"].append({"mode": mode, "path": str(sheet.relative_to(be.PROJECT)),
-                                       "cells": n, "pixels": list(size), "tight_crop": tight})
-            print(f"[22] sheet {tag or ' (whole-brain)'}: {n} cells {size[0]}x{size[1]} -> "
-                  f"{sheet.relative_to(be.PROJECT)}")
 
         if args.no_deck:
             continue
@@ -598,7 +588,7 @@ def main() -> int:
         # out first and can be hashed against the deck (AGENTS §7, row-order verification).
         # `--framing content` stores 12.content_crop (the arbor alone, the plate's cells);
         # `full` stores the exporter's frame, which keeps the whole brain mesh around it.
-        crop_dir = be.PROCESSED / f"{be.PRODUCER}-unmatched_portraits-{args.framing}-{args.stamp}"
+        crop_dir = run_dir / f"portraits-{args.framing}"
         crop_dir.mkdir(parents=True, exist_ok=True)
         from PIL import Image
 
@@ -696,6 +686,7 @@ def main() -> int:
 
     # The topic carries the stamp: a fixed topic makes a second run of the day overwrite the first's
     # manifest inside an already-described folder -- the same defect 01 carried until 2026-10-02.
+    manifest["run_dir"] = str(run_dir.relative_to(be.PROJECT)) if run_dir.is_dir() else None
     rec = be.new_record(f"{be.PRODUCER}-tmvev-unmatched-annotation-scene-{args.stamp}")
     (rec / "annotation_scene_manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

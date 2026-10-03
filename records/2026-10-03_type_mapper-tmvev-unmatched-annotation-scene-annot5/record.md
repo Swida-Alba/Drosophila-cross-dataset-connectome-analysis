@@ -41,8 +41,8 @@ deck embeds (no `12.content_crop`).
 | `…/plot-3d_…_202803/` | **per-type scene**, 5 aggregate layers (one per mapped FAFB type), each drawn in that type's plate hue; 5 whole-brain front profiles |
 | `figures/type_mapper-tmvev_unmatched-annotated.pptx` | **one deck, three pages**: page 1 the per-mapped-type rows (5), pages 2–3 the 17 individual portraits (2 columns × 6 rows, 12 + 5) |
 | `figures/type_mapper-tmvev_unmatched-annotated/{1,2,3}.png` | its page previews — one per slide, in a folder named after the deck |
-| `data/processed/type_mapper-unmatched_portraits-full-annot5/`, `…-unmatched_bytype-annot5/` | the 22 pictures the deck embeds |
-| `data/processed/type_mapper-unmatched_annotation_sheet-annot5{,-tight}.png` | contact sheets of the same 17 profiles |
+| `data/processed/type_mapper-unmatched-annot-annot5/portraits-full/`, `…/bytype/` | the 22 pictures the deck embeds (17 + 5), one folder for the run |
+| `data/processed/type_mapper-unmatched-annot-annot5/` | the run's derived files together; its contact sheets were dropped as redundant to the deck and the two that existed moved to `archive/2026-10-03_superseded-unmatched-sheets/` |
 | `records/2026-10-03_type_mapper-tmvev-unmatched-annotation-scene-annot5/` | this folder |
 
 **The two decks were then combined into one** (the user's ask, 2026-10-03 evening): the aggregate
@@ -132,6 +132,18 @@ plate's own page previews stay loose, because `05` would otherwise write page 1 
 Framing and class colours are in the page note, not the filename. annot4's `-all` deck was
 archived with this change rather than renamed: `22 --stamp annot4 --modes per-neuron,grouped
 --scope all --framing content --skip-render` regenerates it from pixels that are still on disk.
+
+## One folder per run, and the move proved itself
+
+`22` then stopped scattering four names per stamp: everything it derives now lands in
+`data/processed/<producer>-unmatched-annot-<stamp>/` — `portraits-<framing>/`, `bytype/`,
+`layers.csv` — the same shape `figures/` uses for a deck and its pages, so a superseded run is one
+directory to move rather than a glob. The contact-sheet step went with it: two PNGs per run that
+re-present the profiles the deck already shows page by page.
+
+The re-run over the moved files reported **`deck unchanged`**, which is the proof the relocation
+moved no pixels — `place_deck` compares the deck's zip entry names and CRCs, and the embedded
+images are those files. Had any crop differed, the deck would have differed and been archived.
 
 ## Next
 

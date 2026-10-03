@@ -2092,7 +2092,7 @@
   "sheets": [
     {
       "mode": "per-neuron",
-      "path": "data/processed/type_mapper-unmatched_annotation_sheet-annot4.png",
+      "path": "archive/2026-10-03_superseded-unmatched-sheets/data_processed/type_mapper-unmatched_annotation_sheet-annot4.png",
       "cells": 77,
       "pixels": [
         5400,
@@ -2102,7 +2102,7 @@
     },
     {
       "mode": "per-neuron",
-      "path": "data/processed/type_mapper-unmatched_annotation_sheet-annot4-tight.png",
+      "path": "archive/2026-10-03_superseded-unmatched-sheets/data_processed/type_mapper-unmatched_annotation_sheet-annot4-tight.png",
       "cells": 77,
       "pixels": [
         4200,
@@ -2135,7 +2135,7 @@
           320,
           150
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941482320579.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941482320579.png"
       },
       {
         "body_id": "720575941442027983",
@@ -2143,7 +2143,7 @@
           495,
           145
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941442027983.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941442027983.png"
       },
       {
         "body_id": "720575941614563347",
@@ -2151,7 +2151,7 @@
           390,
           151
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941614563347.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941614563347.png"
       },
       {
         "body_id": "720575941478478145",
@@ -2159,7 +2159,7 @@
           384,
           81
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941478478145.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941478478145.png"
       },
       {
         "body_id": "720575941527691778",
@@ -2167,7 +2167,7 @@
           330,
           172
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941527691778.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941527691778.png"
       },
       {
         "body_id": "720575941514651345",
@@ -2175,7 +2175,7 @@
           511,
           147
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941514651345.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941514651345.png"
       },
       {
         "body_id": "720575941446117034",
@@ -2183,7 +2183,7 @@
           443,
           207
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941446117034.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941446117034.png"
       },
       {
         "body_id": "720575941499907041",
@@ -2191,7 +2191,7 @@
           496,
           103
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941499907041.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941499907041.png"
       },
       {
         "body_id": "720575941509394722",
@@ -2199,7 +2199,7 @@
           396,
           194
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941509394722.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941509394722.png"
       },
       {
         "body_id": "720575941537410197",
@@ -2207,7 +2207,7 @@
           405,
           183
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941537410197.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941537410197.png"
       },
       {
         "body_id": "720575941550059297",
@@ -2215,7 +2215,7 @@
           543,
           200
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941550059297.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941550059297.png"
       },
       {
         "body_id": "720575941599712553",
@@ -2223,7 +2223,7 @@
           383,
           190
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941599712553.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941599712553.png"
       },
       {
         "body_id": "720575941613396582",
@@ -2231,7 +2231,7 @@
           298,
           244
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941613396582.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941613396582.png"
       },
       {
         "body_id": "720575941704086490",
@@ -2239,7 +2239,7 @@
           374,
           200
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941704086490.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941704086490.png"
       },
       {
         "body_id": "720575941434192910",
@@ -2247,7 +2247,7 @@
           206,
           82
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941434192910.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941434192910.png"
       },
       {
         "body_id": "720575941537522714",
@@ -2255,7 +2255,7 @@
           174,
           55
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941537522714.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941537522714.png"
       },
       {
         "body_id": "720575941646523080",
@@ -2263,7 +2263,7 @@
           221,
           122
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941646523080.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941646523080.png"
       },
       {
         "body_id": "720575941433226711",
@@ -2271,7 +2271,7 @@
           318,
           207
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941433226711.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941433226711.png"
       },
       {
         "body_id": "720575941507576229",
@@ -2279,7 +2279,7 @@
           649,
           373
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941507576229.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941507576229.png"
       },
       {
         "body_id": "720575941409568815",
@@ -2287,7 +2287,7 @@
           344,
           98
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941409568815.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941409568815.png"
       },
       {
         "body_id": "720575941478249758",
@@ -2295,7 +2295,7 @@
           403,
           114
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941478249758.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941478249758.png"
       },
       {
         "body_id": "720575941486561933",
@@ -2303,7 +2303,7 @@
           413,
           116
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941486561933.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941486561933.png"
       },
       {
         "body_id": "720575941530041476",
@@ -2311,7 +2311,7 @@
           346,
           102
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941530041476.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941530041476.png"
       },
       {
         "body_id": "720575941546105093",
@@ -2319,7 +2319,7 @@
           404,
           123
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941546105093.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941546105093.png"
       },
       {
         "body_id": "720575941558361508",
@@ -2327,7 +2327,7 @@
           408,
           119
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941558361508.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941558361508.png"
       },
       {
         "body_id": "720575941559576947",
@@ -2335,7 +2335,7 @@
           384,
           104
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941559576947.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941559576947.png"
       },
       {
         "body_id": "720575941596905255",
@@ -2343,7 +2343,7 @@
           431,
           161
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941596905255.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941596905255.png"
       },
       {
         "body_id": "720575941659982360",
@@ -2351,7 +2351,7 @@
           365,
           127
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941659982360.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941659982360.png"
       },
       {
         "body_id": "720575941446873876",
@@ -2359,7 +2359,7 @@
           492,
           93
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941446873876.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941446873876.png"
       },
       {
         "body_id": "720575941452151930",
@@ -2367,7 +2367,7 @@
           563,
           105
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941452151930.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941452151930.png"
       },
       {
         "body_id": "720575941452187514",
@@ -2375,7 +2375,7 @@
           439,
           92
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941452187514.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941452187514.png"
       },
       {
         "body_id": "720575941485181702",
@@ -2383,7 +2383,7 @@
           396,
           95
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941485181702.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941485181702.png"
       },
       {
         "body_id": "720575941525764685",
@@ -2391,7 +2391,7 @@
           498,
           116
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941525764685.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941525764685.png"
       },
       {
         "body_id": "720575941551558143",
@@ -2399,7 +2399,7 @@
           470,
           125
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941551558143.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941551558143.png"
       },
       {
         "body_id": "720575941557143332",
@@ -2407,7 +2407,7 @@
           414,
           126
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941557143332.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941557143332.png"
       },
       {
         "body_id": "720575941575678217",
@@ -2415,7 +2415,7 @@
           436,
           90
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941575678217.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941575678217.png"
       },
       {
         "body_id": "720575941612155053",
@@ -2423,7 +2423,7 @@
           391,
           98
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941612155053.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941612155053.png"
       },
       {
         "body_id": "720575941619258239",
@@ -2431,7 +2431,7 @@
           424,
           94
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941619258239.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941619258239.png"
       },
       {
         "body_id": "720575941652920853",
@@ -2439,7 +2439,7 @@
           466,
           97
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941652920853.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941652920853.png"
       },
       {
         "body_id": "720575941492682471",
@@ -2447,7 +2447,7 @@
           143,
           57
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941492682471.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941492682471.png"
       },
       {
         "body_id": "720575941442149071",
@@ -2455,7 +2455,7 @@
           373,
           128
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941442149071.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941442149071.png"
       },
       {
         "body_id": "720575941569161006",
@@ -2463,7 +2463,7 @@
           361,
           81
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941569161006.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941569161006.png"
       },
       {
         "body_id": "720575941417769244",
@@ -2471,7 +2471,7 @@
           419,
           134
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941417769244.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941417769244.png"
       },
       {
         "body_id": "720575941433443681",
@@ -2479,7 +2479,7 @@
           436,
           119
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941433443681.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941433443681.png"
       },
       {
         "body_id": "720575941449615965",
@@ -2487,7 +2487,7 @@
           357,
           163
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941449615965.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941449615965.png"
       },
       {
         "body_id": "720575941459448991",
@@ -2495,7 +2495,7 @@
           455,
           185
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941459448991.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941459448991.png"
       },
       {
         "body_id": "720575941461858704",
@@ -2503,7 +2503,7 @@
           396,
           100
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941461858704.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941461858704.png"
       },
       {
         "body_id": "720575941461953732",
@@ -2511,7 +2511,7 @@
           380,
           91
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941461953732.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941461953732.png"
       },
       {
         "body_id": "720575941463955725",
@@ -2519,7 +2519,7 @@
           396,
           120
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941463955725.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941463955725.png"
       },
       {
         "body_id": "720575941472737803",
@@ -2527,7 +2527,7 @@
           413,
           113
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941472737803.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941472737803.png"
       },
       {
         "body_id": "720575941478137962",
@@ -2535,7 +2535,7 @@
           339,
           196
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941478137962.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941478137962.png"
       },
       {
         "body_id": "720575941479928450",
@@ -2543,7 +2543,7 @@
           404,
           110
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941479928450.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941479928450.png"
       },
       {
         "body_id": "720575941490973644",
@@ -2551,7 +2551,7 @@
           368,
           186
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941490973644.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941490973644.png"
       },
       {
         "body_id": "720575941508593442",
@@ -2559,7 +2559,7 @@
           404,
           178
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941508593442.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941508593442.png"
       },
       {
         "body_id": "720575941516214362",
@@ -2567,7 +2567,7 @@
           399,
           98
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941516214362.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941516214362.png"
       },
       {
         "body_id": "720575941528660902",
@@ -2575,7 +2575,7 @@
           399,
           161
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941528660902.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941528660902.png"
       },
       {
         "body_id": "720575941552600575",
@@ -2583,7 +2583,7 @@
           352,
           110
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941552600575.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941552600575.png"
       },
       {
         "body_id": "720575941552976007",
@@ -2591,7 +2591,7 @@
           416,
           97
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941552976007.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941552976007.png"
       },
       {
         "body_id": "720575941574962441",
@@ -2599,7 +2599,7 @@
           365,
           90
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941574962441.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941574962441.png"
       },
       {
         "body_id": "720575941584028511",
@@ -2607,7 +2607,7 @@
           387,
           82
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941584028511.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941584028511.png"
       },
       {
         "body_id": "720575941634716603",
@@ -2615,7 +2615,7 @@
           397,
           97
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941634716603.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941634716603.png"
       },
       {
         "body_id": "720575941645122130",
@@ -2623,7 +2623,7 @@
           390,
           85
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941645122130.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941645122130.png"
       },
       {
         "body_id": "720575941646269128",
@@ -2631,7 +2631,7 @@
           451,
           201
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941646269128.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941646269128.png"
       },
       {
         "body_id": "720575941453998919",
@@ -2639,7 +2639,7 @@
           141,
           33
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941453998919.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941453998919.png"
       },
       {
         "body_id": "720575941522052791",
@@ -2647,7 +2647,7 @@
           134,
           61
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941522052791.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941522052791.png"
       },
       {
         "body_id": "720575941599714752",
@@ -2655,7 +2655,7 @@
           116,
           41
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941599714752.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941599714752.png"
       },
       {
         "body_id": "720575941660346704",
@@ -2663,7 +2663,7 @@
           206,
           147
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941660346704.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941660346704.png"
       },
       {
         "body_id": "720575941450021813",
@@ -2671,7 +2671,7 @@
           292,
           126
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941450021813.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941450021813.png"
       },
       {
         "body_id": "720575941552883262",
@@ -2679,7 +2679,7 @@
           308,
           184
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941552883262.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941552883262.png"
       },
       {
         "body_id": "720575941473335616",
@@ -2687,7 +2687,7 @@
           404,
           229
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941473335616.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941473335616.png"
       },
       {
         "body_id": "720575941498271360",
@@ -2695,7 +2695,7 @@
           267,
           71
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941498271360.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941498271360.png"
       },
       {
         "body_id": "720575941537549066",
@@ -2703,7 +2703,7 @@
           344,
           133
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941537549066.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941537549066.png"
       },
       {
         "body_id": "720575941590813438",
@@ -2711,7 +2711,7 @@
           284,
           168
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941590813438.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941590813438.png"
       },
       {
         "body_id": "720575941590925964",
@@ -2719,7 +2719,7 @@
           232,
           183
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941590925964.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941590925964.png"
       },
       {
         "body_id": "720575941599724224",
@@ -2727,7 +2727,7 @@
           322,
           113
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941599724224.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941599724224.png"
       },
       {
         "body_id": "720575941504744939",
@@ -2735,7 +2735,7 @@
           96,
           40
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941504744939.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941504744939.png"
       },
       {
         "body_id": "720575941556631123",
@@ -2743,9 +2743,45 @@
           112,
           40
         ],
-        "path": "data/processed/type_mapper-unmatched_portraits-annot4/px_720575941556631123.png"
+        "path": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/px_720575941556631123.png"
       }
     ]
   },
-  "layer_inventory": "data/processed/type_mapper-unmatched_annotation_layers-annot4.csv"
+  "layer_inventory": "data/processed/type_mapper-unmatched-annot-annot4/layers.csv",
+  "processed_relocated": {
+    "crops": {
+      "from": "data/processed/type_mapper-unmatched_portraits-annot4/",
+      "to": "data/processed/type_mapper-unmatched-annot-annot4/portraits-content/"
+    },
+    "layer_inventory": {
+      "from": "data/processed/type_mapper-unmatched_annotation_layers-annot4.csv",
+      "to": "data/processed/type_mapper-unmatched-annot-annot4/layers.csv"
+    },
+    "sheets": {
+      "from": "data/processed/",
+      "to": "archive/2026-10-03_superseded-unmatched-sheets/data_processed/",
+      "why": "the deck is the review surface for these same profiles"
+    },
+    "when": "2026-10-03",
+    "rule": "22 now writes one folder per run: data/processed/<producer>-unmatched-annot-<stamp>/"
+  },
+  "deck_relocated": {
+    "from": "figures/",
+    "to": "archive/2026-10-03_superseded-unmatched-decks/figures/",
+    "files": [
+      "type_mapper-tmvev_unmatched_portraits.pptx",
+      "type_mapper-tmvev_unmatched_portraits_1.png",
+      "type_mapper-tmvev_unmatched_portraits_2.png",
+      "type_mapper-tmvev_unmatched_portraits_3.png",
+      "type_mapper-tmvev_unmatched_portraits_4.png",
+      "type_mapper-tmvev_unmatched_portraits_5.png",
+      "type_mapper-tmvev_unmatched_portraits_6.png",
+      "type_mapper-tmvev_unmatched_portraits_7.png",
+      "type_mapper-tmvev_unmatched_portraits_8.png",
+      "type_mapper-tmvev_unmatched_portraits_9.png",
+      "type_mapper-tmvev_unmatched_portraits_10.png"
+    ],
+    "when": "2026-10-03",
+    "why": "annot5's combined deck replaced this run's deck as the deliverable"
+  }
 }
