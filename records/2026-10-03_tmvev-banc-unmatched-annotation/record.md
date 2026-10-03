@@ -15,9 +15,17 @@ the branch pair it failed on, the code and its meaning, BANC's own `type`/`Class
 
 | code | meaning | n |
 | --- | --- | --- |
-| `f` | fragment — partial arbour, not a usable match | 9 |
-| `s` | soma — cell body only, no neuropil arm to score | 4 |
-| `x` | excluded — not a clock neuron / not in this branch | 4 |
+| `f` | fragment | 9 |
+| `s` | soma | 4 |
+| `x` | excluded | 4 |
+
+**The three words are the curator's shorthand, and their definitions are not written down yet.** I
+first filled this table with glosses I had invented (`partial arbour, not a usable match` / `cell body
+only, no neuropil arm to score` / `not a clock neuron`), and the render refuted one of them: three of
+the four `s` neurons — `SMP229` `720575941433226711`, `CB3508` `720575941450021813`, `CB3449`
+`720575941552883262` — carry substantial branched neuropil in both cameras, which is not "cell body
+only". So the column now holds only the letters and the words, and the meaning is an open question
+put to the curator rather than a claim in a record.
 
 60 of the 77 are unannotated. Spread over 12 BANC cluster names in 5 FAFB source types:
 `s-CPDN3D` 6, `s-CPDN3A` 5, `s-CPDN3C` 3, `s-CPDN3E` 2, `LPN` 1.
