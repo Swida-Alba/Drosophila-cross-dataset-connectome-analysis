@@ -6,15 +6,18 @@ blank, which means *fits the morphology of the branch*. Three things were asked 
 front view, put every portrait in a PPTX built like the plate deck, and store one HTML skeleton
 scene of all 77 grouped and coloured by mapped FAFB type and annotation class.
 
-**Script.** `analysis/22_tmvev_unmatched_annotation_scene.py`, run twice:
+**Script.** `analysis/22_tmvev_unmatched_annotation_scene.py`, run three times:
 
 ```
 python analysis/22_tmvev_unmatched_annotation_scene.py --stamp annot4 --mode both --scope all --views front
+python analysis/22_tmvev_unmatched_annotation_scene.py --stamp annot4 --mode per-neuron --scope all --views front --skip-render
 python analysis/22_tmvev_unmatched_annotation_scene.py --stamp annot4 --mode both --scope all --views front --skip-render
 ```
 
-The second call is the manifest's own repair (see *Defects*); it re-composed the deck from the
-first call's pixels, it drew nothing new.
+Only the first drew pixels (~4 min: 77 layers, then 19). The second added the deck's plate order
+and re-composed from the first call's profiles; the third is that second call's own repair (see
+*Defects 1*), and it changed nothing — the rebuilt deck hashed equal to the live one, so no archive
+copy was filed.
 
 **Datasets / versions.** Renders read `banc_v888` (`neuron_indexes/banc_v888/neuron_index.parquet`
 for native `type`/`Class`/`Cable length (nm)`); the source run is
@@ -51,8 +54,10 @@ settings; `views=['front']`. Deck: A4 portrait on `05`'s frame (`MARGIN_X 12`, `
   annotated on two branches would abort: the per-neuron scene draws one layer per neuron, so a
   split verdict cannot be drawn twice under two labels.
 - `viz_layer_info.csv` in each page: 77 layers / 77 neurons, and 19 layers / 77 neurons. The
-  grouped page's layer→neuron assignment is what the inventory CSV restates, so the HTML scene and
-  the table cannot disagree silently.
+  grouped page's own layer→neuron assignment was read back and compared with
+  `…_annotation_layers-annot4.csv`: **identical for all 19 layers**, 77 unique neurons, and every
+  layer's colour in the page equals the hue in the table. The HTML scene and the table cannot
+  disagree silently.
 - All 77 pictures embedded in the deck hash-match their crop file **byte-for-byte** — python-pptx
   passes the PNG through, so the deck holds exactly the intermediates the manifest lists (the
   check `05`'s row-order note asks for).
