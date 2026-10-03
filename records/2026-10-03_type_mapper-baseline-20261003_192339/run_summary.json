@@ -1,0 +1,72 @@
+{
+  "stamp": "20261003_192339",
+  "produced_by": "type_mapper",
+  "match_mode": "exact",
+  "compute_seconds": 4.3,
+  "pairs": {
+    "FAFB-to-BANC": {
+      "target_dataset": "banc_v888",
+      "route_scope": "curated",
+      "files": {
+        "csv": "mapping_flywire_FAFB_v783_banc_v888_curated_20261003_192339.csv",
+        "network_type_html": "mapping_network_type_banc_v888_curated_20261003_192339.html",
+        "network_linker_html": "mapping_network_linker_banc_v888_curated_20261003_192339.html"
+      },
+      "flows": 42,
+      "claimed_flows": 39,
+      "claim_set_target_bodyIds": 198,
+      "claim_set_source_bodyIds": 223,
+      "pool_union_target_bodyIds": 205,
+      "disclosure_only_target_bodyIds": 7,
+      "rows": 42,
+      "source_types": 21,
+      "target_types": 42,
+      "source_neurons": 812,
+      "target_neurons": 207,
+      "mapping_status": {
+        "valid_split_evidence": 27,
+        "mapped": 15
+      },
+      "relationship": {
+        "1-to-N": 30,
+        "1-to-1": 12
+      },
+      "csv_chars": 58107,
+      "matches_published_basis": true
+    },
+    "FAFB-to-MCNS": {
+      "target_dataset": "male-cns:v1.0",
+      "route_scope": "curated",
+      "files": {
+        "csv": "mapping_flywire_FAFB_v783_male-cns_v1.0_curated_20261003_192339.csv",
+        "network_type_html": "mapping_network_type_male-cns_v1.0_curated_20261003_192339.html",
+        "network_linker_html": "mapping_network_linker_male-cns_v1.0_curated_20261003_192339.html"
+      },
+      "flows": 43,
+      "claimed_flows": 43,
+      "claim_set_target_bodyIds": 204,
+      "claim_set_source_bodyIds": 212,
+      "pool_union_target_bodyIds": 204,
+      "disclosure_only_target_bodyIds": 0,
+      "rows": 43,
+      "source_types": 21,
+      "target_types": 40,
+      "source_neurons": 795,
+      "target_neurons": 235,
+      "mapping_status": {
+        "evidence_only": 32,
+        "mapped": 11
+      },
+      "relationship": {
+        "1-to-N": 29,
+        "1-to-1": 9,
+        "N-to-N": 3,
+        "N-to-1": 2
+      },
+      "csv_chars": 53687,
+      "matches_published_basis": true
+    }
+  },
+  "drocat_dirty": true,
+  "warnings": []
+}
