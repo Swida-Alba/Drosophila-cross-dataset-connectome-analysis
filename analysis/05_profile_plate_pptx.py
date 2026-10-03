@@ -66,6 +66,34 @@ GAP_MM, ROW_GAP_MM = 2.0, 3.0
 LABEL_MM_GLOBAL = 34.0  # width of the type-name gutter; overridden by --label-mm
 
 
+def new_deck():
+    """An empty A4 portrait Presentation — the page every deck in `figures/` uses."""
+    from pptx import Presentation
+    from pptx.util import Mm
+
+    prs = Presentation()
+    prs.slide_width = Mm(PAGE_W_MM)
+    prs.slide_height = Mm(PAGE_H_MM)
+    return prs
+
+
+def preview_dir(deck):
+    """`figures/<deck stem>/` — where a deck's page previews live.
+
+    The pptx stays in `figures/` (AGENTS §2), its per-slide dumps do not: a 21-row plate used to
+    leave eleven loose PNGs beside every other figure in the folder, and a re-run had to glob them
+    back out of the listing to supersede them.
+    """
+    return Path(deck).parent / Path(deck).stem
+
+
+def preview_file(deck, slide_no):
+    """`figures/<deck stem>/<n>.png`, created on demand."""
+    d = preview_dir(deck)
+    d.mkdir(parents=True, exist_ok=True)
+    return d / f"{slide_no}.png"
+
+
 def content_bbox(image, threshold=12):
     """Non-background extent, measured against the image's own corner colour."""
     from PIL import ImageChops
@@ -179,14 +207,22 @@ def plan_layout(aspects, n_rows_page, gap_v, gap_h, single_page, top_band_mm):
 
 def build_deck(rows, cells, counts, out_pptx, *, title, note, col_h, col_w,
                row_h, rows_per_slide, gap_v, gap_h, top_band_mm, label_pt,
-               block_w, preview_path, px_per_mm=8):
+               block_w, prs=None, save=True, px_per_mm=8):
+    """Lay the plate's rows out on A4 and write the deck, or a page into a deck already open.
+
+    `prs` lets another script compose a multi-kind deck (the by-type page, then portraits) through
+    this one row layout instead of writing a second one; `save=False` leaves the file to that
+    caller. Previews are written either way, because the canvas is built while the geometry is
+    still in scope.
+    """
     from pptx import Presentation
     from pptx.util import Mm, Pt
     from pptx.enum.text import PP_ALIGN
 
-    prs = Presentation()
-    prs.slide_width = Mm(PAGE_W_MM)
-    prs.slide_height = Mm(PAGE_H_MM)
+    if prs is None:
+        prs = Presentation()
+        prs.slide_width = Mm(PAGE_W_MM)
+        prs.slide_height = Mm(PAGE_H_MM)
     blank = prs.slide_layouts[6]
     margin_x = max(8.0, (PAGE_W_MM - block_w) / 2)
 
@@ -255,15 +291,15 @@ def build_deck(rows, cells, counts, out_pptx, *, title, note, col_h, col_w,
         pdraw.text((margin_x * px_per_mm, 4 * px_per_mm),
                    (title if start == 0 else f"{title} (cont.)"), fill="black")
 
-    out_pptx.parent.mkdir(parents=True, exist_ok=True)
-    prs.save(out_pptx)
     written = []
-    if preview_path:
-        base = Path(preview_path)
-        for slide_no, canvas in previews.items():
-            target = base.with_name(f"{base.stem}_{slide_no}{base.suffix}")
-            canvas.save(target)
-            written.append(target.name)
+    for slide_no, canvas in previews.items():
+        target = preview_file(out_pptx, slide_no)
+        canvas.save(target)
+        written.append(str(target.relative_to(be.PROJECT))
+                       if target.is_relative_to(be.PROJECT) else str(target))
+    if save:
+        out_pptx.parent.mkdir(parents=True, exist_ok=True)
+        prs.save(out_pptx)
     return math.ceil(len(rows) / rows_per_slide), row_h, written
 
 
@@ -413,12 +449,25 @@ def main() -> int:
     stem = f"{be.PRODUCER}-clock_profile_plate"
     deck = be.FIGURES / f"{stem}.pptx"
     deck.parent.mkdir(parents=True, exist_ok=True)
-    # The previews are named clock_profile_plate_<slide>.png by build_deck, so the
-    # glob has to match that or a re-run overwrites them in place instead of
-    # superseding them (a `_s*` pattern silently missed all three).
-    moved = [be.archive_superseded(candidate) for candidate in
-             [deck, *be.FIGURES.glob(f"{stem}_[0-9]*.png")]]
-    moved = [m for m in moved if m]
+    # The previews live in figures/<stem>/, so the whole folder is superseded with the deck:
+    # archiving only the pptx used to leave a previous generation's page PNGs beside the new deck.
+    # One move for the folder, not one per file — archive_superseded() stamps each call with the
+    # current second, so a run crossing that boundary would scatter one deck's pages over two
+    # archive folders.
+    moved_deck = be.archive_superseded(deck)
+    png_dir, pngs = preview_dir(deck), sorted(preview_dir(deck).glob("*.png"))
+    moved = []
+    if moved_deck:
+        moved.append(moved_deck)
+    if pngs and moved_deck:
+        target = moved_deck.parent / png_dir.name
+        target.mkdir(parents=True, exist_ok=True)
+        for p in pngs:
+            p.replace(target / p.name)      # a re-run inside the same second must not crash here
+        png_dir.rmdir()
+        moved += [target / p.name for p in pngs]
+    else:
+        moved += [m for m in (be.archive_superseded(p) for p in pngs) if m]
     if moved:
         print(f"[05] superseded {len(moved)} previous deliverable(s) -> archive/")
     aspects = {c: report[c]["aspect"] for c in COLUMNS}
@@ -439,8 +488,7 @@ def main() -> int:
         title="Circadian clock types across three connectomes", note=note,
         col_h=col_h, col_w=col_w, row_h=row_h, rows_per_slide=rows_per_slide,
         gap_v=gap_v, gap_h=GAP_MM, top_band_mm=top_band,
-        label_pt=9.0 if args.single_page else 11.0, block_w=block_w,
-        preview_path=str(be.FIGURES / f"{stem}.png"))
+        label_pt=9.0 if args.single_page else 11.0, block_w=block_w)
     overflow = check_geometry(deck)
     be.write_provenance(record)
     (record / "plate_manifest.json").write_text(json.dumps(

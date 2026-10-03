@@ -39,11 +39,20 @@ deck embeds (no `12.content_crop`).
 | --- | --- |
 | `data/raw/skeleton_profiles/type_mapper-unmatched-annot-annot5/BANC/plot-3d_…_202705/` | **per-neuron scene**, 17 layers named `{class} {FAFB type}->{BANC type} {bodyId}`, coloured by annotation class; 17 whole-brain front profiles; page HTML |
 | `…/plot-3d_…_202803/` | **per-type scene**, 5 aggregate layers (one per mapped FAFB type), each drawn in that type's plate hue; 5 whole-brain front profiles |
-| `figures/type_mapper-tmvev_unmatched_portraits-annotated-full.pptx` + `_1.._2.png` | the 17 portraits, 2 columns × 6 rows per A4 page (12 + 5) |
-| `figures/type_mapper-tmvev_unmatched_bytype.pptx` + `_1.png` | the per-mapped-type page: 5 rows, label gutter + one BANC column, cell height 47.8 mm |
-| `data/processed/type_mapper-unmatched_portraits-full-annot5/`, `…-unmatched_bytype-annot5/` | the pictures both decks embed |
+| `figures/type_mapper-tmvev_unmatched-annotated.pptx` | **one deck, three pages**: page 1 the per-mapped-type rows (5), pages 2–3 the 17 individual portraits (2 columns × 6 rows, 12 + 5) |
+| `figures/type_mapper-tmvev_unmatched-annotated/{1,2,3}.png` | its page previews — one per slide, in a folder named after the deck |
+| `data/processed/type_mapper-unmatched_portraits-full-annot5/`, `…-unmatched_bytype-annot5/` | the 22 pictures the deck embeds |
 | `data/processed/type_mapper-unmatched_annotation_sheet-annot5{,-tight}.png` | contact sheets of the same 17 profiles |
 | `records/2026-10-03_type_mapper-tmvev-unmatched-annotation-scene-annot5/` | this folder |
+
+**The two decks were then combined into one** (the user's ask, 2026-10-03 evening): the aggregate
+page is page 1 and the portraits follow, because the aggregate is the map and the portraits are its
+detail — split across two files a reader opens one and forgets the other. Composition goes through
+`05.build_deck(…, prs=prs, save=False)` for page 1 and `build_portrait_deck(…, prs=prs,
+slide_start=2, save=False)` for the rest, into one `Presentation` saved once, so the plate's row
+layout and the portrait grid share a file without either reimplementing the other. The two separate
+decks, their three loose previews and annot4's deck with its ten went to
+`archive/2026-10-03_superseded-unmatched-decks/figures/`.
 
 **Rows on the per-type page** (plate order, `n` = neurons pooled on that branch):
 `LPN 1` `#9467bd`, `s-CPDN3A 5` `#98df8a`, `s-CPDN3C 3` `#70883a`, `s-CPDN3D 6` `#dbdb8d`,
@@ -91,12 +100,38 @@ entry names and CRCs (`pptx_identity`), which is timestamp-free; the re-run abov
 `deck unchanged` and filed nothing. The three content-duplicate copies were moved to
 `/tmp/spurious-deck-copies-20261003/` rather than deleted, and are not in git.
 
+## `figures/` now holds a deck, not a deck and its dumps
+
+The page previews moved out of the loose namespace: `05.preview_file(deck, n)` writes
+`figures/<deck stem>/<n>.png`, and `05.preview_dir(deck)` is what a caller archives alongside the
+pptx. `05`'s supersede sweep was updated with it — it used to glob `figures/<stem>_[0-9]*.png`,
+whose own comment records that a wrong pattern there silently overwrote a previous generation
+instead of filing it. One folder per deck means the sweep cannot miss.
+
+Two more things that rule exposed:
+
+- `05.build_deck` gained `prs=` / `save=` so another script can compose a page INTO a deck. It
+  creates a fresh one-page Presentation today, which is why `07`/`08`/`13`/`21` each hand-append
+  their own page and `22` could not put its aggregate page and its portraits in one file.
+- The preview path is derived from the deck path handed in, so composing into a **staged** file
+  first wrote the previews into `figures/<stem>.staged/` on the first combined build. Fixed by
+  passing the live deck path with `save=False` (the staged file is only where the bytes are saved
+  before `place_deck` decides whether they changed). Measured, not assumed: the stray folder was
+  there, three PNGs in it, and `figures/…-annotated/` was not.
+
+`08`, `13` and `21` still compute `deck.with_name(f"{deck.stem}_{page_no}.png")` inline. They are
+under another session's uncommitted sweep right now, so the one-line change to route them through
+`05.preview_file` is owed to the docs sweep rather than mixed into their diff — until then the
+plate's own page previews stay loose, because `05` would otherwise write page 1 into a folder while
+`08`/`13`/`21` write pages 3, 4, 5, 6 beside it.
+
 ## Naming
 
-`figures/<producer>-tmvev_unmatched_portraits.pptx` stays the plain name for the default parameter
-set (all 77, content crop); any other set carries it in the filename —
-`…-portraits-annotated-full.pptx` here. The per-type page has its own name,
-`…-unmatched_bytype.pptx`, because it is a different figure, not another page of the same one.
+`figures/<producer>-tmvev_unmatched-<scope>.pptx` — the deck is named for the population it covers
+(`-annotated` here, `-all` for the 77), because scope is what a reader cannot tell from opening it.
+Framing and class colours are in the page note, not the filename. annot4's `-all` deck was
+archived with this change rather than renamed: `22 --stamp annot4 --modes per-neuron,grouped
+--scope all --framing content --skip-render` regenerates it from pixels that are still on disk.
 
 ## Next
 

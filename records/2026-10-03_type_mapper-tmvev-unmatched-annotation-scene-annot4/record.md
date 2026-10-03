@@ -109,6 +109,20 @@ than vanishing.
 annotated subset, fewer views, and a grouping the new ask retired. Its scene moved to
 `archive/2026-10-03_superseded-unmatched-annot-3/` and its record folder with it, per §3/§5.
 
+`annot5` later the same day asked for the 17 coded neurons as whole-brain portraits plus a
+per-mapped-type page, and the two were combined into one deck. **This run's deck and its ten page
+previews moved to `archive/2026-10-03_superseded-unmatched-decks/figures/`** — the 77-neuron
+population is still the one the article cites, and the deck regenerates from pixels that remain on
+disk:
+
+```
+python analysis/22_tmvev_unmatched_annotation_scene.py --stamp annot4 --modes per-neuron,grouped \
+       --scope all --framing content --views front --skip-render
+```
+
+Its scenes (`data/raw/skeleton_profiles/type_mapper-unmatched-annot-annot4/`), crops, contact sheets
+and layer inventory all stay where they are.
+
 ## Windows caveat, stated once
 
 DROCAT names a scene's page HTML from the raw layer labels, so these page files contain `:` and `>`

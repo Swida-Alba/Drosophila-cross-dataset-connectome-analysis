@@ -126,14 +126,15 @@ def plan_rows(aspects, slot_w):
     return max(1, min(MAX_CELLS_TALL, int((usable_h + GAP_V_MM) // row_need)))
 
 
-def build_portrait_deck(portraits, out_pptx, *, title, note, preview_path, px_per_mm=8):
+def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_start=1,
+                        save=True, px_per_mm=8):
     """An aspect-fit portrait grid on A4, built on 05's layout rules.
 
     `portraits` is a list of {"path", "code", "branch", "banc_type", "body_id"} dicts in plate
     order. Each picture is placed through `05.fit`, so a stub arbor stays small inside its slot
     instead of being blown up to fill it — the same rule that keeps 05's columns from lying about
     how big a neuron is. The framing (whole brain or content crop) is the caller's: the deck draws
-    whatever pixels it is handed.
+    whatever pixels it is handed. `prs`/`slide_start` let it append after another page kind.
     """
     from PIL import Image, ImageDraw
     from pptx import Presentation
@@ -155,19 +156,20 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, preview_path, px_pe
     block_w = CELLS_WIDE * slot_w + GAP_H_MM * (CELLS_WIDE - 1)
     margin_x = max(8.0, (PAGE_W_MM - block_w) / 2)
 
-    prs = Presentation()
-    prs.slide_width = Mm(PAGE_W_MM)
-    prs.slide_height = Mm(PAGE_H_MM)
+    if prs is None:
+        prs = Presentation()
+        prs.slide_width = Mm(PAGE_W_MM)
+        prs.slide_height = Mm(PAGE_H_MM)
     blank = prs.slide_layouts[6]
     previews = {}
 
     for start in range(0, len(portraits), per_slide):
         chunk = portraits[start:start + per_slide]
         slide = prs.slides.add_slide(blank)
-        slide_no = start // per_slide + 1
+        slide_no = slide_start + start // per_slide
         head = slide.shapes.add_textbox(Mm(margin_x), Mm(3), Mm(block_w),
                                         Mm(TOP_BAND_MM - 5)).text_frame
-        head.text = title if start == 0 else f"{title} (cont.)"
+        head.text = title if slide_no == slide_start else f"{title} (cont.)"
         para = head.add_paragraph()
         para.text = note
         para.font.size = Pt(8)
@@ -177,7 +179,7 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, preview_path, px_pe
         previews[slide_no] = preview
         pdraw = ImageDraw.Draw(preview)
         pdraw.text((margin_x * px_per_mm, 4 * px_per_mm),
-                   title if start == 0 else f"{title} (cont.)", fill="black")
+                   title if slide_no == slide_start else f"{title} (cont.)", fill="black")
 
         for index, item in enumerate(chunk):
             row, col = divmod(index, CELLS_WIDE)
@@ -212,19 +214,18 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, preview_path, px_pe
                         (top + h + 4) * px_per_mm), f"{item['banc_type']} {item['body_id']}",
                        fill=(60, 60, 60))
 
-    out_pptx.parent.mkdir(parents=True, exist_ok=True)
-    prs.save(out_pptx)
     written = []
-    if preview_path:
-        base = Path(preview_path)
-        for slide_no, canvas in previews.items():
-            target = base.with_name(f"{base.stem}_{slide_no}{base.suffix}")
-            canvas.save(target)
-            written.append(str(target.relative_to(be.PROJECT)))
-    return math.ceil(len(portraits) / per_slide), per_slide, written
+    for slide_no, canvas in previews.items():
+        target = m05.preview_file(out_pptx, slide_no)
+        canvas.save(target)
+        written.append(str(target.relative_to(be.PROJECT)))
+    if save:
+        out_pptx.parent.mkdir(parents=True, exist_ok=True)
+        prs.save(out_pptx)
+    return len(previews), per_slide, written
 
 
-def build_bytype_deck(rows, cells, counts, out_pptx, *, title, note, preview_path):
+def build_bytype_deck(rows, cells, counts, out_pptx, *, title, note, prs=None, save=True):
     """The per-mapped-type page, drawn by `05.build_deck` itself — the plate's own row builder.
 
     One column instead of three: `05.COLUMNS` is a module constant the builder loops over, so it is
@@ -255,7 +256,7 @@ def build_bytype_deck(rows, cells, counts, out_pptx, *, title, note, preview_pat
             rows, {"BANC": cells}, {"BANC": counts}, out_pptx, title=title, note=note,
             col_h={"BANC": col_h}, col_w={"BANC": col_w}, row_h=row_h,
             rows_per_slide=len(rows), gap_v=gap_v, gap_h=0.0, top_band_mm=TOP_BAND_MM,
-            label_pt=11, block_w=LABEL_MM_GLOBAL + col_w, preview_path=preview_path)
+            label_pt=11, block_w=LABEL_MM_GLOBAL + col_w, prs=prs, save=save)
     finally:
         m05.COLUMNS = saved
     return slides, col_h, written
@@ -382,8 +383,8 @@ def main() -> int:
     out_root = be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-unmatched-annot-{args.stamp}"
     manifest = {"stamp": args.stamp, "cell": CELL, "scope": args.scope, "views": views,
                 "framing": args.framing, "definitions": DEFINITION, "class_hues": CLASS_HUE,
-                "fafb_hues": hues, "neurons": rows, "scenes": [], "sheets": [],
-                "deck": None, "bytype_deck": None}
+                "fafb_hues": hues, "neurons": rows, "scenes": [], "sheets": [], "deck": None}
+    deck_parts = {}
     order = pd.read_csv(be.USER_DATA / "clock_plate_row_order.csv",
                         dtype=str, keep_default_na=False)
     rank = {r.fafb_type.strip(): int(r.rank) for r in order.itertuples()}
@@ -563,31 +564,10 @@ def main() -> int:
             if args.framing == "content":
                 print("[22] per-type: keeping the full-brain frame — the aggregate's subject is "
                       "where the arbours sit, which a content crop removes")
-            if not args.no_deck:
-                deck2 = be.FIGURES / f"{be.PRODUCER}-tmvev_unmatched_bytype.pptx"
-                staged2 = deck2.with_name(deck2.stem + ".staged.pptx")
-                title2 = (f"TM VEV FAFB->BANC {args.scope}: unmatched pool targets aggregated "
-                          f"per mapped FAFB type (BANC, front, whole brain)")
-                note2 = (f"{CELL.split('/')[-1]} | one row per mapped FAFB type, drawn in that "
-                         f"type's plate colour | n = neurons pooled on that branch | "
-                         f"run DROCAT dirty (see records/2026-10-03_tmvev-grid2x2-family)")
-                slides2, col_h2, prev2 = build_bytype_deck(
-                    labels, cells, counts, staged2, title=title2, note=note2,
-                    preview_path=be.FIGURES / f"{be.PRODUCER}-tmvev_unmatched_bytype.png")
-                prev2 = [str((be.FIGURES / p).relative_to(be.PROJECT)) for p in prev2]
-                n2, pics2 = check_deck(staged2, len(labels))
-                placed2 = place_deck(staged2, deck2)
-                manifest["bytype_deck"] = {
-                    "path": str(deck2.relative_to(be.PROJECT)), "slides": n2, "pictures": pics2,
-                    "row_mm": round(col_h2, 2), "previews": prev2,
-                    "replaced_a_deck": placed2,
-                    "rows": [{"fafb_type": l, "n_neurons": counts[l],
-                              "color": hues[l], "image": str(cells[l].relative_to(be.PROJECT))}
-                             for l in labels]}
-                print(f"[22] per-type: {n2} slide(s), {pics2} rows of {len(labels)}, "
-                      f"cell height {col_h2:.1f} mm, "
-                      f"{'replaced a changed deck' if placed2 else 'deck unchanged'} -> "
-                      f"{deck2.relative_to(be.PROJECT)}")
+            deck_parts["bytype"] = {"rows": labels, "cells": cells, "counts": counts,
+                                    "col_h": None}
+            print(f"[22] per-type: {len(labels)} rows "
+                  f"({', '.join(f'{l} {counts[l]}' for l in labels)}) collected for the deck")
             continue
 
         m12 = load_mod("lookalike12", "12_route_lookalike_scene.py")
@@ -650,39 +630,69 @@ def main() -> int:
                              "— sorting would drop those portraits")
         portraits.sort(key=lambda p: (rank[p["branch"].split("->")[0]],
                                       CLASS_ORDER.index(p["code"]), p["body_id"]))
-        # The plain name belongs to the run the article asked for first (every target, content
-        # crop); any other parameter set says so in its own filename rather than replacing it.
-        tag = "" if (args.scope, args.framing) == ("all", "content") \
-            else f"-{args.scope}-{args.framing}"
-        deck = be.FIGURES / f"{be.PRODUCER}-tmvev_unmatched_portraits{tag}.pptx"
-        title = (f"TM VEV FAFB->BANC {args.scope}: {len(rows)} unmatched pool targets, front view")
+        deck_parts["portraits"] = portraits
+        print(f"[22] per-neuron: {len(portraits)} {args.framing}-framed portraits collected "
+              "for the deck")
+
+    # One deck per run, in this order: the per-type page first (it is the map — where each type's
+    # arbours sit), then the individual portraits. Composing them together is the point: a reader
+    # who gets the deck gets both halves of the same argument, and the two pages cannot drift apart
+    # into different files with different titles.
+    if deck_parts and not args.no_deck:
+        m05 = load_mod("plate05", "05_profile_plate_pptx.py")
+        deck = be.FIGURES / f"{be.PRODUCER}-tmvev_unmatched-{args.scope}.pptx"
+        staged = deck.with_name(deck.stem + ".staged.pptx")
+        head = (f"TM VEV FAFB->BANC {args.scope}: {len(rows)} unmatched pool targets, front view")
         note = (f"{CELL.split('/')[-1]} | colour = annotation class "
                 f"({', '.join(f'{CLASS_SHORT[c]} {CLASS_HUE[c]}' for c in CLASS_ORDER)}) | "
                 f"{'whole-brain frame' if args.framing == 'full' else 'content crop'} | "
                 f"rows in plate order | run DROCAT dirty "
                 f"(see records/2026-10-03_tmvev-grid2x2-family)")
-        # Build to a scratch path and move it in only if the bytes changed: a --skip-render rebuild
-        # that reproduces the same deck must not file an archive copy of the deck it did not change
-        # (§3 archives superseded deliverables, not no-op re-runs).
-        staged = deck.with_name(deck.stem + ".staged.pptx")
-        slides, per_slide, previews = build_portrait_deck(
-            portraits, staged, title=title, note=note,
-            preview_path=be.FIGURES / f"{be.PRODUCER}-tmvev_unmatched_portraits{tag}.png")
-        n_slides, pics = check_deck(staged, len(portraits))
+        prs = m05.new_deck()
+        page, want_pics = 1, 0
+        entry = {"path": str(deck.relative_to(be.PROJECT)), "scope": args.scope,
+                 "framing": args.framing, "pages": [], "previews": []}
+        if "bytype" in deck_parts:
+            bt = deck_parts["bytype"]
+            t2 = (f"{head.rsplit(',', 1)[0]}, aggregated per mapped FAFB type")
+            # `deck`, not `staged`: with save=False the path is only the ROOT the previews are
+            # named from, and handing it the scratch name wrote them into
+            # `figures/<stem>.staged/` — measured on the first combined build.
+            n2, col_h2, prev2 = build_bytype_deck(
+                bt["rows"], bt["cells"], bt["counts"], deck, title=t2,
+                note=(f"{CELL.split('/')[-1]} | one row per mapped FAFB type, drawn in that "
+                      f"type's plate colour | n = neurons pooled on that branch"),
+                prs=prs, save=False)
+            page += n2
+            want_pics += len(bt["rows"])
+            entry["pages"].append({
+                "kind": "per-mapped-type", "slides": n2, "row_mm": round(col_h2, 2),
+                "rows": [{"fafb_type": l, "n_neurons": bt["counts"][l], "color": hues[l],
+                          "image": str(bt["cells"][l].relative_to(be.PROJECT))}
+                         for l in bt["rows"]]})
+            entry["previews"] += prev2
+        if "portraits" in deck_parts:
+            pr8 = deck_parts["portraits"]
+            n3, per_slide, prev3 = build_portrait_deck(
+                pr8, deck, title=f"{head} — individual portraits", note=note,
+                prs=prs, slide_start=page, save=False)
+            entry["pages"].append({
+                "kind": "individual portraits", "slides": n3,
+                "grid": f"{CELLS_WIDE} wide x {per_slide // CELLS_WIDE} tall",
+                "cells_per_slide": per_slide,
+                "portraits": [{"body_id": x["body_id"], "crop_px": x["crop_px"],
+                               "path": str(x["path"].relative_to(be.PROJECT))} for x in pr8]})
+            entry["previews"] += prev3
+            want_pics += len(pr8)
+        prs.save(str(staged))
+        n_slides, pics = check_deck(staged, want_pics)
         placed = place_deck(staged, deck)
-        manifest["deck"] = {"path": str(deck.relative_to(be.PROJECT)), "slides": n_slides,
-                            "pictures": pics, "scope": args.scope, "framing": args.framing,
-                            "grid": f"{CELLS_WIDE} wide x {per_slide // CELLS_WIDE} tall",
-                            "cells_per_slide": per_slide, "replaced_a_deck": placed,
-                            "previews": previews,
-                            "portraits": [{"body_id": x["body_id"], "crop_px": x["crop_px"],
-                                           "path": str(x["path"].relative_to(be.PROJECT))}
-                                          for x in portraits]}
-        print(f"[22] deck {deck.relative_to(be.PROJECT)}: {n_slides} slides of "
-              f"{CELLS_WIDE}x{per_slide // CELLS_WIDE} ({args.framing} framing), "
-              f"{pics} pictures embedded, "
+        entry.update({"slides": n_slides, "pictures": pics, "replaced_a_deck": placed})
+        manifest["deck"] = entry
+        print(f"[22] deck {deck.relative_to(be.PROJECT)}: {n_slides} page(s), {pics} pictures "
+              f"({' + '.join(p['kind'] for p in entry['pages'])}), "
               f"{'replaced a changed deck' if placed else 'deck unchanged'} | "
-              f"previews {len(previews)} written")
+              f"previews {len(entry['previews'])} written")
 
     # The topic carries the stamp: a fixed topic makes a second run of the day overwrite the first's
     # manifest inside an already-described folder -- the same defect 01 carried until 2026-10-02.

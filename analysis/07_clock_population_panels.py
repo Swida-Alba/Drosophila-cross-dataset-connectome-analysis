@@ -285,18 +285,19 @@ def main() -> int:
                                  title, fill="black")
     prs.save(str(deck))
     n_slides = len(list(prs.slides))
-    preview_path = deck.with_name(f"{deck.stem}_{n_slides}.png")
+    # The page previews live in figures/<deck stem>/, not loose beside the deck (05.preview_file).
+    preview_path = p05.preview_file(deck, n_slides)
     preview.save(preview_path)
     over = p05.check_geometry(deck)
     print(f"[07] {deck.name}: {n_slides} pages, overflowing shapes: {len(over)}")
 
     record = be.new_record(f"{be.PRODUCER}-clock-population-{args.stamp}")
     run["deck"] = str(deck.relative_to(be.PROJECT))
-    run["preview"] = preview_path.name
+    run["preview"] = str(preview_path.relative_to(be.PROJECT))
     (record / "run_manifest.json").write_text(json.dumps(run, indent=2) + "\n",
                                               encoding="utf-8")
     be.write_provenance(record)
-    print(f"[07] record -> {record.name}; preview -> {preview_path.name}")
+    print(f"[07] record -> {record.name}; preview -> {preview_path.relative_to(be.PROJECT)}")
     return 0
 
 
