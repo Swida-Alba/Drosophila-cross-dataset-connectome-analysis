@@ -6,6 +6,17 @@ Question
     FAFB mapping **reach**, and how far does it reach? One row per neuron, carrying the native
     columns plus `is_native`, `mapper_status` and `fafb_mapped_type`.
 
+`fafb_mapped_type` is the **mapper's** answer: every FAFB clock type that maps this neuron, which is
+the union of `15`'s `claimed_body_ids` (who adopted it) and `15`'s `valid_target_body_ids` (who maps
+it on any supported bridge). The union matters because `03` resolves a double claim by *partitioning*
+it -- it moves each of male-CNS's seven conflicted neurons to one type so the 204 claim set stays a
+set of disjoint groups -- and a table printed from the claims alone would read as though the mapper
+had never hesitated. `s-CPDN3C` and `s-CPDN3D` both validly map `42274`/`94735`/`124307`, and
+`5th-LNv` and `LNd_CRY+_ITP+` both validly map all four `5thsLNv_LNd6` neurons, so those cells now say
+so; where a person settled the conflict it shows in `custom_annotation`, and a claimed row naming more
+than one type with no annotation is refused. `mapper_status` is unchanged by all this: the tiers stay
+`03`'s claim basis, so the published counts (198 / 204) do not move.
+
 `mapper_status` -- three tiers, defined on DROCAT's own decision and verified against published
 numbers rather than assumed:
 
@@ -18,7 +29,7 @@ numbers rather than assumed:
 
   The three are disjoint and their union is exactly the export's pool union: 207 BANC / 219
   male-CNS, which is §9's published pool basis. BANC's 2 + 7 are checked against
-  `data/raw/type_mapping/banc_only_clock_neurons.csv` -- the nine A-B neurons `10` published --
+  `data/type_mapping/banc_only_clock_neurons.csv` -- the nine A-B neurons `10` published --
   and against its stated causes (7 on unadopted flows: LMTe01 4, LTe71 1, CB3767 2; 2 inside an
   adopted flow whose pool excludes their bodyId: CB3508, l-LNv). A tier boundary that does not
   reproduce that decomposition is a bug, and this script says so and stops.
@@ -29,9 +40,9 @@ numbers rather than assumed:
   `valid_split_evidence`. Adoption here comes from `15`'s `claimed_body_ids`.
 
 Inputs
-    `data/native_clock/{banc_clock_annotated.csv, mcns_native_clock.csv}` (`14`),
-    `data/mapped_clock/fafb_clock_to_{banc_v888,mcns_v1_0}.csv` (`15`),
-    `data/raw/type_mapping/banc_only_clock_neurons.csv` (`10`, the verification target),
+    `data/clock_native/{banc_clock_annotated.csv, mcns_native_clock.csv}` (`14`),
+    `data/clock_mapped/fafb_clock_to_{banc_v888,mcns_v1_0}.csv` (`15`),
+    `data/type_mapping/banc_only_clock_neurons.csv` (`10`, the verification target),
     `user_data/banc_mapped_type_annotations.csv` and `user_data/mcns_{double_claimed_assignments,
     mapped_type_annotations}.csv` (hand assignments; the FAFB clock type set they are checked against
     is re-derived from `neuron_indexes/flywire_FAFB_v783/neuron_index.parquet`, not restated).
@@ -57,8 +68,8 @@ import drocat_backend as be  # noqa: E402
 
 VOLUMES = {
     "BANC": {
-        "native": "data/native_clock/banc_clock_annotated.csv",
-        "mapped": "data/mapped_clock/fafb_clock_to_banc_v888.csv",
+        "native": "data/clock_native/banc_clock_annotated.csv",
+        "mapped": "data/clock_mapped/fafb_clock_to_banc_v888.csv",
         "target_dataset": "banc_v888",
         # the volume's own index, so a neuron the mapping brings in still carries its own
         # annotation instead of a blank -- is_native says whether that annotation makes it clock
@@ -66,7 +77,7 @@ VOLUMES = {
             pd.read_parquet(be.DATASETS / "banc_v888"
                             / "banc_v888_allneurons_neuron_df.parquet")),
         "expect": {"claimed": 198, "pooled": 2, "evidence_reached": 7, "pool_union": 207},
-        "cross_check": "data/raw/type_mapping/banc_only_clock_neurons.csv",
+        "cross_check": "data/type_mapping/banc_only_clock_neurons.csv",
         "page3_check": True,
         # six assignments, all of them for `SMP217` -- the neurons no FAFB clock flow mentions at
         # all. They are extra-mapper by definition (see the gate in build()), and 17 of BANC's 23
@@ -74,8 +85,8 @@ VOLUMES = {
         "custom": ["user_data/banc_mapped_type_annotations.csv"],
     },
     "MCNS": {
-        "native": "data/native_clock/mcns_native_clock.csv",
-        "mapped": "data/mapped_clock/fafb_clock_to_mcns_v1_0.csv",
+        "native": "data/clock_native/mcns_native_clock.csv",
+        "mapped": "data/clock_mapped/fafb_clock_to_mcns_v1_0.csv",
         "target_dataset": "male-cns:v1.0",
         "index": lambda: (lambda d: d[["bodyId", "type", "instance"]])(
             pd.read_parquet(be.NEURON_INDEXES / "male-cns_v1_0" / "neuron_index.parquet")),
@@ -92,6 +103,33 @@ VOLUMES = {
 
 def split(cell):
     return [s for s in str(cell).split(";") if s]
+
+
+def settled_type(annotation, mapped):
+    """The ONE FAFB clock type a neuron resolves to, and which column decided it: `(value, basis)`.
+
+    `fafb_mapped_type` is the mapper's whole answer and may name two types; the settled letter is
+    `custom_annotation`, never the first token of a `;` cell. That token is a sort artifact: on today's
+    tables it would print `s-CPDN3C` for the three `SMP227` neurons the curator settled to `s-CPDN3D`,
+    and `5th-LNv` for two of the four `5thsLNv_LNd6` neurons settled to `LNd_CRY+_ITP+` -- measured 5 of
+    the 8 multi-valued cells disagree with their own first token. `26`/`27` publish this as a column, so
+    the rule lives here with the two columns it reads (AGENTS.md §9).
+
+    bases: `curated` an annotation decided it (a person's assignment, or `24`'s allocation letter) |
+    `mapper_unique` no annotation and the mapper named exactly one type | `ambiguous` two or more named
+    and nothing has settled it, so the value is empty and the count is what a figure must not drop |
+    `none` named by nothing and annotated with nothing.
+    """
+    a = str(annotation).strip()
+    types = sorted(set(split(mapped)))
+    if a:
+        if types and a not in types:
+            raise ValueError(f"settled pick {a!r} is not one of the FAFB types the mapper named "
+                             f"for this neuron ({types})")
+        return a, "curated"
+    if len(types) == 1:
+        return types[0], "mapper_unique"
+    return "", "ambiguous" if types else "none"
 
 
 _CLOCK_TYPES = None
@@ -186,6 +224,32 @@ def build(vol, cfg):
     native_ids = set(native.bodyId)
     status, fafb, meta = tiers(cfg, mapped)
     custom, custom_src = custom_map(cfg)
+    # the mapper's own answer, before any curator settled a double claim: `15`'s all-valid union
+    # names a neuron in BOTH rows when two FAFB clock types map it. `claimed_body_ids` cannot show
+    # that, because `03`'s override partitions each double claim to one type so the per-type groups
+    # stay a partition -- which is why the male-CNS table used to print `s-CPDN3D` alone for
+    # 42274/94735/124307 while `s-CPDN3C -> SMP227` validly maps them too.
+    valid = {}
+    for _, r in mapped.iterrows():
+        for i in split(r.valid_target_body_ids):
+            valid.setdefault(i, set()).add(r.source_type)
+    for b, types in valid.items():
+        fafb.setdefault(b, [])
+        have = set(fafb[b])
+        if have != (have | types):
+            fafb[b] = sorted(have | types)
+    #: a neuron the mapper mapped for two FAFB clock types at once. `15` gates that male-CNS's set of
+    #  these is exactly `03`'s curated-override roster, so here it is the witness that a claimed row
+    #  naming more than one type is a real double claim and not a joined-up accident.
+    double_claims = {b: sorted(t) for b, t in valid.items() if len(t) > 1}
+    # a neuron the mapper validly mapped that no pool mentions would be missing from the table's
+    # universe (which is native rows + the pool-derived tiers), so its mapped type would be dropped
+    # with it. Measured 0 in both directions; this refuses rather than publish a silent omission.
+    lost = sorted(b for b in valid if b not in status and b not in native_ids)
+    if lost:
+        raise SystemExit(f"[16] {vol}: {len(lost)} neurons are in a pair's all-valid target union "
+                         f"but in no pool and in no native row (first: {lost[:5]}) -- the universe "
+                         "below would drop them")
     # the mapper's own ambiguity: which FAFB clock types' pools mention each neuron, adopted or not
     reached = {}
     for _, r in mapped.iterrows():
@@ -254,9 +318,24 @@ def build(vol, cfg):
             problems.append(f"{r.bodyId}: custom_annotation {r.custom_annotation!r} is not one of "
                             f"the FAFB types whose pool reached it {sorted(reach)}")
         if r.mapper_status == "claimed":
-            # 03 applied the assignment, so a claimed row's annotation and its mapped type are the
-            # same fact and must read the same
-            if r.custom_annotation != r.fafb_mapped_type:
+            # 03 applied the curated assignment, so the neuron is claimed -- but it may be claimed by
+            # the mapper for TWO FAFB clock types and resolved to one, and this column now shows the
+            # mapper's answer rather than only the resolution. The annotation must therefore be one
+            # of the mapped types, and when the mapper said one thing the two must read the same.
+            types = r.fafb_mapped_type.split(";")
+            if len(types) > 1 and not r.custom_annotation:
+                problems.append(f"{r.bodyId}: claimed for {types} by the mapper's own all-valid "
+                                "union and carries no custom_annotation -- the published table "
+                                "would show a double claim nobody settled (03's override and "
+                                "user_data/mcns_double_claimed_assignments.csv must resolve it)")
+            if r.custom_annotation not in types:
+                problems.append(f"{r.bodyId}: custom_annotation {r.custom_annotation!r} is not one "
+                                f"of the claimed FAFB types {types} -- 03's partition and 15's "
+                                "all-valid union no longer describe the same claim")
+            if len(types) > 1 and not double_claims.get(r.bodyId):
+                problems.append(f"{r.bodyId}: a claimed row names {len(types)} FAFB types but 03's "
+                                "override does not list it as a settled double claim")
+            if len(types) == 1 and r.custom_annotation != r.fafb_mapped_type:
                 problems.append(f"{r.bodyId}: custom_annotation {r.custom_annotation!r} != "
                                 f"fafb_mapped_type {r.fafb_mapped_type!r}")
         elif r.custom_annotation not in r.fafb_mapped_type.split(";"):
@@ -265,6 +344,29 @@ def build(vol, cfg):
             problems.append(f"{r.bodyId} ({r.mapper_status}): custom_annotation "
                             f"{r.custom_annotation!r} is not among fafb_mapped_type "
                             f"{r.fafb_mapped_type!r}")
+    # A claimed row naming two FAFB clock types is the mapper's own double claim, and the table is
+    # only readable if a person settled it -- so it must carry a custom_annotation. This is its own
+    # gate rather than a clause of the annotation loop above, because that loop iterates the ANNOTATED
+    # rows: a missing annotation is invisible there, which is exactly the hole this closes.
+    unresolved = out[out.fafb_mapped_type.str.contains(";") & out.mapper_status.eq("claimed")
+                     & out.custom_annotation.eq("")]
+    if len(unresolved):
+        problems.append(
+            f"{len(unresolved)} claimed row(s) name more than one FAFB clock type and carry no "
+            f"custom_annotation ({[(r.bodyId, r.fafb_mapped_type) for r in unresolved.itertuples()][:4]})"
+            " -- the table would publish a double claim nobody resolved; settle it in "
+            "user_data/mcns_double_claimed_assignments.csv (which 03 applies to the claim sets) or "
+            "user_data/mcns_mapped_type_annotations.csv")
+    # `not_mapped` means no flow reached the neuron, so the all-valid union cannot name one either --
+    # BANC's six SMP217 and male-CNS's mapped-only rows keep an empty cell here, and the letters those
+    # six carry stay a `user_data/` curation rather than a mapper answer.
+    named_unreached = out[out.mapper_status.eq("not_mapped") & out.fafb_mapped_type.ne("")]
+    if len(named_unreached):
+        problems.append(f"{len(named_unreached)} not_mapped rows name a FAFB clock type "
+                        f"({list(named_unreached.bodyId)[:4]}) -- a pair's all-valid union reached a "
+                        "neuron no pool mentions, so the tiers and the type column disagree about who "
+                        "mapped it")
+    counts["unresolved_double_claims"] = len(unresolved)
     # Rival pools are not rival answers. If a target volume's own cluster name always lands on one
     # FAFB type, the "ambiguity" above is two flows mentioning the same pool and the decision taking
     # each cluster once -- corroborated. A name that DOES split is the real problem, so it is
@@ -273,6 +375,15 @@ def build(vol, cfg):
     named = out[out.fafb_mapped_type != ""]
     per_name = named.groupby("type").fafb_mapped_type.nunique()
     counts["mapper_ambiguous_neurons"] = len(ambiguous)
+    counts["double_claimed_neurons"] = len(double_claims)
+    counts["mapped_type_cells_naming_two_or_more"] = int(
+        (out.fafb_mapped_type.str.count(";") > 0).sum())
+    counts["double_claimed_cells"] = {
+        b: {"fafb_mapped_type": out.loc[out.bodyId == b, "fafb_mapped_type"].iloc[0],
+            "custom_annotation": out.loc[out.bodyId == b, "custom_annotation"].iloc[0],
+            "mapper_status": out.loc[out.bodyId == b, "mapper_status"].iloc[0],
+            "type": out.loc[out.bodyId == b, "type"].iloc[0]}
+        for b in sorted(double_claims, key=int)}
     counts["cluster_names_split_across_fafb_types"] = {
         n: named[named.type == n].fafb_mapped_type.value_counts().to_dict()
         for n in per_name[per_name > 1].index}
@@ -355,6 +466,11 @@ def main() -> int:
                  if meta["ambiguous_unannotated"] else "")
               + f" | cluster names split across two FAFB types: "
               f"{json.dumps(counts['cluster_names_split_across_fafb_types']) or '{}'}")
+        print(f"     the mapper's own multi-answer: {counts['double_claimed_neurons']} neurons named "
+              f"by two FAFB clock types in 15's all-valid union, and "
+              f"{counts['mapped_type_cells_naming_two_or_more']} cells now read two or more types "
+              f"(curated picks in custom_annotation: "
+              f"{sum(1 for v in counts['double_claimed_cells'].values() if v['custom_annotation'])})")
 
     record = be.new_record("native-and-mapper-clock-tables")
     man = {"stamp": args.stamp, "source_dataset": "flywire_FAFB_v783", "mode": "exact",

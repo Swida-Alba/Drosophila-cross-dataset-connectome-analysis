@@ -11,8 +11,16 @@ Question
     So this table keeps the pair rows from the export and the claimed neurons from `03`'s
     manifest, and prints both bases per row so a reader cannot take one for the other.
 
+    It carries a third column on purpose. `03` settles the neurons the mapper claimed for two FAFB
+    clock types at once by moving each to one of them (`user_data/mcns_double_claimed_assignments.csv`,
+    seven neurons), which makes the per-type groups a partition -- and leaves `claimed_body_ids`
+    unable to show that the mapper ever hesitated. `valid_target_body_ids` is `01`'s all-valid union,
+    so a double claim names the neuron in BOTH rows, and the gate below requires male-CNS's set of
+    such neurons to equal `03`'s override roster exactly. A reader can therefore tell the mapper's
+    answer from the curator's resolution of it, which is the distinction §9 exists to keep.
+
 Inputs
-    ``data/raw/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*.csv`` -- `01`'s
+    ``data/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*.csv`` -- `01`'s
     immutable exports (pair metadata: bridge, relationship, status, pool counts);
     ``data/processed/type_mapper-clock_profile_groups.json`` -- `03`'s claim sets per source type,
     built with DROCAT's ``flow_is_claimed`` (and carrying `03`'s curated male-CNS override);
@@ -22,8 +30,8 @@ Inputs
     published table move under a cold cache rebuild. The claim decision is inherited from `03`.
 
 Outputs
-    ``data/mapped_clock/fafb_clock_to_banc_v888.csv``   one row per FAFB type -> BANC type pair
-    ``data/mapped_clock/fafb_clock_to_mcns_v1_0.csv``   one row per FAFB type -> male-CNS type pair
+    ``data/clock_mapped/fafb_clock_to_banc_v888.csv``   one row per FAFB type -> BANC type pair
+    ``data/clock_mapped/fafb_clock_to_mcns_v1_0.csv``   one row per FAFB type -> male-CNS type pair
     ``records/<date>_mapped-clock-type-tables/{record.md, run_manifest.json, provenance.json}``
 
 Versions
@@ -45,8 +53,8 @@ import drocat_backend as be  # noqa: E402
 GROUPS = "type_mapper-clock_profile_groups.json"
 DIRECTIONS = {
     "FAFB-to-BANC": {
-        "csv": "data/raw/type_mapping/FAFB-to-BANC/type_mapper_results/"
-               "mapping_flywire_FAFB_v783_banc_v888_curated_20261002_234058.csv",
+        "csv": "data/type_mapping/FAFB-to-BANC/type_mapper_results/"
+               "mapping_flywire_FAFB_v783_banc_v888_curated_20261003_192339.csv",
         "out": "fafb_clock_to_banc_v888.csv",
         "target_dataset": "banc_v888",
         "type_of": lambda: (lambda d: dict(zip(d.bodyId.astype(str), d.type.astype(str))))(
@@ -54,8 +62,8 @@ DIRECTIONS = {
                             / "banc_v888_allneurons_neuron_df.parquet")),
     },
     "FAFB-to-MCNS": {
-        "csv": "data/raw/type_mapping/FAFB-to-MCNS/type_mapper_results/"
-               "mapping_flywire_FAFB_v783_male-cns_v1.0_curated_20261002_234058.csv",
+        "csv": "data/type_mapping/FAFB-to-MCNS/type_mapper_results/"
+               "mapping_flywire_FAFB_v783_male-cns_v1.0_curated_20261003_192339.csv",
         "out": "fafb_clock_to_mcns_v1_0.csv",
         "target_dataset": "male-cns:v1.0",
         "type_of": lambda: (lambda d: dict(zip(d.bodyId.astype(str), d.type.astype(str))))(
@@ -63,18 +71,28 @@ DIRECTIONS = {
     },
 }
 # These pins are the point. The published claim bases (B 198 / MCNS 204) are the CURATED
-# generation, re-baselined on 2026-10-02 to one run and one DROCAT head (they are the
-# 20261002_234058 pair; the 09-28 generation they replaced is in archive/, mirrored by path,
-# and is what every pre-2026-10-02 number rests on). `01` writes its route scope into every
-# filename, so a full-map export can never be mistaken for a newer generation of this one. If a pin ever carries `_full_`, the claim
-# tables have moved mode -- refused here rather than discovered in a figure.
+# generation, re-baselined on 2026-10-02 to one run and one DROCAT head, and re-baselined again
+# on 2026-10-03 onto the current head (`20261003_192339`) at the user's request -- the two
+# generations are **byte-identical** for both targets, so re-pinning moved no count and no pair.
+# (Measured: same SHA-256, 42/43 rows, identical pair sets, 0 columns differing cell-for-cell,
+# `target_body_ids` union 207/219 on both.) The 09-28 generation is in archive/, mirrored by
+# path, and is what every pre-2026-10-02 number rests on. `01` writes its route scope into every
+# filename, so a full-map export can never be mistaken for a newer generation of this one. If a
+# pin ever carries `_full_`, the claim tables have moved mode -- refused here rather than
+# discovered in a figure.
 for _d, _spec in DIRECTIONS.items():
     if "_full_" in _spec["csv"]:
         raise SystemExit(f"[15] {_d}: the pinned export {_spec['csv'].split('/')[-1]} is a "
                          f"full-map run; the published basis is curated")
 KEEP = ["source_type", "target_type", "matched_column", "relationship", "pair_derivation",
         "mapping_origin", "selected_bridge", "source_neurons", "target_neurons",
-        "claimed_neurons", "claimed_body_ids", "pool_target_neurons", "pool_target_body_ids"]
+        "claimed_neurons", "claimed_body_ids", "pool_target_neurons", "pool_target_body_ids",
+        # `01`'s all-valid union: the target neurons this pair maps under ANY supported bridge, not
+        # only the selected one. This is the column that shows a double claim -- `s-CPDN3C -> SMP227`
+        # and `s-CPDN3D -> SMP227` both name 42274/94735/124307 here, while `claimed_body_ids` gives
+        # all three to D alone because `03`'s curated override settled the conflict. Two bases, two
+        # columns, so a reader never takes the resolution for the mapper's answer (§9).
+        "valid_target_neurons", "valid_target_body_ids"]
 
 
 def ids(cell):
@@ -89,6 +107,12 @@ def build(direction, cfg, groups):
     rows = []
     for _, x in m.iterrows():
         pool = ids(x.target_body_ids)
+        # `01`'s all-valid union: the target neurons this pair maps under ANY supported bridge, not
+        # only the selected one. It is the column that shows a double claim -- `s-CPDN3C -> SMP227`
+        # and `s-CPDN3D -> SMP227` both name 42274/94735/124307 here, while `claimed_body_ids` below
+        # gives all three to D alone because `03`'s curated override settled the conflict. Kept as
+        # its own column so the two bases are never read as one (AGENTS.md  9).
+        valid = ids(x.all_valid_target_body_ids)
         src_claimed = set(claimed_by_src.get(x.source_type, []))
         # a claimed neuron belongs to this pair when the pair's own pool carries it AND the
         # target volume types it as this row's target_type
@@ -108,7 +132,9 @@ def build(direction, cfg, groups):
                      "claimed_neurons": len(claimed),
                      "claimed_body_ids": ";".join(sorted(claimed)),
                      "pool_target_neurons": len(pool),
-                     "pool_target_body_ids": ";".join(pool)})
+                     "pool_target_body_ids": ";".join(pool),
+                     "valid_target_neurons": len(valid),
+                     "valid_target_body_ids": ";".join(sorted(valid))})
     out = pd.DataFrame(rows)[KEEP].sort_values(["source_type", "target_type"])
 
     all_claimed = {i for r in rows for i in r["claimed_body_ids"].split(";") if i}
@@ -119,9 +145,39 @@ def build(direction, cfg, groups):
                          f"to no pair row here (first: {orphans[:5]}) -- the export and the claim "
                          f"manifest no longer describe the same mapping")
     pool_union = {i for r in rows for i in r["pool_target_body_ids"].split(";") if i}
+    valid_union = {i for r in rows for i in r["valid_target_body_ids"].split(";") if i}
+    by_valid, by_pool = {}, {}
+    for r in rows:
+        for i in r["valid_target_body_ids"].split(";"):
+            if i:
+                by_valid.setdefault(i, []).append(r["source_type"])
+        for i in r["pool_target_body_ids"].split(";"):
+            if i:
+                by_pool.setdefault(i, []).append(r["source_type"])
+    double_valid = {i: sorted(v) for i, v in by_valid.items() if len(v) > 1}
+    outside = {i: sorted(set(v) - set(by_pool.get(i, [])))
+               for i, v in by_valid.items() if set(v) - set(by_pool.get(i, []))}
+    # `03`'s curated override is the record of which neurons the mapper could not decide between.
+    # It moves a neuron out of every group and back into one, so the double claim survives only in
+    # that record -- if this table's all-valid union stops naming exactly those neurons, the two
+    # scripts are reading different mappings and the claim basis has moved under both.
+    override = {str(m["bodyId"]) for m in (groups.get("assignment_override") or {}).get("moved", [])}
+    matches_override = (sorted(double_valid) == sorted(override)) if direction == "FAFB-to-MCNS" \
+        else None
+    if direction == "FAFB-to-MCNS" and not matches_override:
+        raise SystemExit(
+            f"[15] the all-valid double claims are {sorted(double_valid)}, but 03's curated "
+            f"override settled {sorted(override)} -- the table and the claim manifest no longer "
+            "describe the same mapping (first difference: "
+            f"{sorted(set(double_valid) ^ override)[:5]})")
     return out, {"pairs": len(out), "claimed_neurons": len(all_claimed),
                  "claim_basis_matches_03": all_claimed == expected,
                  "pool_union_neurons": len(pool_union),
+                 "valid_union_neurons": len(valid_union),
+                 "all_valid_outside_selected_pool": len(outside),
+                 "double_claimed_neurons": len(double_valid),
+                 "double_claimed_detail": double_valid,
+                 "double_claims_match_03_override": matches_override,
                  "claimed_by_two_source_types": len(
                      [i for i in all_claimed
                       if sum(i in (set(claimed_by_src.get(s, [])))
@@ -140,7 +196,7 @@ def main() -> int:
     if groups["query"] != "circadian_clock" or groups["mode"] != "exact":
         raise SystemExit(f"[15] {GROUPS} is query={groups['query']!r} mode={groups['mode']!r}; "
                          f"this table is §0's exact-match clock query only")
-    out_dir = be.PROJECT / "data" / "mapped_clock"
+    out_dir = be.PROJECT / "data" / "clock_mapped"
     out_dir.mkdir(parents=True, exist_ok=True)
     census = {}
     for direction, cfg in DIRECTIONS.items():
@@ -157,6 +213,11 @@ def main() -> int:
         print(f"     pair derivation {json.dumps(cen['pair_derivation_counts'])}; "
               f"{cen['claimed_on_non_mapped_rows']} claimed neurons sit on rows not labelled "
               f"`mapped` (that label is not the adoption verdict)")
+        print(f"     all-valid union {cen['valid_union_neurons']} neurons, "
+              f"{cen['double_claimed_neurons']} of them named by two FAFB source types "
+              f"({json.dumps({k: v for k, v in cen['double_claimed_detail'].items()})})"
+              + (f" | equals 03's override roster: {cen['double_claims_match_03_override']}"
+                 if cen['double_claims_match_03_override'] is not None else ""))
 
     record = be.new_record("mapped-clock-type-tables")
     man = {"stamp": args.stamp, "source_dataset": "flywire_FAFB_v783", "query": "circadian_clock",

@@ -32,7 +32,7 @@ Method
     six probes are then read against that.
 
 Inputs
-    ``data/mapped_clock/fafb_clock_to_mcns_v1_0.csv`` (`15`) -- the claimed blocks;
+    ``data/clock_mapped/fafb_clock_to_mcns_v1_0.csv`` (`15`) -- the claimed blocks;
     ``data/clock_native_and_mapper/MCNS_native_and_mapper.csv`` (`16`) -- the six SMP227 neurons;
     ``neuron_indexes/flywire_FAFB_v783/neuron_index.parquet`` -- FAFB members of the three types.
 
@@ -70,9 +70,29 @@ def ids(cell):
     return {s.strip() for s in str(cell).split(";") if s.strip()}
 
 
+def claim_partition(m: pd.DataFrame, probe_ids) -> dict:
+    """bodyId -> the FAFB clock type whose adopted flow CLAIMS it, as a tuple.
+
+    `sibling_means` needs a partition -- a neuron on two sides stops being a contrast -- and `03`'s
+    curated override is what makes the claim sets disjoint, so the sides come from `15`'s
+    `claimed_body_ids`. `16`'s `fafb_mapped_type` cell keeps the mapper's hesitation (it names two
+    types for the three neurons `03` settled), so that is reported beside the side, `named_by_mapper`,
+    rather than used as one.
+    """
+    out = {}
+    for t_ in SERIES:
+        claimed = {i for _, x in m[m.source_type == t_].iterrows() for i in ids(x.claimed_body_ids)}
+        for b in claimed & set(probe_ids):
+            out.setdefault(str(b), []).append(t_)
+    clash = {b: v for b, v in out.items() if len(v) > 1}
+    if clash:
+        raise SystemExit(f"[18] the claim basis is not a partition of the probes: {clash}")
+    return {b: tuple(v) for b, v in out.items()}
+
+
 def population():
     """Probes, the three held-out reference groups, and five lent controls per group."""
-    m = pd.read_csv(be.PROJECT / "data/mapped_clock/fafb_clock_to_mcns_v1_0.csv",
+    m = pd.read_csv(be.PROJECT / "data/clock_mapped/fafb_clock_to_mcns_v1_0.csv",
                     dtype=str, keep_default_na=False)
     n = pd.read_csv(be.PROJECT / "data/clock_native_and_mapper/MCNS_native_and_mapper.csv",
                     dtype=str, keep_default_na=False)
@@ -90,7 +110,7 @@ def population():
             controls[b] = t
         print(f"[18] {t}: {len(groups[t])} in the reference group, {len(ctl)} lent as controls, "
               f"{len(claimed & probe_ids)} {PROBE_TYPE} held out")
-    return probe, probe_ids, groups, controls
+    return probe, probe_ids, groups, controls, claim_partition(m, probe_ids)
 
 
 def fafb_by_type():
@@ -219,7 +239,11 @@ def sibling_means(pairs: pd.DataFrame, probes: list, claims: dict, instrument: s
     p["tgt"] = p.target_bodyId.map(bid_of)
     p = p[(p.src.isin(probes)) & (p.tgt.isin(probes)) & (p.src != p.tgt)]
     p[metric] = pd.to_numeric(p[metric], errors="coerce")
-    side = {t[-1]: [b for b in probes if claims_by_id.get(b) == t] for t in SERIES}
+    # the claim basis, not `claim_set`: a probe the mapper named twice was settled to one letter by
+    # 03, and putting it on both sides would compare a group with itself
+    side = {t[-1]: [b for b in probes
+                    if t in {x.strip() for x in claims_by_id.get(b, "").split(";") if x.strip()}]
+            for t in SERIES}
     rows = []
     for bid, sub in p.groupby("src"):
         row = {"source_bodyId": bid, "instrument": instrument}
@@ -235,7 +259,13 @@ def sibling_means(pairs: pd.DataFrame, probes: list, claims: dict, instrument: s
     return pd.DataFrame(rows)
 
 
-claims_by_id = {}  # bodyId -> the FAFB type the mapper claims it for; set in main()
+claims_by_id = {}     # bodyId -> the FAFB type the claim sets put it on ("" when it claims nothing)
+named_by_mapper = {}  # bodyId -> `16`'s fafb_mapped_type cell, which keeps a double claim visible
+
+
+def claim_set(body_id: str) -> set:
+    """The types the mapper named for one probe, double claim included -- reporting, not partitioning."""
+    return {s.strip() for s in str(named_by_mapper.get(str(body_id), "")).split(";") if s.strip()}
 
 
 def main() -> int:
@@ -248,13 +278,20 @@ def main() -> int:
     frames = {f.strip().upper() for f in args.frames.split(",") if f.strip()}
     methods = [m.strip() for m in args.methods.split(",") if m.strip()]
 
-    probe, probe_ids, groups, controls = population()
+    probe, probe_ids, groups, controls, probe_claims = population()
     probes = sorted(probe.bodyId, key=int)
-    global claims_by_id
-    claims_by_id = {str(r.bodyId): (r.fafb_mapped_type if ";" not in r.fafb_mapped_type else "")
-                    for _, r in probe.iterrows()}
+    global claims_by_id, named_by_mapper
+    named_by_mapper = {str(r.bodyId): r.fafb_mapped_type for _, r in probe.iterrows()}
+    claims_by_id = {b: ";".join(probe_claims.get(str(b), ())) for b in probes}
     print("[18] what the mapper claims for the six: " + "; ".join(
-        f"{b}={claims_by_id[b] or 'unclaimed'}" for b in probes))
+        f"{b}={claims_by_id[b] or 'unclaimed'} (cell names {named_by_mapper[b] or 'nothing'})"
+        for b in probes))
+    dbl = {b: sorted(claim_set(b)) for b in probes if len(claim_set(b)) > 1}
+    if dbl:
+        print(f"[18] the mapper named two FAFB types for {len(dbl)} of the six ("
+              + ", ".join(f"{b}={'+'.join(v)}" for b, v in sorted(dbl.items(), key=lambda kv: int(kv[0])))
+              + "), 03 settled each to the one letter taken as its side, so the sibling contrast stays "
+                "a partition")
     subjects = sorted(set(probes) | set(controls) |
                       {b for t in SERIES for b in groups[t]}, key=int)
     print(f"[18] {len(subjects)} male-CNS neurons profiled: 6 probes, "
@@ -322,9 +359,9 @@ def main() -> int:
             if r.empty:
                 continue
             r = r.iloc[0]
-            expected = probe[probe.bodyId == p_].fafb_mapped_type.iloc[0]
-            expected_single = expected if ";" not in expected else ""
-            annotation = (probe[probe.bodyId == p_].custom_annotation.iloc[0] or expected_single)
+            expected = named_by_mapper.get(str(p_), "")
+            annotation = (probe[probe.bodyId == p_].custom_annotation.iloc[0]
+                          or claims_by_id.get(str(p_), ""))
             verdict.append({"instrument": instr, "bodyId": p_,
                             "instance": probe[probe.bodyId == p_].instance.iloc[0],
                             "mapper": expected, "annotation": annotation,

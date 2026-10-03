@@ -43,7 +43,7 @@ Method
      its member mean against them and reports the duplicate rather than counting it twice.
 
 Inputs
-    ``data/mapped_clock/fafb_clock_to_mcns_v1_0.csv`` (`15`) for the claimed blocks;
+    ``data/clock_mapped/fafb_clock_to_mcns_v1_0.csv`` (`15`) for the claimed blocks;
     ``data/clock_native_and_mapper/MCNS_native_and_mapper.csv`` (`16`) for the six neurons and what
     they are currently assigned to.
 
@@ -95,10 +95,31 @@ def ids(cell):
     return {s.strip() for s in str(cell).split(";") if s.strip()}
 
 
+def claim_partition(m: pd.DataFrame, probe_ids) -> dict:
+    """bodyId -> the FAFB clock types whose adopted flow CLAIMS it, as a tuple.
+
+    The sibling test needs a partition: a neuron sitting on two sides stops being a contrast. `03`'s
+    curated override is what makes the claim sets disjoint, so the sides come from `15`'s
+    `claimed_body_ids`. `16`'s `fafb_mapped_type` cell keeps the mapper's hesitation -- it names two
+    types for the three neurons `03` settled -- and that is a fact to report beside the split, not a
+    side to split on; reading the sides out of the cell would also have left the C side holding four
+    neurons and the D side the same four, which is not a partition of anything.
+    """
+    out = {}
+    for t_ in SERIES:
+        claimed = {i for _, x in m[m.source_type == t_].iterrows() for i in ids(x.claimed_body_ids)}
+        for b in claimed & set(probe_ids):
+            out.setdefault(str(b), []).append(t_)
+    clash = {b: v for b, v in out.items() if len(v) > 1}
+    if clash:
+        raise SystemExit(f"[17] the claim basis is not a partition of the probes: {clash}")
+    return {b: tuple(v) for b, v in out.items()}
+
+
 def groups(controls_per_type: int):
     """Reference groups minus every SMP227 neuron and minus their own controls, plus the six probes
     and the controls as single-member groups."""
-    m = pd.read_csv(be.PROJECT / "data/mapped_clock/fafb_clock_to_mcns_v1_0.csv",
+    m = pd.read_csv(be.PROJECT / "data/clock_mapped/fafb_clock_to_mcns_v1_0.csv",
                     dtype=str, keep_default_na=False)
     n = pd.read_csv(be.PROJECT / "data/clock_native_and_mapper/MCNS_native_and_mapper.csv",
                     dtype=str, keep_default_na=False)
@@ -123,7 +144,7 @@ def groups(controls_per_type: int):
               f"(SMP227 removed: {sorted(claimed & probe_ids, key=int) or 'none'})")
     for b in sorted(probe.bodyId, key=int):
         g.append([f"probe_{b}", [int(b)]])
-    return g, ref, probe, controls
+    return g, ref, probe, controls, claim_partition(m, probe_ids)
 
 
 def find_run_dir(out_root: Path, before: set, res, stamp: str) -> Path:
@@ -328,9 +349,18 @@ def sibling_block(run_dir: Path, probe_ids: list, claims: dict) -> pd.DataFrame:
     six neurons sit among *each other*. Each neuron's mean similarity to the SMP227 neurons claimed
     for B is compared with its mean to those claimed for D, so the cluster's own substructure is
     tested against the partition the mapper drew -- an independent route to the same two groups, and
-    the check that tells whether a neuron sitting between them is intermediate or just close to D."""
+    the check that tells whether a neuron sitting between them is intermediate or just close to D.
+
+    `claims[b]` is the **claim basis** from `claim_partition`, not `16`'s `fafb_mapped_type` cell: the
+    cell names two FAFB types for 42274/94735/124307, so using it as the side would put those three on
+    the C side *and* the D side, making the two sides the same four neurons and the contrast a
+    comparison of a group with itself. Rebuilt from the 10-02 run folder it is byte-identical to the
+    published table; the cell is reported beside the side instead (and the two readings each fail
+    differently: the cell as one value loses all three D-side members and prints 4 `no`, the cell as a
+    set flips every `side` from D to C).
+    """
     rows = []
-    by_side = {t: [b for b in probe_ids if claims.get(b) == t] for t in SERIES}
+    by_side = {t: [b for b in probe_ids if t in claims.get(b, ())] for t in SERIES}
     for f in sorted((run_dir / "bodyid_level" / "results").glob("bodyid_similarity_*.csv")):
         parsed = split_name(f.stem)
         if parsed is None:
@@ -362,7 +392,14 @@ def homolog_lines(probe_ids: list, claims: dict) -> pd.DataFrame:
     the only line that faces FAFB directly, so it is scored the same way the annotation was -- by the
     best partner -- and also by top-3 mean and mean, because a max over a type's partners is biased
     toward whichever type has more of them (B 6 vs C 15 vs D 12 for 105297, so a B win on the max is
-    not the pool-size artifact it could have been)."""
+    not the pool-size artifact it could have been).
+
+    `claimed` is the claim basis (see `claim_partition`), so a double claim settled by `03` prints as
+    the one letter it was settled to; `correct_by_*` is yes when the homologs pick is *a member* of
+    that set, so the test cannot be broken by a future claim basis that names two types for one neuron
+    -- requiring equality with a single type would call a C-or-D neuron wrong for choosing C. `16`'s
+    wider cell is the `named` dict the caller prints next to this.
+    """
     base = be.RAW / HOMOLOG_DIR
     if not base.is_dir():
         raise SystemExit(f"[17] the cited find-homologs run is not where the annotation says it is: "
@@ -374,7 +411,7 @@ def homolog_lines(probe_ids: list, claims: dict) -> pd.DataFrame:
             raise SystemExit(f"[17] no homolog results for {b} at {f}")
         h = pd.read_csv(f)
         h = h[h.target_type.isin(SERIES)]
-        row = {"bodyId": b, "claimed": claims.get(b, "")}
+        row = {"bodyId": b, "claimed": ";".join(sorted(claims.get(b) or ()))}
         for t in SERIES:
             s = h[h.target_type == t].sort_values("rank_union", ascending=False)
             k = t[-1]
@@ -390,7 +427,7 @@ def homolog_lines(probe_ids: list, claims: dict) -> pd.DataFrame:
             row[f"by_{stat}"] = f"s-CPDN3{pick}"
             # 'yes'/'no' not True/False: beside an empty cell the bools parse back as a mixed
             # object column, and a reader comparing to "True" silently counts zero.
-            row[f"correct_by_{stat}"] = ("yes" if claims.get(b) and row[f"by_{stat}"] == claims[b]
+            row[f"correct_by_{stat}"] = ("yes" if claims.get(b) and row[f"by_{stat}"] in claims[b]
                                          else "no" if claims.get(b) else "")
         rows.append(row)
     return pd.DataFrame(rows)
@@ -404,7 +441,7 @@ def main() -> int:
                     help="re-parse an existing profiling run folder instead of running DROCAT")
     args = ap.parse_args()
 
-    g, ref, probe, controls = groups(args.controls)
+    g, ref, probe, controls, probe_claims = groups(args.controls)
     probe_ids = sorted(probe.bodyId, key=int)
     ref_members = {t: [str(b) for b in v] for t, v in ref.items()}
     out_root = be.RAW / "profiling"
@@ -484,8 +521,12 @@ def main() -> int:
     print(vdf.to_string(index=False))
 
     ctx = coherence(run_dir, probe_ids, ref_members)
-    claims = {p: assign[p]["single_claim"] for p in probe_ids}
-    by_side_report = {t[-1]: [b for b in probe_ids if claims[b] == t] for t in SERIES}
+    # the SIDE is the claim basis (a partition, so the sibling contrast is a contrast); the mapper's
+    # own cell may name two types for one neuron since `16` widened it, and that goes in `named`,
+    # which the tables below print next to the side. `single_claim` stays in `assign` for the verdict.
+    claims = {p: set(probe_claims.get(str(p), ())) for p in probe_ids}
+    named = {p: {s for s in assign[p]["reached_by_fafb"].split(";") if s} for p in probe_ids}
+    by_side_report = {t[-1]: [b for b in probe_ids if t in claims[b]] for t in SERIES}
     sib = sibling_block(run_dir, probe_ids, claims)
     hom = homolog_lines(probe_ids, claims)
     ctl = df[(df.role == "control") & (df.view != "type_avg")]
@@ -500,12 +541,18 @@ def main() -> int:
         for p in probe_ids:
             vb, vd = sib[f"{p}_vsB"].mean(), sib[f"{p}_vsD"].mean()
             side_votes = sib[f"{p}_side"].value_counts().to_dict()
-            print(f"  {p} ({claims.get(p) or 'unclaimed'}): mean vs B-side {vb:.4f} "
+            print(f"  {p} (side {'+'.join(sorted(claims.get(p) or []) ) or 'none'}; mapper names "
+                  f"{'+'.join(sorted(named[p])) or 'nothing'}): "
+                  f"mean vs B-side {vb:.4f} "
                   f"({len(by_side_report['B'])} neurons), vs D-side {vd:.4f} "
                   f"({len(by_side_report['D'])}) -> per-cell "
                   + " ".join(f"{k}={v}" for k, v in sorted(side_votes.items())))
-        print(f"  the mapper claims {len(by_side_report['B'])} of the six as B and "
-              f"{len(by_side_report['D'])} as D; s-CPDN3C claims none of them")
+        sides = {k: len(v) for k, v in sorted(by_side_report.items())}
+        two = sorted(b for b in probe_ids if len(named[b]) > 1)
+        print(f"  sides on the claim basis {json.dumps(sides)}; the mapper names two FAFB types for "
+              f"{len(two)} of the six ({', '.join(str(b) for b in two) or 'none'}) and 03 settled "
+              f"each to one, so the contrast stays a partition while the hesitation stays visible "
+              f"in reached_by_fafb and in custom_annotation")
         print("\n[17] the FAFB-facing line, from the tracked find-homologs run this annotation cited")
         cols = ["bodyId", "claimed", "nB", "maxB", "top3B", "meanB", "nC", "maxC", "top3C", "meanC",
                 "nD", "maxD", "top3D", "meanD", "by_max", "by_top3", "by_mean",

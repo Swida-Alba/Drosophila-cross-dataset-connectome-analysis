@@ -1,0 +1,82 @@
+{
+  "stamp": "20261003_double_claim",
+  "source_dataset": "flywire_FAFB_v783",
+  "query": "circadian_clock",
+  "mode": "exact",
+  "claim_source": "type_mapper-clock_profile_groups.json",
+  "census": {
+    "FAFB-to-BANC": {
+      "pairs": 42,
+      "claimed_neurons": 198,
+      "claim_basis_matches_03": true,
+      "pool_union_neurons": 207,
+      "valid_union_neurons": 205,
+      "all_valid_outside_selected_pool": 0,
+      "double_claimed_neurons": 0,
+      "double_claimed_detail": {},
+      "double_claims_match_03_override": null,
+      "claimed_by_two_source_types": 0,
+      "pair_derivation_counts": {
+        "valid_split_evidence": 27,
+        "mapped": 15
+      },
+      "claimed_on_non_mapped_rows": 139,
+      "file": "fafb_clock_to_banc_v888.csv",
+      "target_dataset": "banc_v888",
+      "export": "data/type_mapping/FAFB-to-BANC/type_mapper_results/mapping_flywire_FAFB_v783_banc_v888_curated_20261003_192339.csv"
+    },
+    "FAFB-to-MCNS": {
+      "pairs": 43,
+      "claimed_neurons": 204,
+      "claim_basis_matches_03": true,
+      "pool_union_neurons": 219,
+      "valid_union_neurons": 219,
+      "all_valid_outside_selected_pool": 0,
+      "double_claimed_neurons": 7,
+      "double_claimed_detail": {
+        "11901": [
+          "5th-LNv",
+          "LNd_CRY+_ITP+"
+        ],
+        "12254": [
+          "5th-LNv",
+          "LNd_CRY+_ITP+"
+        ],
+        "13531": [
+          "5th-LNv",
+          "LNd_CRY+_ITP+"
+        ],
+        "14633": [
+          "5th-LNv",
+          "LNd_CRY+_ITP+"
+        ],
+        "124307": [
+          "s-CPDN3C",
+          "s-CPDN3D"
+        ],
+        "42274": [
+          "s-CPDN3C",
+          "s-CPDN3D"
+        ],
+        "94735": [
+          "s-CPDN3C",
+          "s-CPDN3D"
+        ]
+      },
+      "double_claims_match_03_override": true,
+      "claimed_by_two_source_types": 0,
+      "pair_derivation_counts": {
+        "evidence_only": 32,
+        "mapped": 11
+      },
+      "claimed_on_non_mapped_rows": 152,
+      "file": "fafb_clock_to_mcns_v1_0.csv",
+      "target_dataset": "male-cns:v1.0",
+      "export": "data/type_mapping/FAFB-to-MCNS/type_mapper_results/mapping_flywire_FAFB_v783_male-cns_v1.0_curated_20261003_192339.csv"
+    }
+  },
+  "files": {
+    "FAFB-to-BANC": "data/clock_mapped/fafb_clock_to_banc_v888.csv",
+    "FAFB-to-MCNS": "data/clock_mapped/fafb_clock_to_mcns_v1_0.csv"
+  }
+}

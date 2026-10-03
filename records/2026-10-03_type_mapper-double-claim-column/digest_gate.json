@@ -1,0 +1,219 @@
+{
+  "stamp": "20261003_double_claim",
+  "question": "why does fafb_mapped_type print one FAFB clock type where the mapper named two, and what had to change so the column says what the mapper said",
+  "digest_gate": {
+    "data/clock_mapped/fafb_clock_to_mcns_v1_0.csv": {
+      "before": "1d3af4e5626fcd23",
+      "after": "4e5b85fa0818828c",
+      "moved": true
+    },
+    "data/clock_mapped/fafb_clock_to_banc_v888.csv": {
+      "before": "576669876433cbed",
+      "after": "ecc8d0b8da9f9741",
+      "moved": true
+    },
+    "data/clock_native_and_mapper/MCNS_native_and_mapper.csv": {
+      "before": "216881977a77a946",
+      "after": "fc11f0450eb45bd5",
+      "moved": true
+    },
+    "data/clock_native_and_mapper/BANC_native_and_mapper.csv": {
+      "before": "80dabfb42397ffd0",
+      "after": "80dabfb42397ffd0",
+      "moved": false
+    },
+    "data/type_mapping/FAFB-to-MCNS/MCNS_clock_route_population_245.csv": {
+      "before": "ec059cbbc2dbc667",
+      "after": "a3b61cc6f9686b22",
+      "moved": true
+    },
+    "data/clock_validated_expanded/MCNS_validated_245.csv": {
+      "before": "99a9acb98af7d6f0",
+      "after": "bf85b7a9270928a6",
+      "moved": true
+    },
+    "data/clock_validated_expanded/BANC_validated_196.csv": {
+      "before": "a536759dae46a2c9",
+      "after": "a536759dae46a2c9",
+      "moved": false
+    },
+    "data/processed/CB4091_SMP217_map_back_FAFB/CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv": {
+      "before": "18feda82eb2d44df",
+      "after": "18feda82eb2d44df",
+      "moved": false
+    },
+    "data/processed/type_mapper-clock_profile_groups.json": {
+      "before": "bcd71ff6ea3ea24d",
+      "after": "bcd71ff6ea3ea24d",
+      "moved": false,
+      "note": "03 was not re-run; this is the digest of the manifest its last run left, re-read to prove nothing moved"
+    }
+  },
+  "widened_cells": {
+    "13531": [
+      "5th-LNv",
+      "5th-LNv;LNd_CRY+_ITP+"
+    ],
+    "12254": [
+      "5th-LNv",
+      "5th-LNv;LNd_CRY+_ITP+"
+    ],
+    "11901": [
+      "LNd_CRY+_ITP+",
+      "5th-LNv;LNd_CRY+_ITP+"
+    ],
+    "14633": [
+      "LNd_CRY+_ITP+",
+      "5th-LNv;LNd_CRY+_ITP+"
+    ],
+    "42274": [
+      "s-CPDN3D",
+      "s-CPDN3C;s-CPDN3D"
+    ],
+    "94735": [
+      "s-CPDN3D",
+      "s-CPDN3C;s-CPDN3D"
+    ],
+    "124307": [
+      "s-CPDN3D",
+      "s-CPDN3C;s-CPDN3D"
+    ]
+  },
+  "unchanged_counts": {
+    "mcns_claims": 204,
+    "banc_claims": 198,
+    "mcns_pool_union": 219,
+    "banc_pool_union": 207,
+    "banc_multi_answer_cells": 0,
+    "allocation_pack_csv_digest_moved": false
+  },
+  "scripts_changed": [
+    "analysis/15_mapped_clock_type_tables.py",
+    "analysis/16_native_and_mapper_tables.py",
+    "analysis/17_smp227_connectivity_check.py",
+    "analysis/18_smp227_morphology_check.py"
+  ],
+  "scripts_re_run": [
+    "15",
+    "16",
+    "23",
+    "25",
+    "26",
+    "27"
+  ],
+  "scripts_NOT_re_run": [
+    "03 (its partition is the adoption record; re-running it re-queries DROCAT for no change here)",
+    "17, 18 (DROCAT instruments on a dirty tree; their readers are fixed, their published tables are not)",
+    "24 (its letters come from 15's claim ids and the TM VEV window, neither of which moved)",
+    "05/07/08/13/21 (deck; they read 03's groups and BANC's byte-identical table)"
+  ],
+  "probes": {
+    "tree": "/tmp/probe1516 (isolated copies of 15/16 + the real inputs, restored after each case)",
+    "defects_seeded_and_refused": 7,
+    "hole_found_by_probing": "the unresolved-double-claim gate was inside the loop over ANNOTATED rows, so a row missing its annotation was never examined; moved to a scan over multi-type claimed rows and re-probed"
+  },
+  "readers_byte_identity": {
+    "protocol": "no DROCAT call: load 17/18 with importlib, take the sides from 17.groups(5) / 18.population(), rebuild sibling_block/homolog_lines from the stored 10-02 run folders (data/raw/profiling/profiling_MCNS_ref_s-CPDN3B_etc_20261002_211539, be.RAW/homologs/homologs_MCNS_to_FAFB_..._20260926_184810) and sibling_means by melting data/raw/morphology/mcns-{vector_v2,nblast}-morph1/bodyid_level/bodyid_similarity_*.csv, then DataFrame.equals against the record CSVs after fillna(\"\")",
+    "tables": {
+      "records/2026-10-02_profiling-smp227-connectivity-smp227_4/smp227_siblings.csv": {
+        "rebuilt": [
+          15,
+          26
+        ],
+        "published": [
+          15,
+          26
+        ],
+        "identical": true
+      },
+      "records/2026-10-02_profiling-smp227-connectivity-smp227_4/smp227_fafb_homologs.csv": {
+        "rebuilt": [
+          6,
+          23
+        ],
+        "published": [
+          6,
+          23
+        ],
+        "identical": true
+      },
+      "records/2026-10-02_profiling-smp227-morphology-morph1/morph_siblings.csv": {
+        "rebuilt": [
+          12,
+          7
+        ],
+        "published": [
+          12,
+          7
+        ],
+        "identical": true
+      }
+    },
+    "sides": {
+      "s-CPDN3B": [
+        "84060",
+        "100133"
+      ],
+      "s-CPDN3C": [],
+      "s-CPDN3D": [
+        "42274",
+        "94735",
+        "124307"
+      ]
+    },
+    "rejected_readings": {
+      "cell as one value (the pre-fix comparison)": {
+        "sides": {
+          "s-CPDN3B": 2,
+          "s-CPDN3C": 0,
+          "s-CPDN3D": 0
+        },
+        "correct_by_max": {
+          "no": 4,
+          "yes": 2
+        },
+        "published_correct_by_max": {
+          "yes": 4,
+          "no": 1,
+          "": 1
+        },
+        "raises": false
+      },
+      "cell as a set": {
+        "sides": {
+          "s-CPDN3B": 3,
+          "s-CPDN3C": 4,
+          "s-CPDN3D": 4
+        },
+        "shared_members": [
+          "42274",
+          "94735",
+          "105297",
+          "124307"
+        ],
+        "correct_by_max": {
+          "yes": 5,
+          "no": 1
+        },
+        "side_labels": "every D flips to C, because vs_C and vs_D average the same four neurons",
+        "raises": false
+      }
+    },
+    "changes_on_next_run": "only the reporting columns: 17.reached_by_fafb and 18.named_by_mapper print s-CPDN3C;s-CPDN3D for 42274/94735/124307, where 18's 10-02 manifest recorded the settled single type"
+  },
+  "superseded_2026-10-04": {
+    "reason": "the user asked for a ninth/tenth column, settled_type, on the two validated_expanded tables",
+    "digests": {
+      "data/clock_validated_expanded/MCNS_validated_245.csv": {
+        "after_this_run": "bf85b7a9270928a6",
+        "now": "898f676f506594be"
+      },
+      "data/clock_validated_expanded/BANC_validated_196.csv": {
+        "after_this_run": "a536759dae46a2c9",
+        "now": "88150edbdc1f46ab"
+      }
+    },
+    "unchanged_here": "15/16/23 and the allocation pack CSV did not move: settled_type is derived in 26/27 from columns those tables already publish",
+    "record": "records/2026-10-04_type_mapper-mcns-validated-245/record.md and records/2026-10-04_type_mapper-banc-validated-196/record.md"
+  }
+}
