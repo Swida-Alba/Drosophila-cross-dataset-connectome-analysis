@@ -1,0 +1,1244 @@
+{
+  "staged_at": "2026-10-03T13:25:35+0800",
+  "queue": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/local_data/tmvev-grid2x2-20261003",
+  "dest": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/type_mapping/_incoming/tmvev-grid2x2-20261003",
+  "copied_not_moved": true,
+  "why_not_06": "06 keys cells on (direction, mode); dry-run resolved 4 runs over 2 cells and would drop both curated cells and archive the live 09-28 curated runs. Task #13 first.",
+  "cells": [
+    {
+      "run": "type-map-validation_FAFB_to_BANC_20261003_000849",
+      "target": "banc_v888",
+      "route_scope": "curated",
+      "files": 28,
+      "bytes": 5880997,
+      "scenes_left_at": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/local_data/tmvev-grid2x2-20261003/type-map-validation_FAFB_to_BANC_20261003_000849/visualization",
+      "scenes_bytes": 642741816,
+      "gate2": {
+        "pairs": 39,
+        "route_basis": {
+          "direct": 39
+        },
+        "via_mid": {
+          "(empty)": 39
+        },
+        "columns": 34
+      },
+      "run_fingerprint": {
+        "git_dirty": true,
+        "git_rev": "dc24a1d",
+        "mapper_snapshot": {
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/neuron_indexes/type_mapper_snapshot_v2.pkl",
+          "bytes": 46561994,
+          "mtime_s": 1790957329
+        },
+        "morph_stores": {
+          "supervised": {
+            "target": {
+              "vector_cache": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/find_similar/morphology/skeleton__vectors_v2.parquet",
+                "bytes": 3668199,
+                "mtime_s": 1790543636
+              },
+              "vector_pending": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/find_similar/morphology/skeleton__vectors_v2_pending.parquet",
+                "bytes": 353034,
+                "mtime_s": 1790616956
+              },
+              "vector_meta": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/find_similar/morphology/meta_v2.json",
+                "bytes": 14892,
+                "mtime_s": 1790616956
+              },
+              "whitener": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/find_similar/morphology/whiten_v2.npz",
+                "bytes": 524806,
+                "mtime_s": 1789586752
+              },
+              "skeleton_files": 5791,
+              "newest_skeleton_mtime_s": 1790620449,
+              "target_vector_store": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/find_similar/morphology/cross_dataset_targetvec_BANC.npz",
+                "bytes": 92570,
+                "mtime_s": 1790563945
+              }
+            },
+            "source": {
+              "vector_cache": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/skeleton__vectors_v2.parquet",
+                "bytes": 2338551,
+                "mtime_s": 1789579859
+              },
+              "vector_pending": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/skeleton__vectors_v2_pending.parquet",
+                "bytes": 461522,
+                "mtime_s": 1790681186
+              },
+              "vector_meta": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/meta_v2.json",
+                "bytes": 16625,
+                "mtime_s": 1790681186
+              },
+              "whitener": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/whiten_v2.npz",
+                "bytes": 524806,
+                "mtime_s": 1789579859
+              }
+            }
+          }
+        },
+        "profile_cache_source": {
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/connectivity_profiles.parquet",
+          "bytes": 102254841,
+          "mtime_s": 1790842298
+        },
+        "profile_cache_target": {
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/connectivity_profiles.parquet",
+          "bytes": 64945600,
+          "mtime_s": 1790957344
+        },
+        "scanned_source_universe": 137871,
+        "scanned_target_universe": 142443,
+        "target_vectors_built": 142443
+      },
+      "queue_row": {
+        "started": "2026-10-03T01:26:10+08:00",
+        "target": "banc_v888",
+        "scope": "curated",
+        "git_head": "dc24a1d",
+        "dirty": "5",
+        "exit": "0",
+        "seconds": "4650",
+        "log": "banc_v888_curated.log"
+      },
+      "files_detail": [
+        {
+          "path": "README.txt",
+          "bytes": 54354,
+          "sha1": "1e48053f332453a548db17fa3594c10b39a1556e",
+          "sha1_after_copy": "1e48053f332453a548db17fa3594c10b39a1556e",
+          "match": true
+        },
+        {
+          "path": "_UserGuide_please_read_me.html",
+          "bytes": 75559,
+          "sha1": "cc4c907aa3503cedb69c7a213a7187aa7e54ba33",
+          "sha1_after_copy": "cc4c907aa3503cedb69c7a213a7187aa7e54ba33",
+          "match": true
+        },
+        {
+          "path": "expansion/backward_matches.csv",
+          "bytes": 232655,
+          "sha1": "f94e6c2c5530f08d624a4434ed590c72cc2390ea",
+          "sha1_after_copy": "f94e6c2c5530f08d624a4434ed590c72cc2390ea",
+          "match": true
+        },
+        {
+          "path": "expansion/family_candidates.csv",
+          "bytes": 1758,
+          "sha1": "f4759d3f697c4d8132ff8be120e2a6cbfbac62d6",
+          "sha1_after_copy": "f4759d3f697c4d8132ff8be120e2a6cbfbac62d6",
+          "match": true
+        },
+        {
+          "path": "expansion/out_map_expansion.csv",
+          "bytes": 33229,
+          "sha1": "cc04925a4dd4f0778cb06220e2036ca71f20f866",
+          "sha1_after_copy": "cc04925a4dd4f0778cb06220e2036ca71f20f866",
+          "match": true
+        },
+        {
+          "path": "expansion/relatives.csv",
+          "bytes": 188817,
+          "sha1": "10f27791f8200c06a64c4a6aec064f71822c3f28",
+          "sha1_after_copy": "10f27791f8200c06a64c4a6aec064f71822c3f28",
+          "match": true
+        },
+        {
+          "path": "expansion/source_candidates.csv",
+          "bytes": 20119,
+          "sha1": "52cddbe703668ef5392ef8c70a4ec013192a1586",
+          "sha1_after_copy": "52cddbe703668ef5392ef8c70a4ec013192a1586",
+          "match": true
+        },
+        {
+          "path": "expansion/source_status.csv",
+          "bytes": 27393,
+          "sha1": "876475143de8853b384585fcbfbd0d9a600c8554",
+          "sha1_after_copy": "876475143de8853b384585fcbfbd0d9a600c8554",
+          "match": true
+        },
+        {
+          "path": "expansion/target_matches.csv",
+          "bytes": 341314,
+          "sha1": "9579470135da937606fb6637248bcb37d23c3628",
+          "sha1_after_copy": "9579470135da937606fb6637248bcb37d23c3628",
+          "match": true
+        },
+        {
+          "path": "gap_fill/gap_fill_dedup.csv",
+          "bytes": 55968,
+          "sha1": "8af3780f21bfd6dc15396de69345e3d066093147",
+          "sha1_after_copy": "8af3780f21bfd6dc15396de69345e3d066093147",
+          "match": true
+        },
+        {
+          "path": "gap_fill/gap_fill_levels.csv",
+          "bytes": 23008,
+          "sha1": "270cbb497c2cc685c44e969e4026eee24282428b",
+          "sha1_after_copy": "270cbb497c2cc685c44e969e4026eee24282428b",
+          "match": true
+        },
+        {
+          "path": "gap_fill/gap_fill_proposals.csv",
+          "bytes": 79588,
+          "sha1": "809fa79f651b752dc7dd8385c01cb65f253679b4",
+          "sha1_after_copy": "809fa79f651b752dc7dd8385c01cb65f253679b4",
+          "match": true
+        },
+        {
+          "path": "mapping/disclosure_evidence.csv",
+          "bytes": 273,
+          "sha1": "6851b9e1b4c8faab39fcecf7b7352762aa0c3ac6",
+          "sha1_after_copy": "6851b9e1b4c8faab39fcecf7b7352762aa0c3ac6",
+          "match": true
+        },
+        {
+          "path": "mapping/mapping_export.csv",
+          "bytes": 46840,
+          "sha1": "f995a1a94a2c849426e65b2823b3fa5a4827e5f6",
+          "sha1_after_copy": "f995a1a94a2c849426e65b2823b3fa5a4827e5f6",
+          "match": true
+        },
+        {
+          "path": "mapping/same_name_excluded.csv",
+          "bytes": 78,
+          "sha1": "4a71fa9380918d9b33ac9ff9c113c4322a203070",
+          "sha1_after_copy": "4a71fa9380918d9b33ac9ff9c113c4322a203070",
+          "match": true
+        },
+        {
+          "path": "morphology_calibration.json",
+          "bytes": 25404,
+          "sha1": "20e3908db86bc2c281856b3d1d41811a07ee0d17",
+          "sha1_after_copy": "20e3908db86bc2c281856b3d1d41811a07ee0d17",
+          "match": true
+        },
+        {
+          "path": "parameters.json",
+          "bytes": 5761,
+          "sha1": "8d57c61f0f61ad682b3eb1c749be9c49ae162bed",
+          "sha1_after_copy": "8d57c61f0f61ad682b3eb1c749be9c49ae162bed",
+          "match": true
+        },
+        {
+          "path": "pipeline_progress.jsonl",
+          "bytes": 11357,
+          "sha1": "6dbf807d2208ad044d9c9dbd35fea01c994d77f0",
+          "sha1_after_copy": "6dbf807d2208ad044d9c9dbd35fea01c994d77f0",
+          "match": true
+        },
+        {
+          "path": "report.html",
+          "bytes": 3069400,
+          "sha1": "1d18fdc6817ef764e747fcc05994abce13bf8683",
+          "sha1_after_copy": "1d18fdc6817ef764e747fcc05994abce13bf8683",
+          "match": true
+        },
+        {
+          "path": "set_coverage.json",
+          "bytes": 15642,
+          "sha1": "4a4aee182ead35c65174d0802b4d5e7135778894",
+          "sha1_after_copy": "4a4aee182ead35c65174d0802b4d5e7135778894",
+          "match": true
+        },
+        {
+          "path": "user_warning_notes.txt",
+          "bytes": 897,
+          "sha1": "54217451a79d1532b9aefb113a7c81d17da49376",
+          "sha1_after_copy": "54217451a79d1532b9aefb113a7c81d17da49376",
+          "match": true
+        },
+        {
+          "path": "validation/deep_candidates.csv",
+          "bytes": 180258,
+          "sha1": "19c8e062bf5e0c2454ce71f8ba05a34fc7646d1c",
+          "sha1_after_copy": "19c8e062bf5e0c2454ce71f8ba05a34fc7646d1c",
+          "match": true
+        },
+        {
+          "path": "validation/examinees.csv",
+          "bytes": 536454,
+          "sha1": "b30e2204c26f0d7469fe41518bd243b8bebf9668",
+          "sha1_after_copy": "b30e2204c26f0d7469fe41518bd243b8bebf9668",
+          "match": true
+        },
+        {
+          "path": "validation/forward_matches.csv",
+          "bytes": 87380,
+          "sha1": "250be887e073ec1d4b0e58c3089f9896734fdc39",
+          "sha1_after_copy": "250be887e073ec1d4b0e58c3089f9896734fdc39",
+          "match": true
+        },
+        {
+          "path": "validation/noise_filtered_candidates.csv",
+          "bytes": 599852,
+          "sha1": "cce769b5e87bca1779f6a7166f6da4e85f31b3e1",
+          "sha1_after_copy": "cce769b5e87bca1779f6a7166f6da4e85f31b3e1",
+          "match": true
+        },
+        {
+          "path": "validation/pair_summary.csv",
+          "bytes": 21608,
+          "sha1": "f4f41f1f1c1dd8a048ef99cd6e51c9eaf5e62fd8",
+          "sha1_after_copy": "f4f41f1f1c1dd8a048ef99cd6e51c9eaf5e62fd8",
+          "match": true
+        },
+        {
+          "path": "validation/pool_categories.csv",
+          "bytes": 47143,
+          "sha1": "32653def3180a409c22bf5d91babc7e8a7273712",
+          "sha1_after_copy": "32653def3180a409c22bf5d91babc7e8a7273712",
+          "match": true
+        },
+        {
+          "path": "validation/validation_results.csv",
+          "bytes": 98888,
+          "sha1": "b0e07357e8dcb3bd99209de2a670b48baba3e997",
+          "sha1_after_copy": "b0e07357e8dcb3bd99209de2a670b48baba3e997",
+          "match": true
+        }
+      ],
+      "queue_row_semantics": "grid_summary.tsv as written on 2026-10-03 had ONE timestamp column named 'started' but written at completion; fixed in commit 2aa11e4 to started_at/finished_at. So queue_row.started below is this cell's end instant.",
+      "started_at": "2026-10-03T00:08:49",
+      "finished_at": "2026-10-03T01:26:10+08:00",
+      "ladder_last_event": "2026-10-03T01:26:05",
+      "started_at_source": "pipeline_progress.jsonl first event, read from the staged copy (not parsed from the folder name: type-map-validation_FAFB_to_MCNS_20261003_044418 splits into date and time as two fields, so the last field alone is only HHMMSS)"
+    },
+    {
+      "run": "type-map-validation_FAFB_to_MCNS_20261003_012612",
+      "target": "male-cns:v1.0",
+      "route_scope": "curated",
+      "files": 27,
+      "bytes": 2847230,
+      "scenes_left_at": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/local_data/tmvev-grid2x2-20261003/type-map-validation_FAFB_to_MCNS_20261003_012612/visualization",
+      "scenes_bytes": 413243825,
+      "gate2": {
+        "pairs": 43,
+        "route_basis": {
+          "direct": 43
+        },
+        "via_mid": {
+          "(empty)": 43
+        },
+        "columns": 34
+      },
+      "run_fingerprint": {
+        "git_dirty": true,
+        "git_dirty_at_start": false,
+        "git_rev": "5c6b4fe",
+        "git_rev_at_start": "5c6b4fe",
+        "mapper_snapshot": {
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/neuron_indexes/type_mapper_snapshot_v2.pkl",
+          "bytes": 49078981,
+          "mtime_s": 1790960561
+        },
+        "morph_stores": {
+          "supervised": {
+            "target": {
+              "vector_cache": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/find_similar/morphology/skeleton__vectors_v2.parquet",
+                "bytes": 3737919,
+                "mtime_s": 1790259690
+              },
+              "vector_pending": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/find_similar/morphology/skeleton__vectors_v2_pending.parquet",
+                "bytes": 168661,
+                "mtime_s": 1790843811
+              },
+              "vector_meta": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/find_similar/morphology/meta_v2.json",
+                "bytes": 16600,
+                "mtime_s": 1790843812
+              },
+              "whitener": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/find_similar/morphology/whiten_v2.npz",
+                "bytes": 524806,
+                "mtime_s": 1789580257
+              },
+              "skeleton_files": 2815,
+              "newest_skeleton_mtime_s": 1790946831,
+              "target_vector_store": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/find_similar/morphology/cross_dataset_targetvec_JRCFIB2022M.npz",
+                "bytes": 1754758,
+                "mtime_s": 1790959462
+              }
+            },
+            "source": {
+              "vector_cache": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/skeleton__vectors_v2.parquet",
+                "bytes": 2338551,
+                "mtime_s": 1789579859
+              },
+              "vector_pending": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/skeleton__vectors_v2_pending.parquet",
+                "bytes": 461522,
+                "mtime_s": 1790681186
+              },
+              "vector_meta": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/meta_v2.json",
+                "bytes": 16625,
+                "mtime_s": 1790681186
+              },
+              "whitener": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/whiten_v2.npz",
+                "bytes": 524806,
+                "mtime_s": 1789579859
+              }
+            }
+          }
+        },
+        "profile_cache_source": {
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/connectivity_profiles.parquet",
+          "bytes": 102254841,
+          "mtime_s": 1790842298
+        },
+        "profile_cache_target": {
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/connectivity_profiles.parquet",
+          "bytes": 121530465,
+          "mtime_s": 1790848995
+        },
+        "scanned_source_universe": 137871,
+        "scanned_target_universe": 172516,
+        "target_vectors_built": 172516
+      },
+      "queue_row": {
+        "started": "2026-10-03T02:24:45+08:00",
+        "target": "male-cns:v1.0",
+        "scope": "curated",
+        "git_head": "5c6b4fe",
+        "dirty": "0",
+        "exit": "0",
+        "seconds": "3515",
+        "log": "male-cns_v1_0_curated.log"
+      },
+      "files_detail": [
+        {
+          "path": "README.txt",
+          "bytes": 58117,
+          "sha1": "8fe522a6b43346bfa5ca68e160afa4ecac92cc48",
+          "sha1_after_copy": "8fe522a6b43346bfa5ca68e160afa4ecac92cc48",
+          "match": true
+        },
+        {
+          "path": "_UserGuide_please_read_me.html",
+          "bytes": 75224,
+          "sha1": "0eba293ddf60942cdf847d457709e5ffe36685e2",
+          "sha1_after_copy": "0eba293ddf60942cdf847d457709e5ffe36685e2",
+          "match": true
+        },
+        {
+          "path": "expansion/backward_matches.csv",
+          "bytes": 72613,
+          "sha1": "2b472343bc65f238f2c41ad3a7b115d2fbf16569",
+          "sha1_after_copy": "2b472343bc65f238f2c41ad3a7b115d2fbf16569",
+          "match": true
+        },
+        {
+          "path": "expansion/family_candidates.csv",
+          "bytes": 7647,
+          "sha1": "759de85198b18ee69b5659838e827cdc3f11eb03",
+          "sha1_after_copy": "759de85198b18ee69b5659838e827cdc3f11eb03",
+          "match": true
+        },
+        {
+          "path": "expansion/out_map_expansion.csv",
+          "bytes": 47744,
+          "sha1": "b7c89030eafc226f61221cf0d6e010382d7724bb",
+          "sha1_after_copy": "b7c89030eafc226f61221cf0d6e010382d7724bb",
+          "match": true
+        },
+        {
+          "path": "expansion/relatives.csv",
+          "bytes": 67746,
+          "sha1": "31b003d4cf525b5b7257459ec4106c09fc7754f3",
+          "sha1_after_copy": "31b003d4cf525b5b7257459ec4106c09fc7754f3",
+          "match": true
+        },
+        {
+          "path": "expansion/source_candidates.csv",
+          "bytes": 45017,
+          "sha1": "1dd8c78e7645222a11ab1f2d2bda02ecad15cf91",
+          "sha1_after_copy": "1dd8c78e7645222a11ab1f2d2bda02ecad15cf91",
+          "match": true
+        },
+        {
+          "path": "expansion/source_status.csv",
+          "bytes": 23322,
+          "sha1": "4aab1453551b5bbb01d138e6496d49ed4d59d340",
+          "sha1_after_copy": "4aab1453551b5bbb01d138e6496d49ed4d59d340",
+          "match": true
+        },
+        {
+          "path": "expansion/target_matches.csv",
+          "bytes": 167930,
+          "sha1": "40be04892084fb9a3ea32f637e0264937473ffd7",
+          "sha1_after_copy": "40be04892084fb9a3ea32f637e0264937473ffd7",
+          "match": true
+        },
+        {
+          "path": "gap_fill/gap_fill_dedup.csv",
+          "bytes": 29358,
+          "sha1": "6a9d1b84f59ef9a7e9217778101bc6882f9118fe",
+          "sha1_after_copy": "6a9d1b84f59ef9a7e9217778101bc6882f9118fe",
+          "match": true
+        },
+        {
+          "path": "gap_fill/gap_fill_levels.csv",
+          "bytes": 8878,
+          "sha1": "4c338ea67349814553c9f309b9ccfdc406cb52eb",
+          "sha1_after_copy": "4c338ea67349814553c9f309b9ccfdc406cb52eb",
+          "match": true
+        },
+        {
+          "path": "gap_fill/gap_fill_proposals.csv",
+          "bytes": 45878,
+          "sha1": "fe890604a118208dba820cac78aa4a373c057344",
+          "sha1_after_copy": "fe890604a118208dba820cac78aa4a373c057344",
+          "match": true
+        },
+        {
+          "path": "mapping/mapping_export.csv",
+          "bytes": 45146,
+          "sha1": "39ccf5239ffdc58ae7b89ec37d3924b8ead1fb8e",
+          "sha1_after_copy": "39ccf5239ffdc58ae7b89ec37d3924b8ead1fb8e",
+          "match": true
+        },
+        {
+          "path": "mapping/same_name_excluded.csv",
+          "bytes": 78,
+          "sha1": "4a71fa9380918d9b33ac9ff9c113c4322a203070",
+          "sha1_after_copy": "4a71fa9380918d9b33ac9ff9c113c4322a203070",
+          "match": true
+        },
+        {
+          "path": "morphology_calibration.json",
+          "bytes": 28954,
+          "sha1": "bc455106498209aa0f10ca810bddf2847d45d12b",
+          "sha1_after_copy": "bc455106498209aa0f10ca810bddf2847d45d12b",
+          "match": true
+        },
+        {
+          "path": "parameters.json",
+          "bytes": 5863,
+          "sha1": "fc426e93394c624f76b7e8d0f2618a6b0b6147b0",
+          "sha1_after_copy": "fc426e93394c624f76b7e8d0f2618a6b0b6147b0",
+          "match": true
+        },
+        {
+          "path": "pipeline_progress.jsonl",
+          "bytes": 9253,
+          "sha1": "7a0aad7a723a42153143257294ca80df95cb685d",
+          "sha1_after_copy": "7a0aad7a723a42153143257294ca80df95cb685d",
+          "match": true
+        },
+        {
+          "path": "report.html",
+          "bytes": 1596715,
+          "sha1": "661144c2615cde5b6fe3f81742caabb5d6240e90",
+          "sha1_after_copy": "661144c2615cde5b6fe3f81742caabb5d6240e90",
+          "match": true
+        },
+        {
+          "path": "set_coverage.json",
+          "bytes": 16165,
+          "sha1": "518703eb42647a5b514f04174cee0f6c59167b90",
+          "sha1_after_copy": "518703eb42647a5b514f04174cee0f6c59167b90",
+          "match": true
+        },
+        {
+          "path": "user_warning_notes.txt",
+          "bytes": 927,
+          "sha1": "90fc0b02d22581fc62bd78c950d88bcb64f21265",
+          "sha1_after_copy": "90fc0b02d22581fc62bd78c950d88bcb64f21265",
+          "match": true
+        },
+        {
+          "path": "validation/deep_candidates.csv",
+          "bytes": 93324,
+          "sha1": "eec6f12d74334781e42462c049abd71280eb1fa9",
+          "sha1_after_copy": "eec6f12d74334781e42462c049abd71280eb1fa9",
+          "match": true
+        },
+        {
+          "path": "validation/examinees.csv",
+          "bytes": 82205,
+          "sha1": "4c2eb8a0d69d3fbef81ebb4700fd8e554cad1aca",
+          "sha1_after_copy": "4c2eb8a0d69d3fbef81ebb4700fd8e554cad1aca",
+          "match": true
+        },
+        {
+          "path": "validation/forward_matches.csv",
+          "bytes": 57220,
+          "sha1": "961e9ad81a8d802f1e045e37fb38fd48db043f70",
+          "sha1_after_copy": "961e9ad81a8d802f1e045e37fb38fd48db043f70",
+          "match": true
+        },
+        {
+          "path": "validation/noise_filtered_candidates.csv",
+          "bytes": 97301,
+          "sha1": "ae4b192c45cd03d0ab21cf320a1598668b762fcc",
+          "sha1_after_copy": "ae4b192c45cd03d0ab21cf320a1598668b762fcc",
+          "match": true
+        },
+        {
+          "path": "validation/pair_summary.csv",
+          "bytes": 23882,
+          "sha1": "0239fda841612ded47c45aa2fe7d7926c83d02ef",
+          "sha1_after_copy": "0239fda841612ded47c45aa2fe7d7926c83d02ef",
+          "match": true
+        },
+        {
+          "path": "validation/pool_categories.csv",
+          "bytes": 47854,
+          "sha1": "947dedbe30955f829d7272fac3bde577d17bd594",
+          "sha1_after_copy": "947dedbe30955f829d7272fac3bde577d17bd594",
+          "match": true
+        },
+        {
+          "path": "validation/validation_results.csv",
+          "bytes": 92869,
+          "sha1": "556fc8578eaaa3181ffac67a9f0a852c5fea7ce8",
+          "sha1_after_copy": "556fc8578eaaa3181ffac67a9f0a852c5fea7ce8",
+          "match": true
+        }
+      ],
+      "queue_row_semantics": "grid_summary.tsv as written on 2026-10-03 had ONE timestamp column named 'started' but written at completion; fixed in commit 2aa11e4 to started_at/finished_at. So queue_row.started below is this cell's end instant.",
+      "started_at": "2026-10-03T01:26:12",
+      "finished_at": "2026-10-03T02:24:45+08:00",
+      "ladder_last_event": "2026-10-03T02:24:40",
+      "started_at_source": "pipeline_progress.jsonl first event, read from the staged copy (not parsed from the folder name: type-map-validation_FAFB_to_MCNS_20261003_044418 splits into date and time as two fields, so the last field alone is only HHMMSS)"
+    },
+    {
+      "run": "type-map-validation_FAFB_to_BANC_20261003_023027",
+      "target": "banc_v888",
+      "route_scope": "full",
+      "files": 28,
+      "bytes": 7272426,
+      "scenes_left_at": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/local_data/tmvev-grid2x2-20261003/type-map-validation_FAFB_to_BANC_20261003_023027/visualization",
+      "scenes_bytes": 772593399,
+      "gate2": {
+        "pairs": 51,
+        "route_basis": {
+          "direct": 39,
+          "composed": 12
+        },
+        "via_mid": {
+          "(empty)": 39,
+          "male-cns:v1.0": 6,
+          "hemibrain:v1.2.1": 5,
+          "banc_v626": 1
+        },
+        "columns": 34
+      },
+      "run_fingerprint": {
+        "git_dirty": true,
+        "git_rev": "5c6b4fe",
+        "mapper_snapshot": {
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/neuron_indexes/type_mapper_snapshot_v2.pkl",
+          "bytes": 46577837,
+          "mtime_s": 1790965827
+        },
+        "morph_stores": {
+          "supervised": {
+            "target": {
+              "vector_cache": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/find_similar/morphology/skeleton__vectors_v2.parquet",
+                "bytes": 3668199,
+                "mtime_s": 1790543636
+              },
+              "vector_pending": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/find_similar/morphology/skeleton__vectors_v2_pending.parquet",
+                "bytes": 457494,
+                "mtime_s": 1790959920
+              },
+              "vector_meta": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/find_similar/morphology/meta_v2.json",
+                "bytes": 14892,
+                "mtime_s": 1790959920
+              },
+              "whitener": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/find_similar/morphology/whiten_v2.npz",
+                "bytes": 524806,
+                "mtime_s": 1789586752
+              },
+              "skeleton_files": 5900,
+              "newest_skeleton_mtime_s": 1790961800,
+              "target_vector_store": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/find_similar/morphology/cross_dataset_targetvec_BANC.npz",
+                "bytes": 92570,
+                "mtime_s": 1790563945
+              }
+            },
+            "source": {
+              "vector_cache": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/skeleton__vectors_v2.parquet",
+                "bytes": 2338551,
+                "mtime_s": 1789579859
+              },
+              "vector_pending": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/skeleton__vectors_v2_pending.parquet",
+                "bytes": 461522,
+                "mtime_s": 1790681186
+              },
+              "vector_meta": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/meta_v2.json",
+                "bytes": 16625,
+                "mtime_s": 1790681186
+              },
+              "whitener": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/whiten_v2.npz",
+                "bytes": 524806,
+                "mtime_s": 1789579859
+              }
+            }
+          }
+        },
+        "profile_cache_source": {
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/connectivity_profiles.parquet",
+          "bytes": 102254841,
+          "mtime_s": 1790842298
+        },
+        "profile_cache_target": {
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/connectivity_profiles.parquet",
+          "bytes": 64968602,
+          "mtime_s": 1790965850
+        },
+        "scanned_source_universe": 137871,
+        "scanned_target_universe": 142443,
+        "target_vectors_built": 142443
+      },
+      "queue_row": {
+        "started": "2026-10-03T04:14:11+08:00",
+        "target": "banc_v888",
+        "scope": "full",
+        "git_head": "5c6b4fe",
+        "dirty": "6",
+        "exit": "0",
+        "seconds": "6236",
+        "log": "banc_v888_full.log"
+      },
+      "files_detail": [
+        {
+          "path": "README.txt",
+          "bytes": 65152,
+          "sha1": "56b35e9db0a578785f59bc33427a9b29a7c17ee6",
+          "sha1_after_copy": "56b35e9db0a578785f59bc33427a9b29a7c17ee6",
+          "match": true
+        },
+        {
+          "path": "_UserGuide_please_read_me.html",
+          "bytes": 75560,
+          "sha1": "98951b81e4a73bedf2113f76a7aeb4666f44afb5",
+          "sha1_after_copy": "98951b81e4a73bedf2113f76a7aeb4666f44afb5",
+          "match": true
+        },
+        {
+          "path": "expansion/backward_matches.csv",
+          "bytes": 268923,
+          "sha1": "3f505e9e4e2e90b5165a7759dbc9bd66d5fd7470",
+          "sha1_after_copy": "3f505e9e4e2e90b5165a7759dbc9bd66d5fd7470",
+          "match": true
+        },
+        {
+          "path": "expansion/family_candidates.csv",
+          "bytes": 5858,
+          "sha1": "e9801f24bbe8a97af612b37c23936da8bffa69df",
+          "sha1_after_copy": "e9801f24bbe8a97af612b37c23936da8bffa69df",
+          "match": true
+        },
+        {
+          "path": "expansion/out_map_expansion.csv",
+          "bytes": 26334,
+          "sha1": "e88657fef05a0a4437711eeb973b58d42fd5357c",
+          "sha1_after_copy": "e88657fef05a0a4437711eeb973b58d42fd5357c",
+          "match": true
+        },
+        {
+          "path": "expansion/relatives.csv",
+          "bytes": 225680,
+          "sha1": "d39939512766e67262495c2b34af665505d2f11d",
+          "sha1_after_copy": "d39939512766e67262495c2b34af665505d2f11d",
+          "match": true
+        },
+        {
+          "path": "expansion/source_candidates.csv",
+          "bytes": 16105,
+          "sha1": "7cf55dc0a52698b418ec2828f455e866c7b1bb69",
+          "sha1_after_copy": "7cf55dc0a52698b418ec2828f455e866c7b1bb69",
+          "match": true
+        },
+        {
+          "path": "expansion/source_status.csv",
+          "bytes": 29367,
+          "sha1": "bd874502319c4255f50938fec92d4a7ca73ebcef",
+          "sha1_after_copy": "bd874502319c4255f50938fec92d4a7ca73ebcef",
+          "match": true
+        },
+        {
+          "path": "expansion/target_matches.csv",
+          "bytes": 395735,
+          "sha1": "fc33ecddcd713308771daae4b21b24cceb32a14e",
+          "sha1_after_copy": "fc33ecddcd713308771daae4b21b24cceb32a14e",
+          "match": true
+        },
+        {
+          "path": "gap_fill/gap_fill_dedup.csv",
+          "bytes": 58264,
+          "sha1": "5319f9cbf5c39c02285fd7f6c0f095113a480013",
+          "sha1_after_copy": "5319f9cbf5c39c02285fd7f6c0f095113a480013",
+          "match": true
+        },
+        {
+          "path": "gap_fill/gap_fill_levels.csv",
+          "bytes": 25114,
+          "sha1": "22096f9e468c7bfa0427e153ff77a87f295db82c",
+          "sha1_after_copy": "22096f9e468c7bfa0427e153ff77a87f295db82c",
+          "match": true
+        },
+        {
+          "path": "gap_fill/gap_fill_proposals.csv",
+          "bytes": 101256,
+          "sha1": "e925ca1e9abf100b683bafdf82215fc1fb2ca090",
+          "sha1_after_copy": "e925ca1e9abf100b683bafdf82215fc1fb2ca090",
+          "match": true
+        },
+        {
+          "path": "mapping/disclosure_evidence.csv",
+          "bytes": 273,
+          "sha1": "6851b9e1b4c8faab39fcecf7b7352762aa0c3ac6",
+          "sha1_after_copy": "6851b9e1b4c8faab39fcecf7b7352762aa0c3ac6",
+          "match": true
+        },
+        {
+          "path": "mapping/mapping_export.csv",
+          "bytes": 63438,
+          "sha1": "4c76caeeb738263fc127ae2b41cc99eefa4b3a6c",
+          "sha1_after_copy": "4c76caeeb738263fc127ae2b41cc99eefa4b3a6c",
+          "match": true
+        },
+        {
+          "path": "mapping/same_name_excluded.csv",
+          "bytes": 78,
+          "sha1": "4a71fa9380918d9b33ac9ff9c113c4322a203070",
+          "sha1_after_copy": "4a71fa9380918d9b33ac9ff9c113c4322a203070",
+          "match": true
+        },
+        {
+          "path": "morphology_calibration.json",
+          "bytes": 32130,
+          "sha1": "7b541e1cb161e80d78eb8210120a0a78c564add3",
+          "sha1_after_copy": "7b541e1cb161e80d78eb8210120a0a78c564add3",
+          "match": true
+        },
+        {
+          "path": "parameters.json",
+          "bytes": 5761,
+          "sha1": "a609bc23c8282f956c7382b76dab01c1267ddad6",
+          "sha1_after_copy": "a609bc23c8282f956c7382b76dab01c1267ddad6",
+          "match": true
+        },
+        {
+          "path": "pipeline_progress.jsonl",
+          "bytes": 11694,
+          "sha1": "9b0c54fb5913a08f9a4b74ff097be8c0d1eb6ab9",
+          "sha1_after_copy": "9b0c54fb5913a08f9a4b74ff097be8c0d1eb6ab9",
+          "match": true
+        },
+        {
+          "path": "report.html",
+          "bytes": 3406697,
+          "sha1": "bb89cb70c21da86fd10321431955f3ee31f26d5e",
+          "sha1_after_copy": "bb89cb70c21da86fd10321431955f3ee31f26d5e",
+          "match": true
+        },
+        {
+          "path": "set_coverage.json",
+          "bytes": 17658,
+          "sha1": "d79e78e19a679e40cf7e6cc8b7e36dd771c59e64",
+          "sha1_after_copy": "d79e78e19a679e40cf7e6cc8b7e36dd771c59e64",
+          "match": true
+        },
+        {
+          "path": "user_warning_notes.txt",
+          "bytes": 898,
+          "sha1": "36aa90ad62f396b9eede8c64c513d8914e698723",
+          "sha1_after_copy": "36aa90ad62f396b9eede8c64c513d8914e698723",
+          "match": true
+        },
+        {
+          "path": "validation/deep_candidates.csv",
+          "bytes": 201799,
+          "sha1": "b93d8233a8929b4a3c70559d28aeeb9e9d83cbb2",
+          "sha1_after_copy": "b93d8233a8929b4a3c70559d28aeeb9e9d83cbb2",
+          "match": true
+        },
+        {
+          "path": "validation/examinees.csv",
+          "bytes": 1034941,
+          "sha1": "a840ec7125d4b96bd4be3864c6ab82d519f0303b",
+          "sha1_after_copy": "a840ec7125d4b96bd4be3864c6ab82d519f0303b",
+          "match": true
+        },
+        {
+          "path": "validation/forward_matches.csv",
+          "bytes": 89220,
+          "sha1": "e2651dbe7ef921e7c86a35be40b80c057a9ea14c",
+          "sha1_after_copy": "e2651dbe7ef921e7c86a35be40b80c057a9ea14c",
+          "match": true
+        },
+        {
+          "path": "validation/noise_filtered_candidates.csv",
+          "bytes": 905152,
+          "sha1": "63711aff6b9e6ec3b761696b510226e8c062a731",
+          "sha1_after_copy": "63711aff6b9e6ec3b761696b510226e8c062a731",
+          "match": true
+        },
+        {
+          "path": "validation/pair_summary.csv",
+          "bytes": 33354,
+          "sha1": "67e9d3a4ce661ad13883835458659e7d1447d94b",
+          "sha1_after_copy": "67e9d3a4ce661ad13883835458659e7d1447d94b",
+          "match": true
+        },
+        {
+          "path": "validation/pool_categories.csv",
+          "bytes": 52945,
+          "sha1": "713c878a9cb60907b6f159bc8da22a88ba83bfab",
+          "sha1_after_copy": "713c878a9cb60907b6f159bc8da22a88ba83bfab",
+          "match": true
+        },
+        {
+          "path": "validation/validation_results.csv",
+          "bytes": 123040,
+          "sha1": "e53a27eacfa6eb59277c311c06e91e71e9da3b4f",
+          "sha1_after_copy": "e53a27eacfa6eb59277c311c06e91e71e9da3b4f",
+          "match": true
+        }
+      ],
+      "queue_row_semantics": "grid_summary.tsv as written on 2026-10-03 had ONE timestamp column named 'started' but written at completion; fixed in commit 2aa11e4 to started_at/finished_at. So queue_row.started below is this cell's end instant.",
+      "started_at": "2026-10-03T02:30:27",
+      "finished_at": "2026-10-03T04:14:11+08:00",
+      "ladder_last_event": "2026-10-03T04:13:55",
+      "started_at_source": "pipeline_progress.jsonl first event, read from the staged copy (not parsed from the folder name: type-map-validation_FAFB_to_MCNS_20261003_044418 splits into date and time as two fields, so the last field alone is only HHMMSS)"
+    },
+    {
+      "run": "type-map-validation_FAFB_to_MCNS_20261003_044418",
+      "target": "male-cns:v1.0",
+      "route_scope": "full",
+      "files": 27,
+      "bytes": 4711738,
+      "scenes_left_at": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/local_data/tmvev-grid2x2-20261003/type-map-validation_FAFB_to_MCNS_20261003_044418/visualization",
+      "scenes_bytes": 477944641,
+      "gate2": {
+        "pairs": 51,
+        "route_basis": {
+          "direct": 43,
+          "composed": 8
+        },
+        "via_mid": {
+          "(empty)": 43,
+          "hemibrain:v1.2.1": 3,
+          "banc_v626": 3,
+          "banc_v888": 2
+        },
+        "columns": 34
+      },
+      "run_fingerprint": {
+        "git_dirty": false,
+        "git_rev": "2f3da73",
+        "mapper_snapshot": {
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/neuron_indexes/type_mapper_snapshot_v2.pkl",
+          "bytes": 46685322,
+          "mtime_s": 1790972890
+        },
+        "morph_stores": {
+          "supervised": {
+            "target": {
+              "vector_cache": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/find_similar/morphology/skeleton__vectors_v2.parquet",
+                "bytes": 3737919,
+                "mtime_s": 1790259690
+              },
+              "vector_pending": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/find_similar/morphology/skeleton__vectors_v2_pending.parquet",
+                "bytes": 168661,
+                "mtime_s": 1790843811
+              },
+              "vector_meta": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/find_similar/morphology/meta_v2.json",
+                "bytes": 16600,
+                "mtime_s": 1790843812
+              },
+              "whitener": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/find_similar/morphology/whiten_v2.npz",
+                "bytes": 524806,
+                "mtime_s": 1789580257
+              },
+              "skeleton_files": 2815,
+              "newest_skeleton_mtime_s": 1790946831,
+              "target_vector_store": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/find_similar/morphology/cross_dataset_targetvec_JRCFIB2022M.npz",
+                "bytes": 1754758,
+                "mtime_s": 1790970848
+              }
+            },
+            "source": {
+              "vector_cache": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/skeleton__vectors_v2.parquet",
+                "bytes": 2338551,
+                "mtime_s": 1789579859
+              },
+              "vector_pending": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/skeleton__vectors_v2_pending.parquet",
+                "bytes": 461522,
+                "mtime_s": 1790681186
+              },
+              "vector_meta": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/meta_v2.json",
+                "bytes": 16625,
+                "mtime_s": 1790681186
+              },
+              "whitener": {
+                "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/whiten_v2.npz",
+                "bytes": 524806,
+                "mtime_s": 1789579859
+              }
+            }
+          }
+        },
+        "profile_cache_source": {
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/connectivity_profiles.parquet",
+          "bytes": 102254841,
+          "mtime_s": 1790842298
+        },
+        "profile_cache_target": {
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/connectivity_profiles.parquet",
+          "bytes": 121529598,
+          "mtime_s": 1790973670
+        },
+        "scanned_source_universe": 137871,
+        "scanned_target_universe": 172516,
+        "target_vectors_built": 172516
+      },
+      "queue_row": {
+        "started": "2026-10-03T05:54:27+08:00",
+        "target": "male-cns:v1.0",
+        "scope": "full",
+        "git_head": "4117338",
+        "dirty": "5",
+        "exit": "0",
+        "seconds": "4212",
+        "log": "male-cns_v1_0_full.log"
+      },
+      "files_detail": [
+        {
+          "path": "README.txt",
+          "bytes": 64899,
+          "sha1": "f639c0b2484279a0f65375593c4819bf02d2d513",
+          "sha1_after_copy": "f639c0b2484279a0f65375593c4819bf02d2d513",
+          "match": true
+        },
+        {
+          "path": "_UserGuide_please_read_me.html",
+          "bytes": 75858,
+          "sha1": "506678171bf2d817247b127f3699a14defed03a5",
+          "sha1_after_copy": "506678171bf2d817247b127f3699a14defed03a5",
+          "match": true
+        },
+        {
+          "path": "expansion/backward_matches.csv",
+          "bytes": 166452,
+          "sha1": "162901e143d89bb8505ae99c853a7a93c964341a",
+          "sha1_after_copy": "162901e143d89bb8505ae99c853a7a93c964341a",
+          "match": true
+        },
+        {
+          "path": "expansion/family_candidates.csv",
+          "bytes": 4675,
+          "sha1": "5d303b33094dcb2b3e361f69dc86b3b15040cd34",
+          "sha1_after_copy": "5d303b33094dcb2b3e361f69dc86b3b15040cd34",
+          "match": true
+        },
+        {
+          "path": "expansion/out_map_expansion.csv",
+          "bytes": 49965,
+          "sha1": "fabe530d06c3bb0d33df11bcbeeec02d948b24f7",
+          "sha1_after_copy": "fabe530d06c3bb0d33df11bcbeeec02d948b24f7",
+          "match": true
+        },
+        {
+          "path": "expansion/relatives.csv",
+          "bytes": 157450,
+          "sha1": "90a3178d66a9d762e5ffbb7940c618fc124f35dc",
+          "sha1_after_copy": "90a3178d66a9d762e5ffbb7940c618fc124f35dc",
+          "match": true
+        },
+        {
+          "path": "expansion/source_candidates.csv",
+          "bytes": 48070,
+          "sha1": "7dc859fa1f7543c65f7d5014f77ec19603d1e0e0",
+          "sha1_after_copy": "7dc859fa1f7543c65f7d5014f77ec19603d1e0e0",
+          "match": true
+        },
+        {
+          "path": "expansion/source_status.csv",
+          "bytes": 23356,
+          "sha1": "0429d4c46aee799d5ccf3a0b754f7533fc6b0e7a",
+          "sha1_after_copy": "0429d4c46aee799d5ccf3a0b754f7533fc6b0e7a",
+          "match": true
+        },
+        {
+          "path": "expansion/target_matches.csv",
+          "bytes": 244090,
+          "sha1": "966305ad382bbe2cae4d9c83c5a017a23aa4755a",
+          "sha1_after_copy": "966305ad382bbe2cae4d9c83c5a017a23aa4755a",
+          "match": true
+        },
+        {
+          "path": "gap_fill/gap_fill_dedup.csv",
+          "bytes": 46945,
+          "sha1": "b9b77492f82724220c1dc0aeb9396c33f6cfca17",
+          "sha1_after_copy": "b9b77492f82724220c1dc0aeb9396c33f6cfca17",
+          "match": true
+        },
+        {
+          "path": "gap_fill/gap_fill_levels.csv",
+          "bytes": 16666,
+          "sha1": "cb5dc4022abd028313fed53ddfde21975728c8c6",
+          "sha1_after_copy": "cb5dc4022abd028313fed53ddfde21975728c8c6",
+          "match": true
+        },
+        {
+          "path": "gap_fill/gap_fill_proposals.csv",
+          "bytes": 71328,
+          "sha1": "ab318d87fcd0535f632d6298e80da60a091b698d",
+          "sha1_after_copy": "ab318d87fcd0535f632d6298e80da60a091b698d",
+          "match": true
+        },
+        {
+          "path": "mapping/mapping_export.csv",
+          "bytes": 57711,
+          "sha1": "0f1d841cc197afa31c043ac5a3529e93d127f915",
+          "sha1_after_copy": "0f1d841cc197afa31c043ac5a3529e93d127f915",
+          "match": true
+        },
+        {
+          "path": "mapping/same_name_excluded.csv",
+          "bytes": 78,
+          "sha1": "4a71fa9380918d9b33ac9ff9c113c4322a203070",
+          "sha1_after_copy": "4a71fa9380918d9b33ac9ff9c113c4322a203070",
+          "match": true
+        },
+        {
+          "path": "morphology_calibration.json",
+          "bytes": 32973,
+          "sha1": "c9376de7d8b6393325c304bac018f4cfa2bc76d5",
+          "sha1_after_copy": "c9376de7d8b6393325c304bac018f4cfa2bc76d5",
+          "match": true
+        },
+        {
+          "path": "parameters.json",
+          "bytes": 5798,
+          "sha1": "376547a8675fba1ac7b32b9fe4863a558d07d73c",
+          "sha1_after_copy": "376547a8675fba1ac7b32b9fe4863a558d07d73c",
+          "match": true
+        },
+        {
+          "path": "pipeline_progress.jsonl",
+          "bytes": 10528,
+          "sha1": "b1fa19e81d1d980e36f18d6fc0756ea5108ae94e",
+          "sha1_after_copy": "b1fa19e81d1d980e36f18d6fc0756ea5108ae94e",
+          "match": true
+        },
+        {
+          "path": "report.html",
+          "bytes": 2474400,
+          "sha1": "5e4ec6e8095e6ced0d1e3dc67d134049fea66e95",
+          "sha1_after_copy": "5e4ec6e8095e6ced0d1e3dc67d134049fea66e95",
+          "match": true
+        },
+        {
+          "path": "set_coverage.json",
+          "bytes": 17362,
+          "sha1": "ce862667e507e2c072636f5a2fd95bca21ef7738",
+          "sha1_after_copy": "ce862667e507e2c072636f5a2fd95bca21ef7738",
+          "match": true
+        },
+        {
+          "path": "user_warning_notes.txt",
+          "bytes": 1561,
+          "sha1": "3831f9a07ea918d01495b02e59c76becfcdef6b0",
+          "sha1_after_copy": "3831f9a07ea918d01495b02e59c76becfcdef6b0",
+          "match": true
+        },
+        {
+          "path": "validation/deep_candidates.csv",
+          "bytes": 92260,
+          "sha1": "4602df979e0d258a7e15bd53a6bcbfcf634c695a",
+          "sha1_after_copy": "4602df979e0d258a7e15bd53a6bcbfcf634c695a",
+          "match": true
+        },
+        {
+          "path": "validation/examinees.csv",
+          "bytes": 473611,
+          "sha1": "3d276f60b6d9ead99d8e5c1e1788be1ad4064262",
+          "sha1_after_copy": "3d276f60b6d9ead99d8e5c1e1788be1ad4064262",
+          "match": true
+        },
+        {
+          "path": "validation/forward_matches.csv",
+          "bytes": 56771,
+          "sha1": "9b8a789bdf45ec091833d08b2f61282c7a6a7878",
+          "sha1_after_copy": "9b8a789bdf45ec091833d08b2f61282c7a6a7878",
+          "match": true
+        },
+        {
+          "path": "validation/noise_filtered_candidates.csv",
+          "bytes": 320102,
+          "sha1": "8d3278bdc2c86c94647c73af12cfd8ae4bf6360b",
+          "sha1_after_copy": "8d3278bdc2c86c94647c73af12cfd8ae4bf6360b",
+          "match": true
+        },
+        {
+          "path": "validation/pair_summary.csv",
+          "bytes": 33665,
+          "sha1": "48a7c27a14a7bbf2a2a0752eb6fb8d5edf7ffc16",
+          "sha1_after_copy": "48a7c27a14a7bbf2a2a0752eb6fb8d5edf7ffc16",
+          "match": true
+        },
+        {
+          "path": "validation/pool_categories.csv",
+          "bytes": 61251,
+          "sha1": "38f97d3a87b1f55fa9fbddb8e15bd453782eba37",
+          "sha1_after_copy": "38f97d3a87b1f55fa9fbddb8e15bd453782eba37",
+          "match": true
+        },
+        {
+          "path": "validation/validation_results.csv",
+          "bytes": 103913,
+          "sha1": "174a504605c7297c89e341fd573503c574e5b95f",
+          "sha1_after_copy": "174a504605c7297c89e341fd573503c574e5b95f",
+          "match": true
+        }
+      ],
+      "queue_row_semantics": "grid_summary.tsv as written on 2026-10-03 had ONE timestamp column named 'started' but written at completion; fixed in commit 2aa11e4 to started_at/finished_at. So queue_row.started below is this cell's end instant.",
+      "started_at": "2026-10-03T04:44:18",
+      "finished_at": "2026-10-03T05:54:27+08:00",
+      "ladder_last_event": "2026-10-03T05:54:15",
+      "started_at_source": "pipeline_progress.jsonl first event, read from the staged copy (not parsed from the folder name: type-map-validation_FAFB_to_MCNS_20261003_044418 splits into date and time as two fields, so the last field alone is only HHMMSS)"
+    }
+  ],
+  "hash_mismatches": [],
+  "notes_corrected_at": "2026-10-03T13:26:01+0800",
+  "regenerated_notes_at": "[\"type-map-validation_FAFB_to_BANC_20261003_000849\", \"type-map-validation_FAFB_to_MCNS_20261003_012612\", \"type-map-validation_FAFB_to_BANC_20261003_023027\", \"type-map-validation_FAFB_to_MCNS_20261003_044418\"]"
+}

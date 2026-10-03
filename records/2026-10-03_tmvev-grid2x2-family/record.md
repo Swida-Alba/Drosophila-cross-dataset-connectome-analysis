@@ -177,12 +177,17 @@ name this article hand-annotated on the BANC side.
   *completion* under the header `started`; the true start is only in the run folder's stamp and the
   runner's stdout. Not fixed mid-queue: editing a running bash script executes from a byte offset and
   can skip or corrupt code. Fix after the queue, and read the column as `finished`.
-- **`06` cannot dock this grid safely.** Its cell key is `(direction, mode)`
-  (`archive_cell(dest_root, keep, mode)` at `analysis/06_tmvev_ingest.py:164`, `mode_of_live()` at
-  `:127`) with **no scope component**, so `FAFB-to-BANC/family/full` (newer stamp) would be treated as
-  replacing `FAFB-to-BANC/family/curated` and **archive the curated run** — the published basis. Task
-  #13 is now a measured blocker, not a convenience; `06` is held dirty by a sibling session, so it is
-  edited in its own commit. **Do not run `06` on `local_data/tmvev-grid2x2-20261003` until #13 lands.**
+- **`06` cannot dock this grid safely.** Its cell key is `(direction, mode)` — `by_cell.setdefault()`
+  in `analysis/06_tmvev_ingest.py`, with `mode_of_live()` reading only
+  `parameters.json["validation_mode"]` and `archive_cell()` archiving whatever else holds that mode —
+  so **`route_scope` is not part of the cell**. Measured with `06 --dry-run` on this queue: it prints
+  `4 completed run(s) over 2 cell(s): FAFB-to-BANC/family, FAFB-to-MCNS/family` and selects only the
+  newer `full` stamp per direction, i.e. it would silently discard both `curated` cells *and* archive
+  the live 09-28 curated family runs as "the cells they replace". Task #13 is a measured blocker, not a
+  convenience, and `06` is held dirty by a sibling session (their 48+/56− hunks restate the
+  one-run-per-`(direction, mode)` rule, so the scope is not in them).
+  **Do not run `06` on `local_data/tmvev-grid2x2-20261003` until #13 lands.** The grid's result cores
+  were staged instead — see `records/2026-10-03_tmvev-grid2x2-staged/`.
 - **Plan gate 2 was unsatisfiable as written** and is replaced (commit `fb53952`): `parameters.json`
   carries 54 keys in these cells and the identical key set to the 09-28 twins, no `route`/`scope` key,
   no file in a run folder mentions `route_scope`, and the log never echoes the flag. The discriminator
