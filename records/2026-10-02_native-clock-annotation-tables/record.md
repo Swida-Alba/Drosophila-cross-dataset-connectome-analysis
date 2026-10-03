@@ -1,7 +1,7 @@
 # Native clock annotation tables — three CSVs, one per volume
 
 **Date** 2026-10-02 · **Script** `analysis/14_native_clock_annotation_tables.py --stamp native1`
-**Datasets** `flywire_FAFB_v783`, `male-cns:v1.0`, `banc_v888` · **Output** `data/native_clock/`
+**Datasets** `flywire_FAFB_v783`, `male-cns:v1.0`, `banc_v888` · **Output** `data/clock_native/`
 
 ## Question
 
@@ -74,7 +74,7 @@ run (§8). Re-running the script at a later head produced byte-identical files, 
 way it does a figure.
 
 **The three CSVs are committed.** `.gitignore` covers `data/raw/*` and `data/processed/*` but not
-`data/native_clock/`, and all three together are 48 KB, so they sit under §3's small-text-table
+`data/clock_native/`, and all three together are 48 KB, so they sit under §3's small-text-table
 exception rather than as ignored scratch: a count the article cites from them then has a versioned
 copy, which matters because the source indexes are pull-built and can move underneath a claim.
 `14` still regenerates all three from the committed script.

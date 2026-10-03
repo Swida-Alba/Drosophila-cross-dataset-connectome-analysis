@@ -187,7 +187,7 @@ name this article hand-annotated on the BANC side.
   convenience, and `06` is held dirty by a sibling session (their 48+/56− hunks restate the
   one-run-per-`(direction, mode)` rule, so the scope is not in them).
   **Do not run `06` on `local_data/tmvev-grid2x2-20261003` until #13 lands.** The grid was homed
-  instead, outside `TM VEV/`: `data/raw/type_mapping/full-map TM VEV/`, cells labelled
+  instead, outside `TM VEV/`: `data/type_mapping/full-map TM VEV/`, cells labelled
   `<mode>_<scope>_<stamp>`, cores digest-copied and scenes relocated by `11` (84 folders, 2.2 GiB,
   84/84 report links resolving both ways). Full account: `records/2026-10-03_tmvev-grid2x2-staged/`.
 - **Plan gate 2 was unsatisfiable as written** and is replaced (commit `fb53952`): `parameters.json`

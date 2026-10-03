@@ -20,7 +20,7 @@ Inputs
     separated FAFB names -- the claim basis, never a pool column (AGENTS.md §9).
 
 Outputs
-    `data/native_clock/{fafb_circadian_clock.csv, mcns_native_clock.csv, banc_clock_annotated.csv}`
+    `data/clock_native/{fafb_circadian_clock.csv, mcns_native_clock.csv, banc_clock_annotated.csv}`
     `records/<date>_native-clock-annotation-tables/{record.md, run_manifest.json, provenance.json}`
 
     Columns are the three the article names -- bodyId, type, instance -- plus the annotation
@@ -46,7 +46,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import drocat_backend as be  # noqa: E402
 
 MCNS_CURATED = "mcns_native_clock_types.csv"
-OUT_DIR = "native_clock"
+OUT_DIR = "clock_native"
 MEMBERSHIP = ("records/2026-10-02_type_mapper-mcns-clock-sets-mcns2/"
               "mcns_clock_set_membership.csv")
 

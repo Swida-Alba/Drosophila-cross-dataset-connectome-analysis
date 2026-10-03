@@ -1,7 +1,7 @@
 {
   "adoption": "one-off; no analysis script owns it (see record.md for the exact operation)",
   "source_path": "/Users/apple/Local/connection_data/DROCAT_data/plot-3d_FAFB_CB1537_CB1789_etc5_20260928_223502",
-  "dest": "data/raw/type_mapping/FAFB-to-MCNS/TM VEV/plot-3d_FAFB_CB1537_CB1789_etc5_20260928_223502-CB4091_homolog_candidates",
+  "dest": "data/type_mapping/FAFB-to-MCNS/TM VEV/plot-3d_FAFB_CB1537_CB1789_etc5_20260928_223502-CB4091_homolog_candidates",
   "folder_renamed_to": "plot-3d_FAFB_CB1537_CB1789_etc5_20260928_223502-CB4091_homolog_candidates",
   "contents_untouched": true,
   "internal_reference_check": {
@@ -115,5 +115,7 @@
   "totals": {
     "files": 14,
     "bytes": 11885264
-  }
+  },
+  "dest_moved_on_2026-10-03_to": "data/processed/CB4091_SMP217_map_back_FAFB/scene_CB_homolog_candidates/plot-3d_FAFB_CB1537_CB1789_etc5_20260928_223502-CB4091_homolog_candidates",
+  "dest_note": "adopted to this path on 2026-09-28; 25 moved the folder into the allocation pack on 2026-10-03, keeping its name. Per-file SHA-256 in this manifest still verifies: a move changes the address, never the bytes."
 }

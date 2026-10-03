@@ -1,6 +1,6 @@
 # 2026-10-03 — TM VEV scenes relocated: the 2×2 grid's four cells
 
-**Question.** The grid's cells were copied into `data/raw/type_mapping/full-map TM VEV/` as result
+**Question.** The grid's cells were copied into `data/type_mapping/full-map TM VEV/` as result
 cores only, so each `report.html` still linked 21 scene folders that existed only in DROCAT's
 disposable `local_data/` — the exact silent defect `11` was written for (a structurally valid report
 whose every scene link is dead).
@@ -32,7 +32,7 @@ resolves the scenes through the link.
 the live cells for `family` and the article's bases stay 198 / 204 (§9). The grid's per-cell scene
 provenance is now in each folder's `_scope.txt` and `_scenes_not_here.txt`.
 
-**Next steps.** #13 gives `06` a scope-aware cell key; then `06 --queue "<abs>/data/raw/type_mapping/
+**Next steps.** #13 gives `06` a scope-aware cell key; then `06 --queue "<abs>/data/type_mapping/
 full-map TM VEV"` docks these four as four, `11` re-runs as a no-op that re-audits the links, and
 `ARTIFACT_INDEX.md` §2.2 promotes the readings with their per-cell bases. Also still open: this folder
 is missing from `records/README.md`, which a sibling session holds uncommitted.

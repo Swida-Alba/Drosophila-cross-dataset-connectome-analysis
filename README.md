@@ -7,9 +7,15 @@ and cache lives in the parent checkout and is read from here through
 `drocat_backend.py`. Project rules — data, analysis, records, git — are in
 [AGENTS.md](AGENTS.md); read them before adding scripts or data.
 
+To cite a file this repo produced — which script wrote it, which DROCAT symbol it drove,
+which record certifies it, and which *basis* its count sits on — use
+[ARTIFACT_INDEX.md](ARTIFACT_INDEX.md).
+
 ```
 analysis/         numbered analysis scripts, driving DROCAT
 data/raw/         immutable DROCAT exports          (git-ignored)
+data/type_mapping/ the mapping workspace            (ignored; result cores force-added)
+data/clock_*/     the small published tables         (in git)
 data/processed/   regenerable derived files         (git-ignored)
 figures/          the current deliverables          (in git, newest only)
 user_data/        hand-curated inputs, indexed      (in git)
@@ -44,7 +50,7 @@ from comparison.mapping_validation import categorize_pool_targets
 
 record = be.new_record("01-clock-subgraph")   # records/2026-09-26_01-clock-subgraph/
 be.write_provenance(record)                    # + provenance.json
-be.RAW / "type_mapping"                        # data/raw/...
+be.TYPE_MAPPING                            # data/type_mapping/ (moved out of data/raw/ on 2026-10-03)
 be.USER_DATA / "clock_cell_lists.csv"          # hand-curated input
 be.output_root()                      # DROCAT's ui/local_config.json default_output_dir
 ```

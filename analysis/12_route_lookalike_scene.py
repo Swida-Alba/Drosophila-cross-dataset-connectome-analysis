@@ -12,7 +12,7 @@ Nothing is hardcoded: the population, the two lanes and the set difference are r
 from the committed mapper exports and the two neuron indexes, and the script refuses to render
 unless the difference is 14 ids that all resolve in the BANC index.
 
-Inputs:  `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/type_mapper_results/mapping_*.csv`
+Inputs:  `data/type_mapping/FAFB-to-{MCNS,BANC}/type_mapper_results/mapping_*.csv`
          (pool cells are Python set literals — `ast.literal_eval`, never a comma split),
          `neuron_indexes/{male-cns_v1_0,banc_v888}/neuron_index.parquet` with bodyId read as str.
 Outputs: `data/raw/skeleton_profiles/<producer>-<stamp>/BANC/plot-3d_BANC_*/` — the viewer page
@@ -46,9 +46,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import drocat_backend as be  # noqa: E402
 
-MCNS_CSV = ("data/raw/type_mapping/FAFB-to-MCNS/type_mapper_results/"
+MCNS_CSV = ("data/type_mapping/FAFB-to-MCNS/type_mapper_results/"
             "mapping_flywire_FAFB_v783_male-cns_v1.0_20260928_005147.csv")
-BANC_CSV = ("data/raw/type_mapping/FAFB-to-BANC/type_mapper_results/"
+BANC_CSV = ("data/type_mapping/FAFB-to-BANC/type_mapper_results/"
             "mapping_flywire_FAFB_v783_banc_v888_20260928_005147.csv")
 ADDED_TYPES = ["CB4091", "SMP217"]          # the user's two additions to the route population
 DIRECT_POOL = 207                            # measured union over the direct route's pool columns

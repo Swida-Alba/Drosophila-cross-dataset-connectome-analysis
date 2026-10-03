@@ -39,7 +39,7 @@ Three readings, each with its basis named (§9):
 
 ## In git
 
-Force-added: `data/raw/type_mapping/FAFB-to-BANC/type_mapper_results/mapping_flywire_FAFB_v783_banc_v888_full_20261003_000227.csv`
+Force-added: `data/type_mapping/FAFB-to-BANC/type_mapper_results/mapping_flywire_FAFB_v783_banc_v888_full_20261003_000227.csv`
 — the first versioned BANC full-map table. The male-CNS full export of the same scope from 10-02
 (`…_full_20261002_222343.csv`, already tracked) is **not** duplicated here: its content is identical
 (reading 3 above is the check), only its embedded `exported_at`/`git_rev` differ, and versioning a

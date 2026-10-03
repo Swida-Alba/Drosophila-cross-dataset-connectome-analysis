@@ -3,7 +3,7 @@
     "moved_at": "2026-09-29T02:21:31",
     "mechanism": "os.replace on the same APFS volume (disk3s5) \u2014 a rename, not a copy",
     "source_path": "/Users/apple/Local/connection_data/DROCAT_data/plot-3d_MCNS_native_clock_20260929_020628",
-    "dest": "data/raw/type_mapping/plot-3d_MCNS_native_clock_20260929_020628",
+    "dest": "data/type_mapping/plot-3d_MCNS_native_clock_20260929_020628",
     "files_before": 14,
     "files_after": 14,
     "names_and_sizes_identical": true,

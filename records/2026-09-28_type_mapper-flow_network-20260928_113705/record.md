@@ -30,7 +30,7 @@ eight grouping labels used to colour it.)
 | File | Where | Tracked |
 | --- | --- | --- |
 | the flow network (447 KB) | `figures/type_mapper-flow_network-20260928_113705.html` | yes |
-| Sankey (4.9 MB), connection matrix (190 KB), parsed input xlsx (16 KB), the tab's run guide | `data/raw/type_mapping/bridges/type_mapper-flow_network-20260928_113705/…_sankey.html`, `…_heatmap.html`, `…_xlsx.xlsx`, `…_guide.html` | no (§3: `data/` is ignored; the Sankey is 4.9 MB and regenerable from the two inputs) |
+| Sankey (4.9 MB), connection matrix (190 KB), parsed input xlsx (16 KB), the tab's run guide | `data/type_mapping/bridges/type_mapper-flow_network-20260928_113705/…_sankey.html`, `…_heatmap.html`, `…_xlsx.xlsx`, `…_guide.html` | no (§3: `data/` is ignored; the Sankey is 4.9 MB and regenerable from the two inputs) |
 | edge list (44 edges) + vispath layout (14 node positions, colors, groups) | `user_data/type_mapper_bridges_edgelist.csv`, `user_data/type_mapper_bridges_layout.json` | **yes — this is the point of the run** |
 | manifest (source paths + SHA-256 of all seven) | `records/…/run_manifest.json`, `provenance.json`, this file | yes |
 

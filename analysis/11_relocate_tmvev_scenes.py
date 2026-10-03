@@ -14,10 +14,10 @@ volume — a rename, no extra disk), and a symlink is left at the old queue path
 own auditor (`scripts/verify_tmvev_run_exports.py`, which globs `run/visualization/plot-3d_*`)
 and any DROCAT-side tooling keep seeing 21 scene folders.
 
-Inputs : `data/raw/type_mapping/<direction>/TM VEV/<mode>_<stamp>/…` — every direction `06` docks
+Inputs : `data/type_mapping/<direction>/TM VEV/<mode>_<stamp>/…` — every direction `06` docks
          (a per-target list is the bug this file already documents once: a new direction must not be
          invisible here, which is how a MCNS-to-FAFB run's 40 scene links stayed dead through a clean
-         11 run), plus `data/raw/type_mapping/full-map TM VEV/<mode>_<scope>_<stamp>/…` for the
+         11 run), plus `data/type_mapping/full-map TM VEV/<mode>_<scope>_<stamp>/…` for the
          2026-10-03 grid — cells `06` cannot dock yet because its key is (direction, mode) and
          `parameters.json` carries no route_scope (task #13), so they live one level up. Both are
          matched by the run-folder PREFIX, never by a folder name. Every run must hold `report.html`
@@ -85,8 +85,8 @@ def main() -> int:
     # `parameters.json` cannot state a route_scope, so a scope-spanning queue cannot be docked until
     # task #13 lands. A run folder is a run folder to this script: it needs `report.html`, the scene
     # HTMLs, and a `_scenes_not_here.txt` naming its queue path by PATH.
-    runs = sorted(set((be.RAW / "type_mapping").glob("*/TM VEV/type-map-validation_*"))
-                  | set((be.RAW / "type_mapping").glob("*/type-map-validation_*")))
+    runs = sorted(set((be.TYPE_MAPPING).glob("*/TM VEV/type-map-validation_*"))
+                  | set((be.TYPE_MAPPING).glob("*/type-map-validation_*")))
     runs = [r for r in runs if r.is_dir() and (not args.run or args.run in r.name)]
     if not runs:
         raise SystemExit("[11] no ingested TM VEV run folders found")

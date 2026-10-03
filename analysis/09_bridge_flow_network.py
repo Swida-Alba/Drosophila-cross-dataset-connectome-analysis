@@ -21,7 +21,7 @@ Inputs (read-only, outside this repo by default):
 
 Outputs (AGENTS.md §2, §3, §5):
     figures/type_mapper-flow_network-<stamp>.html                     tracked, the view
-    data/raw/type_mapping/bridges/type_mapper-flow_network-<stamp>/   ignored; siblings + guide
+    data/type_mapping/bridges/type_mapper-flow_network-<stamp>/   ignored; siblings + guide
     user_data/type_mapper_bridges_edgelist.csv                        tracked input
     user_data/type_mapper_bridges_layout.json                         tracked input
     records/<date>_type_mapper-flow_network-<stamp>/{record.md, run_manifest.json, provenance.json}
@@ -175,7 +175,7 @@ def main() -> int:
           f"layout matches=1  bridge-node mentions per html={embedded}")
 
     fig = be.PROJECT / "figures" / f"{stem}-{stamp}.html"
-    raw = be.RAW / "type_mapping" / "bridges" / f"{stem}-{stamp}"
+    raw = be.TYPE_MAPPING / "bridges" / f"{stem}-{stamp}"
     ud_ed = be.PROJECT / "user_data" / "type_mapper_bridges_edgelist.csv"
     ud_ly = (be.PROJECT / "user_data" / f"type_mapper_{args.kind}_{stamp}_layout.json"
              if args.network_html else

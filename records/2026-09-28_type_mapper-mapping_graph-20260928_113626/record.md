@@ -26,7 +26,7 @@ inside — the stamp here (`20260928_113626`) is the file's **own mtime**, and
 
 ## Why those numbers are on the *reach* basis — and how they tie to the nine A−B neurons
 
-The 42 BANC names match `data/raw/type_mapping/FAFB-to-BANC/…/mapping_…_20260928_005147.csv`
+The 42 BANC names match `data/type_mapping/FAFB-to-BANC/…/mapping_…_20260928_005147.csv`
 exactly (42 distinct target types, zero diff either way), and the 40 male-CNS names match the
 same-day male-CNS export exactly. But `docs/AUTO_TYPE_MAPPING.md:533` documents BANC as
 **claim `198(39 types)` vs reach `205(42 types)`** — so this graph draws the **reach** tier:

@@ -16,7 +16,7 @@ Inputs:  DROCAT's neuron indexes (banc_v888, flywire_FAFB_v783) read with bodyId
          BANC's differently-spelled clock label);
          `records/2026-09-27_type_mapper-banc-clock-sets-sets2/banc_clock_set_membership.csv`
          as the definition of set A / set B / A−B.
-Outputs: data/raw/type_mapping/banc_only_clock_neurons.csv — one row per neuron, both
+Outputs: data/type_mapping/banc_only_clock_neurons.csv — one row per neuron, both
          directions (the article's per-neuron evidence table; force-added per AGENTS.md §3
          because a published claim rests on it), and
          records/<date>_<producer>-banc-only-clock-neurons-nine/{per_type_reverse.csv,
@@ -170,9 +170,9 @@ def main() -> int:
 
     rec = be.new_record(f"{be.PRODUCER}-banc-only-clock-neurons-nine")
     # The per-neuron table is the citable evidence, so it lives with the mapper's raw
-    # material (data/raw/type_mapping/) and is force-added per §3; the type-level companion
+    # material (data/type_mapping/) and is force-added per §3; the type-level companion
     # and the run documents stay in the record folder.
-    targets = [("banc_only_clock_neurons.csv", out_rows, OUT, be.RAW / "type_mapping"),
+    targets = [("banc_only_clock_neurons.csv", out_rows, OUT, be.TYPE_MAPPING),
                ("per_type_reverse.csv", type_rows, list(type_rows[0]), rec)]
     for name, rows, fields, where in targets:
         dest = where / name

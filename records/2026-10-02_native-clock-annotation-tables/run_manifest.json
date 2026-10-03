@@ -1,9 +1,9 @@
 {
   "stamp": "native1",
   "tables": {
-    "FAFB circadian_clock": "data/native_clock/fafb_circadian_clock.csv",
-    "male-CNS native clock": "data/native_clock/mcns_native_clock.csv",
-    "BANC clock annotations": "data/native_clock/banc_clock_annotated.csv"
+    "FAFB circadian_clock": "data/clock_native/fafb_circadian_clock.csv",
+    "male-CNS native clock": "data/clock_native/mcns_native_clock.csv",
+    "BANC clock annotations": "data/clock_native/banc_clock_annotated.csv"
   },
   "census": {
     "FAFB circadian_clock": {

@@ -6,7 +6,7 @@ visualization scene, and index it. Placement chosen after I flagged that the fol
 `RunMappingValidation.py` output: the user chose adjacency over the producer rule, so §2 is
 amended to admit a third filename shape rather than left silently violated.
 
-**New path:** `data/raw/type_mapping/FAFB-to-MCNS/TM VEV/homologs_MCNS_to_BANC_CB4091_20260928_235945/`
+**New path:** `data/type_mapping/FAFB-to-MCNS/TM VEV/homologs_MCNS_to_BANC_CB4091_20260928_235945/`
 (35 MB, 40 files, git-ignored under `data/raw/*`; indexed by `homologs_manifest.json` with a
 SHA-256 per file).
 
@@ -35,7 +35,7 @@ and the tab's run guide.
 
 ## How it relates to the scene beside it — by name, not by neuron
 
-The neighbouring `plot-3d_FAFB_…-CB4091_homolog_candidates/` renders **7 FAFB types / 44
+The neighbouring `plot-3d_FAFB_…-CB4091_homolog_candidates/` (moved into the allocation pack on 2026-10-03) renders **7 FAFB types / 44
 FAFB neurons** (`flywire_FAFB_v783`). Four of those type names — **CB1379, CB1508, CB1537,
 CB2021** — also appear among this run's **BANC** candidate types. Same labels, different
 datasets: BANC and FAFB both use CB-numbering, so a name match is not an identity match, and

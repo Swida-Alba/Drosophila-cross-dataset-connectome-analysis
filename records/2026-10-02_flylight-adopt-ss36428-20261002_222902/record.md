@@ -51,7 +51,7 @@ exactly the kind of driver that labels both of those populations, which is the t
 to an image here — so it cannot be cited as evidence that a FAFB type maps to a male-CNS cluster; that
 claim still needs a flow, a pool, or a validation run (`15`/`16`/TM VEV). Recorded that way on purpose:
 the repo has already been bitten once by an adopted folder whose *name* was read as a result (the
-`plot-3d_…-CB4091_homolog_candidates` scene, whose label the mapper contradicts, and
+`plot-3d_…-CB4091_homolog_candidates` scene (now in the allocation pack), whose label the mapper contradicts, and
 `plot-3d_MCNS_native_clock_…`, where "native" is a curation not a column).
 
 ## Provenance

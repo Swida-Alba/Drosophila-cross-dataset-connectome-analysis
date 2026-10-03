@@ -17,7 +17,7 @@ Inputs
     re-implementation of them.
 
 Outputs
-    ``data/raw/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/``
+    ``data/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/``
       ``mapping_<src>_<tgt>_<scope>_<stamp>.csv``     extended bridge table
       ``mapping_network_type_<tgt>_<scope>_<stamp>.html``    bridge graph
       ``mapping_network_linker_<tgt>_<scope>_<stamp>.html``  linker resolution
@@ -184,7 +184,7 @@ def main(argv=None) -> int:
         flows = outcome["pair_flows"].get((SRC, tgt)) or []
         pools = outcome["pools"]
         orphans = outcome.get("orphans") or {}
-        out_dir = be.RAW / "type_mapping" / folder_name / "type_mapper_results"
+        out_dir = be.TYPE_MAPPING / folder_name / "type_mapper_results"
         out_dir.mkdir(parents=True, exist_ok=True)
         foreign = tgt.replace(":", "_")
         written = {}

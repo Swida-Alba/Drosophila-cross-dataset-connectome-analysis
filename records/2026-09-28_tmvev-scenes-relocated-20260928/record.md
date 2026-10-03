@@ -24,7 +24,7 @@ the scenes still were), not the report itself. Across the 8 cells that is **168 
 ## What was done
 
 Each run's `visualization/` **moved** from `local_data/tmvev-clock-matrix-20260928/<run>/`
-into its ingested folder `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<run>/visualization/`
+into its ingested folder `data/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<run>/visualization/`
 (same volume, so a rename — no extra disk), and a **relative symlink** was left at the old
 queue path pointing at the new location.
 

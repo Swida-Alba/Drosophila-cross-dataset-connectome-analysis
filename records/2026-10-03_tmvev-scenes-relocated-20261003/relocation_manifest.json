@@ -8,7 +8,7 @@
       "scene_links": 21,
       "dead_after_move": 0,
       "queue_path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/local_data/tmvev-grid2x2-20261003/type-map-validation_FAFB_to_BANC_20261003_000849",
-      "symlink_to": "../../../_clock_production/data/raw/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849/visualization"
+      "symlink_to": "../../../_clock_production/data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849/visualization"
     },
     {
       "run": "type-map-validation_FAFB_to_BANC_family_full_20261003_023027",
@@ -17,7 +17,7 @@
       "scene_links": 21,
       "dead_after_move": 0,
       "queue_path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/local_data/tmvev-grid2x2-20261003/type-map-validation_FAFB_to_BANC_20261003_023027",
-      "symlink_to": "../../../_clock_production/data/raw/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_full_20261003_023027/visualization"
+      "symlink_to": "../../../_clock_production/data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_full_20261003_023027/visualization"
     },
     {
       "run": "type-map-validation_FAFB_to_MCNS_family_curated_20261003_012612",
@@ -26,7 +26,7 @@
       "scene_links": 21,
       "dead_after_move": 0,
       "queue_path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/local_data/tmvev-grid2x2-20261003/type-map-validation_FAFB_to_MCNS_20261003_012612",
-      "symlink_to": "../../../_clock_production/data/raw/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_MCNS_family_curated_20261003_012612/visualization"
+      "symlink_to": "../../../_clock_production/data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_MCNS_family_curated_20261003_012612/visualization"
     },
     {
       "run": "type-map-validation_FAFB_to_MCNS_family_full_20261003_044418",
@@ -35,7 +35,7 @@
       "scene_links": 21,
       "dead_after_move": 0,
       "queue_path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/local_data/tmvev-grid2x2-20261003/type-map-validation_FAFB_to_MCNS_20261003_044418",
-      "symlink_to": "../../../_clock_production/data/raw/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_MCNS_family_full_20261003_044418/visualization"
+      "symlink_to": "../../../_clock_production/data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_MCNS_family_full_20261003_044418/visualization"
     }
   ],
   "already_present": [

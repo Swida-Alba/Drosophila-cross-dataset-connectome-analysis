@@ -13,6 +13,11 @@ venv/
 #   git add -f data/raw/<file>
 data/raw/*
 data/processed/*
+# Cross-dataset type-mapping runs moved OUT of data/raw/ on 2026-10-03 to
+# data/type_mapping/ (a direction tree is a workspace, not an export drop), and the
+# same 7.6 GB rule applies there — scenes stay on disk, the results cores are
+# force-added under AGENTS.md §3.
+data/type_mapping/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
@@ -23,6 +28,11 @@ data/processed/*
 # (archive/<date>_pre-<stamp>/<HHMMSS>/data_raw/...) so two cells archived the
 # same day cannot collide.
 archive/**/data_raw/
+# `be.archive_superseded()` mirrors the ORIGINAL path under the date folder, so a
+# superseded copy of a file that lives in `data/` arrives as
+# archive/<date>_superseded/<HHMMSS>/data/… — the same large-run rule, one level down.
+# (Archived *records* are `archive/<date>/records/…` and stay tracked.)
+archive/**/data/
 
 # DROCAT runtime caches, in case any get copied here
 cache/

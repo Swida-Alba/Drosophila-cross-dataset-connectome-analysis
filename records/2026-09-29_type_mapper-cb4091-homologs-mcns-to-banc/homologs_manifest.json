@@ -1,7 +1,7 @@
 {
   "adoption": "one-off (os.replace on the same volume); no analysis script owns it",
   "source_path": "/Users/apple/Local/connection_data/DROCAT_data/homologs_MCNS_to_BANC_CB4091_20260928_235945",
-  "dest": "data/raw/type_mapping/FAFB-to-MCNS/TM VEV/homologs_MCNS_to_BANC_CB4091_20260928_235945",
+  "dest": "data/type_mapping/FAFB-to-MCNS/TM VEV/homologs_MCNS_to_BANC_CB4091_20260928_235945",
   "producer": "profile_comparator Find Homologs (NOT RunMappingValidation)",
   "direction": {
     "source_dataset": "male-cns:v1.0",

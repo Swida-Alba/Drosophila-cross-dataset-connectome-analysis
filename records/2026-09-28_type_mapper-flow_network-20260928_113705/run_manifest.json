@@ -43,22 +43,22 @@
       "bytes": 447127,
       "sha256": "cb08b47a4c8920e068c6d99577935ad9c23007730b52ee550217271bfda150d6"
     },
-    "data/raw/type_mapping/bridges/type_mapper-flow_network-20260928_113705/type_mapper-flow_network-20260928_113705_sankey.html": {
+    "data/type_mapping/bridges/type_mapper-flow_network-20260928_113705/type_mapper-flow_network-20260928_113705_sankey.html": {
       "source": "/Users/apple/Local/connection_data/DROCAT_data/plot-network_type-mapper-bridges_20260928_113705/plot-network_drocat_paths_jw0a4jrf_20260928_113705_Sankey.html",
       "bytes": 4901163,
       "sha256": "fc21d16b68a0e84920c4d3363ca0ccedd9a0ea1e391af84b622cee38c27c2886"
     },
-    "data/raw/type_mapping/bridges/type_mapper-flow_network-20260928_113705/type_mapper-flow_network-20260928_113705_heatmap.html": {
+    "data/type_mapping/bridges/type_mapper-flow_network-20260928_113705/type_mapper-flow_network-20260928_113705_heatmap.html": {
       "source": "/Users/apple/Local/connection_data/DROCAT_data/plot-network_type-mapper-bridges_20260928_113705/plot-network_drocat_paths_jw0a4jrf_20260928_113705_heatmap.html",
       "bytes": 194714,
       "sha256": "37ed80e2cfbfd9aa3b4109dba125dc3a4b45de94cc87bc402bf49e3ab14afca3"
     },
-    "data/raw/type_mapping/bridges/type_mapper-flow_network-20260928_113705/type_mapper-flow_network-20260928_113705_xlsx.xlsx": {
+    "data/type_mapping/bridges/type_mapper-flow_network-20260928_113705/type_mapper-flow_network-20260928_113705_xlsx.xlsx": {
       "source": "/Users/apple/Local/connection_data/DROCAT_data/plot-network_type-mapper-bridges_20260928_113705/plot-network_drocat_paths_jw0a4jrf_20260928_113705_data.xlsx",
       "bytes": 16620,
       "sha256": "944d093369280d24204c2530aa96858c7cd02e2fc40d51026cbaab15df1c020d"
     },
-    "data/raw/type_mapping/bridges/type_mapper-flow_network-20260928_113705/type_mapper-flow_network-20260928_113705_guide.html": {
+    "data/type_mapping/bridges/type_mapper-flow_network-20260928_113705/type_mapper-flow_network-20260928_113705_guide.html": {
       "source": "/Users/apple/Local/connection_data/DROCAT_data/plot-network_type-mapper-bridges_20260928_113705/_UserGuide_please_read_me.html",
       "bytes": 3834,
       "sha256": "2831fc78475d93bf9a45bdc2d5f4f425b9f7a5552f6261d517c7db3850791df7"

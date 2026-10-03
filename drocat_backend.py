@@ -41,6 +41,15 @@ PROCESSED = PROJECT / "data" / "processed"
 USER_DATA = PROJECT / "user_data"
 RECORDS = PROJECT / "records"
 
+#: The cross-dataset type-mapping tree — `<direction>/type_mapper_results/`,
+#: `<direction>/TM VEV/`, `bridges/` — resolved here once, like DROCAT's own root.
+#: It moved out of `data/raw/` on 2026-10-03 because a direction tree is a workspace a
+#: script walks (`06`/`11` glob `*/TM VEV/`), not a one-way export drop: `06` re-reads a
+#: live cell to refuse a downgrade, `11` re-reads it to relocate scenes, and `23` reads a
+#: cell's `parameters.json` as an input. Records written before the move cite the former
+#: path; `records/README.md` carries the redirect.
+TYPE_MAPPING = PROJECT / "data" / "type_mapping"
+
 #: Which pipeline produced the groups behind a plate. Namespaces every derived
 #: artifact, because the TM VEV version of the same plots will carry validated
 #: groups rather than the type mapper's claim sets.

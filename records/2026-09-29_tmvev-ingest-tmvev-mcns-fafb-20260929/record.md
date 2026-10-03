@@ -3,7 +3,7 @@
 **Asked for:** use the 245 mapped MCNS clock neurons to map back to FAFB in TM VEV's `family` mode.
 
 **Queue:** `local_data/tmvev-mcns-fafb-20260929/` — 1 cell, exit 0, **6,659 s** wall (1 h 51 m).
-**Docked at:** `data/raw/type_mapping/MCNS-to-FAFB/TM VEV/type-map-validation_MCNS_to_FAFB_family_20260929_144603/`
+**Docked at:** `data/type_mapping/MCNS-to-FAFB/TM VEV/type-map-validation_MCNS_to_FAFB_family_20260929_144603/`
 — 28 core files / 3.5 MB by `06`, plus **40 scene folders / 0.59 GiB** by `11` (git-ignored, symlink
 left at the queue path). `scripts/verify_tmvev_run_exports.py` on the queue: **0 FAIL**, and
 `[self-check] 40/40 scene self-checks passed`.

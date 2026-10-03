@@ -1,9 +1,9 @@
 # 2026-09-29 — the male-CNS "native clock" scene (52 neurons / 10 types), adopted at the `type_mapping/` root
 
 **Asked for:** move `…/DROCAT_data/plot-3d_MCNS_native_clock_20260929_020628/` into
-`_clock_production/data/raw/type_mapping/` and index it.
+`_clock_production/data/type_mapping/` and index it.
 
-**New path:** `data/raw/type_mapping/plot-3d_MCNS_native_clock_20260929_020628/` — 14 files,
+**New path:** `data/type_mapping/plot-3d_MCNS_native_clock_20260929_020628/` — 14 files,
 20,121,464 bytes, git-ignored under `data/raw/*` (§3) and indexed file-by-file with a SHA-256 in
 `scene_manifest.json`. Under the 100 MB cap, so it *could* be force-added if a citation ever
 rests on it; left ignored like the other adopted scenes.

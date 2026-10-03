@@ -57,7 +57,7 @@ leaving the adopted `target_body_ids` untouched. The one target-side pool move
 
 ## Files
 
-- New exports (stamp `20260928_005147`): `data/raw/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*_20260928_005147.{csv,html}`.
+- New exports (stamp `20260928_005147`): `data/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*_20260928_005147.{csv,html}`.
 - **Archived:** all nine previous generations (09-26 20:17 and 09-27 at 15:03, 15:21,
   15:30 ×2, 15:41, 15:42, 21:59) — 27 files per folder — to
   `archive/2026-09-28_pre-mapper-rerun/data_raw/type_mapping/…`, with the baseline

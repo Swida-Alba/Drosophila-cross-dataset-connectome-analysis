@@ -6,7 +6,7 @@ without `06` destroying the live curated runs?
 
 **Action.** The four cells' **result cores** were **copied** (not moved — the queue stays intact so the
 canonical `06 → 11` path is still available once #13 lands) into
-`data/raw/type_mapping/_incoming/tmvev-grid2x2-20261003/<run>/`, with the file set taken from `06`'s own
+`data/type_mapping/_incoming/tmvev-grid2x2-20261003/<run>/`, with the file set taken from `06`'s own
 `core_files()` (`SKIP_SUBDIRS = ("visualization",)`), and every file SHA-1'd on both sides of the copy.
 
 | staged cell | files | core | scenes left in `local_data/` | started | finished | head at launch | run's own `git_rev` / dirty |
@@ -60,13 +60,13 @@ own fingerprint (`2f3da73`, clean) straddle the sibling's commit by three second
 
 Cite the grid's numbers from `records/2026-10-03_tmvev-grid2x2-family/record.md` (which quotes the run
 folders directly), or from these staged cores **labelled as staged**. Do not cite
-`data/raw/type_mapping/FAFB-to-*/TM VEV/…` for the 2026-10-03 grid — nothing landed there, and the
+`data/type_mapping/FAFB-to-*/TM VEV/…` for the 2026-10-03 grid — nothing landed there, and the
 09-28 runs in it are still the live cells for `family`.
 
 ## Same day, later: renamed into a permanent home, and the scenes moved in
 
 `_incoming/` was a holding name, so the tree was renamed to
-**`data/raw/type_mapping/full-map TM VEV/`** and every cell relabelled
+**`data/type_mapping/full-map TM VEV/`** and every cell relabelled
 `type-map-validation_FAFB_to_<X>_family_<scope>_<stamp>` — e.g.
 `type-map-validation_FAFB_to_BANC_family_curated_20261003_000849`.
 
@@ -105,7 +105,7 @@ folders directly), or from these staged cores **labelled as staged**. Do not cit
 1. #13 — `06` gets a `route_scope`-aware cell key (its own commit, once the sibling's hunks land).
    The key should read the scope from `_scope.txt` / the launch record, and the *corroborating* check
    stays `mapping_export.csv → route_basis/via_mid`.
-2. Then `06 --queue <absolute path>/data/raw/type_mapping/_incoming/tmvev-grid2x2-20261003` → four
+2. Then `06 --queue <absolute path>/data/type_mapping/_incoming/tmvev-grid2x2-20261003` → four
    docked cells, then `11` for the scenes. Both halves of that are measured, not assumed:
 
    ```

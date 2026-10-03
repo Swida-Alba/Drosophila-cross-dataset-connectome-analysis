@@ -5,7 +5,7 @@
 mapped back to FAFB with the type mapper. Output as CSV.
 
 **Command:** `python analysis/10_banc_only_clock_neurons.py` (3.0 s; both mapper calls in
-mode `exact` per §0). Deliverables: **`data/raw/type_mapping/banc_only_clock_neurons.csv`**
+mode `exact` per §0). Deliverables: **`data/type_mapping/banc_only_clock_neurons.csv`**
 (9 rows × 24 columns — force-added per §3 because a published claim rests on it, and the
 script writes it there directly, so the table regenerates in its published home), and
 `per_type_reverse.csv` (5 rows) in this folder.
