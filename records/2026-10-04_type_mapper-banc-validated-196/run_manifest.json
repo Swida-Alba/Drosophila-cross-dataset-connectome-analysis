@@ -1,0 +1,571 @@
+{
+  "stamp": "settled_type1",
+  "written_at": "2026-10-03T16:40:48+00:00",
+  "output": {
+    "path": "data/clock_validated_expanded/BANC_validated_196.csv",
+    "rows": 196,
+    "columns": [
+      "bodyId",
+      "type",
+      "instance",
+      "Class",
+      "Sub Class",
+      "is_native",
+      "mapper_status",
+      "fafb_mapped_type",
+      "custom_annotation",
+      "settled_type"
+    ],
+    "bytes": 15807,
+    "sha256": "88150edbdc1f46abbd8161c8ea615de2d38ecd4404e59bf8840b55ee17f331b0",
+    "superseded_to": "archive/2026-10-04_superseded/004048/data/clock_validated_expanded/BANC_validated_196.csv"
+  },
+  "inputs": {
+    "data/clock_native_and_mapper/BANC_native_and_mapper.csv": {
+      "sha256": "80dabfb42397ffd02451f5b078b8338eb7f8f6ee50ad3bcb7975efe05a3b4817",
+      "rows": 213
+    },
+    "user_data/tmvev_banc_unmatched_annotations.csv": {
+      "sha256": "7b8404f6c55d39ba195ad0a902b3a8b9d93fd087520a52ca19f59eefe4dba972",
+      "rows": 77
+    },
+    "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849/expansion/target_matches.csv": {
+      "sha256": "ac9d8e608e798041be58eefbd7d36270849af7ba7c507ba843e72fb9f570f20a",
+      "rows": 968
+    }
+  },
+  "run_cell": {
+    "path": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+    "validation_mode": "family",
+    "input_fingerprint": {
+      "git_dirty": true,
+      "git_rev": "dc24a1d",
+      "mapper_snapshot": {
+        "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/neuron_indexes/type_mapper_snapshot_v2.pkl",
+        "bytes": 46561994,
+        "mtime_s": 1790957329
+      },
+      "morph_stores": {
+        "supervised": {
+          "target": {
+            "vector_cache": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/find_similar/morphology/skeleton__vectors_v2.parquet",
+              "bytes": 3668199,
+              "mtime_s": 1790543636
+            },
+            "vector_pending": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/find_similar/morphology/skeleton__vectors_v2_pending.parquet",
+              "bytes": 353034,
+              "mtime_s": 1790616956
+            },
+            "vector_meta": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/find_similar/morphology/meta_v2.json",
+              "bytes": 14892,
+              "mtime_s": 1790616956
+            },
+            "whitener": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/find_similar/morphology/whiten_v2.npz",
+              "bytes": 524806,
+              "mtime_s": 1789586752
+            },
+            "skeleton_files": 5791,
+            "newest_skeleton_mtime_s": 1790620449,
+            "target_vector_store": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/find_similar/morphology/cross_dataset_targetvec_BANC.npz",
+              "bytes": 92570,
+              "mtime_s": 1790563945
+            }
+          },
+          "source": {
+            "vector_cache": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/skeleton__vectors_v2.parquet",
+              "bytes": 2338551,
+              "mtime_s": 1789579859
+            },
+            "vector_pending": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/skeleton__vectors_v2_pending.parquet",
+              "bytes": 461522,
+              "mtime_s": 1790681186
+            },
+            "vector_meta": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/meta_v2.json",
+              "bytes": 16625,
+              "mtime_s": 1790681186
+            },
+            "whitener": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/whiten_v2.npz",
+              "bytes": 524806,
+              "mtime_s": 1789579859
+            }
+          }
+        }
+      },
+      "profile_cache_source": {
+        "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/connectivity_profiles.parquet",
+        "bytes": 102254841,
+        "mtime_s": 1790842298
+      },
+      "profile_cache_target": {
+        "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/connectivity_profiles.parquet",
+        "bytes": 64945600,
+        "mtime_s": 1790957344
+      },
+      "scanned_source_universe": 137871,
+      "scanned_target_universe": 142443,
+      "target_vectors_built": 142443
+    }
+  },
+  "census": {
+    "rows": 196,
+    "columns": [
+      "bodyId",
+      "type",
+      "instance",
+      "Class",
+      "Sub Class",
+      "is_native",
+      "mapper_status",
+      "fafb_mapped_type",
+      "custom_annotation",
+      "settled_type"
+    ],
+    "mapper_status": {
+      "claimed": 181,
+      "evidence_reached": 7,
+      "not_mapped": 6,
+      "pooled": 2
+    },
+    "native_rows_in": 213,
+    "claims_in": 198,
+    "claims_out": 181,
+    "removed": 17,
+    "removed_by_code": {
+      "f": 9,
+      "s": 4,
+      "x": 4
+    },
+    "removed_by_fafb_type": {
+      "s-CPDN3D": 6,
+      "s-CPDN3A": 5,
+      "s-CPDN3C": 3,
+      "s-CPDN3E": 2,
+      "LPN": 1
+    },
+    "kept_empty_coded": 60,
+    "custom_annotation_filled": 6,
+    "settled_type_filled": 196,
+    "settled_type_blank": 0,
+    "settled_basis_census": {
+      "curated": 6,
+      "mapper_unique": 190
+    },
+    "settled_basis_by_mapper_status": {
+      "claimed": {
+        "mapper_unique": 181
+      },
+      "evidence_reached": {
+        "mapper_unique": 7
+      },
+      "not_mapped": {
+        "curated": 6
+      },
+      "pooled": {
+        "mapper_unique": 2
+      }
+    },
+    "settled_type_differs_from_cell_first_token": [],
+    "types": 43
+  },
+  "removed_rows": [
+    {
+      "bodyId": "720575941434192910",
+      "type": "CB1791",
+      "instance": "CB1791",
+      "Class": "",
+      "Sub Class": "DN3",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "s-CPDN3A",
+      "code": "f",
+      "definition": "fragments only",
+      "branch_source_type": "s-CPDN3A",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "size_is_zero_or_negative": "no",
+      "banc_index_type": "CB1791",
+      "cable_length_nm_banc_index": "240.01"
+    },
+    {
+      "bodyId": "720575941537522714",
+      "type": "CB1791",
+      "instance": "CB1791",
+      "Class": "",
+      "Sub Class": "DN3",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "s-CPDN3A",
+      "code": "f",
+      "definition": "fragments only",
+      "branch_source_type": "s-CPDN3A",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "size_is_zero_or_negative": "no",
+      "banc_index_type": "CB1791",
+      "cable_length_nm_banc_index": "104.64"
+    },
+    {
+      "bodyId": "720575941646523080",
+      "type": "CB1791",
+      "instance": "CB1791",
+      "Class": "",
+      "Sub Class": "DN3",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "s-CPDN3A",
+      "code": "f",
+      "definition": "fragments only",
+      "branch_source_type": "s-CPDN3A",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "size_is_zero_or_negative": "no",
+      "banc_index_type": "CB1791",
+      "cable_length_nm_banc_index": "294.5"
+    },
+    {
+      "bodyId": "720575941599714752",
+      "type": "CB3508",
+      "instance": "CB3508",
+      "Class": "circadian_neuron",
+      "Sub Class": "DN3",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "s-CPDN3D",
+      "code": "f",
+      "definition": "fragments only",
+      "branch_source_type": "s-CPDN3D",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "size_is_zero_or_negative": "no",
+      "banc_index_type": "CB3508",
+      "cable_length_nm_banc_index": "70.53"
+    },
+    {
+      "bodyId": "720575941522052791",
+      "type": "CB3764",
+      "instance": "CB3764",
+      "Class": "circadian_neuron",
+      "Sub Class": "DN3",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "s-CPDN3D",
+      "code": "f",
+      "definition": "fragments only",
+      "branch_source_type": "s-CPDN3D",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "size_is_zero_or_negative": "no",
+      "banc_index_type": "CB3764",
+      "cable_length_nm_banc_index": "71.76"
+    },
+    {
+      "bodyId": "720575941660346704",
+      "type": "CB3764",
+      "instance": "CB3764",
+      "Class": "circadian_neuron",
+      "Sub Class": "DN3",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "s-CPDN3D",
+      "code": "f",
+      "definition": "fragments only",
+      "branch_source_type": "s-CPDN3D",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "size_is_zero_or_negative": "no",
+      "banc_index_type": "CB3764",
+      "cable_length_nm_banc_index": "237.37"
+    },
+    {
+      "bodyId": "720575941453998919",
+      "type": "CB3765",
+      "instance": "CB3765",
+      "Class": "circadian_neuron",
+      "Sub Class": "DN3",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "s-CPDN3D",
+      "code": "f",
+      "definition": "fragments only",
+      "branch_source_type": "s-CPDN3D",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "size_is_zero_or_negative": "yes",
+      "banc_index_type": "CB3765",
+      "cable_length_nm_banc_index": "102.4"
+    },
+    {
+      "bodyId": "720575941556631123",
+      "type": "CB2901",
+      "instance": "CB2901",
+      "Class": "circadian_neuron",
+      "Sub Class": "DN3",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "s-CPDN3E",
+      "code": "f",
+      "definition": "fragments only",
+      "branch_source_type": "s-CPDN3E",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "size_is_zero_or_negative": "no",
+      "banc_index_type": "CB2901",
+      "cable_length_nm_banc_index": "72.1"
+    },
+    {
+      "bodyId": "720575941504744939",
+      "type": "CB2989",
+      "instance": "CB2989",
+      "Class": "circadian_neuron",
+      "Sub Class": "DN3",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "s-CPDN3E",
+      "code": "f",
+      "definition": "fragments only",
+      "branch_source_type": "s-CPDN3E",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "size_is_zero_or_negative": "no",
+      "banc_index_type": "CB2989",
+      "cable_length_nm_banc_index": "68.29"
+    },
+    {
+      "bodyId": "720575941433226711",
+      "type": "SMP229",
+      "instance": "SMP229",
+      "Class": "",
+      "Sub Class": "DN3",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "s-CPDN3A",
+      "code": "s",
+      "definition": "wrong soma location",
+      "branch_source_type": "s-CPDN3A",
+      "rank_union_rank": "71348.0",
+      "jaccard_rank": "16.0",
+      "invaders_ahead": "14.0",
+      "size_is_zero_or_negative": "yes",
+      "banc_index_type": "SMP229",
+      "cable_length_nm_banc_index": "1045.85"
+    },
+    {
+      "bodyId": "720575941492682471",
+      "type": "CB2438",
+      "instance": "CB2438",
+      "Class": "circadian_neuron",
+      "Sub Class": "DN3",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "s-CPDN3C",
+      "code": "s",
+      "definition": "wrong soma location",
+      "branch_source_type": "s-CPDN3C",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "size_is_zero_or_negative": "no",
+      "banc_index_type": "CB2438",
+      "cable_length_nm_banc_index": "113.53"
+    },
+    {
+      "bodyId": "720575941552883262",
+      "type": "CB3449",
+      "instance": "CB3449",
+      "Class": "circadian_neuron",
+      "Sub Class": "DN3",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "s-CPDN3D",
+      "code": "s",
+      "definition": "wrong soma location",
+      "branch_source_type": "s-CPDN3D",
+      "rank_union_rank": "123877.0",
+      "jaccard_rank": "264.0",
+      "invaders_ahead": "93.0",
+      "size_is_zero_or_negative": "yes",
+      "banc_index_type": "CB3449",
+      "cable_length_nm_banc_index": "934.74"
+    },
+    {
+      "bodyId": "720575941450021813",
+      "type": "CB3508",
+      "instance": "CB3508",
+      "Class": "circadian_neuron",
+      "Sub Class": "DN3",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "s-CPDN3D",
+      "code": "s",
+      "definition": "wrong soma location",
+      "branch_source_type": "s-CPDN3D",
+      "rank_union_rank": "121767.0",
+      "jaccard_rank": "676.0",
+      "invaders_ahead": "99.0",
+      "size_is_zero_or_negative": "no",
+      "banc_index_type": "CB3508",
+      "cable_length_nm_banc_index": "834.1"
+    },
+    {
+      "bodyId": "720575941482320579",
+      "type": "CB1215",
+      "instance": "CB1215",
+      "Class": "circadian_neuron",
+      "Sub Class": "LPN",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "LPN",
+      "code": "x",
+      "definition": "wrong typing",
+      "branch_source_type": "LPN",
+      "rank_union_rank": "129750.0",
+      "jaccard_rank": "1415.0",
+      "invaders_ahead": "106.0",
+      "size_is_zero_or_negative": "yes",
+      "banc_index_type": "CB1215",
+      "cable_length_nm_banc_index": "713.75"
+    },
+    {
+      "bodyId": "720575941507576229",
+      "type": "CB1791",
+      "instance": "CB1791",
+      "Class": "circadian_neuron",
+      "Sub Class": "DN3",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "s-CPDN3A",
+      "code": "x",
+      "definition": "wrong typing",
+      "branch_source_type": "s-CPDN3A",
+      "rank_union_rank": "4946.0",
+      "jaccard_rank": "58.0",
+      "invaders_ahead": "46.0",
+      "size_is_zero_or_negative": "yes",
+      "banc_index_type": "CB1791",
+      "cable_length_nm_banc_index": "922.66"
+    },
+    {
+      "bodyId": "720575941569161006",
+      "type": "CB1709",
+      "instance": "CB1709",
+      "Class": "circadian_neuron",
+      "Sub Class": "DN3",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "s-CPDN3C",
+      "code": "x",
+      "definition": "wrong typing",
+      "branch_source_type": "s-CPDN3C",
+      "rank_union_rank": "121511.0",
+      "jaccard_rank": "102.0",
+      "invaders_ahead": "99.0",
+      "size_is_zero_or_negative": "no",
+      "banc_index_type": "CB1709",
+      "cable_length_nm_banc_index": "1018.37"
+    },
+    {
+      "bodyId": "720575941442149071",
+      "type": "CB2568",
+      "instance": "CB2568",
+      "Class": "circadian_neuron",
+      "Sub Class": "DN3",
+      "mapper_status": "claimed",
+      "fafb_mapped_type": "s-CPDN3C",
+      "code": "x",
+      "definition": "wrong typing",
+      "branch_source_type": "s-CPDN3C",
+      "rank_union_rank": "51015.0",
+      "jaccard_rank": "68.0",
+      "invaders_ahead": "66.0",
+      "size_is_zero_or_negative": "no",
+      "banc_index_type": "CB2568",
+      "cable_length_nm_banc_index": "1140.16"
+    }
+  ],
+  "kept_empty_coded": {
+    "count": 60,
+    "definition": "fits the morphology of the branch (no morphological defect; the miss is the ranking, not the trace)",
+    "bodyIds": [
+      "720575941409568815",
+      "720575941417769244",
+      "720575941433443681",
+      "720575941442027983",
+      "720575941446117034",
+      "720575941446873876",
+      "720575941449615965",
+      "720575941452151930",
+      "720575941452187514",
+      "720575941459448991",
+      "720575941461858704",
+      "720575941461953732",
+      "720575941463955725",
+      "720575941472737803",
+      "720575941473335616",
+      "720575941478137962",
+      "720575941478249758",
+      "720575941478478145",
+      "720575941479928450",
+      "720575941485181702",
+      "720575941486561933",
+      "720575941490973644",
+      "720575941498271360",
+      "720575941499907041",
+      "720575941508593442",
+      "720575941509394722",
+      "720575941514651345",
+      "720575941516214362",
+      "720575941525764685",
+      "720575941527691778",
+      "720575941528660902",
+      "720575941530041476",
+      "720575941537410197",
+      "720575941537549066",
+      "720575941546105093",
+      "720575941550059297",
+      "720575941551558143",
+      "720575941552600575",
+      "720575941552976007",
+      "720575941557143332",
+      "720575941558361508",
+      "720575941559576947",
+      "720575941574962441",
+      "720575941575678217",
+      "720575941584028511",
+      "720575941590813438",
+      "720575941590925964",
+      "720575941596905255",
+      "720575941599712553",
+      "720575941599724224",
+      "720575941612155053",
+      "720575941613396582",
+      "720575941614563347",
+      "720575941619258239",
+      "720575941634716603",
+      "720575941645122130",
+      "720575941646269128",
+      "720575941652920853",
+      "720575941659982360",
+      "720575941704086490"
+    ]
+  },
+  "provenance_of_the_removal": {
+    "who": [
+      "user"
+    ],
+    "when": [
+      "2026-10-03"
+    ],
+    "read off": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+    "witness": "each removed neuron is an `unmatched` pool target in that cell's own expansion/target_matches.csv, with the target_type the annotation names, and has no non-`unmatched` row anywhere in the same export"
+  },
+  "limits": [
+    "this is a VALIDATED population, not a new claim basis: 15/16 are untouched and BANC's published claims stay 198 (their digests are re-checked here: 80dabfb42397ffd0 on data/clock_native_and_mapper/BANC_native_and_mapper.csv)",
+    "the 17 removed were all `claimed`, so 198 - 17 = 181 claims live in THIS table; a caption that says 'BANC maps 198' must cite 15/16, not this file",
+    "adoption is a separate act: writing a user_data/ claim file, then 03 -> 15 -> 16, and deck pages 3 and 6 which draw the 213",
+    "the 60 empty-coded neurons are kept on the curator's stated reason, and they are still `unmatched` in the run -- the miss is the ranking window, not the trace",
+    "settled_type is derived by `16.settled_type()` from the two columns beside it, not decided here: the annotation where there is one, else the mapper's sole named type, else blank. It is NOT a claim column -- the 6 `not_mapped` SMP217 rows settle to the curator's hand-assigned `s-CPDN3A` exactly as `26`'s 26 `route_added` rows settle to `24`'s working allocation, and `mapper_status` still says what the mapping adopted",
+    "no DROCAT module ran here: 27 reads committed CSVs and the ingested run's export, so the dirty flag in provenance.json does not touch these numbers"
+  ]
+}

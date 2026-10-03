@@ -1,0 +1,372 @@
+#!/usr/bin/env python
+"""27: BANC's 213-neuron clock population with the curator's 17 revalidation failures removed.
+
+Question
+    `16` published BANC's own clock population as **213** rows, of which **198** are FAFB-clock
+    claims. The curator then revalidated the 77 `unmatched` pool targets of the `family` `curated`
+    cell one neuron at a time and coded 17 of them as failures: `f` fragments only (9), `s` wrong
+    soma location (4), `x` wrong typing (4). Write the population **without those 17** --
+    `BANC_validated_196.csv` -- in `16`'s shape plus the one derived column `26` also carries,
+    `settled_type`, beside the male-CNS table.
+
+Inputs
+    `data/clock_native_and_mapper/BANC_native_and_mapper.csv` (`16`, 213 rows, 9 columns) -- the
+        roster and every value in it.
+    `user_data/tmvev_banc_unmatched_annotations.csv` (`22`, 77 rows, one per `(branch, neuron)`) --
+        the curator's codes. A non-empty `unmatched_annotation` is a verdict ON the neuron; an empty
+        one is not an absence: its `annotation_definition` reads "fits the morphology of the branch
+        (no morphological defect; the miss is the ranking, not the trace)", so those 60 stay in.
+    `data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849/
+     expansion/target_matches.csv` -- the run the annotation table was read off, used here as an
+        independent witness that a coded neuron really is that run's `unmatched` pool target.
+
+Outputs
+    `data/clock_validated_expanded/BANC_validated_196.csv`  196 rows: `16`'s nine columns in `16`'s
+        order, plus the tenth, `settled_type` -- the ONE FAFB clock type each neuron resolves to
+    `records/<date>_<producer>-banc-validated-196/{run_manifest.json, record.md, provenance.json}`
+
+What this table is, and what it is not
+    The 17 removed were all `claimed`, so this table carries **181 claims where `16` carries 198**.
+    `16`/`15` are NOT rewritten by this run (their digests are re-verified unchanged at the end), and
+    AGENTS.md §9's published BANC basis stays 198 until a curator adoption says otherwise -- which
+    would also move deck pages 3 and 6, drawn on the 213. This is a **validated population**, one
+    basis among several, and every count on it must name that basis.
+
+    What the removal does NOT mean: the 60 empty-coded neurons are not "unverified". The run left
+    them `unmatched` because of the top-N window, not because of their morphology -- the same
+    positional-window shape §9 records -- and the curator kept them. Deleting them would have been
+    the easy, wrong reading of the same file.
+
+Usage: python analysis/27_banc_validated_196.py [--dry-run] [--stamp <name>]
+"""
+import argparse
+import hashlib
+import importlib.util
+import json
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import drocat_backend as be  # noqa: E402
+
+NATIVE_CSV = "data/clock_native_and_mapper/BANC_native_and_mapper.csv"
+ANN_CSV = "user_data/tmvev_banc_unmatched_annotations.csv"
+RUN_CELL = ("data/type_mapping/full-map TM VEV/"
+            "type-map-validation_FAFB_to_BANC_family_curated_20261003_000849")
+TARGET_MATCHES = f"{RUN_CELL}/expansion/target_matches.csv"
+OUT_DIR = be.PROJECT / "data" / "clock_validated_expanded"
+OUT_NAME = "BANC_validated_196.csv"
+FAIL_CODES = {"f", "s", "x"}
+#: code -> the curator's own words, asserted 1:1 so a code never means two things in one file
+CODE_DEFINITION = {"f": "fragments only", "s": "wrong soma location", "x": "wrong typing"}
+#: the empty code's definition is a judgement too, and the reason those 60 neurons survive
+KEPT_DEFINITION = ("fits the morphology of the branch (no morphological defect; the miss is the "
+                   "ranking, not the trace)")
+EXPECTED = {"native_rows": 213, "claims": 198, "annotation_rows": 77, "failures": 17,
+            "kept": 60, "validated_rows": 196, "validated_claims": 181}
+#: `16`'s nine, in its order -- the input contract: a rename upstream stops this export rather than
+#  republishing under a new shape. `23`/`26` hold the same contract for male-CNS.
+EXPECTED_COLUMNS = ["bodyId", "type", "instance", "Class", "Sub Class", "is_native",
+                    "mapper_status", "fafb_mapped_type", "custom_annotation"]
+#: the derived tenth column, added on the user's 2026-10-04 instruction (see `26`)
+SETTLED_COL = "settled_type"
+OUT_COLUMNS = EXPECTED_COLUMNS + [SETTLED_COL]
+
+
+def load_16():
+    """The module that owns the two columns being read and the rule that settles them -- imported by
+    path, not copied, so `26` and `27` cannot drift on what one type per neuron means."""
+    p = be.ANALYSIS / "16_native_and_mapper_tables.py"
+    spec = importlib.util.spec_from_file_location("tables16_for27", p)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["tables16_for27"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def read(rel: str) -> pd.DataFrame:
+    return pd.read_csv(be.PROJECT / rel, dtype=str, keep_default_na=False)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--dry-run", action="store_true", help="run the gates, write nothing")
+    ap.add_argument("--stamp", default=time.strftime("%Y%m%d_%H%M%S"))
+    args = ap.parse_args()
+
+    native, ann = read(NATIVE_CSV), read(ANN_CSV)
+    tm = pd.read_csv(be.PROJECT / TARGET_MATCHES, dtype=str, keep_default_na=False)
+    print(f"[27] {NATIVE_CSV}: {len(native)} rows | {ANN_CSV}: {len(ann)} rows | "
+          f"{TARGET_MATCHES}: {len(tm)} rows")
+
+    problems: list[str] = []
+
+    # --- the annotation file is read as a disposition of all 77, not just of the failures ----------
+    if list(native.columns) != EXPECTED_COLUMNS:
+        problems.append(f"16's live header is {list(native.columns)}, not the expected nine "
+                        f"{EXPECTED_COLUMNS} -- update this script deliberately, not by relaxing it")
+    codes = ann.unmatched_annotation.value_counts().to_dict()
+    if set(codes) - {""} - FAIL_CODES:
+        problems.append(f"unknown annotation code(s) {sorted(set(codes) - {''} - FAIL_CODES)} -- "
+                        "a code this script does not know must not be silently kept or dropped")
+    if {str(c): sorted(set(g)) for c, g in ann[ann.unmatched_annotation != ""].groupby(
+            "unmatched_annotation").annotation_definition.apply(list).items()} != \
+            {k: [v] for k, v in CODE_DEFINITION.items()}:
+        problems.append("a code carries more than one definition, or not the recorded one: "
+                        + json.dumps({str(c): sorted(set(g)) for c, g in
+                                      ann[ann.unmatched_annotation != ""].groupby(
+                                          "unmatched_annotation").annotation_definition.apply(list)
+                                      .items()}))
+    kept_defs = sorted(set(ann[ann.unmatched_annotation == ""].annotation_definition))
+    if kept_defs != [KEPT_DEFINITION]:
+        problems.append(f"the empty code's definition changed ({kept_defs[:2]}) -- the 60 neurons "
+                        "survive BECAUSE it says the miss is the ranking, not the trace")
+    if len(ann) != ann.target_bodyId.nunique():
+        problems.append("the annotation table repeats a target_bodyId, so one neuron would carry "
+                        "two verdicts -- the (branch, neuron) pair was meant to be the unit")
+
+    fail = sorted(ann[ann.unmatched_annotation.isin(FAIL_CODES)].target_bodyId)
+    kept = sorted(ann[ann.unmatched_annotation == ""].target_bodyId)
+    if len(fail) != EXPECTED["failures"] or len(kept) != EXPECTED["kept"]:
+        problems.append(f"coded {len(fail)} failures / {len(kept)} kept, expected "
+                        f"{EXPECTED['failures']} / {EXPECTED['kept']} -- the curator's file has "
+                        "been edited since this script was pinned to it")
+    if set(fail) & set(kept):
+        problems.append("a bodyId is both coded and kept -- an ambiguous verdict")
+
+    # --- the run itself witnesses the pool category: not prose, but the export the table read ------
+    un = tm[tm.pool_category == "unmatched"]
+    unmap = dict(zip(un.target_bodyId, un.target_type))
+    missing_run = sorted(b for b in fail + kept if b not in unmap)
+    if missing_run:
+        problems.append(f"{len(missing_run)} coded neurons are not `unmatched` rows in the run's "
+                        f"own target_matches.csv: {missing_run[:5]}")
+    mismatch = sorted((b, r.branch_target_type, unmap[b]) for r in ann.itertuples()
+                      for b in [r.target_bodyId] if b in unmap and unmap[b] != r.branch_target_type)
+    if mismatch:
+        problems.append(f"the annotation's branch_target_type disagrees with the run's target_type "
+                        f"on {len(mismatch)} rows: {mismatch[:3]}")
+    other = tm[(tm.target_bodyId.isin(fail)) & (tm.pool_category != "unmatched")]
+    if len(other):
+        problems.append(f"a removed neuron also has a non-`unmatched` row in the run "
+                        f"({other.target_bodyId.nunique()} neurons) -- it would be deleted while the "
+                        "same cell still verifies it elsewhere")
+
+    # --- the 17 are rows of 16's table, and the rows that leave are exactly them -------------------
+    if len(native) != EXPECTED["native_rows"]:
+        problems.append(f"16's BANC table has {len(native)} rows, not the published "
+                        f"{EXPECTED['native_rows']}")
+    orphans = sorted(set(fail) - set(native.bodyId))
+    if orphans:
+        problems.append(f"{len(orphans)} coded neurons are not in 16's 213-row table: {orphans[:5]} "
+                        "-- the annotation was read off a mapping the published roster no longer has")
+    removed = native[native.bodyId.isin(fail)]
+    if len(removed) != len(fail):
+        problems.append(f"{len(fail)} coded neurons matched {len(removed)} rows -- a bodyId repeats")
+    by_status = removed.mapper_status.value_counts().to_dict()
+    print(f"[27] the 17 leave as {json.dumps(by_status)} "
+          f"| codes {json.dumps({k: v for k, v in sorted(codes.items())})}")
+    if int((native.mapper_status == "claimed").sum()) != EXPECTED["claims"]:
+        problems.append(f"16's BANC claim count is {int((native.mapper_status=='claimed').sum())}, "
+                        f"not the published {EXPECTED['claims']}")
+
+    out = native[~native.bodyId.isin(fail)].reset_index(drop=True)
+    if len(out) != EXPECTED["validated_rows"]:
+        problems.append(f"{len(out)} rows after removing {len(fail)}, expected "
+                        f"{EXPECTED['validated_rows']}")
+    if set(out.bodyId) & set(fail):
+        problems.append("a coded failure survived into the output")
+    if out.bodyId.duplicated().any():
+        problems.append("the output repeats a bodyId")
+    if int((out.mapper_status == "claimed").sum()) != EXPECTED["validated_claims"]:
+        problems.append(f"the validated table carries {int((out.mapper_status=='claimed').sum())} "
+                        f"claims, expected {EXPECTED['validated_claims']} (198 - 17)")
+    # the surviving rows must be 16's own values, positionally, in 16's order -- its nine columns, so
+    # the derived tenth below cannot make this check compare a table against itself
+    keep_src = native[~native.bodyId.isin(fail)].reset_index(drop=True)
+    if not out[EXPECTED_COLUMNS].equals(keep_src[EXPECTED_COLUMNS]):
+        problems.append("a surviving row is not 16's value, so this script edited the roster "
+                        "instead of filtering it")
+    if list(out.bodyId) != [b for b in native.bodyId if b not in set(fail)]:
+        problems.append("the row order changed -- 16's order is the published one")
+    if problems:
+        raise SystemExit("[27] " + "; ".join(problems))
+
+    # --- the tenth column: derived by 16's own rule, never re-decided here -------------------------
+    mod16 = load_16()
+    clock_types = mod16.fafb_clock_types()
+    settled, basis = {}, {}
+    for r in out.itertuples():
+        try:
+            settled[r.bodyId], basis[r.bodyId] = mod16.settled_type(r.custom_annotation,
+                                                                    r.fafb_mapped_type)
+        except ValueError as e:
+            raise SystemExit(f"[27] {r.bodyId} ({r.type}): {e} -- the rule in 16.settled_type() "
+                             "cannot be published for this row")
+    out[SETTLED_COL] = [settled[b] for b in out.bodyId]
+    if list(out.columns) != OUT_COLUMNS:
+        raise SystemExit(f"[27] wrote columns {list(out.columns)}, wanted {OUT_COLUMNS}")
+    bad_letters = sorted({(b, v) for b, v in settled.items() if v and v not in clock_types})
+    if bad_letters:
+        raise SystemExit(f"[27] {len(bad_letters)} settled types sit outside AGENTS.md §0's "
+                         f"{len(clock_types)} clock types: {bad_letters[:5]}")
+    ignored = sorted((r.bodyId, r.custom_annotation, getattr(r, SETTLED_COL)) for r in out.itertuples()
+                     if r.custom_annotation and getattr(r, SETTLED_COL) != r.custom_annotation)
+    if ignored:
+        raise SystemExit(f"[27] {len(ignored)} rows carry an annotation the settled column ignores: "
+                         f"{ignored[:3]} -- it must read custom_annotation, never a cell's first token")
+    guessed = sorted(r.bodyId for r in out.itertuples()
+                     if not r.custom_annotation and len(mod16.split(r.fafb_mapped_type)) > 1
+                     and getattr(r, SETTLED_COL))
+    if guessed:
+        raise SystemExit(f"[27] {len(guessed)} rows name two FAFB types with no curated pick yet still "
+                         f"print a settled type ({guessed[:5]})")
+    blank_claimed = sorted(out.loc[(out.mapper_status == "claimed") & out[SETTLED_COL].eq(""),
+                                   "bodyId"])
+    if blank_claimed:
+        raise SystemExit(f"[27] {len(blank_claimed)} claimed rows settle to nothing "
+                         f"({blank_claimed[:5]}) -- a claimed neuron is named by exactly one type or "
+                         "carries a curated pick, so a blank here means those two columns disagree")
+    branch_census, basis_by_status = {}, {}
+    for b, v in basis.items():
+        branch_census[v] = branch_census.get(v, 0) + 1
+    for r in out.itertuples():
+        inner = basis_by_status.setdefault(r.mapper_status, {})
+        inner[basis[r.bodyId]] = inner.get(basis[r.bodyId], 0) + 1
+    basis_by_status = {k: dict(sorted(v.items())) for k, v in sorted(basis_by_status.items())}
+    blank = [b for b, v in settled.items() if not v]
+    if sum(branch_census.values()) != len(out):
+        raise SystemExit(f"[27] settled basis census {branch_census} does not close to {len(out)} rows")
+    if len(blank) != branch_census.get("ambiguous", 0) + branch_census.get("none", 0):
+        raise SystemExit(f"[27] {len(blank)} rows settle to nothing but the basis census reports "
+                         f"{branch_census}")
+    off_first_token = sorted(r.bodyId for r in out.itertuples()
+                             if r.custom_annotation and mod16.split(r.fafb_mapped_type)
+                             and mod16.split(r.fafb_mapped_type)[0] != getattr(r, SETTLED_COL))
+    print(f"[27] settled_type: {len(out) - len(blank)} of {len(out)} rows carry one letter, "
+          f"{len(blank)} blank | basis {json.dumps(dict(sorted(branch_census.items())))}"
+          f" by status {json.dumps(basis_by_status)}"
+          f" | {len(off_first_token)} settle away from their cell's first token "
+          f"({', '.join(off_first_token) or 'none -- BANC has no multi-valued cell'})")
+
+    census = {"rows": len(out), "columns": list(out.columns),
+              "mapper_status": {str(k): int(v) for k, v in
+                                out.mapper_status.value_counts().items()},
+              "native_rows_in": len(native), "claims_in": int(
+                  (native.mapper_status == "claimed").sum()),
+              "claims_out": int((out.mapper_status == "claimed").sum()),
+              "removed": len(fail), "removed_by_code": {
+                  str(c): int(v) for c, v in
+                  ann[ann.unmatched_annotation != ""].unmatched_annotation.value_counts().items()},
+              "removed_by_fafb_type": {str(k): int(v) for k, v in
+                                       removed.fafb_mapped_type.value_counts().items()},
+              "kept_empty_coded": len(set(kept) & set(out.bodyId)),
+              "custom_annotation_filled": int((out.custom_annotation != "").sum()),
+              "settled_type_filled": len(out) - len(blank), "settled_type_blank": len(blank),
+              "settled_basis_census": dict(sorted(branch_census.items())),
+              "settled_basis_by_mapper_status": basis_by_status,
+              "settled_type_differs_from_cell_first_token": off_first_token,
+              "types": int(out.type.nunique())}
+    print("[27] gates passed. " + json.dumps(census["mapper_status"]) +
+          f" | claims {census['claims_in']} -> {census['claims_out']}"
+          f" | by code {json.dumps(census['removed_by_code'])}"
+          f" | {census['kept_empty_coded']} empty-coded neurons kept"
+          f" | {census['types']} BANC types")
+    print(f"[27] removed from the FAFB side: {json.dumps(census['removed_by_fafb_type'])}")
+
+    if args.dry_run:
+        print("[27] --dry-run: nothing written")
+        return 0
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    dest = OUT_DIR / OUT_NAME
+    superseded = be.archive_superseded(dest)
+    if superseded:
+        print(f"[27] previous {dest.name} -> {superseded.relative_to(be.PROJECT)}")
+    out.to_csv(dest, index=False)
+    native_sha_after = sha256(be.PROJECT / NATIVE_CSV)
+
+    record = be.new_record(f"{be.PRODUCER}-banc-validated-196")
+    man = {
+        "stamp": args.stamp,
+        "written_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "output": {"path": str(dest.relative_to(be.PROJECT)), "rows": len(out),
+                   "columns": list(out.columns), "bytes": dest.stat().st_size,
+                   "sha256": sha256(dest),
+                   "superseded_to": (str(superseded.relative_to(be.PROJECT)) if superseded else None)},
+        "inputs": {NATIVE_CSV: {"sha256": sha256(be.PROJECT / NATIVE_CSV), "rows": len(native)},
+                   ANN_CSV: {"sha256": sha256(be.PROJECT / ANN_CSV), "rows": len(ann)},
+                   TARGET_MATCHES: {"sha256": sha256(be.PROJECT / TARGET_MATCHES),
+                                    "rows": len(tm)}},
+        "run_cell": {"path": RUN_CELL,
+                     "validation_mode": json.loads((be.PROJECT / RUN_CELL / "parameters.json")
+                                                   .read_text(encoding="utf-8"))
+                     .get("validation_mode"),
+                     "input_fingerprint": json.loads((be.PROJECT / RUN_CELL / "parameters.json")
+                                                     .read_text(encoding="utf-8"))
+                     .get("input_fingerprint")},
+        "census": census,
+        "removed_rows": [
+            {"bodyId": row["target_bodyId"], "type": row["type"], "instance": row["instance"],
+             "Class": row["Class"], "Sub Class": row["Sub Class"],
+             "mapper_status": row["mapper_status"], "fafb_mapped_type": row["fafb_mapped_type"],
+             "code": row["unmatched_annotation"], "definition": row["annotation_definition"],
+             "branch_source_type": row["branch_source_type"],
+             "rank_union_rank": row["rank_union_rank"], "jaccard_rank": row["jaccard_rank"],
+             "invaders_ahead": row["invaders_ahead"],
+             "size_is_zero_or_negative": row["size_is_zero_or_negative"],
+             "banc_index_type": row["banc_index_type"],
+             "cable_length_nm_banc_index": row["cable_length_nm_banc_index"]}
+            for row in ann[ann.unmatched_annotation.isin(FAIL_CODES)]
+            .merge(native, left_on="target_bodyId", right_on="bodyId",
+                   suffixes=("", "_native")).to_dict("records")],
+        "kept_empty_coded": {"count": len(set(kept) & set(out.bodyId)),
+                             "definition": KEPT_DEFINITION,
+                             "bodyIds": [b for b in kept if b in set(out.bodyId)]},
+        "provenance_of_the_removal": {
+            "who": sorted(set(ann.annotated_by)), "when": sorted(set(ann.annotated_on)),
+            "read off": RUN_CELL,
+            "witness": "each removed neuron is an `unmatched` pool target in that cell's own "
+                       "expansion/target_matches.csv, with the target_type the annotation names, "
+                       "and has no non-`unmatched` row anywhere in the same export",
+        },
+        "limits": [
+            "this is a VALIDATED population, not a new claim basis: 15/16 are untouched and BANC's "
+            f"published claims stay {EXPECTED['claims']} (their digests are re-checked here: "
+            f"{native_sha_after[:16]} on {NATIVE_CSV})",
+            "the 17 removed were all `claimed`, so 198 - 17 = 181 claims live in THIS table; a "
+            "caption that says 'BANC maps 198' must cite 15/16, not this file",
+            "adoption is a separate act: writing a user_data/ claim file, then 03 -> 15 -> 16, and "
+            "deck pages 3 and 6 which draw the 213",
+            "the 60 empty-coded neurons are kept on the curator's stated reason, and they are still "
+            "`unmatched` in the run -- the miss is the ranking window, not the trace",
+            f"{SETTLED_COL} is derived by `16.settled_type()` from the two columns beside it, not "
+            "decided here: the annotation where there is one, else the mapper's sole named type, else "
+            "blank. It is NOT a claim column -- the 6 `not_mapped` SMP217 rows settle to the curator's "
+            "hand-assigned `s-CPDN3A` exactly as `26`'s 26 `route_added` rows settle to `24`'s working "
+            "allocation, and `mapper_status` still says what the mapping adopted",
+            "no DROCAT module ran here: 27 reads committed CSVs and the ingested run's export, so "
+            "the dirty flag in provenance.json does not touch these numbers",
+        ],
+    }
+    (record / "run_manifest.json").write_text(json.dumps(man, indent=2) + "\n", encoding="utf-8")
+    be.write_provenance(record)
+    print(f"[27] {len(out)} rows -> {dest.relative_to(be.PROJECT)} "
+          f"({dest.stat().st_size/1e3:.1f} kB, sha256 {sha256(dest)[:12]}…)")
+    print(f"[27] {NATIVE_CSV} untouched: {native_sha_after[:12]}… "
+          f"{'==' if native_sha_after == sha256(be.PROJECT / NATIVE_CSV) else 'MOVED?!'}")
+    print(f"[27] record -> {record.name}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

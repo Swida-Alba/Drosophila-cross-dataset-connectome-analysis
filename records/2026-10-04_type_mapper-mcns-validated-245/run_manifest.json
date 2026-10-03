@@ -1,0 +1,358 @@
+{
+  "stamp": "settled_type1",
+  "written_at": "2026-10-03T16:40:43+00:00",
+  "output": {
+    "path": "data/clock_validated_expanded/MCNS_validated_245.csv",
+    "rows": 245,
+    "columns": [
+      "bodyId",
+      "type",
+      "instance",
+      "fafb_clock_type",
+      "is_native",
+      "mapper_status",
+      "fafb_mapped_type",
+      "custom_annotation",
+      "settled_type"
+    ],
+    "bytes": 13894,
+    "sha256": "898f676f506594be2ee15133594d77920e88a0dc201e3dab442e2998b89632af",
+    "superseded_to": "archive/2026-10-04_superseded/004043/data/clock_validated_expanded/MCNS_validated_245.csv"
+  },
+  "inputs": {
+    "data/clock_native_and_mapper/MCNS_native_and_mapper.csv": {
+      "sha256": "fc11f0450eb45bd5da2f81657cdd01c224c40d9a33d30c2e6cca8c586f026bcb"
+    },
+    "data/type_mapping/FAFB-to-MCNS/MCNS_clock_route_population_245.csv": {
+      "sha256": "a3b61cc6f9686b225150babe467f30daf3f84924f7d20cddcad51d3423f8bbd5"
+    },
+    "data/processed/CB4091_SMP217_map_back_FAFB/CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv": {
+      "sha256": "18feda82eb2d44df5b0a824febd3efeef4a6bdffe486fdb5d99c31d9a672dcde"
+    },
+    "data/processed/CB4091_SMP217_map_back_FAFB/pack_manifest.json": {
+      "sha256": "4812071d50e61bc0682c47d0e941c31bd247f05b7d7ed31863a512e37b8db67c"
+    },
+    "data/clock_mapped/fafb_clock_to_mcns_v1_0.csv": {
+      "sha256": "4e5b85fa0818828c86e9eedbb1e1ed22ca510c9066feea3e69bd825bf2501923"
+    }
+  },
+  "row_order": "23's route-population order: 16's 219 rows in 16's own order, then the 26 route_added rows (checked positionally, not assumed)",
+  "census": {
+    "letter_by_type": {
+      "CB4091": {
+        "s-CPDN3C": 14,
+        "s-CPDN3D": 6
+      },
+      "SMP217": {
+        "s-CPDN3A": 6
+      }
+    },
+    "mapper_status": {
+      "claimed": 204,
+      "pooled": 15,
+      "route_added": 26
+    },
+    "rows": 245,
+    "columns": [
+      "bodyId",
+      "type",
+      "instance",
+      "fafb_clock_type",
+      "is_native",
+      "mapper_status",
+      "fafb_mapped_type",
+      "custom_annotation",
+      "settled_type"
+    ],
+    "custom_annotation_filled": 34,
+    "from_16_user_data": 8,
+    "from_24_allocation": 26,
+    "fafb_mapped_type_nonempty": 219,
+    "route_added_with_mapped_type": 0,
+    "settled_type_filled": 245,
+    "settled_type_blank": 0,
+    "settled_basis_census": {
+      "curated": 34,
+      "mapper_unique": 211
+    },
+    "settled_basis_by_mapper_status": {
+      "claimed": {
+        "curated": 7,
+        "mapper_unique": 197
+      },
+      "pooled": {
+        "curated": 1,
+        "mapper_unique": 14
+      },
+      "route_added": {
+        "curated": 26
+      }
+    },
+    "settled_type_differs_from_cell_first_token": [
+      11901,
+      14633,
+      42274,
+      94735,
+      124307
+    ]
+  },
+  "graded_rows": {
+    "18681": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3C",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "hold",
+      "internal_frame_letter": "s-CPDN3D",
+      "frames_agree": "DISAGREE",
+      "adopt_reason": "window rule says s-CPDN3C but no window hit has rank_union > 0 (-0.35), and the internal frame says s-CPDN3D (supported 2/5, DISAGREE)"
+    },
+    "36307": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3C",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "hold",
+      "internal_frame_letter": "s-CPDN3D",
+      "frames_agree": "DISAGREE",
+      "adopt_reason": "window rule says s-CPDN3C but no window hit has rank_union > 0 (-0.0432), and the internal frame says s-CPDN3D (supported 2/5, DISAGREE)"
+    },
+    "41310": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3C",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "hold",
+      "internal_frame_letter": "s-CPDN3D",
+      "frames_agree": "DISAGREE",
+      "adopt_reason": "window rule says s-CPDN3C but no window hit has rank_union > 0 (-0.1698), and the internal frame says s-CPDN3D (weak 1/5, DISAGREE)"
+    },
+    "47043": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3C",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "hold",
+      "internal_frame_letter": "s-CPDN3B",
+      "frames_agree": "DISAGREE",
+      "adopt_reason": "window rule says s-CPDN3C but no window hit has rank_union > 0 (-0.1732), and the internal frame says s-CPDN3B (supported 2/5, DISAGREE)"
+    },
+    "55950": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3C",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "hold",
+      "internal_frame_letter": "s-CPDN3D",
+      "frames_agree": "DISAGREE",
+      "adopt_reason": "window rule says s-CPDN3C but no window hit has rank_union > 0 (-0.1049), and the internal frame says s-CPDN3D (majority 3/5, DISAGREE)"
+    },
+    "56763": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3C",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "hold",
+      "internal_frame_letter": "s-CPDN3D",
+      "frames_agree": "DISAGREE",
+      "adopt_reason": "window rule says s-CPDN3C but no window hit has rank_union > 0 (-0.3185), and the internal frame says s-CPDN3D (weak 1/5, DISAGREE)"
+    },
+    "58554": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3D",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "ready",
+      "internal_frame_letter": "s-CPDN3D",
+      "frames_agree": "agree",
+      "adopt_reason": "both frames name the same letter and the calibrated internal frame is majority 4/5"
+    },
+    "67273": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3D",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "ready",
+      "internal_frame_letter": "s-CPDN3D",
+      "frames_agree": "agree",
+      "adopt_reason": "both frames name the same letter and the calibrated internal frame is majority 3/5"
+    },
+    "68760": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3C",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "hold",
+      "internal_frame_letter": "s-CPDN3B",
+      "frames_agree": "DISAGREE",
+      "adopt_reason": "window rule says s-CPDN3C but no window hit has rank_union > 0 (-0.1698), and the internal frame says s-CPDN3B (supported 2/4, DISAGREE)"
+    },
+    "69368": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3C",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "hold",
+      "internal_frame_letter": "s-CPDN3B",
+      "frames_agree": "DISAGREE",
+      "adopt_reason": "window rule says s-CPDN3C but no window hit has rank_union > 0 (-0.2921), and the internal frame says s-CPDN3B (majority 3/5, DISAGREE)"
+    },
+    "71417": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3C",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "hold",
+      "internal_frame_letter": "s-CPDN3B",
+      "frames_agree": "DISAGREE",
+      "adopt_reason": "window rule says s-CPDN3C but no window hit has rank_union > 0 (-0.1795), and the internal frame says s-CPDN3B (supported 2/5, DISAGREE)"
+    },
+    "78467": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3D",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "ready",
+      "internal_frame_letter": "s-CPDN3D",
+      "frames_agree": "agree",
+      "adopt_reason": "both frames name the same letter and the calibrated internal frame is majority 4/5"
+    },
+    "79028": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3C",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "hold",
+      "internal_frame_letter": "s-CPDN3B",
+      "frames_agree": "DISAGREE",
+      "adopt_reason": "window rule says s-CPDN3C but no window hit has rank_union > 0 (-0.2444), and the internal frame says s-CPDN3B (majority 3/5, DISAGREE)"
+    },
+    "80517": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3D",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "ready",
+      "internal_frame_letter": "s-CPDN3D",
+      "frames_agree": "agree",
+      "adopt_reason": "both frames name the same letter and the calibrated internal frame is majority 3/5"
+    },
+    "80536": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3D",
+      "window_strength": "strong (rank_union > 0)",
+      "adopt": "ready",
+      "internal_frame_letter": "s-CPDN3D",
+      "frames_agree": "agree",
+      "adopt_reason": "window rule is strong (a top-3 hit has rank_union > 0)"
+    },
+    "81097": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3C",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "hold",
+      "internal_frame_letter": "s-CPDN3D",
+      "frames_agree": "DISAGREE",
+      "adopt_reason": "window rule says s-CPDN3C but no window hit has rank_union > 0 (-0.4223), and the internal frame says s-CPDN3D (supported 2/5, DISAGREE)"
+    },
+    "82806": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3C",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "hold",
+      "internal_frame_letter": "s-CPDN3D",
+      "frames_agree": "DISAGREE",
+      "adopt_reason": "window rule says s-CPDN3C but no window hit has rank_union > 0 (-0.4167), and the internal frame says s-CPDN3D (supported 2/5, DISAGREE)"
+    },
+    "99620": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3C",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "hold",
+      "internal_frame_letter": "s-CPDN3D",
+      "frames_agree": "DISAGREE",
+      "adopt_reason": "window rule says s-CPDN3C but no window hit has rank_union > 0 (-0.4236), and the internal frame says s-CPDN3D (majority 3/5, DISAGREE)"
+    },
+    "551584": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3C",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "hold",
+      "internal_frame_letter": "s-CPDN3D",
+      "frames_agree": "DISAGREE",
+      "adopt_reason": "window rule says s-CPDN3C but no window hit has rank_union > 0 (-0.1259), and the internal frame says s-CPDN3D (supported 2/5, DISAGREE)"
+    },
+    "580843": {
+      "type": "CB4091",
+      "custom_annotation": "s-CPDN3D",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "ready",
+      "internal_frame_letter": "s-CPDN3D",
+      "frames_agree": "agree",
+      "adopt_reason": "both frames name the same letter and the calibrated internal frame is majority 3/5"
+    },
+    "32796": {
+      "type": "SMP217",
+      "custom_annotation": "s-CPDN3A",
+      "window_strength": "strong (rank_union > 0)",
+      "adopt": "ready",
+      "internal_frame_letter": "s-CPDN3A",
+      "frames_agree": "agree",
+      "adopt_reason": "window rule is strong (a top-3 hit has rank_union > 0); SMP217 also matches the curator's separate BANC-side SMP217 -> s-CPDN3A decision"
+    },
+    "39416": {
+      "type": "SMP217",
+      "custom_annotation": "s-CPDN3A",
+      "window_strength": "strong (rank_union > 0)",
+      "adopt": "ready",
+      "internal_frame_letter": "s-CPDN3A",
+      "frames_agree": "agree",
+      "adopt_reason": "window rule is strong (a top-3 hit has rank_union > 0); SMP217 also matches the curator's separate BANC-side SMP217 -> s-CPDN3A decision"
+    },
+    "55787": {
+      "type": "SMP217",
+      "custom_annotation": "s-CPDN3A",
+      "window_strength": "strong (rank_union > 0)",
+      "adopt": "ready",
+      "internal_frame_letter": "s-CPDN3A",
+      "frames_agree": "agree",
+      "adopt_reason": "window rule is strong (a top-3 hit has rank_union > 0); SMP217 also matches the curator's separate BANC-side SMP217 -> s-CPDN3A decision"
+    },
+    "79077": {
+      "type": "SMP217",
+      "custom_annotation": "s-CPDN3A",
+      "window_strength": "strong (rank_union > 0)",
+      "adopt": "ready",
+      "internal_frame_letter": "s-CPDN3A",
+      "frames_agree": "agree",
+      "adopt_reason": "window rule is strong (a top-3 hit has rank_union > 0); SMP217 also matches the curator's separate BANC-side SMP217 -> s-CPDN3A decision"
+    },
+    "99524": {
+      "type": "SMP217",
+      "custom_annotation": "s-CPDN3A",
+      "window_strength": "weak (all window rank_union <= 0)",
+      "adopt": "ready",
+      "internal_frame_letter": "s-CPDN3A",
+      "frames_agree": "agree",
+      "adopt_reason": "both frames name the same letter and the calibrated internal frame is majority 4/5; SMP217 also matches the curator's separate BANC-side SMP217 -> s-CPDN3A decision"
+    },
+    "103556": {
+      "type": "SMP217",
+      "custom_annotation": "s-CPDN3A",
+      "window_strength": "strong (rank_union > 0)",
+      "adopt": "ready",
+      "internal_frame_letter": "s-CPDN3A",
+      "frames_agree": "agree",
+      "adopt_reason": "window rule is strong (a top-3 hit has rank_union > 0); SMP217 also matches the curator's separate BANC-side SMP217 -> s-CPDN3A decision"
+    }
+  },
+  "provenance_of_the_column": {
+    "16 rows": "unchanged, including the custom_annotation values `16` took from `user_data/mcns_{double_claimed_assignments,mapped_type_annotations}.csv`",
+    "26 route_added rows": "`data/processed/CB4091_SMP217_map_back_FAFB/CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv` column `fafb_type_by_window_rule` -- the union window (top-3 rank_union + top-3 jaccard) of the MCNS->FAFB `family` curated cell, `24`'s reading of the run's own `expansion/target_matches.csv`",
+    "traced_to_run_bytes": {
+      "runs/AtoE/allocation.csv": {
+        "sha256": "7d72d218ee64ce9f03318311e516f067196e9ccd128dff538bf2771b7125cf14",
+        "column": "fafb_window_call"
+      },
+      "runs/AtoD/allocation.csv": {
+        "sha256": "a95f3a7ccfa57360af9b4f5e7557efcd9c2b8c02a22829a9d61b5ecf29995670",
+        "column": "fafb_window_call"
+      }
+    },
+    "both_readings_give_the_same_letters": true,
+    "settled_type": "derived from the two columns above by `16.settled_type()` -- the annotation when there is one, else the mapper's sole named type, else blank. Not a third opinion: it re-decides nothing, and on the 26 route_added rows it carries `24`'s working allocation, which fafb_mapped_type still refuses to show"
+  },
+  "limits": [
+    "custom_annotation on a route_added row is NOT a mapper claim: fafb_mapped_type stays blank there and male-CNS claims stay 204 (AGENTS.md \u00a79)",
+    "settled_type is not a claim either: on the 26 route_added rows it repeats that same working allocation, and it is blank exactly where two FAFB types are named with no pick -- today that is 0 of 245 rows",
+    "14 of the 26 are graded hold by 25, 12 ready -- see graded_rows or pack_manifest.json before quoting a letter",
+    "the two frames disagree (window rule C 14 / D 6 vs male-CNS-internal D 15 / B 5, agreeing on 12 of 26); this table publishes the window rule and nothing else",
+    "24 ran on a dirty DROCAT tree, so per AGENTS.md \u00a75 this is a working table"
+  ]
+}
