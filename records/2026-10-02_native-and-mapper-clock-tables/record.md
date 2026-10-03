@@ -55,7 +55,7 @@ The tiers are not asserted, they are checked against three numbers the repo alre
 1. **`03`'s claim sets**, neuron for neuron: the `claimed` rows equal the manifest's
    `FAFB-to-{BANC,MCNS}` ids (198 / 204). `15` already refuses to write otherwise, and `16` reads
    only `15`'s `claimed_body_ids`, so adoption is never re-derived here.
-2. **`10`'s published nine** (`data/raw/type_mapping/banc_only_clock_neurons.csv`): BANC's
+2. **`10`'s published nine** (`data/type_mapping/banc_only_clock_neurons.csv`): BANC's
    `pooled` + `evidence_reached` = 9 must be that exact bodyId set. It is, and the split reproduces
    the causes `10` recorded — **7 on unadopted flows** (LMTe01 4, LTe71 1, CB3767 2) and **2 inside
    an adopted flow whose pool excludes their bodyId** (`CB3508`, `l-LNv`).

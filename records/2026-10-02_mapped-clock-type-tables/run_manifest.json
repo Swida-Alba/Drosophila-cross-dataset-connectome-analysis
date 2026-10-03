@@ -18,7 +18,7 @@
       "claimed_on_non_mapped_rows": 139,
       "file": "fafb_clock_to_banc_v888.csv",
       "target_dataset": "banc_v888",
-      "export": "data/raw/type_mapping/FAFB-to-BANC/type_mapper_results/mapping_flywire_FAFB_v783_banc_v888_curated_20261002_234058.csv"
+      "export": "data/type_mapping/FAFB-to-BANC/type_mapper_results/mapping_flywire_FAFB_v783_banc_v888_curated_20261002_234058.csv"
     },
     "FAFB-to-MCNS": {
       "pairs": 43,
@@ -33,11 +33,11 @@
       "claimed_on_non_mapped_rows": 152,
       "file": "fafb_clock_to_mcns_v1_0.csv",
       "target_dataset": "male-cns:v1.0",
-      "export": "data/raw/type_mapping/FAFB-to-MCNS/type_mapper_results/mapping_flywire_FAFB_v783_male-cns_v1.0_curated_20261002_234058.csv"
+      "export": "data/type_mapping/FAFB-to-MCNS/type_mapper_results/mapping_flywire_FAFB_v783_male-cns_v1.0_curated_20261002_234058.csv"
     }
   },
   "files": {
-    "FAFB-to-BANC": "data/mapped_clock/fafb_clock_to_banc_v888.csv",
-    "FAFB-to-MCNS": "data/mapped_clock/fafb_clock_to_mcns_v1_0.csv"
+    "FAFB-to-BANC": "data/clock_mapped/fafb_clock_to_banc_v888.csv",
+    "FAFB-to-MCNS": "data/clock_mapped/fafb_clock_to_mcns_v1_0.csv"
   }
 }

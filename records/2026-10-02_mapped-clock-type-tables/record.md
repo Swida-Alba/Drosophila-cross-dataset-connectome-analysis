@@ -12,7 +12,7 @@ that the mapping *maps* something?
 ## Inputs, and why none of them is a fresh mapper call
 
 - pair metadata: `01`'s committed exports at
-  `data/raw/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*_20260928_005147.csv`
+  `data/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*_20260928_005147.csv`
   (44 and 43 rows) — immutable per §3;
 - the claim decision: `data/processed/type_mapper-clock_profile_groups.json`, `03`'s manifest,
   which is what applied DROCAT's `flow_is_claimed` (plus `03`'s curated male-CNS override).
@@ -25,8 +25,8 @@ queue. The decision is inherited from the run that made it.
 
 | file | rows | claim set | pool union |
 | --- | --- | --- | --- |
-| `data/mapped_clock/fafb_clock_to_banc_v888.csv` | 44 pairs | **198** | 207 |
-| `data/mapped_clock/fafb_clock_to_mcns_v1_0.csv` | 43 pairs | **204** | 219 |
+| `data/clock_mapped/fafb_clock_to_banc_v888.csv` | 44 pairs | **198** | 207 |
+| `data/clock_mapped/fafb_clock_to_mcns_v1_0.csv` | 43 pairs | **204** | 219 |
 
 Columns: `source_type, target_type, matched_column, relationship, pair_derivation,
 mapping_origin, selected_bridge, source_neurons, target_neurons, claimed_neurons,

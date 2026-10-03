@@ -54,10 +54,19 @@ _clock_production/
 ├── AGENTS.md        # these rules
 ├── README.md        # front door: git model, how to reach the backend
 ├── drocat_backend.py# the only module that resolves DROCAT (+ provenance)
+├── ARTIFACT_INDEX.md# cite a produced file → script → DROCAT call → record → basis
 ├── analysis/        # analysis scripts (Python, driving DROCAT)
 ├── data/
 │   ├── raw/         # immutable exports from DROCAT — never edit by hand
-│   │   └── type_mapping/<direction>/{type_mapper_results, TM VEV}/
+│   ├── type_mapping/<direction>/{type_mapper_results, TM VEV}/
+│   │                # the mapping workspace (moved out of raw/ on 2026-10-03 — see below)
+│   ├── clock_native/            # `14`: each volume's own clock annotation as CSV
+│   ├── clock_mapped/            # `15`: the mapper's pair tables (renamed from mapped_clock/)
+│   ├── clock_native_and_mapper/ # `16`: one row per neuron, native + mapper status
+│   ├── clock_validated_expanded/# `26` male-CNS's 245 route population (9 cols) and `27` BANC's 196
+│   │                # validated population (10 cols) — `16`'s columns plus the derived `settled_type`
+│   │                # (`26`: 204 claims + 15 pooled + 26 allocation rows; `27`: `16`'s 213 minus the
+│   │                # curator's 17 revalidation failures, so 181 claims)
 │   └── processed/   # derived files — regenerable by scripts in analysis/
 ├── figures/         # the current deliverables (deck + per-slide previews)
 ├── user_data/       # manually prepared data (curated by hand, not from DROCAT)
@@ -70,7 +79,12 @@ previous deck and its previews to `archive/<date>_superseded/` rather than
 overwriting them. `records/` holds a folder per run **whose product is current** —
 process runs and replaced renders go to `archive/` with their record (see §3, §5).
 
-`data/raw/type_mapping/` separates its producers on purpose:
+`data/type_mapping/` separates its producers on purpose:
+**It sits at `data/`, not under `data/raw/`, since 2026-10-03** — a direction tree is a workspace a
+script *walks* (`06` re-reads a live cell to refuse a downgrade, `11` re-reads it to relocate scenes,
+`23` reads a cell's `parameters.json` as an input), not a one-way export drop. The path is resolved
+once, in `drocat_backend.TYPE_MAPPING`; the `.gitignore` rule moved with it, and dated records were
+rewritten so old citations still resolve (`records/README.md` carries the redirect).
 `type_mapper_results/` is the cross-dataset type mapper (`analysis/01`, type-level
 pairs with bodyId pools), `TM VEV/` is reserved for
 `scripts/RunMappingValidation.py` (bodyId-level validation of that mapping), and
@@ -79,14 +93,29 @@ pairs with bodyId pools), `TM VEV/` is reserved for
 which producer writes it and which filename shape belongs to which — the three must never
 be cited as each other.
 
-**Two adopted shapes sit inside `FAFB-to-MCNS/TM VEV/` by the user's choice (2026-09-28/29),
-not by producer design:** `plot-3d_*` (a standalone skeleton scene) and
-`homologs_*` (a Find Homologs run). They are *not* TM VEV output and must never be cited as
-validation evidence — `06` and `11` key on `type-map-validation_*`, so their globs and the
-21-scenes-per-run invariant ignore both shapes (verified). Note also that
+**A `<direction>` is `<SRC>-to-<TGT>`, derived from BOTH datasets** (`06`'s `SHORT_OF` /
+`direction_of`), because docking a `male-cns → FAFB` run under `FAFB-to-*` would state the wrong
+producer direction. Present: `FAFB-to-MCNS/`, `FAFB-to-BANC/`, and since 2026-09-29
+`MCNS-to-FAFB/` — the reverse route, whose question is what the claimed male-CNS neurons say *back*
+about FAFB. Any tool that walks directions must glob `*/TM VEV/`, never a per-target list: `11`'s
+`FAFB-to-*` glob sat over 40 dead scene links and still reported "0 dead links" (§7 register).
+
+**Three adopted shapes sat in `data/type_mapping/` by the user's choice (2026-09-28/29),
+not by producer design:** `plot-3d_*` inside `FAFB-to-MCNS/TM VEV/` (a standalone skeleton
+scene — the CB4091 one, moved into the allocation pack on 2026-10-03), `homologs_*` in the same
+folder (a Find Homologs run), and
+`type_mapping/plot-3d_<topic>_<stamp>/` (`plot-3d_MCNS_native_clock_20260929_020628`) **at the
+type_mapping root**, because a male-CNS render belongs to no direction. They are *not* TM VEV
+output
+and must never be cited as validation evidence — `06` and `11` key on `type-map-validation_*`, so
+their globs and the per-run scene invariant (21 parents for a FAFB `circadian_clock` cell, 40 for
+the MCNS→FAFB one) ignore all three (re-verified 2026-09-29 after the new direction landed: `06
+--dry-run` still resolves the 09-28 queue's 8 cells under `FAFB-to-*`, and `11` now walks
+**9 runs** — 8 × 21 folders + the 40-folder MCNS→FAFB run — with 0 dead links). Note also that
 `homologs_MCNS_to_BANC_*` sits under a `FAFB-to-MCNS/` directory: adjacency was chosen over
 direction-accurate placement, so **read the folder's own name and its record before quoting
-its datasets.**
+its datasets.** And a folder called *native clock* is not evidence of an annotation: male-CNS
+carries no clock label in any column of its index (`AGENTS.md` §9), so that set is a curation.
 
 ## 3. Data rules
 
@@ -110,8 +139,11 @@ its datasets.**
   deleted and never left beside their replacement. Data changes; the main
   `data/` and `records/` trees hold the newest only, and `archive/` is the history.
   Use `git mv` for tracked files so the move is one rename in history.
-- Connectome exports are large, so **`data/` is git-ignored** (see
-  `.gitignore`). Small text tables (< ~1 MB) that a published result depends on
+- Connectome exports are large, so the **bulk prefixes under `data/` are git-ignored** — the rule is
+  prefix-specific (`data/raw/*`, `data/processed/*`, `data/type_mapping/*`), not `data/*`, so the
+  small deliverable folders `data/clock_{native,mapped,native_and_mapper,validated_expanded}/` are
+  tracked normally (measured with `git check-ignore`, which exits 1 on all of them). Small text
+  tables (< ~1 MB) inside an ignored prefix that a published result depends on
   may be force-added with `git add -f` — that exception exists because a force-
   added table is the only versioned copy of a run DROCAT has since moved past.
   Cited evidence folders that a curation decision rests on are force-added whole
@@ -195,27 +227,39 @@ its datasets.**
 
 ## 7. Reusable operations
 
+*What* each operation produced, and the basis of any count on those files, is in
+`ARTIFACT_INDEX.md` (this file's §7 is the command and its outputs; that index is the
+file-level map DROCAT's `docs/ARTIFACT_INDEX.md` §7 now points here for).
+
 Every analysis operation asked for so far, with the command that repeats it and
 the files it produces. Interpreter paths: §"Running" in `README.md`; `DROCAT_ROOT`
 overrides the parent checkout.
 
 | # | Operation | Command | Outputs |
 | --- | --- | --- | --- |
-| 01 | Type-map the §0 clock population into both volumes (the app's own exports) | `python analysis/01_type_mapping_clock_baseline.py` | `data/raw/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*_<stamp>.{csv,html}` (producer marked `type_mapper` in `run_summary.json`), `records/<date>_type_mapper-baseline/` |
+| 01 | Type-map the §0 clock population into both volumes (the app's own exports) | `python analysis/01_type_mapping_clock_baseline.py` | `data/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*_<stamp>.{csv,html}` (producer marked `type_mapper` in `run_summary.json`), `records/<date>_type_mapper-baseline/` |
 | 02 | Recompute the **claim set** (adopted flows only) vs the pool union | `python analysis/02_clock_claim_set_bodyids.py` | process record → `archive/2026-09-26_records-trim/records/2026-09-26_clock-claim-set-vs-pool-union/` |
 | 03 | Per-type membership for plates and figures, applying the curated male-CNS assignment and scoring it against the cited evidence | `python analysis/03_clock_profile_groups.py` | `data/processed/<producer>-clock_profile_groups.json`; process record archived with 02's |
 | 04 | Render profiles through visualization → skeleton's backend | `python analysis/04_export_clock_profiles.py --skeleton-mode tube --stamp <name>` | `data/raw/skeleton_profiles/<producer>-<stamp>/{FAFB,MCNS,BANC}/<TYPE>.png` (63 cells, ignored); its run manifest is archived |
 | 05 | Minimal-crop the cells and build the A4 portrait plate — add `--single-page` for all 21 rows on one page | `python analysis/05_profile_plate_pptx.py --stamp <name> [--single-page] [--gap-mm 0.25]` | `figures/<producer>-clock_profile_plate.pptx` + `figures/<producer>-clock_profile_plate_<n>.png` (previous set → `archive/<date>_superseded/`), `records/<date>_<producer>-clock-profile-plate-<stamp>/{record.md,plate_manifest.json,provenance.json}`, cells → `data/processed/<producer>-plate_cells_<stamp>/` |
 | — | **TM VEV** (the other producer): validate §0's mapping at bodyId level over the whole opposite universe. Runs in DROCAT, strictly sequentially, ~6 h for 2 targets × 4 modes | `cd <DROCAT> && PY=<drocat python> scripts/maintenance/run_tmvev_matrix.sh --targets "male-cns:v1.0,banc_v888" --modes "restrictive,family,aggressive,pooling" --types circadian_clock --out local_data/tmvev-clock-matrix-<date>` | `<queue>/{manifest.tsv,queue.log,<label>.log,type-map-validation_FAFB_to_<X>_<stamp>/}` — read with `scripts/verify_tmvev_run_exports.py <queue>` |
-| 06 | Ingest finished TM VEV runs into this repo (results core; scenes follow via `11`, which must be run after it) | `python analysis/06_tmvev_ingest.py --queue local_data/<queue-dir> [--dry-run]` | `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<target>_<mode>_<stamp>/{validation,expansion,gap_fill,mapping,pooling}/… + report.html + set_coverage.json + parameters.json + _scenes_not_here.txt`, previous run of the same cell → `archive/<date>_pre-<stamp>/<HHMMSS>/data_raw/…`, `records/<date>_tmvev-ingest-<queue>/{ingest_manifest.json,provenance.json}` |
+| 06 | Ingest finished TM VEV runs into this repo (results core; scenes follow via `11`, which must be run after it) | `python analysis/06_tmvev_ingest.py --queue local_data/<queue-dir> [--dry-run]` | `data/type_mapping/<SRC>-to-<TGT>/TM VEV/<mode>_<stamp>/{validation,expansion,gap_fill,mapping,pooling}/… + report.html + set_coverage.json + parameters.json + _scenes_not_here.txt`, previous run of the same cell → `archive/<date>_pre-<stamp>/<HHMMSS>/data_raw/…`, `records/<date>_tmvev-ingest-<queue>/{ingest_manifest.json,provenance.json}` |
 | 07 | Overlay all 21 clock types into one panel per volume and add it as a new deck page, at the plate's scale | `python analysis/07_clock_population_panels.py --stamp <name> [--no-page] [--neuron-alpha 0.2]` | `data/raw/skeleton_profiles/<producer>-population-<stamp>/<COL>/{page HTML, profile, <COL>.png}`, a new LAST page on `figures/<producer>-clock_profile_plate.pptx` + its `_<n>.png` preview, `records/<date>_<producer>-clock-population-<stamp>/` |
-| 08 | Compare BANC's own `Class=='circadian_neuron'` (162) with the 198 the FAFB clock maps onto it: per-neuron export + six labelled panels (A, B, **A∪B 207**, A∩B 153, B−A 45, A−B 9) | `python analysis/08_banc_clock_sets_vs_mapped.py --stamp <name> [--no-figures] [--no-page]` | `records/<date>_<producer>-banc-clock-sets-<stamp>/{banc_clock_set_membership.csv, banc_clock_set_summary.csv, run_manifest.json, provenance.json}`, `data/raw/skeleton_profiles/<producer>-banc-sets-<stamp>/<SET>.png` (+ `preview.png` under `--no-page`), its page on `figures/<producer>-clock_profile_plate.pptx` + the `_<n>.png` preview |
-| 09 | Ingest an exported **graph view** plus the curated state that makes it reprovable — shape A: a Net-Viz `plot-network_` run folder + edge list + layout; shape B: a type-mapping **panel** `mapping_graph_<stamp>.html` + its saved layout (`--network-html … --kind mapping_graph`) | `python analysis/09_bridge_flow_network.py [--stamp <YYYYMMDD_HHMMSS>] [--dry-run]` or `… --network-html <html> --layout <json> --kind mapping_graph` | `figures/<producer>-<kind>-<stamp>.html` (the view; a viewer re-save may sit beside it as `<same>-layout-bak.json` — index that in the run's record, with the measured difference from the `user_data/` layout), for shape A also `data/raw/type_mapping/bridges/<producer>-flow_network-<stamp>/{_sankey,_heatmap,_xlsx,_guide}` and `user_data/type_mapper_bridges_{edgelist.csv,layout.json}`; for shape B `user_data/type_mapper_mapping_graph_<stamp>_layout.json` (tracked: hand-made inputs, so DROCAT cannot regenerate them), `records/<date>_<producer>-<kind>-<stamp>/{record.md,run_manifest.json,provenance.json}` |
-| 10 | Name the **A−B neurons** — BANC's own `circadian_neuron` that FAFB's clock does not claim — and read each one in BOTH mapper directions | `python analysis/10_banc_only_clock_neurons.py` | `data/raw/type_mapping/banc_only_clock_neurons.csv` (9×24, force-added per §3 — a published claim rests on it), `records/<date>_<producer>-banc-only-clock-neurons-nine/{per_type_reverse.csv, record.md, run_manifest.json, provenance.json}` |
+| 08 | BANC's clock population defined **four ways** — `Class=='circadian_neuron'` (A 162), the 198 the FAFB clock claims (B), `Sub Class=='DN3'` (C 133) and the curated 14 type names (D 64) — as **12 panels** on a 2-column grid: A, B, C, D, **A∪C 213**, A∩B 153, A∩C 82, (A∪C)−B 15, **A−C 80, C−A 51**, B−A 45, A−B 9, which closes the partition A∪C = (A−C) ⊔ (A∩C) ⊔ (C−A) on the page | `python analysis/08_banc_clock_sets_vs_mapped.py --stamp <name> [--no-figures] [--no-page]` | `records/<date>_<producer>-banc-clock-sets-<stamp>/{banc_clock_set_membership.csv, banc_clock_set_summary.csv, run_manifest.json, provenance.json}`, `data/raw/skeleton_profiles/<producer>-banc-sets-<stamp>/<SET>.png` (+ `preview.png` under `--no-page`), its page on `figures/<producer>-clock_profile_plate.pptx` + the `_<n>.png` preview |
+| 09 | Ingest an exported **graph view** plus the curated state that makes it reprovable — shape A: a Net-Viz `plot-network_` run folder + edge list + layout; shape B: a type-mapping **panel** `mapping_graph_<stamp>.html` + its saved layout (`--network-html … --kind mapping_graph`) | `python analysis/09_bridge_flow_network.py [--stamp <YYYYMMDD_HHMMSS>] [--dry-run]` or `… --network-html <html> --layout <json> --kind mapping_graph` | `figures/<producer>-<kind>-<stamp>.html` (the view; a viewer re-save may sit beside it as `<same>-layout-bak.json` — index that in the run's record, with the measured difference from the `user_data/` layout), for shape A also `data/type_mapping/bridges/<producer>-flow_network-<stamp>/{_sankey,_heatmap,_xlsx,_guide}` and `user_data/type_mapper_bridges_{edgelist.csv,layout.json}`; for shape B `user_data/type_mapper_mapping_graph_<stamp>_layout.json` (tracked: hand-made inputs, so DROCAT cannot regenerate them), `records/<date>_<producer>-<kind>-<stamp>/{record.md,run_manifest.json,provenance.json}` |
+| 10 | Name the **A−B neurons** — BANC's own `circadian_neuron` that FAFB's clock does not claim — and read each one in BOTH mapper directions | `python analysis/10_banc_only_clock_neurons.py` | `data/type_mapping/banc_only_clock_neurons.csv` (9×24, force-added per §3 — a published claim rests on it), `records/<date>_<producer>-banc-only-clock-neurons-nine/{per_type_reverse.csv, record.md, run_manifest.json, provenance.json}` |
 | 11 | Relocate a TM VEV run's **scenes** into its ingested folder (they were skipped by `06`, which left every `report.html` scene link dead) | `python analysis/11_relocate_tmvev_scenes.py [--dry-run] [--run <substring>]` | `…/TM VEV/<run>/visualization/plot-3d_*` (git-ignored), a symlink back at the queue path, an append-only addendum in each `_scenes_not_here.txt`, `records/<date>_tmvev-scenes-relocated-<stamp>/{relocation_manifest.json,record.md,provenance.json}` |
-
-
-
+| 12 | Render a **named set of BANC skeletons** for inspection, with the set recomputed from the committed exports rather than typed in (built for the 14 route-only neurons of `_plan/plan-mcns-clock-route-to-banc.md` §2) | `python analysis/12_route_lookalike_scene.py [--stamp <name>] [--mode per-neuron\|by-type] [--views front,left,top] [--skip-render]` | `data/raw/skeleton_profiles/<producer>-<stamp>/BANC/plot-3d_*/` (+ `individual_profiles/` PNGs), `data/processed/<producer>-lookalike_sheet-<stamp>{,-tight}.png`, `records/<date>_<producer>-route-lookalike-scene/{lookalikes.csv,render_extent.csv,scene_manifest.json,record.md,provenance.json}` |
+| 13 | male-CNS's **native clock set M** against the 204 FAFB claims, as deck page 4 | `python analysis/13_mcns_native_clock_sets.py --stamp <name>` | `records/<date>_<producer>-mcns-clock-sets-<stamp>/{mcns_clock_set_membership.csv, mcns_clock_set_summary.csv, run_manifest.json, provenance.json}`, `data/raw/skeleton_profiles/<producer>-mcns-sets-<stamp>/{M_native,B_mapped,B_not_native}.png`, deck page 4 + its `_<n>.png` preview |
+| 14 | Export the **native clock annotation tables** for all three volumes as citable CSVs | `python analysis/14_native_clock_annotation_tables.py --stamp <name>` | `data/clock_native/{fafb_circadian_clock.csv (242), mcns_native_clock.csv (52, composite names separated), banc_clock_annotated.csv (213 = the union of Class 'circadian_neuron', Sub Class DN3/APDN3/LPN)}`, `records/<date>_native-clock-annotation-tables/{record.md, run_manifest.json, provenance.json}` |
+| 15 | Export the FAFB `circadian_clock` **type-mapping results** per target volume on the claim basis, without re-querying the mapper, carrying both target columns the export offers | `python analysis/15_mapped_clock_type_tables.py --stamp <name>` | `data/clock_mapped/{fafb_clock_to_banc_v888.csv (42 pairs, 198 claimed / 207 pool, 0 double claims), fafb_clock_to_mcns_v1_0.csv (43 pairs, 204 / 219, **7 neurons validly mapped by two FAFB types**)}` — per pair `claimed_body_ids` (adoption, after `03`'s partition) **beside** `valid_target_body_ids` (`01`'s all-valid union, where a double claim is still visible), `records/<date>_mapped-clock-type-tables/{record.md, run_manifest.json, provenance.json}` |
+| 16 | Combine the native annotation and the mapper status into **one row per neuron** per target volume, with `fafb_mapped_type` = every FAFB clock type that maps it (`03`'s adoption ∪ `15`'s all-valid union) and the curator's settled letter in `custom_annotation` | `python analysis/16_native_and_mapper_tables.py --stamp <name>` | `data/clock_native_and_mapper/{BANC,MCNS}_native_and_mapper.csv` (BANC 213 = 198 claimed / 2 pooled / 7 evidence_reached / 6 not_mapped; MCNS 219 = 204 claimed / 15 pooled, 167 mapped-only), plus `custom_annotation` for the neurons a person settled (MCNS 8: the 7 double claims below plus `105297`; BANC 6 `SMP217`); MCNS's 26 `route_added` rows in `23`'s table are the ones no FAFB clock flow reaches at all, `records/<date>_native-and-mapper-clock-tables/{record.md, run_manifest.json, provenance.json}` |
+| 21 | Append the BANC pair to the deck — the plate and the population overlay drawn on **BANC's own 213-neuron annotation** (`16`'s table, = `14` = `08`'s A ∪ C) instead of the mapper's 198 claims, with male-CNS and FAFB reused byte-for-byte from `full5`/`pop2` | `python analysis/21_banc_full_clock_pages.py --stamp banc213 [--dry-run \| --no-page \| --skip-render \| --force-render]` | `data/raw/skeleton_profiles/<producer>-<stamp>/BANC/` (21 cells + scene + `render_params.json` carrying `column_seconds`/`rendered_at_drocat`), `<producer>-population-<stamp>/BANC/BANC.png`, `data/processed/<producer>-plate_cells_<stamp>/px_<COL>_<TYPE>.png`, deck **pages 5 and 6** + `figures/<producer>-clock_profile_plate_{5,6}.png`, `records/<date>_<producer>-banc-213-pages-<stamp>/{record.md, banc213_rows.csv, plate_manifest.json, run_manifest.json, provenance.json}` |
+| 23 | Write the **245**-neuron route population as one row per neuron, in `16`'s format | `python analysis/23_mcns_clock_route_population_245.py [--dry-run]` | `data/type_mapping/FAFB-to-MCNS/MCNS_clock_route_population_245.csv` (245 rows, `claimed 204 · pooled 15 · route_added 26`), `records/<date>_<producer>-mcns-clock-route-population-245/{route_population_manifest.json, provenance.json}` |
+| 24 | Allocate the 26 `route_added` neurons to a FAFB s-CPDN3 letter, with the calibration that says how far each call may be read | `python analysis/24_route_added_cpdn3_allocation.py [--letters A,B,C,D] [--skip-conn DIR --skip-morph DIR] [--evidence-only]` | `data/processed/<producer>-cpdn3-allocation-<stamp>/` (allocation + pooled calibration + `letter_precision.csv` + coherence + TM VEV evidence), `records/<date>_<producer>-route-added-cpdn3-allocation/{allocation_manifest.json, record.md, provenance.json}` |
+| 25 | Pack that allocation into one self-contained deliverable folder with a single evidence-bearing mapping CSV — assembles only, computes nothing | `python analysis/25_pack_cpdn3_allocation.py` | `data/processed/CB4091_SMP217_map_back_FAFB/{CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv, README.md, mapping_evidence/, runs/, scene_CB_homolog_candidates/, pack_manifest.json}` — the FAFB `CB*` scene `24` argued from lives **inside the pack** now (adopted to `FAFB-to-MCNS/TM VEV/` on 09-28, moved 10-03, folder name unchanged so the 09-28 `scene_manifest.json` still verifies), and `collect_scene()` looks at both addresses, requires exactly one, and re-hashes the 14 bytes either way, `records/<date>_<producer>-cpdn3-allocation-pack/{pack_manifest.json, record.md, provenance.json}` |
+| 26 | Publish the **245**-neuron route population with the allocation in `custom_annotation` and the one type each neuron settles to in `settled_type` — `16`'s eight columns, the 219 positionally verbatim, plus the derived ninth | `python analysis/26_mcns_validated_245.py [--dry-run]` | `data/clock_validated_expanded/MCNS_validated_245.csv` (245 × 9: 204 claimed + 15 pooled + 26 `route_added` annotated `SMP217→s-CPDN3A` ×6 / `CB4091→s-CPDN3C` ×14 + `s-CPDN3D` ×6, `fafb_mapped_type` empty on all 26 so **claims stay 204**; `settled_type` filled on 245/245 — 34 from the annotation, 211 from a sole named type, and **5 of the 8 multi-valued cells settle away from their own first token**), `records/<date>_<producer>-mcns-validated-245/{run_manifest.json, record.md, provenance.json}` — the manifest carries the `ready`/`hold` grade the CSV has no room for, each letter traced to `24`'s own `allocation.csv` rather than to `25`'s derived CSV, and the settled column's basis census |
+| 27 | Remove the curator's 17 revalidation failures (`f`/`s`/`x` codes) from BANC's 213-neuron clock population — keep the 60 whose empty code means "the miss is the ranking, not the trace" | `python analysis/27_banc_validated_196.py [--dry-run]` | `data/clock_validated_expanded/BANC_validated_196.csv` (196 × `16`'s 9 columns + the derived `settled_type`: 181 claimed + 2 pooled + 7 evidence_reached + 6 not_mapped — the 17 were all `claimed`, so this table reads 181 where `16` reads 198; no BANC type empties, `s-CPDN3B` loses nothing; 190 rows settle on the mapper's sole type, 6 on the curator's `s-CPDN3A`, and BANC has **no** multi-valued cell so the double-claim branch never fires here), `records/<date>_<producer>-banc-validated-196/{run_manifest.json, record.md, provenance.json}` — the manifest holds the removed rows with their codes, and each removal is witnessed by the run's own `expansion/target_matches.csv` |
 
 **One-page mode (`--single-page`).** Height binds, so the cell width is solved
 from the page rather than the column budget: 21 rows at the male-CNS aspect
@@ -250,7 +294,10 @@ newest run per cell, archives the run it replaces under
 `archive/<date>_pre-<stamp>/<HHMMSS>/data_raw/…` — the move-time nests because two cells
 archived on one day would otherwise collide on the same path, and `.gitignore` has to
 match that depth (`archive/**/data_raw/`; the single-level `archive/*/data_raw/` left 48
-MB of archived runs sitting as untracked candidates), and **refuses to downgrade** a cell
+MB of archived runs sitting as untracked candidates — and since 2026-10-03 the sibling rule
+`archive/**/data/`, because `archive_superseded()` mirrors the *original* path, so a superseded
+copy of anything under `data/` arrives as `archive/<date>_superseded/<HHMMSS>/data/…`), and
+**refuses to downgrade** a cell
 whose live run is newer than anything in the queue (an old queue cannot overwrite a new
 result).
 Re-running it on the same queue is a no-op that re-hashes every copied file. The local
@@ -280,8 +327,12 @@ pictures still hash-match their cells.
 from scratch and leaves it with **one** page; `07` appends the population page; `08`
 replaces **its own** page in place (dropping the last slide and re-adding it), so a change
 to its panel set never forces a 05→07 rebuild. So the order after any 05 run is
-`05 → 07 → 08`, and `08` alone is safe to re-run. Each append is verified additive: page 1
-still holds 63 pictures that hash-match their plate cells.
+`05 → 07 → 08 → 13 → 21`, and `08`, `13` or `21` alone is safe to re-run. Each append is
+verified additive: page 1 still holds 63 pictures that hash-match their plate cells, and
+`21` re-checks pages 1–4's embedded digests against the deck it opened. `21` owns **two**
+pages (5 and 6) and finds each by exact title through `08.own_slide`, so a re-run replaces
+them rather than appending a seventh; its titles must not *begin* with page 1's or page 2's
+first line, because `07`'s append guard is `startswith` and would otherwise refuse to run.
 
 **Row order is curated data, not a code constant:** `user_data/clock_plate_row_order.csv`
 lists the 21 types in plate order (anatomical grouping — lateral LNv first, the DN1p
@@ -300,11 +351,17 @@ its own labelled type in `05.COLUMNS` order.
 
 **Plate spec the article settled on (04/05 defaults):** tube mode; viewport
 1600×900 at scale 2; `brain_mesh='native'` (the tab's own default,
-`ui/config.py:539`) with `vnc_mesh=False` and `mesh_roi=[]`; `neuron_alpha=0.5`;
+`ui/config.py:539`) with `vnc_mesh=False` and `mesh_roi=[]`; `neuron_alpha` from
+`04.NEURON_ALPHA` (**0.6** as of 2026-10-02; the overlay pages keep their own 0.2,
+because ~200 arbors share one frame there);
 **column order male-CNS – FAFB – BANC** (the reference volume sits between the two
 it is mapped onto, `05.COLUMNS`); and a per-dataset brain outline hue so the
 columns are identifiable by their template — male-CNS `#1F77B4`, FAFB `#FF7F0E`,
-BANC `#2CA02C`, all at `--mesh-alpha 0.02`. `brain_mesh_color` takes the alpha
+BANC `#2CA02C`, all at `04.MESH_ALPHA` (**0.02** — 4 levels off white, which is what keeps the
+template out of `05.content_bbox`'s 12-level crop threshold; a heavier outline would make every
+cell crop to the whole brain instead of the arbor), which `07`/`08`/`13` import
+instead of restating so the four pages cannot drift apart.
+`brain_mesh_color` takes the alpha
 *embedded* (`rgba(...)` or an `(r,g,b,a)` tuple): there is no `brain_mesh_alpha`
 field, and 04 converts the hex for you. One shared **minimal** content box per
 column (never padded to a square), then aspect-fitted into a slot whose height is
@@ -332,7 +389,7 @@ before 04/05. The plate's cropped intermediates land in
 `data/processed/<producer>-plate_cells_<stamp>/` and the deck in `figures/` — a record folder
 holds only `record.md`, its manifest and `provenance.json`.
 
-**Things that fail silently, so they are gated rather than remembered:**
+**Four things here fail silently, so they are gated rather than remembered:**
 
 - *Viewport.* A 900×900 render **cuts** wide arbors at both side edges; a crop
   cannot recover it. 04's default viewport is 1600×900 and 05 refuses to plate a
@@ -362,19 +419,19 @@ holds only `record.md`, its manifest and `provenance.json`.
   0 resolving, in all eight 09-28 cells, and no tool complained. `analysis/11` is the fix and
   it **asserts** every href resolves both in the repo copy and through the symlink it leaves
   behind; run `06 → 11` as one operation.
-- *Ladder store drift.* A cross-cell invariant ("aggressive keeps family's window rows")
-  compares runs, and identical `git_rev` does **not** make them comparable: the four 09-28 BANC
-  cells share `8bd99e6` yet ran against four different stores (`scanned_target_universe`
-  102,144 → 102,145 mid-queue, mapper snapshot +2.09 MB), which moves `rank_union` — a
-  universe-normalized quantity — and with it a tie block. This read as a DROCAT cut defect and
-  was not (I-3, refuted by `cb1221a`). `analysis/06` now records `store` per cell and
-  `store_drift` per volume in `ingest_manifest.json`, and prints `⚠ … ran against N different
-  stores` — treat that line as blocking for any ladder claim, and read
-  `parameters.json → input_fingerprint` before quoting cross-cell deltas.
-- *No-op re-runs.* `06` and `11` re-hash what is already in place and used to mint a fresh
-  dated record folder holding a duplicate manifest; both now return **without** a record when
-  they copied nothing (AGENTS.md §5), which is why the 09-29 re-verification of the matrix
-  lives in the 09-28 ingest record instead of beside it.
+- *A direction derived from the target alone.* Both `06` and `11` keyed the TM VEV direction off
+  `target_dataset`, so a `male-cns → FAFB` run had nowhere to dock: `06` refused loudly, but `11`'s
+  `FAFB-to-*` glob simply **did not see it** and reported "nothing to relocate — 8 runs, 0 dead
+  links" over 40 dead links. Fixed 2026-09-29 (`direction_of` + `*/TM VEV/`). The general rule: a
+  repo that has directions must enumerate them by glob, never by a list of targets, and a
+  "nothing to do" line is only evidence if the discovery set was printed.
+- *Two scripts joined by prose.* `11` located the queue path by matching the literal sentence
+  `Open them from …/visualization` inside `_scenes_not_here.txt`, but commit `7535c2c` — which
+  introduced `11` — also reworded `06`'s note to `they are at …`, so the two never agreed inside
+  that commit. It stayed invisible because the 09-28 notes predate the reword; any run ingested
+  after it fails as `no scene dir at None`. The note is now read by its **path**, not its phrasing.
+  Any cross-file contract should be matched on structure (a path, a key), because prose gets edited
+  without consulting the reader.
 - *Preview canvas.* One shared preview canvas makes the slides overprint each
   other and the labels look garbled — that is a preview defect, not a deck one.
   05 writes `figures/<producer>-clock_profile_plate_<slide>.png`, one canvas per slide, and
@@ -387,8 +444,28 @@ holds only `record.md`, its manifest and `provenance.json`.
   substitutes silently: `"A ∩ B — both"` rendered as `"A B∩B both"`. Preview captions go
   through `08.ASCII_LABEL`; python-pptx text boxes are unaffected, so only the canvas
   needs the ASCII form.
+- *Reading a deck page back by geometry.* `21` first found the plate's row gutters by box
+  size (8 mm tall, >20 mm wide). Page 1's **header** box is 8.00 × 116.62 mm, so the gutter
+  measured 116.62 mm, `05`'s `plan_layout` inherited it, F solved to 21.40 mm against page
+  1's 25.73, and the scale gate failed as a layout crisis that was really a mis-read shape.
+  Identify a shape by what it *says* (first paragraph ∈ the 21 type names), never by its
+  dimensions, and refuse when a row has no such label.
+- *"a new render must change every pixel" is not a gate.* `21`'s post-save check failed any
+  BANC cell that equalled page 1's and so fired on 16 legitimate ones: the 213 crop box came
+  out byte-identical to `full5`'s (`[615, 1181, 713, 2551]`) and the camera is
+  content-independent, so an unchanged layer re-draws to the byte. The gate now asserts the
+  exact split — identical **iff** that row's membership is unchanged — which is both stricter
+  and the measurement that proved the framing had not moved.
+- *A reused stage reporting 0.0 s.* When `--skip-render` reuses a render, the manifest must
+  not record the stage as free. The seconds now live in the render directory's own
+  `render_params.json` (`column_seconds`, `overlay_seconds`, `rendered_at_drocat`) and are
+  read back on reuse, so a re-compose cites what drew the pixels instead of hiding it.
+- *Preview captions wider than their column.* One long `"label  counts"` line ran out of the
+  22 mm male-CNS box over the FAFB caption; the deck's own text boxes wrap, so only the
+  canvas showed it. Draw canvas captions centred and measured (`textlength` against the
+  column width), and look at the canvas.
 
-**Look at the output.** Several of the traps above produced files that passed
+**Look at the output.** Three of the four traps above produced files that passed
 every numeric check; they were caught by rendering a preview and inspecting it.
 
 **Backend seams worth knowing:** the type mapper has no CLI — 01/02/03 call
@@ -409,6 +486,7 @@ PNGs. A cold mapper build rewrites DROCAT's own
 | 07 population page (deck page 2) | `dcee2fb`, **dirty** | no |
 | 08 BANC set-comparison page (deck page 3) | `6ea9952`/`8bd99e6`, **dirty** | no — but its membership table is byte-identical when rebuilt from the 09-28 export |
 | 06 TM VEV ingest, **8 cells** (09-28) | every cell `8bd99e6`, **dirty** — but one tree, and the dirty set was verified at launch to be 10 files of `docs/` + `vispath`, none on the TM VEV import path | no — §5 does not grade *which* files are dirty; re-run 01→08 + 06 after the next DROCAT commit if a quotable matrix is needed |
+| 06 TM VEV ingest, **MCNS→FAFB `family`** (09-29) | `7e51c97`, **dirty** — dirty set verified at launch to be 5 UI files, none reachable from the TM VEV import path (measured by module load, not by reading the diff) | no — but its 107/242 round-trip reading is reproducible from the docked run folder, and the folder is the only copy once DROCAT's `local_data/` is cleared |
 
 `drocat_dirty: true` means the modules that produced the artifact were uncommitted at
 the time, which is exactly the state §5 refuses to publish. Two traps measured on
@@ -423,21 +501,10 @@ made all eight cells record `8bd99e6`, and that alone resolved the 09-27 ladder 
 BANC's run null bar and backdrop sample (n=1054) are identical across the three graded
 modes on one tree, where they moved on the shifting one. So a cross-cell invariant FAIL
 on a dirty queue is evidence about the queue before it is evidence about the code; re-run
-on a stable head before filing it as a defect.
-
-**And one commit's lesson is itself worth the rule: `git_rev` is not the control.** What
-"survived the clean re-run" was filed as a DROCAT defect (I-3: the top-N window cut claimed
-positional rather than chain-ordered). It is not a cut bug — the cut is `order_by_chain` under
-a per-band budget, and a chain cut legitimately returns a set that is not bodyId-first, so
-inferring a mechanism from the *shape* of the kept rows was invalid. The 09-28 BANC ladder's
-four cells ran against **four different stores**: `scanned_target_universe` grew 102,144 →
-102,145 mid-queue and the mapper snapshot put on ~2.09 MB, which moves `rank_union`
-(a universe-normalized quantity) and with it the tie block and one `APDN3` row. The MCNS
-ladder, whose four cells share universe 172,516 and a byte-identical snapshot, came out
-byte-stable — that is what a comparable ladder looks like. **Read
-`parameters.json → input_fingerprint` for the store, not only for the commit** (06 records
-`store` per cell and `store_drift` per volume, and warns when a queue straddles a store
-change).
+on a stable head before filing it as a defect. What survived the clean re-run is a real
+defect: the top-N window cut is positional rather than chain-ordered, so a perfect tie
+block at the boundary can swap members between modes (the 09-28 record's single auditor
+FAIL).
 
 ## 9. Data caveats already paid for
 
@@ -472,6 +539,25 @@ caches are rebuilt in place.
   `ui/components/type_mapping_panel.py`, grep `205 vs 198` in its claim-vs-reach comment
   block — cited by string, not line: the panel has been refactored repeatedly and a line
   number here went stale within one day), which names that pair on this query.
+- **A claim is not the mapper's whole answer.** `03` partitions a neuron that two FAFB clock types
+  both validly map onto one of them (`apply_curated_override`, settled by
+  `user_data/mcns_double_claimed_assignments.csv`), so the 198/204 claim sets are disjoint by
+  construction — and a table built from the claims alone prints one type where the mapper named two.
+  `15` therefore carries `valid_target_body_ids` beside `claimed_body_ids`, and `16`'s
+  `fafb_mapped_type` is their union: 7 male-CNS neurons are named by two types (`42274`/`94735`/`124307`
+  by `s-CPDN3C`**and**`s-CPDN3D`, the four `5thsLNv_LNd6` neurons by `5th-LNv`**and**`LNd_CRY+_ITP+`),
+  0 in BANC. Say "the mapping claims N" only of the claim set; say "the mapper named two types for N
+  neurons" only of the all-valid union, and read `custom_annotation` — not the first token of a `;`
+  cell — for the settled letter. `26`/`27` publish exactly that reading as a column, `settled_type`
+  (the annotation, else the sole named type, else blank; the rule is `16.settled_type()`, imported by
+  both so the two tables cannot drift), and measured on the published male-CNS table **5 of its 8
+  multi-valued cells settle away from their own first token**. Note the third figure too: `16`'s `mapper_ambiguous_neurons` counts
+  *pool mentions* (10 male-CNS), which is neither number; rival pools are not rival answers.
+  A test that needs **disjoint** groups — `17`/`18`'s sibling contrast — must take its sides from
+  `claimed_body_ids`, never from this union: measured on the stored run folders, reading the widened
+  cell as one value empties the D side and turns 2 `yes` + 1 blank into `no` (4 `no` where the
+  published table has 1), and reading it as a set puts the same
+  four neurons on both sides so the comparison measures a group against itself. Neither raises.
 - **Subgraph edge overlap cannot validate a mapping over a dense class** — on the
   clock sets, observed presence and the within-branch-pool null differed by less
   than two points.

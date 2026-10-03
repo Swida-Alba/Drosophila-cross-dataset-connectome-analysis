@@ -9,7 +9,7 @@
     "not_mapped": "native annotation only; no mapper pool reached it"
   },
   "verified_against": {
-    "BANC": "data/raw/type_mapping/banc_only_clock_neurons.csv"
+    "BANC": "data/type_mapping/banc_only_clock_neurons.csv"
   },
   "census": {
     "BANC": {
