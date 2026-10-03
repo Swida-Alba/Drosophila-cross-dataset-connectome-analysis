@@ -1,0 +1,268 @@
+{
+  "stamp": "cpdn3_AtoD",
+  "series": [
+    "s-CPDN3A",
+    "s-CPDN3B",
+    "s-CPDN3C",
+    "s-CPDN3D"
+  ],
+  "chance_per_letter": 0.25,
+  "probes": {
+    "CB4091": [
+      "18681",
+      "36307",
+      "41310",
+      "47043",
+      "551584",
+      "55950",
+      "56763",
+      "580843",
+      "58554",
+      "67273",
+      "68760",
+      "69368",
+      "71417",
+      "78467",
+      "79028",
+      "80517",
+      "80536",
+      "81097",
+      "82806",
+      "99620"
+    ],
+    "SMP217": [
+      "103556",
+      "32796",
+      "39416",
+      "55787",
+      "79077",
+      "99524"
+    ]
+  },
+  "reference_blocks": {
+    "s-CPDN3A": 26,
+    "s-CPDN3B": 17,
+    "s-CPDN3C": 11,
+    "s-CPDN3D": 20
+  },
+  "controls": {
+    "37213": "s-CPDN3A",
+    "40236": "s-CPDN3A",
+    "51379": "s-CPDN3A",
+    "57014": "s-CPDN3A",
+    "65226": "s-CPDN3A",
+    "33199": "s-CPDN3B",
+    "59332": "s-CPDN3B",
+    "65792": "s-CPDN3B",
+    "66913": "s-CPDN3B",
+    "72051": "s-CPDN3B",
+    "28988": "s-CPDN3C",
+    "41938": "s-CPDN3C",
+    "46052": "s-CPDN3C",
+    "50197": "s-CPDN3C",
+    "52161": "s-CPDN3C",
+    "42274": "s-CPDN3D",
+    "46295": "s-CPDN3D",
+    "50274": "s-CPDN3D",
+    "53640": "s-CPDN3D",
+    "54074": "s-CPDN3D"
+  },
+  "board_neurons": 120,
+  "tmvev_generations": {
+    "compared": [
+      "type-map-validation_FAFB_to_MCNS_family_20260928_020058",
+      "type-map-validation_FAFB_to_MCNS_family_curated_20261003_012612"
+    ],
+    "primary_type_differences": 0,
+    "cells": [
+      "data/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_family_20260928_020058",
+      "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_MCNS_family_curated_20261003_012612",
+      "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_MCNS_family_full_20261003_044418"
+    ]
+  },
+  "tmvev_primary_census": {
+    "s-CPDN3C": 12,
+    "s-CPDN3D": 6,
+    "CB1798": 1,
+    "CB2021": 1,
+    "s-CPDN3A": 6
+  },
+  "non_clock_backward_top1": [
+    {
+      "bodyId": "68760",
+      "type": "CB4091",
+      "instance": "CB4091_R",
+      "backward_top1_source_type": "CB1798",
+      "backward_top1_in_branch": "False",
+      "fill_level": "advice",
+      "clock_sources_in_out_map": "",
+      "n_out_map_rows": 0,
+      "best_clock_jaccard": "",
+      "best_clock_source": "",
+      "relative_branches": "circadian_clock:CB3252;circadian_clock:CB3508;circadian_clock:SMP223",
+      "examinee_rows": 0
+    },
+    {
+      "bodyId": "71417",
+      "type": "CB4091",
+      "instance": "CB4091_R",
+      "backward_top1_source_type": "CB2021",
+      "backward_top1_in_branch": "False",
+      "fill_level": "advice",
+      "clock_sources_in_out_map": "s-CPDN3C;s-CPDN3D",
+      "n_out_map_rows": 7,
+      "best_clock_jaccard": "0.1724137931034483",
+      "best_clock_source": "s-CPDN3C",
+      "relative_branches": "circadian_clock:CB3252;circadian_clock:CB3508;circadian_clock:SMP223",
+      "examinee_rows": 0
+    }
+  ],
+  "scene_the_user_inspected": [
+    "data/processed/CB4091_SMP217_map_back_FAFB/scene_CB_homolog_candidates/plot-3d_FAFB_CB1537_CB1789_etc5_20260928_223502-CB4091_homolog_candidates"
+  ],
+  "instruments": {
+    "votes_cast": [
+      "MCNS morph_vector_v2",
+      "MCNS->FAFB morph_v2",
+      "group",
+      "pair_mean"
+    ],
+    "excluded": [
+      "MCNS morph_nblast"
+    ],
+    "call_rows": 104,
+    "connectivity_calibration_csv": "connectivity_calibration.csv",
+    "morphology_calibration": [
+      {
+        "instrument": "MCNS morph_nblast",
+        "n_controls": 20,
+        "correct": 6,
+        "resolution": 0.3,
+        "chance": 0.25,
+        "largest_landing": 0.8,
+        "lands": "s-CPDN3A=0;s-CPDN3B=1;s-CPDN3C=16;s-CPDN3D=3"
+      },
+      {
+        "instrument": "MCNS morph_vector_v2",
+        "n_controls": 20,
+        "correct": 15,
+        "resolution": 0.75,
+        "chance": 0.25,
+        "largest_landing": 0.4,
+        "lands": "s-CPDN3A=5;s-CPDN3B=7;s-CPDN3C=8;s-CPDN3D=0"
+      },
+      {
+        "instrument": "MCNS->FAFB morph_v2",
+        "n_controls": 20,
+        "correct": 9,
+        "resolution": 0.45,
+        "chance": 0.25,
+        "largest_landing": 0.45,
+        "lands": "s-CPDN3A=2;s-CPDN3B=7;s-CPDN3C=2;s-CPDN3D=9"
+      }
+    ],
+    "coherence_head": {
+      "CB4091": [
+        {
+          "metric": "cosine",
+          "direction": "downstream",
+          "n_probes": 20,
+          "smp227_internal": 0.3091,
+          "s-CPDN3A_internal": 0.2362,
+          "s-CPDN3B_internal": 0.3191,
+          "s-CPDN3C_internal": 0.2886,
+          "s-CPDN3D_internal": 0.2668
+        },
+        {
+          "metric": "cosine",
+          "direction": "overall",
+          "n_probes": 20,
+          "smp227_internal": 0.4334,
+          "s-CPDN3A_internal": 0.3088,
+          "s-CPDN3B_internal": 0.2836,
+          "s-CPDN3C_internal": 0.4154,
+          "s-CPDN3D_internal": 0.2743
+        },
+        {
+          "metric": "cosine",
+          "direction": "upstream",
+          "n_probes": 20,
+          "smp227_internal": 0.6651,
+          "s-CPDN3A_internal": 0.3647,
+          "s-CPDN3B_internal": 0.2302,
+          "s-CPDN3C_internal": 0.4663,
+          "s-CPDN3D_internal": 0.2785
+        }
+      ],
+      "SMP217": [
+        {
+          "metric": "cosine",
+          "direction": "downstream",
+          "n_probes": 6,
+          "smp227_internal": 0.7533,
+          "s-CPDN3A_internal": 0.2362,
+          "s-CPDN3B_internal": 0.3191,
+          "s-CPDN3C_internal": 0.2886,
+          "s-CPDN3D_internal": 0.2668
+        },
+        {
+          "metric": "cosine",
+          "direction": "overall",
+          "n_probes": 6,
+          "smp227_internal": 0.7123,
+          "s-CPDN3A_internal": 0.3088,
+          "s-CPDN3B_internal": 0.2836,
+          "s-CPDN3C_internal": 0.4154,
+          "s-CPDN3D_internal": 0.2743
+        },
+        {
+          "metric": "cosine",
+          "direction": "upstream",
+          "n_probes": 6,
+          "smp227_internal": 0.6998,
+          "s-CPDN3A_internal": 0.3647,
+          "s-CPDN3B_internal": 0.2302,
+          "s-CPDN3C_internal": 0.4663,
+          "s-CPDN3D_internal": 0.2785
+        }
+      ]
+    }
+  },
+  "allocation_census": {
+    "CB4091": {
+      "s-CPDN3D": 15,
+      "s-CPDN3B": 5
+    },
+    "SMP217": {
+      "s-CPDN3A": 6
+    }
+  },
+  "window_rule_census": {
+    "CB4091": {
+      "s-CPDN3C": 14,
+      "s-CPDN3D": 6
+    },
+    "SMP217": {
+      "s-CPDN3A": 6
+    }
+  },
+  "window_strong_census": {
+    "CB4091": {
+      "no": 19,
+      "yes": 1
+    },
+    "SMP217": {
+      "yes": 5,
+      "no": 1
+    }
+  },
+  "frames_agreement": {
+    "DISAGREE": 14,
+    "agree": 12
+  },
+  "not_changed": "No claim set moved: this allocates against reference frames only. Adopting it is a curated decision (user_data/) that cascades 03 -> 15 -> 16 -> 23.",
+  "inputs_hash": {
+    "data/type_mapping/FAFB-to-MCNS/MCNS_clock_route_population_245.csv": "ec059cbbc2dbc667eabcd0b3ac576ba5925c6644984ff8e37e2412073cf77575",
+    "data/clock_mapped/fafb_clock_to_mcns_v1_0.csv": "1d3af4e5626fcd23dfe7c695d17f5dfc3aabab6d4cfbb0ed86981e2bee5d82e2"
+  }
+}

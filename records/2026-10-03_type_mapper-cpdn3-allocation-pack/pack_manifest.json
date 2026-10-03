@@ -1,0 +1,178 @@
+{
+  "stamp": "20261003_double_claim",
+  "folder": "data/processed/CB4091_SMP217_map_back_FAFB",
+  "mapping_csv": {
+    "file": "CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv",
+    "rows": 26,
+    "sha256": "18feda82eb2d44df5b0a824febd3efeef4a6bdffe486fdb5d99c31d9a672dcde",
+    "census_by_window_rule": {
+      "CB4091": {
+        "s-CPDN3C": 14,
+        "s-CPDN3D": 6
+      },
+      "SMP217": {
+        "s-CPDN3A": 6
+      }
+    },
+    "census_by_internal_frame": {
+      "CB4091": {
+        "s-CPDN3D": 15,
+        "s-CPDN3B": 5
+      },
+      "SMP217": {
+        "s-CPDN3A": 6
+      }
+    },
+    "strong_by_window_rule": {
+      "CB4091": {
+        "weak (all window rank_union <= 0)": 19,
+        "strong (rank_union > 0)": 1
+      },
+      "SMP217": {
+        "strong (rank_union > 0)": 5,
+        "weak (all window rank_union <= 0)": 1
+      }
+    },
+    "adopt": {
+      "hold": 14,
+      "ready": 12
+    },
+    "frames_agree": 12,
+    "rows_requiring_an_allocation": 0
+  },
+  "sources": {
+    "AtoE": {
+      "packed_at": "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoE",
+      "allocation_sha256": "7d72d218ee64ce9f03318311e516f067196e9ccd128dff538bf2771b7125cf14"
+    },
+    "AtoD": {
+      "packed_at": "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoD",
+      "allocation_sha256": "a95f3a7ccfa57360af9b4f5e7557efcd9c2b8c02a22829a9d61b5ecf29995670"
+    }
+  },
+  "population_source": {
+    "file": "data/type_mapping/FAFB-to-MCNS/MCNS_clock_route_population_245.csv",
+    "sha256": "a3b61cc6f9686b225150babe467f30daf3f84924f7d20cddcad51d3423f8bbd5",
+    "rows": 245
+  },
+  "record": {
+    "folder": "records/2026-10-03_type_mapper-route-added-cpdn3-allocation",
+    "provenance": {
+      "drocat_sha": "8116216cefe89f860ea2078e23f8bc30859b5a17",
+      "drocat_branch": "v4.5.0",
+      "drocat_dirty": true,
+      "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+      "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+    }
+  },
+  "evidence_files": {
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/letter_precision.csv": "f69343fd3f8eccfcf77a94b968a84473b476a81a952cd6c0f8aaa14052bc2a6b",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/letter_precision_AtoD.csv": "b623721dd4c5e7bbb9a13bbe068579d65b1897adeca331c9382ffcfab5f56995",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/calibration_pooled.csv": "5958d5f66f53aa4c94a6f6301796a62c97b60189cf58a83fdce15716a59d41a8",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/calibration_pooled_AtoD.csv": "1286dfc9c0f78ae625afa93605986ebc0c259a8f218a92a9caeb6cb47be40854",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/connectivity_calibration.csv": "682ba256ccf56e05e76a2b5f55095cead9a9d986f52666f1c318048c576fe9c5",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/connectivity_calibration_AtoD.csv": "cf119f6beb0ab05d75cfe43a53d914663981377ceef07e091f3a05da7aee37d1",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/connectivity_cells.csv": "fe0956a9f6165c1ab8ef88cd76d9d44d32d513560c4dcb33c1105a9ef5ec161b",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/connectivity_cells_AtoD.csv": "88506a492dc05da8cd6f1c5d667f0d1791436c84b18b4409654b0599d039dd89",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/connectivity_calls.csv": "2181a6db74db3439ec82a3c7ff95c23d0735f315ce7182ea889305638954edde",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/connectivity_calls_AtoD.csv": "477fb29a12cd9e8a31faebefbc55701ae5518a0b5b4b99cd96fb2990fc2d1d92",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/morphology_by_type.csv": "e4239622773013a550d2fab996f119a0ddccc1280f1244d861f76b01fd3252ba",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/morphology_by_type_AtoD.csv": "62ab3c45f971af8b701613c724e5f6119233791570f7bf7bcf1fd74772699f40",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/morphology_calibration.csv": "2134493eadf8dc80c63ff0ff0bea6ab5391e2494ac46caad0aa3235912c74e20",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/morphology_calibration_AtoD.csv": "097243b8c04424f749e7025b74e94418cfff22fa4cf3bc6806910d98c465558d",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/morphology_likelihood.csv": "9989b7f5065d9dcde6b3a5539530cede17d4bea5724172e3d9f3f00d89416b14",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/morphology_likelihood_AtoD.csv": "2c70f96260e667924d41fc79380eed8a9dd78c95cb8038a3be005ba87600dfb3",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/coherence_CB4091.csv": "7586d742c0afa2695e1f7221100d740509db1efec81a9df0174708f300d8d79d",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/coherence_CB4091_AtoD.csv": "8f11053277d2a87145ac566797a328ba95c1cb1a916b2ce3f5f39556e5749bb4",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/coherence_SMP217.csv": "38bac22a1fbf4075f808104b3ec20bf80629b1d749cfdae7dc6b94fa48fe11fd",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/coherence_SMP217_AtoD.csv": "188a72596570f67962c9efe87c1e583de78dd7f12c6e7ce26bd6c772430603d4",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/tmvev_evidence.csv": "df035b41d7d9231c21347f8b622c8444446580b0545af584e705aa018d0fc1f7",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/tmvev_evidence_AtoD.csv": "df035b41d7d9231c21347f8b622c8444446580b0545af584e705aa018d0fc1f7",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/tmvev_evidence_previous_generation.csv": "8bcddf86259e166a542f41d55d27cca2f0fe9d85adadecb5e12ed4b8862e7975",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/tmvev_evidence_previous_generation_AtoD.csv": "8bcddf86259e166a542f41d55d27cca2f0fe9d85adadecb5e12ed4b8862e7975",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/tmvev_cb_top1.csv": "4b2e34405a75f8f303b474f184ed23359aadb850b1b6ffaa43f5fcc8634f97a1",
+    "data/processed/CB4091_SMP217_map_back_FAFB/mapping_evidence/tmvev_cb_top1_AtoD.csv": "4b2e34405a75f8f303b474f184ed23359aadb850b1b6ffaa43f5fcc8634f97a1"
+  },
+  "cb_scene": {
+    "files": 14,
+    "bytes": 11885264,
+    "sha256_verified_against": "records/2026-09-28_type_mapper-cb4091-homolog-scene/scene_manifest.json",
+    "layers": {
+      "CB1789": 11,
+      "CB1379": 9,
+      "CB2021": 7,
+      "CB1537": 6,
+      "CB1508": 5,
+      "CB1749": 4,
+      "CB1798": 2
+    },
+    "path": "data/processed/CB4091_SMP217_map_back_FAFB/scene_CB_homolog_candidates/plot-3d_FAFB_CB1537_CB1789_etc5_20260928_223502-CB4091_homolog_candidates",
+    "name_kept": "plot-3d_FAFB_CB1537_CB1789_etc5_20260928_223502-CB4091_homolog_candidates",
+    "moved": false
+  },
+  "runs_collected": {
+    "AtoE": "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoE",
+    "AtoD": "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoD",
+    "morph_pair_cache_cpdn3_26b": "data/processed/CB4091_SMP217_map_back_FAFB/runs/morph_pair_cache_cpdn3_26b"
+  },
+  "run_files_sha256": {
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoE/allocation.csv": "7d72d218ee64ce9f03318311e516f067196e9ccd128dff538bf2771b7125cf14",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoE/calibration_pooled.csv": "5958d5f66f53aa4c94a6f6301796a62c97b60189cf58a83fdce15716a59d41a8",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoE/coherence_CB4091.csv": "7586d742c0afa2695e1f7221100d740509db1efec81a9df0174708f300d8d79d",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoE/coherence_SMP217.csv": "38bac22a1fbf4075f808104b3ec20bf80629b1d749cfdae7dc6b94fa48fe11fd",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoE/connectivity_calibration.csv": "682ba256ccf56e05e76a2b5f55095cead9a9d986f52666f1c318048c576fe9c5",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoE/connectivity_calls.csv": "2181a6db74db3439ec82a3c7ff95c23d0735f315ce7182ea889305638954edde",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoE/connectivity_cells.csv": "fe0956a9f6165c1ab8ef88cd76d9d44d32d513560c4dcb33c1105a9ef5ec161b",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoE/letter_precision.csv": "f69343fd3f8eccfcf77a94b968a84473b476a81a952cd6c0f8aaa14052bc2a6b",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoE/morphology_by_type.csv": "e4239622773013a550d2fab996f119a0ddccc1280f1244d861f76b01fd3252ba",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoE/morphology_calibration.csv": "2134493eadf8dc80c63ff0ff0bea6ab5391e2494ac46caad0aa3235912c74e20",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoE/morphology_likelihood.csv": "9989b7f5065d9dcde6b3a5539530cede17d4bea5724172e3d9f3f00d89416b14",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoE/tmvev_cb_top1.csv": "4b2e34405a75f8f303b474f184ed23359aadb850b1b6ffaa43f5fcc8634f97a1",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoE/tmvev_evidence.csv": "df035b41d7d9231c21347f8b622c8444446580b0545af584e705aa018d0fc1f7",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoE/tmvev_evidence_previous_generation.csv": "8bcddf86259e166a542f41d55d27cca2f0fe9d85adadecb5e12ed4b8862e7975",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoD/allocation.csv": "a95f3a7ccfa57360af9b4f5e7557efcd9c2b8c02a22829a9d61b5ecf29995670",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoD/calibration_pooled.csv": "1286dfc9c0f78ae625afa93605986ebc0c259a8f218a92a9caeb6cb47be40854",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoD/coherence_CB4091.csv": "8f11053277d2a87145ac566797a328ba95c1cb1a916b2ce3f5f39556e5749bb4",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoD/coherence_SMP217.csv": "188a72596570f67962c9efe87c1e583de78dd7f12c6e7ce26bd6c772430603d4",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoD/connectivity_calibration.csv": "cf119f6beb0ab05d75cfe43a53d914663981377ceef07e091f3a05da7aee37d1",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoD/connectivity_calls.csv": "477fb29a12cd9e8a31faebefbc55701ae5518a0b5b4b99cd96fb2990fc2d1d92",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoD/connectivity_cells.csv": "88506a492dc05da8cd6f1c5d667f0d1791436c84b18b4409654b0599d039dd89",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoD/letter_precision.csv": "b623721dd4c5e7bbb9a13bbe068579d65b1897adeca331c9382ffcfab5f56995",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoD/morphology_by_type.csv": "62ab3c45f971af8b701613c724e5f6119233791570f7bf7bcf1fd74772699f40",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoD/morphology_calibration.csv": "097243b8c04424f749e7025b74e94418cfff22fa4cf3bc6806910d98c465558d",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoD/morphology_likelihood.csv": "2c70f96260e667924d41fc79380eed8a9dd78c95cb8038a3be005ba87600dfb3",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoD/tmvev_cb_top1.csv": "4b2e34405a75f8f303b474f184ed23359aadb850b1b6ffaa43f5fcc8634f97a1",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoD/tmvev_evidence.csv": "df035b41d7d9231c21347f8b622c8444446580b0545af584e705aa018d0fc1f7",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/AtoD/tmvev_evidence_previous_generation.csv": "8bcddf86259e166a542f41d55d27cca2f0fe9d85adadecb5e12ed4b8862e7975",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/morph_pair_cache_cpdn3_26b/allocation.csv": "673f1c420677343f188113a761a2cd7733fcfd99f0f17f62d8cee5c73c62f221",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/morph_pair_cache_cpdn3_26b/coherence_CB4091.csv": "7586d742c0afa2695e1f7221100d740509db1efec81a9df0174708f300d8d79d",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/morph_pair_cache_cpdn3_26b/coherence_SMP217.csv": "38bac22a1fbf4075f808104b3ec20bf80629b1d749cfdae7dc6b94fa48fe11fd",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/morph_pair_cache_cpdn3_26b/connectivity_calibration.csv": "682ba256ccf56e05e76a2b5f55095cead9a9d986f52666f1c318048c576fe9c5",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/morph_pair_cache_cpdn3_26b/connectivity_calls.csv": "2181a6db74db3439ec82a3c7ff95c23d0735f315ce7182ea889305638954edde",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/morph_pair_cache_cpdn3_26b/connectivity_cells.csv": "fe0956a9f6165c1ab8ef88cd76d9d44d32d513560c4dcb33c1105a9ef5ec161b",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/morph_pair_cache_cpdn3_26b/morph_nulls.json": "7545a6e3b709006fb46521a9861d06c6c313843b73e568419d0f49807d971e11",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/morph_pair_cache_cpdn3_26b/morph_pairs_long.csv": "a6a9c985bb9dfe739ade065717e75d2dd144273868f1f08d5e906ee7ee5ddb57",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/morph_pair_cache_cpdn3_26b/morphology_by_type.csv": "e4239622773013a550d2fab996f119a0ddccc1280f1244d861f76b01fd3252ba",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/morph_pair_cache_cpdn3_26b/morphology_calibration.csv": "2134493eadf8dc80c63ff0ff0bea6ab5391e2494ac46caad0aa3235912c74e20",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/morph_pair_cache_cpdn3_26b/morphology_likelihood.csv": "c654d205fc96f826d2f90a7f0a8ebb6953023de601961770985684514f7d7c3b",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/morph_pair_cache_cpdn3_26b/tmvev_cb_top1.csv": "4b2e34405a75f8f303b474f184ed23359aadb850b1b6ffaa43f5fcc8634f97a1",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/morph_pair_cache_cpdn3_26b/tmvev_evidence.csv": "c67abf40c97b46b7d82dad36a7b6e3757cfae4781998f3f91f2555f6398111f1",
+    "data/processed/CB4091_SMP217_map_back_FAFB/runs/morph_pair_cache_cpdn3_26b/tmvev_evidence_previous_generation.csv": "23f854a9a2c34bad095d2c16f6992c25d9e4a313100a2f9abf89aebd419b154a"
+  },
+  "scratch_archived": [],
+  "scratch_now_in_archive": [
+    "archive/2026-10-03_superseded-cpdn3-scratch/203920/data/processed/type_mapper-cpdn3-allocation-cpdn3_26",
+    "archive/2026-10-03_superseded-cpdn3-scratch/203920/data/processed/type_mapper-cpdn3-allocation-cpdn3_26b",
+    "archive/2026-10-03_superseded-cpdn3-scratch/203920/data/processed/type_mapper-cpdn3-allocation-cpdn3_26c",
+    "archive/2026-10-03_superseded-cpdn3-scratch/203920/data/processed/type_mapper-cpdn3-allocation-evidenceonly"
+  ],
+  "scratch_archive_rule": "archive/**/data/ in .gitignore keeps a mirrored-path copy of ignored data out of git, exactly as archive/**/data_raw/ does for 06",
+  "gates_passed": [
+    "26 rows, census CB4091 20 / SMP217 6",
+    "every allocation is one of AGENTS.md \u00a70's 21 clock types or blank",
+    "no CB* type reached either allocation column",
+    "no duplicate bodyId, no empty allocation/grade/bodyId cell",
+    "allocation bytes equal to 24's run folders (sources hashed here)"
+  ],
+  "not_adopted": "No claim set moved: the 26 stay route_added, male-CNS claims stay 204. Adoption writes user_data/ and cascades 03 -> 15 -> 16 -> 23."
+}

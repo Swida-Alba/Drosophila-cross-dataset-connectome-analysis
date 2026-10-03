@@ -1,0 +1,266 @@
+{
+  "stamp": "20261003_double_claim",
+  "written_at": "2026-10-03T15:19:56+00:00",
+  "output": {
+    "path": "data/type_mapping/FAFB-to-MCNS/MCNS_clock_route_population_245.csv",
+    "rows": 245,
+    "sha256": "a3b61cc6f9686b225150babe467f30daf3f84924f7d20cddcad51d3423f8bbd5",
+    "bytes": 11696,
+    "columns": [
+      "bodyId",
+      "type",
+      "instance",
+      "fafb_clock_type",
+      "is_native",
+      "mapper_status",
+      "fafb_mapped_type",
+      "custom_annotation"
+    ],
+    "superseded_to": "archive/2026-10-03_superseded/231956/data/type_mapping/FAFB-to-MCNS/MCNS_clock_route_population_245.csv"
+  },
+  "reference_format": {
+    "file": "data/clock_native_and_mapper/MCNS_native_and_mapper.csv",
+    "sha256": "fc11f0450eb45bd5da2f81657cdd01c224c40d9a33d30c2e6cca8c586f026bcb",
+    "rows": 219
+  },
+  "definition": {
+    "total": "the route population of ARTIFACT_INDEX.md section 2: 204 claim + 15 pool-only + MCNS CB4091 (20) + SMP217 (6)",
+    "tiers_kept_from_16": [
+      "claimed",
+      "pooled",
+      "evidence_reached",
+      "not_mapped"
+    ],
+    "route_added": "in the route population by the curator's decision (12.ADDED_TYPES), not by the mapping: no FAFB clock pair pool mentions it (measured over 43 pairs) and the MCNS->FAFB cell excluded its type at stage 1 with 'empty target pool -- excluded'"
+  },
+  "run_cell": {
+    "path": "data/type_mapping/MCNS-to-FAFB/TM VEV/type-map-validation_MCNS_to_FAFB_family_20260929_144603",
+    "stamp": "20260929_144603",
+    "source_dataset": "male-cns:v1.0",
+    "target_dataset": "flywire_FAFB_v783",
+    "validation_mode": "family",
+    "input_fingerprint": {
+      "git_dirty": true,
+      "git_rev": "7e51c97",
+      "mapper_snapshot": {
+        "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/neuron_indexes/type_mapper_snapshot_v2.pkl",
+        "bytes": 46704636,
+        "mtime_s": 1790663096
+      },
+      "morph_stores": {
+        "supervised": {
+          "target": {
+            "vector_cache": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/skeleton__vectors_v2.parquet",
+              "bytes": 2338551,
+              "mtime_s": 1789579859
+            },
+            "vector_meta": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/meta_v2.json",
+              "bytes": 16601,
+              "mtime_s": 1789579859
+            },
+            "whitener": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/find_similar/morphology/whiten_v2.npz",
+              "bytes": 524806,
+              "mtime_s": 1789579859
+            }
+          },
+          "source": {
+            "vector_cache": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/find_similar/morphology/skeleton__vectors_v2.parquet",
+              "bytes": 3737919,
+              "mtime_s": 1790259690
+            },
+            "vector_meta": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/find_similar/morphology/meta_v2.json",
+              "bytes": 16600,
+              "mtime_s": 1790259690
+            },
+            "whitener": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/find_similar/morphology/whiten_v2.npz",
+              "bytes": 524806,
+              "mtime_s": 1789580257
+            },
+            "skeleton_files": 2800,
+            "newest_skeleton_mtime_s": 1790428099,
+            "target_vector_store": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/find_similar/morphology/cross_dataset_targetvec_JRCFIB2022M.npz",
+              "bytes": 1885206,
+              "mtime_s": 1790615411
+            }
+          }
+        }
+      },
+      "profile_cache_source": {
+        "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/connectivity_profiles.parquet",
+        "bytes": 121525426,
+        "mtime_s": 1790606228
+      },
+      "profile_cache_target": {
+        "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/connectivity_profiles.parquet",
+        "bytes": 102280051,
+        "mtime_s": 1790663717
+      },
+      "scanned_source_universe": 172516,
+      "scanned_target_universe": 137871,
+      "target_vectors_built": 137871
+    },
+    "query_types": [
+      "5thsLNv_LNd6",
+      "CB1011",
+      "CB3118",
+      "CB3252",
+      "CB3508",
+      "CB4091",
+      "CL125",
+      "DN1a",
+      "DN1pA",
+      "DN1pB",
+      "LNd_b",
+      "LNd_c",
+      "LPN_a",
+      "LPN_b",
+      "PLP080",
+      "SLP249",
+      "SLP250",
+      "SLP266",
+      "SLP267",
+      "SLP463",
+      "SMP216",
+      "SMP217",
+      "SMP218",
+      "SMP219",
+      "SMP220",
+      "SMP221",
+      "SMP222",
+      "SMP223",
+      "SMP226",
+      "SMP227",
+      "SMP228",
+      "SMP229",
+      "SMP232",
+      "SMP530_a",
+      "SMP530_b",
+      "SMP532_a",
+      "SMP532_b",
+      "SMP537",
+      "SMP539",
+      "aMe13",
+      "l-LNv",
+      "s-LNv"
+    ],
+    "excluded_types_structural": [
+      "CB4091",
+      "SMP217"
+    ],
+    "excluded_types_from_run_readme_agree": true
+  },
+  "census": {
+    "run_source_total_queried": 219,
+    "run_types_in_per_type": 40,
+    "readme_excluded_lines_agree": true,
+    "base_rows": 219,
+    "base_mapper_status": {
+      "claimed": 204,
+      "pooled": 15
+    },
+    "closure_neurons": 245,
+    "added_neurons": 26,
+    "added_type_census": {
+      "CB4091": 20,
+      "SMP217": 6
+    },
+    "added_types_excluded_by_run": [
+      "CB4091",
+      "SMP217"
+    ],
+    "pairs_scanned": 43,
+    "added_mentioned_by_any_pool": 0,
+    "banc_smp217_id_collision": 0,
+    "type_closure": 42,
+    "is_native_true": 52,
+    "mapper_status": {
+      "claimed": 204,
+      "route_added": 26,
+      "pooled": 15
+    },
+    "per_mcns_type": {
+      "CB4091": 20,
+      "SLP266": 14,
+      "SMP228": 12,
+      "SMP220": 12,
+      "SLP267": 10,
+      "SMP219": 10,
+      "SMP229": 9,
+      "CB1011": 9,
+      "s-LNv": 8,
+      "DN1pA": 8,
+      "SMP232": 8,
+      "l-LNv": 8,
+      "CB3252": 7,
+      "CB3118": 6,
+      "SMP227": 6,
+      "SMP218": 6,
+      "SMP223": 6,
+      "SMP217": 6,
+      "LNd_c": 6,
+      "SMP537": 4,
+      "SMP226": 4,
+      "SLP249": 4,
+      "DN1a": 4,
+      "DN1pB": 4,
+      "SMP222": 4,
+      "SMP221": 4,
+      "SMP539": 4,
+      "5thsLNv_LNd6": 4,
+      "SLP463": 4,
+      "LNd_b": 4,
+      "SMP216": 4,
+      "CL125": 4,
+      "LPN_a": 4,
+      "SMP532_a": 2,
+      "SMP532_b": 2,
+      "aMe13": 2,
+      "CB3508": 2,
+      "SMP530_b": 2,
+      "SMP530_a": 2,
+      "SLP250": 2,
+      "PLP080": 2,
+      "LPN_b": 2
+    }
+  },
+  "added_body_ids": {
+    "CB4091": [
+      "18681",
+      "36307",
+      "41310",
+      "47043",
+      "551584",
+      "55950",
+      "56763",
+      "580843",
+      "58554",
+      "67273",
+      "68760",
+      "69368",
+      "71417",
+      "78467",
+      "79028",
+      "80517",
+      "80536",
+      "81097",
+      "82806",
+      "99620"
+    ],
+    "SMP217": [
+      "103556",
+      "32796",
+      "39416",
+      "55787",
+      "79077",
+      "99524"
+    ]
+  },
+  "not_claimed": "This table changes no claim set: 16's tiers are byte-identical here, so BANC stays 198 and male-CNS 204 (AGENTS.md section 9)."
+}
