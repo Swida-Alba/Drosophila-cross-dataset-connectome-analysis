@@ -306,7 +306,11 @@ def caption_font(size=11):
               Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")]
 
     def ink(font, ch):
-        im = Image.new("L", (48, 24), 255)
+        # The probe canvas has to scale with the font: at a fixed 48x24 a size-80 ∪ and ∩ both fill
+        # and overflow the box, come back identical, and the good TTF is rejected in favour of
+        # load_default() -- measured when 30 asked for a panel-filling numeral and got 10 px text.
+        side = max(48, int(size * 2.5))
+        im = Image.new("L", (side, side), 255)
         ImageDraw.Draw(im).text((2, 2), ch, fill=0, font=font)
         return bytes(im.getdata())
 
@@ -472,7 +476,8 @@ def draw_preview(panels, sets, layout, path, order=SETS, labels=SET_LABEL, title
             draw.text((s["cap_x"] * px, (s["y"] + 1.5) * px + j * 13), line, fill=(20, 20, 20),
                       font=font)
     canvas.save(path)
-    return {"preview": path.name, "caption_font": font_name, "unicode_operators": unicode_ok}
+    rel = str(path.relative_to(be.PROJECT)) if path.is_relative_to(be.PROJECT) else str(path)
+    return {"preview": rel, "caption_font": font_name, "unicode_operators": unicode_ok}
 
 
 def main() -> int:
@@ -505,7 +510,7 @@ def main() -> int:
     # The newest CURATED export, not a pinned stamp and not just the newest name: 01 re-stamps on
     # every run and the older generations get archived, so a hardcoded name would silently age out;
     # and since 01 labels its route scope, a full-map export must never be mistaken for a newer B.
-    results = be.RAW / "type_mapping" / "FAFB-to-BANC" / "type_mapper_results"
+    results = be.TYPE_MAPPING / "FAFB-to-BANC" / "type_mapper_results"
     export = curated_export(results.glob("mapping_flywire_FAFB_v783_banc_v888_*.csv"), "08")
     by_id, flows = claim_map(groups, export)
     print(f"[08] claiming flows from {export.name}")
@@ -724,7 +729,7 @@ def main() -> int:
     mine = str(slide.part.partname)
     page_no = [str(s.part.partname) for s in prs.slides].index(mine) + 1
     prs.save(str(deck))
-    preview_path = deck.with_name(f"{deck.stem}_{page_no}.png")
+    preview_path = p05.preview_file(deck, page_no)
     manifest.update(draw_preview(panels, sets, layout, preview_path))
     manifest["deck"] = str(deck.relative_to(be.PROJECT))
     manifest["deck_pages"] = len(list(prs.slides))

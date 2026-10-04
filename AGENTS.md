@@ -63,6 +63,10 @@ _clock_production/
 │   ├── clock_native/            # `14`: each volume's own clock annotation as CSV
 │   ├── clock_mapped/            # `15`: the mapper's pair tables (renamed from mapped_clock/)
 │   ├── clock_native_and_mapper/ # `16`: one row per neuron, native + mapper status
+│   │                # `29`: `<VOLUME>_annotation_breakdown.csv` — how deeply that roster is
+│   │                # annotated (one row per COUNT, each carrying the column test that made it)
+│   │                # `31`: `<VOLUME>_annotation_tiers.csv` — the same population as tier ladders;
+│   │                # a row is summable only when it names a partition group (§7 row 31)
 │   ├── clock_validated_expanded/# `26` male-CNS's 245 route population (9 cols) and `27` BANC's 196
 │   │                # validated population (10 cols) — `16`'s columns plus the derived `settled_type`
 │   │                # (`26`: 204 claims + 15 pooled + 26 allocation rows; `27`: `16`'s 213 minus the
@@ -257,13 +261,17 @@ overrides the parent checkout.
 | 13 | male-CNS's **native clock set M** against the 204 FAFB claims, as deck page 4 | `python analysis/13_mcns_native_clock_sets.py --stamp <name>` | `records/<date>_<producer>-mcns-clock-sets-<stamp>/{mcns_clock_set_membership.csv, mcns_clock_set_summary.csv, run_manifest.json, provenance.json}`, `data/raw/skeleton_profiles/<producer>-mcns-sets-<stamp>/{M_native,B_mapped,B_not_native}.png`, deck page 4 + its `_<n>.png` preview |
 | 14 | Export the **native clock annotation tables** for all three volumes as citable CSVs | `python analysis/14_native_clock_annotation_tables.py --stamp <name>` | `data/clock_native/{fafb_circadian_clock.csv (242), mcns_native_clock.csv (52, composite names separated), banc_clock_annotated.csv (213 = the union of Class 'circadian_neuron', Sub Class DN3/APDN3/LPN)}`, `records/<date>_native-clock-annotation-tables/{record.md, run_manifest.json, provenance.json}` |
 | 15 | Export the FAFB `circadian_clock` **type-mapping results** per target volume on the claim basis, without re-querying the mapper, carrying both target columns the export offers | `python analysis/15_mapped_clock_type_tables.py --stamp <name>` | `data/clock_mapped/{fafb_clock_to_banc_v888.csv (42 pairs, 198 claimed / 207 pool, 0 double claims), fafb_clock_to_mcns_v1_0.csv (43 pairs, 204 / 219, **7 neurons validly mapped by two FAFB types**)}` — per pair `claimed_body_ids` (adoption, after `03`'s partition) **beside** `valid_target_body_ids` (`01`'s all-valid union, where a double claim is still visible), `records/<date>_mapped-clock-type-tables/{record.md, run_manifest.json, provenance.json}` |
-| 16 | Combine the native annotation and the mapper status into **one row per neuron** per target volume, with `fafb_mapped_type` = every FAFB clock type that maps it (`03`'s adoption ∪ `15`'s all-valid union) and the curator's settled letter in `custom_annotation` | `python analysis/16_native_and_mapper_tables.py --stamp <name>` | `data/clock_native_and_mapper/{BANC,MCNS}_native_and_mapper.csv` (BANC 213 = 198 claimed / 2 pooled / 7 evidence_reached / 6 not_mapped; MCNS 219 = 204 claimed / 15 pooled, 167 mapped-only), plus `custom_annotation` for the neurons a person settled (MCNS 8: the 7 double claims below plus `105297`; BANC 6 `SMP217`); MCNS's 26 `route_added` rows in `23`'s table are the ones no FAFB clock flow reaches at all, `records/<date>_native-and-mapper-clock-tables/{record.md, run_manifest.json, provenance.json}` |
-| 21 | Append the BANC pair to the deck — the plate and the population overlay drawn on **BANC's own 213-neuron annotation** (`16`'s table, = `14` = `08`'s A ∪ C) instead of the mapper's 198 claims, with male-CNS and FAFB reused byte-for-byte from `full5`/`pop2` | `python analysis/21_banc_full_clock_pages.py --stamp banc213 [--dry-run \| --no-page \| --skip-render \| --force-render]` | `data/raw/skeleton_profiles/<producer>-<stamp>/BANC/` (21 cells + scene + `render_params.json` carrying `column_seconds`/`rendered_at_drocat`), `<producer>-population-<stamp>/BANC/BANC.png`, `data/processed/<producer>-plate_cells_<stamp>/px_<COL>_<TYPE>.png`, deck **pages 5 and 6** + `figures/<producer>-clock_profile_plate_{5,6}.png`, `records/<date>_<producer>-banc-213-pages-<stamp>/{record.md, banc213_rows.csv, plate_manifest.json, run_manifest.json, provenance.json}` |
+| 16 | Combine the native annotation and the mapper status into **one row per neuron** per target volume, with `fafb_mapped_type` = every FAFB clock type that maps it (`03`'s adoption ∪ `15`'s all-valid union) and `custom_annotation` = either the curator's settled letter **or** one of the three BANC revalidation dispositions (`unmatched_fragments` / `unmatched_soma_location` / `unmatched_excluded`) — a token invalidates a mapping and settles nothing | `python analysis/16_native_and_mapper_tables.py --stamp <name>` | `data/clock_native_and_mapper/{BANC,MCNS}_native_and_mapper.csv` (BANC 213 = 198 claimed / 2 pooled / 7 evidence_reached / 6 not_mapped; MCNS 219 = 204 claimed / 15 pooled, 167 mapped-only), plus `custom_annotation` for the neurons a person settled (MCNS 8: the 7 double claims below plus `105297`; BANC 6 `SMP217`); BANC's 17 dispositions come from `user_data/tmvev_banc_unmatched_annotations.csv` (9/4/4, all on `claimed` rows) and settle to blank in `26`/`27`; MCNS's 26 `route_added` rows in `23`'s table are the ones no FAFB clock flow reaches at all, `records/<date>_native-and-mapper-clock-tables/{record.md, run_manifest.json, provenance.json}` |
+| 21 | Append the roster pair to the deck — the plate and the population overlay drawn with **each mapped volume on its own `16` roster**: BANC on its **213**-neuron annotation (= `14` = `08`'s A ∪ C) and male-CNS on the **219** neurons the mapping reaches (204 claims + 15 pool-only), instead of page 1's 198/204 claims; only FAFB is reused byte-for-byte from `full5`/`pop2` | `python analysis/21_banc_full_clock_pages.py --stamp banc213 [--dry-run \| --no-page \| --skip-render \| --force-render]` | `data/raw/skeleton_profiles/<producer>-<stamp>/{BANC,MCNS}/` (21 cells each + scene + `render_params.json`, whose facts are now keyed **per column** — `column_seconds_<COL>`, `marker_<COL>_neurons/_layers/_basis` — because one shared key set let BANC's marker vouch for male-CNS's pixels), `<producer>-population-<stamp>/{BANC,MCNS}/<COL>.png`, `data/processed/<producer>-plate_cells_<stamp>/px_<COL>_<TYPE>.png`, deck **page 2** (the overlay page it appends is dropped by `28` into page 4; the order map is `ARTIFACT_INDEX.md` §2.3) + its preview, `records/<date>_<producer>-banc-213-pages-<stamp>/{record.md, banc213_rows.csv, mcns219_rows.csv, plate_manifest.json, run_manifest.json, provenance.json}` |
 | 23 | Write the **245**-neuron route population as one row per neuron, in `16`'s format | `python analysis/23_mcns_clock_route_population_245.py [--dry-run]` | `data/type_mapping/FAFB-to-MCNS/MCNS_clock_route_population_245.csv` (245 rows, `claimed 204 · pooled 15 · route_added 26`), `records/<date>_<producer>-mcns-clock-route-population-245/{route_population_manifest.json, provenance.json}` |
 | 24 | Allocate the 26 `route_added` neurons to a FAFB s-CPDN3 letter, with the calibration that says how far each call may be read | `python analysis/24_route_added_cpdn3_allocation.py [--letters A,B,C,D] [--skip-conn DIR --skip-morph DIR] [--evidence-only]` | `data/processed/<producer>-cpdn3-allocation-<stamp>/` (allocation + pooled calibration + `letter_precision.csv` + coherence + TM VEV evidence), `records/<date>_<producer>-route-added-cpdn3-allocation/{allocation_manifest.json, record.md, provenance.json}` |
 | 25 | Pack that allocation into one self-contained deliverable folder with a single evidence-bearing mapping CSV — assembles only, computes nothing | `python analysis/25_pack_cpdn3_allocation.py` | `data/processed/CB4091_SMP217_map_back_FAFB/{CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv, README.md, mapping_evidence/, runs/, scene_CB_homolog_candidates/, pack_manifest.json}` — the FAFB `CB*` scene `24` argued from lives **inside the pack** now (adopted to `FAFB-to-MCNS/TM VEV/` on 09-28, moved 10-03, folder name unchanged so the 09-28 `scene_manifest.json` still verifies), and `collect_scene()` looks at both addresses, requires exactly one, and re-hashes the 14 bytes either way, `records/<date>_<producer>-cpdn3-allocation-pack/{pack_manifest.json, record.md, provenance.json}` |
 | 26 | Publish the **245**-neuron route population with the allocation in `custom_annotation` and the one type each neuron settles to in `settled_type` — `16`'s eight columns, the 219 positionally verbatim, plus the derived ninth | `python analysis/26_mcns_validated_245.py [--dry-run]` | `data/clock_validated_expanded/MCNS_validated_245.csv` (245 × 9: 204 claimed + 15 pooled + 26 `route_added` annotated `SMP217→s-CPDN3A` ×6 / `CB4091→s-CPDN3C` ×14 + `s-CPDN3D` ×6, `fafb_mapped_type` empty on all 26 so **claims stay 204**; `settled_type` filled on 245/245 — 34 from the annotation, 211 from a sole named type, and **5 of the 8 multi-valued cells settle away from their own first token**), `records/<date>_<producer>-mcns-validated-245/{run_manifest.json, record.md, provenance.json}` — the manifest carries the `ready`/`hold` grade the CSV has no room for, each letter traced to `24`'s own `allocation.csv` rather than to `25`'s derived CSV, and the settled column's basis census |
-| 27 | Remove the curator's 17 revalidation failures (`f`/`s`/`x` codes) from BANC's 213-neuron clock population — keep the 60 whose empty code means "the miss is the ranking, not the trace" | `python analysis/27_banc_validated_196.py [--dry-run]` | `data/clock_validated_expanded/BANC_validated_196.csv` (196 × `16`'s 9 columns + the derived `settled_type`: 181 claimed + 2 pooled + 7 evidence_reached + 6 not_mapped — the 17 were all `claimed`, so this table reads 181 where `16` reads 198; no BANC type empties, `s-CPDN3B` loses nothing; 190 rows settle on the mapper's sole type, 6 on the curator's `s-CPDN3A`, and BANC has **no** multi-valued cell so the double-claim branch never fires here), `records/<date>_<producer>-banc-validated-196/{run_manifest.json, record.md, provenance.json}` — the manifest holds the removed rows with their codes, and each removal is witnessed by the run's own `expansion/target_matches.csv` |
+| 27 | Remove the curator's 17 revalidation failures (`f`/`s`/`x` codes) from BANC's 213-neuron clock population — keep the 60 whose empty code means "the miss is the ranking, not the trace" | `python analysis/27_banc_validated_196.py [--dry-run]` | `data/clock_validated_expanded/BANC_validated_196.csv` (196 × `16`'s 9 columns + the derived `settled_type`: 181 claimed + 2 pooled + 7 evidence_reached + 6 not_mapped — the 17 were all `claimed`, so this table reads 181 where `16` reads 198; no BANC type empties, `s-CPDN3B` loses nothing; 190 rows settle on the mapper's sole type, 6 on the curator's `s-CPDN3A`, and BANC has **no** multi-valued cell so the double-claim branch never fires here), `records/<date>_<producer>-banc-validated-196/{run_manifest.json, record.md, provenance.json}` — the manifest holds the removed rows with their codes, each removal is witnessed by the run's own `expansion/target_matches.csv`, and since 10-04 it also cross-checks `16`'s disposition tokens (token-per-code, none surviving, counts equal — `88150edb…` itself unchanged, because the tokens sit exactly on the rows this table drops) |
+| 28 | Add the **validated-basis** plate (male-CNS 245 / FAFB 242 / BANC 196, placed and coloured by `settled_type`) and the **nine-snapshot** page (3 bases × 3 volumes of population overlays at **1.6×** the plates' millimetres), then drop the two single-basis overlay pages the grid subsumes, put the three plates and the grid at the front, and rewrite pages 1-4's head boxes to one title line plus one note line, each note **gated to the two lines its band can hold** (measured chars-per-line from the box width and the pt size, not left to a render) | `python analysis/28_validated_plate_and_grid.py --stamp validated1 [--dry-run \| --no-page \| --skip-render \| --force-render]` | `data/raw/skeleton_profiles/<producer>-<stamp>/{MCNS,BANC}/` (21 cells each) and `<producer>-population-<stamp>/{MCNS,BANC}/`, `data/processed/<producer>-plate_cells_<stamp>/px_<COL>_<TYPE>.png`, deck **pages 3 and 4** plus the **reordered deck** (order map in `ARTIFACT_INDEX.md` §2.3) and re-emitted previews `figures/<producer>-clock_profile_plate/{1..6}.png`, `records/<date>_<producer>-validated-plate-and-grid-<stamp>/{record.md, validated_rows.csv, plate_manifest.json, run_manifest.json, provenance.json}`. Page 4's nine captions are `m neurons / k native types`, and `panel_populations()` returns both from ONE id set per panel — a `/ 21 types` would state the FAFB row count where the reader is looking at BANC's 43 own labels — refusing any panel whose ids are not in the table that names them. It re-derives `16.settled_type()` over all 441 rows and refuses on any disagreement, and refuses to reorder if a title it orders by is missing or a page would be dropped |
+| 29 | Count **how deeply each volume's clock population is annotated**: the class / sub-class-label / fine-typed / fine-annotated categories as overlapping counts, the exclusive combinations that sum to the population, and the `type → Class → Sub Class` priority tiers — with the column test of every number printed beside it | `python analysis/29_annotation_breakdown.py [--dry-run] [--volumes BANC,MCNS]` | `data/clock_native_and_mapper/{BANC,MCNS}_annotation_breakdown.csv` (BANC 49 count rows: Class 162 · Sub Class 195 over 6 labels + 18 blank · fine typed 52 · fine annotated 64, exclusive cells 48/16/0/0/96/2/51/0, tiers **64 / 98 / 51**; male-CNS 24 rows: 52 fine typed ⊂ 204 claimed ⊂ 219, 10-name census), `records/<date>_<producer>-annotation-breakdown/{record.md, run_manifest.json, provenance.json}`. The name sets come from `user_data/*_clock_type_set.csv` through `08.curated_ids()` and are never restated; it refuses if `14`'s basis stops reproducing BANC's 213, if the tiers stop closing to the population, or if a named male-CNS neuron is not a claim |
+| 30 | Give **every row of `31`'s tier ladders** a panel — one page per volume, laid out at the grid page's image size — drawing the row's own neurons wherever it names neurons, reusing the panels the deck already draws where the set is identical, and **replacing** the two pages this script first built from `29`'s breakdown tables | `python analysis/30_annotation_tiers_plate.py [--stamp bt1] [--dry-run \| --skip-render] [--volumes BANC,MCNS]` | deck **pages 7 and 8** of `figures/<producer>-clock_profile_plate.pptx` + previews `figures/<producer>-clock_profile_plate/{7,8}.png`, `data/raw/skeleton_profiles/<producer>-tiers-<stamp>/` (7 scenes + one-shared-box panels, ignored), `records/<date>_<producer>-annotation-tiers-plate/{record.md, plate_manifest.json, provenance.json}`. The grid page's panel millimetres, gutter, caption height and first-row top are **measured out of the deck**, never retyped, and the grid is solved for the largest uniform panel that holds every row on one page (BANC 2 × 6 at 91.4 × 28.99 = 1.85×, male-CNS 2 × 2 at 91.4 × 53.19 = 2.596×, same aspect); reuse requires **exact bodyId-set equality** against `08`'s and `13`'s own membership CSVs (6 + 2 rows, because the ladder's `t0`/`t1` rows ARE those populations), the neuron set comes from `31`'s sidecar rather than re-derived rules, each caption names its row's **partition group** or says `not a partition row`, a page refuses if a grouped set stops summing to the population, and pages this run does not own must keep their picture digests — compared **per page keyed by title**, since the drop moves indices |
+| 31 | Rewrite `29`'s depth reading as **tier ladders** — the two admission columns, the disjoint admission partition, and a granularity partition of the same population — for both volumes, with every requested number re-measured before it is published | `python analysis/31_annotation_tiers.py [--dry-run] [--volumes BANC,MCNS]` | `data/clock_native_and_mapper/{BANC,MCNS}_annotation_tiers.csv` (BANC 12 rows: ungrouped `t0` Class 162 / DN3 133 / DN1p 27 / union 213, `t1` admission **82 / 80 / 51 / 0**, `t2` granularity **66 / 14 / 127 / 6**; male-CNS 4 rows: **52 typed / 152 map-claimed / 15 map-reached** plus 1 nested pooled-multi count), `data/processed/<producer>-annotation_tier_sets.json`, `records/<date>_<producer>-annotation-tiers/{record.md, run_manifest.json, provenance.json}` — its manifest also carries `declined_apdn3_witness`, the bodyId-level answer for the 5 `Sub Class == 'APDN3'` neurons no flow adopts. **A row carries a `group` name only if it may be summed**: each group must sum to the population, be pairwise disjoint by bodyId, and cover it, which is what lets an overlapping `t0` count sit beside a disjoint `t1` one without a reader adding them. Two asked-for numbers moved under measurement and the `rule` column says so: **66 = the curated 64 ∪ the 2 `SLP463` rows the mapper calls DN2** (an annotation and a mapping result in one tier, by request; `29`'s 64 stays the annotation-only figure) and **127 = `DN3`'s 133 minus the 6 unmapped `SMP217`**, lifted into their own tier so the four rows partition 213 |
 
 **One-page mode (`--single-page`).** Height binds, so the cell width is solved
 from the page rather than the column budget: 21 rows at the male-CNS aspect
@@ -331,12 +339,34 @@ pictures still hash-match their cells.
 from scratch and leaves it with **one** page; `07` appends the population page; `08`
 replaces **its own** page in place (dropping the last slide and re-adding it), so a change
 to its panel set never forces a 05→07 rebuild. So the order after any 05 run is
-`05 → 07 → 08 → 13 → 21`, and `08`, `13` or `21` alone is safe to re-run. Each append is
+`05 → 07 → 08 → 13 → 21 → 28`, and `08`, `13`, `21` or `28` alone is safe to re-run. Each append is
 verified additive: page 1 still holds 63 pictures that hash-match their plate cells, and
-`21` re-checks pages 1–4's embedded digests against the deck it opened. `21` owns **two**
-pages (5 and 6) and finds each by exact title through `08.own_slide`, so a re-run replaces
-them rather than appending a seventh; its titles must not *begin* with page 1's or page 2's
-first line, because `07`'s append guard is `startswith` and would otherwise refuse to run.
+`21` re-checks the other pages' embedded digests against the deck it opened. `21` owns **two**
+pages and `28` owns **two** more, each found by exact title through `08.own_slide`, so a re-run
+replaces them rather than appending extras; their titles must not *begin* with page 1's or page 2's
+first line, because `07`'s append guard is `startswith` and would otherwise refuse to run. `30` owns
+the two annotation-tier pages at the end of the deck (positions 7 and 8), and `28`'s
+`DECK_ORDER` lists them as `p30.TITLES[...]` — imported, not retyped, because `30` finds its own
+pages by exact title; `30` re-reads that map through `28`'s module on every run and prints either
+`both titles listed` or the gap, so the two scripts cannot drift apart by prose. When `30`'s page
+**basis** changes (it was built on `29`'s breakdown tables, and now on `31`'s tiers) the old pages are
+*dropped by their exact titles* through `28.drop_pages` — imported, because the page-drop rule lives
+in one file — and only **after** the new ones are appended, so `add_slide` is never handed a partname
+a dropped page still owns. A deck page is then identified for the before/after picture check **by
+title, not by index**: a drop-and-append shifts indices exactly as a reorder shifted part names, and
+duplicate titles refuse the run.
+
+**`28` also owns the deck's page set and its front matter, which makes it a three-part operation.**
+It drops, by title, the two single-basis overlay pages that page 4 now carries (`07`'s and `21`'s —
+their panel files stay, because page 4 embeds them); it rewrites pages 1-4's head box into one title
+line plus one note line; and it moves `<p:sldId>` entries (never delete-and-re-append) into `1 / 2 / 3 /
+4 =` the three plates then the nine-snapshot grid, `5-6 =` the older pages, and then **re-emits every
+page preview**, because `figures/<stem>/<n>.png` is named by position and a reorder or a drop leaves
+each caption pointing at some other page's image. Its own pages are addressed
+by title, so the reorder is idempotent; it refuses if a title it orders by is absent or if a page would
+be left out. The invariant that proves a reorder is content-neutral is a **multiset of per-page picture
+digest lists**, not a partname map — saving renumbers slide parts, so partnames are not stable across a
+reorder (measured: `slide5.xml` became `slide2.xml`).
 
 **Row order is curated data, not a code constant:** `user_data/clock_plate_row_order.csv`
 lists the 21 types in plate order (anatomical grouping — lateral LNv first, the DN1p
@@ -354,8 +384,8 @@ the *resampled crop*, not the render) and confirm every band holds the three cel
 its own labelled type in `05.COLUMNS` order.
 
 **Plate spec the article settled on (04/05 defaults):** tube mode; viewport
-1600×900 at scale 2; `brain_mesh='native'` (the tab's own default,
-`ui/config.py:539`) with `vnc_mesh=False` and `mesh_roi=[]`; `neuron_alpha` from
+1600×900 at scale 2; `brain_mesh` = `native` — the tab's own default, `ui/config.py:539` —
+with `vnc_mesh=False` and `mesh_roi=[]`; `neuron_alpha` from
 `04.NEURON_ALPHA` (**0.6** as of 2026-10-02; the overlay pages keep their own 0.2,
 because ~200 arbors share one frame there);
 **column order male-CNS – FAFB – BANC** (the reference volume sits between the two
@@ -464,10 +494,69 @@ holds only `record.md`, its manifest and `provenance.json`.
   not record the stage as free. The seconds now live in the render directory's own
   `render_params.json` (`column_seconds`, `overlay_seconds`, `rendered_at_drocat`) and are
   read back on reuse, so a re-compose cites what drew the pixels instead of hiding it.
+  Two volumes sharing one stamp directory then overwrite each other's single key — measured: a
+  107.4 s male-CNS column read back as the BANC column's 256.2 s — so the keys are per stage
+  (`column_seconds_<COL>`, `overlay_seconds_<COL>`) and a missing key reads as `null`, never as a
+  plausible wrong number.
+- *A comparison that can never be true.* `28`'s file digest truncated to 16 hex chars and its page
+  check to 12, so a page that embedded its 63 cells exactly "did not embed the cells it was built
+  from". A check that always fails is worse than none, because the next author fixes the page instead
+  of the predicate; compare through one helper (`blob_digest()`), not two truncations.
+- *An invariant keyed on slide part names across a reorder.* Saving renumbers parts
+  (`slide5.xml` → `slide2.xml`), so the map changes while nothing about the pages does, and the run
+  told me to restore a correct deck from git. Prove a reorder with a multiset of per-page picture
+  digest lists.
+- *A python-pptx text box does not clip.* Page 1's header box is 8 mm tall and holds a 14 pt title
+  plus a multi-sentence note; the note wrapped (its box was only `block_w` = 116.6 mm wide), the
+  overflow drew straight on through the first two rows of profiles, and it collided with the row
+  gutters and the column headers. Every numeric gate passed and every preview canvas looked clean,
+  because `05`'s canvas draws the title line only. Found by rendering the deck through LibreOffice —
+  `soffice --headless --convert-to pdf` then `pdftoppm` — which is now the check for any page whose
+  header changes. `28`'s front-matter pass keeps the answer: full-width box, one title line, one note
+  line, column headers at the band's bottom.
+- *Moving the file it is about to edit.* `30` first called `be.archive_superseded(deck)` — which
+  `path.replace()`s the deliverable into `archive/` — and then opened the path it had just moved:
+  `PackageNotFoundError`, and the deck another session was editing existed only in `archive/`. That
+  helper is for a file written from scratch; a script that **appends to a shared deck** must copy the
+  pre-edit bytes aside (`30.copy_to_archive()`) and leave the live file in place. The recovery was a
+  byte-for-byte `mv` back, verified by slide count and per-page picture digests.
+- *A glyph probe that fails only at large sizes.* `08.caption_font()` decides whether a TTF can draw
+  `∪`/`∩` by rasterising them into a **fixed 48 × 24 canvas**, so any requested size above ~18 px
+  overflowed it, the two bitmaps compared equal, and the function silently returned `load_default()`'s
+  10 px font — a panel that asked for an 82 px numeral got 10 px and read as blank. The probe canvas
+  now scales with the size; measured census 9 → 120 px all resolve to DejaVuSans with
+  `unicode_ok=True`. Ask the capability of the font at the size you will use, never at a default.
 - *Preview captions wider than their column.* One long `"label  counts"` line ran out of the
   22 mm male-CNS box over the FAFB caption; the deck's own text boxes wrap, so only the
   canvas showed it. Draw canvas captions centred and measured (`textlength` against the
   column width), and look at the canvas.
+- *A render marker that vouches for the wrong volume.* One stamp directory can hold two volumes, and
+  `render_params.json` kept a single `column`/`basis`/`neurons` set — the last writer won. Measured:
+  `validated1`'s marker said `BANC`/196 after male-CNS's 245-neuron column had drawn there, so any
+  "the marker says it is this basis" check would have been reading another volume's certificate. The
+  keys are per column now (`marker_<COL>_neurons`, `_layers`, `_basis`) and `21`'s `marker_owns()`
+  refuses a reuse it cannot witness — absent or ambiguous redraws, it does not assume. The same fix
+  applied to the run record: `rendered_this_run` was `secs is not None`, which reported every reused
+  stage as freshly drawn (measured: a reused 87.9 s male-CNS column recorded as this run's work).
+- *"A cell is identical to page 1's iff that row's membership is unchanged" needs the framing gated
+  first.* It held exactly for BANC (16 identical, 5 redrawn, crop box byte-equal). On male-CNS's 204 →
+  219 re-draw the crop box and camera are still equal and 16 cells are still byte-identical, but
+  `s-CPDN3A` and `s-CPDN3E` — rows that gained no neuron — moved by **171 and 317 pixels** out of
+  ~400k ink: DROCAT re-simplifies a tube mesh for a scene holding more neurons. The rows that really
+  grew moved by 2,164 / 8,547 / 10,730. So `21` now gates the crop box for equality (that is the
+  comparability claim), refuses any changed row drawn byte-identical (the neurons never entered the
+  scene), and allows an unchanged row ≤ 1,000 differing pixels, naming each one in the manifest.
+- *An "I changed only my own pages" check keyed on position.* `21` compared page digests by index and
+  excluded nothing, so once `28` had moved its plate page to position 2 the gate reported the run's OWN
+  page as damage. Ownership is a set of pages, not a suffix of them; the count gate now reads
+  `before + appended`, taken from `own_slide`'s `replaced_existing_page`.
+
+- *An id cell split on the wrong delimiter.* `15` writes its `*_body_ids` cells `;`-joined while
+  `01`'s raw export writes Python **set literals**. Splitting `15`'s `APDN3→LMTe01` cell on `,`
+  returned **1** valid target where there are 4, so the first probe of the 5 declined `APDN3`
+  neurons read as a near-empty edge case and nothing raised. `31`'s `ids_of()` accepts both forms,
+  and the witness publishes the id **lists**, so a mis-parse moves a listed set rather than only a
+  number — the shape that a count alone cannot show.
 
 **Look at the output.** Three of the four traps above produced files that passed
 every numeric check; they were caught by rendering a preview and inspecting it.
@@ -552,7 +641,12 @@ caches are rebuilt in place.
   by `s-CPDN3C`**and**`s-CPDN3D`, the four `5thsLNv_LNd6` neurons by `5th-LNv`**and**`LNd_CRY+_ITP+`),
   0 in BANC. Say "the mapping claims N" only of the claim set; say "the mapper named two types for N
   neurons" only of the all-valid union, and read `custom_annotation` — not the first token of a `;`
-  cell — for the settled letter. `26`/`27` publish exactly that reading as a column, `settled_type`
+  cell — for the settled letter, **and only when that value is a FAFB type name**: since 2026-10-04
+  the same column can hold one of three *dispositions* (`unmatched_fragments` /
+  `unmatched_soma_location` / `unmatched_excluded`) saying the mapping was revalidated and failed. A
+  token settles nothing: `16.settled_type()` returns blank with basis `curator_invalidated`, and `21`
+  plates those neurons on `fafb_mapped_type`. `26`/`27` publish exactly the settled reading as a
+  column, `settled_type`
   (the annotation, else the sole named type, else blank; the rule is `16.settled_type()`, imported by
   both so the two tables cannot drift), and measured on the published male-CNS table **5 of its 8
   multi-valued cells settle away from their own first token**. Note the third figure too: `16`'s `mapper_ambiguous_neurons` counts
@@ -565,3 +659,28 @@ caches are rebuilt in place.
 - **Subgraph edge overlap cannot validate a mapping over a dense class** — on the
   clock sets, observed presence and the within-branch-pool null differed by less
   than two points.
+- **Annotation depth nests, and it nests differently in each volume** (`29`). On BANC the name tier is
+  a **strict subset of the Class tier** (`fine annotated − Class = 0`, 64 of 64), so the three
+  annotation columns give a **two-step** ladder — 64 named / 98 Class-only / 51 that only
+  `Sub Class == 'DN3'` reaches — and on male-CNS the chain is 52 named ⊂ 204 claimed ⊂ 219 with no
+  residue at all, because its roster carries no `Class`/`Sub Class` column to residue against. So
+  category counts at different levels **must not be summed or compared across volumes**: Class 162 +
+  Sub Class 195 + fine annotated 64 is not 621 neurons, it is 213 counted three ways. Read the
+  `combination` or `tier` block of `data/clock_native_and_mapper/<VOLUME>_annotation_breakdown.csv`
+  for a disjoint number, and the `category` block only with its column test. Two more readings that
+  look like one: the 143 BANC neurons with an accession id as their only `type` are named by the
+  **mapping**, not by BANC (`fafb_mapped_type`, not an annotation), and the remaining 6 (`SMP217`)
+  have a curator's assignment and no name from either source.
+- **A tier is a partition only when the row says it is** (`31`).
+  `data/clock_native_and_mapper/<VOLUME>_annotation_tiers.csv` carries two kinds of row: one naming
+  a `group` (`admission`, `granularity`; male-CNS `tiers`) — those must sum to the population, be
+  pairwise disjoint by bodyId and cover it, and the run refuses otherwise — and ungrouped counts
+  (BANC's `t0` 162 / 133 / 27 / 213, male-CNS's single pooled row naming three FAFB letters at once)
+  that sit **beside** a ladder and may never be added to it. Two numbers depend on a stated choice,
+  and the choice lives in the row's `rule`: **66 = the curated 64 names ∪ the 2 `SLP463` rows the
+  mapper calls `DN2`** — a granularity tier may mix an annotation with a mapping result only while
+  saying so, and `29`'s 64 stays the annotation-only figure — and **127 = `Sub Class == 'DN3'`'s 133
+  minus the 6 unmapped `SMP217`**, which get their own tier so the four rows close to 213. "Coarse"
+  there means *how the identity arrives* (a FAFB letter where the volume's own names stop), not that
+  the evidence is weak: 16 of the 127 and 1 of the 66 carry a revalidation disposition, which is
+  `27`'s business, not a tier's.
