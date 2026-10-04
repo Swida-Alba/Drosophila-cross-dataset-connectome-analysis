@@ -274,6 +274,24 @@ Connectivity Candidates (the program's connectivity focus, low morph gate
 encoded in the levels) → Morphology Qualification (the user's final
 estimation after that gate) → Validated Homologs.
 
+**Sixth overwrite of generation 03 (user's instruction, r7): the
+qualification/validation swap.** The user swapped the two morphology names
+between the program side and the user side (9 nodes / 8 edges,
+`verify_gen03_r7.png`; groups and colours unchanged):
+
+- The **stage-5 scoring pass** on the roster branch (purple) is now
+  **`Morphology Qualification`** — where the `morph_qualified` rule (v3,
+  `comparison.morph_bars`) is actually computed, so the name now sits on the
+  node that owns the rule; its user-end edge into `Validated Mapping`
+  (the curator's morphological verification) is unchanged.
+- The **user-end layer** on the homologs chain (teal) is now
+  **`Morphology Validation`** — the TM VEV's low gate plus the user's final
+  estimation that validates the homologs (the r5 reading, unchanged).
+
+The swap lands each name closer to its pipeline meaning: `morph_qualified`
+is program-side (computed at stage 5), and "validation" is the user's final
+act on both chains.
+
 ## Next steps
 
 - If a generation is adopted article-facing, re-check its hover titles

@@ -30,20 +30,20 @@
         "sha256": "8eb18804b52db2a1b4ddbc56ac443dc3770e101ec054a99fea3e3cfc89875b5e"
       },
       "03_production_series_reviewed.html": {
-        "bytes": 1935547,
-        "sha256": "abe71b3e311d5d9b54800c165bbd98cf6e74c437b5371d0a2ac9e229b3e7730d"
+        "bytes": 1935706,
+        "sha256": "7adcc591b4a9035a7281cb3969c2e445fe2e2282fdc639aaefc9f4f84422d073"
       },
       "03_production_series_reviewed_edgelist.csv": {
         "bytes": 422,
-        "sha256": "b9b097939f6dcb7166a8b50bde6cc2cdc02ea7f5488e620c26caafa0ca40628a"
+        "sha256": "59eb20c64e99d2c96664d063433412af8d627eb740d3d62355af8bba48b303da"
       },
       "03_production_series_reviewed_render.py": {
-        "bytes": 16842,
-        "sha256": "b1711f24ca38944a2afaed9e5cb611122d7c653bf6a6d349831bdc51b2e10636"
+        "bytes": 17527,
+        "sha256": "c785c48422f9a6ad6777815327ace37fc29ebaf6bb5046008846d95e9f710a7f"
       },
       "README.md": {
-        "bytes": 5670,
-        "sha256": "8d79f80ea4e9b7de50cd8dff9c7bebab55a158411a508dff9fd3427773cccad5"
+        "bytes": 5521,
+        "sha256": "cecac27ac271ef2b41520b45811ec95da5c872bc039e43cb90c4dc2b11bad66a"
       }
     }
   },
@@ -65,7 +65,7 @@
     "gen_01": "10 nodes, 13 connections, dagre LR, group legend renders (verify_gen01_full_pipeline.png)",
     "gen_02": "8 nodes, 8 connections, serialized chain + the roster bypass edge draw, group legend renders (verify_gen02_production_series.png)",
     "reproducibility": "01 re-rendered at 12:57 after the move reproduced the 12:30 byte count (1,933,159)",
-    "gen_03": "OVERWRITTEN in place SIX times at the user's instruction (r1 review, r2 user-end paths, r3 topology+renames, r4 two removals, r5 the interpretation renames, r6 five renames + Title Case): final state 9 nodes, 8 connections, every node and group label Title Case \u2014 Type Mapping \u2192 Connectivity Comparison \u2192 {Morphology Validation \u2192 Validated Mapping (roster, user-end); Forward Expansion \u2192 Backward Matches \u2192 Connectivity Candidates \u2192 Morphology Qualification \u2192 Validated Homologs}. r6 renames: Connectivity pool \u2192 Connectivity Candidates, User morphology estimation \u2192 Morphology Qualification (back to the pipeline's own term, carrying both layers: the TM VEV's low gate AND the user's final estimation), Morphology \u2192 Morphology Validation, Validated fills \u2192 Validated Homologs, Connectivity scan \u2192 Connectivity Comparison (verify_gen03_r6.png; earlier states: verify_gen03_production_series_reviewed.png 9/8, verify_gen03_user_end_paths.png 10/11, verify_gen03_r3.png 9/10, verify_gen03_r4.png 9/8, verify_gen03_r5.png 9/8)"
+    "gen_03": "OVERWRITTEN in place SEVEN times at the user's instruction (r1 review, r2 user-end paths, r3 topology+renames, r4 two removals, r5 the interpretation renames, r6 five renames + Title Case, r7 the qualification/validation swap): final state 9 nodes, 8 connections \u2014 Type Mapping \u2192 Connectivity Comparison \u2192 {Morphology Qualification \u2192 Validated Mapping (roster, user-end); Forward Expansion \u2192 Backward Matches \u2192 Connectivity Candidates \u2192 Morphology Validation \u2192 Validated Homologs}. r7 swapped the two morphology names between the program side and the user side: the stage-5 scoring pass (roster branch) is now Morphology Qualification (where morph_qualified v3 is computed), and the user-end layer on the homologs chain is now Morphology Validation (the low gate + the user's final estimation). Groups and colours unchanged (verify_gen03_r7.png; earlier states: verify_gen03_production_series_reviewed.png 9/8, verify_gen03_user_end_paths.png 10/11, verify_gen03_r3.png 9/10, verify_gen03_r4.png 9/8, verify_gen03_r5.png 9/8, verify_gen03_r6.png 9/8)"
   },
   "provenance_of_the_renders": {
     "rendered_at": "2026-10-04 ~12:30 (gen 01, in ~/Downloads) and ~12:57 (gen 01 re-render + gen 02, in data/TMVEV_pipeline_viz_series/)",
@@ -73,6 +73,6 @@
     "drocat_head_at_record_time": "d235e6c9, clean (branch v4.5.0)",
     "heads_differ_by": "one ratio-lane commit (d235e6c); git diff 8883cdd..d235e6c9 over src/comparison/mapping_visualization.py, vispath-subproject/, src/comparison/mapping_validation.py is EMPTY - the render import path is unchanged between the two heads",
     "grade": "renders ran on a clean tree at both reads and on an unchanged render path; the figures are nonetheless WORKING FIGURES by construction - they are hand-made node/edge tables, not data products, and no count on them is a data count",
-    "gen_03_rendered_at": "2026-10-04, six times (r1-r6, all user instructions); DROCAT d235e6c9 clean"
+    "gen_03_rendered_at": "2026-10-04, seven times (r1-r7, all user instructions); DROCAT d235e6c9 clean"
   }
 }
