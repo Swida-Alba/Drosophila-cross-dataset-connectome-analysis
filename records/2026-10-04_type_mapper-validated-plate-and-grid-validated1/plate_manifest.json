@@ -1,0 +1,125 @@
+{
+  "stamp": "validated1",
+  "rows": [
+    "l-LNv",
+    "s-LNv",
+    "5th-LNv",
+    "LNd_CRY+_ITP+",
+    "LNd_CRY+",
+    "LNd_CRY-",
+    "LPN",
+    "DN1a",
+    "DN1pA",
+    "DN1pB",
+    "DN1pC",
+    "DN1pD",
+    "DN1pE",
+    "DN2",
+    "APDN3",
+    "l-CPDN3",
+    "s-CPDN3A",
+    "s-CPDN3B",
+    "s-CPDN3C",
+    "s-CPDN3D",
+    "s-CPDN3E"
+  ],
+  "columns": {
+    "MCNS": {
+      "cells": 21,
+      "unified_crop_bounds": [
+        522,
+        1252,
+        965,
+        2237
+      ],
+      "cell_size_px": [
+        1400,
+        815
+      ],
+      "aspect": 1.718,
+      "neurons": 245,
+      "panel": "data/raw/skeleton_profiles/type_mapper-population-validated1/MCNS/MCNS.png",
+      "panel_px": [
+        1296,
+        754
+      ],
+      "panel_outline_delta_px": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "panel_clipped": []
+    },
+    "BANC": {
+      "cells": 21,
+      "unified_crop_bounds": [
+        615,
+        1181,
+        713,
+        2551
+      ],
+      "cell_size_px": [
+        1400,
+        444
+      ],
+      "aspect": 3.153,
+      "neurons": 196,
+      "panel": "data/raw/skeleton_profiles/type_mapper-population-validated1/BANC/BANC.png",
+      "panel_px": [
+        1862,
+        590
+      ],
+      "panel_outline_delta_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "panel_clipped": []
+    },
+    "FAFB": {
+      "cells": 21,
+      "unified_crop_bounds": [
+        558,
+        1217,
+        931,
+        2278
+      ],
+      "cell_size_px": [
+        1400,
+        697
+      ],
+      "aspect": 2.009,
+      "source": "reused from type_mapper-plate_cells_full5 (page 1's crops)"
+    }
+  },
+  "note": "Same 21 rows, same column order and the same crop arithmetic as the two plates above it; every neuron is placed and coloured by its `settled_type` \u2014 16's rule, re-derived over all 245 + 196 rows here with 0 disagreements. male-CNS = the 245-neuron route population (26): 204 claims + 15 pooled + 26 route-added, the last settled to s-CPDN3 letters by 24's allocation. FAFB = \u00a70's 242, page 1's pixels unchanged. BANC = the 196 validated neurons (27): its 213-neuron annotation minus the curator's 17 revalidation failures, so 181 claims + 2 pooled + 7 evidence-reached + 6 not mapped. * = the 8 rows that differ from page 1. Settled by a curated assignment: male-CNS 34, BANC 6; by the mapper's sole named type: 211 and 190. Tube mode, brain mesh alpha 0.02, neuron alpha 0.6. DROCAT b66e929, stamp validated1.",
+  "slides": 1,
+  "rows_per_slide": 21,
+  "fafb_width_mm": 25.73,
+  "row_h_mm": 12.81,
+  "column_heights_mm": {
+    "MCNS": 12.81,
+    "FAFB": 12.81,
+    "BANC": 9.79
+  },
+  "column_widths_mm": {
+    "MCNS": 22.01,
+    "FAFB": 25.73,
+    "BANC": 30.88
+  },
+  "block_width_mm": 116.6,
+  "gap_v_mm": 0.25,
+  "top_band_mm": 13.0,
+  "label_mm": 34.0,
+  "margin_x_mm": 46.68,
+  "page_mm": [
+    210.0,
+    297.0
+  ],
+  "shapes_overflowing_page": [],
+  "scale_max_delta_mm": 0.004,
+  "deck_page_after_order": 3,
+  "basis": "validated: male-CNS 245 (26) / FAFB 242 (\u00a70) / BANC 196 (27), by settled_type"
+}

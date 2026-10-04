@@ -1,0 +1,483 @@
+{
+  "stamp": "validated1",
+  "viewport": "1600x900",
+  "export_scale": 2,
+  "neuron_alpha": 0.6,
+  "overlay_alpha": 0.2,
+  "palette_sha1": "952debb9a62a41aa4b92c893b094df33aae866e6",
+  "plate_manifest_read": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/records/2026-10-02_type_mapper-clock-profile-plate-full5/plate_manifest.json",
+  "basis": {
+    "MCNS": {
+      "neurons": 245,
+      "counts": {
+        "5th-LNv": 2,
+        "APDN3": 12,
+        "DN1a": 4,
+        "DN1pA": 8,
+        "DN1pB": 4,
+        "DN1pC": 4,
+        "DN1pD": 8,
+        "DN1pE": 4,
+        "DN2": 4,
+        "LNd_CRY+": 4,
+        "LNd_CRY+_ITP+": 2,
+        "LNd_CRY-": 6,
+        "LPN": 6,
+        "l-CPDN3": 2,
+        "l-LNv": 8,
+        "s-CPDN3A": 37,
+        "s-CPDN3B": 23,
+        "s-CPDN3C": 36,
+        "s-CPDN3D": 39,
+        "s-CPDN3E": 24,
+        "s-LNv": 8
+      },
+      "basis_census": {
+        "curated": 34,
+        "mapper_unique": 211
+      }
+    },
+    "BANC": {
+      "neurons": 196,
+      "counts": {
+        "5th-LNv": 2,
+        "APDN3": 12,
+        "DN1a": 4,
+        "DN1pA": 9,
+        "DN1pB": 4,
+        "DN1pC": 4,
+        "DN1pD": 5,
+        "DN1pE": 5,
+        "DN2": 2,
+        "LNd_CRY+": 4,
+        "LNd_CRY+_ITP+": 2,
+        "LNd_CRY-": 6,
+        "LPN": 6,
+        "l-CPDN3": 2,
+        "l-LNv": 6,
+        "s-CPDN3A": 31,
+        "s-CPDN3B": 16,
+        "s-CPDN3C": 19,
+        "s-CPDN3D": 34,
+        "s-CPDN3E": 15,
+        "s-LNv": 8
+      },
+      "basis_census": {
+        "curated": 6,
+        "mapper_unique": 190
+      }
+    }
+  },
+  "rows_moved_vs_page1": [
+    "l-LNv",
+    "LPN",
+    "APDN3",
+    "s-CPDN3A",
+    "s-CPDN3B",
+    "s-CPDN3C",
+    "s-CPDN3D",
+    "s-CPDN3E"
+  ],
+  "columns": {
+    "MCNS": {
+      "cells": 21,
+      "unified_crop_bounds": [
+        522,
+        1252,
+        965,
+        2237
+      ],
+      "cell_size_px": [
+        1400,
+        815
+      ],
+      "aspect": 1.718,
+      "neurons": 245,
+      "panel": "data/raw/skeleton_profiles/type_mapper-population-validated1/MCNS/MCNS.png",
+      "panel_px": [
+        1296,
+        754
+      ],
+      "panel_outline_delta_px": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "panel_clipped": []
+    },
+    "BANC": {
+      "cells": 21,
+      "unified_crop_bounds": [
+        615,
+        1181,
+        713,
+        2551
+      ],
+      "cell_size_px": [
+        1400,
+        444
+      ],
+      "aspect": 3.153,
+      "neurons": 196,
+      "panel": "data/raw/skeleton_profiles/type_mapper-population-validated1/BANC/BANC.png",
+      "panel_px": [
+        1862,
+        590
+      ],
+      "panel_outline_delta_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "panel_clipped": []
+    },
+    "FAFB": {
+      "cells": 21,
+      "unified_crop_bounds": [
+        558,
+        1217,
+        931,
+        2278
+      ],
+      "cell_size_px": [
+        1400,
+        697
+      ],
+      "aspect": 2.009,
+      "source": "reused from type_mapper-plate_cells_full5 (page 1's crops)"
+    }
+  },
+  "renders": {
+    "MCNS_column": {
+      "seconds": 87.9,
+      "rendered_this_run": false
+    },
+    "BANC_column": {
+      "seconds": null,
+      "rendered_this_run": false
+    },
+    "MCNS_overlay": {
+      "seconds": 50.1,
+      "rendered_this_run": false
+    },
+    "BANC_overlay": {
+      "seconds": null,
+      "rendered_this_run": false
+    }
+  },
+  "reused": {
+    "FAFB": {
+      "n": 21,
+      "dir": "type_mapper-plate_cells_full5"
+    }
+  },
+  "scale_vs_page1": {
+    "FAFB width (F) mm": {
+      "page_3": 25.734,
+      "page_1": 25.73
+    },
+    "row_h mm": {
+      "page_3": 12.81,
+      "page_1": 12.81
+    },
+    "MCNS w mm": {
+      "page_3": 22.007,
+      "page_1": 22.01
+    },
+    "FAFB w mm": {
+      "page_3": 25.734,
+      "page_1": 25.73
+    },
+    "BANC w mm": {
+      "page_3": 30.881,
+      "page_1": 30.88
+    },
+    "MCNS h mm": {
+      "page_3": 12.81,
+      "page_1": 12.81
+    },
+    "FAFB h mm": {
+      "page_3": 12.81,
+      "page_1": 12.81
+    },
+    "BANC h mm": {
+      "page_3": 9.794,
+      "page_1": 9.79
+    }
+  },
+  "scale_max_delta_mm": 0.004,
+  "rescaled": false,
+  "deck": "figures/type_mapper-clock_profile_plate.pptx",
+  "deck_pages": 8,
+  "deck_order": [
+    "Circadian clock types across three connectomes",
+    "BANC's 213-neuron clock annotation plated on the 21 types",
+    "Validated clock populations plated on the 21 types",
+    "Nine population snapshots: three bases, three volumes, one scale",
+    "BANC clock: its own annotation vs the FAFB mapping",
+    "male-CNS clock: the conventional nuclei vs the FAFB mapping",
+    "BANC clock annotation tiers: two partitions of its 213, one panel per row",
+    "male-CNS clock annotation tiers: typed, map-claimed, map-reached over 219"
+  ],
+  "pictures_per_page": [
+    63,
+    63,
+    63,
+    9,
+    12,
+    3,
+    12,
+    4
+  ],
+  "deck_structure": {
+    "pages": 8,
+    "slide_parts": [
+      "/ppt/slides/slide1.xml",
+      "/ppt/slides/slide2.xml",
+      "/ppt/slides/slide3.xml",
+      "/ppt/slides/slide4.xml",
+      "/ppt/slides/slide5.xml",
+      "/ppt/slides/slide6.xml",
+      "/ppt/slides/slide7.xml",
+      "/ppt/slides/slide8.xml"
+    ]
+  },
+  "deck_structure_after": {
+    "pages": 8,
+    "slide_parts": [
+      "/ppt/slides/slide1.xml",
+      "/ppt/slides/slide2.xml",
+      "/ppt/slides/slide3.xml",
+      "/ppt/slides/slide4.xml",
+      "/ppt/slides/slide5.xml",
+      "/ppt/slides/slide6.xml",
+      "/ppt/slides/slide7.xml",
+      "/ppt/slides/slide8.xml"
+    ]
+  },
+  "dropped_pages": {
+    "dropped": [
+      "BANC's own clock population, 213 neurons overlaid"
+    ],
+    "already_absent": [
+      "Clock population, all 21 types overlaid"
+    ]
+  },
+  "headers": {
+    "Circadian clock types across three connectomes": {
+      "note": "\u00a70: 242 FAFB in 21 types \u00b7 claimed targets 204 male-CNS / 198 BANC \u00b7 tube, neuron \u03b1 0.6, mesh \u03b1 0.02 \u00b7 DROCAT 76777ad (dirty)",
+      "note_chars": 125,
+      "note_lines": 1,
+      "note_chars_per_line": 162,
+      "carried_sha": "76777ad",
+      "column_labels_moved": 3
+    },
+    "BANC's 213-neuron clock annotation plated on the 21 types": {
+      "note": "Roster basis: BANC on its own annotation, 213 = 198 claims + 15 not claimed (14/08/16), and male-CNS on the 219 `16` reaches = 204 claims + 15 pool-only \u00b7 * = the rows that differ from page 1 in either column \u00b7 DROCAT 360879b (dirty)",
+      "note_chars": 233,
+      "note_lines": 2,
+      "note_chars_per_line": 162,
+      "carried_sha": "360879b",
+      "column_labels_moved": 3
+    },
+    "Validated clock populations plated on the 21 types": {
+      "note": "Validated: male-CNS 245 \u00b7 FAFB 242 \u00b7 BANC 196, placed and coloured by settled_type \u00b7 * = 8 rows differ from page 1 \u00b7 DROCAT b66e929 (clean)",
+      "note_chars": 139,
+      "note_lines": 1,
+      "note_chars_per_line": 162,
+      "carried_sha": "b66e929",
+      "column_labels_moved": 3
+    },
+    "Nine population snapshots: three bases, three volumes, one scale": {
+      "note": "3 bases \u00d7 3 volumes at 1.6\u00d7 the plates' millimetres (1 plate mm = 1.6 grid mm) \u00b7 colours key to the 21 FAFB rows the plates are ordered by \u00b7 a caption's type count is each volume's OWN labels among the neurons it names (FAFB 21, male-CNS 40, BANC 43) \u00b7 DROCAT b66e929 (clean)",
+      "note_chars": 275,
+      "note_lines": 2,
+      "note_chars_per_line": 162,
+      "carried_sha": "b66e929",
+      "column_labels_moved": 0
+    }
+  },
+  "grid_scale": 1.6,
+  "reorder": {
+    "order": [
+      "Circadian clock types across three connectomes",
+      "BANC's 213-neuron clock annotation plated on the 21 types",
+      "Validated clock populations plated on the 21 types",
+      "Nine population snapshots: three bases, three volumes, one scale",
+      "BANC clock: its own annotation vs the FAFB mapping",
+      "male-CNS clock: the conventional nuclei vs the FAFB mapping",
+      "BANC clock annotation tiers: two partitions of its 213, one panel per row",
+      "male-CNS clock annotation tiers: typed, map-claimed, map-reached over 219"
+    ],
+    "parts": [
+      "/ppt/slides/slide1.xml",
+      "/ppt/slides/slide2.xml",
+      "/ppt/slides/slide3.xml",
+      "/ppt/slides/slide4.xml",
+      "/ppt/slides/slide5.xml",
+      "/ppt/slides/slide6.xml",
+      "/ppt/slides/slide7.xml",
+      "/ppt/slides/slide8.xml"
+    ]
+  },
+  "previews": [
+    "1.png",
+    "2.png",
+    "3.png",
+    "4.png",
+    "5.png",
+    "6.png",
+    "7.png",
+    "8.png"
+  ],
+  "pruned_previews": [
+    "9.png"
+  ],
+  "overflowing_shapes": [],
+  "grid": {
+    "slots": {
+      "claims|MCNS": [
+        55.9,
+        24.0,
+        35.21,
+        20.49
+      ],
+      "claims|FAFB": [
+        94.31,
+        24.0,
+        41.17,
+        20.49
+      ],
+      "claims|BANC": [
+        138.69,
+        26.41,
+        49.41,
+        15.67
+      ],
+      "annotation|MCNS": [
+        55.9,
+        55.29,
+        35.21,
+        20.49
+      ],
+      "annotation|FAFB": [
+        94.31,
+        55.29,
+        41.17,
+        20.49
+      ],
+      "annotation|BANC": [
+        138.69,
+        57.71,
+        49.41,
+        15.67
+      ],
+      "validated|MCNS": [
+        55.9,
+        86.59,
+        35.21,
+        20.49
+      ],
+      "validated|FAFB": [
+        94.31,
+        86.59,
+        41.17,
+        20.49
+      ],
+      "validated|BANC": [
+        138.69,
+        89.0,
+        49.41,
+        15.67
+      ]
+    },
+    "col_w": {
+      "MCNS": 35.21,
+      "FAFB": 41.17,
+      "BANC": 49.41
+    },
+    "row_h": {
+      "claims": 20.49,
+      "annotation": 20.49,
+      "validated": 20.49
+    },
+    "block_w": 166.19840000000002,
+    "block_h": 89.0832,
+    "margin_x": 21.90079999999999,
+    "top": 24.0,
+    "label_mm": 34.0,
+    "gap_h": 3.2064000000000004,
+    "gap_v": 4.800000000000001,
+    "caption_h": 6.0,
+    "scale": 1.6
+  },
+  "panels": {
+    "claims|MCNS": "data/raw/skeleton_profiles/type_mapper-population-pop2/MCNS/MCNS.png",
+    "claims|FAFB": "data/raw/skeleton_profiles/type_mapper-population-pop2/FAFB/FAFB.png",
+    "claims|BANC": "data/raw/skeleton_profiles/type_mapper-population-pop2/BANC/BANC.png",
+    "annotation|MCNS": "data/raw/skeleton_profiles/type_mapper-population-banc213/MCNS/MCNS.png",
+    "annotation|FAFB": "data/raw/skeleton_profiles/type_mapper-population-pop2/FAFB/FAFB.png",
+    "annotation|BANC": "data/raw/skeleton_profiles/type_mapper-population-banc213/BANC/BANC.png",
+    "validated|FAFB": "data/raw/skeleton_profiles/type_mapper-population-pop2/FAFB/FAFB.png",
+    "validated|MCNS": "data/raw/skeleton_profiles/type_mapper-population-validated1/MCNS/MCNS.png",
+    "validated|BANC": "data/raw/skeleton_profiles/type_mapper-population-validated1/BANC/BANC.png"
+  },
+  "counts": {
+    "MCNS": 245,
+    "FAFB": 242,
+    "BANC": 196
+  },
+  "grid_neurons": {
+    "claims": {
+      "BANC": 198,
+      "FAFB": 242,
+      "MCNS": 204
+    },
+    "annotation": {
+      "BANC": 213,
+      "FAFB": 242,
+      "MCNS": 219
+    },
+    "validated": {
+      "BANC": 196,
+      "FAFB": 242,
+      "MCNS": 245
+    }
+  },
+  "grid_native_types": {
+    "claims": {
+      "BANC": 39,
+      "FAFB": 21,
+      "MCNS": 40
+    },
+    "annotation": {
+      "BANC": 43,
+      "FAFB": 21,
+      "MCNS": 40
+    },
+    "validated": {
+      "BANC": 43,
+      "FAFB": 21,
+      "MCNS": 42
+    }
+  },
+  "compose": {
+    "plate": {
+      "replaced_existing_page": true,
+      "caption_font": "DejaVuSans.ttf"
+    },
+    "grid": {
+      "replaced_existing_page": true,
+      "caption_font": "DejaVuSans.ttf"
+    }
+  },
+  "note": "Same 21 rows, same column order and the same crop arithmetic as the two plates above it; every neuron is placed and coloured by its `settled_type` \u2014 16's rule, re-derived over all 245 + 196 rows here with 0 disagreements. male-CNS = the 245-neuron route population (26): 204 claims + 15 pooled + 26 route-added, the last settled to s-CPDN3 letters by 24's allocation. FAFB = \u00a70's 242, page 1's pixels unchanged. BANC = the 196 validated neurons (27): its 213-neuron annotation minus the curator's 17 revalidation failures, so 181 claims + 2 pooled + 7 evidence-reached + 6 not mapped. * = the 8 rows that differ from page 1. Settled by a curated assignment: male-CNS 34, BANC 6; by the mapper's sole named type: 211 and 190. Tube mode, brain mesh alpha 0.02, neuron alpha 0.6. DROCAT b66e929, stamp validated1.",
+  "grid_note": "Rows are the three bases, columns the three volumes, and every panel is drawn at the millimetres of the plate page that sets its row (MCNS 22.00 x 12.81 mm, FAFB 25.73 x 12.81 mm, BANC 30.88 x 9.79 mm on the first row, the same boxes on the others) \u2014 so a panel compares with its own plate above it and with the other eight. Nothing is rescaled to fill the page. Colours key to the 21 FAFB rows, which are what the 21 plate rows are; a caption's type count is instead the volume's OWN labels among the neurons it names (43 for BANC's roster, 40 for male-CNS's, 21 for FAFB, whose native names ARE the rows). Row 2 is each mapped volume's own `16` roster, so male-CNS and BANC are both re-drawn there and only FAFB's bytes carry over from row 1; the whole third row is the validated basis. DROCAT b66e929, stamp validated1.",
+  "same_folder_previous_run": {
+    "record_md_sha256_before": "8c3a741284493e8f",
+    "written_at": "2026-10-04T02:39:30",
+    "note": "AGENTS.md \u00a75 lets a follow-up run update this folder; record.md now describes the deck as it stands after the later run, and the digest above proves the earlier text existed and was replaced rather than lost without a trace"
+  }
+}
