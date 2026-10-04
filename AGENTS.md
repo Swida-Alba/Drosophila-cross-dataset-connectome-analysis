@@ -67,6 +67,10 @@ _clock_production/
 │   │                # validated population (10 cols) — `16`'s columns plus the derived `settled_type`
 │   │                # (`26`: 204 claims + 15 pooled + 26 allocation rows; `27`: `16`'s 213 minus the
 │   │                # curator's 17 revalidation failures, so 181 claims)
+│   ├── TMVEV_pipeline_viz_series/# hand-rendered TM VEV pipeline flowcharts (`NN_*_{edgelist.csv,
+│   │                # render.py,html}`, since 2026-10-04) — NOT a DROCAT run and not a data product:
+│   │                # the only DROCAT code touched is the vispath HTML renderer; hover titles carry
+│   │                # the full basis; `ARTIFACT_INDEX.md` §2.18 is the index
 │   └── processed/   # derived files — regenerable by scripts in analysis/
 ├── figures/         # the current deliverables (deck + per-slide previews)
 ├── user_data/       # manually prepared data (curated by hand, not from DROCAT)
