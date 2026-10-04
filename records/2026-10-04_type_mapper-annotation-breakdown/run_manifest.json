@@ -1,0 +1,315 @@
+{
+  "written_at": "2026-10-04T03:52:53+00:00",
+  "command": "python analysis/29_annotation_breakdown.py --volumes BANC,MCNS",
+  "outputs": {
+    "BANC": {
+      "path": "data/clock_native_and_mapper/BANC_annotation_breakdown.csv",
+      "rows": 49,
+      "columns": [
+        "block",
+        "label",
+        "rule",
+        "neurons",
+        "pct_of_population",
+        "n_type_names",
+        "type_names",
+        "group_labels",
+        "mapper_named",
+        "curator_coded",
+        "note"
+      ],
+      "bytes": 13624,
+      "sha256": "a66eb33816f9a6bbd99363d9c53ad48da8b9b678955107a46861735c26c95223",
+      "superseded_to": "archive/2026-10-04_superseded/115253/data/clock_native_and_mapper/BANC_annotation_breakdown.csv",
+      "roster_after": "810238738984f7e570c22ddcb7ba0286ba1dc82c4e4f1f3719a9e58a245229d4"
+    },
+    "MCNS": {
+      "path": "data/clock_native_and_mapper/MCNS_annotation_breakdown.csv",
+      "rows": 24,
+      "columns": [
+        "block",
+        "label",
+        "rule",
+        "neurons",
+        "pct_of_population",
+        "n_type_names",
+        "type_names",
+        "group_labels",
+        "mapper_named",
+        "curator_coded",
+        "note"
+      ],
+      "bytes": 6363,
+      "sha256": "df574408753cd07a778d92407cefb3500d65fff3df2d123df732d65651c5eb54",
+      "superseded_to": "archive/2026-10-04_superseded/115253/data/clock_native_and_mapper/MCNS_annotation_breakdown.csv",
+      "roster_after": "fc11f0450eb45bd5da2f81657cdd01c224c40d9a33d30c2e6cca8c586f026bcb"
+    }
+  },
+  "inputs": {
+    "data/clock_native_and_mapper/BANC_native_and_mapper.csv": {
+      "sha256": "810238738984f7e570c22ddcb7ba0286ba1dc82c4e4f1f3719a9e58a245229d4",
+      "rows": 213
+    },
+    "data/clock_native_and_mapper/MCNS_native_and_mapper.csv": {
+      "sha256": "fc11f0450eb45bd5da2f81657cdd01c224c40d9a33d30c2e6cca8c586f026bcb",
+      "rows": 219
+    }
+  },
+  "index_read": {
+    "path": "datasets/banc_v888/banc_v888_allneurons_neuron_df.parquet",
+    "neurons": 188508,
+    "columns_used": [
+      "Class",
+      "Sub Class",
+      "type",
+      "status",
+      "proofread",
+      "fafb_cell_type",
+      "fafb_alignment_cell_type",
+      "malecns_cell_type",
+      "hemibrain_cell_type",
+      "Alternative Cell Type(s)"
+    ]
+  },
+  "census": {
+    "BANC": {
+      "rows": 213,
+      "unique_bodyIds": 213,
+      "mapper_status": {
+        "claimed": 198,
+        "evidence_reached": 7,
+        "not_mapped": 6,
+        "pooled": 2
+      },
+      "distinct_type_names": 43,
+      "class": 162,
+      "sub_class_any": 195,
+      "sub_class": {
+        "DN3": 133,
+        "DN1p": 27,
+        "APDN3": 12,
+        "LNd": 12,
+        "LPN": 7,
+        "DN1a": 4
+      },
+      "fine_typed": 52,
+      "fine_annotated": 64,
+      "curated_names_resolved": 14,
+      "tiers": {
+        "1: named type": 64,
+        "2: Class only": 98,
+        "3: Sub Class only": 51,
+        "4: unresolvable": 0
+      },
+      "a_and_c": 82,
+      "c_minus_a": 51
+    },
+    "MCNS": {
+      "rows": 219,
+      "unique_bodyIds": 219,
+      "mapper_status": {
+        "claimed": 204,
+        "pooled": 15
+      },
+      "distinct_type_names": 40,
+      "fine_typed": 52,
+      "fine_typed_and_claimed": 52,
+      "mapped_only": 167,
+      "multi_valued_cells": 8,
+      "native_type_census": {
+        "DN1pA": 8,
+        "l-LNv": 8,
+        "s-LNv": 8,
+        "LNd_c": 6,
+        "5thsLNv_LNd6": 4,
+        "DN1a": 4,
+        "DN1pB": 4,
+        "LNd_b": 4,
+        "LPN_a": 4,
+        "LPN_b": 2
+      },
+      "curated_names_resolved": 10
+    }
+  },
+  "sets_sidecar": {
+    "path": "data/processed/type_mapper-annotation_breakdown_sets.json",
+    "entries": {
+      "BANC": 49,
+      "MCNS": 24
+    },
+    "bytes": 91410,
+    "sha256": "7ccf987608ee3135f2f7e16bf2ecb34c2118dcc3a831cb5abc4f148091929ba1",
+    "why": "`30`'s plate reads THE SET behind each published count from here rather than re-deriving the rule; a second reader of the same prose is how 06's note and 11's reader drifted apart (AGENTS.md \u00a77)"
+  },
+  "curated_names_resolved": {
+    "BANC": [
+      {
+        "column": "type",
+        "value": "l-LNv",
+        "group": "l-LNv",
+        "neurons": 6
+      },
+      {
+        "column": "type",
+        "value": "s-LNv_a",
+        "group": "s-LNv",
+        "neurons": 2
+      },
+      {
+        "column": "type",
+        "value": "s-LNv_b",
+        "group": "s-LNv",
+        "neurons": 8
+      },
+      {
+        "column": "type",
+        "value": "LNd_a",
+        "group": "LNd",
+        "neurons": 2
+      },
+      {
+        "column": "type",
+        "value": "LNd_b",
+        "group": "LNd",
+        "neurons": 4
+      },
+      {
+        "column": "type",
+        "value": "LNd_c",
+        "group": "LNd",
+        "neurons": 6
+      },
+      {
+        "column": "type",
+        "value": "DN1a",
+        "group": "DN1a",
+        "neurons": 4
+      },
+      {
+        "column": "type",
+        "value": "DN1pA",
+        "group": "DN1p",
+        "neurons": 9
+      },
+      {
+        "column": "type",
+        "value": "DN1pB",
+        "group": "DN1p",
+        "neurons": 4
+      },
+      {
+        "column": "type",
+        "value": "APDN3",
+        "group": "APDN3",
+        "neurons": 7
+      },
+      {
+        "column": "type",
+        "value": "LMTe01",
+        "group": "APDN3",
+        "neurons": 4
+      },
+      {
+        "column": "type",
+        "value": "LTe71",
+        "group": "APDN3",
+        "neurons": 1
+      },
+      {
+        "column": "type",
+        "value": "CB1215",
+        "group": "LPN",
+        "neurons": 5
+      },
+      {
+        "column": "type",
+        "value": "PV7c11",
+        "group": "LPN",
+        "neurons": 2
+      }
+    ],
+    "MCNS": [
+      {
+        "column": "type",
+        "value": "l-LNv",
+        "group": "l-LNv",
+        "neurons": 8
+      },
+      {
+        "column": "type",
+        "value": "s-LNv",
+        "group": "s-LNv",
+        "neurons": 8
+      },
+      {
+        "column": "type",
+        "value": "5thsLNv_LNd6",
+        "group": "5th-LNv + LNd6",
+        "neurons": 4
+      },
+      {
+        "column": "type",
+        "value": "LNd_b",
+        "group": "LNd",
+        "neurons": 4
+      },
+      {
+        "column": "type",
+        "value": "LNd_c",
+        "group": "LNd",
+        "neurons": 6
+      },
+      {
+        "column": "type",
+        "value": "LPN_a",
+        "group": "LPN",
+        "neurons": 4
+      },
+      {
+        "column": "type",
+        "value": "LPN_b",
+        "group": "LPN",
+        "neurons": 2
+      },
+      {
+        "column": "type",
+        "value": "DN1a",
+        "group": "DN1a",
+        "neurons": 4
+      },
+      {
+        "column": "type",
+        "value": "DN1pA",
+        "group": "DN1p",
+        "neurons": 8
+      },
+      {
+        "column": "type",
+        "value": "DN1pB",
+        "group": "DN1p",
+        "neurons": 4
+      }
+    ]
+  },
+  "gates": [
+    "roster rows == unique bodyIds == the published population (213 BANC / 219 male-CNS)",
+    "BANC: the article's fine-annotated formula == banc_clock_type_set.csv's 14 names via 08.curated_ids() (64 == 64), XOR-tested so neither side can drift alone",
+    "BANC: fine annotated \u2212 Class == 0, so the name tier is a strict subset of Class",
+    "BANC: the 8 exclusive combination cells sum to exactly 213 with 'none of the three' == 0",
+    "BANC: 08's published partition reproduced (Class 162, DN3 133, A\u2229C 82, A\u2212C 80, C\u2212A 51)",
+    "BANC: Class \u222a Sub Class {DN3, APDN3, LPN} over the index == the roster's 213 bodyIds",
+    "BANC: the only clock names any OTHER index layer offers for an accession-named row are hemibrain's 2 `auto:` propagations; a curated one in any layer refuses the run",
+    "male-CNS: fine typed \u2212 claimed == 0, and fafb_clock_type filled on exactly the 52",
+    "male-CNS: every multi-valued fafb_mapped_type cell carries a curated pick",
+    "roster digests re-checked after writing, so a breakdown cannot certify a population it silently edited"
+  ],
+  "limits": [
+    "these counts are ANNOTATION depth, not adoption: mapper_status stays `15`/`16`'s basis and no claim number is restated",
+    "the `category` rows overlap by design (a neuron can be counted under Class, a Sub Class label and fine annotated at once); only `combination` and `tier` are disjoint, and every row carries the column test that made it",
+    "BANC's `Sub Class == ''` (18) is a value in the census, not missing data",
+    "coverage rows read BANC's index by bodyId, so they are `banc_v888`'s columns, not `16`'s roster; a partly filled layer is reported as fill, never as a basis",
+    "there is no male-CNS coverage equivalent: its roster carries no Class/Sub Class column, and the 167 mapped-only neurons' own names are not judged here",
+    "the basis is `16`'s 213, not `27`'s 196; on the validated population these tests read 149 / 117 / 63 / LPN 6 with DN1p, APDN3, LNd, DN1a and the blank unchanged",
+    "no DROCAT pipeline module ran here: the counts come from `16`'s committed rosters, user_data/ and one parquet read of `banc_v888`'s index, so the dirty flag in provenance.json records the tree this script sat on, not a module behind a number"
+  ]
+}
