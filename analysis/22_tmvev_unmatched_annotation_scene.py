@@ -34,14 +34,27 @@ Outputs
     `data/raw/skeleton_profiles/<producer>-unmatched-annot-<stamp>/BANC/plot-3d_*/` — the scene
     pages (the HTML skeleton data, one per grouping) plus `individual_profiles/*.png`.
     `--modes` picks the groupings: `per-neuron` (one layer per neuron), `per-type` (one aggregate
-    layer per mapped FAFB type) and `grouped` (`{FAFB type} :: {class}`).
+    layer per mapped FAFB type), `per-class` (one aggregate panel per CURATOR CLASS — the letters the
+    revalidation left, so on the final pass two panels: `fragments only` 10 and `wrong typing` 12),
+    `class-by-type` (page 1's class panels broken down by mapped FAFB type — ONE COLUMN PER CLASS,
+    each column's rows summing to the panel above it, coloured by the type's plate hue) and `grouped`
+    (`{FAFB type} :: {class}`, the validator's own convention). `--portrait-order class` draws the
+    portrait page as TWO GRIDS on one page, one per curator class — 10 fragments then 12 wrong
+    typings, each under a heading painted in its class hue, both sharing the `--grid` column count so
+    a cell in one panel is the size of a cell in the other — where the default `plate` keeps one grid
+    in the anatomical order;
+    the page's own note says which it drew, because a note claiming one order over a page drawn in
+    another is the prose-vs-data defect. Pages come out in `--modes` order.
     `data/processed/<producer>-unmatched-annot-<stamp>/` — everything the run derived, one folder:
     `portraits-<framing>/px_<bodyId>.png` (what the deck embeds; `content` = the arbor alone via
     `12.content_crop`, `full` = the exporter's whole-brain frame), `bytype/<FAFB type>.png` (the
     aggregate cells) and `layers.csv` (the grouped scene's layer inventory).
-    `figures/<producer>-tmvev_unmatched-<scope>.pptx` — one deck: the per-mapped-type page first,
-    then the individual portraits — with its page previews in
-    `figures/<producer>-tmvev_unmatched-<scope>/<n>.png` (`05.preview_file`).
+    `figures/<producer>-tmvev_unmatched-<scope>.pptx` — one deck, its pages in `--modes` order (the
+    2026-10-05 figure is `per-class,per-neuron,class-by-type`: the two class panels, the 22 portraits
+    in two grids, then the 12 type rows in two columns) — with its page previews in
+    `figures/<producer>-tmvev_unmatched-<scope>/<n>.png` (`05.preview_file`). Every page's header is
+    gated before it is drawn (`header_fits`): a python-pptx text box does not clip, and an
+    over-long note draws straight through the first row of panels.
     `records/<date>_<producer>-tmvev-unmatched-annotation-scene-<stamp>/{annotation_scene_manifest.json,
     record.md,provenance.json}`.
 
@@ -57,7 +70,6 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
-import math
 import re
 import sys
 import time
@@ -177,19 +189,43 @@ def plan_rows(aspects, slot_w):
     return max(1, min(MAX_CELLS_TALL, int((usable_h + GAP_V_MM) // row_need)))
 
 
+PANEL_HEAD_MM = 6.0            # a portrait panel's own heading line
+HEADER_TITLE_PT, HEADER_NOTE_PT = 12.0, 8.0
+
+
+def header_fits(width_mm, box_h_mm, title, note, title_pt=HEADER_TITLE_PT, note_pt=HEADER_NOTE_PT):
+    """Will this title+note pair stay inside the head box? A python-pptx box does not clip.
+
+    Measured the way `28` measures it (AGENTS §7: a note that wraps past its band draws straight onto
+    the first image row, and every numeric gate passes). The char-per-line factors are the same ones
+    `28` uses, so the two scripts refuse the same overflow.
+    """
+    title_lines = -(-len(title) // max(1, int(width_mm / (title_pt * 0.3527 * 0.52))))
+    note_lines = -(-len(note) // max(1, int(width_mm / (note_pt * 0.3527 * 0.5))))
+    need = title_lines * title_pt * 0.3527 * 1.25 + note_lines * note_pt * 0.3527 * 1.25
+    return {"title_lines": title_lines, "note_lines": note_lines, "title_pt": title_pt,
+            "need_mm": round(need, 1), "box_mm": round(box_h_mm, 1),
+            "fits": need <= box_h_mm}
+
+
 def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_start=1,
-                        save=True, grid=None, px_per_mm=8):
+                        save=True, grid=None, px_per_mm=8, bands=None):
     """An aspect-fit portrait grid on A4, built on 05's layout rules.
 
-    `portraits` is a list of {"path", "code", "branch", "banc_type", "body_id"} dicts in plate
-    order. Each picture is placed through `05.fit`, so a stub arbor stays small inside its slot
-    instead of being blown up to fill it — the same rule that keeps 05's columns from lying about
-    how big a neuron is. The framing (whole brain or content crop) is the caller's: the deck draws
-    whatever pixels it is handed. `prs`/`slide_start` let it append after another page kind.
+    `portraits` is a list of {"path", "code", "branch", "banc_type", "body_id"} dicts. Each picture is
+    placed through `05.fit`, so a stub arbor stays small inside its slot instead of being blown up to
+    fill it — the same rule that keeps 05's columns from lying about how big a neuron is. The framing
+    (whole brain or content crop) is the caller's: the deck draws whatever pixels it is handed.
+    `prs`/`slide_start` let it append after another page kind.
 
-    `grid` is (columns, rows) from `--grid`; without it the grid is solved from the measured
-    aspect. A stated grid is held to: if it cannot hold every portrait on one page the run stops
-    rather than quietly spilling onto a second slide.
+    `grid` is (columns, rows) from `--grid`; without it the grid is solved from the measured aspect. A
+    stated grid is held to: if it cannot hold every portrait on one page the run stops rather than
+    quietly spilling onto a second slide.
+
+    `bands` splits the page into one GRID PER GROUP instead of one grid for all: a list of
+    {"heading", "items"} dicts, each drawn under its own bold heading in the group's hue, sharing the
+    column count so the two panels align. A stated grid must hold the LARGEST band, and every band
+    must fit on the one page — the same refuse-rather-than-spill rule, applied twice.
     """
     from PIL import Image, ImageDraw
     from pptx import Presentation
@@ -203,21 +239,31 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_sta
     for item in portraits:
         with Image.open(item["path"]) as im:
             aspects.append(im.width / im.height)
+    band_list = bands or [{"heading": None, "items": portraits}]
     if grid:
         cells_wide, cells_tall = grid
-        if cells_wide * cells_tall < len(portraits):
-            raise SystemExit(f"[22] --grid {cells_wide}x{cells_tall} holds "
-                             f"{cells_wide * cells_tall} cells, not {len(portraits)} — "
-                             "widen the grid rather than spill onto a second page")
+        too_big = [f"{b['heading'] or len(b['items'])} portraits"
+                   for b in band_list if cells_wide * cells_tall < len(b["items"])]
+        if too_big:
+            raise SystemExit(f"[22] --grid {cells_wide}x{cells_tall} holds {cells_wide * cells_tall} "
+                             f"cells; {', '.join(too_big)} — widen the grid rather than spill onto a "
+                             "second page")
     else:
         cells_wide = CELLS_WIDE
         cells_tall = plan_rows(aspects, (usable_w - GAP_H_MM * (cells_wide - 1)) / cells_wide)
     slot_w = (usable_w - GAP_H_MM * (cells_wide - 1)) / cells_wide
-    per_slide = cells_wide * cells_tall
-    row_h = (usable_h - GAP_V_MM * (cells_tall - 1)) / cells_tall
-    img_h = row_h - CAPTION_MM
     block_w = cells_wide * slot_w + GAP_H_MM * (cells_wide - 1)
     margin_x = max(8.0, (PAGE_W_MM - block_w) / 2)
+    # Row height is solved over ALL the bands together, so a 10-panel and a 12-panel share one cell
+    # size — two grids on one page that differ in scale would invite a comparison that is not there.
+    rows_each = [-(-len(b["items"]) // cells_wide) for b in band_list]
+    total_rows = sum(rows_each)
+    row_h = ((usable_h - PANEL_HEAD_MM * len(band_list) - GAP_V_MM * (len(band_list) - 1)
+              - GAP_V_MM * (total_rows - len(band_list))) / total_rows)
+    img_h = row_h - CAPTION_MM
+    if img_h <= 0:
+        raise SystemExit(f"[22] {len(band_list)} bands x {total_rows} rows do not fit in "
+                         f"{usable_h:.0f} mm (row {row_h:.1f} mm) — fewer panels or a wider grid")
 
     if prs is None:
         prs = Presentation()
@@ -225,60 +271,109 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_sta
         prs.slide_height = Mm(PAGE_H_MM)
     blank = prs.slide_layouts[6]
     previews = {}
-
-    for start in range(0, len(portraits), per_slide):
-        chunk = portraits[start:start + per_slide]
+    per_slide = cells_wide * cells_tall
+    # A page is a LIST of panels. With `bands` every panel goes on ONE page (the grid gate above
+    # proved the largest fits, and the row height is solved over all their rows together, so a cell
+    # in one panel is the size of a cell in the other); without it the portraits split across pages
+    # at `per_slide` cells, as this builder always has.
+    pages = ([band_list] if bands else
+             [[{"heading": None, "items": portraits[s:s + per_slide]}]
+              for s in range(0, len(portraits), per_slide)])
+    pitch = row_h + GAP_V_MM
+    for page_no, page_bands in enumerate(pages):
+        slide_no = slide_start + page_no
         slide = prs.slides.add_slide(blank)
-        slide_no = slide_start + start // per_slide
         head = slide.shapes.add_textbox(Mm(margin_x), Mm(3), Mm(block_w),
-                                        Mm(TOP_BAND_MM - 5)).text_frame
-        head.text = title if slide_no == slide_start else f"{title} (cont.)"
+                                        Mm(TOP_BAND_MM - 4)).text_frame
+        title_text = title if page_no == 0 else f"{title} (cont.)"
+        head.text = title_text
+        head.paragraphs[0].font.size = Pt(HEADER_TITLE_PT)
+        grid_words = (f"grid {cells_wide} x {cells_tall} per panel" if bands
+                      else f"grid {cells_wide} x {cells_tall}")
         para = head.add_paragraph()
         # The grid goes in the page's own text, not just the manifest: a stated --grid is a
         # decision about this figure, and a re-run that forgets it would silently re-solve it.
-        para.text = f"{note} | grid {cells_wide} x {cells_tall}"
-        para.font.size = Pt(8)
+        para.text = f"{note} | {grid_words}"
+        para.font.size = Pt(HEADER_NOTE_PT)
+        # `title_text`, NOT `head.text`: a text frame's `.text` joins every paragraph, so handing the
+        # gate that would score the note as part of the title (measured: 5 "title lines" for an
+        # 89-char title over a 340-char note).
+        fit = header_fits(block_w, TOP_BAND_MM - 4, title_text, para.text)
+        if not fit["fits"]:
+            raise SystemExit(f"[22] the portrait page's header needs {fit['need_mm']} mm of the "
+                             f"{fit['box_mm']} mm band ({fit['title_lines']} title + "
+                             f"{fit['note_lines']} note lines) — the rest would draw on the first "
+                             f"row: {para.text[:80]}…")
 
         # One canvas per slide: a shared canvas overprints the slides (AGENTS §7).
         preview = Image.new("RGB", (int(PAGE_W_MM * px_per_mm), int(PAGE_H_MM * px_per_mm)), "white")
         previews[slide_no] = preview
         pdraw = ImageDraw.Draw(preview)
         pdraw.text((margin_x * px_per_mm, 4 * px_per_mm),
-                   title if slide_no == slide_start else f"{title} (cont.)", fill="black")
+                   title if page_no == 0 else f"{title} (cont.)", fill="black")
 
-        for index, item in enumerate(chunk):
-            row, col = divmod(index, cells_wide)
-            with Image.open(item["path"]) as im:
-                w_px, h_px = im.width, im.height
-            w, h = m05.fit(w_px, h_px, slot_w, img_h)
-            left = margin_x + col * (slot_w + GAP_H_MM) + (slot_w - w) / 2
-            top = TOP_BAND_MM + row * row_h + (img_h - h) / 2
-            slide.shapes.add_picture(str(item["path"]), Mm(left), Mm(top),
-                                     width=Mm(w), height=Mm(h))
-            preview.paste(Image.open(item["path"]).resize((max(1, int(w * px_per_mm)),
-                                                           max(1, int(h * px_per_mm)))),
-                          (int(left * px_per_mm), int(top * px_per_mm)))
+        cursor = TOP_BAND_MM
+        for band in page_bands:
+            chunk = band["items"]
+            rows_b = -(-len(chunk) // cells_wide)
+            band_top = cursor
+            if band.get("heading"):
+                hx, hy = margin_x, band_top
+                hb = slide.shapes.add_textbox(Mm(hx), Mm(hy), Mm(block_w),
+                                              Mm(PANEL_HEAD_MM - 1)).text_frame
+                hb.text = band["heading"]
+                hb.paragraphs[0].font.size = Pt(10)
+                hb.paragraphs[0].font.bold = True
+                hue = band.get("hue", "#000000").lstrip("#").upper()
+                hb.paragraphs[0].font.color.rgb = RGBColor.from_string(hue)
+                pdraw.text((hx * px_per_mm, hy * px_per_mm), band["heading"],
+                           fill=tuple(int(hue[i:i + 2], 16) for i in (0, 2, 4)))
+                band_top += PANEL_HEAD_MM
 
-            cap = slide.shapes.add_textbox(Mm(margin_x + col * (slot_w + GAP_H_MM)),
-                                           Mm(top + h + 0.5), Mm(slot_w),
-                                           Mm(CAPTION_MM)).text_frame
-            line1 = f"{CLASS_SHORT[item['code']]}  {item['branch']}"
-            cap.text = line1
-            cap.paragraphs[0].font.size = Pt(8)
-            cap.paragraphs[0].font.bold = True
-            cap.paragraphs[0].font.color.rgb = RGBColor.from_string(
-                CLASS_HUE[item["code"]].lstrip("#").upper())
-            sub = cap.add_paragraph()
-            sub.text = f"{item['banc_type']}  {item['body_id']}{item.get('correction', '')}"
-            sub.font.size = Pt(6)
-            pdraw.text(((margin_x + col * (slot_w + GAP_H_MM)) * px_per_mm,
-                        (top + h + 1) * px_per_mm), line1,
-                       fill=tuple(int(CLASS_HUE[item["code"]].lstrip("#")[i:i + 2], 16)
-                                  for i in (0, 2, 4)))
-            pdraw.text(((margin_x + col * (slot_w + GAP_H_MM)) * px_per_mm,
-                        (top + h + 4) * px_per_mm),
-                       f"{item['banc_type']} {item['body_id']}{item.get('correction', '')}",
-                       fill=(60, 60, 60))
+            for index, item in enumerate(chunk):
+                row, col = divmod(index, cells_wide)
+                with Image.open(item["path"]) as im:
+                    w_px, h_px = im.width, im.height
+                w, h = m05.fit(w_px, h_px, slot_w, img_h)
+                left = margin_x + col * (slot_w + GAP_H_MM) + (slot_w - w) / 2
+                top = band_top + row * pitch + (img_h - h) / 2
+                slide.shapes.add_picture(str(item["path"]), Mm(left), Mm(top),
+                                         width=Mm(w), height=Mm(h))
+                preview.paste(Image.open(item["path"]).resize((max(1, int(w * px_per_mm)),
+                                                               max(1, int(h * px_per_mm)))),
+                              (int(left * px_per_mm), int(top * px_per_mm)))
+
+                cap = slide.shapes.add_textbox(Mm(margin_x + col * (slot_w + GAP_H_MM)),
+                                               Mm(top + h + 0.5), Mm(slot_w),
+                                               Mm(CAPTION_MM)).text_frame
+                line1 = f"{CLASS_SHORT[item['code']]}  {item['branch']}"
+                cap.text = line1
+                cap.paragraphs[0].font.size = Pt(8)
+                cap.paragraphs[0].font.bold = True
+                cap.paragraphs[0].font.color.rgb = RGBColor.from_string(
+                    CLASS_HUE[item["code"]].lstrip("#").upper())
+                sub = cap.add_paragraph()
+                sub.text = f"{item['banc_type']}  {item['body_id']}{item.get('correction', '')}"
+                sub.font.size = Pt(6)
+                pdraw.text(((margin_x + col * (slot_w + GAP_H_MM)) * px_per_mm,
+                            (top + h + 1) * px_per_mm), line1,
+                           fill=tuple(int(CLASS_HUE[item["code"]].lstrip("#")[i:i + 2], 16)
+                                      for i in (0, 2, 4)))
+                pdraw.text(((margin_x + col * (slot_w + GAP_H_MM)) * px_per_mm,
+                            (top + h + 4) * px_per_mm),
+                           f"{item['banc_type']} {item['body_id']}{item.get('correction', '')}",
+                           fill=(60, 60, 60))
+            content_bottom = band_top + rows_b * pitch - GAP_V_MM
+            if content_bottom > PAGE_H_MM - BOTTOM_MM:
+                raise SystemExit(f"[22] the portrait page overflows: a panel ends at "
+                                 f"{content_bottom:.1f} mm against the "
+                                 f"{PAGE_H_MM - BOTTOM_MM:.1f} mm band — fewer panels, fewer rows, "
+                                 "or a shorter grid")
+            band["_geometry"] = {"heading": band.get("heading"), "portraits": len(chunk),
+                                 "rows": rows_b, "cols": cells_wide, "row_mm": round(row_h, 2),
+                                 "top_mm": round(band_top, 1),
+                                 "bottom_mm": round(content_bottom, 1)}
+            cursor = content_bottom + GAP_V_MM
 
     written = []
     for slide_no, canvas in previews.items():
@@ -301,6 +396,7 @@ def build_bytype_deck(rows, cells, counts, out_pptx, *, title, note, prs=None, s
     `05.plan_layout` solves for the male-CNS/FAFB/BANC triple and there is no triple here.
     """
     from PIL import Image
+    from pptx.util import Pt
 
     m05 = load_mod("plate05", "05_profile_plate_pptx.py")
     usable_w = PAGE_W_MM - 2 * MARGIN_X_MM
@@ -315,6 +411,15 @@ def build_bytype_deck(rows, cells, counts, out_pptx, *, title, note, prs=None, s
     # build_deck derives each cell's width from its own aspect at a shared height, so the height
     # has to be one that keeps even the WIDEST row inside the column.
     col_h = min(row_h - 2.0, col_w / max(aspects))
+    # 05 writes the page title at the layout default (18 pt), which over a 21 mm band leaves room for
+    # ONE note line — and the 12-row class-by-type page needed two, so its third line drew across the
+    # first row's label (seen in the LibreOffice render, invisible to every count). The header is
+    # re-sized to 12 pt after the build and gated here before it, so the promise is checked, not hoped.
+    fit = header_fits(col_w + LABEL_MM_GLOBAL, TOP_BAND_MM - 5, title, note)
+    if not fit["fits"]:
+        raise SystemExit(f"[22] the {title[:44]}… header needs {fit['need_mm']} mm of the "
+                         f"{fit['box_mm']} mm band ({fit['title_lines']} title + "
+                         f"{fit['note_lines']} note lines) — shorten the note or drop a row")
     saved = m05.COLUMNS
     m05.COLUMNS = ("BANC",)
     try:
@@ -325,7 +430,121 @@ def build_bytype_deck(rows, cells, counts, out_pptx, *, title, note, prs=None, s
             label_pt=11, block_w=LABEL_MM_GLOBAL + col_w, prs=prs, save=save)
     finally:
         m05.COLUMNS = saved
+    # Apply the size the gate above measured against, to the page(s) this call just added: 05 leaves
+    # the title at the layout default (18 pt), and at 12 rows per page that pushes the note's second
+    # line across the first row's label.
+    for slide in list(prs.slides)[len(prs.slides) - slides:]:
+        for sh in slide.shapes:
+            if sh.has_text_frame and sh.text_frame.text.startswith(title[:40]):
+                sh.text_frame.paragraphs[0].font.size = Pt(HEADER_TITLE_PT)
     return slides, col_h, written
+
+
+def build_class_columns_deck(columns, out_pptx, *, title, note, prs=None, slide_start=1,
+                             save=True, px_per_mm=8):
+    """The class breakdown page in ONE COLUMN PER CLASS — the panels above it, opened up.
+
+    `columns` is [{"heading", "hue", "rows": [{"label", "count", "cell", "color"}]}]. 05's row builder
+    is single-column by design (it plates three volumes side by side, not two lists), so this page
+    composes its own grid the same way `build_portrait_deck` does: one gutter, equal row height across
+    the columns so a panel in the short column is the size of one in the tall one, and the row's FAFB
+    type as its colour while the COLUMN carries the class. Rows are labelled, not numbered, so a
+    reader can match each row to its plate row by name.
+    """
+    from PIL import Image, ImageDraw
+    from pptx import Presentation
+    from pptx.dml.color import RGBColor
+    from pptx.util import Mm, Pt
+
+    m05 = load_mod("plate05", "05_profile_plate_pptx.py")
+    usable_w = PAGE_W_MM - 2 * MARGIN_X_MM
+    usable_h = PAGE_H_MM - TOP_BAND_MM - BOTTOM_MM
+    gutter, label_w, gap = 12.0, 34.0, 3.0
+    col_w = (usable_w - gutter * (len(columns) - 1)) / len(columns)
+    img_w = col_w - label_w - gap
+    rows_max = max(len(c["rows"]) for c in columns)
+    row_h = (usable_h - PANEL_HEAD_MM - gap * (rows_max - 1)) / rows_max
+    if row_h <= CAPTION_MM:
+        raise SystemExit(f"[22] {rows_max} rows x {len(columns)} columns do not fit the "
+                         f"{usable_h:.0f} mm band (row {row_h:.1f} mm)")
+    fit = header_fits(usable_w, TOP_BAND_MM - 4, title, note)
+    if not fit["fits"]:
+        raise SystemExit(f"[22] the breakdown page's header needs {fit['need_mm']} mm of the "
+                         f"{fit['box_mm']} mm band — shorten the note")
+    if prs is None:
+        prs = Presentation()
+        prs.slide_width = Mm(PAGE_W_MM)
+        prs.slide_height = Mm(PAGE_H_MM)
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    head = slide.shapes.add_textbox(Mm(MARGIN_X_MM), Mm(3), Mm(usable_w),
+                                    Mm(TOP_BAND_MM - 4)).text_frame
+    head.text = title
+    head.paragraphs[0].font.size = Pt(HEADER_TITLE_PT)
+    para = head.add_paragraph()
+    para.text = note
+    para.font.size = Pt(HEADER_NOTE_PT)
+
+    preview = Image.new("RGB", (int(PAGE_W_MM * px_per_mm), int(PAGE_H_MM * px_per_mm)), "white")
+    pdraw = ImageDraw.Draw(preview)
+    pdraw.text((MARGIN_X_MM * px_per_mm, 4 * px_per_mm), title, fill="black")
+
+    for i, colspec in enumerate(columns):
+        x0 = MARGIN_X_MM + i * (col_w + gutter)
+        hb = slide.shapes.add_textbox(Mm(x0), Mm(TOP_BAND_MM), Mm(col_w),
+                                      Mm(PANEL_HEAD_MM - 1)).text_frame
+        hb.text = colspec["heading"]
+        hb.paragraphs[0].font.size = Pt(10)
+        hb.paragraphs[0].font.bold = True
+        hue = colspec["hue"].lstrip("#").upper()
+        hb.paragraphs[0].font.color.rgb = RGBColor.from_string(hue)
+        pdraw.text((x0 * px_per_mm, TOP_BAND_MM * px_per_mm), colspec["heading"],
+                   fill=tuple(int(hue[j:j + 2], 16) for j in (0, 2, 4)))
+        y0 = TOP_BAND_MM + PANEL_HEAD_MM
+        for j, row in enumerate(colspec["rows"]):
+            top = y0 + j * (row_h + gap)
+            lb = slide.shapes.add_textbox(Mm(x0), Mm(top), Mm(label_w), Mm(row_h)).text_frame
+            lb.text = row["label"]
+            lb.paragraphs[0].font.size = Pt(8)
+            lb.paragraphs[0].font.bold = True
+            rc = row["color"].lstrip("#").upper()
+            lb.paragraphs[0].font.color.rgb = RGBColor.from_string(rc)
+            cnt = lb.add_paragraph()
+            cnt.text = f"{row['count']} BANC"
+            cnt.font.size = Pt(7)
+            cnt.font.color.rgb = RGBColor(0x40, 0x40, 0x40)
+            pdraw.text((x0 * px_per_mm, (top + 2) * px_per_mm), row["label"],
+                       fill=tuple(int(rc[k:k + 2], 16) for k in (0, 2, 4)))
+            # The count is the gated number (each column must sum to the panel above it), so the
+            # review surface has to show it: a canvas that draws only the label cannot be checked
+            # for the sum the page claims.
+            pdraw.text((x0 * px_per_mm, (top + 7) * px_per_mm), f"{row['count']} BANC",
+                       fill=(90, 90, 90))
+            with Image.open(row["cell"]) as im:
+                w_px, h_px = im.width, im.height
+            w, h = m05.fit(w_px, h_px, img_w, row_h)
+            left = x0 + label_w + gap + (img_w - w) / 2
+            slide.shapes.add_picture(str(row["cell"]), Mm(left), Mm(top + (row_h - h) / 2),
+                                     width=Mm(w), height=Mm(h))
+            preview.paste(Image.open(row["cell"]).resize((max(1, int(w * px_per_mm)),
+                                                          max(1, int(h * px_per_mm)))),
+                          (int(left * px_per_mm), int((top + (row_h - h) / 2) * px_per_mm)))
+        bottom = y0 + len(colspec["rows"]) * (row_h + gap) - gap
+        if bottom > PAGE_H_MM - BOTTOM_MM:
+            raise SystemExit(f"[22] column {colspec['heading']!r} ends at {bottom:.1f} mm, past the "
+                             f"{PAGE_H_MM - BOTTOM_MM:.1f} mm page band")
+
+    written = []
+    target = m05.preview_file(out_pptx, slide_start)
+    preview.save(target)
+    written.append(str(target.relative_to(be.PROJECT)))
+    if save:
+        out_pptx.parent.mkdir(parents=True, exist_ok=True)
+        prs.save(out_pptx)
+    return 1, row_h, written, {"row_mm": round(row_h, 2), "columns": [
+        {"heading": c["heading"], "rows": [{"label": r["label"], "count": r["count"],
+                                            "color": r["color"],
+                                            "image": str(r["cell"].relative_to(be.PROJECT))}
+                                           for r in c["rows"]]} for c in columns]}
 
 
 def pptx_identity(path):
@@ -375,18 +594,26 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--stamp", default=time.strftime("%Y%m%d_%H%M%S"))
     ap.add_argument("--modes", default="per-neuron,grouped",
-                    help="comma list of per-neuron, per-type, grouped "
-                         "(per-type = one aggregate layer per mapped FAFB type)")
+                    help="comma list of per-neuron, per-type, per-class, grouped "
+                         "(per-type = one aggregate layer per mapped FAFB type; per-class = one "
+                         "panel per curator class)")
     ap.add_argument("--framing", default="content", choices=["content", "full"],
                     help="content = 12.content_crop, the arbor alone (the plate's cells); "
                          "full = the exporter's own frame, which keeps the whole brain mesh "
                          "so the arbor's location in the brain stays readable")
     ap.add_argument("--scope", default="all", choices=["all", "annotated"],
-                    help="all = every unmatched pool target (77); annotated = only the coded 17")
+                    help="all = every unmatched pool target (77); annotated = only the coded rows, "
+                         "which is a moving count (22 on the curator's final 2026-10-05 pass) and is "
+                         "printed by the run rather than assumed here")
     ap.add_argument("--views", default="front")
     ap.add_argument("--grid", default="auto",
                     help="portrait grid as WxH (e.g. 3x6); 'auto' solves it from the measured "
                          "aspect, which is what the 77-neuron deck uses")
+    ap.add_argument("--portrait-order", default="plate", choices=["plate", "class"],
+                    help="plate = the anatomical order of user_data/clock_plate_row_order.csv "
+                         "(the default since annot1); class = the curator's letters, so the 10 "
+                         "fragments precede the 12 wrong typings and the page matches the class "
+                         "panels above it")
     ap.add_argument("--viewport", default="1600x900")
     ap.add_argument("--scale", type=int, default=2)
     ap.add_argument("--no-deck", action="store_true")
@@ -468,15 +695,20 @@ def main() -> int:
     manifest = {"stamp": args.stamp, "cell": CELL, "scope": args.scope, "views": views,
                 "framing": args.framing, "definitions": DEFINITION, "class_hues": CLASS_HUE,
                 "fafb_hues": hues, "neurons": rows, "scenes": [], "run_dir": None, "deck": None}
-    deck_parts = {}
+    deck_parts = {"aggregates": []}
+    # The page plan, not a fixed order: this deck can carry TWO aggregate pages (the class panels and
+    # their type breakdown) and the portraits can sit between them, which a hardcoded
+    # "aggregate then portraits" could not say. Each mode appends the page it produced, so
+    # `--modes per-class,per-neuron,class-by-type` lays out exactly that order.
+    page_plan = []
     order = pd.read_csv(be.USER_DATA / "clock_plate_row_order.csv",
                         dtype=str, keep_default_na=False)
     rank = {r.fafb_type.strip(): int(r.rank) for r in order.itertuples()}
     modes = [m.strip() for m in args.modes.split(",") if m.strip()]
-    unknown = sorted(set(modes) - {"per-neuron", "per-type", "grouped"})
+    unknown = sorted(set(modes) - {"per-neuron", "per-type", "per-class", "class-by-type", "grouped"})
     if unknown:
         raise SystemExit(f"[22] --modes: unknown {unknown} "
-                         "(per-neuron, per-type, grouped)")
+                         "(per-neuron, per-type, per-class, class-by-type, grouped)")
 
     for mode in modes:
         if mode == "per-neuron":
@@ -496,6 +728,47 @@ def main() -> int:
             groups = [[r["target_bodyId"] for r in rows
                        if r["branch_source_type"] == t] for t in types]
             colors = [hues[t] for t in types]
+            granularity = "layer"
+            want = len(labels) * len(views)
+        elif mode == "per-class":
+            # One aggregate panel per CURATOR CLASS — the two ways a mapping can fail. `per-type`
+            # answers WHERE the failure landed; this answers WHAT the curator saw, which is the split
+            # the whole curation argues (fragments only = the trace is not a cell; wrong typing = the
+            # trace is a cell, mislabelled). Colour keys to the class for that reason, the one place
+            # in this script where ink is not the FAFB type's plate hue.
+            codes = [c for c in CLASS_ORDER if any(r["unmatched_annotation"] == c for r in rows)]
+            labels = [DEFINITION[c] for c in codes]
+            groups = [[r["target_bodyId"] for r in rows if r["unmatched_annotation"] == c]
+                      for c in codes]
+            colors = [CLASS_HUE[c] for c in codes]
+            # The classes are a partition of the shown rows: a neuron in two panels or in none would
+            # make the panel counts a comparison of two different populations.
+            if sum(len(g) for g in groups) != len(rows) or len({b for g in groups for b in g}) != len(rows):
+                raise SystemExit(f"[22] per-class: {sum(len(g) for g in groups)} members over "
+                                 f"{len(rows)} rows — the class groups must partition them exactly")
+            granularity = "layer"
+            want = len(labels) * len(views)
+        elif mode == "class-by-type":
+            # Page 1's panels, broken down by the FAFB type each failure sits on. The CLASS leads the
+            # label and the sort, because this page answers "what is inside the fragment panel?" —
+            # `grouped` answers the opposite question (`{type} :: {class}`, the validator's own layer
+            # convention) and stays untouched for that reason. Colour is the type's plate hue, so a
+            # row here matches its row on the plate; the class is in the name, which is what the
+            # ordering is for.
+            keys_t = sorted({(r["unmatched_annotation"], r["branch_source_type"]) for r in rows},
+                            key=lambda k: (CLASS_ORDER.index(k[0]), rank[k[1]], k[1]))
+            labels = [f"{DEFINITION[c]} :: {t}" for c, t in keys_t]
+            groups = [[r["target_bodyId"] for r in rows
+                       if (r["unmatched_annotation"], r["branch_source_type"]) == (c, t)]
+                      for c, t in keys_t]
+            colors = [hues[t] for _, t in keys_t]
+            # The class each row belongs to, kept parallel to `labels` so the aggregate page can
+            # group its rows into one column per class rather than one long list of twelve.
+            class_keys = [c for c, _t in keys_t]
+            if (sum(len(g) for g in groups) != len(rows)
+                    or len({b for g in groups for b in g}) != len(rows)):
+                raise SystemExit(f"[22] class-by-type: {sum(len(g) for g in groups)} members over "
+                                 f"{len(rows)} rows — the (class, type) groups must partition them")
             granularity = "layer"
             want = len(labels) * len(views)
         else:
@@ -622,9 +895,9 @@ def main() -> int:
                   f"{inv.relative_to(be.PROJECT)}")
             continue
 
-        if mode == "per-type":
+        if mode in ("per-type", "per-class", "class-by-type"):
             # The aggregate page keeps the exporter's own frame: what an aggregate has to show is
-            # WHERE IN THE BRAIN each type's arbours sit, and a content crop answers that question
+            # WHERE IN THE BRAIN each group's arbours sit, and a content crop answers that question
             # by deleting it. `--framing content` therefore applies to the individual portraits
             # only, and says so here rather than silently cropping the map away.
             from PIL import Image
@@ -640,18 +913,67 @@ def main() -> int:
                     unmatched.append((l, [h.name for h in hits]))
                     continue
                 with Image.open(hits[0]) as im:
-                    out = cell_dir / f"{l.replace('/', '-')}.png"
+                    # A label may carry " :: " (class-by-type), so the FILE name is sanitized to
+                    # word chars — a colon is legal in a POSIX name and a nightmare in a Finder path.
+                    out = cell_dir / f"{re.sub(r'[^0-9A-Za-z._-]+', '_', l)}.png"
                     im.convert("RGB").save(out)
                 cells[l], counts[l] = out, len(g)
             if unmatched:
-                raise SystemExit(f"[22] per-type: {unmatched[:2]} — a layer whose profile cannot be "
+                raise SystemExit(f"[22] {mode}: {unmatched[:2]} — a layer whose profile cannot be "
                                  "matched to its label cannot be placed on the page")
             if args.framing == "content":
-                print("[22] per-type: keeping the full-brain frame — the aggregate's subject is "
+                print(f"[22] {mode}: keeping the full-brain frame — the aggregate's subject is "
                       "where the arbours sit, which a content crop removes")
-            deck_parts["bytype"] = {"rows": labels, "cells": cells, "counts": counts,
-                                    "col_h": None}
-            print(f"[22] per-type: {len(labels)} rows "
+            # The page's own words travel with the grouping, because each aggregate mode reads a
+            # different question: per-type says "one row per mapped FAFB type", per-class says "one
+            # panel per curator class", class-by-type says "page 1's panels, broken down". Hardcoding
+            # any one of them would mislabel the other two.
+            page_words = {
+                "per-type": {"kind": "per-mapped-type",
+                             "tail": "aggregated per mapped FAFB type",
+                             "note": ("one row per mapped FAFB type, drawn in that type's plate "
+                                      "colour | n = neurons pooled on that branch"),
+                             "label": "fafb_type"},
+                "per-class": {"kind": "per-annotation-class",
+                              "tail": "grouped by what the curator found",
+                              "note": ("one panel per curator class, drawn in that class's hue "
+                                       "| n = neurons whose mapping failed that way | the class is "
+                                       "the curator's letter, not the mapper's type"),
+                              "label": "annotation_class"},
+                "class-by-type": {
+                    "kind": "class-broken-down-by-mapped-type",
+                    "tail": "the class panels, broken down by mapped FAFB type",
+                    "note": ("one column per curator class, one row per mapped FAFB type inside it, "
+                             "each column summing to the panel above it, drawn in the type's plate "
+                             "colour | n = neurons of that class on that branch"),
+                    "label": "annotation_class_and_fafb_type"},
+            }[mode]
+            columns = None
+            if mode == "class-by-type":
+                # TWO COLUMNS, one per curator class: the page opens up the panels above it, so it is
+                # laid out on the axis they are. A single 12-row list made the reader match each type
+                # against the class by eye; a column per class puts every row under its own heading.
+                # The sum is checked against the class counted from `rows`, not from the grouping's own
+                # labels, because a grouping that silently lost a type would otherwise shrink a panel
+                # without saying so.
+                columns = []
+                for c in [k for k in CLASS_ORDER if k in class_keys]:
+                    at = [i for i, kc in enumerate(class_keys) if kc == c]
+                    n_cls = sum(1 for r in rows if r["unmatched_annotation"] == c)
+                    n_col = sum(counts[labels[i]] for i in at)
+                    if n_col != n_cls:
+                        raise SystemExit(f"[22] class-by-type: the {DEFINITION[c]!r} column sums to "
+                                         f"{n_col} neurons over the {n_cls} that carry that class")
+                    columns.append({"heading": f"{DEFINITION[c]} - {n_cls} neurons",
+                                    "hue": CLASS_HUE[c],
+                                    "rows": [{"label": labels[i].split(" :: ", 1)[1],
+                                              "count": counts[labels[i]], "cell": cells[labels[i]],
+                                              "color": colors[i]} for i in at]})
+            deck_parts["aggregates"].append({"rows": labels, "cells": cells, "counts": counts,
+                                             "col_h": None, "colors": dict(zip(labels, colors)),
+                                             "columns": columns, **page_words})
+            page_plan.append(("aggregate", len(deck_parts["aggregates"]) - 1))
+            print(f"[22] {mode}: {len(labels)} panels "
                   f"({', '.join(f'{l} {counts[l]}' for l in labels)}) collected for the deck")
             continue
 
@@ -702,16 +1024,26 @@ def main() -> int:
         if unknown:
             raise SystemExit(f"[22] user_data/clock_plate_row_order.csv has no rank for {unknown} "
                              "— sorting would drop those portraits")
-        portraits.sort(key=lambda p: (rank[p["branch"].split("->")[0]],
-                                      CLASS_ORDER.index(p["code"]), p["body_id"]))
+        if args.portrait_order == "class":
+            # The 10 fragments first, then the 12 wrong typings: the page reads in the same order and
+            # the same two hues as the panels above it. Inside a class the plate's anatomical order
+            # still holds, so the re-grouping costs the reader nothing they had before.
+            portraits.sort(key=lambda p: (CLASS_ORDER.index(p["code"]),
+                                          rank[p["branch"].split("->")[0]], p["body_id"]))
+        else:
+            portraits.sort(key=lambda p: (rank[p["branch"].split("->")[0]],
+                                          CLASS_ORDER.index(p["code"]), p["body_id"]))
         deck_parts["portraits"] = portraits
+        page_plan.append(("portraits", None))
         print(f"[22] per-neuron: {len(portraits)} {args.framing}-framed portraits collected "
-              "for the deck")
+              f"for the deck (order: {args.portrait_order})")
 
-    # One deck per run, in this order: the per-type page first (it is the map — where each type's
-    # arbours sit), then the individual portraits. Composing them together is the point: a reader
-    # who gets the deck gets both halves of the same argument, and the two pages cannot drift apart
-    # into different files with different titles.
+    # One deck per run, in the order the MODES were asked for: `page_plan` carries one entry per page
+    # this run produced, so `--modes per-class,per-neuron,class-by-type` lays out class panels, then
+    # the portraits, then their type breakdown. (Before annot10 the order was hardcoded as
+    # "aggregate first, portraits last", which could not put a second aggregate page after them.)
+    # Composing them in one run is the point: a reader who gets the deck gets every half of the same
+    # argument, and the pages cannot drift apart into different files with different titles.
     if deck_parts and not args.no_deck:
         m05 = load_mod("plate05", "05_profile_plate_pptx.py")
         deck = be.FIGURES / f"{be.PRODUCER}-tmvev_unmatched-{args.scope}.pptx"
@@ -719,53 +1051,105 @@ def main() -> int:
         head = (f"TM VEV FAFB->BANC {args.scope}: {len(rows)} unmatched pool targets, front view")
         # The grade used to be a hardcoded sentence claiming DROCAT was dirty; measured now, so a
         # clean head cannot be published as a dirty one and vice versa (AGENTS.md §5).
+        # Measured at COMPOSE time, though, while a `--skip-render` page's pixels belong to an earlier
+        # render — so the two are named separately. Measured on annot10: annot9's render ran on a clean
+        # `2154785e`, the recomposition of those same pixels ran on the same sha with the tree dirty,
+        # and one word would have graded a clean render as an unquotable figure (or the reverse).
         prov = be.provenance()
-        grade = (f"run DROCAT dirty (see records/2026-10-03_tmvev-grid2x2-family)"
-                 if prov["drocat_dirty"] else f"drawn on DROCAT {str(prov['drocat_sha'])[:7]} clean")
+        sha7 = str(prov["drocat_sha"])[:7]
+        dirty = "dirty" if prov["drocat_dirty"] else "clean"
+        drawn = sorted({m for s in manifest["scenes"] if s.get("rebuilt")
+                        for m in re.findall(r"\d{8}_\d{6}", s["scene"])})
+        # The scene stamps are DROCAT's own render clock, so the span names the pixels' provenance
+        # without a second record. The source run is already the note's first field.
+        grade = (f"pixels from the {drawn[0]}..{drawn[-1][-6:]} renders, composed on DROCAT "
+                 f"{sha7} {dirty}" if len(drawn) > 1 else
+                 f"pixels from the {drawn[0]} render, composed on DROCAT {sha7} {dirty}" if drawn else
+                 f"pixels rendered here on DROCAT {sha7} {dirty}")
         n_corr = sum(1 for r in rows if str(r.get("human_verified_type", "")).strip())
-        note = (f"{CELL.split('/')[-1]} | colour = annotation class "
-                f"({', '.join(f'{CLASS_SHORT[c]} {CLASS_HUE[c]}' for c in CLASS_ORDER)}) | "
+        # The order the page is actually drawn in, said in the page's own words. A note that claims
+        # "plate order" over a class-ordered page is the prose-vs-data defect in the other direction.
+        # The class HUES are listed only when the page is one grid: with two panels each heading is
+        # already painted in its class hue, and repeating the legend is what overflowed the band.
+        present = [c for c in CLASS_ORDER if any(r["unmatched_annotation"] == c for r in rows)]
+        census = {c: sum(1 for r in rows if r["unmatched_annotation"] == c) for c in present}
+        if args.portrait_order == "class":
+            legend = "two panels, one per curator class: " + ", ".join(
+                f"{DEFINITION[c]} {census[c]}" for c in present)
+        else:
+            legend = ("colour = annotation class ("
+                      + ", ".join(f"{CLASS_SHORT[c]} {CLASS_HUE[c]}" for c in present) + ")")
+        order_phrase = ("portraits in plate order (anatomical)"
+                        if args.portrait_order == "plate" else "portraits in class order")
+        note = (f"{CELL.split('/')[-1]} | {legend} | "
                 f"[is TYPE] = the mapping was rejected and a person verified TYPE by eye "
                 f"({n_corr} of these) | "
                 f"{'whole-brain frame' if args.framing == 'full' else 'content crop'} | "
-                f"rows in plate order | {grade}")
+                f"{order_phrase} | {grade}")
         prs = m05.new_deck()
         page, want_pics = 1, 0
         entry = {"path": str(deck.relative_to(be.PROJECT)), "scope": args.scope,
                  "framing": args.framing, "pages": [], "previews": []}
-        if "bytype" in deck_parts:
-            bt = deck_parts["bytype"]
-            t2 = (f"{head.rsplit(',', 1)[0]}, aggregated per mapped FAFB type")
+        for kind, index in page_plan:
+            if kind == "portraits":
+                pr8 = deck_parts["portraits"]
+                bands = None
+                if args.portrait_order == "class":
+                    # One GRID per curator class on the same page, each heading painted in its class
+                    # hue, both sharing the column count so a cell in one panel is the size of a cell
+                    # in the other. The order flag implies the split: asking for class order and then
+                    # drawing one 22-cell grid would sort the page and lose the panels.
+                    present_c = [c for c in CLASS_ORDER if any(x["code"] == c for x in pr8)]
+                    bands = [{"heading": f"{DEFINITION[c]} - "
+                                         f"{sum(1 for x in pr8 if x['code'] == c)} neurons",
+                              "hue": CLASS_HUE[c],
+                              "items": [x for x in pr8 if x["code"] == c]} for c in present_c]
+                n3, cw, ct, prev3 = build_portrait_deck(
+                    pr8, deck, title=f"{head} — individual portraits", note=note,
+                    prs=prs, slide_start=page, save=False, grid=args.grid, bands=bands)
+                entry["pages"].append({
+                    "kind": "individual portraits", "slides": n3,
+                    "order": args.portrait_order,
+                    "panels": [b.get("_geometry") for b in (bands or [])] or None,
+                    "grid": f"{cw} wide x {ct} tall", "cells_per_slide": cw * ct,
+                    "grid_source": (f"--grid {args.grid_raw}" if args.grid
+                                    else "solved from the measured aspect"),
+                    "portraits": [{"body_id": x["body_id"], "code": x["code"],
+                                   "crop_px": x["crop_px"],
+                                   "path": str(x["path"].relative_to(be.PROJECT))} for x in pr8]})
+                entry["previews"] += prev3
+                page += n3
+                want_pics += len(pr8)
+                continue
+            bt = deck_parts["aggregates"][index]
+            t2 = (f"{head.rsplit(',', 1)[0]}, {bt['tail']}")
             # `deck`, not `staged`: with save=False the path is only the ROOT the previews are
             # named from, and handing it the scratch name wrote them into
             # `figures/<stem>.staged/` — measured on the first combined build.
-            n2, col_h2, prev2 = build_bytype_deck(
-                bt["rows"], bt["cells"], bt["counts"], deck, title=t2,
-                note=(f"{CELL.split('/')[-1]} | one row per mapped FAFB type, drawn in that "
-                      f"type's plate colour | n = neurons pooled on that branch"),
-                prs=prs, save=False)
+            if bt["columns"]:
+                n2, col_h2, prev2, spec2 = build_class_columns_deck(
+                    bt["columns"], deck, title=t2,
+                    note=f"{CELL.split('/')[-1]} | {bt['note']}",
+                    prs=prs, slide_start=page, save=False)
+                entry["pages"].append({"kind": bt["kind"], "slides": n2,
+                                       "layout": "one column per curator class",
+                                       "columns_per_class": len(spec2["columns"]), **spec2,
+                                       "rows_flat": [{
+                                           bt["label"]: l, "n_neurons": bt["counts"][l],
+                                           "color": bt["colors"][l]} for l in bt["rows"]]})
+            else:
+                n2, col_h2, prev2 = build_bytype_deck(
+                    bt["rows"], bt["cells"], bt["counts"], deck, title=t2,
+                    note=f"{CELL.split('/')[-1]} | {bt['note']}",
+                    prs=prs, save=False)
+                entry["pages"].append({
+                    "kind": bt["kind"], "slides": n2, "row_mm": round(col_h2, 2),
+                    "rows": [{bt["label"]: l, "n_neurons": bt["counts"][l], "color": bt["colors"][l],
+                              "image": str(bt["cells"][l].relative_to(be.PROJECT))}
+                             for l in bt["rows"]]})
             page += n2
             want_pics += len(bt["rows"])
-            entry["pages"].append({
-                "kind": "per-mapped-type", "slides": n2, "row_mm": round(col_h2, 2),
-                "rows": [{"fafb_type": l, "n_neurons": bt["counts"][l], "color": hues[l],
-                          "image": str(bt["cells"][l].relative_to(be.PROJECT))}
-                         for l in bt["rows"]]})
             entry["previews"] += prev2
-        if "portraits" in deck_parts:
-            pr8 = deck_parts["portraits"]
-            n3, cw, ct, prev3 = build_portrait_deck(
-                pr8, deck, title=f"{head} — individual portraits", note=note,
-                prs=prs, slide_start=page, save=False, grid=args.grid)
-            entry["pages"].append({
-                "kind": "individual portraits", "slides": n3,
-                "grid": f"{cw} wide x {ct} tall", "cells_per_slide": cw * ct,
-                "grid_source": (f"--grid {args.grid_raw}" if args.grid
-                                else "solved from the measured aspect"),
-                "portraits": [{"body_id": x["body_id"], "crop_px": x["crop_px"],
-                               "path": str(x["path"].relative_to(be.PROJECT))} for x in pr8]})
-            entry["previews"] += prev3
-            want_pics += len(pr8)
         prs.save(str(staged))
         n_slides, pics = check_deck(staged, want_pics)
         placed = place_deck(staged, deck)
