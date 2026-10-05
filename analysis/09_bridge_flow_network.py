@@ -38,7 +38,8 @@ keep the external source stable. (CSV writers here use `lineterminator="\n"` for
 this reason.)
 
 Usage:  python analysis/09_bridge_flow_network.py [--stamp 20260928_113705]
-        [--run-dir <path>] [--edgelist <path>] [--layout <path>] [--dry-run]
+        [--run-dir <path>] [--edgelist <path>] [--layout <path>]
+        [--layout-dest user_data|figures] [--dry-run]
 
 Two source shapes, one ingest path (the invariant is the same: an exported view plus the
 curated state that makes it reprovable — copy, re-hash, refuse a differing overwrite, gate
@@ -50,6 +51,9 @@ the layout against the graph, and record both):
      composed `mapping_graph_<stamp>.html` (AGENTS.md §2) that the user renamed on download.
      No run folder and no edge list; the stamp comes from the file's own mtime, and the gate
      compares the node ids embedded in the HTML (`html_node_ids`) with the layout's.
+     `--layout-dest figures` files the layout beside the view as
+     `<stem>-<stamp>-layout-bak.json` — the pair a reader of the figure opens — instead of
+     as a `user_data/` curated input.
 """
 from __future__ import annotations
 
@@ -120,6 +124,11 @@ def main() -> int:
                          "flow_network (Net-Viz) or mapping_graph (type-mapping panel)")
     ap.add_argument("--edgelist", default="~/Downloads/type_mapper_bridges-edgelist.csv")
     ap.add_argument("--layout", default="~/Downloads/type_mapper_bridges-layout-3.json")
+    ap.add_argument("--layout-dest", default="user_data", choices=("user_data", "figures"),
+                    help="where the saved layout is filed: user_data (the tracked curated "
+                         "input, default) or figures, beside the view as "
+                         "<stem>-<stamp>-layout-bak.json — the shape a reader of the figure "
+                         "opens, which is where the viewer itself wrote the 09-28 arrangement")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -177,18 +186,19 @@ def main() -> int:
     fig = be.PROJECT / "figures" / f"{stem}-{stamp}.html"
     raw = be.TYPE_MAPPING / "bridges" / f"{stem}-{stamp}"
     ud_ed = be.PROJECT / "user_data" / "type_mapper_bridges_edgelist.csv"
-    ud_ly = (be.PROJECT / "user_data" / f"type_mapper_{args.kind}_{stamp}_layout.json"
-             if args.network_html else
-             be.PROJECT / "user_data" / "type_mapper_bridges_layout.json")
+    ly_name = (f"type_mapper_{args.kind}_{stamp}_layout.json" if args.network_html
+               else "type_mapper_bridges_layout.json")
+    ly_out = (fig.parent / f"{stem}-{stamp}-layout-bak.json" if args.layout_dest == "figures"
+              else be.PROJECT / "user_data" / ly_name)
     record = be.new_record(f"{be.PRODUCER}-{args.kind}-{stamp}")
 
     if args.dry_run:
         for k, v in outs.items():
             dest = fig if k == "network" else raw / f"{stem}-{stamp}_{k}{v.suffix}"
             print(f"[09] would copy {v.name} -> {dest}")
-        print(f"[09] would copy {ly.name} -> {ud_ly}"
+        print(f"[09] would copy {ly.name} -> {ly_out}"
               + ("" if args.network_html else f", {el.name} -> {ud_ed}"))
-        print(f"[09] record -> records/{be.PRODUCER}-{args.kind}-{stamp}/")
+        print(f"[09] record -> {record.relative_to(be.PROJECT)}")
         return 0
 
     written: dict = {}
@@ -199,12 +209,13 @@ def main() -> int:
         copy(outs[kind], raw / f"{stem}-{stamp}_{kind}{outs[kind].suffix}", written)
     if not args.network_html:
         copy(el, ud_ed, written)
-    copy(ly, ud_ly, written)
+    copy(ly, ly_out, written)
 
     manifest = {
         "script": "analysis/09_bridge_flow_network.py",
         "kind": args.kind,
         "stamp": stamp,
+        "layout_dest": args.layout_dest,
         "run_folder": str(run),
         "run_stem": outs["network"].name[: -len("_network.html")]
         if outs["network"].name.endswith("_network.html") else outs["network"].name,
@@ -225,7 +236,8 @@ def main() -> int:
     print(f"[09] view -> {fig.relative_to(be.PROJECT)}")
     if not args.network_html:
         print(f"[09] siblings -> {raw.relative_to(be.PROJECT)} (git-ignored)")
-    print(f"[09] inputs -> user_data/ (tracked)   record -> {record.relative_to(be.PROJECT)}")
+    print(f"[09] layout -> {ly_out.relative_to(be.PROJECT)} (tracked)   "
+          f"record -> {record.relative_to(be.PROJECT)}")
     return 0
 
 

@@ -1,9 +1,10 @@
 {
   "script": "analysis/09_bridge_flow_network.py",
   "kind": "mapping_graph",
-  "stamp": "20260928_113626",
+  "stamp": "20261003_230026",
+  "layout_dest": "figures",
   "run_folder": "/Users/apple/Downloads",
-  "run_stem": "clock_neurons_mapping",
+  "run_stem": "clock_neurons_mapping_network-v1.html",
   "graph": {
     "edges": null,
     "nodes": [
@@ -122,21 +123,21 @@
   "inputs": {
     "edgelist": null,
     "layout": {
-      "path": "/Users/apple/Downloads/clock_neurons_mapping_network-layout.json",
-      "sha256": "306500f4904b9df249aa6559c308d224c04f56005202970dc9557b905f67f6a6",
+      "path": "/Users/apple/Downloads/clock_neurons_mapping_network-layout-compact-v2.json",
+      "sha256": "0ad6a2c9b7f9c38a5b19a422b0c4611553f5bb07dab6bd19e85943c27919527c",
       "version": "2.0"
     }
   },
   "files": {
-    "figures/type_mapper-mapping_graph-20260928_113626.html": {
-      "source": "/Users/apple/Downloads/clock_neurons_mapping_network.html",
-      "bytes": 525296,
-      "sha256": "ce0f9961ac720499fcab00a975562a4f6089c42472ffa6986fd2a17ddb87d75e"
+    "figures/type_mapper-mapping_graph-20261003_230026.html": {
+      "source": "/Users/apple/Downloads/clock_neurons_mapping_network-v1.html",
+      "bytes": 2013686,
+      "sha256": "d62f40a5f6420ee2867ede0aa8bed2b7a410d7117e261eba43adbc115c342353"
     },
-    "user_data/type_mapper_mapping_graph_20260928_113626_layout.json": {
-      "source": "/Users/apple/Downloads/clock_neurons_mapping_network-layout.json",
-      "bytes": 71706,
-      "sha256": "306500f4904b9df249aa6559c308d224c04f56005202970dc9557b905f67f6a6"
+    "figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json": {
+      "source": "/Users/apple/Downloads/clock_neurons_mapping_network-layout-compact-v2.json",
+      "bytes": 80793,
+      "sha256": "0ad6a2c9b7f9c38a5b19a422b0c4611553f5bb07dab6bd19e85943c27919527c"
     }
   }
 }
