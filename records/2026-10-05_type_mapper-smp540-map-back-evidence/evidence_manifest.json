@@ -1,0 +1,122 @@
+{
+  "stamp": "20261005_194943",
+  "written_at": "2026-10-05T11:49:48+00:00",
+  "output_dir": "data/processed/type_mapper-smp540-map-back-20261005_194943",
+  "files": {
+    "connectivity_affinity.csv": {
+      "sha256": "f937a6baded2feff4268faebaddc74cc96ad8086909598f99e53ddfc40b78bf0",
+      "bytes": 601
+    },
+    "connectivity_loo.csv": {
+      "sha256": "fb4b330fa8f31e722219da2d2fd931f88d1dec80319ba0a050335acba4cc24b1",
+      "bytes": 192
+    },
+    "homologs_context.csv": {
+      "sha256": "06b0ed25beaf9cd9580f802d8226e40c19363c18b222d7f14fcd3ddaf4ccfacc",
+      "bytes": 1474
+    },
+    "index_column_evidence.csv": {
+      "sha256": "47ef1915f3044b7fa136004a2b95cea5c24129e3661ac3f39d29a1fda90e056c",
+      "bytes": 373
+    },
+    "morphology_evidence.csv": {
+      "sha256": "6b89654df0ed501fcbc7084d62791f479b7d5cc4326f1053f80710a802ede82f",
+      "bytes": 1065
+    },
+    "summary.json": {
+      "sha256": "d576e870e19d07e0f77eb851ee3795d60f660b2cf4adae5dc35d5f4ab072c276",
+      "bytes": 2680
+    },
+    "tmvev_backward_branches.csv": {
+      "sha256": "54804ed43a4c81c4813b83f4f0c6c1a2e83dbc0c1cf2816d9c66cd5c9796a94b",
+      "bytes": 2243
+    },
+    "tmvev_cells.csv": {
+      "sha256": "a9ffe0c4a9582f6842667cd99db17ff1a9599b754479fa9fbc1222726f8bafc1",
+      "bytes": 3163
+    },
+    "window_evidence.csv": {
+      "sha256": "78380289999b73fc26f6e9dcc072ba09b9924f0d312e93ff26a058ff9d0031a6",
+      "bytes": 2049
+    }
+  },
+  "inputs": {
+    "user_data/banc_verified_additions.csv": "f2ade7d0b50c04504c97eacdaf30457ae076c0ad55d76f5c6a0561c480bbcce3",
+    "data/clock_mapped/fafb_clock_to_banc_v888.csv": "ecc8d0b8da9f974135e0777a5c660f9a795ad7147352a8962efdd118033af4b5",
+    "data/type_mapping/FAFB-to-BANC/BANC_clock_verified_population_214.csv": "9389a24501395d427fc64ea43846d2ca3a085571e8ce87da4e94b1e92ce9a0da",
+    "data/type_mapping/FAFB-to-MCNS/TM VEV/homologs_MCNS_to_BANC_CB4091_20260928_235945/results/bodyid_results.csv": "34f6456d6c2aad62243dfedef7c26be6eb8b9c21e9a6adfb4f5b0c8f0734e755",
+    "cells": {
+      "data/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_restrictive_20260928_044254": "20260928_044254",
+      "data/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_family_20260928_053740": "20260928_053740",
+      "data/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_aggressive_20260928_074527": "20260928_074527",
+      "data/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_pooling_20260928_100810": "20260928_100810",
+      "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849": "20261003_000849",
+      "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_full_20261003_023027": "20261003_023027"
+    }
+  },
+  "summary": {
+    "probe": {
+      "bodyId": "720575941461367507",
+      "banc_type": "SMP540",
+      "claimed_fafb_type": "DN1pD"
+    },
+    "curation": {
+      "verified_by": "user",
+      "verified_on": "2026-10-05",
+      "method": "visual inspection of the DN1pD branch scene beside the TM VEV bodyId-level evidence",
+      "evidence": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849/visualization/plot-3d_FAFB_branches_DN1pD_20261003_012203 (renders this neuron); backward top-1 source DN1pD (720575940612153842) in all six BANC TM VEV cells; gap_fill level high",
+      "note": "Verified as a CANDIDATE, not adopted into any claim set. BANC's own index carries a rival name reading: fafb_nblast_match = 720575940616330011, a FAFB neuron typed SMP540 (non-clock) \u2014 the name homonym; while fafb_match = auto:SMP537, the type FAFB DN1pD validly claims. The DN1pD call rests on the scene inspection and the backward/gap-fill evidence, not on the name."
+    },
+    "instruments": {
+      "tmvev_backward": {
+        "unanimous": true,
+        "letters": [
+          "DN1pD"
+        ],
+        "branch_rows": 10
+      },
+      "tmvev_window": {
+        "calls": {
+          "DN1pD": 6
+        },
+        "strong": {
+          "no": 6
+        },
+        "best_rank_union": -0.3393,
+        "rule": "24's union window (top-3 rank_union + top-3 jaccard), SERIES rebound to the 21 clock types"
+      },
+      "connectivity": {
+        "rank1": "DN1pD",
+        "claimed_type_rank": 1,
+        "claimed_type_cosine": 0.9996,
+        "probe_partner_bodyids": 2557,
+        "probe_partner_synapses": 4001,
+        "claimed_neurons_scored": 198,
+        "loo_mean_own_rank": 1.6,
+        "loo_top_type_census": {
+          "DN1pD": 3,
+          "s-CPDN3C": 2
+        },
+        "seconds": 4.0
+      },
+      "morphology_and_index": {
+        "note": "extracted, not votes: the runs' own morph_v2 vs pool ref per cell, the CB4091 homolog scores (weak, incomplete), and BANC's own index columns including the non-clock nblast counter-reading"
+      }
+    },
+    "adopt": "ready",
+    "adopt_reason": "backward top-1 unanimous AND every window call AND connectivity rank-1 all equal the claimed type",
+    "counter_evidence": [
+      "window best rank_union -0.3393 -- the run's own window rule does not rank DN1pD above chance for this neuron",
+      "BANC index fafb_nblast_match 720575940616330011 is FAFB SMP540 (non-clock) -- the homonym reading",
+      "the s-CPDN3B/CB3252 and s-CPDN3C/CB2568 branches examined this neuron ahead of their own targets (examinees), evidence medium",
+      "the CB4091 homolog scores are weak (rank_union about -0.67, status incomplete) -- SMP540 is NOT a CB4091-like neuron by that instrument"
+    ],
+    "problems": []
+  },
+  "limits": [
+    "single-neuron instruments: no control calibration is possible the way 24 calibrated 26 probes, so the connectivity LOO (5 claimed DN1pD) is the only calibration and its n is stated beside it",
+    "morphology is EXTRACTED (AGENTS \u00a71: never re-implement a DROCAT instrument); it is not a letter vote here",
+    "adopt is 25's rule read on these instruments; the curator's eye verification is the decisive leg and lives in the curation file, not here",
+    "this pack changes no claim set: BANC stays 198 in 15/16 and 182 in the 197 basis"
+  ]
+}
