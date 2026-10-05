@@ -1,0 +1,122 @@
+{
+  "written_at": "2026-10-05T11:52:36+00:00",
+  "probe": {
+    "bodyId": "720575941461367507",
+    "banc_type": "SMP540",
+    "claimed_fafb_type": "DN1pD"
+  },
+  "adopt": "ready",
+  "adopt_reason": "backward top-1 unanimous AND every window call AND connectivity rank-1 all equal the claimed type",
+  "mapping_csv": {
+    "rows": 1,
+    "columns": [
+      "bodyId",
+      "banc_type",
+      "instance",
+      "claimed_fafb_type",
+      "verified_by",
+      "verified_on",
+      "method",
+      "evidence",
+      "note",
+      "tmvev_cells_covered",
+      "pool_category_all",
+      "primary_source_type",
+      "primary_source_bodyId",
+      "primary_jaccard",
+      "primary_rank_union",
+      "primary_in_branch",
+      "morph_v2_similarity",
+      "morph_pool_ref",
+      "morph_bar_kind",
+      "gap_fill_level",
+      "window_call_census",
+      "window_strong_census",
+      "window_best_rank_union",
+      "backward_top1_unanimous",
+      "backward_letters",
+      "connectivity_rank1",
+      "connectivity_claimed_rank",
+      "connectivity_claimed_cosine",
+      "connectivity_loo_mean_own_rank",
+      "index_fafb_match",
+      "index_fafb_nblast_match",
+      "index_fafb_nblast_reading",
+      "adopt",
+      "adopt_reason",
+      "counter_evidence",
+      "evidence_run",
+      "evidence_run_sha256",
+      "population_source",
+      "population_sha256",
+      "not_a_claim"
+    ],
+    "sha256": "b4bca4090272c8dbfba8f8e9b4a751333f065c1e4cde849b80be029f1dae24d5",
+    "census_by_window_call": {
+      "DN1pD": 6
+    },
+    "backward_unanimous": true
+  },
+  "sources": {
+    "evidence_run": {
+      "path": "data/processed/type_mapper-smp540-map-back-20261005_194943",
+      "summary_sha256": "d576e870e19d07e0f77eb851ee3795d60f660b2cf4adae5dc35d5f4ab072c276",
+      "adopt": "ready"
+    },
+    "curation": {
+      "path": "user_data/banc_verified_additions.csv",
+      "sha256": "f2ade7d0b50c04504c97eacdaf30457ae076c0ad55d76f5c6a0561c480bbcce3"
+    },
+    "population": {
+      "path": "data/type_mapping/FAFB-to-BANC/BANC_clock_verified_population_214.csv",
+      "sha256": "9389a24501395d427fc64ea43846d2ca3a085571e8ce87da4e94b1e92ce9a0da"
+    }
+  },
+  "mapping_evidence_sha256": {
+    "connectivity_affinity.csv": "f937a6baded2feff4268faebaddc74cc96ad8086909598f99e53ddfc40b78bf0",
+    "connectivity_loo.csv": "fb4b330fa8f31e722219da2d2fd931f88d1dec80319ba0a050335acba4cc24b1",
+    "homologs_context.csv": "06b0ed25beaf9cd9580f802d8226e40c19363c18b222d7f14fcd3ddaf4ccfacc",
+    "index_column_evidence.csv": "47ef1915f3044b7fa136004a2b95cea5c24129e3661ac3f39d29a1fda90e056c",
+    "morphology_evidence.csv": "6b89654df0ed501fcbc7084d62791f479b7d5cc4326f1053f80710a802ede82f",
+    "summary.json": "d576e870e19d07e0f77eb851ee3795d60f660b2cf4adae5dc35d5f4ab072c276",
+    "tmvev_backward_branches.csv": "54804ed43a4c81c4813b83f4f0c6c1a2e83dbc0c1cf2816d9c66cd5c9796a94b",
+    "tmvev_cells.csv": "a9ffe0c4a9582f6842667cd99db17ff1a9599b754479fa9fbc1222726f8bafc1",
+    "window_evidence.csv": "78380289999b73fc26f6e9dcc072ba09b9924f0d312e93ff26a058ff9d0031a6"
+  },
+  "scene": {
+    "source": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849/visualization/plot-3d_FAFB_branches_DN1pD_20261003_012203",
+    "files": 13,
+    "bytes": 20485681,
+    "per_file_sha256": {
+      "branches_DN1pD.html": "5e3cb85d163910e52a6be7c41c88dbac059070970937692cb789da567ba9b9dc",
+      "branches_DN1pD.png": "68c1d379ae750337cc7f174a3d90f29f0119a7279e5141df0deba5c594cf492b",
+      "branches_DN1pD_neuron_info.csv": "1da19b9e11f89ef6048c07aafbbeddda4ea3da1e390909cc72e602cc68e21552",
+      "exported_views/branches_DN1pD_back.png": "f77c81808dff7968fb07b236b62fea6d4a266de66de650b793549a188d2bcd60",
+      "exported_views/branches_DN1pD_bottom.png": "00c5d5793801d25b00e7a0cbcbe3bff9c39917080785f4c8c063338bcedf9d54",
+      "exported_views/branches_DN1pD_front.png": "68c1d379ae750337cc7f174a3d90f29f0119a7279e5141df0deba5c594cf492b",
+      "exported_views/branches_DN1pD_left.png": "7c87935c41f1f0fe17ab503b263189a3ee9e3074a4d105c2eefa91e2a9bcc49b",
+      "exported_views/branches_DN1pD_right.png": "56132f6de63fb062b27f72166fa17e566bad13db78a12376156bb0ff69f7d58f",
+      "exported_views/branches_DN1pD_top.png": "55faf9911013d6d656cbd25bb3ae00cd87bf1bb2a65ac9021eda663a517a09db",
+      "parameters.txt": "3627b9742319067df4e719955a36a02a360bf1cb250776bdcc463f05c5c063ea",
+      "user_warning_notes.txt": "07cde211415ddf4bf5cd4d8ba53d74c141ff763777f3cc27d61844132459a1b6",
+      "visualization_manifest.json": "e870e757840ec044bc8afd31c46b0eb5b1aaedfb0e85e16923a93493a121bad3",
+      "viz_layer_info.csv": "78a1fa405d2dab9367182381be084590e40cd39691006a97e59aa80866ecbbd1"
+    },
+    "copied_to": "data/processed/SMP540_map_back_FAFB/scene_DN1pD_branch/plot-3d_FAFB_branches_DN1pD_20261003_012203"
+  },
+  "gates_passed": [
+    "adopt in ready/hold",
+    "evidence run has no problems",
+    "exactly one curation row",
+    "population carries verified_added",
+    "all 9 evidence files present",
+    "scene exists at exactly one address",
+    "no file over 100 MB"
+  ],
+  "limits": [
+    "this pack does not compute: every number is selected from the cited run's own bytes",
+    "the window is never strong; `ready` rides the unanimous backward top-1 + connectivity",
+    "the fafb_nblast_match homonym (FAFB SMP540, non-clock) is a recorded counter-reading",
+    "untracked per section 3, like the CB4091/SMP217 pack it mirrors"
+  ]
+}
