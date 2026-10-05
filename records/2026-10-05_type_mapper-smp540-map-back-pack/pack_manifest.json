@@ -1,5 +1,5 @@
 {
-  "written_at": "2026-10-05T11:52:36+00:00",
+  "written_at": "2026-10-05T12:09:15+00:00",
   "probe": {
     "bodyId": "720575941461367507",
     "banc_type": "SMP540",
@@ -102,7 +102,7 @@
       "visualization_manifest.json": "e870e757840ec044bc8afd31c46b0eb5b1aaedfb0e85e16923a93493a121bad3",
       "viz_layer_info.csv": "78a1fa405d2dab9367182381be084590e40cd39691006a97e59aa80866ecbbd1"
     },
-    "copied_to": "data/processed/SMP540_map_back_FAFB/scene_DN1pD_branch/plot-3d_FAFB_branches_DN1pD_20261003_012203"
+    "copied_to": "data/processed/BANC_candidate_SMP540_map_back_FAFB/scene_DN1pD_branch/plot-3d_FAFB_branches_DN1pD_20261003_012203"
   },
   "gates_passed": [
     "adopt in ready/hold",
