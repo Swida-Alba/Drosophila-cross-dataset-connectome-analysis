@@ -556,7 +556,7 @@ def render_overlay(per_type, rows, out_root, args, column="BANC", basis=None, ta
                                 "rendered_at_drocat": be.provenance()["drocat_sha"][:7]})
     print(f"{tag} {column} overlay: {len(layers)} layers -> one profile, "
           f"{sum(len(l) for l in layers)} neurons, {secs}s")
-    return wrote[0], secs
+    return wrote[0], secs, True
 
 
 # ------------------------------------------------------------------ page 1, measured

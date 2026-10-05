@@ -261,7 +261,7 @@ def load_validated(groups):
         out[column] = {
             "per_type": per_type,
             "counts": {t: len(per_type.get(t, [])) for t in groups},
-            "rows": rows_out, "neurons": len(frame),
+            "rows": rows_out, "neurons": len(frame), "tiers": tiers,
             "basis_census": {b: sum(1 for r in rows_out if r["settled_basis"] == b)
                              for b in sorted({r["settled_basis"] for r in rows_out})}}
     return out
@@ -734,12 +734,13 @@ def main() -> int:
             f"{basis['MCNS']['neurons']} + {basis['BANC']['neurons']} rows here with 0 disagreements. "
             f"male-CNS = the 245-neuron route population (26): 204 claims + 15 pooled + 26 route-added, "
             f"the last settled to s-CPDN3 letters by 24's allocation. FAFB = §0's 242, page 1's pixels "
-            f"unchanged. BANC = {basis['BANC']['neurons']} validated neurons (27): its 213-neuron "
-            f"annotation minus the {213 - basis['BANC']['neurons']} rejections nobody corrected, so "
+            f"unchanged. BANC = {basis['BANC']['neurons']} validated neurons (35): 16's roster minus "
+            f"the removals 27 certified plus one verified addition, so "
             f"{basis['BANC']['tiers']['claimed']} claims + {basis['BANC']['tiers']['pooled']} pooled + "
             f"{basis['BANC']['tiers']['evidence_reached']} evidence-reached + "
-            f"{basis['BANC']['tiers']['not_mapped']} not "
-            f"mapped. * = the {len(moved)} rows that differ from page 1. Settled by a curated "
+            f"{basis['BANC']['tiers']['not_mapped']} not mapped + "
+            f"{basis['BANC']['tiers']['verified_added']} verified-added. "
+            f"* = the {len(moved)} rows that differ from page 1. Settled by a curated "
             f"assignment: male-CNS {basis['MCNS']['basis_census'].get('curated', 0)}, BANC "
             f"{basis['BANC']['basis_census'].get('curated', 0)}; by the mapper's sole named type: "
             f"{basis['MCNS']['basis_census'].get('mapper_unique', 0)} and "
@@ -945,7 +946,7 @@ def main() -> int:
         "margin_x_mm": round(layout["margin_x_mm"], 2), "page_mm": [p05.PAGE_W_MM, p05.PAGE_H_MM],
         "shapes_overflowing_page": overflow, "scale_max_delta_mm": worst,
         "deck_page_after_order": titles_now.index(PLATE_TITLE) + 1,
-        "basis": "validated: male-CNS 245 (26) / FAFB 242 (§0) / BANC 196 (27), by settled_type"})
+        "basis": "validated: male-CNS 245 (26) / FAFB 242 (§0) / BANC 198 verified (27+35), by settled_type"})
     print(f"[28] record -> {record.name}")
     return 2 if overflow else 0
 

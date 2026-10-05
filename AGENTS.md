@@ -583,6 +583,16 @@ holds only `record.md`, its manifest and `provenance.json`.
   The grid is now read back out of the live deck's own note line (`stated_grid()`), which carries
   `| grid 3 x 6`, and a rebuild inherits it — measured: the next `--grid auto` run reported
   `deck unchanged` and archived nothing.
+- *A return shape that only the reuse path exercises.* `21`'s `render_overlay` grew a third
+  return field (`drew`) on its reuse path, and both callers unpack three — but the FRESH-render
+  path still returned two, and nothing failed until a basis change forced a fresh overlay render
+   (every run since `validated1` had reused it). The crash came one stage after the pixels were
+  drawn, so the plate cells survived in the stamp folder and a `--skip-render` recompose could
+  have recovered them — but the overlays had never rendered at all, so the fix (`return wrote[0],
+  secs, True`) had to be followed by a full pass. Pyflakes ran clean over both files: a wrong
+  arity is not a lint finding. Any return-shape change must walk EVERY return statement of the
+  function, not just the path being edited.
+
 - *A gate that never ran is not a gate — and `py_compile` cannot see it.* `22`'s annot10 round added a
   `header_fits` check to `build_bytype_deck` referencing `top_band_mm` (a parameter of `05.build_deck`,
   not a name in that function) and then `Pt`, which that function does not import. Both compiled clean;

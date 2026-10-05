@@ -603,6 +603,7 @@ and a new record folder can land here before this file is re-checked.
 | `2026-10-05_type_mapper-banc-validated-197/` | `27`'s re-pinned 197 — since the folder alignment a WORKSPACE intermediate whose manifest certifies the removal set `35` consumes (input-sha gated); the published copy is archived at `archive/2026-10-05_superseded-validated-197/` |
 | `2026-10-05_type_mapper-banc-validated-198-verified/` | `35`: the live `BANC_validated_198.csv` — composed from the ROSTER minus the certified removals plus the one verified addition (claims 182, `b54416237de9…`, byte-identical through the derivation change), the recomposition proven against the archived 197 cell for cell, the grade in the manifest only, `28` re-pinned |
 
+| `2026-10-05_type_mapper-validated-plate-and-grid-validated2/` | deck pages 3-4 on the aligned basis — BANC's column plated on the 198-verified table (`DN1pD` 8, twelve `*` rows), the grid's third row captions reading 198; two latent render-path bugs fixed (`28`'s unstored `tiers` key; `21`'s fresh-overlay 2-tuple return, unexercised since `validated1`) |
 ## 5. What is not in git
 
 - The ignore rules are **prefix-specific**: `.gitignore` holds `data/raw/*`, `data/processed/*` and
