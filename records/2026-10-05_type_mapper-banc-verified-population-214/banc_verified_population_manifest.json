@@ -1,0 +1,199 @@
+{
+  "stamp": "20261005_194205",
+  "written_at": "2026-10-05T11:42:08+00:00",
+  "output": {
+    "path": "data/type_mapping/FAFB-to-BANC/BANC_clock_verified_population_214.csv",
+    "rows": 214,
+    "sha256": "9389a24501395d427fc64ea43846d2ca3a085571e8ce87da4e94b1e92ce9a0da",
+    "bytes": 16178,
+    "columns": [
+      "bodyId",
+      "type",
+      "instance",
+      "Class",
+      "Sub Class",
+      "is_native",
+      "mapper_status",
+      "fafb_mapped_type",
+      "custom_annotation",
+      "match_annotation"
+    ],
+    "superseded_to": null
+  },
+  "definition": {
+    "total": "BANC's verified clock population: 16's 213-row roster + the additions user_data/banc_verified_additions.csv verifies, mirroring 23's male-CNS route population",
+    "tiers_kept_from_16": [
+      "claimed",
+      "pooled",
+      "evidence_reached",
+      "not_mapped"
+    ],
+    "verified_added": "in this population by the curator's verification, not by the mapping: no FAFB clock pair mentions it (measured over 42 pairs, claimed/pool/valid columns), it is in none of the 77 curated dispositions, and the witness cell left its pool_category empty"
+  },
+  "curation": {
+    "volume": [
+      "BANC"
+    ],
+    "target_bodyId": [
+      "720575941461367507"
+    ],
+    "banc_type": [
+      "SMP540"
+    ],
+    "instance": [
+      "SMP540"
+    ],
+    "claimed_fafb_type": [
+      "DN1pD"
+    ],
+    "verified_by": [
+      "user"
+    ],
+    "verified_on": [
+      "2026-10-05"
+    ],
+    "method": [
+      "visual inspection of the DN1pD branch scene beside the TM VEV bodyId-level evidence"
+    ],
+    "evidence": [
+      "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849/visualization/plot-3d_FAFB_branches_DN1pD_20261003_012203 (renders this neuron); backward top-1 source DN1pD (720575940612153842) in all six BANC TM VEV cells; gap_fill level high"
+    ],
+    "note": [
+      "Verified as a CANDIDATE, not adopted into any claim set. BANC's own index carries a rival name reading: fafb_nblast_match = 720575940616330011, a FAFB neuron typed SMP540 (non-clock) \u2014 the name homonym; while fafb_match = auto:SMP537, the type FAFB DN1pD validly claims. The DN1pD call rests on the scene inspection and the backward/gap-fill evidence, not on the name."
+    ]
+  },
+  "witness_cell": {
+    "path": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+    "pool_category_required": "",
+    "backward_top1": {
+      "720575941461367507": {
+        "s-CPDN3C/CB2568": "DN1pD:720575940612153842",
+        "DN1pD/SMP537": "DN1pD:720575940612153842"
+      }
+    }
+  },
+  "census": {
+    "base_rows": 213,
+    "base_mapper_status": {
+      "claimed": 198,
+      "evidence_reached": 7,
+      "not_mapped": 6,
+      "pooled": 2
+    },
+    "pairs_scanned": 42,
+    "backward_top1_in_witness": {
+      "720575941461367507": {
+        "s-CPDN3C/CB2568": "DN1pD:720575940612153842",
+        "DN1pD/SMP537": "DN1pD:720575940612153842"
+      }
+    },
+    "banc_type_census": {
+      "CB1791": 21,
+      "CB3508": 16,
+      "CB2901": 9,
+      "DN1pA": 9,
+      "CB1011": 9,
+      "s-LNv_b": 8,
+      "CB3449": 8,
+      "CB2989": 8,
+      "APDN3": 7,
+      "CB3192": 7,
+      "CB2438": 6,
+      "SMP217": 6,
+      "l-LNv": 6,
+      "LNd_c": 6,
+      "CB3764": 5,
+      "CB1770": 5,
+      "CB1215": 5,
+      "CB3626": 5,
+      "LNd_b": 4,
+      "SMP530": 4,
+      "CB3252": 4,
+      "DN1pB": 4,
+      "DN1a": 4,
+      "LMTe01": 4,
+      "SMP229": 4,
+      "SMP532b": 3,
+      "SMP537": 3,
+      "CB1338": 3,
+      "CB1449": 3,
+      "CB1709": 3,
+      "CB3612": 2,
+      "CB3765": 2,
+      "s-LNv_a": 2,
+      "CB3767": 2,
+      "CB2568": 2,
+      "aMe13": 2,
+      "PV7c11": 2,
+      "LNd_a": 2,
+      "SLP463": 2,
+      "SMP532a": 2,
+      "SMP539": 2,
+      "CB3095": 1,
+      "LTe71": 1,
+      "SMP540": 1
+    },
+    "mapper_status": {
+      "claimed": 198,
+      "evidence_reached": 7,
+      "not_mapped": 6,
+      "pooled": 2,
+      "verified_added": 1
+    },
+    "per_banc_type": {
+      "CB1791": 21,
+      "CB3508": 16,
+      "CB2901": 9,
+      "DN1pA": 9,
+      "CB1011": 9,
+      "s-LNv_b": 8,
+      "CB3449": 8,
+      "CB2989": 8,
+      "APDN3": 7,
+      "CB3192": 7,
+      "CB2438": 6,
+      "SMP217": 6,
+      "l-LNv": 6,
+      "LNd_c": 6,
+      "CB3764": 5,
+      "CB1770": 5,
+      "CB1215": 5,
+      "CB3626": 5,
+      "LNd_b": 4,
+      "SMP530": 4,
+      "CB3252": 4,
+      "DN1pB": 4,
+      "DN1a": 4,
+      "LMTe01": 4,
+      "SMP229": 4,
+      "SMP532b": 3,
+      "SMP537": 3,
+      "CB1338": 3,
+      "CB1449": 3,
+      "CB1709": 3,
+      "CB3612": 2,
+      "CB3765": 2,
+      "s-LNv_a": 2,
+      "CB3767": 2,
+      "CB2568": 2,
+      "aMe13": 2,
+      "PV7c11": 2,
+      "LNd_a": 2,
+      "SLP463": 2,
+      "SMP532a": 2,
+      "SMP539": 2,
+      "CB3095": 1,
+      "LTe71": 1,
+      "SMP540": 1
+    }
+  },
+  "added_body_ids": [
+    "720575941461367507"
+  ],
+  "validated_base": {
+    "file": "data/clock_validated_expanded/BANC_validated_197.csv",
+    "rows": 197,
+    "sha256": "cf36f12f3e8ae41ed5f9f7d73ebd3c102431a0e3780a28cb02357d07e8e7f309"
+  },
+  "not_claimed": "This table changes no claim set: 16's tiers are byte-identical here, so BANC stays 198 in 15/16 and 182 in the 197 validated basis (AGENTS.md section 9)."
+}
