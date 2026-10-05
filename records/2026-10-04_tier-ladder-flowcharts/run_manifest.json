@@ -1,0 +1,99 @@
+{
+  "stamp": "2026-10-04",
+  "topic": "tier-ladder-flowcharts",
+  "what": "Hand-drawn tier-ladder edgelists (two per-volume, moved from ~/Downloads; one merged MCNS<-FAFB->BANC, supplied in place) rendered as vispath flowcharts beside the published tables they cite, in data/clock_native_and_mapper/. All three figures share ONE vocabulary: each volume's ladder drawn BOTTOM-UP from the shared FAFB source population (§0) through the mapper's reach (16) and status split to the annotation tiers. NOT a DROCAT run: no connectome pipeline computed (the renders re-read published tables and the FAFB neuron-index parquet as count gates only); the only DROCAT code touched is the vispath HTML renderer.",
+  "revision_history": [
+    "v1 (per-volume, top-down): the user's original sketches — admission columns → Venn cells (80/82/51) → granularity tiers (66/14/127/6) → mapped hub → status; two spelling/quote defects normalized on the move",
+    "v2 (+merged): the user supplied MCNS<-FAFB->BANC_map_tiers.csv, both ladders bottom-up from FAFB; review moved ONE weight (claimed 205 → annotated 66: 66 → 65, by the measured 65-claimed + 1-pooled cross-tab) and surfaced two name-collision hovers (coarse DN3 133 = the t0 column, not 31's t2 tier 127; bodyId-level claimed = 198+7 on BANC vs the claim set on MCNS)",
+    "v3 (per-volume unified): the user found the merged reading more powerful and illustrative and asked for the per-dataset files updated accordingly — both per-volume edgelists rewritten to their merged-file chains; the superseded top-down edgelists archived at archive/2026-10-04_superseded-tier-edgelists/data/clock_native_and_mapper/; tier_ladders_render.py rebuilt as the figure family's LIBRARY and the merged render slims onto it",
+    "v4 (labels): the user asked, for the merged figure, that the ':' be removed from every node name in the edge list and that the numbers drop to a new line — canonical node names are now colon-less (`mapped 207`) in ALL THREE edgelists and in the library tables (one vocabulary), parse_name splits on the last space, the merged figure labels `name\\nN` (count on its own line, a real two-line cytoscape label via the JSON-escaped newline), and the per-volume figures keep their historical `name: N` one-line labels via the library's label_fn so their look is unchanged",
+    "v5 (current, saved view): the user arranged the merged graph by hand in the viewer and exported the state from a TEMPORARY, user-side file — per their instruction nothing indexes it (no repo copy, no manifest entry, no default path in the code). The merged render accepts an ad-hoc `--layout <path>`: it translates every id to the current canonical name (mechanical `: ` → ` ` built from the NODES keys, refusing any id that does not translate or any node without a position) and injects an auto-apply (poll for `cy` + the template's own `applyNetworkState`, cy.resize once, apply, stop — REPLACING the fit-on-load loop, which would re-fit over the user's saved zoom/pan). The applied arrangement lives INSIDE the rendered HTML: BANC band left→right, MCNS band right→left, zoom 1.437, pan, 140x60 node geometry, orange borders on both `finely annotated` nodes, group assignments matching the render's own groups",
+    "v6 (current, renamed reach nodes): the user renamed the two mapper-reach nodes — `mapped 207` → `BANC mapped 207`, `mapped 219` → `MCNS mapped 219` — in ALL THREE edgelists and the library tables (one vocabulary); the merged render's layout translation gained PREVIOUS_NAMES aliases so the user's pre-rename layout export still translates (`mapped: 207` → `BANC mapped 207`), and the merged figure was re-baked with that layout via --layout (the layout file itself stays temporary/unindexed)",
+    "v8 (current, status-node renames applied to the SOURCES only — rendering deliberately deferred at the user's instruction while the SVG text-box issue is fixed by the DROCAT agent): `bodyId-level claimed` → `bodyId routed` and `type-level pooled` → `type pooled`, in ALL THREE edgelists and the library tables; PREVIOUS_NAMES gained the four aliases so the user's layout export still translates. The HTMLs on disk are therefore ONE rename behind for these two nodes (they still read bodyId-level claimed / type-level pooled) and must be re-rendered — merged with --layout — once the text-box fix lands",
+    "v8 rendered (2026-10-05): the DROCAT agent's SVG text-box fix landed (commit 6020293 — sanitizeSvgForOffice gains mergeMultilineLabels, merging per-line <text> elements into one <text> with <tspan x= y=> per line) and all three HTMLs were re-rendered on it, current with every rename. The issue report's acceptance check passes on the merged figure: 15 nodes → 15 <text> elements (was 33), 35 <tspan> lines, saved layout re-applied (zoom 1.437). Judge passed all three on fresh captures. Clean tree 6020293 — the figures' first renders on a committed, clean DROCAT head",
+    "v8 audit + hover fix (2026-10-05): every displayed number re-audited from the HTML itself against the four data files — 15 node counts + 19 edge weights all reconcile with 16/31/§0, and the validated tables reconcile with explicit deltas (BANC_validated_196 = 213 − 17 all-claimed failures: mapped 190 / routed 188 / detailed 65 through the same rules; MCNS_validated_245 = 219 + 26 route_added rows, empty fafb_mapped_type on all 26, the 219-side numbers unchanged). One hover defect found and fixed: the unmapped-6 hover claimed 27's validated 196 excludes them and their assignment settles nothing — measured: the table INCLUDES them as 6 not_mapped rows and there the curator's s-CPDN3A DOES settle them (settled_type s-CPDN3A ×6); the hover now states both sides correctly (in THIS figure the assignment settles nothing — the 6 stay unmapped)"
+  ],
+  "outputs": {
+    "folder": "data/clock_native_and_mapper/",
+    "files": {
+      "BANC_213_tiers_edgelist.csv": {
+        "bytes": 769,
+        "sha256": "e9b755b984467cfe38f4bed6126ed1e9c9373f406d1436f4fc68ab930f10e16d",
+        "note": "v8: status nodes renamed (BANC routed 205 / type pooled 2); the merged chain verbatim (13 edges, incl. the corrected 65)"
+      },
+      "MCNS_219_tiers_edgelist.csv": {
+        "bytes": 388,
+        "sha256": "927b87bf030b301fc3ea8287b4e33b04a0848259baa5b7115159884346f737ae",
+        "note": "v8: status nodes renamed (routed 204 / type pooled 15); the merged chain verbatim (6 edges)"
+      },
+      "MCNS<-FAFB->BANC_map_tiers.csv": {
+        "bytes": 1109,
+        "sha256": "1d23948ad9daa6678fe3323dd302850f01d8ddf60277e8eb2c5e11eec1a104cc",
+        "note": "the user's merged sketch, colon-less + v6 reach names + v8 status names; the one weight fix (66 → 65) stands"
+      },
+      "tier_ladders_render.py": {
+        "bytes": 30717,
+        "sha256": "bec278070e2bbbbc29d39c57642e3903bdc21906c13ec36f90443c751e2cda50"
+      },
+      "tier_ladders_merged_render.py": {
+        "bytes": 7701,
+        "sha256": "d5c09347834b4749d1bfabaafc70b61ec0e5e3359bf497a5eae72760f76d8fdd",
+        "note": "imports the library; adds the merged title/legend, the exhaustive-vocabulary gate, the newline label form and the ad-hoc --layout embedding with PREVIOUS_NAMES aliases (temporary exports only, never indexed)"
+      },
+      "BANC_213_tiers.html": {
+        "bytes": 1947184,
+        "sha256": "b72896d00152e07177d9ed9267be5dfb44e69952775394a9e0f6eca61c53d6f9"
+      },
+      "MCNS_219_tiers.html": {
+        "bytes": 1940087,
+        "sha256": "7b1c352dff0541ae855c56cbf4973cbaf5942c791ad95d6004291fabf0ae5802"
+      },
+      "MCNS-FAFB-BANC_map_tiers.html": {
+        "bytes": 1962741,
+        "sha256": "f8498bbfa71d8fcf0ef3f74780fec5fd1f39e9329e3743a14c5cd7b2bca97ebc"
+      }
+    },
+    "verify_screenshots": {
+      "verify_BANC_213_tiers.png": {
+        "bytes": 410253,
+        "sha256": "5284cb615b7f3ee8e899fba61959b1b6818058f0167af1fe4269c5d93d548f72",
+        "note": "v8 build, settle-poll captured (stable zoom), judge passed"
+      },
+      "verify_MCNS_219_tiers.png": {
+        "bytes": 367894,
+        "sha256": "0d30b3b37b03f7c6d132045c0ba4f21609d10eccde617000cc5a49d593c8c6a7",
+        "note": "v8 build, settle-poll captured, judge passed"
+      },
+      "verify_MCNS-FAFB-BANC_map_tiers.png": {
+        "bytes": 333850,
+        "sha256": "29145e1e618b2bbc6b7e6b273c61fdc5a00d1aa1eecf1635d2e1085a1eef8a4e",
+        "note": "v8 build at 2560x1000 with the saved layout (zoom 1.437); judge passed"
+      }
+    }
+  },
+  "inputs": {
+    "edgelists": "the user's hand-drawn sketches (two moved from ~/Downloads, one supplied in data/clock_native_and_mapper/)",
+    "count_authorities": "data/clock_native_and_mapper/{BANC,MCNS}_annotation_tiers.csv (31, via tier_cross_checks), {BANC,MCNS}_native_and_mapper.csv (16's mapper_status census + the cross-tab measurements), user_data/banc_clock_type_set.csv (curated names, for the annotated cross-tab), the FAFB neuron-index parquet (§0's 242)",
+    "renderer": "comparison.mapping_visualization._vispath_html -> VisualizePath._plot_cytoscape_network (vispath-subproject)"
+  },
+  "render_parameters": {
+    "layout": "dagre (dagre_rank_dir forced to LR for dagre in _render_mapping_graph)",
+    "node_shape": "round-square",
+    "node_attrs": "label = label_fn(name, count) — merged: 'name\\nN'; per-volume: 'name: N' — plus group and hover via node_dataset_info under the BASIS code",
+    "edge_attrs": "weight = the neuron count (log-scaled edge width, hover 'Weight: N neurons'), hover via edge_labels {'basis': ...}",
+    "fit_on_load_v5": "a 30 s correcting loop (1 s interval + layoutstop hook): cy.resize() + fitGraph() + a zoom cap applied ONLY when it shrinks an over-zoomed fit, panning the graph center into the VISIBLE canvas — vertically window-height minus ribbon (60 px label margin), horizontally up to the Edit palette's left edge. Revision history: v1 plain refit (still below the fold) → v2 unconditional cap (shrank an unsettled wide layout into a corner) → v3 shrink-only + layoutstop + finite fires (raced the template's deferred re-fits, measured still re-zooming at 15 s) → v4 30 s loop (stable; note background-tab timer throttling can starve the loop in automation browsers — the handler itself is idempotent and works when invoked) → v5 palette-aware width. Post-process of the artifact's own HTML; no DROCAT/vispath code edited",
+    "groups_shared": "FAFB (orange source) + BANC_1..4 (greens: reach → status → granularity → admission columns) + MCNS_1..3 (blues: reach → status → typed/not); each per-volume figure draws only its own subset"
+  },
+  "gates_in_the_renders": [
+    "every node NAME embeds its count as the last whitespace token, gated against measure() (16 tables + curated-set cross-tab + the FAFB parquet)",
+    "every WEIGHT equal to the shared BASIS table's measured cross-tab; each CSV matched row-for-row (the merged CSV additionally exhaustive over BASIS)",
+    "flow closure: pass-through in == out == count; sinks in == count; FAFB exempt (source population; per-edge weights carry the reach); unmapped an orphan source by meaning",
+    "tier_cross_checks(): measure() vs 31's published rows (11 lookups) — refuses if either side moves",
+    "identity_checks(): nine cross-tab identities (annotated = claimed + pooled; DN3 col = claimed + pooled + unmapped = Class-cell + non-Class-cell; Class = ann + DN1p + DN3-Class-cell; BANC and MCNS partitions)"
+  ],
+  "provenance_of_the_renders": {
+    "rendered_at": "2026-10-04 ~16:55 through 2026-10-05 (final renders on the fixed template)",
+    "drocat_head": "6020293, clean (branch v4.5.0; the SVG label-merge fix commit) — the figures' first renders on a committed, clean DROCAT head",
+    "grade": "WORKING FIGURES by construction — hand-made node/edge tables whose every count is re-measured from the published tables at render time; not data products. Upgraded circumstance: the final renders ran on a committed, clean DROCAT head (6020293), so the renderer provenance is quotable even though the figures themselves remain hand-made tables"
+  }
+}

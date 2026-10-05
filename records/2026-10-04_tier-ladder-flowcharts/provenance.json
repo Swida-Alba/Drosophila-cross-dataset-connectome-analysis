@@ -1,0 +1,7 @@
+{
+  "drocat_sha": "b66e929",
+  "drocat_branch": "v4.5.0",
+  "drocat_dirty": false,
+  "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python",
+  "note": "not a DROCAT run: no connectome data read or computed; only comparison.mapping_visualization._vispath_html touched, on a clean tree"
+}
