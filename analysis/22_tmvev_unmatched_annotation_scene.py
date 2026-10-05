@@ -8,9 +8,14 @@ Question
     the final 2026-10-05 pass codes **22** of the 77 (`f` fragments only 10, `x` wrong typing 12 — the
     letter `s` was retired that day) and leaves **55** blank, the blank meaning they FIT the morphology
     of the branch (`user_data/tmvev_banc_unmatched_annotations.csv`; the 10-03 first cut was 17/60).
-    Can all 77 be shown the way the run itself shows neurons — one labelled layer per neuron, plus
-    a second scene grouped by (mapped FAFB type, annotation class) — so the codes, and more
-    importantly the 55 un-coded ones, are reviewable rather than asserted?
+    Those 22 are THREE dispositions, not two: `16.token_for()` splits the letter `x` on what the
+    curator's second column said, so 6 of them are a wrong typing RETYPED by eye onto a clock type (the
+    neuron stays in the validated table) and 6 are EXCLUDED, nothing clock-like named (the neuron is
+    removed). Can all 77 be shown the way the run itself shows neurons — one labelled layer per neuron,
+    plus scenes grouped by disposition and by (disposition, mapped FAFB type) — so the codes, and more
+    importantly the 55 un-coded ones, are reviewable rather than asserted? A page grouped by LETTER
+    would draw one panel for those two opposite outcomes, which is how the figure would end up arguing
+    against the curation it is supposed to review.
 
 Inputs
     `user_data/tmvev_banc_unmatched_annotations.csv` (the hand codes, versioned, and since 2026-10-05
@@ -33,16 +38,19 @@ Inputs
 Outputs
     `data/raw/skeleton_profiles/<producer>-unmatched-annot-<stamp>/BANC/plot-3d_*/` — the scene
     pages (the HTML skeleton data, one per grouping) plus `individual_profiles/*.png`.
-    `--modes` picks the groupings: `per-neuron` (one layer per neuron), `per-type` (one aggregate
-    layer per mapped FAFB type), `per-class` (one aggregate panel per CURATOR CLASS — the letters the
-    revalidation left, so on the final pass two panels: `fragments only` 10 and `wrong typing` 12),
-    `class-by-type` (page 1's class panels broken down by mapped FAFB type — ONE COLUMN PER CLASS,
-    each column's rows summing to the panel above it, coloured by the type's plate hue) and `grouped`
-    (`{FAFB type} :: {class}`, the validator's own convention). `--portrait-order class` draws the
-    portrait page as TWO GRIDS on one page, one per curator class — 10 fragments then 12 wrong
-    typings, each under a heading painted in its class hue, both sharing the `--grid` column count so
-    a cell in one panel is the size of a cell in the other — where the default `plate` keeps one grid
-    in the anatomical order;
+    `--modes` picks the groupings. Everything but `per-type` groups on the DISPOSITION TOKEN that
+    `16.token_for()` writes from the curator's letter plus what they verified beside it — not on the
+    letter, because since the 2026-10-05 final pass the letter `x` is two opposite acts. The modes:
+    `per-neuron` (one layer per neuron), `per-type` (one aggregate layer per mapped FAFB type),
+    `per-class` (one aggregate panel per disposition — on this population three: `fragments only` 10,
+    `wrong typing, retyped by eye` 6 and `wrong typing, excluded` 6), `class-by-type` (page 1's panels
+    broken down by mapped FAFB type — ONE COLUMN PER DISPOSITION, each column's rows summing to the
+    panel above it, coloured by the type's plate hue) and `grouped` (`{FAFB type} :: {disposition}`,
+    the validator's own convention). `--portrait-order class` draws the portrait page as ONE GRID PER
+    DISPOSITION on a single page — 10 fragments, then the 6 the curator retyped, then the 6 excluded —
+    each under a heading painted in its group hue, all sharing the `--grid` column count so a cell in
+    any panel is the size of a cell in another — where the default `plate` keeps one grid in the
+    anatomical order;
     the page's own note says which it drew, because a note claiming one order over a page drawn in
     another is the prose-vs-data defect. Pages come out in `--modes` order.
     `data/processed/<producer>-unmatched-annot-<stamp>/` — everything the run derived, one folder:
@@ -50,11 +58,12 @@ Outputs
     `12.content_crop`, `full` = the exporter's whole-brain frame), `bytype/<FAFB type>.png` (the
     aggregate cells) and `layers.csv` (the grouped scene's layer inventory).
     `figures/<producer>-tmvev_unmatched-<scope>.pptx` — one deck, its pages in `--modes` order (the
-    2026-10-05 figure is `per-class,per-neuron,class-by-type`: the two class panels, the 22 portraits
-    in two grids, then the 12 type rows in two columns) — with its page previews in
-    `figures/<producer>-tmvev_unmatched-<scope>/<n>.png` (`05.preview_file`). Every page's header is
-    gated before it is drawn (`header_fits`): a python-pptx text box does not clip, and an
-    over-long note draws straight through the first row of panels.
+    2026-10-05 figure is `per-class,per-neuron,class-by-type`: the three disposition panels, the 22
+    portraits in three grids, then the 14 type rows in three columns) — with its page previews in
+    `figures/<producer>-tmvev_unmatched-<scope>/<n>.png` (`05.preview_file`). Every text box on the
+    page is gated before it is drawn (`header_fits` for the header, a solved point size plus a refusal
+    for a column heading): a python-pptx box does not clip, and an over-long line draws straight
+    through the row beneath it.
     `records/<date>_<producer>-tmvev-unmatched-annotation-scene-<stamp>/{annotation_scene_manifest.json,
     record.md,provenance.json}`.
 
@@ -84,17 +93,46 @@ CELL = ("data/type_mapping/full-map TM VEV/"
 HAND = "user_data/tmvev_banc_unmatched_annotations.csv"
 DATASET = "banc_v888"
 
-# The curator's own words, and a short ASCII form for the sheet/deck captions (PIL's bitmap font
-# has no glyphs for non-ASCII and substitutes silently — AGENTS §7, preview typography).
-DEFINITION = {"f": "fragments only", "s": "wrong soma location", "x": "wrong typing",
-              "": "fits the morphology of the branch"}
-CLASS_SHORT = {"f": "fragment", "s": "wrong soma", "x": "wrong typing", "": "fits branch"}
-CLASS_ORDER = ["", "f", "s", "x"]           # sound majority first
-# Keyed to the CODE, not the type: the point of a per-neuron picture is which failure mode shows.
-# The unannotated class gets its own hue rather than the backend default — 55 of 77 rows are
-# blank ON PURPOSE, and "no code" must not be drawable as "rendered badly". `s` keeps its entry and
-# its hue after the curator retired the letter on 2026-10-05: a legend is vocabulary, not a census.
-CLASS_HUE = {"f": "#d62728", "s": "#1f77b4", "x": "#7f7f7f", "": "#bcbd22"}
+# The axis EVERY page is organised on is the disposition TOKEN, not the curator's letter. Since the
+# 2026-10-05 final pass one letter (`x`) records two opposite acts: a type of §0 verified by eye
+# (`retyped_clock` — the neuron SURVIVES into the validated table on the human's letter) and nothing
+# clock-like named (`unmatched_excluded` — the neuron is REMOVED). Grouping by letter would draw one
+# panel for both, which is the figure contradicting the curation it reviews. `16.token_for()` decides
+# the token and `22` never restates that rule (AGENTS §9).
+GROUP_OF = {"unmatched_fragments": "fragments only",
+            "unmatched_soma_location": "wrong soma location",
+            "retyped_clock": "wrong typing, retyped by eye",
+            "unmatched_excluded": "wrong typing, excluded",
+            "fits_branch": "fits the morphology of the branch"}
+GROUP_SHORT = {"unmatched_fragments": "fragment", "unmatched_soma_location": "wrong soma",
+               "retyped_clock": "retyped", "unmatched_excluded": "excluded",
+               "fits_branch": "fits branch"}
+GROUP_ORDER = ["fits_branch", "unmatched_fragments", "unmatched_soma_location",
+               "retyped_clock", "unmatched_excluded"]           # sound majority first
+# Keyed to the DISPOSITION, not the type: the point of a per-neuron picture is which failure mode
+# shows. The unannotated group keeps its own hue rather than the backend default — 55 of 77 rows are
+# blank ON PURPOSE, and "no code" must not be drawable as "rendered badly".
+# `unmatched_soma_location` keeps its entry and its hue after the curator retired the letter on
+# 2026-10-05: a legend is vocabulary, not a census. The two halves of `x` are cyan against grey,
+# because the pair is kept against removed — grey is what `x` always meant.
+GROUP_HUE = {"unmatched_fragments": "#d62728", "unmatched_soma_location": "#1f77b4",
+             "retyped_clock": "#17becf", "unmatched_excluded": "#7f7f7f",
+             "fits_branch": "#bcbd22"}
+_P16 = None
+
+
+def native16():
+    """`16` loaded once: it owns the letter-to-token rule, and a copy of it here would drift."""
+    global _P16
+    if _P16 is None:
+        _P16 = load_mod("p16", "16_native_and_mapper_tables.py")
+    return _P16
+
+
+def group_of(code, verified_type=""):
+    """The disposition token for one curated row — `16.token_for`, with blank spelled out."""
+    code = str(code).strip()
+    return native16().token_for(code, str(verified_type or "")) if code else "fits_branch"
 
 
 def correction(row):
@@ -346,18 +384,18 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_sta
                 cap = slide.shapes.add_textbox(Mm(margin_x + col * (slot_w + GAP_H_MM)),
                                                Mm(top + h + 0.5), Mm(slot_w),
                                                Mm(CAPTION_MM)).text_frame
-                line1 = f"{CLASS_SHORT[item['code']]}  {item['branch']}"
+                line1 = f"{GROUP_SHORT[item['group']]}  {item['branch']}"
                 cap.text = line1
                 cap.paragraphs[0].font.size = Pt(8)
                 cap.paragraphs[0].font.bold = True
                 cap.paragraphs[0].font.color.rgb = RGBColor.from_string(
-                    CLASS_HUE[item["code"]].lstrip("#").upper())
+                    GROUP_HUE[item["group"]].lstrip("#").upper())
                 sub = cap.add_paragraph()
                 sub.text = f"{item['banc_type']}  {item['body_id']}{item.get('correction', '')}"
                 sub.font.size = Pt(6)
                 pdraw.text(((margin_x + col * (slot_w + GAP_H_MM)) * px_per_mm,
                             (top + h + 1) * px_per_mm), line1,
-                           fill=tuple(int(CLASS_HUE[item["code"]].lstrip("#")[i:i + 2], 16)
+                           fill=tuple(int(GROUP_HUE[item["group"]].lstrip("#")[i:i + 2], 16)
                                       for i in (0, 2, 4)))
                 pdraw.text(((margin_x + col * (slot_w + GAP_H_MM)) * px_per_mm,
                             (top + h + 4) * px_per_mm),
@@ -459,18 +497,44 @@ def build_class_columns_deck(columns, out_pptx, *, title, note, prs=None, slide_
     m05 = load_mod("plate05", "05_profile_plate_pptx.py")
     usable_w = PAGE_W_MM - 2 * MARGIN_X_MM
     usable_h = PAGE_H_MM - TOP_BAND_MM - BOTTOM_MM
-    gutter, label_w, gap = 12.0, 34.0, 3.0
-    col_w = (usable_w - gutter * (len(columns) - 1)) / len(columns)
+    n_col = len(columns)
+    # A two-column page keeps the layout annot10 measured (12 mm gutter, 34 mm label, 50 mm panel).
+    # A third column takes its width out of the LABEL, not out of the panel — the panel is what the
+    # reader is looking at — and the gutter narrows too, because two 12 mm gutters on a 186 mm page
+    # cost a whole column.
+    gutter, gap = (12.0, 3.0) if n_col < 3 else (8.0, 2.0)
+    col_w = (usable_w - gutter * (n_col - 1)) / n_col
+    label_w = max(16.0, min(34.0, col_w - 38.0))
     img_w = col_w - label_w - gap
+    if img_w < 30.0:
+        raise SystemExit(f"[22] {n_col} columns leave {img_w:.1f} mm to each panel — a whole-brain "
+                         "frame does not read at that width; fewer columns, or shorten GROUP_OF")
     rows_max = max(len(c["rows"]) for c in columns)
     row_h = (usable_h - PANEL_HEAD_MM - gap * (rows_max - 1)) / rows_max
     if row_h <= CAPTION_MM:
-        raise SystemExit(f"[22] {rows_max} rows x {len(columns)} columns do not fit the "
+        raise SystemExit(f"[22] {rows_max} rows x {n_col} columns do not fit the "
                          f"{usable_h:.0f} mm band (row {row_h:.1f} mm)")
     fit = header_fits(usable_w, TOP_BAND_MM - 4, title, note)
     if not fit["fits"]:
         raise SystemExit(f"[22] the breakdown page's header needs {fit['need_mm']} mm of the "
                          f"{fit['box_mm']} mm band — shorten the note")
+    # A column heading sits in the same kind of non-clipping box as the page header: at 10 pt a ~57 mm
+    # column holds about 31 characters, and "wrong typing, retyped by eye - 6 neurons" is 40 — its
+    # second line would draw straight across the first row's label. Solved down to a floor size, then
+    # refused, so the heading stays legible instead of merely present.
+    longest = max(len(c["heading"]) for c in columns)
+    head_pt = 10.0
+    while head_pt > 7.5 and longest > col_w / (head_pt * 0.3527 * 0.52):
+        head_pt -= 0.5
+    if longest > col_w / (head_pt * 0.3527 * 0.52):
+        raise SystemExit(f"[22] the longest column heading ({longest} chars) needs two lines even at "
+                         f"{head_pt} pt in a {col_w:.0f} mm column — shorten GROUP_OF")
+    # Row labels are one line by construction (the count sits under them), so a name that wraps would
+    # land on the count it is meant to carry.
+    wide = [r["label"] for c in columns for r in c["rows"]
+            if len(r["label"]) > label_w / (8 * 0.3527 * 0.52)]
+    if wide:
+        raise SystemExit(f"[22] {wide[:3]} do not fit a {label_w:.0f} mm label column at 8 pt")
     if prs is None:
         prs = Presentation()
         prs.slide_width = Mm(PAGE_W_MM)
@@ -493,7 +557,7 @@ def build_class_columns_deck(columns, out_pptx, *, title, note, prs=None, slide_
         hb = slide.shapes.add_textbox(Mm(x0), Mm(TOP_BAND_MM), Mm(col_w),
                                       Mm(PANEL_HEAD_MM - 1)).text_frame
         hb.text = colspec["heading"]
-        hb.paragraphs[0].font.size = Pt(10)
+        hb.paragraphs[0].font.size = Pt(head_pt)
         hb.paragraphs[0].font.bold = True
         hue = colspec["hue"].lstrip("#").upper()
         hb.paragraphs[0].font.color.rgb = RGBColor.from_string(hue)
@@ -540,7 +604,11 @@ def build_class_columns_deck(columns, out_pptx, *, title, note, prs=None, slide_
     if save:
         out_pptx.parent.mkdir(parents=True, exist_ok=True)
         prs.save(out_pptx)
-    return 1, row_h, written, {"row_mm": round(row_h, 2), "columns": [
+    return 1, row_h, written, {"row_mm": round(row_h, 2),
+                               "layout_mm": {"columns": n_col, "column_w": round(col_w, 2),
+                                             "label_w": round(label_w, 2), "panel_w": round(img_w, 2),
+                                             "gutter": gutter, "gap": gap},
+                               "heading_pt": head_pt, "columns": [
         {"heading": c["heading"], "rows": [{"label": r["label"], "count": r["count"],
                                             "color": r["color"],
                                             "image": str(r["cell"].relative_to(be.PROJECT))}
@@ -594,9 +662,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--stamp", default=time.strftime("%Y%m%d_%H%M%S"))
     ap.add_argument("--modes", default="per-neuron,grouped",
-                    help="comma list of per-neuron, per-type, per-class, grouped "
+                    help="comma list of per-neuron, per-type, per-class, class-by-type, grouped "
                          "(per-type = one aggregate layer per mapped FAFB type; per-class = one "
-                         "panel per curator class)")
+                         "panel per disposition token, which is what `16` decides from the "
+                         "curator's letter plus what they verified beside it)")
     ap.add_argument("--framing", default="content", choices=["content", "full"],
                     help="content = 12.content_crop, the arbor alone (the plate's cells); "
                          "full = the exporter's own frame, which keeps the whole brain mesh "
@@ -680,6 +749,25 @@ def main() -> int:
     else:
         print(f"[22] {len(rows)} neurons resolved, all with a positive published size")
 
+    # The disposition TOKEN per row, decided by `16` — the axis every page below groups on. The
+    # curator's letter stays in `unmatched_annotation` (and in the manifest) so the two readings are
+    # both on the record; only the grouping moves to the token.
+    for r in rows:
+        r["group"] = group_of(r["unmatched_annotation"], r.get("human_verified_type", ""))
+    unknown_g = sorted({r["group"] for r in rows} - set(GROUP_ORDER))
+    if unknown_g:
+        raise SystemExit(f"[22] `16` returned tokens this figure has no words or colours for: "
+                         f"{unknown_g} — add them to GROUP_OF/GROUP_HUE rather than drawing them "
+                         "in the default hue")
+    gcen = {g: sum(1 for r in rows if r["group"] == g) for g in GROUP_ORDER
+            if any(r["group"] == g for r in rows)}
+    print(f"[22] grouped on the disposition: "
+          + ", ".join(f"{GROUP_SHORT[g]} {n}" for g, n in gcen.items())
+          + f" (= {sum(gcen.values())} rows over {len(rows)} neurons; the letters are "
+          + ", ".join(f"{c or 'blank'} "
+                      f"{sum(1 for r in rows if r['unmatched_annotation'] == c)}"
+                      for c in sorted({r["unmatched_annotation"] for r in rows})) + ")")
+
     pal = load_mod("exp04", "04_export_clock_profiles.py")
     want_types = sorted({r["branch_source_type"] for r in rows})
     hues = pal.load_palette(want_types)
@@ -693,7 +781,8 @@ def main() -> int:
     # run is one directory to move rather than four loose names to glob.
     run_dir = be.PROCESSED / f"{be.PRODUCER}-unmatched-annot-{args.stamp}"
     manifest = {"stamp": args.stamp, "cell": CELL, "scope": args.scope, "views": views,
-                "framing": args.framing, "definitions": DEFINITION, "class_hues": CLASS_HUE,
+                "framing": args.framing, "group_definitions": GROUP_OF, "group_short": GROUP_SHORT,
+                "group_hues": GROUP_HUE, "group_order": GROUP_ORDER,
                 "fafb_hues": hues, "neurons": rows, "scenes": [], "run_dir": None, "deck": None}
     deck_parts = {"aggregates": []}
     # The page plan, not a fixed order: this deck can carry TWO aggregate pages (the class panels and
@@ -712,11 +801,11 @@ def main() -> int:
 
     for mode in modes:
         if mode == "per-neuron":
-            labels = [f"{CLASS_SHORT[r['unmatched_annotation']]} "
+            labels = [f"{GROUP_SHORT[r['group']]} "
                       f"{r['branch_source_type']}->{r['branch_target_type']} "
                       f"{r['target_bodyId']}{correction(r)}" for r in rows]
             groups = [[r["target_bodyId"]] for r in rows]
-            colors = [CLASS_HUE[r["unmatched_annotation"]] for r in rows]
+            colors = [GROUP_HUE[r["group"]] for r in rows]
             granularity = "legend"
             want = len(rows) * len(views)
         elif mode == "per-type":
@@ -731,59 +820,62 @@ def main() -> int:
             granularity = "layer"
             want = len(labels) * len(views)
         elif mode == "per-class":
-            # One aggregate panel per CURATOR CLASS — the two ways a mapping can fail. `per-type`
-            # answers WHERE the failure landed; this answers WHAT the curator saw, which is the split
-            # the whole curation argues (fragments only = the trace is not a cell; wrong typing = the
-            # trace is a cell, mislabelled). Colour keys to the class for that reason, the one place
-            # in this script where ink is not the FAFB type's plate hue.
-            codes = [c for c in CLASS_ORDER if any(r["unmatched_annotation"] == c for r in rows)]
-            labels = [DEFINITION[c] for c in codes]
-            groups = [[r["target_bodyId"] for r in rows if r["unmatched_annotation"] == c]
-                      for c in codes]
-            colors = [CLASS_HUE[c] for c in codes]
-            # The classes are a partition of the shown rows: a neuron in two panels or in none would
+            # One aggregate panel per DISPOSITION — the ways a mapping can fail, at the granularity
+            # the curation actually decided. `per-type` answers WHERE the failure landed; this answers
+            # WHAT the curator found, which since 2026-10-05 is three things on this population: the
+            # trace is not a cell (fragments), the trace is a cell mislabelled AND a person settled a
+            # clock type by eye (retyped — the neuron stays in the validated table), or it is
+            # mislabelled and nothing clock-like stands behind it (excluded — the neuron is removed).
+            # Colour keys to the disposition for that reason, the one place in this script where ink is
+            # not the FAFB type's plate hue.
+            gs = [g for g in GROUP_ORDER if any(r["group"] == g for r in rows)]
+            labels = [GROUP_OF[g] for g in gs]
+            groups = [[r["target_bodyId"] for r in rows if r["group"] == g] for g in gs]
+            colors = [GROUP_HUE[g] for g in gs]
+            # The groups are a partition of the shown rows: a neuron in two panels or in none would
             # make the panel counts a comparison of two different populations.
             if sum(len(g) for g in groups) != len(rows) or len({b for g in groups for b in g}) != len(rows):
                 raise SystemExit(f"[22] per-class: {sum(len(g) for g in groups)} members over "
-                                 f"{len(rows)} rows — the class groups must partition them exactly")
+                                 f"{len(rows)} rows — the disposition groups must partition them exactly")
             granularity = "layer"
             want = len(labels) * len(views)
         elif mode == "class-by-type":
-            # Page 1's panels, broken down by the FAFB type each failure sits on. The CLASS leads the
-            # label and the sort, because this page answers "what is inside the fragment panel?" —
-            # `grouped` answers the opposite question (`{type} :: {class}`, the validator's own layer
-            # convention) and stays untouched for that reason. Colour is the type's plate hue, so a
-            # row here matches its row on the plate; the class is in the name, which is what the
-            # ordering is for.
-            keys_t = sorted({(r["unmatched_annotation"], r["branch_source_type"]) for r in rows},
-                            key=lambda k: (CLASS_ORDER.index(k[0]), rank[k[1]], k[1]))
-            labels = [f"{DEFINITION[c]} :: {t}" for c, t in keys_t]
+            # Page 1's panels, broken down by the FAFB type each failure sits on. The DISPOSITION leads
+            # the label and the sort, because this page answers "what is inside the retyped panel?" —
+            # `grouped` answers the opposite question (`{type} :: {disposition}`, the validator's own
+            # layer convention) and stays untouched for that reason. Colour is the type's plate hue, so
+            # a row here matches its row on the plate; the disposition is in the name, which is what
+            # the ordering is for.
+            keys_t = sorted({(r["group"], r["branch_source_type"]) for r in rows},
+                            key=lambda k: (GROUP_ORDER.index(k[0]), rank[k[1]], k[1]))
+            labels = [f"{GROUP_OF[g]} :: {t}" for g, t in keys_t]
             groups = [[r["target_bodyId"] for r in rows
-                       if (r["unmatched_annotation"], r["branch_source_type"]) == (c, t)]
-                      for c, t in keys_t]
+                       if (r["group"], r["branch_source_type"]) == (g, t)]
+                      for g, t in keys_t]
             colors = [hues[t] for _, t in keys_t]
-            # The class each row belongs to, kept parallel to `labels` so the aggregate page can
-            # group its rows into one column per class rather than one long list of twelve.
-            class_keys = [c for c, _t in keys_t]
+            # The disposition each row belongs to, kept parallel to `labels` so the aggregate page can
+            # group its rows into one column per disposition rather than one long list.
+            class_keys = [g for g, _t in keys_t]
             if (sum(len(g) for g in groups) != len(rows)
                     or len({b for g in groups for b in g}) != len(rows)):
                 raise SystemExit(f"[22] class-by-type: {sum(len(g) for g in groups)} members over "
-                                 f"{len(rows)} rows — the (class, type) groups must partition them")
+                                 f"{len(rows)} rows — the (disposition, type) groups must partition them")
             granularity = "layer"
             want = len(labels) * len(views)
         else:
             # Layer label follows the run's own scene convention `{group} :: {category}`
             # (mapping_validation_visualize.py), so a reader can compare this page with the ones
             # the validator wrote without learning a second naming scheme.
-            keys_g = sorted({(r["branch_source_type"], r["unmatched_annotation"]) for r in rows},
-                            key=lambda t: (t[0], CLASS_ORDER.index(t[1])))
-            labels = [f"{t} :: {CLASS_SHORT[c]}" for t, c in keys_g]
+            keys_g = sorted({(r["branch_source_type"], r["group"]) for r in rows},
+                            key=lambda t: (t[0], GROUP_ORDER.index(t[1])))
+            labels = [f"{t} :: {GROUP_SHORT[g]}" for t, g in keys_g]
             groups = [[r["target_bodyId"] for r in rows
-                       if (r["branch_source_type"], r["unmatched_annotation"]) == (t, c)]
-                      for t, c in keys_g]
+                       if (r["branch_source_type"], r["group"]) == (t, g)]
+                      for t, g in keys_g]
             # Colour is keyed to the FAFB type, the same ink the plate uses, so a portrait here
-            # matches its row there; the annotation class rides in the layer NAME. Keying colour
-            # off the class instead would collapse 11 types into 4 hues and lose the grouping.
+            # matches its row there; the disposition rides in the layer NAME. Keying colour
+            # off the disposition instead would collapse the types into a few hues and lose the
+            # grouping.
             colors = [hues[t] for t, _ in keys_g]
             granularity = "layer"
             want = len(labels) * len(views)
@@ -884,8 +976,9 @@ def main() -> int:
         if mode == "grouped":
             run_dir.mkdir(parents=True, exist_ok=True)
             inv = run_dir / "layers.csv"
-            pd.DataFrame([{"layer": l, "fafb_type": t, "annotation_code": c,
-                           "annotation_definition": DEFINITION[c],
+            pd.DataFrame([{"layer": l, "fafb_type": t, "disposition": c,
+                           "disposition_definition": GROUP_OF[c],
+                           "disposition_short": GROUP_SHORT[c],
                            "n_neurons": len(g), "body_ids": ";".join(g), "color": colors[i]}
                           for i, ((t, c), l, g) in enumerate(zip(keys_g, labels, groups))
                           ]).to_csv(inv, index=False, lineterminator="\n")
@@ -926,7 +1019,7 @@ def main() -> int:
                       "where the arbours sit, which a content crop removes")
             # The page's own words travel with the grouping, because each aggregate mode reads a
             # different question: per-type says "one row per mapped FAFB type", per-class says "one
-            # panel per curator class", class-by-type says "page 1's panels, broken down". Hardcoding
+            # panel per disposition", class-by-type says "page 1's panels, broken down". Hardcoding
             # any one of them would mislabel the other two.
             page_words = {
                 "per-type": {"kind": "per-mapped-type",
@@ -934,38 +1027,39 @@ def main() -> int:
                              "note": ("one row per mapped FAFB type, drawn in that type's plate "
                                       "colour | n = neurons pooled on that branch"),
                              "label": "fafb_type"},
-                "per-class": {"kind": "per-annotation-class",
+                "per-class": {"kind": "per-disposition",
                               "tail": "grouped by what the curator found",
-                              "note": ("one panel per curator class, drawn in that class's hue "
-                                       "| n = neurons whose mapping failed that way | the class is "
-                                       "the curator's letter, not the mapper's type"),
-                              "label": "annotation_class"},
+                              "note": ("one panel per disposition, drawn in that disposition's hue "
+                                       "| n = neurons whose mapping failed that way | the curator's "
+                                       "`x` is two panels: retyped by eye (kept) against excluded "
+                                       "(removed)"),
+                              "label": "disposition"},
                 "class-by-type": {
-                    "kind": "class-broken-down-by-mapped-type",
-                    "tail": "the class panels, broken down by mapped FAFB type",
-                    "note": ("one column per curator class, one row per mapped FAFB type inside it, "
+                    "kind": "disposition-broken-down-by-mapped-type",
+                    "tail": "the panels, broken down by mapped FAFB type",
+                    "note": ("one column per disposition, one row per mapped FAFB type inside it, "
                              "each column summing to the panel above it, drawn in the type's plate "
-                             "colour | n = neurons of that class on that branch"),
-                    "label": "annotation_class_and_fafb_type"},
+                             "colour | n = neurons of that disposition on that branch"),
+                    "label": "disposition_and_fafb_type"},
             }[mode]
             columns = None
             if mode == "class-by-type":
-                # TWO COLUMNS, one per curator class: the page opens up the panels above it, so it is
-                # laid out on the axis they are. A single 12-row list made the reader match each type
-                # against the class by eye; a column per class puts every row under its own heading.
-                # The sum is checked against the class counted from `rows`, not from the grouping's own
+                # ONE COLUMN PER DISPOSITION: the page opens up the panels above it, so it is laid out
+                # on the axis they are. A single long list made the reader match each type against its
+                # panel by eye; a column per disposition puts every row under its own heading. The sum
+                # is checked against the disposition counted from `rows`, not from the grouping's own
                 # labels, because a grouping that silently lost a type would otherwise shrink a panel
                 # without saying so.
                 columns = []
-                for c in [k for k in CLASS_ORDER if k in class_keys]:
-                    at = [i for i, kc in enumerate(class_keys) if kc == c]
-                    n_cls = sum(1 for r in rows if r["unmatched_annotation"] == c)
+                for g in [k for k in GROUP_ORDER if k in class_keys]:
+                    at = [i for i, kc in enumerate(class_keys) if kc == g]
+                    n_grp = sum(1 for r in rows if r["group"] == g)
                     n_col = sum(counts[labels[i]] for i in at)
-                    if n_col != n_cls:
-                        raise SystemExit(f"[22] class-by-type: the {DEFINITION[c]!r} column sums to "
-                                         f"{n_col} neurons over the {n_cls} that carry that class")
-                    columns.append({"heading": f"{DEFINITION[c]} - {n_cls} neurons",
-                                    "hue": CLASS_HUE[c],
+                    if n_col != n_grp:
+                        raise SystemExit(f"[22] class-by-type: the {GROUP_OF[g]!r} column sums to "
+                                         f"{n_col} neurons over the {n_grp} that carry that token")
+                    columns.append({"heading": f"{GROUP_OF[g]} - {n_grp} neurons",
+                                    "hue": GROUP_HUE[g],
                                     "rows": [{"label": labels[i].split(" :: ", 1)[1],
                                               "count": counts[labels[i]], "cell": cells[labels[i]],
                                               "color": colors[i]} for i in at]})
@@ -980,12 +1074,11 @@ def main() -> int:
         m12 = load_mod("lookalike12", "12_route_lookalike_scene.py")
         # BodyId -> what a caption needs. The contact sheet that used to be built from this is
         # gone: the deck is the review surface for exactly these PNGs, and 12.build_sheet remains
-        # 12's own tool. The map still carries the curator's class and the branch the neuron
-        # failed on first, because that is what a caption must say.
-        rows_by_id = {r["target_bodyId"]: {
-            "banc_type": f"{CLASS_SHORT[r['unmatched_annotation']]} "
-                         f"{r['branch_source_type']}->{r['branch_target_type']}",
-            "banc_Class": r["banc_type"]} for r in rows}
+        # 12's own tool. Keyed by bodyId because a neuron unmatched on TWO branches is still ONE
+        # portrait: the dict is the uniqueness check, so a repeated id cannot read as two neurons.
+        rows_by_id = {r["target_bodyId"]: {"group": r["group"],
+                                           "branch": f"{r['branch_source_type']}"
+                                                     f"->{r['branch_target_type']}"} for r in rows}
 
         if args.no_deck:
             continue
@@ -1009,6 +1102,7 @@ def main() -> int:
                 target = crop_dir / f"px_{r['target_bodyId']}.png"
                 pic.save(target)
             portraits.append({"path": target, "code": r["unmatched_annotation"],
+                              "group": r["group"],
                               "branch": f"{r['branch_source_type']}->{r['branch_target_type']}",
                               "banc_type": r["banc_type"], "body_id": r["target_bodyId"],
                               "correction": correction(r),
@@ -1025,14 +1119,15 @@ def main() -> int:
             raise SystemExit(f"[22] user_data/clock_plate_row_order.csv has no rank for {unknown} "
                              "— sorting would drop those portraits")
         if args.portrait_order == "class":
-            # The 10 fragments first, then the 12 wrong typings: the page reads in the same order and
-            # the same two hues as the panels above it. Inside a class the plate's anatomical order
-            # still holds, so the re-grouping costs the reader nothing they had before.
-            portraits.sort(key=lambda p: (CLASS_ORDER.index(p["code"]),
+            # The 10 fragments first, then the 6 retyped, then the 6 excluded: the page reads in the
+            # same order and the same hues as the panels above it. Inside a group the plate's
+            # anatomical order still holds, so the re-grouping costs the reader nothing they had
+            # before. (The flag value keeps the name `class`; what it groups on is the token.)
+            portraits.sort(key=lambda p: (GROUP_ORDER.index(p["group"]),
                                           rank[p["branch"].split("->")[0]], p["body_id"]))
         else:
             portraits.sort(key=lambda p: (rank[p["branch"].split("->")[0]],
-                                          CLASS_ORDER.index(p["code"]), p["body_id"]))
+                                          GROUP_ORDER.index(p["group"]), p["body_id"]))
         deck_parts["portraits"] = portraits
         page_plan.append(("portraits", None))
         print(f"[22] per-neuron: {len(portraits)} {args.framing}-framed portraits collected "
@@ -1068,22 +1163,28 @@ def main() -> int:
                  f"pixels rendered here on DROCAT {sha7} {dirty}")
         n_corr = sum(1 for r in rows if str(r.get("human_verified_type", "")).strip())
         # The order the page is actually drawn in, said in the page's own words. A note that claims
-        # "plate order" over a class-ordered page is the prose-vs-data defect in the other direction.
-        # The class HUES are listed only when the page is one grid: with two panels each heading is
-        # already painted in its class hue, and repeating the legend is what overflowed the band.
-        present = [c for c in CLASS_ORDER if any(r["unmatched_annotation"] == c for r in rows)]
-        census = {c: sum(1 for r in rows if r["unmatched_annotation"] == c) for c in present}
+        # "plate order" over a disposition-ordered page is the prose-vs-data defect in the other
+        # direction. The group HUES are listed only when the page is one grid: with a panel per group
+        # each heading is already painted in its own hue, and repeating the legend is what overflowed
+        # the band. The short forms are what fit — the page's own headings carry the full words, and
+        # the note line is gated to the two/three lines the band can hold (`header_fits`).
+        present = [g for g in GROUP_ORDER if any(r["group"] == g for r in rows)]
+        census = {g: sum(1 for r in rows if r["group"] == g) for g in present}
         if args.portrait_order == "class":
-            legend = "two panels, one per curator class: " + ", ".join(
-                f"{DEFINITION[c]} {census[c]}" for c in present)
+            legend = f"{len(present)} grids by disposition: " + ", ".join(
+                f"{GROUP_SHORT[g]} {census[g]}" for g in present)
         else:
-            legend = ("colour = annotation class ("
-                      + ", ".join(f"{CLASS_SHORT[c]} {CLASS_HUE[c]}" for c in present) + ")")
+            legend = ("colour = disposition ("
+                      + ", ".join(f"{GROUP_SHORT[g]} {GROUP_HUE[g]}" for g in present) + ")")
         order_phrase = ("portraits in plate order (anatomical)"
-                        if args.portrait_order == "plate" else "portraits in class order")
+                        if args.portrait_order == "plate" else "portraits in disposition order")
+        # The correction clause is the reader's key between the two `x` grids, so it names the count
+        # that decides them rather than describing them in prose. The whole note is gated to the lines
+        # the band holds — 3 at this width, and `build_portrait_deck` appends the grid phrase to it —
+        # so every clause here is as short as it can be and still say which act it grades.
         note = (f"{CELL.split('/')[-1]} | {legend} | "
-                f"[is TYPE] = the mapping was rejected and a person verified TYPE by eye "
-                f"({n_corr} of these) | "
+                f"[is TYPE] = TYPE verified by eye ({n_corr}; "
+                f"{census.get('retyped_clock', 0)} name a clock type = the retyped grid) | "
                 f"{'whole-brain frame' if args.framing == 'full' else 'content crop'} | "
                 f"{order_phrase} | {grade}")
         prs = m05.new_deck()
@@ -1095,15 +1196,15 @@ def main() -> int:
                 pr8 = deck_parts["portraits"]
                 bands = None
                 if args.portrait_order == "class":
-                    # One GRID per curator class on the same page, each heading painted in its class
-                    # hue, both sharing the column count so a cell in one panel is the size of a cell
-                    # in the other. The order flag implies the split: asking for class order and then
+                    # One GRID per disposition on the same page, each heading painted in its group hue
+                    # and all sharing the column count, so a cell in any panel is the size of a cell in
+                    # the others. The order flag implies the split: asking for disposition order and then
                     # drawing one 22-cell grid would sort the page and lose the panels.
-                    present_c = [c for c in CLASS_ORDER if any(x["code"] == c for x in pr8)]
-                    bands = [{"heading": f"{DEFINITION[c]} - "
-                                         f"{sum(1 for x in pr8 if x['code'] == c)} neurons",
-                              "hue": CLASS_HUE[c],
-                              "items": [x for x in pr8 if x["code"] == c]} for c in present_c]
+                    present_c = [g for g in GROUP_ORDER if any(x["group"] == g for x in pr8)]
+                    bands = [{"heading": f"{GROUP_OF[g]} - "
+                                         f"{sum(1 for x in pr8 if x['group'] == g)} neurons",
+                              "hue": GROUP_HUE[g],
+                              "items": [x for x in pr8 if x["group"] == g]} for g in present_c]
                 n3, cw, ct, prev3 = build_portrait_deck(
                     pr8, deck, title=f"{head} — individual portraits", note=note,
                     prs=prs, slide_start=page, save=False, grid=args.grid, bands=bands)
@@ -1115,6 +1216,7 @@ def main() -> int:
                     "grid_source": (f"--grid {args.grid_raw}" if args.grid
                                     else "solved from the measured aspect"),
                     "portraits": [{"body_id": x["body_id"], "code": x["code"],
+                                   "group": x["group"],
                                    "crop_px": x["crop_px"],
                                    "path": str(x["path"].relative_to(be.PROJECT))} for x in pr8]})
                 entry["previews"] += prev3
@@ -1132,8 +1234,8 @@ def main() -> int:
                     note=f"{CELL.split('/')[-1]} | {bt['note']}",
                     prs=prs, slide_start=page, save=False)
                 entry["pages"].append({"kind": bt["kind"], "slides": n2,
-                                       "layout": "one column per curator class",
-                                       "columns_per_class": len(spec2["columns"]), **spec2,
+                                       "layout": "one column per disposition token",
+                                       **spec2,
                                        "rows_flat": [{
                                            bt["label"]: l, "n_neurons": bt["counts"][l],
                                            "color": bt["colors"][l]} for l in bt["rows"]]})
