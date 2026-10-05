@@ -142,3 +142,6 @@ counts, which do not depend on the viewport.
   (`git diff --ignore-cr-at-eol -- data/type_mapping` is empty), so the 0-diff result stands; and
   `figures/type_mapper-flow_network-…-pptsafe.html` + `figures/_bowtest.html` are that session's
   untracked files, not touched by this run.
+  *Follow-up, later the same day:* `_bowtest.html` was deleted as a scratch duplicate and the
+  `-pptsafe.html` was committed as the offline re-save of the 09-28 flow-network view — same 14
+  nodes and 44 edges, all CDN libraries inlined; `ARTIFACT_INDEX.md` §2.4 carries the measurement.
