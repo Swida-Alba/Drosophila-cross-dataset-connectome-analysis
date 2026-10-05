@@ -582,7 +582,16 @@ holds only `record.md`, its manifest and `provenance.json`.
   pages. Every picture and gate passed; only the page count disagreed with the figure it replaced.
   The grid is now read back out of the live deck's own note line (`stated_grid()`), which carries
   `| grid 3 x 6`, and a rebuild inherits it — measured: the next `--grid auto` run reported
-  `deck unchanged` and archived nothing.
+  `deck unchanged` and archived nothing. The same defect one level up, in a SIZE claim: `22`'s
+  breakdown page was asked to match the portrait page's cell size, and the easy way — pass `58.67,
+  19.37` as arguments — states a fact about another page's layout instead of taking it. The box is
+  now threaded (`build_portrait_deck` returns what it fitted into; `portrait_cell_box()` measures it
+  out of the live deck when a run builds no portrait page) and `check_cell_equality()` reads both
+  pages' placed boxes back out of the SAVED file and refuses past 0.02 mm, so the claim is re-measured
+  every build. Note the two details that made the check honest: it compares the LARGEST placed box, not
+  the modal one, because a cell is aspect-fitted and a stub draws smaller on either page; and the page
+  that cannot fit its rows at the inherited size refuses with "fewer rows per column, not a smaller
+  cell", so the shared size is the thing that never gives.
 - *A return shape that only the reuse path exercises.* `21`'s `render_overlay` grew a third
   return field (`drew`) on its reuse path, and both callers unpack three — but the FRESH-render
   path still returned two, and nothing failed until a basis change forced a fresh overlay render

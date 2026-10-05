@@ -687,9 +687,9 @@
         "wrong typing, retyped by eye",
         "wrong typing, excluded"
       ],
-      "layers_in_page_export": 3,
       "profiles": 3,
-      "expected": 3
+      "expected": 3,
+      "rebuilt": true
     },
     {
       "mode": "per-neuron",
@@ -721,9 +721,9 @@
         "fragment s-CPDN3E->CB2901 720575941556631123",
         "retyped s-CPDN3E->CB2989 720575941473335616 [is s-CPDN3A]"
       ],
-      "layers_in_page_export": 22,
       "profiles": 22,
-      "expected": 22
+      "expected": 22,
+      "rebuilt": true
     },
     {
       "mode": "class-by-type",
@@ -747,9 +747,9 @@
         "wrong typing, excluded :: s-CPDN3A",
         "wrong typing, excluded :: s-CPDN3D"
       ],
-      "layers_in_page_export": 14,
       "profiles": 14,
-      "expected": 14
+      "expected": 14,
+      "rebuilt": true
     }
   ],
   "run_dir": "data/processed/type_mapper-unmatched-annot-annot12",
@@ -787,6 +787,10 @@
         "kind": "individual portraits",
         "slides": 1,
         "order": "class",
+        "cell_mm": [
+          58.67,
+          19.37
+        ],
         "panels": [
           {
             "heading": "fragments only - 10 neurons",
@@ -1045,15 +1049,20 @@
       {
         "kind": "disposition-broken-down-by-mapped-type",
         "slides": 1,
-        "layout": "one column per disposition token",
-        "row_mm": 49.4,
+        "layout": "one column per disposition token, at the portrait page's cell size",
+        "cell_source": "this run's portrait page",
+        "cell_mm": [
+          58.67,
+          19.37
+        ],
+        "row_pitch_mm": 54.42,
         "layout_mm": {
           "columns": 3,
-          "column_w": 56.67,
-          "label_w": 18.67,
-          "panel_w": 36.0,
-          "gutter": 8.0,
-          "gap": 2.0
+          "cell_w": 58.67,
+          "gutter": 5.0,
+          "row_gap": 29.05,
+          "caption_mm": 6.0,
+          "margin_x": 12.0
         },
         "heading_pt": 7.5,
         "columns": [
@@ -1236,6 +1245,16 @@
       "figures/type_mapper-tmvev_unmatched-annotated/2.png",
       "figures/type_mapper-tmvev_unmatched-annotated/3.png"
     ],
+    "cell_equality": {
+      "portrait_cell_mm": [
+        58.67,
+        19.37
+      ],
+      "breakdown_cell_mm": [
+        58.67,
+        19.37
+      ]
+    },
     "slides": 3,
     "pictures": 39,
     "replaced_a_deck": true,

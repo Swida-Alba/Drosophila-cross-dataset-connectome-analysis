@@ -29,19 +29,24 @@ scenes straddled a tree change and §5 could not grade them as one.
 | the vocabulary | `DEFINITION` / `CLASS_SHORT` / `CLASS_ORDER` / `CLASS_HUE` (letter-keyed) are GONE, replaced by `GROUP_OF` / `GROUP_SHORT` / `GROUP_ORDER` / `GROUP_HUE` keyed on the token. One vocabulary, because a second, letter-shaped one is the defect AGENTS §9 already records |
 | `group_of(code, verified)` | the token for a row, through `native16().token_for()` — `22` never restates the rule, and an unknown token REFUSES rather than drawing in a default hue |
 | `per-class` / `class-by-type` / `grouped` / the portrait bands and captions | all group, sort, colour and name on the token, so page 1's panels, page 2's grids and page 3's columns are the same partition read three ways |
-| `build_class_columns_deck` | sizes itself to the column count: 2 columns keep annot10's measured 12 mm gutter / 34 mm label / 50 mm panel, 3 columns take their width out of the LABEL (8 mm gutter, 18.67 mm label, 36 mm panel), and a panel below 30 mm refuses |
-| a heading-size solver + two new refusals | a column heading is a non-clipping box too: 10 pt over 56.67 mm holds ~31 chars and "wrong typing, retyped by eye - 6 neurons" is 40, so the size steps down to a 7.5 pt floor and then refuses; a row label that would wrap onto its own count refuses; the manifest records `heading_pt` and `layout_mm` |
+| `build_class_columns_deck` | draws at the **portrait page's cell size**, which is handed to it: `build_portrait_deck` now returns the box its pictures were fitted into, `portrait_cell_box()` measures that box out of the live deck when this run built no portrait page, and the cell is built the way a portrait cell is — picture aspect-fitted into `slot_w x img_h`, two-line caption UNDER it. The label column beside the panel is gone, because 3 x 58.67 mm cells plus gutters fill the text width exactly and a side label cannot fit alongside one |
+| a heading-size solver + three refusals | a column heading is a non-clipping box too: 10 pt over 58.67 mm holds ~32 chars and "wrong typing, retyped by eye - 6 neurons" is 40, so the size steps down to a 7.5 pt floor and then refuses; a caption that would wrap onto its own count refuses; and a page whose rows cannot fit at the inherited cell size refuses with "fewer rows per column, not a smaller cell" — the size is the claim, so it is never the thing that gives |
+| `check_cell_equality()` | after the save, reads both pages' placed boxes out of the STAGED bytes and refuses if the breakdown page's largest cell differs from the portrait page's by more than 0.02 mm. Largest rather than modal, because a cell is aspect-fitted: a stub draws smaller on either page, while the cell that reaches the box width proves which box was used |
 
 ## What the deck holds
 
-`figures/type_mapper-tmvev_unmatched-annotated.pptx` **`29ba2e7f7054…`**, 3 pages / **39** pictures
+`figures/type_mapper-tmvev_unmatched-annotated.pptx` **`01f66cd96985…`**, 3 pages / **39** pictures
 [3, 22, 14], measured out of the saved file:
 
 | page | geometry |
 | --- | --- |
 | 1, panels | `fragments only` 10 (`#d62728`) / `wrong typing, retyped by eye` 6 (`#17becf`) / `wrong typing, excluded` 6 (`#7f7f7f`), each 150 mm wide, labels at 64.5 / 152.5 / 240.5 mm |
 | 2, portraits | three grids on one page, `3 x 4` per panel: headings at 26.0 / 155.5 / 223.2 mm, captions leading with `fragment` / `retyped` / `excluded` in the group hue, `[is TYPE]` unchanged |
-| 3, breakdown | three columns at x = 12 / 76.7 / 141.3 mm (56.67 wide, 18.67 label + 2 gap + 36 panel), row 49.4 mm, 4 / 5 / 5 rows, last picture bottom 268.2 inside the 287 mm band, headings at 7.5 pt |
+| 3, breakdown | three columns at x = 12 / 75.67 / 139.33 mm — the portrait page's own grid — each cell **58.67 x 19.37 mm**, identical to page 2's placed boxes, caption under the panel, row pitch 54.42 mm (the slack distributed, capped at 1.5x the cell height), 4 / 5 / 5 rows, last picture bottom 269.1 inside the 287 mm band, headings at 7.5 pt |
+
+The same-scale claim is measured, not asserted: `cell_equality` in the manifest reads
+`portrait_cell_mm == breakdown_cell_mm == [58.67, 19.37]` out of the saved file, and
+`cell_source: this run's portrait page` records where the box came from.
 
 Column sums are gated against the token counted from the rows, not from the labels:
 10 = 3+1+4+2, 6 = 1+1+2+1+1, 6 = 1+1+1+2+1. The `(disposition, type)` rows went 12 → **14** because
@@ -75,17 +80,18 @@ article wants larger headings, the lever is `GROUP_OF` (shorter words), not the 
 ## Chain
 
 annot10 `959110ed8933…` (letter axis, 3 pages / 36 pictures) → annot11 `9ee72294356c…` (token axis,
-39 pictures, rendered across a DROCAT commit) → **annot12 `29ba2e7f7054…`** live. annot11's record folder
-is archived at `archive/2026-10-05_superseded-annot11-render-grade/records/`, its deck at
-`archive/2026-10-05_superseded/214303/figures/`, and annot10's deck at
-`archive/2026-10-05_superseded/213641/figures/` — all three digests verified against the files. **The re-render moved no pixels:** all 22 portrait crops
+39 pictures, rendered across a DROCAT commit) → annot12 `29ba2e7f7054…` (token axis, breakdown cells at
+36 mm) → **annot12 `01f66cd96985…`** live, the same 39 pictures with page 3's cells at page 2's size.
+annot11's record folder is archived at `archive/2026-10-05_superseded-annot11-render-grade/records/`,
+its deck at `archive/2026-10-05_superseded/214303/figures/`, annot10's deck at
+`…/213641/figures/` and the 36 mm pass at `…/221048/figures/` — all four digests verified against the
+files. **The re-render moved no pixels:** all 22 portrait crops
 and all 17 aggregate cells hash byte-identical between annot11 and annot12, which says the straddled
 commit changed nothing visible — and is still not the same as a certified tree, which is why annot12 is
-the figure.
+the figure. The recomposition that changed page 3's layout left every one of those 39 picture digests
+unchanged too: the page moved, the pixels did not.
 
 ## Next
 
-- `21`/`28`'s plates still await a render on a committed tree (task #11), and `28`'s BANC page is now on
-  `35`'s 198-verified basis.
 - If the article wants the LETTER view back beside the token view, `--modes per-type` is one flag away
   and composes into the same deck; nothing in the run forbids a page per axis.

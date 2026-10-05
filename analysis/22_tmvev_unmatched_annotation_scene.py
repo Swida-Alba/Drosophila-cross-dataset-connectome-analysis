@@ -45,7 +45,11 @@ Outputs
     `per-class` (one aggregate panel per disposition — on this population three: `fragments only` 10,
     `wrong typing, retyped by eye` 6 and `wrong typing, excluded` 6), `class-by-type` (page 1's panels
     broken down by mapped FAFB type — ONE COLUMN PER DISPOSITION, each column's rows summing to the
-    panel above it, coloured by the type's plate hue) and `grouped` (`{FAFB type} :: {disposition}`,
+    panel above it, coloured by the type's plate hue, and drawn at the portrait page's cell size: that
+    box is GIVEN to the builder by the page which earned it, or measured out of the live deck by
+    `portrait_cell_box()`, and `check_cell_equality()` reads both pages back out of the saved bytes, so
+    a panel here and a portrait there are the same millimetres by measurement rather than by assertion)
+    and `grouped` (`{FAFB type} :: {disposition}`,
     the validator's own convention). `--portrait-order class` draws the portrait page as ONE GRID PER
     DISPOSITION on a single page — 10 fragments, then the 6 the curator retyped, then the 6 excluded —
     each under a heading painted in its group hue, all sharing the `--grid` column count so a cell in
@@ -309,6 +313,9 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_sta
         prs.slide_height = Mm(PAGE_H_MM)
     blank = prs.slide_layouts[6]
     previews = {}
+    # The placed boxes, so the breakdown page can be built at THIS page's cell size rather than at a
+    # number someone retyped (see `build_class_columns_deck`'s `cell_box`).
+    placed = []
     per_slide = cells_wide * cells_tall
     # A page is a LIST of panels. With `bands` every panel goes on ONE page (the grid gate above
     # proved the largest fits, and the row height is solved over all their rows together, so a cell
@@ -377,6 +384,7 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_sta
                 top = band_top + row * pitch + (img_h - h) / 2
                 slide.shapes.add_picture(str(item["path"]), Mm(left), Mm(top),
                                          width=Mm(w), height=Mm(h))
+                placed.append((round(w, 2), round(h, 2)))
                 preview.paste(Image.open(item["path"]).resize((max(1, int(w * px_per_mm)),
                                                                max(1, int(h * px_per_mm)))),
                               (int(left * px_per_mm), int(top * px_per_mm)))
@@ -421,7 +429,37 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_sta
     if save:
         out_pptx.parent.mkdir(parents=True, exist_ok=True)
         prs.save(out_pptx)
-    return len(previews), cells_wide, cells_tall, written
+    from collections import Counter
+    cell = Counter(placed).most_common(1)[0][0] if placed else None
+    return len(previews), cells_wide, cells_tall, written, cell
+
+
+def portrait_cell_box(deck):
+    """The portrait page's placed cell size, measured out of a live deck.
+
+    `--modes class-by-type` without `per-neuron` still owes the same-scale claim, so the box is read
+    from the deck rather than defaulted: the page holding the most pictures is the portrait page, and
+    its modal placed box is what the breakdown page must match. A deck with no such page refuses —
+    an unmeasured cell size is the prose claim this helper exists to prevent.
+    """
+    from collections import Counter
+    from pptx import Presentation
+
+    if not deck.is_file():
+        raise SystemExit(f"[22] the breakdown page takes its cell size from the portrait page, and "
+                         f"neither was built this run nor exists at {deck.relative_to(be.PROJECT)} "
+                         "— include per-neuron in --modes, or drop class-by-type")
+    best, cell = 0, None
+    for slide in Presentation(str(deck)).slides:
+        pics = [(round(sh.width.mm, 2), round(sh.height.mm, 2))
+                for sh in slide.shapes if sh.shape_type == 13]
+        if len(pics) > best:
+            best = len(pics)
+            cell = Counter(pics).most_common(1)[0][0]
+    if cell is None:
+        raise SystemExit(f"[22] no picture to measure on {deck.name} — the breakdown page has no "
+                         "cell size to match, so it cannot claim one")
+    return cell
 
 
 def build_bytype_deck(rows, cells, counts, out_pptx, *, title, note, prs=None, save=True):
@@ -478,16 +516,18 @@ def build_bytype_deck(rows, cells, counts, out_pptx, *, title, note, prs=None, s
     return slides, col_h, written
 
 
-def build_class_columns_deck(columns, out_pptx, *, title, note, prs=None, slide_start=1,
-                             save=True, px_per_mm=8):
-    """The class breakdown page in ONE COLUMN PER CLASS — the panels above it, opened up.
+def build_class_columns_deck(columns, out_pptx, *, title, note, cell_box, prs=None,
+                             slide_start=1, save=True, px_per_mm=8):
+    """The breakdown page as ONE COLUMN PER DISPOSITION, drawn at the portrait page's cell size.
 
-    `columns` is [{"heading", "hue", "rows": [{"label", "count", "cell", "color"}]}]. 05's row builder
-    is single-column by design (it plates three volumes side by side, not two lists), so this page
-    composes its own grid the same way `build_portrait_deck` does: one gutter, equal row height across
-    the columns so a panel in the short column is the size of one in the tall one, and the row's FAFB
-    type as its colour while the COLUMN carries the class. Rows are labelled, not numbered, so a
-    reader can match each row to its plate row by name.
+    `columns` is [{"heading", "hue", "rows": [{"label", "count", "cell", "color"}]}] and `cell_box` is
+    the `(width, height)` in millimetres that `build_portrait_deck` fitted its pictures into. The box is
+    PASSED, never retyped: the page's claim is that a `(disposition, type)` panel is at the SAME scale
+    as the portraits above it, and a literal millimetre would turn that back into prose — the rule `30`
+    follows when it measures the grid page's panel size out of the deck instead of restating it. Each
+    cell is therefore built the way a portrait cell is: the picture aspect-fitted into the box and its
+    two-line caption UNDER it, with a heading painted in the group hue over each column. The rows are
+    distributed across the band, so the page fills without a single cell changing size.
     """
     from PIL import Image, ImageDraw
     from pptx import Presentation
@@ -498,43 +538,46 @@ def build_class_columns_deck(columns, out_pptx, *, title, note, prs=None, slide_
     usable_w = PAGE_W_MM - 2 * MARGIN_X_MM
     usable_h = PAGE_H_MM - TOP_BAND_MM - BOTTOM_MM
     n_col = len(columns)
-    # A two-column page keeps the layout annot10 measured (12 mm gutter, 34 mm label, 50 mm panel).
-    # A third column takes its width out of the LABEL, not out of the panel — the panel is what the
-    # reader is looking at — and the gutter narrows too, because two 12 mm gutters on a 186 mm page
-    # cost a whole column.
-    gutter, gap = (12.0, 3.0) if n_col < 3 else (8.0, 2.0)
-    col_w = (usable_w - gutter * (n_col - 1)) / n_col
-    label_w = max(16.0, min(34.0, col_w - 38.0))
-    img_w = col_w - label_w - gap
-    if img_w < 30.0:
-        raise SystemExit(f"[22] {n_col} columns leave {img_w:.1f} mm to each panel — a whole-brain "
-                         "frame does not read at that width; fewer columns, or shorten GROUP_OF")
+    slot_w, img_h = cell_box
+    # The columns sit on the portrait page's OWN grid — same cell width, same gutter — so a panel here
+    # falls under a panel there and a shape can be carried from one page to the other by eye.
+    gutter = GAP_H_MM
+    block_w = n_col * slot_w + gutter * (n_col - 1)
+    if block_w > usable_w + 0.01:
+        raise SystemExit(f"[22] {n_col} columns at the portrait page's {slot_w:.2f} mm cell need "
+                         f"{block_w:.1f} mm of the {usable_w:.1f} mm text width — both sizes cannot "
+                         "hold; fewer columns")
+    margin_x = max(MARGIN_X_MM, (PAGE_W_MM - block_w) / 2)
     rows_max = max(len(c["rows"]) for c in columns)
-    row_h = (usable_h - PANEL_HEAD_MM - gap * (rows_max - 1)) / rows_max
-    if row_h <= CAPTION_MM:
-        raise SystemExit(f"[22] {rows_max} rows x {n_col} columns do not fit the "
-                         f"{usable_h:.0f} mm band (row {row_h:.1f} mm)")
+    cell_need = img_h + CAPTION_MM
+    slack = usable_h - PANEL_HEAD_MM - rows_max * cell_need
+    row_gap = (GAP_V_MM if rows_max < 2
+               else min(max(slack / (rows_max - 1), GAP_V_MM), 1.5 * img_h))
+    if slack < GAP_V_MM * (rows_max - 1):
+        raise SystemExit(f"[22] {rows_max} rows of a {img_h:.1f} mm portrait cell plus their captions "
+                         f"need {rows_max * cell_need + GAP_V_MM * (rows_max - 1):.0f} mm of the "
+                         f"{usable_h:.0f} mm band — fewer rows per column, not a smaller cell")
     fit = header_fits(usable_w, TOP_BAND_MM - 4, title, note)
     if not fit["fits"]:
         raise SystemExit(f"[22] the breakdown page's header needs {fit['need_mm']} mm of the "
                          f"{fit['box_mm']} mm band — shorten the note")
-    # A column heading sits in the same kind of non-clipping box as the page header: at 10 pt a ~57 mm
-    # column holds about 31 characters, and "wrong typing, retyped by eye - 6 neurons" is 40 — its
-    # second line would draw straight across the first row's label. Solved down to a floor size, then
-    # refused, so the heading stays legible instead of merely present.
+    # A column heading sits in the same kind of non-clipping box as the page header: at 10 pt a 58.67 mm
+    # column holds about 32 characters, and "wrong typing, retyped by eye - 6 neurons" is 40 — its
+    # second line would draw straight onto the first panel. Solved down to a floor size, then refused,
+    # so the heading stays legible instead of merely present.
     longest = max(len(c["heading"]) for c in columns)
     head_pt = 10.0
-    while head_pt > 7.5 and longest > col_w / (head_pt * 0.3527 * 0.52):
+    while head_pt > 7.5 and longest > slot_w / (head_pt * 0.3527 * 0.52):
         head_pt -= 0.5
-    if longest > col_w / (head_pt * 0.3527 * 0.52):
+    if longest > slot_w / (head_pt * 0.3527 * 0.52):
         raise SystemExit(f"[22] the longest column heading ({longest} chars) needs two lines even at "
-                         f"{head_pt} pt in a {col_w:.0f} mm column — shorten GROUP_OF")
-    # Row labels are one line by construction (the count sits under them), so a name that wraps would
-    # land on the count it is meant to carry.
+                         f"{head_pt} pt in a {slot_w:.0f} mm column — shorten GROUP_OF")
+    # The caption has the whole cell width now (the label moved UNDER the panel, as on the portrait
+    # page), and it is one line by construction because the count sits below it.
     wide = [r["label"] for c in columns for r in c["rows"]
-            if len(r["label"]) > label_w / (8 * 0.3527 * 0.52)]
+            if len(r["label"]) > slot_w / (8 * 0.3527 * 0.52)]
     if wide:
-        raise SystemExit(f"[22] {wide[:3]} do not fit a {label_w:.0f} mm label column at 8 pt")
+        raise SystemExit(f"[22] {wide[:3]} do not fit a {slot_w:.0f} mm caption line at 8 pt")
     if prs is None:
         prs = Presentation()
         prs.slide_width = Mm(PAGE_W_MM)
@@ -553,8 +596,8 @@ def build_class_columns_deck(columns, out_pptx, *, title, note, prs=None, slide_
     pdraw.text((MARGIN_X_MM * px_per_mm, 4 * px_per_mm), title, fill="black")
 
     for i, colspec in enumerate(columns):
-        x0 = MARGIN_X_MM + i * (col_w + gutter)
-        hb = slide.shapes.add_textbox(Mm(x0), Mm(TOP_BAND_MM), Mm(col_w),
+        x0 = margin_x + i * (slot_w + gutter)
+        hb = slide.shapes.add_textbox(Mm(x0), Mm(TOP_BAND_MM), Mm(slot_w),
                                       Mm(PANEL_HEAD_MM - 1)).text_frame
         hb.text = colspec["heading"]
         hb.paragraphs[0].font.size = Pt(head_pt)
@@ -565,34 +608,37 @@ def build_class_columns_deck(columns, out_pptx, *, title, note, prs=None, slide_
                    fill=tuple(int(hue[j:j + 2], 16) for j in (0, 2, 4)))
         y0 = TOP_BAND_MM + PANEL_HEAD_MM
         for j, row in enumerate(colspec["rows"]):
-            top = y0 + j * (row_h + gap)
-            lb = slide.shapes.add_textbox(Mm(x0), Mm(top), Mm(label_w), Mm(row_h)).text_frame
-            lb.text = row["label"]
-            lb.paragraphs[0].font.size = Pt(8)
-            lb.paragraphs[0].font.bold = True
+            top = y0 + j * (cell_need + row_gap)
+            with Image.open(row["cell"]) as im:
+                w_px, h_px = im.width, im.height
+            # The same fit the portrait page applies, into the same box: the panel keeps its measured
+            # aspect inside slot_w x img_h rather than being stretched to fill it.
+            w, h = m05.fit(w_px, h_px, slot_w, img_h)
+            left = x0 + (slot_w - w) / 2
+            slide.shapes.add_picture(str(row["cell"]), Mm(left), Mm(top),
+                                     width=Mm(w), height=Mm(h))
+            preview.paste(Image.open(row["cell"]).resize((max(1, int(w * px_per_mm)),
+                                                          max(1, int(h * px_per_mm)))),
+                          (int(left * px_per_mm), int(top * px_per_mm)))
+            cap = slide.shapes.add_textbox(Mm(x0), Mm(top + h + 0.5), Mm(slot_w),
+                                           Mm(CAPTION_MM)).text_frame
+            cap.text = row["label"]
+            cap.paragraphs[0].font.size = Pt(8)
+            cap.paragraphs[0].font.bold = True
             rc = row["color"].lstrip("#").upper()
-            lb.paragraphs[0].font.color.rgb = RGBColor.from_string(rc)
-            cnt = lb.add_paragraph()
+            cap.paragraphs[0].font.color.rgb = RGBColor.from_string(rc)
+            cnt = cap.add_paragraph()
             cnt.text = f"{row['count']} BANC"
             cnt.font.size = Pt(7)
             cnt.font.color.rgb = RGBColor(0x40, 0x40, 0x40)
-            pdraw.text((x0 * px_per_mm, (top + 2) * px_per_mm), row["label"],
+            pdraw.text((x0 * px_per_mm, (top + h + 1) * px_per_mm), row["label"],
                        fill=tuple(int(rc[k:k + 2], 16) for k in (0, 2, 4)))
             # The count is the gated number (each column must sum to the panel above it), so the
             # review surface has to show it: a canvas that draws only the label cannot be checked
             # for the sum the page claims.
-            pdraw.text((x0 * px_per_mm, (top + 7) * px_per_mm), f"{row['count']} BANC",
+            pdraw.text((x0 * px_per_mm, (top + h + 4) * px_per_mm), f"{row['count']} BANC",
                        fill=(90, 90, 90))
-            with Image.open(row["cell"]) as im:
-                w_px, h_px = im.width, im.height
-            w, h = m05.fit(w_px, h_px, img_w, row_h)
-            left = x0 + label_w + gap + (img_w - w) / 2
-            slide.shapes.add_picture(str(row["cell"]), Mm(left), Mm(top + (row_h - h) / 2),
-                                     width=Mm(w), height=Mm(h))
-            preview.paste(Image.open(row["cell"]).resize((max(1, int(w * px_per_mm)),
-                                                          max(1, int(h * px_per_mm)))),
-                          (int(left * px_per_mm), int((top + (row_h - h) / 2) * px_per_mm)))
-        bottom = y0 + len(colspec["rows"]) * (row_h + gap) - gap
+        bottom = y0 + (len(colspec["rows"]) - 1) * (cell_need + row_gap) + cell_need
         if bottom > PAGE_H_MM - BOTTOM_MM:
             raise SystemExit(f"[22] column {colspec['heading']!r} ends at {bottom:.1f} mm, past the "
                              f"{PAGE_H_MM - BOTTOM_MM:.1f} mm page band")
@@ -604,15 +650,51 @@ def build_class_columns_deck(columns, out_pptx, *, title, note, prs=None, slide_
     if save:
         out_pptx.parent.mkdir(parents=True, exist_ok=True)
         prs.save(out_pptx)
-    return 1, row_h, written, {"row_mm": round(row_h, 2),
-                               "layout_mm": {"columns": n_col, "column_w": round(col_w, 2),
-                                             "label_w": round(label_w, 2), "panel_w": round(img_w, 2),
-                                             "gutter": gutter, "gap": gap},
+    return 1, img_h, written, {"cell_mm": [round(slot_w, 2), round(img_h, 2)],
+                               "row_pitch_mm": round(cell_need + row_gap, 2),
+                               "layout_mm": {"columns": n_col, "cell_w": round(slot_w, 2),
+                                             "gutter": gutter, "row_gap": round(row_gap, 2),
+                                             "caption_mm": CAPTION_MM,
+                                             "margin_x": round(margin_x, 2)},
                                "heading_pt": head_pt, "columns": [
         {"heading": c["heading"], "rows": [{"label": r["label"], "count": r["count"],
                                             "color": r["color"],
                                             "image": str(r["cell"].relative_to(be.PROJECT))}
                                            for r in c["rows"]]} for c in columns]}
+
+
+def check_cell_equality(path, entry):
+    """Prove, out of the saved bytes, that the breakdown page's cells ARE the portrait page's size.
+
+    The claim is geometric, so the check is: read the placed picture boxes back from the deck this run
+    composed and compare the two pages' LARGEST box. Largest, not modal, because a cell is
+    aspect-fitted into its box — a stub arbor draws smaller than a wide one on either page — while a
+    cell that reaches the box width proves which box the page used. A manifest field repeating the
+    number the builder was handed would pass while the page drew something else.
+    """
+    from pptx import Presentation
+
+    prs = Presentation(str(path))
+    kinds = []
+    for page in entry["pages"]:
+        kinds += [page["kind"]] * page["slides"]
+    biggest = {}
+    for slide, kind in zip(prs.slides, kinds):
+        pics = [(round(sh.width.mm, 2), round(sh.height.mm, 2))
+                for sh in slide.shapes if sh.shape_type == 13]
+        if pics:
+            best = max(pics)
+            if kind in biggest and best != biggest[kind]:
+                raise SystemExit(f"[22] the {kind!r} page draws two different cell boxes across its "
+                                 f"slides ({biggest[kind]} and {best} mm) — a per-slide size drift")
+            biggest.setdefault(kind, best)
+    a = biggest.get("individual portraits")
+    b = biggest.get("disposition-broken-down-by-mapped-type")
+    out = {"portrait_cell_mm": a, "breakdown_cell_mm": b}
+    if a and b and any(abs(x - y) > 0.02 for x, y in zip(a, b)):
+        raise SystemExit(f"[22] the breakdown page's cells are {b} mm against the portrait page's "
+                         f"{a} mm — the same-scale claim fails; fix the builder, not the message")
+    return out
 
 
 def pptx_identity(path):
@@ -1189,6 +1271,9 @@ def main() -> int:
                 f"{order_phrase} | {grade}")
         prs = m05.new_deck()
         page, want_pics = 1, 0
+        # The cell size the breakdown page must draw at. Set by the portrait page when this run builds
+        # one, otherwise measured out of the live deck — never a literal.
+        cell_box = None
         entry = {"path": str(deck.relative_to(be.PROJECT)), "scope": args.scope,
                  "framing": args.framing, "pages": [], "previews": []}
         for kind, index in page_plan:
@@ -1205,12 +1290,13 @@ def main() -> int:
                                          f"{sum(1 for x in pr8 if x['group'] == g)} neurons",
                               "hue": GROUP_HUE[g],
                               "items": [x for x in pr8 if x["group"] == g]} for g in present_c]
-                n3, cw, ct, prev3 = build_portrait_deck(
+                n3, cw, ct, prev3, cell_box = build_portrait_deck(
                     pr8, deck, title=f"{head} — individual portraits", note=note,
                     prs=prs, slide_start=page, save=False, grid=args.grid, bands=bands)
                 entry["pages"].append({
                     "kind": "individual portraits", "slides": n3,
                     "order": args.portrait_order,
+                    "cell_mm": list(cell_box) if cell_box else None,
                     "panels": [b.get("_geometry") for b in (bands or [])] or None,
                     "grid": f"{cw} wide x {ct} tall", "cells_per_slide": cw * ct,
                     "grid_source": (f"--grid {args.grid_raw}" if args.grid
@@ -1229,12 +1315,19 @@ def main() -> int:
             # named from, and handing it the scratch name wrote them into
             # `figures/<stem>.staged/` — measured on the first combined build.
             if bt["columns"]:
+                # The cell size comes from the portrait page — this run's if it built one, otherwise
+                # measured out of the deck on disk. `deck`, not `staged`: with save=False the path is
+                # only the ROOT the previews are named from.
+                box = cell_box or portrait_cell_box(deck)
                 n2, col_h2, prev2, spec2 = build_class_columns_deck(
                     bt["columns"], deck, title=t2,
                     note=f"{CELL.split('/')[-1]} | {bt['note']}",
-                    prs=prs, slide_start=page, save=False)
+                    prs=prs, slide_start=page, save=False, cell_box=box)
                 entry["pages"].append({"kind": bt["kind"], "slides": n2,
-                                       "layout": "one column per disposition token",
+                                       "layout": "one column per disposition token, at the portrait "
+                                                 "page's cell size",
+                                       "cell_source": ("this run's portrait page" if cell_box
+                                                       else "measured out of the live deck"),
                                        **spec2,
                                        "rows_flat": [{
                                            bt["label"]: l, "n_neurons": bt["counts"][l],
@@ -1254,6 +1347,7 @@ def main() -> int:
             entry["previews"] += prev2
         prs.save(str(staged))
         n_slides, pics = check_deck(staged, want_pics)
+        entry["cell_equality"] = check_cell_equality(staged, entry)
         placed = place_deck(staged, deck)
         # Unlike 05, this run does not archive the preview folder first, so a deck that loses a
         # page (3 -> 2 when the portraits compact into one) would leave the old page 3 beside it.
