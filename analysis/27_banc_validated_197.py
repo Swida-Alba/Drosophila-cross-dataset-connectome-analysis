@@ -4,27 +4,27 @@
 Question
     `16` published BANC's own clock population as **213** rows, of which **198** are FAFB-clock
     claims. The curator then revalidated the 77 `unmatched` pool targets of the `family` `curated`
-    cell one neuron at a time and coded 18 of them: `f` fragments only (10), `s` wrong soma location
-    (3), `x` wrong typing (5) -- the census the curator re-cut on 2026-10-05, when
-    `720575941492682471` moved `s` → `f` and `720575941442027983` gained a new `x` (10-03 published
-    9/4/4 over 17 neurons). **Three of those 18 are `x` with a correction beside it**: the curator
-    verified a type by eye (`DN2` once, `DN1pD` twice) after rejecting the one the mapper claimed. A
-    rejection nobody corrected removes the neuron; a rejection that ended in a better type keeps it.
-    So write the population without the **15** uncorrected rejections -- `BANC_validated_198.csv` --
+    cell one neuron at a time and, in the final pass of 2026-10-05, coded **22** of them: 10 `f`
+    fragments only and 12 `x` wrong typing (the letter `s` retired; its three rows became `x`/`f`),
+    55 left blank -- an empty code is a judgement too ("the miss is the ranking, not the trace").
+    **Six of the 12 `x` carry a correction**: the curator verified a type by eye (`DN2`, `DN1pD`
+    twice, `DN1pC`, `s-CPDN3A`, `s-CPDN3D`) after rejecting the one the mapper claimed; the other
+    six (four `(non-clock)` verifications -- `SMP202`, `SMP531`, `CB0386`, `SMP344a` -- two unnamed)
+    are exclusions. The removal rule reads the split through `16.token_for()`: a rejection nobody
+    corrected removes the neuron; a rejection that ended in a type keeps it, settled on that type.
+    So write the population without the **16** uncorrected rejections -- `BANC_validated_197.csv` --
     in `16`'s shape plus the one derived column `26` also carries, `settled_type`.
 
-Status of this script on 2026-10-05 evening -- DO NOT RUN FOR REAL
-    The curator then finished the pass: **22 coded** of 77 (10 `f`, 12 `x`; the letter `s` retired, its
-    three rows becoming `x`) and 55 left blank, and the 12 `x` split 6 corrected onto a type of §0 / 6
-    not. The removal rule therefore reads the split through `16.token_for()` now -- a `(non-clock)`
-    verification (`SMP202`, `SMP531`, `CB0386`, `SMP344a`) is a REMOVAL, not a correction, which the old
-    "is `human_verified_type` filled?" test would have kept by mistake -- and `--dry-run` on the new
-    roster measures **16 removals -> 197 rows / 182 claims** (6 `retyped_clock` kept). The user's
-    instruction was not to update `data/clock_validated_expanded/BANC_validated_198.csv`, so `EXPECTED`
-    stays pinned at the 18-coded / 3-corrected cut and a real run refuses loudly; that refusal is the
-    feature. Republishing is a rename (`BANC_validated_197.csv`) plus a re-pin of that census, and deck
-    pages 3-4 and `28`'s BANC basis move with it. Everything below describes the PUBLISHED 198-row file,
-    not the curation's current state; `records/2026-10-05_banc-revalidation-final-pass/` holds the delta.
+History of the pin
+    Published as `BANC_validated_196.csv` on the 17-coded 10-03 cut; re-pinned to the 18-coded
+    10-05 re-cut as `BANC_validated_198.csv` (15 removals, 3 corrections). The curator's final pass
+    (22 coded, 6 corrected) then sat frozen behind the pinned `EXPECTED` -- a real run refused
+    loudly, and that refusal was the feature -- until the user authorized this re-pin on
+    2026-10-05: same rule, **16 removals, 6 corrections -> 197 rows / 182 claims**. The frozen 198
+    is archived at `archive/2026-10-05_superseded-validated-198/`; the final pass's delta lives in
+    `records/2026-10-05_banc-revalidation-final-pass/` and the frozen run in
+    `records/2026-10-05_type_mapper-banc-validated-198/`. Deck pages 3-4 and `28`'s BANC basis
+    move with this file on their next render.
 
 Inputs
     `data/clock_native_and_mapper/BANC_native_and_mapper.csv` (`16`, 213 rows, 10 columns) -- the
@@ -34,31 +34,32 @@ Inputs
         the curator's codes and, since 2026-10-05, `human_verified_type` + `verified_on`. An empty
         `unmatched_annotation` is not an absence of judgement: its `annotation_definition` reads
         "fits the morphology of the branch (no morphological defect; the miss is the ranking, not the
-        trace)", so those 59 stay in (55 since the final pass).
+        trace)", so those 55 stay in.
     `data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849/
      expansion/target_matches.csv` -- the run the annotation table was read off, used here as an
         independent witness that a coded neuron really is that run's `unmatched` pool target.
 
 Outputs
-    `data/clock_validated_expanded/BANC_validated_198.csv`  198 rows: `16`'s ten columns in `16`'s
+    `data/clock_validated_expanded/BANC_validated_197.csv`  197 rows: `16`'s ten columns in `16`'s
         order, plus the eleventh, `settled_type` -- the ONE FAFB clock type each neuron resolves to
-    `records/<date>_<producer>-banc-validated-198/{run_manifest.json, record.md, provenance.json}`
+    `records/<date>_<producer>-banc-validated-197/{run_manifest.json, record.md, provenance.json}`
 
 What this table is, and what it is not
-    The 15 removed were all `claimed`, so this table carries **183 claims where `16` carries 198**.
-    The 3 retyped rows are `claimed` too and they STAY, settling on the human type -- which moves them
-    between plate rows, because the plate places by `settled_type`: `DN2` 2 → 3 and `DN1pD` 5 → 7.
+    The 16 removed were all `claimed`, so this table carries **182 claims where `16` carries 198**.
+    The 6 retyped rows are `claimed` too and they STAY, settling on the human type -- which moves them
+    between plate rows, because the plate places by `settled_type` (the manifest's
+    `retained_retyped_by_type` and `removed_by_fafb_type` carry the per-letter deltas).
     `16`/`15` are NOT rewritten by this run (their digests are re-verified unchanged at the end), and
     AGENTS.md §9's published BANC basis stays 198 until a curator adoption says otherwise -- which
     would also move deck pages 3 and 6, drawn on the 213. This is a **validated population**, one
     basis among several, and every count on it must name that basis.
 
-    What the removal does NOT mean: the 59 empty-coded neurons are not "unverified". The run left
+    What the removal does NOT mean: the 55 empty-coded neurons are not "unverified". The run left
     them `unmatched` because of the top-N window, not because of their morphology -- the same
     positional-window shape §9 records -- and the curator kept them. Deleting them would have been
     the easy, wrong reading of the same file.
 
-Usage: python analysis/27_banc_validated_198.py [--dry-run] [--stamp <name>]
+Usage: python analysis/27_banc_validated_197.py [--dry-run] [--stamp <name>]
 """
 import argparse
 import hashlib
@@ -81,7 +82,7 @@ RUN_CELL = ("data/type_mapping/full-map TM VEV/"
             "type-map-validation_FAFB_to_BANC_family_curated_20261003_000849")
 TARGET_MATCHES = f"{RUN_CELL}/expansion/target_matches.csv"
 OUT_DIR = be.PROJECT / "data" / "clock_validated_expanded"
-OUT_NAME = "BANC_validated_198.csv"
+OUT_NAME = "BANC_validated_197.csv"
 FAIL_CODES = {"f", "s", "x"}
 #: code -> the curator's own words, asserted 1:1 so a code never means two things in one file
 CODE_DEFINITION = {"f": "fragments only", "s": "wrong soma location", "x": "wrong typing"}
@@ -92,9 +93,9 @@ KEPT_DEFINITION = ("fits the morphology of the branch (no morphological defect; 
 #  a §0 clock type named beside an `x` -- and that neuron STAYS, settled on the human type. An `x`
 #  answered by a non-clock name (`SMP202 (non-clock)`) is an exclusion, not a correction: the curator
 #  said what the neuron is, and it is not a clock neuron, so it is removed with the unnamed rejections.
-EXPECTED = {"native_rows": 213, "claims": 198, "annotation_rows": 77, "coded": 18,
-            "retypes": 3, "failures": 15, "kept": 59, "validated_rows": 198,
-            "validated_claims": 183}
+EXPECTED = {"native_rows": 213, "claims": 198, "annotation_rows": 77, "coded": 22,
+            "retypes": 6, "failures": 16, "kept": 55, "validated_rows": 197,
+            "validated_claims": 182}
 #: `16`'s ten, in its order -- the input contract: a rename upstream stops this export rather than
 #  republishing under a new shape. `23`/`26` hold the same contract for male-CNS.
 EXPECTED_COLUMNS = ["bodyId", "type", "instance", "Class", "Sub Class", "is_native",
@@ -397,7 +398,7 @@ def main() -> int:
     out.to_csv(dest, index=False)
     native_sha_after = sha256(be.PROJECT / NATIVE_CSV)
 
-    record = be.new_record(f"{be.PRODUCER}-banc-validated-198")
+    record = be.new_record(f"{be.PRODUCER}-banc-validated-197")
     man = {
         "stamp": args.stamp,
         "written_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -460,11 +461,11 @@ def main() -> int:
             "this is a VALIDATED population, not a new claim basis: 15/16 are untouched and BANC's "
             f"published claims stay {EXPECTED['claims']} (their digests are re-checked here: "
             f"{native_sha_after[:16]} on {NATIVE_CSV})",
-            "the 15 removed were all `claimed`, so 198 - 15 = 183 claims live in THIS table; a "
+            "the 16 removed were all `claimed`, so 198 - 16 = 182 claims live in THIS table; a "
             "caption that says 'BANC maps 198' must cite 15/16, not this file",
             "adoption is a separate act: writing a user_data/ claim file, then 03 -> 15 -> 16, and "
             "deck pages 3 and 6 which draw the 213",
-            "the 59 empty-coded neurons are kept on the curator's stated reason, and they are still "
+            "the 55 empty-coded neurons are kept on the curator's stated reason, and they are still "
             "`unmatched` in the run -- the miss is the ranking window, not the trace",
             "since 2026-10-05 the roster keeps the two acts of a revalidation in two columns: "
             "`16` writes `unmatched_fragments` / `unmatched_soma_location` / `unmatched_excluded` "
