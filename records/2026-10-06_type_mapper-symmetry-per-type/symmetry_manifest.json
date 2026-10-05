@@ -1,0 +1,53 @@
+{
+  "stamp": "20261006_013319",
+  "written_at": "2026-10-05T17:33:19+00:00",
+  "outputs": {
+    "data/symmetry_per-type/FAFB_symmetry_per_type.csv": {
+      "sha256": "e181b3f887948e1812de9e20a0c769cfcd40058f4e5ca592cd0aaf69cd85ea25",
+      "rows": 63
+    },
+    "data/symmetry_per-type/MCNS_symmetry_per_type.csv": {
+      "sha256": "3a73e6453107c108da5322bedea98e36a0ba7de666979c28c92e88bd52f5bbda",
+      "rows": 63
+    },
+    "data/symmetry_per-type/BANC_symmetry_per_type.csv": {
+      "sha256": "3100c99020f3e52e73220914a5d2a277a2d964d501c90c34d7cf110b088504cd",
+      "rows": 63
+    }
+  },
+  "inputs": {
+    "data/processed/type_mapper-clock_profile_groups.json": "bcd71ff6ea3ea24d225e512e1422a42f3df767b95d3e29c29134fc836ba55205",
+    "records/2026-10-04_type_mapper-banc-213-pages-banc213/mcns219_rows.csv": "3bfc9cc120ee9f6f96d47aa452c2bfbd19916f4e0c5330de75b8a47e02b28430",
+    "records/2026-10-04_type_mapper-banc-213-pages-banc213/banc213_rows.csv": "40a98f83ac7af8087f7deb36f0f1bbd6fbe3b50080afae7e220a2145efe4e490",
+    "data/clock_validated_expanded/MCNS_validated_245.csv": "9084fe22cd9b1390a601618400c7cedb47d50e21b6269282c645ec4e18b88cd8",
+    "data/clock_validated_expanded/BANC_validated_198.csv": "b54416237de98eb1337581c93d9bf59ecae1668534ebf7416ea5934da220418e"
+  },
+  "bases": {
+    "page1": "the claim sets 03 adopted (FAFB \u00a70 / MCNS 204 / BANC 198)",
+    "page2": "each volume's own roster as 21 plated it (MCNS 219 / BANC 213; FAFB \u00a70)",
+    "page3": "the published validated tables (26/35), placed by settled_type"
+  },
+  "side_attribution": {
+    "MCNS": "instance _L/_R suffix, corroborated against somaSide (0 disagreements)",
+    "BANC": "the index's `Soma side` column; the 6 SMP217 neurons carry an empty side and are reported unclassified \u2014 symmetry uses left+right only",
+    "FAFB": "soma position x against the midline found as the largest gap in the clock population's sorted x (gated: width and both sides \u2265 90)",
+    "fafb_midline": {
+      "nm": 531828.0,
+      "gap_nm": 143608.0,
+      "population_split": [
+        120,
+        122
+      ]
+    },
+    "fafb_anchor": {
+      "5th-LNv": {
+        "n": 2,
+        "sides": {
+          "left": 1,
+          "right": 1
+        }
+      }
+    }
+  },
+  "not_claimed": "a symmetry figure, not a claim: the memberships are the pages' own, and no count here moves any claim set (AGENTS.md section 9)."
+}
