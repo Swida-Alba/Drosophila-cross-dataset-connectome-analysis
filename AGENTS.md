@@ -611,6 +611,15 @@ holds only `record.md`, its manifest and `provenance.json`.
   Measured pair: the filled-column rule keeps 10 and removes 12, the token rule keeps 6 and removes 16.
   A `(non-clock)` tag is therefore part of the data model, not prose: `16` reads it, writes the name to
   the manifest instead of the roster, and aborts on an **untagged** name outside §0.
+  The same defect reached a FIGURE: `22` grouped every deck page on the curator's letter, so its
+  "wrong typing" panel held the 6 `retyped_clock` (kept, on a type verified by eye) and the 6
+  `unmatched_excluded` (removed) as one class — a panel that drew two opposite outcomes in one hue, in
+  the file that exists to review the curation. Fixed on `annot12` by keying the figure's vocabulary on
+  the token (`GROUP_*`, through `16.token_for`, refusing on any token it has no words for) and
+  **deleting** the letter maps rather than leaving both. The measurable cost of the old key: the
+  `(class, type)` breakdown had 12 rows where the `(disposition, type)` space has 14, because one FAFB
+  type can be kept in one half of `x` and removed in the other — a grouping the letter could not
+  express at all.
 - *A gate comparing whole dictionaries, which a retired value breaks.* `27` asserted the file's
   per-code definitions equalled its full `CODE_DEFINITION` map; when the curator retired `s` (its three
   rows became `x`) that equality could never hold again, and the run reported "a code carries … not the
