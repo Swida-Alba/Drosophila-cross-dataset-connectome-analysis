@@ -103,13 +103,29 @@ def side_of_mcns(body_ids: set[str], idx: pd.DataFrame, problems: list[str]) -> 
     return pd.DataFrame({"bodyId": sub.bodyId, "side": side})
 
 
+BANC_ASSIGNMENT = "data/symmetry_per-type/BANC_unclassified_side_assignment.csv"
+
+
 def side_of_banc(body_ids: set[str], idx: pd.DataFrame, problems: list[str]) -> pd.DataFrame:
     sub = idx[idx.bodyId.isin(body_ids)]
     if len(sub) != len(body_ids):
         problems.append(f"BANC index misses {len(body_ids) - len(sub)} page neurons")
     side = sub["Soma side"].fillna("").str.lower()
     side = side.map(lambda s: s if s in ("left", "right") else "")
-    return pd.DataFrame({"bodyId": sub.bodyId, "side": side})
+    out = pd.DataFrame({"bodyId": sub.bodyId, "side": side})
+    # the validated skeleton-density assignment (`37`) fills the empty-sided neurons; the labeled
+    # neurons' sides stay the volume's own annotation
+    assign_path = be.PROJECT / BANC_ASSIGNMENT
+    if assign_path.is_file():
+        asg = pd.read_csv(assign_path, dtype=str, keep_default_na=False)
+        asg_side = dict(zip(asg.bodyId, asg.assigned_side))
+        filled = out.side.eq("")
+        out.loc[filled, "side"] = out.loc[filled, "bodyId"].map(asg_side).fillna("")
+        n = int((filled & out.side.ne("")).sum())
+        if n:
+            print(f"[36] BANC: {n} empty-`Soma side` neuron(s) sided by `37`'s skeleton-density "
+                  f"assignment ({BANC_ASSIGNMENT})")
+    return out
 
 
 def fafb_midline(xs: list[float]) -> float:
@@ -297,6 +313,8 @@ def main() -> int:
             "page3": "the published validated tables (26/35), placed by settled_type",
         },
         "side_attribution": {
+            "BANC_assignment": (sha256(be.PROJECT / BANC_ASSIGNMENT)
+                                if (be.PROJECT / BANC_ASSIGNMENT).is_file() else None),
             "MCNS": "instance _L/_R suffix, corroborated against somaSide (0 disagreements)",
             "BANC": "the index's `Soma side` column; the 6 SMP217 neurons carry an empty side and "
                     "are reported unclassified — symmetry uses left+right only",

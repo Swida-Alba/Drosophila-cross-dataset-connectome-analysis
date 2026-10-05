@@ -1,0 +1,89 @@
+{
+  "stamp": "20261006_015557",
+  "written_at": "2026-10-05T17:55:57+00:00",
+  "output": {
+    "path": "data/symmetry_per-type/BANC_unclassified_side_assignment.csv",
+    "sha256": "de395a7a34ada697829ba67bd740d8689d6cc943d644a54174330815b0f2ae16",
+    "rows": 6
+  },
+  "inputs": {
+    "data/clock_native_and_mapper/BANC_native_and_mapper.csv": "33f14dc41c9342a598cfc7c3c10f7e20fb2681e68a194557ad848b3f5a1217b7",
+    "banc_v888_allneurons_neuron_df.parquet": "99de7231e30a398154a92eb6f90bf54a0b7f2458ce769385918cbb639bedd36e",
+    "skeleton_cache": "cache/banc_v888/skeletons/raw_skeletons (213 skeletons read via morphology.find_similar_raw_cache)"
+  },
+  "method": {
+    "feature": "share of a neuron's cached-skeleton nodes left of a left-right threshold",
+    "threshold_fit": "446270 nm, the node-x quantile maximising agreement with the labeled `Soma side` on all 207 labeled neurons",
+    "orientation": "inverted: the fit determined the axis-to-label mapping from the labels themselves. The raw x axis runs OPPOSITE to the index's `Soma side` labels (labeled-left neurons hold their density at high x) \u2014 which is exactly what validating on the labeled distributions is for; no orientation was assumed",
+    "validation": {
+      "labeled_agreement_in_sample": 1.0,
+      "split_half_cv_mean": 0.9906,
+      "split_half_cv_worst_of_400": 0.932,
+      "density_separation": {
+        "left_labeled_side_frac": {
+          "mean": 0.9775,
+          "sd": 0.0618
+        },
+        "right_labeled_side_frac": {
+          "mean": 0.1602,
+          "sd": 0.1494
+        }
+      }
+    }
+  },
+  "assignments": [
+    {
+      "bodyId": "720575941432053423",
+      "type": "CB3252",
+      "n_nodes": 124,
+      "assigned_side_density": 0.0968,
+      "assigned_side": "right",
+      "confidence": 0.8065
+    },
+    {
+      "bodyId": "720575941501939851",
+      "type": "CB3192",
+      "n_nodes": 2691,
+      "assigned_side_density": 0.2768,
+      "assigned_side": "right",
+      "confidence": 0.4463
+    },
+    {
+      "bodyId": "720575941551308916",
+      "type": "CB2901",
+      "n_nodes": 133,
+      "assigned_side_density": 0.0,
+      "assigned_side": "right",
+      "confidence": 1.0
+    },
+    {
+      "bodyId": "720575941599744192",
+      "type": "CB1770",
+      "n_nodes": 4822,
+      "assigned_side_density": 1.0,
+      "assigned_side": "left",
+      "confidence": 1.0
+    },
+    {
+      "bodyId": "720575941613396582",
+      "type": "CB1791",
+      "n_nodes": 3504,
+      "assigned_side_density": 1.0,
+      "assigned_side": "left",
+      "confidence": 1.0
+    },
+    {
+      "bodyId": "720575941658994768",
+      "type": "CB3508",
+      "n_nodes": 3195,
+      "assigned_side_density": 0.497,
+      "assigned_side": "right",
+      "confidence": 0.0059
+    }
+  ],
+  "limits": [
+    "the threshold is FIT on the labeled neurons, so the in-sample agreement is an upper bound; the split-half CV is the honest error estimate",
+    "a neuron whose arbor crosses the midline genuinely lowers its own confidence: confidence = |2*left_frac - 1|, and the node count is stated beside it",
+    "36 consumes this file for the empty-`Soma side` neurons only; the labeled neurons' sides stay the volume's own annotation"
+  ]
+}

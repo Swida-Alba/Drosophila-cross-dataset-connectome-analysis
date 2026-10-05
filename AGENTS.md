@@ -293,7 +293,8 @@ overrides the parent checkout.
 | 35 | Publish the **validated table with the verified addition** — `26`'s shape on the BANC side: `27`'s rows verbatim + 1 row, claims untouched | `python analysis/35_banc_validated_plus_verified.py [--dry-run]` | `data/clock_validated_expanded/BANC_validated_198.csv` (198 × 11 = roster MINUS 27's certified removals PLUS 1 `verified_added` settled `DN1pD` basis `curated`, claims 182; the recomposed base must reproduce the archived 197 cell for cell; **the name is the archived morning cut's name — a different table**, the manifests disambiguate), `records/<date>_<producer>-banc-validated-198-verified/{run_manifest.json, record.md, provenance.json}` — the base is sha-certified against the 197 run's manifest, the pack's letter is traced to `33`'s run bytes, the settled column is re-derived over every row by `16.settled_type()`, and the grade lives in the manifest only; `28`'s `VALIDATED["BANC"]` carries the new tiers (a re-run of `28 --dry-run` is the consumer gate) |
 
 | 36 | Per-type **left/right symmetry** of the deck's page 1–3 populations — `symmetry = |left − right| / (left + right)`, one row per (page, type), one file per dataset, sides from each volume's own index | `python analysis/36_symmetry_per_type.py [--dry-run]` | `data/symmetry_per-type/{FAFB,MCNS,BANC}_symmetry_per_type.csv` (63 rows each: 3 pages × 21 types), `records/<date>_<producer>-symmetry-per-type/{symmetry_manifest.json, record.md, provenance.json}` — bases: page 1 = `03`'s adopted claims, page 2 = `21`'s plated rosters (committed rows CSVs), page 3 = the published validated tables by `settled_type`; sides: MCNS instance `_L`/`_R` corroborated against `somaSide`, BANC's `Soma side` (the 6 empty-sided SMP217 reported `unclassified`, outside every denominator), FAFB position x against a gap-found midline (gated; the `5th-LNv` anchor is report-only — v783 annotates 2); every (page, dataset) total gated to the published count. A symmetry figure, not a claim |
-**One-page mode (`--single-page`).** Height binds, so the cell width is solved
+
+| 37 | Assign a side to BANC's side-unannotated clock neurons by **skeleton-populated density**, validated on the labeled neurons' density distributions | `python analysis/37_banc_unclassified_side_assignment.py [--dry-run]` | `data/symmetry_per-type/BANC_unclassified_side_assignment.csv` (6 rows: `bodyId,type,n_nodes,assigned_side_density,assigned_side,confidence`), `records/<date>_<producer>-banc-unclassified-side-assignment/{side_assignment_manifest.json, record.md, provenance.json}` — feature: share of cached-skeleton nodes (`morphology.find_similar_raw_cache`, DROCAT's loader) left of a threshold; the threshold AND the axis-to-label orientation are FIT on the 207 labeled neurons — the fit found the raw x axis runs OPPOSITE to the index's `Soma side` labels (direct orientation scores 24/207; inverted 207/207, threshold 446,270 nm) — and the honest error is the split-half CV (mean 0.9906, worst 0.9320 over 400 folds). `36` consumes the file for empty-sided neurons only; `CB3508`'s confidence 0.006 says its arbor straddles the threshold |**One-page mode (`--single-page`).** Height binds, so the cell width is solved
 from the page rather than the column budget: 21 rows at the male-CNS aspect
 (1.716, the shortest and therefore the tallest fitted cell) give **21.98 mm cells,
 12.81 mm rows, 0.25 mm pitch** — about 1 px between consecutive male-CNS images,
@@ -599,6 +600,17 @@ holds only `record.md`, its manifest and `provenance.json`.
   showed an empty figure with three pictures in it. A page's row height is its panel's fitted
   height plus the clear its caption needs (`COMPACT_GAP_MM`), and the page ends where its last
   panel does; filling the band is not a property to preserve.
+- *A layout that lives in the browser instead of the file.* vispath mints the
+  viewer's `LAYOUT_STORAGE_KEY` from the render timestamp, so regenerating an
+  interactive HTML changes one line and silently strands whatever arrangement was
+  saved under the old key — measured on
+  `data/TMVEV_pipeline_viz_series/03`: 24,430 lines, exactly 1 difference, and the
+  figure still looked perfect. A viewer-exported v2 state is therefore both a
+  committed sibling and a render input, baked in through the shared `apply_on_load`
+  helper (imported from §2.20's library, never copied) and gated on the state's
+  ids equalling the node set plus its POSITIONAL `edgeStyles` (`edge_0..N`)
+  numbering the edges; that a reader's own saved state still overrides the baked
+  default at 250 ms is a measured property of the pipeline, not an assumption.
 - *A return shape that only the reuse path exercises.* `21`'s `render_overlay` grew a third
   return field (`drew`) on its reuse path, and both callers unpack three — but the FRESH-render
   path still returned two, and nothing failed until a basis change forced a fresh overlay render

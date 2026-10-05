@@ -42,3 +42,17 @@ wrong anchor assumption (v783's `5th-LNv` is 2 neurons, not 1) — fixed to repo
 anything was written.
 
 **Not claimed.** A symmetry figure, not a claim set: no count here moves any claim basis (§9).
+
+## Addendum (same session): the unclassified sides assigned via `37`
+
+`37` validated a skeleton-density side rule on BANC's 207 labeled neurons (207/207 in-sample;
+split-half CV mean 0.9906) and assigned the 6 empty-`Soma side` neurons with it — discovering
+en route that the BANC x axis runs OPPOSITE to the index's `Soma side` labels, which is exactly
+the kind of convention assumption validating on labeled distributions catches. This script now
+consumes `data/symmetry_per-type/BANC_unclassified_side_assignment.csv` (manifest
+`side_attribution.BANC_assignment` carries its sha) for empty-sided neurons only. The BANC file's
+`unclassified` column is 0 on every page: page 1 → 100L/98R, pages 2–3 → the six join their
+density sides, and `s-CPDN3E` (page 3) settles 10L/4R, symmetry 0.4286. The FAFB caveat stands:
+FAFB has no labeled sides to validate against, so its left/right naming remains axis-relative
+(`36`'s x<mid=left convention) — if FAFB shares BANC's mirrored convention, the FAFB file's side
+NAMES would swap while every symmetry VALUE stays identical.

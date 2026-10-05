@@ -1,6 +1,6 @@
 {
-  "stamp": "20261006_013319",
-  "written_at": "2026-10-05T17:33:19+00:00",
+  "stamp": "20261006_015629",
+  "written_at": "2026-10-05T17:56:30+00:00",
   "outputs": {
     "data/symmetry_per-type/FAFB_symmetry_per_type.csv": {
       "sha256": "e181b3f887948e1812de9e20a0c769cfcd40058f4e5ca592cd0aaf69cd85ea25",
@@ -11,7 +11,7 @@
       "rows": 63
     },
     "data/symmetry_per-type/BANC_symmetry_per_type.csv": {
-      "sha256": "3100c99020f3e52e73220914a5d2a277a2d964d501c90c34d7cf110b088504cd",
+      "sha256": "c03ddf2091abb3eee30e331bf0ab61382132c39df86b49e0bce7da09ed6d7b44",
       "rows": 63
     }
   },
@@ -28,6 +28,7 @@
     "page3": "the published validated tables (26/35), placed by settled_type"
   },
   "side_attribution": {
+    "BANC_assignment": "de395a7a34ada697829ba67bd740d8689d6cc943d644a54174330815b0f2ae16",
     "MCNS": "instance _L/_R suffix, corroborated against somaSide (0 disagreements)",
     "BANC": "the index's `Soma side` column; the 6 SMP217 neurons carry an empty side and are reported unclassified \u2014 symmetry uses left+right only",
     "FAFB": "soma position x against the midline found as the largest gap in the clock population's sorted x (gated: width and both sides \u2265 90)",
