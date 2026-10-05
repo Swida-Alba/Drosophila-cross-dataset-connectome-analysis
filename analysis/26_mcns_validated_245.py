@@ -12,8 +12,8 @@ Question
 
 Inputs
     `data/clock_native_and_mapper/MCNS_native_and_mapper.csv` (`16`) -- the 219 pool-union rows,
-        copied verbatim in its eight columns; this script writes no value into a row that `16`
-        produced, and adds only the derived ninth.
+        copied verbatim in its nine columns; this script writes no value into a row that `16`
+        produced, and adds only the derived tenth.
     `data/type_mapping/FAFB-to-MCNS/MCNS_clock_route_population_245.csv` (`23`) -- where the 26
         `route_added` rows come from.
     `data/processed/CB4091_SMP217_map_back_FAFB/CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv` (`24` via
@@ -27,8 +27,10 @@ Inputs
         re-derived through `16.fafb_clock_types()` rather than restated.
 
 Outputs
-    `data/clock_validated_expanded/MCNS_validated_245.csv`  245 rows: `16`'s eight columns in `16`'s
-        order, plus the ninth, `settled_type` -- the ONE FAFB clock type each neuron resolves to
+    `data/clock_validated_expanded/MCNS_validated_245.csv`  245 rows: `16`'s nine columns in `16`'s
+        order, plus the tenth, `settled_type` -- the ONE FAFB clock type each neuron resolves to
+    `match_annotation` (BANC's revalidation column, added to `16` on 2026-10-05) is published EMPTY
+        here: no disposition exists for male-CNS, and a gate refuses the run if `16` ever writes one
     `records/<date>_<producer>-mcns-validated-245/{run_manifest.json, provenance.json}`
 
 What this table is, and what it is not
@@ -77,12 +79,15 @@ OUT_NAME = "MCNS_validated_245.csv"
 ADDED_STATUS = "route_added"
 #: the column `24`'s allocation is published in
 LETTER_COL = "fafb_type_by_window_rule"
-#: `16`'s eight, in its order. Two gates use it: `16`'s live header must equal this list (an upstream
-#  rename fails here rather than republishing under a new shape), and `23`'s header must equal `16`'s.
+#: `16`'s nine, in its order. Two gates use it: `16`'s live header must equal this list (an upstream
+#  rename fails here rather than republishing under a new shape), and `23`'s header must equal it minus
+#  the column `26` itself supplies (below). `match_annotation` is BANC's revalidation column, added to
+#  `16` on 2026-10-05; male-CNS carries no dispositions, so it is published empty here.
+MATCH_COL = "match_annotation"
 EXPECTED_COLUMNS = ["bodyId", "type", "instance", "fafb_clock_type", "is_native",
-                    "mapper_status", "fafb_mapped_type", "custom_annotation"]
-#: the ninth column, added on the user's 2026-10-04 instruction: the one type each neuron settles to.
-#  It goes last, so `16`'s eight stay positionally where `16` put them and the verbatim check below
+                    "mapper_status", "fafb_mapped_type", "custom_annotation", MATCH_COL]
+#: the tenth column, added on the user's 2026-10-04 instruction: the one type each neuron settles to.
+#  It goes last, so `16`'s nine stay positionally where `16` put them and the verbatim check below
 #  still compares cell for cell rather than by name.
 SETTLED_COL = "settled_type"
 OUT_COLUMNS = EXPECTED_COLUMNS + [SETTLED_COL]
@@ -129,11 +134,17 @@ def main() -> int:
     problems: list[str] = []
 
     # --- shape: the published table is 16's columns, and 23's rows are the extra ones ---------
-    if list(base.columns) != list(route.columns):
-        problems.append(f"column sets differ: 16 {list(base.columns)} vs 23 {list(route.columns)}")
     if list(base.columns) != EXPECTED_COLUMNS:
-        problems.append(f"16's live header is {list(base.columns)}, not the expected eight "
+        problems.append(f"16's live header is {list(base.columns)}, not the expected nine "
                         f"{EXPECTED_COLUMNS} -- update this script deliberately, not by relaxing it")
+    if list(route.columns) != [c for c in EXPECTED_COLUMNS if c != MATCH_COL]:
+        problems.append(f"23's header is {list(route.columns)}; this script publishes 16's nine, so "
+                        f"23 must be those nine without {MATCH_COL}, the column 26 itself supplies "
+                        "empty for male-CNS -- an upstream rename fails here, not in the output")
+    if int(base[MATCH_COL].ne("").sum()):
+        problems.append(f"{int(base[MATCH_COL].ne('').sum())} male-CNS rows carry a disposition in "
+                        f"{MATCH_COL} -- that column is BANC's revalidation of a mapping, and there "
+                        "is no such act in this roster (29 refuses a token here too)")
     if len(added) != len(pack):
         problems.append(f"{len(added)} route_added rows vs {len(pack)} allocation rows")
     if len(set(base.bodyId) | set(added.bodyId)) != len(route):
@@ -219,15 +230,20 @@ def main() -> int:
         raise SystemExit("[26] " + "; ".join(problems))
 
     out = route.copy()
+    # 16's ninth column, published empty for every male-CNS row: the revalidation that fills it is a
+    # BANC act (`22`/`27`), and the gate above refuses if 16 ever puts a token in this roster. The 26
+    # route_added rows have no mapping to invalidate at all.
+    out.insert(EXPECTED_COLUMNS.index(MATCH_COL), MATCH_COL, [""] * len(out))
     out["custom_annotation"] = [letter[b] if st == ADDED_STATUS else ca for b, st, ca in
                                 zip(out.bodyId, out.mapper_status, out.custom_annotation)]
 
-    # the ninth column, derived by 16's own rule so this script never re-decides a neuron
+    # the tenth column, derived by 16's own rule so this script never re-decides a neuron
     settled, basis = {}, {}
     for r in out.itertuples():
         try:
             settled[r.bodyId], basis[r.bodyId] = mod16.settled_type(r.custom_annotation,
-                                                                    r.fafb_mapped_type)
+                                                                    r.fafb_mapped_type,
+                                                                    r.match_annotation)
         except ValueError as e:
             raise SystemExit(f"[26] {r.bodyId} ({r.type}): {e} -- the rule in 16.settled_type() "
                              "cannot be published for this row")

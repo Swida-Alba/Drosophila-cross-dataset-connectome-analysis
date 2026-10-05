@@ -76,9 +76,11 @@ p04 = _load("render04", "04_export_clock_profiles.py")
 p05 = _load("plate05", "05_profile_plate_pptx.py")
 p07 = _load("population07", "07_clock_population_panels.py")
 p08 = _load("sets08", "08_banc_clock_sets_vs_mapped.py")
-# imported for one thing: the set of curator disposition tokens `16` writes into custom_annotation.
-# They are verdicts on a mapping, not FAFB row names, so they must not be plated as a row type.
-DISPOSITIONS = set(_load("tables16", "16_native_and_mapper_tables.py").DISPOSITIONS.values())
+# imported for one thing: the set of curator disposition tokens `16` writes into match_annotation.
+# They are verdicts on a mapping, not FAFB row names, so none of them may be plated as a row type --
+# including `retyped_clock`, which since 2026-10-05 is the fourth token and the only one that comes
+# with a type of its own. Read through 16's own vocabulary function, never off the letter map.
+DISPOSITIONS = _load("tables16", "16_native_and_mapper_tables.py").disposition_tokens()
 
 TABLE_16 = "data/clock_native_and_mapper/BANC_native_and_mapper.csv"
 MCNS_TABLE_16 = "data/clock_native_and_mapper/MCNS_native_and_mapper.csv"
@@ -139,14 +141,19 @@ def mm(value):
 def row_type_of(r: dict) -> str:
     """Which of §0's 21 FAFB rows a roster neuron is plated on — one law for both columns.
 
-    The human assignment wins where one exists; otherwise the mapper's own type. `16` also writes a
-    curator DISPOSITION into `custom_annotation` for the neurons whose mapping failed revalidation
-    (see `27`), and a token is not a FAFB row name: for those the neuron keeps the row it had before
-    the token existed, which is `fafb_mapped_type`. Measured on BANC: the 213-neuron per-row census is
-    unchanged by this, and the 17 disposition rows keep their cells.
+    The human assignment wins where one exists; otherwise the mapper's own type. Since 2026-10-05
+    `16` keeps the two acts apart: `match_annotation` carries the curator's DISPOSITION token (the
+    mapping failed revalidation) and `custom_annotation` carries a TYPE — an assignment, or the
+    corrected type a person verified by eye over a rejected one. A token is not a FAFB row name, so a
+    token with no type beside it keeps the row it had before the token existed (`fafb_mapped_type`),
+    and a token WITH a type is plated on that type: the human reading is the point of the correction.
+    `16` now distinguishes the two kinds of token that one curator letter `x` can produce — the
+    corrected ones carry `retyped_clock` and a type, the rest `unmatched_excluded` (or
+    `unmatched_fragments`) and nothing, so only the former move row. How many moved and from which
+    mapped type is printed by `load_basis()` on every run and filed in its census, never quoted here.
     """
     ann = r["custom_annotation"]
-    return r["fafb_mapped_type"] if ann in DISPOSITIONS else (ann or r["fafb_mapped_type"])
+    return r["fafb_mapped_type"] if not ann else ann
 
 
 def load_basis():
@@ -189,11 +196,14 @@ def load_basis():
         if row_type not in groups:
             raise SystemExit(f"[21] {r['bodyId']}: {row_type!r} is not one of §0's 21 types")
         per_type.setdefault(row_type, []).append(r["bodyId"])
+        rejected = bool(r.get("match_annotation"))
         rows_out.append({"bodyId": r["bodyId"], "fafb_row": row_type, "instance": r["instance"],
                          "native_Class": r["Class"], "native_Sub_Class": r["Sub Class"],
                          "mapper_status": r["mapper_status"],
-                         "row_from": ("fafb_mapped_type (custom_annotation is a curator disposition)"
-                                      if ann in DISPOSITIONS else
+                         "row_from": ("custom_annotation (human-verified type over a rejected mapping)"
+                                      if ann and rejected else
+                                      "fafb_mapped_type (match_annotation carries a rejection nobody "
+                                      "corrected)" if rejected else
                                       "custom_annotation" if ann else "fafb_mapped_type"),
                          "changed_vs_page1": ""})
     for bucket in per_type.values():
@@ -204,10 +214,36 @@ def load_basis():
     if not changed:
         raise SystemExit("[21] the annotation basis plates the same cells as page 1, so this page "
                          "would duplicate it — either the mapping or the annotation moved")
-    shrunk = {t: deltas[t] for t in groups if deltas[t][1] < deltas[t][0]}
-    if shrunk:
-        raise SystemExit(f"[21] a claim vanished under the annotation basis: {shrunk} — BANC's own "
-                         "annotation must be a superset of what the mapper claims of it")
+    # A row may LOSE neurons only to a correction: the retyped neuron must be plated somewhere else,
+    # and `16` must mark it as rejected-and-corrected. Anything else is a claim disappearing under a
+    # basis that is supposed to be a superset of the mapper's.
+    corrected = {r["bodyId"] for r in frame.to_dict("records")
+                 if r["custom_annotation"] and r.get("match_annotation")}
+    plated_ids = {b for bucket in per_type.values() for b in bucket}
+    vanished = {}
+    for t, (claimed_n, plated_n) in deltas.items():
+        if plated_n >= claimed_n:
+            continue
+        gone = set(groups[t][KEY]) - set(per_type.get(t, []))
+        bad = sorted(b for b in gone if b not in corrected or b not in plated_ids)
+        if bad:
+            vanished[t] = bad[:3]
+    if vanished:
+        raise SystemExit(f"[21] a claim vanished under the annotation basis: {vanished} — BANC's own "
+                         "annotation must be a superset of what the mapper claims of it. A row may "
+                         "shrink only by a `human_verified_type` correction, which is plated on the "
+                         "row it names; these neurons are plated nowhere or not marked corrected")
+    moved = sorted(t for t, (claimed_n, plated_n) in deltas.items() if plated_n < claimed_n)
+    if moved:
+        print(f"[21] rows {moved} shrank, every lost neuron plated elsewhere under a corrected type "
+              f"({len(corrected)} corrections in the roster)")
+    # Measured every run rather than remembered: which neurons this page plates on a corrected type
+    # instead of the mapper's, and which row each one moved off.
+    retyped = sorted((r["fafb_mapped_type"], r["custom_annotation"], r["bodyId"])
+                     for r in frame.to_dict("records")
+                     if r["bodyId"] in corrected)
+    print(f"[21] {len(retyped)} neurons plated on a curator-corrected type: "
+          + "; ".join(f"{m or '(no mapped type)'} -> {a} [{b}]" for m, a, b in retyped))
     empty = sorted(t for t in groups if not per_type.get(t))
     if empty:
         raise SystemExit(f"[21] rows {empty} would plate with no BANC neuron in them")
@@ -226,6 +262,8 @@ def load_basis():
               "extra_by_tier": tally, "A_native": len(A), "C_DN3": len(C),
               "per_type": {t: list(deltas[t]) for t in sorted(groups)},
               "changed_rows": changed, "hand_assigned": hand,
+              "plated_on_corrected_type": [{"bodyId": b, "fafb_mapped_type": m,
+                                            "custom_annotation": a} for m, a, b in retyped],
               "neurons_per_changed_row": {t: sorted(set(per_type[t]) - B, key=int)
                                           for t in changed}}
     return per_type, rows_out, census, deltas

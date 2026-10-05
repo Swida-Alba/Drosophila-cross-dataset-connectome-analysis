@@ -123,7 +123,10 @@ class Rows:
                          "n_type_names": len(names), "type_names": ";".join(names),
                          "fafb_names": census(mapped.loc[mapped.ne("")]),
                          "mapper_named": int((mapped != "").sum()),
-                         "curator_coded": int((txt(sub["custom_annotation"]) != "").sum()),
+                         # either column a person wrote in: a type, or since 2026-10-05 the
+                         # revalidation token that lives beside it
+                         "curator_coded": int((txt(sub["custom_annotation"]).ne("")
+                                               | txt(sub["match_annotation"]).ne("")).sum()),
                          "note": note, "_group": group})
         self.sets.append({"tier": tier, "label": label, "rule": rule, "neurons": n,
                           "partition": group, "body_ids": sorted(str(b) for b in sub.bodyId)})
@@ -139,6 +142,9 @@ def build_banc(d: pd.DataFrame, cfg: dict, R: Rows) -> dict:
     unmapped = txt(d["fafb_mapped_type"]).eq("")
     dn2 = txt(d["fafb_mapped_type"]).eq("DN2")
     annotated = d["_named"] | dn2
+    # counted here rather than asserted in prose: `29`'s note learned this the same week
+    rejected = txt(d["match_annotation"]).ne("")
+    corrected = rejected & txt(d["custom_annotation"]).ne("")
 
     R.add("t0", f"Class == '{CLOCK_CLASS}'", f"Class == '{CLOCK_CLASS}'", A, d,
           note="an admission column, not a partition: it overlaps Sub Class 'DN3' on 82 neurons")
@@ -169,8 +175,10 @@ def build_banc(d: pd.DataFrame, cfg: dict, R: Rows) -> dict:
           note="MIXES two sources on purpose: 64 are BANC's own names, 2 are SLP463 typed by the "
                "FAFB mapper. `29`'s annotation-only figure is 64; the difference is exactly those 2. "
                "Inside the 64 sit the 5 declined APDN3-subclass neurons (LMTe01 x4, LTe71 x1): the "
-               "curation counts those accession names as clock types, so they land here and NOT in "
-               "coarse DN3. 1 row also carries a revalidation disposition")
+               f"curation counts those accession names as clock types, so they land here and NOT in "
+               f"coarse DN3. {int((annotated & rejected).sum())} rows also carry a revalidation token "
+               f"in match_annotation, {int((annotated & corrected).sum())} of them corrected by eye to "
+               "a type the mapper did not claim")
     R.add("t2", "coarse DN1p (no DN1pA/B name)",
           f"Sub Class == '{DN1P}' AND NOT annotated", P & ~annotated, d, group="granularity",
           note="SMP530/SMP537/SMP539/SMP532a/SMP532b: BANC's own names stop at DN1pA/B, so the "
@@ -179,14 +187,19 @@ def build_banc(d: pd.DataFrame, cfg: dict, R: Rows) -> dict:
           f"Sub Class == '{DN3}' AND NOT annotated AND fafb_mapped_type != ''",
           C & ~annotated & ~unmapped, d, group="granularity",
           note=f"133 'DN3' minus the {int((C & unmapped).sum())} unmapped = 127: the s-CPDN3 A-E "
-               "block plus aMe13 (l-CPDN3). 'Coarse' means the identity arrives as a FAFB letter")
+               "block plus aMe13 (l-CPDN3). 'Coarse' means the identity arrives as a FAFB letter. "
+               f"{int((C & ~annotated & ~unmapped & rejected).sum())} rows here carry a revalidation "
+               f"token, {int((C & ~annotated & ~unmapped & corrected).sum())} of them corrected by eye")
     R.add("t2", "unmapped (SMP217)", f"Sub Class == '{DN3}' AND fafb_mapped_type == ''", C & unmapped,
           d, group="granularity",
           note="the only neurons with no fine identity from either source; each carries the "
                "curator's custom_annotation s-CPDN3A, an assignment rather than an annotation")
     return {"named": int(d["_named"].sum()), "annotated": int(annotated.sum()),
             "dn2_extra": int((annotated & ~d["_named"]).sum()),
-            "unmapped_dn3": int((C & unmapped).sum()), "dn3": int(C.sum())}
+            "unmapped_dn3": int((C & unmapped).sum()), "dn3": int(C.sum()),
+            "rejected": int(rejected.sum()), "corrected": int(corrected.sum()),
+            "rejected_in_annotated": int((annotated & rejected).sum()),
+            "rejected_in_coarse_dn3": int((C & ~annotated & ~unmapped & rejected).sum())}
 
 
 def build_mcns(d: pd.DataFrame, cfg: dict, R: Rows) -> dict:
@@ -425,6 +438,17 @@ def main() -> int:
           f"{side.relative_to(be.PROJECT)}")
 
     record = be.new_record(f"{be.PRODUCER}-annotation-tiers")
+    # Derived, not asserted: the disposition counts used to be typed into the limits list, which is
+    # how `29`'s note went stale the week the curator re-coded a neuron.
+    b = census.get("BANC", {})
+    tier_rej_note = (
+        "a tier says how the identity ARRIVES, not whether the trace held: "
+        f"{b.get('rejected_in_annotated', '?')} of the {b.get('annotated', '?')} annotated and "
+        f"{b.get('rejected_in_coarse_dn3', '?')} of the 127 coarse DN3 rows carry a revalidation "
+        f"token in match_annotation ({b.get('rejected', '?')} rows in all), and "
+        f"{b.get('corrected', '?')} of those also carry a human-verified type -- `27` keeps those and "
+        f"removes the other {b.get('rejected', 0) - b.get('corrected', 0)}"
+        if b else "no BANC volume in this run, so no revalidation census to report")
     man = {"written_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "command": f"python analysis/31_annotation_tiers.py --volumes {','.join(vols)}",
            "outputs": written, "inputs": inputs, "census": census,
@@ -450,9 +474,7 @@ def main() -> int:
                       "not the quality of the evidence -- that is per bodyId, see "
                       "declined_apdn3_witness",
                       "no claim number is restated here: 198/204 belong to `15`/`16` (§9)",
-                      "a tier says how the identity ARRIVES, not whether the trace held: 1 of the 66 "
-                      "annotated and 16 of the 127 coarse DN3 rows carry a revalidation disposition "
-                      "in custom_annotation (see `27`, which removes all 17 from the validated basis)",
+                      tier_rej_note,
                       "male-CNS 'map-reached' 15 are target-side pool members; §9's '30 clock "
                       "neurons are out-map members of in-map types' is the source side, a different "
                       "number and a different question"]

@@ -4,13 +4,13 @@
 Question
     Pages 1-2 draw each volume on the FAFB mapping's claims (male-CNS 204 / FAFB 242 / BANC 198) and
     pages 5-6 draw BANC on its own annotation (213). What do the same two views look like on the
-    VALIDATED populations — male-CNS's **245**-neuron route population (`26`) and BANC's **196** after the
-    curator's 17 revalidation failures come out (`27`) — with every neuron placed and coloured by the one
+    VALIDATED populations — male-CNS's **245**-neuron route population (`26`) and BANC's **198** after the
+    curator's 15 uncorrected rejections come out (`27`) — with every neuron placed and coloured by the one
     FAFB clock type its `settled_type` names? Then: the three plate pages lead the deck, and the three
     population overlays fold into one nine-panel page so the three bases read at one scale.
 
 Inputs
-    ``data/clock_validated_expanded/MCNS_validated_245.csv`` and ``BANC_validated_196.csv`` (``26``/``27``:
+    ``data/clock_validated_expanded/MCNS_validated_245.csv`` and ``BANC_validated_198.csv`` (``26``/``27``:
     `16`'s columns plus the derived ``settled_type``), re-derived here against ``16.settled_type()`` — the
     rule's own home — so a table that drifted from its rule cannot be plated. FAFB's 242 cells and the
     204/242 overlay panels are reused byte-for-byte from ``full5`` and ``population-pop2``, BANC's 213
@@ -29,8 +29,11 @@ Outputs
 
 Versions
     `male-cns:v1.0`, `banc_v888`, `flywire_FAFB_v783`; mode `exact`; §0's axiom. The bases are named on
-    the pages: 245 = 204 claims + 15 pooled + 26 route-added (`24`'s allocation letters); 196 = 213 − 17
-    revalidation failures (181 claims + 2 pooled + 7 evidence-reached + 6 not mapped).
+    the pages: 245 = 204 claims + 15 pooled + 26 route-added (`24`'s allocation letters); 198 = 213 − 15
+    rejections nobody corrected (183 claims + 2 pooled + 7 evidence-reached + 6 not mapped). `BANC` reads
+    the FROZEN `BANC_validated_198.csv`: the curator's final 2026-10-05 pass codes 22 and leaves 16 to
+    remove, so the same rule measures 197 / 182 — these pages move only with a `27` re-run, and the
+    removal count in the page note is derived from the file, never typed.
 
 Reuse, not a second copy
     `21` owns the render calls (parameterized by volume), the plate row placement (`compose_plate`) and
@@ -86,9 +89,9 @@ VALIDATED = {
     "MCNS": {"file": "data/clock_validated_expanded/MCNS_validated_245.csv", "neurons": 245,
              "tiers": {"claimed": 204, "pooled": 15, "route_added": 26},
              "basis": "male-CNS's 245-neuron route population (26)"},
-    "BANC": {"file": "data/clock_validated_expanded/BANC_validated_196.csv", "neurons": 196,
-             "tiers": {"claimed": 181, "pooled": 2, "evidence_reached": 7, "not_mapped": 6},
-             "basis": "BANC's 196 validated neurons (27)"},
+    "BANC": {"file": "data/clock_validated_expanded/BANC_validated_198.csv", "neurons": 198,
+             "tiers": {"claimed": 183, "pooled": 2, "evidence_reached": 7, "not_mapped": 6},
+             "basis": "BANC's 198 validated neurons (27)"},
 }
 # The grid's rows: (key, gutter label, panel source per column, the plate page that sets its scale).
 # The label's SECOND line — the three counts — is never typed here: compose_grid draws it from
@@ -232,7 +235,8 @@ def load_validated(groups):
                              "— the table moved since 26/27 wrote it")
         per_type, rows_out, bad = {}, [], []
         for r in frame.to_dict("records"):
-            want, basis = p16.settled_type(r["custom_annotation"], r["fafb_mapped_type"])
+            want, basis = p16.settled_type(r["custom_annotation"], r["fafb_mapped_type"],
+                                           r.get("match_annotation", ""))
             if want != r["settled_type"] or not want or want not in groups:
                 bad.append((r["bodyId"], basis, want or "(blank)", r["settled_type"]))
                 continue
@@ -240,7 +244,8 @@ def load_validated(groups):
             rows_out.append({"volume": column, "bodyId": r["bodyId"], "settled_type": want,
                              "settled_basis": basis, "mapper_status": r["mapper_status"],
                              "instance": r["instance"], "fafb_mapped_type": r["fafb_mapped_type"],
-                             "custom_annotation": r["custom_annotation"]})
+                             "custom_annotation": r["custom_annotation"],
+                             "match_annotation": r.get("match_annotation", "")})
         if bad:
             raise SystemExit(f"[28] {cfg['file']}: {len(bad)} row(s) disagree with 16.settled_type() "
                              f"or leave §0's 21 — {bad[:4]}")
@@ -725,8 +730,11 @@ def main() -> int:
             f"{basis['MCNS']['neurons']} + {basis['BANC']['neurons']} rows here with 0 disagreements. "
             f"male-CNS = the 245-neuron route population (26): 204 claims + 15 pooled + 26 route-added, "
             f"the last settled to s-CPDN3 letters by 24's allocation. FAFB = §0's 242, page 1's pixels "
-            f"unchanged. BANC = the 196 validated neurons (27): its 213-neuron annotation minus the "
-            f"curator's 17 revalidation failures, so 181 claims + 2 pooled + 7 evidence-reached + 6 not "
+            f"unchanged. BANC = {basis['BANC']['neurons']} validated neurons (27): its 213-neuron "
+            f"annotation minus the {213 - basis['BANC']['neurons']} rejections nobody corrected, so "
+            f"{basis['BANC']['tiers']['claimed']} claims + {basis['BANC']['tiers']['pooled']} pooled + "
+            f"{basis['BANC']['tiers']['evidence_reached']} evidence-reached + "
+            f"{basis['BANC']['tiers']['not_mapped']} not "
             f"mapped. * = the {len(moved)} rows that differ from page 1. Settled by a curated "
             f"assignment: male-CNS {basis['MCNS']['basis_census'].get('curated', 0)}, BANC "
             f"{basis['BANC']['basis_census'].get('curated', 0)}; by the mapper's sole named type: "
@@ -838,7 +846,7 @@ def main() -> int:
             f"(14/08/16), and male-CNS on the 219 `16` reaches = 204 claims + 15 pool-only · "
             f"* = the rows that differ from page 1 in either column · DROCAT {sha} ({dirty})"),
         PLATE_TITLE: lambda sha, dirty: (
-            f"Validated: male-CNS 245 · FAFB 242 · BANC 196, placed and coloured by settled_type · "
+            f"Validated: male-CNS 245 · FAFB 242 · BANC 198, placed and coloured by settled_type · "
             f"* = {len(moved)} rows differ from page 1 · DROCAT {sha} ({dirty})"),
         GRID_TITLE: lambda sha, dirty: (
             f"3 bases × 3 volumes at {GRID_SCALE}× the plates' millimetres (1 plate mm = "

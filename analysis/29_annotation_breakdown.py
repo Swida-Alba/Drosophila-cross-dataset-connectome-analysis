@@ -64,6 +64,14 @@ _SPEC08 = importlib.util.spec_from_file_location(
     "sets08", be.ANALYSIS / "08_banc_clock_sets_vs_mapped.py")
 p08 = importlib.util.module_from_spec(_SPEC08)
 _SPEC08.loader.exec_module(p08)
+# 16 owns the code -> disposition-token vocabulary, so this script counts tokens through it rather than
+# restating the names -- four since 2026-10-05, because the curator's `x` splits into `unmatched_excluded`
+# and `retyped_clock`. A re-code then moves these notes with the roster, not against it.
+_SPEC16 = importlib.util.spec_from_file_location(
+    "roster16", be.ANALYSIS / "16_native_and_mapper_tables.py")
+p16 = importlib.util.module_from_spec(_SPEC16)
+_SPEC16.loader.exec_module(p16)
+DISPOSITION_TOKENS = p16.disposition_tokens()
 
 ROSTER_DIR = "data/clock_native_and_mapper"
 CLOCK_CLASS = "circadian_neuron"
@@ -159,7 +167,11 @@ class Table:
             row["n_type_names"] = len(names)
             row["type_names"] = ";".join(names)
             row["mapper_named"] = int((txt(sub["fafb_mapped_type"]) != "").sum())
-            row["curator_coded"] = int((txt(sub["custom_annotation"]) != "").sum())
+            # "a person wrote about this neuron" -- since 2026-10-05 that is TWO columns: a type in
+            # custom_annotation (an assignment, or a verified correction), or the revalidation token
+            # in match_annotation. Counting either alone would understate the curation on BANC.
+            row["curator_coded"] = int((txt(sub["custom_annotation"]).ne("")
+                                        | txt(sub["match_annotation"]).ne("")).sum())
             if self.group_col in sub.columns:
                 row["group_labels"] = ";".join(sorted(v for v in set(txt(sub[self.group_col])) if v))
             self.sets.append({"block": block, "label": label, "rule": rule, "neurons": n,
@@ -212,7 +224,9 @@ def build(vol: str, d: pd.DataFrame, cfg: dict, idx: pd.DataFrame | None
     R.add("population", f"{vol} clock population", f"all rows of {cfg['roster']}",
           mask=pd.Series(True, index=d.index), d=d,
           note=f"{d.bodyId.nunique()} unique bodyIds; mapper_status {status_census}; "
-               f"custom_annotation filled on {int((txt(d.custom_annotation) != '').sum())}")
+               f"custom_annotation (a type) filled on "
+               f"{int((txt(d.custom_annotation) != '').sum())}, match_annotation (a revalidation "
+               f"token) on {int((txt(d.match_annotation) != '').sum())}")
 
     # ---- category: the counts as asked. They OVERLAP; only combination/tier are disjoint. -------
     if vol == "BANC":
@@ -355,10 +369,34 @@ def build(vol: str, d: pd.DataFrame, cfg: dict, idx: pd.DataFrame | None
         R.add("coverage", "fine typed inside Class", f"fine typed AND Class == '{CLOCK_CLASS}'",
               mask=d["_fine_typed"] & d["_class"], d=d,
               note="equal to fine typed: the ladder is two levels deep, not three")
-        R.add("coverage", "curator-coded rows", "custom_annotation != ''",
-              mask=txt(d["custom_annotation"]).ne(""), d=d,
-              note="17 revalidation dispositions (9 fragments / 4 soma location / 4 excluded, which "
-                   "`27` removes) + 6 SMP217 s-CPDN3A assignments; a token settles nothing")
+        # Counted off the roster's own columns, in `16`'s token order, so a re-coded neuron moves
+        # these notes with the table instead of leaving the table behind.
+        cur, mat = txt(d["custom_annotation"]), txt(d["match_annotation"])
+        n_disp = int(mat.ne("").sum())
+        # `retyped_clock` is in the vocabulary but not in DISPOSITIONS, because one curator letter (`x`)
+        # splits into it and `unmatched_excluded` on what human_verified_type says.
+        disp_census = " / ".join(
+            f"{int((mat == t).sum())} {t.removeprefix('unmatched_').replace('_', ' ')}"
+            for t in (*p16.DISPOSITIONS.values(), p16.RETYPE_TOKEN))
+        _d, _c, _v, _vc, nonclock, _nc = p16.dispositions("BANC")
+        n_excl = int((mat == p16.DISPOSITIONS["x"]).sum())
+        n_ret = int((mat.ne("") & cur.ne("")).sum())
+        R.add("coverage", "curator rejections (match_annotation)", "match_annotation != ''",
+              mask=mat.ne(""), d=d,
+              note=f"{n_disp} revalidation dispositions ({disp_census}); {n_ret} of them also carry "
+                   "a human-verified type here, so `27` removes the other "
+                   f"{n_disp - n_ret} and keeps those {n_ret} retyped -- a token settles nothing on "
+                   "its own, a token beside a type settles on that type (basis `human_retyped`). "
+                   f"Of the {n_excl} `unmatched_excluded`, {len(nonclock)} name a type outside §0 "
+                   f"({', '.join(sorted(nonclock.values()))}) and {n_excl - len(nonclock)} name "
+                   "nothing: neither settles, and the non-clock names cannot be a column of this "
+                   "roster, which holds FAFB clock types")
+        n_assign = int((cur.ne("") & mat.eq("")).sum())
+        R.add("coverage", "curator types (custom_annotation)", "custom_annotation != ''",
+              mask=cur.ne(""), d=d,
+              note=f"{int(cur.ne('').sum())} rows: {n_assign} assignments with no rejection beside "
+                   f"them (the SMP217 s-CPDN3A rows) + {n_ret} corrected types; a token now lives in "
+                   "match_annotation, so this column holds types only")
         sub = idx.loc[idx.index.isin(set(d.bodyId))]
         acc_ids = set(d.loc[acc, "bodyId"])
         own = dict(zip(txt(d["bodyId"]), d["type"]))
@@ -417,7 +455,7 @@ def build(vol: str, d: pd.DataFrame, cfg: dict, idx: pd.DataFrame | None
         R.add("coverage", "settled by the curator's pick",
               "multi-valued AND custom_annotation != ''", mask=mv & txt(d["custom_annotation"]).ne(""),
               d=d, note="every multi-valued cell resolves through `16.settled_type()`; BANC's "
-                        "disposition tokens never appear in this roster")
+                        "disposition tokens live in match_annotation and never appear in this roster")
         R.add("coverage", "mapped-only neurons", "is_native == 'false'", mask=~d["_fine_typed"], d=d,
               note="named by male-CNS but outside the curated clock set -- `13`'s B-M panel; their "
                    "names are this volume's, and 29 does not judge whether they should be clock")
@@ -434,7 +472,8 @@ def gate(vol: str, d: pd.DataFrame, cfg: dict, R: Table) -> dict:
         fail(f"expected {exp['rows']} unique bodyIds, got {len(d)} rows / {d.bodyId.nunique()} ids")
     if (txt(d.type) == "").any():
         fail("a row has no `type` value, so the priority order cannot start at type")
-    if not {"fafb_mapped_type", "custom_annotation", "mapper_status", "instance"} <= set(d.columns):
+    if not {"fafb_mapped_type", "custom_annotation", "match_annotation", "mapper_status",
+            "instance"} <= set(d.columns):
         fail("the roster lost a column this script reads by name")
     if set(txt(d.mapper_status)) - {"claimed", "pooled", "evidence_reached", "not_mapped"}:
         fail(f"unknown mapper_status {sorted(set(txt(d.mapper_status)) - {'claimed', 'pooled', 'evidence_reached', 'not_mapped'})}")
@@ -523,9 +562,10 @@ def gate(vol: str, d: pd.DataFrame, cfg: dict, R: Table) -> dict:
             fail(f"{int(mv.sum())} multi-valued cells, expected {exp['multi_valued']}")
         if int((mv & txt(d["custom_annotation"]).eq("")).sum()):
             fail("a multi-valued cell has no curated pick")
-        if int(txt(d["custom_annotation"]).isin(["unmatched_fragments", "unmatched_soma_location",
-                                                 "unmatched_excluded"]).sum()):
-            fail("a BANC disposition token appeared in the male-CNS roster")
+        if int(txt(d["match_annotation"]).ne("").sum()
+               + txt(d["custom_annotation"]).isin(DISPOSITION_TOKENS).sum()):
+            fail("a BANC disposition token appeared in the male-CNS roster "
+                 "(match_annotation, or custom_annotation where a type belongs)")
         census.update({"fine_typed": int(d["_fine_typed"].sum()),
                        "fine_typed_and_claimed": int((d["_fine_typed"]
                                                       & d.mapper_status.eq("claimed")).sum()),

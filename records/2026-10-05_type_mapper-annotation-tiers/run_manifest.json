@@ -1,0 +1,201 @@
+{
+  "written_at": "2026-10-05T10:13:35+00:00",
+  "command": "python analysis/31_annotation_tiers.py --volumes BANC,MCNS",
+  "outputs": {
+    "BANC": {
+      "path": "data/clock_native_and_mapper/BANC_annotation_tiers.csv",
+      "rows": 12,
+      "columns": [
+        "tier",
+        "label",
+        "rule",
+        "neurons",
+        "pct_of_population",
+        "n_type_names",
+        "type_names",
+        "fafb_names",
+        "mapper_named",
+        "curator_coded",
+        "note"
+      ],
+      "bytes": 5144,
+      "sha256": "cc6d5e84355b0b9071a04ea9fe89d817ac1c8a2dfa26153dd2a5fd231f0e9187",
+      "superseded_to": "archive/2026-10-05_superseded/181335/data/clock_native_and_mapper/BANC_annotation_tiers.csv"
+    },
+    "MCNS": {
+      "path": "data/clock_native_and_mapper/MCNS_annotation_tiers.csv",
+      "rows": 4,
+      "columns": [
+        "tier",
+        "label",
+        "rule",
+        "neurons",
+        "pct_of_population",
+        "n_type_names",
+        "type_names",
+        "fafb_names",
+        "mapper_named",
+        "curator_coded",
+        "note"
+      ],
+      "bytes": 1800,
+      "sha256": "cb1f7e73f131d6bf0a7db8d574f6864e6f03aa80605d7d7c94f68af03a067caf",
+      "superseded_to": "archive/2026-10-05_superseded/181335/data/clock_native_and_mapper/MCNS_annotation_tiers.csv"
+    }
+  },
+  "inputs": {
+    "data/clock_native_and_mapper/BANC_native_and_mapper.csv": {
+      "sha256": "33f14dc41c9342a598cfc7c3c10f7e20fb2681e68a194557ad848b3f5a1217b7",
+      "rows": 213
+    },
+    "data/clock_native_and_mapper/MCNS_native_and_mapper.csv": {
+      "sha256": "ff427466ed6c11c06db9dd15d7839da81fca933047e215297a5614f812e23ebe",
+      "rows": 219
+    }
+  },
+  "census": {
+    "BANC": {
+      "counts": {
+        "t0|Class == 'circadian_neuron'": 162,
+        "t0|Sub Class == 'DN3'": 133,
+        "t0|Sub Class == 'DN1p'": 27,
+        "t0|union of the two admission columns": 213,
+        "t1|Class AND Sub Class 'DN3'": 82,
+        "t1|Class, not 'DN3'": 80,
+        "t1|'DN3', no Class": 51,
+        "t1|neither": 0,
+        "t2|annotated (64 named + 2 DN2)": 66,
+        "t2|coarse DN1p (no DN1pA/B name)": 14,
+        "t2|coarse DN3 (mapped, not unmapped)": 127,
+        "t2|unmapped (SMP217)": 6
+      },
+      "partitions": {
+        "admission": [
+          82,
+          80,
+          51,
+          0
+        ],
+        "granularity": [
+          66,
+          14,
+          127,
+          6
+        ]
+      },
+      "named": 64,
+      "annotated": 66,
+      "dn2_extra": 2,
+      "unmapped_dn3": 6,
+      "dn3": 133,
+      "rejected": 22,
+      "corrected": 6,
+      "rejected_in_annotated": 2,
+      "rejected_in_coarse_dn3": 18
+    },
+    "MCNS": {
+      "counts": {
+        "t1|typed (native clock name)": 52,
+        "t2|map-claimed (no native name)": 152,
+        "t3|map-reached (pool, not adopted)": 15,
+        "t3|map-reached, named by two FAFB types": 1
+      },
+      "partitions": {
+        "tiers": [
+          52,
+          152,
+          15
+        ]
+      },
+      "typed": 52,
+      "claimed_only": 152,
+      "pooled": 15,
+      "typed_not_claimed": 0,
+      "typed_pooled": 0,
+      "pooled_multi": 1,
+      "curated": 52,
+      "typed_eq_curated": true
+    }
+  },
+  "tier_sets": {
+    "path": "data/processed/type_mapper-annotation_tier_sets.json",
+    "sha256": "316fb6e0edfd7b2cccc06c394dd2ced0967aaa7875979beeba1c726765ca27ce",
+    "entries": {
+      "BANC": 12,
+      "MCNS": 4
+    }
+  },
+  "declined_apdn3_witness": {
+    "n": 5,
+    "ids": [
+      "720575941457820998",
+      "720575941481759139",
+      "720575941482278083",
+      "720575941498950562",
+      "720575941681970109"
+    ],
+    "types": [
+      "LMTe01",
+      "LTe71"
+    ],
+    "mapper_status": [
+      "evidence_reached"
+    ],
+    "fafb_mapped_type": [
+      "APDN3"
+    ],
+    "sub_class": [
+      "APDN3"
+    ],
+    "named_by_banc_curation": 5,
+    "tier": "t2 'annotated (64 named + 2 DN2)' -- all 5, because the curation counts LMTe01/LTe71 as clock names",
+    "pairs": {
+      "APDN3->APDN3": {
+        "valid_target_neurons": 7,
+        "claimed_neurons": 7,
+        "valid_of_the_5": [],
+        "claimed_of_the_5": [],
+        "pair_derivation": "mapped"
+      },
+      "APDN3->LMTe01": {
+        "valid_target_neurons": 4,
+        "claimed_neurons": 0,
+        "valid_of_the_5": [
+          "720575941457820998",
+          "720575941481759139",
+          "720575941498950562",
+          "720575941681970109"
+        ],
+        "claimed_of_the_5": [],
+        "pair_derivation": "mapped"
+      },
+      "APDN3->LTe71": {
+        "valid_target_neurons": 1,
+        "claimed_neurons": 0,
+        "valid_of_the_5": [
+          "720575941482278083"
+        ],
+        "claimed_of_the_5": [],
+        "pair_derivation": "mapped"
+      }
+    }
+  },
+  "gates": [
+    "roster rows == unique bodyIds == the published population",
+    "every named partition sums to the population, is pairwise disjoint by bodyId, and covers it -- rows without a group are never summed",
+    "BANC: coarse DN3 + unmapped == Sub Class 'DN3' (127 + 6 == 133)",
+    "BANC: annotated == curated 64 + the 2 DN2 rows, the 2 disjoint from the 64",
+    "BANC: 08's published A 162 / C 133 / A\u2229C 82 / A\u2212C 80 / C\u2212A 51 reproduced",
+    "male-CNS: 52 + 152 + 15 == 219 disjoint, and typed \u2282 claimed (0 outside)",
+    "male-CNS: the typed tier is the curated name set bodyId-for-bodyId",
+    "a (tier,label) key may not repeat; the roster digest is re-checked after writing"
+  ],
+  "limits": [
+    "granularity 'annotated' = 66 mixes an annotation (64 BANC names) with a mapping result (2 SLP463 rows the mapper calls DN2); `29`'s 64 is the annotation-only figure and stays published",
+    "granularity 'coarse DN3' = 127 only because the 6 unmapped SMP217 are lifted into their own tier; the Sub Class column itself reads 133",
+    "'coarse' describes how the identity arrives (a FAFB letter, not a BANC name), not the quality of the evidence -- that is per bodyId, see declined_apdn3_witness",
+    "no claim number is restated here: 198/204 belong to `15`/`16` (\u00a79)",
+    "a tier says how the identity ARRIVES, not whether the trace held: 2 of the 66 annotated and 18 of the 127 coarse DN3 rows carry a revalidation token in match_annotation (22 rows in all), and 6 of those also carry a human-verified type -- `27` keeps those and removes the other 16",
+    "male-CNS 'map-reached' 15 are target-side pool members; \u00a79's '30 clock neurons are out-map members of in-map types' is the source side, a different number and a different question"
+  ]
+}
