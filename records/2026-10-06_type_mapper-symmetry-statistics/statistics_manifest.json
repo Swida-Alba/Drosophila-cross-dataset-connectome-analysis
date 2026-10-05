@@ -1,0 +1,17 @@
+{
+  "stamp": "20261006_023735",
+  "written_at": "2026-10-05T18:37:35+00:00",
+  "output": {
+    "path": "data/symmetry_per-type/symmetry_statistics.csv",
+    "rows": 21,
+    "sha256": "fcc3cb88f372530de9ca213cbe39cb0f37427c6d21848335fa8f7fd94f106904"
+  },
+  "inputs": {
+    "MCNS_symmetry_per_type.csv": "3a73e6453107c108da5322bedea98e36a0ba7de666979c28c92e88bd52f5bbda",
+    "FAFB_symmetry_per_type.csv": "e181b3f887948e1812de9e20a0c769cfcd40058f4e5ca592cd0aaf69cd85ea25",
+    "BANC_symmetry_per_type.csv": "c03ddf2091abb3eee30e331bf0ab61382132c39df86b49e0bce7da09ed6d7b44"
+  },
+  "design": "within each page basis, the same 21 types in all three datasets -> repeated measures; Friedman omnibus + Wilcoxon signed-rank post-hoc (scipy zero_method 'wilcox': exact-zero differences dropped, usable n reported) + Holm within each basis's 3 comparisons and a global Holm over all 9; Kendall's W effect size; Shapiro-Wilk reported as the ANOVA refusal",
+  "families": "p_holm_within: 3 comparisons per page; p_holm_global: all 9 post-hoc tests one family; the figure (38) marks p_holm_within",
+  "not_claimed": "a descriptive statistic of the published populations, not a claim about biological symmetry; the types are matched across datasets but the populations are different bases (claims/roster/validated)"
+}

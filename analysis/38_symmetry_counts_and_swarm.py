@@ -54,12 +54,36 @@ import drocat_backend as be  # noqa: E402
 import analysis._symmetry_swarm as swarm  # the spec-styled plotter (see below)
 
 SYMMETRY_DIR = be.PROJECT / "data" / "symmetry_per-type"
+STATS_CSV = SYMMETRY_DIR / "symmetry_statistics.csv"
 DECK = be.PROJECT / "figures" / "type_mapper-clock_profile_plate.pptx"
 SWARM_TITLE = ("Left/right symmetry of the page 1-3 populations: 21 types per dataset and basis")
 SWARM_NOTE = ("Each point is one clock type's symmetry = |L-R|/(L+R) in that dataset and basis; "
               "bar = mean over the 21 types, errorbar = +/- 1 sd; swarm coloured by the dataset's "
               "brain-mesh hue. Data: 36/37 (BANC's 6 unclassified neurons sided by validated "
               "skeleton density). Corresponds to the nine-snapshot grid beside it.")
+PAGE_LABEL = {"page1": "page 1 (claims)", "page2": "page 2 (roster)",
+              "page3": "page 3 (validated)"}
+
+
+def stats_markings() -> tuple[dict | None, str]:
+    """`39`'s pairwise p values (Holm within basis) per page, and the note's test summary."""
+    if not STATS_CSV.is_file():
+        return None, SWARM_NOTE
+    st = pd.read_csv(STATS_CSV, dtype=str, keep_default_na=False)
+    marking: dict[str, list] = {}
+    for page in ("page1", "page2", "page3"):
+        comps = st[(st.page == page)
+                   & st.test.str.startswith("Wilcoxon")]
+        marking[page] = [(r.comparison.split(" vs ")[0], r.comparison.split(" vs ")[1],
+                          float(r.p_holm_within)) for r in comps.itertuples()]
+    fried = st[st.test == "Friedman omnibus"]
+    summary = "; ".join(
+        f"{PAGE_LABEL[r.page]}: Friedman p = {float(r.p_raw):.3g}"
+        for r in fried.itertuples())
+    note = (SWARM_NOTE + " Statistics per basis: Friedman omnibus over the 21 matched types ("
+            + summary + "); post-hoc Wilcoxon signed-rank, Holm-corrected within each basis's "
+            "3 comparisons — the brackets mark those p values (ns = not significant).")
+    return marking, note
 
 
 def mm(emu: int) -> float:
@@ -121,9 +145,12 @@ def main() -> int:
     before_hashes = {t: p21.picture_hashes(s) for t, s in zip(titles, prs.slides)}
     for basis, title in wanted.items():
         slide = prs.slides[page_of[title]]
-        if any((s.name or "").startswith("lr_count") for s in slide.shapes):
-            problems.append(f"{title[:30]}… already carries lr_count boxes — an owner rebuild "
-                            "wipes them; refusing to double-write")
+        stale = [s for s in slide.shapes if (s.name or "").startswith("lr_count")]
+        if stale:
+            # idempotent: an owner rebuild wipes the boxes, a re-run replaces them — never doubles
+            for s_ in stale:
+                s_._element.getparent().remove(s_._element)
+            print(f"[38] {title[:40]}…: removed {len(stale)} stale count boxes for re-annotation")
     if problems:
         raise SystemExit("[38] " + "; ".join(problems))
 
@@ -179,10 +206,12 @@ def main() -> int:
     # --- part B: the swarm figure (SWARM_BAR_PLOT_SPEC style, brain-mesh colours) --------------
     out_dir = be.PROJECT / "data" / "processed" / f"type_mapper-symmetry-swarm-{args.stamp}"
     out_dir.mkdir(parents=True, exist_ok=True)
+    marking, swarm_note = stats_markings()
     fig, _ = swarm.symmetry_figure(
         {v: sym[v] for v in ("FAFB", "MCNS", "BANC")},
         colors={"MCNS": brain_hex["MCNS"], "FAFB": brain_hex["FAFB"],
-                "BANC": brain_hex["BANC"]})
+                "BANC": brain_hex["BANC"]},
+        pairwise=marking)
     svg_path = out_dir / "symmetry_swarm.svg"
     png_path = out_dir / "symmetry_swarm.png"
     fig.savefig(svg_path, format="svg", transparent=True, bbox_inches="tight", pad_inches=0.1)
@@ -197,12 +226,19 @@ def main() -> int:
 
     # --- part C: the swarm page, inserted after the grid ----------------------------------------
     titles_before_add = [slide_title(s) for s in prs.slides]
+    if SWARM_TITLE in titles_before_add:
+        # the page exists: replace its figure and note IN PLACE (the own_slide lesson -- never
+        # drop-and-re-append a page that other pages' partnames depend on)
+        slide = prs.slides[titles_before_add.index(SWARM_TITLE)]
+        for shape in list(slide.shapes):
+            shape._element.getparent().remove(shape._element)
     # a blank layout: the deck's own template may not carry python-pptx's default index 6, so
     # take a layout with no placeholder shapes, falling back to the last one
     blank = next((ly for ly in prs.slide_layouts
                   if not any(ph.has_text_frame and ph.text for ph in ly.placeholders)),
                  prs.slide_layouts[-1])
-    slide = prs.slides.add_slide(blank)
+    if SWARM_TITLE not in titles_before_add:
+        slide = prs.slides.add_slide(blank)
     # an empty layout placeholder is still a text frame, and p08.page_title reads the FIRST text
     # frame on the page -- strip the placeholders so the title box is what the reader sees
     for ph in list(slide.placeholders):
@@ -214,7 +250,7 @@ def main() -> int:
     head.text_frame.paragraphs[0].runs[0].font.name = "Arial"
     note = slide.shapes.add_textbox(Mm(10), Mm(14), Mm(190), Mm(6))
     note.text_frame.word_wrap = True
-    note.text_frame.paragraphs[0].text = SWARM_NOTE
+    note.text_frame.paragraphs[0].text = swarm_note
     note.text_frame.paragraphs[0].runs[0].font.size = Pt(8)
     note.text_frame.paragraphs[0].runs[0].font.name = "Arial"
     from PIL import Image
@@ -222,22 +258,29 @@ def main() -> int:
         w, h = im.size
     page_w, page_h = 190.0, 277.0  # usable A4 portrait area in mm, inside 10 mm margins
     scale = min(page_w / (w / 300 * 25.4), page_h / (h / 300 * 25.4))
-    pic = slide.shapes.add_picture(str(png_path), Mm((210 - w / 300 * 25.4 * scale) / 2),
-                                   Mm(24), Mm(w / 300 * 25.4 * scale), Mm(h / 300 * 25.4 * scale))
+    fig_h_mm = h / 300 * 25.4 * scale
+    fig_w_mm = w / 300 * 25.4 * scale
+    top_mm = max(24.0, (277.0 - fig_h_mm) / 2)  # centre vertically in the usable page
+    pic = slide.shapes.add_picture(str(png_path), Mm((210 - fig_w_mm) / 2), Mm(top_mm),
+                                   Mm(fig_w_mm), Mm(fig_h_mm))
     pic.name = "symmetry_swarm"
 
     # move the new slide after the grid, the way 28 moves whole <p:sldId> entries
     grid_title = p28.GRID_TITLE
     grid_idx = titles_before_add.index(grid_title)
-    id_list = prs.slides._sldIdLst
-    elements = list(id_list)
-    new_el = elements[-1]
-    id_list.remove(new_el)
-    id_list.insert(grid_idx + 1, new_el)
+    if SWARM_TITLE not in titles_before_add:
+        id_list = prs.slides._sldIdLst
+        elements = list(id_list)
+        new_el = elements[-1]
+        id_list.remove(new_el)
+        id_list.insert(grid_idx + 1, new_el)
 
     titles_final = [slide_title(s) for s in prs.slides]
-    expected = (titles_before_add[:grid_idx + 1] + [SWARM_TITLE]
-                + titles_before_add[grid_idx + 1:])
+    if SWARM_TITLE in titles_before_add:
+        expected = titles_before_add  # the in-place path keeps the page exactly where it was
+    else:
+        expected = (titles_before_add[:grid_idx + 1] + [SWARM_TITLE]
+                    + titles_before_add[grid_idx + 1:])
     if titles_final != expected:
         raise SystemExit(f"[38] the deck reads {titles_final}, not the expected order")
 

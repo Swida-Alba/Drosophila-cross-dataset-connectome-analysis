@@ -49,3 +49,15 @@ all pass (captions legible inside their cells, nine groups with correct hues, no
 
 **Not claimed.** Annotations and a figure, not a data change: the counts are `36`/`37`'s published
 numbers, and no claim set moves.
+
+## Addendum (same session): the p values marked, per `39`
+
+`39` ran the statistics (Friedman per basis; Wilcoxon signed-rank post-hoc, Holm within basis) and
+this script consumes its CSV: the swarm figure now draws one significance bracket per compared
+pair within each page cluster — stars + exact Holm p (page 1: MCNS–BANC \*\*, FAFB–BANC \*,
+MCNS–FAFB ns; page 2: MCNS–BANC \*; page 3: all ns) — and the note line states the three Friedman
+omnibus p values. Two defects the visual judge caught and this run fixed: the brackets started
+above mean+sd but the swarm DOTS reach higher (base is now the cluster's dot maximum), and the
+embedded figure sat top-packed (now vertically centred). The annotations are idempotent now
+(stale `lr_count` boxes are removed and re-added, never doubled), and the swarm page updates IN
+PLACE (the own_slide lesson: never drop-and-re-append).
