@@ -583,6 +583,21 @@ holds only `record.md`, its manifest and `provenance.json`.
   The grid is now read back out of the live deck's own note line (`stated_grid()`), which carries
   `| grid 3 x 6`, and a rebuild inherits it — measured: the next `--grid auto` run reported
   `deck unchanged` and archived nothing.
+- *A gate that never ran is not a gate — and `py_compile` cannot see it.* `22`'s annot10 round added a
+  `header_fits` check to `build_bytype_deck` referencing `top_band_mm` (a parameter of `05.build_deck`,
+  not a name in that function) and then `Pt`, which that function does not import. Both compiled clean;
+  the first real build crashed on page 1. `python -m pyflakes <script>` then found a third —
+  `ImageDraw` undefined in the column builder — before that page was ever drawn. A guard written into a
+  branch the current figure does not exercise is unexecuted code: run the pyflakes pass over a script
+  after editing it, and build the page the gate is meant to protect. The same round is also the proof the
+  gate works: lengthening a caption pushed page 2's note to a 4th line and the run refused (24.7 mm
+  against the 22.0 mm band), so the caption was shortened rather than the gate loosened.
+- *One grade word on a two-grade figure.* A `--skip-render` recomposition is graded on the tree that
+  COMPOSES, while its pixels belong to an earlier render — `22` annot10's deck carries annot9's clean
+  `2154785e` render recomposed first on a dirty `2154785e` and then, after a sibling commit, on a clean
+  `351d91c`. One word for the pair publishes a quotable render as an unquotable figure and the reverse,
+  exactly the trap §7 already records for "a reused stage reporting 0.0 s". The caption now names both
+  acts: `pixels from the <scene stamps> renders, composed on DROCAT <sha> <dirty|clean>`.
 - *A vocabulary built from the wrong key.* `16.DISPOSITIONS` maps the curator's **letter** to a token,
   and on the 2026-10-05 final pass one letter (`x`) means two tokens: `retyped_clock` when the curator
   names a type of §0 beside it, `unmatched_excluded` when they name nothing clock-like. Every consumer

@@ -62,6 +62,7 @@ else in its 198 rows changed (47,380 → 47,384 bytes), and the raw export is by
 | `BANC_annotation_tiers.csv` (`31`) | `fbec26a86422…` | **`cc6d5e84355b…`** | `neurons` **identical** across all three of today's generations; only `curator_coded` (18 / 2 / 2) and one note |
 | `MCNS_annotation_tiers.csv` | `cb1f7e73f131…` | same | byte-identical |
 | `data/TMVEV_pipeline_viz_series/03_production_series_reviewed.html` | (r9) | **`0eedc5981955…`** | r10 census in the hovers; the cable-length basis moved from an **edge** hover (which never reaches the HTML — measured: node string 1 occurrence, edge string 0) into the `Morphology Qualification` **node** title |
+| `figures/type_mapper-tmvev_unmatched-annotated.pptx` (`22`, stamp `annot8`) | `annot7` `eb13714dada9…` | **`7e63906f4f8c…`** | 22 portraits on a `3 x 8` grid — the deck's stated `3 x 6` **refused** the rebuild (18 slots, not 22), so the layout was chosen and is now carried forward by `stated_grid()`; 2 pages / 30 pictures / 8 per-type rows / 10 `[is …]` captions, 4 of them `(non-clock)` |
 | `data/clock_validated_expanded/BANC_validated_198.csv` | `48b9cd949100…` | **unchanged, by instruction** | see below |
 
 Re-measured on the final letters, BANC's own `Cable length (nm)`: `f` 68–294 (median 104) against `x`
@@ -80,6 +81,27 @@ designed behaviour: the deliverable's *name* encodes the count, so a re-run is a
 (`BANC_validated_197.csv`) plus a re-pin, and it moves deck pages 3–4 and `28`'s BANC basis with it.
 Nothing in this pass touched the file or its record.
 
+## Amendment, 19:28 the same evening — the re-pin landed, from the parallel session
+
+This section stood as written above until a second session, working in this repo at the same time, ran
+`27` for real: `analysis/27_banc_validated_198.py` → **`27_banc_validated_197.py`**,
+`data/clock_validated_expanded/BANC_validated_197.csv` (`cf36f12f…`, 197 rows / 182 claims) published and
+`BANC_validated_198.csv` moved to `archive/2026-10-05_superseded-validated-198/`, committed as `4264af9`.
+**The numbers came out exactly as this record's `--dry-run` measured them** — 16 removals, 6
+`retyped_clock` kept, 197 rows, 182 claims — which is the point of publishing a refusal's contents: the
+prediction and the delivery are comparable cell for cell rather than argued.
+
+What this paragraph called open **closed later the same evening**, and the correction is recorded here
+rather than left as a live defect: the parallel session restructured the published folder (`bbc2dd8`) so
+`27`'s 197 became a WORKSPACE intermediate
+(`data/type_mapping/FAFB-to-BANC/BANC_clock_revalidated_197.csv`) and `35` recomposed a NEW
+`data/clock_validated_expanded/BANC_validated_198.csv` from `16`'s roster minus `27`'s certified removals
+plus `32`'s one verified addition — 198 rows, claims still 182. Measured now: `28`'s `VALIDATED["BANC"]`
+(line 95) names that live path with `neurons: 198` and tiers `claimed 182 / pooled 2 / evidence_reached 7
+/ not_mapped 6 / verified_added 1`, and its `--dry-run` is green. What is still owed is the **render**:
+deck pages 3–4 on the 198-verified basis, and `21`'s roster page (6 neurons plated on a corrected type).
+The 197 run's own folder is `records/2026-10-05_type_mapper-banc-validated-197/`.
+
 ## Provenance: a clean tree that does not earn a clean number
 
 DROCAT moved to **`007b862c`, worktree clean** during this pass (a sibling's commit landed), and
@@ -89,13 +111,41 @@ were produced on dirty trees, and §8's own trap is exactly this — *a compose-
 flag without earning it*. The binding constraint stays "re-run 01→08 + 14/15 on a stable head", and the
 pending renders (`21`/`22`/`28`) are now the ones that could be produced clean for the first time.
 
+## `22` re-rendered on this pass — `annot8`, 22 portraits on a `3 x 8` grid
+
+`python analysis/22_tmvev_unmatched_annotation_scene.py --stamp annot8 --modes per-neuron,per-type
+--scope annotated --framing full --views front --grid 3x8` (rendered, then re-composed with
+`--skip-render` after the first pass drew `4 x 6`).
+
+**The layout had to be chosen, not inherited.** `annot7`'s note line states `3 x 6` = 18 slots, and `22`
+refuses a stated grid it cannot fit on one page rather than spilling: measured refusal —
+`--grid 3x6 holds 18 cells, not 22 — widen the grid rather than spill onto a second page`. Of the two
+24-slot candidates, `4 x 6` gives 42.8 × 24.0 mm cells and `3 x 8` gives 41.1 × 23.1 mm; `3 x 8` was
+taken because it keeps the three-column rhythm of every generation since `annot4`, and it leaves 2
+trailing gaps in the last row rather than 2 half-filled rows. Verified out of the saved deck, not from
+the run's prints: 8 rows × 3 columns, every caption block clearing the next row's picture by **3.25 mm**,
+last row bottom 257.6 mm inside the 287 mm band. The deck now states `grid 3 x 8`, so
+`stated_grid()` carries *that* forward — the inheritance guard from the annot5 record is still doing its
+job on the next generation.
+
+**What the page says.** 2 pages / 30 pictures; page 1 is **8** per-type rows
+(`LPN 1, DN1pA 1, DN1pC 1, DN1pE 1, s-CPDN3A 6, s-CPDN3C 3, s-CPDN3D 6, s-CPDN3E 3` = 22); page 2 is the
+22 portraits, 10 of them carrying `[is …]` — 6 a type of §0 and **4 the `(non-clock)` names printed
+verbatim** (`[is SMP202 (non-clock)]` etc.), which is the honest reading and a caption shape new to this
+deck. The scene's own layer labels carry the same words, so the render had to be real: `--skip-render`
+selects a scene by layer count and an 18-layer scene cannot serve a 22-neuron page.
+
+**Grade.** DROCAT is at `007b862c` with `drocat_dirty: true` again — 2 files open
+(`src/comparison/mapping_validation_report.py` and its test), and measured: only
+`scripts/RunMappingValidation.py` imports that module, so neither is on the renderer's path. §5 does not
+grade *which* files, so these are working pixels; the note line says "dirty" because it is derived from
+`be.provenance()`, not because a string claims it.
+
+Decks: live `7e63906f4f8c…`; `annot7` → `archive/2026-10-05_superseded/192447/figures/`; annot8's own
+`4 x 6` pass → `…/192707/figures/` (`d46e1ef0c1ab…`), per §3 nothing is overwritten.
+
 ## Still owed (not defects, unfinished work)
 
-- `22` → the live deck is `annot7` over 18 neurons; 22 are now coded, so **4 portraits are new** (two of
-  them clock answers, two `(non-clock)` ones), and the grid `annot7` states in its own note line
-  (`3 x 6` = 18 slots) no longer holds them — `stated_grid()` inheritance must be inspected, not trusted,
-  on a `--skip-render` rebuild. A `(non-clock)` caption (`[is SMP202 (non-clock)]`) is a shape this deck
-  has not carried: it is ASCII-safe for the preview canvas, but it prints a name the roster does not hold.
 - `21` → the roster page plates 6 neurons on a corrected type instead of the mapper's letter (3 more than
   `annot7`'s basis). `21` now **prints and files** that list (`plated_on_corrected_type`) instead of a
   count living in prose. Note the reading it will draw: the 4 non-clock neurons still plate on
