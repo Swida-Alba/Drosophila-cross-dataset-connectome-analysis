@@ -50,3 +50,15 @@ neuron, positional verbatim survival of `16`'s rows, settled gates, basis census
   first (`drocat_dirty: true`, and the plate deck is open in PowerPoint).
 - The SMP540 verified-addition workflow (`analysis/32`–`35`, this session) builds its table on THIS
   file as the base, one `verified_added` row on top.
+
+## Output moved to the workspace (2026-10-05 ~20:29, user instruction: align BANC with MCNS)
+
+The male-CNS published folder holds ONE validated file (`26`'s 245) — no intermediate ever sits
+beside it. BANC's folder briefly held two (this 197 plus `35`'s 198), so on the user's instruction
+this table is a **workspace intermediate** like `23`'s route population: the re-run above
+published it at `data/type_mapping/FAFB-to-BANC/BANC_clock_revalidated_197.csv` (same inputs,
+same census, same sha256 `cf36f12f3e8a…` — the manifest above is the re-run's), and the copy that
+sat in `data/clock_validated_expanded/` is archived at
+`archive/2026-10-05_superseded-validated-197/`. `35` no longer reads any validated file: it
+recomposes the base from `16`'s roster minus the removal set certified in THIS run's manifest
+(input-sha gated) and proves the recomposition by reproducing the archived 197 cell for cell.

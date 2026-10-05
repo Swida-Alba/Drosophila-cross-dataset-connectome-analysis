@@ -1,6 +1,6 @@
 {
-  "stamp": "20261005_195514",
-  "written_at": "2026-10-05T11:55:15+00:00",
+  "stamp": "20261005_203406",
+  "written_at": "2026-10-05T12:34:07+00:00",
   "output": {
     "path": "data/clock_validated_expanded/BANC_validated_198.csv",
     "rows": 198,
@@ -19,30 +19,37 @@
     ],
     "bytes": 16286,
     "sha256": "b54416237de98eb1337581c93d9bf59ecae1668534ebf7416ea5934da220418e",
-    "superseded_to": null
+    "superseded_to": null,
+    "unchanged": true
   },
   "inputs": {
-    "data/clock_validated_expanded/BANC_validated_197.csv": {
-      "sha256": "cf36f12f3e8ae41ed5f9f7d73ebd3c102431a0e3780a28cb02357d07e8e7f309",
-      "rows": 197
+    "data/clock_native_and_mapper/BANC_native_and_mapper.csv": {
+      "sha256": "33f14dc41c9342a598cfc7c3c10f7e20fb2681e68a194557ad848b3f5a1217b7",
+      "rows": 213
     },
-    "data/processed/SMP540_map_back_FAFB/SMP540_to_FAFB_DN1pD_mapping.csv": {
+    "records/2026-10-05_type_mapper-banc-validated-197/run_manifest.json": {
+      "sha256": "23f7d4b4883ff87c1ea02353f7a6dbf0b97966761fd28913efc367086e32e5e3"
+    },
+    "archive/2026-10-05_superseded-validated-197/data/clock_validated_expanded/BANC_validated_197.csv": {
+      "sha256": "cf36f12f3e8ae41ed5f9f7d73ebd3c102431a0e3780a28cb02357d07e8e7f309"
+    },
+    "data/processed/BANC_candidate_SMP540_map_back_FAFB/SMP540_to_FAFB_DN1pD_mapping.csv": {
       "sha256": "b4bca4090272c8dbfba8f8e9b4a751333f065c1e4cde849b80be029f1dae24d5"
     },
-    "data/processed/SMP540_map_back_FAFB/pack_manifest.json": {
-      "sha256": "4277a5e52a692b4cce250f3c66b1f5c95b9fd5c53cd898e6d9b6a0744edb27cc"
+    "data/processed/BANC_candidate_SMP540_map_back_FAFB/pack_manifest.json": {
+      "sha256": "7e5e1381bbb758d8b16217b8cabb7b8fa95ae53ee6088b8c4251bc6416bf4f2b"
     },
     "user_data/banc_verified_additions.csv": {
       "sha256": "f2ade7d0b50c04504c97eacdaf30457ae076c0ad55d76f5c6a0561c480bbcce3"
-    },
-    "data/clock_native_and_mapper/BANC_native_and_mapper.csv": {
-      "sha256": "33f14dc41c9342a598cfc7c3c10f7e20fb2681e68a194557ad848b3f5a1217b7"
     }
   },
   "base": {
-    "file": "data/clock_validated_expanded/BANC_validated_197.csv",
-    "run_manifest": "records/2026-10-05_type_mapper-banc-validated-197/run_manifest.json",
-    "sha256_certified": "cf36f12f3e8ae41ed5f9f7d73ebd3c102431a0e3780a28cb02357d07e8e7f309"
+    "derivation": "16's committed roster MINUS the removal set certified in 27's run manifest PLUS the verified addition -- the MCNS alignment: 26 composes the 245 from the roster, 35 composes the 198 from the roster; no intermediate validated table is read",
+    "roster": "data/clock_native_and_mapper/BANC_native_and_mapper.csv",
+    "removal_certification": "records/2026-10-05_type_mapper-banc-validated-197/run_manifest.json",
+    "removed": 16,
+    "retyped": 6,
+    "continuity_witness": "archive/2026-10-05_superseded-validated-197/data/clock_validated_expanded/BANC_validated_197.csv"
   },
   "census": {
     "rows": 198,
@@ -54,7 +61,6 @@
       "pooled": 2,
       "verified_added": 1
     },
-    "settled_type_filled": 198,
     "settled_type_blank": 0,
     "settled_basis_census": {
       "curated": 7,
@@ -102,13 +108,14 @@
     "when": "2026-10-05",
     "method": "visual inspection of the DN1pD branch scene beside the TM VEV bodyId-level evidence",
     "evidence": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849/visualization/plot-3d_FAFB_branches_DN1pD_20261003_012203 (renders this neuron); backward top-1 source DN1pD (720575940612153842) in all six BANC TM VEV cells; gap_fill level high",
-    "pack": "data/processed/SMP540_map_back_FAFB/SMP540_to_FAFB_DN1pD_mapping.csv",
+    "pack": "data/processed/BANC_candidate_SMP540_map_back_FAFB/SMP540_to_FAFB_DN1pD_mapping.csv",
     "population_table": "data/type_mapping/FAFB-to-BANC/BANC_clock_verified_population_214.csv"
   },
   "limits": [
     "this is a VALIDATED population, not a new claim basis: 15/16 are untouched and BANC's published claims stay 198 there, 182 here",
-    "the name BANC_validated_198.csv was the FROZEN morning cut (198 rows / 183 claims, archived at archive/2026-10-05_superseded-validated-198/); THIS file is 197 + 1 verified -- same name, different table, and the two manifests disambiguate",
+    "the name BANC_validated_198.csv was the FROZEN morning cut (198 rows / 183 claims, archived at archive/2026-10-05_superseded-validated-198/); THIS file is the roster minus 16 certified removals plus 1 verified -- same name, different table, and the run manifests disambiguate",
     "the verified_added row is the curator's tier: adopt ready with the window never strong and the nblast homonym recorded as counter-evidence; the grade lives HERE and in the pack, never as a CSV column",
+    "27's own table is a WORKSPACE intermediate since this alignment (data/type_mapping/FAFB-to-BANC/BANC_clock_revalidated_197.csv); the published folder holds one file per volume, as male-CNS's does",
     "deck pages 3-4 and 28's BANC basis move with this file on their next render",
     "no DROCAT module ran here: 35 reads committed CSVs and the pack, so the dirty flag in provenance.json does not touch these numbers"
   ]

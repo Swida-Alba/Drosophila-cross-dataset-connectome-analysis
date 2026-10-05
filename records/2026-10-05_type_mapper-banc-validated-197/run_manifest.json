@@ -1,8 +1,8 @@
 {
-  "stamp": "20261005_192841",
-  "written_at": "2026-10-05T11:28:41+00:00",
+  "stamp": "20261005_202928",
+  "written_at": "2026-10-05T12:29:28+00:00",
   "output": {
-    "path": "data/clock_validated_expanded/BANC_validated_197.csv",
+    "path": "data/type_mapping/FAFB-to-BANC/BANC_clock_revalidated_197.csv",
     "rows": 197,
     "columns": [
       "bodyId",

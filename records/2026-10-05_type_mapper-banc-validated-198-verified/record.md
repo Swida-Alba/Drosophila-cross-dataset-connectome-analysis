@@ -42,3 +42,17 @@ mapping never adopted.
 
 **Next.** Deck re-render (pages 3–4) on the new basis when DROCAT is committed; ARTIFACT_INDEX §2
 rows for 32–35 (done in this commit's docs sweep).
+
+## Derivation rebuilt to the MCNS alignment (2026-10-05 ~20:31, user instruction)
+
+`26` composes the 245 straight from `16`'s roster; `35` now composes the 198 the same way. The
+base is no longer any validated file: it is `16`'s committed roster (drift-checked against a fresh
+build) MINUS the removal set certified in `27`'s run manifest — gated by the manifest's own input
+sha256, so it cannot apply to a roster that has moved — and the settled column is re-derived for
+every surviving row by `16.settled_type()`, never copied. **Continuity witness**: the recomposed
+197-row base equals the 197 `27` published (archived at
+`archive/2026-10-05_superseded-validated-197/`) cell for cell. The published output is
+**byte-identical** (`b54416237de9…`, `unchanged: true` — no supersede, no new file): the
+derivation moved, the table did not. `27`'s own table became a workspace intermediate
+(`data/type_mapping/FAFB-to-BANC/BANC_clock_revalidated_197.csv`) in the same move, so
+`data/clock_validated_expanded/` holds exactly one file per volume, as male-CNS's always has.

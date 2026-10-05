@@ -37,8 +37,9 @@ Inputs
         `pool_target_body_ids` and `valid_target_body_ids`, to measure that none mentions the addition.
     `user_data/tmvev_banc_unmatched_annotations.csv` — the 77 curated dispositions, to measure the
         addition is not among them.
-    `data/clock_validated_expanded/BANC_validated_197.csv` (`27`) and its `run_manifest.json` — to
-        measure the addition is not a removal or a retyped survivor of the validated table.
+    `data/clock_validated_expanded/BANC_validated_198.csv` (`35`) and `27`'s `run_manifest.json` —
+        to measure the addition is not a removal or a retyped survivor, and that its only presence
+        in the published table is this chain's own `verified_added` row.
     `data/clock_native/banc_clock_annotated.csv` (`14`) — `is_native` is `16`'s own membership test.
     `neuron_indexes/banc_v888/banc_v888_allneurons_neuron_df.parquet` — the volume's own
         `type`/`instance`/`Class`/`Sub Class` for the added row, bodyId read as str.
@@ -86,8 +87,10 @@ OUT_NAME = "BANC_clock_verified_population_214.csv"
 BASE_CSV = "data/clock_native_and_mapper/BANC_native_and_mapper.csv"
 MAPPED_CSV = "data/clock_mapped/fafb_clock_to_banc_v888.csv"
 DISP_CSV = "user_data/tmvev_banc_unmatched_annotations.csv"
-VALIDATED_CSV = "data/clock_validated_expanded/BANC_validated_197.csv"
-VALIDATED_MANIFEST = ("records/2026-10-05_type_mapper-banc-validated-197/run_manifest.json")
+VALIDATED_CSV = "data/clock_validated_expanded/BANC_validated_198.csv"
+VALIDATED_MANIFEST = ("records/2026-10-05_type_mapper-banc-validated-198-verified/run_manifest.json")
+#: `27`'s certification keeps the removed/retyped lists the addition is gated against
+REVAL_MANIFEST = ("records/2026-10-05_type_mapper-banc-validated-197/run_manifest.json")
 NATIVE_CSV = "data/clock_native/banc_clock_annotated.csv"
 ADDITIONS_CSV = "user_data/banc_verified_additions.csv"
 #: the published basis this table is checked against, not a constant that defines the answer
@@ -178,6 +181,7 @@ def main() -> int:
     base_ids = set(base.bodyId)
     validated = read(VALIDATED_CSV)
     validated_manifest = json.loads((be.PROJECT / VALIDATED_MANIFEST).read_text(encoding="utf-8"))
+    reval_manifest = json.loads((be.PROJECT / REVAL_MANIFEST).read_text(encoding="utf-8"))
     mapped = read(MAPPED_CSV)
     mentioned: set[str] = set()
     for _, pr in mapped.iterrows():
@@ -203,9 +207,13 @@ def main() -> int:
             problems.append(f"{b} is already a row of 16's 213 roster -- it belongs to 16's tiers, "
                             "not to this one")
         if b in set(validated.bodyId):
-            problems.append(f"{b} is already a row of the validated table {VALIDATED_CSV}")
-        if b in set(validated_manifest["census"]["retained_retyped_bodyIds"]) or \
-                any(x["bodyId"] == b for x in validated_manifest["removed_rows"]):
+            present = validated.loc[validated.bodyId == b, "mapper_status"].tolist()
+            if present and present != [ADDED_STATUS]:
+                problems.append(f"{b} is a row of the validated table {VALIDATED_CSV} as "
+                                f"{present} -- only this chain's own `{ADDED_STATUS}` row may be "
+                                "there")
+        if b in set(reval_manifest["census"]["retained_retyped_bodyIds"]) or \
+                any(x["bodyId"] == b for x in reval_manifest["removed_rows"]):
             problems.append(f"{b} appears in 27's removed/retyped lists -- it went through the "
                             "disposition pass, which this tier must not double-report")
         if r.claimed_fafb_type not in clock_types:

@@ -23,8 +23,11 @@ History of the pin
     2026-10-05: same rule, **16 removals, 6 corrections -> 197 rows / 182 claims**. The frozen 198
     is archived at `archive/2026-10-05_superseded-validated-198/`; the final pass's delta lives in
     `records/2026-10-05_banc-revalidation-final-pass/` and the frozen run in
-    `records/2026-10-05_type_mapper-banc-validated-198/`. Deck pages 3-4 and `28`'s BANC basis
-    move with this file on their next render.
+    `records/2026-10-05_type_mapper-banc-validated-198/`. The 197 table was published for a few
+    hours in `data/clock_validated_expanded/` (archived at
+    `archive/2026-10-05_superseded-validated-197/`), then moved here when the user aligned BANC's
+    folder with male-CNS's: one published validated file per volume. Deck pages 3-4 and `28`'s
+    BANC basis move with `35`'s 198 on their next render.
 
 Inputs
     `data/clock_native_and_mapper/BANC_native_and_mapper.csv` (`16`, 213 rows, 10 columns) -- the
@@ -40,8 +43,12 @@ Inputs
         independent witness that a coded neuron really is that run's `unmatched` pool target.
 
 Outputs
-    `data/clock_validated_expanded/BANC_validated_197.csv`  197 rows: `16`'s ten columns in `16`'s
-        order, plus the eleventh, `settled_type` -- the ONE FAFB clock type each neuron resolves to
+    `data/type_mapping/FAFB-to-BANC/BANC_clock_revalidated_197.csv`  197 rows: `16`'s ten columns in
+        `16`'s order, plus the eleventh, `settled_type` -- the ONE FAFB clock type each neuron
+        resolves to. A WORKSPACE intermediate, not a published table: since 2026-10-05 evening the
+        validated folder holds ONE BANC file, `35`'s `BANC_validated_198.csv`, exactly as the
+        male-CNS folder holds only `26`'s 245 -- `27`'s output lives beside `23`'s route population
+        and feeds `35`'s certification gates.
     `records/<date>_<producer>-banc-validated-197/{run_manifest.json, record.md, provenance.json}`
 
 What this table is, and what it is not
@@ -81,8 +88,8 @@ ANN_CSV = "user_data/tmvev_banc_unmatched_annotations.csv"
 RUN_CELL = ("data/type_mapping/full-map TM VEV/"
             "type-map-validation_FAFB_to_BANC_family_curated_20261003_000849")
 TARGET_MATCHES = f"{RUN_CELL}/expansion/target_matches.csv"
-OUT_DIR = be.PROJECT / "data" / "clock_validated_expanded"
-OUT_NAME = "BANC_validated_197.csv"
+OUT_DIR = be.TYPE_MAPPING / "FAFB-to-BANC"
+OUT_NAME = "BANC_clock_revalidated_197.csv"
 FAIL_CODES = {"f", "s", "x"}
 #: code -> the curator's own words, asserted 1:1 so a code never means two things in one file
 CODE_DEFINITION = {"f": "fragments only", "s": "wrong soma location", "x": "wrong typing"}
