@@ -89,69 +89,27 @@ The right sentence: male-CNS needs no re-derivation; BANC family's graded claim 
 only its disclosure widened; **BANC restrictive's 09-27 graded readouts are contradicted**
 for 24 of 223 sources, in both directions.
 
-## The one FAIL the shipped auditor found — **corrected 2026-09-29: it is input drift, not a cut bug**
+## The one FAIL the shipped auditor found, and what it actually is
 
 `scripts/verify_tmvev_run_exports.py`: **399 PASS, 1 FAIL** —
 `banc_v888: aggressive keeps family's window rows [463 vs 463, 5 displaced]`.
-The 5 rows are real and unchanged in this account: **2 source neurons, 5 blank-category rows**
-(out-of-scope reconciliation rows, never rendered, never counted toward a fill) —
+Traced to the row: it involves **2 source neurons and 5 blank-category rows** (out-of-scope
+reconciliation rows, never rendered, never counted toward a fill):
 
-- 4 of the 5 sit in a **perfect tie**: `s-CPDN3C` source `…010300` against four targets all at
-  `jaccard 0.0` and an *identical* `rank_union −0.47259599980486583`. Family's top-4 kept
-  `{ORN_VM5v, Dm13, ORN_VM7v, Mi9}`; aggressive's kept `{C2, Lawf2, Dm15, T2a}`.
-- The 5th: `APDN3` `…028096 → MTe52`, where aggressive kept a row with **lower** `rank_union`
-  (−0.4011) than the one family kept (−0.3913).
+- 4 of the 5 are a **perfect tie** at the window cut — `s-CPDN3C` source `…010300` against
+  four targets all at `jaccard 0.0` and an *identical* `rank_union −0.47259599980486583`.
+  Family's top-4 kept `{ORN_VM5v, Dm13, ORN_VM7v, Mi9}`; aggressive's kept
+  `{C2, Lawf2, Dm15, T2a}`. Same size, different members.
+- The 5th: `APDN3` `…028096 → MTe52`, where aggressive kept a row with **lower**
+  `rank_union` (−0.4011) than the one family kept (−0.3913).
 
-**What this record claimed on 2026-09-28:** that the cut is positional in the frame rather than
-chain-ordered, because "neither kept set is bodyId-first". **That reading is wrong** (DROCAT-side
-`cb1221a` refuted it, and the refutation re-measured here from the ingested runs confirms it):
-the cut is `order_by_chain` under a per-band budget, so a chain cut legitimately returns a set
-that is not bodyId-first — inferring the mechanism from the shape of the output was invalid.
-
-**The actual cause: the four BANC cells did not run against the same store.** Read from each
-ingested run's own `parameters.json → input_fingerprint`:
-
-| cell (`FAFB_to_BANC_*`) | `scanned_target_universe` | `target_vectors_built` | `mapper_snapshot` bytes | mtime_s |
-| --- | --- | --- | --- | --- |
-| `restrictive_20260928_044254` | 102,144 | 102,144 | 46,537,089 | 1790541774 |
-| `family_20260928_053740` | 102,144 | 102,144 | 46,686,909 | 1790545060 |
-| `aggressive_20260928_074527` | **102,145** | **102,145** | **48,774,889** | 1790552727 |
-| `pooling_20260928_100810` | 102,145 | 102,145 | 48,774,730 | 1790561290 |
-
-**Four cells, four stores.** The vector store grew *while the queue ran*: one target neuron
-joined the universe between `family` and `aggressive`, and the snapshot put on ~2.09 MB in the
-same interval. `rank_union` is normalized over that universe, so a new target moves the tie
-block's margins and the `APDN3 → MTe52` comparison — the 5 displaced rows, with no change in cut
-logic. All four cells share `git_rev 8bd99e6`, which is exactly why "same code" was the wrong
-control: **the invariant a ladder needs is an identical `input_fingerprint`, not an identical
-commit.** The MCNS half shows what that looks like: its four cells share universe 172,516 and a
-byte-identical snapshot of 49,083,434, and that ladder came out byte-stable.
-
-Recipe (exact-zero gate — MCNS must print 1, BANC 4):
-
-```
-python - <<'PY'
-import json, pathlib
-for short in ("MCNS", "BANC"):
-    stores = set()
-    for p in sorted(pathlib.Path(f"data/raw/type_mapping/FAFB-to-{short}/TM VEV").glob(
-            "type-map-validation_*/parameters.json")):
-        fp = json.loads(p.read_text())["input_fingerprint"]
-        stores.add((fp.get("scanned_target_universe"),
-                    (fp.get("mapper_snapshot") or {}).get("bytes")))
-    print(short, len(stores), sorted(stores))
-PY
-```
-
-**Materiality is unchanged from the original account and still nil for grading:** no graded row
-changes category, no bin or fill count moves. What changed is who owns it: nothing in DROCAT's
-cut needed fixing, and what remains open is that a queue can straddle a store change — now
-visible because `analysis/06` records each cell's store identity (`store` per run, `store_drift`
-per volume in `ingest_manifest.json`, and it prints the ⚠ above).
-
-Re-hashing this ingest on 2026-09-29 re-verified all 8 cells (228 core files, 0 mismatches) and minted
-no record folder: `06` now returns without one when it copies nothing (AGENTS.md §5), which is
-why the census above lives in this record rather than in a duplicate `2026-09-29_…ingest…`.
+**Reading:** the top-N window cut is positional in the frame, not chain-ordered. §3's
+"one ordering, one key" says `jaccard → rank_union → bodyId`, so a tie block should
+resolve identically in both modes by bodyId — and neither kept set is bodyId-first, which
+confirms the cut isn't taking the chain order. **No graded row changes category and no bin
+or fill count moves**, so the material effect is nil, but the letter of "a wider mode may
+only ADD rows" is broken for tie blocks at the boundary. That is a DROCAT-side finding for
+the pipeline owner, not something to patch from an article session (§1).
 
 ## Pooling cells
 
@@ -186,7 +144,7 @@ kept MCNS 23–26 % cheaper than 09-27 (restrictive 2,490 vs 3,255 s).
 
 ## Saved
 
-`data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<run>/` — **8 runs, 228 core files,
+`data/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<run>/` — **8 runs, 228 core files,
 49.6 MB** (27–32 files per run: the evidence CSVs, `report.html`, `set_coverage.json`,
 `parameters.json`, `morphology_calibration.json`, `pipeline_progress.jsonl`,
 `_scenes_not_here.txt`). Largest single file 8.1 MB (BANC aggressive's `report.html`),

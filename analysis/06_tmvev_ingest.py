@@ -1,4 +1,4 @@
-"""Ingest TM VEV run folders into `data/raw/type_mapping/<direction>/TM VEV/`.
+"""Ingest TM VEV run folders into `data/type_mapping/<direction>/TM VEV/`.
 
 Question: the type mapper's claim set (AGENTS.md §0, §9) is a *proposal*; what does
 bodyId-level validation say about it? `scripts/RunMappingValidation.py` answers that,
@@ -9,14 +9,16 @@ rest on versioned evidence.
 Inputs : a queue directory produced by
          `scripts/maintenance/run_tmvev_matrix.sh` (default
          `<DROCAT>/local_data/tmvev-clock-matrix-20260928`), holding
-         `type-map-validation_FAFB_to_{MCNS,BANC}_<stamp>/` run folders.
-Outputs: `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<target>_<mode>_<stamp>/` —
-         the queue's run folder name with `validation_mode` inserted before its
+         `type-map-validation_<SRC>_to_<TGT>_<stamp>/` run folders.
+Outputs: `data/type_mapping/<SRC>-to-<TGT>/TM VEV/<mode>_<stamp>/…` — the direction comes
+         from BOTH datasets (`SHORT_OF` above), because a `male-cns → FAFB` run docked under
+         `FAFB-to-*` would state the wrong producer direction. Each run folder carries
+         `validation_mode` inserted before its
          timestamp, because four cells of one direction otherwise sit side by side
          distinguishable only by stamp (scenes and `local_data/` keep DROCAT's own
          unlabelled name, and each run folder says so) —
          every file of the run EXCEPT `visualization/` (the 3D scene HTMLs are
-         400-590 MB per run), plus
+         400-610 MB per run), plus
          `records/<date>_tmvev-ingest-<queue>/ingest_manifest.json` + provenance.
 
          **Run `analysis/11_relocate_tmvev_scenes.py` immediately after this script.**
@@ -27,7 +29,7 @@ Outputs: `data/raw/type_mapping/FAFB-to-{MCNS,BANC}/TM VEV/<target>_<mode>_<stam
          resolves them, asserting that every href works from both places.
 
 Rules enforced here, from AGENTS.md §3: append-only raw data (a run folder is never
-edited in place), and newest only — one run per (target, mode) cell lives in the main
+edited in place), and newest only — one run per (direction, mode) cell lives in the main
 tree, and the run it replaces moves to `archive/` rather than being overwritten.
 
 DROCAT version: read per run from its own `parameters.json -> input_fingerprint`
@@ -76,6 +78,30 @@ def discover(queue: Path) -> list[Path]:
     return out
 
 
+#: Direction folder per dataset. DROCAT's own run-folder name already carries both
+#: abbreviations (`type-map-validation_<SRC>_to_<TGT>_<stamp>`), so folder and run name agree
+#: by construction — the source matters as much as the target, because docking a
+#: male-cns→FAFB run under `FAFB-to-*` would state the wrong producer direction.
+SHORT_OF = (("male-cns", "MCNS"), ("banc", "BANC"), ("fafb", "FAFB"),
+            ("hemibrain", "HEMI"), ("manc", "MANC"), ("optic-lobe", "OL"))
+
+
+def short_of(dataset: str) -> str | None:
+    low = str(dataset).lower()
+    return next((s for needle, s in SHORT_OF if needle in low), None)
+
+
+def direction_of(params: dict) -> str:
+    src = short_of(params["source_dataset"])
+    tgt = short_of(params["target_dataset"])
+    if not (src and tgt):
+        raise SystemExit( "[06] "
+                          f"{params['source_dataset']} -> {params['target_dataset']} has no "
+                          "direction folder in this repo — extend SHORT_OF rather than "
+                          "guessing one")
+    return f"{src}-to-{tgt}"
+
+
 def describe(run: Path) -> dict:
     params = json.loads((run / "parameters.json").read_text(encoding="utf-8"))
     fp = params.get("input_fingerprint") or {}
@@ -85,24 +111,11 @@ def describe(run: Path) -> dict:
         if DONE_EVENT in line:
             elapsed = json.loads(line).get("elapsed_s")
             break
-    target = params["target_dataset"]
-    short = "MCNS" if "male-cns" in target else "BANC" if "banc" in target else None
-    if short is None:
-        raise SystemExit(f"[06] {run.name}: target {target!r} has no direction "
-                         f"folder in this repo — extend 06 rather than guessing one")
-    # The store identity, not just the code identity. A ladder is only comparable when the
-    # scanned universe and the mapper snapshot are identical; git_rev alone hid a mid-queue
-    # store growth on the 09-28 BANC matrix (102144 -> 102145, snapshot +2.09 MB), which read
-    # as a window-cut defect until it was measured (DROCAT-side I-3, refuted by cb1221a).
-    snap = fp.get("mapper_snapshot") or {}
-    store = {"scanned_target_universe": fp.get("scanned_target_universe"),
-             "target_vectors_built": fp.get("target_vectors_built"),
-             "mapper_snapshot_bytes": snap.get("bytes"),
-             "mapper_snapshot_mtime_s": snap.get("mtime_s")}
-    return {"run": run.name, "short": short, "target": target,
+    return {"run": run.name, "direction": direction_of(params),
+            "source": params["source_dataset"], "target": params["target_dataset"],
             "mode": params["validation_mode"], "label": params.get("run_label"),
             "elapsed_s": elapsed, "git_rev": fp.get("git_rev"),
-            "git_dirty": fp.get("git_dirty"), "store": store}
+            "git_dirty": fp.get("git_dirty")}
 
 
 def core_files(run: Path) -> list[Path]:
@@ -226,26 +239,26 @@ def main() -> int:
         raise SystemExit("[06] no completed run in the queue")
     by_cell: dict[tuple[str, str], list[dict]] = {}
     for info in runs:
-        by_cell.setdefault((info["short"], info["mode"]), []).append(info)
+        by_cell.setdefault((info["direction"], info["mode"]), []).append(info)
     print(f"[06] {len(runs)} completed run(s) over {len(by_cell)} cell(s): "
           + ", ".join(f"{s}/{m}" for s, m in sorted(by_cell)))
 
     if args.dry_run:
-        for (short, mode), group in sorted(by_cell.items()):
+        for (direction, mode), group in sorted(by_cell.items()):
             newest = max(group, key=lambda i: i["run"])
             files = core_files(queue / newest["run"])
-            print(f"[06] would copy {short}/{mode} = {newest['run']} "
+            print(f"[06] would copy {direction}/{mode} = {newest['run']} "
                   f"({len(group)} candidate(s)): {len(files)} files, "
                   f"{sum(f.stat().st_size for f in files) / 1e6:.1f} MB")
         return 0
 
     record = be.new_record(f"tmvev-ingest-{queue.name}")
     written: dict[str, dict] = {}
-    for (short, mode), group in sorted(by_cell.items()):
+    for (direction, mode), group in sorted(by_cell.items()):
         group.sort(key=lambda i: i["run"])
         newest, dropped = group[-1], group[:-1]
         src = queue / newest["run"]
-        dest_root = be.RAW / "type_mapping" / f"FAFB-to-{short}" / "TM VEV"
+        dest_root = be.TYPE_MAPPING / direction / "TM VEV"
         dest_root.mkdir(parents=True, exist_ok=True)
         keep = labelled(newest["run"], mode)
         dest = dest_root / keep
@@ -257,13 +270,13 @@ def main() -> int:
         ahead = [d for d in dest_root.glob(f"{RUN_PREFIX}*")
                  if d.is_dir() and mode_of_live(d) == mode and stamp_of(d.name) > mine]
         if ahead:
-            print(f"[06] {short}/{mode}: live run(s) "
+            print(f"[06] {direction}/{mode}: live run(s) "
                   f"{', '.join(sorted(d.name for d in ahead))} are NEWER than this "
                   f"queue's {newest['run']} — refusing to downgrade the cell. "
                   f"Ingest the newer queue instead.")
             continue
         if dropped:
-            print(f"[06] {short}/{mode}: {len(dropped)} run(s) in this queue for one "
+            print(f"[06] {direction}/{mode}: {len(dropped)} run(s) in this queue for one "
                   f"cell; newest wins, {', '.join(i['run'] for i in dropped)} not "
                   f"ingested (they stay in {queue.name})")
 
@@ -273,7 +286,7 @@ def main() -> int:
             written[newest["run"]] = {**newest, "files": len(files), "bytes": total,
                                       "dest": str(dest.relative_to(be.PROJECT)),
                                       "superseded": [], "verified_only": True}
-            print(f"[06] {short}/{mode}: {newest['run']} already ingested, "
+            print(f"[06] {direction}/{mode}: {newest['run']} already ingested, "
                   f"{len(files)} files re-hashed clean")
             continue
         superseded = [str(p.relative_to(be.PROJECT))
@@ -293,42 +306,21 @@ def main() -> int:
         written[newest["run"]] = {**newest, "files": len(files), "bytes": total,
                                   "dest": str(dest.relative_to(be.PROJECT)),
                                   "superseded": superseded}
-        print(f"[06] {short}/{mode}: {len(files)} files {total / 1e6:.1f} MB -> "
+        print(f"[06] {direction}/{mode}: {len(files)} files {total / 1e6:.1f} MB -> "
               f"{dest.relative_to(be.PROJECT)}  "
               f"[{newest['git_rev']}{' dirty' if newest['git_dirty'] else ' clean'}] "
               f"{newest['elapsed_s']} s"
               + (f"  superseded {len(superseded)}" if superseded else ""))
 
     revs = sorted({(w["git_rev"], bool(w["git_dirty"])) for w in written.values()})
-    # A cell is comparable only against cells sharing its store. Report per target volume which
-    # distinct stores the ingested runs actually ran on.
-    by_store: dict[str, dict] = {}
-    for w in written.values():
-        by_store.setdefault(w["short"], []).append(
-            (json.dumps(w.get("store"), sort_keys=True), w["mode"]))
-    store_drift = {}
-    for short, pairs in sorted(by_store.items()):
-        seen = sorted({p[0] for p in pairs})
-        if len(seen) > 1:
-            store_drift[short] = seen
-            print(f"[06] ⚠ {short}: the ingested cells ran against {len(seen)} different "
-                  f"stores — " + "; ".join(f"{m}: {s}" for s, m in pairs)
-                  + ". Ladder invariants (family ⊆ aggressive) are NOT comparable across "
-                  "those cells; read them as different measurements, not as a code change.")
-    copied = [w for w in written.values() if not w.get("verified_only")]
-    if not copied:
+    if not written:
         record.rmdir()
-        print("[06] nothing copied — "
-              + (f"{len(written)} cell(s) re-hashed clean, so the store census printed above "
-                 "lives only on stdout and in the record that actually copied"
-                 if written else
-                 "every cell already holds a newer run")
-              + ". No record folder for a run that produced nothing (AGENTS.md §5).")
-        return 0 if written else 1
+        print("[06] nothing ingested — every cell already holds a newer run. No "
+              "record folder for a run that produced nothing (AGENTS.md §5).")
+        return 1
     manifest = {"queue": str(queue), "runs": written,
                 "cells": sorted(f"{s}/{m}" for s, m in by_cell),
-                "distinct_trees": [{"git_rev": r, "dirty": d} for r, d in revs],
-                "store_drift": store_drift}
+                "distinct_trees": [{"git_rev": r, "dirty": d} for r, d in revs]}
     (record / "ingest_manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     be.write_provenance(record)

@@ -12,7 +12,7 @@
       "git_dirty": true,
       "files": 28,
       "bytes": 14032562,
-      "dest": "data/raw/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_aggressive_20260928_074527",
+      "dest": "data/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_aggressive_20260928_074527",
       "superseded": [],
       "verified_only": true
     },
@@ -27,7 +27,7 @@
       "git_dirty": true,
       "files": 28,
       "bytes": 12261884,
-      "dest": "data/raw/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_family_20260928_053740",
+      "dest": "data/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_family_20260928_053740",
       "superseded": [],
       "verified_only": true
     },
@@ -42,7 +42,7 @@
       "git_dirty": true,
       "files": 32,
       "bytes": 5403777,
-      "dest": "data/raw/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_pooling_20260928_100810",
+      "dest": "data/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_pooling_20260928_100810",
       "superseded": [],
       "verified_only": true
     },
@@ -57,7 +57,7 @@
       "git_dirty": true,
       "files": 28,
       "bytes": 4648308,
-      "dest": "data/raw/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_restrictive_20260928_044254",
+      "dest": "data/type_mapping/FAFB-to-BANC/TM VEV/type-map-validation_FAFB_to_BANC_restrictive_20260928_044254",
       "superseded": [],
       "verified_only": true
     },
@@ -72,7 +72,7 @@
       "git_dirty": true,
       "files": 27,
       "bytes": 4880661,
-      "dest": "data/raw/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_aggressive_20260928_024959",
+      "dest": "data/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_aggressive_20260928_024959",
       "superseded": [],
       "verified_only": true
     },
@@ -87,7 +87,7 @@
       "git_dirty": true,
       "files": 27,
       "bytes": 3146774,
-      "dest": "data/raw/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_family_20260928_020058",
+      "dest": "data/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_family_20260928_020058",
       "superseded": [],
       "verified_only": true
     },
@@ -102,7 +102,7 @@
       "git_dirty": true,
       "files": 31,
       "bytes": 2941218,
-      "dest": "data/raw/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_pooling_20260928_035605",
+      "dest": "data/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_pooling_20260928_035605",
       "superseded": [],
       "verified_only": true
     },
@@ -117,7 +117,7 @@
       "git_dirty": true,
       "files": 27,
       "bytes": 2327676,
-      "dest": "data/raw/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_restrictive_20260928_011922",
+      "dest": "data/type_mapping/FAFB-to-MCNS/TM VEV/type-map-validation_FAFB_to_MCNS_restrictive_20260928_011922",
       "superseded": [],
       "verified_only": true
     }

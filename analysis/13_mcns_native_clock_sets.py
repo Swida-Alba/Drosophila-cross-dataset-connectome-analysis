@@ -17,7 +17,7 @@ Inputs
     `neuron_indexes/male-cns_v1_0/neuron_index.parquet` for M's name resolution,
     `data/processed/<producer>-clock_profile_groups.json` (03's claim set, key `FAFB-to-MCNS`) for B,
     `user_data/mcns_native_clock_types.csv` for M, and the newest
-    `data/raw/type_mapping/FAFB-to-MCNS/type_mapper_results/mapping_*_male-cns_v1.0_*.csv` only to
+    `data/type_mapping/FAFB-to-MCNS/type_mapper_results/mapping_*_male-cns_v1.0_*.csv` only to
     attribute each claimed neuron to the flow that claimed it.
 
 Outputs
@@ -118,7 +118,7 @@ def main() -> int:
           + "; ".join(f"{c['relation']} ≡ {c['equals']} ({c['n']})" for c in collapse))
     gate = p08.gate_panels(sets, SETS)
 
-    results = be.RAW / "type_mapping" / "FAFB-to-MCNS" / "type_mapper_results"
+    results = be.TYPE_MAPPING / "FAFB-to-MCNS" / "type_mapper_results"
     export = p08.curated_export(
         results.glob("mapping_flywire_FAFB_v783_male-cns_v1.0_*.csv"), "13")
     by_id, flows = p08.claim_map(groups, export, key=GROUP_KEY)
@@ -258,7 +258,7 @@ def main() -> int:
     mine = str(slide.part.partname)
     page_no = [str(s.part.partname) for s in prs.slides].index(mine) + 1
     prs.save(str(deck))
-    preview_path = deck.with_name(f"{deck.stem}_{page_no}.png")
+    preview_path = p05.preview_file(deck, page_no)
     manifest.update(p08.draw_preview(panels, sets, layout, preview_path, order=SETS,
                                      labels=SET_LABEL, title=PAGE_TITLE, note=note_lines))
     manifest["deck"] = str(deck.relative_to(be.PROJECT))
