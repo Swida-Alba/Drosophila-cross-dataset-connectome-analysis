@@ -19,7 +19,7 @@ Inputs
     in the run — the copy is hashed, not moved).
 
 Outputs
-    `data/processed/SMP540_map_back_FAFB/{SMP540_to_FAFB_DN1pD_mapping.csv, README.md,
+    `data/processed/BANC_candidate_SMP540_map_back_FAFB/{SMP540_to_FAFB_DN1pD_mapping.csv, README.md,
     pack_manifest.json, mapping_evidence/, scene_DN1pD_branch/}`
     `records/<date>_<producer>-smp540-map-back-pack/{pack_manifest.json, provenance.json}`
 
@@ -51,7 +51,7 @@ EVID_GLOB = "type_mapper-smp540-map-back-*/summary.json"
 SCENE_REL = ("data/type_mapping/full-map TM VEV/"
              "type-map-validation_FAFB_to_BANC_family_curated_20261003_000849/visualization/"
              "plot-3d_FAFB_branches_DN1pD_20261003_012203")
-PACK_DIR = be.PROJECT / "data" / "processed" / "SMP540_map_back_FAFB"
+PACK_DIR = be.PROJECT / "data" / "processed" / "BANC_candidate_SMP540_map_back_FAFB"
 EVIDENCE_FILES = ["connectivity_affinity.csv", "connectivity_loo.csv", "homologs_context.csv",
                   "index_column_evidence.csv", "morphology_evidence.csv", "summary.json",
                   "tmvev_backward_branches.csv", "tmvev_cells.csv", "window_evidence.csv"]
@@ -164,7 +164,15 @@ def main() -> int:
         print("[34] --dry-run: nothing written")
         return 0
 
-    superseded = be.archive_superseded(PACK_DIR)
+    superseded = None
+    if PACK_DIR.is_dir():
+        # be.archive_superseded is file-only; a pack is a directory, so move it aside here,
+        # mirroring the helper's archive/<date>_superseded/<HHMMSS>/ original-path layout
+        superseded = (be.ARCHIVE / f"{datetime.now():%Y-%m-%d}_superseded"
+                      / datetime.now().strftime("%H%M%S") / PACK_DIR.parent.relative_to(be.PROJECT)
+                      / PACK_DIR.name)
+        superseded.parent.mkdir(parents=True, exist_ok=True)
+        PACK_DIR.replace(superseded)
     if superseded:
         print(f"[34] previous pack -> {superseded.relative_to(be.PROJECT)}")
     PACK_DIR.mkdir(parents=True, exist_ok=True)

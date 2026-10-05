@@ -16,10 +16,10 @@ Inputs
         produced, and adds only the derived tenth.
     `data/type_mapping/FAFB-to-MCNS/MCNS_clock_route_population_245.csv` (`23`) -- where the 26
         `route_added` rows come from.
-    `data/processed/CB4091_SMP217_map_back_FAFB/CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv` (`24` via
+    `data/processed/MCNS_candidate_CB4091_SMP217_map_back_FAFB/CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv` (`24` via
         `25`) -- the allocation: `fafb_type_by_window_rule`, the union-window rule the user's
         "mostly `s-CPDN3C`/`D`" assertion was made on (top-3 by `rank_union` plus top-3 by `jaccard`).
-    `data/processed/CB4091_SMP217_map_back_FAFB/pack_manifest.json` (`25`) -- its recorded census is
+    `data/processed/MCNS_candidate_CB4091_SMP217_map_back_FAFB/pack_manifest.json` (`25`) -- its recorded census is
         the target this run must reproduce, so a pack that drifted is caught here, not published.
     `data/clock_mapped/fafb_clock_to_mcns_v1_0.csv` (`15`) -- the claim set, read only to prove it
         does not move.
@@ -70,7 +70,7 @@ import drocat_backend as be  # noqa: E402
 
 BASE_CSV = "data/clock_native_and_mapper/MCNS_native_and_mapper.csv"
 ROUTE_CSV = "data/type_mapping/FAFB-to-MCNS/MCNS_clock_route_population_245.csv"
-PACK_DIR = "data/processed/CB4091_SMP217_map_back_FAFB"
+PACK_DIR = "data/processed/MCNS_candidate_CB4091_SMP217_map_back_FAFB"
 PACK_CSV = f"{PACK_DIR}/CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv"
 PACK_MANIFEST = f"{PACK_DIR}/pack_manifest.json"
 CLAIM_CSV = "data/clock_mapped/fafb_clock_to_mcns_v1_0.csv"

@@ -35,3 +35,15 @@ date + topic, so this folder is the same one the first pass of today created, no
 Provenance is DROCAT `f35e96599c3f`, `drocat_dirty: true`. Nothing in this pass touched a measurement —
 no instrument was re-run — so the pack keeps the grade it was published with on 2026-10-03: `24` ran on
 `c50233e` **dirty**, and AGENTS.md §5 makes these letters a working allocation, not a quotable one.
+
+---
+
+**2026-10-05 rename, user instruction:** the pack folder is now
+`data/processed/MCNS_candidate_CB4091_SMP217_map_back_FAFB/` (was
+`data/processed/CB4091_SMP217_map_back_FAFB/`; renamed together with the BANC pack, which gained
+the `BANC_candidate_` prefix the same way). The folder moved with a plain `mv` — it is untracked
+(§3) — and its CONTENT is untouched: every digest in the `pack_manifest.json` here and in the pack
+still verifies; only the `data/processed/…` path prefix in the manifest's own layout fields is
+historical. `26` re-verified green against the renamed folder the same evening (`--dry-run`: 245
+rows, every letter traced to `runs/AtoE`/`runs/AtoD` by content), and `25`'s `--out` default was
+updated to the new path so a rebuild lands in place.

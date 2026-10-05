@@ -31,3 +31,16 @@ Untracked per §3, exactly like the CB4091/SMP217 pack it mirrors; cited from AR
 
 **Next.** `35` publishes the validated table on the 197 base with this neuron as `verified_added`,
 settled `DN1pD`.
+
+## Rename + re-pack (2026-10-05 ~20:09, same evening)
+
+The pack folder was renamed on the user's instruction to carry the volume prefix:
+`data/processed/SMP540_map_back_FAFB/` → **`data/processed/BANC_candidate_SMP540_map_back_FAFB/`**
+(the MCNS pack was renamed the same way, to `MCNS_candidate_CB4091_SMP217_map_back_FAFB/`). `34`
+was then re-run at the new path: the mapping CSV re-gathered **byte-identical** from the same
+evidence run (`20261005_194943`), the README and gates unchanged, and the manifest regenerated so
+its one self-reference (`scene.copied_to`) names the new path. The pre-rename pack (identical
+content, stale self-reference) is archived at
+`archive/2026-10-05_superseded/200915/data/processed/BANC_candidate_SMP540_map_back_FAFB/`.
+`35 --dry-run` re-verified green against the re-packed folder: the published
+`BANC_validated_198.csv` is unaffected (its input CSV hash did not move).

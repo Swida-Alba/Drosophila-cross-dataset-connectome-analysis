@@ -4,7 +4,7 @@
 Question
     `24` allocated the 26 route-added male-CNS neurons with four instruments across two candidate-set
     readings, and its evidence is spread over two output folders. Pack it into
-    `CB4091_SMP217_map_back_FAFB/`: ONE CSV of the mapping with its evidence per neuron, the
+    `MCNS_candidate_CB4091_SMP217_map_back_FAFB/`: ONE CSV of the mapping with its evidence per neuron, the
     instrument tables beside it, and a README that says how far each call may be read.
 
 Inputs
@@ -14,7 +14,7 @@ Inputs
     and `provenance.json` (`24`'s run record).
 
 Outputs
-    `data/processed/CB4091_SMP217_map_back_FAFB/`
+    `data/processed/MCNS_candidate_CB4091_SMP217_map_back_FAFB/`
       `CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv`  26 rows, one per neuron: allocation, grade, the five
           independent instruments' calls and margins, the FAFB-facing and male-CNS-facing evidence
           columns, counter-evidence, and an adopt/hold recommendation with its reason
@@ -32,7 +32,7 @@ Versions
     Nothing is recomputed here: this script reads `24`'s outputs and copies them, so an allocation in
     the pack is byte-equal to the allocation in the run folder (asserted, not assumed).
 
-Usage: python analysis/25_pack_cpdn3_allocation.py [--out data/processed/CB4091_SMP217_map_back_FAFB]
+Usage: python analysis/25_pack_cpdn3_allocation.py [--out data/processed/MCNS_candidate_CB4091_SMP217_map_back_FAFB]
 """
 from __future__ import annotations
 
@@ -458,7 +458,7 @@ def resolve(rel: str, key: str, out: Path) -> Path:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out", default="data/processed/CB4091_SMP217_map_back_FAFB")
+    ap.add_argument("--out", default="data/processed/MCNS_candidate_CB4091_SMP217_map_back_FAFB")
     ap.add_argument("--stamp", default=time.strftime("%Y%m%d_%H%M%S"))
     args = ap.parse_args()
     out = be.PROJECT / args.out

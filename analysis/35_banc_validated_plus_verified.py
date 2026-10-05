@@ -19,7 +19,7 @@ Inputs
     `data/clock_validated_expanded/BANC_validated_197.csv` (`27`) — the base, copied verbatim; its
         sha256 must equal the 197 run's own manifest.
     `records/2026-10-05_type_mapper-banc-validated-197/run_manifest.json` — that witness.
-    `data/processed/SMP540_map_back_FAFB/{SMP540_to_FAFB_DN1pD_mapping.csv, pack_manifest.json}`
+    `data/processed/BANC_candidate_SMP540_map_back_FAFB/{SMP540_to_FAFB_DN1pD_mapping.csv, pack_manifest.json}`
         (`34`) — the evidence pack; the letter comes from ITS `claimed_fafb_type`, traced to `33`'s
         run bytes by the sha256 the pack records.
     `user_data/banc_verified_additions.csv` — the curation; curation set == pack set == added set.
@@ -56,8 +56,8 @@ import drocat_backend as be  # noqa: E402
 
 BASE_CSV = "data/clock_validated_expanded/BANC_validated_197.csv"
 BASE_MANIFEST = "records/2026-10-05_type_mapper-banc-validated-197/run_manifest.json"
-PACK_CSV = "data/processed/SMP540_map_back_FAFB/SMP540_to_FAFB_DN1pD_mapping.csv"
-PACK_MANIFEST = "data/processed/SMP540_map_back_FAFB/pack_manifest.json"
+PACK_CSV = "data/processed/BANC_candidate_SMP540_map_back_FAFB/SMP540_to_FAFB_DN1pD_mapping.csv"
+PACK_MANIFEST = "data/processed/BANC_candidate_SMP540_map_back_FAFB/pack_manifest.json"
 ADDITIONS_CSV = "user_data/banc_verified_additions.csv"
 ROSTER_CSV = "data/clock_native_and_mapper/BANC_native_and_mapper.csv"
 OUT_NAME = "BANC_validated_198.csv"

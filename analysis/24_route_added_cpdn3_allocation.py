@@ -52,7 +52,7 @@ Inputs
     type in any column), `data/clock_mapped/fafb_clock_to_mcns_v1_0.csv` (`15`, the reference blocks),
     `neuron_indexes/flywire_FAFB_v783/neuron_index.parquet` (FAFB membership by `type` — `additional_type(s)`
     carries no CPDN3 value, measured), the two `family` run folders, and the adopted FAFB scene
-    `…/CB4091_SMP217_map_back_FAFB/scene_CB_homolog_candidates/plot-3d_…-CB4091_homolog_candidates/`
+    `…/MCNS_candidate_CB4091_SMP217_map_back_FAFB/scene_CB_homolog_candidates/plot-3d_…-CB4091_homolog_candidates/`
     whose 7 CB types the user inspected (it was adopted into `FAFB-to-MCNS/TM VEV/` and `25` moved it).
 
 Outputs
