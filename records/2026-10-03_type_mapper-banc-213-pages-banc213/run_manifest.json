@@ -1,0 +1,417 @@
+{
+  "stamp": "banc213",
+  "viewport": "1600x900",
+  "export_scale": 2,
+  "neuron_alpha": 0.6,
+  "overlay_alpha": 0.2,
+  "palette_sha1": "952debb9a62a41aa4b92c893b094df33aae866e6",
+  "plate_manifest_read": "records/2026-10-02_type_mapper-clock-profile-plate-full5/plate_manifest.json",
+  "basis": {
+    "neurons": 213,
+    "claimed": 198,
+    "extra": 15,
+    "extra_by_tier": {
+      "evidence_reached": 7,
+      "not_mapped": 6,
+      "pooled": 2
+    },
+    "A_native": 162,
+    "C_DN3": 133,
+    "per_type": {
+      "5th-LNv": [
+        2,
+        2
+      ],
+      "APDN3": [
+        7,
+        12
+      ],
+      "DN1a": [
+        4,
+        4
+      ],
+      "DN1pA": [
+        9,
+        9
+      ],
+      "DN1pB": [
+        4,
+        4
+      ],
+      "DN1pC": [
+        4,
+        4
+      ],
+      "DN1pD": [
+        5,
+        5
+      ],
+      "DN1pE": [
+        5,
+        5
+      ],
+      "DN2": [
+        2,
+        2
+      ],
+      "LNd_CRY+": [
+        4,
+        4
+      ],
+      "LNd_CRY+_ITP+": [
+        2,
+        2
+      ],
+      "LNd_CRY-": [
+        6,
+        6
+      ],
+      "LPN": [
+        7,
+        7
+      ],
+      "l-CPDN3": [
+        2,
+        2
+      ],
+      "l-LNv": [
+        5,
+        6
+      ],
+      "s-CPDN3A": [
+        30,
+        36
+      ],
+      "s-CPDN3B": [
+        16,
+        16
+      ],
+      "s-CPDN3C": [
+        20,
+        22
+      ],
+      "s-CPDN3D": [
+        39,
+        40
+      ],
+      "s-CPDN3E": [
+        17,
+        17
+      ],
+      "s-LNv": [
+        8,
+        8
+      ]
+    },
+    "changed_rows": [
+      "APDN3",
+      "l-LNv",
+      "s-CPDN3A",
+      "s-CPDN3C",
+      "s-CPDN3D"
+    ],
+    "hand_assigned": [
+      "720575941485617037",
+      "720575941504713666",
+      "720575941535285226",
+      "720575941535961882",
+      "720575941592219688",
+      "720575941637740405"
+    ],
+    "neurons_per_changed_row": {
+      "APDN3": [
+        "720575941457820998",
+        "720575941481759139",
+        "720575941482278083",
+        "720575941498950562",
+        "720575941681970109"
+      ],
+      "l-LNv": [
+        "720575941537266881"
+      ],
+      "s-CPDN3A": [
+        "720575941485617037",
+        "720575941504713666",
+        "720575941535285226",
+        "720575941535961882",
+        "720575941592219688",
+        "720575941637740405"
+      ],
+      "s-CPDN3C": [
+        "720575941487532610",
+        "720575941601795369"
+      ],
+      "s-CPDN3D": [
+        "720575941658994768"
+      ]
+    }
+  },
+  "columns": {
+    "BANC": {
+      "cells": 21,
+      "unified_crop_bounds": [
+        615,
+        1181,
+        713,
+        2551
+      ],
+      "cell_size_px": [
+        1400,
+        444
+      ],
+      "aspect": 3.153,
+      "neurons": 213,
+      "panel": "data/raw/skeleton_profiles/type_mapper-population-banc213/BANC/BANC.png",
+      "panel_px": [
+        1862,
+        590
+      ],
+      "panel_outline_delta_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "panel_clipped": [],
+      "shared_crop_box": [
+        701,
+        603,
+        2563,
+        1193
+      ]
+    },
+    "MCNS": {
+      "cells": 21,
+      "unified_crop_bounds": [
+        522,
+        1252,
+        965,
+        2237
+      ],
+      "cell_size_px": [
+        1400,
+        815
+      ],
+      "aspect": 1.718,
+      "source": "reused from type_mapper-plate_cells_full5 (page 1's crops)"
+    },
+    "FAFB": {
+      "cells": 21,
+      "unified_crop_bounds": [
+        558,
+        1217,
+        931,
+        2278
+      ],
+      "cell_size_px": [
+        1400,
+        697
+      ],
+      "aspect": 2.009,
+      "source": "reused from type_mapper-plate_cells_full5 (page 1's crops)"
+    }
+  },
+  "reused": {
+    "MCNS": {
+      "dir": "type_mapper-plate_cells_full5",
+      "n": 21,
+      "digests_match_page1": true,
+      "sha256_set": [
+        "158a09c42c94feba",
+        "21365fb1cc31c573",
+        "257d8b9b8734bc60",
+        "2653d2edbccf8604",
+        "2b634853b85c2f62",
+        "3207d84da2db122e",
+        "40cc9fdd418dc058",
+        "56a0dbf66c7f5251",
+        "61bb4de3cbb085a1",
+        "91f85ae19752b579",
+        "98a028e0973ab9e6",
+        "9ed25452c21ab7dd",
+        "c3990161e6f153b7",
+        "d3e87ddd62384025",
+        "d95375c32dd2c2c8",
+        "d958f802d2bc652f",
+        "e76c61529108efed",
+        "ee5ac1ae0908db70",
+        "ef2422d656b2ab04",
+        "f390c0d5ca5245f5",
+        "f49293a398b04919"
+      ]
+    },
+    "FAFB": {
+      "dir": "type_mapper-plate_cells_full5",
+      "n": 21,
+      "digests_match_page1": true,
+      "sha256_set": [
+        "00ac7f1d4e30e906",
+        "037949ddbfdd22fd",
+        "08aaf3c72cc7df33",
+        "13a35b5a879b1986",
+        "1867ec1e50dfa534",
+        "192ea82c8bfbe7cd",
+        "1f6aacc23167cd65",
+        "6ce99a22594ce047",
+        "769ef54041724a2e",
+        "96dd61398f4cd48d",
+        "ac26db3c0c0fe5e1",
+        "b9119ec7486f059e",
+        "c814adc81e03086c",
+        "d8024c0c66fbf951",
+        "dd6bdbc7f4dc9c36",
+        "dfaea9dec6dee99c",
+        "e4f0eb54b272da0f",
+        "f0fa5c254f5138b0",
+        "f3e5e6286cfa33e6",
+        "f76ae4770c7e218c",
+        "faff3faf400d9c96"
+      ]
+    },
+    "page1_pictures_embedded": 42,
+    "banc_cells_pixel_identical_to_page1": [
+      "5th-LNv",
+      "DN1a",
+      "DN1pA",
+      "DN1pB",
+      "DN1pC",
+      "DN1pD",
+      "DN1pE",
+      "DN2",
+      "LNd_CRY+",
+      "LNd_CRY+_ITP+",
+      "LNd_CRY-",
+      "LPN",
+      "l-CPDN3",
+      "s-CPDN3B",
+      "s-CPDN3E",
+      "s-LNv"
+    ],
+    "banc_cells_redrawn": [
+      "APDN3",
+      "l-LNv",
+      "s-CPDN3A",
+      "s-CPDN3C",
+      "s-CPDN3D"
+    ]
+  },
+  "BANC_column": {
+    "seconds": null,
+    "rendered_this_run": false
+  },
+  "layout": {
+    "aspects": {
+      "MCNS": 1.718,
+      "FAFB": 2.009,
+      "BANC": 3.153
+    },
+    "fafb_width_mm": 25.734,
+    "row_h_mm": 12.81,
+    "gap_v_mm": 0.25,
+    "gap_h_mm": 2.004,
+    "top_band_mm": 13.0,
+    "margin_x_mm": 46.685,
+    "block_w_mm": 116.63,
+    "label_mm": 34.0,
+    "col_h_mm": {
+      "MCNS": 12.81,
+      "FAFB": 12.81,
+      "BANC": 9.794
+    },
+    "col_w_mm": {
+      "MCNS": 22.007,
+      "FAFB": 25.734,
+      "BANC": 30.881
+    }
+  },
+  "page1_measured": {
+    "top_band_mm": 13.0,
+    "pitch_mm": 13.059,
+    "row_h_mm": 12.809,
+    "margin_x_mm": 46.689,
+    "label_mm": 34.0,
+    "gap_h_mm": 2.004,
+    "rows": 21,
+    "labels": 21
+  },
+  "page1_boxes": {
+    "MCNS": {
+      "left_mm": 80.69,
+      "w_mm": 22.004,
+      "h_mm": 12.809,
+      "pics": 21
+    },
+    "FAFB": {
+      "left_mm": 104.698,
+      "w_mm": 25.729,
+      "h_mm": 12.809,
+      "pics": 21
+    },
+    "BANC": {
+      "left_mm": 132.429,
+      "w_mm": 30.883,
+      "h_mm": 9.794,
+      "pics": 21
+    }
+  },
+  "geometry_gate_max_delta_mm": {
+    "FAFB width (F) mm": 0.004,
+    "row_h mm": 0.0,
+    "pitch mm": 0.001,
+    "top_band mm": 0.0,
+    "margin_x mm": 0.004,
+    "label_mm mm": 0.0,
+    "gap_h mm": 0.0,
+    "MCNS w mm": 0.003,
+    "FAFB w mm": 0.004,
+    "BANC w mm": 0.001,
+    "MCNS h mm": 0.0,
+    "FAFB h mm": 0.0,
+    "BANC h mm": 0.004
+  },
+  "BANC_overlay": {
+    "seconds": null,
+    "rendered_this_run": false
+  },
+  "deck": "figures/type_mapper-clock_profile_plate.pptx",
+  "deck_pages": 6,
+  "page5": 5,
+  "page6": 6,
+  "deck_structure": {
+    "pages": 6,
+    "slide_parts": [
+      "/ppt/slides/slide1.xml",
+      "/ppt/slides/slide2.xml",
+      "/ppt/slides/slide3.xml",
+      "/ppt/slides/slide4.xml",
+      "/ppt/slides/slide5.xml",
+      "/ppt/slides/slide6.xml"
+    ]
+  },
+  "pages_1_to_4_unchanged": true,
+  "previews": [
+    "figures/type_mapper-clock_profile_plate/5.png",
+    "figures/type_mapper-clock_profile_plate/6.png"
+  ],
+  "overflowing_shapes": [],
+  "page5_pictures": 63,
+  "page6_pictures": 3,
+  "reused_page1_crops_verified": true,
+  "note5": "BANC column here is BANC's OWN clock annotation, 213 neurons = Class 'circadian_neuron' (162) \u222a Sub Class 'DN3' (133) \u2014 the 14/08 set, partitioned onto the 21 FAFB types by 16: 198 mapper claims plus 7 evidence_reached + 6 not_mapped + 2 pooled, of which 6 SMP217 neurons carry no mapper evidence at all (user_data/banc_mapped_type_annotations.csv). male-CNS and FAFB are page 1's pixels unchanged. * = the 5 rows whose BANC membership differs from page 1: APDN3 7\u219212, l-LNv 5\u21926, s-CPDN3A 30\u219236, s-CPDN3C 20\u219222, s-CPDN3D 39\u219240. Native coordinates, tab-default brain mesh at alpha 0.02, no VNC mesh, neuron alpha 0.6, tube mode. DROCAT f35e965 (dirty tree \u2014 working figure, not quotable), stamp banc213.",
+  "note6": "Same page, same crop box and same millimetres as the plate on page 5, so 1 mm here is 1 mm there; only neuron alpha changes (0.2), because 659 arbors now share one frame. BANC is its own clock annotation here (213 neurons = 198 claims + 15 not claimed), while male-CNS (204) and FAFB (242) are page 2's panels, byte-identical. Colours key to the type. DROCAT f35e965 (dirty tree \u2014 working figure, not quotable), stamp banc213.",
+  "compose": {
+    "page5": {
+      "replaced_existing_page": true,
+      "caption_font": "DejaVuSans.ttf"
+    },
+    "page6": {
+      "replaced_existing_page": true,
+      "caption_font": "DejaVuSans.ttf"
+    }
+  },
+  "counts": {
+    "MCNS": 204,
+    "FAFB": 242,
+    "BANC": 213
+  }
+}
