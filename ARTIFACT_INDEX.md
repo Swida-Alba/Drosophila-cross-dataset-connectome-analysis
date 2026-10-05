@@ -511,6 +511,12 @@ literals, so a comma split on `15` returns 1 id where there are 4 — `ids_of()`
 | --- | --- | --- |
 | `data/symmetry_per-type/symmetry_statistics.csv` | `analysis/39_symmetry_statistics.py` → §2.22's three files | Per page basis: Friedman omnibus over the 21 matched types (page 1 p = 7.4e-05, page 2 p = 6.2e-04, page 3 p = 0.0191), Wilcoxon signed-rank post-hoc with Holm within basis — **MCNS vs BANC p = 0.0065 (page 1) / 0.0151 (page 2)**, **FAFB vs BANC p = 0.0315 (page 1)**, all other pairs ns — plus a global Holm over all 9 and Kendall's W in the manifest; Shapiro-Wilk (all p < 2e-3) is the recorded ANOVA refusal. `38` marks the within-basis p values on the swarm page. A statistic of the published populations, not a biological claim |
 
+### 2.25 Page 4's nine panels as tree-legend scene HTMLs (`40`)
+
+| File | Script → inputs | Basis |
+| --- | --- | --- |
+| `figures/type_mapper-page4-population-scenes/{page1,page2,page3}_{MCNS,FAFB,BANC}.html` (9 self-contained scenes, ~20–44 MB each, UNTRACKED) | `analysis/40_page4_population_scene_htmls.py` → `03`'s profile groups (page 1 claims), `21`'s plated-membership CSVs (page 2 rosters), the published validated tables by `settled_type` (page 3); `VisualizeSkeleton` with `21.render_overlay`'s kwargs and exactly one difference: `legend_mode='tree'` (verified in each scene manifest), `skip_synapse=True` | The inspectable counterpart of page 4: same nine neuron sets (204/242/198, 219/242/213, 245/242/198 — gated totals), same per-type palette colours, tube mode, native brain mesh at the overlays' alpha 0.2. FAFB is §0's 242 on every page, so the three FAFB scenes are one neuron set thrice. sha256s in the record's manifest |
+
 ## 3. Which basis a count on these files carries
 
 Every number below is the *same query* on the *same* `circadian_clock` population, differing
@@ -634,7 +640,8 @@ and a new record folder can land here before this file is re-checked.
 | `2026-10-06_type_mapper-symmetry-counts-and-swarm/` | `38`: pages 1-3 annotated (189 boxes, pictures unchanged) + the swarm page inserted after the grid (deck now 9 pages, previews re-emitted); the failure ledger includes an archive-then-crash that briefly left `figures/` without the deck |  `data/type_mapping/*`, so those three trees are ignored with force-added exceptions. The four
 
 | `2026-10-06_type_mapper-symmetry-statistics/` | `39`: the Friedman/Wilcoxon-Holm table whose within-basis p values `38` marks on the swarm page |  deliverable folders are *not* ignored and are tracked normally — `data/clock_native/`,
-  `data/clock_mapped/`, `data/clock_native_and_mapper/` and `data/clock_validated_expanded/` (the
+
+| `2026-10-06_type_mapper-page4-population-scenes/` | `40`: the nine tree-legend scene HTMLs in `figures/` (untracked, sha256-cited), same neuron sets and colours as page 4's panels |  `data/clock_mapped/`, `data/clock_native_and_mapper/` and `data/clock_validated_expanded/` (the
   small CSVs `14`, `15`, `16`, `26`, `27`, `29` and `31` write — **13 files** measured: 3 native tables, 2
   pair-level mapping tables, 2 per-neuron rosters, 2 published tables carrying `settled_type`, 2
   annotation breakdowns and 2 tier tables; `git check-ignore` exits 1 on every one of them). Tracked

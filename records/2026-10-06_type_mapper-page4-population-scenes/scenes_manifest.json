@@ -1,0 +1,107 @@
+{
+  "stamp": "20261006_025505",
+  "written_at": "2026-10-05T19:15:10+00:00",
+  "outputs": {
+    "page1_MCNS": {
+      "html": "figures/type_mapper-page4-population-scenes/page1_MCNS.html",
+      "sha256": "280f53d15ba5707499eddc098361f6f98f0593ffc703f8dc12aaf0c3d19d5bb4",
+      "bytes": 19395083,
+      "neurons": 204,
+      "types": 21,
+      "seconds": 51.5,
+      "source": "03's profile groups, FAFB-to-MCNS claimed_body_ids",
+      "scene_dir": "data/raw/skeleton_profiles/type_mapper-population-scenes-20261006_025505/page1_MCNS"
+    },
+    "page1_FAFB": {
+      "html": "figures/type_mapper-page4-population-scenes/page1_FAFB.html",
+      "sha256": "6a4120b8f6590a111d6153985b377f6386e15e16cfccde598e91c21b33a22ece",
+      "bytes": 21290852,
+      "neurons": 242,
+      "types": 21,
+      "seconds": 142.4,
+      "source": "03's profile groups fafb_bodyIds (\u00a70 population)",
+      "scene_dir": "data/raw/skeleton_profiles/type_mapper-population-scenes-20261006_025505/page1_FAFB"
+    },
+    "page1_BANC": {
+      "html": "figures/type_mapper-page4-population-scenes/page1_BANC.html",
+      "sha256": "45b08528527ea06c82136c13ebed505233e72321447f6b6191c6d0de40cc0e97",
+      "bytes": 41465192,
+      "neurons": 198,
+      "types": 21,
+      "seconds": 202.0,
+      "source": "03's profile groups, FAFB-to-BANC claimed_body_ids",
+      "scene_dir": "data/raw/skeleton_profiles/type_mapper-population-scenes-20261006_025505/page1_BANC"
+    },
+    "page2_MCNS": {
+      "html": "figures/type_mapper-page4-population-scenes/page2_MCNS.html",
+      "sha256": "adba19ff334f746ed23c208cb73328fb7b57bead494cd52baa755a33ecbf3b07",
+      "bytes": 20118824,
+      "neurons": 219,
+      "types": 21,
+      "seconds": 46.5,
+      "source": "21's plated membership (mcns219_rows.csv, placed by fafb_row)",
+      "scene_dir": "data/raw/skeleton_profiles/type_mapper-population-scenes-20261006_025505/page2_MCNS"
+    },
+    "page2_FAFB": {
+      "html": "figures/type_mapper-page4-population-scenes/page2_FAFB.html",
+      "sha256": "8cebc2dfd538ee266ebcf75e37c7f6d8818ec264817d0009c7fa4f8f7c03ba93",
+      "bytes": 21290852,
+      "neurons": 242,
+      "types": 21,
+      "seconds": 137.8,
+      "source": "same \u00a70 population \u2014 the FAFB column is page 1's bytes on every page",
+      "scene_dir": "data/raw/skeleton_profiles/type_mapper-population-scenes-20261006_025505/page2_FAFB"
+    },
+    "page2_BANC": {
+      "html": "figures/type_mapper-page4-population-scenes/page2_BANC.html",
+      "sha256": "0eb7624b69b58aba2bae3461f3e7588b2950db30ab3446491edc9d4c1a9e1c5a",
+      "bytes": 44094035,
+      "neurons": 213,
+      "types": 21,
+      "seconds": 210.3,
+      "source": "21's plated membership (banc213_rows.csv, placed by fafb_row)",
+      "scene_dir": "data/raw/skeleton_profiles/type_mapper-population-scenes-20261006_025505/page2_BANC"
+    },
+    "page3_MCNS": {
+      "html": "figures/type_mapper-page4-population-scenes/page3_MCNS.html",
+      "sha256": "26837d300dc0e639c4019f1b0902c6268eddaac29887a3a6f03464004e4446b5",
+      "bytes": 21307850,
+      "neurons": 245,
+      "types": 21,
+      "seconds": 48.2,
+      "source": "MCNS_validated_245.csv, placed by settled_type",
+      "scene_dir": "data/raw/skeleton_profiles/type_mapper-population-scenes-20261006_025505/page3_MCNS"
+    },
+    "page3_FAFB": {
+      "html": "figures/type_mapper-page4-population-scenes/page3_FAFB.html",
+      "sha256": "63cd799b13cf4027a6b342e6a396efbefb95750c0cfcdbee826f481e11a9bce9",
+      "bytes": 21290852,
+      "neurons": 242,
+      "types": 21,
+      "seconds": 138.3,
+      "source": "same \u00a70 population \u2014 the FAFB column is page 1's bytes on every page",
+      "scene_dir": "data/raw/skeleton_profiles/type_mapper-population-scenes-20261006_025505/page3_FAFB"
+    },
+    "page3_BANC": {
+      "html": "figures/type_mapper-page4-population-scenes/page3_BANC.html",
+      "sha256": "63e8c267740b0063309015ac54d83f47bf3ccb79cccdf3816a2516e4ee2d331d",
+      "bytes": 42166600,
+      "neurons": 198,
+      "types": 21,
+      "seconds": 223.9,
+      "source": "BANC_validated_198.csv, placed by settled_type",
+      "scene_dir": "data/raw/skeleton_profiles/type_mapper-population-scenes-20261006_025505/page3_BANC"
+    }
+  },
+  "backend": "the UI's visualization>skeleton backend: VisualizeSkeleton, the same kwargs as 21.render_overlay's scene pass except legend_mode='tree' (the overlays used 'layer') -- same neuron sets as page 4's nine panels, same per-type colours (04's palette), skip_synapse=True, tube mode, native brain mesh at the overlay alpha 0.2",
+  "tracked": false,
+  "why_untracked": "nine ~40 MB self-contained HTMLs (~380 MB) are inspection aids, not deliverables; the record cites every sha256, and `git add -f` publishes any of them on request",
+  "inputs": {
+    "data/processed/type_mapper-clock_profile_groups.json": "bcd71ff6ea3ea24d225e512e1422a42f3df767b95d3e29c29134fc836ba55205",
+    "records/2026-10-04_type_mapper-banc-213-pages-banc213/mcns219_rows.csv": "3bfc9cc120ee9f6f96d47aa452c2bfbd19916f4e0c5330de75b8a47e02b28430",
+    "records/2026-10-04_type_mapper-banc-213-pages-banc213/banc213_rows.csv": "40a98f83ac7af8087f7deb36f0f1bbd6fbe3b50080afae7e220a2145efe4e490",
+    "data/clock_validated_expanded/MCNS_validated_245.csv": "9084fe22cd9b1390a601618400c7cedb47d50e21b6269282c645ec4e18b88cd8",
+    "data/clock_validated_expanded/BANC_validated_198.csv": "b54416237de98eb1337581c93d9bf59ecae1668534ebf7416ea5934da220418e"
+  },
+  "not_claimed": "an inspection aid for page 4's nine populations; no count, claim or table moves"
+}
