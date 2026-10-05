@@ -33,3 +33,21 @@ exact p), and the slide's note states the three Friedman omnibus p values and th
 
 **Not claimed.** A descriptive statistic of the published populations — nothing here is about
 biological symmetry claims, and no claim set moves.
+
+## Sensitivity: Kruskal-Wallis + Dunn (the user asked; the data answered)
+
+KW treats the three datasets as independent samples and ignores the type matching — the wrong
+instrument for a repeated-measures design, and running it shows exactly what that costs:
+
+| basis | Friedman (primary) | Kruskal-Wallis | Dunn post-hoc (Holm) |
+| --- | --- | --- | --- |
+| page 1 | **p = 7.4e-05** | p = 5.1e-04 | all pairs p = 1.0 |
+| page 2 | **p = 6.2e-04** | p = 0.0121 | all pairs p = 1.0 |
+| page 3 | **p = 0.0191** | p = 0.542 (ns) | all pairs p = 1.0 |
+
+The matched design removes the between-type variance, which is where the signal lives; KW discards
+that blocking and with it the effect (page 3 falls below significance; Dunn's Holm-adjusted pairs
+never separate anything). Verdict: **not suitable here as the primary test** — Friedman + Wilcoxon
+stands, and the KW/Dunn rows stay in the CSV as the recorded sensitivity. (They live in `39`'s
+output marked `sensitivity`, are excluded from the `38` marking family, and the note column says
+why.)

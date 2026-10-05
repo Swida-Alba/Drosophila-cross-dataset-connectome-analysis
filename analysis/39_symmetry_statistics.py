@@ -104,6 +104,44 @@ def main() -> int:
                      "note": "repeated measures over the 21 types; Kendall's W = chi2/(N(k-1))"})
         print(f"[39] {page}: Friedman chi2={stat:.3f}, p={p:.4g}, Kendall's W={kendall_w:.3f}")
 
+        # sensitivity: Kruskal-Wallis + Dunn's test treat the three datasets as INDEPENDENT
+        # samples and ignore the type matching -- the design-correct answer is Friedman, and this
+        # block exists to show how much that choice matters (expected: similar omnibus, wider
+        # post-hoc inference from the lost pairing)
+        kw_stat, kw_p = __import__("scipy.stats", fromlist=["kruskal"]).kruskal(
+            *[wide[v] for v in VOLS])
+        rows.append({"page": page, "test": "Kruskal-Wallis omnibus (sensitivity)",
+                     "comparison": " / ".join(VOLS), "n_used": len(wide),
+                     "statistic": round(float(kw_stat), 4), "p_raw": float(kw_p),
+                     "p_holm_within": "", "p_holm_global": "", "kendall_w": "",
+                     "note": "ignores the type matching; Friedman is the design-correct test"})
+        pooled = pd.concat([wide[v] for v in VOLS])
+        group_of = pd.Series([v for v in VOLS for _ in range(len(wide))], index=pooled.index)
+        ranks = pooled.rank()
+        n_total = len(pooled)
+        tie_counts = ranks.value_counts()
+        tie_sum = float(sum((t ** 3 - t) for t in tie_counts if t > 1))
+        mean_rank = ranks.groupby(group_of).mean()
+        zvals = {}
+        for a, b in PAIRS:
+            se = np.sqrt(((n_total * (n_total + 1) - tie_sum) / (12 * (n_total - 1)))
+                         * (1 / len(wide[a]) + 1 / len(wide[b])))
+            z = (mean_rank[a] - mean_rank[b]) / se
+            from scipy.stats import norm
+            p_dunn = 2 * norm.sf(abs(z))
+            zvals[(a, b)] = p_dunn
+        dunn_within = holm([zvals[p_] for p_ in PAIRS])
+        for (a, b), p_h in zip(PAIRS, dunn_within):
+            rows.append({"page": page, "test": "Dunn post-hoc (sensitivity)",
+                         "comparison": f"{a} vs {b}", "n_used": len(wide),
+                         "statistic": "", "p_raw": round(float(zvals[(a, b)]), 6),
+                         "p_holm_within": round(p_h, 6), "p_holm_global": "",
+                         "kendall_w": "",
+                         "note": "z on pooled ranks with tie correction, Holm within basis; "
+                                 "sensitivity only"})
+        print(f"[39]   KW sensitivity: chi2={kw_stat:.3f}, p={kw_p:.4g}; Dunn within-Holm "
+              + ", ".join(f"{a}/{b} p={p_h:.3g}" for (a, b), p_h in zip(PAIRS, dunn_within)))
+
         raw = []
         details = []
         for a, b in PAIRS:
@@ -158,8 +196,10 @@ def main() -> int:
                   "'wilcox': exact-zero differences dropped, usable n reported) + Holm within each "
                   "basis's 3 comparisons and a global Holm over all 9; Kendall's W effect size; "
                   "Shapiro-Wilk reported as the ANOVA refusal",
-        "families": "p_holm_within: 3 comparisons per page; p_holm_global: all 9 post-hoc tests "
-                    "one family; the figure (38) marks p_holm_within",
+        "families": "p_holm_within: 3 comparisons per page; p_holm_global: the 9 Wilcoxon post-hoc "
+                    "tests one family; the figure (38) marks p_holm_within. The Kruskal-Wallis / "
+                    "Dunn rows are a SENSITIVITY analysis: the three datasets' types are matched, "
+                    "so the design-correct primary is Friedman + Wilcoxon",
         "not_claimed": "a descriptive statistic of the published populations, not a claim about "
                        "biological symmetry; the types are matched across datasets but the "
                        "populations are different bases (claims/roster/validated)",
