@@ -29,11 +29,14 @@ Outputs
 
 Versions
     `male-cns:v1.0`, `banc_v888`, `flywire_FAFB_v783`; mode `exact`; §0's axiom. The bases are named on
-    the pages: 245 = 204 claims + 15 pooled + 26 route-added (`24`'s allocation letters); 198 = 213 − 15
-    rejections nobody corrected (183 claims + 2 pooled + 7 evidence-reached + 6 not mapped). `BANC` reads
-    the FROZEN `BANC_validated_198.csv`: the curator's final 2026-10-05 pass codes 22 and leaves 16 to
-    remove, so the same rule measures 197 / 182 — these pages move only with a `27` re-run, and the
-    removal count in the page note is derived from the file, never typed.
+    the pages: 245 = 204 claims + 15 pooled + 26 route-added (`24`'s allocation letters); 198 = 27's 197
+    + 1 verified (`35`). `BANC` reads
+    the RE-PINNED-and-EXTENDED `BANC_validated_198.csv`: the curator's final 2026-10-05 pass was
+    published as `BANC_validated_197.csv` (16 uncorrected rejections removed, 6 retyped kept), and
+    `35` then added the one verified addition (`SMP540`, settled `DN1pD`) — so the live 198 = 197 + 1
+    verified (182 claims + 2 pooled + 7 evidence-reached + 6 not mapped + 1 verified_added), a
+    different table from the frozen morning cut of the same name (archived at
+    `archive/2026-10-05_superseded-validated-198/`). The two manifests disambiguate the name.
 
 Reuse, not a second copy
     `21` owns the render calls (parameterized by volume), the plate row placement (`compose_plate`) and
@@ -90,8 +93,9 @@ VALIDATED = {
              "tiers": {"claimed": 204, "pooled": 15, "route_added": 26},
              "basis": "male-CNS's 245-neuron route population (26)"},
     "BANC": {"file": "data/clock_validated_expanded/BANC_validated_198.csv", "neurons": 198,
-             "tiers": {"claimed": 183, "pooled": 2, "evidence_reached": 7, "not_mapped": 6},
-             "basis": "BANC's 198 validated neurons (27)"},
+             "tiers": {"claimed": 182, "pooled": 2, "evidence_reached": 7, "not_mapped": 6,
+                       "verified_added": 1},
+             "basis": "BANC's 198 validated neurons: 27's 197 + 35's one verified addition"},
 }
 # The grid's rows: (key, gutter label, panel source per column, the plate page that sets its scale).
 # The label's SECOND line — the three counts — is never typed here: compose_grid draws it from

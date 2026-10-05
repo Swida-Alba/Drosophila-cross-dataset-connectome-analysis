@@ -1,0 +1,115 @@
+{
+  "stamp": "20261005_195514",
+  "written_at": "2026-10-05T11:55:15+00:00",
+  "output": {
+    "path": "data/clock_validated_expanded/BANC_validated_198.csv",
+    "rows": 198,
+    "columns": [
+      "bodyId",
+      "type",
+      "instance",
+      "Class",
+      "Sub Class",
+      "is_native",
+      "mapper_status",
+      "fafb_mapped_type",
+      "custom_annotation",
+      "match_annotation",
+      "settled_type"
+    ],
+    "bytes": 16286,
+    "sha256": "b54416237de98eb1337581c93d9bf59ecae1668534ebf7416ea5934da220418e",
+    "superseded_to": null
+  },
+  "inputs": {
+    "data/clock_validated_expanded/BANC_validated_197.csv": {
+      "sha256": "cf36f12f3e8ae41ed5f9f7d73ebd3c102431a0e3780a28cb02357d07e8e7f309",
+      "rows": 197
+    },
+    "data/processed/SMP540_map_back_FAFB/SMP540_to_FAFB_DN1pD_mapping.csv": {
+      "sha256": "b4bca4090272c8dbfba8f8e9b4a751333f065c1e4cde849b80be029f1dae24d5"
+    },
+    "data/processed/SMP540_map_back_FAFB/pack_manifest.json": {
+      "sha256": "4277a5e52a692b4cce250f3c66b1f5c95b9fd5c53cd898e6d9b6a0744edb27cc"
+    },
+    "user_data/banc_verified_additions.csv": {
+      "sha256": "f2ade7d0b50c04504c97eacdaf30457ae076c0ad55d76f5c6a0561c480bbcce3"
+    },
+    "data/clock_native_and_mapper/BANC_native_and_mapper.csv": {
+      "sha256": "33f14dc41c9342a598cfc7c3c10f7e20fb2681e68a194557ad848b3f5a1217b7"
+    }
+  },
+  "base": {
+    "file": "data/clock_validated_expanded/BANC_validated_197.csv",
+    "run_manifest": "records/2026-10-05_type_mapper-banc-validated-197/run_manifest.json",
+    "sha256_certified": "cf36f12f3e8ae41ed5f9f7d73ebd3c102431a0e3780a28cb02357d07e8e7f309"
+  },
+  "census": {
+    "rows": 198,
+    "claims": 182,
+    "mapper_status": {
+      "claimed": 182,
+      "evidence_reached": 7,
+      "not_mapped": 6,
+      "pooled": 2,
+      "verified_added": 1
+    },
+    "settled_type_filled": 198,
+    "settled_type_blank": 0,
+    "settled_basis_census": {
+      "curated": 7,
+      "human_retyped": 6,
+      "mapper_unique": 185
+    },
+    "settled_basis_by_mapper_status": {
+      "claimed": {
+        "human_retyped": 6,
+        "mapper_unique": 176
+      },
+      "evidence_reached": {
+        "mapper_unique": 7
+      },
+      "not_mapped": {
+        "curated": 6
+      },
+      "pooled": {
+        "mapper_unique": 2
+      },
+      "verified_added": {
+        "curated": 1
+      }
+    },
+    "types": 44
+  },
+  "graded_rows": [
+    {
+      "bodyId": "720575941461367507",
+      "type": "SMP540",
+      "custom_annotation": "DN1pD",
+      "adopt": "ready",
+      "adopt_reason": "backward top-1 unanimous AND every window call AND connectivity rank-1 all equal the claimed type",
+      "window_call_census": "{\"DN1pD\": 6}",
+      "window_strong_census": "{\"no\": 6}",
+      "window_best_rank_union": -0.3393,
+      "connectivity_rank1": "DN1pD",
+      "connectivity_claimed_rank": 1,
+      "counter_evidence": "window best rank_union -0.3393 -- the run's own window rule does not rank DN1pD above chance for this neuron | BANC index fafb_nblast_match 720575940616330011 is FAFB SMP540 (non-clock) -- the homonym reading | the s-CPDN3B/CB3252 and s-CPDN3C/CB2568 branches examined this neuron ahead of their own targets (examinees), evidence medium | the CB4091 homolog scores are weak (rank_union about -0.67, status incomplete) -- SMP540 is NOT a CB4091-like neuron by that instrument",
+      "evidence_run": "data/processed/type_mapper-smp540-map-back-20261005_194943"
+    }
+  ],
+  "provenance_of_the_addition": {
+    "who": "user",
+    "when": "2026-10-05",
+    "method": "visual inspection of the DN1pD branch scene beside the TM VEV bodyId-level evidence",
+    "evidence": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849/visualization/plot-3d_FAFB_branches_DN1pD_20261003_012203 (renders this neuron); backward top-1 source DN1pD (720575940612153842) in all six BANC TM VEV cells; gap_fill level high",
+    "pack": "data/processed/SMP540_map_back_FAFB/SMP540_to_FAFB_DN1pD_mapping.csv",
+    "population_table": "data/type_mapping/FAFB-to-BANC/BANC_clock_verified_population_214.csv"
+  },
+  "limits": [
+    "this is a VALIDATED population, not a new claim basis: 15/16 are untouched and BANC's published claims stay 198 there, 182 here",
+    "the name BANC_validated_198.csv was the FROZEN morning cut (198 rows / 183 claims, archived at archive/2026-10-05_superseded-validated-198/); THIS file is 197 + 1 verified -- same name, different table, and the two manifests disambiguate",
+    "the verified_added row is the curator's tier: adopt ready with the window never strong and the nblast homonym recorded as counter-evidence; the grade lives HERE and in the pack, never as a CSV column",
+    "deck pages 3-4 and 28's BANC basis move with this file on their next render",
+    "no DROCAT module ran here: 35 reads committed CSVs and the pack, so the dirty flag in provenance.json does not touch these numbers"
+  ]
+}
