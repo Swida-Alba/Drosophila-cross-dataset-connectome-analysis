@@ -1,0 +1,717 @@
+{
+  "stamp": "annot5",
+  "cell": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+  "scope": "annotated",
+  "views": [
+    "front"
+  ],
+  "framing": "full",
+  "definitions": {
+    "f": "fragments only",
+    "s": "wrong soma location",
+    "x": "wrong typing",
+    "": "fits the morphology of the branch"
+  },
+  "class_hues": {
+    "f": "#d62728",
+    "s": "#1f77b4",
+    "x": "#7f7f7f",
+    "": "#bcbd22"
+  },
+  "fafb_hues": {
+    "l-LNv": "#aec7e8",
+    "s-LNv": "#1f77b4",
+    "5th-LNv": "#ffbb78",
+    "LNd_CRY+_ITP+": "#ff7f0e",
+    "LNd_CRY+": "#ff9896",
+    "LNd_CRY-": "#d62728",
+    "LPN": "#9467bd",
+    "DN1a": "#c5b0d5",
+    "DN1pA": "#f7b6d2",
+    "DN1pB": "#e377c2",
+    "DN1pC": "#8c564b",
+    "DN1pD": "#c49c94",
+    "DN1pE": "#7f7f7f",
+    "DN2": "#393b79",
+    "APDN3": "#9edae5",
+    "l-CPDN3": "#17becf",
+    "s-CPDN3A": "#98df8a",
+    "s-CPDN3B": "#2ca02c",
+    "s-CPDN3C": "#70883a",
+    "s-CPDN3D": "#dbdb8d",
+    "s-CPDN3E": "#bcbd22"
+  },
+  "neurons": [
+    {
+      "target_bodyId": "720575941434192910",
+      "branch_source_type": "s-CPDN3A",
+      "branch_target_type": "CB1791",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "f",
+      "annotation_definition": "fragments only",
+      "banc_index_type": "CB1791",
+      "banc_soma_side": "right",
+      "cable_length_nm_banc_index": "240.01",
+      "size_as_published_in_pool_categories": "5122886400.0",
+      "size_is_zero_or_negative": "no",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "best_source_bodyId": "",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "CB1791",
+      "banc_Class": "None",
+      "cable_nm": 240.01,
+      "size_flag": "ok"
+    },
+    {
+      "target_bodyId": "720575941537522714",
+      "branch_source_type": "s-CPDN3A",
+      "branch_target_type": "CB1791",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "f",
+      "annotation_definition": "fragments only",
+      "banc_index_type": "CB1791",
+      "banc_soma_side": "right",
+      "cable_length_nm_banc_index": "104.64",
+      "size_as_published_in_pool_categories": "1635976704.0",
+      "size_is_zero_or_negative": "no",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "best_source_bodyId": "",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "CB1791",
+      "banc_Class": "None",
+      "cable_nm": 104.64,
+      "size_flag": "ok"
+    },
+    {
+      "target_bodyId": "720575941646523080",
+      "branch_source_type": "s-CPDN3A",
+      "branch_target_type": "CB1791",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "f",
+      "annotation_definition": "fragments only",
+      "banc_index_type": "CB1791",
+      "banc_soma_side": "right",
+      "cable_length_nm_banc_index": "294.5",
+      "size_as_published_in_pool_categories": "6841911040.0",
+      "size_is_zero_or_negative": "no",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "best_source_bodyId": "",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "CB1791",
+      "banc_Class": "None",
+      "cable_nm": 294.5,
+      "size_flag": "ok"
+    },
+    {
+      "target_bodyId": "720575941599714752",
+      "branch_source_type": "s-CPDN3D",
+      "branch_target_type": "CB3508",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "f",
+      "annotation_definition": "fragments only",
+      "banc_index_type": "CB3508",
+      "banc_soma_side": "left",
+      "cable_length_nm_banc_index": "70.53",
+      "size_as_published_in_pool_categories": "2873985536.0",
+      "size_is_zero_or_negative": "no",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "best_source_bodyId": "",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "CB3508",
+      "banc_Class": "circadian_neuron",
+      "cable_nm": 70.53,
+      "size_flag": "ok"
+    },
+    {
+      "target_bodyId": "720575941522052791",
+      "branch_source_type": "s-CPDN3D",
+      "branch_target_type": "CB3764",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "f",
+      "annotation_definition": "fragments only",
+      "banc_index_type": "CB3764",
+      "banc_soma_side": "right",
+      "cable_length_nm_banc_index": "71.76",
+      "size_as_published_in_pool_categories": "160680192.0",
+      "size_is_zero_or_negative": "no",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "best_source_bodyId": "",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "CB3764",
+      "banc_Class": "circadian_neuron",
+      "cable_nm": 71.76,
+      "size_flag": "ok"
+    },
+    {
+      "target_bodyId": "720575941660346704",
+      "branch_source_type": "s-CPDN3D",
+      "branch_target_type": "CB3764",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "f",
+      "annotation_definition": "fragments only",
+      "banc_index_type": "CB3764",
+      "banc_soma_side": "right",
+      "cable_length_nm_banc_index": "237.37",
+      "size_as_published_in_pool_categories": "6237065984.0",
+      "size_is_zero_or_negative": "no",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "best_source_bodyId": "",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "CB3764",
+      "banc_Class": "circadian_neuron",
+      "cable_nm": 237.37,
+      "size_flag": "ok"
+    },
+    {
+      "target_bodyId": "720575941453998919",
+      "branch_source_type": "s-CPDN3D",
+      "branch_target_type": "CB3765",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "f",
+      "annotation_definition": "fragments only",
+      "banc_index_type": "CB3765",
+      "banc_soma_side": "right",
+      "cable_length_nm_banc_index": "102.4",
+      "size_as_published_in_pool_categories": "-48303872.0",
+      "size_is_zero_or_negative": "yes",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "best_source_bodyId": "",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "CB3765",
+      "banc_Class": "circadian_neuron",
+      "cable_nm": 102.4,
+      "size_flag": "size<=0 in the export"
+    },
+    {
+      "target_bodyId": "720575941556631123",
+      "branch_source_type": "s-CPDN3E",
+      "branch_target_type": "CB2901",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "f",
+      "annotation_definition": "fragments only",
+      "banc_index_type": "CB2901",
+      "banc_soma_side": "right",
+      "cable_length_nm_banc_index": "72.1",
+      "size_as_published_in_pool_categories": "4150689792.0",
+      "size_is_zero_or_negative": "no",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "best_source_bodyId": "",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "CB2901",
+      "banc_Class": "circadian_neuron",
+      "cable_nm": 72.1,
+      "size_flag": "ok"
+    },
+    {
+      "target_bodyId": "720575941504744939",
+      "branch_source_type": "s-CPDN3E",
+      "branch_target_type": "CB2989",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "f",
+      "annotation_definition": "fragments only",
+      "banc_index_type": "CB2989",
+      "banc_soma_side": "left",
+      "cable_length_nm_banc_index": "68.29",
+      "size_as_published_in_pool_categories": "3119800320.0",
+      "size_is_zero_or_negative": "no",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "best_source_bodyId": "",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "CB2989",
+      "banc_Class": "circadian_neuron",
+      "cable_nm": 68.29,
+      "size_flag": "ok"
+    },
+    {
+      "target_bodyId": "720575941433226711",
+      "branch_source_type": "s-CPDN3A",
+      "branch_target_type": "SMP229",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "s",
+      "annotation_definition": "wrong soma location",
+      "banc_index_type": "SMP229",
+      "banc_soma_side": "right",
+      "cable_length_nm_banc_index": "1045.85",
+      "size_as_published_in_pool_categories": "0.0",
+      "size_is_zero_or_negative": "yes",
+      "rank_union_rank": "71348.0",
+      "jaccard_rank": "16.0",
+      "invaders_ahead": "14.0",
+      "best_source_bodyId": "720575940621033152",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "SMP229",
+      "banc_Class": "None",
+      "cable_nm": 1045.85,
+      "size_flag": "size<=0 in the export"
+    },
+    {
+      "target_bodyId": "720575941492682471",
+      "branch_source_type": "s-CPDN3C",
+      "branch_target_type": "CB2438",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "f",
+      "annotation_definition": "fragments only",
+      "banc_index_type": "CB2438",
+      "banc_soma_side": "right",
+      "cable_length_nm_banc_index": "113.53",
+      "size_as_published_in_pool_categories": "1176226304.0",
+      "size_is_zero_or_negative": "no",
+      "rank_union_rank": "",
+      "jaccard_rank": "",
+      "invaders_ahead": "",
+      "best_source_bodyId": "",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "CB2438",
+      "banc_Class": "circadian_neuron",
+      "cable_nm": 113.53,
+      "size_flag": "ok"
+    },
+    {
+      "target_bodyId": "720575941552883262",
+      "branch_source_type": "s-CPDN3D",
+      "branch_target_type": "CB3449",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "s",
+      "annotation_definition": "wrong soma location",
+      "banc_index_type": "CB3449",
+      "banc_soma_side": "left",
+      "cable_length_nm_banc_index": "934.74",
+      "size_as_published_in_pool_categories": "0.0",
+      "size_is_zero_or_negative": "yes",
+      "rank_union_rank": "123877.0",
+      "jaccard_rank": "264.0",
+      "invaders_ahead": "93.0",
+      "best_source_bodyId": "720575940621845530",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "CB3449",
+      "banc_Class": "circadian_neuron",
+      "cable_nm": 934.74,
+      "size_flag": "size<=0 in the export"
+    },
+    {
+      "target_bodyId": "720575941450021813",
+      "branch_source_type": "s-CPDN3D",
+      "branch_target_type": "CB3508",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "s",
+      "annotation_definition": "wrong soma location",
+      "banc_index_type": "CB3508",
+      "banc_soma_side": "left",
+      "cable_length_nm_banc_index": "834.1",
+      "size_as_published_in_pool_categories": "7813195008.0",
+      "size_is_zero_or_negative": "no",
+      "rank_union_rank": "121767.0",
+      "jaccard_rank": "676.0",
+      "invaders_ahead": "99.0",
+      "best_source_bodyId": "720575940631372764",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "CB3508",
+      "banc_Class": "circadian_neuron",
+      "cable_nm": 834.1,
+      "size_flag": "ok"
+    },
+    {
+      "target_bodyId": "720575941482320579",
+      "branch_source_type": "LPN",
+      "branch_target_type": "CB1215",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "x",
+      "annotation_definition": "wrong typing",
+      "banc_index_type": "CB1215",
+      "banc_soma_side": "left",
+      "cable_length_nm_banc_index": "713.75",
+      "size_as_published_in_pool_categories": "0.0",
+      "size_is_zero_or_negative": "yes",
+      "rank_union_rank": "129750.0",
+      "jaccard_rank": "1415.0",
+      "invaders_ahead": "106.0",
+      "best_source_bodyId": "720575940639397491",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "CB1215",
+      "banc_Class": "circadian_neuron",
+      "cable_nm": 713.75,
+      "size_flag": "size<=0 in the export"
+    },
+    {
+      "target_bodyId": "720575941507576229",
+      "branch_source_type": "s-CPDN3A",
+      "branch_target_type": "CB1791",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "x",
+      "annotation_definition": "wrong typing",
+      "banc_index_type": "CB1791",
+      "banc_soma_side": "right",
+      "cable_length_nm_banc_index": "922.66",
+      "size_as_published_in_pool_categories": "0.0",
+      "size_is_zero_or_negative": "yes",
+      "rank_union_rank": "4946.0",
+      "jaccard_rank": "58.0",
+      "invaders_ahead": "46.0",
+      "best_source_bodyId": "720575940637296105",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "CB1791",
+      "banc_Class": "circadian_neuron",
+      "cable_nm": 922.66,
+      "size_flag": "size<=0 in the export"
+    },
+    {
+      "target_bodyId": "720575941569161006",
+      "branch_source_type": "s-CPDN3C",
+      "branch_target_type": "CB1709",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "x",
+      "annotation_definition": "wrong typing",
+      "banc_index_type": "CB1709",
+      "banc_soma_side": "left",
+      "cable_length_nm_banc_index": "1018.37",
+      "size_as_published_in_pool_categories": "10836421120.0",
+      "size_is_zero_or_negative": "no",
+      "rank_union_rank": "121511.0",
+      "jaccard_rank": "102.0",
+      "invaders_ahead": "99.0",
+      "best_source_bodyId": "720575940619718383",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "CB1709",
+      "banc_Class": "circadian_neuron",
+      "cable_nm": 1018.37,
+      "size_flag": "ok"
+    },
+    {
+      "target_bodyId": "720575941442149071",
+      "branch_source_type": "s-CPDN3C",
+      "branch_target_type": "CB2568",
+      "pool_category": "unmatched",
+      "unmatched_annotation": "x",
+      "annotation_definition": "wrong typing",
+      "banc_index_type": "CB2568",
+      "banc_soma_side": "left",
+      "cable_length_nm_banc_index": "1140.16",
+      "size_as_published_in_pool_categories": "24190921984.0",
+      "size_is_zero_or_negative": "no",
+      "rank_union_rank": "51015.0",
+      "jaccard_rank": "68.0",
+      "invaders_ahead": "66.0",
+      "best_source_bodyId": "720575940627299940",
+      "annotated_by": "user",
+      "annotated_on": "2026-10-03",
+      "source_run_folder": "data/type_mapping/full-map TM VEV/type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+      "note": "definitions as given by the curator on 2026-10-03; an empty unmatched_annotation means the neuron fits the branch morphologically, which is a judgement, not an absence of one",
+      "banc_type": "CB2568",
+      "banc_Class": "circadian_neuron",
+      "cable_nm": 1140.16,
+      "size_flag": "ok"
+    }
+  ],
+  "scenes": [
+    {
+      "mode": "per-neuron",
+      "scene": "data/raw/skeleton_profiles/type_mapper-unmatched-annot-annot5/BANC/plot-3d_BANC_fragment-s-CPDN3A--CB1791-720575941434192910_fragment-s-CPDN3A--CB1791_c24720_20261003_202705",
+      "page": "data/raw/skeleton_profiles/type_mapper-unmatched-annot-annot5/BANC/plot-3d_BANC_fragment-s-CPDN3A--CB1791-720575941434192910_fragment-s-CPDN3A--CB1791_c24720_20261003_202705/fragment s-CPDN3A->CB1791 720575941434192910_fragment s-CPDN3A->CB1791_c24720.html",
+      "granularity": "legend",
+      "layers": 17,
+      "layer_labels": [
+        "fragment s-CPDN3A->CB1791 720575941434192910",
+        "fragment s-CPDN3A->CB1791 720575941537522714",
+        "fragment s-CPDN3A->CB1791 720575941646523080",
+        "fragment s-CPDN3D->CB3508 720575941599714752",
+        "fragment s-CPDN3D->CB3764 720575941522052791",
+        "fragment s-CPDN3D->CB3764 720575941660346704",
+        "fragment s-CPDN3D->CB3765 720575941453998919",
+        "fragment s-CPDN3E->CB2901 720575941556631123",
+        "fragment s-CPDN3E->CB2989 720575941504744939",
+        "wrong soma s-CPDN3A->SMP229 720575941433226711",
+        "fragment s-CPDN3C->CB2438 720575941492682471",
+        "wrong soma s-CPDN3D->CB3449 720575941552883262",
+        "wrong soma s-CPDN3D->CB3508 720575941450021813",
+        "wrong typing LPN->CB1215 720575941482320579",
+        "wrong typing s-CPDN3A->CB1791 720575941507576229",
+        "wrong typing s-CPDN3C->CB1709 720575941569161006",
+        "wrong typing s-CPDN3C->CB2568 720575941442149071"
+      ],
+      "profiles": 17,
+      "expected": 17,
+      "rebuilt": true
+    },
+    {
+      "mode": "per-type",
+      "scene": "data/raw/skeleton_profiles/type_mapper-unmatched-annot-annot5/BANC/plot-3d_BANC_LPN_s-CPDN3A_etc3_20261003_202803",
+      "page": "data/raw/skeleton_profiles/type_mapper-unmatched-annot-annot5/BANC/plot-3d_BANC_LPN_s-CPDN3A_etc3_20261003_202803/LPN_s-CPDN3A_etc3.html",
+      "granularity": "layer",
+      "layers": 5,
+      "layer_labels": [
+        "LPN",
+        "s-CPDN3A",
+        "s-CPDN3C",
+        "s-CPDN3D",
+        "s-CPDN3E"
+      ],
+      "profiles": 5,
+      "expected": 5,
+      "rebuilt": true
+    }
+  ],
+  "run_dir": "data/processed/type_mapper-unmatched-annot-annot5",
+  "deck": {
+    "path": "figures/type_mapper-tmvev_unmatched-annotated.pptx",
+    "scope": "annotated",
+    "framing": "full",
+    "pages": [
+      {
+        "kind": "per-mapped-type",
+        "slides": 1,
+        "row_mm": 47.8,
+        "rows": [
+          {
+            "fafb_type": "LPN",
+            "n_neurons": 1,
+            "color": "#9467bd",
+            "image": "data/processed/type_mapper-unmatched-annot-annot5/bytype/LPN.png"
+          },
+          {
+            "fafb_type": "s-CPDN3A",
+            "n_neurons": 5,
+            "color": "#98df8a",
+            "image": "data/processed/type_mapper-unmatched-annot-annot5/bytype/s-CPDN3A.png"
+          },
+          {
+            "fafb_type": "s-CPDN3C",
+            "n_neurons": 3,
+            "color": "#70883a",
+            "image": "data/processed/type_mapper-unmatched-annot-annot5/bytype/s-CPDN3C.png"
+          },
+          {
+            "fafb_type": "s-CPDN3D",
+            "n_neurons": 6,
+            "color": "#dbdb8d",
+            "image": "data/processed/type_mapper-unmatched-annot-annot5/bytype/s-CPDN3D.png"
+          },
+          {
+            "fafb_type": "s-CPDN3E",
+            "n_neurons": 2,
+            "color": "#bcbd22",
+            "image": "data/processed/type_mapper-unmatched-annot-annot5/bytype/s-CPDN3E.png"
+          }
+        ]
+      },
+      {
+        "kind": "individual portraits",
+        "slides": 1,
+        "grid": "3 wide x 6 tall",
+        "cells_per_slide": 18,
+        "grid_source": "--grid 3x6 inherited from the live deck's note line (type_mapper-tmvev_unmatched-annotated.pptx)",
+        "portraits": [
+          {
+            "body_id": "720575941482320579",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941482320579.png"
+          },
+          {
+            "body_id": "720575941434192910",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941434192910.png"
+          },
+          {
+            "body_id": "720575941537522714",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941537522714.png"
+          },
+          {
+            "body_id": "720575941646523080",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941646523080.png"
+          },
+          {
+            "body_id": "720575941433226711",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941433226711.png"
+          },
+          {
+            "body_id": "720575941507576229",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941507576229.png"
+          },
+          {
+            "body_id": "720575941492682471",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941492682471.png"
+          },
+          {
+            "body_id": "720575941442149071",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941442149071.png"
+          },
+          {
+            "body_id": "720575941569161006",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941569161006.png"
+          },
+          {
+            "body_id": "720575941453998919",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941453998919.png"
+          },
+          {
+            "body_id": "720575941522052791",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941522052791.png"
+          },
+          {
+            "body_id": "720575941599714752",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941599714752.png"
+          },
+          {
+            "body_id": "720575941660346704",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941660346704.png"
+          },
+          {
+            "body_id": "720575941450021813",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941450021813.png"
+          },
+          {
+            "body_id": "720575941552883262",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941552883262.png"
+          },
+          {
+            "body_id": "720575941504744939",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941504744939.png"
+          },
+          {
+            "body_id": "720575941556631123",
+            "crop_px": [
+              1899,
+              627
+            ],
+            "path": "data/processed/type_mapper-unmatched-annot-annot5/portraits-full/px_720575941556631123.png"
+          }
+        ]
+      }
+    ],
+    "previews": [
+      "figures/type_mapper-tmvev_unmatched-annotated/1.png",
+      "figures/type_mapper-tmvev_unmatched-annotated/2.png"
+    ],
+    "slides": 2,
+    "pictures": 22,
+    "replaced_a_deck": false,
+    "pruned_previews": []
+  }
+}

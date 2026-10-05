@@ -4,22 +4,28 @@ and one scene grouped and coloured by mapped FAFB type and annotation class.
 
 Question
     The 2026-10-03 family/curated FAFB->banc_v888 cell leaves 77 of its 198 pool targets with
-    `pool_categories.csv -> category == 'unmatched'`. The curator graded 17 of them by eye
-    (`f` fragments only, `s` wrong soma location, `x` wrong typing) and left the other 60 blank,
-    meaning they FIT the morphology of the branch (`user_data/tmvev_banc_unmatched_annotations.csv`).
+    `pool_categories.csv -> category == 'unmatched'`. The curator has gone through them by eye, and on
+    the final 2026-10-05 pass codes **22** of the 77 (`f` fragments only 10, `x` wrong typing 12 — the
+    letter `s` was retired that day) and leaves **55** blank, the blank meaning they FIT the morphology
+    of the branch (`user_data/tmvev_banc_unmatched_annotations.csv`; the 10-03 first cut was 17/60).
     Can all 77 be shown the way the run itself shows neurons — one labelled layer per neuron, plus
     a second scene grouped by (mapped FAFB type, annotation class) — so the codes, and more
-    importantly the 60 un-coded ones, are reviewable rather than asserted?
+    importantly the 55 un-coded ones, are reviewable rather than asserted?
 
 Inputs
-    `user_data/tmvev_banc_unmatched_annotations.csv` (the hand codes, versioned) and the run
+    `user_data/tmvev_banc_unmatched_annotations.csv` (the hand codes, versioned, and since 2026-10-05
+    a `human_verified_type` beside a code — what the curator settled by eye after rejecting the
+    mapper's, shown in the caption as `[is DN1pD]`. It may also name a type OUTSIDE the clock, tagged
+    `(non-clock)`, and the caption prints that tag verbatim: `16` keeps such a neuron out of
+    `custom_annotation`, but here the point is what the person said) and the run
     folder `data/type_mapping/full-map TM VEV/
     type-map-validation_FAFB_to_BANC_family_curated_20261003_000849/validation/
-    pool_categories_annotation.csv` (the same codes on the export's own rows). The script reads
+    pool_categories_annotation.csv` (the same codes on the export's own rows; it carries no type
+    column, so the agreement check stays on `(bodyId, branch, code)`). The script reads
     BOTH and refuses if they disagree — the run folder is where the annotation was made, the
     user_data file is where it is versioned, and a silent divergence between them would put a
     published curation on top of a different table than the one it was read from. The comparison
-    covers the blank code too: 60 of 77 rows are blank on purpose, so a check on the 17 coded
+    covers the blank code too: 55 of 77 rows are blank on purpose, so a check on the 22 coded
     rows alone could not see a lost annotation.
     `neuron_indexes/banc_v888` supplies the native `type`/`Class` and `Cable length (nm)`;
     `user_data/clock_neuron_palette.csv` (through `04.load_palette`) supplies the FAFB hues.
@@ -73,9 +79,22 @@ DEFINITION = {"f": "fragments only", "s": "wrong soma location", "x": "wrong typ
 CLASS_SHORT = {"f": "fragment", "s": "wrong soma", "x": "wrong typing", "": "fits branch"}
 CLASS_ORDER = ["", "f", "s", "x"]           # sound majority first
 # Keyed to the CODE, not the type: the point of a per-neuron picture is which failure mode shows.
-# The unannotated class gets its own hue rather than the backend default — 60 of 77 rows are
-# blank ON PURPOSE, and "no code" must not be drawable as "rendered badly".
+# The unannotated class gets its own hue rather than the backend default — 55 of 77 rows are
+# blank ON PURPOSE, and "no code" must not be drawable as "rendered badly". `s` keeps its entry and
+# its hue after the curator retired the letter on 2026-10-05: a legend is vocabulary, not a census.
 CLASS_HUE = {"f": "#d62728", "s": "#1f77b4", "x": "#7f7f7f", "": "#bcbd22"}
+
+
+def correction(row):
+    """`[is DN1pD]` when the curator rejected the type the mapper claimed AND verified one by eye.
+
+    Since 2026-10-05 the curated file carries `human_verified_type` beside the code, so a portrait can
+    show both acts: the hue and the class name stay the FAILURE (what the figure is about), and the
+    corrected type rides in the caption. ASCII on purpose — the preview canvas draws these strings with
+    PIL, whose bitmap font has no `→` and substitutes silently (AGENTS.md §7, preview typography).
+    """
+    v = str(row.get("human_verified_type", "") or "").strip()
+    return f" [is {v}]" if v else ""
 
 # 05's A4 frame, imported rather than restated so the two decks cannot drift apart.
 PAGE_W_MM, PAGE_H_MM = 210.0, 297.0
@@ -120,6 +139,28 @@ def parse_grid(text):
     if w < 1 or h < 1:
         raise SystemExit(f"[22] --grid {text}: a grid needs at least one cell")
     return w, h
+
+
+def stated_grid(deck):
+    """The grid a live deck states in its own note line, or None.
+
+    `annot5`'s 3 x 6 is a decision about the figure, and `--grid auto` would re-solve it from the
+    pixels — measured on the 2026-10-05 rebuild, where the default put the 17 portraits back over
+    three pages. The page text carries the grid (`| grid 3 x 6`), so the deck itself is the durable
+    record of it.
+    """
+    if not deck.is_file():
+        return None
+    from pptx import Presentation
+
+    for slide in Presentation(str(deck)).slides:
+        for shape in slide.shapes:
+            if not shape.has_text_frame:
+                continue
+            m = re.search(r"grid (\d+)\s*x\s*(\d+)", shape.text_frame.text)
+            if m:
+                return int(m.group(1)), int(m.group(2))
+    return None
 
 
 def plan_rows(aspects, slot_w):
@@ -228,14 +269,15 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_sta
             cap.paragraphs[0].font.color.rgb = RGBColor.from_string(
                 CLASS_HUE[item["code"]].lstrip("#").upper())
             sub = cap.add_paragraph()
-            sub.text = f"{item['banc_type']}  {item['body_id']}"
+            sub.text = f"{item['banc_type']}  {item['body_id']}{item.get('correction', '')}"
             sub.font.size = Pt(6)
             pdraw.text(((margin_x + col * (slot_w + GAP_H_MM)) * px_per_mm,
                         (top + h + 1) * px_per_mm), line1,
                        fill=tuple(int(CLASS_HUE[item["code"]].lstrip("#")[i:i + 2], 16)
                                   for i in (0, 2, 4)))
             pdraw.text(((margin_x + col * (slot_w + GAP_H_MM)) * px_per_mm,
-                        (top + h + 4) * px_per_mm), f"{item['banc_type']} {item['body_id']}",
+                        (top + h + 4) * px_per_mm),
+                       f"{item['banc_type']} {item['body_id']}{item.get('correction', '')}",
                        fill=(60, 60, 60))
 
     written = []
@@ -360,6 +402,16 @@ def main() -> int:
               "told from a fragment, so the second camera added no evidence")
     views = [v.strip() for v in args.views.split(",") if v.strip()]
     args.grid_raw, args.grid = args.grid, parse_grid(args.grid)
+    if args.grid is None and not args.no_deck:
+        live = be.FIGURES / f"{be.PRODUCER}-tmvev_unmatched-{args.scope}.pptx"
+        inherited = stated_grid(live)
+        if inherited:
+            args.grid = inherited
+            args.grid_raw = (f"{inherited[0]}x{inherited[1]} inherited from the live deck's "
+                             f"note line ({live.name})")
+            print(f"[22] --grid auto, but {live.name} states {inherited[0]} x {inherited[1]}: "
+                  "keeping the grid the page declares, because re-solving it would rebuild this "
+                  "figure into a different page count than the one it is cited as")
 
     hand = pd.read_csv(be.PROJECT / HAND, dtype=str, keep_default_na=False)
     run = pd.read_csv(be.PROJECT / CELL / "validation/pool_categories_annotation.csv",
@@ -430,7 +482,7 @@ def main() -> int:
         if mode == "per-neuron":
             labels = [f"{CLASS_SHORT[r['unmatched_annotation']]} "
                       f"{r['branch_source_type']}->{r['branch_target_type']} "
-                      f"{r['target_bodyId']}" for r in rows]
+                      f"{r['target_bodyId']}{correction(r)}" for r in rows]
             groups = [[r["target_bodyId"]] for r in rows]
             colors = [CLASS_HUE[r["unmatched_annotation"]] for r in rows]
             granularity = "legend"
@@ -637,6 +689,7 @@ def main() -> int:
             portraits.append({"path": target, "code": r["unmatched_annotation"],
                               "branch": f"{r['branch_source_type']}->{r['branch_target_type']}",
                               "banc_type": r["banc_type"], "body_id": r["target_bodyId"],
+                              "correction": correction(r),
                               "crop_px": list(pic.size)})
         if len(portraits) != len(rows):
             raise SystemExit(f"[22] {len(portraits)} portraits for {len(rows)} neurons")
@@ -664,11 +717,18 @@ def main() -> int:
         deck = be.FIGURES / f"{be.PRODUCER}-tmvev_unmatched-{args.scope}.pptx"
         staged = deck.with_name(deck.stem + ".staged.pptx")
         head = (f"TM VEV FAFB->BANC {args.scope}: {len(rows)} unmatched pool targets, front view")
+        # The grade used to be a hardcoded sentence claiming DROCAT was dirty; measured now, so a
+        # clean head cannot be published as a dirty one and vice versa (AGENTS.md §5).
+        prov = be.provenance()
+        grade = (f"run DROCAT dirty (see records/2026-10-03_tmvev-grid2x2-family)"
+                 if prov["drocat_dirty"] else f"drawn on DROCAT {str(prov['drocat_sha'])[:7]} clean")
+        n_corr = sum(1 for r in rows if str(r.get("human_verified_type", "")).strip())
         note = (f"{CELL.split('/')[-1]} | colour = annotation class "
                 f"({', '.join(f'{CLASS_SHORT[c]} {CLASS_HUE[c]}' for c in CLASS_ORDER)}) | "
+                f"[is TYPE] = the mapping was rejected and a person verified TYPE by eye "
+                f"({n_corr} of these) | "
                 f"{'whole-brain frame' if args.framing == 'full' else 'content crop'} | "
-                f"rows in plate order | run DROCAT dirty "
-                f"(see records/2026-10-03_tmvev-grid2x2-family)")
+                f"rows in plate order | {grade}")
         prs = m05.new_deck()
         page, want_pics = 1, 0
         entry = {"path": str(deck.relative_to(be.PROJECT)), "scope": args.scope,
