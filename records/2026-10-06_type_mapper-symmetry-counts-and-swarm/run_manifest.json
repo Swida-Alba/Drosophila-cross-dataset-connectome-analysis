@@ -1,0 +1,42 @@
+{
+  "stamp": "20261006_022030",
+  "written_at": "2026-10-05T18:20:39+00:00",
+  "deck": {
+    "path": "figures/type_mapper-clock_profile_plate.pptx",
+    "pages": 9,
+    "sha256": "26f2b2b5eabbcea768e9cc1e7b1135c712e0050908b3163829021a35541d8906",
+    "swarm_page_position": 5,
+    "annotations": {
+      "Circadian clock types across three connectomes": 63,
+      "BANC's 213-neuron clock annotation plated on the 21 types": 63,
+      "Validated clock populations plated on the 21 types": 63
+    },
+    "swarm_title": "Left/right symmetry of the page 1-3 populations: 21 types per dataset and basis"
+  },
+  "figure": {
+    "svg": "data/processed/type_mapper-symmetry-swarm-20261006_022030/symmetry_swarm.svg",
+    "svg_sha256": "8357ea8232c806901ed34c838a3db54e822c58f86ce1142788c3c0d20e9da9f7",
+    "png": "data/processed/type_mapper-symmetry-swarm-20261006_022030/symmetry_swarm.png",
+    "png_sha256": "cea8c62af67761e2a870d27692e84c047d560901db62c25d31e036598edffe24"
+  },
+  "inputs": {
+    "data/symmetry_per-type": {
+      "BANC_symmetry_per_type.csv": "c03ddf2091abb3eee30e331bf0ab61382132c39df86b49e0bce7da09ed6d7b44",
+      "BANC_unclassified_side_assignment.csv": "de395a7a34ada697829ba67bd740d8689d6cc943d644a54174330815b0f2ae16",
+      "FAFB_symmetry_per_type.csv": "e181b3f887948e1812de9e20a0c769cfcd40058f4e5ca592cd0aaf69cd85ea25",
+      "MCNS_symmetry_per_type.csv": "3a73e6453107c108da5322bedea98e36a0ba7de666979c28c92e88bd52f5bbda"
+    }
+  },
+  "counts_source": "36's per-page symmetry files; BANC's sides via 37's validated skeleton-density assignment",
+  "gates_passed": [
+    "pictures unchanged on pages 1-3 after annotation",
+    "63 count boxes per plate page",
+    "titles order verified after the sldId move",
+    "the swarm page holds exactly one picture",
+    "previews re-emitted for all 9 pages"
+  ],
+  "limits": [
+    "an owner rebuild (05/21/28) wipes pages 1-3's count boxes and may drop the swarm page's position: re-run 38 last (the lr_count names make a double-write refuse)",
+    "the swarm's mean +/- sd is over the 21 per-type values of that group; small-n types move a mean more than the sd suggests"
+  ]
+}

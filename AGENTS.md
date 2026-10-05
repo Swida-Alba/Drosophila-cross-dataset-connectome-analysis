@@ -295,7 +295,8 @@ overrides the parent checkout.
 | 36 | Per-type **left/right symmetry** of the deck's page 1–3 populations — `symmetry = |left − right| / (left + right)`, one row per (page, type), one file per dataset, sides from each volume's own index | `python analysis/36_symmetry_per_type.py [--dry-run]` | `data/symmetry_per-type/{FAFB,MCNS,BANC}_symmetry_per_type.csv` (63 rows each: 3 pages × 21 types), `records/<date>_<producer>-symmetry-per-type/{symmetry_manifest.json, record.md, provenance.json}` — bases: page 1 = `03`'s adopted claims, page 2 = `21`'s plated rosters (committed rows CSVs), page 3 = the published validated tables by `settled_type`; sides: MCNS instance `_L`/`_R` corroborated against `somaSide`, BANC's `Soma side` (the 6 empty-sided SMP217 reported `unclassified`, outside every denominator), FAFB position x against a gap-found midline (gated; the `5th-LNv` anchor is report-only — v783 annotates 2); every (page, dataset) total gated to the published count. A symmetry figure, not a claim |
 
 | 37 | Assign a side to BANC's side-unannotated clock neurons by **skeleton-populated density**, validated on the labeled neurons' density distributions | `python analysis/37_banc_unclassified_side_assignment.py [--dry-run]` | `data/symmetry_per-type/BANC_unclassified_side_assignment.csv` (6 rows: `bodyId,type,n_nodes,assigned_side_density,assigned_side,confidence`), `records/<date>_<producer>-banc-unclassified-side-assignment/{side_assignment_manifest.json, record.md, provenance.json}` — feature: share of cached-skeleton nodes (`morphology.find_similar_raw_cache`, DROCAT's loader) left of a threshold; the threshold AND the axis-to-label orientation are FIT on the 207 labeled neurons — the fit found the raw x axis runs OPPOSITE to the index's `Soma side` labels (direct orientation scores 24/207; inverted 207/207, threshold 446,270 nm) — and the honest error is the split-half CV (mean 0.9906, worst 0.9320 over 400 folds). `36` consumes the file for empty-sided neurons only; `CB3508`'s confidence 0.006 says its arbor straddles the threshold |**One-page mode (`--single-page`).** Height binds, so the cell width is solved
-from the page rather than the column budget: 21 rows at the male-CNS aspect
+
+| 38 | Write the left/right counts onto deck **pages 1-3** (one `left\|right` caption per cell) and add the **symmetry swarm page** after page 4's grid — nine groups (3 page bases × 3 datasets), one point per type, mean ± sd per group, swarms in the brain-mesh hues | `python analysis/38_symmetry_counts_and_swarm.py [--dry-run]` | the annotated deck (189 `lr_count:*` boxes; pictures digest-verified unchanged) + new page 5, `figures/type_mapper-clock_profile_plate/{1..9}.png`, `data/processed/type_mapper-symmetry-swarm-<stamp>/{symmetry_swarm.svg (text editable per the user's SWARM_BAR_PLOT_SPEC), symmetry_swarm.png}`, `records/<date>_<producer>-symmetry-counts-and-swarm/{run_manifest.json, record.md, provenance.json}` — `28`'s `DECK_ORDER` carries `38`'s title as its one OPTIONAL page (`reorder(optional=())`), so `28` alone stays safe to re-run; an owner rebuild wipes the boxes, and the `lr_count` names refuse a double-write |from the page rather than the column budget: 21 rows at the male-CNS aspect
 (1.716, the shortest and therefore the tallest fitted cell) give **21.98 mm cells,
 12.81 mm rows, 0.25 mm pitch** — about 1 px between consecutive male-CNS images,
 which is the floor the article asked for. FAFB (10.94 mm) and BANC (6.97 mm) centre
@@ -360,7 +361,7 @@ pictures still hash-match their cells.
 from scratch and leaves it with **one** page; `07` appends the population page; `08`
 replaces **its own** page in place (dropping the last slide and re-adding it), so a change
 to its panel set never forces a 05→07 rebuild. So the order after any 05 run is
-`05 → 07 → 08 → 13 → 21 → 28`, and `08`, `13`, `21` or `28` alone is safe to re-run. Each append is
+`05 → 07 → 08 → 13 → 21 → 28 → 38`, and `08`, `13`, `21`, `28` or `38` alone is safe to re-run (38's count boxes live on 05/21/28's pages, so an owner rebuild wipes them and 38 must follow; 38's lr_count names make a double-write refuse). Each append is
 verified additive: page 1 still holds 63 pictures that hash-match their plate cells, and
 `21` re-checks the other pages' embedded digests against the deck it opened. `21` owns **two**
 pages and `28` owns **two** more, each found by exact title through `08.own_slide`, so a re-run
@@ -611,6 +612,13 @@ holds only `record.md`, its manifest and `provenance.json`.
   ids equalling the node set plus its POSITIONAL `edgeStyles` (`edge_0..N`)
   numbering the edges; that a reader's own saved state still overrides the baked
   default at 250 ms is a measured property of the pipeline, not an assumption.
+- *Archive-then-fail leaves the deliverable moved away.* `38` called `be.archive_superseded(deck)`
+  and only THEN ran its first post-save gate, which crashed on a wrong attribute — leaving
+  `figures/` with no deck and the pre-38 bytes in `archive/`. The 30-lesson (do not move the file
+  you are about to edit) extends to ordering: anything that can raise belongs BEFORE the move, or
+  the move belongs after every gate. Recovery was a plain `mv` back from the archive plus a fixed
+  gate, then a green re-run (which superseded the restored copy again, as designed).
+
 - *A return shape that only the reuse path exercises.* `21`'s `render_overlay` grew a third
   return field (`drew`) on its reuse path, and both callers unpack three — but the FRESH-render
   path still returned two, and nothing failed until a basis change forced a fresh overlay render

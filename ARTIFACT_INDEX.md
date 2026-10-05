@@ -94,7 +94,7 @@ male-CNS scene sitting at the `type_mapping/` root (`06 --dry-run` still 8 cells
 still 8 runs · 21 folders · 0 dead links), and on 2026-10-03 with the CSV in place
 (`11 --dry-run`: 13 run folders inspected, the CSV matched by nothing).
 
-### 2.3 Profiles, plate, deck pages (`04`, `05`, `07`, `08`, `13`, `21`, `28`)
+### 2.3 Profiles, plate, deck pages (`04`, `05`, `07`, `08`, `13`, `21`, `28`, `38`)
 
 **Deck order — the one place a page's position is written down.** `28` reorders the deck and drops the
 pages the grid subsumes, so positions move when it runs; every row below cites a position from this map,
@@ -105,14 +105,15 @@ first two rows of profiles (seen in a LibreOffice render, not in any preview can
 
 | Position | Title (first line) | Owner | Basis of its BANC / male-CNS content |
 | --- | --- | --- | --- |
-| 1 | *Circadian clock types across three connectomes* | `05` (header wording: `28`) | mapper claims — MCNS 204, BANC 198 |
-| 2 | *BANC's 213-neuron clock annotation plated on the 21 types* | `21` (header wording: `28`) | the **roster** basis: BANC's own annotation — 213 = A ∪ C — beside male-CNS's `16` roster — 219 = 204 claims + 15 pool-only. Only FAFB is page 1's pixels |
-| 3 | *Validated clock populations plated on the 21 types* | `28` | validated — MCNS 245 (`26`), BANC 196 (`27`), by `settled_type` |
-| 4 | *Nine population snapshots: three bases, three volumes, one scale* | `28` | 3 bases × 3 volumes of overlays, at **1.6×** the plates' mm. Row gutters read 204/242/198, **219**/242/213, 245/242/196, and each panel is captioned `m neurons / k native types` — k counts the volume's OWN labels over the same id set (40/21/39, 40/21/43, 42/21/43), not the 21 FAFB rows the colours key to. Every one of those numbers is derived, never typed |
-| 5 | *BANC clock: its own annotation vs the FAFB mapping* | `08` | BANC's four definitions, 12 panels |
-| 6 | *male-CNS clock: the conventional nuclei vs the FAFB mapping* | `13` | male-CNS curated M = 52 vs the 204 claims |
-| 7 | *BANC clock annotation tiers: two partitions of its 213, one panel per row* | `30` | 12 panels, one per row of `BANC_annotation_tiers.csv`: 6 reuse `08`'s set panels by exact set equality, 5 draw the row's own neurons from 5 scenes (240 neuron-draws), 1 is BANC's `neither` = 0 drawn crossed. 2 x 6 at 91.4 x 28.99 mm = 1.85x page 4 |
-| 8 | *male-CNS clock annotation tiers: typed, map-claimed, map-reached over 219* | `30` | 4 panels, one per row of `MCNS_annotation_tiers.csv`: 2 reuse `13`'s M and B − M, 2 draw from 2 scenes, none is a count panel. 2 x 2 at 91.4 x 53.19 mm = 2.596x page 4 |
+| 1 | *Circadian clock types across three connectomes* | `05` (header wording: `28`; cells annotated by `38`) | mapper claims — MCNS 204, BANC 198. Every cell carries its `left\|right` count (`38`, from `36`'s file) |
+| 2 | *BANC's 213-neuron clock annotation plated on the 21 types* | `21` (header wording: `28`; cells annotated by `38`) | the **roster** basis: BANC's own annotation — 213 = A ∪ C — beside male-CNS's `16` roster — 219 = 204 claims + 15 pool-only. Only FAFB is page 1's pixels |
+| 3 | *Validated clock populations plated on the 21 types* | `28` (cells annotated by `38`) | validated — MCNS 245 (`26`), BANC 198-verified (`27`+`35`), by `settled_type` |
+| 4 | *Nine population snapshots: three bases, three volumes, one scale* | `28` | 3 bases × 3 volumes of overlays, at **1.6×** the plates' mm. Row gutters read 204/242/198, **219**/242/213, 245/242/**198**, and each panel is captioned `m neurons / k native types` — k counts the volume's OWN labels over the same id set (40/21/39, 40/21/43, 42/21/43), not the 21 FAFB rows the colours key to. Every one of those numbers is derived, never typed |
+| 5 | *Left/right symmetry of the page 1-3 populations* | `38` | the nine dataset-x-basis populations of page 4 as a swarm: one point per type (21 per group), bar = mean, errorbar = +/- sd, swarms in the brain-mesh hues; data = `36`/`37`, figure per the user's SWARM_BAR_PLOT_SPEC (SVG text editable) |
+| 6 | *BANC clock: its own annotation vs the FAFB mapping* | `08` | BANC's four definitions, 12 panels |
+| 7 | *male-CNS clock: the conventional nuclei vs the FAFB mapping* | `13` | male-CNS curated M = 52 vs the 204 claims |
+| 8 | *BANC clock annotation tiers: two partitions of its 213, one panel per row* | `30` | 12 panels, one per row of `BANC_annotation_tiers.csv`: 6 reuse `08`'s set panels by exact set equality, 5 draw the row's own neurons from 5 scenes (240 neuron-draws), 1 is BANC's `neither` = 0 drawn crossed. 2 x 6 at 91.4 x 28.99 mm = 1.85x page 4 |
+| 9 | *male-CNS clock annotation tiers: typed, map-claimed, map-reached over 219* | `30` | 4 panels, one per row of `MCNS_annotation_tiers.csv`: 2 reuse `13`'s M and B − M, 2 draw from 2 scenes, none is a count panel. 2 x 2 at 91.4 x 53.19 mm = 2.596x page 4 |
 
 **Gone from the deck, still on disk:** *Clock population, all 21 types overlaid* (`07`) and *BANC's own
 clock population, 213 neurons overlaid* (`21`) — page 4 holds both, so `28` drops them by title. Their
@@ -498,6 +499,12 @@ literals, so a comma split on `15` returns 1 id where there are 4 — `ids_of()`
 | --- | --- | --- |
 | `data/symmetry_per-type/{FAFB,MCNS,BANC}_symmetry_per_type.csv` (63 rows each: 3 pages × 21 types) | `analysis/36_symmetry_per_type.py` → `03`'s profile groups (page 1 claims), `21`'s plated-membership CSVs committed with the banc213 run (page 2 rosters), the published validated tables by `settled_type` (page 3); sides from each volume's own index — MCNS instance `_L`/`_R` (corroborated vs `somaSide`, 0 disagreements), BANC `Soma side` (the 6 empty-sided `SMP217` reported `unclassified`, outside every denominator), FAFB position x against the gap-found midline 531,828 nm (gap 143,608 nm; split 120/122; the `5th-LNv` anchor reported, not gated — v783 annotates 2) | `symmetry = |left − right| / (left + right)` per (page, type), `unclassified` excluded from every denominator; every (page, dataset) total gated to the published count (FAFB 242×3, MCNS 204/219/245, BANC 198/213/198). Page-3 standouts: BANC `s-CPDN3E` 10L/3R+1 (0.538 — partly today's removals), BANC `s-CPDN3C` 7L/12R (0.263), FAFB `DN2` 1L/2R. A symmetry figure, not a claim. Since `37`, the BANC file's 6 former `unclassified` neurons carry skeleton-density sides (`BANC_unclassified_side_assignment.csv`; 207/207 labeled agreement, CV mean 0.9906, the x-vs-label orientation fitted not assumed — it is INVERTED), so BANC reads 0 unclassified on every page; FAFB's side naming stays axis-relative (no labels exist to validate against — its symmetry VALUES are orientation-invariant) |
 
+### 2.23 The left/right counts on the plates and the symmetry swarm page (`38`)
+
+| File | Script → inputs | Basis |
+| --- | --- | --- |
+| the deck's pages 1-3 (189 `lr_count` caption boxes, 63 per page) + **page 5**, the symmetry swarm | `analysis/38_symmetry_counts_and_swarm.py` → `36`/`37`'s three symmetry files, the deck, the user's SWARM_BAR_PLOT_SPEC (style), `04.BRAIN_MESH_HEX` (swarm colours) | pages 1-3: every cell captioned `left\|right` from the page's own basis rows of §2.22's files (pictures digest-verified unchanged across the annotation). Page 5 (inserted after page 4's grid): nine groups = the nine dataset-x-basis populations of page 4; one point per type, bar = mean symmetry, errorbar = ±1 sd, swarms in the brain-mesh hues; SVG text editable, PNG 300 dpi. `28`'s `DECK_ORDER` carries the title as its one optional page, so the order module and `38` cannot drift; an owner rebuild wipes the boxes and `38` re-runs last |
+
 ## 3. Which basis a count on these files carries
 
 Every number below is the *same query* on the *same* `circadian_clock` population, differing
@@ -617,7 +624,8 @@ and a new record folder can land here before this file is re-checked.
 | `2026-10-06_type_mapper-symmetry-per-type/` | `36`: the three per-dataset symmetry files (page 1–3 bases, sides from each volume's own index, totals gated to the published counts) |
 
 | `2026-10-06_type_mapper-banc-unclassified-side-assignment/` | `37`: the validated skeleton-density side assignment for the 6 empty-`Soma side` neurons (207/207 labeled agreement at threshold 446,270 nm inverted; CV mean 0.9906), consumed by `36` |- The ignore rules are **prefix-specific**: `.gitignore` holds `data/raw/*`, `data/processed/*` and
-  `data/type_mapping/*`, so those three trees are ignored with force-added exceptions. The four
+
+| `2026-10-06_type_mapper-symmetry-counts-and-swarm/` | `38`: pages 1-3 annotated (189 boxes, pictures unchanged) + the swarm page inserted after the grid (deck now 9 pages, previews re-emitted); the failure ledger includes an archive-then-crash that briefly left `figures/` without the deck |  `data/type_mapping/*`, so those three trees are ignored with force-added exceptions. The four
   deliverable folders are *not* ignored and are tracked normally — `data/clock_native/`,
   `data/clock_mapped/`, `data/clock_native_and_mapper/` and `data/clock_validated_expanded/` (the
   small CSVs `14`, `15`, `16`, `26`, `27`, `29` and `31` write — **13 files** measured: 3 native tables, 2

@@ -449,14 +449,17 @@ def drop_pages(prs, titles):
     return {"dropped": dropped, "already_absent": [t for t in titles if t not in dropped]}
 
 
-def reorder(prs, titles):
+def reorder(prs, titles, optional=()):
     """Move whole <p:sldId> entries. Nothing is deleted and re-appended: that is how two pages once
-    shared `slide4.xml` in this deck (08.own_slide's docstring), and the file still opened fine."""
+    shared `slide4.xml` in this deck (08.own_slide's docstring), and the file still opened fine.
+
+    `optional` titles may be absent (a page a later script has not added yet) and are the only
+    titles allowed to exist in the deck without a place in `titles`."""
     id_list = prs.slides._sldIdLst
     elements = list(id_list)
     by_part = {str(s.part.partname): el for s, el in zip(prs.slides, elements)}
     part_by_title = {slide_title(s): str(s.part.partname) for s in prs.slides}
-    missing = [t for t in titles if t not in part_by_title]
+    missing = [t for t in titles if t not in part_by_title and t not in optional]
     if missing:
         raise SystemExit(f"[28] no page carries {missing} — the deck's titles and this script's order "
                          "disagree, so nothing is reordered")
@@ -466,8 +469,10 @@ def reorder(prs, titles):
     for el in elements:
         id_list.remove(el)
     for title in titles:
-        id_list.append(by_part[part_by_title[title]])
-    return {"order": list(titles), "parts": [part_by_title[t] for t in titles]}
+        if title in part_by_title:
+            id_list.append(by_part[part_by_title[title]])
+    return {"order": [t for t in titles if t in part_by_title],
+            "parts": [part_by_title[t] for t in titles if t in part_by_title]}
 
 
 def preview_slide(slide, path):
@@ -873,7 +878,16 @@ def main() -> int:
 
     before = picture_multiset(prs)
     structure = p08.check_deck(prs, tag="[28]")
-    plan = reorder(prs, list(DECK_ORDER))
+    # `38`'s symmetry page may or may not exist yet (38 runs last); when present it sits after
+    # the grid, and reorder treats it as the order's one optional title
+    spec38 = importlib.util.spec_from_file_location(
+        "p38_for28", Path(__file__).resolve().parent / "38_symmetry_counts_and_swarm.py")
+    p38 = importlib.util.module_from_spec(spec38)
+    sys.modules["p38_for28"] = p38
+    spec38.loader.exec_module(p38)
+    order = list(DECK_ORDER)
+    order.insert(order.index(GRID_TITLE) + 1, p38.SWARM_TITLE)
+    plan = reorder(prs, order, optional=(p38.SWARM_TITLE,))
     prs.save(str(deck))
 
     after_prs = Presentation(str(deck))
@@ -883,7 +897,7 @@ def main() -> int:
         raise SystemExit(f"[28] the save or reorder changed what the pages hold ({[len(x) for x in lost]}"
                          " pictures on the affected pages) — restore figures/ with git before retrying")
     titles_now = [slide_title(s) for s in after_prs.slides]
-    if titles_now != list(DECK_ORDER):
+    if titles_now != [t for t in order if t in set(titles_now)]:
         raise SystemExit(f"[28] the deck reads {titles_now}, not the requested order")
     per_page = [len([x for x in s.shapes if x.shape_type == 13]) for s in after_prs.slides]
     if per_page[2] != 63 or per_page[3] != 9:
