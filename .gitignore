@@ -57,3 +57,8 @@ outputs/
 
 # Office lock/owner files (the deck is often open while figures regenerate)
 ~$*
+
+# Another agent tool's own state (its plan folder and its synced ignore list). Not
+# repo content: nothing under `analysis/`, `data/`, `figures/` or `records/` reads it.
+.zcode/
+.zcodeignore
