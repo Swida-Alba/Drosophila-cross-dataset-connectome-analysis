@@ -232,6 +232,7 @@ def plan_rows(aspects, slot_w):
 
 
 PANEL_HEAD_MM = 6.0            # a portrait panel's own heading line
+COMPACT_GAP_MM = 6.0           # the clear a panel's caption needs from the panel below it
 HEADER_TITLE_PT, HEADER_NOTE_PT = 12.0, 8.0
 
 
@@ -479,14 +480,20 @@ def build_bytype_deck(rows, cells, counts, out_pptx, *, title, note, prs=None, s
     usable_h = PAGE_H_MM - TOP_BAND_MM - BOTTOM_MM
     col_w = usable_w - LABEL_MM_GLOBAL - 2.0
     gap_v = 3.0
-    row_h = (usable_h - gap_v * (len(rows) - 1)) / len(rows)
     aspects = []
     for t in rows:
         with Image.open(cells[t]) as im:
             aspects.append(im.width / im.height)
-    # build_deck derives each cell's width from its own aspect at a shared height, so the height
-    # has to be one that keeps even the WIDEST row inside the column.
-    col_h = min(row_h - 2.0, col_w / max(aspects))
+    # A COMPACT page. `build_deck` derives each cell's width from its own aspect at a shared height, so
+    # the height is the widest row's own fit and the row is that height plus its slack — NOT the band
+    # divided by the row count, which gave three panels a 261 mm page and 85 mm rows, an empty figure
+    # with three pictures in it. The page now ends where its last panel does.
+    col_h = col_w / max(aspects)
+    row_h = col_h + 2.0
+    need = len(rows) * row_h + gap_v * (len(rows) - 1)
+    if need > usable_h:
+        raise SystemExit(f"[22] {len(rows)} compact rows of {row_h:.1f} mm need {need:.0f} mm of the "
+                         f"{usable_h:.0f} mm band — the page cannot stay compact and hold them")
     # 05 writes the page title at the layout default (18 pt), which over a 21 mm band leaves room for
     # ONE note line — and the 12-row class-by-type page needed two, so its third line drew across the
     # first row's label (seen in the LibreOffice render, invisible to every count). The header is
@@ -550,13 +557,16 @@ def build_class_columns_deck(columns, out_pptx, *, title, note, cell_box, prs=No
     margin_x = max(MARGIN_X_MM, (PAGE_W_MM - block_w) / 2)
     rows_max = max(len(c["rows"]) for c in columns)
     cell_need = img_h + CAPTION_MM
-    slack = usable_h - PANEL_HEAD_MM - rows_max * cell_need
-    row_gap = (GAP_V_MM if rows_max < 2
-               else min(max(slack / (rows_max - 1), GAP_V_MM), 1.5 * img_h))
-    if slack < GAP_V_MM * (rows_max - 1):
-        raise SystemExit(f"[22] {rows_max} rows of a {img_h:.1f} mm portrait cell plus their captions "
-                         f"need {rows_max * cell_need + GAP_V_MM * (rows_max - 1):.0f} mm of the "
-                         f"{usable_h:.0f} mm band — fewer rows per column, not a smaller cell")
+    # COMPACT, not stretched: a panel's caption needs clearing and that is all the gap the page is
+    # given. The distributed version this replaced filled A4 by widening the air between rows until a
+    # column of five panels read as five separate figures; the page now ends where its last caption
+    # does, and the cell size — the claim of this page — is untouched.
+    row_gap = COMPACT_GAP_MM
+    need = PANEL_HEAD_MM + rows_max * cell_need + row_gap * (rows_max - 1)
+    if need > usable_h:
+        raise SystemExit(f"[22] {rows_max} compact rows of a {img_h:.1f} mm portrait cell plus their "
+                         f"captions need {need:.0f} mm of the {usable_h:.0f} mm band — fewer rows per "
+                         "column, not a smaller cell")
     fit = header_fits(usable_w, TOP_BAND_MM - 4, title, note)
     if not fit["fits"]:
         raise SystemExit(f"[22] the breakdown page's header needs {fit['need_mm']} mm of the "

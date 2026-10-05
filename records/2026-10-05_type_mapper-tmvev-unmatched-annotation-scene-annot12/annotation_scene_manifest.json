@@ -1055,12 +1055,12 @@
           58.67,
           19.37
         ],
-        "row_pitch_mm": 54.42,
+        "row_pitch_mm": 31.37,
         "layout_mm": {
           "columns": 3,
           "cell_w": 58.67,
           "gutter": 5.0,
-          "row_gap": 29.05,
+          "row_gap": 6.0,
           "caption_mm": 6.0,
           "margin_x": 12.0
         },

@@ -35,14 +35,22 @@ scenes straddled a tree change and §5 could not grade them as one.
 
 ## What the deck holds
 
-`figures/type_mapper-tmvev_unmatched-annotated.pptx` **`01f66cd96985…`**, 3 pages / **39** pictures
+`figures/type_mapper-tmvev_unmatched-annotated.pptx` **`0943e51232cc…`**, 3 pages / **39** pictures
 [3, 22, 14], measured out of the saved file:
 
 | page | geometry |
 | --- | --- |
-| 1, panels | `fragments only` 10 (`#d62728`) / `wrong typing, retyped by eye` 6 (`#17becf`) / `wrong typing, excluded` 6 (`#7f7f7f`), each 150 mm wide, labels at 64.5 / 152.5 / 240.5 mm |
+| 1, panels | `fragments only` 10 (`#d62728`) / `wrong typing, retyped by eye` 6 (`#17becf`) / `wrong typing, excluded` 6 (`#7f7f7f`), each 150 × 49.53 mm, rows at 27.0 / 81.5 / 136.1 mm, **content bottom 185.6 mm of the 287 mm band** — the page stops where its last panel does |
 | 2, portraits | three grids on one page, `3 x 4` per panel: headings at 26.0 / 155.5 / 223.2 mm, captions leading with `fragment` / `retyped` / `excluded` in the group hue, `[is TYPE]` unchanged |
-| 3, breakdown | three columns at x = 12 / 75.67 / 139.33 mm — the portrait page's own grid — each cell **58.67 x 19.37 mm**, identical to page 2's placed boxes, caption under the panel, row pitch 54.42 mm (the slack distributed, capped at 1.5x the cell height), 4 / 5 / 5 rows, last picture bottom 269.1 inside the 287 mm band, headings at 7.5 pt |
+| 3, breakdown | three columns at x = 12 / 75.67 / 139.33 mm — the portrait page's own grid — each cell **58.67 x 19.37 mm**, identical to page 2's placed boxes, caption under the panel, row pitch **31.37 mm**, 4 / 5 / 5 rows, last picture bottom 176.85 inside the 287 mm band, headings at 7.5 pt |
+
+Page 3's rows sit at pitch **31.37 mm** (`COMPACT_GAP_MM = 6.0`, the clear a caption needs from the
+panel under it) and the page ends at **176.85 mm**, against the 269.1 mm the distribute-to-fill version
+reached. Page 1's rows are now derived the same way: `05.build_deck` was handed
+`row_h = usable_h / len(rows)`, a formula written when this page carried 8 to 12 rows — with three
+panels it gave each row 85 mm for a 49.5 mm picture, and every count passed while the page read as an
+empty figure with three pictures in it. `row_h` is now the widest panel's own fitted height plus its
+2 mm slack, and both pages refuse if the compact block would not fit rather than silently stretching.
 
 The same-scale claim is measured, not asserted: `cell_equality` in the manifest reads
 `portrait_cell_mm == breakdown_cell_mm == [58.67, 19.37]` out of the saved file, and
@@ -81,15 +89,15 @@ article wants larger headings, the lever is `GROUP_OF` (shorter words), not the 
 
 annot10 `959110ed8933…` (letter axis, 3 pages / 36 pictures) → annot11 `9ee72294356c…` (token axis,
 39 pictures, rendered across a DROCAT commit) → annot12 `29ba2e7f7054…` (token axis, breakdown cells at
-36 mm) → **annot12 `01f66cd96985…`** live, the same 39 pictures with page 3's cells at page 2's size.
+36 mm) → annot12 `01f66cd96985…` (the same 39 pictures with page 3's cells at page 2's size) → **annot12 `0943e51232cc…`** live, pages 1 and 3 compacted to end where their last panel does.
 annot11's record folder is archived at `archive/2026-10-05_superseded-annot11-render-grade/records/`,
 its deck at `archive/2026-10-05_superseded/214303/figures/`, annot10's deck at
-`…/213641/figures/` and the 36 mm pass at `…/221048/figures/` — all four digests verified against the
-files. **The re-render moved no pixels:** all 22 portrait crops
+`…/213641/figures/`, the 36 mm pass at `…/221048/figures/` and the full-page pass at
+`…/222452/figures/` — all five digests verified against the files. **The re-render moved no pixels:** all 22 portrait crops
 and all 17 aggregate cells hash byte-identical between annot11 and annot12, which says the straddled
 commit changed nothing visible — and is still not the same as a certified tree, which is why annot12 is
-the figure. The recomposition that changed page 3's layout left every one of those 39 picture digests
-unchanged too: the page moved, the pixels did not.
+the figure. Both recompositions since (page 3's cell size, then the compaction of pages 1 and 3) left every
+one of those 39 picture digests unchanged: the pages moved, the pixels did not.
 
 ## Next
 

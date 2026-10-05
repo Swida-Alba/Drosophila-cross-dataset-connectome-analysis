@@ -591,7 +591,13 @@ holds only `record.md`, its manifest and `provenance.json`.
   every build. Note the two details that made the check honest: it compares the LARGEST placed box, not
   the modal one, because a cell is aspect-fitted and a stub draws smaller on either page; and the page
   that cannot fit its rows at the inherited size refuses with "fewer rows per column, not a smaller
-  cell", so the shared size is the thing that never gives.
+  cell", so the shared size is the thing that never gives. The third form of the same defect is a
+  row height **derived from the band**: `22`'s panel page passed `05.build_deck`
+  `row_h = usable_h / len(rows)`, which is correct at 12 rows and at 3 gives each row 85 mm for a
+  49.5 mm picture — every numeric gate passed, the preview canvas drew it, and only the render
+  showed an empty figure with three pictures in it. A page's row height is its panel's fitted
+  height plus the clear its caption needs (`COMPACT_GAP_MM`), and the page ends where its last
+  panel does; filling the band is not a property to preserve.
 - *A return shape that only the reuse path exercises.* `21`'s `render_overlay` grew a third
   return field (`drew`) on its reuse path, and both callers unpack three — but the FRESH-render
   path still returned two, and nothing failed until a basis change forced a fresh overlay render
