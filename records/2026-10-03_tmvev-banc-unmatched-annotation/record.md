@@ -86,3 +86,36 @@ checks the files it knows, and a new sibling file is not one of them.
 `records/2026-10-03_type_mapper-tmvev-unmatched-annotation-scene-*/`. The remaining 60 `unmatched`
 targets are unannotated; whether to finish them, or to treat the `size` defect as the priority, is
 the curator's call.
+
+---
+
+## Amended 2026-10-05 — the curator re-coded the boundary case: `720575941492682471` is `f`, not `s`
+
+Everything above is the 2026-10-03 reading and stays as it was written, including its table
+(`f` 9 / `s` 4 / `x` 4). The curator has since moved that one neuron — the row this record itself
+flagged as the boundary — from `s` (wrong soma location) to `f` (fragments only), in both copies of
+the codes. The census is now **`f` 10 / `s` 3 / `x` 4** over the same 77 rows, and the same 17
+neurons stay coded, so nothing keyed on *17* moved.
+
+| code | definition (curator's words) | n (2026-10-05) | BANC cable length |
+| --- | --- | --- | --- |
+| `f` | fragments only | 10 | 68–295 nm, median 104 |
+| `s` | wrong soma location | 3 | 834–1,046 nm, median 935 |
+| `x` | wrong typing | 4 | 714–1,140 nm, median 971 |
+| — | fits the morphology of the branch | 60 | 259–1,815 nm, median 647 |
+
+**What the paragraph about that neuron was really measuring.** It stood as the single case where the
+two axes disagreed: 113.5 nm of cable, which reads as a fragment, coded `s`, which is a claim about
+*where the soma sits* — and this record showed that claim cannot be checked from these artefacts.
+Measured again, the disagreement ran deeper than length: the row carries **no ranking columns at
+all**, like every other `f` row (10 of 10), while all 3 `s` and all 4 `x` rows carry theirs; and its
+branch, `s-CPDN3C → CB2438`, holds **1** verified member, so the soma-side majority that a wrong-soma
+verdict would need was never available there. The re-code moves the letter to the side the export
+can witness. The conclusion this record drew is unchanged and is the reason the move is safe to take
+on the curator's reading alone: **`s` is not checkable from these artefacts**, so no measurement here
+overrules it either way — the 3 remaining `s` rows still leave exactly 1 sitting on a branch with ≥2
+verified members.
+
+Files this revision re-derived: `16`'s roster (1 cell), `27`'s manifest (table byte-identical),
+`29`'s coverage note (now counted from `16`'s token map rather than restated), and `22`'s `annot5`
+deck (caption + hue, pixels reused). See `records/2026-10-05_native-and-mapper-clock-tables/`.

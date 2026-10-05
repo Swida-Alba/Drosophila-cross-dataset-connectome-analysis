@@ -49,16 +49,33 @@ Inputs
     BANC only `user_data/tmvev_banc_unmatched_annotations.csv` (`22`'s curator revalidation of the 77
     `unmatched` pool targets).
 
-What `custom_annotation` can hold, and why that matters downstream
-    Two kinds of value share this column: a **settled FAFB clock type** (a person's assignment, or for
-    male-CNS `24`'s allocation letter), and -- since 2026-10-04 -- a **disposition token** recording
-    that the curator revalidated a claimed neuron's mapping and rejected it: `unmatched_fragments` (the
-    9 coded `f`), `unmatched_soma_location` (the 4 coded `s`), `unmatched_excluded` (the 4 coded `x`).
-    A token is not a type, so `settled_type()` returns blank for those rows with basis
-    `curator_invalidated` rather than treating the token as a letter, the §0-membership gate lets the
-    three tokens through and refuses any other non-type value, and a neuron cannot carry both kinds at
-    once. `27` removes exactly these 17 rows from the validated population, and `21` plates them on the
-    mapper's own type. BANC's 6 `SMP217` assignments stay the only type-valued annotations here.
+What the two annotation columns hold, and why that matters downstream
+    `custom_annotation` holds a **FAFB clock type** and nothing else: a person's assignment from
+    `user_data/{banc,mcns}_mapped_type_annotations.csv`, the double-claim picks of
+    `mcns_double_claimed_assignments.csv`, `24`'s allocation letter, or -- since 2026-10-05 -- the
+    **corrected type** a curator verifies by eye after rejecting a mapping. `match_annotation`, the
+    tenth column added the same day, holds the **disposition token** that 2026-10-04 put in
+    `custom_annotation` alongside those types: `unmatched_fragments` (the 10 coded `f`),
+    `unmatched_excluded` (an `x` that names no clock type) and `retyped_clock` (an `x` that does) --
+    the final reading of the curator's 2026-10-05 pass, which retired `unmatched_soma_location` (all
+    three rows the 10-03 census coded `s` are now `x`; `720575941492682471` is `f`).
+
+    **One curator letter, two tokens.** `x` says "the typing is wrong", and what the curator then wrote
+    in `human_verified_type` decides *which kind* of wrong: a type of AGENTS.md §0 reassigns the
+    neuron, so the row carries that type in `custom_annotation` and settles on it (basis
+    `human_retyped`); a name from outside the clock -- tagged `(non-clock)` in that column -- or no
+    name at all leaves nothing to settle, so the row settles blank. They cannot share one token,
+    because `27`'s removal rule is "the rejections nobody corrected". Measured on the final file: 22
+    coded rows = 10 `f` + 12 `x`, and the 12 split into 6 corrected (`DN2`, `DN1pC`, `DN1pD` ×2,
+    `s-CPDN3A`, `s-CPDN3D`), 4 non-clock (`SMP202`, `SMP531`, `CB0386`, `SMP344a`) and 2 left
+    unnamed -- so `match_annotation` reads 10 / 6 / 6 and `custom_annotation` is typed on 12 rows (the
+    6 corrections plus BANC's 6 `SMP217`). The 4 non-clock names are **censused into the record, not
+    written to the table**: a clock-type column holding `SMP202` would read as a clock assignment, and
+    a neuron excluded from the clock population has no business naming a type in it. An *untagged*
+    value outside §0 is a typo or a foreign vocabulary and refuses the run. BANC's 6 `SMP217`
+    assignments stay the only other type-valued annotations here, and the male-CNS roster keeps
+    `match_annotation` empty -- no BANC-style revalidation exists for it, and a token appearing there
+    is a refusal.
 
 Outputs
     `data/clock_native_and_mapper/{BANC,MCNS}_native_and_mapper.csv`
@@ -93,8 +110,10 @@ VOLUMES = {
         "cross_check": "data/type_mapping/banc_only_clock_neurons.csv",
         "page3_check": True,
         # six assignments, all of them for `SMP217` -- the neurons no FAFB clock flow mentions at
-        # all. They are extra-mapper by definition (see the gate in build()), and 17 of BANC's 23
-        # ambiguous neurons still carry no decision, which stays the finding reported in the census
+        # all. They are extra-mapper by definition (see the gate in build()). What BANC's ambiguity
+        # census reads is the run's to print, not this comment's to restate: measured on the current
+        # table BANC has 0 pool-ambiguous and 0 double-claimed neurons, where male-CNS has 10 and 7,
+        # so the multi-answer shape is male-CNS's and no BANC count belongs here.
         "custom": ["user_data/banc_mapped_type_annotations.csv"],
     },
     "MCNS": {
@@ -118,47 +137,132 @@ def split(cell):
     return [s for s in str(cell).split(";") if s]
 
 
-#: The three dispositions `22`'s BANC revalidation writes into `custom_annotation`, keyed by the
-#  curator's own code in `user_data/tmvev_banc_unmatched_annotations.csv`. They are NOT FAFB clock
-#  types: the column then says "a person invalidated this neuron's mapping", not "a person settled it
-#  on type X" -- which is why `settled_type()` returns blank for them instead of treating the token
-#  as a letter. `27` is the consumer that removes exactly these rows from the validated population.
+#: The curator's three letters and the base token each writes into `match_annotation`, keyed by the
+#  code in `user_data/tmvev_banc_unmatched_annotations.csv`. They are NOT FAFB clock types and they do
+#  not belong in `custom_annotation` either: the column then says "a person invalidated this neuron's
+#  mapping", not "a person settled it on type X" -- which is why `settled_type()` returns blank for a
+#  token with no type beside it. `27` is the consumer that removes exactly those rows from the
+#  validated population. `unmatched_soma_location` stays in the vocabulary after the curator retired
+#  the letter on 2026-10-05: a published record still names it, and re-coding one would be legal.
+#: `x` is the one letter that splits -- see RETYPE_TOKEN below, so `DISPOSITIONS[code]` is not the
+#  whole answer for it and every consumer must read the token off `dispositions()`, not off the letter.
 DISPOSITIONS = {"f": "unmatched_fragments", "s": "unmatched_soma_location",
                 "x": "unmatched_excluded"}
+#: The second reading of `x`. `unmatched_excluded` is for a wrong typing that stops there; when the
+#  curator also names a §0 clock type the neuron really is, the row is a **retype**, not an exclusion:
+#  it carries that type in `custom_annotation`, settles on it, and `27` keeps it. One token for both
+#  would make `27`'s removal rule unreadable from the table alone.
+RETYPE_TOKEN = "retyped_clock"
+#: how the curated file marks a verified type that is not one of §0's clock types
+NONCLOCK_TAG = "(non-clock)"
 #: which volume's roster carries dispositions, and from which curated file
 DISPOSITION_SOURCE = {"BANC": "user_data/tmvev_banc_unmatched_annotations.csv"}
 
 
+def disposition_tokens():
+    """Every value `match_annotation` may hold: the three base tokens plus `retyped_clock`.
+
+    Consumers (`21`'s plate basis, `27`'s cross-check, `29`/`31`'s counts) read this, never
+    `DISPOSITIONS.values()` -- since 2026-10-05 the letter `x` maps to two tokens, so a vocabulary
+    built from the letter map silently omits every corrected neuron and counts it as a rejection.
+    """
+    return set(DISPOSITIONS.values()) | {RETYPE_TOKEN}
+
+
+def split_nonclock(given):
+    """`SMP202 (non-clock)` -> `('SMP202', True)`; `DN1pD` -> `('DN1pD', False)`.
+
+    The tag is the curator's own marker for "this neuron is a cell type, just not a clock one", and it
+    is the only thing that separates a foreign name from a typo, so it is read here and nowhere else.
+    """
+    g = str(given).strip()
+    if g.endswith(NONCLOCK_TAG):
+        return g[: -len(NONCLOCK_TAG)].strip(), True
+    return g, False
+
+
+def token_for(code, verified_type=""):
+    """The token a curator letter writes, given what `human_verified_type` said beside it.
+
+    `x` means only "the typing is wrong"; the second column decides *which* wrong it was. One
+    implementation, used by `dispositions()` when it writes the roster and by `27` when it cross-checks
+    that roster against the curated file, so the two cannot drift apart about what a letter means.
+    A name outside §0 that carries no `(non-clock)` tag is not handled here -- `dispositions()` refuses
+    it before it can reach a token.
+    """
+    name, tag = split_nonclock(verified_type)
+    if code == "x" and name and not tag and name in fafb_clock_types():
+        return RETYPE_TOKEN
+    return DISPOSITIONS[code]
+
+
 def dispositions(vol):
-    """bodyId -> disposition token, for the neurons the curator revalidated and rejected.
+    """bodyId -> disposition token, and bodyId -> human-verified **clock** type.
 
     The curated file codes the 77 `unmatched` pool targets of one TM VEV cell; only a non-empty
-    `unmatched_annotation` is a rejection, and the 60 empty ones are kept on the curator's stated
+    `unmatched_annotation` is a rejection, and the 55 empty ones are kept on the curator's stated
     reason -- the same reading `27` gates. An unknown code refuses rather than being dropped or kept
     silently, and a neuron coded twice with two different codes refuses too.
+
+    `human_verified_type` is the curator's SECOND act on a rejected mapping: `x` (wrong typing) says
+    the type the mapper claimed is wrong, and this column names what the neuron is instead. Three
+    outcomes, and the token carries which one it was:
+      a §0 clock type            -> `retyped_clock`, the type goes to `custom_annotation`;
+      a name tagged `(non-clock)` -> `unmatched_excluded`, nothing settles, the name is censused;
+      empty                       -> `unmatched_excluded`, nothing settles.
+    `f` and `s` never carry a type -- they reject the trace, not the letter -- so a `human_verified_type`
+    beside one of them refuses the run, as does an untagged value outside §0. A retype with nothing to
+    correct is illegal too: it would rewrite the mapping through the back door.
     """
     rel = DISPOSITION_SOURCE.get(vol)
     if not rel:
-        return {}, {}
+        return {}, {}, {}, {}, {}, {}
     f = be.PROJECT / rel
     if not f.is_file():
         raise SystemExit(f"[16] {rel} is named as the disposition source but does not exist")
     cur = pd.read_csv(f, dtype=str, keep_default_na=False)
-    need = {"target_bodyId", "unmatched_annotation", "annotation_definition", "pool_category"}
+    need = {"target_bodyId", "unmatched_annotation", "annotation_definition", "pool_category",
+            "human_verified_type"}
     if not need <= set(cur.columns):
         raise SystemExit(f"[16] {rel} lacks {sorted(need - set(cur.columns))}")
     if set(cur.pool_category) != {"unmatched"}:
         raise SystemExit(f"[16] {rel}: pool_category holds {sorted(set(cur.pool_category))}, not only "
                          "`unmatched` -- the annotation file was meant to dispose of that pool alone")
     out, clash = {}, {}
+    verified, nonclock = {}, {}
     for r in cur.itertuples():
         code = str(r.unmatched_annotation).strip()
+        given = str(r.human_verified_type).strip()
+        b = str(r.target_bodyId).strip()
+        if given and not code:
+            raise SystemExit(f"[16] {rel}: {b} carries human_verified_type {given!r} with no code -- "
+                             "a retype is a correction OF a rejected mapping, so it needs one; "
+                             "assign the type in user_data/banc_mapped_type_annotations.csv instead")
         if not code:
             continue
         if code not in DISPOSITIONS:
             raise SystemExit(f"[16] {rel}: unknown curator code {code!r} -- 16 knows only "
                              f"{sorted(DISPOSITIONS)}")
-        b, tok = str(r.target_bodyId).strip(), DISPOSITIONS[code]
+        if given:
+            name, tag = split_nonclock(given)
+            if tag:
+                if code != "x":
+                    raise SystemExit(f"[16] {rel}: {b} codes {code!r} ({DISPOSITIONS[code]}) and names "
+                                     f"{given!r} -- only `x` (wrong typing) can be answered by a "
+                                     "non-clock type; `f`/`s` reject the trace, not the letter")
+                nonclock[b] = name
+            elif name in fafb_clock_types():
+                if code != "x":
+                    raise SystemExit(f"[16] {rel}: {b} codes {code!r} yet carries the clock type "
+                                     f"{name!r} -- a `f`/`s` rejection says the trace is wrong and "
+                                     "settles no type; retype it as `x` if the typing is what failed")
+                verified[b] = name
+            else:
+                raise SystemExit(
+                    f"[16] {rel}: {b} carries human_verified_type {given!r}, which is neither one of "
+                    f"AGENTS.md §0's {len(fafb_clock_types())} clock types nor tagged "
+                    f"{NONCLOCK_TAG!r} -- an untagged foreign name is a typo, and 16 will not guess")
+        tok = token_for(code, given)
         if b in out and out[b] != tok:
             clash[b] = (out[b], tok)
             continue
@@ -166,10 +270,12 @@ def dispositions(vol):
     if clash:
         raise SystemExit(f"[16] {rel}: one neuron carries two dispositions: "
                          f"{sorted(clash.items())[:3]}")
-    return out, {tok: sum(1 for v in out.values() if v == tok) for tok in sorted(set(out.values()))}
+    def census(d):
+        return {k: sum(1 for v in d.values() if v == k) for k in sorted(set(d.values()))}
+    return out, census(out), verified, census(verified), nonclock, census(nonclock)
 
 
-def settled_type(annotation, mapped):
+def settled_type(annotation, mapped, match=""):
     """The ONE FAFB clock type a neuron resolves to, and which column decided it: `(value, basis)`.
 
     `fafb_mapped_type` is the mapper's whole answer and may name two types; the settled letter is
@@ -177,18 +283,46 @@ def settled_type(annotation, mapped):
     tables it would print `s-CPDN3C` for the three `SMP227` neurons the curator settled to `s-CPDN3D`,
     and `5th-LNv` for two of the four `5thsLNv_LNd6` neurons settled to `LNd_CRY+_ITP+` -- measured 5 of
     the 8 multi-valued cells disagree with their own first token. `26`/`27` publish this as a column, so
-    the rule lives here with the two columns it reads (AGENTS.md §9).
+    the rule lives here with the columns it reads (AGENTS.md §9).
+
+    Since 2026-10-05 the disposition token has its OWN column, `match_annotation`, and a neuron may
+    carry a token there together with a type here: that pair is the curator's revalidation of a failed
+    mapping plus the type they verified by eye instead, and it settles on the human type even though
+    the mapper never named it -- which is the point of correcting it. Only `retyped_clock` may pair
+    with a type; `unmatched_fragments`, `unmatched_soma_location` and `unmatched_excluded` all settle
+    blank, and a type beside any of them raises here rather than printing two answers.
 
     bases: `curated` an annotation decided it (a person's assignment, or `24`'s allocation letter) |
     `mapper_unique` no annotation and the mapper named exactly one type | `ambiguous` two or more named
     and nothing has settled it, so the value is empty and the count is what a figure must not drop |
-    `none` named by nothing and annotated with nothing | `curator_invalidated` the annotation is a
-    DISPOSITION token, so the neuron's mapping was revalidated and rejected: no type is settled for it,
-    and `27` is the table that drops those rows.
+    `none` named by nothing and annotated with nothing | `curator_invalidated` the mapping was
+    revalidated and rejected (`match_annotation` carries the token) and nobody supplied a type, so no
+    type is settled and `27` is the table that drops those rows | `human_retyped` the same rejection,
+    but a person verified a type by eye: it settles, it is a §0 clock type by construction, and it
+    need not be one the mapper named.
     """
     a = str(annotation).strip()
+    m = str(match).strip()
+    tokens = disposition_tokens()
     types = sorted(set(split(mapped)))
-    if a in set(DISPOSITIONS.values()):
+    if a in tokens:
+        raise ValueError(f"disposition {a!r} sits in custom_annotation -- the tokens moved to "
+                         "match_annotation on 2026-10-05, so this cell would read as a settled letter")
+    if m and m not in tokens:
+        raise ValueError(f"match_annotation {m!r} is not one of the disposition tokens {sorted(tokens)}")
+    if a and m:
+        # The only legal type-beside-a-token pair is the retype: `unmatched_excluded` means nothing
+        # clock-like was found, and `f`/`s` reject the trace rather than the letter. A type beside
+        # either of those would have to be `retyped_clock`, so the token repeats what the letter said.
+        if m != RETYPE_TOKEN:
+            raise ValueError(f"{m!r} sits beside the type {a!r} -- only {RETYPE_TOKEN!r} may carry a "
+                             "corrected type; `dispositions()` gives an `x` that names a §0 clock type "
+                             "that token, so the two columns disagree about the same act")
+        if a not in fafb_clock_types():
+            raise ValueError(f"human-verified type {a!r} is not one of AGENTS.md §0's "
+                             f"{len(fafb_clock_types())} clock types")
+        return a, "human_retyped"
+    if m:
         return "", "curator_invalidated"
     if a:
         if types and a not in types:
@@ -292,14 +426,21 @@ def build(vol, cfg):
     native_ids = set(native.bodyId)
     status, fafb, meta = tiers(cfg, mapped)
     custom, custom_src = custom_map(cfg)
-    disp, disp_census = dispositions(vol)
+    disp, disp_census, verified, verified_census, nonclock, nonclock_census = dispositions(vol)
     both = sorted(set(custom) & set(disp))
     if both:
         raise SystemExit(f"[16] {vol}: {len(both)} neurons carry BOTH a settled FAFB type and a "
                          f"curator disposition ({both[:5]}) -- one invalidates the mapping the other "
                          "resolves, so the column would say two things at once")
-    for b in disp:
-        custom[b] = disp[b]
+    dup = sorted(set(custom) & set(verified))
+    if dup:
+        raise SystemExit(f"[16] {vol}: {len(dup)} neurons are named a type by a type-assignment file "
+                         f"AND by human_verified_type ({dup[:5]}) -- two curation sources settling one "
+                         "neuron is not a correction, it is a coin toss")
+    # Since 2026-10-05 the two acts of the revalidation live in two columns: `match_annotation` holds
+    # the disposition (the mapping was rejected), `custom_annotation` holds a type (a person's
+    # assignment, or the corrected type this same file verifies). They are never merged.
+    for b in sorted(set(disp) | set(verified)):
         custom_src.setdefault(b, []).append(DISPOSITION_SOURCE[vol].split("/")[-1])
     # the mapper's own answer, before any curator settled a double claim: `15`'s all-valid union
     # names a neuron in BOTH rows when two FAFB clock types map it. `claimed_body_ids` cannot show
@@ -361,7 +502,8 @@ def build(vol, cfg):
         row["is_native"] = str(b in native_ids).lower()
         row["mapper_status"] = status.get(b, "not_mapped")
         row["fafb_mapped_type"] = ";".join(sorted(set(fafb.get(b, []))))
-        row["custom_annotation"] = custom.get(b, "")
+        row["custom_annotation"] = custom.get(b, "") or verified.get(b, "")
+        row["match_annotation"] = disp.get(b, "")
         rows.append(row)
     out = pd.DataFrame(rows)
     # sorted by the FAFB clock type that reached each neuron, then by the volume's own `type`, so the
@@ -377,17 +519,39 @@ def build(vol, cfg):
     # a custom annotation must be one of the types the mapper actually reached this neuron with,
     # and where it exists it must be what fafb_mapped_type now carries (03 applied it) -- a value
     # that matches neither would silently rewrite the mapping
-    for r in out[out.custom_annotation != ""].itertuples():
+    for r in out[(out.custom_annotation != "") | (out.match_annotation != "")].itertuples():
         reach = reached.get(r.bodyId, set())
-        if r.custom_annotation in set(DISPOSITIONS.values()):
-            # A disposition is a verdict on the mapping, not a type: it may only sit on a neuron the
-            # mapper actually reached (otherwise there is no mapping to invalidate), and it must not
-            # be one of the types, or the column would read as a settled letter
-            if r.custom_annotation in fafb_clock_types():
-                problems.append(f"{r.bodyId}: disposition {r.custom_annotation!r} is also a FAFB clock "
-                                "type name, so the two readings cannot be told apart")
+        if r.custom_annotation in disposition_tokens():
+            raise SystemExit(f"[16] {r.bodyId}: a disposition token sits in custom_annotation -- since "
+                             "2026-10-05 it belongs in match_annotation, and this cell would read as "
+                             "a settled letter")
+        if r.custom_annotation and r.match_annotation:
+            # The retype reading: the revalidation rejected the type the mapper claimed, and a person
+            # verified one by eye. It must be a §0 clock type, and it must DIFFER from what the mapper
+            # said -- a "correction" that repeats the rejected type is the two columns contradicting
+            # each other about the same act. It is deliberately NOT required to be a type whose pool
+            # reached the neuron: that is exactly what the rejection says is wrong.
+            if r.match_annotation != RETYPE_TOKEN:
+                problems.append(f"{r.bodyId}: {r.match_annotation!r} sits beside the type "
+                                f"{r.custom_annotation!r} -- only {RETYPE_TOKEN!r} may carry a "
+                                "corrected type, so 27 would remove a neuron this row settles")
+            if r.custom_annotation not in fafb_clock_types():
+                problems.append(f"{r.bodyId}: human_verified_type {r.custom_annotation!r} is not one "
+                                f"of the {len(fafb_clock_types())} FAFB clock types of AGENTS.md §0")
+            if r.custom_annotation == r.fafb_mapped_type:
+                problems.append(f"{r.bodyId}: {r.match_annotation!r} codes {r.fafb_mapped_type!r} as "
+                                "wrong, yet custom_annotation repeats it -- a retype must name a "
+                                "different type")
+            continue
+        if not r.custom_annotation:
+            # A rejection with no correction: the neuron settles to nothing and `27` drops it. It may
+            # only sit on a neuron a flow reached, or there is no mapping here to invalidate. A
+            # `retyped_clock` token here would be the token lying about a type that is not there.
+            if r.match_annotation == RETYPE_TOKEN:
+                problems.append(f"{r.bodyId}: {RETYPE_TOKEN!r} with an empty custom_annotation -- the "
+                                "token exists to say a person corrected the typing")
             if not reach and not r.fafb_mapped_type:
-                problems.append(f"{r.bodyId}: disposition {r.custom_annotation!r} on a neuron no FAFB "
+                problems.append(f"{r.bodyId}: disposition {r.match_annotation!r} on a neuron no FAFB "
                                 "clock flow reached -- there is no mapping here to invalidate")
             continue
         if r.custom_annotation not in fafb_clock_types():
@@ -478,15 +642,27 @@ def build(vol, cfg):
     counts["ambiguous_with_custom_annotation"] = sum(
         1 for i in ambiguous if custom.get(i))
     counts["custom_annotations_written"] = int((out.custom_annotation != "").sum())
-    # two kinds of value live in this column now, and the table has to say which is which: a settled
-    # FAFB type, or the curator's disposition on a mapping that failed revalidation. `27` removes
-    # exactly the disposition rows, so its census is checked against this one rather than restated.
+    # Two columns, two acts, since 2026-10-05: `match_annotation` is the curator's verdict on a
+    # mapping that failed revalidation, `custom_annotation` is a TYPE -- a person's assignment, or the
+    # corrected type the same revalidation file verifies by eye. `27` removes exactly the rows the
+    # verdict leaves unsettled, so its census is checked against these rather than restated.
+    counts["match_annotation_rows"] = int((out.match_annotation != "").sum())
     counts["custom_annotations_are_dispositions"] = int(
-        out.custom_annotation.isin(set(DISPOSITIONS.values())).sum())
+        out.custom_annotation.isin(disposition_tokens()).sum())
+    counts["human_verified_retypes"] = int(((out.match_annotation != "")
+                                           & (out.custom_annotation != "")).sum())
+    # The two halves of `unmatched_excluded`, stated separately because the letter does not say which
+    # happened: 4 neurons were typed as something outside the clock, 2 were left unnamed. `27` removes
+    # both kinds, but a reader of the roster cannot tell a retyped-as-non-clock neuron from one the
+    # curator abandoned, and the difference is a result.
+    counts["excluded_naming_a_nonclock_type"] = len(nonclock)
+    counts["excluded_naming_nothing"] = int((out.match_annotation == DISPOSITIONS["x"]).sum()) \
+        - len(nonclock)
     if disp:
         counts["dispositions_by_token"] = disp_census
-        wrong_tier = sorted(out.loc[out.custom_annotation.isin(set(DISPOSITIONS.values()))
-                                    & out.mapper_status.eq("not_mapped"), "bodyId"])
+        counts["human_verified_types_by_type"] = verified_census
+        wrong_tier = sorted(out.loc[out.match_annotation.ne("") & out.mapper_status.eq("not_mapped"),
+                                    "bodyId"])
         if wrong_tier:
             problems.append(f"{len(wrong_tier)} disposition rows are tiered not_mapped "
                             f"({wrong_tier[:4]}) -- a curator rejection belongs on a neuron a flow "
@@ -532,7 +708,12 @@ def build(vol, cfg):
                          + "; ".join(problems))
     meta.update({"custom_annotation_sources": custom_src,
                  "ambiguous_neurons": sorted(ambiguous),
-                 "ambiguous_unannotated": sorted(i for i in ambiguous if not custom.get(i))})
+                 "ambiguous_unannotated": sorted(i for i in ambiguous if not custom.get(i)),
+                 # The `(non-clock)` names are the curator's answer for 4 neurons and this table cannot
+                 # hold them (custom_annotation is a FAFB clock type or empty), so the record is where
+                 # they live. Dropping them with only a count in the manifest would lose the finding.
+                 "human_verified_nonclock_names": {b: nonclock[b] for b in sorted(nonclock, key=int)},
+                 "disposition_token_vocabulary": sorted(disposition_tokens())})
     return out, native_cols, counts, meta
 
 
@@ -559,6 +740,13 @@ def main() -> int:
               f"+ mapped-only {census[vol]['mapped_only']}; both {both}")
         print(f"     mapper_status {json.dumps(counts)} | tiers verified against the "
               f"published bases")
+        if counts["match_annotation_rows"]:
+            print(f"     revalidation: {counts['match_annotation_rows']} rows carry a token "
+                  f"{json.dumps(counts['dispositions_by_token'])} of which "
+                  f"{counts['human_verified_retypes']} also carry a corrected type in "
+                  f"custom_annotation (basis `human_retyped`, kept by 27) and "
+                  f"{counts['excluded_naming_a_nonclock_type']} name a non-clock type that the table "
+                  f"cannot hold ({json.dumps(census[vol]['human_verified_nonclock_names'])})")
         amb = meta["ambiguous_neurons"]
         print(f"     mapper ambiguity: {len(amb)} neurons reached by >1 FAFB clock type, "
               f"{counts['ambiguous_with_custom_annotation']} annotated in "
