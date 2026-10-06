@@ -300,7 +300,8 @@ overrides the parent checkout.
 
 | 39 | The **statistics of the symmetry among the three datasets**, per page basis, with a post-hoc test whose p values `38` marks on the swarm figure | `python analysis/39_symmetry_statistics.py [--dry-run]` | `data/symmetry_per-type/symmetry_statistics.csv`, `records/<date>_<producer>-symmetry-statistics/{statistics_manifest.json, record.md, provenance.json}` — repeated measures (the same 21 types in all three datasets): Friedman omnibus per basis, Wilcoxon signed-rank post-hoc (zero-differences dropped, usable n reported), Holm within each basis's 3 comparisons AND a global Holm over all 9, Kendall's W effect size, Shapiro-Wilk as the ANOVA refusal; findings: BANC differs from MCNS/FAFB on the claims and roster bases (Holm p = 0.0065/0.0315 and 0.0151) and the differences soften to ns on the validated basis |(1.716, the shortest and therefore the tallest fitted cell) give **21.98 mm cells,
 
-| 40 | Page 4's nine population panels as **rendered tree-legend scene HTMLs** in `figures/` — the same neuron sets, the same per-type colours, `legend_mode='tree'`, synapses skipped | `python analysis/40_page4_population_scene_htmls.py [--dry-run] [--only page3_BANC …]` | `figures/type_mapper-page4-population-scenes/{page1,page2,page3}_{MCNS,FAFB,BANC}.html` (UNTRACKED: nine ~20–44 MB self-contained scenes ≈ 275 MB, every sha256 in the record), working scenes under `data/raw/skeleton_profiles/type_mapper-population-scenes-<stamp>/` (ignored), `records/<date>_<producer>-page4-population-scenes/{scenes_manifest.json, record.md, provenance.json}` — the same `VisualizeSkeleton` pass as `21.render_overlay` with exactly one difference (`legend_mode='tree'` vs `'layer'`); the nine neuron sets are the panels' own, cited to `03`'s groups / `21`'s rows CSVs / the validated tables |12.81 mm rows, 0.25 mm pitch** — about 1 px between consecutive male-CNS images,
+| 40 | Page 4's nine population panels as **rendered tree-legend scene HTMLs** in `figures/` — the same neuron sets, the same per-type colours, `legend_mode='tree'`, synapses skipped | `python analysis/40_page4_population_scene_htmls.py [--dry-run] [--only page3_BANC …]` | `figures/type_mapper-page4-population-scenes/{page1,page2,page3}_{MCNS,FAFB,BANC}.html` (UNTRACKED: nine ~20–44 MB self-contained scenes ≈ 275 MB, every sha256 in the record), working scenes under `data/raw/skeleton_profiles/type_mapper-population-scenes-<stamp>/` (ignored), `records/<date>_<producer>-page4-population-scenes/{scenes_manifest.json, record.md, provenance.json}` — the same `VisualizeSkeleton` pass as `21.render_overlay` with exactly one difference (`legend_mode='tree'` vs `'layer'`); the nine neuron sets are the panels' own, cited to `03`'s groups / `21`'s rows CSVs / the validated tables |
+| 41 | The validated **`SMP227` split as an interactive network**: `SMP227 → its six male-CNS bodyIds → the two FAFB clock types`, drawn by DROCAT's own Net-Viz backend headless and styled from the **exported view state** the user named, with the curated edge list moved in beside it | `python analysis/41_smp227_validated_network.py [--edgelist PATH] [--skip-move] [--no-browser-gate] [--dry-run]` | `data/clock_validated_expanded/MCNS_validated_SMP227_network.html` (9 nodes / 12 edges, all weight 1 → width is schematic, `09`'s caveat; **offline**, 0 external refs) beside `SMP227_validated_edgelist.csv` (moved out of `~/Downloads`, sha-verified), working render `data/raw/network_scenes/plot-network_smp227-validated-<subject>_<stamp>/` (ignored), `records/<date>_<producer>-smp227-validated-network/{run_manifest.json, record.md, provenance.json}` — `vispath_pkg.VisualizePath` via `visualize_network()` (the tab's class, no Sankey/heatmap asked for); **style imported, never retyped**, from `figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json` (`groupDefaults` hues `MCNS #1f77b4`/`FAFB #ff7f0e` @ 0.6, modal 45×20 `nodeGeometry`, the uniform `edgeStyles` base, `globalStyles` round-square/nodeSize 30/fontSize 8/arrowSize 4/`log_e`; its 26 hand-set borders and its 103-node spacing are NOT taken), the state baked through §2.20's `tier_ladders_render.apply_on_load`; gates: the list must equal `26`'s `settled_type` rows (3 `s-CPDN3B` / 3 `s-CPDN3D`) and the letters must be §0 types re-derived from the index, and a **headless-Chrome gate measures what the viewer paints** (positions ≤0.5 px, fills, shapes, sizes, the graph box inside the canvas). `drocat_backend.VISPATH` is new — the path DROCAT prepends for its own tabs |12.81 mm rows, 0.25 mm pitch** — about 1 px between consecutive male-CNS images,
 which is the floor the article asked for. FAFB (10.94 mm) and BANC (6.97 mm) centre
 inside the same row, so each column keeps its own aspect and nothing is stretched;
 the block (label + 3 columns = 104 mm) is centred on the page. `--gap-mm` and
@@ -674,6 +675,25 @@ holds only `record.md`, its manifest and `provenance.json`.
   recorded one" over a file that was entirely consistent. Checked code by code instead: an unknown code
   refuses, a known code whose rows say something else refuses, and a recorded code with **no** rows is
   printed as retired. A comparison that a legal edit can break is not a gate — it is a future bug.
+
+- *A view that passes every gate and opens blank.* `41`'s first export had the right payload — 9
+  nodes, 12 edges, the imported hues, the round-square shape key, 0 external references — and drew
+  **nothing**: the current Net-Viz template dropped the init's `cy.fit(null, 50)` for "no auto-fit
+  on load" and forces `fit: false` on every layout, so the async layout lands the nodes after the
+  premature fit and the page sits at zoom 5 on the model origin. The cited 09-28 figure still
+  auto-fits, which is why "it looks like that file" was not the gate. A view state is therefore
+  authored (three origin-centred bands + `zoom: 1.0`) and baked through §2.20's `apply_on_load`,
+  and the run finishes by driving headless Chrome over the **filed bytes** — positions within
+  0.5 px, fills, shapes, sizes, the graph box inside the canvas. Measure what the viewer paints,
+  not what the payload claims.
+- *A path the run itself retires.* `41` moved the curated edge list, then re-read the source path
+  for the manifest's sha256 — `FileNotFoundError`, after the move and after the figure had been
+  filed. Same round: `edges.itertuples()` rows are namedtuples, so the manifest's `row["target"]`
+  raised `TypeError`; and `"#{:06x}".format(100, 116, 139)` is one placeholder eating three
+  arguments, which reported the correct edge colour `#64748b` as a mismatch against `#000064`. A
+  checker that disagrees with a correct artifact is worse than no checker — the next author fixes
+  the artifact. Re-point every path you invalidate, and a gate's own arithmetic is code too
+  (`python -m pyflakes` cannot see any of the three).
 
 **Look at the output.** Three of the four traps above produced files that passed
 every numeric check; they were caught by rendering a preview and inspecting it.

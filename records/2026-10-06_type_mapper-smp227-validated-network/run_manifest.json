@@ -1,0 +1,292 @@
+{
+  "script": "analysis/41_smp227_validated_network.py",
+  "stamp": "20261006_231108",
+  "subject_type": "SMP227",
+  "backend": {
+    "module": "vispath_pkg.vispath.VisualizePath (DROCAT's UI > Visualization > Net-Viz)",
+    "entry": "visualize_network() -> create_network() -> _plot_cytoscape_network()",
+    "state_baker": "data/clock_native_and_mapper/tier_ladders_render.py :: apply_on_load",
+    "drocat_root": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit",
+    "constructor_params": {
+      "path_file": "edge-list DataFrame (source,target,weight,source_group,target_group)",
+      "network_layout": "hierarchical",
+      "node_shape": "round-square",
+      "merge_reciprocal_edges": false,
+      "showfig": false,
+      "edge_weight_label": "edge(s)",
+      "link_color": "rgb(100,116,139)@0.6",
+      "node_groups": [
+        {
+          "name": "FAFB",
+          "label": "FAFB",
+          "color": "#ff7f0e"
+        },
+        {
+          "name": "MCNS",
+          "label": "MCNS",
+          "color": "#1f77b4"
+        }
+      ]
+    }
+  },
+  "style_source": {
+    "path": "figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json",
+    "sha256": "1eacbe776ad4aefc1ca1f88b25baf1b3a0f113be7c5a4b8fbecf965d7934812d",
+    "timestamp": "2026-10-06T14:36:46.165Z",
+    "graph": "mapping",
+    "nodes": 103
+  },
+  "style_imported": {
+    "group_hues": {
+      "FAFB": {
+        "color": "#ff7f0e",
+        "opacity": 0.6
+      },
+      "MCNS": {
+        "color": "#1f77b4",
+        "opacity": 0.6
+      }
+    },
+    "node_geometry": {
+      "width": 45,
+      "height": 20,
+      "share": "88/103 nodes of the style file"
+    },
+    "edge_base": {
+      "baseColor": "rgb(100,116,139)",
+      "baseOpacity": 0.6,
+      "rgba": "rgba(100,116,139,0.6)"
+    },
+    "global_styles": {
+      "nodeShape": "round-square",
+      "nodeSize": 30,
+      "edgeWidth": 3,
+      "fontSize": 8,
+      "edgeLabelFontSize": 9,
+      "arrowSize": 4,
+      "edgeWidthScale": "log_e",
+      "metric": "weight"
+    },
+    "not_imported": "the state file's 26 hand-set orange borders and its spacingX/spacingY/rotation, which describe the 103-node arrangement",
+    "generation_reference": {
+      "file": "figures/type_mapper-flow_network-20260928_113705-pptsafe.html",
+      "why": "the figure family's file shape and its offline property; its init ends with cy.fit(null,50) while the current template replaced that with 'no auto-fit on load', which is why a state is baked here"
+    }
+  },
+  "authored_layout": {
+    "rule": "three origin-centred bands: the male-CNS type name, its neurons grouped by settled letter, the two FAFB letters under their members",
+    "gap_x_px": 90,
+    "band_y_px": 150,
+    "positions": {
+      "SMP227": {
+        "x": 0,
+        "y": -150
+      },
+      "84060": {
+        "x": -225.0,
+        "y": 0
+      },
+      "100133": {
+        "x": -135.0,
+        "y": 0
+      },
+      "105297": {
+        "x": -45.0,
+        "y": 0
+      },
+      "42274": {
+        "x": 45.0,
+        "y": 0
+      },
+      "94735": {
+        "x": 135.0,
+        "y": 0
+      },
+      "124307": {
+        "x": 225.0,
+        "y": 0
+      },
+      "s-CPDN3B": {
+        "x": -135.0,
+        "y": 150
+      },
+      "s-CPDN3D": {
+        "x": 135.0,
+        "y": 150
+      }
+    }
+  },
+  "inputs": {
+    "edgelist": {
+      "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/clock_validated_expanded/SMP227_validated_edgelist.csv",
+      "sha256": "c797d4e96ebee672965b2d250c4497f179850df9f6e1694e9d44705f779158c9",
+      "moved": {
+        "from": "/Users/apple/Downloads/SMP227_validated-edgelist.csv",
+        "to": "data/clock_validated_expanded/SMP227_validated_edgelist.csv",
+        "sha256": "c797d4e96ebee672965b2d250c4497f179850df9f6e1694e9d44705f779158c9"
+      }
+    },
+    "published_table": {
+      "path": "data/clock_validated_expanded/MCNS_validated_245.csv",
+      "sha256": "9084fe22cd9b1390a601618400c7cedb47d50e21b6269282c645ec4e18b88cd8",
+      "rows_for_subject": 6,
+      "settled_split": {
+        "s-CPDN3B": 3,
+        "s-CPDN3D": 3
+      }
+    },
+    "fafb_axiom": {
+      "source": "flywire_FAFB_v783 cell_type=='circadian_clock'",
+      "types_named_by_the_list": [
+        "s-CPDN3B",
+        "s-CPDN3D"
+      ]
+    }
+  },
+  "graph": {
+    "nodes": 9,
+    "edges": 12,
+    "weight_values": [
+      1
+    ],
+    "node_kinds": {
+      "100133": "mcns_neuron",
+      "105297": "mcns_neuron",
+      "124307": "mcns_neuron",
+      "42274": "mcns_neuron",
+      "84060": "mcns_neuron",
+      "94735": "mcns_neuron",
+      "SMP227": "mcns_type",
+      "s-CPDN3B": "fafb_type",
+      "s-CPDN3D": "fafb_type"
+    },
+    "groups": {
+      "100133": "MCNS",
+      "105297": "MCNS",
+      "124307": "MCNS",
+      "42274": "MCNS",
+      "84060": "MCNS",
+      "94735": "MCNS",
+      "SMP227": "MCNS",
+      "s-CPDN3B": "FAFB",
+      "s-CPDN3D": "FAFB"
+    },
+    "rendered_payload": {
+      "100133": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "105297": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "124307": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "42274": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "84060": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "94735": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "SMP227": {
+        "group": "MCNS",
+        "role": "source",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3B": {
+        "group": "FAFB",
+        "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3D": {
+        "group": "FAFB",
+        "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      }
+    }
+  },
+  "browser_gate": {
+    "ran": true,
+    "zoom": 1,
+    "canvas": [
+      1320,
+      822
+    ],
+    "graph_box_model_px": {
+      "x1": -247.5,
+      "y1": -160,
+      "x2": 247.5,
+      "y2": 160
+    },
+    "fills": [
+      [
+        "rgb(255,127,14)",
+        "0.6"
+      ],
+      [
+        "rgb(31,119,180)",
+        "0.6"
+      ]
+    ],
+    "shapes": [
+      "round-rectangle"
+    ],
+    "sizes": [
+      [
+        "45px",
+        "20px"
+      ]
+    ],
+    "edge_styles": [
+      [
+        "rgb(100,116,139)",
+        "0.6"
+      ]
+    ],
+    "painted_png_bytes": 140890,
+    "max_position_drift_px": 0.5,
+    "margin_px": 60
+  },
+  "outputs": {
+    "view": {
+      "path": "data/clock_validated_expanded/MCNS_validated_SMP227_network.html",
+      "bytes": 1941341,
+      "sha256": "02bc897ab3b562345a43c33a2c330aaee54ef96f37f8959023c49365936d3714",
+      "working_render": "data/raw/network_scenes/plot-network_smp227-validated-smp227_20261006_231108/plot-network_smp227-validated-smp227_20261006_231108_network.html"
+    },
+    "edge_list": {
+      "path": "data/clock_validated_expanded/SMP227_validated_edgelist.csv",
+      "sha256": "c797d4e96ebee672965b2d250c4497f179850df9f6e1694e9d44705f779158c9"
+    }
+  },
+  "superseded": null,
+  "caveats": [
+    "every weight is 1, so link width is schematic and no flow quantity may be read off",
+    "the list restates MCNS_validated_245.csv; it adds no evidence, and gate 2 refuses if it ever disagrees",
+    "colour is dataset side, as in the style file: the type name and its six neurons share the male-CNS hue and are told apart by label and band, not by colour",
+    "the roles (1 source / 6 intermediate / 2 target) come from graph degree and show in the hover only"
+  ]
+}

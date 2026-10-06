@@ -34,6 +34,12 @@ CACHE = DROCAT / "cache"
 NEURON_INDEXES = DROCAT / "neuron_indexes"
 DOCS = DROCAT / "docs"
 
+#: The visualization subproject behind UI > Visualization: Net-Viz's `VisualizePath` and
+#: skeleton's `VisualizeSkeleton` live here, and DROCAT's own runner prepends this exact
+#: directory to `sys.path` when it launches those tabs (`ui/runner.py:24 VISPATH_DIR`).
+#: Resolved here because §1 lets no other module in this repo know a DROCAT path.
+VISPATH = DROCAT / "vispath-subproject" / "src"
+
 PROJECT = Path(__file__).resolve().parent
 ANALYSIS = PROJECT / "analysis"
 RAW = PROJECT / "data" / "raw"
