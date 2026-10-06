@@ -1,0 +1,396 @@
+{
+  "script": "analysis/43_rerender_network_views.py",
+  "stamp": "20261007_022645",
+  "backend": {
+    "module": "vispath_pkg.vispath.VisualizePath via analysis/41.render_network",
+    "drocat_root": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit",
+    "note": "the current template carries a one-time open fit with a 0.35 zoom floor and 'a saved layout always wins' \u2014 the framing 41/42 had to bake around is now upstream, so the baked fit is added only when the inherited state has no zoom/pan of its own"
+  },
+  "inherited": "the graph payload (node/edge data, key for key) and the view state (positions, colors, geometry, styles, zoom/pan) come from the cited file; nothing here re-derives numbers from the tables \u2014 that is 41/42's job",
+  "views": [
+    {
+      "source": {
+        "path": "data/clock_validated_expanded/MCNS_validated_SMP227_network.html",
+        "sha256": "b8e0c5930acf3fbe0b8d8dbff39a47828d7a3b2f7eb98a9bf44e8f81b111c50c",
+        "bytes": 1948560
+      },
+      "state_from": "embedded __SAVED_LAYOUT__",
+      "output": {
+        "path": "data/clock_validated_expanded/MCNS_validated_SMP227_network-20261007_022645.html",
+        "sha256": "f7128cde6ef5ebe7fb9584fa3ab5fdcf5c4a295d1b6a35d95162ffb5849b35d4",
+        "bytes": 1969253,
+        "working_render": "data/raw/network_scenes/plot-network_rerender-MCNS_validated_SMP227_network_20261007_022645/plot-network_rerender-MCNS_validated_SMP227_network_20261007_022645_network.html"
+      },
+      "graph": {
+        "nodes": 9,
+        "edges": 12,
+        "groups": {
+          "FAFB": "#ff7f0e",
+          "MCNS": "#1f77b4"
+        }
+      },
+      "payload_transfer": {
+        "gate": "ids and order equal, then the source's element data written verbatim and re-parsed to prove it",
+        "key_deltas": {
+          "nodes": {
+            "count": 9,
+            "keys_only_in_source": [],
+            "keys_only_in_new_render": [],
+            "order_matches_source": true
+          },
+          "edges": {
+            "count": 12,
+            "keys_only_in_source": [],
+            "keys_only_in_new_render": [],
+            "order_matches_source": true
+          }
+        }
+      },
+      "external_references": 0,
+      "browser": {
+        "zoom": 2.1801242236024843,
+        "canvas": [
+          1320,
+          822
+        ],
+        "rendered_box": {
+          "x1": 120.41925465838517,
+          "y1": 62.1801242236025,
+          "x2": 1199.5807453416148,
+          "y2": 759.8198757763975
+        },
+        "fit_baked": true,
+        "state_zoom_pan_inherited": false,
+        "shapes": [
+          "round-rectangle"
+        ],
+        "sizes": [
+          [
+            "45px",
+            "20px"
+          ]
+        ],
+        "fills": [
+          [
+            "rgb(255,127,14)",
+            "0.6"
+          ],
+          [
+            "rgb(31,119,180)",
+            "0.6"
+          ]
+        ],
+        "edge_styles": [
+          [
+            "rgb(100,116,139)",
+            "0.6"
+          ]
+        ],
+        "painted_png_bytes": 166546,
+        "max_position_drift_px": 0.5
+      }
+    },
+    {
+      "source": {
+        "path": "data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network.html",
+        "sha256": "0dcf961f7fe050e2dbae35f4bee2d4c8dc012accfcb64fead921047d01fa5c5f",
+        "bytes": 1975411
+      },
+      "state_from": "embedded __SAVED_LAYOUT__",
+      "output": {
+        "path": "data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network-20261007_022645.html",
+        "sha256": "c691ce1ecbbcf307e4461c2dd82b5a831a7ab4a10cd6f9fc3e5caf40be5cd528",
+        "bytes": 1999924,
+        "working_render": "data/raw/network_scenes/plot-network_rerender-MCNS_validated_CB4091_SMP217_network_20261007_022645/plot-network_rerender-MCNS_validated_CB4091_SMP217_network_20261007_022645_network.html"
+      },
+      "graph": {
+        "nodes": 31,
+        "edges": 52,
+        "groups": {
+          "FAFB": "#ff7f0e",
+          "MCNS": "#1f77b4"
+        }
+      },
+      "payload_transfer": {
+        "gate": "ids and order equal, then the source's element data written verbatim and re-parsed to prove it",
+        "key_deltas": {
+          "nodes": {
+            "count": 31,
+            "keys_only_in_source": [],
+            "keys_only_in_new_render": [],
+            "order_matches_source": true
+          },
+          "edges": {
+            "count": 52,
+            "keys_only_in_source": [],
+            "keys_only_in_new_render": [],
+            "order_matches_source": true
+          }
+        }
+      },
+      "external_references": 0,
+      "browser": {
+        "zoom": 0.8468595624558928,
+        "canvas": [
+          1320,
+          822
+        ],
+        "rendered_box": {
+          "x1": 60.84685956245585,
+          "y1": 157.8608925256384,
+          "x2": 1259.153140437544,
+          "y2": 682.9138212482919
+        },
+        "fit_baked": true,
+        "state_zoom_pan_inherited": false,
+        "shapes": [
+          "round-rectangle"
+        ],
+        "sizes": [
+          [
+            "45px",
+            "20px"
+          ]
+        ],
+        "fills": [
+          [
+            "rgb(255,127,14)",
+            "0.6"
+          ],
+          [
+            "rgb(31,119,180)",
+            "0.6"
+          ]
+        ],
+        "edge_styles": [
+          [
+            "rgb(100,116,139)",
+            "0.6"
+          ]
+        ],
+        "painted_png_bytes": 198028,
+        "max_position_drift_px": 0.5
+      }
+    },
+    {
+      "source": {
+        "path": "figures/type_mapper-flow_network-20260928_113705-pptsafe.html",
+        "sha256": "561c2e827a1a1c964794845588a013412beefcbd9c9b10efe9ff40891b98a095",
+        "bytes": 1944471
+      },
+      "state_from": "figures/type_mapper-flow_network-20260928_113705-layout-bak.json",
+      "output": {
+        "path": "figures/type_mapper-flow_network-20260928_113705-pptsafe-20261007_022645.html",
+        "sha256": "43a23a082761bd0adf141829b84cfac9aa46b001e2d813052589be3df16c1cfd",
+        "bytes": 1993821,
+        "working_render": "data/raw/network_scenes/plot-network_rerender-type_mapper-flow_network-20260928_113705_20261007_022645/plot-network_rerender-type_mapper-flow_network-20260928_113705_20261007_022645_network.html"
+      },
+      "graph": {
+        "nodes": 14,
+        "edges": 44,
+        "groups": {
+          "BANC": "#8b5cf6",
+          "BANC_node": "#ec4899",
+          "FAFB": "#14b8a6",
+          "FAFB_node": "#f59e0b",
+          "HEMI": "#3b82f6",
+          "MANC": "#ef4444",
+          "MCNS": "#10b981",
+          "MCNS_node": "#a855f7"
+        }
+      },
+      "payload_transfer": {
+        "gate": "ids and order equal, then the source's element data written verbatim and re-parsed to prove it",
+        "key_deltas": {
+          "nodes": {
+            "count": 14,
+            "keys_only_in_source": [],
+            "keys_only_in_new_render": [
+              "shape"
+            ],
+            "order_matches_source": true
+          },
+          "edges": {
+            "count": 44,
+            "keys_only_in_source": [],
+            "keys_only_in_new_render": [],
+            "order_matches_source": true
+          }
+        }
+      },
+      "external_references": 0,
+      "browser": {
+        "zoom": 1.7556693489392814,
+        "canvas": [
+          1320,
+          822
+        ],
+        "rendered_box": {
+          "x1": 63.0724213606438,
+          "y1": 94.97951719092302,
+          "x2": 1256.9275786393564,
+          "y2": 727.0204828090768
+        },
+        "fit_baked": true,
+        "state_zoom_pan_inherited": false,
+        "shapes": [
+          "ellipse",
+          "round-rectangle"
+        ],
+        "sizes": [
+          [
+            "100px",
+            "40px"
+          ],
+          [
+            "120px",
+            "40px"
+          ]
+        ],
+        "fills": [
+          [
+            "rgb(148,103,189)",
+            "0.6"
+          ],
+          [
+            "rgb(227,119,194)",
+            "0.6"
+          ],
+          [
+            "rgb(255,127,14)",
+            "0.2"
+          ],
+          [
+            "rgb(255,127,14)",
+            "0.6"
+          ],
+          [
+            "rgb(31,119,180)",
+            "0.2"
+          ],
+          [
+            "rgb(31,119,180)",
+            "0.6"
+          ],
+          [
+            "rgb(44,160,44)",
+            "0.2"
+          ],
+          [
+            "rgb(44,160,44)",
+            "0.6"
+          ]
+        ],
+        "edge_styles": [
+          [
+            "rgb(0,0,0)",
+            "0.6"
+          ]
+        ],
+        "painted_png_bytes": 268443,
+        "max_position_drift_px": 0.5
+      }
+    },
+    {
+      "source": {
+        "path": "figures/type_mapper-mapping_graph-20261003_230026.html",
+        "sha256": "d62f40a5f6420ee2867ede0aa8bed2b7a410d7117e261eba43adbc115c342353",
+        "bytes": 2013686
+      },
+      "state_from": "figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json",
+      "output": {
+        "path": "figures/type_mapper-mapping_graph-20261003_230026-20261007_022645.html",
+        "sha256": "0fa52fb608148a8d5fb999455227e17feaf9a82b477d90c8908e304c508b3cf2",
+        "bytes": 2105452,
+        "working_render": "data/raw/network_scenes/plot-network_rerender-type_mapper-mapping_graph-20261003_23002_20261007_022645/plot-network_rerender-type_mapper-mapping_graph-20261003_23002_20261007_022645_network.html"
+      },
+      "graph": {
+        "nodes": 103,
+        "edges": 85,
+        "groups": {
+          "BANC": "#dc2626",
+          "FAFB": "#16a34a",
+          "MCNS": "#2563eb"
+        }
+      },
+      "payload_transfer": {
+        "gate": "ids and order equal, then the source's element data written verbatim and re-parsed to prove it",
+        "key_deltas": {
+          "nodes": {
+            "count": 103,
+            "keys_only_in_source": [],
+            "keys_only_in_new_render": [
+              "shape"
+            ],
+            "order_matches_source": false
+          },
+          "edges": {
+            "count": 85,
+            "keys_only_in_source": [],
+            "keys_only_in_new_render": [],
+            "order_matches_source": true
+          }
+        }
+      },
+      "external_references": 0,
+      "browser": {
+        "zoom": 1.7403649056640167,
+        "canvas": [
+          1320,
+          822
+        ],
+        "rendered_box": {
+          "x1": 62.61054735849607,
+          "y1": 115.13796603711712,
+          "x2": 1258.2596350943359,
+          "y2": 706.8620339628827
+        },
+        "fit_baked": true,
+        "state_zoom_pan_inherited": false,
+        "shapes": [
+          "round-rectangle"
+        ],
+        "sizes": [
+          [
+            "45px",
+            "20px"
+          ],
+          [
+            "50px",
+            "20px"
+          ],
+          [
+            "55px",
+            "20px"
+          ],
+          [
+            "75px",
+            "20px"
+          ]
+        ],
+        "fills": [
+          [
+            "rgb(255,127,14)",
+            "0.6"
+          ],
+          [
+            "rgb(31,119,180)",
+            "0.6"
+          ],
+          [
+            "rgb(44,160,44)",
+            "0.6"
+          ]
+        ],
+        "edge_styles": [
+          [
+            "rgb(100,116,139)",
+            "0.6"
+          ]
+        ],
+        "painted_png_bytes": 379195,
+        "max_position_drift_px": 0.5
+      }
+    }
+  ]
+}
