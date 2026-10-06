@@ -1,0 +1,560 @@
+{
+  "script": "analysis/42_expanded_cpdn3_network.py",
+  "stamp": "20261007_001622",
+  "subjects": [
+    "CB4091",
+    "SMP217"
+  ],
+  "basis": "MCNS_validated_245.csv rows whose mapper_status is 'route_added', read on settled_type only \u2014 the rival (male-CNS-internal) frame is NOT drawn, per the user's decision of 2026-10-06",
+  "inputs": {
+    "published_table": {
+      "path": "data/clock_validated_expanded/MCNS_validated_245.csv",
+      "sha256": "9084fe22cd9b1390a601618400c7cedb47d50e21b6269282c645ec4e18b88cd8"
+    },
+    "route_population_23": {
+      "path": "data/type_mapping/FAFB-to-MCNS/MCNS_clock_route_population_245.csv",
+      "sha256": "a3b61cc6f9686b225150babe467f30daf3f84924f7d20cddcad51d3423f8bbd5"
+    },
+    "pack_mapping_25": {
+      "path": "data/processed/MCNS_candidate_CB4091_SMP217_map_back_FAFB/CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv",
+      "sha256": "18feda82eb2d44df5b0a824febd3efeef4a6bdffe486fdb5d99c31d9a672dcde"
+    },
+    "manifest_26": {
+      "path": "records/2026-10-05_type_mapper-mcns-validated-245/run_manifest.json",
+      "sha256": "22b9ee08fc5403e8d726e379d8543d2cd1b88dac8f42a3b6068337ccea506088",
+      "graded_rows": 26
+    }
+  },
+  "gates": {
+    "ids_set_equal_across_23_25_26": true,
+    "letter_three_way_agreement": "settled_type == custom_annotation == 25's fafb_type_by_window_rule on all 26",
+    "claims_still_204": 204,
+    "fafb_mapped_type_and_match_annotation_empty_on_26": true,
+    "letters_in_section_0": [
+      "s-CPDN3A",
+      "s-CPDN3C",
+      "s-CPDN3D"
+    ],
+    "grade_census": {
+      "hold": 14,
+      "ready": 12
+    },
+    "hold_equals_disagree": true,
+    "weights": [
+      1
+    ],
+    "letter_census": {
+      "CB4091 s-CPDN3C": 14,
+      "CB4091 s-CPDN3D": 6,
+      "SMP217 s-CPDN3A": 6
+    }
+  },
+  "style_source": {
+    "path": "figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json",
+    "sha256": "1eacbe776ad4aefc1ca1f88b25baf1b3a0f113be7c5a4b8fbecf965d7934812d",
+    "timestamp": "2026-10-06T14:36:46.165Z",
+    "graph": "mapping",
+    "nodes": 103
+  },
+  "style_imported": {
+    "group_hues": {
+      "FAFB": {
+        "color": "#ff7f0e",
+        "opacity": 0.6
+      },
+      "MCNS": {
+        "color": "#1f77b4",
+        "opacity": 0.6
+      }
+    },
+    "node_geometry": {
+      "width": 45,
+      "height": 20,
+      "share": "88/103 nodes of the style file"
+    },
+    "edge_base": {
+      "baseColor": "rgb(100,116,139)",
+      "baseOpacity": 0.6,
+      "rgba": "rgba(100,116,139,0.6)"
+    },
+    "global_styles": {
+      "nodeShape": "round-square",
+      "nodeSize": 30,
+      "edgeWidth": 3,
+      "fontSize": 8,
+      "edgeLabelFontSize": 9,
+      "arrowSize": 4,
+      "edgeWidthScale": "log_e",
+      "metric": "weight"
+    }
+  },
+  "authored_layout": {
+    "rule": "one row per (male-CNS type, published letter), ordered CB4091 s-CPDN3C, CB4091 s-CPDN3D, SMP217 s-CPDN3A; the type name in a left column at the mean height of its own rows, the letter in a right column on its row",
+    "gap_x_px": 70,
+    "row_y_px": 300,
+    "side_dx_px": 230,
+    "reference_canvas": [
+      1320,
+      822
+    ],
+    "reference_margin_px": 60,
+    "zoom_solved": 0.848,
+    "zoom_floor": 0.6,
+    "effective_label_px_at_authored_zoom": 6.78,
+    "positions": {
+      "18681": {
+        "x": -455.0,
+        "y": -300.0
+      },
+      "36307": {
+        "x": -385.0,
+        "y": -300.0
+      },
+      "41310": {
+        "x": -315.0,
+        "y": -300.0
+      },
+      "47043": {
+        "x": -245.0,
+        "y": -300.0
+      },
+      "55950": {
+        "x": -175.0,
+        "y": -300.0
+      },
+      "56763": {
+        "x": -105.0,
+        "y": -300.0
+      },
+      "68760": {
+        "x": -35.0,
+        "y": -300.0
+      },
+      "69368": {
+        "x": 35.0,
+        "y": -300.0
+      },
+      "71417": {
+        "x": 105.0,
+        "y": -300.0
+      },
+      "79028": {
+        "x": 175.0,
+        "y": -300.0
+      },
+      "81097": {
+        "x": 245.0,
+        "y": -300.0
+      },
+      "82806": {
+        "x": 315.0,
+        "y": -300.0
+      },
+      "99620": {
+        "x": 385.0,
+        "y": -300.0
+      },
+      "551584": {
+        "x": 455.0,
+        "y": -300.0
+      },
+      "s-CPDN3C": {
+        "x": 685.0,
+        "y": -300.0
+      },
+      "58554": {
+        "x": -455.0,
+        "y": 0.0
+      },
+      "67273": {
+        "x": -385.0,
+        "y": 0.0
+      },
+      "78467": {
+        "x": -315.0,
+        "y": 0.0
+      },
+      "80517": {
+        "x": -245.0,
+        "y": 0.0
+      },
+      "80536": {
+        "x": -175.0,
+        "y": 0.0
+      },
+      "580843": {
+        "x": -105.0,
+        "y": 0.0
+      },
+      "s-CPDN3D": {
+        "x": 685.0,
+        "y": 0.0
+      },
+      "32796": {
+        "x": -455.0,
+        "y": 300.0
+      },
+      "39416": {
+        "x": -385.0,
+        "y": 300.0
+      },
+      "55787": {
+        "x": -315.0,
+        "y": 300.0
+      },
+      "79077": {
+        "x": -245.0,
+        "y": 300.0
+      },
+      "99524": {
+        "x": -175.0,
+        "y": 300.0
+      },
+      "103556": {
+        "x": -105.0,
+        "y": 300.0
+      },
+      "s-CPDN3A": {
+        "x": 685.0,
+        "y": 300.0
+      },
+      "CB4091": {
+        "x": -685.0,
+        "y": -150.0
+      },
+      "SMP217": {
+        "x": -685.0,
+        "y": 300.0
+      }
+    }
+  },
+  "graph": {
+    "nodes": 31,
+    "edges": 52,
+    "kinds": {
+      "CB4091": "mcns_type",
+      "18681": "mcns_neuron",
+      "s-CPDN3C": "fafb_type",
+      "551584": "mcns_neuron",
+      "56763": "mcns_neuron",
+      "580843": "mcns_neuron",
+      "s-CPDN3D": "fafb_type",
+      "58554": "mcns_neuron",
+      "69368": "mcns_neuron",
+      "78467": "mcns_neuron",
+      "79028": "mcns_neuron",
+      "80536": "mcns_neuron",
+      "99620": "mcns_neuron",
+      "36307": "mcns_neuron",
+      "41310": "mcns_neuron",
+      "47043": "mcns_neuron",
+      "55950": "mcns_neuron",
+      "67273": "mcns_neuron",
+      "68760": "mcns_neuron",
+      "71417": "mcns_neuron",
+      "80517": "mcns_neuron",
+      "81097": "mcns_neuron",
+      "82806": "mcns_neuron",
+      "SMP217": "mcns_type",
+      "103556": "mcns_neuron",
+      "s-CPDN3A": "fafb_type",
+      "79077": "mcns_neuron",
+      "99524": "mcns_neuron",
+      "32796": "mcns_neuron",
+      "39416": "mcns_neuron",
+      "55787": "mcns_neuron"
+    },
+    "groups": {
+      "CB4091": "MCNS",
+      "18681": "MCNS",
+      "s-CPDN3C": "FAFB",
+      "551584": "MCNS",
+      "56763": "MCNS",
+      "580843": "MCNS",
+      "s-CPDN3D": "FAFB",
+      "58554": "MCNS",
+      "69368": "MCNS",
+      "78467": "MCNS",
+      "79028": "MCNS",
+      "80536": "MCNS",
+      "99620": "MCNS",
+      "36307": "MCNS",
+      "41310": "MCNS",
+      "47043": "MCNS",
+      "55950": "MCNS",
+      "67273": "MCNS",
+      "68760": "MCNS",
+      "71417": "MCNS",
+      "80517": "MCNS",
+      "81097": "MCNS",
+      "82806": "MCNS",
+      "SMP217": "MCNS",
+      "103556": "MCNS",
+      "s-CPDN3A": "FAFB",
+      "79077": "MCNS",
+      "99524": "MCNS",
+      "32796": "MCNS",
+      "39416": "MCNS",
+      "55787": "MCNS"
+    },
+    "rendered_payload": {
+      "103556": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "18681": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "32796": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "36307": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "39416": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "41310": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "47043": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "551584": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "55787": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "55950": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "56763": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "580843": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "58554": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "67273": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "68760": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "69368": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "71417": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "78467": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "79028": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "79077": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "80517": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "80536": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "81097": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "82806": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "99524": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "99620": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "CB4091": {
+        "group": "MCNS",
+        "role": "source",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "SMP217": {
+        "group": "MCNS",
+        "role": "source",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3A": {
+        "group": "FAFB",
+        "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3C": {
+        "group": "FAFB",
+        "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3D": {
+        "group": "FAFB",
+        "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      }
+    }
+  },
+  "browser_gate": {
+    "ran": true,
+    "zoom": 0.8468595624558928,
+    "canvas": [
+      1320,
+      822
+    ],
+    "graph_box_model_px": {
+      "x1": -707.5,
+      "y1": -310,
+      "x2": 707.5,
+      "y2": 310
+    },
+    "graph_box_rendered_px": {
+      "x1": 60.84685956245585,
+      "y1": 157.8608925256384,
+      "x2": 1259.153140437544,
+      "y2": 682.9138212482919
+    },
+    "fit_ran": true,
+    "fills": [
+      [
+        "rgb(255,127,14)",
+        "0.6"
+      ],
+      [
+        "rgb(31,119,180)",
+        "0.6"
+      ]
+    ],
+    "shapes": [
+      "round-rectangle"
+    ],
+    "sizes": [
+      [
+        "45px",
+        "20px"
+      ]
+    ],
+    "edge_styles": [
+      [
+        "rgb(100,116,139)",
+        "0.6"
+      ]
+    ],
+    "painted_png_bytes": 197917,
+    "max_position_drift_px": 0.5
+  },
+  "outputs": {
+    "edge_list": {
+      "path": "data/clock_validated_expanded/CB4091_SMP217_validated_edgelist.csv",
+      "bytes": 5611,
+      "sha256": "c774b2dba1a83b4cc04eee4f082caaf1118f9a635501fab39078b28f8f3dc4e2",
+      "edges": 52,
+      "nodes": 31
+    },
+    "view": {
+      "path": "data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network.html",
+      "bytes": 1975411,
+      "sha256": "0dcf961f7fe050e2dbae35f4bee2d4c8dc012accfcb64fead921047d01fa5c5f",
+      "working_render": "data/raw/network_scenes/plot-network_expanded-cpdn3-cb4091-smp217_20261007_001622/plot-network_expanded-cpdn3-cb4091-smp217_20261007_001622_network.html"
+    }
+  },
+  "superseded": "archive/2026-10-07_superseded/001624/data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network.html",
+  "caveats": [
+    "these 26 are reached by NO FAFB clock flow: the letters are 24's working allocation, not claims, and male-CNS claims stay 204 (AGENTS.md \u00a79)",
+    "every weight is 1, so link width is schematic and no flow quantity may be read off",
+    "colour is dataset side (MCNS blue / FAFB orange), as in 41 and the style file; the type name and its neurons share the blue and are told apart by label and row",
+    "14 of the 26 are graded hold by 26's manifest and the male-CNS-internal frame points elsewhere for exactly those 14 \u2014 visible in the hover, deliberately not drawn",
+    "24 ran on a dirty DROCAT tree, so this is a working figure, not a quotable one"
+  ]
+}
