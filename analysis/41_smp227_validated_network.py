@@ -118,6 +118,10 @@ BAND_Y = 150
 #: slack the browser gate leaves around the graph for a node label or an arrowhead
 MARGIN_PX = 60
 
+#: The authored view: true size, and the name the baked state carries.
+ZOOM = 1.0
+GRAPH_NAME = "smp227-validated"
+
 CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 
@@ -234,7 +238,8 @@ def authored_positions(subject: str, settle: dict[str, str]) -> dict[str, dict]:
     return pos
 
 
-def build_state(nodes: list[str], pos: dict, kinds: dict, style: dict, edges: int) -> dict:
+def build_state(nodes: list[str], pos: dict, kinds: dict, style: dict, edges: int,
+                zoom: float = 1.0, graph_name: str = "smp227-validated") -> dict:
     """A network-state v2 in the style file's own shape, authored for THIS graph."""
     group = {n: GROUP_OF_KIND[kinds[n]] for n in nodes}
     return {
@@ -243,7 +248,7 @@ def build_state(nodes: list[str], pos: dict, kinds: dict, style: dict, edges: in
         # fit:false and the pre-layout fit collapses onto the model origin), so the zoom is
         # authored here rather than inherited: 1.0 keeps the graph at true size around the
         # origin-centred pan, which every canvas wider than the box below shows in full.
-        "zoom": 1.0,
+        "zoom": zoom,
         "positions": [{"id": n, "position": pos[n]} for n in nodes],
         "nodeGeometry": [{"id": n, "width": style["node"]["width"],
                           "height": style["node"]["height"]} for n in nodes],
@@ -263,7 +268,7 @@ def build_state(nodes: list[str], pos: dict, kinds: dict, style: dict, edges: in
         "labelPosition": "center",
         "edgeWeightLabels": False,
         "hemisphereMirrorEnabled": False,
-        "graphName": "smp227-validated",
+        "graphName": graph_name,
     }
 
 
@@ -291,7 +296,15 @@ setTimeout(function(){
       edges: cy.edges().map(e=>({id:e.id(), color:e.style('line-color'),
         op:e.style('line-opacity'), width:e.style('width')})),
       view: {zoom:cy.zoom(), pan:cy.pan(), w:cy.width(), h:cy.height()},
-      box: box};
+      box: box,
+      rbox: (function(){var r={x1:1e9,y1:1e9,x2:-1e9,y2:-1e9};
+        cy.nodes().forEach(function(n){
+          const q=n.renderedPosition?n.renderedPosition():n.position();
+          const w=parseFloat(n.style('width'))*cy.zoom()/2, h=parseFloat(n.style('height'))*cy.zoom()/2;
+          r.x1=Math.min(r.x1,q.x-w); r.y1=Math.min(r.y1,q.y-h);
+          r.x2=Math.max(r.x2,q.x+w); r.y2=Math.max(r.y2,q.y+h);});
+        return r;})(),
+      fitted: !!window.__VIEW_FIT__};
     document.title = 'PROBE:' + btoa(unescape(encodeURIComponent(JSON.stringify(out))));
   }catch(e){document.title='PROBEERR:'+e.message}
 }, 4000);
@@ -320,6 +333,160 @@ setTimeout(function(){
     data = json.loads(base64.b64decode(raw).decode("utf-8"))
     data["screenshot_bytes"] = size
     return data
+
+
+def render_network(frame: pd.DataFrame, declared: list[dict], style: dict, work: Path,
+                   tag: str = "[41]") -> Path:
+    """The Net-Viz tab's own producer, headless: `VisualizePath.visualize_network()`.
+
+    Shared with `42` (the expanded CB4091/SMP217 view) so both figures are drawn by one call with
+    one set of style parameters — a second copy of this block is how two views drift apart.
+    """
+    be.use_drocat()
+    vispath_src = str(be.VISPATH)
+    if vispath_src not in sys.path:
+        sys.path.insert(0, vispath_src)
+    from vispath_pkg.vispath import VisualizePath  # noqa: E402
+
+    work.parent.mkdir(parents=True, exist_ok=True)
+    if work.is_dir():
+        raise SystemExit(f"{tag} {work} already exists - pass a fresh --stamp (S3: an export is "
+                         "written once, then never edited in place)")
+    vp = VisualizePath(
+        path_file=frame,
+        output_folder=str(work),
+        link_color=style["edge"]["rgba"],
+        network_layout="hierarchical",
+        node_shape="round-square",
+        node_groups=declared,
+        merge_reciprocal_edges=False,
+        edge_weight_label="edge(s)",
+        showfig=False,
+        verbose=False,
+    )
+    return Path(vp.visualize_network())
+
+
+def gate_payload(drawn: Path, nodes, n_edges: int, want: dict, style: dict,
+                 tag: str = "[41]") -> dict:
+    """Gate 6: the rendered payload, not the intent, is what gets certified."""
+    gnodes, gedges = payload_arrays(drawn)
+    got = {d["data"]["id"]: d["data"] for d in gnodes}
+    if set(got) != set(nodes) or len(gedges) != n_edges:
+        raise SystemExit(f"{tag} the renderer moved the graph: {len(got)} nodes / {len(gedges)} "
+                         f"edges against the list's {len(nodes)}/{n_edges}")
+    bad = {n: (d.get("group"), d.get("color")) for n, d in got.items()
+           if str(d.get("color", "")).lower() != want[n]}
+    if bad:
+        raise SystemExit(f"{tag} node colour is not the style file's hue: {bad}")
+    shapes = {str(d.get("shape")) for d in got.values()}
+    if len(shapes) != 1 or shapes == {"None"}:
+        raise SystemExit(f"{tag} the round-square geometry did not reach the payload: {shapes}")
+    edge_hex = "#%02x%02x%02x" % tuple(int(c) for c in
+                                       re.findall(r"\d+", style["edge"]["baseColor"]))
+    if {str(d["data"].get("color", "")).lower() for d in gedges} != {edge_hex}:
+        raise SystemExit(f"{tag} edge base is not the style file's "
+                         f"{style['edge']['baseColor']} ({edge_hex}): "
+                         f"{sorted({d['data'].get('color') for d in gedges})}")
+    text = drawn.read_text(encoding="utf-8", errors="replace")
+    external = (re.findall(r"<script[^>]+src=[\"']https?://", text)
+                + re.findall(r"<link[^>]+href=[\"']https?://", text))
+    if external:
+        raise SystemExit(f"{tag} {len(external)} external library reference(s): the view would "
+                         "not render offline, which is the cited figure's whole property")
+    return got
+
+
+#: Framing the viewer waits for: the current Net-Viz template never auto-fits, and its init
+#: leaves a pan that centres the MODEL ORIGIN, not the authored box — measured on 42's 31-node
+#: view: pan (50.5, 325.8) with a box spanning model x -707.5..707.5, so the figure opened
+#: clipped at the left edge while every size-based check still passed. The fit runs only once the
+#: baked state has landed (positions matching to 0.5 px), so it frames the arrangement rather
+#: than the pre-layout origin, and it is the same action the viewer's own Fit button performs.
+FIT_ON_LOAD = (
+    "<script>(function(){var n=0;var t=setInterval(function(){n++;"
+    "if(typeof cy==='undefined'||!window.__SAVED_LAYOUT__){if(n>200){clearInterval(t);}return;}"
+    "var ps=window.__SAVED_LAYOUT__.positions||[];"
+    "if(cy.nodes().length!==ps.length){if(n>200){clearInterval(t);}return;}"
+    "for(var i=0;i<ps.length;i++){var nd=cy.getElementById(ps[i].id);"
+    "if(!nd.length||Math.abs(nd.position().x-ps[i].position.x)>0.5"
+    "||Math.abs(nd.position().y-ps[i].position.y)>0.5){if(n>200){clearInterval(t);}return;}}"
+    "clearInterval(t);try{cy.resize();cy.fit(cy.elements(),__MARGIN__);"
+    "window.__VIEW_FIT__=true;}catch(e){}"
+    "},100);})();</script>"
+)
+
+
+def bake_view_state(drawn: Path, nodes, pos: dict, kinds: dict, style: dict, n_edges: int,
+                    zoom: float, graph_name: str, tag: str = "[41]") -> None:
+    """Author the arrangement, the style and the framing into the rendered file."""
+    lib = load_tier_library()
+    state = build_state(nodes, pos, kinds, style, n_edges, zoom=zoom, graph_name=graph_name)
+    html = lib.apply_on_load(drawn.read_text(encoding="utf-8"), state)
+    drawn.write_text(html.replace("</body>", FIT_ON_LOAD.replace("__MARGIN__", str(MARGIN_PX))
+                                  + "</body>", 1),
+                     encoding="utf-8")
+    text = drawn.read_text(encoding="utf-8")
+    if "__SAVED_LAYOUT__" not in text or "__VIEW_FIT__" not in text:
+        raise SystemExit(f"{tag} the state or the fit did not land in the file")
+
+
+def measured_fits(m: dict) -> bool:
+    """Every node's rendered box inside the canvas — the check the size arithmetic cannot do."""
+    r, v = m["rbox"], m["view"]
+    return (r["x1"] >= -1 and r["y1"] >= -1 and r["x2"] <= v["w"] + 1
+            and r["y2"] <= v["h"] + 1)
+
+
+def gate_view(out_html: Path, baked: dict, want: dict, hues: dict, tag: str = "[41]") -> dict:
+    """Gate 7: what the viewer SHOWS, measured in headless Chrome over the filed bytes."""
+    m = browser_measure(out_html)
+    drift = {n["id"]: (round(n["x"], 2), round(n["y"], 2), baked[n["id"]]["x"],
+                       baked[n["id"]]["y"])
+             for n in m["nodes"]
+             if abs(n["x"] - baked[n["id"]]["x"]) > 0.5
+             or abs(n["y"] - baked[n["id"]]["y"]) > 0.5}
+    if drift:
+        raise SystemExit(f"{tag} the view is not at the authored positions "
+                         f"(measured, authored): {drift}")
+    off = [n["id"] for n in m["nodes"] if n["hidden"]]
+    if off:
+        raise SystemExit(f"{tag} the view hides nodes: {off}")
+    v, box = m["view"], m["box"]
+    wide = (box["x2"] - box["x1"]) * v["zoom"] + 2 * MARGIN_PX
+    high = (box["y2"] - box["y1"]) * v["zoom"] + 2 * MARGIN_PX
+    if wide > v["w"] + 1 or high > v["h"] + 1:  # 1 px: the solve is exact
+        raise SystemExit(f"{tag} the graph does not sit inside the canvas at open: box {box} "
+                         f"at zoom {v['zoom']} needs {wide:.0f}x{high:.0f} px in a "
+                         f"{v['w']}x{v['h']} canvas - 'press Fit' is not a deliverable")
+    if not measured_fits(m):
+        raise SystemExit(f"{tag} the figure opens clipped: rendered box "
+                         f"{m['rbox']} is not inside a {v['w']}x{v['h']} canvas (fit ran: "
+                         f"{m.get('fitted')}) — a size check alone cannot see this")
+    want_rgb = {n: "rgb(%d,%d,%d)" % tuple(int(want[n][i:i + 2], 16)
+                                           for i in (1, 3, 5)) for n in baked}
+    mis = {n["id"]: (n["bg"], want_rgb[n["id"]]) for n in m["nodes"]
+           if "".join(str(n["bg"]).split()) != want_rgb[n["id"]]}
+    if mis:
+        raise SystemExit(f"{tag} the viewer paints these nodes away from the style file's "
+                         f"hue: {mis}")
+    alpha = {round(float(n["op"]), 2) for n in m["nodes"]}
+    if alpha != {hues[g]["opacity"] for g in GROUP_OF_KIND.values()}:
+        raise SystemExit(f"{tag} node alpha {alpha} is not the style file's per-group opacity")
+    if any("round" not in str(n["shape"]) for n in m["nodes"]):
+        raise SystemExit(f"{tag} shapes are not the round-square family: "
+                         f"{sorted({n['shape'] for n in m['nodes']})}")
+    print(f"{tag} browser: {len(m['nodes'])} nodes at the authored positions, "
+          f"zoom {v['zoom']:.2f}, canvas {v['w']}x{v['h']}, "
+          f"rendered box "
+          f"{m['rbox']['x1']:.0f}..{m['rbox']['x2']:.0f} x {m['rbox']['y1']:.0f}..{m['rbox']['y2']:.0f}, "
+          f"fit {'ran' if m.get('fitted') else 'DID NOT RUN'}, "
+          f"shapes {sorted({n['shape'] for n in m['nodes']})}, "
+          f"fills {sorted({(n['bg'], n['op']) for n in m['nodes']})}, "
+          f"sizes {sorted({(n['w'], n['h']) for n in m['nodes']})}, "
+          f"edges {sorted({(e['color'], e['op']) for e in m['edges']})}, "
+          f"page {m['screenshot_bytes'] / 1e3:.0f} kB painted")
+    return m
 
 
 def main() -> int:
@@ -423,63 +590,10 @@ def main() -> int:
         print(f"[41] record -> {record.relative_to(be.PROJECT)}")
         return 0
 
-    be.use_drocat()
-    vispath_src = str(be.VISPATH)
-    if vispath_src not in sys.path:
-        sys.path.insert(0, vispath_src)
-    from vispath_pkg.vispath import VisualizePath  # noqa: E402
-
-    work.parent.mkdir(parents=True, exist_ok=True)
-    if work.is_dir():
-        raise SystemExit(f"[41] {work} already exists — pass a fresh --stamp (§3: an export is "
-                         "written once, then never edited in place)")
-    vp = VisualizePath(
-        path_file=frame,
-        output_folder=str(work),
-        link_color=style["edge"]["rgba"],
-        network_layout="hierarchical",
-        node_shape="round-square",
-        node_groups=declared,
-        merge_reciprocal_edges=False,
-        edge_weight_label="edge(s)",
-        showfig=False,
-        verbose=False,
-    )
-    drawn = Path(vp.visualize_network())
-
-    # gate 6: the rendered payload, not the intent, is what gets certified
-    gnodes, gedges = payload_arrays(drawn)
-    got = {d["data"]["id"]: d["data"] for d in gnodes}
-    if set(got) != set(nodes) or len(gedges) != len(edges):
-        raise SystemExit(f"[41] the renderer moved the graph: {len(got)} nodes / {len(gedges)} "
-                         f"edges against the list's {len(nodes)}/{len(edges)}")
     want = {n: hues[GROUP_OF_KIND[kinds[n]]]["color"].lower() for n in nodes}
-    bad = {n: (d.get("group"), d.get("color")) for n, d in got.items()
-           if str(d.get("color", "")).lower() != want[n]}
-    if bad:
-        raise SystemExit(f"[41] node colour is not the style file's hue: {bad}")
-    shapes = {str(d.get("shape")) for d in got.values()}
-    if len(shapes) != 1 or shapes == {"None"}:
-        raise SystemExit(f"[41] the round-square geometry did not reach the payload: {shapes}")
-    edge_hex = "#%02x%02x%02x" % tuple(int(c) for c in
-                                       re.findall(r"\d+", style["edge"]["baseColor"]))
-    if {str(d["data"].get("color", "")).lower() for d in gedges} != {edge_hex}:
-        raise SystemExit(f"[41] edge base is not the style file's "
-                         f"{style['edge']['baseColor']} ({edge_hex}): "
-                         f"{sorted({d['data'].get('color') for d in gedges})}")
-    text = drawn.read_text(encoding="utf-8", errors="replace")
-    external = (re.findall(r"<script[^>]+src=[\"']https?://", text)
-                + re.findall(r"<link[^>]+href=[\"']https?://", text))
-    if external:
-        raise SystemExit(f"[41] {len(external)} external library reference(s): the view would "
-                         "not render offline, which is the cited figure's whole property")
-
-    # bake the authored state through the shared helper (§2.20), then re-read the file
-    lib = load_tier_library()
-    state = build_state(nodes, pos, kinds, style, len(edges))
-    drawn.write_text(lib.apply_on_load(text, state), encoding="utf-8")
-    if "__SAVED_LAYOUT__" not in drawn.read_text(encoding="utf-8"):
-        raise SystemExit("[41] the state did not land in the file")
+    drawn = render_network(frame, declared, style, work)
+    got = gate_payload(drawn, nodes, len(edges), want, style)
+    bake_view_state(drawn, nodes, pos, kinds, style, len(edges), ZOOM, GRAPH_NAME)
 
     # the move, byte-verified, only once every gate above has passed
     moved = None
@@ -506,48 +620,7 @@ def main() -> int:
         raise SystemExit("[41] the filed view does not match what the renderer drew")
 
     # gate 7: what the viewer SHOWS, measured in a browser over the filed bytes
-    measured = None
-    if not args.no_browser_gate:
-        m = browser_measure(out_html)
-        drift = {n["id"]: (round(n["x"], 2), round(n["y"], 2), baked[n["id"]]["x"],
-                           baked[n["id"]]["y"])
-                 for n in m["nodes"]
-                 if abs(n["x"] - baked[n["id"]]["x"]) > 0.5
-                 or abs(n["y"] - baked[n["id"]]["y"]) > 0.5}
-        if drift:
-            raise SystemExit(f"[41] the view is not at the authored positions "
-                             f"(measured, authored): {drift}")
-        off = [n["id"] for n in m["nodes"] if n["hidden"]]
-        if off:
-            raise SystemExit(f"[41] the view hides nodes: {off}")
-        v, box = m["view"], m["box"]
-        wide = (box["x2"] - box["x1"]) * v["zoom"] + 2 * MARGIN_PX
-        high = (box["y2"] - box["y1"]) * v["zoom"] + 2 * MARGIN_PX
-        if wide > v["w"] or high > v["h"]:
-            raise SystemExit(f"[41] the graph does not sit inside the canvas at open: box {box} "
-                             f"at zoom {v['zoom']} needs {wide:.0f}x{high:.0f} px in a "
-                             f"{v['w']}x{v['h']} canvas — 'press Fit' is not a deliverable")
-        want_rgb = {n: "rgb(%d,%d,%d)" % tuple(int(want[n][i:i + 2], 16)
-                                               for i in (1, 3, 5)) for n in nodes}
-        mis = {n["id"]: (n["bg"], want_rgb[n["id"]]) for n in m["nodes"]
-               if "".join(str(n["bg"]).split()) != want_rgb[n["id"]]}
-        if mis:
-            raise SystemExit(f"[41] the viewer paints these nodes away from the style file's "
-                             f"hue: {mis}")
-        alpha = {round(float(n["op"]), 2) for n in m["nodes"]}
-        if alpha != {hues[g]["opacity"] for g in GROUP_OF_KIND.values()}:
-            raise SystemExit(f"[41] node alpha {alpha} is not the style file's per-group opacity")
-        if any("round" not in str(n["shape"]) for n in m["nodes"]):
-            raise SystemExit(f"[41] shapes are not the round-square family: "
-                             f"{sorted({n['shape'] for n in m['nodes']})}")
-        measured = m
-        print(f"[41] browser: {len(m['nodes'])} nodes at the authored positions, "
-              f"zoom {v['zoom']:.2f}, canvas {v['w']}x{v['h']}, "
-              f"shapes {sorted({n['shape'] for n in m['nodes']})}, "
-              f"fills {sorted({(n['bg'], n['op']) for n in m['nodes']})}, "
-              f"sizes {sorted({(n['w'], n['h']) for n in m['nodes']})}, "
-              f"edges {sorted({(e['color'], e['op']) for e in m['edges']})}, "
-              f"page {m['screenshot_bytes']/1e3:.0f} kB painted")
+    measured = gate_view(out_html, baked, want, hues) if not args.no_browser_gate else None
 
     manifest = {
         "script": "analysis/41_smp227_validated_network.py",
@@ -605,6 +678,8 @@ def main() -> int:
         "browser_gate": ({"ran": True, "zoom": measured["view"]["zoom"],
                           "canvas": [measured["view"]["w"], measured["view"]["h"]],
                           "graph_box_model_px": measured["box"],
+                          "graph_box_rendered_px": measured["rbox"],
+                          "fit_ran": measured["fitted"],
                           "fills": sorted({(n["bg"], n["op"]) for n in measured["nodes"]}),
                           "shapes": sorted({n["shape"] for n in measured["nodes"]}),
                           "sizes": sorted({(n["w"], n["h"]) for n in measured["nodes"]}),
