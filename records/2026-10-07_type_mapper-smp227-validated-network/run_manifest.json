@@ -1,6 +1,6 @@
 {
   "script": "analysis/41_smp227_validated_network.py",
-  "stamp": "20261007_115627",
+  "stamp": "20261007_165244",
   "subject_type": "SMP227",
   "backend": {
     "module": "vispath_pkg.vispath.VisualizePath (DROCAT's UI > Visualization > Net-Viz)",
@@ -276,16 +276,16 @@
   "outputs": {
     "view": {
       "path": "data/clock_validated_expanded/MCNS_validated_SMP227_network.html",
-      "bytes": 1974888,
-      "sha256": "751a4345d45d7cddeea44686d23e86249dd02c86138613682694feba81742504",
-      "working_render": "data/raw/network_scenes/plot-network_smp227-validated-smp227_20261007_115627/plot-network_smp227-validated-smp227_20261007_115627_network.html"
+      "bytes": 1980827,
+      "sha256": "d8ac1400c96fda3ee01c8b8c3f369766db3a665a0288907c18996892e06fbce5",
+      "working_render": "data/raw/network_scenes/plot-network_smp227-validated-smp227_20261007_165244/plot-network_smp227-validated-smp227_20261007_165244_network.html"
     },
     "edge_list": {
       "path": "data/clock_validated_expanded/SMP227_validated_edgelist.csv",
       "sha256": "c797d4e96ebee672965b2d250c4497f179850df9f6e1694e9d44705f779158c9"
     }
   },
-  "superseded": "archive/2026-10-07_superseded/115628/data/clock_validated_expanded/MCNS_validated_SMP227_network.html",
+  "superseded": "archive/2026-10-07_superseded/165245/data/clock_validated_expanded/MCNS_validated_SMP227_network.html",
   "caveats": [
     "every weight is 1, so link width is schematic and no flow quantity may be read off",
     "the list restates MCNS_validated_245.csv; it adds no evidence, and gate 2 refuses if it ever disagrees",

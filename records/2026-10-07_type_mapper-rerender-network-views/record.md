@@ -177,3 +177,46 @@ source files are untouched**, as instructed: `MCNS_validated_SMP227_network.html
 per §3), `type_mapper-flow_network-20260928_113705-pptsafe.html` and
 `type_mapper-mapping_graph-20261003_230026.html` — removal of those stays the user's call after
 inspection.
+
+---
+
+# Third regeneration on the same day — and the grade lifts
+
+The user asked again: *"regenerate again due to the vispath network updates."* Between the two runs
+DROCAT moved `5a0f8f1 → 9382ed8` with **nine vispath commits** (shape-exact corner anchors for
+round-rectangle and diamond, a throw-safe anchor style write, per-edge restyle isolation, orphaned
+distance-from-node bypass normalization, the center-anchor badge seat, probability display/export
+suspension, single-file inline-plotly heatmaps), and — the part that changes the article's
+standing — **the working tree is now clean**: `provenance.json` reads `drocat_sha 9382ed8`,
+**`drocat_dirty: false`** for all three scripts. §5 refused these figures a quotable grade while
+`vispath.py` was uncommitted; that refusal is now discharged, so `41`, `42` and this generation are
+quotable on `9382ed8`.
+
+The chain ran end to end again (`41 --skip-move` → `42` → `43`), because the two validated
+views are the sources of two of the four copies:
+
+| Artifact | sha256 | Bytes |
+| --- | --- | --- |
+| `data/clock_validated_expanded/MCNS_validated_SMP227_network.html` (re-derived by `41`) | `d8ac1400c96f…` | 1.98 MB |
+| `data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network.html` (re-derived by `42`) | `5a01158b2a59…` | 2.01 MB |
+| `…/MCNS_validated_SMP227_network-20261007_165310.html` | `ff774dcca01d…` | 1.98 MB |
+| `…/MCNS_validated_CB4091_SMP217_network-20261007_165310.html` | `764d6f1449bb…` | 2.01 MB |
+| `figures/type_mapper-flow_network-pptsafe-20261007_165310.html` | `5a3cdd942b15…` | 2.01 MB |
+| `figures/type_mapper-mapping_graph-20261007_165310.html` | `26d8644c3ae9…` | 2.12 MB |
+
+`42`'s derived edge list reported **unchanged** for the fourth run in a row (`c774b2dba1a8…`), and
+`41`'s moved input never re-entered the picture (`--skip-move`). Every gate reproduced: state ids
+set-equal (9/9, 31/31, 14/14, 103/103), payload identity with the same recorded key delta (the new
+backend emits a node `shape` key the 09-28 and panel exports lack) and the same node-order delta on
+the mapping graph, 0 external references, and headless Chrome at ≤0.5 px of the inherited
+positions with the rendered box inside 1320×822 (zooms 2.18 / 0.85 / 1.76 / 1.74; painted
+167 / 198 / 268 / 379 kB).
+
+**Nothing visible moved.** The two `figures/` copies' PNGs are byte-size equal to the previous
+generation's within 2 bytes (371,012 vs 371,014; 265,389 vs 265,388) — those nine commits are
+about anchor geometry and probability display, and none of the four baked states carries waypoints or
+a probability metric, so the fixes are inert here. That is a measured statement, not an assumption:
+it is why the copies were re-inspected as images rather than trusted to the gates.
+
+The superseded generation `20261007_115648` was removed (tracked, so it stays in history as the rename target
+of `20261007_165310`); the four original source files remain untouched.

@@ -1,6 +1,6 @@
 {
   "script": "analysis/43_rerender_network_views.py",
-  "stamp": "20261007_115648",
+  "stamp": "20261007_165310",
   "backend": {
     "module": "vispath_pkg.vispath.VisualizePath via analysis/41.render_network",
     "drocat_root": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit",
@@ -11,8 +11,8 @@
     {
       "source": {
         "path": "data/clock_validated_expanded/MCNS_validated_SMP227_network.html",
-        "sha256": "751a4345d45d7cddeea44686d23e86249dd02c86138613682694feba81742504",
-        "bytes": 1974888
+        "sha256": "d8ac1400c96fda3ee01c8b8c3f369766db3a665a0288907c18996892e06fbce5",
+        "bytes": 1980827
       },
       "state_from": "embedded __SAVED_LAYOUT__",
       "naming": {
@@ -21,10 +21,10 @@
         "rule": "every YYYYMMDD_HHMMSS folded out of the source stem, then exactly one appended as the suffix"
       },
       "output": {
-        "path": "data/clock_validated_expanded/MCNS_validated_SMP227_network-20261007_115648.html",
-        "sha256": "0d5806c8ffbf4526fb6807f3e20dacd42cababf9a5cd2f693108f7b5945af090",
-        "bytes": 1974905,
-        "working_render": "data/raw/network_scenes/plot-network_rerender-MCNS_validated_SMP227_network_20261007_115648/plot-network_rerender-MCNS_validated_SMP227_network_20261007_115648_network.html"
+        "path": "data/clock_validated_expanded/MCNS_validated_SMP227_network-20261007_165310.html",
+        "sha256": "ff774dcca01dd08bfec1c4569959fbeb136959250becab73bc657a705108279d",
+        "bytes": 1980844,
+        "working_render": "data/raw/network_scenes/plot-network_rerender-MCNS_validated_SMP227_network_20261007_165310/plot-network_rerender-MCNS_validated_SMP227_network_20261007_165310_network.html"
       },
       "graph": {
         "nodes": 9,
@@ -98,8 +98,8 @@
     {
       "source": {
         "path": "data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network.html",
-        "sha256": "dfb1ef503df8d51540fed745278037010f3a8e17b1c77965c67a8129c5974333",
-        "bytes": 2005557
+        "sha256": "5a01158b2a59c138d6fc426a13d74ef92973580bd81103ea18b2c6f79cffcd3c",
+        "bytes": 2011496
       },
       "state_from": "embedded __SAVED_LAYOUT__",
       "naming": {
@@ -108,10 +108,10 @@
         "rule": "every YYYYMMDD_HHMMSS folded out of the source stem, then exactly one appended as the suffix"
       },
       "output": {
-        "path": "data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network-20261007_115648.html",
-        "sha256": "ba2337f78671f15ea99e9bf65ea4d85a50f7fd3a6019ef986716d0a90431954e",
-        "bytes": 2005576,
-        "working_render": "data/raw/network_scenes/plot-network_rerender-MCNS_validated_CB4091_SMP217_network_20261007_115648/plot-network_rerender-MCNS_validated_CB4091_SMP217_network_20261007_115648_network.html"
+        "path": "data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network-20261007_165310.html",
+        "sha256": "764d6f1449bbc73043f493bd71fb59f3ed49892a5a9f2a46007af9331416952d",
+        "bytes": 2011515,
+        "working_render": "data/raw/network_scenes/plot-network_rerender-MCNS_validated_CB4091_SMP217_network_20261007_165310/plot-network_rerender-MCNS_validated_CB4091_SMP217_network_20261007_165310_network.html"
       },
       "graph": {
         "nodes": 31,
@@ -195,10 +195,10 @@
         "rule": "every YYYYMMDD_HHMMSS folded out of the source stem, then exactly one appended as the suffix"
       },
       "output": {
-        "path": "figures/type_mapper-flow_network-pptsafe-20261007_115648.html",
-        "sha256": "f43def5095c37b41d05c77f7b39a1a57e9453edbd06a62d939561be9cb8234d4",
-        "bytes": 1999457,
-        "working_render": "data/raw/network_scenes/plot-network_rerender-type_mapper-flow_network-pptsafe_20261007_115648/plot-network_rerender-type_mapper-flow_network-pptsafe_20261007_115648_network.html"
+        "path": "figures/type_mapper-flow_network-pptsafe-20261007_165310.html",
+        "sha256": "5a3cdd942b15e701d6c1d8d0833956bd865dbf945e893eaba5164a992301463f",
+        "bytes": 2005396,
+        "working_render": "data/raw/network_scenes/plot-network_rerender-type_mapper-flow_network-pptsafe_20261007_165310/plot-network_rerender-type_mapper-flow_network-pptsafe_20261007_165310_network.html"
       },
       "graph": {
         "nodes": 14,
@@ -319,10 +319,10 @@
         "rule": "every YYYYMMDD_HHMMSS folded out of the source stem, then exactly one appended as the suffix"
       },
       "output": {
-        "path": "figures/type_mapper-mapping_graph-20261007_115648.html",
-        "sha256": "df2f80cb71476efa71a5ef75ab1a919c4ae554e9db260cfa6b4b8628d1490ed1",
-        "bytes": 2111074,
-        "working_render": "data/raw/network_scenes/plot-network_rerender-type_mapper-mapping_graph_20261007_115648/plot-network_rerender-type_mapper-mapping_graph_20261007_115648_network.html"
+        "path": "figures/type_mapper-mapping_graph-20261007_165310.html",
+        "sha256": "26d8644c3ae9f13973e3cc10013801de131fe19285f03fc8b3c19bfe5410b7db",
+        "bytes": 2117013,
+        "working_render": "data/raw/network_scenes/plot-network_rerender-type_mapper-mapping_graph_20261007_165310/plot-network_rerender-type_mapper-mapping_graph_20261007_165310_network.html"
       },
       "graph": {
         "nodes": 103,
