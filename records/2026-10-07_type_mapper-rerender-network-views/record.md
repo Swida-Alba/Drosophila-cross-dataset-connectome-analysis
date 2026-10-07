@@ -111,3 +111,69 @@ stays gated.
   `41`/`42` is what re-checks the numbers behind the two validated views.
 * If the copies are adopted as the live files, `09`'s record and §2.4/§2.26 need their shas
   re-pointed, and `41`/`42`'s baked fit can be revisited now that the backend fits on open itself.
+
+---
+
+# Follow-up the same day: one stamp per name, then a full regeneration
+
+## The naming rule the user set
+
+> regenerate again and replace the native time stamps already in the file name. you need to keep
+> only one time stamp as suffix.
+
+The first generation appended this run's stamp to the source's own name, so
+`type_mapper-flow_network-20260928_113705-pptsafe-20261007_022645.html` carried **two** timestamps —
+the rule now lives in `43` as `versioned_name()`: fold every `YYYYMMDD_HHMMSS` out of the source
+stem, then append exactly one. The four names became
+
+```
+data/clock_validated_expanded/MCNS_validated_SMP227_network-<stamp>.html
+data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network-<stamp>.html
+figures/type_mapper-flow_network-pptsafe-<stamp>.html
+figures/type_mapper-mapping_graph-<stamp>.html
+```
+
+and the rule is **idempotent** (measured: re-running on a generated copy yields the same base, so a
+new stamp replaces the old instead of stacking). The working-render folder name now derives from
+that base too, so a rerun's directory reads `plot-network_rerender-type_mapper-mapping_graph_<stamp>`.
+
+## The backend moved again, so everything was redrawn end to end
+
+DROCAT went `b4ea351 → 5a0f8f1 feat(vispath): ninth center-directed anchor + adjustable Center
+mode` (150 insertions in `vispath.py` committed, plus a further 122/159-line uncommitted delta in the
+working tree — still dirty, so the grade is unchanged). "Regenerate the html totally" was read as
+the whole chain, not just the copies:
+
+1. **`41` re-run** (`--skip-move`): re-derived from `MCNS_validated_245.csv`, re-rendered, re-gated.
+   View `sha256 751a4345d45d…` (1,974,888 B), browser zoom 2.18, box 120..1200 × 62..760 of
+   1320×822, 167 kB painted; the edge list `c797d4e96ebe…` untouched. Previous bytes →
+   `archive/2026-10-07_superseded/115628/`.
+2. **`42` re-run**: `CB4091_SMP217_validated_edgelist.csv` reported **unchanged** again (the
+   derivation is deterministic across all three of today's backends), view
+   `sha256 dfb1ef503df8…` (2,005,557 B), zoom 0.85, box 61..1259 × 158..683. Previous bytes →
+   `archive/2026-10-07_superseded/115632/`.
+3. **`43` re-run**, one generation stamp `20261007_115648`, all four sources being the files as
+   re-drawn in steps 1–2 and the two untouched `figures/` originals:
+
+| Current copy | sha256 | Browser, measured over the filed bytes |
+| --- | --- | --- |
+| `data/clock_validated_expanded/MCNS_validated_SMP227_network-20261007_115648.html` (1.97 MB) | `0d5806c8ffbf…` | 9 nodes at the inherited positions, zoom 2.18, box 120..1200 × 62..760, fills `#1f77b4`/`#ff7f0e` @ 0.6, 167 kB painted |
+| `…/MCNS_validated_CB4091_SMP217_network-20261007_115648.html` (2.01 MB) | `ba2337f78671…` | 31 nodes, zoom 0.85, box 61..1259 × 158..683, 198 kB |
+| `figures/type_mapper-flow_network-pptsafe-20261007_115648.html` (2.00 MB) | `f43def5095c3…` | 14 nodes, zoom 1.76, box 63..1257 × 95..727, the state's hand-paints and merged reciprocal display, 268 kB |
+| `figures/type_mapper-mapping_graph-20261007_115648.html` (2.11 MB) | `df2f80cb7147…` | 103 nodes, zoom 1.74, box 63..1258 × 115..707, per-node sizes 45/50/55/75 × 20 and slate edges as exported, 379 kB |
+
+All four: 0 external references, positions within 0.5 px, fills equal to what the state says, and
+the two `figures/` copies inspected as images at a 1500 × 1400 window (their PNGs are byte-size
+equal to the previous generation's within 2 bytes — `5a0f8f1`'s anchor work changed the controls,
+not this rendering).
+
+## What was removed, and what was not
+
+The two superseded **generations of copies** — `20261007_022645` (tracked, removed with `git rm`,
+recoverable from commit `cd5c183`) and `20261007_115507` (never committed) — are gone, because the
+naming rule makes them the same figures under a name the user has now rejected. **The four original
+source files are untouched**, as instructed: `MCNS_validated_SMP227_network.html`,
+`MCNS_validated_CB4091_SMP217_network.html` (re-drawn by their own scripts, previous bytes archived
+per §3), `type_mapper-flow_network-20260928_113705-pptsafe.html` and
+`type_mapper-mapping_graph-20261003_230026.html` — removal of those stays the user's call after
+inspection.

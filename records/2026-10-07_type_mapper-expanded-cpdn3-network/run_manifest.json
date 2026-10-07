@@ -1,6 +1,6 @@
 {
   "script": "analysis/42_expanded_cpdn3_network.py",
-  "stamp": "20261007_001622",
+  "stamp": "20261007_115631",
   "subjects": [
     "CB4091",
     "SMP217"
@@ -531,7 +531,7 @@
         "0.6"
       ]
     ],
-    "painted_png_bytes": 197917,
+    "painted_png_bytes": 198031,
     "max_position_drift_px": 0.5
   },
   "outputs": {
@@ -544,12 +544,12 @@
     },
     "view": {
       "path": "data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network.html",
-      "bytes": 1975411,
-      "sha256": "0dcf961f7fe050e2dbae35f4bee2d4c8dc012accfcb64fead921047d01fa5c5f",
-      "working_render": "data/raw/network_scenes/plot-network_expanded-cpdn3-cb4091-smp217_20261007_001622/plot-network_expanded-cpdn3-cb4091-smp217_20261007_001622_network.html"
+      "bytes": 2005557,
+      "sha256": "dfb1ef503df8d51540fed745278037010f3a8e17b1c77965c67a8129c5974333",
+      "working_render": "data/raw/network_scenes/plot-network_expanded-cpdn3-cb4091-smp217_20261007_115631/plot-network_expanded-cpdn3-cb4091-smp217_20261007_115631_network.html"
     }
   },
-  "superseded": "archive/2026-10-07_superseded/001624/data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network.html",
+  "superseded": "archive/2026-10-07_superseded/115632/data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network.html",
   "caveats": [
     "these 26 are reached by NO FAFB clock flow: the letters are 24's working allocation, not claims, and male-CNS claims stay 204 (AGENTS.md \u00a79)",
     "every weight is 1, so link width is schematic and no flow quantity may be read off",

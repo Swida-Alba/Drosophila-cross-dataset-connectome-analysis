@@ -100,6 +100,21 @@ VIEWS = (
             "arrangement and the per-node colours/geometry a reader imports"},
 )
 
+#: Any `YYYYMMDD_HHMMSS` in a name, wherever it sits: `…-20260928_113705-pptsafe`,
+#: `…_network-20261007_022645`, `…_20261007_022645`.
+STAMP_IN_NAME = re.compile(r"[-_](\d{8}_\d{6})")
+
+
+def versioned_name(src: Path, stamp: str) -> tuple[Path, str]:
+    """The new file's name: EVERY timestamp folded out of the source stem, then exactly one
+    appended as the suffix. The user's rule of 2026-10-07 — a versioned copy carries one stamp,
+    not the source's native one plus this run's. Idempotent: re-running on a generated copy
+    yields the same base, so a new stamp replaces the old rather than stacking."""
+    base = STAMP_IN_NAME.sub("", src.stem)
+    base = re.sub(r"-{2,}", "-", base).strip("-_")
+    return src.parent / f"{base}-{stamp}.html", base
+
+
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -212,10 +227,10 @@ def main() -> int:
         groups = json.loads(re.search(r"const extraNodeGroups = (\[.*?\]);",
                                       src.read_text(encoding="utf-8", errors="replace"),
                                       re.S).group(1))
-        out = src.parent / f"{src.stem}-{args.stamp}.html"
+        out, base = versioned_name(src, args.stamp)
         if out.exists():
             raise SystemExit(f"[43] {out} already exists — the versioned copy must be new")
-        work = A41.WORK_ROOT / f"plot-network_rerender-{src.stem[:40]}_{args.stamp}"
+        work = A41.WORK_ROOT / f"plot-network_rerender-{base[-44:]}_{args.stamp}"
 
         frame = pd.DataFrame([{"source": e["data"]["source"], "target": e["data"]["target"],
                                "weight": float(e["data"]["weight"]),
@@ -267,6 +282,9 @@ def main() -> int:
         entry = {"source": {"path": str(src.relative_to(be.PROJECT)), "sha256": sha256(src),
                             "bytes": src.stat().st_size},
                  "state_from": state_from,
+                 "naming": {"source_stem": src.stem, "versioned_base": base,
+                            "rule": "every YYYYMMDD_HHMMSS folded out of the source stem, then "
+                                    "exactly one appended as the suffix"},
                  "output": {"path": str(out.relative_to(be.PROJECT)), "sha256": sha256(out),
                             "bytes": out.stat().st_size,
                             "working_render": str(drawn.relative_to(be.PROJECT))},
