@@ -64,16 +64,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import drocat_backend as be  # noqa: E402
 
-LIVE_STAMP = "20261007_173315"
-VIEWS = (
-    {"src": be.PROJECT / f"data/clock_validated_expanded/MCNS_validated_SMP227_network-{LIVE_STAMP}.html",
-     "restore_on": be.PROJECT / "data/clock_validated_expanded/MCNS_validated_SMP227_network.html"},
-    {"src": be.PROJECT / f"data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network-{LIVE_STAMP}.html",
-     "restore_on": be.PROJECT / "data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network.html"},
-    {"src": be.FIGURES / f"type_mapper-flow_network-pptsafe-{LIVE_STAMP}.html",
-     "restore_on": be.FIGURES / "type_mapper-flow_network-20260928_113705-pptsafe.html"},
-    {"src": be.FIGURES / f"type_mapper-mapping_graph-{LIVE_STAMP}.html",
-     "restore_on": be.FIGURES / "type_mapper-mapping_graph-20261003_230026.html"},
+#: One entry per view FAMILY; the live view is its newest generation (`41.newest_view`), since
+#: `43`/`41`/`42` archive the older ones when a new stamp is filed.
+FAMILIES = (
+    {"dir": be.PROJECT / "data/clock_validated_expanded",
+     "base": "MCNS_validated_SMP227_network"},
+    {"dir": be.PROJECT / "data/clock_validated_expanded",
+     "base": "MCNS_validated_CB4091_SMP217_network"},
+    {"dir": be.FIGURES, "base": "type_mapper-flow_network-pptsafe"},
+    {"dir": be.FIGURES, "base": "type_mapper-mapping_graph"},
 )
 
 CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
@@ -133,7 +132,8 @@ window.__STATE = __STATE_JSON__;
   var t = setInterval(function(){
     tries++;
     try {
-      if (typeof cy === 'undefined' || typeof applyNetworkState !== 'function') {
+      if (typeof cy === 'undefined' || typeof applyNetworkState !== 'function'
+          || cy.nodes().length !== __N_NODES__) {
         if (tries > 200) { clearInterval(t); document.title = 'PROBEERR:viewer never ready'; }
         return; }
       clearInterval(t);
@@ -166,6 +166,19 @@ def load_41():
 
 
 A41 = load_41()
+
+
+def strip_baked_state(html: str) -> str:
+    """Everything `apply_on_load`/`FIT_ON_LOAD` inject sits between the `__SAVED_LAYOUT__` script
+    and `</body>`, so cutting it returns the page to what the renderer wrote: the layout runs, but
+    nothing is applied on top. The restore gate uses this so the exported state is the ONLY thing
+    that can put the figure back — a page that already carries the arrangement would prove nothing.
+    """
+    i = html.find('<script>window.__SAVED_LAYOUT__=')
+    j = html.index('</body>')
+    if i < 0 or i > j:
+        raise SystemExit("[44] no baked state to strip — the view is not a 41/42/43 generation?")
+    return html[:i] + html[j:]
 
 
 def sha256_bytes(b: bytes) -> str:
@@ -204,25 +217,42 @@ def harness(view: Path, script: str, state: dict | None = None) -> dict:
         return run_chrome(h)
 
 
+def harness_baked(view: Path, script: str, state: dict, pre) -> dict:
+    with tempfile.TemporaryDirectory() as td:
+        h = Path(td) / "harness.html"
+        text = pre(view.read_text(encoding="utf-8", errors="replace"))
+        body = json.dumps(state).replace("<", "\\u003c").replace(">", "\\u003e")
+        h.write_text(text.replace("</body>", script.replace("__STATE_JSON__", body), 1),
+                     encoding="utf-8")
+        return run_chrome(h)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--view", nargs="*", default=[], help="substring filter over the live views")
     ap.add_argument("--no-restore-gate", action="store_true")
+    ap.add_argument("--with-graph", action="store_true",
+                    help="also run the Export Graph button and keep …-graph.json (the user keeps only the layout backup by default)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    chosen = [v for v in VIEWS if not args.view
-              or any(s in v["src"].name for s in args.view)]
+    chosen = []
+    for fam in FAMILIES:
+        src = A41.newest_view(fam["dir"], fam["base"])
+        if src is None:
+            raise SystemExit(f"[44] family {fam['base']!r} has no live view in {fam['dir']}")
+        if args.view and not any(x in src.name for x in args.view):
+            continue
+        chosen.append({**fam, "src": src})
     if not chosen:
-        raise SystemExit(f"[44] --view {args.view} matched none of "
-                         f"{[v['src'].name for v in VIEWS]}")
+        raise SystemExit(f"[44] --view {args.view} matched none of {[f['base'] for f in FAMILIES]}")
     if not CHROME.is_file():
         raise SystemExit(f"[44] no browser at {CHROME}")
     record = be.new_record(f"{be.PRODUCER}-network-view-backups")
     entries = []
 
     for v in chosen:
-        view, restore_on = v["src"], v["restore_on"]
+        view = v["src"]
         if not view.is_file():
             raise SystemExit(f"[44] no live view at {view}")
         nodes, edges = A41.payload_arrays(view)
@@ -231,18 +261,20 @@ def main() -> int:
         graph_out = view.parent / f"{view.stem}-graph.json"
         print(f"[44] {view.name}: {len(node_ids)} nodes / {len(edges)} edges")
         if args.dry_run:
-            print(f"[44]   would write {lay_out.name} and {graph_out.name}, then restore-check "
-                  f"{restore_on.name}")
+            print(f"[44]   would write {lay_out.name}"
+                  + (f" and {graph_out.name}" if args.with_graph else "")
+                  + ", then restore-check it against the view with its baked state stripped")
             continue
 
+        want_n = 2 if args.with_graph else 1
         cap = harness(view, CAPTURE)
-        if int(cap.get("n") or 0) != 2 or cap.get("err"):
-            raise SystemExit(f"[44] {view.name}: expected two exports, got n={cap.get('n')} "
-                             f"err={cap.get('err')}")
+        if int(cap.get("n") or 0) != want_n or cap.get("err"):
+            raise SystemExit(f"[44] {view.name}: expected {want_n} export(s), got "
+                             f"n={cap.get('n')} err={cap.get('err')}")
         lay_bytes = cap["layout"].encode("utf-8")
-        graph_bytes = cap["graph"].encode("utf-8")
         layout = json.loads(cap["layout"])
-        graph = json.loads(cap["graph"])
+        graph = json.loads(cap["graph"]) if args.with_graph else None
+        graph_bytes = cap["graph"].encode("utf-8") if args.with_graph else None
 
         # gate 1/2: the layout is a v2 network-state whose two position forms agree
         if layout.get("version") != "2.0" or layout.get("type") != "network-state":
@@ -265,14 +297,14 @@ def main() -> int:
                              f"state.positions for {list(off)[:4]}")
 
         # gate 3: the graph export is THIS graph, with the styles the view paints
-        gnodes = {n["data"]["id"]: n for n in graph["nodes"]}
+        gnodes = {n["data"]["id"]: n for n in (graph["nodes"] if graph else [])}
         if set(gnodes) != set(node_ids):
             raise SystemExit(f"[44] {view.name}: graph export node set differs "
                              f"({len(gnodes)} vs {len(node_ids)})")
         want_pairs = sorted((e["data"]["source"], e["data"]["target"], float(e["data"]["weight"]))
                             for e in edges)
         got_pairs = sorted((e["data"]["source"], e["data"]["target"], float(e["data"]["weight"]))
-                           for e in graph["edges"])
+                           for e in (graph["edges"] if graph else []))
         if want_pairs != got_pairs:
             raise SystemExit(f"[44] {view.name}: graph export edges differ "
                              f"({len(got_pairs)} vs {len(want_pairs)})")
@@ -288,12 +320,17 @@ def main() -> int:
                              f"colours: {list(bad_color.items())[:3]}")
 
         lay_out.write_bytes(lay_bytes)
-        graph_out.write_bytes(graph_bytes)
-        if sha256_bytes(lay_out.read_bytes()) != sha256_bytes(lay_bytes) or \
-                sha256_bytes(graph_out.read_bytes()) != sha256_bytes(graph_bytes):
+        if sha256_bytes(lay_out.read_bytes()) != sha256_bytes(lay_bytes):
             raise SystemExit(f"[44] {view.name}: a backup file does not hash to the exported bytes")
-        print(f"[44]   wrote {lay_out.name} ({len(lay_bytes)/1e3:.1f} kB) and "
-              f"{graph_out.name} ({len(graph_bytes)/1e3:.1f} kB), both re-hashed")
+        if graph is not None:
+            graph_out.write_bytes(graph_bytes)
+            if sha256_bytes(graph_out.read_bytes()) != sha256_bytes(graph_bytes):
+                raise SystemExit(f"[44] {view.name}: the graph backup does not hash to the export")
+            print(f"[44]   wrote {lay_out.name} ({len(lay_bytes)/1e3:.1f} kB) and "
+                  f"{graph_out.name} ({len(graph_bytes)/1e3:.1f} kB), both re-hashed")
+        else:
+            print(f"[44]   wrote {lay_out.name} ({len(lay_bytes)/1e3:.1f} kB), re-hashed "
+                  "(graph export not requested; the user keeps only the layout backup)")
 
         entry = {"view": str(view.relative_to(be.PROJECT)),
                  "view_sha256": sha256_bytes(view.read_bytes()),
@@ -311,31 +348,39 @@ def main() -> int:
                                       "probability" in e["data"] for e in graph["edges"])}}
 
         if not args.no_restore_gate:
-            back = harness(restore_on, RESTORE, state=layout["state"])
+            # The restore target is the SAME view with its baked scripts removed, so only the
+            # exported state can put the arrangement back. (It used to be the view's source file;
+            # those are archived now, and a backup must not depend on finding them.)
+            back = harness_baked(view, RESTORE.replace(
+                "__N_NODES__", str(len(node_ids))), state=layout["state"],
+                pre=lambda t: strip_baked_state(t))
             got = {n["id"]: n for n in back["nodes"]}
             drift = {i: (round(got[i]["x"], 2), round(got[i]["y"], 2), pos[i]["x"], pos[i]["y"])
                      for i in pos if i not in got
                      or abs(got[i]["x"] - pos[i]["x"]) > 0.5
                      or abs(got[i]["y"] - pos[i]["y"]) > 0.5}
             if drift:
-                raise SystemExit(f"[44] the backup does NOT restore {restore_on.name}: positions "
-                                 f"off for {list(drift.items())[:3]}")
+                raise SystemExit(f"[44] the backup does NOT restore the view: positions off for "
+                                 f"{list(drift.items())[:3]}")
+            if len(got) != len(pos):
+                raise SystemExit(f"[44] the restore shows {len(got)} nodes against {len(pos)}")
             mis = {i: (got[i]["bg"], state_colors[i]["color"]) for i in pos
                    if i in state_colors
                    and "".join(str(got[i]["bg"]).split())
                    != "".join(str(state_colors[i]["color"]).split())}
             if mis:
-                raise SystemExit(f"[44] the backup restores {restore_on.name} but not its "
-                                 f"colours: {list(mis.items())[:3]}")
+                raise SystemExit(f"[44] the backup restores the view but not its colours: "
+                                 f"{list(mis.items())[:3]}")
             entry["restore_gate"] = {
-                "applied_to": str(restore_on.relative_to(be.PROJECT)),
+                "applied_to": f"{view.name} with its baked __SAVED_LAYOUT__/fit scripts stripped",
                 "max_position_drift_px": 0.5, "colours_equal": True,
+                "nodes": len(got),
                 "shapes": sorted({n["shape"] for n in back["nodes"]}),
                 "sizes": sorted({(n["w"], n["h"]) for n in back["nodes"]}),
                 "edge_styles": sorted({(e["color"], e["op"]) for e in back["edges"]})}
-            print(f"[44]   restore gate: applying the exported state to {restore_on.name} put "
-                  f"all {len(pos)} nodes back within 0.5 px, same colours, shapes "
-                  f"{entry['restore_gate']['shapes']}, sizes {entry['restore_gate']['sizes']}")
+            print(f"[44]   restore gate: the exported state alone put all {len(pos)} nodes back "
+                  f"within 0.5 px, same colours, shapes {entry['restore_gate']['shapes']}, "
+                  f"sizes {entry['restore_gate']['sizes']}")
         entries.append(entry)
 
     if args.dry_run:
@@ -347,7 +392,7 @@ def main() -> int:
                       "graph": "the view's own exportGraph() (Export Graph button)",
                       "driving": "headless Chrome over a temp harness copy; "
                                  "URL.createObjectURL captured, anchor click stubbed"},
-        "live_generation": LIVE_STAMP,
+        "live_views": {Path(b["view"]).name for b in entries},
         "backups": entries,
     }, indent=2) + "\n", encoding="utf-8")
     be.write_provenance(record)

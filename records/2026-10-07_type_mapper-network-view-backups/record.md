@@ -73,3 +73,69 @@ re-serialization of it.
 * The backups sit beside their views, so a future `43` generation will produce its own pair; nothing
   here supersedes the `-layout-bak.json` files that `09` filed for the 09-28/10-03 originals — those
   remain the arrangement of the ORIGINAL views, and are what `43` inherits from.
+
+---
+
+# Retention rule the user set afterwards: one layout backup, one live generation
+
+> keep only the layout backup. and keep only the newest htmls (by time stamp). archive the old ones.
+
+**Graph backups removed.** The four `…-graph.json` files (13.6 / 55.4 / 46.0 / 154.1 kB) were
+`git rm`'d — they are one `44 --with-graph` away, and that flag is now opt-in: **`44` exports the
+layout alone by default**, because that is the backup the user keeps.
+
+**One live generation per family, named with a single stamp.** `41` and `42` used to file their view
+under a plain name while `43` filed a stamped copy beside it, so each of those two families had two
+live files. The naming rule is now shared: `versioned_name()` moved from `43` into `41` (with
+`newest_view()` and `archive_prior_generations()`), and
+
+* `41`/`42` write `<base>-<stamp>.html` and archive every earlier generation of that base — plain
+  or stamped — before filing, so a re-run replaces the generation instead of stacking one;
+* `43` and `44` name their families (`MCNS_validated_SMP227_network`,
+  `MCNS_validated_CB4091_SMP217_network`, `type_mapper-flow_network-pptsafe`,
+  `type_mapper-mapping_graph`) and resolve the source through `newest_view()`, so they follow the
+  live generation instead of a hard-coded stamp (`44`'s `LIVE_STAMP` constant is gone for that
+  reason);
+* `43` now archives the generation it re-rendered from, and takes that file's sha **before** the
+  move — the same "a path the run itself retires" trap `41` recorded.
+
+**What moved where.** Four older HTMLs went to `archive/2026-10-07_superseded/224622/` by `git mv`,
+so each is one rename in history: the two plain-named views
+(`MCNS_validated_SMP227_network.html`, `MCNS_validated_CB4091_SMP217_network.html`) and the two
+originals `43` was derived from (`type_mapper-flow_network-20260928_113705-pptsafe.html`,
+`type_mapper-mapping_graph-20261003_230026.html`). The live set is now exactly four files plus four
+layout backups, all `20261007_173315`:
+
+```
+data/clock_validated_expanded/MCNS_validated_SMP227_network-20261007_173315{.html,-layout-bak.json}
+data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network-20261007_173315{.html,-layout-bak.json}
+figures/type_mapper-flow_network-pptsafe-20261007_173315{.html,-layout-bak.json}
+figures/type_mapper-mapping_graph-20261007_173315{.html,-layout-bak.json}
+```
+
+**Two things deliberately left alone.** `figures/type_mapper-flow_network-20260928_113705.html` (the
+09-28 CDN-load export, a different family base, never in this session's four) and the two
+`-layout-bak.json` files `09` filed beside the originals — `43` inherits its arrangement from them
+by path and the records cite them, so they stay where the citations point.
+
+**The generation was NOT re-rendered, and that was the point.** Applying the naming change made the
+next `41` run produce `…-20261007_230002.html` — on a DROCAT tree that had gone **dirty again**
+(a sibling session reopened it), which would have replaced quotable `173315` figures (rendered on
+clean `f1ebc7e`/`50af0c1`) with working ones for a naming reason. That run was rolled back: the
+`173315` file is restored at its committed bytes (`sha256 d700e3e0b3e2…`, 1,982,107 B, verified
+against the manifest), the `230002` artefacts are deleted, and the script change is verified by
+`--dry-run` only. The next real regeneration should wait for a clean head.
+
+**The retention moved no pixels — measured, not asserted.** Diffing the live
+`MCNS_validated_SMP227_network-20261007_173315.html` (`d700e3e0b3e2…`, 1,982,107 B) against the plain
+view it replaces (`72d92b8b3f2b…`, 1,982,090 B) with the stamp normalised gives **6 differing lines and
+none of them payload**: the run-derived `LAYOUT_STORAGE_KEY`, the `graphName`, and the baked state's
+`zoom`/`pan` — the last being the deliberate non-inheritance `43` records. So "archive the old ones"
+was a file move over identical figures.
+
+**Records the move reaches.** `2026-10-06_…-smp227-validated-network/`,
+`2026-10-07_…-expanded-cpdn3-network/` and `2026-10-07_…-rerender-network-views/` each carry a short
+follow-up saying where the deliverable they cite now lives, so a reader who arrives through an old
+citation finds the live file instead of a missing one; `AGENTS.md` §7 rows 41–44, its register, and
+`ARTIFACT_INDEX.md` §2.26–§2.28 were re-pointed, and the doc path census against `HEAD` reports
+**0 newly-broken** citations (92 / 174 / 103 directory paths in the three docs).

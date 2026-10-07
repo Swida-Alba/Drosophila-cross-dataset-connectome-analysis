@@ -22,11 +22,12 @@ What "inherit" means here, precisely
     The LAYOUT + VIEW STATE is inherited too: the file's own baked `__SAVED_LAYOUT__` when it has
     one, else the viewer-exported `-layout-bak.json` beside it (the arrangement a person left).
 
-Inputs / outputs (one entry per view; `--only` selects a subset)
-    data/clock_validated_expanded/MCNS_validated_SMP227_network.html        -> …-<stamp>.html
-    data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network.html -> …-<stamp>.html
-    figures/type_mapper-flow_network-20260928_113705-pptsafe.html           -> …-<stamp>.html
-    figures/type_mapper-mapping_graph-20261003_230026.html                  -> …-<stamp>.html
+Inputs / outputs — one entry per FAMILY, and the source is that family's NEWEST generation
+    data/clock_validated_expanded/{MCNS_validated_SMP227_network,
+                                   MCNS_validated_CB4091_SMP217_network}-<stamp>.html
+    figures/{type_mapper-flow_network-pptsafe, type_mapper-mapping_graph}-<stamp>.html
+    (`--only` narrows the set; the file that is filed becomes the family's newest, and `41`'s
+    `archive_prior_generations` is what keeps the older ones out of the folder)
     working renders under data/raw/network_scenes/plot-network_rerender-*_/ (git-ignored, §3)
     records/<date>_<producer>-rerender-network-views/{run_manifest.json, record.md, provenance.json}
 
@@ -82,37 +83,30 @@ def load_41():
 
 A41 = load_41()
 
-#: (source view, layout-state source). `None` state means "the file's own baked __SAVED_LAYOUT__".
-VIEWS = (
-    {"src": be.PROJECT / "data/clock_validated_expanded/MCNS_validated_SMP227_network.html",
-     "state": None,
-     "why": "41's view; its authored bands + zoom are already baked into the file"},
-    {"src": be.PROJECT / "data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network.html",
-     "state": None,
+#: One entry per view FAMILY. `base` is the stamp-free name and the source of a run is always the
+#: NEWEST generation of that family (`41.newest_view`), because filing a new one archives the older
+#: ones — the user's rule of 2026-10-07. `state` is the layout source: `None` means the file bakes
+#: its own `__SAVED_LAYOUT__`; otherwise the named viewer-exported state is the arrangement a reader
+#: opens the figure as. Those two `-layout-bak.json` files STAY in `figures/` even though the HTMLs
+#: they arrange are now archived — `43` inherits from them by path, and `09`'s record cites them.
+FAMILIES = (
+    {"dir": be.PROJECT / "data/clock_validated_expanded",
+     "base": "MCNS_validated_SMP227_network", "state": None,
+     "why": "41's view; its authored bands + zoom are baked into the file"},
+    {"dir": be.PROJECT / "data/clock_validated_expanded",
+     "base": "MCNS_validated_CB4091_SMP217_network", "state": None,
      "why": "42's view; three authored rows + the solved 0.848 zoom, baked"},
-    {"src": be.FIGURES / "type_mapper-flow_network-20260928_113705-pptsafe.html",
+    {"dir": be.FIGURES, "base": "type_mapper-flow_network-pptsafe",
      "state": be.FIGURES / "type_mapper-flow_network-20260928_113705-layout-bak.json",
      "why": "09's bridge flow network; the viewer re-save beside it is the arrangement a reader "
             "opens it as (14 shifted positions, zoom 1.1906)"},
-    {"src": be.FIGURES / "type_mapper-mapping_graph-20261003_230026.html",
+    {"dir": be.FIGURES, "base": "type_mapper-mapping_graph",
      "state": be.FIGURES / "type_mapper-mapping_graph-20261003_230026-layout-bak.json",
      "why": "the type-mapping panel's composed view; the exported state is the 103-node "
             "arrangement and the per-node colours/geometry a reader imports"},
 )
 
-#: Any `YYYYMMDD_HHMMSS` in a name, wherever it sits: `…-20260928_113705-pptsafe`,
-#: `…_network-20261007_022645`, `…_20261007_022645`.
-STAMP_IN_NAME = re.compile(r"[-_](\d{8}_\d{6})")
-
-
-def versioned_name(src: Path, stamp: str) -> tuple[Path, str]:
-    """The new file's name: EVERY timestamp folded out of the source stem, then exactly one
-    appended as the suffix. The user's rule of 2026-10-07 — a versioned copy carries one stamp,
-    not the source's native one plus this run's. Idempotent: re-running on a generated copy
-    yields the same base, so a new stamp replaces the old rather than stacking."""
-    base = STAMP_IN_NAME.sub("", src.stem)
-    base = re.sub(r"-{2,}", "-", base).strip("-_")
-    return src.parent / f"{base}-{stamp}.html", base
+#: The naming rule lives in `41.versioned_name` (shared with 42 and 44); this script only calls it.
 
 
 def sha256(path: Path) -> str:
@@ -198,11 +192,17 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    chosen = [v for v in VIEWS if not args.only
-              or any(o in v["src"].name for o in args.only)]
+    chosen = []
+    for fam in FAMILIES:
+        src = A41.newest_view(fam["dir"], fam["base"])
+        if src is None:
+            raise SystemExit(f"[43] family {fam['base']!r} has no live view in {fam['dir']}")
+        if args.only and not any(o in src.name for o in args.only):
+            continue
+        chosen.append({**fam, "src": src})
     if not chosen:
         raise SystemExit(f"[43] --only {args.only} matched none of "
-                         f"{[v['src'].name for v in VIEWS]}")
+                         f"{[f['base'] for f in FAMILIES]}")
     if not A41.CHROME.is_file() and not args.no_browser_gate:
         raise SystemExit(f"[43] no browser at {A41.CHROME} — pass --no-browser-gate")
 
@@ -214,8 +214,6 @@ def main() -> int:
     results = []
     for v in chosen:
         src, state_file = v["src"], v["state"]
-        if not src.is_file():
-            raise SystemExit(f"[43] no source view at {src}")
         nodes, edges = A41.payload_arrays(src)
         state, state_from = read_state(src, state_file)
         pos_ids = {p["id"] for p in state["positions"]}
@@ -227,7 +225,7 @@ def main() -> int:
         groups = json.loads(re.search(r"const extraNodeGroups = (\[.*?\]);",
                                       src.read_text(encoding="utf-8", errors="replace"),
                                       re.S).group(1))
-        out, base = versioned_name(src, args.stamp)
+        out, base = A41.versioned_name(src, args.stamp)
         if out.exists():
             raise SystemExit(f"[43] {out} already exists — the versioned copy must be new")
         work = A41.WORK_ROOT / f"plot-network_rerender-{base[-44:]}_{args.stamp}"
@@ -275,12 +273,18 @@ def main() -> int:
                     + re.findall(r"<link[^>]+href=[\"']https?://", text))
         if external:
             raise SystemExit(f"[43] {len(external)} external references in the new copy")
+        # Keep only the newest: the family's previous generation — the file just read — moves to
+        # archive/ before the new copy is filed. Its sha is taken FIRST, because after the move the
+        # path is gone (the lesson `41` recorded the hard way).
+        src_sha, src_bytes = sha256(src), src.stat().st_size
+        superseded = A41.archive_prior_generations(out.parent, base)
         shutil.copy2(drawn, out)
         if sha256(drawn) != sha256(out):
             raise SystemExit("[43] the filed copy does not match what was rendered")
 
-        entry = {"source": {"path": str(src.relative_to(be.PROJECT)), "sha256": sha256(src),
-                            "bytes": src.stat().st_size},
+        entry = {"source": {"path": str(src.relative_to(be.PROJECT)), "sha256": src_sha,
+                            "bytes": src_bytes},
+                 "superseded": superseded,
                  "state_from": state_from,
                  "naming": {"source_stem": src.stem, "versioned_base": base,
                             "rule": "every YYYYMMDD_HHMMSS folded out of the source stem, then "
@@ -376,6 +380,8 @@ def main() -> int:
         "inherited": "the graph payload (node/edge data, key for key) and the view state "
                      "(positions, colors, geometry, styles, zoom/pan) come from the cited file; "
                      "nothing here re-derives numbers from the tables — that is 41/42's job",
+        "families": {f["base"]: str(A41.newest_view(f["dir"], f["base"]).name)
+                     for f in FAMILIES},
         "views": results,
     }, indent=2) + "\n", encoding="utf-8")
     be.write_provenance(record)

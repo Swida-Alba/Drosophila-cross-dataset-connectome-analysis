@@ -128,6 +128,43 @@ CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
+#: Any `YYYYMMDD_HHMMSS` in a name, wherever it sits: `\u2026-20260928_113705-pptsafe`,
+#: `\u2026_network-20261007_173315`, `\u2026_20261007_173315`.
+STAMP_IN_NAME = re.compile(r"[-_](\d{8}_\d{6})")
+
+
+def versioned_name(src: Path, stamp: str) -> tuple[Path, str]:
+    """The versioned file name for a view: EVERY timestamp folded out of the stem, then exactly
+    one appended as the suffix. The user's rule of 2026-10-07 \u2014 a versioned copy carries one
+    stamp, not the source's native one plus this run's. Idempotent, so a re-run replaces the stamp
+    instead of stacking `-\u2026-2026\u2026` names. Shared by `42`, `43` and `44`."""
+    base = STAMP_IN_NAME.sub("", src.stem)
+    base = re.sub(r"-{2,}", "-", base).strip("-_")
+    return src.parent / f"{base}-{stamp}.html", base
+
+
+def newest_view(dest_dir: Path, base: str) -> Path | None:
+    """The live generation of a view family: the highest `<base>-<stamp>.html`, or the plain
+    `<base>.html` if no generation exists yet. Timestamps sort lexicographically = chronologically."""
+    gens = sorted(dest_dir.glob(f"{base}-2*.html"))
+    if gens:
+        return gens[-1]
+    plain = dest_dir / f"{base}.html"
+    return plain if plain.is_file() else None
+
+
+def archive_prior_generations(dest_dir: Path, base: str) -> list[str]:
+    """Keep only the newest: every existing generation of this family moves to archive/ (\u00a73)
+    before the new one is filed, so the folder never holds two stamps of the same view."""
+    moved = []
+    for old in sorted(list(dest_dir.glob(f"{base}-2*.html"))
+                      + ([dest_dir / f"{base}.html"] if (dest_dir / f"{base}.html").is_file() else [])):
+        target = be.archive_superseded(old)
+        if target:
+            moved.append(str(target.relative_to(be.PROJECT)))
+    return moved
+
+
 
 def load_tier_library():
     """Import §2.20's shared renderer — the only sanctioned home of `apply_on_load`."""
@@ -577,7 +614,7 @@ def main() -> int:
           f"global {style['globalStyles']}")
 
     work = WORK_ROOT / f"plot-network_smp227-validated-{subject.lower()}_{stamp}"
-    out_html = dest_dir / HTML_NAME
+    out_html, view_base = versioned_name(dest_dir / HTML_NAME, stamp)
     record = be.new_record(f"{be.PRODUCER}-smp227-validated-network")
 
     if args.dry_run:
@@ -614,7 +651,9 @@ def main() -> int:
     else:
         print(f"[41] edge list already filed at {filed_el.relative_to(be.PROJECT)}; not moving")
 
-    previous = be.archive_superseded(out_html) if out_html.is_file() else None
+    # Keep only the newest: any earlier generation of this family (plain-named or
+    # stamped) moves to archive/ before the new view is filed.
+    superseded = archive_prior_generations(dest_dir, view_base)
     shutil.copy2(drawn, out_html)
     if sha256(drawn) != sha256(out_html):
         raise SystemExit("[41] the filed view does not match what the renderer drew")
@@ -696,7 +735,7 @@ def main() -> int:
             "edge_list": {"path": str(filed_el.relative_to(be.PROJECT)),
                           "sha256": sha256(filed_el)},
         },
-        "superseded": str(previous.relative_to(be.PROJECT)) if previous else None,
+        "superseded": superseded,
         "caveats": [
             "every weight is 1, so link width is schematic and no flow quantity may be read off",
             "the list restates MCNS_validated_245.csv; it adds no evidence, and gate 2 refuses "

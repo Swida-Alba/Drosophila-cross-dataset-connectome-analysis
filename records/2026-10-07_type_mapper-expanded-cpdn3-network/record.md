@@ -127,3 +127,13 @@ its rows' first neuron, the letter 230 px to the right of the widest row's last.
   `sha256 c21f1afdd6e6…`, and the derived list byte-identical through five runs
   (`c774b2dba1a8…`) — quotable. The versioned copies drawn from it are in
   `records/2026-10-07_type_mapper-rerender-network-views/`.
+
+## Follow-up (2026-10-07): the view is filed under a versioned name
+
+The deliverable cited above as `MCNS_validated_CB4091_SMP217_network.html` is now
+`MCNS_validated_CB4091_SMP217_network-20261007_173315.html` (live, quotable), with its layout backup
+beside it; the plain-named file is at
+`archive/2026-10-07_superseded/224622/data/clock_validated_expanded/`. `42` files through `41`'s
+`versioned_name()` / `archive_prior_generations()` now, so a re-run replaces its generation instead of
+leaving a plain-named twin beside it. The derivation is untouched: the same 52 edges over 31 nodes from
+`settled_type`, byte-identical across the runs this record already counts.

@@ -248,7 +248,7 @@ def main() -> int:
 
     dest_dir = Path(args.dest_dir)
     out_csv = dest_dir / CSV_NAME
-    out_html = dest_dir / HTML_NAME
+    out_html, view_base = A41.versioned_name(dest_dir / HTML_NAME, args.stamp)
 
     style = A41.read_style_state(A41.STYLE_STATE)
     hues = style["hues"]
@@ -309,7 +309,8 @@ def main() -> int:
     A41.bake_view_state(drawn, nodes, pos, kind, style, len(edges), zoom,
                         "expanded-cpdn3", tag="[42]")
 
-    previous = be.archive_superseded(out_html) if out_html.is_file() else None
+    # Keep only the newest generation of this view family (the user's rule of 2026-10-07).
+    superseded = A41.archive_prior_generations(dest_dir, view_base)
     shutil.copy2(drawn, out_html)
     if sha256(drawn) != sha256(out_html):
         raise SystemExit("[42] the filed view does not match what the renderer drew")
@@ -387,7 +388,7 @@ def main() -> int:
                      "bytes": out_html.stat().st_size, "sha256": sha256(out_html),
                      "working_render": str(drawn.relative_to(be.PROJECT))},
         },
-        "superseded": str(previous.relative_to(be.PROJECT)) if previous else None,
+        "superseded": superseded,
         "caveats": [
             "these 26 are reached by NO FAFB clock flow: the letters are 24's working allocation, "
             "not claims, and male-CNS claims stay 204 (AGENTS.md §9)",

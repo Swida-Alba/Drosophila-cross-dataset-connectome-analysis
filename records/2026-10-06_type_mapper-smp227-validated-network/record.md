@@ -154,3 +154,17 @@ Each partial output was deleted and the run repeated from a clean state (the CSV
 * `09` remains the ingest path for a Net-Viz **run folder** (shape A) and for a panel export
   (shape B). This is a third shape — a headless Net-Viz render from a curated edge list — and it
   lives in `41`, not `09`, because nothing here is ingested from DROCAT's output root.
+
+## Follow-up (2026-10-07): the view is filed under a versioned name
+
+The deliverable cited above as `MCNS_validated_SMP227_network.html` is now
+`MCNS_validated_SMP227_network-20261007_173315.html` (live, quotable — re-run on a clean DROCAT
+`f1ebc7e`), with its layout backup beside it; the plain-named file this record filed is at
+`archive/2026-10-07_superseded/224622/data/clock_validated_expanded/`. `41.versioned_name()` folds
+every timestamp out of the stem and `41.archive_prior_generations()` retires the generation a re-run
+replaces, so the family keeps one live view and one stamp. Nothing about the graph changed: the edge
+list, the §0 letter gate and the headless-Chrome measurement are the same code path, and the live view
+`d700e3e0b3e2…` differs from the archived `72d92b8b3f2b…` in **six lines and none of them payload**
+(measured by diffing the two files with the stamp normalised) — the run-derived `LAYOUT_STORAGE_KEY`
+and `graphName`, and the baked state's `zoom`/`pan`, which `43` deliberately does not inherit so the
+baked fit supplies the framing.

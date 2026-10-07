@@ -254,3 +254,25 @@ functions. The two `figures/` copies' screenshots are **byte-size identical** to
 not move: the anchor work only becomes visible when a reader drags an anchor, which no baked state
 in these four files does. Gen 4 was removed (tracked, so it survives as the rename source of gen 5);
 the four original sources are still untouched.
+
+## Follow-up the same evening: the retention rule (see `2026-10-07_type_mapper-network-view-backups/`)
+
+The user then asked to **keep only the newest htmls by timestamp and archive the old ones**, with two
+answers to the questions that raised: archive the **plain-named** views (so `41`/`42` adopt versioned
+names too), and `git mv` the old HTMLs to `archive/` while the **cited `-layout-bak.json` files stay
+in place**. So the sentence above — "the four original sources are still untouched" — is superseded:
+the two plain-named `41`/`42` views and the two sources this run inherited from
+(`type_mapper-flow_network-20260928_113705-pptsafe.html`, `type_mapper-mapping_graph-20261003_230026.html`)
+are at `archive/2026-10-07_superseded/224622/`, each one `git mv` in history. Live set = the four
+`20261007_173315` views plus their four layout backups.
+
+**No pixels moved.** The archiving changed names and locations only. The live bytes are the four this
+record grades (`d700e3e0b3e2…`, `ac170f2ec172…`, `1e63708d6cc2…`, `b0caab9d95f4…`); the plain-named
+views they were drawn from (`72d92b8b3f2b…`, `c21f1afdd6e6…` for `41`/`42`, plus the two `figures/`
+sources) travel to `archive/` with their digests unchanged, which is exactly why the source sha has to
+be read **before** the move. The naming rule moved from this
+script into `41` (`versioned_name` / `newest_view` / `archive_prior_generations`) so that `41` and `42`
+file versioned names too and no family keeps a plain-named twin. Because `43` now resolves its source
+with `newest_view()`, a future re-run inherits from the live generation rather than from a path that
+no longer exists, and it archives the generation it replaces — the sha of the file it retires is taken
+**before** the move.
