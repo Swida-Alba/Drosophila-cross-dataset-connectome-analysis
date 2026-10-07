@@ -123,7 +123,7 @@ its rows' first neuron, the letter 230 px to the right of the widest row's last.
   different letter (D 15 / A 6 / B 5) — **deliberately not drawn** on the user's instruction; the
   disagreement is in `26`'s manifest and in the hover word.
 * ~~Working figure: DROCAT dirty at run time, including `vispath.py`.~~ **Lifted the same
-  day:** re-run on `9382ed8` with a clean tree (`drocat_dirty: false`), view now
-  `sha256 5a01158b2a59…`, and the derived list byte-identical through four runs
+  day:** re-run on `9382ed8`, then again on `f1ebc7e` (both clean, `drocat_dirty: false`), view now
+  `sha256 c21f1afdd6e6…`, and the derived list byte-identical through five runs
   (`c774b2dba1a8…`) — quotable. The versioned copies drawn from it are in
   `records/2026-10-07_type_mapper-rerender-network-views/`.

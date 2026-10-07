@@ -38,6 +38,6 @@ from 2026-10-06: a working figure, quotable only after a committed-head re-run.
 
 Re-run twice more after this was written: on `26ac79b` (still dirty) and then on **`9382ed8` with a
 clean working tree** — `provenance.json` now reads `drocat_dirty: false`, so §5's objection is
-discharged and this view is quotable. Live view `sha256 d8ac1400c96f…`; the edge list is the same
+discharged and this view is quotable. Live view `sha256 72d92b8b3f2b…` (re-run again on `f1ebc7e`, still clean; `d8ac1400c96f…` was the `9382ed8` generation); the edge list is the same
 `c797d4e96ebe…` bytes throughout, and every gate reproduced the numbers above. The `43` copies
 generated from it are in `records/2026-10-07_type_mapper-rerender-network-views/`.

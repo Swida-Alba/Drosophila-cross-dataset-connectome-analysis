@@ -220,3 +220,37 @@ it is why the copies were re-inspected as images rather than trusted to the gate
 
 The superseded generation `20261007_115648` was removed (tracked, so it stays in history as the rename target
 of `20261007_165310`); the four original source files remain untouched.
+
+---
+
+# Generation ledger (this folder now spans four runs of one operation)
+
+The backend kept moving the same day, so the operation ran four times. The rule that makes this
+safe is `43`'s naming: one stamp per name, folded out and re-appended, so each run replaces the
+generation rather than stacking a `-2026…-2026…` name.
+
+| Gen | Stamp | DROCAT at run | Tree | SMP227 copy | CB4091/SMP217 copy | flow-network copy | mapping-graph copy |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `20261007_022645` | `b4ea351` | dirty | removed (double-stamped name, superseded by the rule) | ” | ” | ” |
+| 2 | `20261007_115507` | `5a0f8f1` | dirty | never committed | ” | ” | ” |
+| 3 | `20261007_115648` | `5a0f8f1` | dirty | removed as the rename source of gen 4 | ” | ” | ” |
+| 4 | `20261007_165310` | `9382ed8` | **clean** | `ff774dcca01d…` | `764d6f1449bb…` | `5a3cdd942b15…` | `26d8644c3ae9…` |
+| **live** | `20261007_173315` | `f1ebc7e` | **clean** | `d700e3e0b3e2…` | `ac170f2ec172…` | `1e63708d6cc2…` | `b0caab9d95f4…` |
+
+Gen 5 exists because `2313913 feat(vispath): synched anchor drag across all selected edges` landed
+after gen 4 (`41 insertions, 21 deletions` in `vispath.py`). The chain ran end to end again —
+`41 --skip-move` → view `72d92b8b3f2b…`; `42` → view `c21f1afdd6e6…`, its derived list
+byte-identical for the **fifth** run (`c774b2dba1a8…`); `43` → the four copies above. Every gate
+reproduced unchanged: state ids set-equal 9/9 · 31/31 · 14/14 · 103/103, payload identity with the
+same two recorded deltas (the backend's extra node `shape` key; the mapping graph's node order),
+0 external references, positions ≤0.5 px, zooms 2.18 / 0.85 / 1.76 / 1.74, boxes inside
+1320×822.
+
+**What the update did and did not change, measured rather than assumed.** Diffing gen 5 against
+gen 4 modulo the stamp: **61 page-code lines differ and 0 lines touch the graph payload** — the
+delta is the help-table wording, the per-run `LAYOUT_STORAGE_KEY`, and the new anchor-drag
+functions. The two `figures/` copies' screenshots are **byte-size identical** to gen 4's
+(265,389 and 371,012 px PNG bytes). So the files grew ~1.26 kB of viewer code and the figure did
+not move: the anchor work only becomes visible when a reader drags an anchor, which no baked state
+in these four files does. Gen 4 was removed (tracked, so it survives as the rename source of gen 5);
+the four original sources are still untouched.
