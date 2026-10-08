@@ -80,11 +80,15 @@ FAMILIES = (
     # backup, and the backup is written by the family table rather than by its producer.
     {"dir": be.PROJECT / "data/clock_validated_expanded",
      "base": "MCNS_validated_5thsLNv_LNd6_network"},
-    # `48`'s type-level view, added the same evening. Its backup is the one that has to prove
-    # something beyond positions: the figure's claim is its EDGE WIDTHS (a neuron count per edge,
-    # authored as a style bypass), so the restore gate re-measures those too.
+    # `48`'s TWO type-level views, split on 2026-10-09 into one validation figure and one
+    # expansion figure. Its backups are the ones that have to prove something beyond positions:
+    # the figure's claim is its EDGE WIDTHS (a neuron count per edge, authored as a style bypass),
+    # so the restore gate re-measures those too. The single mixed generation they replace retired
+    # with its own backup, so the family table names only live views.
     {"dir": be.PROJECT / "data/clock_validated_expanded",
-     "base": "MCNS_validated_type_level_network"},
+     "base": "MCNS_validated_5thsLNv_LNd6_SMP227_type_level_network"},
+    {"dir": be.PROJECT / "data/clock_validated_expanded",
+     "base": "MCNS_expansion_CB4091_SMP217_type_level_network"},
     {"dir": be.FIGURES, "base": "type_mapper-flow_network-pptsafe"},
     {"dir": be.FIGURES, "base": "type_mapper-mapping_graph"},
 )

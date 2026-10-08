@@ -128,3 +128,23 @@ whose ink contradicts its data.
   was found only by looking, the second persisted after a pitch change, which is what produced the
   stagger and `label_clearance_hits`). Same rule `46` recorded for its `200333` cut: an archived copy
   would suggest a figure someone might cite.
+
+## Superseded on 2026-10-09 by TWO figures — where the bytes above now live
+
+The user then asked for the list to be **split** — validation (`5thsLNv_LNd6` + `SMP227`) apart from
+expansion (`CB4091` + `SMP217`) — so the single generation this record documents retired, view and
+backup together, to
+`archive/2026-10-09_superseded/010240/data/clock_validated_expanded/`
+(`MCNS_type_level_validated_edgelist.csv`, `MCNS_validated_type_level_network-20261008_235900.html`,
+`…-layout-bak.json`). Each archived byte was re-hashed against `git show HEAD:` and matches the
+digests cited above (`383d5e390331…`, `c639f741e6f0…`, `26ef1686e8a0…`), so a citation written here
+still reaches the bytes it named — they are simply no longer the live figure.
+
+Nothing in the **derivation** was wrong, and the split does not correct it: the seven pairs and the
+36 neurons are identical and every gate above still holds in the successor. What changed is that the
+basis distinction — 9 claimed + 1 pooled against 26 allocated — stopped living only in a hover and
+became the file boundary. That is also why the successor had to abandon the per-figure width anchor
+(`5 px × weight / max(weight)` — this record's 5.0 / 2.143 / 1.071 / 0.714 px) for an absolute
+`0.35 px × weight`: once the populations are separated, a max-relative scale makes the validation
+figure's 3-neuron edge as thick as the expansion figure's 14-neuron one, which is a claim the pair of
+figures would then contradict. See `records/2026-10-09_type_mapper-mcns-type-level-networks/`.
