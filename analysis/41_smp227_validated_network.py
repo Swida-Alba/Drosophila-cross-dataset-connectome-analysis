@@ -175,15 +175,22 @@ def load_tier_library():
     return mod
 
 
-def read_style_state(path: Path) -> dict:
-    """The exported view state, checked for the keys this figure claims from it."""
+def read_style_state(path: Path, groups: tuple | None = None) -> dict:
+    """The exported view state, checked for the keys this figure claims from it.
+
+    `groups` defaults to the dataset sides this figure family colours by (`GROUP_OF_KIND`'s values);
+    `46` asks for `BANC` and `FAFB` from the SAME file, so a fourth view's hues are imported rather
+    than typed — the state's `groupDefaults` carries #2ca02c/#ff7f0e/#1f77b4 @60, which are exactly
+    `04.BRAIN_MESH_HEX`'s three dataset hues.
+    """
+    want_groups = tuple(sorted(groups or set(GROUP_OF_KIND.values())))
     doc = json.loads(path.read_text(encoding="utf-8"))
     state = doc.get("state") or {}
     if doc.get("version") != "2.0" or not state.get("groupDefaults"):
         raise SystemExit(f"[41] {path.name} is not a network-state v2 export with group "
                          "defaults — nothing to style from")
     hues = {}
-    for label in sorted(set(GROUP_OF_KIND.values())):
+    for label in want_groups:
         g = state["groupDefaults"].get(label)
         if not g or not g.get("color"):
             raise SystemExit(f"[41] the style file declares no group {label!r} "
@@ -276,9 +283,16 @@ def authored_positions(subject: str, settle: dict[str, str]) -> dict[str, dict]:
 
 
 def build_state(nodes: list[str], pos: dict, kinds: dict, style: dict, edges: int,
-                zoom: float = 1.0, graph_name: str = "smp227-validated") -> dict:
-    """A network-state v2 in the style file's own shape, authored for THIS graph."""
-    group = {n: GROUP_OF_KIND[kinds[n]] for n in nodes}
+                zoom: float = 1.0, graph_name: str = "smp227-validated",
+                groups: dict | None = None) -> dict:
+    """A network-state v2 in the style file's own shape, authored for THIS graph.
+
+    `groups` maps NODE -> group name. Without it the group comes from `GROUP_OF_KIND[kind]`, which
+    is the dataset-side vocabulary `41`/`42` draw on; a figure with more than the two dataset sides
+    (`46` adds the fragments and non-clock outcome groups) passes its own map, so the state's
+    `assignedGroups` and the renderer's declared groups come from one dict rather than two rules.
+    """
+    group = {n: (groups[n] if groups else GROUP_OF_KIND[kinds[n]]) for n in nodes}
     return {
         "version": 2,
         # The template's own init leaves the view at a measured zoom of 5 (its layouts run with
@@ -455,10 +469,12 @@ FIT_ON_LOAD = (
 
 
 def bake_view_state(drawn: Path, nodes, pos: dict, kinds: dict, style: dict, n_edges: int,
-                    zoom: float, graph_name: str, tag: str = "[41]") -> None:
+                    zoom: float, graph_name: str, tag: str = "[41]",
+                    groups: dict | None = None) -> None:
     """Author the arrangement, the style and the framing into the rendered file."""
     lib = load_tier_library()
-    state = build_state(nodes, pos, kinds, style, n_edges, zoom=zoom, graph_name=graph_name)
+    state = build_state(nodes, pos, kinds, style, n_edges, zoom=zoom, graph_name=graph_name,
+                        groups=groups)
     html = lib.apply_on_load(drawn.read_text(encoding="utf-8"), state)
     drawn.write_text(html.replace("</body>", FIT_ON_LOAD.replace("__MARGIN__", str(MARGIN_PX))
                                   + "</body>", 1),
@@ -508,7 +524,7 @@ def gate_view(out_html: Path, baked: dict, want: dict, hues: dict, tag: str = "[
         raise SystemExit(f"{tag} the viewer paints these nodes away from the style file's "
                          f"hue: {mis}")
     alpha = {round(float(n["op"]), 2) for n in m["nodes"]}
-    if alpha != {hues[g]["opacity"] for g in GROUP_OF_KIND.values()}:
+    if alpha != {v["opacity"] for v in hues.values()}:
         raise SystemExit(f"{tag} node alpha {alpha} is not the style file's per-group opacity")
     if any("round" not in str(n["shape"]) for n in m["nodes"]):
         raise SystemExit(f"{tag} shapes are not the round-square family: "

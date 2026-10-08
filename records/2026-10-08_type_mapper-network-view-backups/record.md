@@ -1,0 +1,55 @@
+# 2026-10-08 — `44`: a fifth view, and the first real run of the layout-only default
+
+**Question.** `46` filed a fifth live network view
+(`BANC_validated_unmatched22_network-20261008_200855.html`). The user's rule of 2026-10-07 is that
+every live view has ONE layout backup, so the new view joins `44`'s `FAMILIES` rather than
+backing itself up — a backup path in two places is how one view ends up with two.
+
+**Script.** `python analysis/44_export_network_backups.py` (no `--with-graph`), then the same
+command with `--view unmatched22` first to see the new family alone. DROCAT `55d6a62`,
+**`drocat_dirty: true`** → these are regenerable backups of a working figure; the four
+`20261007_173315` views they describe stay quotable on their own render tree.
+
+## The part that matters: the opt-in default had never run
+
+Yesterday's retention change made `exportGraph()` opt-in and left the layout as the default. It was
+verified by `--dry-run` only — and `--dry-run` returns before the browser harness and before the
+manifest write, so **three defects in that path were invisible until this run executed it**:
+
+1. the capture harness still called `exportLayout()` **and** `exportGraph()` while the gate expected
+   one blob → `expected 1 export(s), got n=2` on every view;
+2. graph gate 3 ran unconditionally, so with `graph = None` it compared an empty node set against
+   the view → `graph export node set differs (0 vs 48)`;
+3. the manifest field `live_views` was a Python `set` → `TypeError: Object of type set is not JSON
+   serializable`, after both gates had been passed and the files written.
+
+All three are fixed here: the harness now calls exactly the handlers the flags ask for (the graph
+call is substituted out when `--with-graph` is off), gate 3 is inside that same condition, and
+`live_views` is sorted. The lesson is recorded in `AGENTS.md` §7: **a `--dry-run` proves the plan,
+not the run** — a flag that changes what a browser harness does cannot be verified by the path that
+never opens the browser.
+
+## What was exported, and what proves it
+
+Five backups, each written verbatim from the bytes the page's own `exportLayout()` produced and
+re-hashed, each restore-gated against the live view with its baked `__SAVED_LAYOUT__`/fit scripts
+stripped — so only the exported state can put the arrangement back:
+
+| view | nodes / edges | layout bytes | sha256 | restore gate |
+| --- | --- | --- | --- | --- |
+| `MCNS_validated_SMP227_network-20261007_173315` | 9 / 12 | 9,216 | `21811ce073fe…` | 9 nodes ≤0.5 px, colours equal |
+| `MCNS_validated_CB4091_SMP217_network-20261007_173315` | 31 / 52 | 27,421 | `fe53b8aaf349…` | 31 nodes ≤0.5 px |
+| `BANC_validated_unmatched22_network-20261008_200855` | 48 / 44 | 35,872 | `215b1159f9e6…` | 48 nodes ≤0.5 px, `round-rectangle` 45×20 |
+| `type_mapper-flow_network-pptsafe-20261007_173315` | 14 / 44 | 21,528 | `16326c7a9a2c…` | 14 nodes ≤0.5 px, mixed `ellipse` 120×40 + round-square 100×40 |
+| `type_mapper-mapping_graph-20261007_173315` | 103 / 85 | 84,305 | `64c5fd0fe467…` | 103 nodes ≤0.5 px, hand-set widths 50/55/75 |
+
+Each layout is `version 2.0` / `type network-state`, its `state.positions` ids set-equal to the
+view's nodes, `metadata.nodeCount` equal, and its legacy `layout` map agreeing with
+`state.positions` to 1e-9 for every node.
+
+**The four older backups moved bytes, and only this:** re-exporting them on 2026-10-08 changed
+`timestamp` at the top level and `state.timestamp` inside — measured per file by diffing the parsed
+JSON against the copy kept from before the run. Positions, colours, geometry, groups and the
+`globalStyles` are identical, so the arrangement each backup describes is unchanged; the views
+themselves were not touched (their digests are the ones `2026-10-07_…-network-view-backups/`
+records).

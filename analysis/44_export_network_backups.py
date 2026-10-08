@@ -71,6 +71,11 @@ FAMILIES = (
      "base": "MCNS_validated_SMP227_network"},
     {"dir": be.PROJECT / "data/clock_validated_expanded",
      "base": "MCNS_validated_CB4091_SMP217_network"},
+    # `46`'s BANC view joined the family on 2026-10-08: the user's rule is that every live view has
+    # ONE layout backup, so a fifth view is added HERE rather than backed up by its own script —
+    # a backup path that lives in two places is how one view ends up with two.
+    {"dir": be.PROJECT / "data/clock_validated_expanded",
+     "base": "BANC_validated_unmatched22_network"},
     {"dir": be.FIGURES, "base": "type_mapper-flow_network-pptsafe"},
     {"dir": be.FIGURES, "base": "type_mapper-mapping_graph"},
 )
@@ -110,7 +115,7 @@ window.__CAP = [];
       }
       clearInterval(t);
       exportLayout();                       // the Export Layout button's own handler
-      exportGraph();                        // the Export Graph button's own handler
+      __GRAPH_CALL__
       setTimeout(function(){
         try {
           var out = {layout: window.__CAP[0], graph: window.__CAP[1], n: window.__CAP.length,
@@ -266,8 +271,16 @@ def main() -> int:
                   + ", then restore-check it against the view with its baked state stripped")
             continue
 
+        # The harness calls exactly the handlers this run asks for. It used to call BOTH and then
+        # expect one capture, which made the layout-only default refuse every view — a gate that
+        # can never pass is worse than none, and it hid the fact that the opt-in default had never
+        # actually run (measured: `expected 1 export(s), got n=2` on the first real layout-only run).
         want_n = 2 if args.with_graph else 1
-        cap = harness(view, CAPTURE)
+        script = CAPTURE.replace(
+            "__GRAPH_CALL__",
+            "exportGraph();                  // the Export Graph button's own handler"
+            if args.with_graph else "// exportGraph not asked for: --with-graph is off")
+        cap = harness(view, script)
         if int(cap.get("n") or 0) != want_n or cap.get("err"):
             raise SystemExit(f"[44] {view.name}: expected {want_n} export(s), got "
                              f"n={cap.get('n')} err={cap.get('err')}")
@@ -296,28 +309,35 @@ def main() -> int:
             raise SystemExit(f"[44] {view.name}: the legacy `layout` map disagrees with "
                              f"state.positions for {list(off)[:4]}")
 
-        # gate 3: the graph export is THIS graph, with the styles the view paints
-        gnodes = {n["data"]["id"]: n for n in (graph["nodes"] if graph else [])}
-        if set(gnodes) != set(node_ids):
-            raise SystemExit(f"[44] {view.name}: graph export node set differs "
-                             f"({len(gnodes)} vs {len(node_ids)})")
-        want_pairs = sorted((e["data"]["source"], e["data"]["target"], float(e["data"]["weight"]))
-                            for e in edges)
-        got_pairs = sorted((e["data"]["source"], e["data"]["target"], float(e["data"]["weight"]))
-                           for e in (graph["edges"] if graph else []))
-        if want_pairs != got_pairs:
-            raise SystemExit(f"[44] {view.name}: graph export edges differ "
-                             f"({len(got_pairs)} vs {len(want_pairs)})")
+        # Gate 3 runs only when --with-graph asked for the graph export: it used to run
+        # always, so the layout-only default compared an empty graph against the view and
+        # refused every view (`graph export node set differs (0 vs 48)`, measured on the
+        # first real run of the opt-in path).
+        # The state's colours are read outside the guard below: the RESTORE gate compares the
+        # repainted fills against them, and a fill check is not part of the graph export.
         state_colors = {c["id"]: c for c in layout["state"].get("colors", [])}
-        bad_color = {i: (str(gnodes[i]["style"].get("background-color")),
-                         state_colors[i]["color"] if i in state_colors else None)
-                     for i in gnodes
-                     if i in state_colors and "".join(
-                         str(gnodes[i]["style"].get("background-color")).split())
-                     != "".join(str(state_colors[i]["color"]).split())}
-        if bad_color:
-            raise SystemExit(f"[44] {view.name}: the graph export disagrees with the state's "
-                             f"colours: {list(bad_color.items())[:3]}")
+        if graph is not None:
+            # gate 3: the graph export is THIS graph, with the styles the view paints
+            gnodes = {n["data"]["id"]: n for n in (graph["nodes"] if graph else [])}
+            if set(gnodes) != set(node_ids):
+                raise SystemExit(f"[44] {view.name}: graph export node set differs "
+                                 f"({len(gnodes)} vs {len(node_ids)})")
+            want_pairs = sorted((e["data"]["source"], e["data"]["target"], float(e["data"]["weight"]))
+                                for e in edges)
+            got_pairs = sorted((e["data"]["source"], e["data"]["target"], float(e["data"]["weight"]))
+                               for e in (graph["edges"] if graph else []))
+            if want_pairs != got_pairs:
+                raise SystemExit(f"[44] {view.name}: graph export edges differ "
+                                 f"({len(got_pairs)} vs {len(want_pairs)})")
+            bad_color = {i: (str(gnodes[i]["style"].get("background-color")),
+                             state_colors[i]["color"] if i in state_colors else None)
+                         for i in gnodes
+                         if i in state_colors and "".join(
+                             str(gnodes[i]["style"].get("background-color")).split())
+                         != "".join(str(state_colors[i]["color"]).split())}
+            if bad_color:
+                raise SystemExit(f"[44] {view.name}: the graph export disagrees with the state's "
+                                 f"colours: {list(bad_color.items())[:3]}")
 
         lay_out.write_bytes(lay_bytes)
         if sha256_bytes(lay_out.read_bytes()) != sha256_bytes(lay_bytes):
@@ -341,11 +361,16 @@ def main() -> int:
                             "state_members": sorted(layout["state"]),
                             "legacy_layout_agrees_with_state_positions": True,
                             "node_count_metadata": layout["metadata"].get("nodeCount")},
-                 "graph_export": {"path": str(graph_out.relative_to(be.PROJECT)),
-                                  "bytes": len(graph_bytes), "sha256": sha256_bytes(graph_bytes),
-                                  "keys": sorted(graph),
-                                  "probability_suspended": not any(
-                                      "probability" in e["data"] for e in graph["edges"])}}
+                 "graph_export": ({"path": str(graph_out.relative_to(be.PROJECT)),
+                                   "bytes": len(graph_bytes),
+                                   "sha256": sha256_bytes(graph_bytes),
+                                   "keys": sorted(graph),
+                                   "probability_suspended": not any(
+                                       "probability" in e["data"] for e in graph["edges"])}
+                                  if graph is not None else
+                                  {"requested": False,
+                                   "note": "--with-graph was off; the user keeps only the "
+                                           "layout backup"})}
 
         if not args.no_restore_gate:
             # The restore target is the SAME view with its baked scripts removed, so only the
@@ -392,7 +417,7 @@ def main() -> int:
                       "graph": "the view's own exportGraph() (Export Graph button)",
                       "driving": "headless Chrome over a temp harness copy; "
                                  "URL.createObjectURL captured, anchor click stubbed"},
-        "live_views": {Path(b["view"]).name for b in entries},
+        "live_views": sorted({Path(b["view"]).name for b in entries}),
         "backups": entries,
     }, indent=2) + "\n", encoding="utf-8")
     be.write_provenance(record)
