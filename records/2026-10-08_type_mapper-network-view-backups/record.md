@@ -53,3 +53,28 @@ JSON against the copy kept from before the run. Positions, colours, geometry, gr
 `globalStyles` are identical, so the arrangement each backup describes is unchanged; the views
 themselves were not touched (their digests are the ones `2026-10-07_…-network-view-backups/`
 records).
+
+## Same day, second pass: a sixth view, and the set re-exported whole
+
+`47` filed `MCNS_validated_5thsLNv_LNd6_network-20261008_205900.html` (the `5thsLNv_LNd6` double
+claim), so its family joined `FAMILIES` and the backup set is now **six**. The first export of this
+round ran with `--view 5thsLNv` alone, which wrote a one-view manifest into today's record folder
+and overwrote the five-view one — the record topic is keyed by date, not by run — so the whole set
+was re-exported afterwards and the manifest below describes all six live views.
+
+| view | nodes / edges | layout bytes | sha256 | restore gate |
+| --- | --- | --- | --- | --- |
+| `MCNS_validated_SMP227_network-20261007_173315` | 9 / 12 | 9,216 | `2c4d3b31f78e…` | 9 nodes ≤0.5 px |
+| `MCNS_validated_CB4091_SMP217_network-20261007_173315` | 31 / 52 | 27,421 | `a2d7fc7faf51…` | 31 nodes ≤0.5 px |
+| `BANC_validated_unmatched22_network-20261008_200855` | 48 / 44 | 35,872 | `0dddcf22fd8f…` | 48 nodes ≤0.5 px |
+| `MCNS_validated_5thsLNv_LNd6_network-20261008_205900` | 7 / 12 | 8,337 | `5faf73617d79…` | 7 nodes ≤0.5 px |
+| `type_mapper-flow_network-pptsafe-20261007_173315` | 14 / 44 | 21,528 | `52a12f153a54…` | 14 nodes ≤0.5 px, mixed `ellipse` 120×40 |
+| `type_mapper-mapping_graph-20261007_173315` | 103 / 85 | 84,305 | `682c7f98bf3c…` | 103 nodes ≤0.5 px, widths 50/55/75 |
+
+The `47` backup is the one that matters as evidence of the edge classes: the exported state carries
+its `edgeStyles` — 4 edges at the style file's 0.6 and 4 at 0.22 — and the restore gate put all
+seven nodes back within 0.5 px with the same colours and sizes, so the faint edges are part of what
+the backup preserves, not a browser-side accident.
+
+The five digests that changed since the first pass changed **only in their `timestamp` and
+`state.timestamp`** fields, as measured before; the views themselves were not touched.

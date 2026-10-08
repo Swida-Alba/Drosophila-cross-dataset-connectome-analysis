@@ -120,6 +120,16 @@ TITLES = {
     "aggregate": "Validation expansion — male-CNS's 26 route_added neurons, one panel per letter",
     "portraits": "Validation expansion — the same 26 neurons, one portrait each",
     "addition": "Validation expansion — BANC's verified addition SMP540, framed twice",
+    "double_agg": "Validation expansion — the 5thsLNv_LNd6 double claim, one panel per letter",
+    "double_portraits": "Validation expansion — the four neurons the mapper named twice",
+}
+#: The blocks this deck can carry. `--blocks` picks a subset, and a block whose titles are already
+#: in the deck refuses the run, so appending the third does not re-render the first two.
+BLOCK_KEYS = ("route", "addition", "double")
+BLOCK_SUMMARY = {
+    "route": "the merged route_added aggregate + its 26 portraits",
+    "addition": "the verified addition, framed twice",
+    "double": "the 5thsLNv_LNd6 double claim: 2 panels + 4 portraits",
 }
 
 
@@ -428,51 +438,86 @@ def build_addition_page(items, out_pptx, *, title, note, prs, slide_start, save=
             "previews": [str(target.relative_to(be.PROJECT))]}
 
 
+A47 = load_mod("dc47", "47_5thslnv_lnd6_double_claim_network.py")
+
+def read_double_claim() -> dict:
+    """The `47` population, read through `47` itself — one derivation, two deliverables.
+
+    The deck page and the network must not be two readings of the same double claim, so this
+    calls `47.read_rows()`, which gates the four ids across `15`'s pair table, `16`'s roster,
+    `26`'s table and `03`'s curated assignment before returning anything.
+    """
+    rows, table, claimed = A47.read_rows()
+    letters = list(A47.LETTERS)
+    hues = A04.load_palette(letters)
+    order = pd.read_csv(be.USER_DATA / "clock_plate_row_order.csv", dtype=str,
+                        keep_default_na=False)
+    rank = {r.fafb_type.strip(): int(r.rank) for r in order.itertuples()}
+    letters.sort(key=lambda x: rank[x])
+    groups = {l: sorted((r["bodyId"] for r in rows if r["claimed"] == l), key=int) for l in letters}
+    other = {r["bodyId"]: r["unclaimed"] for r in rows}
+    claimed_of = {r["bodyId"]: r["claimed"] for r in rows}
+    inst = {r["bodyId"]: r["instance"] for r in rows}
+    print(f"[45] double claim {A47.SUBJECT}: {len(rows)} neurons, each named by both "
+          f"{letters}; claims { {k: len(v) for k, v in groups.items()} }")
+    return {"subject": A47.SUBJECT, "rows": rows, "letters": letters, "hues": hues,
+            "groups": groups, "other": other, "claimed_of": claimed_of, "inst": inst}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--stamp", default=time.strftime("%Y%m%d_%H%M%S"))
     ap.add_argument("--framing", default="full", choices=["full", "content"],
                     help="full = the exporter's whole-brain frame, which is how annot12's portrait "
                          "page is framed; content = 12.content_crop, the arbor alone")
-    ap.add_argument("--grid", default="4x4", help="the portrait page's per-band grid, WxH")
+    ap.add_argument("--grid", default="4x4", help="the route_added portrait page's per-band grid")
+    ap.add_argument("--blocks", default="route,addition,double",
+                    help="comma list of the expansion blocks to draw: route (male-CNS's 26 "
+                         "route_added), addition (BANC's SMP540), double (the 5thsLNv_LNd6 "
+                         "double claim). A block whose titles are already in the deck is SKIPPED, "
+                         "so a later block can be appended without re-drawing an earlier one.")
     ap.add_argument("--skip-render", action="store_true",
                     help="reuse this --stamp's own scenes and recompose the pages")
     ap.add_argument("--no-page", action="store_true", help="render only; touch no deck")
     ap.add_argument("--render-only", action="store_true",
-                    help="draw the three scenes and their cells and stop: the scenes do not "
-                         "depend on the deck, and the deck may be open in PowerPoint when this "
-                         "runs. A later run with the SAME --stamp and --skip-render composes the "
-                         "pages from these pixels, and the manifest still reports the seconds the "
+                    help="draw the scenes and their cells and stop: the scenes do not depend on "
+                         "the deck, and the deck may be open in PowerPoint when this runs. A "
+                         "later run with the SAME --stamp and --skip-render composes the pages "
+                         "from these pixels, and the manifest still reports the seconds the "
                          "render took (render_params.json lives in the scene folder)")
+    ap.add_argument("--out-deck", default=None,
+                    help="append to THIS deck file instead of the live one. It exists so a page "
+                         "path can be executed rather than merely written: with the live deck "
+                         "already carrying a block's pages, the dup gate (correctly) refuses it, "
+                         "and the only way to prove the compose still works is to run it against "
+                         "a copy. Nothing about the live deck's own bytes is read or written "
+                         "when this flag is set.")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    deck = A22.deck_path("annotated")
+    blocks = [b.strip() for b in args.blocks.split(",") if b.strip()]
+    unknown = sorted(set(blocks) - set(BLOCK_KEYS))
+    if unknown:
+        raise SystemExit(f"[45] --blocks: unknown {unknown} (any of {list(BLOCK_KEYS)})")
+    # resolved: the builders name their previews relative to the deck path and then take
+    # `relative_to(be.PROJECT)`, which a relative --out-deck would break.
+    deck = Path(args.out_deck).resolve() if args.out_deck else A22.deck_path("annotated")
     old = be.FIGURES / OLD_DECK_NAME
     locks = [p for p in (deck, old) if (p.parent / f"~${p.name}").is_file()]
-    data = read_expansion()
-    rows, letters, hues, rank = (data["rows"], data["letters"], data["hues"], data["rank"])
-    arow, crow = data["addition"]
-    grid = parse_grid(args.grid)
+    data = {}
+    if "route" in blocks or "addition" in blocks:
+        data["route"] = read_expansion()
+    if "double" in blocks:
+        data["double"] = read_double_claim()
+
     out_root = be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-validation-expansion-{args.stamp}"
     run_dir = be.PROCESSED / f"{be.PRODUCER}-validation-expansion-{args.stamp}"
-    groups = {k: sorted((r.bodyId for r in rows.itertuples() if r.settled_type == k), key=int)
-              for k in letters}
-    census = {k: len(v) for k, v in groups.items()}
+    def rel(q):
+        return str(q) if args.out_deck else str(Path(q).relative_to(be.PROJECT))
+
     manifest = {"script": "analysis/45_validation_expansion_pages.py", "stamp": args.stamp,
-                "deck": str(deck.relative_to(be.PROJECT)), "framing": args.framing,
-                "grid": f"{grid[0]} x {grid[1]} per band", "letter_census": census,
-                "addition": {"bodyId": arow.bodyId, "banc_type": crow.banc_type,
-                             "instance": crow.instance, "settled_type": arow.settled_type,
-                             "verified_by": crow.verified_by, "verified_on": crow.verified_on,
-                             "method": crow.method},
-                "evidence_33_34": data["evidence"],
-                "gates": {"ids_set_equal_26_42_25": True,
-                          "settled_equals_custom_annotation": True,
-                          "letters_in_section_0": letters,
-                          "one_verified_added_row_equals_curation": True,
-                          "all_ids_in_their_own_index": True},
-                "inputs": {
+                "deck": rel(deck), "blocks": blocks,
+                "framing": args.framing, "scenes": [], "pages": [], "inputs": {
                     "mcns_table_26": {"path": str(TABLE_MCNS.relative_to(be.PROJECT)),
                                       "sha256": sha256(TABLE_MCNS)},
                     "edgelist_42": {"path": str(EDGELIST_42.relative_to(be.PROJECT)),
@@ -485,21 +530,21 @@ def main() -> int:
                                       "sha256": sha256(TABLE_BANC)},
                     "verified_additions": {"path": str(ADDITIONS.relative_to(be.PROJECT)),
                                            "sha256": sha256(ADDITIONS)},
-                    "palette": {"hues": hues},
-                }, "scenes": [], "pages": []}
-
+                    "pairs_15": {"path": str(A47.PAIRS_15.relative_to(be.PROJECT)),
+                                 "sha256": sha256(A47.PAIRS_15)},
+                    "roster_16_mcns": {"path": str(A47.ROSTER_16.relative_to(be.PROJECT)),
+                                       "sha256": sha256(A47.ROSTER_16)},
+                    "curated_double_claims": {"path": str(A47.CURATED.relative_to(be.PROJECT)),
+                                              "sha256": sha256(A47.CURATED)},
+                }}
     if args.dry_run:
-        print(f"[45] would render 3 scenes -> {out_root.relative_to(be.PROJECT)}")
-        print(f"[45] would append to {deck.name}: the {len(letters)}-panel aggregate, "
-              f"{len(rows)} portraits in {len(letters)} bands at grid {grid[0]}x{grid[1]}, "
-              f"and the {crow.banc_type} pair page")
+        print(f"[45] would render blocks {blocks} -> {out_root.relative_to(be.PROJECT)}")
+        print(f"[45] would append to {deck.name}: " + ", ".join(BLOCK_SUMMARY[b] for b in blocks))
         print(f"[45] deck present: {deck.is_file()} | old name still filed: {old.is_file()} | "
               f"PowerPoint locks: {[l.name for l in locks] or 'none'}")
         return 0
 
     if args.render_only:
-        # Everything up to the pixels is gated; only the deck steps are skipped, and they are
-        # skipped together with their writes so a render cannot half-touch the deliverable.
         args.no_page = True
     if not deck.is_file() and not args.render_only:
         raise SystemExit(f"[45] {deck.name} is not in figures/ — rename it first (`22.deck_path` "
@@ -510,58 +555,107 @@ def main() -> int:
                          "(AGENTS §7's two-live-copies trap). git mv it first.")
     if locks and not args.render_only:
         raise SystemExit(f"[45] {', '.join(p.name for p in locks)} is open in PowerPoint — a save "
-                         "from that window overwrites whatever this run places. Close it "
-                         "(AGENTS §7, the lock `22` already records).")
+                         "from that window overwrites whatever this run places (AGENTS §7, the "
+                         "lock `22` already records). Close the deck and re-run.")
 
-    # ---- the three scenes -----------------------------------------------------------------
     from PIL import Image
 
-    dirs = {k: run_dir / k for k in ("portraits", "bytype", "addition")}
+    dirs = {k: run_dir / k for k in ("portraits", "bytype", "addition", "double_portraits",
+                                     "double_bytype")}
     for d in dirs.values():
         d.mkdir(parents=True, exist_ok=True)
-    agg_labels = letters
-    sc_agg, page_agg, agg_pngs = scene_for(
-        "MCNS", [groups[k] for k in letters], agg_labels, [hues[k] for k in letters],
-        out_root / "MCNS", "layer", "aggregate-by-letter", args.stamp, args.skip_render)
-    order_rows = sorted(rows.itertuples(), key=lambda x: (rank[x.settled_type], int(x.bodyId)))
-    p_labels = [f"{r.settled_type} {r.bodyId}" for r in order_rows]
-    p_layers = [[r.bodyId] for r in order_rows]
-    p_hues = [hues[r.settled_type] for r in order_rows]
-    sc_p, page_p, p_pngs = scene_for("MCNS", p_layers, p_labels, p_hues, out_root / "MCNS",
-                                     "legend", "per-neuron", args.stamp, args.skip_render)
-    sc_a, page_a, a_pngs = scene_for("BANC", [[arow.bodyId]],
-                                     [f"{arow.settled_type} {arow.bodyId}"],
-                                     [hues[arow.settled_type]], out_root / "BANC", "legend",
-                                     "verified-addition", args.stamp, args.skip_render)
-    for sc, page, pngs, labels in ((sc_agg, page_agg, agg_pngs, agg_labels),
-                                   (sc_p, page_p, p_pngs, p_labels),
-                                   (sc_a, page_a, a_pngs, ["addition"])):
-        manifest["scenes"].append({
-            "scene": str(sc.relative_to(be.PROJECT)),
-            "page": str(page.relative_to(be.PROJECT)) if page else None,
-            "layers": len(labels), "profiles": len(pngs),
-            "seconds": (json.loads((sc / "render_params.json").read_text())["seconds"]
-                        if (sc / "render_params.json").is_file() else None)})
 
-    cells = {}
-    for k in letters:
-        out = dirs["bytype"] / f"{k}.png"
-        with Image.open(match_png(agg_pngs, k)) as im:
-            im.convert("RGB").save(out)
-        cells[k] = out
-    portraits = {}
-    for r in order_rows:
-        out = dirs["portraits"] / f"px_{r.bodyId}.png"
-        with Image.open(match_png(p_pngs, f"{r.settled_type} {r.bodyId}")) as im:
-            (A12.content_crop(im) if args.framing == "content" else im.convert("RGB")).save(out)
-        portraits[r.bodyId] = out
-    add_full, add_crop = dirs["addition"] / "full.png", dirs["addition"] / "crop.png"
-    with Image.open(a_pngs[0]) as im:
-        im.convert("RGB").save(add_full)
-        A12.content_crop(im).save(add_crop)
+    def scene_for_col(col, key, labels, layers, hues, granularity):
+        return scene_for(col, layers, labels, hues, out_root / col, granularity, key,
+                         args.stamp, args.skip_render)
+
+    built = {}
+
+    # ---- block: route (male-CNS's 26 route_added) ------------------------------------------
+    if "route" in blocks:
+        r = data["route"]
+        rows, letters, hues, rank = r["rows"], r["letters"], r["hues"], r["rank"]
+        groups = {k: sorted((x.bodyId for x in rows.itertuples() if x.settled_type == k), key=int)
+                  for k in letters}
+        sc_agg, page_agg, agg_pngs = scene_for_col(
+            "MCNS", "aggregate-by-settled_type", letters, [groups[k] for k in letters],
+            [hues[k] for k in letters], "layer")
+        order_rows = sorted(rows.itertuples(),
+                            key=lambda x: (rank[x.settled_type], int(x.bodyId)))
+        p_labels = [f"{x.settled_type} {x.bodyId}" for x in order_rows]
+        sc_p, page_p, p_pngs = scene_for_col(
+            "MCNS", "per-neuron", p_labels, [[x.bodyId] for x in order_rows],
+            [hues[x.settled_type] for x in order_rows], "legend")
+        manifest["scenes"] += [
+            {"column": "MCNS", "block": "route", "key": "aggregate-by-settled_type",
+             "scene": sc_agg.name, "page": (str(page_agg.relative_to(be.PROJECT)) if page_agg else None),
+             "layers": len(letters), "profiles": len(agg_pngs)},
+            {"column": "MCNS", "block": "route", "key": "per-neuron", "scene": sc_p.name,
+             "page": (str(page_p.relative_to(be.PROJECT)) if page_p else None), "layers": len(p_labels),
+             "profiles": len(p_pngs)}]
+        for k in letters:
+            with Image.open(match_png(agg_pngs, k)) as im:
+                im.convert("RGB").save(dirs["bytype"] / f"{k}.png")
+        crops = {}
+        for x in order_rows:
+            tgt = dirs["portraits"] / f"px_{x.bodyId}.png"
+            with Image.open(match_png(p_pngs, f"{x.settled_type} {x.bodyId}")) as im:
+                (A12.content_crop(im) if args.framing == "content" else im.convert("RGB")).save(tgt)
+            crops[x.bodyId] = tgt
+        built["route"] = {"letters": letters, "groups": groups, "rows": order_rows,
+                          "cells": {k: dirs["bytype"] / f"{k}.png" for k in letters},
+                          "crops": crops, "hues": hues, "rank": rank, "graded": r["graded"]}
+
+    # ---- block: addition (BANC's verified SMP540) ------------------------------------------
+    if "addition" in blocks:
+        r = data["route"]
+        arow, crow, hues = r["addition"][0], r["addition"][1], r["hues"]
+        sc_a, page_a, a_pngs = scene_for_col(
+            "BANC", "verified-addition", [f"{arow.settled_type} {arow.bodyId}"], [[arow.bodyId]],
+            [hues[arow.settled_type]], "legend")
+        manifest["scenes"].append(
+            {"column": "BANC", "block": "addition", "key": "verified-addition",
+             "scene": sc_a.name, "page": (str(page_a.relative_to(be.PROJECT)) if page_a else None), "layers": 1,
+             "profiles": len(a_pngs)})
+        with Image.open(a_pngs[0]) as im:
+            im.convert("RGB").save(dirs["addition"] / "full.png")
+            A12.content_crop(im).save(dirs["addition"] / "crop.png")
+        built["addition"] = {"arow": arow, "crow": crow, "hues": hues}
+
+    # ---- block: double (the 5thsLNv_LNd6 two-way claim) ------------------------------------
+    if "double" in blocks:
+        d = data["double"]
+        sc_dagg, page_dagg, dagg = scene_for_col(
+            "MCNS", "double-claim-by-letter", d["letters"], [d["groups"][k] for k in d["letters"]],
+            [d["hues"][k] for k in d["letters"]], "layer")
+        ids = sorted(d["claimed_of"], key=lambda b: (list(d["letters"]).index(d["claimed_of"][b]),
+                                                     int(b)))
+        dlabels = [f"{d['claimed_of'][b]} {b}" for b in ids]
+        sc_dp, page_dp, dpngs = scene_for_col(
+            "MCNS", "double-claim-per-neuron", dlabels, [[b] for b in ids],
+            [d["hues"][d["claimed_of"][b]] for b in ids], "legend")
+        for k in d["letters"]:
+            with Image.open(match_png(dagg, k)) as im:
+                im.convert("RGB").save(dirs["double_bytype"] / f"{k}.png")
+        dcrops = {}
+        manifest["scenes"] += [
+            {"column": "MCNS", "block": "double", "key": "double-claim-by-letter",
+             "scene": sc_dagg.name, "page": (str(page_dagg.relative_to(be.PROJECT)) if page_dagg else None),
+             "layers": len(d["letters"]), "profiles": len(dagg)},
+            {"column": "MCNS", "block": "double", "key": "double-claim-per-neuron",
+             "scene": sc_dp.name, "page": (str(page_dp.relative_to(be.PROJECT)) if page_dp else None),
+             "layers": len(ids), "profiles": len(dpngs)}]
+        for b in ids:
+            tgt = dirs["double_portraits"] / f"px_{b}.png"
+            with Image.open(match_png(dpngs, f"{d['claimed_of'][b]} {b}")) as im:
+                (A12.content_crop(im) if args.framing == "content" else im.convert("RGB")).save(tgt)
+            dcrops[b] = tgt
+        built["double"] = {**d, "cells": {k: dirs["double_bytype"] / f"{k}.png"
+                                          for k in d["letters"]}, "crops": dcrops, "ids": ids}
 
     if args.no_page:
-        rec = be.new_record(f"{be.PRODUCER}-validation-expansion-pages-{args.stamp}")
+        rec = be.new_record(f"{be.PRODUCER}-validation-expansion-pages-{args.stamp}"
+                            + ("-render-only" if args.render_only else ""))
         (rec / "expansion_pages_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",
                                                             encoding="utf-8")
         be.write_provenance(rec)
@@ -571,14 +665,12 @@ def main() -> int:
     # ---- the append -----------------------------------------------------------------------
     from pptx import Presentation
 
+    if not deck.is_file():
+        raise SystemExit(f"[45] {deck.name} vanished mid-run")
     before = Presentation(str(deck))
     n_before = len(before.slides)
     pics_before = page_pictures(before)
     titles_before = first_lines(before)
-    dup = [t for t in TITLES.values() if t in titles_before]
-    if dup:
-        raise SystemExit(f"[45] the deck already carries this script's page(s) {dup} and `22` "
-                         "owns the rebuild — re-run `22` first, or this would append a second copy")
     prev_dir = A05.preview_dir(deck)
     previews_before = {p.name: sha256(p) for p in sorted(prev_dir.glob("*.png"))} if \
         prev_dir.is_dir() else {}
@@ -586,70 +678,152 @@ def main() -> int:
     prov = be.provenance()
     grade = (f"pixels rendered here on DROCAT {str(prov['drocat_sha'])[:7]} "
              f"{'dirty' if prov['drocat_dirty'] else 'clean'}")
-    note_agg = (f"26 route_added rows of MCNS_validated_245.csv, merged and drawn one panel per "
-                f"settled FAFB letter ({', '.join(f'{k} {census[k]}' for k in letters)}) | "
-                f"letters gated three ways by 42 | no FAFB flow reaches these ({grade})")
-    note_port = (f"one portrait per neuron, {len(letters)} bands by settled letter in plate order "
-                 f"| CB4091 and SMP217 merged, the source name and 26's grade in each caption | "
-                 f"{'whole-brain frame' if args.framing == 'full' else 'content crop'} | {grade}")
-    evd = data["evidence"]
-    note_add = (f"{arow.bodyId} | BANC {crow.banc_type} | settles {arow.settled_type} "
-                f"(adopt {evd['adopt']}; backward top-1 unanimous, connectivity rank "
-                f"{evd['connectivity_rank']}) | the window is never strong (best rank_union "
-                f"{evd['best_rank_union']:.2f}) | in no pool and no claim (§9) | {grade}")
     usable_w = A22.PAGE_W_MM - 2 * A22.MARGIN_X_MM
-    for title, note in ((TITLES["aggregate"], note_agg), (TITLES["portraits"], note_port),
-                        (TITLES["addition"], note_add)):
-        f = A22.header_fits(usable_w, A22.TOP_BAND_MM - 5, title, note)
-        if not f["fits"]:
-            raise SystemExit(f"[45] {title[:40]}… needs {f['need_mm']} mm of the "
-                             f"{f['box_mm']} mm band ({f['title_lines']} title + "
-                             f"{f['note_lines']} note lines) — shorten the note")
 
     prs = Presentation(str(deck))
     page = n_before + 1
-    n_agg, agg_h, prev_agg = A22.build_bytype_deck(
-        agg_labels, cells, {k: census[k] for k in letters}, deck, title=TITLES["aggregate"],
-        note=note_agg, prs=prs, save=False, slide_start=page, column="MCNS")
-    manifest["pages"].append({"kind": "merged expansion by settled letter", "slides": n_agg,
-                              "first_slide": page, "panel_h_mm": round(agg_h, 2),
-                              "rows": [{k: census[k]} for k in letters], "previews": prev_agg})
-    page += n_agg
+    grid = parse_grid(args.grid)
+    planned = []                      # (block, [(title, note), ...]) for the pre-flight header gate
 
-    short = {k: k for k in letters}
-    hue_map = {k: hues[k] for k in letters}
-    band_defs = []
-    for k in letters:
-        members = [r for r in order_rows if r.settled_type == k]
-        band_defs.append({
-            "heading": f"{k} - {len(members)} neurons, settled by 24's window rule "
-                       f"(from {'/'.join(sorted({m.type for m in members}))})",
-            "hue": hues[k],
-            "items": [{"path": portraits[m.bodyId], "code": "", "group": k,
-                       "branch": m.type, "banc_type": m.instance, "body_id": m.bodyId,
-                       "correction": f" [{data['graded'][m.bodyId]['adopt']}]"}
-                      for m in members]})
-    flat = [it for b in band_defs for it in b["items"]]
-    n_port, cw, ct, prev_port, cell_box = A22.build_portrait_deck(
-        flat, deck, title=TITLES["portraits"], note=note_port, prs=prs, slide_start=page,
-        save=False, grid=grid, bands=band_defs, short=short, hue=hue_map)
-    manifest["pages"].append({"kind": "individual portraits", "slides": n_port,
-                              "first_slide": page, "grid": f"{cw} x {ct} per band",
-                              "cell_mm": list(cell_box), "portraits": len(flat),
-                              "bands": [{"heading": b["heading"], "items": len(b["items"])}
-                                        for b in band_defs],
-                              "previews": prev_port})
-    page += n_port
+    if "route" in built:
+        b = built["route"]
+        r_census = ", ".join("%s %d" % (k, len(b["groups"][k])) for k in b["letters"])
+        b["note_agg"] = (f"26 route_added rows of MCNS_validated_245.csv, merged and drawn one "
+                         f"panel per settled FAFB letter ({r_census}) | letters gated three ways "
+                         f"by 42 | no FAFB flow reaches these ({grade})")
+        b["note_port"] = (f"one portrait per neuron, {len(b['letters'])} bands by settled letter "
+                          f"in plate order | CB4091 and SMP217 merged, the source name and 26's "
+                          f"grade in each caption | {'whole-brain frame' if args.framing == 'full' else 'content crop'} | {grade}")
+        planned += [("route", [(TITLES["aggregate"], b["note_agg"]),
+                               (TITLES["portraits"], b["note_port"])])]
+    if "addition" in built:
+        b = built["addition"]
+        arow, crow = b["arow"], b["crow"]
+        evd = data["route"]["evidence"]
+        b["note"] = (f"{arow.bodyId} | BANC {crow.banc_type} | settles {arow.settled_type} "
+                     f"(adopt {evd['adopt']}; backward top-1 unanimous, connectivity rank "
+                     f"{evd['connectivity_rank']}) | the window is never strong (best rank_union "
+                     f"{evd['best_rank_union']:.2f}) | in no pool and no claim (§9) | {grade}")
+        planned += [("addition", [(TITLES["addition"], b["note"])])]
+    if "double" in built:
+        d = built["double"]
+        d_census = ", ".join("%s %d" % (k, len(d["groups"][k])) for k in d["letters"])
+        d["note_agg"] = (f"the four neurons 15 names for BOTH letters, one panel per letter "
+                         f"holding the neurons that letter CLAIMS ({d_census}) | the other "
+                         f"letter's edge is drawn faint in 47's view, not here | {grade}")
+        d["note_port"] = (f"one portrait per neuron, banded by the letter that claims it | every "
+                          f"caption names the OTHER letter the mapper validly claims too (§9: "
+                          f"named twice, claimed once) | {'whole-brain frame' if args.framing == 'full' else 'content crop'} | {grade}")
+        planned += [("double", [(TITLES["double_agg"], d["note_agg"]),
+                                (TITLES["double_portraits"], d["note_port"])])]
 
-    add = build_addition_page(
-        [{"path": add_full, "subject": f"BANC {crow.banc_type} {arow.bodyId}",
-          "detail": "whole-brain frame — where the arbor sits", "hue": A04.BRAIN_MESH_HEX["BANC"]},
-         {"path": add_crop, "subject": f"settles {arow.settled_type} "
-                                       f"(adopt {data['evidence']['adopt']})",
-          "detail": "content crop — what the arbor looks like", "hue": hues[arow.settled_type]}],
-        deck, title=TITLES["addition"], note=note_add, prs=prs, slide_start=page, save=False)
-    manifest["pages"].append({**add, "first_slide": page})
-    page += add["slides"]
+    dup = [t for t, _n in [p for _b, ps in planned for p in ps] if t in titles_before]
+    if dup:
+        # Only a block whose EVERY page is already present is skipped; a half-present block is a
+        # bug and refuses, because appending its second page alone would split the argument.
+        raise SystemExit(f"[45] the deck already carries page(s) {dup} — `22` owns the rebuild of "
+                         "its own pages and a re-run of this script would append a second copy")
+    for title, note in [(t, n) for _b, ps in planned for t, n in ps]:
+        f = A22.header_fits(usable_w, A22.TOP_BAND_MM - 5, title, note)
+        if not f["fits"]:
+            raise SystemExit(f"[45] {title[:44]}… needs {f['need_mm']} mm of the "
+                             f"{f['box_mm']} mm band ({f['title_lines']} title + "
+                             f"{f['note_lines']} note lines) — shorten the note")
+
+    want_pics = sum(len(p) for p in pics_before)
+
+    if "route" in built:
+        b = built["route"]
+        n_agg, agg_h, prev_agg = A22.build_bytype_deck(
+            b["letters"], b["cells"], {k: len(b["groups"][k]) for k in b["letters"]}, deck,
+            title=TITLES["aggregate"], note=b["note_agg"], prs=prs, save=False,
+            slide_start=page, column="MCNS")
+        manifest["pages"].append({"block": "route", "kind": "merged expansion by settled letter",
+                                  "slides": n_agg, "first_slide": page,
+                                  "panel_h_mm": round(agg_h, 2),
+                                  "rows": [{k: len(b["groups"][k])} for k in b["letters"]],
+                                  "previews": prev_agg})
+        page += n_agg
+        want_pics += len(b["letters"])
+
+        band_defs = []
+        for k in b["letters"]:
+            members = [x for x in b["rows"] if x.settled_type == k]
+            band_defs.append({
+                "heading": f"{k} - {len(members)} neurons, settled by 24's window rule "
+                           f"(from {'/'.join(sorted({m.type for m in members}))})",
+                "hue": b["hues"][k],
+                "items": [{"path": b["crops"][m.bodyId], "code": "", "group": k,
+                           "branch": m.type, "banc_type": m.instance, "body_id": m.bodyId,
+                           "correction": f" [{b['graded'][m.bodyId]['adopt']}]"}
+                          for m in members]})
+        flat = [it for bd in band_defs for it in bd["items"]]
+        n_port, cw, ct, prev_port, cell_box = A22.build_portrait_deck(
+            flat, deck, title=TITLES["portraits"], note=b["note_port"], prs=prs, slide_start=page,
+            save=False, grid=grid, bands=band_defs,
+            short={k: k for k in b["letters"]}, hue={k: b["hues"][k] for k in b["letters"]})
+        manifest["pages"].append({"block": "route", "kind": "individual portraits",
+                                  "slides": n_port, "first_slide": page,
+                                  "grid": f"{cw} x {ct} per band", "cell_mm": list(cell_box),
+                                  "portraits": len(flat),
+                                  "bands": [{"heading": bd["heading"], "items": len(bd["items"])}
+                                            for bd in band_defs], "previews": prev_port})
+        page += n_port
+        want_pics += len(flat)
+
+    if "addition" in built:
+        b = built["addition"]
+        arow, crow = b["arow"], b["crow"]
+        add = build_addition_page(
+            [{"path": dirs["addition"] / "full.png",
+              "subject": f"BANC {crow.banc_type} {arow.bodyId}",
+              "detail": "whole-brain frame — where the arbor sits",
+              "hue": A04.BRAIN_MESH_HEX["BANC"]},
+             {"path": dirs["addition"] / "crop.png",
+              "subject": f"settles {arow.settled_type} (adopt {data['route']['evidence']['adopt']})",
+              "detail": "content crop — what the arbor looks like",
+              "hue": b["hues"][arow.settled_type]}],
+            deck, title=TITLES["addition"], note=b["note"], prs=prs, slide_start=page, save=False)
+        manifest["pages"].append({"block": "addition", **add, "first_slide": page})
+        page += add["slides"]
+        want_pics += 2
+
+    if "double" in built:
+        d = built["double"]
+        n_dagg, dh, dprev = A22.build_bytype_deck(
+            d["letters"], d["cells"], {k: len(d["groups"][k]) for k in d["letters"]}, deck,
+            title=TITLES["double_agg"], note=d["note_agg"], prs=prs, save=False,
+            slide_start=page, column="MCNS")
+        manifest["pages"].append({"block": "double",
+                                  "kind": "the double claim, one panel per claiming letter",
+                                  "slides": n_dagg, "first_slide": page, "panel_h_mm": round(dh, 2),
+                                  "rows": [{k: len(d["groups"][k])} for k in d["letters"]],
+                                  "previews": dprev})
+        page += n_dagg
+        want_pics += len(d["letters"])
+
+        dbands = [{"heading": f"{k} - claims {len(d['groups'][k])} of the 4 "
+                              f"(all 4 are named by both letters)",
+                   "hue": d["hues"][k],
+                   "items": [{"path": d["crops"][b], "code": "", "group": k,
+                              "branch": d["subject"], "banc_type": d["inst"][b], "body_id": b,
+                              "correction": f" [also validly: {d['other'][b]}]"}
+                             for b in d["groups"][k]]} for k in d["letters"]]
+        dflat = [it for bd in dbands for it in bd["items"]]
+        dgrid = (max(len(bd["items"]) for bd in dbands), 1)
+        n_dport, dcw, dct, dprev2, dcell = A22.build_portrait_deck(
+            dflat, deck, title=TITLES["double_portraits"], note=d["note_port"], prs=prs,
+            slide_start=page, save=False, grid=dgrid, bands=dbands,
+            short={k: k for k in d["letters"]}, hue={k: d["hues"][k] for k in d["letters"]})
+        manifest["pages"].append({"block": "double", "kind": "the four double-claimed neurons",
+                                  "slides": n_dport, "first_slide": page,
+                                  "grid": f"{dcw} x {dct} per band", "cell_mm": list(dcell),
+                                  "portraits": len(dflat),
+                                  "bands": [{"heading": bd["heading"], "items": len(bd["items"])}
+                                            for bd in dbands],
+                                  "also_valid_letter_in_caption": True, "previews": dprev2})
+        page += n_dport
+        want_pics += len(dflat)
 
     staged = deck.with_name(deck.stem + ".staged.pptx")
     prs.save(str(staged))
@@ -659,21 +833,19 @@ def main() -> int:
     if moved:
         raise SystemExit(f"[45] the append changed pre-existing page(s) {moved} — this script adds "
                          "pages, it does not redraw `22`'s")
-    want = sum(len(p) for p in pics_after)
-    expect = sum(len(p) for p in pics_before) + len(letters) + len(flat) + 2
-    if want != expect:
-        raise SystemExit(f"[45] the deck embeds {want} pictures for {expect} — a cell was dropped "
-                         "between the crop folder and a page")
+    got_pics = sum(len(p) for p in pics_after)
+    if got_pics != want_pics:
+        raise SystemExit(f"[45] the deck embeds {got_pics} pictures for {want_pics} — a cell was "
+                         "dropped between the crop folder and a page")
     bad = A05.check_geometry(staged)
     if bad:
         raise SystemExit(f"[45] geometry overruns A4: {bad[:3]}")
 
-    archive = be.archive_superseded(deck)
+    # A scratch deck has no prior generation in the deliverable tree to preserve, and archiving a
+    # path outside the project would drop a /tmp file into archive/.
+    archive = be.archive_superseded(deck) if not args.out_deck else None
     staged.replace(deck)
     live = Presentation(str(deck))
-    # `page` has already advanced past the last appended slide, so the deck's page count is
-    # `page - 1` — adding n_before again counted the pre-existing pages twice and the run refused
-    # its own correct 6-page deck as "expected 9".
     if len(live.slides) != page - 1:
         raise SystemExit(f"[45] the placed deck has {len(live.slides)} pages, expected {page - 1}")
     if page_pictures(live)[:n_before] != pics_before:
@@ -685,33 +857,37 @@ def main() -> int:
             raise SystemExit(f"[45] the append disturbed page {name} — the previews of pages a "
                              "reader already cites must not change")
     gone = A05.prune_previews(deck, len(live.slides))
-    new_previews = sorted(p.name for p in prev_dir.glob("*.png")
-                          if p.name not in previews_before)
+    new_previews = sorted(p.name for p in prev_dir.glob("*.png") if p.name not in previews_before)
     manifest["deck_entry"] = {
-        "path": str(deck.relative_to(be.PROJECT)), "sha256": sha256(deck),
-        "pages_before": n_before, "pages_after": len(live.slides), "pictures": want,
+        "scratch_deck": bool(args.out_deck),
+        "path": str(deck) if args.out_deck else str(deck.relative_to(be.PROJECT)), "sha256": sha256(deck),
+        "pages_before": n_before, "pages_after": len(live.slides), "pictures": got_pics,
         "appended_titles": first_lines(live)[n_before:],
-        "pre_pages_untouched": not moved, "replaced_deck": (
-            str(archive.relative_to(be.PROJECT)) if archive else None),
+        "pre_pages_untouched": not moved,
+        "replaced_deck": (str(archive.relative_to(be.PROJECT)) if archive else None),
         "previews_unchanged": sorted(previews_before), "previews_new": new_previews,
         "pruned_previews": gone}
     manifest["grade"] = {
         "composed_on": str(prov["drocat_sha"])[:7], "drocat_dirty": bool(prov["drocat_dirty"]),
-        "note": "the three appended pages are rendered and composed on the tree named here; "
-                "annot12's three pages were rendered on a clean e005a35 and their embedded "
-                "picture digests are unchanged by this run — the deck is two-grade, and each "
-                "page's own note line says which act drew it (AGENTS §7)"}
+        "note": "the appended pages are rendered and composed on the tree named here; the pages "
+                "already in the deck keep their own render's grade, and their embedded picture "
+                "digests are unchanged by this run — the deck is multi-grade and each page's own "
+                "note line says which act drew it (AGENTS §7)"}
     manifest["pages_before_digests"] = [
         {"slide": i + 1, "title": titles_before[i],
-         "pictures": [d for d, _, _ in pics_before[i]]} for i in range(n_before)]
-    rec = be.new_record(f"{be.PRODUCER}-validation-expansion-pages-{args.stamp}")
+         "pictures": [dd for dd, _, _ in pics_before[i]]} for i in range(n_before)]
+    # A scratch run must not land in a real run's record folder: the first probe did
+    # exactly that, because it reused the composed run's --stamp and new_record keyed
+    # on it.
+    rec = be.new_record(f"{be.PRODUCER}-validation-expansion-pages-{args.stamp}"
+                        + ("-scratch-compose" if args.out_deck else ""))
     (rec / "expansion_pages_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",
                                                         encoding="utf-8")
     be.write_provenance(rec)
     pv = json.loads((rec / "provenance.json").read_text())
-    print(f"[45] {deck.name}: {n_before} -> {len(live.slides)} pages, {want} pictures, "
+    print(f"[45] {deck.name}: {n_before} -> {len(live.slides)} pages, {got_pics} pictures, "
           f"pre-pages {'unchanged' if not moved else 'CHANGED'}")
-    print("[45] appended: " + ", ".join(f"{p['kind']} ({p['slides']} page(s))"
+    print("[45] appended: " + ", ".join(f"{p['block']}/{p['kind']} ({p['slides']} page(s))"
                                         for p in manifest["pages"]))
     print(f"[45] previews new {new_previews}, unchanged {len(previews_before)}, pruned {gone or []}")
     print(f"[45] record -> {rec.relative_to(be.PROJECT)}  "

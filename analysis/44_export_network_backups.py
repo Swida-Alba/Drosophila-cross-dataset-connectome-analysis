@@ -76,6 +76,10 @@ FAMILIES = (
     # a backup path that lives in two places is how one view ends up with two.
     {"dir": be.PROJECT / "data/clock_validated_expanded",
      "base": "BANC_validated_unmatched22_network"},
+    # `47`'s double-claim view joined on 2026-10-08, for the same reason: one live view, one
+    # backup, and the backup is written by the family table rather than by its producer.
+    {"dir": be.PROJECT / "data/clock_validated_expanded",
+     "base": "MCNS_validated_5thsLNv_LNd6_network"},
     {"dir": be.FIGURES, "base": "type_mapper-flow_network-pptsafe"},
     {"dir": be.FIGURES, "base": "type_mapper-mapping_graph"},
 )

@@ -1,0 +1,326 @@
+{
+  "script": "analysis/47_5thslnv_lnd6_double_claim_network.py",
+  "stamp": "20261008_205900",
+  "subject_type": "5thsLNv_LNd6",
+  "letters": [
+    "5th-LNv",
+    "LNd_CRY+_ITP+"
+  ],
+  "basis": "the four neurons 15's table names for BOTH letters, split 2 + 2 by 03's curated double-claim assignment and published as 16.custom_annotation / 26.settled_type \u2014 the figure draws the all-valid union AND the claim, which is the distinction AGENTS \u00a79 exists for",
+  "inputs": {
+    "pairs_15": {
+      "path": "data/clock_mapped/fafb_clock_to_mcns_v1_0.csv",
+      "sha256": "4e5b85fa0818828c86e9eedbb1e1ed22ca510c9066feea3e69bd825bf2501923",
+      "claimed_by_letter": {
+        "5th-LNv": [
+          "12254",
+          "13531"
+        ],
+        "LNd_CRY+_ITP+": [
+          "11901",
+          "14633"
+        ]
+      }
+    },
+    "roster_16": {
+      "path": "data/clock_native_and_mapper/MCNS_native_and_mapper.csv",
+      "sha256": "ff427466ed6c11c06db9dd15d7839da81fca933047e215297a5614f812e23ebe"
+    },
+    "table_26": {
+      "path": "data/clock_validated_expanded/MCNS_validated_245.csv",
+      "sha256": "9084fe22cd9b1390a601618400c7cedb47d50e21b6269282c645ec4e18b88cd8",
+      "claims_re_measured": 204
+    },
+    "curated": {
+      "path": "user_data/mcns_double_claimed_assignments.csv",
+      "sha256": "7d44c6f580cb53ef66d0441df5bdda427e62c821735bf98fedea937658cf562b",
+      "evidence_runs": [
+        "profiling_MCNS_5thsLNv_LNd6_20260924_170711"
+      ]
+    }
+  },
+  "gates": {
+    "ids_set_equal_26_16_15_curation": [
+      "11901",
+      "12254",
+      "13531",
+      "14633"
+    ],
+    "every_neuron_named_by_both_letters": true,
+    "claim_partition_2_plus_2": {
+      "5th-LNv": 2,
+      "LNd_CRY+_ITP+": 2
+    },
+    "settlement_agrees_four_ways": {
+      "13531": "5th-LNv",
+      "14633": "LNd_CRY+_ITP+",
+      "11901": "LNd_CRY+_ITP+",
+      "12254": "5th-LNv"
+    },
+    "other_letter_valid_but_unclaimed": {
+      "13531": "LNd_CRY+_ITP+",
+      "14633": "5th-LNv",
+      "11901": "5th-LNv",
+      "12254": "LNd_CRY+_ITP+"
+    },
+    "letters_in_section_0": [
+      "5th-LNv",
+      "LNd_CRY+_ITP+"
+    ],
+    "claims_still_204": 204,
+    "no_disposition_token_on_this_type": true,
+    "weights": [
+      1
+    ],
+    "edge_classes_painted": [
+      {
+        "color": "rgb(100,116,139)",
+        "opacity": 0.22,
+        "edges": 4
+      },
+      {
+        "color": "rgb(100,116,139)",
+        "opacity": 0.6,
+        "edges": 8
+      }
+    ]
+  },
+  "style_source": {
+    "path": "figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json",
+    "sha256": "1eacbe776ad4aefc1ca1f88b25baf1b3a0f113be7c5a4b8fbecf965d7934812d",
+    "timestamp": "2026-10-06T14:36:46.165Z",
+    "graph": "mapping",
+    "nodes": 103
+  },
+  "style_imported": {
+    "group_hues": {
+      "FAFB": {
+        "color": "#ff7f0e",
+        "opacity": 0.6
+      },
+      "MCNS": {
+        "color": "#1f77b4",
+        "opacity": 0.6
+      }
+    },
+    "node_geometry": {
+      "width": 45,
+      "height": 20,
+      "share": "88/103 nodes of the style file"
+    },
+    "edge_base": {
+      "baseColor": "rgb(100,116,139)",
+      "baseOpacity": 0.6,
+      "rgba": "rgba(100,116,139,0.6)"
+    },
+    "global_styles": {
+      "nodeShape": "round-square",
+      "nodeSize": 30,
+      "edgeWidth": 3,
+      "fontSize": 8,
+      "edgeLabelFontSize": 9,
+      "arrowSize": 4,
+      "edgeWidthScale": "log_e",
+      "metric": "weight"
+    },
+    "unclaimed_edge_opacity": 0.22
+  },
+  "edge_style_keying": "by the RENDERED edge's endpoints read back from the payload, not by the edge-list row order (vispath reorders: measured on 42's view, edge_0 is 103556 -> s-CPDN3A while CSV row 0 is CB4091 -> 18681)",
+  "authored_layout": {
+    "rule": "three bands as 41 draws them: the male-CNS type on top, its four neurons in a row ordered by the letter that claims them, and each letter under the mean x of the two neurons it claims",
+    "gap_x_px": 90,
+    "band_y_px": 150,
+    "reference_canvas": [
+      1320,
+      822
+    ],
+    "reference_margin_px": 60,
+    "zoom_floor": 0.6,
+    "positions": {
+      "5thsLNv_LNd6": {
+        "x": 0.0,
+        "y": -150
+      },
+      "12254": {
+        "x": -135.0,
+        "y": 0.0
+      },
+      "13531": {
+        "x": -45.0,
+        "y": 0.0
+      },
+      "11901": {
+        "x": 45.0,
+        "y": 0.0
+      },
+      "14633": {
+        "x": 135.0,
+        "y": 0.0
+      },
+      "5th-LNv": {
+        "x": -90.0,
+        "y": 150
+      },
+      "LNd_CRY+_ITP+": {
+        "x": 90.0,
+        "y": 150
+      }
+    }
+  },
+  "graph": {
+    "nodes": 7,
+    "edges": 12,
+    "kinds": {
+      "5thsLNv_LNd6": "mcns_type",
+      "13531": "mcns_neuron",
+      "14633": "mcns_neuron",
+      "11901": "mcns_neuron",
+      "12254": "mcns_neuron",
+      "5th-LNv": "fafb_type",
+      "LNd_CRY+_ITP+": "fafb_type"
+    },
+    "groups": {
+      "5thsLNv_LNd6": "MCNS",
+      "13531": "MCNS",
+      "14633": "MCNS",
+      "11901": "MCNS",
+      "12254": "MCNS",
+      "5th-LNv": "FAFB",
+      "LNd_CRY+_ITP+": "FAFB"
+    },
+    "edge_classes": {
+      "edge_0": "valid only",
+      "edge_1": "claimed",
+      "edge_2": "claimed",
+      "edge_3": "valid only",
+      "edge_4": "claimed",
+      "edge_5": "valid only",
+      "edge_6": "valid only",
+      "edge_7": "claimed",
+      "edge_8": "type",
+      "edge_9": "type",
+      "edge_10": "type",
+      "edge_11": "type"
+    },
+    "rendered_payload": {
+      "11901": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "12254": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "13531": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "14633": {
+        "group": "MCNS",
+        "role": "intermediate",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "5th-LNv": {
+        "group": "FAFB",
+        "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "5thsLNv_LNd6": {
+        "group": "MCNS",
+        "role": "source",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "LNd_CRY+_ITP+": {
+        "group": "FAFB",
+        "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      }
+    }
+  },
+  "browser_gate": {
+    "ran": true,
+    "zoom": 2.1801242236024843,
+    "canvas": [
+      1320,
+      822
+    ],
+    "graph_box_model_px": {
+      "x1": -157.5,
+      "y1": -160,
+      "x2": 157.5,
+      "y2": 160
+    },
+    "graph_box_rendered_px": {
+      "x1": 316.63043478260875,
+      "y1": 62.1801242236025,
+      "x2": 1003.3695652173913,
+      "y2": 759.8198757763975
+    },
+    "fit_ran": true,
+    "fills": [
+      [
+        "rgb(255,127,14)",
+        "0.6"
+      ],
+      [
+        "rgb(31,119,180)",
+        "0.6"
+      ]
+    ],
+    "shapes": [
+      "round-rectangle"
+    ],
+    "sizes": [
+      [
+        "45px",
+        "20px"
+      ]
+    ],
+    "edge_styles_painted": [
+      {
+        "color": "rgb(100,116,139)",
+        "opacity": 0.22,
+        "edges": 4
+      },
+      {
+        "color": "rgb(100,116,139)",
+        "opacity": 0.6,
+        "edges": 8
+      }
+    ],
+    "painted_png_bytes": 170892,
+    "max_position_drift_px": 0.5
+  },
+  "outputs": {
+    "edge_list": {
+      "path": "data/clock_validated_expanded/5thsLNv_LNd6_double_claim_edgelist.csv",
+      "bytes": 2365,
+      "sha256": "8a45b79877f36f643378de1a009439720e1c361be62130fca84609104b106856",
+      "edges": 12,
+      "nodes": 7
+    },
+    "view": {
+      "path": "data/clock_validated_expanded/MCNS_validated_5thsLNv_LNd6_network-20261008_205900.html",
+      "bytes": 1982107,
+      "sha256": "25c7ee6c91f77e34064aa297c82125f3af5a1312b4c31ed9323c49903ef93d82",
+      "working_render": "data/raw/network_scenes/plot-network_5thslnv-lnd6-double-claim_20261008_205900/plot-network_5thslnv-lnd6-double-claim_20261008_205900_network.html"
+    }
+  },
+  "superseded": [],
+  "caveats": [
+    "the crossing faint edges are the mapper's ALL-VALID union, not claims: only the 4 solid edges are adopted, and 26's claim count stays 204 (gate 6). Say 'the mapping claims 2 of the 4 for each letter' and 'named both for all 4' \u2014 never one number for both (AGENTS \u00a79)",
+    "the settlement (which letter claims which neuron) is 03's curation from the cited profiling run, not a mapper verdict; the run name is in every row's hover through the manifest",
+    "every weight is 1, so link width is schematic and no flow quantity may be read off",
+    "colour is dataset side (MCNS blue / FAFB orange) as in 41/42; the two edge classes share the style file's single base colour and differ only in opacity, because no file gives a third edge a claim to stand on"
+  ]
+}

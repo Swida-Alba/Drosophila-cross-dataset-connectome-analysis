@@ -284,7 +284,7 @@ def authored_positions(subject: str, settle: dict[str, str]) -> dict[str, dict]:
 
 def build_state(nodes: list[str], pos: dict, kinds: dict, style: dict, edges: int,
                 zoom: float = 1.0, graph_name: str = "smp227-validated",
-                groups: dict | None = None) -> dict:
+                groups: dict | None = None, edge_styles: list | None = None) -> dict:
     """A network-state v2 in the style file's own shape, authored for THIS graph.
 
     `groups` maps NODE -> group name. Without it the group comes from `GROUP_OF_KIND[kind]`, which
@@ -305,8 +305,14 @@ def build_state(nodes: list[str], pos: dict, kinds: dict, style: dict, edges: in
                           "height": style["node"]["height"]} for n in nodes],
         "colors": [{"id": n, "color": style["hues"][group[n]]["color"],
                     "opacity": style["hues"][group[n]]["opacity"]} for n in nodes],
-        "edgeStyles": [{"id": f"edge_{i}", "baseColor": style["edge"]["baseColor"],
-                        "baseOpacity": style["edge"]["baseOpacity"]} for i in range(edges)],
+        # `edge_styles` must be keyed by the RENDERED edge ids, not by the edge-list row order:
+        # measured on 42's filed view, `edge_0` is `103556 -> s-CPDN3A` while CSV row 0 is
+        # `CB4091 -> 18681`, so vispath reorders the edges it draws. A per-edge style authored by
+        # row index would silently land on the wrong edges — uniform styles are why 41/42 never
+        # noticed. `47` reads the payload and keys its two edge classes by endpoints instead.
+        "edgeStyles": (edge_styles if edge_styles is not None else
+                       [{"id": f"edge_{i}", "baseColor": style["edge"]["baseColor"],
+                         "baseOpacity": style["edge"]["baseOpacity"]} for i in range(edges)]),
         "visibility": [{"id": n, "visible": True, "hidden": False} for n in nodes],
         "edgeVisibility": [{"id": f"edge_{i}", "visible": True, "hidden": False}
                            for i in range(edges)],
@@ -384,6 +390,35 @@ setTimeout(function(){
     data = json.loads(base64.b64decode(raw).decode("utf-8"))
     data["screenshot_bytes"] = size
     return data
+
+
+def measure_label_px(labels: list, font_size: float, tag: str = "[41]") -> tuple:
+    """The widest painted label, measured in Chrome with the canvas font the viewer uses.
+
+    Cytoscape draws a node label centred on the node in the page's own font at `fontSize`, so
+    `measureText` in the same engine is a measurement of the figure rather than an estimate of it.
+    This exists because a node-box check cannot see text: `46`'s first render copied `42`'s 70 px
+    gap and laid 18-digit bodyIds on top of each other while every box-level gate passed.
+    """
+    page = ("<!doctype html><meta charset=utf-8><title>t</title><body><script>"
+            "const c=document.createElement('canvas').getContext('2d');"
+            f"c.font='{font_size}px sans-serif';"
+            f"const L={json.dumps(labels)};"
+            "const w=L.map(s=>c.measureText(s).width); const i=w.indexOf(Math.max(...w));"
+            "document.title='W:'+w[i].toFixed(1)+':'+encodeURIComponent(L[i])"
+            "</script></body>")
+    with tempfile.TemporaryDirectory() as td:
+        f = Path(td) / "measure.html"
+        f.write_text(page, encoding="utf-8")
+        run = subprocess.run([str(CHROME), "--headless=new", "--disable-gpu",
+                              "--window-size=400,200", "--virtual-time-budget=4000",
+                              "--dump-dom", str(f)], check=False, capture_output=True, text=True)
+    m = re.search(r"<title>W:([0-9.]+):([^<]*)</title>", run.stdout)
+    if not m:
+        raise SystemExit(f"{tag} the label-width probe returned nothing — Chrome did not run the "
+                         "measurement page, so the gap cannot be gated")
+    from urllib.parse import unquote
+    return float(m.group(1)), unquote(m.group(2))
 
 
 def render_network(frame: pd.DataFrame, declared: list[dict], style: dict, work: Path,
@@ -470,11 +505,11 @@ FIT_ON_LOAD = (
 
 def bake_view_state(drawn: Path, nodes, pos: dict, kinds: dict, style: dict, n_edges: int,
                     zoom: float, graph_name: str, tag: str = "[41]",
-                    groups: dict | None = None) -> None:
+                    groups: dict | None = None, edge_styles: list | None = None) -> None:
     """Author the arrangement, the style and the framing into the rendered file."""
     lib = load_tier_library()
     state = build_state(nodes, pos, kinds, style, n_edges, zoom=zoom, graph_name=graph_name,
-                        groups=groups)
+                        groups=groups, edge_styles=edge_styles)
     html = lib.apply_on_load(drawn.read_text(encoding="utf-8"), state)
     drawn.write_text(html.replace("</body>", FIT_ON_LOAD.replace("__MARGIN__", str(MARGIN_PX))
                                   + "</body>", 1),

@@ -85,7 +85,6 @@ import hashlib
 import importlib.util
 import json
 import math
-import re
 import shutil
 import sys
 from collections import Counter
@@ -140,35 +139,6 @@ REF_MARGIN = 60
 ZOOM_FLOOR = 0.6
 
 
-def measure_label_px(labels: list, font_size: float) -> tuple:
-    """The widest painted label, measured in Chrome with the canvas font the viewer uses.
-
-    Cytoscape draws a node label centred on the node in the page's own font, so `fontSize` px is
-    the size that matters. `measureText` is the same text engine the canvas renderer calls, which
-    makes this a measurement of the figure rather than an estimate of it.
-    """
-    import subprocess
-    import tempfile  # noqa: F811 (local to the probe)
-
-    page = ("<!doctype html><meta charset=utf-8><title>t</title><body><script>"
-            "const c=document.createElement('canvas').getContext('2d');"
-            f"c.font='{font_size}px sans-serif';"
-            f"const L={json.dumps(labels)};"
-            "const w=L.map(s=>c.measureText(s).width); const i=w.indexOf(Math.max(...w));"
-            "document.title='W:'+w[i].toFixed(1)+':'+encodeURIComponent(L[i])"
-            "</script></body>")
-    with tempfile.TemporaryDirectory() as td:
-        p = Path(td) / "measure.html"
-        p.write_text(page, encoding="utf-8")
-        run = subprocess.run([str(A41.CHROME), "--headless=new", "--disable-gpu",
-                              "--window-size=400,200", "--virtual-time-budget=4000",
-                              "--dump-dom", str(p)], check=False, capture_output=True, text=True)
-    m = re.search(r"<title>W:([0-9.]+):([^<]*)</title>", run.stdout)
-    if not m:
-        raise SystemExit("[46] the label-width probe returned nothing — Chrome did not run the "
-                         "measurement page, so the gap cannot be gated")
-    from urllib.parse import unquote
-    return float(m.group(1)), unquote(m.group(2))
 
 
 
@@ -480,7 +450,8 @@ def main() -> int:
         raise SystemExit(f"[46] weights {sorted(weights)}: link width is only schematic while "
                          "every weight is 1 (the 09 caveat)")
 
-    widest_label, widest_text = measure_label_px(nodes, style["globalStyles"]["fontSize"])
+    widest_label, widest_text = A41.measure_label_px(
+        nodes, style["globalStyles"]["fontSize"], tag="[46]")
     tight = [n for n in nodes if GAP_X < widest_label + LABEL_AIR_PX]
     if tight:
         raise SystemExit(f"[46] GAP_X {GAP_X} px cannot hold the widest label "
