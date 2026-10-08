@@ -106,3 +106,33 @@ The other five backups changed digest again for the same measured reason as the 
 `timestamp` and `state.timestamp` only. DROCAT `36ad234` dirty; the `20261007_173315` views these
 describe stay quotable, and `46`'s new generation is a working figure.
 
+## Same day, fourth pass: a seventh view, and the backup that has to preserve INK
+
+`48` filed `MCNS_validated_type_level_network-20261008_235900.html` (the type-level mapping with the
+neuron count as the weight), so the family set is **seven**. This view is the first whose backup has
+to put back more than the arrangement: its claim is the **edge width**, authored as a per-edge
+cytoscape style bypass in the state's `edgeGeometry`, so a restore that reproduced the positions and
+lost the widths would hand back a figure whose ink contradicts its data.
+
+| view | nodes / edges | layout bytes | sha256 | restore gate |
+| --- | --- | --- | --- | --- |
+| `MCNS_validated_SMP227_network-20261007_173315` | 9 / 12 | 9,216 | `99ad560e45af…` | 9 nodes ≤0.5 px |
+| `MCNS_validated_CB4091_SMP217_network-20261007_173315` | 31 / 52 | 27,421 | `04c5a5f97ee5…` | 31 nodes ≤0.5 px |
+| `BANC_validated_unmatched22_network-20261008_214500` | 56 / 59 | 43,049 | `3a899931fd74…` | 56 nodes ≤0.5 px |
+| `MCNS_validated_5thsLNv_LNd6_network-20261008_205900` | 7 / 12 | 8,337 | `bcc25c0b5fef…` | 7 nodes ≤0.5 px |
+| **`MCNS_validated_type_level_network-20261008_235900`** | **10 / 7** | **9,281** | `26ef1686e8a0…` | **10 nodes ≤0.5 px + all 7 authored edge widths ≤0.05 px** |
+| `type_mapper-flow_network-pptsafe-20261007_173315` | 14 / 44 | 21,528 | `e797eb51a920…` | 14 nodes ≤0.5 px, mixed `ellipse` 120×40 |
+| `type_mapper-mapping_graph-20261007_173315` | 103 / 85 | 84,305 | `c955d9af1d3c…` | 103 nodes ≤0.5 px, widths 50/55/75 |
+
+The restore probe therefore grew two fields — `source`/`target` and `width` per edge — and the gate
+reads the authored widths out of the exported state's own `edgeGeometry` and compares them to what
+comes back. It fires only for a view that authors widths, so the six older families are gated exactly
+as before. `48`'s seven edges came back at 5.0 / 2.143 / 2.143 / 1.071 / 1.071 / 0.714 / 0.714 px,
+each within 0.05 px of what the figure wrote.
+
+This is also the first pass where the run itself landed on a **clean** DROCAT (`acaf300`,
+`drocat_dirty: false`) while the view it describes was rendered on a dirty one (`86032f3`): the
+backups are quotable bytes, `48`'s pixels stay a working figure, and §5's rule is why the two grades
+are stated separately rather than inherited from whichever run came last.
+
+

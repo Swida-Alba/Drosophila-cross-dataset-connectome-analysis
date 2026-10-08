@@ -10,6 +10,7 @@
     "MCNS_validated_5thsLNv_LNd6_network-20261008_205900.html",
     "MCNS_validated_CB4091_SMP217_network-20261007_173315.html",
     "MCNS_validated_SMP227_network-20261007_173315.html",
+    "MCNS_validated_type_level_network-20261008_235900.html",
     "type_mapper-flow_network-pptsafe-20261007_173315.html",
     "type_mapper-mapping_graph-20261007_173315.html"
   ],
@@ -24,8 +25,8 @@
       "layout": {
         "path": "data/clock_validated_expanded/MCNS_validated_SMP227_network-20261007_173315-layout-bak.json",
         "bytes": 9216,
-        "sha256": "99ad560e45afe5ef534cabe5711e5eb28ec00e87b4eeb29bd867a5146514c9cf",
-        "timestamp": "2026-10-08T13:45:49.391Z",
+        "sha256": "fc569703b8cd3e7832bc133132a15a168b625d5125c2a34aed8a7362cb2d3ec1",
+        "timestamp": "2026-10-08T15:57:42.162Z",
         "state_members": [
           "arrowSize",
           "assignedGroups",
@@ -99,8 +100,8 @@
       "layout": {
         "path": "data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network-20261007_173315-layout-bak.json",
         "bytes": 27421,
-        "sha256": "04c5a5f97ee5df49d0c5e02b84ba300b7296a0472a4b34d252bfdb47525ae5eb",
-        "timestamp": "2026-10-08T13:45:53.702Z",
+        "sha256": "3693d1dd13156049ca3112d6de42b9c8e046ca300736a713306bab63d8401d27",
+        "timestamp": "2026-10-08T15:57:46.126Z",
         "state_members": [
           "arrowSize",
           "assignedGroups",
@@ -174,8 +175,8 @@
       "layout": {
         "path": "data/clock_validated_expanded/BANC_validated_unmatched22_network-20261008_214500-layout-bak.json",
         "bytes": 43049,
-        "sha256": "3a899931fd74eb1bc5db888b50c9eaa3df7772a97d7051fe410c3c5decd9278b",
-        "timestamp": "2026-10-08T13:45:58.414Z",
+        "sha256": "1299cf0c778340589a1b3697a682f5da2a0ae4ca6f886a9b186214c6badcecaa",
+        "timestamp": "2026-10-08T15:57:50.459Z",
         "state_members": [
           "arrowSize",
           "assignedGroups",
@@ -249,8 +250,8 @@
       "layout": {
         "path": "data/clock_validated_expanded/MCNS_validated_5thsLNv_LNd6_network-20261008_205900-layout-bak.json",
         "bytes": 8337,
-        "sha256": "bcc25c0b5fef2bb03d2ae5080a86e69aba13986f8efea1338885c94457cb1c57",
-        "timestamp": "2026-10-08T13:46:03.162Z",
+        "sha256": "2e82768de476aa9ee57154433e4324d3a8b87b62ea1ce0370c8a872be1f54373",
+        "timestamp": "2026-10-08T15:57:54.651Z",
         "state_members": [
           "arrowSize",
           "assignedGroups",
@@ -319,6 +320,94 @@
       }
     },
     {
+      "view": "data/clock_validated_expanded/MCNS_validated_type_level_network-20261008_235900.html",
+      "view_sha256": "c639f741e6f0df5b5dc7ab69300e0096ef3e4d05492e05d3b5e0945f320c5f31",
+      "graph": {
+        "nodes": 10,
+        "edges": 7
+      },
+      "layout": {
+        "path": "data/clock_validated_expanded/MCNS_validated_type_level_network-20261008_235900-layout-bak.json",
+        "bytes": 9281,
+        "sha256": "26ef1686e8a01d83b7df55a7beec683f80f606034720fff623d2ec3cdba14562",
+        "timestamp": "2026-10-08T15:57:58.551Z",
+        "state_members": [
+          "arrowSize",
+          "assignedGroups",
+          "background",
+          "colors",
+          "customGroups",
+          "edgeAnchor",
+          "edgeGeometry",
+          "edgeRoute",
+          "edgeStyles",
+          "edgeVisibility",
+          "edgeWeightLabels",
+          "edgeWidth",
+          "edgeWidthScale",
+          "filter",
+          "fontSize",
+          "globalStyles",
+          "graphName",
+          "groupDefaults",
+          "hemisphereMirrorEnabled",
+          "hideToggles",
+          "labelFontColor",
+          "labelPosition",
+          "labelsVisible",
+          "nodeGeometry",
+          "nodeSize",
+          "pan",
+          "positions",
+          "reciprocal",
+          "timestamp",
+          "version",
+          "visibility",
+          "zoom"
+        ],
+        "legacy_layout_agrees_with_state_positions": true,
+        "node_count_metadata": 10
+      },
+      "graph_export": {
+        "requested": false,
+        "note": "--with-graph was off; the user keeps only the layout backup"
+      },
+      "restore_gate": {
+        "applied_to": "MCNS_validated_type_level_network-20261008_235900.html with its baked __SAVED_LAYOUT__/fit scripts stripped",
+        "max_position_drift_px": 0.5,
+        "colours_equal": true,
+        "nodes": 10,
+        "shapes": [
+          "round-rectangle"
+        ],
+        "sizes": [
+          [
+            "45px",
+            "20px"
+          ]
+        ],
+        "edge_styles": [
+          [
+            "rgb(100,116,139)",
+            "0.6"
+          ]
+        ],
+        "edge_widths_restored": {
+          "edges": 7,
+          "max_drift_px": 0.05,
+          "painted_px": {
+            "edge_0": 0.714,
+            "edge_1": 0.714,
+            "edge_2": 5.0,
+            "edge_3": 2.143,
+            "edge_4": 2.143,
+            "edge_5": 1.071,
+            "edge_6": 1.071
+          }
+        }
+      }
+    },
+    {
       "view": "figures/type_mapper-flow_network-pptsafe-20261007_173315.html",
       "view_sha256": "1e63708d6cc234ccbada89ae3501039dd2cf85b5b391a125df59ad817ac32c6d",
       "graph": {
@@ -328,8 +417,8 @@
       "layout": {
         "path": "figures/type_mapper-flow_network-pptsafe-20261007_173315-layout-bak.json",
         "bytes": 21528,
-        "sha256": "e797eb51a9200629ca908ac4f4a7e34dd4fa1bb744cdce728f0d059b55b828c3",
-        "timestamp": "2026-10-08T13:46:07.382Z",
+        "sha256": "12ed7647987021ae16a319ff921c6823a48a0ad60a245cf11ef24f3169b89ee7",
+        "timestamp": "2026-10-08T15:58:02.628Z",
         "state_members": [
           "arrowSize",
           "assignedGroups",
@@ -408,8 +497,8 @@
       "layout": {
         "path": "figures/type_mapper-mapping_graph-20261007_173315-layout-bak.json",
         "bytes": 84305,
-        "sha256": "c955d9af1d3c97cd83223586d69f08af122d1b2b066128be10657f09b589669d",
-        "timestamp": "2026-10-08T13:46:12.332Z",
+        "sha256": "67e824fcb96045cbb973afcd45139ae0b986c53130834f8dece15466ca62f98b",
+        "timestamp": "2026-10-08T15:58:07.086Z",
         "state_members": [
           "arrowSize",
           "assignedGroups",

@@ -80,6 +80,11 @@ FAMILIES = (
     # backup, and the backup is written by the family table rather than by its producer.
     {"dir": be.PROJECT / "data/clock_validated_expanded",
      "base": "MCNS_validated_5thsLNv_LNd6_network"},
+    # `48`'s type-level view, added the same evening. Its backup is the one that has to prove
+    # something beyond positions: the figure's claim is its EDGE WIDTHS (a neuron count per edge,
+    # authored as a style bypass), so the restore gate re-measures those too.
+    {"dir": be.PROJECT / "data/clock_validated_expanded",
+     "base": "MCNS_validated_type_level_network"},
     {"dir": be.FIGURES, "base": "type_mapper-flow_network-pptsafe"},
     {"dir": be.FIGURES, "base": "type_mapper-mapping_graph"},
 )
@@ -153,7 +158,9 @@ window.__STATE = __STATE_JSON__;
               y: n.position().y, bg: n.style('background-color'),
               op: n.style('background-opacity'), shape: n.style('shape'),
               w: n.style('width'), h: n.style('height')})),
-            edges: cy.edges().map(e => ({id: e.id(), color: e.style('line-color'),
+            edges: cy.edges().map(e => ({id: e.id(), source: e.data('source'),
+              target: e.data('target'), width: e.style('width'),
+              color: e.style('line-color'),
               op: e.style('line-opacity')}))};
           document.title = 'PROBE:' + btoa(unescape(encodeURIComponent(JSON.stringify(out))));
         } catch(e){ document.title = 'PROBEERR:' + e.message; }
@@ -407,6 +414,25 @@ def main() -> int:
                 "shapes": sorted({n["shape"] for n in back["nodes"]}),
                 "sizes": sorted({(n["w"], n["h"]) for n in back["nodes"]}),
                 "edge_styles": sorted({(e["color"], e["op"]) for e in back["edges"]})}
+            # A figure whose INK is its data (`48`: width = the neuron count, authored as a
+            # per-edge style bypass) is only backed up if the restore puts those widths back.
+            # Positions and colours alone would certify a backup that flattens the claim.
+            authored = {g["id"]: float(g["width"]) for g in (layout["state"]
+                                                             .get("edgeGeometry") or [])
+                        if isinstance(g, dict) and g.get("width") is not None}
+            if authored:
+                painted = {e["id"]: float(str(e["width"]).rstrip("px")) for e in back["edges"]}
+                off = {i: (authored[i], painted.get(i)) for i in authored
+                       if i not in painted or abs(painted[i] - authored[i]) > 0.05}
+                if off:
+                    raise SystemExit(f"[44] the backup restores the arrangement but NOT the "
+                                     f"authored edge widths (edge, authored px, restored px): "
+                                     f"{list(off.items())[:4]}")
+                entry["restore_gate"]["edge_widths_restored"] = {
+                    "edges": len(authored), "max_drift_px": 0.05,
+                    "painted_px": {i: painted[i] for i in sorted(authored)}}
+                print(f"[44]   ... and all {len(authored)} authored edge widths came back "
+                      f"within 0.05 px")
             print(f"[44]   restore gate: the exported state alone put all {len(pos)} nodes back "
                   f"within 0.5 px, same colours, shapes {entry['restore_gate']['shapes']}, "
                   f"sizes {entry['restore_gate']['sizes']}")

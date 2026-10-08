@@ -294,16 +294,32 @@ def authored_positions(subject: str, settle: dict[str, str]) -> dict[str, dict]:
 
 def build_state(nodes: list[str], pos: dict, kinds: dict, style: dict, edges: int,
                 zoom: float = 1.0, graph_name: str = "smp227-validated",
-                groups: dict | None = None, edge_styles: list | None = None) -> dict:
+                groups: dict | None = None, edge_styles: list | None = None,
+                edge_weight_labels: bool = False,
+                edge_geometry: list | None = None) -> dict:
     """A network-state v2 in the style file's own shape, authored for THIS graph.
 
     `groups` maps NODE -> group name. Without it the group comes from `GROUP_OF_KIND[kind]`, which
     is the dataset-side vocabulary `41`/`42` draw on; a figure with more than the two dataset sides
     (`46` adds the fragments and non-clock outcome groups) passes its own map, so the state's
     `assignedGroups` and the renderer's declared groups come from one dict rather than two rules.
+
+    `edge_weight_labels` turns the viewer's "Edge Weights" toggle on at load. `41`/`42`/`46`/`47`
+    leave it off because every one of their weights is 1 and the number would be noise; `48`'s
+    weights ARE the finding (a neuron count per edge), so the count is printed beside the ink that
+    encodes it.
+
+    `edge_geometry` is the same mechanism the user's hand-arranged mapping graph uses for NODE
+    widths (`44`'s backup carries 50/55/75 px per-node overrides): a per-edge width authored as a
+    cytoscape style BYPASS, which beats the stylesheet and so survives the viewer's own
+    `updateEdgeWidths()`. `48` needs it because the renderer's "linear" scale is NOT proportional —
+    it maps the data's own min and max onto `[0.2 x edgeWidth, edgeWidth]`, so the smallest weight
+    in the figure always paints the floor whatever its value and the ink carries rank, not count.
+    Left None for the four uniform figures, which emit no `edgeGeometry` key at all and keep their
+    bytes.
     """
     group = {n: (groups[n] if groups else GROUP_OF_KIND[kinds[n]]) for n in nodes}
-    return {
+    state = {
         "version": 2,
         # The template's own init leaves the view at a measured zoom of 5 (its layouts run with
         # fit:false and the pre-layout fit collapses onto the model origin), so the zoom is
@@ -333,10 +349,13 @@ def build_state(nodes: list[str], pos: dict, kinds: dict, style: dict, edges: in
         "background": "#ffffff",
         "labelsVisible": True,
         "labelPosition": "center",
-        "edgeWeightLabels": False,
+        "edgeWeightLabels": edge_weight_labels,
         "hemisphereMirrorEnabled": False,
         "graphName": graph_name,
     }
+    if edge_geometry:
+        state["edgeGeometry"] = edge_geometry
+    return state
 
 
 def browser_measure(html: Path) -> dict:
@@ -360,7 +379,8 @@ setTimeout(function(){
     const out = {nodes: cy.nodes().map(n=>({id:n.id(), x:n.position().x, y:n.position().y,
         bg:n.style('background-color'), op:n.style('background-opacity'),
         shape:n.style('shape'), w:n.style('width'), h:n.style('height'), hidden:n.hidden()})),
-      edges: cy.edges().map(e=>({id:e.id(), color:e.style('line-color'),
+      edges: cy.edges().map(e=>({id:e.id(), source:e.data('source'), target:e.data('target'),
+        color:e.style('line-color'),
         op:e.style('line-opacity'), width:e.style('width')})),
       view: {zoom:cy.zoom(), pan:cy.pan(), w:cy.width(), h:cy.height()},
       box: box,
@@ -432,11 +452,15 @@ def measure_label_px(labels: list, font_size: float, tag: str = "[41]") -> tuple
 
 
 def render_network(frame: pd.DataFrame, declared: list[dict], style: dict, work: Path,
-                   tag: str = "[41]") -> Path:
+                   tag: str = "[41]", weight_unit: str = "edge(s)") -> Path:
     """The Net-Viz tab's own producer, headless: `VisualizePath.visualize_network()`.
 
     Shared with `42` (the expanded CB4091/SMP217 view) so both figures are drawn by one call with
     one set of style parameters — a second copy of this block is how two views drift apart.
+
+    `weight_unit` is the word vispath prints after a weight in the hover ("Weight: 14 edge(s)").
+    `41`/`42`/`46`/`47` carry weight 1 on every edge, so the word is a formality; `48`'s weights ARE
+    neuron counts, so the unit has to say so rather than call a 14-neuron edge "14 edges".
     """
     be.use_drocat()
     vispath_src = str(be.VISPATH)
@@ -456,7 +480,7 @@ def render_network(frame: pd.DataFrame, declared: list[dict], style: dict, work:
         node_shape="round-square",
         node_groups=declared,
         merge_reciprocal_edges=False,
-        edge_weight_label="edge(s)",
+        edge_weight_label=weight_unit,
         showfig=False,
         verbose=False,
     )
@@ -515,11 +539,14 @@ FIT_ON_LOAD = (
 
 def bake_view_state(drawn: Path, nodes, pos: dict, kinds: dict, style: dict, n_edges: int,
                     zoom: float, graph_name: str, tag: str = "[41]",
-                    groups: dict | None = None, edge_styles: list | None = None) -> None:
+                    groups: dict | None = None, edge_styles: list | None = None,
+                    edge_weight_labels: bool = False,
+                    edge_geometry: list | None = None) -> None:
     """Author the arrangement, the style and the framing into the rendered file."""
     lib = load_tier_library()
     state = build_state(nodes, pos, kinds, style, n_edges, zoom=zoom, graph_name=graph_name,
-                        groups=groups, edge_styles=edge_styles)
+                        groups=groups, edge_styles=edge_styles,
+                        edge_weight_labels=edge_weight_labels, edge_geometry=edge_geometry)
     html = lib.apply_on_load(drawn.read_text(encoding="utf-8"), state)
     drawn.write_text(html.replace("</body>", FIT_ON_LOAD.replace("__MARGIN__", str(MARGIN_PX))
                                   + "</body>", 1),
