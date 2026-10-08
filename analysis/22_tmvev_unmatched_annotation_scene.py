@@ -159,6 +159,21 @@ LABEL_MM_GLOBAL = 34.0                     # the by-type page's gutter, same as 
 MAX_CELLS_TALL = 8
 
 
+def deck_path(scope: str) -> Path:
+    """The deck's path — the ONE place this deck is named (the user's rename of 2026-10-08).
+
+    It was `figures/<producer>-tmvev_unmatched-<scope>.pptx` until the deck became the article's
+    VALIDATION-EXPANSION figure: the BANC `unmatched` curation (this script's own pages) plus the
+    neurons the validation expanded INTO the published tables — male-CNS's 26 `route_added`
+    (`42`/`26`) and BANC's 1 verified addition (`32`-`35`) — which `45` appends. The name lives here
+    rather than in `45` because `22` still owns and rebuilds the first three pages: two scripts
+    naming one deck is how a re-run files a second live copy beside the first (AGENTS §7, the
+    naming-rule register entry). The `all` scope keeps its suffix so the two decks cannot collide.
+    """
+    suffix = "" if scope == "annotated" else f"-{scope}"
+    return be.FIGURES / f"{be.PRODUCER}-validation-expansion{suffix}.pptx"
+
+
 def load_mod(stem, filename):
     """Import a sibling analysis module by path, so 04/05/12's helpers are reused not restated."""
     p = Path(__file__).resolve().parent / filename
@@ -252,7 +267,8 @@ def header_fits(width_mm, box_h_mm, title, note, title_pt=HEADER_TITLE_PT, note_
 
 
 def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_start=1,
-                        save=True, grid=None, px_per_mm=8, bands=None):
+                        save=True, grid=None, px_per_mm=8, bands=None,
+                        short=None, hue=None):
     """An aspect-fit portrait grid on A4, built on 05's layout rules.
 
     `portraits` is a list of {"path", "code", "branch", "banc_type", "body_id"} dicts. Each picture is
@@ -260,6 +276,10 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_sta
     fill it — the same rule that keeps 05's columns from lying about how big a neuron is. The framing
     (whole brain or content crop) is the caller's: the deck draws whatever pixels it is handed.
     `prs`/`slide_start` let it append after another page kind.
+
+    `short`/`hue` are the caption vocabulary keyed to `item["group"]`; they default to THIS figure's
+    disposition maps. `45` appends a male-CNS page whose groups are FAFB letters, so it passes the
+    letter itself and the plate hue — the layout stays one builder, only the vocabulary changes.
 
     `grid` is (columns, rows) from `--grid`; without it the grid is solved from the measured aspect. A
     stated grid is held to: if it cannot hold every portrait on one page the run stops rather than
@@ -270,6 +290,8 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_sta
     column count so the two panels align. A stated grid must hold the LARGEST band, and every band
     must fit on the one page — the same refuse-rather-than-spill rule, applied twice.
     """
+    SHORT = short or GROUP_SHORT
+    HUE = hue or GROUP_HUE
     from PIL import Image, ImageDraw
     from pptx import Presentation
     from pptx.dml.color import RGBColor
@@ -393,18 +415,18 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_sta
                 cap = slide.shapes.add_textbox(Mm(margin_x + col * (slot_w + GAP_H_MM)),
                                                Mm(top + h + 0.5), Mm(slot_w),
                                                Mm(CAPTION_MM)).text_frame
-                line1 = f"{GROUP_SHORT[item['group']]}  {item['branch']}"
+                line1 = f"{SHORT[item['group']]}  {item['branch']}"
                 cap.text = line1
                 cap.paragraphs[0].font.size = Pt(8)
                 cap.paragraphs[0].font.bold = True
                 cap.paragraphs[0].font.color.rgb = RGBColor.from_string(
-                    GROUP_HUE[item["group"]].lstrip("#").upper())
+                    HUE[item["group"]].lstrip("#").upper())
                 sub = cap.add_paragraph()
                 sub.text = f"{item['banc_type']}  {item['body_id']}{item.get('correction', '')}"
                 sub.font.size = Pt(6)
                 pdraw.text(((margin_x + col * (slot_w + GAP_H_MM)) * px_per_mm,
                             (top + h + 1) * px_per_mm), line1,
-                           fill=tuple(int(GROUP_HUE[item["group"]].lstrip("#")[i:i + 2], 16)
+                           fill=tuple(int(HUE[item["group"]].lstrip("#")[i:i + 2], 16)
                                       for i in (0, 2, 4)))
                 pdraw.text(((margin_x + col * (slot_w + GAP_H_MM)) * px_per_mm,
                             (top + h + 4) * px_per_mm),
@@ -463,14 +485,20 @@ def portrait_cell_box(deck):
     return cell
 
 
-def build_bytype_deck(rows, cells, counts, out_pptx, *, title, note, prs=None, save=True):
+def build_bytype_deck(rows, cells, counts, out_pptx, *, title, note, prs=None, save=True,
+                      slide_start=1, column="BANC"):
     """The per-mapped-type page, drawn by `05.build_deck` itself — the plate's own row builder.
 
     One column instead of three: `05.COLUMNS` is a module constant the builder loops over, so it is
-    set to ("BANC",) for the call and restored after. Reimplementing that loop here would be a
+    set to `(column,)` for the call and restored after. Reimplementing that loop here would be a
     second plate layout that can drift from the first, which is exactly what AGENTS §7's row-order
     note warns about. Row height and column width come from the measured aspects, because
     `05.plan_layout` solves for the male-CNS/FAFB/BANC triple and there is no triple here.
+
+    `column` is the volume whose rows these are — `45` draws male-CNS rows through this same
+    builder, and the count line under each label says `n MCNS` rather than inheriting `BANC`.
+    `slide_start` is the deck page this builder is drawing: `05` used to number its previews from
+    its own first page, so an appended aggregate wrote `1.png` over the deck's real page 1.
     """
     from PIL import Image
     from pptx.util import Pt
@@ -491,9 +519,28 @@ def build_bytype_deck(rows, cells, counts, out_pptx, *, title, note, prs=None, s
     col_h = col_w / max(aspects)
     row_h = col_h + 2.0
     need = len(rows) * row_h + gap_v * (len(rows) - 1)
+    # A page that cannot hold its rows at the panels' own height gives SLACK first and only then
+    # pixels: the 3-letter male-CNS page is 3 x 93 mm against a 261 mm band, and the slack between
+    # panels is what the band has spare, while shrinking a panel shrinks the arbor a reader is
+    # comparing. Measured on 45's first compose: slack 2.0 -> 0.0 bought 6 mm and the page still
+    # needed 18, so the height is then solved from the band and the refusal stays for a page whose
+    # ROW COUNT cannot fit at any readable height.
+    if need > usable_h and len(rows) > 1:
+        shrink = (need - usable_h) / (len(rows) - 1)
+        if shrink < gap_v:
+            row_h -= shrink
+            gap_v -= shrink
+            need = len(rows) * row_h + gap_v * (len(rows) - 1)
     if need > usable_h:
-        raise SystemExit(f"[22] {len(rows)} compact rows of {row_h:.1f} mm need {need:.0f} mm of the "
-                         f"{usable_h:.0f} mm band — the page cannot stay compact and hold them")
+        col_h = (usable_h - gap_v * (len(rows) - 1)) / len(rows) - 2.0
+        if col_h < 0.5 * (col_w / max(aspects)):
+            raise SystemExit(f"[22] {len(rows)} rows cannot be held by the {usable_h:.0f} mm band "
+                             f"even at {col_h:.1f} mm per panel (the natural height is "
+                             f"{col_w / max(aspects):.1f} mm) — fewer rows per page, not a stamp")
+        row_h = col_h + 2.0
+        need = len(rows) * row_h + gap_v * (len(rows) - 1)
+        print(f"[22] {len(rows)} rows do not fit at their natural {col_w / max(aspects):.1f} mm, so "
+              f"the page is solved to {col_h:.1f} mm per panel inside the {usable_h:.0f} mm band")
     # 05 writes the page title at the layout default (18 pt), which over a 21 mm band leaves room for
     # ONE note line — and the 12-row class-by-type page needed two, so its third line drew across the
     # first row's label (seen in the LibreOffice render, invisible to every count). The header is
@@ -504,12 +551,13 @@ def build_bytype_deck(rows, cells, counts, out_pptx, *, title, note, prs=None, s
                          f"{fit['box_mm']} mm band ({fit['title_lines']} title + "
                          f"{fit['note_lines']} note lines) — shorten the note or drop a row")
     saved = m05.COLUMNS
-    m05.COLUMNS = ("BANC",)
+    m05.COLUMNS = (column,)
     try:
         slides, _, written = m05.build_deck(
-            rows, {"BANC": cells}, {"BANC": counts}, out_pptx, title=title, note=note,
-            col_h={"BANC": col_h}, col_w={"BANC": col_w}, row_h=row_h,
+            rows, {column: cells}, {column: counts}, out_pptx, title=title, note=note,
+            col_h={column: col_h}, col_w={column: col_w}, row_h=row_h,
             rows_per_slide=len(rows), gap_v=gap_v, gap_h=0.0, top_band_mm=TOP_BAND_MM,
+            slide_start=slide_start,
             label_pt=11, block_w=LABEL_MM_GLOBAL + col_w, prs=prs, save=save)
     finally:
         m05.COLUMNS = saved
@@ -791,7 +839,7 @@ def main() -> int:
     views = [v.strip() for v in args.views.split(",") if v.strip()]
     args.grid_raw, args.grid = args.grid, parse_grid(args.grid)
     if args.grid is None and not args.no_deck:
-        live = be.FIGURES / f"{be.PRODUCER}-tmvev_unmatched-{args.scope}.pptx"
+        live = deck_path(args.scope)
         inherited = stated_grid(live)
         if inherited:
             args.grid = inherited
@@ -1346,7 +1394,7 @@ def main() -> int:
                 n2, col_h2, prev2 = build_bytype_deck(
                     bt["rows"], bt["cells"], bt["counts"], deck, title=t2,
                     note=f"{CELL.split('/')[-1]} | {bt['note']}",
-                    prs=prs, save=False)
+                    prs=prs, save=False, slide_start=page)
                 entry["pages"].append({
                     "kind": bt["kind"], "slides": n2, "row_mm": round(col_h2, 2),
                     "rows": [{bt["label"]: l, "n_neurons": bt["counts"][l], "color": bt["colors"][l],

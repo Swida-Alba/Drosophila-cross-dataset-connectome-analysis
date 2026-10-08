@@ -103,3 +103,17 @@ one of those 39 picture digests unchanged: the pages moved, the pixels did not.
 
 - If the article wants the LETTER view back beside the token view, `--modes per-type` is one flag away
   and composes into the same deck; nothing in the run forbids a page per axis.
+
+
+## Follow-up (2026-10-08): this deck was renamed and grew three pages
+
+The file this run filed, `figures/type_mapper-tmvev_unmatched-annotated.pptx`, is now
+**`figures/type_mapper-validation-expansion.pptx`** (a `git mv`, so the bytes are one rename in
+history), and `45` appended three pages to it — the merged male-CNS expansion by settled letter, the
+26 individual profiles, and BANC's verified addition `SMP540`. Its name is now formed in one place,
+`22.deck_path()`, which this script composes through, so a `22` rebuild and a `45` append cannot
+disagree about which file is the deck. **A `22` rebuild drops the appended pages** (it composes from
+scratch), so the order after an owner rebuild is `22 → 45`, the same relationship `38` has to `28`.
+
+Nothing in this record's argument changed: the three pages it describes are the same pixels, and
+their embedded picture digests are re-checked by `45` on every append.

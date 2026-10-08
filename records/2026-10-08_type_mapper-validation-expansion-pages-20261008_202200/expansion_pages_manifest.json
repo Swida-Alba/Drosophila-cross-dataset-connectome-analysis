@@ -1,0 +1,284 @@
+{
+  "script": "analysis/45_validation_expansion_pages.py",
+  "stamp": "20261008_202200",
+  "deck": "figures/type_mapper-validation-expansion.pptx",
+  "framing": "full",
+  "grid": "4 x 4 per band",
+  "letter_census": {
+    "s-CPDN3A": 6,
+    "s-CPDN3C": 14,
+    "s-CPDN3D": 6
+  },
+  "addition": {
+    "bodyId": "720575941461367507",
+    "banc_type": "SMP540",
+    "instance": "SMP540",
+    "settled_type": "DN1pD",
+    "verified_by": "user",
+    "verified_on": "2026-10-05",
+    "method": "visual inspection of the DN1pD branch scene beside the TM VEV bodyId-level evidence"
+  },
+  "evidence_33_34": {
+    "adopt": "ready",
+    "adopt_reason": "backward top-1 unanimous AND every window call AND connectivity rank-1 all equal the claimed type",
+    "window_calls": {
+      "DN1pD": 6
+    },
+    "window_strong": {
+      "no": 6
+    },
+    "best_rank_union": -0.3393,
+    "backward_unanimous": true,
+    "connectivity_rank": 1,
+    "pack_limits": [
+      "this pack does not compute: every number is selected from the cited run's own bytes",
+      "the window is never strong; `ready` rides the unanimous backward top-1 + connectivity",
+      "the fafb_nblast_match homonym (FAFB SMP540, non-clock) is a recorded counter-reading",
+      "untracked per section 3, like the CB4091/SMP217 pack it mirrors"
+    ]
+  },
+  "gates": {
+    "ids_set_equal_26_42_25": true,
+    "settled_equals_custom_annotation": true,
+    "letters_in_section_0": [
+      "s-CPDN3A",
+      "s-CPDN3C",
+      "s-CPDN3D"
+    ],
+    "one_verified_added_row_equals_curation": true,
+    "all_ids_in_their_own_index": true
+  },
+  "inputs": {
+    "mcns_table_26": {
+      "path": "data/clock_validated_expanded/MCNS_validated_245.csv",
+      "sha256": "9084fe22cd9b1390a601618400c7cedb47d50e21b6269282c645ec4e18b88cd8"
+    },
+    "edgelist_42": {
+      "path": "data/clock_validated_expanded/CB4091_SMP217_validated_edgelist.csv",
+      "sha256": "c774b2dba1a83b4cc04eee4f082caaf1118f9a635501fab39078b28f8f3dc4e2"
+    },
+    "pack_25": {
+      "path": "data/processed/MCNS_candidate_CB4091_SMP217_map_back_FAFB/CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv",
+      "sha256": "18feda82eb2d44df5b0a824febd3efeef4a6bdffe486fdb5d99c31d9a672dcde"
+    },
+    "manifest_26": {
+      "path": "records/2026-10-05_type_mapper-mcns-validated-245/run_manifest.json",
+      "sha256": "22b9ee08fc5403e8d726e379d8543d2cd1b88dac8f42a3b6068337ccea506088"
+    },
+    "banc_table_35": {
+      "path": "data/clock_validated_expanded/BANC_validated_198.csv",
+      "sha256": "b54416237de98eb1337581c93d9bf59ecae1668534ebf7416ea5934da220418e"
+    },
+    "verified_additions": {
+      "path": "user_data/banc_verified_additions.csv",
+      "sha256": "f2ade7d0b50c04504c97eacdaf30457ae076c0ad55d76f5c6a0561c480bbcce3"
+    },
+    "palette": {
+      "hues": {
+        "l-LNv": "#aec7e8",
+        "s-LNv": "#1f77b4",
+        "5th-LNv": "#ffbb78",
+        "LNd_CRY+_ITP+": "#ff7f0e",
+        "LNd_CRY+": "#ff9896",
+        "LNd_CRY-": "#d62728",
+        "LPN": "#9467bd",
+        "DN1a": "#c5b0d5",
+        "DN1pA": "#f7b6d2",
+        "DN1pB": "#e377c2",
+        "DN1pC": "#8c564b",
+        "DN1pD": "#c49c94",
+        "DN1pE": "#7f7f7f",
+        "DN2": "#393b79",
+        "APDN3": "#9edae5",
+        "l-CPDN3": "#17becf",
+        "s-CPDN3A": "#98df8a",
+        "s-CPDN3B": "#2ca02c",
+        "s-CPDN3C": "#70883a",
+        "s-CPDN3D": "#dbdb8d",
+        "s-CPDN3E": "#bcbd22"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "scene": "data/raw/skeleton_profiles/type_mapper-validation-expansion-20261008_202200/MCNS/plot-3d_MCNS_s-CPDN3A_s-CPDN3C_s-CPDN3D_20261008_202158",
+      "page": null,
+      "layers": 3,
+      "profiles": 3,
+      "seconds": 84.9
+    },
+    {
+      "scene": "data/raw/skeleton_profiles/type_mapper-validation-expansion-20261008_202200/MCNS/plot-3d_MCNS_s-CPDN3A-32796_s-CPDN3A-39416_etc24_20261008_202328",
+      "page": null,
+      "layers": 26,
+      "profiles": 26,
+      "seconds": 47.5
+    },
+    {
+      "scene": "data/raw/skeleton_profiles/type_mapper-validation-expansion-20261008_202200/BANC/plot-3d_BANC_DN1pD-720575941461367507_20261008_202417",
+      "page": null,
+      "layers": 1,
+      "profiles": 1,
+      "seconds": 10.9
+    }
+  ],
+  "pages": [
+    {
+      "kind": "merged expansion by settled letter",
+      "slides": 1,
+      "first_slide": 4,
+      "panel_h_mm": 83.0,
+      "rows": [
+        {
+          "s-CPDN3A": 6
+        },
+        {
+          "s-CPDN3C": 14
+        },
+        {
+          "s-CPDN3D": 6
+        }
+      ],
+      "previews": [
+        "figures/type_mapper-validation-expansion/4.png"
+      ]
+    },
+    {
+      "kind": "individual portraits",
+      "slides": 1,
+      "first_slide": 5,
+      "grid": "4 x 4 per band",
+      "cell_mm": [
+        35.2,
+        20.88
+      ],
+      "portraits": 26,
+      "bands": [
+        {
+          "heading": "s-CPDN3A - 6 neurons, settled by 24's window rule (from SMP217)",
+          "items": 6
+        },
+        {
+          "heading": "s-CPDN3C - 14 neurons, settled by 24's window rule (from CB4091)",
+          "items": 14
+        },
+        {
+          "heading": "s-CPDN3D - 6 neurons, settled by 24's window rule (from CB4091)",
+          "items": 6
+        }
+      ],
+      "previews": [
+        "figures/type_mapper-validation-expansion/5.png"
+      ]
+    },
+    {
+      "kind": "the verified addition, framed twice",
+      "slides": 1,
+      "picture_w_mm": 150.0,
+      "placed_mm": [
+        [
+          150.0,
+          49.53
+        ],
+        [
+          150.0,
+          45.17
+        ]
+      ],
+      "content_bottom_mm": 150.7,
+      "previews": [
+        "figures/type_mapper-validation-expansion/6.png"
+      ],
+      "first_slide": 6
+    }
+  ],
+  "deck_entry": {
+    "path": "figures/type_mapper-validation-expansion.pptx",
+    "sha256": "645b7924dc0aa34c1ba7cb790ad803c2c234e1f2044d982f54104f6821333978",
+    "pages_before": 3,
+    "pages_after": 6,
+    "pictures": 70,
+    "appended_titles": [
+      "Validation expansion \u2014 male-CNS's 26 route_added neurons, one panel per letter",
+      "Validation expansion \u2014 the same 26 neurons, one portrait each",
+      "Validation expansion \u2014 BANC's verified addition SMP540, framed twice"
+    ],
+    "pre_pages_untouched": true,
+    "replaced_deck": "archive/2026-10-08_superseded/203027/figures/type_mapper-validation-expansion.pptx",
+    "previews_unchanged": [
+      "1.png",
+      "2.png",
+      "3.png"
+    ],
+    "previews_new": [
+      "4.png",
+      "5.png",
+      "6.png"
+    ],
+    "pruned_previews": []
+  },
+  "grade": {
+    "composed_on": "55d6a62",
+    "drocat_dirty": true,
+    "note": "the three appended pages are rendered and composed on the tree named here; annot12's three pages were rendered on a clean e005a35 and their embedded picture digests are unchanged by this run \u2014 the deck is two-grade, and each page's own note line says which act drew it (AGENTS \u00a77)"
+  },
+  "pages_before_digests": [
+    {
+      "slide": 1,
+      "title": "TM VEV FAFB->BANC annotated: 22 unmatched pool targets, grouped by what the curator found",
+      "pictures": [
+        "2d6d5ef423281382",
+        "e8d05e3425a69b04",
+        "65e3630926280ea0"
+      ]
+    },
+    {
+      "slide": 2,
+      "title": "TM VEV FAFB->BANC annotated: 22 unmatched pool targets, front view \u2014 individual portraits",
+      "pictures": [
+        "d853f68776fef895",
+        "3c429d110c499283",
+        "b9ffd2c34b33a648",
+        "3dc2f32e7235be44",
+        "871cfeebed2d354a",
+        "e0f7d1472984158e",
+        "3ec03ce21c9491e8",
+        "1359b4ccad83e447",
+        "44939e3ca6259885",
+        "24395390ef0e7fc2",
+        "121be4e898d9cb7b",
+        "89f2544513da7d4b",
+        "8590893d262de323",
+        "4e8dc9f8611a8d90",
+        "d7feb1dfd1eb9253",
+        "6bf9a20a851e265e",
+        "770793b55510d73e",
+        "3007eeca8416c18b",
+        "cb1604e8e358fa5e",
+        "61c25532c4c43c05",
+        "054d53383eed5471",
+        "56d504a9de0828f4"
+      ]
+    },
+    {
+      "slide": 3,
+      "title": "TM VEV FAFB->BANC annotated: 22 unmatched pool targets, the panels, broken down by mapped FAFB type",
+      "pictures": [
+        "5f92c1d4287ac1c9",
+        "84c23f64bc44a692",
+        "2b68e6aeff897d3d",
+        "9ba7c2cc42b11a04",
+        "2cbb9ab708e8622c",
+        "cb00384675005867",
+        "57c1f445168eec4e",
+        "e52401918512bcda",
+        "8513b0ac9cb511d1",
+        "1156d1b4a5f57751",
+        "108444d6003ae1d1",
+        "cb1604e8e358fa5e",
+        "eca9f7adc69bfc99",
+        "ed86dcc07eb167ab"
+      ]
+    }
+  ]
+}

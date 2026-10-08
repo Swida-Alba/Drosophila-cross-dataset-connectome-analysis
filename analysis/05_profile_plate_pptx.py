@@ -221,7 +221,7 @@ def plan_layout(aspects, n_rows_page, gap_v, gap_h, single_page, top_band_mm):
 
 def build_deck(rows, cells, counts, out_pptx, *, title, note, col_h, col_w,
                row_h, rows_per_slide, gap_v, gap_h, top_band_mm, label_pt,
-               block_w, prs=None, save=True, px_per_mm=8):
+               block_w, prs=None, save=True, px_per_mm=8, slide_start=1):
     """Lay the plate's rows out on A4 and write the deck, or a page into a deck already open.
 
     `prs` lets another script compose a multi-kind deck (the by-type page, then portraits) through
@@ -256,7 +256,9 @@ def build_deck(rows, cells, counts, out_pptx, *, title, note, col_h, col_w,
         para.font.size = Pt(8)
 
         from PIL import ImageDraw
-        slide_no = start // rows_per_slide + 1
+        # The deck's own page number, not this builder's internal count: an appended page that
+        # numbered its previews from 1 would overwrite the page already at 1.png (AGENTS §7).
+        slide_no = slide_start + start // rows_per_slide
         preview = Image.new("RGB", (int(PAGE_W_MM * px_per_mm),
                                     int(PAGE_H_MM * px_per_mm)), "white")
         previews[slide_no] = preview
