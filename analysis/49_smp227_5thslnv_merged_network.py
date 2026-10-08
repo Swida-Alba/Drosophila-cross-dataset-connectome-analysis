@@ -32,13 +32,18 @@ Inputs (read, never written here)
     `figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json`  the style source.
 
 Outputs
-    `data/clock_validated_expanded/SMP227_5thsLNv_LNd6_validated_edgelist.csv`
-        24 edges / 16 nodes = 2 male-CNS types + 10 neurons + 4 FAFB letters, in `47`'s eight-column
-        shape (the merge has TWO edge classes, which `41`'s three-column curated shape cannot say)
-    `data/clock_validated_expanded/MCNS_validated_SMP227_5thsLNv_LNd6_network-<stamp>.html` (offline)
-    `data/raw/network_scenes/plot-network_smp227-5thslnv-merged_<stamp>/` (ignored)
-    `records/<date>_<producer>-smp227-5thslnv-merged-network/{run_manifest.json, record.md,
+    `data/clock_validated_expanded/5thsLNv_LNd6_SMP227_validated_edgelist.csv`
+        20 edges / 16 nodes = 2 male-CNS types + 10 neurons + 4 FAFB letters, in `47`'s
+        eight-column shape (the columns are where each neuron's status, settlement basis and whole
+        all-valid union live — `41`'s three-column curated shape has no room for them)
+    `data/clock_validated_expanded/MCNS_validated_5thsLNv_LNd6_SMP227_network-<stamp>.html` (offline)
+    `data/raw/network_scenes/plot-network_5thslnv-lnd6-smp227-merged_<stamp>/` (ignored)
+    `records/<date>_<producer>-5thslnv-smp227-merged-settlement-only/{run_manifest.json, record.md,
         provenance.json}`
+    The names put `5thsLNv_LNd6` FIRST, matching the sibling type-level figure `48` files as
+    `MCNS_validated_5thsLNv_LNd6_SMP227_type_level_network-…` (the user's correction of 2026-10-09:
+    the two figures of one population pair disagreed about which type leads, because the names ran
+    SMP227-first while the page draws it second).
     The two source GENERATIONS retire with their `44` backups (§3, through
     `41.archive_prior_generations`); their edge LISTS stay live, because `45`'s deck blocks and
     `48`'s cross-checks read those files and neither reads a view.
@@ -58,10 +63,12 @@ Gates
     3. every settlement is re-derived through `16.settled_type()` and agrees with the table, `16`'s
        roster and (for `5thsLNv_LNd6`) the curated double-claim assignment — the four-way agreement
        `47` gates, imported rather than restated;
-    4. the faint class is exactly `47`'s four valid-but-not-claimed edges, and the asymmetry the
-       merge makes VISIBLE is measured and published: three of SMP227's neurons are validly named
-       by a second letter that `41` never drew, so a reader must not infer from this figure that
-       SMP227's neurons were named once. Each neuron's whole all-valid union rides in its hover;
+    4. EXCLUSIVELY means one: every neuron has exactly one `neuron -> letter` edge and it is the
+       letter `26` settles it on, checked from the list AND from the rendered payload (a rendered
+       edge to a non-settled letter stops the run — `47` drew those faint, and here they are not a
+       stray render but a different reading). The subtraction is gated too: the only edges the
+       merge may drop are `47`'s own `claim:valid only` rows, read out of its filed list, so no
+       claim can be quietly dropped to tidy the picture;
     5. all four letters are §0 `circadian_clock` types, re-derived from the index;
     6. `26`'s claim count re-measured at 204 after the derivation (§9: 9 claimed + 1 pooled + 4
        claimed here are not a mapping reach);
@@ -70,8 +77,11 @@ Gates
        label in Chrome at the state's own `fontSize`, because the letters sit at group means and
        so are NOT on a uniform pitch (`46`: a size check cannot see a label);
     9. the rendered payload and the browser view, both imported: 16 nodes at the authored positions
-       ≤0.5 px, the two imported hues, and exactly two painted edge styles in a 4 faint / 20 solid
-       split at the style file's single base colour.
+       ≤0.5 px, the two imported hues, and exactly ONE painted edge style over the 20 edges — with
+       the faint class gone there is no second ink on the page to explain;
+   10. the settlement census is re-measured as 2 / 2 / 3 / 3 (`5th-LNv` / `LNd_CRY+_ITP+` /
+       `s-CPDN3B` / `s-CPDN3D`), which is the user's stated expectation checked against the table
+       rather than agreed with.
 
 Usage
     python analysis/49_smp227_5thslnv_merged_network.py [--stamp NAME] [--dest-dir PATH]
@@ -103,10 +113,16 @@ ROSTER_16 = be.PROJECT / "data/clock_native_and_mapper/MCNS_native_and_mapper.cs
 EDGELIST_41 = be.PROJECT / "data/clock_validated_expanded/SMP227_validated_edgelist.csv"
 PLATE_ORDER = be.USER_DATA / "clock_plate_row_order.csv"
 DEST_DIR = be.PROJECT / "data/clock_validated_expanded"
-CSV_NAME = "SMP227_5thsLNv_LNd6_validated_edgelist.csv"
-HTML_NAME = "MCNS_validated_SMP227_5thsLNv_LNd6_network.html"
+CSV_NAME = "5thsLNv_LNd6_SMP227_validated_edgelist.csv"
+HTML_NAME = "MCNS_validated_5thsLNv_LNd6_SMP227_network.html"
 WORK_ROOT = be.RAW / "network_scenes"
-GRAPH_NAME = "smp227-5thslnv-merged"
+#: The type order in every one of these names is `5thsLNv_LNd6` first, which is the order the
+#: sibling type-level figure (`48`) already uses and the order the merged row itself draws them in
+#: (plate order puts `5th-LNv`/`LNd_CRY+_ITP+` left of `s-CPDN3B`/`s-CPDN3D`). The user set that on
+#: 2026-10-09; the names used to run SMP227 first while the page drew it second, which made the two
+#: figures of one population pair disagree about which is which.
+GRAPH_NAME = "5thslnv-lnd6-smp227-merged"
+RECORD_TOPIC = f"{be.PRODUCER}-5thslnv-smp227-merged-settlement-only"
 
 SUBJECTS = ("SMP227", "5thsLNv_LNd6")
 #: The two populations the merge joins, and the source generation each one retires.
@@ -234,12 +250,23 @@ def read_merged() -> tuple:
         raise SystemExit(f"[49] the table now claims {claims}, not 204 — a derivation may not move "
                          "a claim count (§9)")
 
-    edges = build_merged(smp, dbl_rows, dbl, info)
-    return edges, smp, dbl_rows, dbl, info, letters, table, claims
+    edges, dropped = build_merged(smp, dbl_rows, dbl, info)
+    return edges, smp, dbl_rows, dbl, info, letters, table, claims, dropped
 
 
-def build_merged(smp: dict, dbl_rows: list, dbl: pd.DataFrame, info: dict) -> pd.DataFrame:
-    """SMP227's 12 rows in 47's shape, then 47's own 12 rows verbatim."""
+def build_merged(smp: dict, dbl_rows: list, dbl: pd.DataFrame, info: dict) -> tuple:
+    """SMP227's 12 rows in `47`'s shape, then `47`'s own rows MINUS its valid-only edges.
+
+    The user's instruction of 2026-10-09 is that `5thsLNv_LNd6`'s four neurons connect to
+    `5th-LNv` (2) and `LNd_CRY+_ITP+` (2) EXCLUSIVELY, by `26`'s `settled_type`. That is what the
+    table says already — `47`'s claim partition is 2 + 2 — so the change is not a recount, it is
+    dropping the four edges that are NOT settlements: `47` drew each neuron's second valid letter
+    faint, and this figure now draws the settlement only, for BOTH populations, which is also what
+    makes the two halves symmetric (the asymmetry the first merge pass measured and published
+    disappears with it). Nothing is hidden: every neuron's whole all-valid union still rides in its
+    hover, the dropped pairs are returned for the manifest, and `47`'s own list and view stay filed
+    as the figure that draws the union.
+    """
     n_by_letter = Counter(smp["settle"].values())
     rows = []
     for b in sorted(smp["listed"], key=lambda x: int(x)):
@@ -248,8 +275,8 @@ def build_merged(smp: dict, dbl_rows: list, dbl: pd.DataFrame, info: dict) -> pd
                f"settled_by:{i['basis']}; validly named by:{';'.join(i['union'])}")
         extra = ""
         if len(i["union"]) > 1:
-            extra = (f"; {len(i['union']) - 1} further valid letter(s) NOT drawn here — 41 draws "
-                     "the settlement only, see 47 for the double-claim reading")
+            extra = (f"; {len(i['union']) - 1} further valid letter(s) NOT drawn here — this figure "
+                     "draws the settlement only, see 47 for the double-claim reading")
         rows.append({"source": "SMP227", "target": b, "weight": 1,
                      "source_group": "MCNS", "target_group": "MCNS",
                      "edge info": f"male-CNS type SMP227; assigned side:{i['side']}",
@@ -264,10 +291,15 @@ def build_merged(smp: dict, dbl_rows: list, dbl: pd.DataFrame, info: dict) -> pd
                                      f"{n_by_letter[i['settled']]}"
                                      if i["status"] == "claimed" else
                                      "FAFB clock type:yes; this neuron is POOLED, not claimed")})
-    out = pd.DataFrame(rows + dbl.to_dict("records"))
-    if len(out) != 24:
-        raise SystemExit(f"[49] the merged list holds {len(out)} edges, not 12 + 12")
-    return out
+    keep = [r for r in dbl.to_dict("records")
+            if not str(r["edge info"]).startswith("claim:valid only")]
+    undrawn = [(r["source"], r["target"]) for r in dbl.to_dict("records")
+               if str(r["edge info"]).startswith("claim:valid only")]
+    out = pd.DataFrame(rows + keep)
+    if len(out) != 20 or len(undrawn) != 4:
+        raise SystemExit(f"[49] the settlement-only list holds {len(out)} edges and dropped "
+                         f"{len(undrawn)} — expected 20 and 4 (47's valid-only set)")
+    return out, undrawn
 
 
 def merged_layout(letters: list, info: dict) -> dict:
@@ -326,30 +358,42 @@ def label_clearance(pos: dict, widths: dict, clear_px: float) -> list:
 
 
 def edge_styles_for(drawn: Path, info: dict, letters: list, style: dict) -> tuple:
-    """Key each RENDERED edge to its class by ENDPOINTS — never by the edge-list row order."""
+    """Key each RENDERED edge to its class by ENDPOINTS — never by the edge-list row order.
+
+    This is also the gate for the user's word EXCLUSIVELY: a rendered `neuron -> letter` edge whose
+    letter is not that neuron's `settled_type` stops the run. `47` drew those as faint edges, so
+    they are not a stray render — they are the union, and this figure no longer carries them. The
+    endpoint keying still matters for the same reason `47` needed it (vispath reorders and may flip
+    a pair), and it is what makes the refusal name the actual pair rather than a row index.
+    """
     claimed = {b: i["settled"] for b, i in info.items()}
     base, opacity = style["edge"]["baseColor"], style["edge"]["baseOpacity"]
-    faint = A47.UNCLAIMED_OPACITY
     _, gedges = A41.payload_arrays(drawn)
     out, seen = [], {}
     for e in gedges:
         d = e["data"]
         eid, src, tgt = d["id"], d.get("source"), d.get("target")
-        kind = op = None
+        kind = None
         if src in SUBJECTS and tgt in claimed:
-            kind, op = "type", opacity
+            kind = "type"
         elif tgt in SUBJECTS and src in claimed:
-            kind, op = "type", opacity
+            kind = "type"
         elif src in claimed and tgt in letters:
-            want = claimed[src] == tgt
-            kind, op = ("claimed", opacity) if want else ("valid only", faint)
+            if claimed[src] != tgt:
+                raise SystemExit(f"[49] {eid} draws {src} -> {tgt}, but 26 settles that neuron on "
+                                 f"{claimed[src]!r} — this figure draws the settlement ONLY "
+                                 "(the user's 'exclusively'), so a second letter is not a faint "
+                                 "edge here, it is a refusal")
+            kind = "claimed"
         elif tgt in claimed and src in letters:            # vispath may flip the pair
-            want = claimed[tgt] == src
-            kind, op = ("claimed", opacity) if want else ("valid only", faint)
+            if claimed[tgt] != src:
+                raise SystemExit(f"[49] {eid} draws {src} -> {tgt}, but 26 settles {tgt} on "
+                                 f"{claimed[tgt]!r} — settlement-only figure")
+            kind = "claimed"
         if kind is None:
             raise SystemExit(f"[49] rendered edge {eid} ({src} -> {tgt}) matches no relation this "
                              "figure draws — the payload is not the graph the list describes")
-        out.append({"id": eid, "baseColor": base, "baseOpacity": op})
+        out.append({"id": eid, "baseColor": base, "baseOpacity": opacity})
         seen[eid] = kind
     return out, seen
 
@@ -370,7 +414,7 @@ def main() -> int:
     style = A41.read_style_state(A41.STYLE_STATE, groups=("MCNS", "FAFB"))
     hues = style["hues"]
 
-    edges, smp, dbl_rows, dbl, info, letters, table, claims = read_merged()
+    edges, smp, dbl_rows, dbl, info, letters, table, claims, dropped_pairs = read_merged()
     nodes = sorted(set(edges.source) | set(edges.target))
     kinds = {s: "mcns_type" for s in SUBJECTS}
     kinds.update({b: "mcns_neuron" for b in info})
@@ -383,18 +427,28 @@ def main() -> int:
         raise SystemExit(f"[49] weights {sorted(weights)}: link width is only schematic while "
                          "every weight is 1")
 
-    # Gate 1: the merge is a union of the two filed lists, edge for edge. Each list is scoped by
-    # ITS OWN node set — a merged pair belongs to a source iff both endpoints are that source's
-    # nodes — which is only a sound test while the two node sets are disjoint, so that is gated
-    # first rather than assumed from the type names.
+    # Gate 1: the merge is the union of the two filed lists MINUS exactly the four edges that are
+    # not settlements. Each list is scoped by ITS OWN node set — a merged pair belongs to a source
+    # iff both endpoints are that source's nodes — which is only a sound test while the two node
+    # sets are disjoint, so that is gated first rather than assumed from the type names. The
+    # subtraction is not free-hand either: the dropped pairs must be `47`'s own `claim:valid only`
+    # set, so the figure cannot quietly drop a claim to look tidier.
     mine = {(r.source, r.target) for r in edges.itertuples()}
+    valid_only = {(r["source"], r["target"]) for r in dbl.to_dict("records")
+                  if str(r["edge info"]).startswith("claim:valid only")}
+    if len(valid_only) != 4 or not valid_only:
+        raise SystemExit(f"[49] 47's filed list yields {len(valid_only)} valid-only pairs, "
+                         "expected its 4 — the set this figure drops must be measured, not typed")
+    if not valid_only <= {(s, t) for (s, t) in
+                          {(r.source, r.target) for r in dbl.itertuples()}}:
+        raise SystemExit("[49] a dropped pair is not one of 47's edges at all")
     scopes = {
         "41": (EDGELIST_41,
                {SUBJECTS[0]} | set(smp["listed"]) | set(smp["settle"].values()),
                {(r.source, r.target) for r in smp["edges"].itertuples()}),
         "47": (A47.DEST_DIR / A47.CSV_NAME,
                {SUBJECTS[1]} | {r["bodyId"] for r in dbl_rows} | set(A47.LETTERS),
-               {(r.source, r.target) for r in dbl.itertuples()}),
+               {(r.source, r.target) for r in dbl.itertuples()} - valid_only),
     }
     overlap = sorted(scopes["41"][1] & scopes["47"][1])
     if overlap:
@@ -404,15 +458,32 @@ def main() -> int:
         got = {(s, t) for (s, t) in mine if s in scope and t in scope}
         if got != want:
             raise SystemExit(f"[49] against {name}'s filed list ({path.name}) the merge is not "
-                             f"loss-free: only-in-merge {sorted(got - want)[:4]}, "
+                             f"the stated union: only-in-merge {sorted(got - want)[:4]}, "
                              f"only-in-source {sorted(want - got)[:4]}")
     if sum(len(v[2]) for v in scopes.values()) != len(mine):
         raise SystemExit(f"[49] the merged list holds {len(mine)} pairs against "
-                         f"{sum(len(v[2]) for v in scopes.values())} in the two sources — the "
-                         "union is not what was asked for")
+                         f"{sum(len(v[2]) for v in scopes.values())} in the two sources after "
+                         f"dropping the {len(valid_only)} non-settlement edges")
     if len(mine) != len(edges):
         raise SystemExit(f"[49] the list has {len(edges)} rows but {len(mine)} distinct pairs — a "
                          "duplicate edge would paint twice and read as one")
+    # The user's word is EXCLUSIVELY: one and only one letter edge per neuron, and it is the
+    # settled one. Counted from the list, not from the layout.
+    per_neuron = Counter(r.source for r in edges.itertuples() if r.target in letters)
+    counts = {b: per_neuron.get(b, 0) for b in info}
+    if any(v != 1 for v in counts.values()):
+        raise SystemExit(f"[49] a neuron does not have exactly one letter edge: {counts}")
+    drawn_letters = {(r.source, r.target) for r in edges.itertuples() if r.target in letters}
+    wrong = {p for p in drawn_letters if info[p[0]]["settled"] != p[1]}
+    if wrong:
+        raise SystemExit(f"[49] these neuron->letter edges disagree with 26's settled_type: "
+                         f"{sorted(wrong)}")
+    census_by_letter = Counter(info[b]["settled"] for b in info)
+    if dict(census_by_letter) != {"5th-LNv": 2, "LNd_CRY+_ITP+": 2,
+                                  "s-CPDN3B": 3, "s-CPDN3D": 3}:
+        raise SystemExit(f"[49] the settlement census is {dict(census_by_letter)}, not the "
+                         "2 / 2 / 3 / 3 the table gives — the user's expectation is re-measured "
+                         "here, not assumed")
 
     pos, order = merged_layout(letters, info)
     if set(pos) != set(nodes):
@@ -433,14 +504,13 @@ def main() -> int:
     # a neuron can be validly named by letters this figure does not draw at all (SMP227's, because
     # `41` draws the settlement only) or by a second letter it DOES draw faint (5thsLNv's, which is
     # `47`'s whole subject). One number for both would hide the difference the two sources disagree
-    # about, and §9 is precisely about not letting a settled reading stand for the union.
-    extra = {b: [l for l in info[b]["union"] if l != info[b]["settled"]] for b in info
-             if len(info[b]["union"]) > 1}
-    drawn_faint = {(s, t) for s, t, einfo in
-                   zip(dbl["source"], dbl["target"], dbl["edge info"]) if "valid only" in einfo}
-    undrawn = {b: v for b, v in extra.items()
-               if not any(s == b for (s, _t) in drawn_faint)}
-    undrawn_relations = sum(len(v) for v in undrawn.values())
+    # What the figure does NOT draw, measured per neuron. After the settlement-only pass this is
+    # UNIFORM across the two halves (that uniformity is what the user's 'exclusively' buys), and it
+    # is the reading §9 forbids losing: eight of the ten neurons are validly named by more letters
+    # than they are wired to, so the page must not be read as "the mapper named one type each".
+    union_not_drawn = {b: [l for l in info[b]["union"] if l != info[b]["settled"]] for b in info
+                       if len(info[b]["union"]) > 1}
+    undrawn_relations = sum(len(v) for v in union_not_drawn.values())
     status_census = Counter(i["status"] for i in info.values())
     basis_census = Counter(i["basis"] for i in info.values())
 
@@ -456,16 +526,18 @@ def main() -> int:
     print(f"[49] letters in plate order {letters}; status {dict(status_census)}; "
           f"settlement basis {dict(basis_census)}; 26's claims re-measured {claims}")
     print(f"[49] row order: {' '.join(order)}")
-    print(f"[49] faint edges drawn: {len(drawn_faint)} (47's valid-but-not-claimed set, one per "
-          f"5thsLNv_LNd6 neuron); SMP227 neurons whose further valid letters are NOT drawn here: "
-          f"{len(undrawn)} ({undrawn_relations} relations) {sorted(undrawn)} — 41 draws the "
-          "settlement only, so the merged row is asymmetric by construction (§9)")
+    print(f"[49] settlement census per letter: {dict(census_by_letter)} — one edge per neuron, "
+          f"none faint; {len(dropped_pairs)} of 47's edges dropped (its valid-only set): "
+          f"{sorted(dropped_pairs)}")
+    print(f"[49] neurons validly named by MORE letters than drawn: {len(union_not_drawn)} of "
+          f"{len(info)} ({undrawn_relations} relations) {sorted(union_not_drawn)} — the union is in "
+          "every hover, not on the page (§9)")
     print(f"[49] style: hues { {g: h['color'] + '@' + str(h['opacity']) for g, h in hues.items()} }, "
-          f"edge base {style['edge']['baseColor']} @ {style['edge']['baseOpacity']} claimed / "
-          f"@ {A47.UNCLAIMED_OPACITY} valid-only; zoom {zoom}")
+          f"edge base {style['edge']['baseColor']} @ {style['edge']['baseOpacity']} for every edge "
+          f"(one class now); zoom {zoom}")
 
     work = WORK_ROOT / f"plot-network_{GRAPH_NAME}_{args.stamp}"
-    record = be.new_record(f"{be.PRODUCER}-smp227-5thslnv-merged-network")
+    record = be.new_record(RECORD_TOPIC)
     if args.dry_run:
         print(f"[49] would write {out_csv.relative_to(be.PROJECT)} ({len(edges)} edges)")
         print(f"[49] would render -> {work.name}, bake ({len(nodes)} positions, {len(edges)} "
@@ -519,23 +591,23 @@ def main() -> int:
         if bad:
             raise SystemExit(f"[49] the viewer paints an edge in a colour the style file does not "
                              f"give ({bad}) — both classes must share the base colour")
-        if len(painted) != 2 or sorted(painted.values()) != [4, 20]:
-            raise SystemExit(f"[49] expected two painted edge styles in a 4 faint / 20 solid split "
-                             f"(4 valid-only; 10 claimed + 10 type edges), measured {painted}")
+        if len(painted) != 1 or sum(painted.values()) != 20:
+            raise SystemExit(f"[49] expected ONE painted edge style over 20 edges (the figure draws "
+                             f"settlements only, so nothing is faint), measured {painted}")
         cc = Counter(eclass.values())
-        if dict(cc) != {"type": 10, "claimed": 10, "valid only": 4}:
-            raise SystemExit(f"[49] the rendered edges are not 10 type + 10 claimed + 4 valid-only: "
-                             f"{dict(cc)}")
+        if dict(cc) != {"type": 10, "claimed": 10}:
+            raise SystemExit(f"[49] the rendered edges are not 10 type + 10 claimed: {dict(cc)}")
 
     manifest = {
         "script": "analysis/49_smp227_5thslnv_merged_network.py",
         "stamp": args.stamp,
         "subjects": list(SUBJECTS),
         "letters": letters,
-        "basis": "the union of 41's SMP227 network and 47's double-claim network: one row of ten "
-                 "neurons under two male-CNS types and over four FAFB clock letters, on 41's "
-                 "three-band layout rule. Nothing is re-derived into a new claim — each half is "
-                 "read through its own source's gated reader and set-compared to its filed list",
+        "basis": "the union of 41's SMP227 network and 47's double-claim network, reduced to what "
+                 "26 settles: one row of ten neurons under two male-CNS types and over four FAFB "
+                 "clock letters, on 41's three-band layout rule, ONE letter edge per neuron. "
+                 "Nothing is re-derived into a new claim — each half is read through its own "
+                 "source's gated reader, and the only subtraction is 47's own valid-only set",
         "inputs": {
             "edgelist_41": {"path": str(EDGELIST_41.relative_to(be.PROJECT)),
                             "sha256": sha256(EDGELIST_41),
@@ -552,23 +624,28 @@ def main() -> int:
                                 "role": "sequences the four letters along the shared row"},
         },
         "gates": {
-            "merge_is_the_union_of_the_two_filed_lists": {"edges_41": 12, "edges_47": 12,
-                                                          "merged": len(edges)},
+            "union_minus_the_non_settlement_edges": {
+                "edges_in_41s_list": 12, "edges_in_47s_list": 12,
+                "dropped_as_not_settlements": sorted(dropped_pairs), "merged": len(edges),
+                "rule": "the merge may only SUBTRACT 47's own `claim:valid only` rows, never a "
+                        "claim — the dropped set is read out of 47's filed list, not typed here"},
+            "one_letter_edge_per_neuron_and_it_is_the_settled_one": counts,
+            "settlement_census_per_letter": dict(census_by_letter),
             "populations_disjoint": sorted(info),
             "settlement_re_derived_through_16": {b: info[b]["settled"] for b in sorted(info)},
             "settled_by_basis": {b: info[b]["basis"] for b in sorted(info)},
             "status_census": dict(status_census),
-            "faint_edges_are_47s_valid_only_set": sorted(drawn_faint),
-            "asymmetry_measured": {
-                "neurons_with_a_second_valid_letter_drawn_faint": sorted(
-                    {s for (s, _t) in drawn_faint}),
-                "neurons_with_a_further_valid_letter_NOT_drawn": {b: undrawn[b]
-                                                                  for b in sorted(undrawn)},
-                "undrawn_relations": undrawn_relations,
-                "why": "41 draws SMP227's settlement only; 47 draws both letters for its four. "
-                       "The merge keeps each source's reading rather than levelling them, because "
-                       "adding SMP227's faint edges would be a new claim this pair of figures "
-                       "never made (§9)",
+            "union_not_drawn": {
+                "neurons_named_by_more_letters_than_they_are_wired_to": {
+                    b: union_not_drawn[b] for b in sorted(union_not_drawn)},
+                "relations": undrawn_relations,
+                "uniform_across_both_halves": True,
+                "why": "the settlement-only pass made the two halves agree with each other, which "
+                       "is what the user's 'exclusively' buys — but eight of the ten neurons are "
+                       "still validly named by more letters than this page draws, so the figure "
+                       "must not be read as the mapper's whole answer. The union rides in every "
+                       "hover and 47's own list and view stay filed as the figure that draws it "
+                       "(§9)",
             },
             "letters_in_section_0": letters,
             "claims_still_204": claims,
@@ -628,22 +705,25 @@ def main() -> int:
                              "read them through 41.read_rows()/47.read_rows(), and neither reads a "
                              "view — measured before the retirement, not assumed",
         "caveats": [
-            "the two halves are NOT symmetric in what they draw: 47 paints each of its four "
-            "neurons' SECOND valid letter as a faint edge, while 41 never drew SMP227's. Four of "
-            "SMP227's neurons carry five further valid letters that are not on this page (124307 / "
-            "42274 / 94735 are named s-CPDN3C as well as the s-CPDN3D they settle on, and 105297 is "
-            "named B;C;D), and s-CPDN3C is not even a node of this figure — so it must not be read "
-            "as 'SMP227's neurons were each named once'. Every neuron's whole all-valid union rides "
-            "in its hover and the split is in the manifest's asymmetry_measured (§9)",
+            "THIS FIGURE DRAWS THE SETTLEMENT ONLY, for both populations: each of the ten neurons "
+            "is wired to exactly the one letter 26's settled_type gives it, so 5thsLNv_LNd6 reads "
+            "as 2 -> 5th-LNv and 2 -> LNd_CRY+_ITP+ and nothing else (the user's instruction of "
+            "2026-10-09). That makes the two halves symmetric, but it is NOT the mapper's whole "
+            "answer: eight of the ten are validly named by more letters than they are wired to "
+            "(124307/42274/94735 also s-CPDN3C, 105297 by B;C;D, and all four 5thsLNv_LNd6 neurons "
+            "by both their letters), s-CPDN3C is not even a node here, and 47 remains the figure "
+            "that draws the union. Every neuron's whole union rides in its hover and the dropped "
+            "pairs are listed in the manifest (§9)",
             "the 10 neurons are 9 claimed + 1 pooled (105297): the figure is not a mapping reach, "
             "and 26's claim count stays 204",
             "every weight is 1, so link width is schematic and no flow quantity may be read off "
             "(48 is the family's weighted figure)",
-            "colour is dataset side (MCNS blue / FAFB orange) as in 41/42/46/47, and the two edge "
-            "classes share the style file's single base colour, differing only in opacity — no file "
-            "gives a third edge a claim to stand on",
-            "the merged list is 47's eight-column shape, not 41's three columns, because a figure "
-            "with two edge classes has to say which is which in a column rather than only in ink",
+            "colour is dataset side (MCNS blue / FAFB orange) as in 41/42/46/47, and with the "
+            "faint class gone every edge is the style file's single base colour at its own opacity "
+            "— there is no second ink on this page to explain",
+            "the merged list keeps 47's eight-column shape even though one edge class remains, "
+            "because the columns are where each neuron's status, settlement basis and whole "
+            "all-valid union live — 41's three-column curated shape could not carry them",
         ],
     }
     (record / "run_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",

@@ -71,8 +71,11 @@ FAMILIES = (
     # double-claim view retired with their backups, and their single successor draws both
     # populations on one row. Their edge LISTS stay live, because `45`'s deck blocks and `48`'s
     # cross-checks read those files and neither reads a view — measured before the retirement.
+    # The base is 5thsLNv-first, which is the order `48`'s type-level sibling uses and the order the
+    # row itself draws; the merged view's own first generation carried the opposite order and
+    # retired with its backup when the names were corrected the same day.
     {"dir": be.PROJECT / "data/clock_validated_expanded",
-     "base": "MCNS_validated_SMP227_5thsLNv_LNd6_network"},
+     "base": "MCNS_validated_5thsLNv_LNd6_SMP227_network"},
     {"dir": be.PROJECT / "data/clock_validated_expanded",
      "base": "MCNS_validated_CB4091_SMP217_network"},
     # `46`'s BANC view joined the family on 2026-10-08: the user's rule is that every live view has

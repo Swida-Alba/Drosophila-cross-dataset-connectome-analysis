@@ -108,3 +108,35 @@ where positional keying would matter, which is why `47`/`49` key by endpoints; `
 the same style, so its restore gate reports one `(rgb(100,116,139), 0.6)` class and that is the
 whole of what it can honestly assert about ink. DROCAT `287c630` **dirty** at this pass.
 
+## Fourth pass, same folder: `49` renamed and reduced, and the order of operations refused
+
+`49`'s merged view was renamed to `MCNS_validated_5thsLNv_LNd6_SMP227_network-20261009_023500.html`
+(the type order reversed to fit `48`'s type-level sibling) and re-rendered with the faint class gone,
+so `FAMILIES` lost the SMP227-first base and gained the 5thsLNv-first one. **The order of operations
+mattered and produced a correct refusal**: renaming the base before the old view had moved made
+`newest_view()` raise `family 'MCNS_validated_5thsLNv_LNd6_SMP227_network' has no live view` — the
+check doing its job rather than a defect, and the reason the `--dry-run` over the whole set is the
+standing verification that table and folder agree. After the old generation retired (list + view +
+backup as one group to `archive/2026-10-09_superseded/023225/`, three bytes re-hashed against
+`git show HEAD:` and equal), the set resolved at seven again.
+
+| view | nodes / edges | layout bytes | sha256 | restore gate |
+| --- | --- | --- | --- | --- |
+| **`MCNS_validated_5thsLNv_LNd6_SMP227_network-20261009_023500`** | **16 / 20** | **14,110** | `77029230998a…` | **16 nodes ≤0.5 px, colours equal, ONE edge style back (`rgb(100,116,139)` @ 0.6) — the faint class is gone, so there is only one to preserve** |
+| `MCNS_validated_CB4091_SMP217_network-20261007_173315` | 31 / 52 | 27,421 | `c4b5b9e5650e…` | 31 nodes ≤0.5 px |
+| `BANC_validated_unmatched22_network-20261009_021500` | 56 / 59 | 43,049 | `5a60755a6184…` | 56 nodes ≤0.5 px |
+| `MCNS_validated_5thsLNv_LNd6_SMP227_type_level_network-20261009_001500` | 6 / 4 | 6,613 | `7a58f651d0f3…` | 6 nodes ≤0.5 px + 4 authored widths ≤0.05 px |
+| `MCNS_expansion_CB4091_SMP217_type_level_network-20261009_001500` | 5 / 3 | 5,794 | `494d33c510b9…` | 5 nodes ≤0.5 px + 3 authored widths ≤0.05 px |
+| `type_mapper-flow_network-pptsafe-20261007_173315` | 14 / 44 | 21,528 | `3b0ae8bbd311…` | 14 nodes ≤0.5 px, mixed `ellipse` 120×40 |
+| `type_mapper-mapping_graph-20261007_173315` | 103 / 85 | 84,305 | `77a66b41ae1a…` | 103 nodes ≤0.5 px, widths 50/55/75 |
+
+The second-pass table's claim that this family's backup must preserve **two** edge classes is now
+superseded for the merged view: with the settlement-only re-render there is one class, and the
+restore gate reports exactly that. The six unchanged families again moved only in
+`timestamp`/`state.timestamp`, verified per file with those keys stripped, and the third pass's
+manifest is preserved beside this one as `backup_manifest-20261009_021500-seven-views.json`, so the
+folder documents all four passes. DROCAT `2fa5f7d` with **`drocat_dirty: false`** — the sibling's
+`src/comparison/` edits landed between the third and fourth passes, so this pass's backups and `49`'s
+pixels share one clean tree, while `46`'s reversed view was rendered on the dirty `287c630` and keeps
+that grade in its own record (§5 states both rather than letting the newest run speak for the set).
+

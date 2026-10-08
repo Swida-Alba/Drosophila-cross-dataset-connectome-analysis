@@ -145,3 +145,25 @@ read as one row rather than two figures glued together.
 unchanged. The probe's title regex had to become `[^<|]` rather than `[^<]` when the second map was
 appended — a greedy match would have handed every existing caller a widest-label *text* of
 `LNd_CRY%2B_ITP%2B|ALL:%5B%22…`, i.e. a checker disagreeing with a correct artifact.
+
+## Superseded the same day: the names reversed, and the figure drawn from `settled_type` only
+
+Two instructions followed this pass, both against these files. **The names ran `SMP227` first while
+the page draws `5thsLNv_LNd6` first**, and `48`'s type-level sibling already used the other order, so
+the deliverables were renamed 5thsLNv-first — `5thsLNv_LNd6_SMP227_validated_edgelist.csv` and
+`MCNS_validated_5thsLNv_LNd6_SMP227_network-<stamp>.html`. **And the four faint edges went away**: the
+user asked that `5thsLNv_LNd6`'s four neurons connect 2 → `5th-LNv` and 2 → `LNd_CRY+_ITP+`
+*exclusively*, by `26`'s `settled_type`, so the merge now subtracts `47`'s own `claim:valid only`
+rows and draws one letter edge per neuron for both halves. That removes the asymmetry this record
+documents as its central finding — the `asymmetry_measured` field becomes `union_not_drawn`, and the
+§9 warning survives but now reads the same way on both sides of the row: eight of the ten neurons are
+still named by more letters than they are wired to, the union is in every hover, and `47`'s own list
+and view remain filed as the figure that draws it.
+
+This generation retired as one group — list (`58efde597634`), view (`27631cc75c40`) and backup
+(`34d69259a7a2`) — into `archive/2026-10-09_superseded/023225/data/clock_validated_expanded/`, each
+byte re-hashed against `git show HEAD:` and equal, so every digest cited above still reaches the
+bytes it named. Its grade stays as measured: a working figure on `287c630` dirty. The successor
+rendered on `2fa5f7d` **clean** and is quotable. See
+`records/2026-10-09_type_mapper-5thslnv-smp227-merged-settlement-only/`.
+
