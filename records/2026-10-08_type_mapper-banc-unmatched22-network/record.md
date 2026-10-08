@@ -206,3 +206,22 @@ curator answered with a different cell.
   of one topic owns one manifest (the same trap `44` hit the same evening). The file is kept under
   its generation name rather than lost.
 
+## Superseded on 2026-10-09 by the reversed-arrows cut — where the bytes above now live
+
+The user then asked for the two left-hand hops to point the other way, so the generation this record
+documents retired as ONE group — `BANC_unmatched22_validated_edgelist.csv` (`7729f64dad6d…`),
+`BANC_validated_unmatched22_network-20261008_214500.html` (`4e959f61978d…`) and its
+`-layout-bak.json` (`bf24aefcd3ff…`) — into
+`archive/2026-10-09_superseded/020952/data/clock_validated_expanded/`, each byte re-hashed against
+`git show HEAD:` and equal, so the digests cited above still reach the bytes they named. §3 is why
+the list moved rather than being rewritten: a filed export is written once.
+
+Nothing in the **curation** changed. The same 22 neurons, the same four columns, the same 59 edges,
+the same `(mapped)` suffix and the same hues — what changed is which end of each line carries the
+head: `native → mapped FAFB` and `neuron → native` instead of the reverse, with the outcome hop
+still flowing right, so the neuron is the subject of the figure rather than its product. The
+successor also grew gate 10, which counts the arrows in the rendered payload — the property every
+gate described above is blind to. See
+`records/2026-10-09_type_mapper-banc-unmatched22-network/`.
+
+

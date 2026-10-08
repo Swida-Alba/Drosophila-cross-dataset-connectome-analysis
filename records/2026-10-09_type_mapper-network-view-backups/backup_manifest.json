@@ -6,7 +6,7 @@
     "driving": "headless Chrome over a temp harness copy; URL.createObjectURL captured, anchor click stubbed"
   },
   "live_views": [
-    "BANC_validated_unmatched22_network-20261008_214500.html",
+    "BANC_validated_unmatched22_network-20261009_021500.html",
     "MCNS_expansion_CB4091_SMP217_type_level_network-20261009_001500.html",
     "MCNS_validated_5thsLNv_LNd6_SMP227_type_level_network-20261009_001500.html",
     "MCNS_validated_CB4091_SMP217_network-20261007_173315.html",
@@ -25,8 +25,8 @@
       "layout": {
         "path": "data/clock_validated_expanded/MCNS_validated_SMP227_5thsLNv_LNd6_network-20261009_015500-layout-bak.json",
         "bytes": 14913,
-        "sha256": "acf159eaeb8d6cd183295b0c40d30ba6697e0aba89fe719f347879a494f3d98f",
-        "timestamp": "2026-10-08T17:53:51.648Z",
+        "sha256": "34d69259a7a29ea7ab4f0e1a54118a95a6fb0ad254642aad6fddcb500ada8179",
+        "timestamp": "2026-10-08T18:12:36.621Z",
         "state_members": [
           "arrowSize",
           "assignedGroups",
@@ -104,8 +104,8 @@
       "layout": {
         "path": "data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network-20261007_173315-layout-bak.json",
         "bytes": 27421,
-        "sha256": "b38f058306aa07c7167beb82ec43dcd0665fcda1e1f694f55b048db1fba6a2a0",
-        "timestamp": "2026-10-08T17:53:55.742Z",
+        "sha256": "c1ed63897dbdd269be1154beafb66bbd00e838558c3ab278b49da1e273c6a196",
+        "timestamp": "2026-10-08T18:12:41.635Z",
         "state_members": [
           "arrowSize",
           "assignedGroups",
@@ -170,17 +170,17 @@
       }
     },
     {
-      "view": "data/clock_validated_expanded/BANC_validated_unmatched22_network-20261008_214500.html",
-      "view_sha256": "4e959f61978d15e668de7ad4606a8eee0e36301ec27ebce7d5c9e8f3dedce7e5",
+      "view": "data/clock_validated_expanded/BANC_validated_unmatched22_network-20261009_021500.html",
+      "view_sha256": "22c13acb328598f424a226869c837b7b51f9a73a857a7ab9aeab194b2447cf45",
       "graph": {
         "nodes": 56,
         "edges": 59
       },
       "layout": {
-        "path": "data/clock_validated_expanded/BANC_validated_unmatched22_network-20261008_214500-layout-bak.json",
+        "path": "data/clock_validated_expanded/BANC_validated_unmatched22_network-20261009_021500-layout-bak.json",
         "bytes": 43049,
-        "sha256": "bf24aefcd3ff03f887cfcb37143050af5c04fa9d7af117b82191a4053be9f3cc",
-        "timestamp": "2026-10-08T17:54:00.164Z",
+        "sha256": "1a5b75a067113022bea871fe1e10ca080b9916ec4d18baac82177fec166fdb73",
+        "timestamp": "2026-10-08T18:12:48.964Z",
         "state_members": [
           "arrowSize",
           "assignedGroups",
@@ -223,7 +223,7 @@
         "note": "--with-graph was off; the user keeps only the layout backup"
       },
       "restore_gate": {
-        "applied_to": "BANC_validated_unmatched22_network-20261008_214500.html with its baked __SAVED_LAYOUT__/fit scripts stripped",
+        "applied_to": "BANC_validated_unmatched22_network-20261009_021500.html with its baked __SAVED_LAYOUT__/fit scripts stripped",
         "max_position_drift_px": 0.5,
         "colours_equal": true,
         "nodes": 56,
@@ -254,8 +254,8 @@
       "layout": {
         "path": "data/clock_validated_expanded/MCNS_validated_5thsLNv_LNd6_SMP227_type_level_network-20261009_001500-layout-bak.json",
         "bytes": 6613,
-        "sha256": "805467e87bdc89f71e02abaea81b3862dbafcdd5520e91ea0ff305d29dedeb3f",
-        "timestamp": "2026-10-08T17:54:04.258Z",
+        "sha256": "e17bbb0230bd9ed6148b1b30e7e03a3fb02049ed5a780d132f958260d422142a",
+        "timestamp": "2026-10-08T18:12:54.242Z",
         "state_members": [
           "arrowSize",
           "assignedGroups",
@@ -339,8 +339,8 @@
       "layout": {
         "path": "data/clock_validated_expanded/MCNS_expansion_CB4091_SMP217_type_level_network-20261009_001500-layout-bak.json",
         "bytes": 5794,
-        "sha256": "a7b6a7eeab5f98ae20468bfbde60039b114577962f7e70fe4da58c2b8e21213c",
-        "timestamp": "2026-10-08T17:54:08.403Z",
+        "sha256": "d48e5409aa656aae1a37e96bc775efa10452ff98f0f4e2b53e738cca1341e5cb",
+        "timestamp": "2026-10-08T18:12:59.960Z",
         "state_members": [
           "arrowSize",
           "assignedGroups",
@@ -423,8 +423,8 @@
       "layout": {
         "path": "figures/type_mapper-flow_network-pptsafe-20261007_173315-layout-bak.json",
         "bytes": 21528,
-        "sha256": "9f394baa0d9f80171944065085739bce2b1f675617a52064dea4ddf45668417b",
-        "timestamp": "2026-10-08T17:54:12.217Z",
+        "sha256": "51d6555632f25b7076041c2dac57ca46bf5c5c0a6298acb920fe47a80751cdd9",
+        "timestamp": "2026-10-08T18:13:04.828Z",
         "state_members": [
           "arrowSize",
           "assignedGroups",
@@ -503,8 +503,8 @@
       "layout": {
         "path": "figures/type_mapper-mapping_graph-20261007_173315-layout-bak.json",
         "bytes": 84305,
-        "sha256": "1ad67f41b88368b01823d85bec366a3df74bd069b2e5ce18512bf7703a46bf87",
-        "timestamp": "2026-10-08T17:54:16.510Z",
+        "sha256": "35a9d24d7bb7ab0711b551fb7605eaa1506f4f4c7c00e19e69362ebde089002a",
+        "timestamp": "2026-10-08T18:13:10.158Z",
         "state_members": [
           "arrowSize",
           "assignedGroups",

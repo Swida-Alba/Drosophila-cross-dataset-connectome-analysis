@@ -1,0 +1,584 @@
+{
+  "script": "analysis/44_export_network_backups.py",
+  "producers": {
+    "layout": "the view's own exportLayout() (Export Layout button)",
+    "graph": "the view's own exportGraph() (Export Graph button)",
+    "driving": "headless Chrome over a temp harness copy; URL.createObjectURL captured, anchor click stubbed"
+  },
+  "live_views": [
+    "BANC_validated_unmatched22_network-20261008_214500.html",
+    "MCNS_expansion_CB4091_SMP217_type_level_network-20261009_001500.html",
+    "MCNS_validated_5thsLNv_LNd6_SMP227_type_level_network-20261009_001500.html",
+    "MCNS_validated_CB4091_SMP217_network-20261007_173315.html",
+    "MCNS_validated_SMP227_5thsLNv_LNd6_network-20261009_015500.html",
+    "type_mapper-flow_network-pptsafe-20261007_173315.html",
+    "type_mapper-mapping_graph-20261007_173315.html"
+  ],
+  "backups": [
+    {
+      "view": "data/clock_validated_expanded/MCNS_validated_SMP227_5thsLNv_LNd6_network-20261009_015500.html",
+      "view_sha256": "27631cc75c404079b0e21c2f41ddbf9273ea6b39455e4a09a19596c31e960de1",
+      "graph": {
+        "nodes": 16,
+        "edges": 24
+      },
+      "layout": {
+        "path": "data/clock_validated_expanded/MCNS_validated_SMP227_5thsLNv_LNd6_network-20261009_015500-layout-bak.json",
+        "bytes": 14913,
+        "sha256": "acf159eaeb8d6cd183295b0c40d30ba6697e0aba89fe719f347879a494f3d98f",
+        "timestamp": "2026-10-08T17:53:51.648Z",
+        "state_members": [
+          "arrowSize",
+          "assignedGroups",
+          "background",
+          "colors",
+          "customGroups",
+          "edgeAnchor",
+          "edgeGeometry",
+          "edgeRoute",
+          "edgeStyles",
+          "edgeVisibility",
+          "edgeWeightLabels",
+          "edgeWidth",
+          "edgeWidthScale",
+          "filter",
+          "fontSize",
+          "globalStyles",
+          "graphName",
+          "groupDefaults",
+          "hemisphereMirrorEnabled",
+          "hideToggles",
+          "labelFontColor",
+          "labelPosition",
+          "labelsVisible",
+          "nodeGeometry",
+          "nodeSize",
+          "pan",
+          "positions",
+          "reciprocal",
+          "timestamp",
+          "version",
+          "visibility",
+          "zoom"
+        ],
+        "legacy_layout_agrees_with_state_positions": true,
+        "node_count_metadata": 16
+      },
+      "graph_export": {
+        "requested": false,
+        "note": "--with-graph was off; the user keeps only the layout backup"
+      },
+      "restore_gate": {
+        "applied_to": "MCNS_validated_SMP227_5thsLNv_LNd6_network-20261009_015500.html with its baked __SAVED_LAYOUT__/fit scripts stripped",
+        "max_position_drift_px": 0.5,
+        "colours_equal": true,
+        "nodes": 16,
+        "shapes": [
+          "round-rectangle"
+        ],
+        "sizes": [
+          [
+            "45px",
+            "20px"
+          ]
+        ],
+        "edge_styles": [
+          [
+            "rgb(100,116,139)",
+            "0.22"
+          ],
+          [
+            "rgb(100,116,139)",
+            "0.6"
+          ]
+        ]
+      }
+    },
+    {
+      "view": "data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network-20261007_173315.html",
+      "view_sha256": "ac170f2ec1723d3ef6d34aa263268870bd90e85a8ccddc0d7e390576e007135d",
+      "graph": {
+        "nodes": 31,
+        "edges": 52
+      },
+      "layout": {
+        "path": "data/clock_validated_expanded/MCNS_validated_CB4091_SMP217_network-20261007_173315-layout-bak.json",
+        "bytes": 27421,
+        "sha256": "b38f058306aa07c7167beb82ec43dcd0665fcda1e1f694f55b048db1fba6a2a0",
+        "timestamp": "2026-10-08T17:53:55.742Z",
+        "state_members": [
+          "arrowSize",
+          "assignedGroups",
+          "background",
+          "colors",
+          "customGroups",
+          "edgeAnchor",
+          "edgeGeometry",
+          "edgeRoute",
+          "edgeStyles",
+          "edgeVisibility",
+          "edgeWeightLabels",
+          "edgeWidth",
+          "edgeWidthScale",
+          "filter",
+          "fontSize",
+          "globalStyles",
+          "graphName",
+          "groupDefaults",
+          "hemisphereMirrorEnabled",
+          "hideToggles",
+          "labelFontColor",
+          "labelPosition",
+          "labelsVisible",
+          "nodeGeometry",
+          "nodeSize",
+          "pan",
+          "positions",
+          "reciprocal",
+          "timestamp",
+          "version",
+          "visibility",
+          "zoom"
+        ],
+        "legacy_layout_agrees_with_state_positions": true,
+        "node_count_metadata": 31
+      },
+      "graph_export": {
+        "requested": false,
+        "note": "--with-graph was off; the user keeps only the layout backup"
+      },
+      "restore_gate": {
+        "applied_to": "MCNS_validated_CB4091_SMP217_network-20261007_173315.html with its baked __SAVED_LAYOUT__/fit scripts stripped",
+        "max_position_drift_px": 0.5,
+        "colours_equal": true,
+        "nodes": 31,
+        "shapes": [
+          "round-rectangle"
+        ],
+        "sizes": [
+          [
+            "45px",
+            "20px"
+          ]
+        ],
+        "edge_styles": [
+          [
+            "rgb(100,116,139)",
+            "0.6"
+          ]
+        ]
+      }
+    },
+    {
+      "view": "data/clock_validated_expanded/BANC_validated_unmatched22_network-20261008_214500.html",
+      "view_sha256": "4e959f61978d15e668de7ad4606a8eee0e36301ec27ebce7d5c9e8f3dedce7e5",
+      "graph": {
+        "nodes": 56,
+        "edges": 59
+      },
+      "layout": {
+        "path": "data/clock_validated_expanded/BANC_validated_unmatched22_network-20261008_214500-layout-bak.json",
+        "bytes": 43049,
+        "sha256": "bf24aefcd3ff03f887cfcb37143050af5c04fa9d7af117b82191a4053be9f3cc",
+        "timestamp": "2026-10-08T17:54:00.164Z",
+        "state_members": [
+          "arrowSize",
+          "assignedGroups",
+          "background",
+          "colors",
+          "customGroups",
+          "edgeAnchor",
+          "edgeGeometry",
+          "edgeRoute",
+          "edgeStyles",
+          "edgeVisibility",
+          "edgeWeightLabels",
+          "edgeWidth",
+          "edgeWidthScale",
+          "filter",
+          "fontSize",
+          "globalStyles",
+          "graphName",
+          "groupDefaults",
+          "hemisphereMirrorEnabled",
+          "hideToggles",
+          "labelFontColor",
+          "labelPosition",
+          "labelsVisible",
+          "nodeGeometry",
+          "nodeSize",
+          "pan",
+          "positions",
+          "reciprocal",
+          "timestamp",
+          "version",
+          "visibility",
+          "zoom"
+        ],
+        "legacy_layout_agrees_with_state_positions": true,
+        "node_count_metadata": 56
+      },
+      "graph_export": {
+        "requested": false,
+        "note": "--with-graph was off; the user keeps only the layout backup"
+      },
+      "restore_gate": {
+        "applied_to": "BANC_validated_unmatched22_network-20261008_214500.html with its baked __SAVED_LAYOUT__/fit scripts stripped",
+        "max_position_drift_px": 0.5,
+        "colours_equal": true,
+        "nodes": 56,
+        "shapes": [
+          "round-rectangle"
+        ],
+        "sizes": [
+          [
+            "45px",
+            "20px"
+          ]
+        ],
+        "edge_styles": [
+          [
+            "rgb(100,116,139)",
+            "0.6"
+          ]
+        ]
+      }
+    },
+    {
+      "view": "data/clock_validated_expanded/MCNS_validated_5thsLNv_LNd6_SMP227_type_level_network-20261009_001500.html",
+      "view_sha256": "1df8826d34ee0696483e28c2c304b0b68a0e8f814bab65270afbc8c7895541ee",
+      "graph": {
+        "nodes": 6,
+        "edges": 4
+      },
+      "layout": {
+        "path": "data/clock_validated_expanded/MCNS_validated_5thsLNv_LNd6_SMP227_type_level_network-20261009_001500-layout-bak.json",
+        "bytes": 6613,
+        "sha256": "805467e87bdc89f71e02abaea81b3862dbafcdd5520e91ea0ff305d29dedeb3f",
+        "timestamp": "2026-10-08T17:54:04.258Z",
+        "state_members": [
+          "arrowSize",
+          "assignedGroups",
+          "background",
+          "colors",
+          "customGroups",
+          "edgeAnchor",
+          "edgeGeometry",
+          "edgeRoute",
+          "edgeStyles",
+          "edgeVisibility",
+          "edgeWeightLabels",
+          "edgeWidth",
+          "edgeWidthScale",
+          "filter",
+          "fontSize",
+          "globalStyles",
+          "graphName",
+          "groupDefaults",
+          "hemisphereMirrorEnabled",
+          "hideToggles",
+          "labelFontColor",
+          "labelPosition",
+          "labelsVisible",
+          "nodeGeometry",
+          "nodeSize",
+          "pan",
+          "positions",
+          "reciprocal",
+          "timestamp",
+          "version",
+          "visibility",
+          "zoom"
+        ],
+        "legacy_layout_agrees_with_state_positions": true,
+        "node_count_metadata": 6
+      },
+      "graph_export": {
+        "requested": false,
+        "note": "--with-graph was off; the user keeps only the layout backup"
+      },
+      "restore_gate": {
+        "applied_to": "MCNS_validated_5thsLNv_LNd6_SMP227_type_level_network-20261009_001500.html with its baked __SAVED_LAYOUT__/fit scripts stripped",
+        "max_position_drift_px": 0.5,
+        "colours_equal": true,
+        "nodes": 6,
+        "shapes": [
+          "round-rectangle"
+        ],
+        "sizes": [
+          [
+            "45px",
+            "20px"
+          ]
+        ],
+        "edge_styles": [
+          [
+            "rgb(100,116,139)",
+            "0.6"
+          ]
+        ],
+        "edge_widths_restored": {
+          "edges": 4,
+          "max_drift_px": 0.05,
+          "painted_px": {
+            "edge_0": 0.7,
+            "edge_1": 0.7,
+            "edge_2": 1.05,
+            "edge_3": 1.05
+          }
+        }
+      }
+    },
+    {
+      "view": "data/clock_validated_expanded/MCNS_expansion_CB4091_SMP217_type_level_network-20261009_001500.html",
+      "view_sha256": "8fa9c1109049902058350663a58c010c5aea29e2e5613ae74b6d2ecadf3ac5de",
+      "graph": {
+        "nodes": 5,
+        "edges": 3
+      },
+      "layout": {
+        "path": "data/clock_validated_expanded/MCNS_expansion_CB4091_SMP217_type_level_network-20261009_001500-layout-bak.json",
+        "bytes": 5794,
+        "sha256": "a7b6a7eeab5f98ae20468bfbde60039b114577962f7e70fe4da58c2b8e21213c",
+        "timestamp": "2026-10-08T17:54:08.403Z",
+        "state_members": [
+          "arrowSize",
+          "assignedGroups",
+          "background",
+          "colors",
+          "customGroups",
+          "edgeAnchor",
+          "edgeGeometry",
+          "edgeRoute",
+          "edgeStyles",
+          "edgeVisibility",
+          "edgeWeightLabels",
+          "edgeWidth",
+          "edgeWidthScale",
+          "filter",
+          "fontSize",
+          "globalStyles",
+          "graphName",
+          "groupDefaults",
+          "hemisphereMirrorEnabled",
+          "hideToggles",
+          "labelFontColor",
+          "labelPosition",
+          "labelsVisible",
+          "nodeGeometry",
+          "nodeSize",
+          "pan",
+          "positions",
+          "reciprocal",
+          "timestamp",
+          "version",
+          "visibility",
+          "zoom"
+        ],
+        "legacy_layout_agrees_with_state_positions": true,
+        "node_count_metadata": 5
+      },
+      "graph_export": {
+        "requested": false,
+        "note": "--with-graph was off; the user keeps only the layout backup"
+      },
+      "restore_gate": {
+        "applied_to": "MCNS_expansion_CB4091_SMP217_type_level_network-20261009_001500.html with its baked __SAVED_LAYOUT__/fit scripts stripped",
+        "max_position_drift_px": 0.5,
+        "colours_equal": true,
+        "nodes": 5,
+        "shapes": [
+          "round-rectangle"
+        ],
+        "sizes": [
+          [
+            "45px",
+            "20px"
+          ]
+        ],
+        "edge_styles": [
+          [
+            "rgb(100,116,139)",
+            "0.6"
+          ]
+        ],
+        "edge_widths_restored": {
+          "edges": 3,
+          "max_drift_px": 0.05,
+          "painted_px": {
+            "edge_0": 4.9,
+            "edge_1": 2.1,
+            "edge_2": 2.1
+          }
+        }
+      }
+    },
+    {
+      "view": "figures/type_mapper-flow_network-pptsafe-20261007_173315.html",
+      "view_sha256": "1e63708d6cc234ccbada89ae3501039dd2cf85b5b391a125df59ad817ac32c6d",
+      "graph": {
+        "nodes": 14,
+        "edges": 44
+      },
+      "layout": {
+        "path": "figures/type_mapper-flow_network-pptsafe-20261007_173315-layout-bak.json",
+        "bytes": 21528,
+        "sha256": "9f394baa0d9f80171944065085739bce2b1f675617a52064dea4ddf45668417b",
+        "timestamp": "2026-10-08T17:54:12.217Z",
+        "state_members": [
+          "arrowSize",
+          "assignedGroups",
+          "background",
+          "colors",
+          "customGroups",
+          "edgeAnchor",
+          "edgeGeometry",
+          "edgeRoute",
+          "edgeStyles",
+          "edgeVisibility",
+          "edgeWeightLabels",
+          "edgeWidth",
+          "edgeWidthScale",
+          "filter",
+          "fontSize",
+          "globalStyles",
+          "graphName",
+          "groupDefaults",
+          "hemisphereMirrorEnabled",
+          "hideToggles",
+          "labelFontColor",
+          "labelPosition",
+          "labelsVisible",
+          "nodeGeometry",
+          "nodeSize",
+          "pan",
+          "positions",
+          "reciprocal",
+          "timestamp",
+          "version",
+          "visibility",
+          "zoom"
+        ],
+        "legacy_layout_agrees_with_state_positions": true,
+        "node_count_metadata": 14
+      },
+      "graph_export": {
+        "requested": false,
+        "note": "--with-graph was off; the user keeps only the layout backup"
+      },
+      "restore_gate": {
+        "applied_to": "type_mapper-flow_network-pptsafe-20261007_173315.html with its baked __SAVED_LAYOUT__/fit scripts stripped",
+        "max_position_drift_px": 0.5,
+        "colours_equal": true,
+        "nodes": 14,
+        "shapes": [
+          "ellipse",
+          "round-rectangle"
+        ],
+        "sizes": [
+          [
+            "100px",
+            "40px"
+          ],
+          [
+            "120px",
+            "40px"
+          ]
+        ],
+        "edge_styles": [
+          [
+            "rgb(0,0,0)",
+            "0.6"
+          ]
+        ]
+      }
+    },
+    {
+      "view": "figures/type_mapper-mapping_graph-20261007_173315.html",
+      "view_sha256": "b0caab9d95f4e9de26220519d6e5e1a06ab750235ae17a735789ac92eff3a440",
+      "graph": {
+        "nodes": 103,
+        "edges": 85
+      },
+      "layout": {
+        "path": "figures/type_mapper-mapping_graph-20261007_173315-layout-bak.json",
+        "bytes": 84305,
+        "sha256": "1ad67f41b88368b01823d85bec366a3df74bd069b2e5ce18512bf7703a46bf87",
+        "timestamp": "2026-10-08T17:54:16.510Z",
+        "state_members": [
+          "arrowSize",
+          "assignedGroups",
+          "background",
+          "colors",
+          "customGroups",
+          "edgeAnchor",
+          "edgeGeometry",
+          "edgeRoute",
+          "edgeStyles",
+          "edgeVisibility",
+          "edgeWeightLabels",
+          "edgeWidth",
+          "edgeWidthScale",
+          "filter",
+          "fontSize",
+          "globalStyles",
+          "graphName",
+          "groupDefaults",
+          "hemisphereMirrorEnabled",
+          "hideToggles",
+          "labelFontColor",
+          "labelPosition",
+          "labelsVisible",
+          "nodeGeometry",
+          "nodeSize",
+          "pan",
+          "positions",
+          "reciprocal",
+          "timestamp",
+          "version",
+          "visibility",
+          "zoom"
+        ],
+        "legacy_layout_agrees_with_state_positions": true,
+        "node_count_metadata": 103
+      },
+      "graph_export": {
+        "requested": false,
+        "note": "--with-graph was off; the user keeps only the layout backup"
+      },
+      "restore_gate": {
+        "applied_to": "type_mapper-mapping_graph-20261007_173315.html with its baked __SAVED_LAYOUT__/fit scripts stripped",
+        "max_position_drift_px": 0.5,
+        "colours_equal": true,
+        "nodes": 103,
+        "shapes": [
+          "round-rectangle"
+        ],
+        "sizes": [
+          [
+            "45px",
+            "20px"
+          ],
+          [
+            "50px",
+            "20px"
+          ],
+          [
+            "55px",
+            "20px"
+          ],
+          [
+            "75px",
+            "20px"
+          ]
+        ],
+        "edge_styles": [
+          [
+            "rgb(100,116,139)",
+            "0.6"
+          ]
+        ]
+      }
+    }
+  ]
+}

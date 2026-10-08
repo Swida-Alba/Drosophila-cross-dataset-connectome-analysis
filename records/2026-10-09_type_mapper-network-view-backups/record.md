@@ -87,3 +87,24 @@ file against `git show HEAD:` with those two keys stripped, all six equal. DROCA
 **`drocat_dirty: true`** this time (a sibling session has three `src/comparison/` files uncommitted):
 the backups are regenerable bytes, and the grade that matters is the one on the render, which
 `records/2026-10-09_type_mapper-smp227-5thslnv-merged-network/` states for the merged view itself.
+
+## Third pass, same folder: `46`'s reversed arrows, and what a layout backup cannot carry
+
+`46` re-filed its view with the two left-hand hops pointing away from the neuron, so the set is still
+**seven views and seven backups** — the BANC entry is new (43,049 B, `1a5b75a06711…`, 56 nodes back
+≤0.5 px with the same colours and `round-rectangle` 45×20) and the other six moved only in
+`timestamp`/`state.timestamp`, re-verified per file against `git show HEAD:` with those two keys
+removed. The merge pass's seven-view manifest is preserved beside this one as
+`backup_manifest-20261009_015500-seven-views.json`, so the folder documents all three passes rather
+than only the last (the date-keyed rule again).
+
+Worth stating what this backup does **not** carry, because the round is about edge direction:
+`exportLayout()` writes no edge endpoints. Its edge-bearing state members are
+`edgeStyles`/`edgeGeometry`/`edgeRoute`/`edgeAnchor`/`edgeVisibility`/`edgeWeightLabels`/
+`edgeWidth`/`edgeWidthScale`, the first two keyed **positionally** as `edge_0…N`, and `edgeGeometry`
+is empty for this figure. So a layout backup cannot lose a reversal — the arrows live in the view's
+own baked payload, where gate 10 counts them. A figure that varied per-edge styles is the exception
+where positional keying would matter, which is why `47`/`49` key by endpoints; `46` gives every edge
+the same style, so its restore gate reports one `(rgb(100,116,139), 0.6)` class and that is the
+whole of what it can honestly assert about ink. DROCAT `287c630` **dirty** at this pass.
+

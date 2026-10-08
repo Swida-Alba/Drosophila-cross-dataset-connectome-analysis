@@ -8,15 +8,19 @@ Question
     `42` does exactly that for the male-CNS side (26 `route_added` neurons drawn from
     `settled_type` alone, no rival frame). This run is its BANC mirror: the 22 coded rows of
     `user_data/tmvev_banc_unmatched_annotations.csv` as
-    `mapped FAFB type -> native type <- bodyId -> outcome`, where
-      * the LEFT layer is the FAFB clock type whose flow claims the neuron — `16`'s
+    `mapped FAFB type <- native type <- bodyId -> outcome` (the directions the user set on
+    2026-10-09: the NEURON is the subject and its arrows run outward — to its own name, to the FAFB
+    letter whose flow claimed that name, and to what became of it), where
+      * the LEFT column is the FAFB clock type whose flow claims the neuron — `16`'s
         `fafb_mapped_type`, gated to that pair's `claimed_body_ids` in `15` (the CLAIM basis, not
-        the pool) — aggregated to one edge per (FAFB type, BANC native type) PAIR, because that
+        the pool) — aggregated to one edge per (BANC native type, FAFB type) PAIR, because that
         pair is what the mapping itself publishes: measured here, all 22 neurons' rows in `15`
         carry a `target_type` equal to the volume's own native `type` for that neuron, so the
         upstream edge restates the mapper's claim rather than inferring a target from the label;
-      * the middle is the neuron and what BANC itself calls it;
-      * the right-hand node is the outcome the curation left:
+      * the middle is the neuron and what BANC itself calls it — the arrow leaves the neuron and
+        points at its name, one column to the left;
+      * the right-hand node is the outcome the curation left, and the only arrow that still runs
+        rightward from the neuron:
         - the FAFB clock letter the curator verified BY EYE when they rejected the mapper's
           (token `retyped_clock`, 6 neurons) — the settled reading, as `42` draws it; the letter
           the mapper claimed and was rejected now sits in the SAME figure one column to the left,
@@ -99,12 +103,18 @@ Gates (each refuses rather than drawing something plausible)
        set are pairwise disjoint (measured here, not assumed — BANC and FAFB both carry `DN1p*`
        names, and the RAW claimed letters do collide with a native type and with three settled
        letters, which is what the `(mapped)` suffix exists to prevent), and every weight is 1;
-    9. the upstream layer is the mapping's own claim: every (FAFB type, native type) edge drawn is
-       a row of `15` whose `claimed_body_ids` contains each witness neuron, whose `target_type` is
-       that native type, and whose letter is in §0 — and no native type is drawn under two
-       different letters, which is what makes one edge per pair loss-free (measured: 15 natives →
-       15 distinct pairs, so the native→letter map is a function on this population);
-   10. the rendered payload and the browser view, both imported from `41`.
+    9. the upstream layer is the mapping's own claim: every (BANC native type, FAFB type) edge
+       drawn is a row of `15` whose `claimed_body_ids` contains each witness neuron, whose
+       `target_type` is that native type, and whose letter is in §0 — and no native type is drawn
+       under two different letters, which is what makes one edge per pair loss-free (measured:
+       15 natives → 15 distinct pairs, so the native→letter map is a function on this population);
+   10. the ARROWS, counted in the rendered payload by kind pair: 15 native→mapped-FAFB, 22
+       neuron→native and 22 neuron→outcome, each equal to the filed list's own multiset. This is
+       the only gate in the family that can see a direction — payload, colours, positions and the
+       fit are all direction-blind — and `47` measured that vispath does not preserve endpoint
+       order, so a reversal the renderer quietly undid would otherwise ship a figure whose arrows
+       contradict its CSV;
+   11. the rendered payload and the browser view, both imported from `41`.
 
 Usage
     python analysis/46_banc_unmatched22_network.py [--stamp NAME] [--dest-dir PATH]
@@ -338,7 +348,7 @@ def read_rows() -> tuple:
 
 
 def mapped_pair_edges(rows: list[dict]) -> list[dict]:
-    """The upstream FAFB layer: one (claimed letter -> BANC native type) pair, with its witnesses.
+    """The upstream FAFB layer: one (BANC native type -> claimed letter) pair, with its witnesses.
 
     Aggregating by PAIR rather than by neuron is what the measurement licenses: 15 native types
     give 15 distinct (letter, native) pairs on this population, so no native type is ever drawn
@@ -370,7 +380,7 @@ def mapped_pair_edges(rows: list[dict]) -> list[dict]:
             raise SystemExit(f"[46] the upstream node {letter!r} is not a §0 clock type")
         not_claimed = [b for b in witnesses if letter not in claimed_by.get(b, set())]
         if not_claimed:
-            raise SystemExit(f"[46] {letter} -> {native} is drawn for {not_claimed}, which `15` "
+            raise SystemExit(f"[46] {native} -> {letter} is drawn for {not_claimed}, which `15` "
                              "does not list in that pair's `claimed_body_ids` — the figure would "
                              "state a pool reach as a claim (§9)")
         double = [b for b in witnesses if len(claimed_by.get(b, set())) > 1]
@@ -381,7 +391,7 @@ def mapped_pair_edges(rows: list[dict]) -> list[dict]:
         wrong_target = [b for b in witnesses
                         if target_of.get((letter, b)) != native]
         if wrong_target:
-            raise SystemExit(f"[46] {letter} -> {native} is drawn as the mapper's own pair, but `15` "
+            raise SystemExit(f"[46] {native} -> {letter} is drawn as the mapper's own pair, but `15` "
                              f"adopts it onto { {b: target_of.get((letter, b)) for b in wrong_target} }")
         out.append({"letter": letter, "label": f"{letter}{MAPPED_SUFFIX}", "native": native,
                     "witnesses": sorted(witnesses)})
@@ -398,34 +408,44 @@ def _letters_by_native(rows: list[dict]) -> dict:
 def build_edges(rows: list[dict]) -> pd.DataFrame:
     """source,target,weight + the group and hover columns, in the same column order as `42`.
 
-    The upstream (FAFB type -> BANC native type) edges come FIRST, because the figure reads
-    left to right and they are the left-most hop; the 22 neurons' own two edges follow in
-    `42`'s order."""
+    DIRECTION (the user's instruction of 2026-10-09): the NEURON is the subject, so the two
+    left-hand hops point LEFT, away from it — `BANC native type -> mapped FAFB type` and
+    `bodyId -> BANC native type` — while the third hop keeps flowing right,
+    `bodyId -> outcome`. The figure therefore reads outward from each neuron: its own name, the FAFB
+    letter whose flow claimed that name, and what became of it. The columns do not move for this
+    (gate 10 proves the arrows, not the layout): the neuron band is already between the two side
+    columns, so a hub that sends edges left to its name and right to its outcome is the one
+    arrangement the reversed chain can be drawn in without crossing itself.
+
+    The upstream (BANC native type -> mapped FAFB type) edges come FIRST because the left-most hop
+    is still theirs to stand on; the 22 neurons' own two edges follow in `42`'s order.
+    """
     by_outcome = Counter(r["outcome"] for r in rows)
     by_native = Counter(r["native"] for r in rows)
     out = []
     for pair in mapped_pair_edges(rows):
         out.append({
-            "source": pair["label"], "target": pair["native"], "weight": 1,
-            "source_group": GROUP_OF_KIND["fafb_mapped"],
-            "target_group": GROUP_OF_KIND["banc_native"],
-            "edge info": (f"FAFB flow claims these BANC neurons; letter:{pair['letter']}; "
+            "source": pair["native"], "target": pair["label"], "weight": 1,
+            "source_group": GROUP_OF_KIND["banc_native"],
+            "target_group": GROUP_OF_KIND["fafb_mapped"],
+            "edge info": (f"BANC's own name is claimed by this FAFB flow; letter:{pair['letter']}; "
                           f"witnesses:{len(pair['witnesses'])};"
                           f"bodyIds:{';'.join(pair['witnesses'])}"),
-            "source info": ("FAFB clock type:yes (mapped, 15's claimed_body_ids); "
-                            f"neurons claimed by this letter:{sum(1 for r in rows if r['mapper_claimed'] == pair['letter'])}"),
-            "target info": (f"volume:{DATASET}; native type; neurons here:{by_native[pair['native']]}"
-                            "; 15's target_type for this pair agrees")})
+            "source info": (f"volume:{DATASET}; native type; neurons here:{by_native[pair['native']]}"
+                            "; 15's target_type for this pair agrees"),
+            "target info": ("FAFB clock type:yes (mapped, 15's claimed_body_ids); "
+                            f"neurons claimed by this letter:"
+                            f"{sum(1 for r in rows if r['mapper_claimed'] == pair['letter'])}")})
     for r in sorted(rows, key=lambda x: (x["token"], x["native"], x["bodyId"])):
         who = (f"bodyId:{r['bodyId']}; Class:{r['Class'] or 'unlabelled'}; "
                f"Sub Class:{r['Sub Class'] or 'none'}; soma side:{r['side'] or 'unclassified'}")
-        out.append({"source": r["native"], "target": r["bodyId"], "weight": 1,
-                    "source_group": GROUP_OF_KIND["banc_native"],
-                    "target_group": GROUP_OF_KIND["banc_neuron"],
-                    "edge info": (f"BANC calls it {r['native']}; claimed by FAFB "
+        out.append({"source": r["bodyId"], "target": r["native"], "weight": 1,
+                    "source_group": GROUP_OF_KIND["banc_neuron"],
+                    "target_group": GROUP_OF_KIND["banc_native"],
+                    "edge info": (f"BANC name of this neuron:{r['native']}; claimed by FAFB "
                                   f"{r['mapper_claimed']}; disposition:{r['token']}"),
-                    "source info": f"volume:{DATASET}; native type",
-                    "target info": who})
+                    "source info": who,
+                    "target info": f"volume:{DATASET}; native type"})
         out.append({"source": r["bodyId"], "target": r["outcome"], "weight": 1,
                     "source_group": GROUP_OF_KIND["banc_neuron"],
                     "target_group": GROUP_OF_KIND[r["kind"]],
@@ -664,6 +684,40 @@ def main() -> int:
 
     drawn = A41.render_network(frame, declared, style, work, tag="[46]")
     got = A41.gate_payload(drawn, nodes, len(edges), want, style, tag="[46]")
+
+    # gate 10: the DIRECTION, as painted. Reversing an edge is a claim about the figure that no
+    # other gate in this family can see — payload, colours, positions and the fit all hold whatever
+    # way an arrow points — and `47` measured that vispath does not keep the list's endpoint order
+    # (it may flip a pair), so a reversal that the renderer quietly undid would ship as a figure
+    # whose arrows contradict its own CSV. Counted by KIND PAIR, because that is what the request
+    # names: native -> mapped FAFB, neuron -> native, neuron -> outcome.
+    want_dirs = {("banc_native", "fafb_mapped"): len(pairs),
+                 ("banc_neuron", "banc_native"): len(rows),
+                 ("banc_neuron", "fafb_letter"): sum(1 for r in rows if r["kind"] == "fafb_letter"),
+                 ("banc_neuron", "nonclock"): sum(1 for r in rows if r["kind"] == "nonclock"),
+                 ("banc_neuron", "fragments"): sum(1 for r in rows if r["kind"] == "fragments")}
+    _, gedges = A41.payload_arrays(drawn)
+    painted = Counter((kinds[e["data"]["source"]], kinds[e["data"]["target"]]) for e in gedges)
+    # A class drawn BOTH ways is what a renderer flip looks like: some pairs kept, some swapped.
+    # (The obvious wrong test — comparing the counter to its own reversal — fires on every directed
+    # graph, because `a -> b` reversed is `b -> a`, which a one-directional figure never contains.
+    # It refused this figure correctly, which is how it was caught.)
+    both = {f"{a} <-> {b}": (n, painted.get((b, a), 0))
+            for (a, b), n in painted.items() if painted.get((b, a), 0)}
+    if both:
+        raise SystemExit(f"[46] the renderer drew these edge classes in BOTH directions "
+                         f"(forward, reversed): {both} — vispath flipped some pairs, so the "
+                         "figure's arrows would contradict its own CSV")
+    if dict(painted) != {k: v for k, v in want_dirs.items() if v}:
+        raise SystemExit(f"[46] the rendered directions are {dict(painted)}, expected "
+                         f"{ {k: v for k, v in want_dirs.items() if v} }")
+    listed = Counter((kinds[r.source], kinds[r.target]) for r in edges.itertuples())
+    if listed != painted:
+        raise SystemExit(f"[46] the filed list and the rendered payload disagree about direction "
+                         f"(list {dict(listed)} vs drawn {dict(painted)})")
+    directions = {f"{a} -> {b}": n for (a, b), n in sorted(painted.items())}
+    print(f"[46] directions as rendered: {directions}")
+
     A41.bake_view_state(drawn, nodes, pos, kinds, style, len(edges), zoom, GRAPH_NAME,
                         tag="[46]", groups=groups)
 
@@ -679,7 +733,9 @@ def main() -> int:
         "script": "analysis/46_banc_unmatched22_network.py",
         "stamp": args.stamp,
         "basis": "the 22 BANC roster rows that carry a `match_annotation` token — read as "
-                 "mapped FAFB type -> native type <- bodyId -> outcome, where the outcome is the "
+                 "native type -> mapped FAFB type <- bodyId -> outcome: the neuron is the subject, its two "
+                 "left-hand arrows point AWAY from it (the user's reversal of 2026-10-09) and the "
+                 "outcome hop still flows right, where the outcome is the "
                  "curator's verified §0 letter (retyped, kept in 35's table), the named non-clock "
                  f"cell, {UNKNOWN_LABEL!r}, or {FRAGMENTS_LABEL!r}, and the upstream node is the "
                  "letter whose FAFB flow claims the neuron in 15's own pair table",
@@ -729,7 +785,7 @@ def main() -> int:
                         "claimed_body_ids carries every witness, its target_type equals the "
                         "native type, no neuron is claimed by two letters, and no native type is "
                         "claimed by two letters — measured, so the aggregation hides nothing",
-                "pairs": {f"{p['letter']}{MAPPED_SUFFIX} -> {p['native']}": p["witnesses"]
+                "pairs": {f"{p['native']} -> {p['letter']}{MAPPED_SUFFIX}": p["witnesses"]
                           for p in pairs}},
             "clock_letters_in_section_0": sorted(fafb_letters),
             "mapped_letters_in_section_0": sorted(raw_claim),
@@ -744,7 +800,7 @@ def main() -> int:
                                                 "#7f7f7f) — the same ink the deck's portrait pages "
                                                 "use"},
         "authored_layout": {
-            "rule": "four columns: the mapped FAFB types at 2 x SIDE_DX left, the BANC native "
+            "rule": "four columns, unchanged by the reversal: the mapped FAFB types at 2 x SIDE_DX left, the BANC native "
                     "types at 1 x SIDE_DX left, three disposition bands (the order 22's GROUP_ORDER "
                     f"gives) holding their neurons in sub-rows of up to {MAX_PER_ROW} at {GAP_X} px, "
                     "and the outcome nodes at 1 x SIDE_DX right; each side column is resolved to a "
@@ -767,6 +823,12 @@ def main() -> int:
             "positions": pos,
         },
         "graph": {"nodes": len(nodes), "edges": len(edges), "kinds": kinds, "groups": groups,
+                  "directions_as_rendered": directions,
+                  "direction_note": "the two left-hand hops run right-to-left on the page by "
+                                    "request (native -> mapped FAFB, neuron -> native) and the "
+                                    "outcome hop runs left-to-right; gate 10 counts the arrows in "
+                                    "the payload because every other gate in this family is "
+                                    "direction-blind and vispath is known to flip a pair",
                   "node_census": {"mapped_fafb_types": len(mapped_set),
                                   "native_types": len(native_set), "neurons": len(rows),
                                   "outcomes": len(outcome_set),
@@ -798,6 +860,12 @@ def main() -> int:
         },
         "superseded": superseded,
         "caveats": [
+            "the arrows do not all run the same way: two of the three classes point LEFT "
+            "(BANC's own name -> the mapped FAFB letter, the neuron -> BANC's name) and only the "
+            "outcome hop points RIGHT, because the neuron is the subject and its facts radiate "
+            "from it (the user's reversal of 2026-10-09). The columns did not move for this, so a "
+            "reader who follows the page left to right must not take the left-hand FAFB column as "
+            "a source; gate 10 counts the directions as painted and the manifest publishes them",
             "this is a restatement of 16's tenth column and 27's certified split — it is not new "
             "evidence, and gate 4 refuses if the published table and the figure disagree about "
             "which neurons were kept",
