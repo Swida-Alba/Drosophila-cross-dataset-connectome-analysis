@@ -1,0 +1,923 @@
+{
+  "script": "analysis/46_banc_unmatched22_network.py",
+  "stamp": "20261008_200855",
+  "basis": "the 22 BANC roster rows that carry a `match_annotation` token \u2014 read as native type <- bodyId -> outcome, where the outcome is the curator's verified \u00a70 letter (retyped, kept in 35's table), the named non-clock cell, 'unknown (non-clock)', or 'fragments'",
+  "inputs": {
+    "roster_16": {
+      "path": "data/clock_native_and_mapper/BANC_native_and_mapper.csv",
+      "sha256": "33f14dc41c9342a598cfc7c3c10f7e20fb2681e68a194557ad848b3f5a1217b7",
+      "rows": 213,
+      "disposition_rows": 22
+    },
+    "curated": {
+      "path": "user_data/tmvev_banc_unmatched_annotations.csv",
+      "sha256": "32cd65171f26c124b928889b70a25abfe9c1e66cc3ba654dbd6c705c6140269c"
+    },
+    "manifest_27": {
+      "path": "records/2026-10-05_type_mapper-banc-validated-197/run_manifest.json",
+      "sha256": "23f7d4b4883ff87c1ea02353f7a6dbf0b97966761fd28913efc367086e32e5e3",
+      "removed_rows": 16,
+      "retained_retyped_rows": 6
+    },
+    "manifest_16": {
+      "path": "records/2026-10-05_native-and-mapper-clock-tables/run_manifest.json",
+      "sha256": "ad754f48ca86a0b7bece1c9080daffda63ef30e19142b04acfd89f87f12165e6"
+    },
+    "validated_35": {
+      "path": "data/clock_validated_expanded/BANC_validated_198.csv",
+      "sha256": "b54416237de98eb1337581c93d9bf59ecae1668534ebf7416ea5934da220418e"
+    },
+    "banc_index": {
+      "dataset": "banc_v888"
+    }
+  },
+  "gates": {
+    "ids_set_equal_roster_curated_manifest27": [
+      "720575941433226711",
+      "720575941434192910",
+      "720575941442027983",
+      "720575941442149071",
+      "720575941450021813",
+      "720575941453998919",
+      "720575941473335616",
+      "720575941482320579",
+      "720575941492682471",
+      "720575941499907041",
+      "720575941504744939",
+      "720575941507576229",
+      "720575941522052791",
+      "720575941527691778",
+      "720575941537522714",
+      "720575941552883262",
+      "720575941556631123",
+      "720575941569161006",
+      "720575941599714752",
+      "720575941614563347",
+      "720575941646523080",
+      "720575941660346704"
+    ],
+    "token_rederived_through_16_token_for": {
+      "unmatched_excluded": 6,
+      "unmatched_fragments": 10,
+      "retyped_clock": 6
+    },
+    "token_census_equals_16_published": {
+      "retyped_clock": 6,
+      "unmatched_excluded": 6,
+      "unmatched_fragments": 10
+    },
+    "all_22_are_claimed_rows": true,
+    "retyped_settled_same_as_35": [
+      "DN1pC",
+      "DN1pD",
+      "DN2",
+      "s-CPDN3A",
+      "s-CPDN3D"
+    ],
+    "excluded_and_fragments_absent_from_35": [
+      "720575941433226711",
+      "720575941434192910",
+      "720575941453998919",
+      "720575941482320579",
+      "720575941492682471",
+      "720575941504744939",
+      "720575941507576229",
+      "720575941522052791",
+      "720575941527691778",
+      "720575941537522714",
+      "720575941552883262",
+      "720575941556631123",
+      "720575941599714752",
+      "720575941614563347",
+      "720575941646523080",
+      "720575941660346704"
+    ],
+    "nonclock_names_equal_16_manifest": {
+      "720575941433226711": "CB0386 (non-clock)",
+      "720575941527691778": "SMP531 (non-clock)",
+      "720575941552883262": "SMP344a (non-clock)",
+      "720575941614563347": "SMP202 (non-clock)"
+    },
+    "fragment_rows_name_nothing": [
+      "720575941434192910",
+      "720575941453998919",
+      "720575941492682471",
+      "720575941504744939",
+      "720575941522052791",
+      "720575941537522714",
+      "720575941556631123",
+      "720575941599714752",
+      "720575941646523080",
+      "720575941660346704"
+    ],
+    "native_type_agrees_with_banc_index": [
+      "CB1215",
+      "CB1709",
+      "CB1791",
+      "CB2438",
+      "CB2568",
+      "CB2901",
+      "CB2989",
+      "CB3449",
+      "CB3508",
+      "CB3764",
+      "CB3765",
+      "DN1pA",
+      "SMP229",
+      "SMP530",
+      "SMP532a"
+    ],
+    "no_label_is_both_native_and_outcome": true,
+    "clock_letters_in_section_0": [
+      "DN1pC",
+      "DN1pD",
+      "DN2",
+      "s-CPDN3A",
+      "s-CPDN3D"
+    ],
+    "weights": [
+      1
+    ],
+    "no_overlapping_node_boxes": true
+  },
+  "style_source": {
+    "path": "figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json",
+    "sha256": "1eacbe776ad4aefc1ca1f88b25baf1b3a0f113be7c5a4b8fbecf965d7934812d",
+    "timestamp": "2026-10-06T14:36:46.165Z",
+    "graph": "mapping",
+    "nodes": 103
+  },
+  "style_imported": {
+    "group_hues": {
+      "BANC": {
+        "color": "#2ca02c",
+        "opacity": 0.6
+      },
+      "FAFB": {
+        "color": "#ff7f0e",
+        "opacity": 0.6
+      },
+      "FRAGMENTS": {
+        "color": "#d62728",
+        "opacity": 0.6
+      },
+      "NON_CLOCK": {
+        "color": "#7f7f7f",
+        "opacity": 0.6
+      }
+    },
+    "node_geometry": {
+      "width": 45,
+      "height": 20,
+      "share": "88/103 nodes of the style file"
+    },
+    "edge_base": {
+      "baseColor": "rgb(100,116,139)",
+      "baseOpacity": 0.6,
+      "rgba": "rgba(100,116,139,0.6)"
+    },
+    "global_styles": {
+      "nodeShape": "round-square",
+      "nodeSize": 30,
+      "edgeWidth": 3,
+      "fontSize": 8,
+      "edgeLabelFontSize": 9,
+      "arrowSize": 4,
+      "edgeWidthScale": "log_e",
+      "metric": "weight"
+    },
+    "failure_hues_from": "analysis/22_tmvev_unmatched_annotation_scene.py :: GROUP_HUE (fragments #d62728, excluded #7f7f7f) \u2014 the same ink the deck's portrait pages use"
+  },
+  "authored_layout": {
+    "rule": "three disposition bands (the order 22's GROUP_ORDER gives), each holding its neurons in sub-rows of up to 5 at 104 px; the BANC native types in a left column at 250 px and the outcome nodes in a right column, each resolved to a 44 px minimum pitch about the mean height of its own neurons",
+    "gap_x_px": 104,
+    "subrow_y_px": 70,
+    "band_y_px": 220,
+    "side_dx_px": 250,
+    "min_column_pitch_px": 44,
+    "reference_canvas": [
+      1320,
+      822
+    ],
+    "reference_margin_px": 60,
+    "widest_label_px": 80.1,
+    "widest_label": "720575941434192910",
+    "label_measured_by": "CanvasRenderingContext2D.measureText in headless Chrome, at the style file's fontSize \u2014 the same text engine the viewer paints with",
+    "label_air_px": 14,
+    "zoom_solved": 1.0,
+    "zoom_floor": 0.6,
+    "effective_label_px_at_authored_zoom": 8.0,
+    "bands": [
+      "unmatched_fragments",
+      "retyped_clock",
+      "unmatched_excluded"
+    ],
+    "band_members": {
+      "unmatched_fragments": [
+        "720575941434192910",
+        "720575941537522714",
+        "720575941646523080",
+        "720575941492682471",
+        "720575941556631123",
+        "720575941504744939",
+        "720575941599714752",
+        "720575941522052791",
+        "720575941660346704",
+        "720575941453998919"
+      ],
+      "retyped_clock": [
+        "720575941569161006",
+        "720575941499907041",
+        "720575941442149071",
+        "720575941473335616",
+        "720575941450021813",
+        "720575941442027983"
+      ],
+      "unmatched_excluded": [
+        "720575941482320579",
+        "720575941507576229",
+        "720575941552883262",
+        "720575941433226711",
+        "720575941614563347",
+        "720575941527691778"
+      ]
+    },
+    "positions": {
+      "720575941434192910": {
+        "x": -208.0,
+        "y": -220.0
+      },
+      "720575941537522714": {
+        "x": -104.0,
+        "y": -220.0
+      },
+      "720575941646523080": {
+        "x": 0.0,
+        "y": -220.0
+      },
+      "720575941492682471": {
+        "x": 104.0,
+        "y": -220.0
+      },
+      "720575941556631123": {
+        "x": 208.0,
+        "y": -220.0
+      },
+      "720575941504744939": {
+        "x": -208.0,
+        "y": -150.0
+      },
+      "720575941599714752": {
+        "x": -104.0,
+        "y": -150.0
+      },
+      "720575941522052791": {
+        "x": 0.0,
+        "y": -150.0
+      },
+      "720575941660346704": {
+        "x": 104.0,
+        "y": -150.0
+      },
+      "720575941453998919": {
+        "x": 208.0,
+        "y": -150.0
+      },
+      "720575941569161006": {
+        "x": -208.0,
+        "y": 0.0
+      },
+      "720575941499907041": {
+        "x": -104.0,
+        "y": 0.0
+      },
+      "720575941442149071": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "720575941473335616": {
+        "x": 104.0,
+        "y": 0.0
+      },
+      "720575941450021813": {
+        "x": 208.0,
+        "y": 0.0
+      },
+      "720575941442027983": {
+        "x": 0.0,
+        "y": 70.0
+      },
+      "720575941482320579": {
+        "x": -208.0,
+        "y": 220.0
+      },
+      "720575941507576229": {
+        "x": -104.0,
+        "y": 220.0
+      },
+      "720575941552883262": {
+        "x": 0.0,
+        "y": 220.0
+      },
+      "720575941433226711": {
+        "x": 104.0,
+        "y": 220.0
+      },
+      "720575941614563347": {
+        "x": 208.0,
+        "y": 220.0
+      },
+      "720575941527691778": {
+        "x": 0.0,
+        "y": 290.0
+      },
+      "CB2438": {
+        "x": -458.0,
+        "y": -273.0
+      },
+      "CB2901": {
+        "x": -458.0,
+        "y": -229.0
+      },
+      "CB3764": {
+        "x": -458.0,
+        "y": -185.0
+      },
+      "CB3765": {
+        "x": -458.0,
+        "y": -141.0
+      },
+      "CB1791": {
+        "x": -458.0,
+        "y": -97.0
+      },
+      "CB2989": {
+        "x": -458.0,
+        "y": -53.0
+      },
+      "CB3508": {
+        "x": -458.0,
+        "y": -9.0
+      },
+      "CB1709": {
+        "x": -458.0,
+        "y": 35.0
+      },
+      "CB2568": {
+        "x": -458.0,
+        "y": 79.0
+      },
+      "DN1pA": {
+        "x": -458.0,
+        "y": 123.0
+      },
+      "CB1215": {
+        "x": -458.0,
+        "y": 167.0
+      },
+      "CB3449": {
+        "x": -458.0,
+        "y": 211.0
+      },
+      "SMP229": {
+        "x": -458.0,
+        "y": 255.0
+      },
+      "SMP530": {
+        "x": -458.0,
+        "y": 299.0
+      },
+      "SMP532a": {
+        "x": -458.0,
+        "y": 343.0
+      },
+      "fragments": {
+        "x": 458.0,
+        "y": -238.0
+      },
+      "DN1pC": {
+        "x": 458.0,
+        "y": -53.0
+      },
+      "DN1pD": {
+        "x": 458.0,
+        "y": -9.0
+      },
+      "s-CPDN3A": {
+        "x": 458.0,
+        "y": 35.0
+      },
+      "s-CPDN3D": {
+        "x": 458.0,
+        "y": 79.0
+      },
+      "DN2": {
+        "x": 458.0,
+        "y": 123.0
+      },
+      "CB0386 (non-clock)": {
+        "x": 458.0,
+        "y": 167.0
+      },
+      "SMP202 (non-clock)": {
+        "x": 458.0,
+        "y": 211.0
+      },
+      "SMP344a (non-clock)": {
+        "x": 458.0,
+        "y": 255.0
+      },
+      "unknown (non-clock)": {
+        "x": 458.0,
+        "y": 299.0
+      },
+      "SMP531 (non-clock)": {
+        "x": 458.0,
+        "y": 343.0
+      }
+    }
+  },
+  "graph": {
+    "nodes": 48,
+    "edges": 44,
+    "kinds": {
+      "SMP229": "banc_native",
+      "720575941433226711": "banc_neuron",
+      "CB0386 (non-clock)": "nonclock",
+      "CB1791": "banc_native",
+      "720575941434192910": "banc_neuron",
+      "fragments": "fragments",
+      "DN1pA": "banc_native",
+      "720575941442027983": "banc_neuron",
+      "DN2": "fafb_letter",
+      "CB2568": "banc_native",
+      "720575941442149071": "banc_neuron",
+      "DN1pD": "fafb_letter",
+      "CB3508": "banc_native",
+      "720575941450021813": "banc_neuron",
+      "DN1pC": "fafb_letter",
+      "CB3765": "banc_native",
+      "720575941453998919": "banc_neuron",
+      "CB2989": "banc_native",
+      "720575941473335616": "banc_neuron",
+      "s-CPDN3A": "fafb_letter",
+      "CB1215": "banc_native",
+      "720575941482320579": "banc_neuron",
+      "unknown (non-clock)": "nonclock",
+      "CB2438": "banc_native",
+      "720575941492682471": "banc_neuron",
+      "720575941499907041": "banc_neuron",
+      "s-CPDN3D": "fafb_letter",
+      "720575941504744939": "banc_neuron",
+      "720575941507576229": "banc_neuron",
+      "CB3764": "banc_native",
+      "720575941522052791": "banc_neuron",
+      "SMP532a": "banc_native",
+      "720575941527691778": "banc_neuron",
+      "SMP531 (non-clock)": "nonclock",
+      "720575941537522714": "banc_neuron",
+      "CB3449": "banc_native",
+      "720575941552883262": "banc_neuron",
+      "SMP344a (non-clock)": "nonclock",
+      "CB2901": "banc_native",
+      "720575941556631123": "banc_neuron",
+      "CB1709": "banc_native",
+      "720575941569161006": "banc_neuron",
+      "720575941599714752": "banc_neuron",
+      "SMP530": "banc_native",
+      "720575941614563347": "banc_neuron",
+      "SMP202 (non-clock)": "nonclock",
+      "720575941646523080": "banc_neuron",
+      "720575941660346704": "banc_neuron"
+    },
+    "groups": {
+      "SMP229": "BANC",
+      "720575941433226711": "BANC",
+      "CB0386 (non-clock)": "NON_CLOCK",
+      "CB1791": "BANC",
+      "720575941434192910": "BANC",
+      "fragments": "FRAGMENTS",
+      "DN1pA": "BANC",
+      "720575941442027983": "BANC",
+      "DN2": "FAFB",
+      "CB2568": "BANC",
+      "720575941442149071": "BANC",
+      "DN1pD": "FAFB",
+      "CB3508": "BANC",
+      "720575941450021813": "BANC",
+      "DN1pC": "FAFB",
+      "CB3765": "BANC",
+      "720575941453998919": "BANC",
+      "CB2989": "BANC",
+      "720575941473335616": "BANC",
+      "s-CPDN3A": "FAFB",
+      "CB1215": "BANC",
+      "720575941482320579": "BANC",
+      "unknown (non-clock)": "NON_CLOCK",
+      "CB2438": "BANC",
+      "720575941492682471": "BANC",
+      "720575941499907041": "BANC",
+      "s-CPDN3D": "FAFB",
+      "720575941504744939": "BANC",
+      "720575941507576229": "BANC",
+      "CB3764": "BANC",
+      "720575941522052791": "BANC",
+      "SMP532a": "BANC",
+      "720575941527691778": "BANC",
+      "SMP531 (non-clock)": "NON_CLOCK",
+      "720575941537522714": "BANC",
+      "CB3449": "BANC",
+      "720575941552883262": "BANC",
+      "SMP344a (non-clock)": "NON_CLOCK",
+      "CB2901": "BANC",
+      "720575941556631123": "BANC",
+      "CB1709": "BANC",
+      "720575941569161006": "BANC",
+      "720575941599714752": "BANC",
+      "SMP530": "BANC",
+      "720575941614563347": "BANC",
+      "SMP202 (non-clock)": "NON_CLOCK",
+      "720575941646523080": "BANC",
+      "720575941660346704": "BANC"
+    },
+    "node_census": {
+      "native_types": 15,
+      "neurons": 22,
+      "outcomes": 11,
+      "outcome_kinds": {
+        "nonclock": 6,
+        "fragments": 10,
+        "fafb_letter": 6
+      }
+    },
+    "rendered_payload": {
+      "720575941433226711": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941434192910": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941442027983": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941442149071": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941450021813": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941453998919": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941473335616": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941482320579": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941492682471": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941499907041": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941504744939": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941507576229": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941522052791": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941527691778": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941537522714": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941552883262": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941556631123": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941569161006": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941599714752": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941614563347": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941646523080": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "720575941660346704": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "CB0386 (non-clock)": {
+        "group": "NON_CLOCK",
+        "role": "target",
+        "color": "#7f7f7f",
+        "shape": "round-rectangle"
+      },
+      "CB1215": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "CB1709": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "CB1791": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "CB2438": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "CB2568": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "CB2901": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "CB2989": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "CB3449": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "CB3508": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "CB3764": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "CB3765": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "DN1pA": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "DN1pC": {
+        "group": "FAFB",
+        "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "DN1pD": {
+        "group": "FAFB",
+        "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "DN2": {
+        "group": "FAFB",
+        "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "SMP202 (non-clock)": {
+        "group": "NON_CLOCK",
+        "role": "target",
+        "color": "#7f7f7f",
+        "shape": "round-rectangle"
+      },
+      "SMP229": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "SMP344a (non-clock)": {
+        "group": "NON_CLOCK",
+        "role": "target",
+        "color": "#7f7f7f",
+        "shape": "round-rectangle"
+      },
+      "SMP530": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "SMP531 (non-clock)": {
+        "group": "NON_CLOCK",
+        "role": "target",
+        "color": "#7f7f7f",
+        "shape": "round-rectangle"
+      },
+      "SMP532a": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "fragments": {
+        "group": "FRAGMENTS",
+        "role": "target",
+        "color": "#d62728",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3A": {
+        "group": "FAFB",
+        "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3D": {
+        "group": "FAFB",
+        "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "unknown (non-clock)": {
+        "group": "NON_CLOCK",
+        "role": "target",
+        "color": "#7f7f7f",
+        "shape": "round-rectangle"
+      }
+    }
+  },
+  "browser_gate": {
+    "ran": true,
+    "zoom": 1.1003134796238245,
+    "canvas": [
+      1320,
+      822
+    ],
+    "graph_box_model_px": {
+      "x1": -480.5,
+      "y1": -283,
+      "x2": 480.5,
+      "y2": 353
+    },
+    "graph_box_rendered_px": {
+      "x1": 121.12147335423192,
+      "y1": 61.10031347962379,
+      "x2": 1178.5227272727273,
+      "y2": 760.8996865203761
+    },
+    "fit_ran": true,
+    "fills": [
+      [
+        "rgb(127,127,127)",
+        "0.6"
+      ],
+      [
+        "rgb(214,39,40)",
+        "0.6"
+      ],
+      [
+        "rgb(255,127,14)",
+        "0.6"
+      ],
+      [
+        "rgb(44,160,44)",
+        "0.6"
+      ]
+    ],
+    "shapes": [
+      "round-rectangle"
+    ],
+    "sizes": [
+      [
+        "45px",
+        "20px"
+      ]
+    ],
+    "edge_styles": [
+      [
+        "rgb(100,116,139)",
+        "0.6"
+      ]
+    ],
+    "painted_png_bytes": 273340,
+    "max_position_drift_px": 0.5
+  },
+  "outputs": {
+    "edge_list": {
+      "path": "data/clock_validated_expanded/BANC_unmatched22_validated_edgelist.csv",
+      "bytes": 9244,
+      "sha256": "f82dc13c6c8eeaf7bdf8bb09ce0891ebd3e468a3a1a8cf2498d79a4ec618e095",
+      "edges": 44,
+      "nodes": 48
+    },
+    "view": {
+      "path": "data/clock_validated_expanded/BANC_validated_unmatched22_network-20261008_200855.html",
+      "bytes": 2024323,
+      "sha256": "f6cc28ff3d25da7bfdb7f7dbb2d86ed1f178c5d0d5ff3f8f3187e60f39c0dda5",
+      "working_render": "data/raw/network_scenes/plot-network_banc-unmatched22_20261008_200855/plot-network_banc-unmatched22_20261008_200855_network.html"
+    }
+  },
+  "superseded": [],
+  "caveats": [
+    "this is a restatement of 16's tenth column and 27's certified split \u2014 it is not new evidence, and gate 4 refuses if the published table and the figure disagree about which neurons were kept",
+    "the 16 removed rows and the 6 retained retypes are drawn in one graph: colour is the only thing that tells a reader which outcome stayed in BANC_validated_198.csv, so the legend must travel with any crop of this figure",
+    "for the six retyped neurons the right-hand node is the letter the CURATOR verified, not the one the mapper claimed \u2014 the rejected letter is in the hover (edge info), and the two are different names in every one of the six",
+    "BANC and FAFB both use DN1p*-style names, so a node labelled DN1pC here is the FAFB clock type, not BANC's own DN1pC cells \u2014 gate 8 keeps the two label sets disjoint in this population but a future row could collide",
+    "every weight is 1, so link width is schematic and no flow quantity may be read off"
+  ]
+}

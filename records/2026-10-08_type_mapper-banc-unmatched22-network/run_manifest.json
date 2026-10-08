@@ -1,13 +1,18 @@
 {
   "script": "analysis/46_banc_unmatched22_network.py",
-  "stamp": "20261008_200855",
-  "basis": "the 22 BANC roster rows that carry a `match_annotation` token \u2014 read as native type <- bodyId -> outcome, where the outcome is the curator's verified \u00a70 letter (retyped, kept in 35's table), the named non-clock cell, 'unknown (non-clock)', or 'fragments'",
+  "stamp": "20261008_214500",
+  "basis": "the 22 BANC roster rows that carry a `match_annotation` token \u2014 read as mapped FAFB type -> native type <- bodyId -> outcome, where the outcome is the curator's verified \u00a70 letter (retyped, kept in 35's table), the named non-clock cell, 'unknown (non-clock)', or 'fragments', and the upstream node is the letter whose FAFB flow claims the neuron in 15's own pair table",
   "inputs": {
     "roster_16": {
       "path": "data/clock_native_and_mapper/BANC_native_and_mapper.csv",
       "sha256": "33f14dc41c9342a598cfc7c3c10f7e20fb2681e68a194557ad848b3f5a1217b7",
       "rows": 213,
       "disposition_rows": 22
+    },
+    "paired_15": {
+      "path": "data/clock_mapped/fafb_clock_to_banc_v888.csv",
+      "sha256": "ecc8d0b8da9f974135e0777a5c660f9a795ad7147352a8962efdd118033af4b5",
+      "note": "the claim basis for the upstream layer: claimed_body_ids and target_type per (FAFB type, BANC type) pair"
     },
     "curated": {
       "path": "user_data/tmvev_banc_unmatched_annotations.csv",
@@ -127,13 +132,103 @@
       "SMP530",
       "SMP532a"
     ],
-    "no_label_is_both_native_and_outcome": true,
+    "no_label_is_shared_by_two_layers": {
+      "native_vs_outcome": [],
+      "mapped_vs_native": [],
+      "mapped_vs_outcome": [],
+      "raw_claim_vs_native": [
+        "DN1pA"
+      ],
+      "raw_claim_vs_outcome": [
+        "DN1pC",
+        "s-CPDN3A",
+        "s-CPDN3D"
+      ]
+    },
+    "raw_claim_names_that_would_collide": {
+      "reason": "the suffixed labels are disjoint; these are the collisions the suffix prevents, measured before suffixing",
+      "claim_vs_native": [
+        "DN1pA"
+      ],
+      "claim_vs_outcome": [
+        "DN1pC",
+        "s-CPDN3A",
+        "s-CPDN3D"
+      ]
+    },
+    "upstream_edges_are_15_pairs": {
+      "rule": "one edge per (FAFB claimed letter, BANC native type) pair; `15`'s claimed_body_ids carries every witness, its target_type equals the native type, no neuron is claimed by two letters, and no native type is claimed by two letters \u2014 measured, so the aggregation hides nothing",
+      "pairs": {
+        "DN1pA (mapped) -> DN1pA": [
+          "720575941442027983"
+        ],
+        "DN1pC (mapped) -> SMP530": [
+          "720575941614563347"
+        ],
+        "DN1pE (mapped) -> SMP532a": [
+          "720575941527691778"
+        ],
+        "LPN (mapped) -> CB1215": [
+          "720575941482320579"
+        ],
+        "s-CPDN3A (mapped) -> CB1791": [
+          "720575941434192910",
+          "720575941499907041",
+          "720575941507576229",
+          "720575941537522714",
+          "720575941646523080"
+        ],
+        "s-CPDN3A (mapped) -> SMP229": [
+          "720575941433226711"
+        ],
+        "s-CPDN3C (mapped) -> CB1709": [
+          "720575941569161006"
+        ],
+        "s-CPDN3C (mapped) -> CB2438": [
+          "720575941492682471"
+        ],
+        "s-CPDN3C (mapped) -> CB2568": [
+          "720575941442149071"
+        ],
+        "s-CPDN3D (mapped) -> CB3449": [
+          "720575941552883262"
+        ],
+        "s-CPDN3D (mapped) -> CB3508": [
+          "720575941450021813",
+          "720575941599714752"
+        ],
+        "s-CPDN3D (mapped) -> CB3764": [
+          "720575941522052791",
+          "720575941660346704"
+        ],
+        "s-CPDN3D (mapped) -> CB3765": [
+          "720575941453998919"
+        ],
+        "s-CPDN3E (mapped) -> CB2901": [
+          "720575941556631123"
+        ],
+        "s-CPDN3E (mapped) -> CB2989": [
+          "720575941473335616",
+          "720575941504744939"
+        ]
+      }
+    },
     "clock_letters_in_section_0": [
       "DN1pC",
       "DN1pD",
       "DN2",
       "s-CPDN3A",
       "s-CPDN3D"
+    ],
+    "mapped_letters_in_section_0": [
+      "DN1pA",
+      "DN1pC",
+      "DN1pE",
+      "LPN",
+      "s-CPDN3A",
+      "s-CPDN3C",
+      "s-CPDN3D",
+      "s-CPDN3E"
     ],
     "weights": [
       1
@@ -189,7 +284,7 @@
     "failure_hues_from": "analysis/22_tmvev_unmatched_annotation_scene.py :: GROUP_HUE (fragments #d62728, excluded #7f7f7f) \u2014 the same ink the deck's portrait pages use"
   },
   "authored_layout": {
-    "rule": "three disposition bands (the order 22's GROUP_ORDER gives), each holding its neurons in sub-rows of up to 5 at 104 px; the BANC native types in a left column at 250 px and the outcome nodes in a right column, each resolved to a 44 px minimum pitch about the mean height of its own neurons",
+    "rule": "four columns: the mapped FAFB types at 2 x SIDE_DX left, the BANC native types at 1 x SIDE_DX left, three disposition bands (the order 22's GROUP_ORDER gives) holding their neurons in sub-rows of up to 5 at 104 px, and the outcome nodes at 1 x SIDE_DX right; each side column is resolved to a 44 px minimum pitch about the mean height of its own neurons (the mapped column about the mean of the native nodes it claims)",
     "gap_x_px": 104,
     "subrow_y_px": 70,
     "band_y_px": 220,
@@ -202,11 +297,14 @@
     "reference_margin_px": 60,
     "widest_label_px": 80.1,
     "widest_label": "720575941434192910",
+    "mapped_layer_widest_label": {
+      "s-CPDN3C (mapped)": 76.0
+    },
     "label_measured_by": "CanvasRenderingContext2D.measureText in headless Chrome, at the style file's fontSize \u2014 the same text engine the viewer paints with",
     "label_air_px": 14,
-    "zoom_solved": 1.0,
+    "zoom_solved": 0.99,
     "zoom_floor": 0.6,
-    "effective_label_px_at_authored_zoom": 8.0,
+    "effective_label_px_at_authored_zoom": 7.92,
     "bands": [
       "unmatched_fragments",
       "retyped_clock",
@@ -331,6 +429,38 @@
         "x": 0.0,
         "y": 290.0
       },
+      "s-CPDN3E (mapped)": {
+        "x": -708.0,
+        "y": -141.0
+      },
+      "s-CPDN3C (mapped)": {
+        "x": -708.0,
+        "y": -53.0
+      },
+      "s-CPDN3D (mapped)": {
+        "x": -708.0,
+        "y": -9.0
+      },
+      "s-CPDN3A (mapped)": {
+        "x": -708.0,
+        "y": 79.0
+      },
+      "DN1pA (mapped)": {
+        "x": -708.0,
+        "y": 123.0
+      },
+      "LPN (mapped)": {
+        "x": -708.0,
+        "y": 167.0
+      },
+      "DN1pC (mapped)": {
+        "x": -708.0,
+        "y": 299.0
+      },
+      "DN1pE (mapped)": {
+        "x": -708.0,
+        "y": 343.0
+      },
       "CB2438": {
         "x": -458.0,
         "y": -273.0
@@ -438,8 +568,8 @@
     }
   },
   "graph": {
-    "nodes": 48,
-    "edges": 44,
+    "nodes": 56,
+    "edges": 59,
     "kinds": {
       "SMP229": "banc_native",
       "720575941433226711": "banc_neuron",
@@ -488,7 +618,15 @@
       "720575941614563347": "banc_neuron",
       "SMP202 (non-clock)": "nonclock",
       "720575941646523080": "banc_neuron",
-      "720575941660346704": "banc_neuron"
+      "720575941660346704": "banc_neuron",
+      "DN1pA (mapped)": "fafb_mapped",
+      "DN1pC (mapped)": "fafb_mapped",
+      "DN1pE (mapped)": "fafb_mapped",
+      "LPN (mapped)": "fafb_mapped",
+      "s-CPDN3A (mapped)": "fafb_mapped",
+      "s-CPDN3C (mapped)": "fafb_mapped",
+      "s-CPDN3D (mapped)": "fafb_mapped",
+      "s-CPDN3E (mapped)": "fafb_mapped"
     },
     "groups": {
       "SMP229": "BANC",
@@ -538,12 +676,22 @@
       "720575941614563347": "BANC",
       "SMP202 (non-clock)": "NON_CLOCK",
       "720575941646523080": "BANC",
-      "720575941660346704": "BANC"
+      "720575941660346704": "BANC",
+      "DN1pA (mapped)": "FAFB",
+      "DN1pC (mapped)": "FAFB",
+      "DN1pE (mapped)": "FAFB",
+      "LPN (mapped)": "FAFB",
+      "s-CPDN3A (mapped)": "FAFB",
+      "s-CPDN3C (mapped)": "FAFB",
+      "s-CPDN3D (mapped)": "FAFB",
+      "s-CPDN3E (mapped)": "FAFB"
     },
     "node_census": {
+      "mapped_fafb_types": 8,
       "native_types": 15,
       "neurons": 22,
       "outcomes": 11,
+      "mapped_pair_edges": 15,
       "outcome_kinds": {
         "nonclock": 6,
         "fragments": 10,
@@ -691,79 +839,91 @@
       },
       "CB1215": {
         "group": "BANC",
-        "role": "source",
+        "role": "intermediate",
         "color": "#2ca02c",
         "shape": "round-rectangle"
       },
       "CB1709": {
         "group": "BANC",
-        "role": "source",
+        "role": "intermediate",
         "color": "#2ca02c",
         "shape": "round-rectangle"
       },
       "CB1791": {
         "group": "BANC",
-        "role": "source",
+        "role": "intermediate",
         "color": "#2ca02c",
         "shape": "round-rectangle"
       },
       "CB2438": {
         "group": "BANC",
-        "role": "source",
+        "role": "intermediate",
         "color": "#2ca02c",
         "shape": "round-rectangle"
       },
       "CB2568": {
         "group": "BANC",
-        "role": "source",
+        "role": "intermediate",
         "color": "#2ca02c",
         "shape": "round-rectangle"
       },
       "CB2901": {
         "group": "BANC",
-        "role": "source",
+        "role": "intermediate",
         "color": "#2ca02c",
         "shape": "round-rectangle"
       },
       "CB2989": {
         "group": "BANC",
-        "role": "source",
+        "role": "intermediate",
         "color": "#2ca02c",
         "shape": "round-rectangle"
       },
       "CB3449": {
         "group": "BANC",
-        "role": "source",
+        "role": "intermediate",
         "color": "#2ca02c",
         "shape": "round-rectangle"
       },
       "CB3508": {
         "group": "BANC",
-        "role": "source",
+        "role": "intermediate",
         "color": "#2ca02c",
         "shape": "round-rectangle"
       },
       "CB3764": {
         "group": "BANC",
-        "role": "source",
+        "role": "intermediate",
         "color": "#2ca02c",
         "shape": "round-rectangle"
       },
       "CB3765": {
         "group": "BANC",
-        "role": "source",
+        "role": "intermediate",
         "color": "#2ca02c",
         "shape": "round-rectangle"
       },
       "DN1pA": {
         "group": "BANC",
-        "role": "source",
+        "role": "intermediate",
         "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "DN1pA (mapped)": {
+        "group": "FAFB",
+        "role": "source",
+        "color": "#ff7f0e",
         "shape": "round-rectangle"
       },
       "DN1pC": {
         "group": "FAFB",
         "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "DN1pC (mapped)": {
+        "group": "FAFB",
+        "role": "source",
         "color": "#ff7f0e",
         "shape": "round-rectangle"
       },
@@ -773,9 +933,21 @@
         "color": "#ff7f0e",
         "shape": "round-rectangle"
       },
+      "DN1pE (mapped)": {
+        "group": "FAFB",
+        "role": "source",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
       "DN2": {
         "group": "FAFB",
         "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "LPN (mapped)": {
+        "group": "FAFB",
+        "role": "source",
         "color": "#ff7f0e",
         "shape": "round-rectangle"
       },
@@ -787,7 +959,7 @@
       },
       "SMP229": {
         "group": "BANC",
-        "role": "source",
+        "role": "intermediate",
         "color": "#2ca02c",
         "shape": "round-rectangle"
       },
@@ -799,7 +971,7 @@
       },
       "SMP530": {
         "group": "BANC",
-        "role": "source",
+        "role": "intermediate",
         "color": "#2ca02c",
         "shape": "round-rectangle"
       },
@@ -811,7 +983,7 @@
       },
       "SMP532a": {
         "group": "BANC",
-        "role": "source",
+        "role": "intermediate",
         "color": "#2ca02c",
         "shape": "round-rectangle"
       },
@@ -827,9 +999,33 @@
         "color": "#ff7f0e",
         "shape": "round-rectangle"
       },
+      "s-CPDN3A (mapped)": {
+        "group": "FAFB",
+        "role": "source",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3C (mapped)": {
+        "group": "FAFB",
+        "role": "source",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
       "s-CPDN3D": {
         "group": "FAFB",
         "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3D (mapped)": {
+        "group": "FAFB",
+        "role": "source",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3E (mapped)": {
+        "group": "FAFB",
+        "role": "source",
         "color": "#ff7f0e",
         "shape": "round-rectangle"
       },
@@ -843,22 +1039,22 @@
   },
   "browser_gate": {
     "ran": true,
-    "zoom": 1.1003134796238245,
+    "zoom": 0.9607686148919136,
     "canvas": [
       1320,
       822
     ],
     "graph_box_model_px": {
-      "x1": -480.5,
+      "x1": -730.5,
       "y1": -283,
       "x2": 480.5,
       "y2": 353
     },
     "graph_box_rendered_px": {
-      "x1": 121.12147335423192,
-      "y1": 61.10031347962379,
-      "x2": 1178.5227272727273,
-      "y2": 760.8996865203761
+      "x1": 77.77421937550035,
+      "y1": 105.47558046437149,
+      "x2": 1241.2650120096077,
+      "y2": 716.5244195356286
     },
     "fit_ran": true,
     "fills": [
@@ -894,30 +1090,31 @@
         "0.6"
       ]
     ],
-    "painted_png_bytes": 273340,
+    "painted_png_bytes": 286067,
     "max_position_drift_px": 0.5
   },
   "outputs": {
     "edge_list": {
       "path": "data/clock_validated_expanded/BANC_unmatched22_validated_edgelist.csv",
-      "bytes": 9244,
-      "sha256": "f82dc13c6c8eeaf7bdf8bb09ce0891ebd3e468a3a1a8cf2498d79a4ec618e095",
-      "edges": 44,
-      "nodes": 48
+      "bytes": 14452,
+      "sha256": "7729f64dad6d727c15ee88c8b4fae363dd9bb042cbeec1a701d13e71b40a7863",
+      "edges": 59,
+      "nodes": 56
     },
     "view": {
-      "path": "data/clock_validated_expanded/BANC_validated_unmatched22_network-20261008_200855.html",
-      "bytes": 2024323,
-      "sha256": "f6cc28ff3d25da7bfdb7f7dbb2d86ed1f178c5d0d5ff3f8f3187e60f39c0dda5",
-      "working_render": "data/raw/network_scenes/plot-network_banc-unmatched22_20261008_200855/plot-network_banc-unmatched22_20261008_200855_network.html"
+      "path": "data/clock_validated_expanded/BANC_validated_unmatched22_network-20261008_214500.html",
+      "bytes": 2038146,
+      "sha256": "4e959f61978d15e668de7ad4606a8eee0e36301ec27ebce7d5c9e8f3dedce7e5",
+      "working_render": "data/raw/network_scenes/plot-network_banc-unmatched22_20261008_214500/plot-network_banc-unmatched22_20261008_214500_network.html"
     }
   },
   "superseded": [],
   "caveats": [
     "this is a restatement of 16's tenth column and 27's certified split \u2014 it is not new evidence, and gate 4 refuses if the published table and the figure disagree about which neurons were kept",
     "the 16 removed rows and the 6 retained retypes are drawn in one graph: colour is the only thing that tells a reader which outcome stayed in BANC_validated_198.csv, so the legend must travel with any crop of this figure",
-    "for the six retyped neurons the right-hand node is the letter the CURATOR verified, not the one the mapper claimed \u2014 the rejected letter is in the hover (edge info), and the two are different names in every one of the six",
-    "BANC and FAFB both use DN1p*-style names, so a node labelled DN1pC here is the FAFB clock type, not BANC's own DN1pC cells \u2014 gate 8 keeps the two label sets disjoint in this population but a future row could collide",
-    "every weight is 1, so link width is schematic and no flow quantity may be read off"
+    "for the six retyped neurons the right-hand node is the letter the CURATOR verified, not the one the mapper claimed \u2014 and the claimed letter is now a node of its own in the upstream column, so a reader can see the two letters are different ones without opening a hover (measured: they differ in all six cases)",
+    "the upstream nodes are the mapper's CLAIMS, not its candidates: each is gated to 15's claimed_body_ids, and a neuron claimed by two FAFB clock types would refuse the run rather than pick one silently (\u00a79's claim-vs-pool line; BANC has no double claims on this population, and MCNS's four live in 47's figure instead)",
+    "BANC and FAFB both use DN1p*-style names, so the upstream labels carry the (mapped) suffix: measured before suffixing, FAFB's DN1pA is also the name BANC gives one of these neurons, and DN1pC/s-CPDN3A/s-CPDN3D are claimed for one neuron and verified for another. A node id IS the painted label in this renderer, so an unsuffixed shared name would draw as one node \u2014 gate 8 refuses that for the three suffixed layers and the manifest publishes the raw collisions it prevents",
+    "every weight is 1, so link width is schematic and no flow quantity may be read off (the 09 caveat), including on the aggregated pair edges, whose witness count lives in edge info rather than in the ink"
   ]
 }

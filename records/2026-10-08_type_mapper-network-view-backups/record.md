@@ -78,3 +78,31 @@ the backup preserves, not a browser-side accident.
 
 The five digests that changed since the first pass changed **only in their `timestamp` and
 `state.timestamp`** fields, as measured before; the views themselves were not touched.
+
+## Same day, third pass: `46`'s family is re-drawn with a fourth column
+
+`46` gained the upstream mapped-FAFB layer (`records/2026-10-08_type_mapper-banc-unmatched22-network/`),
+so its live view moved from `…-20261008_200855.html` (48 nodes) to `…-20261008_214500.html`
+(56 nodes / 59 edges) and the family's backup had to follow it.
+
+| view | nodes / edges | layout bytes | sha256 | restore gate |
+| --- | --- | --- | --- | --- |
+| `MCNS_validated_SMP227_network-20261007_173315` | 9 / 12 | 9,216 | `99ad560e45af…` | 9 nodes ≤0.5 px |
+| `MCNS_validated_CB4091_SMP217_network-20261007_173315` | 31 / 52 | 27,421 | `04c5a5f97ee5…` | 31 nodes ≤0.5 px |
+| **`BANC_validated_unmatched22_network-20261008_214500`** | **56 / 59** | **43,049** | `3a899931fd74…` | **56 nodes ≤0.5 px, four hues** |
+| `MCNS_validated_5thsLNv_LNd6_network-20261008_205900` | 7 / 12 | 8,337 | `bcc25c0b5fef…` | 7 nodes ≤0.5 px |
+| `type_mapper-flow_network-pptsafe-20261007_173315` | 14 / 44 | 21,528 | `e797eb51a920…` | 14 nodes ≤0.5 px, mixed `ellipse` 120×40 |
+| `type_mapper-mapping_graph-20261007_173315` | 103 / 85 | 84,305 | `c955d9af1d3c…` | 103 nodes ≤0.5 px, widths 50/55/75 |
+
+The set is still **six views and six backups**, because `41.archive_prior_generations()` now retires
+a generation's `-layout-bak.json` **with** its view: `46`'s `200855` backup moved to
+`archive/2026-10-08_superseded/214353/data/clock_validated_expanded/` beside the view it describes.
+Without that, one family would have held a live view, a stale backup of the previous arrangement, and
+a fresh backup — the "two backup paths" defect, arriving through retention instead of through a
+second producer. The move is one `archive_superseded_all()` call per generation, so a view and its
+sidecar land in ONE `<HHMMSS>` folder rather than two a second apart.
+
+The other five backups changed digest again for the same measured reason as the second pass:
+`timestamp` and `state.timestamp` only. DROCAT `36ad234` dirty; the `20261007_173315` views these
+describe stay quotable, and `46`'s new generation is a working figure.
+

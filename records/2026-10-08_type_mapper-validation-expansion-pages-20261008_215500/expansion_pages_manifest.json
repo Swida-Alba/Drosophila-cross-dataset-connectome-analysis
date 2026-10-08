@@ -1,0 +1,290 @@
+{
+  "script": "analysis/45_validation_expansion_pages.py",
+  "stamp": "20261008_215500",
+  "deck": "figures/type_mapper-validation-expansion.pptx",
+  "blocks": [
+    "smp227"
+  ],
+  "framing": "full",
+  "scenes": [
+    {
+      "column": "MCNS",
+      "block": "smp227",
+      "key": "smp227-by-letter",
+      "scene": "plot-3d_MCNS_s-CPDN3B_s-CPDN3D_20261008_215434",
+      "page": "data/raw/skeleton_profiles/type_mapper-validation-expansion-20261008_215500/MCNS/plot-3d_MCNS_s-CPDN3B_s-CPDN3D_20261008_215434/s-CPDN3B_s-CPDN3D.html",
+      "layers": 2,
+      "profiles": 2
+    },
+    {
+      "column": "MCNS",
+      "block": "smp227",
+      "key": "smp227-per-neuron",
+      "scene": "plot-3d_MCNS_s-CPDN3B-84060_s-CPDN3B-100133_etc4_20261008_215448",
+      "page": "data/raw/skeleton_profiles/type_mapper-validation-expansion-20261008_215500/MCNS/plot-3d_MCNS_s-CPDN3B-84060_s-CPDN3B-100133_etc4_20261008_215448/s-CPDN3B 84060_s-CPDN3B 100133_etc4.html",
+      "layers": 6,
+      "profiles": 6
+    }
+  ],
+  "pages": [
+    {
+      "block": "smp227",
+      "kind": "the SMP227 split, one panel per settled letter",
+      "slides": 1,
+      "first_slide": 9,
+      "panel_h_mm": 88.96,
+      "rows": [
+        {
+          "s-CPDN3B": 3
+        },
+        {
+          "s-CPDN3D": 3
+        }
+      ],
+      "previews": [
+        "figures/type_mapper-validation-expansion/9.png"
+      ]
+    },
+    {
+      "block": "smp227",
+      "kind": "the six SMP227 neurons",
+      "slides": 1,
+      "first_slide": 10,
+      "grid": "3 x 1 per band",
+      "cell_mm": [
+        58.67,
+        34.79
+      ],
+      "portraits": 6,
+      "bands": [
+        {
+          "heading": "s-CPDN3B - settles 3 of the 6 neurons named by s-CPDN3B (1 of them named by more than one letter)",
+          "items": 3
+        },
+        {
+          "heading": "s-CPDN3D - settles 3 of the 6 neurons named by s-CPDN3D (3 of them named by more than one letter)",
+          "items": 3
+        }
+      ],
+      "also_valid_letters_in_caption": [
+        "105297",
+        "124307",
+        "42274",
+        "94735"
+      ],
+      "pooled_rows_in_caption": [
+        "105297"
+      ],
+      "settled_basis_census": {
+        "mapper_unique": 2,
+        "curated": 4
+      },
+      "previews": [
+        "figures/type_mapper-validation-expansion/10.png"
+      ]
+    }
+  ],
+  "inputs": {
+    "mcns_table_26": {
+      "path": "data/clock_validated_expanded/MCNS_validated_245.csv",
+      "sha256": "9084fe22cd9b1390a601618400c7cedb47d50e21b6269282c645ec4e18b88cd8"
+    },
+    "edgelist_42": {
+      "path": "data/clock_validated_expanded/CB4091_SMP217_validated_edgelist.csv",
+      "sha256": "c774b2dba1a83b4cc04eee4f082caaf1118f9a635501fab39078b28f8f3dc4e2"
+    },
+    "edgelist_41": {
+      "path": "data/clock_validated_expanded/SMP227_validated_edgelist.csv",
+      "sha256": "c797d4e96ebee672965b2d250c4497f179850df9f6e1694e9d44705f779158c9",
+      "note": "read through 41.read_rows(), the same gated read the network ran \u2014 deck and view are one derivation"
+    },
+    "pack_25": {
+      "path": "data/processed/MCNS_candidate_CB4091_SMP217_map_back_FAFB/CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv",
+      "sha256": "18feda82eb2d44df5b0a824febd3efeef4a6bdffe486fdb5d99c31d9a672dcde"
+    },
+    "manifest_26": {
+      "path": "records/2026-10-05_type_mapper-mcns-validated-245/run_manifest.json",
+      "sha256": "22b9ee08fc5403e8d726e379d8543d2cd1b88dac8f42a3b6068337ccea506088"
+    },
+    "banc_table_35": {
+      "path": "data/clock_validated_expanded/BANC_validated_198.csv",
+      "sha256": "b54416237de98eb1337581c93d9bf59ecae1668534ebf7416ea5934da220418e"
+    },
+    "verified_additions": {
+      "path": "user_data/banc_verified_additions.csv",
+      "sha256": "f2ade7d0b50c04504c97eacdaf30457ae076c0ad55d76f5c6a0561c480bbcce3"
+    },
+    "pairs_15": {
+      "path": "data/clock_mapped/fafb_clock_to_mcns_v1_0.csv",
+      "sha256": "4e5b85fa0818828c86e9eedbb1e1ed22ca510c9066feea3e69bd825bf2501923"
+    },
+    "roster_16_mcns": {
+      "path": "data/clock_native_and_mapper/MCNS_native_and_mapper.csv",
+      "sha256": "ff427466ed6c11c06db9dd15d7839da81fca933047e215297a5614f812e23ebe"
+    },
+    "curated_double_claims": {
+      "path": "user_data/mcns_double_claimed_assignments.csv",
+      "sha256": "7d44c6f580cb53ef66d0441df5bdda427e62c821735bf98fedea937658cf562b"
+    }
+  },
+  "deck_entry": {
+    "scratch_deck": false,
+    "path": "figures/type_mapper-validation-expansion.pptx",
+    "sha256": "64aca16aa1ecf906fc1da3de7fe32acbe7de8b09694d44ce532f13476cb83761",
+    "pages_before": 8,
+    "pages_after": 10,
+    "pictures": 84,
+    "appended_titles": [
+      "Validation expansion \u2014 SMP227's six validated neurons, one panel per letter",
+      "Validation expansion \u2014 the six neurons SMP227 splits over"
+    ],
+    "pre_pages_untouched": true,
+    "replaced_deck": "archive/2026-10-08_superseded/215506/figures/type_mapper-validation-expansion.pptx",
+    "previews_unchanged": [
+      "1.png",
+      "2.png",
+      "3.png",
+      "4.png",
+      "5.png",
+      "6.png",
+      "7.png",
+      "8.png"
+    ],
+    "previews_new": [
+      "10.png",
+      "9.png"
+    ],
+    "pruned_previews": []
+  },
+  "grade": {
+    "composed_on": "36ad234",
+    "drocat_dirty": true,
+    "note": "the appended pages are rendered and composed on the tree named here; the pages already in the deck keep their own render's grade, and their embedded picture digests are unchanged by this run \u2014 the deck is multi-grade and each page's own note line says which act drew it (AGENTS \u00a77)"
+  },
+  "pages_before_digests": [
+    {
+      "slide": 1,
+      "title": "TM VEV FAFB->BANC annotated: 22 unmatched pool targets, grouped by what the curator found",
+      "pictures": [
+        "2d6d5ef423281382",
+        "e8d05e3425a69b04",
+        "65e3630926280ea0"
+      ]
+    },
+    {
+      "slide": 2,
+      "title": "TM VEV FAFB->BANC annotated: 22 unmatched pool targets, front view \u2014 individual portraits",
+      "pictures": [
+        "d853f68776fef895",
+        "3c429d110c499283",
+        "b9ffd2c34b33a648",
+        "3dc2f32e7235be44",
+        "871cfeebed2d354a",
+        "e0f7d1472984158e",
+        "3ec03ce21c9491e8",
+        "1359b4ccad83e447",
+        "44939e3ca6259885",
+        "24395390ef0e7fc2",
+        "121be4e898d9cb7b",
+        "89f2544513da7d4b",
+        "8590893d262de323",
+        "4e8dc9f8611a8d90",
+        "d7feb1dfd1eb9253",
+        "6bf9a20a851e265e",
+        "770793b55510d73e",
+        "3007eeca8416c18b",
+        "cb1604e8e358fa5e",
+        "61c25532c4c43c05",
+        "054d53383eed5471",
+        "56d504a9de0828f4"
+      ]
+    },
+    {
+      "slide": 3,
+      "title": "TM VEV FAFB->BANC annotated: 22 unmatched pool targets, the panels, broken down by mapped FAFB type",
+      "pictures": [
+        "5f92c1d4287ac1c9",
+        "84c23f64bc44a692",
+        "2b68e6aeff897d3d",
+        "9ba7c2cc42b11a04",
+        "2cbb9ab708e8622c",
+        "cb00384675005867",
+        "57c1f445168eec4e",
+        "e52401918512bcda",
+        "8513b0ac9cb511d1",
+        "1156d1b4a5f57751",
+        "108444d6003ae1d1",
+        "cb1604e8e358fa5e",
+        "eca9f7adc69bfc99",
+        "ed86dcc07eb167ab"
+      ]
+    },
+    {
+      "slide": 4,
+      "title": "Validation expansion \u2014 male-CNS's 26 route_added neurons, one panel per letter",
+      "pictures": [
+        "688dc1cd82893f4f",
+        "0974e71dbe909230",
+        "fb71a435a58f6386"
+      ]
+    },
+    {
+      "slide": 5,
+      "title": "Validation expansion \u2014 the same 26 neurons, one portrait each",
+      "pictures": [
+        "e107341522b05ef8",
+        "a3394c3bcf819293",
+        "308dfc165031c1aa",
+        "e72ab8c359993606",
+        "8ab8f8260ec803f7",
+        "6107fe8fd40654d3",
+        "ca2f0d831f95a9e3",
+        "bd1012aba2bd8891",
+        "cfc430d274f15fdb",
+        "d693564f4896a26a",
+        "74db5f0b84b44e84",
+        "8f7e0f3d99865672",
+        "b61c699127ce782a",
+        "9f01513e92f32991",
+        "4f8df86c80a30c40",
+        "46b481b1dfe349f7",
+        "2438a527be73546a",
+        "09955d9864eb3e0d",
+        "3288fe262d813c1e",
+        "53e9518765cb7418",
+        "7a6babce5f194014",
+        "1651a7217dff0861",
+        "f430b242dd3c61b4",
+        "89bc80a1c06f3175",
+        "30d7ffbf6a48c11a",
+        "55da7eee223f69f8"
+      ]
+    },
+    {
+      "slide": 6,
+      "title": "Validation expansion \u2014 BANC's verified addition SMP540, framed twice",
+      "pictures": [
+        "dd460e8f47001478",
+        "84cd4614fb30bad0"
+      ]
+    },
+    {
+      "slide": 7,
+      "title": "Validation expansion \u2014 the 5thsLNv_LNd6 double claim, one panel per letter",
+      "pictures": [
+        "196ddf12237cef66",
+        "cced85243f5887a1"
+      ]
+    },
+    {
+      "slide": 8,
+      "title": "Validation expansion \u2014 the four neurons the mapper named twice",
+      "pictures": [
+        "54e1df017e443038",
+        "b307849d8b6ac985",
+        "7623a387164ce48e",
+        "52eec261d45a96f2"
+      ]
+    }
+  ]
+}

@@ -113,21 +113,37 @@ def write_provenance(folder: Path) -> Path:
     return out
 
 
+def archive_superseded_all(paths) -> list:
+    """Move a GROUP of files aside into ONE timestamped archive folder.
+
+    `archive_superseded()` stamps its folder from `datetime.now()` at call time, so two
+    successive calls that straddle a second boundary land in two different `<HHMMSS>`
+    folders. A superseded view and the `-layout-bak.json` that describes that generation
+    are one arrangement, and `41.archive_prior_generations()` retires them together — the
+    record then cites one folder for one generation instead of two that may differ by a
+    second (AGENTS.md §3: archive, never overwrite)."""
+    files = [Path(p) for p in paths if Path(p).is_file()]
+    if not files:
+        return []
+    now = datetime.now()
+    stamp_dir = ARCHIVE / f"{now:%Y-%m-%d}_superseded" / now.strftime("%H%M%S")
+    moved = []
+    for path in files:
+        target_dir = stamp_dir / path.parent.relative_to(PROJECT)
+        target_dir.mkdir(parents=True, exist_ok=True)
+        target = target_dir / path.name
+        path.replace(target)
+        moved.append(target)
+    return moved
+
+
 def archive_superseded(path: Path) -> Path | None:
     """Move an existing deliverable aside instead of overwriting it (AGENTS.md §3).
 
     Main folders keep the newest file under its plain name; the previous one goes
     to archive/<date>_superseded/ so a re-run never silently destroys a figure.
-    """
-    path = Path(path)
-    if not path.is_file():
-        return None
-    # The time component keeps successive supersedes apart: without it a second
-    # re-run moves its deck onto the same archive path and destroys the first.
-    target_dir = (ARCHIVE / f"{datetime.now():%Y-%m-%d}_superseded"
-                  / datetime.now().strftime("%H%M%S")
-                  / path.parent.relative_to(PROJECT))
-    target_dir.mkdir(parents=True, exist_ok=True)
-    target = target_dir / path.name
-    path.replace(target)
-    return target
+    The path rule itself lives in `archive_superseded_all()`, of which one file is a
+    group of one — so a single call still gets the time component that keeps two
+    successive supersedes from landing on one path and clobbering each other."""
+    moved = archive_superseded_all([path])
+    return moved[0] if moved else None

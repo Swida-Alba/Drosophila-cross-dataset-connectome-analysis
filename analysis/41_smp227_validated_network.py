@@ -155,12 +155,22 @@ def newest_view(dest_dir: Path, base: str) -> Path | None:
 
 def archive_prior_generations(dest_dir: Path, base: str) -> list[str]:
     """Keep only the newest: every existing generation of this family moves to archive/ (\u00a73)
-    before the new one is filed, so the folder never holds two stamps of the same view."""
+    before the new one is filed, so the folder never holds two stamps of the same view.
+
+    A generation's sidecar bytes move WITH it, in the same archive folder. `44` files
+    `<view stem>-layout-bak.json` beside the live view, so when a family is re-drawn the old
+    backup would otherwise sit next to the NEW view describing an arrangement nothing live
+    holds any more \u2014 and `44` would then write a SECOND live backup for one family, the exact
+    "two backup paths" defect its own AGENTS row warns about. Measured on 2026-10-08, when
+    `46`'s family gained its upstream FAFB layer and retired `\u2026-20261008_200855.html`
+    together with the backup of that generation."""
     moved = []
-    for old in sorted(list(dest_dir.glob(f"{base}-2*.html"))
-                      + ([dest_dir / f"{base}.html"] if (dest_dir / f"{base}.html").is_file() else [])):
-        target = be.archive_superseded(old)
-        if target:
+    views = sorted(list(dest_dir.glob(f"{base}-2*.html"))
+                   + ([dest_dir / f"{base}.html"] if (dest_dir / f"{base}.html").is_file() else []))
+    for old in views:
+        group = [old, old.with_name(f"{old.stem}-layout-bak.json"),
+                 old.with_name(f"{old.stem}-graph.json")]
+        for target in be.archive_superseded_all(group):
             moved.append(str(target.relative_to(be.PROJECT)))
     return moved
 
@@ -577,35 +587,19 @@ def gate_view(out_html: Path, baked: dict, want: dict, hues: dict, tag: str = "[
     return m
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--edgelist", default=str(DEFAULT_EDGELIST))
-    ap.add_argument("--stamp", default=datetime.now().strftime("%Y%m%d_%H%M%S"))
-    ap.add_argument("--dest-dir", default=str(DEST_DIR))
-    ap.add_argument("--skip-move", action="store_true",
-                    help="the edge list is already filed at the destination; render from it")
-    ap.add_argument("--no-browser-gate", action="store_true",
-                    help="skip gate 7 (headless Chrome); records the view as unmeasured")
-    ap.add_argument("--dry-run", action="store_true")
-    args = ap.parse_args()
+def read_rows(edgelist: Path) -> dict:
+    """The gated `SMP227` reading — the curated list, `26`'s published table and §0, in one place.
 
-    stamp = args.stamp
-    dest_dir = Path(args.dest_dir)
-    src_el = Path(args.edgelist).expanduser()
-    filed_el = dest_dir / CSV_NAME
-    el_path = filed_el if args.skip_move or (filed_el.is_file() and not src_el.is_file()) else src_el
-    if not el_path.is_file():
-        raise SystemExit(f"[41] no edge list at {el_path}")
-    if not CHROME.is_file() and not args.no_browser_gate:
-        raise SystemExit(f"[41] no browser at {CHROME} for gate 7 — pass --no-browser-gate")
-
-    style = read_style_state(STYLE_STATE)
-    hues = style["hues"]
-
+    `main()` calls this, and so does `45`'s `smp227` deck block: the network and the deck pages are
+    then ONE derivation rather than two readings that can drift (the relationship `47` documents for
+    its own double-claim figure). Every refusal below is a gate, not a print: a list that names a
+    neuron the table does not settle, or wires it to another letter, stops the run.
+    """
+    edgelist = Path(edgelist)
     table = pd.read_csv(VALIDATED, dtype=str).fillna("")
-    edges = pd.read_csv(el_path, dtype=str)
+    edges = pd.read_csv(edgelist, dtype=str)
     if list(edges.columns[:3]) != ["source", "target", "weight"]:
-        raise SystemExit(f"[41] {el_path.name} must start source,target,weight — got "
+        raise SystemExit(f"[41] {edgelist.name} must start source,target,weight — got "
                          f"{list(edges.columns)}")
     nodes = sorted(set(edges.source) | set(edges.target))
     body_ids = set(table.bodyId)
@@ -641,6 +635,50 @@ def main() -> int:
     if weights != {1}:
         raise SystemExit(f"[41] weights {sorted(weights)}: this figure's link width is only "
                          "schematic while every weight is 1 (the 09 caveat)")
+    # Every letter the list settles on is a §0 type, re-derived rather than trusted from the table.
+    letters = set(settle.values())
+    if not letters <= fafb_types:
+        raise SystemExit(f"[41] {subject}: {sorted(letters - fafb_types)} is not a §0 clock type in "
+                         "the current flywire_FAFB_v783 index")
+    return {"subject": subject, "edges": edges, "nodes": nodes, "kinds": kinds,
+            "settle": settle, "rows": rows, "listed": listed, "weights": weights,
+            "letters": sorted(letters),
+            "settled_census": {str(k): int(v) for k, v in rows.settled_type.value_counts().items()},
+            "edgelist": edgelist, "table_sha256": sha256(VALIDATED),
+            "edgelist_sha256": sha256(edgelist)}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--edgelist", default=str(DEFAULT_EDGELIST))
+    ap.add_argument("--stamp", default=datetime.now().strftime("%Y%m%d_%H%M%S"))
+    ap.add_argument("--dest-dir", default=str(DEST_DIR))
+    ap.add_argument("--skip-move", action="store_true",
+                    help="the edge list is already filed at the destination; render from it")
+    ap.add_argument("--no-browser-gate", action="store_true",
+                    help="skip gate 7 (headless Chrome); records the view as unmeasured")
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+
+    stamp = args.stamp
+    dest_dir = Path(args.dest_dir)
+    src_el = Path(args.edgelist).expanduser()
+    filed_el = dest_dir / CSV_NAME
+    el_path = filed_el if args.skip_move or (filed_el.is_file() and not src_el.is_file()) else src_el
+    if not el_path.is_file():
+        raise SystemExit(f"[41] no edge list at {el_path}")
+    if not CHROME.is_file() and not args.no_browser_gate:
+        raise SystemExit(f"[41] no browser at {CHROME} for gate 7 — pass --no-browser-gate")
+
+    style = read_style_state(STYLE_STATE)
+    hues = style["hues"]
+
+    # The gated reading lives in read_rows(), which 45's deck block calls too — the network and the
+    # deck pages are one derivation, so a re-derivation cannot quietly move a neuron's letter.
+    got_rows = read_rows(el_path)
+    subject, edges, nodes, kinds = (got_rows["subject"], got_rows["edges"], got_rows["nodes"],
+                                    got_rows["kinds"])
+    settle, rows = got_rows["settle"], got_rows["rows"]
 
     pos = authored_positions(subject, settle)
     if set(pos) != set(nodes):
@@ -654,7 +692,7 @@ def main() -> int:
     frame["target_group"] = frame.target.map(lambda n: GROUP_OF_KIND[kinds[n]])
     declared = [{"name": g, "label": g, "color": hues[g]["color"]}
                 for g in sorted({GROUP_OF_KIND[k] for k in kinds.values()})]
-    settled = {str(k): int(v) for k, v in rows.settled_type.value_counts().items()}
+    settled = got_rows["settled_census"]
     print(f"[41] {subject}: {len(nodes)} nodes / {len(edges)} edges, weight all 1; settled split "
           f"{settled}")
     print(f"[41] style from {STYLE_STATE.name}: groups "
@@ -756,10 +794,11 @@ def main() -> int:
                                 "sha256": sha256(VALIDATED), "rows_for_subject": len(rows),
                                 "settled_split": settled},
             "fafb_axiom": {"source": "flywire_FAFB_v783 cell_type=='circadian_clock'",
-                           "types_named_by_the_list": sorted(
-                               {r.target for r in edges.itertuples() if r.source in listed})},
+                           "types_named_by_the_list": got_rows["letters"],
+                           "re_derived_and_gated_in": "read_rows()"},
         },
-        "graph": {"nodes": len(nodes), "edges": len(edges), "weight_values": sorted(weights),
+        "graph": {"nodes": len(nodes), "edges": len(edges),
+                  "weight_values": sorted(got_rows["weights"]),
                   "node_kinds": kinds, "groups": {n: GROUP_OF_KIND[kinds[n]] for n in nodes},
                   "rendered_payload": {
                       n: {"group": d.get("group"), "role": d.get("role"), "color": d.get("color"),

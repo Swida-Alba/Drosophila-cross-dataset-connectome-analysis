@@ -8,21 +8,44 @@ Question
     `42` does exactly that for the male-CNS side (26 `route_added` neurons drawn from
     `settled_type` alone, no rival frame). This run is its BANC mirror: the 22 coded rows of
     `user_data/tmvev_banc_unmatched_annotations.csv` as
-    `native type <- bodyId -> mapped type`, where the right-hand node is
-      * the FAFB clock letter the curator verified BY EYE when they rejected the mapper's
-        (token `retyped_clock`, 6 neurons) — the settled reading, as `42` draws it; the letter the
-        mapper claimed and was rejected rides in the hover, not on the page;
-      * the name the curator gave a NON-CLOCK cell, tagged `(non-clock)` (4 neurons);
-      * `unknown (non-clock)` when they named nothing clock-like (2);
-      * `fragments` when the trace is not one cell at all (10).
-    So one figure carries the three failure modes AND the one success mode, told apart by colour,
-    because a single-hue "mapped type" column would draw a retype (kept in the published table) and
-    an exclusion (removed from it) as the same kind of statement.
+    `mapped FAFB type -> native type <- bodyId -> outcome`, where
+      * the LEFT layer is the FAFB clock type whose flow claims the neuron — `16`'s
+        `fafb_mapped_type`, gated to that pair's `claimed_body_ids` in `15` (the CLAIM basis, not
+        the pool) — aggregated to one edge per (FAFB type, BANC native type) PAIR, because that
+        pair is what the mapping itself publishes: measured here, all 22 neurons' rows in `15`
+        carry a `target_type` equal to the volume's own native `type` for that neuron, so the
+        upstream edge restates the mapper's claim rather than inferring a target from the label;
+      * the middle is the neuron and what BANC itself calls it;
+      * the right-hand node is the outcome the curation left:
+        - the FAFB clock letter the curator verified BY EYE when they rejected the mapper's
+          (token `retyped_clock`, 6 neurons) — the settled reading, as `42` draws it; the letter
+          the mapper claimed and was rejected now sits in the SAME figure one column to the left,
+          so a rejected claim and a verified settlement are visibly two different letters;
+        - the name the curator gave a NON-CLOCK cell, tagged `(non-clock)` (4 neurons);
+        - `unknown (non-clock)` when they named nothing clock-like (2);
+        - `fragments` when the trace is not one cell at all (10).
+    So one figure carries the mapping's claim, the three failure modes AND the one success mode,
+    told apart by colour, because a single-hue "mapped type" column would draw a retype (kept in
+    the published table) and an exclusion (removed from it) as the same kind of statement.
+
+    Why the upstream labels carry the `(mapped)` suffix: vispath paints a node's ID as its label
+    (`custom_labels` is an EDGE feature, measured in `vispath.py`), so two layers sharing a string
+    draw as ONE node. Measured on this population the eight claimed letters collide with BANC's own
+    native `DN1pA` (neuron `720575941442027983`, which the curator retyped to `DN2`) and with three
+    settled letters (`DN1pC`, `s-CPDN3A`, `s-CPDN3D`), and gate 8 already refuses a shared label —
+    so the layers get distinct names (the user's choice, 2026-10-08). The suffix costs no geometry:
+    `s-CPDN3A (mapped)` measures 75.6 px against the 18-digit bodyId's 80.1 px, which stays the
+    widest label, so `GAP_X`/`SIDE_DX` keep their values and only the fourth column is new.
 
 Inputs (all read, none written by this script)
     `data/clock_native_and_mapper/BANC_native_and_mapper.csv`  `16`'s published 213-row roster —
         the 22 are exactly its rows with a non-empty `match_annotation`, and it supplies the native
         `type`, the `fafb_mapped_type` the curator rejected, and the token.
+    `data/clock_mapped/fafb_clock_to_banc_v888.csv`  `15`'s published 42 pair-table — the ONLY
+        basis for the upstream layer: each neuron's claimed letter must appear in that pair's
+        `claimed_body_ids`, and the pair's own `target_type` must be the native type the edge
+        points at (both measured true for all 22; §9's claim-vs-pool distinction applies here,
+        since `16`'s column is the adoption ∪ all-valid union and this figure draws claims).
     `user_data/tmvev_banc_unmatched_annotations.csv`  the curator's letters and words, including
         `human_verified_type` (a §0 letter for a retype, `NAME (non-clock)` for an exclusion, empty
         for a fragment row and for the two unnamed exclusions).
@@ -41,7 +64,9 @@ Inputs (all read, none written by this script)
 
 Outputs (the folder `41`/`42` file into, so the family reads as one set)
     `data/clock_validated_expanded/BANC_unmatched22_validated_edgelist.csv`
-        44 edges / 48 nodes = 15 native types + 22 neurons + 11 right-hand nodes
+        59 edges / 56 nodes = 8 mapped FAFB types + 15 native types + 22 neurons + 11 outcome
+        nodes; the 15 upstream edges are (FAFB type, native type) PAIRS with their witness bodyIds
+        in `edge info`, the 44 lower edges are the 22 neurons' two sides
     `data/clock_validated_expanded/BANC_validated_unmatched22_network-<stamp>.html` (offline)
     `data/raw/network_scenes/plot-network_banc-unmatched22_<stamp>/`  the working render (ignored)
     `records/<date>_<producer>-banc-unmatched22-network/{run_manifest.json, record.md,
@@ -70,9 +95,16 @@ Gates (each refuses rather than drawing something plausible)
        the curated file;
     6. a fragment names nothing: `human_verified_type` is empty on all 10 `f` rows;
     7. the native type agrees between `16`'s column and the BANC index for all 22;
-    8. no node label means two things: the native-type set and the right-hand set are disjoint
-       (measured here, not assumed — BANC and FAFB both carry `DN1p*` names), and every weight is 1;
-    9. the rendered payload and the browser view, both imported from `41`.
+    8. no node label means two things: the native-type set, the outcome set and the mapped-FAFB
+       set are pairwise disjoint (measured here, not assumed — BANC and FAFB both carry `DN1p*`
+       names, and the RAW claimed letters do collide with a native type and with three settled
+       letters, which is what the `(mapped)` suffix exists to prevent), and every weight is 1;
+    9. the upstream layer is the mapping's own claim: every (FAFB type, native type) edge drawn is
+       a row of `15` whose `claimed_body_ids` contains each witness neuron, whose `target_type` is
+       that native type, and whose letter is in §0 — and no native type is drawn under two
+       different letters, which is what makes one edge per pair loss-free (measured: 15 natives →
+       15 distinct pairs, so the native→letter map is a function on this population);
+   10. the rendered payload and the browser view, both imported from `41`.
 
 Usage
     python analysis/46_banc_unmatched22_network.py [--stamp NAME] [--dest-dir PATH]
@@ -98,6 +130,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import drocat_backend as be  # noqa: E402
 
 ROSTER = be.PROJECT / "data/clock_native_and_mapper/BANC_native_and_mapper.csv"
+PAIRED_15 = be.PROJECT / "data/clock_mapped/fafb_clock_to_banc_v888.csv"
 CURATED = be.PROJECT / "user_data/tmvev_banc_unmatched_annotations.csv"
 MANIFEST_27 = be.RECORDS / "2026-10-05_type_mapper-banc-validated-197/run_manifest.json"
 MANIFEST_16 = be.RECORDS / "2026-10-05_native-and-mapper-clock-tables/run_manifest.json"
@@ -113,20 +146,28 @@ GRAPH_NAME = "banc-unmatched22"
 #: carry exactly `04.BRAIN_MESH_HEX`'s dataset hues); the two failure hues come from `22`, so the
 #: network and the deck's portrait pages colour a fragment and an exclusion the same way.
 GROUP_OF_KIND = {"banc_native": "BANC", "banc_neuron": "BANC", "fafb_letter": "FAFB",
-                 "fragments": "FRAGMENTS", "nonclock": "NON_CLOCK"}
+                 "fafb_mapped": "FAFB", "fragments": "FRAGMENTS", "nonclock": "NON_CLOCK"}
 NONCLOCK_SUFFIX = " (non-clock)"
+#: The upstream FAFB layer's label suffix. A node's ID is what the viewer paints, so the mapped
+#: letters must not share a string with either (a) BANC's own native `DN1pA`, which the mapper also
+#: claims, or (b) the settled letters on the right (`DN1pC`, `s-CPDN3A`, `s-CPDN3D` are both claimed
+#: by one neuron and verified for another). Gate 8 proves the three label sets disjoint.
+MAPPED_SUFFIX = " (mapped)"
 FRAGMENTS_LABEL = "fragments"
 UNKNOWN_LABEL = f"unknown{NONCLOCK_SUFFIX}"
 
-#: The authored arrangement. The middle band is three disposition bands of neurons; the two side
-#: columns hold one node each and are pushed apart to a readable pitch.
+#: The authored arrangement: four columns — the mapped FAFB types, the BANC native types, three
+#: disposition bands of neurons, and the outcome nodes. The two left columns are one `SIDE_DX`
+#: apart, because the claim edge between a FAFB letter and the BANC type it claims is the thing
+#: this layer exists to show.
 #:
 #: GAP_X is NOT a taste number: an 18-digit FAFB/BANC bodyId is the widest label in the figure, and
 #: at the imported `fontSize` of 8 px it measures ~80 px in the same engine the view runs in
 #: (`measure_label_px`, below). At the 70 px gap `42` uses, those labels touch — the browser gate
 #: cannot see it, because it measures node BOXES, not the text the viewer paints inside them
 #: (AGENTS §7's "a size check cannot see a position error", one level further along). The gap is
-#: therefore gated to the measured label width plus air.
+#: therefore gated to the measured label width plus air, and the `(mapped)` suffix is gated with it:
+#: 75.6 px against the bodyId's 80.1 px, so adding the layer costs no gap, only one more `SIDE_DX`.
 GAP_X = 104
 MAX_PER_ROW = 5
 SUBROW_Y = 70
@@ -296,17 +337,93 @@ def read_rows() -> tuple:
     return rows, roster, census
 
 
-def build_edges(rows: list[dict]) -> pd.DataFrame:
-    """source,target,weight + the group and hover columns, in the same column order as `42`."""
-    by_outcome = Counter(r["outcome"] for r in rows)
+def mapped_pair_edges(rows: list[dict]) -> list[dict]:
+    """The upstream FAFB layer: one (claimed letter -> BANC native type) pair, with its witnesses.
+
+    Aggregating by PAIR rather than by neuron is what the measurement licenses: 15 native types
+    give 15 distinct (letter, native) pairs on this population, so no native type is ever drawn
+    under two letters and a pair edge hides nothing. The witness bodyIds ride in the edge's own
+    `edge info`, and `15` is re-read here so the edge is the mapper's published claim, not an
+    inference from `16`'s column (which is the adoption UNION all-valid, §9).
+    """
+    pairs: dict[tuple[str, str], list[str]] = {}
+    for r in rows:
+        pairs.setdefault((r["mapper_claimed"], r["native"]), []).append(r["bodyId"])
+    for native, letters in _letters_by_native(rows).items():
+        if len(letters) > 1:
+            raise SystemExit(f"[46] BANC calls {native} both {sorted(letters)} across these 22 — "
+                             "one edge per (FAFB type, native type) pair would merge two different "
+                             "claims, so the aggregation rule no longer holds (the witnesses would "
+                             "have to become per-neuron edges)")
+
+    paired = pd.read_csv(PAIRED_15, dtype=str, keep_default_na=False)
+    claimed_by, target_of = {}, {}
+    for p in paired.itertuples():
+        for b in [s.strip() for s in p.claimed_body_ids.split(";") if s.strip()]:
+            claimed_by.setdefault(b, set()).add(p.source_type)
+            target_of[(p.source_type, b)] = p.target_type
+    axioms = A41.fafb_clock_types()
+
     out = []
+    for (letter, native), witnesses in sorted(pairs.items()):
+        if letter not in axioms:
+            raise SystemExit(f"[46] the upstream node {letter!r} is not a §0 clock type")
+        not_claimed = [b for b in witnesses if letter not in claimed_by.get(b, set())]
+        if not_claimed:
+            raise SystemExit(f"[46] {letter} -> {native} is drawn for {not_claimed}, which `15` "
+                             "does not list in that pair's `claimed_body_ids` — the figure would "
+                             "state a pool reach as a claim (§9)")
+        double = [b for b in witnesses if len(claimed_by.get(b, set())) > 1]
+        if double:
+            raise SystemExit(f"[46] {double} are claimed by more than one FAFB clock type in `15`; "
+                             "this figure draws claims, and a multi-claim neuron needs the rival "
+                             "frame `47` gives it, not a silent pick")
+        wrong_target = [b for b in witnesses
+                        if target_of.get((letter, b)) != native]
+        if wrong_target:
+            raise SystemExit(f"[46] {letter} -> {native} is drawn as the mapper's own pair, but `15` "
+                             f"adopts it onto { {b: target_of.get((letter, b)) for b in wrong_target} }")
+        out.append({"letter": letter, "label": f"{letter}{MAPPED_SUFFIX}", "native": native,
+                    "witnesses": sorted(witnesses)})
+    return out
+
+
+def _letters_by_native(rows: list[dict]) -> dict:
+    by_native: dict[str, set] = {}
+    for r in rows:
+        by_native.setdefault(r["native"], set()).add(r["mapper_claimed"])
+    return by_native
+
+
+def build_edges(rows: list[dict]) -> pd.DataFrame:
+    """source,target,weight + the group and hover columns, in the same column order as `42`.
+
+    The upstream (FAFB type -> BANC native type) edges come FIRST, because the figure reads
+    left to right and they are the left-most hop; the 22 neurons' own two edges follow in
+    `42`'s order."""
+    by_outcome = Counter(r["outcome"] for r in rows)
+    by_native = Counter(r["native"] for r in rows)
+    out = []
+    for pair in mapped_pair_edges(rows):
+        out.append({
+            "source": pair["label"], "target": pair["native"], "weight": 1,
+            "source_group": GROUP_OF_KIND["fafb_mapped"],
+            "target_group": GROUP_OF_KIND["banc_native"],
+            "edge info": (f"FAFB flow claims these BANC neurons; letter:{pair['letter']}; "
+                          f"witnesses:{len(pair['witnesses'])};"
+                          f"bodyIds:{';'.join(pair['witnesses'])}"),
+            "source info": ("FAFB clock type:yes (mapped, 15's claimed_body_ids); "
+                            f"neurons claimed by this letter:{sum(1 for r in rows if r['mapper_claimed'] == pair['letter'])}"),
+            "target info": (f"volume:{DATASET}; native type; neurons here:{by_native[pair['native']]}"
+                            "; 15's target_type for this pair agrees")})
     for r in sorted(rows, key=lambda x: (x["token"], x["native"], x["bodyId"])):
         who = (f"bodyId:{r['bodyId']}; Class:{r['Class'] or 'unlabelled'}; "
                f"Sub Class:{r['Sub Class'] or 'none'}; soma side:{r['side'] or 'unclassified'}")
         out.append({"source": r["native"], "target": r["bodyId"], "weight": 1,
                     "source_group": GROUP_OF_KIND["banc_native"],
                     "target_group": GROUP_OF_KIND["banc_neuron"],
-                    "edge info": f"BANC calls it {r['native']}; disposition:{r['token']}",
+                    "edge info": (f"BANC calls it {r['native']}; claimed by FAFB "
+                                  f"{r['mapper_claimed']}; disposition:{r['token']}"),
                     "source info": f"volume:{DATASET}; native type",
                     "target info": who})
         out.append({"source": r["bodyId"], "target": r["outcome"], "weight": 1,
@@ -338,7 +455,12 @@ def resolve_column(wants: list[tuple[str, float]], pitch: float = PITCH) -> dict
 
 
 def banc_layout(rows: list[dict]) -> tuple[dict, dict]:
-    """Three disposition bands of neurons, the native types left, the outcomes right."""
+    """Four columns: the mapped FAFB types, the BANC native types, the neurons in three
+    disposition bands, and the outcomes.
+
+    The two left columns are one pitch (`SIDE_DX`) apart rather than sharing a column, because a
+    mapped letter and the native type it claims are two nodes of two datasets — BANC's `DN1pA` and
+    FAFB's `DN1pA (mapped)` sit in adjacent columns and the edge between them is the claim itself."""
     bands = [g for g in A22.GROUP_ORDER if any(r["token"] == g for r in rows)]
     pos: dict[str, dict] = {}
     widest = 0
@@ -363,12 +485,19 @@ def banc_layout(rows: list[dict]) -> tuple[dict, dict]:
         want_out.setdefault(r["outcome"], []).append(p["y"])
     native_y = resolve_column([(k, sum(v) / len(v)) for k, v in want_native.items()])
     out_y = resolve_column([(k, sum(v) / len(v)) for k, v in want_out.items()])
+    want_mapped: dict[str, list[float]] = {}
+    for pair in mapped_pair_edges(rows):
+        want_mapped.setdefault(pair["label"], []).append(native_y[pair["native"]])
+    mapped_y = resolve_column([(k, sum(v) / len(v)) for k, v in want_mapped.items()])
+    for k, y in mapped_y.items():
+        pos[k] = {"x": -widest - 2 * SIDE_DX, "y": y}
     for k, y in native_y.items():
         pos[k] = {"x": -widest - SIDE_DX, "y": y}
     for k, y in out_y.items():
         pos[k] = {"x": widest + SIDE_DX, "y": y}
     return pos, {"bands": bands, "band_rows": {g: [r["bodyId"] for r in band_rows[g]]
                                                for g in bands},
+                "mapped_column_y": mapped_y,
                 "native_column_y": native_y, "outcome_column_y": out_y}
 
 
@@ -420,6 +549,7 @@ def main() -> int:
     hues = style["hues"]
 
     rows, roster, census = read_rows()
+    pairs = mapped_pair_edges(rows)
     edges = build_edges(rows)
     nodes = sorted(set(edges.source) | set(edges.target))
     kinds = {}
@@ -427,21 +557,36 @@ def main() -> int:
         kinds[r["native"]] = "banc_native"
         kinds[r["bodyId"]] = "banc_neuron"
         kinds[r["outcome"]] = r["kind"]
+    for p in pairs:
+        kinds[p["label"]] = "fafb_mapped"
     if set(kinds) != set(nodes):
         raise SystemExit(f"[46] {sorted(set(kinds) ^ set(nodes))} — every node needs a kind")
     groups = {n: GROUP_OF_KIND[k] for n, k in kinds.items()}
 
-    # gate 8: a label that means two things would draw as ONE node
+    # gate 8: a label that means two things would draw as ONE node (a node id IS the painted label —
+    # `custom_labels` is an edge-only feature in vispath), so the three type layers must be
+    # pairwise disjoint. The RAW claimed letters are NOT disjoint from the other two (measured:
+    # `DN1pA` is also a BANC native type, and `DN1pC`/`s-CPDN3A`/`s-CPDN3D` are both claimed for one
+    # neuron and verified for another), which is exactly why they enter the figure suffixed.
     native_set = {r["native"] for r in rows}
     outcome_set = {r["outcome"] for r in rows}
-    both = sorted(native_set & outcome_set)
-    if both:
-        raise SystemExit(f"[46] {both} is drawn as both a BANC native type and an outcome — the "
-                         "graph would merge them into one node (AGENTS §9's homonym trap)")
+    mapped_set = {p["label"] for p in pairs}
+    raw_claim = {r["mapper_claimed"] for r in rows}
+    collisions = {"native_vs_outcome": sorted(native_set & outcome_set),
+                  "mapped_vs_native": sorted(mapped_set & native_set),
+                  "mapped_vs_outcome": sorted(mapped_set & outcome_set),
+                  "raw_claim_vs_native": sorted(raw_claim & native_set),
+                  "raw_claim_vs_outcome": sorted(raw_claim & outcome_set)}
+    shared = {k: v for k, v in collisions.items() if not k.startswith("raw_") and v}
+    if shared:
+        raise SystemExit(f"[46] these labels mean two things and would merge into one node: "
+                         f"{shared} (AGENTS §9's homonym trap)")
     fafb_letters = {r["outcome"] for r in rows if r["kind"] == "fafb_letter"}
     axioms = A41.fafb_clock_types()
     if not fafb_letters <= axioms:
         raise SystemExit(f"[46] letters outside §0: {sorted(fafb_letters - axioms)}")
+    if not raw_claim <= axioms:
+        raise SystemExit(f"[46] mapped letters outside §0: {sorted(raw_claim - axioms)}")
     nonclock = {r["outcome"] for r in rows if r["kind"] == "nonclock"}
     if nonclock & axioms:
         raise SystemExit(f"[46] a node tagged non-clock is a §0 type: {sorted(nonclock & axioms)}")
@@ -462,9 +607,15 @@ def main() -> int:
     if SIDE_DX < widest_label / 2 + style["node"]["width"] / 2 + LABEL_AIR_PX:
         raise SystemExit(f"[46] SIDE_DX {SIDE_DX} px leaves a side column inside the reach of a "
                          f"{widest_label:.0f} px label — move the columns apart")
+    # The mapped column is a THIRD side column at one more SIDE_DX, so the claim is re-measured
+    # for it rather than inherited from the two-column case.
+    mapped_widths = {p["label"]: A41.measure_label_px([p["label"]], style["globalStyles"]["fontSize"],
+                                                      tag="[46]")[0] for p in pairs}
     print(f"[46] widest label {widest_text!r} = {widest_label:.1f} px at "
           f"{style['globalStyles']['fontSize']} px (measured in Chrome) against GAP_X {GAP_X} / "
-          f"SIDE_DX {SIDE_DX}")
+          f"SIDE_DX {SIDE_DX}; mapped-layer widest "
+          f"{max(mapped_widths, key=mapped_widths.get)!r} = "
+          f"{max(mapped_widths.values()):.1f} px")
 
     pos, layout = banc_layout(rows)
     if set(pos) != set(nodes):
@@ -481,7 +632,8 @@ def main() -> int:
                 for g in sorted(set(groups.values()))]
     want = {n: hues[groups[n]]["color"].lower() for n in nodes}
     print(f"[46] {len(nodes)} nodes / {len(edges)} edges from the {len(rows)} coded rows; "
-          f"tokens {dict(census)}; right-hand nodes {len(outcome_set)} "
+          f"tokens {dict(census)}; upstream {len(mapped_set)} mapped FAFB types on {len(pairs)} "
+          f"pair edges; right-hand nodes {len(outcome_set)} "
           f"({len(fafb_letters)} clock letters, {len(nonclock)} non-clock, "
           f"{sum(1 for o in outcome_set if o == FRAGMENTS_LABEL)} fragments)")
     print(f"[46] style: { {g: h['color'] + '@' + str(h['opacity']) for g, h in hues.items()} } "
@@ -527,12 +679,17 @@ def main() -> int:
         "script": "analysis/46_banc_unmatched22_network.py",
         "stamp": args.stamp,
         "basis": "the 22 BANC roster rows that carry a `match_annotation` token — read as "
-                 "native type <- bodyId -> outcome, where the outcome is the curator's verified §0 "
-                 "letter (retyped, kept in 35's table), the named non-clock cell, "
-                 f"{UNKNOWN_LABEL!r}, or {FRAGMENTS_LABEL!r}",
+                 "mapped FAFB type -> native type <- bodyId -> outcome, where the outcome is the "
+                 "curator's verified §0 letter (retyped, kept in 35's table), the named non-clock "
+                 f"cell, {UNKNOWN_LABEL!r}, or {FRAGMENTS_LABEL!r}, and the upstream node is the "
+                 "letter whose FAFB flow claims the neuron in 15's own pair table",
         "inputs": {
             "roster_16": {"path": str(ROSTER.relative_to(be.PROJECT)), "sha256": sha256(ROSTER),
                           "rows": len(roster), "disposition_rows": 22},
+            "paired_15": {"path": str(PAIRED_15.relative_to(be.PROJECT)),
+                          "sha256": sha256(PAIRED_15),
+                          "note": "the claim basis for the upstream layer: claimed_body_ids and "
+                                  "target_type per (FAFB type, BANC type) pair"},
             "curated": {"path": str(CURATED.relative_to(be.PROJECT)), "sha256": sha256(CURATED)},
             "manifest_27": {"path": str(MANIFEST_27.relative_to(be.PROJECT)),
                             "sha256": sha256(MANIFEST_27),
@@ -561,8 +718,21 @@ def main() -> int:
             "fragment_rows_name_nothing": [r["bodyId"] for r in rows
                                            if r["token"] == "unmatched_fragments"],
             "native_type_agrees_with_banc_index": sorted(native_set),
-            "no_label_is_both_native_and_outcome": both == [],
+            "no_label_is_shared_by_two_layers": collisions,
+            "raw_claim_names_that_would_collide": {
+                "reason": "the suffixed labels are disjoint; these are the collisions the suffix "
+                          "prevents, measured before suffixing",
+                "claim_vs_native": collisions["raw_claim_vs_native"],
+                "claim_vs_outcome": collisions["raw_claim_vs_outcome"]},
+            "upstream_edges_are_15_pairs": {
+                "rule": "one edge per (FAFB claimed letter, BANC native type) pair; `15`'s "
+                        "claimed_body_ids carries every witness, its target_type equals the "
+                        "native type, no neuron is claimed by two letters, and no native type is "
+                        "claimed by two letters — measured, so the aggregation hides nothing",
+                "pairs": {f"{p['letter']}{MAPPED_SUFFIX} -> {p['native']}": p["witnesses"]
+                          for p in pairs}},
             "clock_letters_in_section_0": sorted(fafb_letters),
+            "mapped_letters_in_section_0": sorted(raw_claim),
             "weights": sorted(weights),
             "no_overlapping_node_boxes": hits == [],
         },
@@ -574,15 +744,18 @@ def main() -> int:
                                                 "#7f7f7f) — the same ink the deck's portrait pages "
                                                 "use"},
         "authored_layout": {
-            "rule": "three disposition bands (the order 22's GROUP_ORDER gives), each holding its "
-                    f"neurons in sub-rows of up to {MAX_PER_ROW} at {GAP_X} px; the BANC native "
-                    f"types in a left column at {SIDE_DX} px and the outcome nodes in a right "
-                    f"column, each resolved to a {PITCH} px minimum pitch about the mean height of "
-                    "its own neurons",
+            "rule": "four columns: the mapped FAFB types at 2 x SIDE_DX left, the BANC native "
+                    "types at 1 x SIDE_DX left, three disposition bands (the order 22's GROUP_ORDER "
+                    f"gives) holding their neurons in sub-rows of up to {MAX_PER_ROW} at {GAP_X} px, "
+                    "and the outcome nodes at 1 x SIDE_DX right; each side column is resolved to a "
+                    f"{PITCH} px minimum pitch about the mean height of its own neurons (the mapped "
+                    "column about the mean of the native nodes it claims)",
             "gap_x_px": GAP_X, "subrow_y_px": SUBROW_Y, "band_y_px": BAND_Y,
             "side_dx_px": SIDE_DX, "min_column_pitch_px": PITCH,
             "reference_canvas": REF_CANVAS, "reference_margin_px": REF_MARGIN,
             "widest_label_px": round(widest_label, 1), "widest_label": widest_text,
+            "mapped_layer_widest_label": {max(mapped_widths, key=mapped_widths.get):
+                                          round(max(mapped_widths.values()), 1)},
             "label_measured_by": "CanvasRenderingContext2D.measureText in headless Chrome, at the "
                                  "style file's fontSize — the same text engine the viewer paints "
                                  "with",
@@ -594,8 +767,10 @@ def main() -> int:
             "positions": pos,
         },
         "graph": {"nodes": len(nodes), "edges": len(edges), "kinds": kinds, "groups": groups,
-                  "node_census": {"native_types": len(native_set), "neurons": len(rows),
+                  "node_census": {"mapped_fafb_types": len(mapped_set),
+                                  "native_types": len(native_set), "neurons": len(rows),
                                   "outcomes": len(outcome_set),
+                                  "mapped_pair_edges": len(pairs),
                                   "outcome_kinds": dict(Counter(r["kind"] for r in rows))},
                   "rendered_payload": {n: {"group": d.get("group"), "role": d.get("role"),
                                            "color": d.get("color"), "shape": d.get("shape")}
@@ -630,12 +805,22 @@ def main() -> int:
             "only thing that tells a reader which outcome stayed in BANC_validated_198.csv, so the "
             "legend must travel with any crop of this figure",
             "for the six retyped neurons the right-hand node is the letter the CURATOR verified, "
-            "not the one the mapper claimed — the rejected letter is in the hover (edge info), and "
-            "the two are different names in every one of the six",
-            "BANC and FAFB both use DN1p*-style names, so a node labelled DN1pC here is the FAFB "
-            "clock type, not BANC's own DN1pC cells — gate 8 keeps the two label sets disjoint in "
-            "this population but a future row could collide",
-            "every weight is 1, so link width is schematic and no flow quantity may be read off",
+            "not the one the mapper claimed — and the claimed letter is now a node of its own in "
+            "the upstream column, so a reader can see the two letters are different ones without "
+            "opening a hover (measured: they differ in all six cases)",
+            "the upstream nodes are the mapper's CLAIMS, not its candidates: each is gated to "
+            "15's claimed_body_ids, and a neuron claimed by two FAFB clock types would refuse the "
+            "run rather than pick one silently (§9's claim-vs-pool line; BANC has no double claims "
+            "on this population, and MCNS's four live in 47's figure instead)",
+            "BANC and FAFB both use DN1p*-style names, so the upstream labels carry the (mapped) "
+            "suffix: measured before suffixing, FAFB's DN1pA is also the name BANC gives one of "
+            "these neurons, and DN1pC/s-CPDN3A/s-CPDN3D are claimed for one neuron and verified for "
+            "another. A node id IS the painted label in this renderer, so an unsuffixed shared name "
+            "would draw as one node — gate 8 refuses that for the three suffixed layers and the "
+            "manifest publishes the raw collisions it prevents",
+            "every weight is 1, so link width is schematic and no flow quantity may be read off "
+            "(the 09 caveat), including on the aggregated pair edges, whose witness count lives in "
+            "edge info rather than in the ink",
         ],
     }
     (record / "run_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",

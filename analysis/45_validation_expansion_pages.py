@@ -99,6 +99,7 @@ import drocat_backend as be  # noqa: E402
 
 TABLE_MCNS = be.PROJECT / "data/clock_validated_expanded/MCNS_validated_245.csv"
 EDGELIST_42 = be.PROJECT / "data/clock_validated_expanded/CB4091_SMP217_validated_edgelist.csv"
+EDGELIST_41 = be.PROJECT / "data/clock_validated_expanded/SMP227_validated_edgelist.csv"
 PACK_25 = be.PROCESSED / ("MCNS_candidate_CB4091_SMP217_map_back_FAFB/"
                           "CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv")
 MANIFEST_26 = be.RECORDS / "2026-10-05_type_mapper-mcns-validated-245/run_manifest.json"
@@ -122,14 +123,17 @@ TITLES = {
     "addition": "Validation expansion — BANC's verified addition SMP540, framed twice",
     "double_agg": "Validation expansion — the 5thsLNv_LNd6 double claim, one panel per letter",
     "double_portraits": "Validation expansion — the four neurons the mapper named twice",
+    "smp227_agg": "Validation expansion — SMP227's six validated neurons, one panel per letter",
+    "smp227_portraits": "Validation expansion — the six neurons SMP227 splits over",
 }
 #: The blocks this deck can carry. `--blocks` picks a subset, and a block whose titles are already
-#: in the deck refuses the run, so appending the third does not re-render the first two.
-BLOCK_KEYS = ("route", "addition", "double")
+#: in the deck refuses the run, so appending the fourth does not re-render the first three.
+BLOCK_KEYS = ("route", "addition", "double", "smp227")
 BLOCK_SUMMARY = {
     "route": "the merged route_added aggregate + its 26 portraits",
     "addition": "the verified addition, framed twice",
     "double": "the 5thsLNv_LNd6 double claim: 2 panels + 4 portraits",
+    "smp227": "the SMP227 validated split: 2 panels + 6 portraits",
 }
 
 
@@ -464,6 +468,71 @@ def read_double_claim() -> dict:
             "groups": groups, "other": other, "claimed_of": claimed_of, "inst": inst}
 
 
+A41 = A47.A41          # the ONE loaded `41` module — the same gated read the network ran through
+A16 = load_mod("p16", "16_native_and_mapper_tables.py")
+
+
+def read_smp227() -> dict:
+    """The `41` population, read through `41` itself — one derivation, two deliverables.
+
+    `41.read_rows()` gates the curated edge list against `26`'s `settled_type`, the §0 axiom and the
+    weight rule before it returns anything, so the deck cannot show a neuron the network omits or
+    wire one to a letter the published table does not settle.
+
+    What this reader adds is the part a settled letter hides (§9): FOUR of the six neurons are
+    named by more than one FAFB type — `42274`/`94735`/`124307` by `s-CPDN3C` AND `s-CPDN3D`, and
+    `105297` by three letters — and each settles on a curator's `custom_annotation`, not on the
+    first token of its cell. A caption that printed only the settled letter would report one name
+    where the mapper named two, so the other names go in the caption, as `47` puts them on its
+    faint edges. `105297` is additionally `pooled`, not `claimed`: five of the six are claims.
+    """
+    got = A41.read_rows(EDGELIST_41)
+    rows, settle = got["rows"], got["settle"]
+    letters = sorted(set(settle.values()))
+    order = pd.read_csv(be.USER_DATA / "clock_plate_row_order.csv", dtype=str,
+                        keep_default_na=False)
+    rank = {r.fafb_type.strip(): int(r.rank) for r in order.itertuples()}
+    missing = [l for l in letters if l not in rank]
+    if missing:
+        raise SystemExit(f"[45] {missing} is not in the curated plate row order — the panels would "
+                         "have no order to be drawn in")
+    letters.sort(key=lambda x: rank[x])
+    axioms = A41.fafb_clock_types()
+    if not set(letters) <= axioms:
+        raise SystemExit(f"[45] letters outside §0: {sorted(set(letters) - axioms)}")
+    hues = A04.load_palette(letters)
+
+    named, other, basis, inst, status = {}, {}, {}, {}, {}
+    for b, letter in settle.items():
+        cell = str(rows.loc[b, "fafb_mapped_type"])
+        types = sorted({t.strip() for t in cell.split(";") if t.strip()})
+        if letter not in types:
+            raise SystemExit(f"[45] {b}: the figure settles it on {letter!r}, which the mapper never "
+                             f"named ({types}) — that is a retype, and this population has none")
+        rest = [t for t in types if t != letter]
+        named[b], other[b] = types, rest
+        value, why = A16.settled_type(rows.loc[b, "custom_annotation"], cell)
+        if value != letter:
+            raise SystemExit(f"[45] {b}: `16.settled_type()` says {value!r} but the table publishes "
+                             f"{letter!r} — the rule and the published column disagree")
+        basis[b], inst[b], status[b] = why, str(rows.loc[b, "instance"]), str(rows.loc[b, "mapper_status"])
+    groups = {l: sorted((b for b, letter in settle.items() if letter == l), key=int) for l in letters}
+    if {k: len(v) for k, v in groups.items()} != got["settled_census"]:
+        raise SystemExit(f"[45] the panels {groups} do not reproduce the table's settled split "
+                         f"{got['settled_census']}")
+    census = Counter(status.values())
+    print(f"[45] SMP227: {len(settle)} neurons over {letters}; settled split "
+          f"{ {k: len(v) for k, v in groups.items()} }; mapper named more than one letter for "
+          f"{sum(1 for v in other.values() if v)} of them; mapper_status {dict(census)}")
+    if census.get("claimed", 0) + census.get("pooled", 0) != len(settle):
+        raise SystemExit(f"[45] SMP227 rows carry a mapper_status this reading cannot name: "
+                         f"{dict(census)}")
+    return {"subject": got["subject"], "letters": letters, "hues": hues, "groups": groups,
+            "settle": settle, "other": other, "basis": basis, "inst": inst, "status": status,
+            "claimed_of": settle, "edgelist_sha256": got["edgelist_sha256"],
+            "table_sha256": got["table_sha256"], "status_census": dict(census)}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--stamp", default=time.strftime("%Y%m%d_%H%M%S"))
@@ -471,11 +540,12 @@ def main() -> int:
                     help="full = the exporter's whole-brain frame, which is how annot12's portrait "
                          "page is framed; content = 12.content_crop, the arbor alone")
     ap.add_argument("--grid", default="4x4", help="the route_added portrait page's per-band grid")
-    ap.add_argument("--blocks", default="route,addition,double",
+    ap.add_argument("--blocks", default="route,addition,double,smp227",
                     help="comma list of the expansion blocks to draw: route (male-CNS's 26 "
                          "route_added), addition (BANC's SMP540), double (the 5thsLNv_LNd6 "
-                         "double claim). A block whose titles are already in the deck is SKIPPED, "
-                         "so a later block can be appended without re-drawing an earlier one.")
+                         "double claim), smp227 (the SMP227 validated split). A block whose "
+                         "titles are already in the deck is SKIPPED, so a later block can be "
+                         "appended without re-drawing an earlier one.")
     ap.add_argument("--skip-render", action="store_true",
                     help="reuse this --stamp's own scenes and recompose the pages")
     ap.add_argument("--no-page", action="store_true", help="render only; touch no deck")
@@ -509,6 +579,8 @@ def main() -> int:
         data["route"] = read_expansion()
     if "double" in blocks:
         data["double"] = read_double_claim()
+    if "smp227" in blocks:
+        data["smp227"] = read_smp227()
 
     out_root = be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-validation-expansion-{args.stamp}"
     run_dir = be.PROCESSED / f"{be.PRODUCER}-validation-expansion-{args.stamp}"
@@ -522,6 +594,10 @@ def main() -> int:
                                       "sha256": sha256(TABLE_MCNS)},
                     "edgelist_42": {"path": str(EDGELIST_42.relative_to(be.PROJECT)),
                                     "sha256": sha256(EDGELIST_42)},
+                    "edgelist_41": {"path": str(EDGELIST_41.relative_to(be.PROJECT)),
+                                    "sha256": sha256(EDGELIST_41),
+                                    "note": "read through 41.read_rows(), the same gated read the "
+                                            "network ran — deck and view are one derivation"},
                     "pack_25": {"path": str(PACK_25.relative_to(be.PROJECT)),
                                 "sha256": sha256(PACK_25)},
                     "manifest_26": {"path": str(MANIFEST_26.relative_to(be.PROJECT)),
@@ -561,7 +637,7 @@ def main() -> int:
     from PIL import Image
 
     dirs = {k: run_dir / k for k in ("portraits", "bytype", "addition", "double_portraits",
-                                     "double_bytype")}
+                                     "double_bytype", "smp227_portraits", "smp227_bytype")}
     for d in dirs.values():
         d.mkdir(parents=True, exist_ok=True)
 
@@ -653,6 +729,37 @@ def main() -> int:
         built["double"] = {**d, "cells": {k: dirs["double_bytype"] / f"{k}.png"
                                           for k in d["letters"]}, "crops": dcrops, "ids": ids}
 
+    # ---- block: smp227 (the validated SMP227 split, 41's population) ------------------------
+    if "smp227" in blocks:
+        d = data["smp227"]
+        sc_sagg, page_sagg, sagg = scene_for_col(
+            "MCNS", "smp227-by-letter", d["letters"], [d["groups"][k] for k in d["letters"]],
+            [d["hues"][k] for k in d["letters"]], "layer")
+        sids = sorted(d["settle"], key=lambda b: (d["letters"].index(d["settle"][b]), int(b)))
+        slabels = [f"{d['settle'][b]} {b}" for b in sids]
+        sc_sp, page_sp, spngs = scene_for_col(
+            "MCNS", "smp227-per-neuron", slabels, [[b] for b in sids],
+            [d["hues"][d["settle"][b]] for b in sids], "legend")
+        manifest["scenes"] += [
+            {"column": "MCNS", "block": "smp227", "key": "smp227-by-letter",
+             "scene": sc_sagg.name,
+             "page": (str(page_sagg.relative_to(be.PROJECT)) if page_sagg else None),
+             "layers": len(d["letters"]), "profiles": len(sagg)},
+            {"column": "MCNS", "block": "smp227", "key": "smp227-per-neuron", "scene": sc_sp.name,
+             "page": (str(page_sp.relative_to(be.PROJECT)) if page_sp else None),
+             "layers": len(sids), "profiles": len(spngs)}]
+        for k in d["letters"]:
+            with Image.open(match_png(sagg, k)) as im:
+                im.convert("RGB").save(dirs["smp227_bytype"] / f"{k}.png")
+        scrops = {}
+        for b in sids:
+            tgt = dirs["smp227_portraits"] / f"px_{b}.png"
+            with Image.open(match_png(spngs, f"{d['settle'][b]} {b}")) as im:
+                (A12.content_crop(im) if args.framing == "content" else im.convert("RGB")).save(tgt)
+            scrops[b] = tgt
+        built["smp227"] = {**d, "cells": {k: dirs["smp227_bytype"] / f"{k}.png"
+                                          for k in d["letters"]}, "crops": scrops, "ids": sids}
+
     if args.no_page:
         rec = be.new_record(f"{be.PRODUCER}-validation-expansion-pages-{args.stamp}"
                             + ("-render-only" if args.render_only else ""))
@@ -716,6 +823,28 @@ def main() -> int:
                           f"named twice, claimed once) | {'whole-brain frame' if args.framing == 'full' else 'content crop'} | {grade}")
         planned += [("double", [(TITLES["double_agg"], d["note_agg"]),
                                 (TITLES["double_portraits"], d["note_port"])])]
+
+    if "smp227" in built:
+        d = built["smp227"]
+        s_census = ", ".join("%s %d" % (k, len(d["groups"][k])) for k in d["letters"])
+        multi = sorted(b for b, v in d["other"].items() if v)
+        bases = Counter(d["basis"].values())
+        pooled = sorted(b for b, s in d["status"].items() if s != "claimed")
+        d["multi"], d["pooled"], d["bases"] = multi, pooled, dict(bases)
+        d["note_agg"] = (f"the six neurons SMP227 covers, one panel per letter the table settles "
+                         f"them on ({s_census}) | the same split 41's view draws, gated to "
+                         f"MCNS_validated_245.csv's settled_type | "
+                         f"{d['status_census'].get('claimed')} claimed + "
+                         f"{d['status_census'].get('pooled', 0)} pooled (§9: only the claims are "
+                         f"the mapping's) | {grade}")
+        d["note_port"] = (f"one portrait per neuron, banded by its settled letter | the mapper named "
+                          f"more than one letter for {len(multi)} of {len(d['settle'])}, and each "
+                          f"settles on {', '.join('%s x%d' % kv for kv in sorted(bases.items()))}, "
+                          f"so every caption names the other valid letters too (§9) | "
+                          f"{'whole-brain frame' if args.framing == 'full' else 'content crop'} | "
+                          f"{grade}")
+        planned += [("smp227", [(TITLES["smp227_agg"], d["note_agg"]),
+                                (TITLES["smp227_portraits"], d["note_port"])])]
 
     dup = [t for t, _n in [p for _b, ps in planned for p in ps] if t in titles_before]
     if dup:
@@ -824,6 +953,58 @@ def main() -> int:
                                   "also_valid_letter_in_caption": True, "previews": dprev2})
         page += n_dport
         want_pics += len(dflat)
+
+    if "smp227" in built:
+        d = built["smp227"]
+        n_sagg, sh, sprev = A22.build_bytype_deck(
+            d["letters"], d["cells"], {k: len(d["groups"][k]) for k in d["letters"]}, deck,
+            title=TITLES["smp227_agg"], note=d["note_agg"], prs=prs, save=False,
+            slide_start=page, column="MCNS")
+        manifest["pages"].append({"block": "smp227",
+                                  "kind": "the SMP227 split, one panel per settled letter",
+                                  "slides": n_sagg, "first_slide": page, "panel_h_mm": round(sh, 2),
+                                  "rows": [{k: len(d["groups"][k])} for k in d["letters"]],
+                                  "previews": sprev})
+        page += n_sagg
+        want_pics += len(d["letters"])
+
+        # The caption carries what a settled letter hides: the other FAFB types that validly named
+        # this neuron, and the one neuron that is a pool member rather than a claim.
+        def smp227_clause(b):
+            bits = []
+            if d["other"][b]:
+                bits.append("also validly: " + "; ".join(d["other"][b]))
+            if d["status"][b] != "claimed":
+                bits.append(f"{d['status'][b]}, not a claim")
+            return f" [{'; '.join(bits)}]" if bits else ""
+
+        sbands = [{"heading": f"{k} - settles {len(d['groups'][k])} of the {len(d['settle'])} "
+                              f"neurons named by {k}"
+                              + (f" ({sum(1 for b in d['groups'][k] if d['other'][b])} of them "
+                                 "named by more than one letter)"
+                                 if any(d["other"][b] for b in d["groups"][k]) else ""),
+                   "hue": d["hues"][k],
+                   "items": [{"path": d["crops"][b], "code": "", "group": k,
+                              "branch": d["subject"], "banc_type": d["inst"][b], "body_id": b,
+                              "correction": smp227_clause(b)}
+                             for b in d["groups"][k]]} for k in d["letters"]]
+        sflat = [it for bd in sbands for it in bd["items"]]
+        sgrid = (max(len(bd["items"]) for bd in sbands), 1)
+        n_sport, scw, sct, sprev2, scell = A22.build_portrait_deck(
+            sflat, deck, title=TITLES["smp227_portraits"], note=d["note_port"], prs=prs,
+            slide_start=page, save=False, grid=sgrid, bands=sbands,
+            short={k: k for k in d["letters"]}, hue={k: d["hues"][k] for k in d["letters"]})
+        manifest["pages"].append({"block": "smp227", "kind": "the six SMP227 neurons",
+                                  "slides": n_sport, "first_slide": page,
+                                  "grid": f"{scw} x {sct} per band", "cell_mm": list(scell),
+                                  "portraits": len(sflat),
+                                  "bands": [{"heading": bd["heading"], "items": len(bd["items"])}
+                                            for bd in sbands],
+                                  "also_valid_letters_in_caption": d["multi"],
+                                  "pooled_rows_in_caption": d["pooled"],
+                                  "settled_basis_census": d["bases"], "previews": sprev2})
+        page += n_sport
+        want_pics += len(sflat)
 
     staged = deck.with_name(deck.stem + ".staged.pptx")
     prs.save(str(staged))

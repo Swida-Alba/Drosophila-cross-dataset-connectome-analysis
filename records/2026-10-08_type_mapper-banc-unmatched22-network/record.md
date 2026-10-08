@@ -127,3 +127,82 @@ The first render of this figure (stamp `20261008_200333`, `sha256 7dbfe75b1470�
 70 px gap and put the bodyId labels on top of one another. It was **deleted**, not archived: never
 committed, and its only defect was legibility — an archived copy would suggest a figure someone
 might cite.
+
+---
+
+# 2026-10-08, second pass — the mapped FAFB types join as an upstream layer
+
+**Asked for.** "This edge list file should have mapped FAFB types as upstream sources of the BANC
+native types, added as one more layer of nodes. Then update the visualized network too." The three
+columns became four: `mapped FAFB type → native type ← bodyId → outcome`. The figure can now be read
+as the mapping's own claim and the curation's answer to it in one frame, which is what the earlier
+version could only carry in a hover.
+
+**Script.** `python analysis/46_banc_unmatched22_network.py --stamp 20261008_214500`, then
+`python analysis/44_export_network_backups.py` over the whole family set. DROCAT `36ad234`,
+**`drocat_dirty: true`** → a working figure.
+
+**56 nodes / 59 edges**: the 8 mapped FAFB types on **15 pair edges**, then the same
+15 native + 22 neurons + 11 outcome nodes on the same 44 edges. The `48`-node generation is at
+`archive/2026-10-08_superseded/214353/data/clock_validated_expanded/` — its CSV, its view and **its
+layout backup**, moved by one `git mv` each with their shas taken before the move
+(`f82dc13c6c8e` / `f6cc28ff3d25` / `0dddcf22fd8f`, the three digests the pass above cites, so an old
+citation still resolves to bytes that exist).
+
+## The two decisions, and the measurement behind each
+
+**One edge per (FAFB type, native type) pair, not per neuron.** Aggregating is what the data
+licenses: 15 native types give exactly 15 distinct pairs, so no native type is ever claimed by two
+letters and a pair edge hides nothing. The witness bodyIds ride in `edge info`
+(`s-CPDN3A → CB1791` carries five, `s-CPDN3D → CB3508` two), and the run **refuses** if a native
+type ever starts carrying two letters — at which point the aggregation rule would be merging two
+different claims and the witnesses would have to become per-neuron edges.
+
+**The upstream labels carry a `(mapped)` suffix.** vispath paints a node's **id** as its label
+(`custom_labels` is an edge-only feature, checked in `vispath.py`), so a shared string draws as ONE
+node — the trap gate 8 already refuses. Measured before suffixing, the eight claimed letters collide
+with:
+
+| collision | names | why it would have merged |
+| --- | --- | --- |
+| claimed vs BANC **native** | `DN1pA` | BANC calls neuron `720575941442027983` `DN1pA` and FAFB's `DN1pA` claims it — two adjacent columns, one green one orange, one node |
+| claimed vs **settled** | `DN1pC`, `s-CPDN3A`, `s-CPDN3D` | each is claimed for one of these neurons AND verified by the curator for another |
+
+The suffix costs no geometry: `s-CPDN3C (mapped)` measures **76.0 px** against the 18-digit bodyId's
+**80.1 px**, so `GAP_X` 104 and `SIDE_DX` 250 stay as they are and only one more `SIDE_DX` of width
+is added. The solved zoom is 0.99 and the browser opens at 0.96 with the rendered box on
+`78..1241 × 105..717` inside 1320×822. Gate 8 is now three-way (native / outcome / mapped) and the
+manifest publishes the raw collisions the suffix prevents, so the next reader sees why it exists.
+
+## What the new layer is gated to
+
+The upstream edge is not inferred from `16`'s column, which is the adoption **∪** all-valid union
+(§9). It is re-read from `15`'s published pair table, `data/clock_mapped/fafb_clock_to_banc_v888.csv`:
+
+1. every claimed letter appears in that pair's `claimed_body_ids` for each witness — a pool reach
+   may not be drawn as a claim;
+2. no witness neuron is claimed by two FAFB clock types at all (measured: none; a double claim here
+   would refuse the run and belong in `47`'s rival-frame figure instead);
+3. **`15`'s own `target_type` for that pair equals the BANC native type the edge points at** — all
+   22 agree, so the arrow is the mapper's published statement about a type, not this script's
+   reading of an annotation;
+4. each letter is in §0, re-derived from `flywire_FAFB_v783`.
+
+The `native → neuron` edges also gained the claim in their hover (`claimed by FAFB s-CPDN3A`), and
+the six retyped neurons now show their rejected letter as a node one column to the left instead of
+only as text — `DN1pA → DN1pA → 720575941442027983 → DN2` reads as a same-named claim that the
+curator answered with a different cell.
+
+## Files (this pass)
+
+* `data/clock_validated_expanded/BANC_unmatched22_validated_edgelist.csv` — 14,452 B,
+  `sha256 7729f64dad6d…`, 59 edges / 56 nodes.
+* `data/clock_validated_expanded/BANC_validated_unmatched22_network-20261008_214500.html` —
+  2,038,146 B, `sha256 4e959f61978d…`, offline.
+* `…-layout-bak.json` — 43,049 B, `sha256 3a899931fd74…`, restore-gated for all 56 nodes
+  (`records/2026-10-08_type_mapper-network-view-backups/`).
+* `run_manifest-20261008_200855-first-pass.json` — the previous generation's manifest, restored from
+  git after this run's `be.new_record` overwrote it: the record topic is date-keyed, so a second run
+  of one topic owns one manifest (the same trap `44` hit the same evening). The file is kept under
+  its generation name rather than lost.
+
