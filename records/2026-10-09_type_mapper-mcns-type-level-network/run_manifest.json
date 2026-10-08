@@ -1,0 +1,561 @@
+{
+  "script": "analysis/48_mcns_type_level_network.py",
+  "stamp": "20261009_001000",
+  "basis": "the four validated male-CNS populations (SMP227, 5thsLNv_LNd6, CB4091, SMP217) aggregated to (male-CNS type -> FAFB clock type) pairs with the neuron count as the weight, read from 26's settled_type and cross-checked against 41/42/47's bodyId-level lists",
+  "subjects": [
+    "SMP227",
+    "5thsLNv_LNd6",
+    "CB4091",
+    "SMP217"
+  ],
+  "pairs": {
+    "5thsLNv_LNd6 -> 5th-LNv": {
+      "weight": 2,
+      "bodyIds": [
+        "12254",
+        "13531"
+      ],
+      "statuses": {
+        "claimed": 2
+      },
+      "settled_by": {
+        "curated": 2
+      },
+      "basis": "mapper claim (26's settled_type on a claimed/pooled row)"
+    },
+    "5thsLNv_LNd6 -> LNd_CRY+_ITP+": {
+      "weight": 2,
+      "bodyIds": [
+        "11901",
+        "14633"
+      ],
+      "statuses": {
+        "claimed": 2
+      },
+      "settled_by": {
+        "curated": 2
+      },
+      "basis": "mapper claim (26's settled_type on a claimed/pooled row)"
+    },
+    "CB4091 -> s-CPDN3C": {
+      "weight": 14,
+      "bodyIds": [
+        "18681",
+        "36307",
+        "41310",
+        "47043",
+        "551584",
+        "55950",
+        "56763",
+        "68760",
+        "69368",
+        "71417",
+        "79028",
+        "81097",
+        "82806",
+        "99620"
+      ],
+      "statuses": {
+        "route_added": 14
+      },
+      "settled_by": {
+        "curated": 14
+      },
+      "basis": "window allocation (24's rule; no FAFB clock flow reaches these)"
+    },
+    "CB4091 -> s-CPDN3D": {
+      "weight": 6,
+      "bodyIds": [
+        "580843",
+        "58554",
+        "67273",
+        "78467",
+        "80517",
+        "80536"
+      ],
+      "statuses": {
+        "route_added": 6
+      },
+      "settled_by": {
+        "curated": 6
+      },
+      "basis": "window allocation (24's rule; no FAFB clock flow reaches these)"
+    },
+    "SMP217 -> s-CPDN3A": {
+      "weight": 6,
+      "bodyIds": [
+        "103556",
+        "32796",
+        "39416",
+        "55787",
+        "79077",
+        "99524"
+      ],
+      "statuses": {
+        "route_added": 6
+      },
+      "settled_by": {
+        "curated": 6
+      },
+      "basis": "window allocation (24's rule; no FAFB clock flow reaches these)"
+    },
+    "SMP227 -> s-CPDN3B": {
+      "weight": 3,
+      "bodyIds": [
+        "100133",
+        "105297",
+        "84060"
+      ],
+      "statuses": {
+        "claimed": 2,
+        "pooled": 1
+      },
+      "settled_by": {
+        "mapper_unique": 2,
+        "curated": 1
+      },
+      "basis": "mapper claim (26's settled_type on a claimed/pooled row)"
+    },
+    "SMP227 -> s-CPDN3D": {
+      "weight": 3,
+      "bodyIds": [
+        "124307",
+        "42274",
+        "94735"
+      ],
+      "statuses": {
+        "claimed": 3
+      },
+      "settled_by": {
+        "curated": 3
+      },
+      "basis": "mapper claim (26's settled_type on a claimed/pooled row)"
+    }
+  },
+  "inputs": {
+    "table_26": {
+      "path": "data/clock_validated_expanded/MCNS_validated_245.csv",
+      "sha256": "9084fe22cd9b1390a601618400c7cedb47d50e21b6269282c645ec4e18b88cd8",
+      "rows": 245,
+      "subset_rows": 36
+    },
+    "edgelist_41": {
+      "path": "data/clock_validated_expanded/SMP227_validated_edgelist.csv",
+      "sha256": "c797d4e96ebee672965b2d250c4497f179850df9f6e1694e9d44705f779158c9"
+    },
+    "edgelist_42": {
+      "path": "data/clock_validated_expanded/CB4091_SMP217_validated_edgelist.csv",
+      "sha256": "c774b2dba1a83b4cc04eee4f082caaf1118f9a635501fab39078b28f8f3dc4e2"
+    },
+    "edgelist_47": {
+      "path": "data/clock_validated_expanded/5thsLNv_LNd6_double_claim_edgelist.csv",
+      "sha256": "8a45b79877f36f643378de1a009439720e1c361be62130fca84609104b106856"
+    },
+    "plate_row_order": {
+      "path": "user_data/clock_plate_row_order.csv",
+      "sha256": "7228e5f6d0e64cc3a4b67c6999f20df86d8590b953ee0881bd0d88d2e4eb84a0"
+    }
+  },
+  "gates": {
+    "subject_row_counts": {
+      "5thsLNv_LNd6": 4,
+      "SMP227": 6,
+      "CB4091": 20,
+      "SMP217": 6
+    },
+    "no_bodyId_under_two_subjects": true,
+    "settled_type_re_derived_through_16": true,
+    "letters_in_section_0": [
+      "5th-LNv",
+      "LNd_CRY+_ITP+",
+      "s-CPDN3A",
+      "s-CPDN3B",
+      "s-CPDN3C",
+      "s-CPDN3D"
+    ],
+    "agrees_with_41_smp227_census": {
+      "s-CPDN3B": 3,
+      "s-CPDN3D": 3
+    },
+    "agrees_with_47_double_claim_census": {
+      "5th-LNv": 2,
+      "LNd_CRY+_ITP+": 2
+    },
+    "agrees_with_42_allocated_census": {
+      "s-CPDN3C": 14,
+      "s-CPDN3D": 6,
+      "s-CPDN3A": 6
+    },
+    "claims_in_26_re_measured": 204,
+    "basis_census_of_the_36": {
+      "claimed": 9,
+      "pooled": 1,
+      "route_added": 26
+    },
+    "weights_equal_distinct_neuron_counts": true,
+    "weights_sum_to_neuron_total": 36,
+    "no_label_is_both_type_and_letter": true,
+    "widths_not_all_one": [
+      2,
+      3,
+      6,
+      14
+    ],
+    "no_overlapping_node_boxes": true,
+    "edge_label_midpoints_clear": {
+      "clearance_px": 20,
+      "collisions": []
+    }
+  },
+  "style_source": {
+    "path": "figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json",
+    "sha256": "1eacbe776ad4aefc1ca1f88b25baf1b3a0f113be7c5a4b8fbecf965d7934812d",
+    "timestamp": "2026-10-06T14:36:46.165Z",
+    "graph": "mapping",
+    "nodes": 103
+  },
+  "style_imported": {
+    "group_hues": {
+      "FAFB": {
+        "color": "#ff7f0e",
+        "opacity": 0.6
+      },
+      "MCNS": {
+        "color": "#1f77b4",
+        "opacity": 0.6
+      }
+    },
+    "node_geometry": {
+      "width": 45,
+      "height": 20,
+      "share": "88/103 nodes of the style file"
+    },
+    "edge_base": {
+      "baseColor": "rgb(100,116,139)",
+      "baseOpacity": 0.6,
+      "rgba": "rgba(100,116,139,0.6)"
+    },
+    "global_styles": {
+      "nodeShape": "round-square",
+      "nodeSize": 30,
+      "edgeWidth": 3,
+      "fontSize": 8,
+      "edgeLabelFontSize": 9,
+      "arrowSize": 4,
+      "edgeWidthScale": "linear",
+      "metric": "weight"
+    }
+  },
+  "width_law": {
+    "why_the_renderer_scale_is_not_used": "the viewer's own linear method maps the DATA's min and max onto [0.2 x edgeWidth, edgeWidth] (updateEdgeWidths, vispath.py:11088-11097), so the smallest weight always paints the floor and the ink encodes rank, not count; log_e (the style file's value) fixes its range to weights 1..10000 and compresses 14:2 neurons into 1.31:0.88 px",
+    "measured_under_the_renderers_linear_px": {
+      "2": 0.6,
+      "3": 0.8,
+      "6": 1.4,
+      "14": 3.0
+    },
+    "measured_under_the_files_log_e_px": {
+      "2": 0.89,
+      "3": 0.96,
+      "6": 1.11,
+      "14": 1.31
+    },
+    "authored": "per-edge cytoscape width bypass in the baked state's edgeGeometry: 5.0 px x weight / max(weight), keyed by RENDERED endpoints",
+    "authored_px": {
+      "2": 0.71,
+      "3": 1.07,
+      "6": 2.14,
+      "14": 5.0
+    },
+    "mechanism_precedent": "the same state field carries the mapping graph's hand-set node widths (50/55/75 px) through 44's backup and restore",
+    "caveat": "a bypass beats the stylesheet, so a reader who changes the width-scale control will not move these edges \u2014 the ink is the count, not a setting",
+    "edge_geometry_authored": [
+      {
+        "id": "edge_0",
+        "width": 0.714
+      },
+      {
+        "id": "edge_1",
+        "width": 0.714
+      },
+      {
+        "id": "edge_2",
+        "width": 5.0
+      },
+      {
+        "id": "edge_3",
+        "width": 2.143
+      },
+      {
+        "id": "edge_4",
+        "width": 2.143
+      },
+      {
+        "id": "edge_5",
+        "width": 1.071
+      },
+      {
+        "id": "edge_6",
+        "width": 1.071
+      }
+    ],
+    "ran": true,
+    "law": "authored per-edge bypass: 5.0 px * weight / max(weight)",
+    "renderer_linear_would_paint_px": {
+      "2": 0.6,
+      "3": 0.8,
+      "6": 1.4,
+      "14": 3.0
+    },
+    "style_file_scale": "log_e",
+    "edge_width_slider_px": 3.0,
+    "anchor_px_for_largest_edge": 5.0,
+    "max_weight": 14,
+    "painted_px_per_weight": {
+      "2": 0.714,
+      "3": 1.071,
+      "6": 2.143,
+      "14": 5.0
+    },
+    "proportionality_check": {
+      "counts": "14:2",
+      "ink_ratio": 7.003,
+      "count_ratio": 7.0
+    },
+    "tolerance_px": 0.05,
+    "monotone_in_weight": true
+  },
+  "authored_layout": {
+    "rule": "two columns 330 px apart \u2014 male-CNS types left, FAFB clock letters right stacked in the curated plate order at a 96 px pitch, each type at the mean height of its own letters and resolved to the same pitch",
+    "col_dx_px": 165,
+    "mcns_stagger_dx_px": 40,
+    "pitch_y_px": 96,
+    "reference_canvas": [
+      1320,
+      822
+    ],
+    "reference_margin_px": 60,
+    "widest_label_px": 62.1,
+    "widest_label": "LNd_CRY+_ITP+",
+    "label_air_px": 14,
+    "zoom_solved": 1.0,
+    "zoom_floor": 0.6,
+    "letters_top_to_bottom": [
+      "5th-LNv",
+      "LNd_CRY+_ITP+",
+      "s-CPDN3A",
+      "s-CPDN3B",
+      "s-CPDN3C",
+      "s-CPDN3D"
+    ],
+    "plate_ranks": {
+      "5th-LNv": 3,
+      "LNd_CRY+_ITP+": 4,
+      "s-CPDN3A": 17,
+      "s-CPDN3B": 18,
+      "s-CPDN3C": 19,
+      "s-CPDN3D": 20
+    },
+    "positions": {
+      "5thsLNv_LNd6": {
+        "x": -165,
+        "y": -216.0
+      },
+      "SMP217": {
+        "x": -125,
+        "y": -72.0
+      },
+      "SMP227": {
+        "x": -165,
+        "y": 120.0
+      },
+      "CB4091": {
+        "x": -125,
+        "y": 216.0
+      },
+      "5th-LNv": {
+        "x": 165,
+        "y": -240.0
+      },
+      "LNd_CRY+_ITP+": {
+        "x": 165,
+        "y": -144.0
+      },
+      "s-CPDN3A": {
+        "x": 165,
+        "y": -48.0
+      },
+      "s-CPDN3B": {
+        "x": 165,
+        "y": 48.0
+      },
+      "s-CPDN3C": {
+        "x": 165,
+        "y": 144.0
+      },
+      "s-CPDN3D": {
+        "x": 165,
+        "y": 240.0
+      }
+    }
+  },
+  "graph": {
+    "nodes": 10,
+    "edges": 7,
+    "kinds": {
+      "5th-LNv": "fafb_letter",
+      "5thsLNv_LNd6": "mcns_type",
+      "CB4091": "mcns_type",
+      "LNd_CRY+_ITP+": "fafb_letter",
+      "SMP217": "mcns_type",
+      "SMP227": "mcns_type",
+      "s-CPDN3A": "fafb_letter",
+      "s-CPDN3B": "fafb_letter",
+      "s-CPDN3C": "fafb_letter",
+      "s-CPDN3D": "fafb_letter"
+    },
+    "groups": {
+      "5th-LNv": "FAFB",
+      "5thsLNv_LNd6": "MCNS",
+      "CB4091": "MCNS",
+      "LNd_CRY+_ITP+": "FAFB",
+      "SMP217": "MCNS",
+      "SMP227": "MCNS",
+      "s-CPDN3A": "FAFB",
+      "s-CPDN3B": "FAFB",
+      "s-CPDN3C": "FAFB",
+      "s-CPDN3D": "FAFB"
+    },
+    "neurons": 36,
+    "node_census": {
+      "mcns_types": 4,
+      "fafb_letters": 6
+    },
+    "rendered_payload": {
+      "5th-LNv": {
+        "group": "FAFB",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "5thsLNv_LNd6": {
+        "group": "MCNS",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "CB4091": {
+        "group": "MCNS",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "LNd_CRY+_ITP+": {
+        "group": "FAFB",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "SMP217": {
+        "group": "MCNS",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "SMP227": {
+        "group": "MCNS",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3A": {
+        "group": "FAFB",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3B": {
+        "group": "FAFB",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3C": {
+        "group": "FAFB",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3D": {
+        "group": "FAFB",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      }
+    }
+  },
+  "browser_gate": {
+    "ran": true,
+    "zoom": 1.3984063745019921,
+    "canvas": [
+      1320,
+      822
+    ],
+    "graph_box_model_px": {
+      "x1": -187.5,
+      "y1": -250,
+      "x2": 187.5,
+      "y2": 250
+    },
+    "graph_box_rendered_px": {
+      "x1": 395.351593625498,
+      "y1": 61.39840637450196,
+      "x2": 919.7539840637451,
+      "y2": 760.601593625498
+    },
+    "fit_ran": true,
+    "fills": [
+      [
+        "rgb(255,127,14)",
+        "0.6"
+      ],
+      [
+        "rgb(31,119,180)",
+        "0.6"
+      ]
+    ],
+    "shapes": [
+      "round-rectangle"
+    ],
+    "sizes": [
+      [
+        "45px",
+        "20px"
+      ]
+    ],
+    "edge_colours": [
+      [
+        "rgb(100,116,139)",
+        "0.6"
+      ]
+    ],
+    "painted_png_bytes": 158980,
+    "max_position_drift_px": 0.5
+  },
+  "outputs": {
+    "edge_list": {
+      "path": "data/clock_validated_expanded/MCNS_type_level_validated_edgelist.csv",
+      "bytes": 2437,
+      "sha256": "383d5e3903311718face8a36854468aaf4ab31fed404bea3be47519fef734e78",
+      "edges": 7,
+      "nodes": 10
+    },
+    "view": {
+      "path": "data/clock_validated_expanded/MCNS_validated_type_level_network-20261009_001000.html",
+      "bytes": 1982837,
+      "sha256": "b04a0b2aedeeb9d6f78ea0839f1125d524a69bd00084834c0a827eab68fc677d",
+      "working_render": "data/raw/network_scenes/plot-network_mcns-type-level_20261009_001000/plot-network_mcns-type-level_20261009_001000_network.html"
+    }
+  },
+  "superseded": [
+    "archive/2026-10-09_superseded/000557/data/clock_validated_expanded/MCNS_validated_type_level_network-20261008_235900.html",
+    "archive/2026-10-09_superseded/000557/data/clock_validated_expanded/MCNS_validated_type_level_network-20261008_235900-layout-bak.json"
+  ],
+  "caveats": [
+    "the weight is a NEURON COUNT, so unlike 41/42/46/47 the link width carries a quantity \u2014 and it is a linear one authored against the style file's own log scale, with every painted width gated to the law",
+    "the 36 neurons are not 36 mapping claims: 9 are claimed, 1 is pooled (SMP227's 105297) and 26 are 24's window allocation to neurons no FAFB clock flow reaches. Say 'the mapping claims 204' of the claim set only (\u00a79)",
+    "aggregating to type level hides the double claims that 47 exists to show: all four 5thsLNv_LNd6 neurons are named by BOTH letters, and three of SMP227's by both s-CPDN3C and s-CPDN3D. This figure draws the settlement only \u2014 one edge per pair \u2014 so it may not be read as the mapper's whole answer",
+    "every edge is one class in ink: the basis is in the hover and in the edge info column, per the user's choice, so a crop of this figure without its note cannot tell a claim from an allocation",
+    "the node label is the node id in this renderer, which is why gate 7 refuses any name shared by the male-CNS and FAFB columns"
+  ]
+}

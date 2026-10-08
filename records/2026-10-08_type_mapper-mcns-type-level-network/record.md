@@ -16,7 +16,12 @@ python analysis/44_export_network_backups.py            # the whole family set, 
 
 **Versions.** `male-cns:v1.0` and `flywire_FAFB_v783`; DROCAT `86032f3`, **`drocat_dirty: true`** →
 a working figure, not a quotable one (§5). The backup run that followed landed on a clean
-`acaf300`, which grades the backups but not the pixels.
+`acaf300`, which grades the backups but not the pixels. **Lifted hours later**: `48` was re-rendered
+on a clean `db33395` as `20261009_001000`, so the quotable view is that generation and this record's
+`235900` bytes now live at
+`archive/2026-10-09_superseded/000557/data/clock_validated_expanded/` — see
+`records/2026-10-09_type_mapper-mcns-type-level-network/`. The edge list did not move: the derivation
+is a function of `26`, and it reported `unchanged`.
 
 ## The list: 7 edges / 10 nodes / 36 neurons
 
