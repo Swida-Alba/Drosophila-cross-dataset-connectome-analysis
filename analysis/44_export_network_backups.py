@@ -67,8 +67,12 @@ import drocat_backend as be  # noqa: E402
 #: One entry per view FAMILY; the live view is its newest generation (`41.newest_view`), since
 #: `43`/`41`/`42` archive the older ones when a new stamp is filed.
 FAMILIES = (
+    # `49`'s merged view REPLACED two families on 2026-10-09: `41`'s SMP227 view and `47`'s
+    # double-claim view retired with their backups, and their single successor draws both
+    # populations on one row. Their edge LISTS stay live, because `45`'s deck blocks and `48`'s
+    # cross-checks read those files and neither reads a view — measured before the retirement.
     {"dir": be.PROJECT / "data/clock_validated_expanded",
-     "base": "MCNS_validated_SMP227_network"},
+     "base": "MCNS_validated_SMP227_5thsLNv_LNd6_network"},
     {"dir": be.PROJECT / "data/clock_validated_expanded",
      "base": "MCNS_validated_CB4091_SMP217_network"},
     # `46`'s BANC view joined the family on 2026-10-08: the user's rule is that every live view has
@@ -76,10 +80,6 @@ FAMILIES = (
     # a backup path that lives in two places is how one view ends up with two.
     {"dir": be.PROJECT / "data/clock_validated_expanded",
      "base": "BANC_validated_unmatched22_network"},
-    # `47`'s double-claim view joined on 2026-10-08, for the same reason: one live view, one
-    # backup, and the backup is written by the family table rather than by its producer.
-    {"dir": be.PROJECT / "data/clock_validated_expanded",
-     "base": "MCNS_validated_5thsLNv_LNd6_network"},
     # `48`'s TWO type-level views, split on 2026-10-09 into one validation figure and one
     # expansion figure. Its backups are the ones that have to prove something beyond positions:
     # the figure's claim is its EDGE WIDTHS (a neuron count per edge, authored as a style bypass),

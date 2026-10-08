@@ -52,3 +52,38 @@ and its backup moved to `archive/2026-10-09_superseded/010240/data/clock_validat
 the run (one `git mv` group, each byte re-hashed against `git show HEAD:` — see
 `records/2026-10-09_type_mapper-mcns-type-level-networks/`), so no live folder holds an arrangement
 nothing live draws.
+
+## Second pass, same folder: `49`'s merge took two families out and put one in
+
+`49` merged `41`'s SMP227 view and `47`'s double-claim view into one figure, and the user chose to
+retire both sources, so `FAMILIES` lost `MCNS_validated_SMP227_network` and
+`MCNS_validated_5thsLNv_LNd6_network` and gained `MCNS_validated_SMP227_5thsLNv_LNd6_network`:
+**eight views became seven.** The two retired bases were removed in the same edit rather than left
+beside their successors — a family whose live generation has been archived makes `newest_view()`
+raise `family … has no live view`, and the `--dry-run` over all seven is the check that the table and
+the folder agree.
+
+| view | nodes / edges | layout bytes | sha256 | restore gate |
+| --- | --- | --- | --- | --- |
+| **`MCNS_validated_SMP227_5thsLNv_LNd6_network-20261009_015500`** | **16 / 24** | **14,913** | `acf159eaeb8d…` | **16 nodes ≤0.5 px, colours equal, and BOTH edge styles back (`0.6` and `0.22`)** |
+| `MCNS_validated_CB4091_SMP217_network-20261007_173315` | 31 / 52 | 27,421 | `b38f058306aa…` | 31 nodes ≤0.5 px |
+| `BANC_validated_unmatched22_network-20261008_214500` | 56 / 59 | 43,049 | `bf24aefcd3ff…` | 56 nodes ≤0.5 px |
+| `MCNS_validated_5thsLNv_LNd6_SMP227_type_level_network-20261009_001500` | 6 / 4 | 6,613 | `805467e87bdc…` | 6 nodes ≤0.5 px + 4 authored widths ≤0.05 px |
+| `MCNS_expansion_CB4091_SMP217_type_level_network-20261009_001500` | 5 / 3 | 5,794 | `a7b6a7eeab5f…` | 5 nodes ≤0.5 px + 3 authored widths ≤0.05 px |
+| `type_mapper-flow_network-pptsafe-20261007_173315` | 14 / 44 | 21,528 | `9f394baa0d9f…` | 14 nodes ≤0.5 px, mixed `ellipse` 120×40 |
+| `type_mapper-mapping_graph-20261007_173315` | 103 / 85 | 84,305 | `1ad67f41b883…` | 103 nodes ≤0.5 px, hand-set widths 50/55/75 |
+
+The merged view carries no `edgeGeometry` widths — every weight is 1, so `49` authors none and the
+width gate correctly stays silent for it. What its backup must preserve instead is the **two edge
+classes**, and the restore gate's `edge_styles` shows both coming back: a restore that flattened them
+would return a figure in which the double claim reads as a single claim, which is the §9 error `47`
+was built to prevent. The digests in the first-pass table above are therefore superseded for the
+three families this pass re-exported; the eight-view manifest is preserved beside this one as
+`backup_manifest-20261009_001500-eight-views.json`, because the topic folder is date-keyed and a
+second run replaces `backup_manifest.json` rather than adding to it (§7).
+
+The six older backups again changed digest in `timestamp`/`state.timestamp` only — re-checked per
+file against `git show HEAD:` with those two keys stripped, all six equal. DROCAT `287c630` with
+**`drocat_dirty: true`** this time (a sibling session has three `src/comparison/` files uncommitted):
+the backups are regenerable bytes, and the grade that matters is the one on the render, which
+`records/2026-10-09_type_mapper-smp227-5thslnv-merged-network/` states for the merged view itself.

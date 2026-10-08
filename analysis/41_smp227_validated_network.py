@@ -422,13 +422,20 @@ setTimeout(function(){
     return data
 
 
-def measure_label_px(labels: list, font_size: float, tag: str = "[41]") -> tuple:
+def measure_label_px(labels: list, font_size: float, tag: str = "[41]",
+                     all_widths: bool = False):
     """The widest painted label, measured in Chrome with the canvas font the viewer uses.
 
     Cytoscape draws a node label centred on the node in the page's own font at `fontSize`, so
     `measureText` in the same engine is a measurement of the figure rather than an estimate of it.
     This exists because a node-box check cannot see text: `46`'s first render copied `42`'s 70 px
     gap and laid 18-digit bodyIds on top of each other while every box-level gate passed.
+
+    `all_widths=True` returns the whole `{label: px}` map instead of the `(widest, text)` pair, for a
+    figure whose nodes are NOT on one uniform pitch — `49`'s merged row spaces its letters at each
+    group's mean x, so the question is not "is the gap wide enough for the widest label" but "do
+    these two particular labels touch". Default False, so `46`/`47`/`48` keep their bytes and their
+    call sites unchanged.
     """
     page = ("<!doctype html><meta charset=utf-8><title>t</title><body><script>"
             "const c=document.createElement('canvas').getContext('2d');"
@@ -436,6 +443,7 @@ def measure_label_px(labels: list, font_size: float, tag: str = "[41]") -> tuple
             f"const L={json.dumps(labels)};"
             "const w=L.map(s=>c.measureText(s).width); const i=w.indexOf(Math.max(...w));"
             "document.title='W:'+w[i].toFixed(1)+':'+encodeURIComponent(L[i])"
+            "+'|ALL:'+encodeURIComponent(JSON.stringify(L.map((s,j)=>[s,+w[j].toFixed(1)])))"
             "</script></body>")
     with tempfile.TemporaryDirectory() as td:
         f = Path(td) / "measure.html"
@@ -443,12 +451,20 @@ def measure_label_px(labels: list, font_size: float, tag: str = "[41]") -> tuple
         run = subprocess.run([str(CHROME), "--headless=new", "--disable-gpu",
                               "--window-size=400,200", "--virtual-time-budget=4000",
                               "--dump-dom", str(f)], check=False, capture_output=True, text=True)
-    m = re.search(r"<title>W:([0-9.]+):([^<]*)</title>", run.stdout)
+    # `[^<|]`, not `[^<]`: the ALL map is appended to the same title, and a greedy match would hand
+    # the widest-label TEXT back as "LNd_CRY%2B_ITP%2B|ALL:%5B%22..." to every existing caller.
+    m = re.search(r"<title>W:([0-9.]+):([^<|]*)", run.stdout)
     if not m:
         raise SystemExit(f"{tag} the label-width probe returned nothing — Chrome did not run the "
                          "measurement page, so the gap cannot be gated")
     from urllib.parse import unquote
-    return float(m.group(1)), unquote(m.group(2))
+    if not all_widths:
+        return float(m.group(1)), unquote(m.group(2))
+    a = re.search(r"\|ALL:([^<]*)</title>", run.stdout)
+    if not a:
+        raise SystemExit(f"{tag} the label-width probe returned no ALL map — the per-label widths "
+                         "cannot be gated")
+    return {str(k): float(v) for k, v in json.loads(unquote(a.group(1)))}
 
 
 def render_network(frame: pd.DataFrame, declared: list[dict], style: dict, work: Path,
