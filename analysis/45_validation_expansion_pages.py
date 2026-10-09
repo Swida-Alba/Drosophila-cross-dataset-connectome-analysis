@@ -112,8 +112,12 @@ OLD_DECK_NAME = "type_mapper-tmvev_unmatched-annotated.pptx"
 DATASETS = {"MCNS": "male-cns:v1.0", "BANC": "banc_v888"}
 INDEX_DIRS = {"MCNS": "male-cns_v1_0", "BANC": "banc_v888"}
 #: `22`'s scene kwargs. Its `neuron_alpha=0.5` is a literal inside that call, so it is named here
-#: once rather than buried in two places.
-NEURON_ALPHA = 0.5
+#: once rather than buried in two places. RAISED to 0.8 on 2026-10-10 at the user's instruction
+#: ("use neuron alpha = 0.8 in these renderings"), which re-draws every page this script owns;
+#: `22`'s three pages stay at 0.5 by the same user's decision, so the deck is two-alpha and each
+#: page's own note line names the alpha its pixels were drawn at (AGENTS §7: one grade word on a
+#: two-grade figure is the trap, and an alpha is the same kind of claim).
+NEURON_ALPHA = 0.8
 VIEWPORT = "1600x900"
 SCALE = 2
 SUBJECT_CAPTION_PT, DETAIL_CAPTION_PT = 8.0, 6.0
