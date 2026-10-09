@@ -5,9 +5,75 @@
       "template": "dev 3..90 off the image's own corner colour",
       "skeleton": "dev > 90"
     },
-    "mission_2": "top 0.6667 of the template height from the template's own top edge, midline +/- 0.3333333333333333 of the template width",
-    "mission_3": "the skeleton's own box + 2% of the SOURCE IMAGE per margin",
-    "mission_4": "the union of the volume's type-group skeleton boxes, then the same 2%-of-image padding"
+    "scheme_names": "a scheme is named for what its box is fitted to; the mission it was asked as is `asked_as` inside _scheme_index, which is the authority for every rule, padding and usage below",
+    "share_numbers": {
+      "anatomical": "top 0.6667 of the template height from the template's own top edge, midline +/- 0.3333333333333333 of the template width",
+      "skeleton": "the skeleton's own box + 2% of the SOURCE IMAGE per margin",
+      "population": "the union of the volume's type-group skeleton boxes, then the same 2%-of-image padding",
+      "block-wide / block-dorsal": "a block's combined silhouette mirrored about the midline, then the same padding"
+    }
+  },
+  "_scheme_index": {
+    "mesh": {
+      "asked_as": "the crop under review (`04`/`05` do this today)",
+      "fits": "the rendered brain-template ink",
+      "scope": "per image",
+      "rule": "`05.content_bbox` on the whole render \u2014 the mesh outline, not the arbor",
+      "pad": "none",
+      "cuts": "nothing, because it shows the whole brain; median 73 % of its area carries no ink",
+      "selectable": false,
+      "usage": "baseline only \u2014 the framing every other scheme is measured against"
+    },
+    "anatomical": {
+      "asked_as": "mission 2",
+      "fits": "the template's own extent and the fitted midline",
+      "scope": "per volume (one box for every image of that brain)",
+      "rule": "top 2/3 of the TEMPLATE's height from the template's own top edge; midline +/- 1/3 of the TEMPLATE's width, so it is symmetric about the brain's line and not the image's",
+      "pad": "none",
+      "cuts": "`l-LNv` by 52-65 % of its ink in every volume; 6-8 cells of 21 truncated in total",
+      "selectable": true,
+      "usage": "PROPOSED: a fixed anatomical window, where one frame for every type matters more than every arbor arriving intact"
+    },
+    "skeleton": {
+      "asked_as": "mission 3",
+      "fits": "that image's own skeleton ink",
+      "scope": "per image",
+      "rule": "the minimal box of the image's neurons, + 2 % of the SOURCE IMAGE on each margin",
+      "pad": "2 % of the source image per margin (64 px sideways, 36 px top/bottom on 3200x1800)",
+      "cuts": "nothing (gated on every image)",
+      "selectable": true,
+      "usage": "PROPOSED: single-neuron portraits \u2014 one image, one arbor, the tightest honest frame"
+    },
+    "population": {
+      "asked_as": "mission 4",
+      "fits": "the volume's whole validated clock population EXCEPT `l-LNv`",
+      "scope": "per volume",
+      "rule": "union of the 20 kept type-group skeleton boxes, + the same 2 %-of-image padding",
+      "pad": "2 % of the source image per margin",
+      "cuts": "nothing among the 20 layers it claims; the excluded `l-LNv` only (30.5/23.7/60.3 %)",
+      "selectable": true,
+      "usage": "PROPOSED: the type-group plate and the population overlays \u2014 one frame that holds every letter but the lateral one"
+    },
+    "block-wide": {
+      "asked_as": "mission 5, the `wide` block",
+      "fits": "the combined silhouette of the block's own 9 members",
+      "scope": "per volume and block",
+      "rule": "union of the block's skeleton masks, MIRRORED about the midline on its wider side, + the same 2 %-of-image padding",
+      "pad": "2 % of the source image per margin",
+      "cuts": "nothing among its 9 members (gated per crop); its silhouette IS `population`'s box",
+      "selectable": true,
+      "usage": "PROPOSED: the lateral/ventral rows \u2014 5th-LNv, the LNd series, s-LNv, DN1a, APDN3, l-CPDN3, s-CPDN3A"
+    },
+    "block-dorsal": {
+      "asked_as": "mission 5, the `dorsal` block",
+      "fits": "the combined silhouette of the block's own 11 members",
+      "scope": "per volume and block",
+      "rule": "as `block-wide`; its frame nests strictly INSIDE `block-wide`'s in all three volumes",
+      "pad": "2 % of the source image per margin",
+      "cuts": "nothing among its 11 members (gated per crop)",
+      "selectable": true,
+      "usage": "PROPOSED: the dorsal rows \u2014 LPN, the DN1p series, DN2, s-CPDN3B/C/D/E"
+    }
   },
   "FAFB": {
     "mesh_hex": "#ff7f0e",
@@ -174,7 +240,7 @@
     },
     "single_neuron_check": null,
     "crop_schemes": {
-      "m2_frame": {
+      "anatomical": {
         "box": [
           1164,
           556,
@@ -197,7 +263,7 @@
           0.666163
         ]
       },
-      "m4_population_box": {
+      "population": {
         "box": [
           1141,
           559,
@@ -325,21 +391,21 @@
       "group_identity_drift_px": 0,
       "portrait_midline_drift_px": 0,
       "summary_over_group_cells": {
-        "m2_frame": {
+        "anatomical": {
           "cells": 21,
           "cells_cutting_any_ink": 8,
           "worst_cut_pct": 52.536,
           "median_cut_pct": 0.0,
           "median_area_pct_of_frame": 6.9
         },
-        "m3_skeleton": {
+        "skeleton": {
           "cells": 21,
           "cells_cutting_any_ink": 0,
           "worst_cut_pct": 0,
           "median_cut_pct": 0.0,
           "median_area_pct_of_frame": 5.6
         },
-        "m4_population": {
+        "population": {
           "cells": 21,
           "cells_cutting_any_ink": 1,
           "worst_cut_pct": 30.521,
@@ -368,7 +434,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -376,25 +442,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 9.6,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 9.6,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 5.599,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 5.599,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1037,
               534
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -419,7 +485,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -427,25 +493,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 10.0,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 10.0,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 2.598,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 2.598,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1076,
               537
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -470,7 +536,7 @@
             2116,
             1209
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -478,25 +544,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 10.1,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 10.1,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 2.759,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 2.759,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               961,
               603
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -521,7 +587,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -529,25 +595,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 3.6,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 3.6,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               756,
               275
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -572,7 +638,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -580,25 +646,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 5.2,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 5.2,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               902,
               333
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -623,7 +689,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -631,25 +697,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 4.6,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 4.6,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               859,
               311
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -674,7 +740,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -682,25 +748,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 3.3,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 3.3,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               752,
               251
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -725,7 +791,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -733,25 +799,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 2.9,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 2.9,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               816,
               202
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -776,7 +842,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -784,25 +850,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 2.6,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 2.6,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               863,
               174
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -827,7 +893,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -835,25 +901,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 6.9,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 6.9,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               978,
               404
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -878,7 +944,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -886,25 +952,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 9.1,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 9.1,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 3.589,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 3.589,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1008,
               520
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -929,7 +995,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -937,25 +1003,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 5.4,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 5.4,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               979,
               316
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -980,7 +1046,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -988,25 +1054,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 5.6,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 5.6,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               863,
               371
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -1031,7 +1097,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -1039,25 +1105,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 8.3,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 8.3,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.81,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.81,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1028,
               464
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -1082,7 +1148,7 @@
             2277,
             1214
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -1090,25 +1156,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 14.3,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 14.3,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 52.536,
-            "m3_skeleton": 0.0,
-            "m4_population": 30.521
+            "anatomical": 52.536,
+            "skeleton": 0.0,
+            "population": 30.521
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1465,
               561
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -1133,7 +1199,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -1141,25 +1207,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 8.6,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 8.6,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.202,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.202,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               997,
               496
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -1184,7 +1250,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -1192,25 +1258,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 5.1,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 5.1,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1006,
               290
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -1235,7 +1301,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -1243,25 +1309,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 4.7,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 4.7,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               927,
               289
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -1286,7 +1352,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -1294,25 +1360,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 5.6,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 5.6,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               957,
               339
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -1337,7 +1403,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -1345,25 +1411,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 6.8,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 6.8,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               974,
               402
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -1388,7 +1454,7 @@
             2116,
             1208
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -1396,25 +1462,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 6.9,
-            "m3_skeleton": 7.8,
-            "m4_population": 11.3
+            "anatomical": 6.9,
+            "skeleton": 7.8,
+            "population": 11.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 1.337,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 1.337,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               901,
               442
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1028,
               439
             ],
-            "m4_population": [
+            "population": [
               1076,
               603
             ]
@@ -1422,7 +1488,7 @@
         }
       }
     },
-    "mission5_groups": {
+    "block_groups": {
       "partition_gate": {
         "wide": [
           "5th-LNv",
@@ -1449,9 +1515,11 @@
           "s-CPDN3E"
         ],
         "disjoint": true,
-        "covers": "exactly the mission-4 population (the 21 layers minus ['l-LNv']) \u2014 gated, not observed"
+        "covers": "exactly the `population` scheme's layers (the 21 minus ['l-LNv']) \u2014 gated, not observed"
       },
       "wide": {
+        "scheme": "block-wide",
+        "asked_as": "mission 5, the 'wide' block",
         "layers": [
           "5th-LNv",
           "APDN3",
@@ -1593,20 +1661,20 @@
         "silhouette_png": "data/raw/cropping_test/groups/FAFB__wide_silhouette.png",
         "members_png": "data/raw/cropping_test/groups/FAFB__wide_members.png",
         "aspect_w_h": 1.79,
-        "relation_to_mission4": {
-          "m4_unpadded_box": [
+        "relation_to_population": {
+          "population_box": [
             1141,
             559,
             2088,
             1089
           ],
-          "m4_padded_box": [
+          "population_padded_box": [
             1077,
             523,
             2152,
             1125
           ],
-          "wide_silhouette_equals_m4_box": true,
+          "wide_silhouette_equals_population_box": true,
           "edge_differences_px": {
             "x0": -1,
             "y0": 0,
@@ -1617,6 +1685,8 @@
         }
       },
       "dorsal": {
+        "scheme": "block-dorsal",
+        "asked_as": "mission 5, the 'dorsal' block",
         "layers": [
           "DN1pA",
           "DN1pB",
@@ -1992,7 +2062,7 @@
       "single_images_available": 6
     },
     "crop_schemes": {
-      "m2_frame": {
+      "anatomical": {
         "box": [
           1179,
           521,
@@ -2015,7 +2085,7 @@
           0.667121
         ]
       },
-      "m4_population_box": {
+      "population": {
         "box": [
           1116,
           524,
@@ -2143,21 +2213,21 @@
       "group_identity_drift_px": 0,
       "portrait_midline_drift_px": 0,
       "summary_over_group_cells": {
-        "m2_frame": {
+        "anatomical": {
           "cells": 21,
           "cells_cutting_any_ink": 6,
           "worst_cut_pct": 56.847,
           "median_cut_pct": 0.0,
           "median_area_pct_of_frame": 7.3
         },
-        "m3_skeleton": {
+        "skeleton": {
           "cells": 21,
           "cells_cutting_any_ink": 0,
           "worst_cut_pct": 0,
           "median_cut_pct": 0.0,
           "median_area_pct_of_frame": 6.2
         },
-        "m4_population": {
+        "population": {
           "cells": 21,
           "cells_cutting_any_ink": 1,
           "worst_cut_pct": 23.717,
@@ -2186,7 +2256,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -2194,25 +2264,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 9.5,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 9.5,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 1.5,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 1.5,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               963,
               567
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -2237,7 +2307,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -2245,25 +2315,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 11.5,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 11.5,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 3.418,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 3.418,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1024,
               646
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -2288,7 +2358,7 @@
             2234,
             1251
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -2296,25 +2366,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 10.1,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 10.1,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 2.09,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 2.09,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               906,
               641
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -2339,7 +2409,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -2347,25 +2417,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 3.3,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 3.3,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               696,
               274
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -2390,7 +2460,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -2398,25 +2468,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 4.3,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 4.3,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               838,
               298
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -2441,7 +2511,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -2449,25 +2519,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 4.4,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 4.4,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               824,
               308
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -2492,7 +2562,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -2500,25 +2570,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 2.6,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 2.6,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               635,
               232
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -2543,7 +2613,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -2551,25 +2621,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 3.4,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 3.4,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               760,
               261
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -2594,7 +2664,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -2602,25 +2672,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 2.4,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 2.4,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               827,
               169
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -2645,7 +2715,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -2653,25 +2723,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 7.2,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 7.2,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               952,
               438
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -2696,7 +2766,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -2704,25 +2774,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 9.0,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 9.0,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.843,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.843,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               955,
               544
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -2747,7 +2817,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -2755,25 +2825,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 5.0,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 5.0,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               907,
               320
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -2798,7 +2868,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -2806,25 +2876,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 3.9,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 3.9,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               784,
               287
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -2849,7 +2919,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -2857,25 +2927,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 7.8,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 7.8,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               926,
               486
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -2900,7 +2970,7 @@
             2236,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -2908,25 +2978,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 15.8,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 15.8,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 56.847,
-            "m3_skeleton": 0.0,
-            "m4_population": 23.717
+            "anatomical": 56.847,
+            "skeleton": 0.0,
+            "population": 23.717
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1399,
               652
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -2951,7 +3021,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -2959,25 +3029,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 8.2,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 8.2,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               916,
               515
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -3002,7 +3072,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -3010,25 +3080,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 5.6,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 5.6,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               923,
               352
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -3053,7 +3123,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -3061,25 +3131,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 4.1,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 4.1,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               891,
               268
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -3104,7 +3174,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -3112,25 +3182,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 6.2,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 6.2,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               912,
               394
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -3155,7 +3225,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -3163,25 +3233,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 6.2,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 6.2,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               919,
               391
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -3206,7 +3276,7 @@
             2235,
             1250
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -3214,25 +3284,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 7.3,
-            "m3_skeleton": 8.4,
-            "m4_population": 12.4
+            "anatomical": 7.3,
+            "skeleton": 8.4,
+            "population": 12.4
           },
           "skeleton_pct_cut": {
-            "m2_frame": 2.138,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 2.138,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               993,
               486
             ],
-            "m4_population": [
+            "population": [
               1037,
               691
             ]
@@ -3261,7 +3331,7 @@
             1299,
             758
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -3269,25 +3339,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.7,
-            "m3_skeleton": 5.3,
-            "m4_population": 67.7
+            "anatomical": 39.7,
+            "skeleton": 5.3,
+            "population": 67.7
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               368,
               152
             ],
-            "m4_population": [
+            "population": [
               1037,
               687
             ]
@@ -3316,7 +3386,7 @@
             1299,
             758
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -3324,25 +3394,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.7,
-            "m3_skeleton": 4.7,
-            "m4_population": 67.7
+            "anatomical": 39.7,
+            "skeleton": 4.7,
+            "population": 67.7
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               372,
               134
             ],
-            "m4_population": [
+            "population": [
               1037,
               687
             ]
@@ -3371,7 +3441,7 @@
             1299,
             758
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -3379,25 +3449,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.7,
-            "m3_skeleton": 5.3,
-            "m4_population": 67.7
+            "anatomical": 39.7,
+            "skeleton": 5.3,
+            "population": 67.7
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               390,
               142
             ],
-            "m4_population": [
+            "population": [
               1037,
               687
             ]
@@ -3426,7 +3496,7 @@
             1299,
             758
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -3434,25 +3504,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.7,
-            "m3_skeleton": 5.5,
-            "m4_population": 67.7
+            "anatomical": 39.7,
+            "skeleton": 5.5,
+            "population": 67.7
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               430,
               134
             ],
-            "m4_population": [
+            "population": [
               1037,
               687
             ]
@@ -3481,7 +3551,7 @@
             1299,
             758
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -3489,25 +3559,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.7,
-            "m3_skeleton": 6.9,
-            "m4_population": 67.7
+            "anatomical": 39.7,
+            "skeleton": 6.9,
+            "population": 67.7
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               425,
               170
             ],
-            "m4_population": [
+            "population": [
               1037,
               687
             ]
@@ -3536,7 +3606,7 @@
             1299,
             758
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -3544,25 +3614,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.7,
-            "m3_skeleton": 4.0,
-            "m4_population": 67.7
+            "anatomical": 39.7,
+            "skeleton": 4.0,
+            "population": 67.7
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               853,
               490
             ],
-            "m3_skeleton": [
+            "skeleton": [
               340,
               125
             ],
-            "m4_population": [
+            "population": [
               1037,
               687
             ]
@@ -3570,7 +3640,7 @@
         }
       }
     },
-    "mission5_groups": {
+    "block_groups": {
       "partition_gate": {
         "wide": [
           "5th-LNv",
@@ -3597,9 +3667,11 @@
           "s-CPDN3E"
         ],
         "disjoint": true,
-        "covers": "exactly the mission-4 population (the 21 layers minus ['l-LNv']) \u2014 gated, not observed"
+        "covers": "exactly the `population` scheme's layers (the 21 minus ['l-LNv']) \u2014 gated, not observed"
       },
       "wide": {
+        "scheme": "block-wide",
+        "asked_as": "mission 5, the 'wide' block",
         "layers": [
           "5th-LNv",
           "APDN3",
@@ -3741,20 +3813,20 @@
         "silhouette_png": "data/raw/cropping_test/groups/MCNS__wide_silhouette.png",
         "members_png": "data/raw/cropping_test/groups/MCNS__wide_members.png",
         "aspect_w_h": 1.6,
-        "relation_to_mission4": {
-          "m4_unpadded_box": [
+        "relation_to_population": {
+          "population_box": [
             1116,
             524,
             2024,
             1142
           ],
-          "m4_padded_box": [
+          "population_padded_box": [
             1052,
             488,
             2088,
             1178
           ],
-          "wide_silhouette_equals_m4_box": true,
+          "wide_silhouette_equals_population_box": true,
           "edge_differences_px": {
             "x0": 0,
             "y0": 0,
@@ -3765,6 +3837,8 @@
         }
       },
       "dorsal": {
+        "scheme": "block-dorsal",
+        "asked_as": "mission 5, the 'dorsal' block",
         "layers": [
           "DN1pA",
           "DN1pB",
@@ -4150,7 +4224,7 @@
       "single_images_available": 22
     },
     "crop_schemes": {
-      "m2_frame": {
+      "anatomical": {
         "box": [
           915,
           614,
@@ -4173,7 +4247,7 @@
           0.666667
         ]
       },
-      "m4_population_box": {
+      "population": {
         "box": [
           1018,
           625,
@@ -4301,21 +4375,21 @@
       "group_identity_drift_px": 0,
       "portrait_midline_drift_px": 1,
       "summary_over_group_cells": {
-        "m2_frame": {
+        "anatomical": {
           "cells": 21,
           "cells_cutting_any_ink": 6,
           "worst_cut_pct": 65.014,
           "median_cut_pct": 0.0,
           "median_area_pct_of_frame": 8.1
         },
-        "m3_skeleton": {
+        "skeleton": {
           "cells": 21,
           "cells_cutting_any_ink": 0,
           "worst_cut_pct": 0,
           "median_cut_pct": 0.0,
           "median_area_pct_of_frame": 5.4
         },
-        "m4_population": {
+        "population": {
           "cells": 21,
           "cells_cutting_any_ink": 1,
           "worst_cut_pct": 60.331,
@@ -4344,7 +4418,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -4352,25 +4426,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 8.5,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 8.5,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 2.779,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 2.779,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1098,
               446
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -4395,7 +4469,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -4403,25 +4477,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 8.7,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 8.7,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 1.14,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 1.14,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1135,
               442
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -4446,7 +4520,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -4454,25 +4528,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 8.5,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 8.5,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.895,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.895,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1029,
               476
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -4497,7 +4571,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -4505,25 +4579,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 3.4,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 3.4,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               851,
               232
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -4548,7 +4622,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -4556,25 +4630,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 4.3,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 4.3,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               935,
               265
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -4599,7 +4673,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -4607,25 +4681,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 3.6,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 3.6,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               908,
               227
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -4650,7 +4724,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -4658,25 +4732,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 1.9,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 1.9,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               602,
               179
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -4701,7 +4775,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -4709,25 +4783,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 2.4,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 2.4,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               788,
               173
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -4752,7 +4826,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -4760,25 +4834,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 3.2,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 3.2,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               929,
               200
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -4803,7 +4877,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -4811,25 +4885,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 6.4,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 6.4,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1027,
               358
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -4854,7 +4928,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -4862,25 +4936,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 8.2,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 8.2,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 1.712,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 1.712,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1065,
               443
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -4905,7 +4979,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -4913,25 +4987,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 5.3,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 5.3,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1001,
               305
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -4956,7 +5030,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -4964,25 +5038,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 3.5,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 3.5,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               883,
               227
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5007,7 +5081,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5015,25 +5089,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 6.8,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 6.8,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1023,
               381
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5058,7 +5132,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5066,25 +5140,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 13.1,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 13.1,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 65.014,
-            "m3_skeleton": 0.0,
-            "m4_population": 60.331
+            "anatomical": 65.014,
+            "skeleton": 0.0,
+            "population": 60.331
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1690,
               446
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5109,7 +5183,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5117,25 +5191,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 7.5,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 7.5,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1044,
               416
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5160,7 +5234,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5168,25 +5242,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 4.1,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 4.1,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1042,
               229
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5211,7 +5285,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5219,25 +5293,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 3.4,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 3.4,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               995,
               195
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5262,7 +5336,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5270,25 +5344,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 5.4,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 5.4,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1052,
               294
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5313,7 +5387,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5321,25 +5395,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 6.4,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 6.4,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1050,
               351
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5364,7 +5438,7 @@
             2537,
             1180
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5372,25 +5446,25 @@
           },
           "projection_drift_px": 0,
           "areas_pct_of_frame": {
-            "m2_frame": 8.1,
-            "m3_skeleton": 7.6,
-            "m4_population": 9.6
+            "anatomical": 8.1,
+            "skeleton": 7.6,
+            "population": 9.6
           },
           "skeleton_pct_cut": {
-            "m2_frame": 4.045,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 4.045,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               1009,
               434
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5419,7 +5493,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5427,25 +5501,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 6.6,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 6.6,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               369,
               213
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5474,7 +5548,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5482,25 +5556,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 1.9,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 1.9,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               262,
               87
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5529,7 +5603,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5537,25 +5611,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 7.0,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 7.0,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               551,
               152
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5584,7 +5658,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5592,25 +5666,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 4.8,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 4.8,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               429,
               134
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5639,7 +5713,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5647,25 +5721,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 3.9,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 3.9,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               348,
               132
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5694,7 +5768,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5702,25 +5776,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 0.6,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 0.6,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               197,
               38
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5749,7 +5823,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5757,25 +5831,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 9.1,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 9.1,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               460,
               235
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5804,7 +5878,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5812,25 +5886,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 4.8,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 4.8,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               369,
               155
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5859,7 +5933,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5867,25 +5941,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 1.1,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 1.1,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               199,
               63
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5914,7 +5988,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5922,25 +5996,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 5.1,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 5.1,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               553,
               110
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -5969,7 +6043,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -5977,25 +6051,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 0.6,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 0.6,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               152,
               45
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -6024,7 +6098,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -6032,25 +6106,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 22.1,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 22.1,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 1.41,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 1.41,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               704,
               373
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -6079,7 +6153,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -6087,25 +6161,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 1.1,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 1.1,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               190,
               67
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -6134,7 +6208,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -6142,25 +6216,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 5.5,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 5.5,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               382,
               172
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -6189,7 +6263,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -6197,25 +6271,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 1.2,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 1.2,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               228,
               61
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -6244,7 +6318,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -6252,25 +6326,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 5.3,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 5.3,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               363,
               175
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -6299,7 +6373,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -6307,25 +6381,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 0.6,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 0.6,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               167,
               45
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -6354,7 +6428,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -6362,25 +6436,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 3.0,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 3.0,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               417,
               87
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -6409,7 +6483,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -6417,25 +6491,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 0.7,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 0.7,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               172,
               47
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -6464,7 +6538,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -6472,25 +6546,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 5.9,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 5.9,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               445,
               157
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -6519,7 +6593,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -6527,25 +6601,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 2.9,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 2.9,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               272,
               127
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -6574,7 +6648,7 @@
             1854,
             595
           ],
-          "m3_clamped_px": {
+          "skeleton_clamped_px": {
             "left": 0,
             "top": 0,
             "right": 0,
@@ -6582,25 +6656,25 @@
           },
           "projection_drift_px": null,
           "areas_pct_of_frame": {
-            "m2_frame": 39.4,
-            "m3_skeleton": 3.4,
-            "m4_population": 46.3
+            "anatomical": 39.4,
+            "skeleton": 3.4,
+            "population": 46.3
           },
           "skeleton_pct_cut": {
-            "m2_frame": 0.0,
-            "m3_skeleton": 0.0,
-            "m4_population": 0.0
+            "anatomical": 0.0,
+            "skeleton": 0.0,
+            "population": 0.0
           },
           "kept_size_px": {
-            "m2_frame": [
+            "anatomical": [
               1231,
               381
             ],
-            "m3_skeleton": [
+            "skeleton": [
               261,
               153
             ],
-            "m4_population": [
+            "population": [
               1135,
               486
             ]
@@ -6608,7 +6682,7 @@
         }
       }
     },
-    "mission5_groups": {
+    "block_groups": {
       "partition_gate": {
         "wide": [
           "5th-LNv",
@@ -6635,9 +6709,11 @@
           "s-CPDN3E"
         ],
         "disjoint": true,
-        "covers": "exactly the mission-4 population (the 21 layers minus ['l-LNv']) \u2014 gated, not observed"
+        "covers": "exactly the `population` scheme's layers (the 21 minus ['l-LNv']) \u2014 gated, not observed"
       },
       "wide": {
+        "scheme": "block-wide",
+        "asked_as": "mission 5, the 'wide' block",
         "layers": [
           "5th-LNv",
           "APDN3",
@@ -6779,20 +6855,20 @@
         "silhouette_png": "data/raw/cropping_test/groups/BANC__wide_silhouette.png",
         "members_png": "data/raw/cropping_test/groups/BANC__wide_members.png",
         "aspect_w_h": 2.37,
-        "relation_to_mission4": {
-          "m4_unpadded_box": [
+        "relation_to_population": {
+          "population_box": [
             1018,
             625,
             2024,
             1038
           ],
-          "m4_padded_box": [
+          "population_padded_box": [
             954,
             589,
             2088,
             1074
           ],
-          "wide_silhouette_equals_m4_box": true,
+          "wide_silhouette_equals_population_box": true,
           "edge_differences_px": {
             "x0": 0,
             "y0": 0,
@@ -6803,6 +6879,8 @@
         }
       },
       "dorsal": {
+        "scheme": "block-dorsal",
+        "asked_as": "mission 5, the 'dorsal' block",
         "layers": [
           "DN1pA",
           "DN1pB",

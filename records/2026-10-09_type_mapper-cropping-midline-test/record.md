@@ -269,3 +269,57 @@ as 105 image slides and the header names `groups/` among the test images.
 
 DROCAT `2fa5f7d`, `drocat_dirty: false` for this pass too; the run reads pixels and makes no DROCAT
 call in any of the three.
+
+## Fourth pass, same folder: the schemes were NAMED
+
+**The user's request: "name and index these crop schemes properly, so I can assign the usage easily and
+you know which to use."** The schemes had been carrying their mission numbers — `m2_frame`,
+`m3_skeleton`, `m4_population`, `m5_group` — which say *when each was asked for* and nothing about
+*what it does*. A name that cannot be used in a sentence cannot be assigned, so the vocabulary is now
+named for **what the box is fitted to**:
+
+| name | was | the box is fitted to |
+| --- | --- | --- |
+| `mesh` | "today's crop" (the baseline, not selectable) | the rendered template ink |
+| `anatomical` | `m2_frame` | the template's own extent and the fitted midline |
+| `skeleton` | `m3_skeleton` | that image's own skeleton ink |
+| `population` | `m4_population` | the volume's validated clock population except `l-LNv` |
+| `block-wide` / `block-dorsal` | `m5_group` (one name for two blocks) | a plate block's combined silhouette |
+
+**The index is data, not prose.** `50.CROP_SCHEMES` holds one entry per scheme with `asked_as` (the
+mission, kept as provenance), `fits`, `scope`, `rule`, `pad`, `cuts`, `selectable` and `usage`;
+`main()` publishes the dict **verbatim** into the measurement JSON as `_scheme_index`, and
+`crop_guide.md` opens with the same rows as a table. That is deliberate: an index written only in a
+Markdown file is a claim about the code that the code can contradict, and this repo has already paid
+for two scripts joined by prose (AGENTS §7). **`usage` says PROPOSED on every selectable row** and
+nothing in the pipeline reads it — the user assigns usage, and until then an unassigned usage must not
+read as a decision that was made.
+
+**Key map, for the three passes above.** They keep their mission wording as the point-in-time record;
+the bytes they cite have these names now: `crop_schemes.m2_frame` → `crop_schemes.anatomical`,
+`crop_schemes.m4_population_box` → `crop_schemes.population`, `per_cell.*.m3_clamped_px` →
+`skeleton_clamped_px`, `mission5_groups` → `block_groups` (each entry carrying its own `scheme`),
+`relation_to_mission4` → `relation_to_population`, `m4_unpadded_box`/`m4_padded_box` →
+`population_box`/`population_padded_box`, `wide_silhouette_equals_m4_box` →
+`wide_silhouette_equals_population_box`, and in the code `M2_HEIGHT_SHARE`/`M2_HALF_WIDTH_SHARE` →
+`ANATOMICAL_*_SHARE`, `M4_EXCLUDE` → `POPULATION_EXCLUDE`, `M5_GROUPS` → `BLOCK_GROUPS`,
+`m2_frame()` → `anatomical_frame()`. Crop files are now
+`<VOL>__<kind>_<layer>__<scheme>.png`, so all 333 crops of one scheme are one glob.
+
+**Two defects found only by looking, both in drawn text.** Markdown backticks are not typography: PIL
+painted them and python-pptx would have too, so the on-image legend read as \``mesh`\` — drawn text now
+carries the bare word, and backticks stay in code and in this file. And the cost table's scheme column
+was sized at 16 characters for the old `m4_pop(-l-LNv)`, so the new `population(-l-LNv)` tag ran
+straight into its own count column (`population(-l-LNv)1/21`); the column is 20 now, and the widened
+table was re-inspected rather than assumed to fit.
+
+**What the sweep touched, and how it was proved complete.** The rename is mechanical in places, so it
+was done with counted substitutions and then checked two ways: `grep` for every mission-numbered token
+in the script returns only `asked_as` strings and comments that are genuinely historical, and
+`python -m pyflakes` stays clean — which caught the one real hazard of a sweep like this, the new
+`{scheme}` in the block crop filename before `scheme` was bound in `group_stage`. The run was then
+EXECUTED three more times (once per fix) and every measured number came back byte-identical to the
+third pass: same frames, same costs, same 105 image slides. **A naming pass that changes a number is a
+bug, not a rename.**
+
+DROCAT `2fa5f7d`, `drocat_dirty: false`; no DROCAT call and no re-render in any of the four passes.

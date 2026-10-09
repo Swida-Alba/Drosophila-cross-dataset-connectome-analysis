@@ -1,14 +1,18 @@
 #!/usr/bin/env python
 """50 — the crop review: where each brain's MIDLINE is, and what five candidate frames cost.
 
-Missions, in the order the user asked for them on 2026-10-09 (all of them measured on the pixels
-that already exist — nothing in this script renders anything):
-  1. the midline per volume, marked on a test image per dataset;
-  2. a fixed anatomical frame: top 2/3 of the TEMPLATE's height, midline +/- 1/3 of its width;
-  3. each image's own skeleton box + 2 % of the SOURCE IMAGE per margin;
-  4. the outline rectangle of the volume's validated clock neurons MINUS `l-LNv`, padded as in 3;
-  5. one frame per PLATE BLOCK (`wide`, `dorsal`), fitted to the block's combined silhouette and
-     mirrored about the midline, then padded as in 3.
+The schemes, named for what their box is fitted to (the mission number each was asked as is
+provenance, kept in `CROP_SCHEMES[...]["asked_as"]` and published into the JSON as `_scheme_index`):
+  `mesh`        — what `05.content_bbox` does today: the rendered template's own outline. The
+                  baseline this review measured, not an option.
+  `anatomical`  — mission 2: a fixed frame, top 2/3 of the TEMPLATE's height and midline +/- 1/3 of
+                  its width. One box per volume, and the only scheme that can truncate an arbor.
+  `skeleton`    — mission 3: each image's own skeleton box + 2 % of the SOURCE IMAGE per margin.
+  `population`  — mission 4: the outline rectangle of the volume's validated clock neurons MINUS
+                  `l-LNv`, padded as in `skeleton`.
+  `block-wide`  — mission 5: one frame per PLATE BLOCK, from the block's combined silhouette,
+  `block-dorsal`  MIRRORED about the midline, then padded the same way.
+Everything is measured on the pixels that already exist — nothing in this script renders anything.
 Frames are published as boxes AND as fractions of the template's own extent, because the fraction
 is the form that travels to an image of a different framing. The reusable rules live in
 `crop_guide.md` at the repo root; this docstring is the method, that file is the recipe.
@@ -65,7 +69,8 @@ Outputs (all under the git-ignored `data/raw/`, because this is a test and not a
     `data/raw/cropping_test/{crops,marked,strips}/` — every source image cropped by every scheme
         that applies to it (91 sources: 21 type-group cells x 3 volumes + 6 male-CNS + 22 BANC
         portraits), each with its own strip PNG showing the frame and the crops beneath it
-    `data/raw/cropping_test/groups/` — mission 5: per volume and block, the combined silhouette
+    `data/raw/cropping_test/groups/` — the `block-*` schemes: per volume and block, the combined
+        silhouette
         with its box, the symmetric frame and the midline, and the members under that frame
     `data/raw/cropping_test/summary_<VOL>.png`, `midline_measurement.json` (every number, per
         dataset, per cell, per block), `cropping_test.pptx` (105 image slides + a legend)
@@ -93,9 +98,9 @@ Gates (each refuses rather than publishing a plausible number)
     6. projecting a volume frame back onto the renders it was measured from must be an exact
        identity (<=1 px over all 63 group cells), and onto a portrait it must put the MIDLINE
        within the 6 px noise floor of that image's own fit — checked on every portrait;
-    7. a fixed frame must cut NOTHING among the layers it claims to enclose (mission 4's 20, and
-       each of mission 5's 60 member crops); what a frame does cut is published per cell;
-    8. mission 5's two blocks must PARTITION mission 4's population — disjoint, and together the
+    7. a frame must cut NOTHING among the layers it claims to enclose (`population`'s 20, and each
+       of the `block-*` schemes' 60 member crops); what a frame does cut is published per cell;
+    8. the two blocks must PARTITION `population`'s layers — disjoint, and together the
        21 renders minus `l-LNv` — and a token that matches no layer of a volume refuses the run,
        so a roster rename moves a block rather than vanishing from it;
     9. a population frame must name a population the tables agree on: the render's own marker and
@@ -466,12 +471,12 @@ def crop_census(A05, files):
             "reference": ref}
 
 
-#: mission 2 — the frame the user asked for: the top 2/3 of the TEMPLATE's height, and the midline
+#: `anatomical` (asked as mission 2) — the top 2/3 of the TEMPLATE's height, and the midline
 #: plus/minus 1/3 of the TEMPLATE's width, symmetric about that line. Both denominators were
 #: confirmed by the user on 2026-10-09 (the template, not the image).
-M2_HEIGHT_SHARE = 2 / 3
-M2_HALF_WIDTH_SHARE = 1 / 3
-#: mission 3 — the skeleton's own minimal box, padded by this share of the SOURCE IMAGE on each
+ANATOMICAL_HEIGHT_SHARE = 2 / 3
+ANATOMICAL_HALF_WIDTH_SHARE = 1 / 3
+#: `skeleton` / `population` / `block-*` — the minimal box, padded by this share of the SOURCE
 #: margin. The user chose the image as the denominator "for consistency", so one rule gives the same
 #: pixel margin on every cell of a volume rather than a margin that grows with the arbor.
 PAD_SHARE = 0.02
@@ -479,19 +484,94 @@ PAD_SHARE = 0.02
 #: fractions are kept to 6 decimals, so the round trip costs up to a pixel on a 3200-px frame — and
 #: the run measures the real figure rather than assuming it (see projection_round_trip_px)
 PROJECTION_TOLERANCE_PX = 1
-#: mission 4 — the layers left OUT of the population frame, on the user's instruction of
+#: `population` — the layers left OUT of the population frame, on the user's instruction of
 #: 2026-10-09: "mission 4 silhouette should only include clock neurons without the l-LNv". The reason
 #: the exclusion matters is measurable: `l-LNv` is the one letter whose arbor spans both lateral
 #: halves, so including it makes the population frame indistinguishable from the whole brain (it sets
 #: the left and right edges of the box in all three volumes), which is what the current mesh crop
 #: already does. Excluding it is the difference between a frame that says "the clock population" and
 #: one that says "the brain".
-M4_EXCLUDE = ("l-LNv",)
-#: where each volume's per-layer neuron counts come from, so mission 4's box can name the population
+POPULATION_EXCLUDE = ("l-LNv",)
+#: where each volume's per-layer neuron counts come from, so `population` can name the population
 #: it actually encloses rather than "21 layers' worth of pixels"
 VALIDATED_TABLE = {"MCNS": "data/clock_validated_expanded/MCNS_validated_245.csv",
                    "BANC": "data/clock_validated_expanded/BANC_validated_198.csv"}
-SCHEMES = ("m2_frame", "m3_skeleton", "m4_population")
+#: ------------------------------------------------------------------ the crop vocabulary
+#: A scheme is named for WHAT ITS BOX IS FITTED TO, never for the mission that asked for it. The
+#: mission numbers are history and live in `asked_as`, so an older record still resolves; the name has
+#: to survive being assigned to a deliverable, because that is the thing the user does in a sentence
+#: ("plate the block pages with `block-wide`"), and it has to still mean the same thing in a year.
+#: `usage` is PROPOSED until the user assigns it — nothing in this script reads it, and a scheme with
+#: no assigned usage is not one the pipeline may use. `main()` publishes this dict into the JSON as
+#: `_scheme_index`, so the guide, the measurement and this file are one derivation and cannot drift.
+CROP_SCHEMES = {
+    "mesh": {
+        "asked_as": "the crop under review (`04`/`05` do this today)",
+        "fits": "the rendered brain-template ink",
+        "scope": "per image",
+        "rule": "`05.content_bbox` on the whole render — the mesh outline, not the arbor",
+        "pad": "none",
+        "cuts": "nothing, because it shows the whole brain; median 73 % of its area carries no ink",
+        "selectable": False,
+        "usage": "baseline only — the framing every other scheme is measured against"},
+    "anatomical": {
+        "asked_as": "mission 2",
+        "fits": "the template's own extent and the fitted midline",
+        "scope": "per volume (one box for every image of that brain)",
+        "rule": "top 2/3 of the TEMPLATE's height from the template's own top edge; midline +/- 1/3 "
+                "of the TEMPLATE's width, so it is symmetric about the brain's line and not the "
+                "image's",
+        "pad": "none",
+        "cuts": "`l-LNv` by 52-65 % of its ink in every volume; 6-8 cells of 21 truncated in total",
+        "selectable": True,
+        "usage": "PROPOSED: a fixed anatomical window, where one frame for every type matters more "
+                 "than every arbor arriving intact"},
+    "skeleton": {
+        "asked_as": "mission 3",
+        "fits": "that image's own skeleton ink",
+        "scope": "per image",
+        "rule": "the minimal box of the image's neurons, + 2 % of the SOURCE IMAGE on each margin",
+        "pad": "2 % of the source image per margin (64 px sideways, 36 px top/bottom on 3200x1800)",
+        "cuts": "nothing (gated on every image)",
+        "selectable": True,
+        "usage": "PROPOSED: single-neuron portraits — one image, one arbor, the tightest honest frame"},
+    "population": {
+        "asked_as": "mission 4",
+        "fits": "the volume's whole validated clock population EXCEPT `l-LNv`",
+        "scope": "per volume",
+        "rule": "union of the 20 kept type-group skeleton boxes, + the same 2 %-of-image padding",
+        "pad": "2 % of the source image per margin",
+        "cuts": "nothing among the 20 layers it claims; the excluded `l-LNv` only (30.5/23.7/60.3 %)",
+        "selectable": True,
+        "usage": "PROPOSED: the type-group plate and the population overlays — one frame that holds "
+                 "every letter but the lateral one"},
+    "block-wide": {
+        "asked_as": "mission 5, the `wide` block",
+        "fits": "the combined silhouette of the block's own 9 members",
+        "scope": "per volume and block",
+        "rule": "union of the block's skeleton masks, MIRRORED about the midline on its wider side, "
+                "+ the same 2 %-of-image padding",
+        "pad": "2 % of the source image per margin",
+        "cuts": "nothing among its 9 members (gated per crop); its silhouette IS `population`'s box",
+        "selectable": True,
+        "usage": "PROPOSED: the lateral/ventral rows — 5th-LNv, the LNd series, s-LNv, DN1a, APDN3, "
+                 "l-CPDN3, s-CPDN3A"},
+    "block-dorsal": {
+        "asked_as": "mission 5, the `dorsal` block",
+        "fits": "the combined silhouette of the block's own 11 members",
+        "scope": "per volume and block",
+        "rule": "as `block-wide`; its frame nests strictly INSIDE `block-wide`'s in all three volumes",
+        "pad": "2 % of the source image per margin",
+        "cuts": "nothing among its 11 members (gated per crop)",
+        "selectable": True,
+        "usage": "PROPOSED: the dorsal rows — LPN, the DN1p series, DN2, s-CPDN3B/C/D/E"},
+}
+#: the three volume/image-level frames, applied to every source image in the test, in draw order
+SCHEMES = ("anatomical", "skeleton", "population")
+#: the per-block frames, keyed by the block name the user wrote in mission 5
+BLOCK_SCHEMES = {"wide": "block-wide", "dorsal": "block-dorsal"}
+#: the ink each frame is drawn in on the marked images and the strips (one table, both call sites)
+SCHEME_RGB = {"anatomical": (220, 20, 20), "skeleton": (20, 150, 40), "population": (30, 90, 220)}
 
 
 def to_fraction(box, tpl):
@@ -516,12 +596,12 @@ def from_fraction(frac, tpl):
             int(round(tx0 + frac[2] * w)), int(round(ty0 + frac[3] * h))]
 
 
-def m2_frame(tpl, axis):
+def anatomical_frame(tpl, axis):
     """The mission-2 box: midline +/- 1/3 of the template width, top 2/3 of the template height."""
     tx0, ty0, tx1, ty1 = tpl
     w, h = tx1 - tx0 + 1, ty1 - ty0 + 1
-    return [int(round(axis - M2_HALF_WIDTH_SHARE * w)), int(ty0),
-            int(round(axis + M2_HALF_WIDTH_SHARE * w)), int(round(ty0 + M2_HEIGHT_SHARE * h))]
+    return [int(round(axis - ANATOMICAL_HALF_WIDTH_SHARE * w)), int(ty0),
+            int(round(axis + ANATOMICAL_HALF_WIDTH_SHARE * w)), int(round(ty0 + ANATOMICAL_HEIGHT_SHARE * h))]
 
 
 def pad_box(skel, img_wh, pad_share=PAD_SHARE):
@@ -579,15 +659,14 @@ def mark_boxes(im, boxes, midline, out: Path, title, current=None):
     # the size follows the image rather than the call site
     font = A08.caption_font(max(24, canvas.width // 55))[0]
     d = ImageDraw.Draw(canvas)
-    colours = {"m2_frame": (220, 20, 20), "m3_skeleton": (20, 150, 40),
-               "m4_population": (30, 90, 220)}
+    colours = SCHEME_RGB
     if midline is not None:
         dashed(d, int(midline), 0, canvas.height - 1, (220, 20, 20), width=2, on=14, off=10)
     lh = font.getbbox("Agph")[3] - font.getbbox("Agph")[1] + 10
     lane = 0
     if current is not None:
         d.rectangle(current, outline=(150, 150, 150), width=3)
-        d.text((current[0] + 4, current[1] + 4), "today's crop (05.content_bbox)",
+        d.text((current[0] + 4, current[1] + 4), "mesh — today's crop (05.content_bbox)",
                fill=(110, 110, 110), font=font)
     for name in SCHEMES:
         if name not in boxes:
@@ -693,32 +772,34 @@ def population_basis(ds, params_rel):
 def summary_png(ds, cs, basis, midline, today_area, out: Path, font):
     """One cost table per volume, as a slide image, so 91 strips have a headline to read against."""
     grp = {k: v for k, v in cs["per_cell"].items() if k.startswith("group/")}
-    b = cs["m2_frame"]["box"]
-    m4 = cs["m4_population_box"]
+    b = cs["anatomical"]["box"]
+    pop = cs["population"]
     lines = [f"{ds} — what each scheme costs, over the {len(grp)} type-group cells",
              "",
-             f"midline x={midline}    mission-2 box {b} ({b[2]-b[0]+1}x{b[3]-b[1]+1} px)",
-             f"mission-4 box {m4['box']} + 2 % of the image -> {m4['padded_box']}",
-             f"   mission 4 covers {len(m4['layers_used'])} layers = "
-             f"{m4['neurons_in_frame']} neurons, excluding {m4['layers_excluded']} "
-             f"({m4['neurons_excluded']} neurons)",
+             f"midline x={midline}    anatomical box {b} ({b[2]-b[0]+1}x{b[3]-b[1]+1} px)",
+             f"population box {pop['box']} + 2 % of the image -> {pop['padded_box']}",
+             f"   population covers {len(pop['layers_used'])} layers = "
+             f"{pop['neurons_in_frame']} neurons, excluding {pop['layers_excluded']} "
+             f"({pop['neurons_excluded']} neurons)",
              "   frame edges set by: " + "  ".join(f"{k}={','.join(v)}" for k, v in
-                                                  m4["edge_setters"].items()),
+                                                  pop["edge_setters"].items()),
              f"population rendered in this volume: {basis['neurons']} neurons over "
              f"{basis['layers']} layers — {basis['basis'][:80]}",
              "",
-             f"{'scheme':<16}{'cells cutting ink':<19}{'worst cut':<12}median area kept",
-             f"{'today (mesh)':<16}{'n/a':<19}{'n/a':<12}{today_area}%"]
+             f"{'scheme':<20}{'cells cutting ink':<19}{'worst cut':<12}median area kept",
+             #: the column has to hold the longest tag, `population(-l-LNv)` at 18 chars — at 16 the
+             #: name ran straight into the count column (seen in the drawn table, not in the code)
+             f"{'mesh (today)':<20}{'n/a':<19}{'n/a':<12}{today_area}%"]
     for name in SCHEMES:
         s = cs["summary_over_group_cells"][name]
         tag = name
-        if name == "m4_population":
-            tag = "m4_pop(-l-LNv)"
-        lines.append(f"{tag:<16}{str(s['cells_cutting_any_ink']) + '/' + str(s['cells']):<19}"
+        if name == "population":
+            tag = "population(-l-LNv)"
+        lines.append(f"{tag:<20}{str(s['cells_cutting_any_ink']) + '/' + str(s['cells']):<19}"
                      f"{str(s['worst_cut_pct']) + '%':<12}{s['median_area_pct_of_frame']}%")
-    worst = sorted(((v["skeleton_pct_cut"]["m2_frame"], k) for k, v in grp.items()
-                    if v["skeleton_pct_cut"]["m2_frame"]), reverse=True)[:6]
-    lines += ["", "mission 2 cuts these cells' arbors:"]
+    worst = sorted(((v["skeleton_pct_cut"]["anatomical"], k) for k, v in grp.items()
+                    if v["skeleton_pct_cut"]["anatomical"]), reverse=True)[:6]
+    lines += ["", "anatomical cuts these cells' arbors:"]
     lines += [f"   {k.split('/')[-1]:<24} {c}%" for c, k in worst]
     canvas = Image.new("RGB", (1240, 32 * (len(lines) + 2)), "white")
     d = ImageDraw.Draw(canvas)
@@ -729,14 +810,14 @@ def summary_png(ds, cs, basis, midline, today_area, out: Path, font):
 
 
 
-#: mission 5 — the two plate blocks the user named on 2026-10-09, kept as the user wrote them:
+#: the `block-*` schemes — the two plate blocks the user named on 2026-10-09, kept as they wrote them:
 #: `LNd_*` and `DN1p*` are prefixes resolved against each volume's own layer names, never typed out
 #: per volume, so a letter renamed in the roster moves the group rather than silently vanishing from
-#: it. The two lists turn out to be a PARTITION of mission 4's population — wide (9) + dorsal (11) are
+#: it. The two lists turn out to be a PARTITION of `population`'s layers — wide (9) + dorsal (11) are
 #: exactly the 21 layers minus the excluded `l-LNv`, disjoint — and that is gated below rather than
 #: left as an observation, because if a future roster adds a 22nd letter the blocks would stop
 #: covering it and a plate built from these two frames would crop it blind.
-M5_GROUPS = {"wide": ["5th-LNv", "LNd_", "s-LNv", "DN1a", "APDN3", "l-CPDN3", "s-CPDN3A"],
+BLOCK_GROUPS = {"wide": ["5th-LNv", "LNd_", "s-LNv", "DN1a", "APDN3", "l-CPDN3", "s-CPDN3A"],
              "dorsal": ["LPN", "DN1p", "DN2", "s-CPDN3B", "s-CPDN3C", "s-CPDN3D", "s-CPDN3E"]}
 #: the composed silhouette's ink colour on the panel (the mask itself is binary; this is presentation)
 SILHOUETTE_RGB = (40, 60, 110)
@@ -748,14 +829,14 @@ def resolve_group(tokens, layers, vol):
     for tok in tokens:
         hit = [l for l in layers if l == tok or l.startswith(tok)]
         if not hit:
-            raise SystemExit(f"[50] {vol}: mission 5 names {tok!r} and no layer of this volume "
+            raise SystemExit(f"[50] {vol}: the `block-*` groups name {tok!r} and no layer here "
                              f"matches it — the group would silently lose a block of the plate")
         out += hit
     return sorted(set(out))
 
 
 def symmetric_frame(union, mid, img_wh, pad_share=PAD_SHARE):
-    """The combined silhouette's box, made symmetric about the midline, then padded as in mission 3.
+    """The combined silhouette's box, mirrored about the midline, then padded as in `skeleton`.
 
     Symmetry takes the WIDER of the two lateral extents and mirrors it, so the frame can never cut a
     member's arbor; the cost is padding on the short side, and that cost is published as
@@ -829,24 +910,25 @@ def crop_grid(sil_path, thumbs, names, frame, title, out, font, cols=4, cell=330
 
 
 def group_stage(ds, st, axis, tpl, report, slides, font):
-    """Mission 5: one frame per plate block, from the block's COMBINED silhouette, symmetric about
-    the midline — and the two blocks are gated to be a partition of mission 4's population."""
+    """The `block-*` schemes: one frame per plate block, from the block's COMBINED silhouette,
+    mirrored about the midline — and the two blocks are gated to partition `population`'s layers."""
     layers = [p.stem for p in st["group"]]
-    groups = {g: resolve_group(tok, layers, ds) for g, tok in M5_GROUPS.items()}
+    groups = {g: resolve_group(tok, layers, ds) for g, tok in BLOCK_GROUPS.items()}
     overlap = sorted(set(groups["wide"]) & set(groups["dorsal"]))
     if overlap:
-        raise SystemExit(f"[50] {ds}: mission 5's two groups overlap on {overlap} — a neuron would be "
-                         "plated twice under two frames")
-    expect = set(layers) - set(M4_EXCLUDE)
+        raise SystemExit(f"[50] {ds}: `block-wide` and `block-dorsal` overlap on {overlap} — a neuron "
+                         "would be plated twice under two frames")
+    expect = set(layers) - set(POPULATION_EXCLUDE)
     got = set(groups["wide"]) | set(groups["dorsal"])
     if got != expect:
-        raise SystemExit(f"[50] {ds}: the two groups cover {len(got)} layers but mission 4's "
-                         f"population is {len(expect)} — missing {sorted(expect - got)}, extra "
-                         f"{sorted(got - expect)}. The blocks must partition the population the frame "
-                         "is defined over, or a letter is cropped by a frame never measured for it")
+        raise SystemExit(f"[50] {ds}: the two groups cover {len(got)} layers but `population` is "
+                         f"{len(expect)} — missing {sorted(expect - got)}, extra "
+                         f"{sorted(got - expect)}. The blocks must partition the layers the frame is "
+                         "defined over, or a letter is cropped by a frame never measured for it")
     counts = layer_neuron_counts(ds)
     out = {}
     for gname, members in groups.items():
+        scheme = BLOCK_SCHEMES[gname]
         comp, per = None, {}
         for q in st["group"]:
             if q.stem not in members:
@@ -858,8 +940,8 @@ def group_stage(ds, st, axis, tpl, report, slides, font):
         frame, clamped, pad, sym = symmetric_frame(union, axis, (comp.shape[1], comp.shape[0]))
         sil = silhouette_panel(comp, frame, union, axis,
                                RAW / "groups" / f"{ds}__{gname}_silhouette.png",
-                               f"{ds} · {gname} · combined silhouette of {len(per)} layers, frame "
-                               f"symmetric about the midline", font)
+                               f"{ds} · {scheme} · combined silhouette of {len(per)} layers, frame "
+                               f"mirrored about the midline (asked as mission 5)", font)
         cells, thumbs = {}, []
         for stem, path in sorted(per.items()):
             im, _, mesh, skel = ink_masks(path)
@@ -870,15 +952,16 @@ def group_stage(ds, st, axis, tpl, report, slides, font):
                                  f"clamped {clamped}) — either the symmetry widened the box the wrong "
                                  "way or the padded frame ran off the image and the crop cannot hold "
                                  "the arbor it promises")
-            cp = save_crop(im, frame, RAW / "crops" / f"{ds}__group_{gname}_{stem}__m5_group.png")
+            cp = save_crop(im, frame, RAW / "crops" / f"{ds}__group_{gname}_{stem}__{scheme}.png")
             thumbs.append(cp)
             sb = bbox(skel)
             cells[stem] = {"skeleton_px": cost["skeleton_px_kept"], "own_box": list(sb),
                            "own_box_centre_minus_midline_px": round((sb[0] + sb[2]) / 2 - axis, 1)}
         grid = crop_grid(sil, thumbs, sorted(per), frame,
-                         f"{ds} · mission 5 · {gname} · {len(per)} layers",
+                         f"{ds} · {scheme} · {len(per)} layers",
                          RAW / "groups" / f"{ds}__{gname}_members.png", font)
-        out[gname] = {"layers": sorted(per), "neurons": sum(counts.get(k, 0) for k in per),
+        out[gname] = {"scheme": scheme, "asked_as": f"mission 5, the {gname!r} block",
+                      "layers": sorted(per), "neurons": sum(counts.get(k, 0) for k in per),
                       "combined_silhouette_box": list(union), "symmetry": sym, "frame": frame,
                       "pad_px": pad, "clamped_px": clamped,
                       "area_pct_of_frame": round(100 * (frame[2] - frame[0] + 1)
@@ -887,37 +970,38 @@ def group_stage(ds, st, axis, tpl, report, slides, font):
                       "per_member": cells,
                       "silhouette_png": str(sil.relative_to(be.PROJECT)),
                       "members_png": str(grid.relative_to(be.PROJECT))}
-        slides.append((f"{ds} · mission 5 · {gname} ({len(per)} layers) — combined silhouette, "
-                       f"frame symmetric about the midline", grid,
-                       f"{ds} {gname}: {len(per)} layers / {out[gname]['neurons']} neurons; combined "
+        slides.append((f"{ds} · {scheme} — combined silhouette of {len(per)} layers, frame mirrored "
+                       f"about the midline", grid,
+                       f"{ds} · {scheme}: {len(per)} layers / {out[gname]['neurons']} neurons; combined "
                        f"silhouette {union} ({union[2]-union[0]+1} px wide), its centre "
                        f"{sym['union_centre_minus_midline_px']} px off the midline, so symmetry adds "
                        f"{sym['added_px_on_the_short_side']} px on the short side; frame {frame} = "
                        f"{out[gname]['area_pct_of_frame']}% of the frame; every member keeps 100% of "
                        f"its ink"))
-        print(f"   mission 5 {gname:<7} {len(per):>2} layers / {out[gname]['neurons']:>3} neurons, "
+        print(f"   {scheme:<13} {len(per):>2} layers / {out[gname]['neurons']:>3} neurons, "
               f"silhouette {union} -> frame {frame} ({out[gname]['area_pct_of_frame']}% of frame), "
               f"symmetry adds {sym['added_px_on_the_short_side']} px on the short side")
-    #: The two blocks the user named turn out to stand in a SHAPE relation to mission 4 and to each
+    #: The two blocks the user named turn out to stand in a SHAPE relation to `population` and to each
     #: other, and it is published as a measurement rather than left to whoever plates from them: the
-    #: wide block's combined silhouette IS mission 4's population box (the dorsal block contributes no
-    #: extreme to the outline), so the wide frame differs from mission 4's padded frame only by the
+    #: wide block's combined silhouette IS `population`'s box (the dorsal block contributes no
+    #: extreme to the outline), so the wide frame differs from `population`'s padded frame only by the
     #: widening symmetry asked for; and the dorsal frame nests strictly inside the wide one. The two
     #: frames are therefore NOT two halves of the brain's area — a plate that stacks them gets a short
     #: row under a tall one, and `aspect` says by how much.
     wide, dors = out["wide"], out["dorsal"]
-    m4 = report[ds]["crop_schemes"]["m4_population_box"]
+    pop = report[ds]["crop_schemes"]["population"]
     nested = (wide["frame"][0] <= dors["frame"][0] and wide["frame"][1] <= dors["frame"][1]
               and wide["frame"][2] >= dors["frame"][2] and wide["frame"][3] >= dors["frame"][3])
     for gname in ("wide", "dorsal"):
         f = out[gname]["frame"]
         out[gname]["aspect_w_h"] = round((f[2] - f[0] + 1) / (f[3] - f[1] + 1), 2)
-    wide["relation_to_mission4"] = {
-        "m4_unpadded_box": m4["box"], "m4_padded_box": m4["padded_box"],
+    wide["relation_to_population"] = {
+        "population_box": pop["box"], "population_padded_box": pop["padded_box"],
         #: `bbox()` returns a tuple and the report stores lists, so a bare `==` here would read False
         #: over boxes that are equal — the comparison is on the same type on both sides.
-        "wide_silhouette_equals_m4_box": list(wide["combined_silhouette_box"]) == list(m4["box"]),
-        "edge_differences_px": {k: wide["frame"][i] - m4["padded_box"][i]
+        "wide_silhouette_equals_population_box":
+            list(wide["combined_silhouette_box"]) == list(pop["box"]),
+        "edge_differences_px": {k: wide["frame"][i] - pop["padded_box"][i]
                                 for k, i in (("x0", 0), ("y0", 1), ("x1", 2), ("y1", 3))},
         "reading": "the wide block is what sets the population outline; symmetry only widens it"}
     dors["relation_to_wide"] = {
@@ -926,20 +1010,22 @@ def group_stage(ds, st, axis, tpl, report, slides, font):
                       for k, i in (("x0", 0), ("y0", 1), ("x1", 2), ("y1", 3))},
         "reading": ("the dorsal frame sits INSIDE the wide one, so the two blocks are not two halves "
                     "of one frame — a stacked plate gets rows of different heights")}
-    print(f"   mission 5 relation: wide silhouette == m4 box "
-          f"{wide['relation_to_mission4']['wide_silhouette_equals_m4_box']} "
-          f"(edges vs m4+pad {wide['relation_to_mission4']['edge_differences_px']}), dorsal nested in "
-          f"wide {nested}, aspect wide {wide['aspect_w_h']} vs dorsal {dors['aspect_w_h']}")
-    report[ds]["mission5_groups"] = {
+    print(f"   block relation: `block-wide` silhouette == `population` box "
+          f"{wide['relation_to_population']['wide_silhouette_equals_population_box']} "
+          f"(edges vs population+pad {wide['relation_to_population']['edge_differences_px']}), "
+          f"`block-dorsal` nested in `block-wide` {nested}, aspect "
+          f"{wide['aspect_w_h']} vs {dors['aspect_w_h']}")
+    report[ds]["block_groups"] = {
         "partition_gate": {"wide": groups["wide"], "dorsal": groups["dorsal"],
                            "disjoint": True,
-                           "covers": f"exactly the mission-4 population (the {len(layers)} layers "
-                                     f"minus {list(M4_EXCLUDE)}) — gated, not observed"},
+                           "covers": f"exactly the `population` scheme's layers (the {len(layers)} "
+                                     f"minus {list(POPULATION_EXCLUDE)}) — gated, not observed"},
         **out}
 
 
 def crop_stage(state, report, slides, font):
-    """Missions 2, 3 and 4 on every source that exists, with the cost of each frame counted."""
+    """`anatomical`, `skeleton` and `population` on every source that exists, with the cost of each
+    frame counted, and `group_stage` adding the two `block-*` schemes for the same volume."""
     crops_dir = RAW / "crops"
     marked_dir = RAW / "marked"
     strip_dir = RAW / "strips"
@@ -947,14 +1033,14 @@ def crop_stage(state, report, slides, font):
         p.mkdir(parents=True, exist_ok=True)
     for ds, st in state.items():
         tpl, axis = st["tpl"], st["axis"]
-        frame2 = m2_frame(tpl, axis)
-        # mission 4's box: the outline rectangle of the validated clock neurons, MINUS the layers the
+        frame_an = anatomical_frame(tpl, axis)
+        # `population`'s box: the outline rectangle of the validated clock neurons, MINUS the layers
         # user excluded. The union of the per-type boxes equals the box of the union of their pixels,
         # and both are computed here so the claim is checked rather than assumed.
-        keep = [p for p in st["group"] if p.stem not in M4_EXCLUDE]
-        dropped = [p for p in st["group"] if p.stem in M4_EXCLUDE]
-        if len(dropped) != len(M4_EXCLUDE):
-            raise SystemExit(f"[50] {ds}: asked to exclude {list(M4_EXCLUDE)} from the population "
+        keep = [p for p in st["group"] if p.stem not in POPULATION_EXCLUDE]
+        dropped = [p for p in st["group"] if p.stem in POPULATION_EXCLUDE]
+        if len(dropped) != len(POPULATION_EXCLUDE):
+            raise SystemExit(f"[50] {ds}: asked to exclude {list(POPULATION_EXCLUDE)} from the population "
                              f"box but the renders hold {[p.stem for p in dropped]} — an excluded "
                              "layer that is not present would silently widen the claim")
         pop = None
@@ -985,53 +1071,54 @@ def crop_stage(state, report, slides, font):
                              f"union of per-type boxes {union_of_boxes} vs the box of the composited "
                              f"pixels {from_pixels}. Those are the same quantity, so a difference is "
                              "a bug in this script, not a property of the data")
-        pop4, clamped4, pad4 = pad_box(from_pixels, (comp.shape[1], comp.shape[0]))
+        pop_frame, clamped_pop, pad_pop = pad_box(from_pixels, (comp.shape[1], comp.shape[0]))
         report[ds]["crop_schemes"] = {
-            "m2_frame": {"box": frame2,
-                         "rule": f"midline {axis} +/- {M2_HALF_WIDTH_SHARE} of the template width "
-                                 f"({tpl[2]-tpl[0]+1} px), top {M2_HEIGHT_SHARE:.4g} of the template "
+            "anatomical": {"box": frame_an,
+                         "rule": f"midline {axis} +/- {ANATOMICAL_HALF_WIDTH_SHARE} of the template width "
+                                 f"({tpl[2]-tpl[0]+1} px), top {ANATOMICAL_HEIGHT_SHARE:.4g} of the template "
                                  f"height ({tpl[3]-tpl[1]+1} px) from the template's own top edge",
-                         "fraction_of_template_width": [round((frame2[0]-tpl[0])/(tpl[2]-tpl[0]), 4),
-                                                        round((frame2[2]-tpl[0])/(tpl[2]-tpl[0]), 4)],
-                         "fraction_of_template_height": [0.0, M2_HEIGHT_SHARE],
-                         "as_fraction_of_template": to_fraction(frame2, tpl)},
-            "m4_population_box": {"box": from_pixels, "padded_box": pop4,
-                                  "pad_px": pad4, "clamped_px": clamped4,
+                         "fraction_of_template_width": [round((frame_an[0]-tpl[0])/(tpl[2]-tpl[0]), 4),
+                                                        round((frame_an[2]-tpl[0])/(tpl[2]-tpl[0]), 4)],
+                         "fraction_of_template_height": [0.0, ANATOMICAL_HEIGHT_SHARE],
+                         "as_fraction_of_template": to_fraction(frame_an, tpl)},
+            "population": {"box": from_pixels, "padded_box": pop_frame,
+                                  "pad_px": pad_pop, "clamped_px": clamped_pop,
                                   "layers_used": sorted(per_box), "layers_excluded": [p.stem for p in
                                                                                       dropped],
                                   "edge_setters": edge_setters,
                                   "basis": f"the union of {len(per_box)} of the volume's "
                                            f"{len(st['group'])} type-group renders — the layers in "
-                                           f"layers_used, with {list(M4_EXCLUDE)} excluded on the "
+                                           f"layers_used, with {list(POPULATION_EXCLUDE)} excluded on the "
                                            "user's instruction of 2026-10-09",
                                   "cross_check": {"union_of_per_type_boxes": union_of_boxes,
                                                   "box_of_composed_pixels": from_pixels,
                                                   "equal": True},
-                                  "as_fraction_of_template": to_fraction(pop4, tpl),
+                                  "as_fraction_of_template": to_fraction(pop_frame, tpl),
                                   "as_fraction_unpadded": to_fraction(from_pixels, tpl)}}
         report[ds]["crop_schemes"]["population_basis"] = population_basis(ds, st["params"])
         counts = layer_neuron_counts(ds)
         pb0 = report[ds]["crop_schemes"]["population_basis"]
         used = sum(counts.get(k, 0) for k in per_box)
-        report[ds]["crop_schemes"]["m4_population_box"]["neurons_in_frame"] = used
-        report[ds]["crop_schemes"]["m4_population_box"]["neurons_excluded"] = {
+        report[ds]["crop_schemes"]["population"]["neurons_in_frame"] = used
+        report[ds]["crop_schemes"]["population"]["neurons_excluded"] = {
             p.stem: counts.get(p.stem, 0) for p in dropped}
-        report[ds]["crop_schemes"]["m4_population_box"]["per_layer_neurons"] = counts
+        report[ds]["crop_schemes"]["population"]["per_layer_neurons"] = counts
         if pb0["neurons"] != sum(counts.values()):
             raise SystemExit(f"[50] {ds}: the render's marker says {pb0['neurons']} neurons but the "
                              f"table that settles them counts {sum(counts.values())} across "
-                             f"{len(counts)} settled types — mission 4's box would name a population "
+                             f"{len(counts)} settled types — `population`'s box would name a population "
                              "no table agrees on")
-        report[ds]["crop_schemes"]["m4_population_box"]["basis"] = (
+        report[ds]["crop_schemes"]["population"]["basis"] = (
             "the union of this volume's type-group renders, whose population is named by "
             "population_basis below — measured two ways (union of per-type boxes, and the box of the "
             "composed pixel masks), which the run gates equal")
-        cs2 = report[ds]["crop_schemes"]["m2_frame"]["as_fraction_of_template"]
-        cs4 = report[ds]["crop_schemes"]["m4_population_box"]["as_fraction_of_template"]
+        cs_an = report[ds]["crop_schemes"]["anatomical"]["as_fraction_of_template"]
+        cs_pop = report[ds]["crop_schemes"]["population"]["as_fraction_of_template"]
         pb = report[ds]["crop_schemes"]["population_basis"]
-        print(f"\n--- {ds} crops --- m2 {frame2}  m4 {from_pixels} (+pad {pad4}) "
+        print(f"\n--- {ds} crops --- anatomical {frame_an}  population {from_pixels} "
+              f"(+pad {pad_pop}) "
               f"over {len(per_box)} layers, minus {[p.stem for p in dropped]}")
-        print(f"   mission 4's population: {pb['neurons']} neurons over {pb['layers']} layers, "
+        print(f"   `population`'s neurons: {pb['neurons']} over {pb['layers']} layers, "
               f"basis from {pb['source']}: {pb['basis']}")
         worst_drift, worst_mid_drift = 0, 0
         per_cell, vol_slides = {}, []
@@ -1040,7 +1127,7 @@ def crop_stage(state, report, slides, font):
             for p in files:
                 im, dev, mesh, skel = ink_masks(p)
                 sb = bbox(skel)
-                m3, clamped3, pad3 = pad_box(sb, im.size)
+                b_skel, clamped_skel, pad_skel = pad_box(sb, im.size)
                 cur = st["A05"].content_bbox(im)
                 cur = [cur[0], cur[1], cur[2] - 1, cur[3] - 1] if cur else None
                 # The two FIXED frames are placed on this image through their fraction of the
@@ -1052,14 +1139,14 @@ def crop_stage(state, report, slides, font):
                 # its own template extent and the drift is reported.
                 per_mid = None
                 anchor = tpl if kind == "group" else bbox(mesh)
-                b2 = from_fraction(cs2, anchor)
-                b4 = from_fraction(cs4, anchor)
+                b_an = from_fraction(cs_an, anchor)
+                b_pop = from_fraction(cs_pop, anchor)
                 if kind == "group":
-                    drift = max(abs(x - y) for x, y in zip(b2 + b4, frame2 + pop4))
+                    drift = max(abs(x - y) for x, y in zip(b_an + b_pop, frame_an + pop_frame))
                     if drift > PROJECTION_TOLERANCE_PX:
                         raise SystemExit(f"[50] {p.name}: the fraction projection moved the fixed "
                                          f"frame by {drift} px (> {PROJECTION_TOLERANCE_PX}) on the "
-                                         f"very renders it was measured from ({b2} vs {frame2}) — "
+                                         f"very renders it was measured from ({b_an} vs {frame_an}) — "
                                          "the projection is wrong")
                     worst_drift = max(worst_drift, drift)
                 else:
@@ -1081,7 +1168,7 @@ def crop_stage(state, report, slides, font):
                                          "so the fixed frames cannot be placed on this kind of "
                                          "source by fraction alone")
                     per_mid = [proj_mid, own_fit, mid_drift]
-                scheme_boxes = {"m2_frame": b2, "m3_skeleton": m3, "m4_population": b4}
+                scheme_boxes = {"anatomical": b_an, "skeleton": b_skel, "population": b_pop}
                 costs, saved = {}, []
                 for name in SCHEMES:
                     b = scheme_boxes[name]
@@ -1094,22 +1181,22 @@ def crop_stage(state, report, slides, font):
                                   f"{costs[name]['kept_size_px'][1]} "
                                   f"({costs[name]['area_pct_of_image']}% of frame, "
                                   f"cut {costs[name]['skeleton_pct_cut']}% of ink)"))
-                if costs["m3_skeleton"]["skeleton_px_cut"] != 0:
-                    raise SystemExit(f"[50] {p.name}: mission 3 cut "
-                                     f"{costs['m3_skeleton']['skeleton_px_cut']} px of the skeleton "
+                if costs["skeleton"]["skeleton_px_cut"] != 0:
+                    raise SystemExit(f"[50] {p.name}: `skeleton` cut "
+                                     f"{costs['skeleton']['skeleton_px_cut']} px of the skeleton "
                                      "it was built from — the padding math is wrong")
-                # mission 4's frame is a CLAIM about the layers it includes, so it must not cut any of
+                # `population`'s frame is a CLAIM about the layers it includes, so it cannot cut any of
                 # them. The excluded layer is expected to be cut, and that cost is published below
                 # rather than hidden by dropping the cell from the test.
-                if (kind == "group" and p.stem not in M4_EXCLUDE
-                        and costs["m4_population"]["skeleton_px_cut"] != 0):
-                    raise SystemExit(f"[50] {p.name}: mission 4's population frame cuts "
-                                     f"{costs['m4_population']['skeleton_px_cut']} px of a layer it "
+                if (kind == "group" and p.stem not in POPULATION_EXCLUDE
+                        and costs["population"]["skeleton_px_cut"] != 0):
+                    raise SystemExit(f"[50] {p.name}: `population` cuts "
+                                     f"{costs['population']['skeleton_px_cut']} px of a layer it "
                                      "claims to enclose — the union is wrong")
                 mk = mark_boxes(im, scheme_boxes, axis,
                                 marked_dir / f"{ds}__{kind}_{p.stem}.png",
-                                f"{ds} · {kind} · {p.name}   grey = today's crop   red = mission 2  "
-                                f"green = mission 3  blue = mission 4", current=cur)
+                                f"{ds} · {kind} · {p.name}   grey = mesh (today)   red = anatomical   "
+                                f"green = skeleton   blue = population", current=cur)
                 st_strip = strip(Image.open(mk), saved, strip_dir / f"{ds}__{kind}_{p.stem}.png",
                                  font)
                 clipped = {k: v["skeleton_pct_cut"] for k, v in costs.items()}
@@ -1117,19 +1204,18 @@ def crop_stage(state, report, slides, font):
                     "skeleton_box": list(sb), "image_size": list(im.size),
                     "identity_drift_px": drift, "midline_projection": per_mid,
                     "current_crop": cur,
-                    "m3_clamped_px": clamped3, "projection_drift_px": drift,
+                    "skeleton_clamped_px": clamped_skel, "projection_drift_px": drift,
                     "areas_pct_of_frame":
                         {k: costs[k]["area_pct_of_image"] for k in SCHEMES},
                     "skeleton_pct_cut": clipped,
                     "kept_size_px": {k: costs[k]["kept_size_px"] for k in SCHEMES}}
-                cap = (f"{ds} {kind} {p.name} — today's crop (grey) vs the three schemes. "
-                       f"Area kept of the frame: m2 "
-                       f"{per_cell[f'{kind}/{p.name}']['areas_pct_of_frame']['m2_frame']}%, m3 "
-                       f"{per_cell[f'{kind}/{p.name}']['areas_pct_of_frame']['m3_skeleton']}%, m4 "
-                       f"{per_cell[f'{kind}/{p.name}']['areas_pct_of_frame']['m4_population']}%. "
-                       f"Skeleton ink cut: m2 {clipped['m2_frame']}%, m3 {clipped['m3_skeleton']}%, "
-                       f"m4 {clipped['m4_population']}%.")
-                vol_slides.append((f"{ds} · {kind} · {p.stem} — the three crop schemes",
+                pc = per_cell[f"{kind}/{p.name}"]["areas_pct_of_frame"]
+                cap = (f"{ds} {kind} {p.name} — mesh (grey, today's crop) vs the three selectable "
+                       f"schemes. Area kept of the frame: anatomical {pc['anatomical']}%, skeleton "
+                       f"{pc['skeleton']}%, population {pc['population']}%. Skeleton ink cut: "
+                       f"anatomical {clipped['anatomical']}%, skeleton {clipped['skeleton']}%, "
+                       f"population {clipped['population']}%.")
+                vol_slides.append((f"{ds} · {kind} · {p.stem} — anatomical / skeleton / population",
                                    st_strip, cap))
         g = {k: v for k, v in per_cell.items() if k.startswith("group/")}
         today = [round((v["current_crop"][2] - v["current_crop"][0])
@@ -1155,14 +1241,14 @@ def crop_stage(state, report, slides, font):
         area_today = report[ds]["crop_schemes"]["today_crop_median_area_pct_of_frame"]
         s_png = summary_png(ds, report[ds]["crop_schemes"], pb, axis, area_today,
                             RAW / f"summary_{ds}.png", font)
-        m2 = summ["m2_frame"]
+        ana = summ["anatomical"]
         slides.append((f"{ds} — what the three schemes cost", s_png,
-                       f"{ds}: mission 2 cuts skeleton ink in {m2['cells_cutting_any_ink']} of "
-                       f"{m2['cells']} cells (worst {m2['worst_cut_pct']}%), mission 3 in none, "
-                       f"mission 4 in none. Median area kept of the frame — today {area_today}%, "
-                       f"m2 {m2['median_area_pct_of_frame']}%, m3 "
-                       f"{summ['m3_skeleton']['median_area_pct_of_frame']}%, m4 "
-                       f"{summ['m4_population']['median_area_pct_of_frame']}%"))
+                       f"{ds}: anatomical cuts skeleton ink in {ana['cells_cutting_any_ink']} of "
+                       f"{ana['cells']} cells (worst {ana['worst_cut_pct']}%), skeleton in none, "
+                       f"population in none. Median area kept of the frame — mesh {area_today}%, "
+                       f"anatomical {ana['median_area_pct_of_frame']}%, skeleton "
+                       f"{summ['skeleton']['median_area_pct_of_frame']}%, population "
+                       f"{summ['population']['median_area_pct_of_frame']}%"))
         slides.extend(vol_slides)   # the volume's own table leads its strips
         print(f"   {len(per_cell)} sources cropped x 3 schemes -> {strip_dir.relative_to(be.PROJECT)}")
         for name, s in summ.items():
@@ -1188,12 +1274,21 @@ def main() -> int:
         "box_order": "(x0, y0, x1, y1), inclusive — PIL's order, the one bbox() returns",
         "ink_classes": {"template": f"dev {DEV_MIN}..{DEV_CUT} off the image's own corner colour",
                         "skeleton": f"dev > {DEV_CUT}"},
-        "mission_2": f"top {M2_HEIGHT_SHARE:.4g} of the template height from the template's own top"
-                     f" edge, midline +/- {M2_HALF_WIDTH_SHARE} of the template width",
-        "mission_3": f"the skeleton's own box + {PAD_SHARE:.0%} of the SOURCE IMAGE per margin",
-        "mission_4": f"the union of the volume's type-group skeleton boxes, then the same "
-                     f"{PAD_SHARE:.0%}-of-image padding",
+        "scheme_names": "a scheme is named for what its box is fitted to; the mission it was asked as "
+                        "is `asked_as` inside _scheme_index, which is the authority for every rule, "
+                        "padding and usage below",
+        "share_numbers": {
+            "anatomical": f"top {ANATOMICAL_HEIGHT_SHARE:.4g} of the template height from the "
+                          f"template's own top edge, midline +/- "
+                          f"{ANATOMICAL_HALF_WIDTH_SHARE} of the template width",
+            "skeleton": f"the skeleton's own box + {PAD_SHARE:.0%} of the SOURCE IMAGE per margin",
+            "population": f"the union of the volume's type-group skeleton boxes, then the same "
+                          f"{PAD_SHARE:.0%}-of-image padding",
+            "block-wide / block-dorsal": "a block's combined silhouette mirrored about the midline, "
+                                         "then the same padding"},
     }
+    #: the vocabulary itself, published so the guide and the measurement are one derivation
+    report["_scheme_index"] = CROP_SCHEMES
     for ds in [d.strip() for d in args.only.split(",") if d.strip()]:
         src = SOURCES[ds]
         group = sorted(be.RAW.glob(f"{src['group']}/*.png"))
