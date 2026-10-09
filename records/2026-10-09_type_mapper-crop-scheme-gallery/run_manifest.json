@@ -1,6 +1,6 @@
 {
-  "script": "analysis/52_crop_gallery.py",
-  "stamp": "20261009_211311",
+  "script": "analysis/52_crop_scheme_gallery.py",
+  "stamp": "20261009_213129",
   "basis": "the four published tables and 46's filed list; the 53 ids are derived, not typed",
   "population": {
     "rows": 53,
@@ -54,7 +54,7 @@
   },
   "measurement_source": {
     "path": "records/2026-10-09_type_mapper-cropping-midline-test/midline_measurement.json",
-    "sha256": "8c9b1f8fce49a342ffdae69f7aab2c030691530c189a2eea4d90980fe370d6d8",
+    "sha256": "15f9f1c91a88b3969c9a7577b1548655e810bf535b5a598faae97bce3eebc1e5",
     "keys_used": [
       "template_bbox",
       "midline_px_in_render",
@@ -553,23 +553,23 @@
   "deck": {
     "path": "figures/type_mapper-crop_scheme_gallery.pptx",
     "bytes": 23091126,
-    "sha256": "ff944ad7d4168845b80a11f57713193352187827dc8f2a4fa116c8aa0d859125"
+    "sha256": "b1eab65a15c1dc07e540c215a45104e7e92f57c57497b48a3b66b8490c5be43d"
   },
   "superseded": [
-    "archive/2026-10-09_superseded/211345/figures/type_mapper-crop_scheme_gallery.pptx",
-    "archive/2026-10-09_superseded/211345/figures/type_mapper-crop_scheme_gallery/1.png",
-    "archive/2026-10-09_superseded/211345/figures/type_mapper-crop_scheme_gallery/10.png",
-    "archive/2026-10-09_superseded/211345/figures/type_mapper-crop_scheme_gallery/11.png",
-    "archive/2026-10-09_superseded/211345/figures/type_mapper-crop_scheme_gallery/2.png",
-    "archive/2026-10-09_superseded/211345/figures/type_mapper-crop_scheme_gallery/3.png",
-    "archive/2026-10-09_superseded/211345/figures/type_mapper-crop_scheme_gallery/4.png",
-    "archive/2026-10-09_superseded/211345/figures/type_mapper-crop_scheme_gallery/5.png",
-    "archive/2026-10-09_superseded/211345/figures/type_mapper-crop_scheme_gallery/6.png",
-    "archive/2026-10-09_superseded/211345/figures/type_mapper-crop_scheme_gallery/7.png",
-    "archive/2026-10-09_superseded/211345/figures/type_mapper-crop_scheme_gallery/8.png",
-    "archive/2026-10-09_superseded/211345/figures/type_mapper-crop_scheme_gallery/9.png"
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery.pptx",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/1.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/10.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/11.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/2.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/3.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/4.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/5.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/6.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/7.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/8.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/9.png"
   ],
-  "crops_dir": "data/processed/type_mapper-crop-gallery-20261009_211311",
+  "crops_dir": "data/processed/type_mapper-crop-scheme-gallery-20261009_213129",
   "caveats": [
     "mesh on these files is nearly the file itself: they were cropped by content_bbox at export, which is why the deck shows four framings rather than three",
     "every ink percentage in 50's measurement is a share of the dev>90 CORE; the arbor holds 1.09x..3.47x as many pixels depending on the image (crop_schemes.ink_measure)",

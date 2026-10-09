@@ -52,11 +52,11 @@ Outputs
     `figures/<producer>-crop_scheme_gallery.pptx` + `figures/<stem>/<n>.png` previews (TRACKED —
     the user chose a deliverable over a test artifact; a previous generation supersedes to
     `archive/`, never overwritten in place)
-    `data/processed/<producer>-crop-gallery-<stamp>/` the 212 crops and the per-crop table (ignored)
+    `data/processed/<producer>-crop-scheme-gallery-<stamp>/` the 212 crops and the per-crop table (ignored)
     `records/<date>_<producer>-crop-scheme-gallery/{run_manifest.json, record.md, provenance.json}`
 
 Usage
-    python analysis/52_crop_gallery.py [--stamp NAME] [--out-deck PATH] [--no-page] [--dry-run]
+    python analysis/52_crop_scheme_gallery.py [--stamp NAME] [--out-deck PATH] [--no-page] [--dry-run]
 """
 from __future__ import annotations
 
@@ -408,7 +408,7 @@ def main() -> int:
 
     rows = read_population()
     resolve_blocks(rows)
-    out_dir = be.PROCESSED / f"{be.PRODUCER}-crop-gallery-{args.stamp}"
+    out_dir = be.PROCESSED / f"{be.PRODUCER}-crop-scheme-gallery-{args.stamp}"
     crops_dir = out_dir / "crops"
     print(f"[52] {len(rows)} neurons · {len({r['slide'] for r in rows})} slides · "
           f"{len(rows) * len(SCHEME_COLS)} crops planned")
@@ -476,7 +476,7 @@ def main() -> int:
     (out_dir / "gallery_rows.csv").write_text(pd.DataFrame(table).to_json(
         orient="records", indent=1), encoding="utf-8")
     manifest = {
-        "script": "analysis/52_crop_gallery.py", "stamp": args.stamp,
+        "script": "analysis/52_crop_scheme_gallery.py", "stamp": args.stamp,
         "basis": "the four published tables and 46's filed list; the 53 ids are derived, not typed",
         "population": {"rows": len(rows), "slides": len(slides), "crops": len(rows) * len(SCHEME_COLS),
                        "by_slide": {s["key"]: len(s["rows"]) for s in slides},

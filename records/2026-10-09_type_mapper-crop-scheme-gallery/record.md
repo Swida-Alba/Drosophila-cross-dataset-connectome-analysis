@@ -1,6 +1,6 @@
 # 2026-10-09 — `52`: the crop schemes, drawn on the 53 neurons they are assigned to
 
-**Script:** `analysis/52_crop_gallery.py` (`python analysis/52_crop_gallery.py`).
+**Script:** `analysis/52_crop_scheme_gallery.py` (`python analysis/52_crop_scheme_gallery.py`).
 **Datasets:** `flywire_FAFB_v783`, `male-cns:v1.0`, `banc_v888` — read through the published tables.
 **DROCAT:** `2fa5f7d`, **`drocat_dirty: true`** (a sibling session has the toolkit's `src/` and `ui/`
 modified). **Nothing was rendered**: every pixel is an existing PNG, and no DROCAT call is made.
@@ -17,8 +17,9 @@ artifact; and `50` is widened rather than re-derived by the consumer.
 ## What the deck is
 
 `figures/type_mapper-crop_scheme_gallery.pptx` — **A4 landscape, 11 pages, 53 rows, 212 crops**
-(sha256 `ff944ad7d416`), previews in `figures/type_mapper-crop_scheme_gallery/{1..11}.png`, crops and
-the per-row table in the ignored `data/processed/type_mapper-crop-gallery-20261009_211311/`.
+(sha256 `b1eab65a15c1`, 23,091,126 B), previews in
+`figures/type_mapper-crop_scheme_gallery/{1..11}.png`, crops and the per-row table in the ignored
+`data/processed/type_mapper-crop-scheme-gallery-20261009_213129/`.
 
 | group | rows | block |
 | --- | --- | --- |
@@ -52,6 +53,12 @@ asked id missing from its table refuses, and so would a selected row with no ima
   because the arbors do not reach that high; the manifest carries the per-edge numbers.
 * **Header legibility gated before drawing** (`22.header_fits`), and the saved deck re-opened with
   `05.check_geometry`: 0 shapes off-page.
+* **Looked at, not just gated.** The final deck was converted through LibreOffice to an 11-page A4
+  landscape PDF and four pages read (1, 4, 9, 11): the note sits above the column headers rather than
+  across them, the `mesh` and `population` columns are visibly the same framing on these already-cropped
+  portraits while `skeleton` is tight and `block` reaches wider, the 14-row group divides 7 + 7 with
+  `part 1/2` in the title, the five borrowed fragments carry `[borrowed]` in their row label, and
+  `SMP540` holds its own last page as a single row.
 
 ## Four defects, all found by running or looking, none by arithmetic
 
@@ -87,6 +94,37 @@ removes it too, so the mesh-subtracted arbor is a **floor** on the arbor, never 
 why the containment gate is run on BOTH masks: the core is the part the frames were fitted to, the
 arbor is the honest extent, and neither alone bounds the other.
 
+## The rename, and what a re-save does to a deck container
+
+The script was first committed as `analysis/52_crop_gallery.py` while its deck, its record folder and
+its whole row vocabulary were `crop_scheme_gallery` — one figure, two names, and the shorter one was
+the file a reader would `git grep`. `git mv -f` made the file match the deliverable, and its working
+directory moved with it, so the next run wrote a new stamp (`20261009_213129`) and superseded its own
+previous generation into `archive/2026-10-09_superseded/213204/` (12 files: the deck plus its eleven
+previews, each re-hashed byte-identical to `git show HEAD:`).
+
+**A re-save moves the container and moves no pixels.** The deck's sha went `ff944ad7d416 → b1eab65a15c1`
+while all **eleven preview PNGs are byte-identical to the previous generation** (measured per file, not
+asserted) and the deck's 212 embedded pictures are page-for-page identical. python-pptx re-zips the
+package on every save, so a `.pptx` digest is not a claim about content: the content claims here are the
+per-page picture digests and the previews, and both were measured. That is also why the superseded
+generation was **restored** rather than the manifest edited — see below.
+
+The date-keyed record folder therefore held one manifest for two passes, and §7's rule was applied: the
+first pass's manifest is preserved beside it as `run_manifest-20261009_211311-first-pass.json`
+(`ca0fe432d9c4`, re-hashed against `git show HEAD:` byte-for-byte), so the renamed deck's record
+still documents the generation it replaced.
+
+**A fifth defect, found by the docs sweep rather than by the deck.** Mid-session the archive folder above
+was deleted as redundant — git already held those exact bytes — and the live `run_manifest.json` kept
+listing its 12 paths. A manifest citing files that do not exist is the §7 "a path the run itself retires"
+trap in a new form: nothing executes those strings, so no gate can see them rot, and the next reader who
+follows one finds a gap where a deliverable's history should be. The fix was to restore the folder from
+`git show HEAD:` (12 files, each verified byte-identical) rather than to hand-edit the manifest — §3
+says a superseded generation is never deleted, and a script's own output is not something a docs pass
+should rewrite. The general rule: deleting an archived generation is only allowed when **nothing cites
+it**; check the citations first, because the run that wrote them did not know they would be orphaned.
+
 ## Grade
 
 `drocat_dirty: true` on this run — the toolkit has a sibling session's work in it. The script makes no
@@ -94,10 +132,12 @@ DROCAT call (it reads PNGs and imports `05`/`08`/`50`/`22` from this repo), so t
 provenance record rather than about doubt; the numbers will be identical on a clean tree, and re-running
 is one command.
 
-## Next
+## Docs this run updated, and what is still open
 
-`crop_guide.md` §1/§6 gain the core-vs-arbor wording with these numbers, §9 is corrected to the
-measured 36 + 23 portrait inventory, and a new §10 records the gallery recipe (four columns, the
-clamped top margin, the borrowed-frame rule). If the user then assigns a scheme to a real page —
-`population` or `block-*` on the plate — that is a compose-time change in `05`, which this pass did
-not touch.
+`crop_guide.md` §1 and §6 carry the core-vs-arbor wording with these numbers, §9 is corrected to the
+measured 36 + 23 portrait inventory, and §10 records the gallery recipe (four columns, the clamped top
+margin, the borrowed-frame rule) — that section is what this script proves out. `AGENTS.md` gained rows
+51 and 52, `ARTIFACT_INDEX.md` §2.34 and §2.35, `records/README.md` two rows, and row 50 carries the
+fifth pass. Still open for the user: assigning a scheme to a real page. `50.CROP_SCHEMES[*].usage`
+reads `proposed` on every selectable row and nothing in the pipeline reads it, so putting `population`
+or `block-*` on the plate is a compose-time change in `05`, which this pass did not touch.
