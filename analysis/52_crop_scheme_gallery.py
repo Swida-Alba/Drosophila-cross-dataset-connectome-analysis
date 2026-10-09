@@ -10,12 +10,23 @@ Question
 Two page kinds, because the user's GROUPS are the unit (their instruction of 2026-10-09)
     1. **two group pages — male-CNS and BANC — one ROW PER GROUP, four columns for the four
        framings** ("write these 15 groups in two pages (BANC + MCNS), and remove the existed pages
-       for the groups, 4 columns"). Each row is that group's COMPOSITE: its neurons merged into one
-       brain image and cropped by `mesh`, `population`, `skeleton` and its own `block`, so a column
-       compares the FRAME across groups and a row shows the group. Singletons are rows too (their
-       composite is their own portrait), which is what lets 8 + 7 groups sit on two pages;
+       for the groups, 4 columns"). Each row is that group rendered as ONE scene whose members are
+       layers sharing one legend name, so the exporter collapses them into a single profile while
+       each neuron keeps its own colour (`07`'s documented trick) — crossing arbors blend the way
+       DROCAT draws them instead of one overwriting another. Cropped by `mesh`, `population`,
+       `skeleton` and the group's own `block`, a column compares the FRAME across groups;
     2. **per-neuron rows** (6 pages): one row per neuron, one column per scheme, packed group by
-       group so a group never splits across a page except by a balanced split of its own.
+       group so a group never splits across a page except by a balanced split of its own. Each
+       neuron's image is its own profile from the same render pass, at the same alpha and the same
+       palette hue, so a row and the aggregate that contains it cannot disagree about what the
+       neuron looks like.
+
+The palette and the alpha are the user's (2026-10-10): "the neurons should use the palette of 21
+types in figures/type_mapper-clock_profile_plate.pptx … Except the DN3 fragments, keep the current
+red for it", and "use neuron alpha = 0.8 in these renderings". Both are render-time properties —
+`05` refuses to plate a render whose palette sha differs from the table on disk, because the pixels
+carry the palette they were drawn with — so this script renders rather than recolouring existing
+PNGs, which would have stated an alpha the pixels never had.
     Both are written INTO the deck `22.deck_path()` names — `figures/<producer>-validation-expansion
     .pptx` — because the user asked for A4 like that deck and its pages added there directly. The
     standalone A4-landscape gallery this script first produced is retired beside the other
@@ -26,8 +37,10 @@ Why four framings and not three
     `45`/`22` exported them — so a three-column page would show the baseline and two crops of the
     same frame. The user chose four: `mesh`, `population`, `skeleton`, and the neuron's own block.
 
-Nothing is rendered here. Every pixel is read from a PNG that already exists, and every frame comes
-from `records/…/midline_measurement.json`, which `50` owns. `50`, `05` and `22` are IMPORTED, never
+Every pixel on these pages is drawn by this script, through DROCAT's own skeleton backend, at
+`neuron_alpha 0.8`; the frames all come from `records/…/midline_measurement.json`, which `50` owns.
+What is NOT re-rendered is anything above these pages: `22`'s and `45`'s pages keep their own
+0.5-alpha pixels, so the deck is multi-alpha and each page's own note line names its alpha. `50`, `05` and `22` are IMPORTED, never
 copied: the ink split, the box convention, the fraction projection, the padding, the block lookup,
 the header-fit measurement and a page's picture identity all come from the files that define them.
 
@@ -63,15 +76,19 @@ Gates (each refuses rather than drawing something plausible)
        the census is 53 rows / 15 groups / 8 aggregates — printed from measurement, not asserted;
     2. the block: one hit per settled letter, and ONE block per group — an aggregate panel carries
        one frame, so a group spanning two blocks is two pages or a refusal, never one lying panel;
-    3. the composite's alignment: every member portrait of a volume must share ONE mesh box. This is
-       measured, not assumed, because aligning on that box is the whole of what makes an aggregate
-       honest (male-CNS's 36 portraits and BANC's 17 each do, to the pixel);
-    4. the composite's ink: the mesh box must survive the merge, the composite's own skeleton box
-       must contain every member's core box, and the pixels two crossing neurons share are published
-       per group as `overlap_px` rather than absorbed;
+    3. the alpha and the palette: every image — each of the 53 profiles and each of the 15
+       aggregates — comes from a scene whose own `render_params.json` says `neuron_alpha 0.8`, this
+       column, this dataset and this layer count, and its hues are read from
+       `user_data/clock_neuron_palette.csv` through `04.load_palette`, which refuses a type with no
+       entry or one colour serving two types. `22`/`45` drew their pages at 0.5 and `04` plates at
+       0.6, so a page that states 0.8 has to prove it, not inherit it;
+    4. the aggregate's alignment: the rendered group's mesh box must EQUAL the box its members'
+       profiles share (male-CNS 1332×790 at (28,29,1304,761), BANC 1899×627 at (26,29,1871,598)).
+       If it did not, the row and the aggregate containing it would be cropped by different frames,
+       which is the one thing a row of comparisons may not do;
     5. containment: every member's core AND arbor box inside the group's projected `population` and
        `block` crops after clamping — the same law as the rows, now on the aggregate;
-    6. the midline: each portrait's own mirror fit, and each composite's, within `50.NOISE_PX` of the
+    6. the midline: each profile's own mirror fit, and each aggregate's, within `50.NOISE_PX` of the
        volume's projected line — a frame placed by fraction on the wrong brain is the failure;
     7. clamps published per crop, never absorbed (guide §8);
     8. the APPEND is additive: every pre-existing page's ordered list of embedded-picture digests is
@@ -100,11 +117,11 @@ import importlib.util
 import json
 import re
 import sys
+import time
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 from PIL import Image, ImageDraw
 
@@ -179,6 +196,7 @@ def load_module(name, file):
 M50 = load_module("cropping_test", "50_cropping_test.py")
 M05 = load_module("profile_plate", "05_profile_plate_pptx.py")
 M22 = load_module("unmatched_scene", "22_tmvev_unmatched_annotation_scene.py")
+M04 = load_module("render04", "04_export_clock_profiles.py")
 
 
 def sha256(path: Path) -> str:
@@ -380,57 +398,202 @@ def measure_one(path: Path, m: dict, block: str) -> dict:
     return got
 
 
-# ---- the aggregate: one image per group, built from the members' own pixels -------------------
-def composite_group(rows: list, out_path: Path) -> dict:
-    """Every member of a group in ONE image, aligned on the mesh box they all share.
+# ---- the render: the plate's palette, at the alpha the user set -------------------------------
+#: The user's instruction of 2026-10-10: the neurons carry the 21-type palette of
+#: `figures/type_mapper-clock_profile_plate.pptx`, and these pages are drawn at neuron alpha 0.8.
+#: Both are RENDER-time properties — `05` refuses to plate a render whose palette sha differs from
+#: the table on disk, because "the pixels carry the palette they were rendered with" — so neither is
+#: obtainable by editing the existing PNGs. `22` and `45` draw at 0.5 and `04` at 0.6; 0.8 is a third
+#: value, which is exactly why every image below is certified against the scene that made it rather
+#: than assumed to match.
+NEURON_ALPHA = 0.8
+VIEWPORT, SCALE = "1600x900", 2          # the plate's framing, so §4's projection still applies
+DATASETS = {"MCNS": "male-cns:v1.0", "BANC": "banc_v888"}
+#: the ten DN3 fragments keep red by the user's instruction. It is `22.GROUP_HUE`'s fragments red —
+#: imported, not retyped — and it is also the palette's own `LNd_CRY-`, which the record states: no
+#: group in this figure contains an LNd_CRY- neuron, so the two do not collide here.
+FRAGMENT_HUE = M22.GROUP_HUE["unmatched_fragments"]   # the token, which is what 22 keys on
 
-    The merge is per-pixel MAX DEVIATION FROM BACKGROUND, which is `50`'s own ink measure: the
-    template lands in the same pixels in every portrait (guide §1 is the proof of that, and gate 3
-    re-measures it per group), so the darkest pixel at any point is SOME member's ink, and the mesh
-    survives because it is present in all of them. Two neurons crossing at one pixel is the only
-    thing the merge cannot separate, and it is published as `overlap_px`.
+
+def hue_of(r: dict, palette: dict) -> str:
+    """The palette colour for one neuron: its settled letter, or the fragments' red."""
+    if r["settled"] in palette:
+        return palette[r["settled"]]
+    if r["borrowed"] and not r["settled"]:
+        return FRAGMENT_HUE
+    raise SystemExit(f"[52] {r['bodyId']} settles {r['settled']!r}, which has no entry in "
+                     f"{M04.PALETTE_FILE} — the deck cannot colour a neuron the plate has no hue for, "
+                     "and inventing one here is how a figure leaves the shared vocabulary")
+
+
+def render_scene(col: str, layers: list, labels: list, hues: list, out_dir: Path, tag: str) -> Path:
+    """One scene through DROCAT's own skeleton backend, then its per-layer export.
+
+    The kwargs are `45.scene_for`'s — viewport 1600x900 at scale 2, tube mode, the column's native
+    mesh at `04.MESH_ALPHA`, synapses skipped — because a figure that changes the framing changes
+    where §3's frames land, and §4's whole argument is that the fraction travels only when the
+    template lands where it was measured. What differs is `neuron_alpha` (0.8, the user's) and that
+    the hues come from the plate's palette table.
     """
-    stack, devs, anchors, sizes = [], [], set(), set()
-    for r in rows:
-        im, dev, mesh, _skel = M50.ink_masks(r["path"])
-        anchors.add(tuple(M50.bbox(mesh)))
-        sizes.add(im.size)
-        stack.append(np.asarray(im, dtype=np.uint8))
-        devs.append(dev)
-    if len(anchors) != 1:
-        raise SystemExit(f"[52] {rows[0]['group']}: its {len(rows)} portraits carry "
-                         f"{len(anchors)} different mesh boxes {sorted(anchors)[:3]} — an aggregate "
-                         "may only be composited when the template lands in the same pixels in every "
-                         "one, which is what makes the alignment exact rather than fitted")
-    if len(sizes) != 1:
-        raise SystemExit(f"[52] {rows[0]['group']}: portraits of {len(sizes)} different sizes "
-                         f"{sorted(sizes)} — the composite canvas is undefined")
-    px = np.stack(stack)
-    dv = np.stack(devs)
-    pick = np.broadcast_to(np.argmax(dv, axis=0)[..., None], px.shape)
-    im = Image.fromarray(np.take_along_axis(px, pick, axis=0)[0].astype("uint8"), "RGB")
-    im.save(out_path)
-    return {"path": out_path, "members": [r["bodyId"] for r in rows],
-            "anchor": list(next(iter(anchors))), "size": list(im.size)}
+    be.use_drocat()
+    from visualize_skeleton import VisualizeSkeleton, export_individuals_from_html
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    before = {s.name for s in out_dir.glob("plot-3d_*")}
+    hexv = M04.BRAIN_MESH_HEX[col].lstrip("#")
+    vs = VisualizeSkeleton(
+        dataset=DATASETS[col], token="", output_dir=str(out_dir),
+        neuron_layers=[[int(b) for b in grp] for grp in layers],
+        custom_layer_names=labels, neuron_colors=hues, legend_mode="layer",
+        skip_synapse=True, neuron_alpha=NEURON_ALPHA, skeleton_mode="tube",
+        synapse_mode="cone", brain_mesh="native",
+        brain_mesh_color=(int(hexv[0:2], 16), int(hexv[2:4], 16), int(hexv[4:6], 16),
+                          M04.MESH_ALPHA),
+        vnc_mesh=False, mesh_roi=[], cache_neurons=True, cache_synapses=True,
+        export_views=False, show_fig=False, verbose="simple",
+        export_method="webdriver", export_scale=SCALE)
+    started = time.time()
+    vs.plot_neurons()
+    fresh = sorted({s.name for s in out_dir.glob("plot-3d_*")} - before)
+    if not fresh:
+        raise SystemExit(f"[52] {tag}: plot_neurons() wrote no new scene folder in {out_dir}")
+    scene = out_dir / fresh[-1]
+    pages = sorted(scene.glob("*.html"))
+    if not pages:
+        raise SystemExit(f"[52] {tag}: {scene.name} holds no page HTML")
+    w, h = (int(v) for v in VIEWPORT.lower().split("x"))
+    export_individuals_from_html(str(pages[0]),
+                                 output_dir=str(scene / "individual_profiles"),
+                                 granularity="legend", views=["front"], scale=SCALE,
+                                 width=w, height=h, auto_crop=True, background_color=None,
+                                 verbose=True)
+    secs = round(time.time() - started, 1)
+    (scene / "render_params.json").write_text(json.dumps(
+        {"column": col, "tag": tag, "layers": len(labels), "granularity": "legend",
+         "dataset": DATASETS[col], "neuron_alpha": NEURON_ALPHA, "mesh_alpha": M04.MESH_ALPHA,
+         "palette_file": M04.PALETTE_FILE, "viewport": VIEWPORT, "scale": SCALE,
+         "seconds": secs, "rendered_at": time.strftime("%F %T")}, indent=2) + "\n",
+        encoding="utf-8")
+    print(f"   scene {tag:<46s} {scene.name} | {len(labels)} layers | {secs} s")
+    return scene
 
 
+def certify(scene: Path, col: str, layers: int) -> dict:
+    """The certificate: this image was drawn by THIS scene, at 0.8, on this column, of these layers.
+
+    `21` records why a reused stage must not be trusted from a directory listing: one stamp folder
+    can hold two volumes, and the last writer wins a shared key. So the alpha, the column and the
+    layer count are read back from the scene's own `render_params.json`, and an absent or mismatched
+    field refuses rather than defaulting.
+    """
+    f = scene / "render_params.json"
+    if not f.is_file():
+        raise SystemExit(f"[52] {scene.name} records no render_params.json — an uncertified render is "
+                         "not evidence of the alpha its pixels carry")
+    p = json.loads(f.read_text(encoding="utf-8"))
+    for key, want in (("neuron_alpha", NEURON_ALPHA), ("column", col), ("layers", layers),
+                      ("dataset", DATASETS[col])):
+        if p.get(key) != want:
+            raise SystemExit(f"[52] {scene.name}: render_params {key}={p.get(key)!r}, expected "
+                             f"{want!r} — the figure claims {NEURON_ALPHA} on a scene drawn otherwise")
+    return p
+
+
+def render_all(rows: list, groups: list, root: Path, only: str) -> dict:
+    """Draw every neuron once (the rows) and every group once (the aggregates)."""
+    out = {"portraits": {}, "aggregates": {}}
+    for col in ("MCNS", "BANC"):
+        mine = [r for r in rows if r["vol"] == col]
+        if only and only.lower() not in col.lower():
+            continue
+        scene = render_scene(col, [[int(r["bodyId"])] for r in mine],
+                             [f"n{r['bodyId']}" for r in mine], [r["hue"] for r in mine],
+                             root / "portraits" / col, f"{col} portraits")
+        certify(scene, col, len(mine))
+        profiles = scene / "individual_profiles"
+        for r in mine:
+            hit = sorted(profiles.glob(f"front_*n{r['bodyId']}*.png"))
+            if len(hit) != 1:
+                raise SystemExit(f"[52] {r['bodyId']} matched {len(hit)} exported profiles in "
+                                 f"{profiles} — one neuron, one source image")
+            out["portraits"][r["bodyId"]] = hit[0]
+    for g in groups:
+        if only and only.lower() not in g["key"].lower():
+            continue
+        col = g["rows"][0]["vol"]
+        # every member as its own layer under ONE shared name: at granularity 'legend' the exporter
+        # collapses the layers into a single profile while each neuron keeps its own colour, which is
+        # `07`'s documented trick and what makes an aggregate a RENDER rather than a merge — so
+        # crossing arbors blend the way DROCAT draws them and no pixel is lost to a max operator
+        scene = render_scene(col, [[int(r["bodyId"])] for r in g["rows"]],
+                             [group_slug(g["key"])] * len(g["rows"]),
+                             [r["hue"] for r in g["rows"]],
+                             root / "aggregates" / col, f"{col} · {g['key']}")
+        certify(scene, col, len(g["rows"]))
+        hit = sorted((scene / "individual_profiles").glob(f"front_*{group_slug(g['key'])}*.png"))
+        if len(hit) != 1:
+            raise SystemExit(f"[52] group {g['key']} matched {len(hit)} aggregate profiles — "
+                             "the exporter names a collapsed layer by its shared label")
+        out["aggregates"][g["key"]] = hit[0]
+    (root / "render_index.json").write_text(json.dumps(
+        {k: {kk: str(vv) for kk, vv in v.items()} for k, v in out.items()}, indent=2) + "\n",
+        encoding="utf-8")
+    return out
+
+
+def reuse_render(root: Path, rows: list, groups: list) -> dict:
+    """--skip-render: read the scene index this stamp wrote, and certify each file still exists.
+
+    `21`'s rule for a reused stage: the marker decides, and an absent or ambiguous one redraws
+    rather than being assumed. Here an absent index is a refusal, because silently falling back to
+    the pre-2026-10-10 portraits would put 0.5-alpha pixels into a page that says 0.8.
+    """
+    f = root / "rendered" / "render_index.json"
+    if not f.is_file():
+        raise SystemExit(f"[52] --skip-render but {f} does not exist — render once, or drop the flag")
+    idx = json.loads(f.read_text(encoding="utf-8"))
+    out = {"portraits": {k: Path(v) for k, v in idx["portraits"].items()},
+           "aggregates": {k: Path(v) for k, v in idx["aggregates"].items()}}
+    missing = [r["bodyId"] for r in rows if r["bodyId"] not in out["portraits"]]
+    missing += [g["key"] for g in groups if g["key"] not in out["aggregates"]]
+    if missing:
+        raise SystemExit(f"[52] --skip-render cannot serve {missing[:4]} — no rendered file indexed "
+                         f"for them under {root}")
+    for pth in list(out["portraits"].values()) + list(out["aggregates"].values()):
+        if not pth.is_file():
+            raise SystemExit(f"[52] the index names {pth}, which is not on disk")
+        # .../rendered/<KIND>/<COL>/plot-3d_*/individual_profiles/<file>.png
+        scene, col = pth.parent.parent, pth.parent.parent.parent.name
+        params = certify(scene, col, json.loads((scene / "render_params.json").read_text(
+            encoding="utf-8"))["layers"])
+        assert params["granularity"] == "legend"
+    return out
+
+
+# ---- the aggregate: one image per group, built from the members' own pixels -------------------
 def group_slug(key: str) -> str:
     """A filesystem-safe name for one group, unique among the 15.
 
     The first pass named a composite `<vol>__<n members>__<block>`, which is NOT an identity: the two
-    3-neuron male-CNS groups are both `MCNS__3__block-dorsal`, so the second composite overwrote the
-    first and two deck pages drew the same picture. The user found it by looking, which is the point
-    of looking. A name that two groups can share is a bug waiting for the second one, so the slug
-    carries the group's own words and the distinctness is gated, not trusted.
+    3-neuron male-CNS groups are both `MCNS__3__block-dorsal`, so the second overwrote the first and
+    two deck pages drew one picture. The user found it by looking. A name two groups can share is a
+    bug waiting for the second one, so the slug carries the group's own words — and it is also the
+    legend name the aggregate scene is exported under, so the file a page reads is named by the thing
+    it shows.
     """
     return re.sub(r"[^A-Za-z0-9.+-]+", "_", key.replace("·", "-")).strip("_")
 
 
-def build_aggregates(groups: list, per_vol: dict, agg_dir: Path) -> list:
-    """Composite, measure, crop and gate one aggregate per group — all 15, singletons included.
+def build_aggregates(groups: list, per_vol: dict, agg_dir: Path, rendered: dict) -> list:
+    """Measure, crop and gate each group's RENDERED aggregate.
 
-    A one-neuron group composites to its own portrait, which is what makes the group page uniform:
-    every group is a row, whatever its size.
+    The merge that used to live here (`composite_group`, per-pixel max deviation over the members'
+    portraits) is gone: the user asked for the plate's palette and neuron alpha 0.8, both of which
+    are render-time properties, so an aggregate is now drawn as one scene with its members as
+    layers sharing one legend name — which blends crossing arbors the way DROCAT does instead of
+    collapsing them, and retires the `overlap_px` caveat with it. What the merge owned and this
+    keeps is the precondition: every member portrait and the aggregate must land on ONE mesh box,
+    because §4's fraction projection is only meaningful if it is.
     """
     built = []
     for g in groups:
@@ -442,18 +605,17 @@ def build_aggregates(groups: list, per_vol: dict, agg_dir: Path) -> list:
         block = blocks.pop()
         vol = g["rows"][0]["vol"]
         m = per_vol[vol]
-        out = agg_dir / f"{vol}__{group_slug(g['key'])}.png"
-        comp = composite_group(g["rows"], out)
-        # the SAME measuring function a row goes through, so an aggregate cannot be measured by a
-        # second, subtly narrower instrument (the first cut called frames_of directly here and died
-        # on the fields only measure_one fills — §7's return-shape trap in miniature)
-        got = measure_one(out, m, block)
+        src = rendered["aggregates"][g["key"]]
+        got = measure_one(src, m, block)
         im = got["im"]
-        if tuple(got["anchor"]) != tuple(comp["anchor"]):
-            raise SystemExit(f"[52] {g['key']}: the composite's mesh box {got['anchor']} is not the "
-                             f"box its members share {comp['anchor']} — the merge moved the "
-                             "template, so every frame projected onto it is misplaced")
-        gate_midline(f"{g['key']} (composite)", got)
+        shared = {tuple(r["anchor"]) for r in g["rows"]}
+        if shared != {tuple(got["anchor"])}:
+            raise SystemExit(
+                f"[52] {g['key']}: the rendered aggregate's mesh box {tuple(got['anchor'])} is not "
+                f"the box its members' portraits share {shared.pop()} — the aggregate and the rows "
+                "would then be cropped by different frames, which is the one thing a row of "
+                "comparisons may not do")
+        gate_midline(f"{g['key']} (aggregate)", got)
         gate_boxes(g["key"], got, g["rows"])
         outside = [r["bodyId"] for r in g["rows"]
                    if not (r["core_box"][0] >= got["core_box"][0]
@@ -466,34 +628,35 @@ def build_aggregates(groups: list, per_vol: dict, agg_dir: Path) -> list:
                              "aggregate is not the group")
         crops = {}
         for c in SCHEME_COLS:
-            p = agg_dir / f"{out.stem}__{c}.png"
+            p = agg_dir / f"{vol}__{group_slug(g['key'])}__{c}.png"
             M50.save_crop(im, got["boxes"][c], p)
             crops[c] = p
         summed = sum(r["core_px"] for r in g["rows"])
         built.append({"key": g["key"], "rows": g["rows"], "block": block, "vol": vol,
-                      "composite": out, "crops": crops, "size": list(im.size),
+                      "source": src, "crops": crops, "size": list(im.size),
                       "boxes": got["boxes"], "clamps": got["clamps"], "aspects": got["aspects"],
                       "midline": got["midline"], "core_box": got["core_box"],
-                      "composite_core_px": got["core_px"], "sum_member_core_px": summed,
-                      "overlap_px": summed - got["core_px"]})
-        print(f"   aggregate {g['key']:<48s} {len(g['rows']):2d} members | core "
-              f"{got['core_px']} px composite vs {summed} summed ({summed - got['core_px']} px "
-              f"shared) | midline drift {got['midline']['drift_px']} px")
-    # the collision gate: distinct member sets must produce distinct bytes, per scheme column
+                      "aggregate_core_px": got["core_px"], "sum_member_core_px": summed,
+                      "hue": g["rows"][0]["hue"]})
+        print(f"   aggregate {g['key']:<48s} {len(g['rows']):2d} members rendered as one scene | "
+              f"core {got['core_px']} px (members alone sum to {summed}) | midline drift "
+              f"{got['midline']['drift_px']} px | {g['rows'][0]['hue']}")
+    # the collision gate, kept from the merge pass and now pointed at the render: two groups with
+    # different members must never land on the same bytes in any column. It fired on the first pass,
+    # where composites were named by member COUNT and male-CNS's two 3-neuron groups overwrote each
+    # other — a name two things can share is not an identity, and no in-memory gate can see it.
     for c in SCHEME_COLS:
         by_digest = {}
         for a in built:
             by_digest.setdefault(sha256(a["crops"][c]), []).append(a["key"])
         for digest, keys in by_digest.items():
-            members = [tuple(sorted(x["bodyId"] for x in next(
-                b for b in built if b["key"] == k)["rows"])) for k in keys]
-            if len(set(members)) != len(members):
-                raise SystemExit(f"[52] the {c} crop is byte-identical for {keys} though their "
-                                 f"members differ {members} — two groups drew one picture, which is "
-                                 "how the count-named composite files collided before")
-            if len(keys) > 1:
-                print(f"   note: {c} crop shared by {keys} — identical members, so identical bytes")
-    print(f"[52] {len(built)} group composites built, all distinct per column "
+            members = {k: tuple(sorted(x["bodyId"] for x in next(
+                b for b in built if b["key"] == k)["rows"])) for k in keys}
+            if len(set(members.values())) != len(members):
+                raise SystemExit(f"[52] the {c} crop is byte-identical for {list(members)} though "
+                                 f"their members differ {list(members.values())} — two groups drew "
+                                 "one picture")
+    print(f"[52] {len(built)} group aggregates measured and cropped, all distinct per column "
           f"({len(built) * len(SCHEME_COLS)} crops)")
     return built
 
@@ -690,7 +853,7 @@ def build_group_pages(prs, blank, deck, aggs, note, start, geo):
             members = len(a["rows"])
             label = f"{a['key']} — {members} neuron{'' if members == 1 else 's'}"
             sub = a["block"] + (" [borrowed]" if a["rows"][0]["borrowed"] else "") \
-                + f" | overlap {a['overlap_px']} px"
+                + f" | rendered, \u03b1 {NEURON_ALPHA}"
             tb = slide.shapes.add_textbox(Mm(MARGIN_X_MM), Mm(cursor), Mm(LABEL_MM), Mm(row_h))
             tf = tb.text_frame
             tf.text = label
@@ -711,7 +874,7 @@ def build_group_pages(prs, blank, deck, aggs, note, start, geo):
                       w, h)
                 x += img_w + GAP_MM
             placed.append({"group": a["key"], "neurons": members, "block": a["block"],
-                           "overlap_px": a["overlap_px"],
+                           "hue": a["hue"], "neuron_alpha": NEURON_ALPHA,
                            "crops_mm": [[round(w, 2), round(h, 2)] for _, w, h, _, _ in cells],
                            "px": [[w_px, h_px] for _, _, _, w_px, h_px in cells],
                            "clamps": a["clamps"]})
@@ -763,6 +926,14 @@ def main() -> int:
     ap.add_argument("--blocks", default="groups,rows",
                     help="which page kinds to write: groups (one aggregate per group of >1), rows "
                          "(per-neuron), or both")
+    ap.add_argument("--skip-render", action="store_true",
+                    help="reuse the scenes this stamp already rendered (their render_index.json "
+                         "certifies the alpha); an absent index refuses, because the alternative is "
+                         "0.5-alpha pixels on a page that states 0.8")
+    ap.add_argument("--only", default=None, metavar="SUBSTR",
+                    help="render only the scenes whose volume or group key contains SUBSTR — the "
+                         "smallest group is a 30-second check that the pipeline works before the "
+                         "seventeen-scene run")
     ap.add_argument("--no-page", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -774,6 +945,11 @@ def main() -> int:
     per_vol = load_measurement()
     rows = read_population()
     resolve_blocks(rows)
+    # the hue belongs to the neuron, not to the render: a --skip-run reuse must colour the same way
+    # a fresh render does, so the palette is read here and `r["hue"]` is set once for both paths
+    palette = M04.load_palette(sorted({r["settled"] for r in rows if r["settled"]}))
+    for r in rows:
+        r["hue"] = hue_of(r, palette)
     groups = group_census(rows)
     multi = [g for g in groups if len(g["rows"]) > 1]
     print(f"[52] {len(rows)} neurons · {len(groups)} groups ({len(multi)} of more than one neuron) "
@@ -791,11 +967,17 @@ def main() -> int:
         return 0
 
     crops_dir, agg_dir = out_dir / "crops", out_dir / "aggregates"
+    render_root = out_dir / "rendered"
+    rendered = (reuse_render(out_dir, rows, groups) if args.skip_render
+                else render_all(rows, groups, render_root, args.only))
     crops_dir.mkdir(parents=True, exist_ok=True)
     agg_dir.mkdir(parents=True, exist_ok=True)
     table = []
     for r in rows:
-        r["path"] = find_portrait(r["vol"], r["bodyId"])
+        # the row image is the neuron's OWN rendered profile, at the same alpha and from the same
+        # palette as its group's aggregate — the two are now two exports of one render, so a row and
+        # the aggregate that contains it cannot disagree about what the neuron looks like
+        r["path"] = rendered["portraits"][r["bodyId"]]
         m = per_vol[r["vol"]]
         got = measure_one(r["path"], m, r["block"])
         r.update({k: got[k] for k in ("size", "anchor", "core_box", "arbor_box", "arbor_ratio",
@@ -819,13 +1001,13 @@ def main() -> int:
                if any(v.values())}
     print(f"[52] {len(table)} rows cropped x {len(SCHEME_COLS)} schemes; worst midline drift "
           f"{drift} px (floor {M50.NOISE_PX}); {len(clamped)} crops clamped on at least one edge")
-    aggs = build_aggregates(groups, per_vol, agg_dir)
+    aggs = build_aggregates(groups, per_vol, agg_dir, rendered)
 
     out_deck = Path(args.out_deck) if args.out_deck else target_deck()
-    note = ("One row per group on the two volume pages (the group's neurons composited into one "
-            "image); one row per neuron on the detail pages. Four framings per row: mesh (what "
-            "05.content_bbox keeps today), population, skeleton, and the block frame fitted to these "
-            "neurons. [borrowed] = the block is assigned, not derived.")
+    note = ("One row per group on the two volume pages, each group rendered as ONE scene; one row "
+            "per neuron on the detail pages. Four framings per row: mesh (what 05.content_bbox keeps "
+            "today), population, skeleton, the block frame fitted to these neurons. Colour is the "
+            "plate's 21-type palette at neuron alpha 0.8; [borrowed] = the block is assigned.")
     composed = {"skipped": True}
     if not args.no_page:
         composed = append_to_deck(out_deck, rows, groups, aggs, note, blocks, drift,
@@ -873,11 +1055,12 @@ def main() -> int:
                   "crops_clamped": {f"{b}/{c}": v for (b, c), v in clamped.items()},
                   "arbor_over_core_px": {t["bodyId"]: t["arbor_over_core_px"] for t in table}},
         "aggregates": [{"group": a["key"], "neurons": len(a["rows"]), "block": a["block"],
-                        "composite": rel(a["composite"]), "size": a["size"],
+                        "source_scene": rel(a["source"].parent), "aggregate_png": rel(a["source"]),
+                        "size": a["size"], "hue": a["hue"], "neuron_alpha": NEURON_ALPHA,
                         "midline_drift_px": a["midline"]["drift_px"],
                         "sum_member_core_px": a["sum_member_core_px"],
-                        "composite_core_px": a["composite_core_px"],
-                        "overlap_px": a["overlap_px"], "boxes": a["boxes"], "clamps": a["clamps"],
+                        "aggregate_core_px": a["aggregate_core_px"],
+                        "boxes": a["boxes"], "clamps": a["clamps"],
                         "member_boxes": {r["bodyId"]: {"core": r["core_box"],
                                                        "arbor": r["arbor_box"]}
                                          for r in a["rows"]}}
@@ -893,8 +1076,9 @@ def main() -> int:
             "holds 1.09x..3.47x as many pixels depending on the image (crop_schemes.ink_measure)",
             "the ten DN3 fragments are plated under block-dorsal by the user's instruction, not by "
             "derivation — they settle blank, so they are in no block's population",
-            "an aggregate merges portraits by MAX DEVIATION, so two neurons crossing at one pixel "
-            "paint one; overlap_px per group is the count of core pixels the merge cannot separate",
+            f"every pixel of both page kinds was drawn at neuron alpha {NEURON_ALPHA} from "
+            f"{M04.PALETTE_FILE}; 22's and 45's pages above these were drawn at 0.5, so the deck is "
+            "multi-alpha and each page's own note line names its alpha",
             "the double claim's three groups are the user's enumeration, declared here and gated to "
             "the table's rows and instance sides — no column of 26 yields that pairing",
         ],

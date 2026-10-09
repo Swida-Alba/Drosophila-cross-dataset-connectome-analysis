@@ -286,3 +286,5 @@ through a LibreOffice PDF conversion — male-CNS's page shows the two SMP227 ro
 arbors, which is the defect this pass exists to fix.
 
 **Grade unchanged**: DROCAT `e4f3034`, `drocat_dirty: true`; no DROCAT call, nothing re-rendered.
+
+> **Superseded by `records/2026-10-10_type_mapper-crop-scheme-gallery/`.** The max-deviation merge described above is gone: the user then asked for the plate's 21-type palette and neuron alpha 0.8, both of which are render-time properties, so the aggregates are rendered scenes now and `overlap_px` no longer exists in the figure.
