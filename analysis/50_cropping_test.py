@@ -1330,7 +1330,12 @@ def crop_stage(state, report, slides, font):
                 "per_portrait": arbor_rows,
                 "rule": "so an ink PERCENTAGE is comparable only within a volume and within a kind of "
                         "source — the way §6 already says an AREA is. The extent is safe (the box "
-                        "moves by single-digit pixels, inside the padding); the SHARE is not."}
+                        "moves by single-digit pixels, inside the SHARE is not comparable across "
+                        "volumes. Note which way the instrument errs: the subtraction is a FLOOR on "
+                        "the arbor, not a ceiling — where a process runs along the mesh's dense "
+                        "structure the consensus mask removes the process with the mesh, so a ratio "
+                        "below 1 means the mask ate core ink, not that the neuron is smaller than "
+                        "its own core. That is why the gallery gates containment on BOTH masks."}
             print(f"   ink measure over {len(arbor_rows)} portraits: the arbor holds "
                   f"{ratios[0]}x..{ratios[-1]}x (median "
                   f"{round(float(np.median(ratios)), 2)}x) the dev>{DEV_CUT} core, and its box grows "
