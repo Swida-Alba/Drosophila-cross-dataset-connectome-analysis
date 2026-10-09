@@ -110,6 +110,143 @@ is which end of each line carries the head, which is the whole request.
 
 Two of the three arrow classes now point left and one points right, so a reader who follows the page
 left-to-right must not take the left-hand FAFB column as a source. That sentence is in the
-manifest's caveats (first position) and in the script's caveat list for future runs — note that the
-manifest filed by this run predates that added line, since editing a filed manifest to add prose
-would make it no longer what the run wrote.
+manifest's caveats (first position) and in the script's caveat list for future runs — the copy filed
+by THIS pass carries it, and the first pass's manifest is preserved beside it as
+`run_manifest-20261009_021500-reversed-arrows.json`, because a date-keyed record folder holds ONE
+`run_manifest.json` and a second run replaces it (§7).
+
+## Second pass, same folder: the header route as data, and `fragments` renamed to `DN3 fragments`
+
+**Question.** "Add one header route for the edge list, and visualized:
+`mapped FAFB type <- BANC type <- BANC bodyId -> validated FAFB type`", answered when I asked where a
+header can live to: **"write as 4 edges in the csv and visualized in the network. I will layout if
+later"** — so the route had to become rows and nodes, not a `#` comment line (which `pd.read_csv`
+would have to be told to skip, and `41.read_rows` gates the first three columns for exactly that
+reason) and not the page title (which vispath only paints in the browser tab). And: **"Your wording
+as written"**, on whether the last hop should be renamed because only 6 of the 22 outcomes are a FAFB
+letter. Then, separately: **rename `fragments` to `DN3 fragments`**.
+
+**The count is the sentence's, and it is stated rather than quietly met.** The route contains four
+names and **three** arrows, so the header is 4 nodes / 3 edges / 3 CSV rows — writing a literal
+fourth edge would have meant inventing a hop the route does not state, in a figure whose whole
+discipline is that an edge is a claim. The measurement is published in the manifest's
+`header_route.count_measured` with that reason, and the figure grew from 59 edges / 56 nodes to
+**62 edges / 60 nodes**.
+
+**Script.**
+
+```
+python analysis/46_banc_unmatched22_network.py          # live generation 20261009_111337
+python analysis/44_export_network_backups.py            # the whole family set, seven views
+```
+
+## What the header is, mechanically
+
+* **The list opens with it**, in the order written: `BANC type → mapped FAFB type`,
+  `BANC bodyId → BANC type`, `BANC bodyId → validated FAFB type`. Gate 12 refuses if those three
+  rows are not the first three, in that order.
+* **Its four ids are the user's words verbatim**, and each gets its own *kind*
+  (`header_mapped` / `header_native` / `header_neuron` / `header_validated`) so the direction census
+  reads as the route reads, while all four share one **group**, `HEADER`.
+* **Its ink is imported, not chosen**: the style file's own `edgeStyles` base —
+  `rgb(100,116,139)` → `#64748b` — which is the one colour in that file no *node* group uses, so the
+  legend cannot be read as a fifth dataset. Gate 12 refuses if it ever coincides with a data hue. The
+  browser now measures five fills where it measured four.
+* **Every hover carries the count it stands for** — `stands for:15 native -> mapped-FAFB pair edges
+  (15's claimed pairs)` / `22 neuron -> native-name edges` / `22 neuron -> outcome edges (6 a §0
+  letter, 6 a named non-clock cell, 10 DN3 fragments)` — and gate 12's second half re-measures those
+  numbers against the **rendered** payload, refusing a hop whose class is empty. A legend may not
+  point at ink the figure does not paint.
+* **No header node touches a data row** (gate 12 refuses a role name appearing as either endpoint of
+  a neuron's edge), and gate 8 now measures the four role labels disjoint against the native, outcome,
+  mapped **and bodyId** sets — all four intersections empty, measured.
+* **Its pitch is solved from its own labels.** The four measure 68.5 / 39.6 / 48.5 / 71.6 px at the
+  state's 8 px font — a 32 px spread among themselves — so the row's pitch is the widest adjacent
+  *pair* plus the usual 14 px of air (74.05 px), which is `49`'s lesson: a pitch sized to the single
+  widest label on a uniform grid is the wrong question when the nodes are not on a grid. The row sits
+  `HEADER_DY` 130 px above the topmost node, centred on the **columns'** x span rather than on the
+  model origin, because the four columns are not symmetric about x = 0. That is a placement, not a
+  design: the user is re-laying it out by hand.
+
+## The direction gate got stricter, because a legend needs it
+
+The kind-pair census can see a *class* drawn the wrong way, but a header arrow swapped with its own
+reverse would still have counted as one header edge and stayed invisible. So gate 10 now also
+compares the payload's `(source, target)` **multiset against the filed list's, endpoint for
+endpoint**. It was not written as a hope: the equality was measured over all 59 data edges of the
+`-20261009_021500` view first (probe: exactly equal), which is what makes it a usable gate rather
+than an assumption about what vispath does to endpoint order. It passed on the new 62-edge figure
+too, and the run prints the eight direction classes it now proves.
+
+## `DN3 fragments` is a claim, so its witness is the volume
+
+The rename says something about ten neurons, so it is gated on BANC's **own** index rather than on
+`16`'s copy of it: `read_rows` now reads `Sub Class` alongside `type`, compares it for **all 22**
+rows in both directions (a one-sided check could not see a roster whose column had drifted empty),
+and refuses any fragment row that is not `DN3`. Measured: all ten are — `CB1791` ×3, `CB2438`,
+`CB3508`, `CB3764` ×2, `CB3765`, `CB2901`, `CB2989`, seven of them also `Class == circadian_neuron`
+and three naming only an accession. Each of the ten outcome edges now carries
+`basis: trace is fragments, not a cell; BANC's own Sub Class:DN3` in its hover.
+
+**The disposition did not move.** `unmatched_fragments` remains the token, `22.GROUP_HUE`'s key and
+`16`'s census word — renaming a token would put this figure out of vocabulary with the tables that
+publish it, which is the inverse of the §9 trap this family keeps hitting.
+
+## Deliverables, retirement, grade
+
+| file | digest |
+| --- | --- |
+| `BANC_unmatched22_validated_edgelist.csv` | 16,703 B, `18d707609727`, 62 edges / 60 nodes (was `3c36218bf5c2`) |
+| `BANC_validated_unmatched22_network-20261009_111337.html` | 2,045,857 B, `62e543374155`, offline |
+| its `44` backup | 45,817 B, `c3c0c01a6351`, 60 nodes back ≤0.5 px |
+
+The reversed-arrows generation moved as one group — list, view and backup — into
+`archive/2026-10-09_superseded/111023/data/clock_validated_expanded/`, each re-hashed against
+`git show HEAD:` (`3c36218bf5c2`, `22c13acb3285`, `5a60755a6184`, all equal) and staged as three
+`R100` renames, so this folder's own first-pass citation still reaches its bytes.
+
+An intermediate generation (`-20261009_111037`, CSV `aeb39d9971dd`) was **deleted, not archived**: it
+was never committed and never cited, and the only difference is one hover string that said
+`10 fragments` where the node is now `DN3 fragments`. §3's no-edit rule binds the filed export, and
+retiring an uncommitted, uncited cut by re-rendering is the same call `48` recorded for its four
+pre-generations.
+
+**Grade: DROCAT `2fa5f7d` with `drocat_dirty: false`** for both the render and the backup pass, so
+this is a quotable figure — the sibling's `src/comparison/` edits that made the first pass's tree
+dirty are committed now.
+
+**Style source, re-measured because it is still dirty by a sibling session**
+(`figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json`, working `1eacbe776ad4` against
+HEAD `0ad6a2c9b7f9`, deliberately left unstaged): the whole difference is the document `timestamp`,
+`state.timestamp`, `state.zoom` (1.3495 → 1.4661), `state.pan`, `globalStyles.spacingY`
+(4.2857 → 7.7143) and **25** `nodeGeometry` entries that gained a hand-set border where HEAD has 0 —
+110 changed leaves of 2,221. None of it is on the path this figure reads: the eight `globalStyles`
+keys `41.read_style_state` asks for, `groupDefaults`, `edgeStyles`, the node (w, h) multiset and all
+103 positions are **equal to HEAD**, so the imported style is committed bytes even though the file's
+digest is not. `48` measured the same drift on an earlier cut of this file and counted 26 bordered
+nodes, so the sibling is still editing it; the count above is this run's measurement, not theirs.
+
+## Looked at the output
+
+Rendered through headless Chrome and read at 1700 × 1200, then cropped:
+
+* the header row draws across the top as
+  `mapped FAFB type — BANC type ← BANC bodyId — validated FAFB type` in slate, and the arrowhead into
+  `BANC type` is visible. The other two heads land **under** their target's own label, because vispath
+  paints a node's label centred over the box (45 × 20 px) and these labels are 68–72 px wide — so
+  spacing the row further cannot uncover a head, and this is the same property that puts the 18-digit
+  bodyIds over their own edges throughout the figure. The directions are proven in the payload and in
+  the CSV; the row reads best once it is laid out by hand, which the user has said they will do.
+* the legend now reads `BANC (37) · FAFB (13) · FRAGMENTS (1) · HEADER (4) · NON_CLOCK (5) —
+  60 nodes, 62 connections`, and the header's swatch is the slate of the lines, not a dataset hue.
+* the far-right outcome node reads `DN3 fragments` in the fragments red with ten arrows arriving, and
+  the browser measures 60 nodes at the authored positions ≤0.5 px, zoom 0.91, rendered box
+  106…1213 × 61…761 inside 1320 × 822, one edge colour, five fills.
+
+## What the header does not license
+
+The route's last hop is the user's wording, `validated FAFB type`, while the file's own
+`target_group` column says the truth: 6 of the 22 outcomes are a FAFB clock letter, 6 are a named
+non-clock cell and 10 are DN3 fragments. So the header names the **role** and the ink plus the hover
+carry the split — the page may not be read as "22 neurons were each validated onto a FAFB type", and
+the manifest's `header_route.wording_kept` and the caveats say so in those terms.

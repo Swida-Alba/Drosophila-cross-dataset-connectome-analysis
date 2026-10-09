@@ -1,7 +1,61 @@
 {
   "script": "analysis/46_banc_unmatched22_network.py",
-  "stamp": "20261009_021500",
-  "basis": "the 22 BANC roster rows that carry a `match_annotation` token \u2014 read as native type -> mapped FAFB type <- bodyId -> outcome: the neuron is the subject, its two left-hand arrows point AWAY from it (the user's reversal of 2026-10-09) and the outcome hop still flows right, where the outcome is the curator's verified \u00a70 letter (retyped, kept in 35's table), the named non-clock cell, 'unknown (non-clock)', or 'fragments', and the upstream node is the letter whose FAFB flow claims the neuron in 15's own pair table",
+  "stamp": "20261009_111337",
+  "basis": "the 22 BANC roster rows that carry a `match_annotation` token \u2014 read as native type -> mapped FAFB type <- bodyId -> outcome: the neuron is the subject, its two left-hand arrows point AWAY from it (the user's reversal of 2026-10-09) and the outcome hop still flows right, where the outcome is the curator's verified \u00a70 letter (retyped, kept in 35's table), the named non-clock cell, 'unknown (non-clock)', or 'DN3 fragments', and the upstream node is the letter whose FAFB flow claims the neuron in 15's own pair table",
+  "header_route": {
+    "asked": "add one header route for the edge list, and visualized: `mapped FAFB type <- BANC type <- BANC bodyId -> validated FAFB type` (the user, 2026-10-09), answered as `write as 4 edges in the csv and visualized in the network. I will layout if later` \u2014 so the route is DATA rows and drawn nodes, not a comment line and not the page title, and its placement is deliberately minimal",
+    "as_written_verbatim": "mapped FAFB type <- BANC type <- BANC bodyId -> validated FAFB type",
+    "nodes": [
+      "mapped FAFB type",
+      "BANC type",
+      "BANC bodyId",
+      "validated FAFB type"
+    ],
+    "arrows": [
+      "BANC type -> mapped FAFB type",
+      "BANC bodyId -> BANC type",
+      "BANC bodyId -> validated FAFB type"
+    ],
+    "count_measured": {
+      "role_nodes": 4,
+      "arrows": 3,
+      "csv_rows": 3,
+      "why": "the sentence contains four names and THREE arrows, so the route is 4 nodes / 3 edges: `BANC type -> mapped FAFB`, `BANC bodyId -> BANC type`, `BANC bodyId -> validated FAFB`. Writing a fourth edge would have meant inventing a hop the route does not state, so the count is the sentence's, and every arrow is exactly as pointed"
+    },
+    "each_arrow_stands_for": {
+      "BANC type -> mapped FAFB type": {
+        "as_rendered_kind_pair": "header_native -> header_mapped",
+        "data_edges": 15,
+        "data_classes": [
+          "banc_native -> fafb_mapped"
+        ]
+      },
+      "BANC bodyId -> BANC type": {
+        "as_rendered_kind_pair": "header_neuron -> header_native",
+        "data_edges": 22,
+        "data_classes": [
+          "banc_neuron -> banc_native"
+        ]
+      },
+      "BANC bodyId -> validated FAFB type": {
+        "as_rendered_kind_pair": "header_neuron -> header_validated",
+        "data_edges": 22,
+        "data_classes": [
+          "banc_neuron -> fafb_letter",
+          "banc_neuron -> nonclock",
+          "banc_neuron -> fragments"
+        ]
+      }
+    },
+    "weight": 1,
+    "group": {
+      "name": "HEADER",
+      "color": "#64748b",
+      "opacity": 0.6,
+      "reason": "the state file's own edge base \u2014 the only ink in it that no node group uses \u2014 so the legend is not a fifth dataset; gate 12 refuses if the two ever coincide"
+    },
+    "wording_kept": "the last hop is the user's words, `validated FAFB type`, even though only 6 of the 22 outcomes are a \u00a70 letter (measured, this run: {'nonclock': 6, 'fragments': 10, 'fafb_letter': 6}). The hover states the split and the colour legend carries it: 6 FAFB letters, 6 named non-clock cells, 10 DN3 fragments \u2014 so the header names the ROLE while the file's target_group column, not the label, says which class each outcome is"
+  },
   "inputs": {
     "roster_16": {
       "path": "data/clock_native_and_mapper/BANC_native_and_mapper.csv",
@@ -33,7 +87,13 @@
       "sha256": "b54416237de98eb1337581c93d9bf59ecae1668534ebf7416ea5934da220418e"
     },
     "banc_index": {
-      "dataset": "banc_v888"
+      "dataset": "banc_v888",
+      "columns": [
+        "bodyId",
+        "type",
+        "Sub Class"
+      ],
+      "why_sub_class": "the fragment outcome node is named DN3 fragments, so the witness is the volume's own annotation column and not 16's copy of it (checked on all 22 rows, in both directions)"
     }
   },
   "gates": {
@@ -136,6 +196,10 @@
       "native_vs_outcome": [],
       "mapped_vs_native": [],
       "mapped_vs_outcome": [],
+      "header_vs_native": [],
+      "header_vs_outcome": [],
+      "header_vs_mapped": [],
+      "header_vs_neuron": [],
       "raw_claim_vs_native": [
         "DN1pA"
       ],
@@ -233,7 +297,77 @@
     "weights": [
       1
     ],
-    "no_overlapping_node_boxes": true
+    "no_overlapping_node_boxes": true,
+    "fragment_rows_are_dn3_in_bancs_own_index": {
+      "label": "DN3 fragments",
+      "sub_class": "DN3",
+      "neurons": [
+        "720575941434192910",
+        "720575941453998919",
+        "720575941492682471",
+        "720575941504744939",
+        "720575941522052791",
+        "720575941537522714",
+        "720575941556631123",
+        "720575941599714752",
+        "720575941646523080",
+        "720575941660346704"
+      ],
+      "dn3_rows_among_the_22": [
+        "720575941433226711",
+        "720575941434192910",
+        "720575941442149071",
+        "720575941450021813",
+        "720575941453998919",
+        "720575941473335616",
+        "720575941492682471",
+        "720575941499907041",
+        "720575941504744939",
+        "720575941507576229",
+        "720575941522052791",
+        "720575941537522714",
+        "720575941552883262",
+        "720575941556631123",
+        "720575941569161006",
+        "720575941599714752",
+        "720575941646523080",
+        "720575941660346704"
+      ],
+      "rule": "the node is NAMED for a fact about the ten neurons, so the fact is read from the volume's own `Sub Class` column for all 22 rows and both the fragment rows and the roster copy must agree; the disposition token stays `unmatched_fragments`, because renaming a token would put this figure out of vocabulary with the tables that publish it"
+    },
+    "header_route_is_the_users_sentence": {
+      "first_rows": [
+        "BANC type -> mapped FAFB type",
+        "BANC bodyId -> BANC type",
+        "BANC bodyId -> validated FAFB type"
+      ],
+      "role_nodes": [
+        "mapped FAFB type",
+        "BANC type",
+        "BANC bodyId",
+        "validated FAFB type"
+      ],
+      "group": "HEADER",
+      "ink": "#64748b",
+      "ink_from": "the style file's edgeStyles base, which no node group uses",
+      "no_header_node_in_a_data_row": true,
+      "kinds": {
+        "mapped FAFB type": "header_mapped",
+        "BANC type": "header_native",
+        "BANC bodyId": "header_neuron",
+        "validated FAFB type": "header_validated"
+      },
+      "pitch_px_measured_from": {
+        "mapped FAFB type": 68.5,
+        "BANC type": 39.6,
+        "BANC bodyId": 48.5,
+        "validated FAFB type": 71.6
+      }
+    },
+    "arrows_endpoint_for_endpoint": {
+      "rule": "the payload's (source,target) multiset equals the filed list's, so no arrow \u2014 including a header one, whose kind census could not see a swap \u2014 is drawn against its own CSV",
+      "edges": 62
+    }
   },
   "style_source": {
     "path": "figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json",
@@ -259,6 +393,10 @@
       "NON_CLOCK": {
         "color": "#7f7f7f",
         "opacity": 0.6
+      },
+      "HEADER": {
+        "color": "#64748b",
+        "opacity": 0.6
       }
     },
     "node_geometry": {
@@ -281,10 +419,11 @@
       "edgeWidthScale": "log_e",
       "metric": "weight"
     },
-    "failure_hues_from": "analysis/22_tmvev_unmatched_annotation_scene.py :: GROUP_HUE (fragments #d62728, excluded #7f7f7f) \u2014 the same ink the deck's portrait pages use"
+    "failure_hues_from": "analysis/22_tmvev_unmatched_annotation_scene.py :: GROUP_HUE (the fragments disposition #d62728, excluded #7f7f7f) \u2014 the same ink the deck's portrait pages use",
+    "header_group_from": "the same state file's edgeStyles base colour, converted to hex \u2014 the route is drawn in the file's LINE ink, so it cannot read as a fifth dataset"
   },
   "authored_layout": {
-    "rule": "four columns, unchanged by the reversal: the mapped FAFB types at 2 x SIDE_DX left, the BANC native types at 1 x SIDE_DX left, three disposition bands (the order 22's GROUP_ORDER gives) holding their neurons in sub-rows of up to 5 at 104 px, and the outcome nodes at 1 x SIDE_DX right; each side column is resolved to a 44 px minimum pitch about the mean height of its own neurons (the mapped column about the mean of the native nodes it claims)",
+    "rule": "four columns, unchanged by the reversal: the mapped FAFB types at 2 x SIDE_DX left, the BANC native types at 1 x SIDE_DX left, three disposition bands (the order 22's GROUP_ORDER gives) holding their neurons in sub-rows of up to 5 at 104 px, and the outcome nodes at 1 x SIDE_DX right; each side column is resolved to a 44 px minimum pitch about the mean height of its own neurons (the mapped column about the mean of the native nodes it claims). The header route is ONE row 130 px above the topmost node, centred on the COLUMNS' own x span (they are not symmetric about x=0) and spaced by its own measured pitch, not by GAP_X \u2014 the user is re-laying it out by hand, so it is placed legibly and minimally rather than designed",
     "gap_x_px": 104,
     "subrow_y_px": 70,
     "band_y_px": 220,
@@ -302,9 +441,9 @@
     },
     "label_measured_by": "CanvasRenderingContext2D.measureText in headless Chrome, at the style file's fontSize \u2014 the same text engine the viewer paints with",
     "label_air_px": 14,
-    "zoom_solved": 0.99,
+    "zoom_solved": 0.916,
     "zoom_floor": 0.6,
-    "effective_label_px_at_authored_zoom": 7.92,
+    "effective_label_px_at_authored_zoom": 7.33,
     "bands": [
       "unmatched_fragments",
       "retyped_clock",
@@ -340,6 +479,25 @@
         "720575941527691778"
       ]
     },
+    "header_row": {
+      "y": -403.0,
+      "pitch_px": 74.05,
+      "centre_x": -125.0,
+      "order": [
+        "mapped FAFB type",
+        "BANC type",
+        "BANC bodyId",
+        "validated FAFB type"
+      ]
+    },
+    "header_label_px": {
+      "mapped FAFB type": 68.5,
+      "BANC type": 39.6,
+      "BANC bodyId": 48.5,
+      "validated FAFB type": 71.6
+    },
+    "header_pitch_px": 74.05,
+    "header_pitch_rule": "the widest adjacent PAIR of the four labels plus 14 px of air \u2014 the labels differ by 32.0 px among themselves, so `49`'s lesson applies: a pitch sized to the single widest label on a uniform grid is the wrong question when the nodes are not on a grid",
     "positions": {
       "720575941434192910": {
         "x": -208.0,
@@ -521,7 +679,7 @@
         "x": -458.0,
         "y": 343.0
       },
-      "fragments": {
+      "DN3 fragments": {
         "x": 458.0,
         "y": -238.0
       },
@@ -564,19 +722,35 @@
       "SMP531 (non-clock)": {
         "x": 458.0,
         "y": 343.0
+      },
+      "mapped FAFB type": {
+        "x": -236.07,
+        "y": -403.0
+      },
+      "BANC type": {
+        "x": -162.03,
+        "y": -403.0
+      },
+      "BANC bodyId": {
+        "x": -87.97,
+        "y": -403.0
+      },
+      "validated FAFB type": {
+        "x": -13.93,
+        "y": -403.0
       }
     }
   },
   "graph": {
-    "nodes": 56,
-    "edges": 59,
+    "nodes": 60,
+    "edges": 62,
     "kinds": {
       "SMP229": "banc_native",
       "720575941433226711": "banc_neuron",
       "CB0386 (non-clock)": "nonclock",
       "CB1791": "banc_native",
       "720575941434192910": "banc_neuron",
-      "fragments": "fragments",
+      "DN3 fragments": "fragments",
       "DN1pA": "banc_native",
       "720575941442027983": "banc_neuron",
       "DN2": "fafb_letter",
@@ -626,7 +800,11 @@
       "s-CPDN3A (mapped)": "fafb_mapped",
       "s-CPDN3C (mapped)": "fafb_mapped",
       "s-CPDN3D (mapped)": "fafb_mapped",
-      "s-CPDN3E (mapped)": "fafb_mapped"
+      "s-CPDN3E (mapped)": "fafb_mapped",
+      "mapped FAFB type": "header_mapped",
+      "BANC type": "header_native",
+      "BANC bodyId": "header_neuron",
+      "validated FAFB type": "header_validated"
     },
     "groups": {
       "SMP229": "BANC",
@@ -634,7 +812,7 @@
       "CB0386 (non-clock)": "NON_CLOCK",
       "CB1791": "BANC",
       "720575941434192910": "BANC",
-      "fragments": "FRAGMENTS",
+      "DN3 fragments": "FRAGMENTS",
       "DN1pA": "BANC",
       "720575941442027983": "BANC",
       "DN2": "FAFB",
@@ -684,22 +862,44 @@
       "s-CPDN3A (mapped)": "FAFB",
       "s-CPDN3C (mapped)": "FAFB",
       "s-CPDN3D (mapped)": "FAFB",
-      "s-CPDN3E (mapped)": "FAFB"
+      "s-CPDN3E (mapped)": "FAFB",
+      "mapped FAFB type": "HEADER",
+      "BANC type": "HEADER",
+      "BANC bodyId": "HEADER",
+      "validated FAFB type": "HEADER"
     },
     "directions_as_rendered": {
       "banc_native -> fafb_mapped": 15,
       "banc_neuron -> banc_native": 22,
       "banc_neuron -> fafb_letter": 6,
       "banc_neuron -> fragments": 10,
-      "banc_neuron -> nonclock": 6
+      "banc_neuron -> nonclock": 6,
+      "header_native -> header_mapped": 1,
+      "header_neuron -> header_native": 1,
+      "header_neuron -> header_validated": 1
     },
-    "direction_note": "the two left-hand hops run right-to-left on the page by request (native -> mapped FAFB, neuron -> native) and the outcome hop runs left-to-right; gate 10 counts the arrows in the payload because every other gate in this family is direction-blind and vispath is known to flip a pair",
+    "direction_note": "the two left-hand hops run right-to-left on the page by request (native -> mapped FAFB, neuron -> native) and the outcome hop runs left-to-right, and the header row repeats that shape in its own four role nodes; gate 10 counts the arrows by kind pair AND endpoint for endpoint in the payload, because every other gate in this family is direction-blind and vispath is known to flip a pair",
     "node_census": {
       "mapped_fafb_types": 8,
       "native_types": 15,
       "neurons": 22,
       "outcomes": 11,
       "mapped_pair_edges": 15,
+      "header_role_nodes": 4,
+      "header_arrows": 3,
+      "outcome_labels": [
+        "CB0386 (non-clock)",
+        "DN1pC",
+        "DN1pD",
+        "DN2",
+        "DN3 fragments",
+        "SMP202 (non-clock)",
+        "SMP344a (non-clock)",
+        "SMP531 (non-clock)",
+        "s-CPDN3A",
+        "s-CPDN3D",
+        "unknown (non-clock)"
+      ],
       "outcome_kinds": {
         "nonclock": 6,
         "fragments": 10,
@@ -839,6 +1039,18 @@
         "color": "#2ca02c",
         "shape": "round-rectangle"
       },
+      "BANC bodyId": {
+        "group": "HEADER",
+        "role": "source",
+        "color": "#64748b",
+        "shape": "round-rectangle"
+      },
+      "BANC type": {
+        "group": "HEADER",
+        "role": "intermediate",
+        "color": "#64748b",
+        "shape": "round-rectangle"
+      },
       "CB0386 (non-clock)": {
         "group": "NON_CLOCK",
         "role": "target",
@@ -953,6 +1165,12 @@
         "color": "#ff7f0e",
         "shape": "round-rectangle"
       },
+      "DN3 fragments": {
+        "group": "FRAGMENTS",
+        "role": "target",
+        "color": "#d62728",
+        "shape": "round-rectangle"
+      },
       "LPN (mapped)": {
         "group": "FAFB",
         "role": "target",
@@ -995,10 +1213,10 @@
         "color": "#2ca02c",
         "shape": "round-rectangle"
       },
-      "fragments": {
-        "group": "FRAGMENTS",
+      "mapped FAFB type": {
+        "group": "HEADER",
         "role": "target",
-        "color": "#d62728",
+        "color": "#64748b",
         "shape": "round-rectangle"
       },
       "s-CPDN3A": {
@@ -1042,30 +1260,40 @@
         "role": "target",
         "color": "#7f7f7f",
         "shape": "round-rectangle"
+      },
+      "validated FAFB type": {
+        "group": "HEADER",
+        "role": "target",
+        "color": "#64748b",
+        "shape": "round-rectangle"
       }
     }
   },
   "browser_gate": {
     "ran": true,
-    "zoom": 0.9607686148919136,
+    "zoom": 0.9140625,
     "canvas": [
       1320,
       822
     ],
     "graph_box_model_px": {
       "x1": -730.5,
-      "y1": -283,
+      "y1": -413,
       "x2": 480.5,
       "y2": 353
     },
     "graph_box_rendered_px": {
-      "x1": 77.77421937550035,
-      "y1": 105.47558046437149,
-      "x2": 1241.2650120096077,
-      "y2": 716.5244195356286
+      "x1": 106.078125,
+      "y1": 60.9140625,
+      "x2": 1213.0078125,
+      "y2": 761.0859375
     },
     "fit_ran": true,
     "fills": [
+      [
+        "rgb(100,116,139)",
+        "0.6"
+      ],
       [
         "rgb(127,127,127)",
         "0.6"
@@ -1098,26 +1326,30 @@
         "0.6"
       ]
     ],
-    "painted_png_bytes": 285814,
+    "painted_png_bytes": 274037,
     "max_position_drift_px": 0.5
   },
   "outputs": {
     "edge_list": {
       "path": "data/clock_validated_expanded/BANC_unmatched22_validated_edgelist.csv",
-      "bytes": 14829,
-      "sha256": "3c36218bf5c28efc43df99ebadf60033f5d06c14860ea399bba3c96eacb5ec76",
-      "edges": 59,
-      "nodes": 56
+      "bytes": 16703,
+      "sha256": "18d70760972771028f13265d0fc24c01197e9172e547512c26899e0284e96ab2",
+      "edges": 62,
+      "nodes": 60
     },
     "view": {
-      "path": "data/clock_validated_expanded/BANC_validated_unmatched22_network-20261009_021500.html",
-      "bytes": 2039598,
-      "sha256": "22c13acb328598f424a226869c837b7b51f9a73a857a7ab9aeab194b2447cf45",
-      "working_render": "data/raw/network_scenes/plot-network_banc-unmatched22_20261009_021500/plot-network_banc-unmatched22_20261009_021500_network.html"
+      "path": "data/clock_validated_expanded/BANC_validated_unmatched22_network-20261009_111337.html",
+      "bytes": 2045857,
+      "sha256": "62e5433741554cb66445bb63b27eb227e6f3f084b86830aa45d7166630298a71",
+      "working_render": "data/raw/network_scenes/plot-network_banc-unmatched22_20261009_111337/plot-network_banc-unmatched22_20261009_111337_network.html"
     }
   },
   "superseded": [],
   "caveats": [
+    "the first three rows and the top row of nodes are the HEADER ROUTE, not evidence: they state what the columns mean in the user's own words, they name roles rather than neurons, and they are painted in the style file's LINE ink so no reader can take them for a fifth dataset. The sentence contains four names and three arrows, so the route is 4 nodes / 3 edges / 3 CSV rows \u2014 writing a fourth edge would have meant inventing a hop the route does not state. Its position is deliberately plain: the user is re-laying it out by hand",
+    "the header's last hop keeps the user's wording `validated FAFB type` while the file's own target_group column says the truth: only 6 of the 22 outcomes are a FAFB clock letter, and the other 16 are a named non-clock cell or a DN3 fragment. So the route names the ROLE and the ink plus the hover carry the split; the figure may not be read as '22 neurons were each validated onto a FAFB type'",
+    "the fragment outcome node is named `DN3 fragments` (the user's rename of 2026-10-09) and the word is gated, not typed: all ten carry `Sub Class == DN3` in BANC's OWN index, re-read here and compared against `16`'s roster over all 22 rows. The DISPOSITION is unchanged \u2014 `unmatched_fragments` remains the token, the `22` hue key and `16`'s census word, because renaming a token would put this figure out of vocabulary with the tables that publish it",
+    "the arrows do not all run the same way: two of the three classes point LEFT (BANC's own name -> the mapped FAFB letter, the neuron -> BANC's name) and only the outcome hop points RIGHT, because the neuron is the subject and its facts radiate from it (the user's reversal of 2026-10-09). The columns did not move for this, so a reader who follows the page left to right must not take the left-hand FAFB column as a source; gate 10 counts the directions as painted and the manifest publishes them",
     "this is a restatement of 16's tenth column and 27's certified split \u2014 it is not new evidence, and gate 4 refuses if the published table and the figure disagree about which neurons were kept",
     "the 16 removed rows and the 6 retained retypes are drawn in one graph: colour is the only thing that tells a reader which outcome stayed in BANC_validated_198.csv, so the legend must travel with any crop of this figure",
     "for the six retyped neurons the right-hand node is the letter the CURATOR verified, not the one the mapper claimed \u2014 and the claimed letter is now a node of its own in the upstream column, so a reader can see the two letters are different ones without opening a hover (measured: they differ in all six cases)",

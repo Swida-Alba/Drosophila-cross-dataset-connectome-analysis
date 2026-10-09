@@ -140,3 +140,35 @@ folder documents all four passes. DROCAT `2fa5f7d` with **`drocat_dirty: false`*
 pixels share one clean tree, while `46`'s reversed view was rendered on the dirty `287c630` and keeps
 that grade in its own record (§5 states both rather than letting the newest run speak for the set).
 
+## Fifth pass, same folder: `46`'s header route grew its view by four nodes
+
+`46` added a header route to its list and its figure, so the family is still **seven views and seven
+backups** and `FAMILIES` did not move at all: a header row adds nodes to one family, it does not
+create one. What did move is that family's shape — 56 nodes / 59 edges became **60 / 62**, and its
+backup from 43,049 B to 45,817 B — so the restore gate is now a different claim than the third and
+fourth passes made about the same file: it puts **60** nodes back within 0.5 px with the same colours,
+shapes (`round-rectangle`) and sizes (45 × 20), and the extra four are the route's role nodes, which
+carry the state file's line ink `rgb(100,116,139)` as a fifth painted fill.
+
+| view | nodes / edges | layout bytes | sha256 |
+| --- | --- | --- | --- |
+| **`BANC_validated_unmatched22_network-20261009_111337`** | **60 / 62** | **45,817** | `c3c0c01a6351…` |
+| `MCNS_validated_5thsLNv_LNd6_SMP227_network-20261009_023500` | 16 / 20 | 14,110 | `754a1f5f48e6…` |
+| `MCNS_validated_CB4091_SMP217_network-20261007_173315` | 31 / 52 | 27,421 | `243da827d56e…` |
+| `MCNS_validated_5thsLNv_LNd6_SMP227_type_level_network-20261009_001500` | 6 / 4 | 6,613 | `f4e9c0c47a40…` |
+| `MCNS_expansion_CB4091_SMP217_type_level_network-20261009_001500` | 5 / 3 | 5,794 | `974607ef48a8…` |
+| `type_mapper-flow_network-pptsafe-20261007_173315` | 14 / 44 | 21,528 | `458ba4cdcb8b…` |
+| `type_mapper-mapping_graph-20261007_173315` | 103 / 85 | 84,305 | `87e3e6922a3b…` |
+
+The six unchanged families again moved only in `timestamp`/`state.timestamp`, verified per file with
+those two keys stripped against `git show HEAD:` — and one file this pass's probe surfaced is worth
+naming so nobody re-asks: `figures/type_mapper-flow_network-20260928_113705-layout-bak.json` is
+byte-identical to HEAD and is NOT in the family, because `43` superseded that generation with the
+`-pptsafe-` one. It is a beside-view layout file `09` filed, not a live backup, and `44` correctly
+never touched it.
+
+The fourth pass's manifest is preserved beside this one as
+`backup_manifest-20261009_023500-seven-views.json`, so the folder now documents all five passes (the
+date-keyed rule again). DROCAT `2fa5f7d` with **`drocat_dirty: false`** for this pass, the same clean
+tree `46`'s re-render was graded on, so the view and its backup are quotable bytes on one commit.
+
