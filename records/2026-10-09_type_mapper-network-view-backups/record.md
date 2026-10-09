@@ -172,3 +172,29 @@ The fourth pass's manifest is preserved beside this one as
 date-keyed rule again). DROCAT `2fa5f7d` with **`drocat_dirty: false`** for this pass, the same clean
 tree `46`'s re-render was graded on, so the view and its backup are quotable bytes on one commit.
 
+## Sixth pass, same folder: `51`'s SMP540 view joined the family
+
+One view exported this time, because one view is new: `51` filed
+`data/clock_validated_expanded/BANC_validated_SMP540_network-20261009_203313.html` (3 nodes / 2 edges)
+and `44.FAMILIES` gained its entry beside `46`'s BANC view. The rule is unchanged and this is the
+case that tests whether it is a rule or a habit — **a three-node figure gets a backup like a
+sixty-node one**, because "every live view has exactly one layout backup" is what makes
+`newest_view()` decidable, and a small figure is where an exception would be written in.
+
+The restore gate did its job at that size: the exported state alone put all **3** nodes back within
+0.5 px with the same fills, the `round-rectangle` shape and the 45×20 geometry. No `edgeGeometry`
+exists on this view (every weight is 1), so the width re-measurement `48`'s pair needs is correctly
+absent rather than vacuously passing.
+
+`--view SMP540` scoped the run, so the other seven backups were not touched and their bytes stayed as
+the fifth pass wrote them. The manifest this run wrote describes one view, and the five-view folder
+now holds the previous live manifest preserved as
+`backup_manifest-20261009_111337-seven-views.json` — re-hashed byte-identical against
+`git show HEAD:` (`bc4340e71b25`), which is the date-keyed rule §7 records, applied the fifth time in
+one day.
+
+DROCAT `2fa5f7d` with **`drocat_dirty: true`** this pass: a sibling session has the toolkit's
+`src/coana.py`, `ui/config.py` and three `ui/tabs/` files modified plus new `src/route_plan.py` work
+untracked. None of that is on `44`'s path (it drives Chrome over the filed HTML and never imports the
+toolkit's UI), but §5 grades the tree rather than the file list, so this pass's bytes are a working
+figure until DROCAT commits and the run is repeated.
