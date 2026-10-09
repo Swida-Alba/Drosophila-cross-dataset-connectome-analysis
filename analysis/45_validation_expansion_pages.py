@@ -280,11 +280,31 @@ def scene_for(col: str, layers: list, labels: list, hues: list, out_dir: Path,
     be.use_drocat()
     out_dir.mkdir(parents=True, exist_ok=True)
     if skip_render:
-        hits = [sc for sc in sorted(out_dir.glob("plot-3d_*"))
-                if len(list((sc / "individual_profiles").glob("front_*.png"))) == len(labels)]
+        # A reused scene is identified by the tag its OWN render wrote, not by how many profiles it
+        # exported. Measured 2026-10-10: `double-claim-by-letter` and `smp227-by-letter` both export
+        # 2 profiles, so the count picked the newest of the two — the s-CPDN3 scene — and the compose
+        # died in `match_png` on labels that scene never drew. The alpha is gated rather than
+        # filtered because pixels carry the alpha they were drawn with: composing a 0.5 scene under a
+        # 0.8 caption is the same defect as a compose-only re-run flipping a grade without earning it.
+        hits = []
+        for sc in sorted(out_dir.glob("plot-3d_*")):
+            rp = sc / "render_params.json"
+            if not rp.is_file():
+                continue
+            d = json.loads(rp.read_text(encoding="utf-8"))
+            if (d.get("tag"), d.get("column"), d.get("granularity")) != (tag, col, granularity):
+                continue
+            if len(list((sc / "individual_profiles").glob("front_*.png"))) != len(labels):
+                continue
+            if d.get("neuron_alpha") != NEURON_ALPHA:
+                raise SystemExit(
+                    f"[45] {sc.name} was rendered at neuron alpha {d.get('neuron_alpha')} but this "
+                    f"script declares {NEURON_ALPHA} — drop --skip-render and re-render, or the page "
+                    "would state an alpha its pixels do not carry")
+            hits.append(sc)
         if not hits:
-            raise SystemExit(f"[45] --skip-render but no {col} scene with {len(labels)} profiles "
-                             f"exists under {out_dir}")
+            raise SystemExit(f"[45] --skip-render but no {col} scene tagged {tag!r} at granularity "
+                             f"{granularity!r} with {len(labels)} profiles exists under {out_dir}")
         scene = hits[-1]
         return scene, None, sorted((scene / "individual_profiles").glob("front_*.png"))
     before = {p.name for p in out_dir.glob("plot-3d_*")}
@@ -434,7 +454,7 @@ def build_addition_page(items, out_pptx, *, title, note, prs, slide_start, save=
     return {"kind": "the verified addition, framed twice", "slides": 1,
             "picture_w_mm": round(pic_w, 2), "placed_mm": placed,
             "content_bottom_mm": round(bottom, 1),
-            "previews": [str(target.relative_to(be.PROJECT))]}
+            "previews": [A05.display_path(target)]}
 
 
 A47 = load_mod("dc47", "47_5thslnv_lnd6_double_claim_network.py")
@@ -580,7 +600,10 @@ def main() -> int:
     out_root = be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-validation-expansion-{args.stamp}"
     run_dir = be.PROCESSED / f"{be.PRODUCER}-validation-expansion-{args.stamp}"
     def rel(q):
-        return str(q) if args.out_deck else str(Path(q).relative_to(be.PROJECT))
+        # One rule, in `05`: project-relative where a project path exists, absolute otherwise.
+        # This script had its own copy keyed on `--out-deck` being passed, and `22`'s builder had a
+        # third copy that only ever assumed the project — which is the call that crashed first.
+        return A05.display_path(q)
 
     manifest = {"script": "analysis/45_validation_expansion_pages.py", "stamp": args.stamp,
                 "deck": rel(deck), "blocks": blocks,
@@ -778,8 +801,30 @@ def main() -> int:
         prev_dir.is_dir() else {}
 
     prov = be.provenance()
-    grade = (f"pixels rendered here on DROCAT {str(prov['drocat_sha'])[:7]} "
-             f"{'dirty' if prov['drocat_dirty'] else 'clean'}")
+    # The note line names the act that DREW the pixels, not the act that placed them. On a
+    # `--skip-render` recompose those are two different runs on (possibly) two different trees, and
+    # "pixels rendered here" would be false — `22` records the same defect as "one grade word on a
+    # two-grade figure". The alpha and the palette join it because the deck is multi-alpha now
+    # (`22`'s three pages stay at 0.5 by the user's decision), so a reader comparing densities on
+    # one deck needs the page itself to say what its pixels were drawn at.
+    drawn = []
+    for s in manifest["scenes"]:
+        rp = out_root / s["column"] / s["scene"] / "render_params.json"
+        if rp.is_file():
+            drawn.append(json.loads(rp.read_text(encoding="utf-8")))
+    alphas = sorted({d.get("neuron_alpha") for d in drawn})
+    if len(alphas) != 1:
+        raise SystemExit(f"[45] this run's scenes were drawn at {alphas} — a page pair whose "
+                         "neurons differ in alpha with nothing on the page saying so reads as a "
+                         "difference in the neurons, so one run refuses rather than captioning both")
+    alpha = alphas[0]
+    stamps = sorted({str(d.get("drocat_rendered_at"))[:10] for d in drawn})
+    grade = (f"pixels rendered here at neuron alpha {alpha:g} in the plate's 21-type palette"
+             if not args.skip_render else
+             f"pixels from the {args.stamp} render ({'/'.join(stamps)}) at neuron alpha "
+             f"{alpha:g} in the plate's 21-type palette")
+    grade += f" | composed on DROCAT {str(prov['drocat_sha'])[:7]} " \
+             f"{'dirty' if prov['drocat_dirty'] else 'clean'}"
     usable_w = A22.PAGE_W_MM - 2 * A22.MARGIN_X_MM
 
     prs = Presentation(str(deck))

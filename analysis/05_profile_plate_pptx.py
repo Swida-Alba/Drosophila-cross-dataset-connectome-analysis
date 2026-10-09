@@ -108,6 +108,20 @@ def preview_file(deck, slide_no):
     return d / f"{slide_no}.png"
 
 
+def display_path(p):
+    """A path as a record cites it: project-relative inside the project, absolute outside it.
+
+    A `--out-deck` scratch lives outside the repo, and a builder that reports its previews with
+    `relative_to(be.PROJECT)` raises on it — measured twice on `45`'s scratch composes (first in
+    `45` itself, then in `22.build_portrait_deck`, which the first fix did not reach because the
+    same predicate sat in a second file). Every builder another script may point at a scratch deck
+    reports through here, so the rule has one owner: a page's identity check and its manifest may
+    disagree about nothing, including how a path is spelled.
+    """
+    q = Path(p)
+    return str(q.relative_to(be.PROJECT)) if q.is_relative_to(be.PROJECT) else str(q)
+
+
 def content_bbox(image, threshold=12):
     """Non-background extent, measured against the image's own corner colour."""
     from PIL import ImageChops
@@ -311,8 +325,7 @@ def build_deck(rows, cells, counts, out_pptx, *, title, note, col_h, col_w,
     for slide_no, canvas in previews.items():
         target = preview_file(out_pptx, slide_no)
         canvas.save(target)
-        written.append(str(target.relative_to(be.PROJECT))
-                       if target.is_relative_to(be.PROJECT) else str(target))
+        written.append(display_path(target))
     if save:
         out_pptx.parent.mkdir(parents=True, exist_ok=True)
         prs.save(out_pptx)

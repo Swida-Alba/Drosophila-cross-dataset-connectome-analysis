@@ -448,7 +448,7 @@ def build_portrait_deck(portraits, out_pptx, *, title, note, prs=None, slide_sta
     for slide_no, canvas in previews.items():
         target = m05.preview_file(out_pptx, slide_no)
         canvas.save(target)
-        written.append(str(target.relative_to(be.PROJECT)))
+        written.append(m05.display_path(target))
     if save:
         out_pptx.parent.mkdir(parents=True, exist_ok=True)
         prs.save(out_pptx)
@@ -704,7 +704,7 @@ def build_class_columns_deck(columns, out_pptx, *, title, note, cell_box, prs=No
     written = []
     target = m05.preview_file(out_pptx, slide_start)
     preview.save(target)
-    written.append(str(target.relative_to(be.PROJECT)))
+    written.append(m05.display_path(target))
     if save:
         out_pptx.parent.mkdir(parents=True, exist_ok=True)
         prs.save(out_pptx)

@@ -204,12 +204,10 @@ def sha256(path: Path) -> str:
 
 
 def rel(path: Path) -> str:
-    """A project-relative path where one exists. A `--out-deck` scratch lives outside the repo, and
-    `Path.relative_to` raises on that — `45` hit the same and prints the absolute path instead."""
-    try:
-        return str(Path(path).relative_to(be.PROJECT))
-    except ValueError:
-        return str(path)
+    """A project-relative path where one exists, absolute for a `--out-deck` scratch outside the
+    repo. Delegates to `05.display_path`, which owns the rule: `45`'s scratch compose crashed twice
+    — once in its own copy, once in `22`'s builder — because three files spelled one predicate."""
+    return M05.display_path(path)
 
 
 # ---- the population, in the user's groups -----------------------------------------------------
