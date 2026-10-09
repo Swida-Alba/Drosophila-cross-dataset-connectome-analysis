@@ -323,3 +323,43 @@ third pass: same frames, same costs, same 105 image slides. **A naming pass that
 bug, not a rename.**
 
 DROCAT `2fa5f7d`, `drocat_dirty: false`; no DROCAT call and no re-render in any of the four passes.
+
+## Fifth pass, same folder: `50` widened for the gallery, and one instrument defect caught on the way
+
+`52` (the crop-scheme gallery) needs three things from this script that it should not re-derive, and
+one of them turned out to be a measurement the file had never made. **No measured value moved**: the
+JSON was diffed before and after, and it reports **0 changed values, 0 removed keys, 15 added** — the
+rule that a plumbing pass which changes a number is a bug, checked rather than asserted.
+
+1. **`block_groups.<block>.as_fraction_of_template`** (+ `as_fraction_unpadded`). The block frames
+   were published only in render pixels, while §4's whole argument is that the FRACTION is the
+   portable form; a consumer could have re-derived it, which is exactly the "two scripts joined by
+   prose" shape. One key per block, computed by the same `to_fraction` the fixed frames use.
+2. **`block_of(layer)`** — "which block plates this letter?" is a different question from
+   `resolve_group`'s "expand these tokens against this roster", and the second cannot answer the
+   first: called with one name and a one-element roster it trivially succeeds and proves nothing. Two
+   lines over the same `BLOCK_GROUPS` prefix rule, returning zero or two hits rather than raising,
+   because "no block" is a real answer (`l-LNv`) that the gallery has to print.
+3. **`mark_boxes(..., schemes=, rgb=)`** — it looped `SCHEMES`, which holds only the three fixed
+   frames, so a `block-*` frame could not be marked without copying the function and its legend.
+   Defaults preserve every existing call site and every existing byte.
+4. **`crop_schemes.ink_measure`, and the defect it caught.** The plan's caveat said `dev > 90` keeps
+   ~60 % of a male-CNS portrait's arbor and ~33 % of a BANC one, from two spot samples. Making that
+   reproducible inside the script first produced **10.95× with a NEGATIVE box growth** — an "arbor"
+   smaller than the core it was supposed to contain. The cause was the instrument: it was subtracting
+   `consensus()`'s own mask, which counts the **3..90 band**, and a pixel where a neuron's dark core
+   sits is still mesh in the other 20 cells, so the band mask calls it template and the subtraction
+   removes the neuron itself. The fix is a second consensus over the same cells counting **any ink
+   above `05`'s threshold** — `consensus(files, share, mask_of=...)`, with the reason written into
+   that function's docstring, because the two consumers ask different questions of the same word.
+   Measured across all 28 portraits, and it does not match the spot sample the plan quoted:
+   **male-CNS median 2.25× the core (range 1.49–3.13, box grows ≤13 px), BANC median 1.57×
+   (1.09–3.47, box ≤3 px)** — so the ORDER is the reverse of what two images suggested, and the
+   extent is even safer than reported. FAFB contributes no row, because it has no portrait on disk,
+   and the key says so rather than printing an empty dict.
+
+DROCAT `2fa5f7d` with **`drocat_dirty: true`** on this pass — a sibling session has the toolkit's UI
+and `src/` files modified mid-session. Nothing here reads the toolkit (the run reads pixels and
+imports `05`/`08` from this repo), but §5 grades the tree, so the JSON copy beside these images is a
+working measurement until the tree is clean and the run is repeated. The numbers themselves are
+unchanged from the clean fourth pass, which is the point of the 0-changed diff.

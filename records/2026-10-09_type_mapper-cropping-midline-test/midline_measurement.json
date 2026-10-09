@@ -6,6 +6,7 @@
       "skeleton": "dev > 90"
     },
     "scheme_names": "a scheme is named for what its box is fitted to; the mission it was asked as is `asked_as` inside _scheme_index, which is the authority for every rule, padding and usage below",
+    "ink_measure": "every *_pct_cut / *_px number in this file is measured on the dev>90 CORE of the arbor, not its whole \u2014 see <VOLUME>.crop_schemes.ink_measure for the measured ratio and the box difference, and crop_guide.md \u00a71/\u00a76 for the rule that an ink share is comparable only within a volume and a kind of source",
     "share_numbers": {
       "anatomical": "top 0.6667 of the template height from the template's own top edge, midline +/- 0.3333333333333333 of the template width",
       "skeleton": "the skeleton's own box + 2% of the SOURCE IMAGE per margin",
@@ -1520,6 +1521,18 @@
       "wide": {
         "scheme": "block-wide",
         "asked_as": "mission 5, the 'wide' block",
+        "as_fraction_of_template": [
+          0.108068,
+          -0.049849,
+          0.904515,
+          0.859517
+        ],
+        "as_fraction_unpadded": [
+          0.156181,
+          0.004532,
+          0.857143,
+          0.805136
+        ],
         "layers": [
           "5th-LNv",
           "APDN3",
@@ -1687,6 +1700,18 @@
       "dorsal": {
         "scheme": "block-dorsal",
         "asked_as": "mission 5, the 'dorsal' block",
+        "as_fraction_of_template": [
+          0.126573,
+          -0.040785,
+          0.88601,
+          0.598187
+        ],
+        "as_fraction_unpadded": [
+          0.173945,
+          0.013595,
+          0.828275,
+          0.543807
+        ],
         "layers": [
           "DN1pA",
           "DN1pB",
@@ -2236,6 +2261,195 @@
         }
       },
       "today_crop_median_area_pct_of_frame": 16.0,
+      "ink_measure": {
+        "skeleton_mask": "dev > 90 \u2014 the arbor's DARK CORE, which is what every skeleton_pct_cut in this file is a share OF",
+        "arbor_mask": "(dev > 12) minus the volume's >= 90% ALL-INK consensus mesh, shifted by the template-box difference (exact on every portrait measured) \u2014 the band mask the midline uses would subtract the neuron's own core and is NOT used here",
+        "portraits_measured": 6,
+        "measured_on": "single-neuron portraits only \u2014 on a group cell the subtraction leaves the mesh's sparse edges behind, and summed over 21 cells that residue inflates the arbor union to the whole template box",
+        "arbor_over_core_px": {
+          "min": 1.49,
+          "median": 2.25,
+          "max": 3.13
+        },
+        "box_growth_px_max": 13,
+        "per_portrait": [
+          {
+            "offset_px": [
+              -936,
+              -492
+            ],
+            "core_px": 966,
+            "arbor_px": 1620,
+            "ratio": 1.68,
+            "core_box": [
+              315,
+              76,
+              628,
+              195
+            ],
+            "arbor_box": [
+              315,
+              75,
+              615,
+              196
+            ],
+            "box_growth_px": [
+              0,
+              -1,
+              13,
+              -1
+            ],
+            "source": "px_100133.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -936,
+              -492
+            ],
+            "core_px": 829,
+            "arbor_px": 1234,
+            "ratio": 1.49,
+            "core_box": [
+              313,
+              73,
+              630,
+              174
+            ],
+            "arbor_box": [
+              312,
+              72,
+              627,
+              171
+            ],
+            "box_growth_px": [
+              -1,
+              -1,
+              3,
+              3
+            ],
+            "source": "px_105297.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -936,
+              -492
+            ],
+            "core_px": 560,
+            "arbor_px": 1754,
+            "ratio": 3.13,
+            "core_box": [
+              683,
+              61,
+              1018,
+              170
+            ],
+            "arbor_box": [
+              681,
+              60,
+              1019,
+              172
+            ],
+            "box_growth_px": [
+              -2,
+              -1,
+              -1,
+              -2
+            ],
+            "source": "px_124307.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -936,
+              -492
+            ],
+            "core_px": 673,
+            "arbor_px": 1890,
+            "ratio": 2.81,
+            "core_box": [
+              680,
+              60,
+              1055,
+              161
+            ],
+            "arbor_box": [
+              681,
+              59,
+              1056,
+              161
+            ],
+            "box_growth_px": [
+              1,
+              -1,
+              -1,
+              0
+            ],
+            "source": "px_42274.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -936,
+              -492
+            ],
+            "core_px": 989,
+            "arbor_px": 1626,
+            "ratio": 1.64,
+            "core_box": [
+              691,
+              66,
+              1061,
+              203
+            ],
+            "arbor_box": [
+              691,
+              64,
+              1062,
+              207
+            ],
+            "box_growth_px": [
+              0,
+              -2,
+              -1,
+              -4
+            ],
+            "source": "px_84060.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -936,
+              -492
+            ],
+            "core_px": 510,
+            "arbor_px": 1574,
+            "ratio": 3.09,
+            "core_box": [
+              339,
+              82,
+              624,
+              174
+            ],
+            "arbor_box": [
+              333,
+              81,
+              623,
+              169
+            ],
+            "box_growth_px": [
+              -6,
+              -1,
+              1,
+              5
+            ],
+            "source": "px_94735.png",
+            "kind": "single"
+          }
+        ],
+        "rule": "so an ink PERCENTAGE is comparable only within a volume and within a kind of source \u2014 the way \u00a76 already says an AREA is. The extent is safe (the box moves by single-digit pixels, inside the padding); the SHARE is not."
+      },
       "per_cell": {
         "group/5th-LNv.png": {
           "skeleton_box": [
@@ -3672,6 +3886,18 @@
       "wide": {
         "scheme": "block-wide",
         "asked_as": "mission 5, the 'wide' block",
+        "as_fraction_of_template": [
+          0.068912,
+          -0.04502,
+          0.935004,
+          0.896317
+        ],
+        "as_fraction_unpadded": [
+          0.119029,
+          0.004093,
+          0.83007,
+          0.847203
+        ],
         "layers": [
           "5th-LNv",
           "APDN3",
@@ -3839,6 +4065,18 @@
       "dorsal": {
         "scheme": "block-dorsal",
         "asked_as": "mission 5, the 'dorsal' block",
+        "as_fraction_of_template": [
+          0.137823,
+          -0.038199,
+          0.866092,
+          0.525239
+        ],
+        "as_fraction_unpadded": [
+          0.194205,
+          0.010914,
+          0.815975,
+          0.476126
+        ],
         "layers": [
           "DN1pA",
           "DN1pB",
@@ -4398,6 +4636,659 @@
         }
       },
       "today_crop_median_area_pct_of_frame": 17.8,
+      "ink_measure": {
+        "skeleton_mask": "dev > 90 \u2014 the arbor's DARK CORE, which is what every skeleton_pct_cut in this file is a share OF",
+        "arbor_mask": "(dev > 12) minus the volume's >= 90% ALL-INK consensus mesh, shifted by the template-box difference (exact on every portrait measured) \u2014 the band mask the midline uses would subtract the neuron's own core and is NOT used here",
+        "portraits_measured": 22,
+        "measured_on": "single-neuron portraits only \u2014 on a group cell the subtraction leaves the mesh's sparse edges behind, and summed over 21 cells that residue inflates the arbor union to the whole template box",
+        "arbor_over_core_px": {
+          "min": 1.09,
+          "median": 1.57,
+          "max": 3.47
+        },
+        "box_growth_px_max": 3,
+        "per_portrait": [
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 735,
+            "arbor_px": 2193,
+            "ratio": 2.98,
+            "core_box": [
+              517,
+              46,
+              809,
+              232
+            ],
+            "arbor_box": [
+              514,
+              45,
+              812,
+              232
+            ],
+            "box_growth_px": [
+              -3,
+              -1,
+              -3,
+              0
+            ],
+            "source": "px_720575941433226711.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 350,
+            "arbor_px": 629,
+            "ratio": 1.8,
+            "core_box": [
+              395,
+              146,
+              580,
+              206
+            ],
+            "arbor_box": [
+              394,
+              145,
+              580,
+              207
+            ],
+            "box_growth_px": [
+              -1,
+              -1,
+              0,
+              -1
+            ],
+            "source": "px_720575941434192910.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 2287,
+            "arbor_px": 2680,
+            "ratio": 1.17,
+            "core_box": [
+              664,
+              66,
+              1138,
+              191
+            ],
+            "arbor_box": [
+              663,
+              66,
+              1137,
+              191
+            ],
+            "box_growth_px": [
+              -1,
+              0,
+              1,
+              0
+            ],
+            "source": "px_720575941442027983.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 2048,
+            "arbor_px": 2372,
+            "ratio": 1.16,
+            "core_box": [
+              672,
+              49,
+              1024,
+              156
+            ],
+            "arbor_box": [
+              672,
+              49,
+              1024,
+              156
+            ],
+            "box_growth_px": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "source": "px_720575941442149071.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 1528,
+            "arbor_px": 1731,
+            "ratio": 1.13,
+            "core_box": [
+              863,
+              68,
+              1134,
+              173
+            ],
+            "arbor_box": [
+              863,
+              68,
+              1137,
+              172
+            ],
+            "box_growth_px": [
+              0,
+              0,
+              -3,
+              1
+            ],
+            "source": "px_720575941450021813.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 161,
+            "arbor_px": 276,
+            "ratio": 1.71,
+            "core_box": [
+              402,
+              145,
+              522,
+              156
+            ],
+            "arbor_box": [
+              402,
+              145,
+              522,
+              157
+            ],
+            "box_growth_px": [
+              0,
+              0,
+              0,
+              -1
+            ],
+            "source": "px_720575941453998919.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 1323,
+            "arbor_px": 1591,
+            "ratio": 1.2,
+            "core_box": [
+              884,
+              76,
+              1267,
+              284
+            ],
+            "arbor_box": [
+              883,
+              77,
+              1267,
+              285
+            ],
+            "box_growth_px": [
+              -1,
+              1,
+              0,
+              -1
+            ],
+            "source": "px_720575941473335616.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 517,
+            "arbor_px": 1657,
+            "ratio": 3.21,
+            "core_box": [
+              852,
+              63,
+              1144,
+              191
+            ],
+            "arbor_box": [
+              851,
+              63,
+              1150,
+              192
+            ],
+            "box_growth_px": [
+              -1,
+              0,
+              -6,
+              -1
+            ],
+            "source": "px_720575941482320579.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 187,
+            "arbor_px": 300,
+            "ratio": 1.6,
+            "core_box": [
+              394,
+              131,
+              516,
+              167
+            ],
+            "arbor_box": [
+              394,
+              131,
+              517,
+              168
+            ],
+            "box_growth_px": [
+              0,
+              0,
+              -1,
+              -1
+            ],
+            "source": "px_720575941492682471.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 1485,
+            "arbor_px": 1788,
+            "ratio": 1.2,
+            "core_box": [
+              475,
+              74,
+              951,
+              157
+            ],
+            "arbor_box": [
+              475,
+              73,
+              951,
+              157
+            ],
+            "box_growth_px": [
+              0,
+              -1,
+              0,
+              0
+            ],
+            "source": "px_720575941499907041.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 159,
+            "arbor_px": 188,
+            "ratio": 1.18,
+            "core_box": [
+              1158,
+              109,
+              1233,
+              127
+            ],
+            "arbor_box": [
+              1157,
+              109,
+              1234,
+              128
+            ],
+            "box_growth_px": [
+              -1,
+              0,
+              -1,
+              -1
+            ],
+            "source": "px_720575941504744939.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 709,
+            "arbor_px": 2457,
+            "ratio": 3.47,
+            "core_box": [
+              322,
+              78,
+              949,
+              424
+            ],
+            "arbor_box": [
+              321,
+              77,
+              949,
+              429
+            ],
+            "box_growth_px": [
+              -1,
+              -1,
+              0,
+              -5
+            ],
+            "source": "px_720575941507576229.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 170,
+            "arbor_px": 259,
+            "ratio": 1.52,
+            "core_box": [
+              424,
+              148,
+              537,
+              188
+            ],
+            "arbor_box": [
+              424,
+              148,
+              537,
+              189
+            ],
+            "box_growth_px": [
+              0,
+              0,
+              0,
+              -1
+            ],
+            "source": "px_720575941522052791.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 1435,
+            "arbor_px": 3600,
+            "ratio": 2.51,
+            "core_box": [
+              499,
+              53,
+              804,
+              198
+            ],
+            "arbor_box": [
+              495,
+              53,
+              806,
+              205
+            ],
+            "box_growth_px": [
+              -4,
+              0,
+              -2,
+              -7
+            ],
+            "source": "px_720575941527691778.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 197,
+            "arbor_px": 253,
+            "ratio": 1.28,
+            "core_box": [
+              388,
+              145,
+              539,
+              179
+            ],
+            "arbor_box": [
+              387,
+              145,
+              541,
+              179
+            ],
+            "box_growth_px": [
+              -1,
+              0,
+              -2,
+              0
+            ],
+            "source": "px_720575941537522714.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 690,
+            "arbor_px": 1901,
+            "ratio": 2.76,
+            "core_box": [
+              862,
+              45,
+              1148,
+              193
+            ],
+            "arbor_box": [
+              862,
+              45,
+              1149,
+              208
+            ],
+            "box_growth_px": [
+              0,
+              0,
+              -1,
+              -15
+            ],
+            "source": "px_720575941552883262.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 151,
+            "arbor_px": 232,
+            "ratio": 1.54,
+            "core_box": [
+              414,
+              132,
+              504,
+              150
+            ],
+            "arbor_box": [
+              414,
+              132,
+              505,
+              151
+            ],
+            "box_growth_px": [
+              0,
+              0,
+              -1,
+              -1
+            ],
+            "source": "px_720575941556631123.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 1760,
+            "arbor_px": 1925,
+            "ratio": 1.09,
+            "core_box": [
+              714,
+              60,
+              1054,
+              120
+            ],
+            "arbor_box": [
+              713,
+              60,
+              1054,
+              120
+            ],
+            "box_growth_px": [
+              -1,
+              0,
+              0,
+              0
+            ],
+            "source": "px_720575941569161006.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 178,
+            "arbor_px": 210,
+            "ratio": 1.18,
+            "core_box": [
+              1119,
+              108,
+              1214,
+              128
+            ],
+            "arbor_box": [
+              1118,
+              108,
+              1211,
+              128
+            ],
+            "box_growth_px": [
+              -1,
+              0,
+              3,
+              0
+            ],
+            "source": "px_720575941599714752.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 1302,
+            "arbor_px": 3677,
+            "ratio": 2.82,
+            "core_box": [
+              435,
+              90,
+              803,
+              220
+            ],
+            "arbor_box": [
+              433,
+              90,
+              803,
+              221
+            ],
+            "box_growth_px": [
+              -2,
+              0,
+              0,
+              -1
+            ],
+            "source": "px_720575941614563347.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 378,
+            "arbor_px": 688,
+            "ratio": 1.82,
+            "core_box": [
+              388,
+              130,
+              583,
+              230
+            ],
+            "arbor_box": [
+              388,
+              130,
+              589,
+              231
+            ],
+            "box_growth_px": [
+              0,
+              0,
+              -6,
+              -1
+            ],
+            "source": "px_720575941646523080.png",
+            "kind": "single"
+          },
+          {
+            "offset_px": [
+              -683,
+              -585
+            ],
+            "core_px": 421,
+            "arbor_px": 685,
+            "ratio": 1.63,
+            "core_box": [
+              389,
+              120,
+              573,
+              246
+            ],
+            "arbor_box": [
+              389,
+              120,
+              575,
+              246
+            ],
+            "box_growth_px": [
+              0,
+              0,
+              -2,
+              0
+            ],
+            "source": "px_720575941660346704.png",
+            "kind": "single"
+          }
+        ],
+        "rule": "so an ink PERCENTAGE is comparable only within a volume and within a kind of source \u2014 the way \u00a76 already says an AREA is. The extent is safe (the box moves by single-digit pixels, inside the padding); the SHARE is not."
+      },
       "per_cell": {
         "group/5th-LNv.png": {
           "skeleton_box": [
@@ -6714,6 +7605,18 @@
       "wide": {
         "scheme": "block-wide",
         "asked_as": "mission 5, the 'wide' block",
+        "as_fraction_of_template": [
+          0.132719,
+          -0.04386,
+          0.756771,
+          0.807018
+        ],
+        "as_fraction_unpadded": [
+          0.167389,
+          0.019298,
+          0.712351,
+          0.74386
+        ],
         "layers": [
           "5th-LNv",
           "APDN3",
@@ -6881,6 +7784,18 @@
       "dorsal": {
         "scheme": "block-dorsal",
         "asked_as": "mission 5, the 'dorsal' block",
+        "as_fraction_of_template": [
+          0.159805,
+          -0.033333,
+          0.729686,
+          0.626316
+        ],
+        "as_fraction_unpadded": [
+          0.194475,
+          0.029825,
+          0.695016,
+          0.563158
+        ],
         "layers": [
           "DN1pA",
           "DN1pB",

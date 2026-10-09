@@ -128,6 +128,9 @@ DEV_MIN, DEV_CUT = 3, 90        # >=DEV_MIN off white is ink; >DEV_CUT is skelet
 ROW_STEP = 3                    # the axis is a horizontal quantity: decimate rows, never columns
 #: the ink present in this share of a volume's cells is the template; the rest is per-cell neurons
 CONSENSUS_SHARE = 0.90
+#: `05.content_bbox`'s threshold, and the floor the arbor mask is taken above — anything dimmer is
+#: paper to both instruments (§1)
+ARBOR_MIN = 12
 #: a single cell's mirror fit wanders this far (measured 4 px across 21 cells per volume, and NOT
 #: tightened by dilating the skeleton mask out of the way) — so it is the instrument's noise floor,
 #: and the consensus fit is the estimate while the per-cell spread is its cross-check
@@ -291,7 +294,7 @@ def inside(outer, inner, pad=2):
             and outer[1] - pad <= inner[1] and inner[3] <= outer[3] + pad)
 
 
-def consensus(files, share=0.9):
+def consensus(files, share=0.9, mask_of=None):
     """The ink present in at least `share` of a volume's cells: the template, with neurons washed out.
 
     Every cell of a volume draws the template in the SAME pixels (the exporter's camera is
@@ -300,10 +303,19 @@ def consensus(files, share=0.9):
     cells each ink pixel appears and keeping the common ones is therefore a better template mask
     than any one cell: measured, a single cell's axis wanders 4 px across a volume while the
     consensus axis is identical at share 0.90/0.95/1.00 for FAFB and within 2 px for male-CNS.
+
+    `mask_of` decides what "ink present in a cell" MEANS, because the two consumers ask different
+    questions. The midline wants the 3..90 band (the template's own tones). The arbor measure must
+    NOT use it: a pixel where a neuron's dark core sits is still mesh in the other 20 cells, so the
+    band mask calls it template and the subtraction removes the neuron's own core — measured, that
+    variant returned an "arbor" whose box was SMALLER than the core's. Counting ANY ink above
+    `ARBOR_MIN` instead is what makes "present in >=90 % of cells" mean "this is structure, not this
+    cell's neuron".
     """
+    mask_of = mask_of or (lambda q: ink_masks(Path(q))[2])
     acc = None
     for p in files:
-        _, _, mesh, _ = ink_masks(Path(p))
+        mesh = mask_of(p)
         if acc is None:
             acc = np.zeros(mesh.shape, dtype=np.uint16)
         elif acc.shape != mesh.shape:
@@ -313,6 +325,55 @@ def consensus(files, share=0.9):
     if acc is None:
         raise SystemExit("[50] consensus asked for over no files")
     return acc >= int(round(share * len(files))), acc
+
+
+def shift_mask(mask, dx, dy, shape=None):
+    """A render-coordinate mask moved into another image's coordinates (portrait x = render x + d)."""
+    out = np.zeros(shape or mask.shape, bool)
+    H, W = out.shape
+    xs0, xs1 = max(0, dx), min(W, mask.shape[1] + dx)
+    ys0, ys1 = max(0, dy), min(H, mask.shape[0] + dy)
+    if xs1 > xs0 and ys1 > ys0:
+        out[ys0:ys1, xs0:xs1] = mask[ys0 - dy:ys1 - dy, xs0 - dx:xs1 - dx]
+    return out
+
+
+def arbor_measure(dev, skel, cons, anchor, tpl):
+    """Compare the `skeleton` mask (dev > DEV_CUT) with the arbor the mesh subtraction leaves.
+
+    Why this exists: `dev > 90` was fitted on GROUP renders, where it separates the neuron from the
+    mesh cleanly (AGENTS §1's percentiles). On a single-neuron portrait the same cut sits INSIDE the
+    neuron's own faint tail, so the mask is the arbor's DARK CORE — a share computed against it is a
+    share of the core, and the core-to-arbor ratio differs by volume (the paler a volume's mesh, the
+    more of its arbor falls below the cut). The honest arbor is the >ARBOR_MIN ink minus the volume's
+    own consensus mesh, which is what `consensus` already builds for the midline; a portrait is a
+    1:1 translation of the render, so the shift is the template-box difference — measured exact on
+    all 28 portraits that exist (male-CNS dx=-936 dy=-492, BANC dx=-683 dy=-585), not fitted.
+    """
+    if cons is None:
+        return None
+    off = (int(anchor[0] - tpl[0]), int(anchor[1] - tpl[1]))
+    arbor = (dev > ARBOR_MIN) & ~shift_mask(cons, off[0], off[1], dev.shape)
+    bc, ba = bbox(skel), bbox(arbor)
+    if not bc or not ba:
+        return None
+    return {"offset_px": list(off), "core_px": int(skel.sum()), "arbor_px": int(arbor.sum()),
+            "ratio": round(float(arbor.sum()) / max(int(skel.sum()), 1), 2),
+            "core_box": list(bc), "arbor_box": list(ba),
+            "box_growth_px": [ba[0] - bc[0], ba[1] - bc[1], bc[2] - ba[2], bc[3] - ba[3]]}
+
+
+def block_of(layer):
+    """Which `block-*` scheme a layer belongs to — the SAME prefix rule that built the blocks.
+
+    `resolve_group` expands a token list against a roster and refuses on a miss, which is the right
+    question when a block is being defined and the wrong one when a single type asks where it is
+    plated. Two lines over `BLOCK_GROUPS`, so the roster and any consumer of it cannot disagree.
+    A layer matching zero blocks (`l-LNv`, the excluded one) or two returns what it found and the
+    CALLER decides, because "no block" is a real answer the gallery has to print rather than a bug.
+    """
+    return [BLOCK_SCHEMES[g] for g, toks in BLOCK_GROUPS.items()
+            if any(layer == tok or layer.startswith(tok) for tok in toks)]
 
 
 def dashed(d, x, top, bot, colour, width=3, on=18, off=12):
@@ -647,11 +708,13 @@ def save_crop(im, box, out: Path):
     return out
 
 
-def mark_boxes(im, boxes, midline, out: Path, title, current=None):
+def mark_boxes(im, boxes, midline, out: Path, title, current=None, schemes=None, rgb=None):
     """One PNG per source image: the frame with every candidate box drawn on it.
 
     `current` is the box `05.content_bbox` actually crops by today, so the comparison the user has to
-    judge is in the same picture rather than in a second file.
+    judge is in the same picture rather than in a second file. `schemes`/`rgb` widen it past the three
+    fixed frames: a `block-*` frame is not in `SCHEMES` (it is per volume AND block), and a figure that
+    marks one would otherwise have to copy this function to draw it — which is how two legends drift.
     """
     canvas = im.convert("RGB").copy()
     # the label has to survive the strip's downscale: a 26 px caption on a 3200-px render comes back
@@ -659,7 +722,7 @@ def mark_boxes(im, boxes, midline, out: Path, title, current=None):
     # the size follows the image rather than the call site
     font = A08.caption_font(max(24, canvas.width // 55))[0]
     d = ImageDraw.Draw(canvas)
-    colours = SCHEME_RGB
+    colours = rgb or SCHEME_RGB
     if midline is not None:
         dashed(d, int(midline), 0, canvas.height - 1, (220, 20, 20), width=2, on=14, off=10)
     lh = font.getbbox("Agph")[3] - font.getbbox("Agph")[1] + 10
@@ -668,7 +731,7 @@ def mark_boxes(im, boxes, midline, out: Path, title, current=None):
         d.rectangle(current, outline=(150, 150, 150), width=3)
         d.text((current[0] + 4, current[1] + 4), "mesh — today's crop (05.content_bbox)",
                fill=(110, 110, 110), font=font)
-    for name in SCHEMES:
+    for name in (schemes or SCHEMES):
         if name not in boxes:
             continue
         b = boxes[name]
@@ -961,6 +1024,8 @@ def group_stage(ds, st, axis, tpl, report, slides, font):
                          f"{ds} · {scheme} · {len(per)} layers",
                          RAW / "groups" / f"{ds}__{gname}_members.png", font)
         out[gname] = {"scheme": scheme, "asked_as": f"mission 5, the {gname!r} block",
+                      "as_fraction_of_template": to_fraction(frame, tpl),
+                      "as_fraction_unpadded": to_fraction(union, tpl),
                       "layers": sorted(per), "neurons": sum(counts.get(k, 0) for k in per),
                       "combined_silhouette_box": list(union), "symmetry": sym, "frame": frame,
                       "pad_px": pad, "clamped_px": clamped,
@@ -1121,6 +1186,7 @@ def crop_stage(state, report, slides, font):
         print(f"   `population`'s neurons: {pb['neurons']} over {pb['layers']} layers, "
               f"basis from {pb['source']}: {pb['basis']}")
         worst_drift, worst_mid_drift = 0, 0
+        arbor_rows = []
         per_cell, vol_slides = {}, []
         kinds = [("group", st["group"]), ("single", st["single"])]
         for kind, files in kinds:
@@ -1168,6 +1234,14 @@ def crop_stage(state, report, slides, font):
                                          "so the fixed frames cannot be placed on this kind of "
                                          "source by fraction alone")
                     per_mid = [proj_mid, own_fit, mid_drift]
+                    # PORTRAITS ONLY, on purpose. On a group cell the same subtraction inflates: the
+                    # consensus mask is a >=90 %-present mask, so what it leaves out includes the
+                    # mesh's own sparse edges, and summing that residue over 21 cells grows the
+                    # "arbor" union to the whole template. The residue is noise per image and a lie
+                    # per union, which is why the frames stay fitted on the core cut.
+                    am = arbor_measure(dev, skel, st.get("mesh_ink"), bbox(mesh), tpl)
+                    if am:
+                        arbor_rows.append({**am, "source": p.name, "kind": kind})
                 scheme_boxes = {"anatomical": b_an, "skeleton": b_skel, "population": b_pop}
                 costs, saved = {}, []
                 for name in SCHEMES:
@@ -1236,6 +1310,31 @@ def crop_stage(state, report, slides, font):
         report[ds]["crop_schemes"]["summary_over_group_cells"] = summ
         report[ds]["crop_schemes"]["today_crop_median_area_pct_of_frame"] = round(
             float(np.median(today)), 1)
+        if arbor_rows:
+            ratios = sorted(r["ratio"] for r in arbor_rows)
+            growth = [max(r["box_growth_px"]) for r in arbor_rows]
+            report[ds]["crop_schemes"]["ink_measure"] = {
+                "skeleton_mask": f"dev > {DEV_CUT} — the arbor's DARK CORE, which is what every "
+                                 "skeleton_pct_cut in this file is a share OF",
+                "arbor_mask": f"(dev > {ARBOR_MIN}) minus the volume's >= {CONSENSUS_SHARE:.0%} "
+                              "ALL-INK consensus mesh, shifted by the template-box difference "
+                              "(exact on every portrait measured) — the band mask the midline uses "
+                              "would subtract the neuron's own core and is NOT used here",
+                "portraits_measured": len(arbor_rows),
+                "measured_on": "single-neuron portraits only — on a group cell the subtraction leaves "
+                               "the mesh's sparse edges behind, and summed over 21 cells that residue "
+                               "inflates the arbor union to the whole template box",
+                "arbor_over_core_px": {"min": ratios[0], "median": round(float(np.median(ratios)), 2),
+                                       "max": ratios[-1]},
+                "box_growth_px_max": max(growth),
+                "per_portrait": arbor_rows,
+                "rule": "so an ink PERCENTAGE is comparable only within a volume and within a kind of "
+                        "source — the way §6 already says an AREA is. The extent is safe (the box "
+                        "moves by single-digit pixels, inside the padding); the SHARE is not."}
+            print(f"   ink measure over {len(arbor_rows)} portraits: the arbor holds "
+                  f"{ratios[0]}x..{ratios[-1]}x (median "
+                  f"{round(float(np.median(ratios)), 2)}x) the dev>{DEV_CUT} core, and its box grows "
+                  f"by at most {max(growth)} px")
         report[ds]["crop_schemes"]["per_cell"] = per_cell
         group_stage(ds, st, axis, tpl, report, slides, font)
         area_today = report[ds]["crop_schemes"]["today_crop_median_area_pct_of_frame"]
@@ -1277,6 +1376,10 @@ def main() -> int:
         "scheme_names": "a scheme is named for what its box is fitted to; the mission it was asked as "
                         "is `asked_as` inside _scheme_index, which is the authority for every rule, "
                         "padding and usage below",
+        "ink_measure": "every *_pct_cut / *_px number in this file is measured on the dev>90 CORE of "
+                       "the arbor, not its whole — see <VOLUME>.crop_schemes.ink_measure for the "
+                       "measured ratio and the box difference, and crop_guide.md §1/§6 for the rule "
+                       "that an ink share is comparable only within a volume and a kind of source",
         "share_numbers": {
             "anatomical": f"top {ANATOMICAL_HEIGHT_SHARE:.4g} of the template height from the "
                           f"template's own top edge, midline +/- "
@@ -1333,6 +1436,9 @@ def main() -> int:
         cons_centroid = int(round(np.where(cons)[1].mean()))
         cons_foramen = foramen(cons)
         layer_cons, _ = consensus(layer, CONSENSUS_SHARE) if layer else (None, None)
+        # the mask the arbor measure subtracts: ANY ink above 05's own threshold, not the band
+        mesh_ink, _ = consensus(group, CONSENSUS_SHARE,
+                                mask_of=lambda q: ink_masks(Path(q))[1] > ARBOR_MIN)
         layer_fit = mirror_axis(layer_cons) if layer_cons is not None else None
         # gate 3a: a single cell's fit may not disagree with the consensus by more than the
         # instrument's noise floor — measured floor: 4 px of wander across 21 cells, and removing
@@ -1490,7 +1596,8 @@ def main() -> int:
             print(f"   no single-neuron source on disk for {ds}; per-layer vs group: "
                   f"{report[ds]['per_layer_is_the_same_bytes_as_the_group_file']}")
 
-        state[ds] = {"tpl": list(cb), "axis": cons_fit["axis_px"], "fraction": cons_fraction,
+        state[ds] = {"consensus": cons, "mesh_ink": mesh_ink,
+                     "tpl": list(cb), "axis": cons_fit["axis_px"], "fraction": cons_fraction,
                      "group": group, "single": single, "layer": layer, "A05": A05,
                      "mesh_hex": src["mesh_hex"], "params": src["params"]}
 
