@@ -363,3 +363,23 @@ and `src/` files modified mid-session. Nothing here reads the toolkit (the run r
 imports `05`/`08` from this repo), but §5 grades the tree, so the JSON copy beside these images is a
 working measurement until the tree is clean and the run is repeated. The numbers themselves are
 unchanged from the clean fourth pass, which is the point of the 0-changed diff.
+
+## Sixth pass (same day) — a published string repaired, and DROCAT moved underneath the run
+
+The docs sweep read the `ink_measure.rule` string back out of the JSON and found it malformed: an
+unclosed parenthesis and a swallowed clause — `The extent is safe (the box moves by single-digit
+pixels, inside the SHARE is not comparable across volumes.` The guide and `AGENTS.md` carry the correct
+wording, so the two had quietly diverged from the measurement file they cite. One edit in
+`50_cropping_test.py`'s literal, then the run again:
+
+* **the diff proves it changed nothing but words**: 2 leaves changed, both that `rule` string (male-CNS
+  and BANC), **0 added, 0 removed, and no number moved** — the same proof shape as the fifth pass's
+  0-changed/15-added diff, and the reason a string repair is allowed to re-run a measurement at all.
+* **DROCAT moved between the passes**: the fifth ran on `2fa5f7d`, this one on **`e642ce3`**, still
+  **`drocat_dirty: true`** (the sibling session's `src/` and `ui/` edits are live and it has since
+  committed what it had). The provenance file beside this record therefore names a different commit
+  from the one the passes above cite, and that is the honest state: `provenance.json` records the tree
+  the LAST run used, the record's sections name the tree each pass used. Nothing in this run imports
+  the toolkit, and the byte-level evidence that the move is irrelevant here is the 2-leaf diff itself.
+
+DROCAT `e642ce3`, `drocat_dirty: true`.

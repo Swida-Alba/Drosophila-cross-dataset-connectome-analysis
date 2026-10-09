@@ -2448,7 +2448,7 @@
             "kind": "single"
           }
         ],
-        "rule": "so an ink PERCENTAGE is comparable only within a volume and within a kind of source \u2014 the way \u00a76 already says an AREA is. The extent is safe (the box moves by single-digit pixels, inside the SHARE is not comparable across volumes. Note which way the instrument errs: the subtraction is a FLOOR on the arbor, not a ceiling \u2014 where a process runs along the mesh's dense structure the consensus mask removes the process with the mesh, so a ratio below 1 means the mask ate core ink, not that the neuron is smaller than its own core. That is why the gallery gates containment on BOTH masks."
+        "rule": "so an ink PERCENTAGE is comparable only within a volume and within a kind of source \u2014 the way \u00a76 already says an AREA is. The extent is safe (the box moves by single-digit pixels, which the padding swallows); the SHARE is not comparable across volumes. Note which way the instrument errs: the subtraction is a FLOOR on the arbor, not a ceiling \u2014 where a process runs along the mesh's dense structure the consensus mask removes the process with the mesh, so a ratio below 1 means the mask ate core ink, not that the neuron is smaller than its own core. That is why the gallery gates containment on BOTH masks."
       },
       "per_cell": {
         "group/5th-LNv.png": {
@@ -5287,7 +5287,7 @@
             "kind": "single"
           }
         ],
-        "rule": "so an ink PERCENTAGE is comparable only within a volume and within a kind of source \u2014 the way \u00a76 already says an AREA is. The extent is safe (the box moves by single-digit pixels, inside the SHARE is not comparable across volumes. Note which way the instrument errs: the subtraction is a FLOOR on the arbor, not a ceiling \u2014 where a process runs along the mesh's dense structure the consensus mask removes the process with the mesh, so a ratio below 1 means the mask ate core ink, not that the neuron is smaller than its own core. That is why the gallery gates containment on BOTH masks."
+        "rule": "so an ink PERCENTAGE is comparable only within a volume and within a kind of source \u2014 the way \u00a76 already says an AREA is. The extent is safe (the box moves by single-digit pixels, which the padding swallows); the SHARE is not comparable across volumes. Note which way the instrument errs: the subtraction is a FLOOR on the arbor, not a ceiling \u2014 where a process runs along the mesh's dense structure the consensus mask removes the process with the mesh, so a ratio below 1 means the mask ate core ink, not that the neuron is smaller than its own core. That is why the gallery gates containment on BOTH masks."
       },
       "per_cell": {
         "group/5th-LNv.png": {
