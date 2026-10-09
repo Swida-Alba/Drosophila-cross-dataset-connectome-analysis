@@ -1,5 +1,17 @@
 #!/usr/bin/env python
-"""50 — mission 1 of 3: where is each brain's MIDLINE in the rendered profile?
+"""50 — the crop review: where each brain's MIDLINE is, and what five candidate frames cost.
+
+Missions, in the order the user asked for them on 2026-10-09 (all of them measured on the pixels
+that already exist — nothing in this script renders anything):
+  1. the midline per volume, marked on a test image per dataset;
+  2. a fixed anatomical frame: top 2/3 of the TEMPLATE's height, midline +/- 1/3 of its width;
+  3. each image's own skeleton box + 2 % of the SOURCE IMAGE per margin;
+  4. the outline rectangle of the volume's validated clock neurons MINUS `l-LNv`, padded as in 3;
+  5. one frame per PLATE BLOCK (`wide`, `dorsal`), fitted to the block's combined silhouette and
+     mirrored about the midline, then padded as in 3.
+Frames are published as boxes AND as fractions of the template's own extent, because the fraction
+is the form that travels to an image of a different framing. The reusable rules live in
+`crop_guide.md` at the repo root; this docstring is the method, that file is the recipe.
 
 Question (the user, 2026-10-09, after inspecting `figures/type_mapper-clock_profile_plate.pptx` and
 `figures/type_mapper-validation-expansion.pptx`): every skeleton is framed by the RECTANGLE OF THE
@@ -50,8 +62,15 @@ Inputs (read-only; nothing here re-renders anything)
 Outputs (all under the git-ignored `data/raw/`, because this is a test and not a deliverable)
     `data/raw/cropping_test/midline_<DATASET>_<kind>.png` — the marked images for inspection
     `data/raw/cropping_test/midline_measurement.json` — every number, per dataset and per cell
-    `data/raw/cropping_test/cropping_test.pptx` — one slide per marked image; missions 2-3 add
-        their crops to the same file once the midlines are confirmed
+    `data/raw/cropping_test/{crops,marked,strips}/` — every source image cropped by every scheme
+        that applies to it (91 sources: 21 type-group cells x 3 volumes + 6 male-CNS + 22 BANC
+        portraits), each with its own strip PNG showing the frame and the crops beneath it
+    `data/raw/cropping_test/groups/` — mission 5: per volume and block, the combined silhouette
+        with its box, the symmetric frame and the midline, and the members under that frame
+    `data/raw/cropping_test/summary_<VOL>.png`, `midline_measurement.json` (every number, per
+        dataset, per cell, per block), `cropping_test.pptx` (105 image slides + a legend)
+    `crop_guide.md` (repo root, TRACKED — the crop may later feed other exports) and
+        `records/<date>_<producer>-cropping-midline-test/{record.md,midline_measurement.json}`
 
 Backend
     `08.caption_font` is imported for the on-image text (it is the one place that asks a TTF whether
@@ -69,6 +88,18 @@ Gates (each refuses rather than publishing a plausible number)
     4. the mirror fit must be a real optimum: IoU at the axis >= 0.70 and above the value 40 px
        either side. How sharp it is gets published per volume (BANC's peak is broad, and saying so
        is part of the answer) rather than hidden behind a single number.
+    5. the consensus axis must lie INSIDE the per-cell range, and no kind of source may disagree
+       about its position by more than 0.005 of the template width;
+    6. projecting a volume frame back onto the renders it was measured from must be an exact
+       identity (<=1 px over all 63 group cells), and onto a portrait it must put the MIDLINE
+       within the 6 px noise floor of that image's own fit — checked on every portrait;
+    7. a fixed frame must cut NOTHING among the layers it claims to enclose (mission 4's 20, and
+       each of mission 5's 60 member crops); what a frame does cut is published per cell;
+    8. mission 5's two blocks must PARTITION mission 4's population — disjoint, and together the
+       21 renders minus `l-LNv` — and a token that matches no layer of a volume refuses the run,
+       so a roster rename moves a block rather than vanishing from it;
+    9. a population frame must name a population the tables agree on: the render's own marker and
+       the table that settles each neuron, re-counted per layer, or the run refuses.
 
 Usage
     python analysis/50_cropping_test.py [--only FAFB,MCNS,BANC] [--ref-type 5th-LNv]
@@ -697,12 +728,222 @@ def summary_png(ds, cs, basis, midline, today_area, out: Path, font):
     return out
 
 
+
+#: mission 5 — the two plate blocks the user named on 2026-10-09, kept as the user wrote them:
+#: `LNd_*` and `DN1p*` are prefixes resolved against each volume's own layer names, never typed out
+#: per volume, so a letter renamed in the roster moves the group rather than silently vanishing from
+#: it. The two lists turn out to be a PARTITION of mission 4's population — wide (9) + dorsal (11) are
+#: exactly the 21 layers minus the excluded `l-LNv`, disjoint — and that is gated below rather than
+#: left as an observation, because if a future roster adds a 22nd letter the blocks would stop
+#: covering it and a plate built from these two frames would crop it blind.
+M5_GROUPS = {"wide": ["5th-LNv", "LNd_", "s-LNv", "DN1a", "APDN3", "l-CPDN3", "s-CPDN3A"],
+             "dorsal": ["LPN", "DN1p", "DN2", "s-CPDN3B", "s-CPDN3C", "s-CPDN3D", "s-CPDN3E"]}
+#: the composed silhouette's ink colour on the panel (the mask itself is binary; this is presentation)
+SILHOUETTE_RGB = (40, 60, 110)
+
+
+def resolve_group(tokens, layers, vol):
+    """Expand the user's prefix tokens against the volume's real layer names, refusing on a miss."""
+    out = []
+    for tok in tokens:
+        hit = [l for l in layers if l == tok or l.startswith(tok)]
+        if not hit:
+            raise SystemExit(f"[50] {vol}: mission 5 names {tok!r} and no layer of this volume "
+                             f"matches it — the group would silently lose a block of the plate")
+        out += hit
+    return sorted(set(out))
+
+
+def symmetric_frame(union, mid, img_wh, pad_share=PAD_SHARE):
+    """The combined silhouette's box, made symmetric about the midline, then padded as in mission 3.
+
+    Symmetry takes the WIDER of the two lateral extents and mirrors it, so the frame can never cut a
+    member's arbor; the cost is padding on the short side, and that cost is published as
+    `added_px_on_the_short_side` rather than absorbed. The 2 %-of-image padding is applied after the
+    symmetry, on every margin, so the frame stays centred on the line.
+    """
+    half = max(mid - union[0], union[2] - mid)
+    want = [mid - half, union[1], mid + half, union[3]]
+    padded, clamped, pad = pad_box(want, img_wh, pad_share)
+    return padded, clamped, pad, {
+        "union_box": list(union), "half_width_px": int(round(half)),
+        "union_centre_minus_midline_px": round((union[0] + union[2]) / 2 - mid, 1),
+        "added_px_on_the_short_side": int(round(2 * half - (union[2] - union[0])))}
+
+
+def silhouette_panel(mask, frame, union, mid, out, title, font):
+    """The group's combined silhouette with its own box, the symmetric frame and the midline on it."""
+    a = np.asarray(mask).astype(np.uint8)
+    #: the mask is the ink, so its alpha is 255 WHERE the silhouette is (an inverted alpha would paste
+    #: the panel's background colour and draw nothing)
+    alpha = Image.fromarray(a * 255)
+    flat = [Image.fromarray(np.full(a.shape, c, np.uint8)) for c in SILHOUETTE_RGB]
+    im = Image.merge("RGB", flat)
+    canvas = Image.new("RGB", im.size, "white")
+    canvas.paste(im, (0, 0), alpha)
+    d = ImageDraw.Draw(canvas)
+    dashed(d, int(mid), 0, canvas.height - 1, (220, 20, 20), width=3, on=16, off=12)
+    d.rectangle(union, outline=(20, 150, 40), width=5)
+    d.rectangle(frame, outline=(30, 90, 220), width=6)
+    lh = font.getbbox("Agph")[3] - font.getbbox("Agph")[1] + 10
+    for lane, (label, colour) in enumerate([
+            (f"midline x={int(mid)}", (220, 20, 20)),
+            (f"combined silhouette {union} ({union[2]-union[0]+1}x{union[3]-union[1]+1})",
+             (20, 150, 40)),
+            (f"symmetric frame {frame} ({frame[2]-frame[0]+1}x{frame[3]-frame[1]+1})",
+             (30, 90, 220))]):
+        wide = int(d.textlength(label, font=font)) + 12
+        d.rectangle([6, 8 + lane * lh, 6 + wide, 8 + (lane + 1) * lh], fill=(255, 255, 255))
+        d.text((9, 8 + lane * lh), label, fill=colour, font=font)
+    d.rectangle([6, canvas.height - 44, min(canvas.width - 6, 1900), canvas.height - 6],
+                fill=(255, 255, 255))
+    d.text((10, canvas.height - 38), title, fill=(20, 20, 20), font=font)
+    canvas.save(out)
+    return out
+
+
+def crop_grid(sil_path, thumbs, names, frame, title, out, font, cols=4, cell=330):
+    """The group's members cropped by its frame, in one grid under the silhouette panel."""
+    sil = Image.open(sil_path)
+    scale = min(1.0, cell * 2.8 / sil.width)
+    sil = sil.resize((int(sil.width * scale), int(sil.height * scale)), Image.LANCZOS)
+    gap, cap = 14, 34
+    rows = (len(thumbs) + cols - 1) // cols
+    wide = max(sil.width, cols * (cell + gap))
+    canvas = Image.new("RGB", (wide, sil.height + rows * (cell + cap) + 56), "white")
+    d = ImageDraw.Draw(canvas)
+    d.text((10, 8), f"{title}   frame {frame[2]-frame[0]+1}x{frame[3]-frame[1]+1} px",
+           fill=(20, 20, 20), font=font)
+    canvas.paste(sil, (0, 44))
+    y = sil.height + 50
+    for i, (path, nm) in enumerate(zip(thumbs, names)):
+        im = Image.open(path)
+        s = min(cell / im.width, cell / im.height)
+        im = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.LANCZOS)
+        r, c = divmod(i, cols)
+        x = c * (cell + gap)
+        d.text((x, y + r * (cell + cap)), nm, fill=(40, 40, 40), font=font)
+        canvas.paste(im, (x, y + r * (cell + cap) + cap))
+    canvas.save(out)
+    return out
+
+
+def group_stage(ds, st, axis, tpl, report, slides, font):
+    """Mission 5: one frame per plate block, from the block's COMBINED silhouette, symmetric about
+    the midline — and the two blocks are gated to be a partition of mission 4's population."""
+    layers = [p.stem for p in st["group"]]
+    groups = {g: resolve_group(tok, layers, ds) for g, tok in M5_GROUPS.items()}
+    overlap = sorted(set(groups["wide"]) & set(groups["dorsal"]))
+    if overlap:
+        raise SystemExit(f"[50] {ds}: mission 5's two groups overlap on {overlap} — a neuron would be "
+                         "plated twice under two frames")
+    expect = set(layers) - set(M4_EXCLUDE)
+    got = set(groups["wide"]) | set(groups["dorsal"])
+    if got != expect:
+        raise SystemExit(f"[50] {ds}: the two groups cover {len(got)} layers but mission 4's "
+                         f"population is {len(expect)} — missing {sorted(expect - got)}, extra "
+                         f"{sorted(got - expect)}. The blocks must partition the population the frame "
+                         "is defined over, or a letter is cropped by a frame never measured for it")
+    counts = layer_neuron_counts(ds)
+    out = {}
+    for gname, members in groups.items():
+        comp, per = None, {}
+        for q in st["group"]:
+            if q.stem not in members:
+                continue
+            _, _, _, skel = ink_masks(q)
+            comp = skel.copy() if comp is None else (comp | skel)
+            per[q.stem] = q
+        union = bbox(comp)
+        frame, clamped, pad, sym = symmetric_frame(union, axis, (comp.shape[1], comp.shape[0]))
+        sil = silhouette_panel(comp, frame, union, axis,
+                               RAW / "groups" / f"{ds}__{gname}_silhouette.png",
+                               f"{ds} · {gname} · combined silhouette of {len(per)} layers, frame "
+                               f"symmetric about the midline", font)
+        cells, thumbs = {}, []
+        for stem, path in sorted(per.items()):
+            im, _, mesh, skel = ink_masks(path)
+            cost = box_cost(mesh, skel, frame)
+            if cost["skeleton_px_cut"]:
+                raise SystemExit(f"[50] {path.name}: the {gname} frame was built from this cell's own "
+                                 f"block yet cuts {cost['skeleton_px_cut']} px of it (frame {frame}, "
+                                 f"clamped {clamped}) — either the symmetry widened the box the wrong "
+                                 "way or the padded frame ran off the image and the crop cannot hold "
+                                 "the arbor it promises")
+            cp = save_crop(im, frame, RAW / "crops" / f"{ds}__group_{gname}_{stem}__m5_group.png")
+            thumbs.append(cp)
+            sb = bbox(skel)
+            cells[stem] = {"skeleton_px": cost["skeleton_px_kept"], "own_box": list(sb),
+                           "own_box_centre_minus_midline_px": round((sb[0] + sb[2]) / 2 - axis, 1)}
+        grid = crop_grid(sil, thumbs, sorted(per), frame,
+                         f"{ds} · mission 5 · {gname} · {len(per)} layers",
+                         RAW / "groups" / f"{ds}__{gname}_members.png", font)
+        out[gname] = {"layers": sorted(per), "neurons": sum(counts.get(k, 0) for k in per),
+                      "combined_silhouette_box": list(union), "symmetry": sym, "frame": frame,
+                      "pad_px": pad, "clamped_px": clamped,
+                      "area_pct_of_frame": round(100 * (frame[2] - frame[0] + 1)
+                                                 * (frame[3] - frame[1] + 1)
+                                                 / (comp.shape[0] * comp.shape[1]), 1),
+                      "per_member": cells,
+                      "silhouette_png": str(sil.relative_to(be.PROJECT)),
+                      "members_png": str(grid.relative_to(be.PROJECT))}
+        slides.append((f"{ds} · mission 5 · {gname} ({len(per)} layers) — combined silhouette, "
+                       f"frame symmetric about the midline", grid,
+                       f"{ds} {gname}: {len(per)} layers / {out[gname]['neurons']} neurons; combined "
+                       f"silhouette {union} ({union[2]-union[0]+1} px wide), its centre "
+                       f"{sym['union_centre_minus_midline_px']} px off the midline, so symmetry adds "
+                       f"{sym['added_px_on_the_short_side']} px on the short side; frame {frame} = "
+                       f"{out[gname]['area_pct_of_frame']}% of the frame; every member keeps 100% of "
+                       f"its ink"))
+        print(f"   mission 5 {gname:<7} {len(per):>2} layers / {out[gname]['neurons']:>3} neurons, "
+              f"silhouette {union} -> frame {frame} ({out[gname]['area_pct_of_frame']}% of frame), "
+              f"symmetry adds {sym['added_px_on_the_short_side']} px on the short side")
+    #: The two blocks the user named turn out to stand in a SHAPE relation to mission 4 and to each
+    #: other, and it is published as a measurement rather than left to whoever plates from them: the
+    #: wide block's combined silhouette IS mission 4's population box (the dorsal block contributes no
+    #: extreme to the outline), so the wide frame differs from mission 4's padded frame only by the
+    #: widening symmetry asked for; and the dorsal frame nests strictly inside the wide one. The two
+    #: frames are therefore NOT two halves of the brain's area — a plate that stacks them gets a short
+    #: row under a tall one, and `aspect` says by how much.
+    wide, dors = out["wide"], out["dorsal"]
+    m4 = report[ds]["crop_schemes"]["m4_population_box"]
+    nested = (wide["frame"][0] <= dors["frame"][0] and wide["frame"][1] <= dors["frame"][1]
+              and wide["frame"][2] >= dors["frame"][2] and wide["frame"][3] >= dors["frame"][3])
+    for gname in ("wide", "dorsal"):
+        f = out[gname]["frame"]
+        out[gname]["aspect_w_h"] = round((f[2] - f[0] + 1) / (f[3] - f[1] + 1), 2)
+    wide["relation_to_mission4"] = {
+        "m4_unpadded_box": m4["box"], "m4_padded_box": m4["padded_box"],
+        #: `bbox()` returns a tuple and the report stores lists, so a bare `==` here would read False
+        #: over boxes that are equal — the comparison is on the same type on both sides.
+        "wide_silhouette_equals_m4_box": list(wide["combined_silhouette_box"]) == list(m4["box"]),
+        "edge_differences_px": {k: wide["frame"][i] - m4["padded_box"][i]
+                                for k, i in (("x0", 0), ("y0", 1), ("x1", 2), ("y1", 3))},
+        "reading": "the wide block is what sets the population outline; symmetry only widens it"}
+    dors["relation_to_wide"] = {
+        "nested_inside_wide_frame": nested,
+        "shrink_px": {k: wide["frame"][i] - dors["frame"][i]
+                      for k, i in (("x0", 0), ("y0", 1), ("x1", 2), ("y1", 3))},
+        "reading": ("the dorsal frame sits INSIDE the wide one, so the two blocks are not two halves "
+                    "of one frame — a stacked plate gets rows of different heights")}
+    print(f"   mission 5 relation: wide silhouette == m4 box "
+          f"{wide['relation_to_mission4']['wide_silhouette_equals_m4_box']} "
+          f"(edges vs m4+pad {wide['relation_to_mission4']['edge_differences_px']}), dorsal nested in "
+          f"wide {nested}, aspect wide {wide['aspect_w_h']} vs dorsal {dors['aspect_w_h']}")
+    report[ds]["mission5_groups"] = {
+        "partition_gate": {"wide": groups["wide"], "dorsal": groups["dorsal"],
+                           "disjoint": True,
+                           "covers": f"exactly the mission-4 population (the {len(layers)} layers "
+                                     f"minus {list(M4_EXCLUDE)}) — gated, not observed"},
+        **out}
+
+
 def crop_stage(state, report, slides, font):
     """Missions 2, 3 and 4 on every source that exists, with the cost of each frame counted."""
     crops_dir = RAW / "crops"
     marked_dir = RAW / "marked"
     strip_dir = RAW / "strips"
-    for p in (crops_dir, marked_dir, strip_dir):
+    for p in (crops_dir, marked_dir, strip_dir, RAW / "groups"):
         p.mkdir(parents=True, exist_ok=True)
     for ds, st in state.items():
         tpl, axis = st["tpl"], st["axis"]
@@ -910,6 +1151,7 @@ def crop_stage(state, report, slides, font):
         report[ds]["crop_schemes"]["today_crop_median_area_pct_of_frame"] = round(
             float(np.median(today)), 1)
         report[ds]["crop_schemes"]["per_cell"] = per_cell
+        group_stage(ds, st, axis, tpl, report, slides, font)
         area_today = report[ds]["crop_schemes"]["today_crop_median_area_pct_of_frame"]
         s_png = summary_png(ds, report[ds]["crop_schemes"], pb, axis, area_today,
                             RAW / f"summary_{ds}.png", font)

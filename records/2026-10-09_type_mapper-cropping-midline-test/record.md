@@ -202,3 +202,70 @@ root-cause fix (drop the template hue from `content_bbox`, which makes today's c
 one place) written as the option to weigh when the crop is promoted from test to pipeline.
 
 DROCAT `2fa5f7d`, `drocat_dirty: false` again for this pass; no DROCAT call is made in either pass.
+
+## Third pass, same folder: mission 5, the two plate blocks
+
+**The user's fifth mission named two blocks** — "write the crop groups by the combined silhouettes
+(symmetric by the brain midline with acceptable lateral padding): 1. wide: `[5th-LNv, LNd_*, s-LNv,
+DN1a, APDN3, l-CPDN3, s-CPDN3A]` 2. dorsal: `[LPN, DN1p*, DN2, s-CPDN3B/C/D/E]`". Each block gets one
+frame, fitted to **its own members' combined silhouette** rather than to a rule about the template.
+
+**The lists are kept as the user wrote them, and `LNd_`/`DN1p` stay prefixes.** `resolve_group`
+expands them against each volume's own layer names and refuses on a token that matches nothing, so a
+letter renamed in a future roster moves the group instead of silently dropping out of it. Resolved,
+the blocks are 9 and 11 layers — and they turn out to be **exactly mission 4's population**: 9 + 11 =
+20 = the 21 renders minus the excluded `l-LNv`, disjoint. That is gated, not observed, because the
+whole point of a per-block frame is that no letter is cropped by a box never measured for it; a 22nd
+layer in a future roster would otherwise be plated blind.
+
+**Symmetry takes the wider lateral extent and mirrors it, so the frame can only add.** `half = max(mid
+− union.x0, union.x1 − mid)`, then the same 2 % of the source image on every margin, so the padding
+cannot undo the centring. The cost of the mirror is published per block as
+`added_px_on_the_short_side`: **1 / 14 px** (FAFB wide / dorsal), **70 / 8 px** (male-CNS), **18 / 0 px**
+(BANC) — worst case 6 % of that frame's width, on male-CNS's wide block, whose silhouette centre sits
+35 px left of the brain's own line. The gate that makes "acceptable" mean something: **none of the 60
+member crops may lose a single pixel of its own ink to its block's frame**, and none does.
+
+**Three findings the measurement gave rather than the design.**
+
+1. **The wide block IS mission 4's outline.** Its combined silhouette equals the mission-4 box in all
+   three volumes (`wide_silhouette_equals_m4_box`), so the 11 dorsal layers contribute no extreme to
+   the population at all. The wide frame differs from mission 4's padded frame only by the widening
+   symmetry asked for: +1 px left (FAFB), +70 px right (male-CNS), +18 px right (BANC), nothing on
+   either horizontal margin.
+2. **The two frames are not two halves of the brain.** The dorsal frame nests **strictly inside** the
+   wide one in every volume, with the four `shrink_px` edges in the JSON. Consequence for a plate: the
+   blocks have different aspects — 1.79 / 1.60 / 2.37 for wide against 2.42 / 2.25 / 2.79 for dorsal —
+   so stacking them gives rows of different heights, which `05`'s one-box-per-column layout does not
+   do today. Recorded as a layout fact, not smoothed over.
+3. **Each member is individually near the line**, which is what makes a mirrored box a fair frame
+   rather than a fudge: over the 60 members a skeleton-box centre sits a **median 9.5 px** from
+   the midline and at most **41.5 px** (male-CNS `APDN3`), against frames 1027–1153 px wide.
+
+The first reading of that third number was wrong, and the correction is the pass's own lesson:
+I sorted the offsets and took the largest **positive** one, which returned 27 px (`DN2`) — the
+offsets are signed, and most of the wide ones are negative. A statistic on a signed quantity is
+taken on `abs(x)`, and a quoted maximum should name the member it belongs to so it can be
+re-checked (here: `per_member.APDN3.own_box_centre_minus_midline_px = -41.5`).
+
+**A gate of my own printing disagreed with a correct artifact, and it was the gate that changed.** The
+first run reported `wide silhouette == m4 box False` while printing the same four numbers on both
+sides: `bbox()` returns a tuple and the report stores lists, so Python compared across types. AGENTS
+§7's rule — suspect the checker that refuses a measured-correct artifact — applies to a printed
+boolean exactly as to a raised `SystemExit`; the comparison is now made on the same type on both
+sides, and the run reports `True` for all three volumes.
+
+**Deliverables of this pass** (still all under the git-ignored `data/raw/cropping_test/`, still no
+re-render): 6 panels in `groups/` — per volume and block, a `_silhouette.png` (the combined silhouette
+with its own box, the symmetric frame and the midline drawn on it) and a `_members.png` (that panel
+above every member cropped by the shared frame at native scale, so the cells of a block are directly
+comparable) — 60 mission-5 crops in `crops/`, and `cropping_test.pptx` grown from 99 to **105 image
+slides** (39 MB), verified structurally: 106 slides, 105 pictures, 0 overflowing the slide. The six
+group slides sit with their own volume, immediately after its cost table.
+
+`crop_guide.md` §3 is now **five** frames, with mission 5's tables, the three findings and the
+re-derive recipe (`M5_GROUPS`, `resolve_group`, `symmetric_frame`, `group_stage`); §7 counts the deck
+as 105 image slides and the header names `groups/` among the test images.
+
+DROCAT `2fa5f7d`, `drocat_dirty: false` for this pass too; the run reads pixels and makes no DROCAT
+call in any of the three.

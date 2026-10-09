@@ -1421,6 +1421,376 @@
           }
         }
       }
+    },
+    "mission5_groups": {
+      "partition_gate": {
+        "wide": [
+          "5th-LNv",
+          "APDN3",
+          "DN1a",
+          "LNd_CRY+",
+          "LNd_CRY+_ITP+",
+          "LNd_CRY-",
+          "l-CPDN3",
+          "s-CPDN3A",
+          "s-LNv"
+        ],
+        "dorsal": [
+          "DN1pA",
+          "DN1pB",
+          "DN1pC",
+          "DN1pD",
+          "DN1pE",
+          "DN2",
+          "LPN",
+          "s-CPDN3B",
+          "s-CPDN3C",
+          "s-CPDN3D",
+          "s-CPDN3E"
+        ],
+        "disjoint": true,
+        "covers": "exactly the mission-4 population (the 21 layers minus ['l-LNv']) \u2014 gated, not observed"
+      },
+      "wide": {
+        "layers": [
+          "5th-LNv",
+          "APDN3",
+          "DN1a",
+          "LNd_CRY+",
+          "LNd_CRY+_ITP+",
+          "LNd_CRY-",
+          "l-CPDN3",
+          "s-CPDN3A",
+          "s-LNv"
+        ],
+        "neurons": 78,
+        "combined_silhouette_box": [
+          1141,
+          559,
+          2088,
+          1089
+        ],
+        "symmetry": {
+          "union_box": [
+            1141,
+            559,
+            2088,
+            1089
+          ],
+          "half_width_px": 474,
+          "union_centre_minus_midline_px": 0.5,
+          "added_px_on_the_short_side": 1
+        },
+        "frame": [
+          1076,
+          523,
+          2152,
+          1125
+        ],
+        "pad_px": {
+          "pad_x_px": 64.0,
+          "pad_y_px": 36.0
+        },
+        "clamped_px": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "area_pct_of_frame": 11.3,
+        "per_member": {
+          "5th-LNv": {
+            "skeleton_px": 6930,
+            "own_box": [
+              1152,
+              606,
+              2060,
+              1067
+            ],
+            "own_box_centre_minus_midline_px": -8.0
+          },
+          "APDN3": {
+            "skeleton_px": 17439,
+            "own_box": [
+              1141,
+              602,
+              2088,
+              1066
+            ],
+            "own_box_centre_minus_midline_px": 0.5
+          },
+          "DN1a": {
+            "skeleton_px": 3733,
+            "own_box": [
+              1202,
+              559,
+              2034,
+              1089
+            ],
+            "own_box_centre_minus_midline_px": 4.0
+          },
+          "LNd_CRY+": {
+            "skeleton_px": 10463,
+            "own_box": [
+              1195,
+              591,
+              2044,
+              922
+            ],
+            "own_box_centre_minus_midline_px": 5.5
+          },
+          "LNd_CRY+_ITP+": {
+            "skeleton_px": 12342,
+            "own_box": [
+              1171,
+              605,
+              2050,
+              1052
+            ],
+            "own_box_centre_minus_midline_px": -3.5
+          },
+          "LNd_CRY-": {
+            "skeleton_px": 15952,
+            "own_box": [
+              1191,
+              562,
+              2041,
+              805
+            ],
+            "own_box_centre_minus_midline_px": 2.0
+          },
+          "l-CPDN3": {
+            "skeleton_px": 11108,
+            "own_box": [
+              1154,
+              605,
+              2053,
+              996
+            ],
+            "own_box_centre_minus_midline_px": -10.5
+          },
+          "s-CPDN3A": {
+            "skeleton_px": 18324,
+            "own_box": [
+              1158,
+              573,
+              2026,
+              996
+            ],
+            "own_box_centre_minus_midline_px": -22.0
+          },
+          "s-LNv": {
+            "skeleton_px": 7554,
+            "own_box": [
+              1176,
+              615,
+              2075,
+              981
+            ],
+            "own_box_centre_minus_midline_px": 11.5
+          }
+        },
+        "silhouette_png": "data/raw/cropping_test/groups/FAFB__wide_silhouette.png",
+        "members_png": "data/raw/cropping_test/groups/FAFB__wide_members.png",
+        "aspect_w_h": 1.79,
+        "relation_to_mission4": {
+          "m4_unpadded_box": [
+            1141,
+            559,
+            2088,
+            1089
+          ],
+          "m4_padded_box": [
+            1077,
+            523,
+            2152,
+            1125
+          ],
+          "wide_silhouette_equals_m4_box": true,
+          "edge_differences_px": {
+            "x0": -1,
+            "y0": 0,
+            "x1": 0,
+            "y1": 0
+          },
+          "reading": "the wide block is what sets the population outline; symmetry only widens it"
+        }
+      },
+      "dorsal": {
+        "layers": [
+          "DN1pA",
+          "DN1pB",
+          "DN1pC",
+          "DN1pD",
+          "DN1pE",
+          "DN2",
+          "LPN",
+          "s-CPDN3B",
+          "s-CPDN3C",
+          "s-CPDN3D",
+          "s-CPDN3E"
+        ],
+        "neurons": 156,
+        "combined_silhouette_box": [
+          1165,
+          565,
+          2049,
+          916
+        ],
+        "symmetry": {
+          "union_box": [
+            1165,
+            565,
+            2049,
+            916
+          ],
+          "half_width_px": 449,
+          "union_centre_minus_midline_px": -7.0,
+          "added_px_on_the_short_side": 14
+        },
+        "frame": [
+          1101,
+          529,
+          2127,
+          952
+        ],
+        "pad_px": {
+          "pad_x_px": 64.0,
+          "pad_y_px": 36.0
+        },
+        "clamped_px": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "area_pct_of_frame": 7.6,
+        "per_member": {
+          "DN1pA": {
+            "skeleton_px": 3665,
+            "own_box": [
+              1299,
+              579,
+              1926,
+              781
+            ],
+            "own_box_centre_minus_midline_px": -1.5
+          },
+          "DN1pB": {
+            "skeleton_px": 12094,
+            "own_box": [
+              1228,
+              565,
+              2001,
+              825
+            ],
+            "own_box_centre_minus_midline_px": 0.5
+          },
+          "DN1pC": {
+            "skeleton_px": 10569,
+            "own_box": [
+              1253,
+              586,
+              1983,
+              824
+            ],
+            "own_box_centre_minus_midline_px": 4.0
+          },
+          "DN1pD": {
+            "skeleton_px": 9648,
+            "own_box": [
+              1304,
+              572,
+              1927,
+              750
+            ],
+            "own_box_centre_minus_midline_px": 1.5
+          },
+          "DN1pE": {
+            "skeleton_px": 7639,
+            "own_box": [
+              1261,
+              597,
+              1948,
+              726
+            ],
+            "own_box_centre_minus_midline_px": -9.5
+          },
+          "DN2": {
+            "skeleton_px": 4477,
+            "own_box": [
+              1274,
+              593,
+              2008,
+              694
+            ],
+            "own_box_centre_minus_midline_px": 27.0
+          },
+          "LPN": {
+            "skeleton_px": 12447,
+            "own_box": [
+              1267,
+              572,
+              2001,
+              870
+            ],
+            "own_box_centre_minus_midline_px": 20.0
+          },
+          "s-CPDN3B": {
+            "skeleton_px": 19186,
+            "own_box": [
+              1165,
+              573,
+              2042,
+              790
+            ],
+            "own_box_centre_minus_midline_px": -10.5
+          },
+          "s-CPDN3C": {
+            "skeleton_px": 24691,
+            "own_box": [
+              1192,
+              569,
+              1990,
+              785
+            ],
+            "own_box_centre_minus_midline_px": -23.0
+          },
+          "s-CPDN3D": {
+            "skeleton_px": 19643,
+            "own_box": [
+              1194,
+              565,
+              2022,
+              831
+            ],
+            "own_box_centre_minus_midline_px": -6.0
+          },
+          "s-CPDN3E": {
+            "skeleton_px": 17351,
+            "own_box": [
+              1204,
+              587,
+              2049,
+              916
+            ],
+            "own_box_centre_minus_midline_px": 12.5
+          }
+        },
+        "silhouette_png": "data/raw/cropping_test/groups/FAFB__dorsal_silhouette.png",
+        "members_png": "data/raw/cropping_test/groups/FAFB__dorsal_members.png",
+        "aspect_w_h": 2.42,
+        "relation_to_wide": {
+          "nested_inside_wide_frame": true,
+          "shrink_px": {
+            "x0": -25,
+            "y0": -6,
+            "x1": 25,
+            "y1": 173
+          },
+          "reading": "the dorsal frame sits INSIDE the wide one, so the two blocks are not two halves of one frame \u2014 a stacked plate gets rows of different heights"
+        }
+      }
     }
   },
   "MCNS": {
@@ -3197,6 +3567,376 @@
               687
             ]
           }
+        }
+      }
+    },
+    "mission5_groups": {
+      "partition_gate": {
+        "wide": [
+          "5th-LNv",
+          "APDN3",
+          "DN1a",
+          "LNd_CRY+",
+          "LNd_CRY+_ITP+",
+          "LNd_CRY-",
+          "l-CPDN3",
+          "s-CPDN3A",
+          "s-LNv"
+        ],
+        "dorsal": [
+          "DN1pA",
+          "DN1pB",
+          "DN1pC",
+          "DN1pD",
+          "DN1pE",
+          "DN2",
+          "LPN",
+          "s-CPDN3B",
+          "s-CPDN3C",
+          "s-CPDN3D",
+          "s-CPDN3E"
+        ],
+        "disjoint": true,
+        "covers": "exactly the mission-4 population (the 21 layers minus ['l-LNv']) \u2014 gated, not observed"
+      },
+      "wide": {
+        "layers": [
+          "5th-LNv",
+          "APDN3",
+          "DN1a",
+          "LNd_CRY+",
+          "LNd_CRY+_ITP+",
+          "LNd_CRY-",
+          "l-CPDN3",
+          "s-CPDN3A",
+          "s-LNv"
+        ],
+        "neurons": 77,
+        "combined_silhouette_box": [
+          1116,
+          524,
+          2024,
+          1142
+        ],
+        "symmetry": {
+          "union_box": [
+            1116,
+            524,
+            2024,
+            1142
+          ],
+          "half_width_px": 489,
+          "union_centre_minus_midline_px": -35.0,
+          "added_px_on_the_short_side": 70
+        },
+        "frame": [
+          1052,
+          488,
+          2158,
+          1178
+        ],
+        "pad_px": {
+          "pad_x_px": 64.0,
+          "pad_y_px": 36.0
+        },
+        "clamped_px": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "area_pct_of_frame": 13.3,
+        "per_member": {
+          "5th-LNv": {
+            "skeleton_px": 9202,
+            "own_box": [
+              1172,
+              571,
+              2006,
+              1065
+            ],
+            "own_box_centre_minus_midline_px": -16.0
+          },
+          "APDN3": {
+            "skeleton_px": 28200,
+            "own_box": [
+              1116,
+              569,
+              2011,
+              1142
+            ],
+            "own_box_centre_minus_midline_px": -41.5
+          },
+          "DN1a": {
+            "skeleton_px": 4259,
+            "own_box": [
+              1226,
+              524,
+              2003,
+              1092
+            ],
+            "own_box_centre_minus_midline_px": 9.5
+          },
+          "LNd_CRY+": {
+            "skeleton_px": 11774,
+            "own_box": [
+              1190,
+              561,
+              2013,
+              926
+            ],
+            "own_box_centre_minus_midline_px": -3.5
+          },
+          "LNd_CRY+_ITP+": {
+            "skeleton_px": 14587,
+            "own_box": [
+              1182,
+              575,
+              2008,
+              1046
+            ],
+            "own_box_centre_minus_midline_px": -10.0
+          },
+          "LNd_CRY-": {
+            "skeleton_px": 17798,
+            "own_box": [
+              1211,
+              524,
+              1989,
+              771
+            ],
+            "own_box_centre_minus_midline_px": -5.0
+          },
+          "l-CPDN3": {
+            "skeleton_px": 13160,
+            "own_box": [
+              1194,
+              584,
+              1991,
+              997
+            ],
+            "own_box_centre_minus_midline_px": -12.5
+          },
+          "s-CPDN3A": {
+            "skeleton_px": 19825,
+            "own_box": [
+              1207,
+              541,
+              1994,
+              983
+            ],
+            "own_box_centre_minus_midline_px": -4.5
+          },
+          "s-LNv": {
+            "skeleton_px": 9871,
+            "own_box": [
+              1160,
+              578,
+              2024,
+              991
+            ],
+            "own_box_centre_minus_midline_px": -13.0
+          }
+        },
+        "silhouette_png": "data/raw/cropping_test/groups/MCNS__wide_silhouette.png",
+        "members_png": "data/raw/cropping_test/groups/MCNS__wide_members.png",
+        "aspect_w_h": 1.6,
+        "relation_to_mission4": {
+          "m4_unpadded_box": [
+            1116,
+            524,
+            2024,
+            1142
+          ],
+          "m4_padded_box": [
+            1052,
+            488,
+            2088,
+            1178
+          ],
+          "wide_silhouette_equals_m4_box": true,
+          "edge_differences_px": {
+            "x0": 0,
+            "y0": 0,
+            "x1": 70,
+            "y1": 0
+          },
+          "reading": "the wide block is what sets the population outline; symmetry only widens it"
+        }
+      },
+      "dorsal": {
+        "layers": [
+          "DN1pA",
+          "DN1pB",
+          "DN1pC",
+          "DN1pD",
+          "DN1pE",
+          "DN2",
+          "LPN",
+          "s-CPDN3B",
+          "s-CPDN3C",
+          "s-CPDN3D",
+          "s-CPDN3E"
+        ],
+        "neurons": 160,
+        "combined_silhouette_box": [
+          1212,
+          529,
+          2006,
+          870
+        ],
+        "symmetry": {
+          "union_box": [
+            1212,
+            529,
+            2006,
+            870
+          ],
+          "half_width_px": 401,
+          "union_centre_minus_midline_px": 4.0,
+          "added_px_on_the_short_side": 8
+        },
+        "frame": [
+          1140,
+          493,
+          2070,
+          906
+        ],
+        "pad_px": {
+          "pad_x_px": 64.0,
+          "pad_y_px": 36.0
+        },
+        "clamped_px": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "area_pct_of_frame": 6.7,
+        "per_member": {
+          "DN1pA": {
+            "skeleton_px": 3635,
+            "own_box": [
+              1312,
+              540,
+              1879,
+              741
+            ],
+            "own_box_centre_minus_midline_px": -9.5
+          },
+          "DN1pB": {
+            "skeleton_px": 13349,
+            "own_box": [
+              1243,
+              529,
+              1952,
+              754
+            ],
+            "own_box_centre_minus_midline_px": -7.5
+          },
+          "DN1pC": {
+            "skeleton_px": 9849,
+            "own_box": [
+              1248,
+              550,
+              1943,
+              785
+            ],
+            "own_box_centre_minus_midline_px": -9.5
+          },
+          "DN1pD": {
+            "skeleton_px": 8341,
+            "own_box": [
+              1368,
+              535,
+              1874,
+              694
+            ],
+            "own_box_centre_minus_midline_px": 16.0
+          },
+          "DN1pE": {
+            "skeleton_px": 8298,
+            "own_box": [
+              1272,
+              537,
+              1903,
+              725
+            ],
+            "own_box_centre_minus_midline_px": -17.5
+          },
+          "DN2": {
+            "skeleton_px": 7001,
+            "own_box": [
+              1245,
+              545,
+              1943,
+              641
+            ],
+            "own_box_centre_minus_midline_px": -11.0
+          },
+          "LPN": {
+            "skeleton_px": 14002,
+            "own_box": [
+              1275,
+              535,
+              1930,
+              749
+            ],
+            "own_box_centre_minus_midline_px": -2.5
+          },
+          "s-CPDN3B": {
+            "skeleton_px": 21178,
+            "own_box": [
+              1212,
+              547,
+              2006,
+              826
+            ],
+            "own_box_centre_minus_midline_px": 4.0
+          },
+          "s-CPDN3C": {
+            "skeleton_px": 26289,
+            "own_box": [
+              1224,
+              532,
+              1986,
+              727
+            ],
+            "own_box_centre_minus_midline_px": 0.0
+          },
+          "s-CPDN3D": {
+            "skeleton_px": 22177,
+            "own_box": [
+              1221,
+              538,
+              2004,
+              859
+            ],
+            "own_box_centre_minus_midline_px": 7.5
+          },
+          "s-CPDN3E": {
+            "skeleton_px": 19530,
+            "own_box": [
+              1213,
+              552,
+              2003,
+              870
+            ],
+            "own_box_centre_minus_midline_px": 3.0
+          }
+        },
+        "silhouette_png": "data/raw/cropping_test/groups/MCNS__dorsal_silhouette.png",
+        "members_png": "data/raw/cropping_test/groups/MCNS__dorsal_members.png",
+        "aspect_w_h": 2.25,
+        "relation_to_wide": {
+          "nested_inside_wide_frame": true,
+          "shrink_px": {
+            "x0": -88,
+            "y0": -5,
+            "x1": 88,
+            "y1": 272
+          },
+          "reading": "the dorsal frame sits INSIDE the wide one, so the two blocks are not two halves of one frame \u2014 a stacked plate gets rows of different heights"
         }
       }
     }
@@ -5865,6 +6605,376 @@
               486
             ]
           }
+        }
+      }
+    },
+    "mission5_groups": {
+      "partition_gate": {
+        "wide": [
+          "5th-LNv",
+          "APDN3",
+          "DN1a",
+          "LNd_CRY+",
+          "LNd_CRY+_ITP+",
+          "LNd_CRY-",
+          "l-CPDN3",
+          "s-CPDN3A",
+          "s-LNv"
+        ],
+        "dorsal": [
+          "DN1pA",
+          "DN1pB",
+          "DN1pC",
+          "DN1pD",
+          "DN1pE",
+          "DN2",
+          "LPN",
+          "s-CPDN3B",
+          "s-CPDN3C",
+          "s-CPDN3D",
+          "s-CPDN3E"
+        ],
+        "disjoint": true,
+        "covers": "exactly the mission-4 population (the 21 layers minus ['l-LNv']) \u2014 gated, not observed"
+      },
+      "wide": {
+        "layers": [
+          "5th-LNv",
+          "APDN3",
+          "DN1a",
+          "LNd_CRY+",
+          "LNd_CRY+_ITP+",
+          "LNd_CRY-",
+          "l-CPDN3",
+          "s-CPDN3A",
+          "s-LNv"
+        ],
+        "neurons": 71,
+        "combined_silhouette_box": [
+          1018,
+          625,
+          2024,
+          1038
+        ],
+        "symmetry": {
+          "union_box": [
+            1018,
+            625,
+            2024,
+            1038
+          ],
+          "half_width_px": 512,
+          "union_centre_minus_midline_px": -9.0,
+          "added_px_on_the_short_side": 18
+        },
+        "frame": [
+          954,
+          589,
+          2106,
+          1074
+        ],
+        "pad_px": {
+          "pad_x_px": 64.0,
+          "pad_y_px": 36.0
+        },
+        "clamped_px": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "area_pct_of_frame": 9.7,
+        "per_member": {
+          "5th-LNv": {
+            "skeleton_px": 5037,
+            "own_box": [
+              1047,
+              665,
+              2016,
+              1038
+            ],
+            "own_box_centre_minus_midline_px": 1.5
+          },
+          "APDN3": {
+            "skeleton_px": 12367,
+            "own_box": [
+              1018,
+              660,
+              2024,
+              1029
+            ],
+            "own_box_centre_minus_midline_px": -9.0
+          },
+          "DN1a": {
+            "skeleton_px": 2124,
+            "own_box": [
+              1065,
+              627,
+              1965,
+              1030
+            ],
+            "own_box_centre_minus_midline_px": -15.0
+          },
+          "LNd_CRY+": {
+            "skeleton_px": 6290,
+            "own_box": [
+              1071,
+              657,
+              1969,
+              942
+            ],
+            "own_box_centre_minus_midline_px": -10.0
+          },
+          "LNd_CRY+_ITP+": {
+            "skeleton_px": 8178,
+            "own_box": [
+              1060,
+              662,
+              1996,
+              1032
+            ],
+            "own_box_centre_minus_midline_px": -2.0
+          },
+          "LNd_CRY-": {
+            "skeleton_px": 11889,
+            "own_box": [
+              1094,
+              625,
+              1966,
+              857
+            ],
+            "own_box_centre_minus_midline_px": 0.0
+          },
+          "l-CPDN3": {
+            "skeleton_px": 7650,
+            "own_box": [
+              1082,
+              668,
+              1976,
+              976
+            ],
+            "own_box_centre_minus_midline_px": -1.0
+          },
+          "s-CPDN3A": {
+            "skeleton_px": 16396,
+            "own_box": [
+              1070,
+              641,
+              1985,
+              984
+            ],
+            "own_box_centre_minus_midline_px": -2.5
+          },
+          "s-LNv": {
+            "skeleton_px": 6898,
+            "own_box": [
+              1074,
+              648,
+              1954,
+              1009
+            ],
+            "own_box_centre_minus_midline_px": -16.0
+          }
+        },
+        "silhouette_png": "data/raw/cropping_test/groups/BANC__wide_silhouette.png",
+        "members_png": "data/raw/cropping_test/groups/BANC__wide_members.png",
+        "aspect_w_h": 2.37,
+        "relation_to_mission4": {
+          "m4_unpadded_box": [
+            1018,
+            625,
+            2024,
+            1038
+          ],
+          "m4_padded_box": [
+            954,
+            589,
+            2088,
+            1074
+          ],
+          "wide_silhouette_equals_m4_box": true,
+          "edge_differences_px": {
+            "x0": 0,
+            "y0": 0,
+            "x1": 18,
+            "y1": 0
+          },
+          "reading": "the wide block is what sets the population outline; symmetry only widens it"
+        }
+      },
+      "dorsal": {
+        "layers": [
+          "DN1pA",
+          "DN1pB",
+          "DN1pC",
+          "DN1pD",
+          "DN1pE",
+          "DN2",
+          "LPN",
+          "s-CPDN3B",
+          "s-CPDN3C",
+          "s-CPDN3D",
+          "s-CPDN3E"
+        ],
+        "neurons": 121,
+        "combined_silhouette_box": [
+          1068,
+          631,
+          1992,
+          935
+        ],
+        "symmetry": {
+          "union_box": [
+            1068,
+            631,
+            1992,
+            935
+          ],
+          "half_width_px": 462,
+          "union_centre_minus_midline_px": 0.0,
+          "added_px_on_the_short_side": 0
+        },
+        "frame": [
+          1004,
+          595,
+          2056,
+          971
+        ],
+        "pad_px": {
+          "pad_x_px": 64.0,
+          "pad_y_px": 36.0
+        },
+        "clamped_px": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "area_pct_of_frame": 6.9,
+        "per_member": {
+          "DN1pA": {
+            "skeleton_px": 1943,
+            "own_box": [
+              1155,
+              631,
+              1877,
+              790
+            ],
+            "own_box_centre_minus_midline_px": -14.0
+          },
+          "DN1pB": {
+            "skeleton_px": 7683,
+            "own_box": [
+              1114,
+              648,
+              1920,
+              840
+            ],
+            "own_box_centre_minus_midline_px": -13.0
+          },
+          "DN1pC": {
+            "skeleton_px": 4898,
+            "own_box": [
+              1131,
+              651,
+              1910,
+              805
+            ],
+            "own_box_centre_minus_midline_px": -9.5
+          },
+          "DN1pD": {
+            "skeleton_px": 6518,
+            "own_box": [
+              1264,
+              635,
+              1737,
+              741
+            ],
+            "own_box_centre_minus_midline_px": -29.5
+          },
+          "DN1pE": {
+            "skeleton_px": 3872,
+            "own_box": [
+              1169,
+              642,
+              1828,
+              742
+            ],
+            "own_box_centre_minus_midline_px": -31.5
+          },
+          "DN2": {
+            "skeleton_px": 5428,
+            "own_box": [
+              1115,
+              649,
+              1915,
+              776
+            ],
+            "own_box_centre_minus_midline_px": -15.0
+          },
+          "LPN": {
+            "skeleton_px": 9226,
+            "own_box": [
+              1136,
+              662,
+              1890,
+              816
+            ],
+            "own_box_centre_minus_midline_px": -17.0
+          },
+          "s-CPDN3B": {
+            "skeleton_px": 11312,
+            "own_box": [
+              1079,
+              649,
+              1992,
+              805
+            ],
+            "own_box_centre_minus_midline_px": 5.5
+          },
+          "s-CPDN3C": {
+            "skeleton_px": 14759,
+            "own_box": [
+              1074,
+              654,
+              1940,
+              776
+            ],
+            "own_box_centre_minus_midline_px": -23.0
+          },
+          "s-CPDN3D": {
+            "skeleton_px": 16834,
+            "own_box": [
+              1068,
+              631,
+              1991,
+              852
+            ],
+            "own_box_centre_minus_midline_px": -0.5
+          },
+          "s-CPDN3E": {
+            "skeleton_px": 10702,
+            "own_box": [
+              1069,
+              657,
+              1990,
+              935
+            ],
+            "own_box_centre_minus_midline_px": -0.5
+          }
+        },
+        "silhouette_png": "data/raw/cropping_test/groups/BANC__dorsal_silhouette.png",
+        "members_png": "data/raw/cropping_test/groups/BANC__dorsal_members.png",
+        "aspect_w_h": 2.79,
+        "relation_to_wide": {
+          "nested_inside_wide_frame": true,
+          "shrink_px": {
+            "x0": -50,
+            "y0": -6,
+            "x1": 50,
+            "y1": 103
+          },
+          "reading": "the dorsal frame sits INSIDE the wide one, so the two blocks are not two halves of one frame \u2014 a stacked plate gets rows of different heights"
         }
       }
     }
