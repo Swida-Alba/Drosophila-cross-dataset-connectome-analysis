@@ -117,3 +117,88 @@ third *of*, what "2 % padding" is a percentage *of*, whether the eventual fix is
 itself (exclude the template hue from `content_bbox`, which would make today's crop equal mission ③)
 or only these test images, and whether to re-render full-frame single neurons so FAFB can be tested
 on the same footing as the other two.
+
+## Second pass, same folder: missions 2, 3 and 4, and the `l-LNv` exclusion
+
+**The user answered all four questions and added a fourth mission.** ① yes — a third of the
+**template's** width each side of the midline; ② yes — two thirds of the **template's** height from
+the template's own top edge; ③ **2 % of the source image**, "for consistency" (not 2 % of the
+skeleton box, which was my proposal); ④ the test stays independent of `04`/`05`, but because the crop
+may later be used in other exports, **write a standalone `crop_guide.md` recording the pipeline in
+detail**; ⑤ **render nothing** — stay on the pixels that exist; ⑥ test with more neurons. And:
+**"mission 4 silhouette should only include clock neurons without the l-LNv."**
+
+**Mission 4 is new and it is the one the exclusion defines.** The box is the outline rectangle of the
+volume's validated clock neurons — the union of its type-group renders — plus the same 2 % padding,
+and it exists only because mission 1 established that the camera is content-independent, so 21
+separately-rendered cells share one coordinate system and their boxes can be unioned at all. The
+union is computed **two ways and gated equal**: the union of the per-type boxes, and the box of the
+composed skeleton masks.
+
+**Excluding `l-LNv` is the difference between a population frame and a picture of the brain.**
+Measured, the box shrinks from 1337→948 px wide (FAFB), 1271→909 (male-CNS), 1562→1007 (BANC), and
+the median area it keeps of the frame falls from 18.5 %→11.3 %, 19.4 %→12.4 %, 17.5 %→9.6 % — i.e.
+with `l-LNv` in, mission 4 is barely smaller than today's mesh crop, which was the complaint. The
+cost is published rather than hidden: mission 4 now cuts exactly one cell, the excluded one, by
+**30.5 %** (FAFB), **23.7 %** (male-CNS), **60.3 %** (BANC) of its ink, and the strips still show
+`l-LNv` so the exclusion can be judged rather than taken on trust. The gate that enforces the claim
+is that mission 4 must cut **nothing** among the 20 layers it does include.
+
+**Who sets the frame's edges now** — published so the next exclusion is measured rather than
+guessed: `APDN3` sets the left edge in all three volumes and the right in two; `DN1a`/`LNd_CRY−` the
+top; `DN1a`/`APDN3`/`5th-LNv` the bottom. So `APDN3` is the next widest layer, and the per-layer
+neuron counts behind each edge are in the JSON (`per_layer_neurons`, from `26`/`35` by `settled_type`
+and from `03`'s groups for FAFB — the run refuses if a render's own marker and that table disagree).
+
+**What the fixed frames cost, which was the point of testing more neurons.** Across the 21 type-group
+cells per volume, mission 2 cuts skeleton ink in **8 (FAFB), 6 (male-CNS), 6 (BANC)** cells — and in
+every volume the worst is `l-LNv`, at 52.5 %/56.8 %/65.0 % of its ink. The next-worst cell loses
+5.6 % or less. Mission 3 cuts nothing (asserted), mission 4 cuts only the excluded layer. Median area
+kept of the frame: m2 6.9/7.3/8.1 %, m3 5.6/6.2/5.4 %, m4 11.3/12.4/9.6 %, against today's
+13.2/16.0/17.8 %. That is the decision table, and it says the lateral neurons are where a fixed
+frame breaks — which is also why mission 2, unlike mission 4, still truncates `l-LNv` badly; the
+record leaves that as an open question rather than extending the exclusion without being asked.
+
+**Three gates caught real defects in this pass, and each changed the code rather than the data.**
+
+1. *A box convention.* `bbox()` returned `(x0, x1, y0, y1)` while the crop code assumed PIL's
+   `(x0, y0, x1, y1)`. The population-box cross-check refused immediately — union of boxes
+   `[939, 559, 2275, 1213]` against composed pixels `(939, 559, 2275, 1213)`, same numbers, different
+   meaning. AGENTS §7 records this trap twice already (`04`'s `_compute_unified_crop_bounds`), and the
+   fix was to make PIL order the single convention in the file and say so in `bbox`'s docstring.
+2. *A frame applied in the wrong coordinate system.* The volume-level frames were being placed on
+   single-neuron portraits in render pixels — meaningless on a 1332×790 crop, and the drift gate
+   reported 936 px. The fix is §4 of the guide: a frame travels as a fraction of the template's own
+   extent, and the projection must be an exact identity on the renders it was measured from.
+3. *An anchor that was not the anchor.* Projecting a group cell through its **own** measured mesh box
+   moved the frame by 1–2 px, because that box carries the cell's neuron skirts — the same
+   skirt-contamination mission 1 had to pool away. Group cells now anchor on the volume's consensus
+   template box (identity, 0 px over all 63 renders); portraits anchor on their own, and what is
+   gated there is that the projected **midline** still lands on the image's own mirror fit — measured
+   0 px on all 6 male-CNS portraits and 1 px on all 22 BANC portraits, which is the portability claim
+   mission 1 had only spot-checked on one image each.
+
+**Deliverables of this pass** (all under the git-ignored `data/raw/cropping_test/`): 273 crops in
+`crops/`, 91 full-size overlays in `marked/`, **91 strips** in `strips/` (one PNG per source image —
+the frame with all four boxes, and the three crops beneath it at native scale), three
+`summary_<VOL>.png` cost tables, and `cropping_test.pptx` at 99 slides / 37 MB. Sources tested: all
+21 type-group cells per volume (63) plus the 6 male-CNS and 22 BANC single-neuron portraits — 91
+images, three schemes each. FAFB contributes no portraits because none exist on disk, and that is
+stated on its summary slide rather than left as a silent gap.
+
+**Two legibility defects found only by looking**, both in the drawn text rather than the geometry,
+and both the same class of trap §7 already records for preview captions: the strip's three crop
+captions ran under each other, because a column was as wide as its panel but the caption is ~60
+characters — each column is now as wide as its own caption; and the box labels on a 3200-px render
+overprinted one another, because the caption size follows the image width while the lanes were a
+fixed 30 px — lanes are now spaced by the font's own height. The deck was also verified structurally
+(100 slides, 99 pictures, none overflowing the slide) rather than assumed to compose because the
+builder was unchanged.
+
+**`crop_guide.md`** at the repo root is the standalone record the user asked for: the ink split, the
+midline method and its noise floor, the four frame definitions in boxes *and* fractions, the
+projection recipe, the cost tables, the five gates worth carrying into an export, and the alternative
+root-cause fix (drop the template hue from `content_bbox`, which makes today's crop equal mission 3 in
+one place) written as the option to weigh when the crop is promoted from test to pipeline.
+
+DROCAT `2fa5f7d`, `drocat_dirty: false` again for this pass; no DROCAT call is made in either pass.

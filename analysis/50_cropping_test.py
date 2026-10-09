@@ -108,15 +108,18 @@ MIN_SKELETON_SHARE = 0.10
 SOURCES = {
     "FAFB": {"group": "skeleton_profiles/type_mapper-full5/FAFB",
              "layer": "skeleton_profiles/type_mapper-full5/FAFB/plot-3d_*/individual_profiles",
-             "single": None, "mesh_hex": "#ff7f0e"},
+             "single": None, "mesh_hex": "#ff7f0e",
+             "params": "skeleton_profiles/type_mapper-full5/render_params.json"},
     "MCNS": {"group": "skeleton_profiles/type_mapper-validated2/MCNS",
              "layer": "skeleton_profiles/type_mapper-validated2/MCNS/plot-3d_*/individual_profiles",
              "single": "type_mapper-validation-expansion-20261008_215500/smp227_portraits",
-             "mesh_hex": "#1f77b4"},
+             "mesh_hex": "#1f77b4",
+             "params": "skeleton_profiles/type_mapper-validated2/render_params.json"},
     "BANC": {"group": "skeleton_profiles/type_mapper-validated2/BANC",
              "layer": "skeleton_profiles/type_mapper-validated2/BANC/plot-3d_*/individual_profiles",
              "single": "type_mapper-unmatched-annot-annot12/portraits-full",
-             "mesh_hex": "#2ca02c"},
+             "mesh_hex": "#2ca02c",
+             "params": "skeleton_profiles/type_mapper-validated2/render_params.json"},
 }
 
 
@@ -157,8 +160,16 @@ def ink_masks(path: Path):
 
 
 def bbox(mask):
+    """A mask's extent in PIL's order — (x0, y0, x1, y1), inclusive.
+
+    One convention on purpose. AGENTS §7 records the crop-order trap twice in this repo (`04`'s
+    `_compute_unified_crop_bounds` returns row/col bounds, not PIL's left/top/right/bottom, and the
+    wrong unpacking yields a structurally valid figure whose every cell is a sliver), and this script
+    mixes masks, PIL boxes and `05.content_bbox` output in the same expressions — so the order is
+    fixed here and the population-box cross-check refuses anything that unpacks it the other way.
+    """
     ys, xs = np.where(mask)
-    return None if len(xs) == 0 else (int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max()))
+    return None if len(xs) == 0 else (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max()))
 
 
 def _iou_at(band, js, axis):
@@ -178,7 +189,7 @@ def mirror_axis(mesh: np.ndarray, search=220):
     of this instrument's error budget. `plateau_px` is how far the axis may move before the overlay
     drops 0.001 below its best — the fit's own resolution, published beside the number.
     """
-    x0, x1, y0, y1 = bbox(mesh)
+    x0, y0, x1, y1 = bbox(mesh)
     band = mesh[y0:y1 + 1:ROW_STEP, x0:x1 + 1]
     js = np.arange(band.shape[1])
     centre = (band.shape[1] - 1) / 2.0
@@ -201,7 +212,7 @@ def mirror_axis(mesh: np.ndarray, search=220):
 def foramen(mesh: np.ndarray):
     """The largest white hole the template silhouette encloses, or None (advisory landmark)."""
     from scipy import ndimage
-    x0, x1, y0, y1 = bbox(mesh)
+    x0, y0, x1, y1 = bbox(mesh)
     hole = ~mesh[y0:y1 + 1, x0:x1 + 1]
     lab, n = ndimage.label(hole)
     if not n:
@@ -239,8 +250,9 @@ def measure(path: Path) -> dict:
 
 
 def inside(outer, inner, pad=2):
-    return (outer[0] - pad <= inner[0] and inner[1] <= outer[1] + pad
-            and outer[2] - pad <= inner[2] and inner[3] <= outer[3] + pad)
+    """PIL order: (x0, y0, x1, y1)."""
+    return (outer[0] - pad <= inner[0] and inner[2] <= outer[2] + pad
+            and outer[1] - pad <= inner[1] and inner[3] <= outer[3] + pad)
 
 
 def consensus(files, share=0.9):
@@ -279,8 +291,8 @@ def mark(im: Image.Image, m: dict, out: Path, title: str, font):
     canvas = im.copy()
     d = ImageDraw.Draw(canvas)
     W, H = canvas.size
-    tx0, tx1, ty0, ty1 = m["template_bbox"]
-    sx0, sx1, sy0, sy1 = m["skeleton_bbox"]
+    tx0, ty0, tx1, ty1 = m["template_bbox"]
+    sx0, sy0, sx1, sy1 = m["skeleton_bbox"]
     d.rectangle([tx0, ty0, tx1, ty1], outline=(60, 60, 60), width=3)
     d.rectangle([sx0, sy0, sx1, sy1], outline=(200, 0, 200), width=3)
     lines = [(m["axis_px"], (220, 20, 20), "solid", f"MIDLINE (mirror fit) x={m['axis_px']}"),
@@ -293,6 +305,7 @@ def mark(im: Image.Image, m: dict, out: Path, title: str, font):
               f"template bbox centre x={m['template_centre']:.0f}"),
              (m["image_centre"], (120, 120, 120), "dash", f"image centre x={m['image_centre']}")]
     top, bot = max(0, ty0 - 90), min(H - 34, ty1 + 90)
+    lh = font.getbbox("Agph")[3] - font.getbbox("Agph")[1] + 10
     lane = 0
     for x, colour, style, label in lines:
         if x is None:
@@ -303,9 +316,13 @@ def mark(im: Image.Image, m: dict, out: Path, title: str, font):
             dashed(d, x, top, bot, colour, width=3)
         else:
             dashed(d, x, top, bot, colour, width=3, on=6, off=8)
-        lx = min(W - 620, max(6, x + 8))
-        d.rectangle([lx - 3, 8 + lane * 30, lx + 610, 34 + lane * 30], fill=(255, 255, 255))
-        d.text((lx, 8 + lane * 30), label, fill=colour, font=font)
+        # lanes are spaced by the font's own height and sized to the label: a fixed 30 px row and a
+        # 610 px plate collide on a 3200-px render, where the caption is ~58 px tall (measured on the
+        # first FAFB l-LNv strip, where three labels overprinted each other)
+        wide = int(d.textlength(label, font=font)) + 12
+        lx = min(W - wide - 6, 6)
+        d.rectangle([lx - 3, 8 + lane * lh, lx + wide, 8 + (lane + 1) * lh], fill=(255, 255, 255))
+        d.text((lx + 3, 8 + lane * lh), label, fill=colour, font=font)
         lane += 1
     note = (f"{title}   template {tx1-tx0+1}x{ty1-ty0+1} px   skeleton "
             f"{sx1-sx0+1}x{sy1-sy0+1} px   IoU {m['iou']} (flat within 0.001 over "
@@ -402,13 +419,13 @@ def crop_census(A05, files):
         sb = bbox(skel)
         if cb is None or bb is None or sb is None:
             continue
-        worst = max(worst, *(abs(a - b) for a, b in zip(cb, (bb[0], bb[2], bb[1] + 1, bb[3] + 1))))
+        worst = max(worst, *(abs(a - b) for a, b in zip(cb, (bb[0], bb[1], bb[2] + 1, bb[3] + 1))))
         ratios.append(round((cb[2] - cb[0]) * (cb[3] - cb[1])
-                            / ((sb[1] - sb[0] + 1) * (sb[3] - sb[2] + 1)), 1))
+                            / ((sb[2] - sb[0] + 1) * (sb[3] - sb[1] + 1)), 1))
         if ref is None:
             ref = {"cell": str(Path(p).relative_to(be.PROJECT)), "crop_box": list(cb),
-                   "bright_ink_box": [bb[0], bb[2], bb[1] + 1, bb[3] + 1],
-                   "skeleton_box": [sb[0], sb[2], sb[1] + 1, sb[3] + 1]}
+                   "bright_ink_box": [bb[0], bb[1], bb[2] + 1, bb[3] + 1],
+                   "skeleton_box": list(sb)}
     if not ratios:
         raise SystemExit("[50] the crop census examined 0 cells — a blank census is not a pass")
     return {"cells": len(ratios), "crop_equals_bright_ink_box_to_within_px": worst,
@@ -416,6 +433,500 @@ def crop_census(A05, files):
                                              "median": int(np.median(sorted(ratios))),
                                              "max": max(ratios)},
             "reference": ref}
+
+
+#: mission 2 — the frame the user asked for: the top 2/3 of the TEMPLATE's height, and the midline
+#: plus/minus 1/3 of the TEMPLATE's width, symmetric about that line. Both denominators were
+#: confirmed by the user on 2026-10-09 (the template, not the image).
+M2_HEIGHT_SHARE = 2 / 3
+M2_HALF_WIDTH_SHARE = 1 / 3
+#: mission 3 — the skeleton's own minimal box, padded by this share of the SOURCE IMAGE on each
+#: margin. The user chose the image as the denominator "for consistency", so one rule gives the same
+#: pixel margin on every cell of a volume rather than a margin that grows with the arbor.
+PAD_SHARE = 0.02
+#: how far a box may move when it is written as a fraction of the template and read back. The
+#: fractions are kept to 6 decimals, so the round trip costs up to a pixel on a 3200-px frame — and
+#: the run measures the real figure rather than assuming it (see projection_round_trip_px)
+PROJECTION_TOLERANCE_PX = 1
+#: mission 4 — the layers left OUT of the population frame, on the user's instruction of
+#: 2026-10-09: "mission 4 silhouette should only include clock neurons without the l-LNv". The reason
+#: the exclusion matters is measurable: `l-LNv` is the one letter whose arbor spans both lateral
+#: halves, so including it makes the population frame indistinguishable from the whole brain (it sets
+#: the left and right edges of the box in all three volumes), which is what the current mesh crop
+#: already does. Excluding it is the difference between a frame that says "the clock population" and
+#: one that says "the brain".
+M4_EXCLUDE = ("l-LNv",)
+#: where each volume's per-layer neuron counts come from, so mission 4's box can name the population
+#: it actually encloses rather than "21 layers' worth of pixels"
+VALIDATED_TABLE = {"MCNS": "data/clock_validated_expanded/MCNS_validated_245.csv",
+                   "BANC": "data/clock_validated_expanded/BANC_validated_198.csv"}
+SCHEMES = ("m2_frame", "m3_skeleton", "m4_population")
+
+
+def to_fraction(box, tpl):
+    """A box as fractions of the TEMPLATE's own extent — the form that travels between framings.
+
+    Mission 1 established that the midline only means anything across kinds of source as a fraction of
+    the template's width, because the single-neuron portraits are cropped frames of a different size.
+    The same is true of a whole box: applying the render-coordinate frame to a 1332x790 portrait is
+    meaningless, and the run's own gate caught exactly that on the first male-CNS portrait.
+    """
+    tx0, ty0, tx1, ty1 = tpl
+    w, h = tx1 - tx0 + 1, ty1 - ty0 + 1
+    return [round((box[0] - tx0) / w, 6), round((box[1] - ty0) / h, 6),
+            round((box[2] - tx0) / w, 6), round((box[3] - ty0) / h, 6)]
+
+
+def from_fraction(frac, tpl):
+    """The inverse: a fraction box placed on some other image of the same template."""
+    tx0, ty0, tx1, ty1 = tpl
+    w, h = tx1 - tx0 + 1, ty1 - ty0 + 1
+    return [int(round(tx0 + frac[0] * w)), int(round(ty0 + frac[1] * h)),
+            int(round(tx0 + frac[2] * w)), int(round(ty0 + frac[3] * h))]
+
+
+def m2_frame(tpl, axis):
+    """The mission-2 box: midline +/- 1/3 of the template width, top 2/3 of the template height."""
+    tx0, ty0, tx1, ty1 = tpl
+    w, h = tx1 - tx0 + 1, ty1 - ty0 + 1
+    return [int(round(axis - M2_HALF_WIDTH_SHARE * w)), int(ty0),
+            int(round(axis + M2_HALF_WIDTH_SHARE * w)), int(round(ty0 + M2_HEIGHT_SHARE * h))]
+
+
+def pad_box(skel, img_wh, pad_share=PAD_SHARE):
+    """A box grown by `pad_share` of the source image per margin, clamped to the frame.
+
+    The clamp is published, not absorbed: the single-neuron portraits are already cropped to the mesh
+    box, so a population frame can ask for pixels that file does not hold, and a crop that quietly
+    stopped at the edge would read as "the neurons fit".
+    """
+    W, H = img_wh
+    px, py = pad_share * W, pad_share * H
+    want = [skel[0] - px, skel[1] - py, skel[2] + px, skel[3] + py]
+    got = [int(max(0, round(want[0]))), int(max(0, round(want[1]))),
+           int(min(W - 1, round(want[2]))), int(min(H - 1, round(want[3])))]
+    clamped = {"left": int(max(0, round(-want[0]))), "top": int(max(0, round(-want[1]))),
+               "right": int(max(0, round(want[2] - (W - 1)))),
+               "bottom": int(max(0, round(want[3] - (H - 1))))}
+    return got, clamped, {"pad_x_px": round(px, 1), "pad_y_px": round(py, 1)}
+
+
+def box_cost(mesh, skel, box):
+    """What a box keeps and what it cuts, counted in pixels of each class of ink."""
+    H, W = skel.shape
+    x0, y0 = max(0, box[0]), max(0, box[1])
+    x1, y1 = min(W - 1, box[2]), min(H - 1, box[3])
+    keep = np.zeros(skel.shape, dtype=bool)
+    keep[y0:y1 + 1, x0:x1 + 1] = True
+    sk_in, sk_out = int((skel & keep).sum()), int((skel & ~keep).sum())
+    me_in, me_out = int((mesh & keep).sum()), int((mesh & ~keep).sum())
+    tot = sk_in + sk_out
+    return {"box": [int(box[0]), int(box[1]), int(box[2]), int(box[3])],
+            "kept_size_px": [x1 - x0 + 1, y1 - y0 + 1],
+            "area_pct_of_image": round(100 * (x1 - x0 + 1) * (y1 - y0 + 1) / (W * H), 1),
+            "skeleton_px_kept": sk_in, "skeleton_px_cut": sk_out,
+            "skeleton_pct_cut": round(100 * sk_out / tot, 3) if tot else None,
+            "template_px_kept": me_in, "template_px_out": me_out}
+
+
+def save_crop(im, box, out: Path):
+    x0, y0 = max(0, box[0]), max(0, box[1])
+    x1, y1 = min(im.width - 1, box[2]), min(im.height - 1, box[3])
+    im.crop((x0, y0, x1 + 1, y1 + 1)).save(out)
+    return out
+
+
+def mark_boxes(im, boxes, midline, out: Path, title, current=None):
+    """One PNG per source image: the frame with every candidate box drawn on it.
+
+    `current` is the box `05.content_bbox` actually crops by today, so the comparison the user has to
+    judge is in the same picture rather than in a second file.
+    """
+    canvas = im.convert("RGB").copy()
+    # the label has to survive the strip's downscale: a 26 px caption on a 3200-px render comes back
+    # ~8 px in a 1000-px thumbnail, which is unreadable (measured on the first BANC l-LNv strip), so
+    # the size follows the image rather than the call site
+    font = A08.caption_font(max(24, canvas.width // 55))[0]
+    d = ImageDraw.Draw(canvas)
+    colours = {"m2_frame": (220, 20, 20), "m3_skeleton": (20, 150, 40),
+               "m4_population": (30, 90, 220)}
+    if midline is not None:
+        dashed(d, int(midline), 0, canvas.height - 1, (220, 20, 20), width=2, on=14, off=10)
+    lh = font.getbbox("Agph")[3] - font.getbbox("Agph")[1] + 10
+    lane = 0
+    if current is not None:
+        d.rectangle(current, outline=(150, 150, 150), width=3)
+        d.text((current[0] + 4, current[1] + 4), "today's crop (05.content_bbox)",
+               fill=(110, 110, 110), font=font)
+    for name in SCHEMES:
+        if name not in boxes:
+            continue
+        b = boxes[name]
+        d.rectangle(b[:2] + b[2:], outline=colours[name], width=5)
+        label = f"{name}  x {b[0]}..{b[2]}  y {b[1]}..{b[3]}  ({b[2]-b[0]+1}x{b[3]-b[1]+1})"
+        wide = int(d.textlength(label, font=font)) + 12
+        d.rectangle([6, 8 + lane * lh, 6 + wide, 8 + (lane + 1) * lh], fill=(255, 255, 255))
+        d.text((10, 8 + lane * lh), label, fill=colours[name], font=font)
+        lane += 1
+    d.rectangle([6, canvas.height - 40, min(canvas.width - 6, 1900), canvas.height - 6],
+                fill=(255, 255, 255))
+    d.text((10, canvas.height - 36), title, fill=(20, 20, 20), font=font)
+    canvas.save(out)
+    return out
+
+
+def strip(marked, crops, out: Path, font, max_w=1000, max_crop_h=330):
+    """ONE PNG per source image: the frame with the three boxes on it, and the three crops beneath.
+
+    Both rows are downscaled to a fixed budget. The full-size marked file and the native-resolution
+    crops are written separately, so the strip is for reading the comparison at a glance — and
+    without the cap the deck of 91 strips costs 41 MB of the same pixels.
+    """
+    top = marked if marked.width <= max_w else marked.resize(
+        (max_w, int(marked.height * max_w / marked.width)), Image.LANCZOS)
+    shown = []
+    for name, cim, label in crops:
+        if cim.height > max_crop_h:
+            cim = cim.resize((int(cim.width * max_crop_h / cim.height), max_crop_h), Image.LANCZOS)
+        shown.append((name, cim, label))
+    gap, cap = 18, 34
+    # each column is as wide as its own caption, or the labels run under the next panel — measured on
+    # the first single-neuron strip, where three captions of ~60 chars each collided into one line
+    probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+    cols = [(name, cim, label, max(cim.width, int(probe.textlength(label, font=font))))
+            for name, cim, label in shown]
+    row_h = max([c[1].height for c in cols] + [0])
+    wide = max(top.width, sum(c[3] for c in cols) + gap * len(cols))
+    canvas = Image.new("RGB", (wide, top.height + cap + row_h + 8), "white")
+    canvas.paste(top, (0, 0))
+    d = ImageDraw.Draw(canvas)
+    x = 0
+    for name, cim, label, w in cols:
+        d.text((x, top.height + 4), label, fill=(20, 20, 20), font=font)
+        canvas.paste(cim, (x, top.height + cap))
+        x += w + gap
+    canvas.save(out)
+    return out
+
+
+def layer_neuron_counts(ds):
+    """How many neurons each layer of this volume's plate holds, from the table that settles them.
+
+    Mission 4's box is built from pixels but CLAIMS a population, so the claim is stated in neurons:
+    male-CNS and BANC come from the published validated tables by `settled_type` (the same column
+    `28` plates on), FAFB from `03`'s groups file, which is what `04` rendered.
+    """
+    if ds in VALIDATED_TABLE:
+        import pandas as pd
+        df = pd.read_csv(be.PROJECT / VALIDATED_TABLE[ds], dtype=str, keep_default_na=False)
+        return {k: int(v) for k, v in df.settled_type.value_counts().items()}
+    g = json.loads((be.PROCESSED / "type_mapper-clock_profile_groups.json").read_text())
+    return {t: len(v.get("fafb_bodyIds") or []) for t, v in g["groups"].items()}
+
+
+def population_basis(ds, params_rel):
+    """Which population the volume's renders actually hold — read from the render's own marker.
+
+    Mission 4's box claims to be "the outline rectangle of all validated clock neurons", so the
+    population it is built from has to be named by the file that drew the pixels. `21`/`28` write
+    `marker_<COL>_neurons/_basis/_layers` per column into the render directory's `render_params.json`
+    precisely so a later reader cannot have one volume's certificate vouch for another's; `full5`'s
+    FAFB column predates that, so its basis comes from `03`'s groups file instead, and §0's own
+    expected-vs-measured pair is checked rather than trusted.
+    """
+    p = be.RAW / params_rel
+    if p.is_file():
+        d = json.loads(p.read_text(encoding="utf-8"))
+        n, b = d.get(f"marker_{ds}_neurons"), d.get(f"marker_{ds}_basis")
+        layers = d.get(f"marker_{ds}_layers") or []
+        if n and b and layers:
+            return {"source": str(p.relative_to(be.PROJECT)), "neurons": int(n), "basis": b,
+                    "layers": len(layers)}
+    g = json.loads((be.PROCESSED / "type_mapper-clock_profile_groups.json").read_text())
+    tot = sum(len(v.get("fafb_bodyIds") or []) for v in g["groups"].values())
+    if g["fafb_population_measured"] != g["fafb_population_expected"]:
+        raise SystemExit(f"[50] `03`'s groups hold {g['fafb_population_measured']} FAFB neurons "
+                         f"against the §0 expectation of {g['fafb_population_expected']} — mission "
+                         "4's box would be built on a population that disagrees with the axiom")
+    if tot != g["fafb_population_measured"]:
+        raise SystemExit(f"[50] the per-type id lists sum to {tot} but the file's own measured "
+                         f"population is {g['fafb_population_measured']}")
+    return {"source": "data/processed/type_mapper-clock_profile_groups.json", "neurons": tot,
+            "basis": f"§0's flywire_FAFB_v783 circadian_clock population as `03` groups it "
+                     f"({g['fafb_population_measured']} measured against "
+                     f"{g['fafb_population_expected']} expected)", "layers": len(g["groups"]),
+            "note": "this column predates the per-column render marker, so its basis comes from the "
+                    "groups file `04` rendered from"}
+
+
+def summary_png(ds, cs, basis, midline, today_area, out: Path, font):
+    """One cost table per volume, as a slide image, so 91 strips have a headline to read against."""
+    grp = {k: v for k, v in cs["per_cell"].items() if k.startswith("group/")}
+    b = cs["m2_frame"]["box"]
+    m4 = cs["m4_population_box"]
+    lines = [f"{ds} — what each scheme costs, over the {len(grp)} type-group cells",
+             "",
+             f"midline x={midline}    mission-2 box {b} ({b[2]-b[0]+1}x{b[3]-b[1]+1} px)",
+             f"mission-4 box {m4['box']} + 2 % of the image -> {m4['padded_box']}",
+             f"   mission 4 covers {len(m4['layers_used'])} layers = "
+             f"{m4['neurons_in_frame']} neurons, excluding {m4['layers_excluded']} "
+             f"({m4['neurons_excluded']} neurons)",
+             "   frame edges set by: " + "  ".join(f"{k}={','.join(v)}" for k, v in
+                                                  m4["edge_setters"].items()),
+             f"population rendered in this volume: {basis['neurons']} neurons over "
+             f"{basis['layers']} layers — {basis['basis'][:80]}",
+             "",
+             f"{'scheme':<16}{'cells cutting ink':<19}{'worst cut':<12}median area kept",
+             f"{'today (mesh)':<16}{'n/a':<19}{'n/a':<12}{today_area}%"]
+    for name in SCHEMES:
+        s = cs["summary_over_group_cells"][name]
+        tag = name
+        if name == "m4_population":
+            tag = "m4_pop(-l-LNv)"
+        lines.append(f"{tag:<16}{str(s['cells_cutting_any_ink']) + '/' + str(s['cells']):<19}"
+                     f"{str(s['worst_cut_pct']) + '%':<12}{s['median_area_pct_of_frame']}%")
+    worst = sorted(((v["skeleton_pct_cut"]["m2_frame"], k) for k, v in grp.items()
+                    if v["skeleton_pct_cut"]["m2_frame"]), reverse=True)[:6]
+    lines += ["", "mission 2 cuts these cells' arbors:"]
+    lines += [f"   {k.split('/')[-1]:<24} {c}%" for c, k in worst]
+    canvas = Image.new("RGB", (1240, 32 * (len(lines) + 2)), "white")
+    d = ImageDraw.Draw(canvas)
+    for i, ln in enumerate(lines):
+        d.text((14, 14 + i * 32), ln, fill=(20, 20, 20), font=font)
+    canvas.save(out)
+    return out
+
+
+def crop_stage(state, report, slides, font):
+    """Missions 2, 3 and 4 on every source that exists, with the cost of each frame counted."""
+    crops_dir = RAW / "crops"
+    marked_dir = RAW / "marked"
+    strip_dir = RAW / "strips"
+    for p in (crops_dir, marked_dir, strip_dir):
+        p.mkdir(parents=True, exist_ok=True)
+    for ds, st in state.items():
+        tpl, axis = st["tpl"], st["axis"]
+        frame2 = m2_frame(tpl, axis)
+        # mission 4's box: the outline rectangle of the validated clock neurons, MINUS the layers the
+        # user excluded. The union of the per-type boxes equals the box of the union of their pixels,
+        # and both are computed here so the claim is checked rather than assumed.
+        keep = [p for p in st["group"] if p.stem not in M4_EXCLUDE]
+        dropped = [p for p in st["group"] if p.stem in M4_EXCLUDE]
+        if len(dropped) != len(M4_EXCLUDE):
+            raise SystemExit(f"[50] {ds}: asked to exclude {list(M4_EXCLUDE)} from the population "
+                             f"box but the renders hold {[p.stem for p in dropped]} — an excluded "
+                             "layer that is not present would silently widen the claim")
+        pop = None
+        per_box = {}
+        for p in keep:
+            _, _, mesh, skel = ink_masks(p)
+            sb = bbox(skel)
+            per_box[p.stem] = sb
+            pop = list(sb) if pop is None else [min(pop[0], sb[0]), min(pop[1], sb[1]),
+                                                max(pop[2], sb[2]), max(pop[3], sb[3])]
+            if mesh is None:
+                raise SystemExit(f"[50] {p.name} has no template ink")
+        union_of_boxes = list(pop)
+        # the second way: composite every kept cell's skeleton mask and take its box
+        comp = None
+        for p in keep:
+            _, _, _, skel = ink_masks(p)
+            comp = skel.copy() if comp is None else (comp | skel)
+        from_pixels = bbox(comp)
+        # which layers set the frame's edges — so the NEXT exclusion, if there is one, is a measured
+        # choice rather than a guess about who is wide
+        edge_setters = {}
+        for edge, idx in (("left", 0), ("top", 1), ("right", 2), ("bottom", 3)):
+            edge_setters[edge] = sorted(k for k, b in per_box.items()
+                                        if abs(b[idx] - from_pixels[idx]) <= 2)
+        if tuple(from_pixels) != tuple(union_of_boxes):
+            raise SystemExit(f"[50] {ds}: the population box differs depending on how it is built — "
+                             f"union of per-type boxes {union_of_boxes} vs the box of the composited "
+                             f"pixels {from_pixels}. Those are the same quantity, so a difference is "
+                             "a bug in this script, not a property of the data")
+        pop4, clamped4, pad4 = pad_box(from_pixels, (comp.shape[1], comp.shape[0]))
+        report[ds]["crop_schemes"] = {
+            "m2_frame": {"box": frame2,
+                         "rule": f"midline {axis} +/- {M2_HALF_WIDTH_SHARE} of the template width "
+                                 f"({tpl[2]-tpl[0]+1} px), top {M2_HEIGHT_SHARE:.4g} of the template "
+                                 f"height ({tpl[3]-tpl[1]+1} px) from the template's own top edge",
+                         "fraction_of_template_width": [round((frame2[0]-tpl[0])/(tpl[2]-tpl[0]), 4),
+                                                        round((frame2[2]-tpl[0])/(tpl[2]-tpl[0]), 4)],
+                         "fraction_of_template_height": [0.0, M2_HEIGHT_SHARE],
+                         "as_fraction_of_template": to_fraction(frame2, tpl)},
+            "m4_population_box": {"box": from_pixels, "padded_box": pop4,
+                                  "pad_px": pad4, "clamped_px": clamped4,
+                                  "layers_used": sorted(per_box), "layers_excluded": [p.stem for p in
+                                                                                      dropped],
+                                  "edge_setters": edge_setters,
+                                  "basis": f"the union of {len(per_box)} of the volume's "
+                                           f"{len(st['group'])} type-group renders — the layers in "
+                                           f"layers_used, with {list(M4_EXCLUDE)} excluded on the "
+                                           "user's instruction of 2026-10-09",
+                                  "cross_check": {"union_of_per_type_boxes": union_of_boxes,
+                                                  "box_of_composed_pixels": from_pixels,
+                                                  "equal": True},
+                                  "as_fraction_of_template": to_fraction(pop4, tpl),
+                                  "as_fraction_unpadded": to_fraction(from_pixels, tpl)}}
+        report[ds]["crop_schemes"]["population_basis"] = population_basis(ds, st["params"])
+        counts = layer_neuron_counts(ds)
+        pb0 = report[ds]["crop_schemes"]["population_basis"]
+        used = sum(counts.get(k, 0) for k in per_box)
+        report[ds]["crop_schemes"]["m4_population_box"]["neurons_in_frame"] = used
+        report[ds]["crop_schemes"]["m4_population_box"]["neurons_excluded"] = {
+            p.stem: counts.get(p.stem, 0) for p in dropped}
+        report[ds]["crop_schemes"]["m4_population_box"]["per_layer_neurons"] = counts
+        if pb0["neurons"] != sum(counts.values()):
+            raise SystemExit(f"[50] {ds}: the render's marker says {pb0['neurons']} neurons but the "
+                             f"table that settles them counts {sum(counts.values())} across "
+                             f"{len(counts)} settled types — mission 4's box would name a population "
+                             "no table agrees on")
+        report[ds]["crop_schemes"]["m4_population_box"]["basis"] = (
+            "the union of this volume's type-group renders, whose population is named by "
+            "population_basis below — measured two ways (union of per-type boxes, and the box of the "
+            "composed pixel masks), which the run gates equal")
+        cs2 = report[ds]["crop_schemes"]["m2_frame"]["as_fraction_of_template"]
+        cs4 = report[ds]["crop_schemes"]["m4_population_box"]["as_fraction_of_template"]
+        pb = report[ds]["crop_schemes"]["population_basis"]
+        print(f"\n--- {ds} crops --- m2 {frame2}  m4 {from_pixels} (+pad {pad4}) "
+              f"over {len(per_box)} layers, minus {[p.stem for p in dropped]}")
+        print(f"   mission 4's population: {pb['neurons']} neurons over {pb['layers']} layers, "
+              f"basis from {pb['source']}: {pb['basis']}")
+        worst_drift, worst_mid_drift = 0, 0
+        per_cell, vol_slides = {}, []
+        kinds = [("group", st["group"]), ("single", st["single"])]
+        for kind, files in kinds:
+            for p in files:
+                im, dev, mesh, skel = ink_masks(p)
+                sb = bbox(skel)
+                m3, clamped3, pad3 = pad_box(sb, im.size)
+                cur = st["A05"].content_bbox(im)
+                cur = [cur[0], cur[1], cur[2] - 1, cur[3] - 1] if cur else None
+                # The two FIXED frames are placed on this image through their fraction of the
+                # template. A GROUP cell shares the volume's camera, so its anchor is the consensus
+                # template itself and the projection must be an exact identity — measured, a single
+                # cell's own mesh box is 1-2 px off the consensus because it carries that cell's
+                # neuron skirts, so using it as the anchor would shift the frame on the very renders
+                # the frame was measured from. A PORTRAIT is a different framing, so it anchors on
+                # its own template extent and the drift is reported.
+                per_mid = None
+                anchor = tpl if kind == "group" else bbox(mesh)
+                b2 = from_fraction(cs2, anchor)
+                b4 = from_fraction(cs4, anchor)
+                if kind == "group":
+                    drift = max(abs(x - y) for x, y in zip(b2 + b4, frame2 + pop4))
+                    if drift > PROJECTION_TOLERANCE_PX:
+                        raise SystemExit(f"[50] {p.name}: the fraction projection moved the fixed "
+                                         f"frame by {drift} px (> {PROJECTION_TOLERANCE_PX}) on the "
+                                         f"very renders it was measured from ({b2} vs {frame2}) — "
+                                         "the projection is wrong")
+                    worst_drift = max(worst_drift, drift)
+                else:
+                    # a portrait is a DIFFERENT coordinate system, so a pixel difference against the
+                    # render box measures nothing. What IS checkable — and what mission 1 only checked
+                    # on the first portrait of each volume — is that the volume's midline, projected
+                    # through the template fraction, still lands where this image's own mirror fit
+                    # says it does. Every portrait gets that gate now.
+                    own_fit = mirror_axis(mesh)["axis_px"]
+                    frac_mid = (axis - tpl[0]) / (tpl[2] - tpl[0])
+                    proj_mid = int(round(anchor[0] + frac_mid * (anchor[2] - anchor[0] + 1)))
+                    drift = None
+                    mid_drift = abs(proj_mid - own_fit)
+                    worst_mid_drift = max(worst_mid_drift, mid_drift)
+                    if mid_drift > NOISE_PX:
+                        raise SystemExit(f"[50] {p.name}: the volume midline projects to x={proj_mid} "
+                                         f"here while this image's own mirror fit says {own_fit} — "
+                                         f"{mid_drift} px apart, past the {NOISE_PX} px noise floor, "
+                                         "so the fixed frames cannot be placed on this kind of "
+                                         "source by fraction alone")
+                    per_mid = [proj_mid, own_fit, mid_drift]
+                scheme_boxes = {"m2_frame": b2, "m3_skeleton": m3, "m4_population": b4}
+                costs, saved = {}, []
+                for name in SCHEMES:
+                    b = scheme_boxes[name]
+                    if b[2] <= b[0] or b[3] <= b[1]:
+                        raise SystemExit(f"[50] {p.name}: {name} box {b} is degenerate")
+                    costs[name] = box_cost(mesh, skel, b)
+                    cp = save_crop(im, b, crops_dir / f"{ds}__{kind}_{p.stem}__{name}.png")
+                    saved.append((name, Image.open(cp),
+                                  f"{name} {costs[name]['kept_size_px'][0]}x"
+                                  f"{costs[name]['kept_size_px'][1]} "
+                                  f"({costs[name]['area_pct_of_image']}% of frame, "
+                                  f"cut {costs[name]['skeleton_pct_cut']}% of ink)"))
+                if costs["m3_skeleton"]["skeleton_px_cut"] != 0:
+                    raise SystemExit(f"[50] {p.name}: mission 3 cut "
+                                     f"{costs['m3_skeleton']['skeleton_px_cut']} px of the skeleton "
+                                     "it was built from — the padding math is wrong")
+                # mission 4's frame is a CLAIM about the layers it includes, so it must not cut any of
+                # them. The excluded layer is expected to be cut, and that cost is published below
+                # rather than hidden by dropping the cell from the test.
+                if (kind == "group" and p.stem not in M4_EXCLUDE
+                        and costs["m4_population"]["skeleton_px_cut"] != 0):
+                    raise SystemExit(f"[50] {p.name}: mission 4's population frame cuts "
+                                     f"{costs['m4_population']['skeleton_px_cut']} px of a layer it "
+                                     "claims to enclose — the union is wrong")
+                mk = mark_boxes(im, scheme_boxes, axis,
+                                marked_dir / f"{ds}__{kind}_{p.stem}.png",
+                                f"{ds} · {kind} · {p.name}   grey = today's crop   red = mission 2  "
+                                f"green = mission 3  blue = mission 4", current=cur)
+                st_strip = strip(Image.open(mk), saved, strip_dir / f"{ds}__{kind}_{p.stem}.png",
+                                 font)
+                clipped = {k: v["skeleton_pct_cut"] for k, v in costs.items()}
+                per_cell[f"{kind}/{p.name}"] = {
+                    "skeleton_box": list(sb), "image_size": list(im.size),
+                    "identity_drift_px": drift, "midline_projection": per_mid,
+                    "current_crop": cur,
+                    "m3_clamped_px": clamped3, "projection_drift_px": drift,
+                    "areas_pct_of_frame":
+                        {k: costs[k]["area_pct_of_image"] for k in SCHEMES},
+                    "skeleton_pct_cut": clipped,
+                    "kept_size_px": {k: costs[k]["kept_size_px"] for k in SCHEMES}}
+                cap = (f"{ds} {kind} {p.name} — today's crop (grey) vs the three schemes. "
+                       f"Area kept of the frame: m2 "
+                       f"{per_cell[f'{kind}/{p.name}']['areas_pct_of_frame']['m2_frame']}%, m3 "
+                       f"{per_cell[f'{kind}/{p.name}']['areas_pct_of_frame']['m3_skeleton']}%, m4 "
+                       f"{per_cell[f'{kind}/{p.name}']['areas_pct_of_frame']['m4_population']}%. "
+                       f"Skeleton ink cut: m2 {clipped['m2_frame']}%, m3 {clipped['m3_skeleton']}%, "
+                       f"m4 {clipped['m4_population']}%.")
+                vol_slides.append((f"{ds} · {kind} · {p.stem} — the three crop schemes",
+                                   st_strip, cap))
+        g = {k: v for k, v in per_cell.items() if k.startswith("group/")}
+        today = [round((v["current_crop"][2] - v["current_crop"][0])
+                       * (v["current_crop"][3] - v["current_crop"][1])
+                       / (v["image_size"][0] * v["image_size"][1]) * 100, 1)
+                 for v in g.values() if v["current_crop"]]
+        summ = {}
+        for name in SCHEMES:
+            cuts = [v["skeleton_pct_cut"][name] for v in g.values()]
+            areas = [v["areas_pct_of_frame"][name] for v in g.values()]
+            summ[name] = {"cells": len(g),
+                          "cells_cutting_any_ink": sum(1 for c in cuts if c and c > 0),
+                          "worst_cut_pct": max([c for c in cuts if c] or [0]),
+                          "median_cut_pct": round(float(np.median([c or 0 for c in cuts])), 3),
+                          "median_area_pct_of_frame": round(float(np.median(areas)), 1)}
+        report[ds]["crop_schemes"]["group_identity_drift_px"] = worst_drift
+        report[ds]["crop_schemes"]["portrait_midline_drift_px"] = worst_mid_drift
+        report[ds]["crop_schemes"]["summary_over_group_cells"] = summ
+        report[ds]["crop_schemes"]["today_crop_median_area_pct_of_frame"] = round(
+            float(np.median(today)), 1)
+        report[ds]["crop_schemes"]["per_cell"] = per_cell
+        area_today = report[ds]["crop_schemes"]["today_crop_median_area_pct_of_frame"]
+        s_png = summary_png(ds, report[ds]["crop_schemes"], pb, axis, area_today,
+                            RAW / f"summary_{ds}.png", font)
+        m2 = summ["m2_frame"]
+        slides.append((f"{ds} — what the three schemes cost", s_png,
+                       f"{ds}: mission 2 cuts skeleton ink in {m2['cells_cutting_any_ink']} of "
+                       f"{m2['cells']} cells (worst {m2['worst_cut_pct']}%), mission 3 in none, "
+                       f"mission 4 in none. Median area kept of the frame — today {area_today}%, "
+                       f"m2 {m2['median_area_pct_of_frame']}%, m3 "
+                       f"{summ['m3_skeleton']['median_area_pct_of_frame']}%, m4 "
+                       f"{summ['m4_population']['median_area_pct_of_frame']}%"))
+        slides.extend(vol_slides)   # the volume's own table leads its strips
+        print(f"   {len(per_cell)} sources cropped x 3 schemes -> {strip_dir.relative_to(be.PROJECT)}")
+        for name, s in summ.items():
+            print(f"   {name:<14} over {s['cells']} group cells: cuts ink in "
+                  f"{s['cells_cutting_any_ink']}, worst {s['worst_cut_pct']}%, median "
+                  f"{s['median_cut_pct']}%; keeps median {s['median_area_pct_of_frame']}% of frame")
 
 
 def main() -> int:
@@ -430,7 +941,17 @@ def main() -> int:
     font, uni, font_name = A08.caption_font(26)
     print(f"[50] on-image text through {font_name} (set operators ok: {uni})")
 
-    report, slides = {}, []
+    report, slides, state = {}, [], {}
+    report["_conventions"] = {
+        "box_order": "(x0, y0, x1, y1), inclusive — PIL's order, the one bbox() returns",
+        "ink_classes": {"template": f"dev {DEV_MIN}..{DEV_CUT} off the image's own corner colour",
+                        "skeleton": f"dev > {DEV_CUT}"},
+        "mission_2": f"top {M2_HEIGHT_SHARE:.4g} of the template height from the template's own top"
+                     f" edge, midline +/- {M2_HALF_WIDTH_SHARE} of the template width",
+        "mission_3": f"the skeleton's own box + {PAD_SHARE:.0%} of the SOURCE IMAGE per margin",
+        "mission_4": f"the union of the volume's type-group skeleton boxes, then the same "
+                     f"{PAD_SHARE:.0%}-of-image padding",
+    }
     for ds in [d.strip() for d in args.only.split(",") if d.strip()]:
         src = SOURCES[ds]
         group = sorted(be.RAW.glob(f"{src['group']}/*.png"))
@@ -501,13 +1022,13 @@ def main() -> int:
             got = {k.split("/", 1)[1]: v for k, v in cells.items() if k.startswith(f"{kind}/")}
             if not got:
                 continue
-            frac = {(v["axis_px"] - v["template_bbox"][0]) / (v["template_bbox"][1] - v["template_bbox"][0])
+            frac = {(v["axis_px"] - v["template_bbox"][0]) / (v["template_bbox"][2] - v["template_bbox"][0])
                     for v in got.values()}
             by_kind[kind] = {"n": len(got), "axis_px": sorted(set(v["axis_px"] for v in got.values())),
                              "spread_px": max(v["axis_px"] for v in got.values())
                                           - min(v["axis_px"] for v in got.values()),
                              "fraction_min": round(min(frac), 4), "fraction_max": round(max(frac), 4)}
-        cons_fraction = (cons_fit["axis_px"] - cb[0]) / (cb[1] - cb[0])
+        cons_fraction = (cons_fit["axis_px"] - cb[0]) / (cb[2] - cb[0])
         fr = [cons_fraction] + [v for k in by_kind.values() for v in (k["fraction_min"],
                                                                       k["fraction_max"])]
         fraction_spread = round(max(fr) - min(fr), 4)
@@ -526,7 +1047,7 @@ def main() -> int:
                    "template_px": int(cons.sum()), "skeleton_px": ref["skeleton_px"],
                    "axis_px": cons_fit["axis_px"], "iou": cons_fit["iou"],
                    "plateau_px": cons_fit["plateau_px"], "ink_centroid": cons_centroid,
-                   "template_centre": (cb[0] + cb[1]) / 2, "image_centre": ref["image_centre"],
+                   "template_centre": (cb[0] + cb[2]) / 2, "image_centre": ref["image_centre"],
                    "foramen": cons_foramen, "dev_p50_p90_p99_p999": ref["dev_p50_p90_p99_p999"]}
         report[ds] = {
             "mesh_hex": src["mesh_hex"], "reference_cell": ref["path"],
@@ -535,16 +1056,16 @@ def main() -> int:
             "midline_px_in_render": cons_fit["axis_px"],
             "midline_fraction_of_template_width": round(cons_fraction, 4),
             "template_bbox": list(cb), "skeleton_bbox": ref["skeleton_bbox"],
-            "template_height_px": cb[3] - cb[2] + 1,
+            "template_height_px": cb[3] - cb[1] + 1,
             "estimates": {"mirror_axis_on_consensus_template": cons_fit["axis_px"],
                           "mirror_axis_on_reference_cell": ref["axis_px"],
                           "ink_centroid": cons_centroid,
                           "foramen": cons_foramen["axis_px"] if cons_foramen else None,
                           "foramen_area_px": cons_foramen["area_px"] if cons_foramen else None,
-                          "template_bbox_centre": int(round((cb[0] + cb[1]) / 2)),
+                          "template_bbox_centre": int(round((cb[0] + cb[2]) / 2)),
                           "image_centre": ref["image_centre"]},
             "midline_minus": {"template_bbox_centre_px":
-                              cons_fit["axis_px"] - int(round((cb[0] + cb[1]) / 2)),
+                              cons_fit["axis_px"] - int(round((cb[0] + cb[2]) / 2)),
                               "image_centre_px": cons_fit["axis_px"] - ref["image_centre"],
                               "ink_centroid_px": cons_fit["axis_px"] - cons_centroid},
             "fit_quality": {"iou": cons_fit["iou"], "plateau_px": cons_fit["plateau_px"],
@@ -569,7 +1090,7 @@ def main() -> int:
                    f"{report[ds]['midline_fraction_of_template_width']:.3f} of the template's width "
                    f"(fitted on the {report[ds]['consensus_cells']}-cell consensus; a single cell's "
                    f"fit wanders {spread_group} px, which is this instrument's noise floor); "
-                   f"template bbox centre {int(round((cb[0]+cb[1])/2))}, image centre "
+                   f"template bbox centre {int(round((cb[0]+cb[2])/2))}, image centre "
                    f"{ref['image_centre']}, ink centroid {cons_centroid}, foramen "
                    f"{cons_foramen['axis_px'] if cons_foramen else 'none'}; "
                    f"IoU {cons_fit['iou']} flat within 0.001 over ±{cons_fit['plateau_px']} px; "
@@ -577,7 +1098,7 @@ def main() -> int:
         slides.append((f"{ds} — brain midline, measured on the {args.ref_type} render", png, caption))
         print(f"   MIDLINE x={cons_fit['axis_px']}  fraction "
               f"{report[ds]['midline_fraction_of_template_width']}  "
-              f"(bbox centre {int(round((cb[0]+cb[1])/2))}, image centre {ref['image_centre']}, "
+              f"(bbox centre {int(round((cb[0]+cb[2])/2))}, image centre {ref['image_centre']}, "
               f"ink centroid {cons_centroid}, foramen "
               f"{cons_foramen['axis_px'] if cons_foramen else None})")
         print(f"   fit: IoU {cons_fit['iou']} flat within 0.001 over ±{cons_fit['plateau_px']} px; "
@@ -602,7 +1123,7 @@ def main() -> int:
         if single:
             sp = single[0]
             sm = measure(sp)
-            s0, s1 = sm["template_bbox"][0], sm["template_bbox"][1]
+            s0, s1 = sm["template_bbox"][0], sm["template_bbox"][2]
             proj = int(round(s0 + cons_fraction * (s1 - s0)))
             off = abs(proj - sm["axis_px"])
             if off > NOISE_PX:
@@ -632,25 +1153,34 @@ def main() -> int:
             print(f"   no single-neuron source on disk for {ds}; per-layer vs group: "
                   f"{report[ds]['per_layer_is_the_same_bytes_as_the_group_file']}")
 
+        state[ds] = {"tpl": list(cb), "axis": cons_fit["axis_px"], "fraction": cons_fraction,
+                     "group": group, "single": single, "layer": layer, "A05": A05,
+                     "mesh_hex": src["mesh_hex"], "params": src["params"]}
+
+    crop_stage(state, report, slides, font)
+
     (record / "midline_measurement.json").write_text(json.dumps(report, indent=2) + "\n",
                                                       encoding="utf-8")
     (RAW / "midline_measurement.json").write_text(json.dumps(report, indent=2) + "\n",
                                                    encoding="utf-8")
-    note = ("cropping_test — mission 1 of 3: the brain midline, measured per volume and marked.\n\n"
-            "RED solid = the mirror axis of the template silhouette (the midline this test adopts).\n"
-            "ORANGE dashed = the adopted midline PROJECTED from its fraction of the template's own "
-            "width, drawn on the single-neuron portraits to show the fraction travels.\n"
-            "CYAN dashed = the centre of the largest white hole the silhouette encloses (foramen) — "
-            "an anatomical landmark, independent of the shape fit.\n"
-            "GREEN dotted = the mean x of the template's ink.\n"
-            "BLUE dotted = the silhouette's own bounding-box centre.   GREY dashed = the IMAGE centre.\n"
-            "GREY box = template extent;  MAGENTA box = the skeleton's own extent — the gap between "
-            "those two boxes is what the current crop is wasting.\n\n"
-            "The crop today is the GREY box: 05.content_bbox() thresholds at 12 levels off white, and "
-            "the mesh at alpha 0.02 clears that threshold where its triangles overlap, so every cell "
-            "is framed by the brain outline rather than by the neuron inside it.\n\n"
-            "Missions 2 (top 2/3 of the height, midline +/- 1/3 of the width) and 3 (tight skeleton "
-            "box + 2% padding) are NOT drawn here: they wait on confirmation of these lines.")
+    note = ("cropping_test — missions 1-4.\n\n"
+            "MISSION 1 (the midline). RED solid = the mirror axis of the template silhouette, fitted "
+            "on the ink present in >=90 % of a volume's cells. ORANGE dashed = that midline projected "
+            "from its fraction of the template's own width, drawn on the single-neuron portraits to "
+            "show the fraction travels. CYAN = the foramen (largest enclosed white hole), an "
+            "independent anatomical landmark. GREEN = the template's ink centroid. BLUE = the "
+            "silhouette's bounding-box centre. GREY dashed = the image centre.\n\n"
+            "MISSIONS 2-4 (the crop schemes), on the strips. RED box = mission 2, the top 2/3 of the "
+            "template's height and midline +/- 1/3 of its width. GREEN box = mission 3, the "
+            "skeleton's own minimal box + 2 % of the source image per margin. BLUE box = mission 4, "
+            "the outline rectangle of ALL validated clock neurons of the volume + the same 2 % "
+            "padding. GREY box = the crop today, 05.content_bbox.\n\n"
+            "The crop today is the brain outline, not the neuron: 05.content_bbox() equals the box of "
+            "ink >12 levels off white to within 0 px on every edge of all 63 renders, and the mesh at "
+            "alpha 0.02 clears that threshold wherever its triangles overlap. Median 73 % of a cell's "
+            "area carries no neuron ink.\n\n"
+            "Every number is in midline_measurement.json; the reusable procedure is in "
+            "crop_guide.md.")
     deck = build_deck(slides, RAW / "cropping_test.pptx", note)
     be.write_provenance(record)
     prov = json.loads((record / "provenance.json").read_text())
