@@ -325,6 +325,32 @@ def _digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:16]
 
 
+def page_pictures(prs):
+    """Per slide, the ORDERED list of (picture digest, w_mm, h_mm) — a page's visual identity.
+
+    This is what an append is measured against: a deck's pages are its embedded pictures, not its
+    partnames (saving renumbers parts) and not the file's own digest (a save re-zips the package, so
+    the container hash moves while no pixel does). `45` grew the check for its own append and `52`
+    reads the same function, because two definitions of one contract is how they drift.
+    """
+    out = []
+    for slide in prs.slides:
+        out.append([(hashlib.sha256(sh.image.blob).hexdigest()[:16],
+                     round(sh.width.mm, 2), round(sh.height.mm, 2))
+                    for sh in slide.shapes if sh.shape_type == 13])
+    return out
+
+
+def first_lines(prs):
+    """Each slide's first non-empty text line — how a page is identified across an append."""
+    out = []
+    for slide in prs.slides:
+        out.append(next((sh.text_frame.text.strip().splitlines()[0]
+                         for sh in slide.shapes
+                         if sh.has_text_frame and sh.text_frame.text.strip()), ""))
+    return out
+
+
 def check_geometry(pptx_path):
     """Re-open the deck and report any shape that overruns the A4 page."""
     from pptx import Presentation

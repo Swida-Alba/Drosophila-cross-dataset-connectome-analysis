@@ -1,0 +1,578 @@
+{
+  "script": "analysis/52_crop_scheme_gallery.py",
+  "stamp": "20261009_213129",
+  "basis": "the four published tables and 46's filed list; the 53 ids are derived, not typed",
+  "population": {
+    "rows": 53,
+    "slides": 9,
+    "crops": 212,
+    "by_slide": {
+      "MCNS \u00b7 SMP227 settled s-CPDN3B": 3,
+      "MCNS \u00b7 SMP227 settled s-CPDN3D": 3,
+      "MCNS \u00b7 5thsLNv_LNd6 double claim": 4,
+      "MCNS \u00b7 CB4091 \u2192 s-CPDN3C": 14,
+      "MCNS \u00b7 CB4091 \u2192 s-CPDN3D": 6,
+      "MCNS \u00b7 SMP217 \u2192 s-CPDN3A": 6,
+      "BANC \u00b7 retyped by eye": 6,
+      "BANC \u00b7 DN3 fragments": 10,
+      "BANC \u00b7 SMP540, the verified addition": 1
+    },
+    "by_block": {
+      "block-dorsal": 42,
+      "block-wide": 11
+    },
+    "borrowed_block_rows": [
+      "720575941434192910",
+      "720575941453998919",
+      "720575941492682471",
+      "720575941504744939",
+      "720575941522052791",
+      "720575941537522714",
+      "720575941556631123",
+      "720575941599714752",
+      "720575941646523080",
+      "720575941660346704"
+    ]
+  },
+  "schemes": {
+    "mesh": {
+      "source_of_box": "05.content_bbox on the image",
+      "column_head": "mesh (today)"
+    },
+    "population": {
+      "source_of_box": "50's as_fraction_of_template projected onto this image's own template bbox",
+      "column_head": "population"
+    },
+    "skeleton": {
+      "source_of_box": "this image's dev>90 box + 2 % of the image",
+      "column_head": "skeleton"
+    },
+    "block": {
+      "source_of_box": "50's as_fraction_of_template projected onto this image's own template bbox",
+      "column_head": "block (per row)"
+    }
+  },
+  "measurement_source": {
+    "path": "records/2026-10-09_type_mapper-cropping-midline-test/midline_measurement.json",
+    "sha256": "15f9f1c91a88b3969c9a7577b1548655e810bf535b5a598faae97bce3eebc1e5",
+    "keys_used": [
+      "template_bbox",
+      "midline_px_in_render",
+      "crop_schemes.population.as_fraction_of_template",
+      "block_groups.<block>.as_fraction_of_template"
+    ]
+  },
+  "gates": {
+    "midline_drift_px_worst": 1,
+    "noise_floor_px": 6.0,
+    "containment": "core and mesh-subtracted arbor boxes inside population and block, after clamping \u2014 53/53 passed by construction of the refusal",
+    "crops_clamped": {
+      "84060/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "100133/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "105297/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "124307/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "42274/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "94735/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "13531/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "13531/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "14633/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "14633/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "11901/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "11901/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "12254/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "12254/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "18681/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "551584/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "56763/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "69368/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "79028/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "99620/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "36307/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "41310/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "47043/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "55950/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "68760/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "71417/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "81097/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "82806/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "580843/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "58554/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "78467/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "80536/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "67273/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "80517/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "103556/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "103556/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "79077/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "79077/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "99524/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "99524/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "32796/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "32796/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "39416/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "39416/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "55787/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "55787/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      }
+    },
+    "arbor_over_core_px": {
+      "84060": 1.64,
+      "100133": 1.68,
+      "105297": 1.49,
+      "124307": 3.13,
+      "42274": 2.81,
+      "94735": 3.09,
+      "13531": 0.99,
+      "14633": 0.8,
+      "11901": 0.49,
+      "12254": 1.01,
+      "18681": 1.56,
+      "551584": 1.58,
+      "56763": 1.77,
+      "69368": 1.78,
+      "79028": 1.66,
+      "99620": 1.75,
+      "36307": 1.66,
+      "41310": 1.52,
+      "47043": 1.59,
+      "55950": 1.8,
+      "68760": 1.55,
+      "71417": 1.44,
+      "81097": 1.79,
+      "82806": 1.55,
+      "580843": 2.95,
+      "58554": 2.71,
+      "78467": 2.72,
+      "80536": 3.07,
+      "67273": 2.83,
+      "80517": 3.28,
+      "103556": 2.0,
+      "79077": 2.13,
+      "99524": 2.04,
+      "32796": 2.19,
+      "39416": 1.77,
+      "55787": 2.21,
+      "720575941442027983": 1.17,
+      "720575941499907041": 1.2,
+      "720575941569161006": 1.09,
+      "720575941442149071": 1.16,
+      "720575941450021813": 1.13,
+      "720575941473335616": 1.2,
+      "720575941434192910": 1.8,
+      "720575941453998919": 1.71,
+      "720575941492682471": 1.6,
+      "720575941504744939": 1.18,
+      "720575941522052791": 1.52,
+      "720575941537522714": 1.28,
+      "720575941556631123": 1.54,
+      "720575941599714752": 1.18,
+      "720575941646523080": 1.82,
+      "720575941660346704": 1.63,
+      "720575941461367507": 2.99
+    }
+  },
+  "layout": {
+    "pages": 11,
+    "previews": [
+      "figures/type_mapper-crop_scheme_gallery/1.png",
+      "figures/type_mapper-crop_scheme_gallery/2.png",
+      "figures/type_mapper-crop_scheme_gallery/3.png",
+      "figures/type_mapper-crop_scheme_gallery/4.png",
+      "figures/type_mapper-crop_scheme_gallery/5.png",
+      "figures/type_mapper-crop_scheme_gallery/6.png",
+      "figures/type_mapper-crop_scheme_gallery/7.png",
+      "figures/type_mapper-crop_scheme_gallery/8.png",
+      "figures/type_mapper-crop_scheme_gallery/9.png",
+      "figures/type_mapper-crop_scheme_gallery/10.png",
+      "figures/type_mapper-crop_scheme_gallery/11.png"
+    ],
+    "per_slide": [
+      {
+        "key": "MCNS \u00b7 SMP227 settled s-CPDN3B",
+        "part": "1/1",
+        "rows": 3,
+        "row_h_mm": 40.0,
+        "col_h_mm": {
+          "mesh": 35.47,
+          "population": 40.0,
+          "skeleton": 22.17,
+          "block": 27.37
+        }
+      },
+      {
+        "key": "MCNS \u00b7 SMP227 settled s-CPDN3D",
+        "part": "1/1",
+        "rows": 3,
+        "row_h_mm": 40.0,
+        "col_h_mm": {
+          "mesh": 35.47,
+          "population": 40.0,
+          "skeleton": 19.18,
+          "block": 27.37
+        }
+      },
+      {
+        "key": "MCNS \u00b7 5thsLNv_LNd6 double claim",
+        "part": "1/1",
+        "rows": 4,
+        "row_h_mm": 40.0,
+        "col_h_mm": {
+          "mesh": 35.47,
+          "population": 40.0,
+          "skeleton": 40.0,
+          "block": 38.2
+        }
+      },
+      {
+        "key": "MCNS \u00b7 CB4091 \u2192 s-CPDN3C",
+        "part": "1/2",
+        "rows": 7,
+        "row_h_mm": 23.84,
+        "col_h_mm": {
+          "mesh": 23.84,
+          "population": 23.84,
+          "skeleton": 20.13,
+          "block": 23.84
+        }
+      },
+      {
+        "key": "MCNS \u00b7 CB4091 \u2192 s-CPDN3C",
+        "part": "2/2",
+        "rows": 7,
+        "row_h_mm": 23.84,
+        "col_h_mm": {
+          "mesh": 23.84,
+          "population": 23.84,
+          "skeleton": 23.72,
+          "block": 23.84
+        }
+      },
+      {
+        "key": "MCNS \u00b7 CB4091 \u2192 s-CPDN3D",
+        "part": "1/1",
+        "rows": 6,
+        "row_h_mm": 28.08,
+        "col_h_mm": {
+          "mesh": 28.08,
+          "population": 28.08,
+          "skeleton": 20.36,
+          "block": 27.37
+        }
+      },
+      {
+        "key": "MCNS \u00b7 SMP217 \u2192 s-CPDN3A",
+        "part": "1/1",
+        "rows": 6,
+        "row_h_mm": 28.08,
+        "col_h_mm": {
+          "mesh": 28.08,
+          "population": 28.08,
+          "skeleton": 28.08,
+          "block": 28.08
+        }
+      },
+      {
+        "key": "BANC \u00b7 retyped by eye",
+        "part": "1/1",
+        "rows": 6,
+        "row_h_mm": 28.08,
+        "col_h_mm": {
+          "mesh": 19.14,
+          "population": 26.36,
+          "skeleton": 12.24,
+          "block": 22.04
+        }
+      },
+      {
+        "key": "BANC \u00b7 DN3 fragments",
+        "part": "1/2",
+        "rows": 5,
+        "row_h_mm": 34.02,
+        "col_h_mm": {
+          "mesh": 19.14,
+          "population": 26.36,
+          "skeleton": 11.87,
+          "block": 22.04
+        }
+      },
+      {
+        "key": "BANC \u00b7 DN3 fragments",
+        "part": "2/2",
+        "rows": 5,
+        "row_h_mm": 34.02,
+        "col_h_mm": {
+          "mesh": 19.14,
+          "population": 26.36,
+          "skeleton": 16.47,
+          "block": 22.04
+        }
+      },
+      {
+        "key": "BANC \u00b7 SMP540, the verified addition",
+        "part": "1/1",
+        "rows": 1,
+        "row_h_mm": 40.0,
+        "col_h_mm": {
+          "mesh": 19.14,
+          "population": 26.36,
+          "skeleton": 17.2,
+          "block": 22.04
+        }
+      }
+    ]
+  },
+  "deck": {
+    "path": "figures/type_mapper-crop_scheme_gallery.pptx",
+    "bytes": 23091126,
+    "sha256": "b1eab65a15c1dc07e540c215a45104e7e92f57c57497b48a3b66b8490c5be43d"
+  },
+  "superseded": [
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery.pptx",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/1.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/10.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/11.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/2.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/3.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/4.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/5.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/6.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/7.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/8.png",
+    "archive/2026-10-09_superseded/213204/figures/type_mapper-crop_scheme_gallery/9.png"
+  ],
+  "crops_dir": "data/processed/type_mapper-crop-scheme-gallery-20261009_213129",
+  "caveats": [
+    "mesh on these files is nearly the file itself: they were cropped by content_bbox at export, which is why the deck shows four framings rather than three",
+    "every ink percentage in 50's measurement is a share of the dev>90 CORE; the arbor holds 1.09x..3.47x as many pixels depending on the image (crop_schemes.ink_measure)",
+    "the ten DN3 fragments are plated under block-dorsal by the user's instruction, not by derivation \u2014 they settle blank, so they are in no block's population"
+  ]
+}

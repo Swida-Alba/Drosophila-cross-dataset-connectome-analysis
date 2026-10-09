@@ -16,6 +16,12 @@ artifact; and `50` is widened rather than re-derived by the consumer.
 
 ## What the deck is
 
+> **Superseded by this record's second pass below.** This section describes the first deliverable as
+> it stood at stamp `20261009_213129`; the user then restated the unit of the figure, and these pages
+> moved into `figures/type_mapper-validation-expansion.pptx` in A4 portrait. The landscape deck named
+> here is at `archive/2026-10-09_superseded/223100/figures/`, byte-identical to the git commit that
+> holds it, and the paths below resolve there rather than in `figures/`.
+
 `figures/type_mapper-crop_scheme_gallery.pptx` — **A4 landscape, 11 pages, 53 rows, 212 crops**
 (sha256 `b1eab65a15c1`, 23,091,126 B), previews in
 `figures/type_mapper-crop_scheme_gallery/{1..11}.png`, crops and the per-row table in the ignored
@@ -141,3 +147,87 @@ margin, the borrowed-frame rule) — that section is what this script proves out
 fifth pass. Still open for the user: assigning a scheme to a real page. `50.CROP_SCHEMES[*].usage`
 reads `proposed` on every selectable row and nothing in the pipeline reads it, so putting `population`
 or `block-*` on the plate is a compose-time change in `05`, which this pass did not touch.
+
+## Second pass (same day) — the groups aggregated, and the pages moved into the validation deck
+
+The user read the landscape gallery and corrected the unit of the figure: *"when I assign these
+groups before the plan, I mean an aggregated visualization per-group … but you have exported the
+per-neuron profiles, please add a grouped visualization for the groups having more than 1 neurons.
+one more thing, the pptx should be in A4 layout like `figures/type_mapper-validation-expansion.pptx`
+and you should write these visualizations to this validation pptx file directly."* Three questions
+were asked and answered before writing: both page kinds go into that deck in A4 (the landscape file
+is retired), the double claim is grouped **exactly as the user listed it** ({13531, 14633}, then
+11901 and 12254 alone), and each aggregate page carries **all four** framings.
+
+**What the deck is now.** `figures/type_mapper-validation-expansion.pptx`, A4 portrait, **10 pages →
+24**: pages 11-18 are the 8 group aggregates (one per group of more than one neuron), pages 19-24 the
+53 per-neuron rows in 6 pages, **244 new embedded pictures** (`93c71a1b8e03`, 40,317,312 B). The
+append was verified additive from git rather than from the script's own word: pages 1-10's ordered
+embedded-picture digest lists are identical before and after (84 pictures), their eleven previews are
+byte-identical, and the appended pages carry exactly the pictures this run wrote. `figures/
+type_mapper-crop_scheme_gallery.pptx` and its 11 previews moved as one group to
+`archive/2026-10-09_superseded/223100/figures/` by `git mv`, each re-hashed byte-identical to
+`git show HEAD:`; the pre-append bytes of the validation deck are at `…/222926/`, which is the path
+the run manifest cites.
+
+**The aggregate is composited, not rendered.** Per-pixel MAX DEVIATION FROM BACKGROUND over the
+members' existing portraits — `50`'s own §1 quantity, so no new instrument enters the figure. Its
+precondition was measured before anything was drawn: **male-CNS's 36 portraits are all 1332×790 with
+mesh box (28,29,1304,761) and BANC's 17 are all 1899×627 with (26,29,1871,598)**, so aligning members
+on that box is exact; a group whose portraits disagree refuses the run. What the merge cannot separate
+is published per group rather than absorbed: `overlap_px` runs from **38 px** (SMP227's three
+`s-CPDN3D`) to **4,387 of 17,343** (CB4091's fourteen `s-CPDN3C`), because two neurons crossing at one
+pixel paint one — the number a reader needs before treating a panel as a count. Every member's core
+AND arbor box still sits inside the group's `population` and `block` crops (8/8), the composite's own
+mesh box equals the shared box, and its projected midline matches its own mirror fit to ≤1 px.
+
+**The groups are the user's, and one of them is not in a column.** Fifteen, derived from the tables —
+except the double claim: {13531, 14633} + 11901 + 12254 is not what `settled_type` gives (that pairs
+13531+12254), it is what `instance` gives (the pair is the `_L` neuron set). So the split is DECLARED
+and gated both ways: it must partition the table's rows for that type, and the two-neuron group must
+be the `_L` instance. A declaration a roster change can break loudly is a rule; one that cannot is a
+transcription.
+
+**Three defects, all from executing the path a `--dry-run` never touches** (AGENTS §7's
+"prove the plan, not the run", arriving a seventh time):
+
+1. the aggregate was measured by a **second, narrower instrument** than a row — it called `frames_of`
+   where the row path calls `measure_one`, and died on `KeyError: 'aspects'`, then `'core_px'`. The
+   fix is not to fill the second dict but to delete the shortcut: both paths now call `measure_one`,
+   and the aspect map moved into `frames_of`, where the boxes are made.
+2. a **scratch `--out-deck` outside the project crashed on `relative_to(be.PROJECT)`** in two places.
+   `45` records this exact defect; the answer is one `rel()` helper, and the reason it keeps recurring
+   is that the scratch path is the one nobody exercises until they are brave.
+3. **the probe run overwrote the deliverable's `run_manifest.json`**, because `be.new_record` keys on
+   the date+topic and a date-keyed folder holds ONE manifest (§7, now the eighth time in two days).
+   The manifest was restored from git — the prior landscape pass is preserved as
+   `run_manifest-20261009_213129-landscape-gallery.json` (`853fd6925d35`, re-hashed byte-identical) —
+   and a `--out-deck` or `--no-page` run now writes its own `…-probe-run` topic, which is what the
+   second probe of this pass did.
+
+**Two layout numbers that are measurements, not preferences.** Row height went 20 mm → 18 mm because
+at 20 mm the packer stranded a **2-row page** (10/7/7/6/10/**2**/11): the ten fragments cannot share a
+page with the two singletons before them, and "never split a group" plus "keep the user's order" makes
+that arithmetic unavoidable. At 18 mm the same rules give 10/7/7/12/6/11 with no sparse page, and the
+crop is still 39.6 mm wide — which is what legibility is a function of, not the row pitch. And
+`22.header_fits` refused a title of 85 characters against the ~82 a 12 pt line holds at 186 mm, so the
+TITLE lost its tail (`… : 10 neurons`) rather than the head band growing past what the page can spare.
+The page size itself is read back out of the target deck with `Presentation().slide_width`, so a
+portrait deck cannot be handed a landscape layout by habit.
+
+**One helper moved between scripts.** `page_pictures()` and `first_lines()` — the page-identity check
+`45` invented for its own append — now live in `05`, and `45` calls them there. Two definitions of one
+contract across two scripts that append to one deck is exactly the shape §7 records as
+"two scripts joined by prose"; both were run over the live deck before and after the move and return
+byte-identical results (10 pages, 84 pictures).
+
+**Looked at.** The final deck through LibreOffice to a 24-page PDF: page 14 (CB4091's fourteen
+`s-CPDN3C`) shows the band of arbors the four framings cut differently — `mesh` whole-brain,
+`population` clamped 4 px at the top, `skeleton` tight on the group, `block-dorsal` the assigned frame;
+page 18 shows the ten borrowed fragments as small red bits inside a frame built for whole neurons, which
+is what `[borrowed]` is for; page 19 reads five bands and ten rows with every label legible at 18 mm.
+
+**Grade:** DROCAT `e4f3034`, **`drocat_dirty: true`** (a sibling session; the toolkit moved twice
+during this pass, `2fa5f7d → e642ce3 → e4f3034`). The script makes no DROCAT call — it reads PNGs and
+imports `05`/`08`/`22`/`50` from this repo — so the grade is about provenance, not doubt; the numbers
+will be identical on a clean tree and re-running is one command.

@@ -163,23 +163,14 @@ def parse_grid(text):
 
 
 def page_pictures(prs):
-    """Per slide, the ORDERED list of (picture digest, w_mm, h_mm) — a page's visual identity."""
-    out = []
-    for slide in prs.slides:
-        out.append([(hashlib.sha256(sh.image.blob).hexdigest()[:16],
-                     round(sh.width.mm, 2), round(sh.height.mm, 2))
-                    for sh in slide.shapes if sh.shape_type == 13])
-    return out
+    """A page's visual identity — `05.page_pictures`, imported since 2026-10-09 because `52` appends
+    to this same deck and two definitions of one contract is how the two checks drift apart."""
+    return A05.page_pictures(prs)
 
 
 def first_lines(prs):
-    """Each slide's first non-empty text line — how a page is identified across an append."""
-    out = []
-    for slide in prs.slides:
-        out.append(next((sh.text_frame.text.strip().splitlines()[0]
-                         for sh in slide.shapes
-                         if sh.has_text_frame and sh.text_frame.text.strip()), ""))
-    return out
+    """Each slide's first non-empty text line — `05.first_lines`, same reason."""
+    return A05.first_lines(prs)
 
 
 def read_expansion() -> dict:

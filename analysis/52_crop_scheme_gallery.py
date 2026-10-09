@@ -1,62 +1,93 @@
 #!/usr/bin/env python
-"""52 — the crop schemes drawn on the neurons they are assigned to: a gallery deck.
+"""52 — the crop schemes drawn on the neurons they are assigned to: pages of the validation deck.
 
 Question
     The user named 53 neurons across four published groups and asked for each one visualized under
-    **the crop scheme that applies to it** — its `block-wide` or `block-dorsal` frame, plus `mesh`
-    and `skeleton` — following `crop_guide.md`. The point of the deck is the comparison a single
-    number cannot make: the same neuron, four framings, on one row.
+    **the crop scheme that applies to it** — its `block-wide` or `block-dorsal` frame, plus `mesh`,
+    `population` and `skeleton` — following `crop_guide.md`. The point is the comparison a single
+    number cannot make: the same neurons, four framings, side by side.
 
-Why four columns and not three
+Two page kinds, because the user's GROUPS are the unit (their instruction of 2026-10-09)
+    1. **an aggregate page per group of more than one neuron** (8 pages): the group's neurons
+       composited into ONE brain image and cropped by each of the four schemes, so what a reader
+       compares is the frame around a population, not eight separate pictures of it;
+    2. **per-neuron rows** (7 pages): one row per neuron, one column per scheme, packed group by
+       group so a group never splits across a page except by a balanced split of its own.
+    Both are written INTO the deck `22.deck_path()` names — `figures/<producer>-validation-expansion
+    .pptx` — because the user asked for A4 like that deck and its pages added there directly. The
+    standalone A4-landscape gallery this script first produced is retired beside the other
+    superseded generations: one figure family, one deck.
+
+Why four framings and not three
     `mesh` on these files is nearly the file itself — they were cropped by `05.content_bbox` when
     `45`/`22` exported them — so a three-column page would show the baseline and two crops of the
     same frame. The user chose four: `mesh`, `population`, `skeleton`, and the neuron's own block.
 
 Nothing is rendered here. Every pixel is read from a PNG that already exists, and every frame comes
 from `records/…/midline_measurement.json`, which `50` owns. `50`, `05` and `22` are IMPORTED, never
-copied (§1, §4): the ink split, the box convention, the fraction projection, the padding, the block
-lookup and the header-fit measurement all come from the files that define them.
+copied: the ink split, the box convention, the fraction projection, the padding, the block lookup,
+the header-fit measurement and a page's picture identity all come from the files that define them.
 
 The 53 neurons are DERIVED, not typed
     `MCNS_validated_245.csv`  the six `SMP227` rows (3 settling `s-CPDN3B`, 3 `s-CPDN3D`), the four
-        `5thsLNv_LNd6` rows, and the 26 `route_added` rows grouped by settled letter (14 `s-CPDN3C`,
-        6 `s-CPDN3D`, 6 `s-CPDN3A`).
-    `BANC_validated_198.csv`  the six rows whose `match_annotation` is `retyped_clock`, and the one
-        `verified_added` row (`SMP540`).
+        `5thsLNv_LNd6` rows, and the 26 `route_added` rows grouped by source and settled letter
+        (14 `s-CPDN3C`, 6 `s-CPDN3D`, 6 `s-CPDN3A`).
+    `BANC_validated_198.csv`  the six rows whose `match_annotation` is `retyped_clock`, grouped by
+        the letter each settles (`DN1pD` carries two, which is the user's "2 DN1pD together"), and
+        the one `verified_added` row (`SMP540`).
     `BANC_unmatched22_validated_edgelist.csv`  the ten neurons `46` draws into `DN3 fragments`.
-    A row that is asked for and not found in a table refuses the run, and so does a table row that
-    appears in no group — the deck's population is the intersection, measured both ways.
+    A row that is asked for and not found in a table refuses the run, and so does a selected row with
+    no image on disk — the deck's population is the intersection, measured both ways.
+
+The groups are the user's enumeration, and it is finer than any column
+    Fifteen groups: `SMP227` by letter (2), the double claim as {13531, 14633} + 11901 + 12254 (3),
+    the 26 `route_added` by source and letter (3), BANC's retyped by letter (5), the fragments (1),
+    `SMP540` (1). All but the double-claim split are read off the tables. That one is DECLARED
+    (`DOUBLE_CLAIM_GROUPS`) and gated: it must partition exactly the rows the table holds for that
+    type, AND the two-neuron group must be the volume's `_L` instance — which is what the user's list
+    actually is, so the declaration stays a rule rather than a transcription, and a roster change
+    names the drift instead of regrouping silently.
 
 Which block, and the one borrowed answer
     `50.block_of(settled_type)` resolves a letter through the SAME `BLOCK_GROUPS` prefix rule that
     built the blocks, and a neuron resolving to zero or two blocks refuses the row. The ten DN3
     fragments settle BLANK — they are in no block's population — and the user assigned them
-    `block-dorsal` anyway; that is the one place the rule is overridden, so `borrowed: true` rides in
-    the row's caption and in the manifest rather than being silently folded into the column.
+    `block-dorsal` anyway, so `borrowed: true` rides in the row's caption and in the manifest rather
+    than being silently folded into the column.
 
 Gates (each refuses rather than drawing something plausible)
-    1. the population: every asked id resolves through its table, every table row selected is on
-       disk, and the census is 53 rows / 9 slides / 212 crops — printed from the measurement;
-    2. the block: one hit per settled letter, or the run names the letter and both block lists;
-    3. containment: the neuron's own ink box must lie inside the projected `block-*` AND
-       `population` crop AFTER clamping — checked on the `dev > 90` CORE and on the mesh-subtracted
-       ARBOR (`50.arbor_measure`), because the core cut is what fitted the frames and the arbor is
-       what the reader sees;
-    4. the midline: each portrait's own mirror fit must agree with the volume's projected midline
-       within `50.NOISE_PX`, or a frame placed by fraction is being placed on the wrong brain;
-    5. clamps are published per crop, never absorbed (§8's rule);
-    6. every header passes `22.header_fits` before it is drawn, because a python-pptx box does not
-       clip (§7), and the saved deck is re-opened with `05.check_geometry`.
+    1. the population: every asked id resolves through its table, every selected row is on disk, and
+       the census is 53 rows / 15 groups / 8 aggregates — printed from measurement, not asserted;
+    2. the block: one hit per settled letter, and ONE block per group — an aggregate panel carries
+       one frame, so a group spanning two blocks is two pages or a refusal, never one lying panel;
+    3. the composite's alignment: every member portrait of a volume must share ONE mesh box. This is
+       measured, not assumed, because aligning on that box is the whole of what makes an aggregate
+       honest (male-CNS's 36 portraits and BANC's 17 each do, to the pixel);
+    4. the composite's ink: the mesh box must survive the merge, the composite's own skeleton box
+       must contain every member's core box, and the pixels two crossing neurons share are published
+       per group as `overlap_px` rather than absorbed;
+    5. containment: every member's core AND arbor box inside the group's projected `population` and
+       `block` crops after clamping — the same law as the rows, now on the aggregate;
+    6. the midline: each portrait's own mirror fit, and each composite's, within `50.NOISE_PX` of the
+       volume's projected line — a frame placed by fraction on the wrong brain is the failure;
+    7. clamps published per crop, never absorbed (guide §8);
+    8. the APPEND is additive: every pre-existing page's ordered list of embedded-picture digests is
+       identical before and after, the pre-existing previews are byte-identical, the appended pages
+       embed exactly the pictures this run wrote, and a title of this script's own already in the
+       deck refuses the run rather than appending a second copy;
+    9. every header passes `22.header_fits` before it is drawn, because a python-pptx box does not
+       clip (AGENTS §7), and the saved deck is re-opened with `05.check_geometry`.
 
 Outputs
-    `figures/<producer>-crop_scheme_gallery.pptx` + `figures/<stem>/<n>.png` previews (TRACKED —
-    the user chose a deliverable over a test artifact; a previous generation supersedes to
-    `archive/`, never overwritten in place)
-    `data/processed/<producer>-crop-scheme-gallery-<stamp>/` the 212 crops and the per-crop table (ignored)
-    `records/<date>_<producer>-crop-scheme-gallery/{run_manifest.json, record.md, provenance.json}`
+    `figures/<producer>-validation-expansion.pptx` — 15 pages appended over the deck's own 10, and
+    `figures/<deck stem>/<11..25>.png` previews. The pre-append bytes supersede to `archive/`.
+    `data/processed/<producer>-crop-scheme-gallery-<stamp>/{crops,aggregates,gallery_rows.csv}`
+    (ignored), and `records/<date>_<producer>-crop-scheme-gallery/{run_manifest.json, record.md,
+    provenance.json}`.
 
 Usage
-    python analysis/52_crop_scheme_gallery.py [--stamp NAME] [--out-deck PATH] [--no-page] [--dry-run]
+    python analysis/52_crop_scheme_gallery.py [--stamp NAME] [--out-deck PATH]
+        [--blocks groups,rows] [--no-page] [--dry-run]
 """
 from __future__ import annotations
 
@@ -69,6 +100,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from PIL import Image, ImageDraw
 
@@ -95,22 +127,40 @@ NAMED_FALLBACK = {"720575941461367507": "full.png"}
 SCHEME_COLS = ("mesh", "population", "skeleton", "block")
 COL_HEAD = {"mesh": "mesh (today)", "population": "population", "skeleton": "skeleton",
             "block": "block (per row)"}
-#: A4 LANDSCAPE, deliberately. Four crop columns at the plate's portrait width give each cell
-#: 38.8 mm — on the 14-row page that is 29x17 mm, and a dorsal arbor in a full-brain frame stops
-#: being readable at that size, which defeats the only thing this deck is for. Landscape gives
-#: 62 mm per column (46x28 mm on the 14-row page). `05.check_geometry` reads the presentation's own
-#: page size, so nothing else in the shared helpers assumes portrait.
-PAGE_W_MM, PAGE_H_MM = 297.0, 210.0
-MARGIN_MM, LABEL_MM, GAP_MM = 8.0, 30.0, 1.6
-#: the head band is three stacked zones, and the first pass drew the note THROUGH the column
-#: headers because both sat inside one box (found by rendering the deck, not by any gate)
-HEAD_TOP_MM, HEAD_H_MM, HEADER_ROW_H_MM = 3.0, 14.0, 4.5
-TOP_BAND_MM = HEAD_TOP_MM + HEAD_H_MM + HEADER_ROW_H_MM      # rows start below all of it
-MAX_ROW_MM = 40.0
-#: a group longer than this paginates: 14 rows on one page leaves 11 mm per
-#: crop, which is a thumbnail of a thumbnail, and the deck exists to be READ
-MAX_ROWS_PAGE = 8
+PANEL_HEAD = {"mesh": "mesh — the whole rendered brain, which is what today's crop keeps",
+              "population": "population — the volume's validated clock frame",
+              "skeleton": "skeleton — this group's own ink box + 2 % of the image",
+              "block": "block — the frame fitted to this group's plate block"}
+
+# ---- the deck these pages belong to, and the geometry READ BACK FROM IT ----------------------
+#: `22.deck_path()` is the one place the validation deck is named, so this script does not restate it.
+def target_deck() -> Path:
+    return M22.deck_path("annotated")
+
+
+#: the A4 portrait frame every deck in `figures/` uses — `05`'s own constants, imported below.
+MARGIN_X_MM, TOP_BAND_MM, BOTTOM_MM = 12.0, 26.0, 10.0
+LABEL_MM, GAP_MM = 22.0, 1.6          # the row gutter (bodyId + letter + block) and the cell pitch
+BAND_MM, ROW_MM = 5.0, 18.0         # a group's heading line inside a page, and one neuron row
+#: 18 mm, not 20: at 20 the packer strands a 2-row page (measured on the first compose —
+#: 10/7/7/6/10/2/11 rows), because a 10-row group cannot share a page with the two singletons
+#: before it. At 18 the same rules pack 10/7/7/12/6/11 with no sparse page and no group split
+#: unevenly, and the crop is still 39.6 mm wide, which is what legibility is a function of.
+HEAD_TOP_MM, HEAD_H_MM, HEADER_ROW_H_MM = 3.0, 18.0, 4.5        # title+note, then column heads
+PANEL_GRID = (2, 2)                   # aggregate pages: four framings as two rows of two panels
+PANEL_HEAD_MM, PANEL_CAP_MM, PANEL_GAP_MM = 5.0, 8.0, 3.0
 PX_PER_MM = 8
+TITLE_PREFIX = f"{be.PRODUCER} crop schemes"
+
+#: The double claim exactly as the user enumerated it on 2026-10-09: 13531 + 14633 as ONE group,
+#: then 11901 and 12254 each alone. No column of `26` yields that pairing — by settled LETTER it is
+#: {13531, 12254} and {14633, 11901} — so it is declared here and gated against the `instance`
+#: column, which says the pair is the LEFT instance: the reading that makes the user's list a rule.
+DOUBLE_CLAIM_GROUPS = (
+    ("_L pair", ("13531", "14633"), "_L"),
+    ("11901 · LNd_CRY+_ITP+", ("11901",), "_R"),
+    ("12254 · 5th-LNv", ("12254",), "_R"),
+)
 
 
 def load_module(name, file):
@@ -130,8 +180,18 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def rel(path: Path) -> str:
+    """A project-relative path where one exists. A `--out-deck` scratch lives outside the repo, and
+    `Path.relative_to` raises on that — `45` hit the same and prints the absolute path instead."""
+    try:
+        return str(Path(path).relative_to(be.PROJECT))
+    except ValueError:
+        return str(path)
+
+
+# ---- the population, in the user's groups -----------------------------------------------------
 def read_population() -> list:
-    """The 53 rows, each carrying the table that named it and the slide it belongs on."""
+    """The 53 rows, each carrying the table that named it and the user's group it belongs to."""
     mcns = pd.read_csv(TABLE_MCNS, dtype=str).fillna("")
     banc = pd.read_csv(TABLE_BANC, dtype=str).fillna("")
     e46 = pd.read_csv(LIST_46, dtype=str).fillna("")
@@ -143,45 +203,64 @@ def read_population() -> list:
         raise SystemExit(f"[52] 46's filed list draws {len(frags)} DN3 fragments, not 10")
     rows = []
 
-    def take(df, mask, slide, vol, block=None, borrowed=False):
+    def take(df, mask, group, vol):
         sel = df[mask]
         for r in sel.itertuples():
-            rows.append({"vol": vol, "bodyId": r.bodyId, "type": r.type,
+            rows.append({"vol": vol, "bodyId": r.bodyId, "type": r.type, "instance": r.instance,
                          "settled": r.settled_type, "status": r.mapper_status,
-                         "also": r.fafb_mapped_type, "slide": slide,
-                         "block": block, "borrowed": borrowed})
+                         "also": r.fafb_mapped_type, "group": group, "block": None,
+                         "borrowed": False})
         return len(sel)
 
-    s227 = mcns[mcns.type == "SMP227"]
     n = 0
+    s227 = mcns[mcns.type == "SMP227"]
     for letter in sorted(set(s227.settled_type)):
         n += take(mcns, (mcns.type == "SMP227") & (mcns.settled_type == letter),
-                  f"MCNS · SMP227 settled {letter}", "MCNS")
-    n += take(mcns, mcns.type == "5thsLNv_LNd6", "MCNS · 5thsLNv_LNd6 double claim", "MCNS")
+                  f"MCNS · SMP227 → {letter}", "MCNS")
+    dc = mcns[mcns.type == "5thsLNv_LNd6"]
+    declared = [b for _, ids, _ in DOUBLE_CLAIM_GROUPS for b in ids]
+    if sorted(dc.bodyId) != sorted(declared) or len(declared) != len(set(declared)):
+        raise SystemExit(f"[52] the declared 5thsLNv_LNd6 groups ({sorted(declared)}) do not "
+                         f"partition the table's rows ({sorted(dc.bodyId)}) — the user's "
+                         "enumeration and 26's table disagree, and which one moved is a question "
+                         "for the user, not a default for this script")
+    for label, ids, side in DOUBLE_CLAIM_GROUPS:
+        sub = dc[dc.bodyId.isin(ids)]
+        if sorted({i[-2:] for i in sub.instance}) != [side]:
+            raise SystemExit(f"[52] the declared group {label!r} holds instances "
+                             f"{sorted({i.instance for i in sub.itertuples()})}, not {side} — the "
+                             "user's split is by instance side, and if that stops being what the "
+                             "pair is, the split has to be re-asked rather than re-derived")
+        n += take(mcns, (mcns.type == "5thsLNv_LNd6") & (mcns.bodyId.isin(ids)),
+                  f"MCNS · 5thsLNv_LNd6 · {label}", "MCNS")
     route = mcns[mcns.mapper_status == "route_added"]
     if len(route) != 26:
         raise SystemExit(f"[52] male-CNS has {len(route)} route_added rows, not 26")
-    for (subj, letter), k in sorted(Counter(zip(route.type, route.settled_type)).items()):
+    for (subj, letter) in sorted(set(zip(route.type, route.settled_type))):
         n += take(mcns, (mcns.mapper_status == "route_added") & (mcns.type == subj)
                   & (mcns.settled_type == letter), f"MCNS · {subj} → {letter}", "MCNS")
     retyped = banc[banc.match_annotation == "retyped_clock"]
     if len(retyped) != 6:
         raise SystemExit(f"[52] BANC carries {len(retyped)} retyped_clock rows, not 6")
-    n += take(banc, banc.match_annotation == "retyped_clock", "BANC · retyped by eye", "BANC")
-    bfrags = banc[banc.bodyId.isin(frags)]
-    if len(bfrags) != 0:
-        raise SystemExit(f"[52] {len(bfrags)} fragment neurons are in 35's published table — they "
+    for letter in sorted(set(retyped.settled_type)):
+        k = int((retyped.settled_type == letter).sum())
+        n += take(banc, (banc.match_annotation == "retyped_clock")
+                  & (banc.settled_type == letter),
+                  f"BANC · retyped → {letter} ({k})", "BANC")
+    if len(banc[banc.bodyId.isin(frags)]) != 0:
+        raise SystemExit("[52] some DN3 fragment neurons are back in 35's published table — they "
                          "were removed by 27, so a crop of them is not a crop of the population")
     for b in frags:
-        rows.append({"vol": "BANC", "bodyId": b, "type": "", "settled": "", "status":
-                     "removed (unmatched_fragments)", "also": "", "slide":
-                     "BANC · DN3 fragments", "block": "block-dorsal", "borrowed": True})
+        rows.append({"vol": "BANC", "bodyId": b, "type": "", "instance": "", "settled": "",
+                     "status": "removed (unmatched_fragments)", "also": "",
+                     "group": "BANC · DN3 fragments (borrowed)", "block": "block-dorsal",
+                     "borrowed": True})
         n += 1
     added = banc[banc.mapper_status == "verified_added"]
     if len(added) != 1:
         raise SystemExit(f"[52] BANC carries {len(added)} verified additions, not 1")
-    n += take(banc, banc.mapper_status == "verified_added", "BANC · SMP540, the verified addition",
-              "BANC")
+    n += take(banc, banc.mapper_status == "verified_added",
+              "BANC · SMP540, verified addition", "BANC")
     if n != len(rows) or len(rows) != 53:
         raise SystemExit(f"[52] the gallery resolves to {len(rows)} rows, not 53")
     return rows
@@ -199,6 +278,12 @@ def resolve_blocks(rows) -> None:
                              "the gallery cannot plate a neuron into a frame that was not fitted to "
                              "its letter")
         r["block"] = hits[0]
+
+
+def group_census(rows) -> list:
+    """The user's groups, in the order the user listed them, each with its members."""
+    order = list(dict.fromkeys(r["group"] for r in rows))
+    return [{"key": k, "rows": [r for r in rows if r["group"] == k]} for k in order]
 
 
 def find_portrait(vol: str, body_id: str) -> Path:
@@ -222,9 +307,9 @@ def find_portrait(vol: str, body_id: str) -> Path:
     return uniq[0]
 
 
-def measure_one(path: Path, m: dict, block: str) -> dict:
-    """Every box this neuron can be cropped by, in THIS image's coordinates, with its clamps."""
-    im, dev, mesh, skel = M50.ink_masks(path)
+# ---- measuring one image, and the gates that make its frames honest ---------------------------
+def frames_of(im, dev, mesh, skel, m: dict, block: str) -> dict:
+    """Every box this image can be cropped by, in ITS OWN coordinates, with its clamps."""
     anchor = M50.bbox(mesh)
     core = M50.bbox(skel)
     tpl = m["template_bbox"]
@@ -232,8 +317,7 @@ def measure_one(path: Path, m: dict, block: str) -> dict:
     cur = M05.content_bbox(im)
     boxes["mesh"] = [cur[0], cur[1], cur[2] - 1, cur[3] - 1] if cur else None
     boxes["population"] = M50.from_fraction(m["pop_frac"], anchor)
-    boxes["skeleton"], clamped_skel, _ = M50.pad_box(core, im.size)
-    clamps["skeleton"] = clamped_skel
+    boxes["skeleton"], clamps["skeleton"], _ = M50.pad_box(core, im.size)
     boxes["block"] = M50.from_fraction(m["block_frac"][block], anchor)
     for name in ("mesh", "population", "block"):
         b = boxes[name]
@@ -242,156 +326,367 @@ def measure_one(path: Path, m: dict, block: str) -> dict:
                         "bottom": max(0, b[3] - (im.height - 1))}
         boxes[name] = [max(0, b[0]), max(0, b[1]), min(im.width - 1, b[2]),
                        min(im.height - 1, b[3])]
-    arbor = M50.arbor_measure(dev, skel, m["mesh_ink"], anchor, tpl)
-    own_fit = M50.mirror_axis(mesh)["axis_px"]
     frac_mid = (m["midline"] - tpl[0]) / (tpl[2] - tpl[0])
-    aw = anchor[2] - anchor[0] + 1
-    proj_mid = int(round(anchor[0] + frac_mid * aw))
-    return {"im": im, "size": list(im.size), "anchor": list(anchor), "core_box": list(core),
-            "arbor_box": list(arbor["arbor_box"]) if arbor else None,
-            "arbor_ratio": arbor["ratio"] if arbor else None,
-            "boxes": boxes, "clamps": clamps, "midline": {"projected": proj_mid,
-                                                          "own_fit": own_fit,
-                                                          "drift_px": abs(proj_mid - own_fit)}}
+    proj_mid = int(round(anchor[0] + frac_mid * (anchor[2] - anchor[0] + 1)))
+    own_fit = M50.mirror_axis(mesh)["axis_px"]
+    return {"anchor": list(anchor), "core_box": list(core),
+            "boxes": boxes, "clamps": clamps,
+            # every box's aspect, computed where the boxes are: a page sizes a panel from this, and
+            # a second definition elsewhere is how the two disagree about what a crop is
+            "aspects": {c: (boxes[c][2] - boxes[c][0] + 1) / (boxes[c][3] - boxes[c][1] + 1)
+                        for c in SCHEME_COLS},
+            "midline": {"projected": proj_mid, "own_fit": own_fit,
+                        "drift_px": abs(proj_mid - own_fit)}}
 
 
-def gate_row(r: dict, m: dict) -> None:
-    """Gates 3 and 4 on one neuron: containment on both masks, and the midline under the frame."""
-    if r["midline"]["drift_px"] > M50.NOISE_PX:
-        raise SystemExit(f"[52] {r['path'].name}: the volume midline projects to "
-                         f"x={r['midline']['projected']} while this image's own mirror fit says "
-                         f"{r['midline']['own_fit']} — {r['midline']['drift_px']} px apart, past the "
-                         f"{M50.NOISE_PX} px noise floor")
+def gate_boxes(tag: str, got: dict, members: list) -> None:
+    """Gate 5 for one image: no member's ink box may hang outside a frame that claims to hold it."""
     for col in ("population", "block"):
-        box = r["boxes"][col]
-        for tag, b in (("core", r["core_box"]), ("arbor", r["arbor_box"])):
-            if b and not (b[0] >= box[0] and b[1] >= box[1] and b[2] <= box[2] and b[3] <= box[3]):
-                raise SystemExit(f"[52] {r['path'].name}: the {col} crop {box} cuts this neuron's "
-                                 f"{tag} box {b} — a frame that was fitted to a block is clipping a "
-                                 f"member of it"
-                                 + (" (a borrowed frame, so the row must be re-labelled, not the "
-                                    "gate loosened)" if r.get("borrowed") else ""))
+        box = got["boxes"][col]
+        for r in members:
+            for key, name in (("core_box", "core"), ("arbor_box", "arbor")):
+                b = r.get(key)
+                if b and not (b[0] >= box[0] and b[1] >= box[1] and b[2] <= box[2]
+                              and b[3] <= box[3]):
+                    raise SystemExit(
+                        f"[52] {tag}: the {col} crop {box} cuts {r['bodyId']}'s {name} box {b} — a "
+                        "frame fitted to a population is clipping a member of it"
+                        + (" (a borrowed frame, so the row must be re-labelled, not the gate "
+                           "loosened)" if r.get("borrowed") else ""))
 
 
-def compose(out_deck: Path, slides: list, note: str, title: str) -> dict:
-    """Nine A4 pages: one row per neuron, one column per scheme, nothing stretched."""
+def gate_midline(tag: str, got: dict) -> None:
+    if got["midline"]["drift_px"] > M50.NOISE_PX:
+        raise SystemExit(f"[52] {tag}: the volume midline projects to x="
+                         f"{got['midline']['projected']} while this image's own mirror fit says "
+                         f"{got['midline']['own_fit']} — {got['midline']['drift_px']} px apart, "
+                         f"past the {M50.NOISE_PX} px noise floor")
+
+
+def measure_one(path: Path, m: dict, block: str) -> dict:
+    im, dev, mesh, skel = M50.ink_masks(path)
+    got = frames_of(im, dev, mesh, skel, m, block)
+    a = M50.arbor_measure(dev, skel, m["mesh_ink"], got["anchor"], m["template_bbox"])
+    got["im"] = im
+    got["size"] = list(im.size)
+    got["core_px"] = int((dev > M50.DEV_CUT).sum())
+    got["arbor_box"] = list(a["arbor_box"]) if a else None
+    got["arbor_ratio"] = a["ratio"] if a else None
+    return got
+
+
+# ---- the aggregate: one image per group, built from the members' own pixels -------------------
+def composite_group(rows: list, out_path: Path) -> dict:
+    """Every member of a group in ONE image, aligned on the mesh box they all share.
+
+    The merge is per-pixel MAX DEVIATION FROM BACKGROUND, which is `50`'s own ink measure: the
+    template lands in the same pixels in every portrait (guide §1 is the proof of that, and gate 3
+    re-measures it per group), so the darkest pixel at any point is SOME member's ink, and the mesh
+    survives because it is present in all of them. Two neurons crossing at one pixel is the only
+    thing the merge cannot separate, and it is published as `overlap_px`.
+    """
+    stack, devs, anchors, sizes = [], [], set(), set()
+    for r in rows:
+        im, dev, mesh, _skel = M50.ink_masks(r["path"])
+        anchors.add(tuple(M50.bbox(mesh)))
+        sizes.add(im.size)
+        stack.append(np.asarray(im, dtype=np.uint8))
+        devs.append(dev)
+    if len(anchors) != 1:
+        raise SystemExit(f"[52] {rows[0]['group']}: its {len(rows)} portraits carry "
+                         f"{len(anchors)} different mesh boxes {sorted(anchors)[:3]} — an aggregate "
+                         "may only be composited when the template lands in the same pixels in every "
+                         "one, which is what makes the alignment exact rather than fitted")
+    if len(sizes) != 1:
+        raise SystemExit(f"[52] {rows[0]['group']}: portraits of {len(sizes)} different sizes "
+                         f"{sorted(sizes)} — the composite canvas is undefined")
+    px = np.stack(stack)
+    dv = np.stack(devs)
+    pick = np.broadcast_to(np.argmax(dv, axis=0)[..., None], px.shape)
+    im = Image.fromarray(np.take_along_axis(px, pick, axis=0)[0].astype("uint8"), "RGB")
+    im.save(out_path)
+    return {"path": out_path, "members": [r["bodyId"] for r in rows],
+            "anchor": list(next(iter(anchors))), "size": list(im.size)}
+
+
+def build_aggregates(groups: list, per_vol: dict, agg_dir: Path) -> list:
+    """Composite, measure, crop and gate one aggregate per group of more than one neuron."""
+    built = []
+    for g in groups:
+        if len(g["rows"]) < 2:
+            continue
+        blocks = {r["block"] for r in g["rows"]}
+        if len(blocks) != 1:
+            raise SystemExit(f"[52] {g['key']} spans {sorted(blocks)} — one aggregate panel carries "
+                             "one block frame, so a group across two blocks is two pages or a "
+                             "refusal, never one panel that quietly picks a side")
+        block = blocks.pop()
+        vol = g["rows"][0]["vol"]
+        m = per_vol[vol]
+        out = agg_dir / f"{vol}__{len(g['rows'])}__{block}.png"
+        comp = composite_group(g["rows"], out)
+        # the SAME measuring function a row goes through, so an aggregate cannot be measured by a
+        # second, subtly narrower instrument (the first cut called frames_of directly here and died
+        # on the fields only measure_one fills — §7's return-shape trap in miniature)
+        got = measure_one(out, m, block)
+        im = got["im"]
+        if tuple(got["anchor"]) != tuple(comp["anchor"]):
+            raise SystemExit(f"[52] {g['key']}: the composite's mesh box {got['anchor']} is not the "
+                             f"box its members share {comp['anchor']} — the merge moved the "
+                             "template, so every frame projected onto it is misplaced")
+        gate_midline(f"{g['key']} (composite)", got)
+        gate_boxes(g["key"], got, g["rows"])
+        outside = [r["bodyId"] for r in g["rows"]
+                   if not (r["core_box"][0] >= got["core_box"][0]
+                           and r["core_box"][1] >= got["core_box"][1]
+                           and r["core_box"][2] <= got["core_box"][2]
+                           and r["core_box"][3] <= got["core_box"][3])]
+        if outside:
+            raise SystemExit(f"[52] {g['key']}: the composite's own skeleton box {got['core_box']} "
+                             f"does not contain {outside} — a member vanished in the merge, so the "
+                             "aggregate is not the group")
+        crops = {}
+        for c in SCHEME_COLS:
+            p = agg_dir / f"{out.stem}__{c}.png"
+            M50.save_crop(im, got["boxes"][c], p)
+            crops[c] = p
+        summed = sum(r["core_px"] for r in g["rows"])
+        built.append({"key": g["key"], "rows": g["rows"], "block": block, "vol": vol,
+                      "composite": out, "crops": crops, "size": list(im.size),
+                      "boxes": got["boxes"], "clamps": got["clamps"], "aspects": got["aspects"],
+                      "midline": got["midline"], "core_box": got["core_box"],
+                      "composite_core_px": got["core_px"], "sum_member_core_px": summed,
+                      "overlap_px": summed - got["core_px"]})
+        print(f"   aggregate {g['key']:<48s} {len(g['rows']):2d} members | core "
+              f"{got['core_px']} px composite vs {summed} summed ({summed - got['core_px']} px "
+              f"shared) | midline drift {got['midline']['drift_px']} px")
+    return built
+
+
+# ---- the pages --------------------------------------------------------------------------------
+def page_geometry(deck: Path) -> dict:
+    """The target deck's OWN page, read back rather than assumed."""
+    from pptx import Presentation
+    prs = Presentation(str(deck))
+    w, h = prs.slide_width.mm, prs.slide_height.mm
+    rows_top = HEAD_TOP_MM + HEAD_H_MM + HEADER_ROW_H_MM + 1.0
+    return {"w": w, "h": h, "usable_w": w - 2 * MARGIN_X_MM,
+            "rows_top": rows_top, "limit": h - BOTTOM_MM, "budget": h - BOTTOM_MM - rows_top}
+
+
+def plan_row_pages(groups: list, geo: dict) -> list:
+    """Pack the per-neuron rows: a group is never split unless it cannot fit a page at all, and
+    then it splits EVENLY (14 → 7 + 7), because a two-row tail page reads as a defect."""
+    per_row = ROW_MM + GAP_MM
+    room = int((geo["budget"] - BAND_MM) // per_row)
+    if room < 1:
+        raise SystemExit(f"[52] a {ROW_MM} mm row plus its band does not fit the "
+                         f"{geo['budget']:.1f} mm row band — the page is too short for the layout")
+    pages, cur, used = [], [], 0.0
+    for g in groups:
+        n = len(g["rows"])
+        need = BAND_MM + n * per_row - GAP_MM
+        if need > geo["budget"]:
+            if cur:
+                pages.append({"parts": cur})
+                cur, used = [], 0.0
+            chunks = -(-n // room)
+            per = -(-n // chunks)
+            for ci in range(chunks):
+                pages.append({"parts": [{"group": g["key"], "rows": g["rows"][ci * per:(ci + 1) * per],
+                                         "part": (ci + 1, chunks)}]})
+            continue
+        if used + need > geo["budget"] and cur:
+            pages.append({"parts": cur})
+            cur, used = [], 0.0
+        cur.append({"group": g["key"], "rows": g["rows"], "part": (1, 1)})
+        used += need + BAND_MM * 0.4
+    if cur:
+        pages.append({"parts": cur})
+    return pages
+
+
+def add_head(slide, d, geo, title, note):
+    """Title + note in the head band, refused BEFORE drawing if it would not fit (gate 9)."""
+    from pptx.util import Mm, Pt
+    fit = M22.header_fits(geo["usable_w"], HEAD_H_MM, title, note)
+    if not fit["fits"]:
+        raise SystemExit(f"[52] a page header needs {fit['need_mm']} mm of the {fit['box_mm']} mm "
+                         f"band ({fit['title_lines']} title + {fit['note_lines']} note lines) — "
+                         "shorten the note rather than let python-pptx draw over the first row (§7)")
+    head = slide.shapes.add_textbox(Mm(MARGIN_X_MM), Mm(HEAD_TOP_MM), Mm(geo["usable_w"]),
+                                    Mm(HEAD_H_MM)).text_frame
+    head.text = title
+    head.paragraphs[0].font.size = Pt(12)
+    para = head.add_paragraph()
+    para.text = note
+    para.font.size = Pt(8)
+    d.text((MARGIN_X_MM * PX_PER_MM, HEAD_TOP_MM * PX_PER_MM), title, fill="black")
+
+
+def new_slide(prs, blank, geo):
+    slide = prs.slides.add_slide(blank)
+    canvas = Image.new("RGB", (int(geo["w"] * PX_PER_MM), int(geo["h"] * PX_PER_MM)), "white")
+    return slide, ImageDraw.Draw(canvas), canvas
+
+
+def paste(slide, canvas, path, x_mm, y_mm, w_mm, h_mm):
+    """Place one crop at its fitted box, and the SAME pixels on the preview canvas.
+
+    `load()` before the context closes: PIL keeps the file handle open, and pasting the image after
+    `with` released it died on `fp.seek` — only the real compose path touches it, which is why a
+    --dry-run-clean script still carried that bug (AGENTS §7, the untouched-path trap).
+    """
+    from pptx.util import Mm
+    slide.shapes.add_picture(str(path), Mm(x_mm), Mm(y_mm), width=Mm(w_mm), height=Mm(h_mm))
+    with Image.open(path) as handle:
+        handle.load()
+        im = handle.copy()
+    canvas.paste(im.resize((max(1, int(w_mm * PX_PER_MM)), max(1, int(h_mm * PX_PER_MM)))),
+                 (int(x_mm * PX_PER_MM), int(y_mm * PX_PER_MM)))
+
+
+def build_row_pages(prs, blank, deck, pages, note, start, geo):
+    """One row per neuron, one column per scheme, with a heading line per group inside the page."""
     from pptx.util import Mm, Pt
     from pptx.enum.text import PP_ALIGN
-
-    prs = M05.new_deck()
-    from pptx.util import Mm as _Mm
-    prs.slide_width, prs.slide_height = _Mm(PAGE_W_MM), _Mm(PAGE_H_MM)   # landscape, see the constant
-    blank = prs.slide_layouts[6]
-    block_w = PAGE_W_MM - 2 * MARGIN_MM
-    img_w = (block_w - LABEL_MM - (len(SCHEME_COLS) - 1) * GAP_MM) / len(SCHEME_COLS)
-    previews, page = [], 0
-    pages = []
-    for s in slides:
-        n = len(s["rows"])
-        chunks = -(-n // MAX_ROWS_PAGE)
-        # BALANCED, not greedy: 10 rows under a cap of 8 must become 5 + 5, not 8 + 2 — a two-row
-        # tail page is the layout a reader takes for a defect, and the row height is set by the
-        # page's own row count, so an even split also means every page of a group is comparable
-        per = -(-n // chunks)
-        for ci in range(chunks):
-            pages.append({"key": s["key"], "part": (ci + 1, chunks),
-                          "rows": s["rows"][ci * per:(ci + 1) * per]})
-    layouts = []
-    for s in pages:
-        page += 1
-        n = len(s["rows"])
-        usable = PAGE_H_MM - MARGIN_MM - TOP_BAND_MM - 4
-        row_h = min(MAX_ROW_MM, (usable - (n - 1) * GAP_MM) / n)
-        col_h = {}
+    img_w = (geo["usable_w"] - LABEL_MM - (len(SCHEME_COLS) - 1) * GAP_MM) / len(SCHEME_COLS)
+    previews, layouts, page = [], [], start
+    for pi, pg in enumerate(pages, 1):
+        n_rows = sum(len(p["rows"]) for p in pg["parts"])
+        bands = len(pg["parts"])
+        title = (f"{TITLE_PREFIX} — per-neuron rows, page {pi}/{len(pages)}: {n_rows} neurons "
+                 f"in {bands} band{'s' if bands != 1 else ''}")
+        slide, d, canvas = new_slide(prs, blank, geo)
+        add_head(slide, d, geo, title, note)
+        x = MARGIN_X_MM + LABEL_MM
         for c in SCHEME_COLS:
-            asp = max(r["aspects"][c] for r in s["rows"])
-            col_h[c] = min(row_h, img_w / asp)
-        part = "" if s["part"][1] == 1 else f" (part {s['part'][0]}/{s['part'][1]})"
-        head_txt = f"{title} · {s['key']} — {n} neurons{part}"
-        if not M22.header_fits(block_w, HEAD_H_MM, head_txt, note, 14.0, 8.0)["fits"]:
-            raise SystemExit(f"[52] page {page}'s header does not fit its band — shorten it rather "
-                             "than let python-pptx draw over the first row (§7)")
-        slide = prs.slides.add_slide(blank)
-        head = slide.shapes.add_textbox(Mm(MARGIN_MM), Mm(HEAD_TOP_MM), Mm(block_w),
-                                        Mm(HEAD_H_MM)).text_frame
-        head.text = head_txt
-        head.paragraphs[0].font.size = Pt(14)
-        para = head.add_paragraph()
-        para.text = note
-        para.font.size = Pt(8)
-        canvas = Image.new("RGB", (int(PAGE_W_MM * PX_PER_MM), int(PAGE_H_MM * PX_PER_MM)), "white")
-        d = ImageDraw.Draw(canvas)
-        d.text((MARGIN_MM * PX_PER_MM, HEAD_TOP_MM * PX_PER_MM), head_txt, fill="black")
-        x = MARGIN_MM + LABEL_MM
-        for c in SCHEME_COLS:
-            box = slide.shapes.add_textbox(Mm(x), Mm(HEAD_TOP_MM + HEAD_H_MM),
-                                           Mm(img_w), Mm(HEADER_ROW_H_MM)).text_frame
+            box = slide.shapes.add_textbox(Mm(x), Mm(HEAD_TOP_MM + HEAD_H_MM), Mm(img_w),
+                                           Mm(HEADER_ROW_H_MM)).text_frame
             box.text = COL_HEAD[c]
             box.paragraphs[0].font.size = Pt(7)
             box.paragraphs[0].alignment = PP_ALIGN.CENTER
             d.text((x * PX_PER_MM, (HEAD_TOP_MM + HEAD_H_MM) * PX_PER_MM), COL_HEAD[c],
                    fill=(60, 60, 60))
             x += img_w + GAP_MM
-        for i, r in enumerate(s["rows"]):
-            top = TOP_BAND_MM + i * (row_h + GAP_MM)
-            label = (f"{r['bodyId']}\n{r['settled'] or 'settled blank'} · {r['block']}"
-                     if r["borrowed"] else f"{r['bodyId']}\n{r['settled']} · {r['block']}")
-            tb = slide.shapes.add_textbox(Mm(MARGIN_MM), Mm(top), Mm(LABEL_MM),
-                                          Mm(row_h)).text_frame
-            tb.text = label.split("\n")[0]
-            tb.paragraphs[0].font.size = Pt(6)
-            p2 = tb.add_paragraph()
-            p2.text = label.split("\n")[1] + (" [borrowed]" if r["borrowed"] else "")
-            p2.font.size = Pt(5.5)
-            d.text(((MARGIN_MM + 1) * PX_PER_MM, (top + 2) * PX_PER_MM), label.split("\n")[0],
-                   fill=(20, 20, 120))
-            d.text(((MARGIN_MM + 1) * PX_PER_MM, (top + 10) * PX_PER_MM),
-                   label.split("\n")[1] + (" [borrowed]" if r["borrowed"] else ""), fill=(90, 90, 90))
-            x = MARGIN_MM + LABEL_MM
-            for c in SCHEME_COLS:
-                path = r["crops"][c]
-                # load() before the context closes: PIL keeps the file handle, and pasting the
-                # image after `with` released it died on `fp.seek` — the compose path only runs on a
-                # real page, which is why a --dry-run-clean script still had this in it (§7)
-                with Image.open(path) as handle:
-                    handle.load()
-                    im = handle.copy()
-                h = min(col_h[c], img_w / (im.width / im.height))
-                w = h * im.width / im.height
-                slide.shapes.add_picture(str(path), Mm(x + (img_w - w) / 2),
-                                         Mm(top + (row_h - h) / 2), width=Mm(w), height=Mm(h))
-                canvas.paste(im.resize((max(1, int(w * PX_PER_MM)), max(1, int(h * PX_PER_MM)))),
-                             (int((x + (img_w - w) / 2) * PX_PER_MM),
-                              int((top + (row_h - h) / 2) * PX_PER_MM)))
-                x += img_w + GAP_MM
-        target = M05.preview_file(out_deck, page)
+        cursor = geo["rows_top"]
+        for part in pg["parts"]:
+            lbl = part["group"] + ("" if part["part"][1] == 1 else
+                                   f" — part {part['part'][0]}/{part['part'][1]}")
+            hb = slide.shapes.add_textbox(Mm(MARGIN_X_MM), Mm(cursor), Mm(geo["usable_w"]),
+                                          Mm(BAND_MM - 1)).text_frame
+            hb.text = lbl
+            hb.paragraphs[0].font.size = Pt(7)
+            hb.paragraphs[0].font.bold = True
+            d.text((MARGIN_X_MM * PX_PER_MM, cursor * PX_PER_MM), lbl, fill=(20, 20, 120))
+            cursor += BAND_MM
+            for r in part["rows"]:
+                tb = slide.shapes.add_textbox(Mm(MARGIN_X_MM), Mm(cursor), Mm(LABEL_MM), Mm(ROW_MM))
+                tf = tb.text_frame
+                tf.text = r["bodyId"]
+                tf.paragraphs[0].font.size = Pt(6)
+                sub = ((r["settled"] or "settled blank") + " · " + r["block"]
+                       + (" [borrowed]" if r["borrowed"] else ""))
+                p2 = tf.add_paragraph()
+                p2.text = sub
+                p2.font.size = Pt(5.5)
+                d.text((MARGIN_X_MM * PX_PER_MM, (cursor + 1) * PX_PER_MM), r["bodyId"],
+                       fill=(20, 20, 120))
+                d.text((MARGIN_X_MM * PX_PER_MM, (cursor + 9) * PX_PER_MM), sub, fill=(90, 90, 90))
+                x = MARGIN_X_MM + LABEL_MM
+                for c in SCHEME_COLS:
+                    with Image.open(r["crops"][c]) as probe:
+                        w_px, h_px = probe.width, probe.height
+                    w, h = M05.fit(w_px, h_px, img_w, ROW_MM)
+                    paste(slide, canvas, r["crops"][c], x + (img_w - w) / 2,
+                          cursor + (ROW_MM - h) / 2, w, h)
+                    x += img_w + GAP_MM
+                cursor += ROW_MM + GAP_MM
+        if cursor - GAP_MM > geo["limit"]:
+            raise SystemExit(f"[52] row page {pi} overflows: its last row ends at "
+                             f"{cursor - GAP_MM:.1f} mm against the {geo['limit']:.1f} mm band")
+        target = M05.preview_file(deck, page)
         canvas.save(target)
-        previews.append(str(target.relative_to(be.PROJECT)))
-        layouts.append({"key": s["key"], "part": f"{s['part'][0]}/{s['part'][1]}", "rows": n,
-                        "row_h_mm": round(row_h, 2),
-                        "col_h_mm": {k: round(v, 2) for k, v in col_h.items()}})
-    out_deck.parent.mkdir(parents=True, exist_ok=True)
-    prs.save(out_deck)
-    return {"pages": page, "previews": previews, "per_slide": layouts}
+        previews.append(rel(target))
+        layouts.append({"kind": "rows", "page": page, "rows": n_rows,
+                        "bands": [p["group"] for p in pg["parts"]],
+                        "img_w_mm": round(img_w, 2), "bottom_mm": round(cursor - GAP_MM, 1)})
+        page += 1
+    return previews, layouts, page
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--stamp", default=datetime.now().strftime("%Y%m%d_%H%M%S"))
-    ap.add_argument("--out-deck", default=str(be.FIGURES / f"{be.PRODUCER}-crop_scheme_gallery.pptx"))
-    ap.add_argument("--no-page", action="store_true")
-    ap.add_argument("--dry-run", action="store_true")
-    args = ap.parse_args()
+def build_group_pages(prs, blank, deck, aggs, note, start, geo):
+    """One page per group of more than one neuron: the composite, four framings, as a 2×2 grid."""
+    from pptx.util import Mm, Pt
+    cols, rows_n = PANEL_GRID
+    cell_w = (geo["usable_w"] - (cols - 1) * PANEL_GAP_MM) / cols
+    row_budget = (geo["budget"] - (rows_n * (PANEL_HEAD_MM + PANEL_CAP_MM)
+                                   + (rows_n - 1) * PANEL_GAP_MM)) / rows_n
+    if row_budget < 20:
+        raise SystemExit(f"[52] a {PANEL_GRID[1]}-row panel grid leaves {row_budget:.1f} mm per "
+                         "panel on this page — the grid, not the captions, has to give")
+    previews, layouts, page = [], [], start
+    for a in aggs:
+        title = f"{TITLE_PREFIX} — {a['key']}: {len(a['rows'])} neurons"
+        slide, d, canvas = new_slide(prs, blank, geo)
+        add_head(slide, d, geo, title, note)
+        cursor, panels = geo["rows_top"], []
+        for ri in range(rows_n):
+            cells = []
+            for c in SCHEME_COLS[ri * cols:(ri + 1) * cols]:
+                with Image.open(a["crops"][c]) as probe:
+                    w_px, h_px = probe.width, probe.height
+                w, h = M05.fit(w_px, h_px, cell_w, row_budget)
+                cells.append((c, a["crops"][c], w, h, w_px, h_px))
+            hh = max(x[3] for x in cells)
+            x = MARGIN_X_MM
+            for c, path, w, h, w_px, h_px in cells:
+                hb = slide.shapes.add_textbox(Mm(x), Mm(cursor), Mm(cell_w),
+                                              Mm(PANEL_HEAD_MM - 1)).text_frame
+                hb.text = PANEL_HEAD[c]
+                hb.paragraphs[0].font.size = Pt(7.5)
+                hb.paragraphs[0].font.bold = True
+                d.text((x * PX_PER_MM, cursor * PX_PER_MM), PANEL_HEAD[c], fill=(20, 20, 120))
+                top = cursor + PANEL_HEAD_MM
+                paste(slide, canvas, path, x + (cell_w - w) / 2, top, w, h)
+                box, cl = a["boxes"][c], a["clamps"][c]
+                cap = (f"{w_px}×{h_px} px  ({box[0]},{box[1]},{box[2]},{box[3]})"
+                       + ("  clamped " + ", ".join(f"{k} {v}" for k, v in cl.items() if v)
+                          if any(cl.values()) else "  inside the image"))
+                cb = slide.shapes.add_textbox(Mm(x), Mm(top + h + 0.5), Mm(cell_w),
+                                              Mm(PANEL_CAP_MM)).text_frame
+                cb.text = cap
+                cb.paragraphs[0].font.size = Pt(6)
+                d.text((x * PX_PER_MM, (top + h + 1) * PX_PER_MM), cap, fill=(90, 90, 90))
+                panels.append({"scheme": c, "mm": [round(w, 2), round(h, 2)], "px": [w_px, h_px],
+                               "box": box, "clamps": cl})
+                x += cell_w + PANEL_GAP_MM
+            cursor += PANEL_HEAD_MM + hh + PANEL_CAP_MM + PANEL_GAP_MM
+        if cursor - PANEL_GAP_MM > geo["limit"]:
+            raise SystemExit(f"[52] the aggregate page for {a['key']} overflows: its last caption "
+                             f"ends at {cursor - PANEL_GAP_MM:.1f} mm against the {geo['limit']:.1f} "
+                             "mm band — the panel grid has to give, not the captions")
+        target = M05.preview_file(deck, page)
+        canvas.save(target)
+        previews.append(rel(target))
+        layouts.append({"kind": "aggregate", "page": page, "group": a["key"],
+                        "neurons": len(a["rows"]), "cell_w_mm": round(cell_w, 2),
+                        "row_budget_mm": round(row_budget, 2), "bottom_mm":
+                        round(cursor - PANEL_GAP_MM, 1), "panels": panels})
+        page += 1
+    return previews, layouts, page
 
+
+# ---- the run ----------------------------------------------------------------------------------
+def load_measurement() -> dict:
     meas = json.loads(MEASUREMENT.read_text(encoding="utf-8"))
     per_vol = {}
     for vol in ("MCNS", "BANC"):
-        m = meas[vol]
-        cs = m["crop_schemes"]
+        m, cs = meas[vol], meas[vol]["crop_schemes"]
         per_vol[vol] = {"template_bbox": m["template_bbox"], "midline": m["midline_px_in_render"],
                         "pop_frac": cs["population"]["as_fraction_of_template"],
-                        # keyed by SCHEME name, which is what block_of returns — the JSON's own
-                        # keys are the short block names, and mixing the two vocabularies here is a
+                        # keyed by SCHEME name, which is what block_of returns — the JSON's own keys
+                        # are the short block names, and mixing the two vocabularies here is a
                         # KeyError waiting for the first dorsal row
                         "block_frac": {M50.BLOCK_SCHEMES[g]:
                                        m["block_groups"][g]["as_fraction_of_template"]
@@ -405,88 +700,114 @@ def main() -> int:
         per_vol[vol]["mesh_ink"], _ = M50.consensus(files, M50.CONSENSUS_SHARE,
                                                     mask_of=lambda q: M50.ink_masks(Path(q))[1]
                                                     > M50.ARBOR_MIN)
+    return per_vol
 
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--stamp", default=datetime.now().strftime("%Y%m%d_%H%M%S"))
+    ap.add_argument("--out-deck", default=None,
+                    help="default: the validation-expansion deck 22 names (the user's instruction "
+                         "of 2026-10-09); a scratch path composes into that file and leaves the real deck alone")
+    ap.add_argument("--blocks", default="groups,rows",
+                    help="which page kinds to write: groups (one aggregate per group of >1), rows "
+                         "(per-neuron), or both")
+    ap.add_argument("--no-page", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+    blocks = [b.strip() for b in args.blocks.split(",") if b.strip()]
+    for b in blocks:
+        if b not in ("groups", "rows"):
+            raise SystemExit(f"[52] --blocks takes groups/rows, not {b!r}")
+
+    per_vol = load_measurement()
     rows = read_population()
     resolve_blocks(rows)
+    groups = group_census(rows)
+    multi = [g for g in groups if len(g["rows"]) > 1]
+    print(f"[52] {len(rows)} neurons · {len(groups)} groups, {len(multi)} of more than one neuron "
+          f"· {len(rows) * len(SCHEME_COLS)} per-neuron crops planned")
     out_dir = be.PROCESSED / f"{be.PRODUCER}-crop-scheme-gallery-{args.stamp}"
-    crops_dir = out_dir / "crops"
-    print(f"[52] {len(rows)} neurons · {len({r['slide'] for r in rows})} slides · "
-          f"{len(rows) * len(SCHEME_COLS)} crops planned")
     if args.dry_run:
-        for r in rows[:60]:
-            print(f"   {r['vol']:<5}{r['bodyId']:<21}{r['settled'] or '-':<16}{r['block']}"
-                  f"{' (borrowed)' if r['borrowed'] else ''}   {r['slide']}")
-        print(f"[52] would write {args.out_deck} and {crops_dir}")
+        for g in groups:
+            print(f"   {g['key']:<52s} n={len(g['rows']):2d} vol={g['rows'][0]['vol']} "
+                  f"block={g['rows'][0]['block']}{' (borrowed)' if g['rows'][0]['borrowed'] else ''}")
+        geo = page_geometry(target_deck() if not args.out_deck else Path(args.out_deck))
+        pages = plan_row_pages(groups, geo)
+        print(f"[52] page {geo['w']:.0f}x{geo['h']:.0f} mm -> {len(pages)} row pages + "
+              f"{len(multi)} aggregate pages; would write {out_dir} (git-ignored)")
         return 0
 
+    crops_dir, agg_dir = out_dir / "crops", out_dir / "aggregates"
     crops_dir.mkdir(parents=True, exist_ok=True)
+    agg_dir.mkdir(parents=True, exist_ok=True)
     table = []
     for r in rows:
         r["path"] = find_portrait(r["vol"], r["bodyId"])
         m = per_vol[r["vol"]]
         got = measure_one(r["path"], m, r["block"])
-        for k in ("size", "anchor", "core_box", "arbor_box", "arbor_ratio", "boxes", "clamps",
-                  "midline"):
-            r[k] = got[k]
-        r["aspects"] = {c: (got["boxes"][c][2] - got["boxes"][c][0] + 1)
-                        / (got["boxes"][c][3] - got["boxes"][c][1] + 1) for c in SCHEME_COLS}
+        r.update({k: got[k] for k in ("size", "anchor", "core_box", "arbor_box", "arbor_ratio",
+                                      "boxes", "clamps", "midline", "aspects", "core_px")})
         r["crops"] = {}
         for c in SCHEME_COLS:
             out = crops_dir / f"{r['vol']}__{r['bodyId']}__{c}.png"
             M50.save_crop(got["im"], got["boxes"][c], out)
             r["crops"][c] = out
-        gate_row(r, m)
-        table.append({k: r[k] for k in ("vol", "bodyId", "type", "settled", "status", "also",
-                                        "slide", "block", "borrowed")} | {
+        gate_midline(r["bodyId"], got)
+        gate_boxes(r["bodyId"], got, [r])
+        table.append({k: r[k] for k in ("vol", "bodyId", "type", "instance", "settled", "status",
+                                        "also", "group", "block", "borrowed")} | {
             "portrait": str(r["path"].relative_to(be.PROJECT)), "image_size": r["size"],
             "anchor_template_bbox": r["anchor"], "core_box": r["core_box"],
             "arbor_box": r["arbor_box"], "arbor_over_core_px": r["arbor_ratio"],
-            "midline_projection": r["midline"], "boxes": r["boxes"], "clamps": r["clamps"],
-            "aspect": r["aspects"]})
+            "core_ink_px": r["core_px"], "midline_projection": r["midline"],
+            "boxes": r["boxes"], "clamps": r["clamps"], "aspect": r["aspects"]})
     drift = max(t["midline_projection"]["drift_px"] for t in table)
     clamped = {(t["bodyId"], c): v for t in table for c, v in t["clamps"].items()
                if any(v.values())}
     print(f"[52] {len(table)} rows cropped x {len(SCHEME_COLS)} schemes; worst midline drift "
           f"{drift} px (floor {M50.NOISE_PX}); {len(clamped)} crops clamped on at least one edge")
+    aggs = build_aggregates(groups, per_vol, agg_dir)
 
-    order = list(dict.fromkeys(r["slide"] for r in rows))
-    slides = [{"key": k, "rows": [r for r in rows if r["slide"] == k]} for k in order]
-    out_deck = Path(args.out_deck)
-    # 2 lines of 8 pt under a 14 pt title is what the 19 mm band holds (22.header_fits refuses
-    # beyond that, and a python-pptx box does not clip), so the note is written to that budget
-    note = ("One neuron per row, one scheme per column: mesh (what 05.content_bbox does today), "
-            "population, skeleton, and the neuron's own block frame. Frames travel as fractions of "
-            "the template (crop_guide.md §4). [borrowed] = the block is assigned, not derived.")
-    moved = []
+    out_deck = Path(args.out_deck) if args.out_deck else target_deck()
+    note = ("One group per aggregate page / one neuron per row, four framings: mesh (what "
+            "05.content_bbox keeps today), population, skeleton, and the block frame fitted to these "
+            "neurons. Frames travel as fractions of the template (crop_guide.md §4); every clamp is "
+            "printed on its panel. [borrowed] = the block is assigned, not derived.")
+    composed = {"skipped": True}
     if not args.no_page:
-        if out_deck.is_file():
-            olds = [out_deck] + sorted(M05.preview_dir(out_deck).glob("*.png"))
-            moved = [str(p.relative_to(be.PROJECT)) for p in be.archive_superseded_all(olds)]
-        composed = compose(out_deck, slides, note, f"{be.PRODUCER} crop schemes")
-        geom = M05.check_geometry(out_deck)
-        if geom:
-            raise SystemExit(f"[52] the saved deck overruns the A4 page: {geom}")
-        print(f"[52] deck -> {out_deck.relative_to(be.PROJECT)} "
-              f"({composed['pages']} pages, {out_deck.stat().st_size // 1024} kB); "
-              f"geometry: {len(geom)} shapes off-page")
+        composed = append_to_deck(out_deck, rows, groups, aggs, note, blocks, drift,
+                                scratch=bool(args.out_deck))
     else:
-        composed = {"pages": 0, "previews": [], "per_slide": []}
+        print("[52] --no-page: crops and composites written, the deck untouched")
 
-    record = be.new_record(f"{be.PRODUCER}-crop-scheme-gallery")
+    # A date-keyed record folder holds ONE manifest (§7), so a probe must not land in the real
+    # run's topic: this scratch compose did exactly that on its first pass, and 45 records the same
+    # defect. A probe --out-deck or a --no-page run writes its own topic and leaves the deliverable's
+    # record alone.
+    probe = bool(args.out_deck) or args.no_page
+    record = be.new_record(f"{be.PRODUCER}-crop-scheme-gallery"
+                           + ("-probe-run" if probe else ""))
     (out_dir / "gallery_rows.csv").write_text(pd.DataFrame(table).to_json(
         orient="records", indent=1), encoding="utf-8")
     manifest = {
         "script": "analysis/52_crop_scheme_gallery.py", "stamp": args.stamp,
-        "basis": "the four published tables and 46's filed list; the 53 ids are derived, not typed",
-        "population": {"rows": len(rows), "slides": len(slides), "crops": len(rows) * len(SCHEME_COLS),
-                       "by_slide": {s["key"]: len(s["rows"]) for s in slides},
+        "run_kind": ("PROBE — a scratch --out-deck or --no-page compose; the deliverable deck and "
+                     "its record are untouched" if probe else "the deliverable run"),
+        "basis": "the four published tables and 46's filed list; the 53 ids are derived, not typed, "
+                 "and the 15 groups are the user's enumeration of 2026-10-09",
+        "population": {"rows": len(rows), "groups": len(groups),
+                       "groups_of_more_than_one": len(aggs),
+                       "crops": len(rows) * len(SCHEME_COLS),
+                       "by_group": {g["key"]: len(g["rows"]) for g in groups},
                        "by_block": dict(Counter(r["block"] for r in rows)),
                        "borrowed_block_rows": [r["bodyId"] for r in rows if r["borrowed"]]},
         "schemes": {c: {"source_of_box": ("05.content_bbox on the image" if c == "mesh" else
                                           "50's as_fraction_of_template projected onto this "
                                           "image's own template bbox" if c != "skeleton" else
                                           "this image's dev>90 box + 2 % of the image"),
-                        "column_head": COL_HEAD[c]} for c in SCHEME_COLS},
+                        "column_head": COL_HEAD[c], "panel_head": PANEL_HEAD[c]}
+                    for c in SCHEME_COLS},
         "measurement_source": {"path": str(MEASUREMENT.relative_to(be.PROJECT)),
                                "sha256": sha256(MEASUREMENT),
                                "keys_used": ["template_bbox", "midline_px_in_render",
@@ -494,13 +815,25 @@ def main() -> int:
                                              "block_groups.<block>.as_fraction_of_template"]},
         "gates": {"midline_drift_px_worst": drift, "noise_floor_px": M50.NOISE_PX,
                   "containment": "core and mesh-subtracted arbor boxes inside population and block, "
-                                 "after clamping — 53/53 passed by construction of the refusal",
+                                 "after clamping — per row AND per aggregate, enforced by refusal",
+                  "alignment": "one mesh box per volume across every member of a group, measured per "
+                               "group; the composite's own mesh box must equal it",
                   "crops_clamped": {f"{b}/{c}": v for (b, c), v in clamped.items()},
                   "arbor_over_core_px": {t["bodyId"]: t["arbor_over_core_px"] for t in table}},
-        "layout": composed, "deck": ({"path": str(out_deck.relative_to(be.PROJECT)),
-                                      "bytes": out_deck.stat().st_size,
-                                      "sha256": sha256(out_deck)} if not args.no_page else {"skipped": True}),
-        "superseded": moved, "crops_dir": str(out_dir.relative_to(be.PROJECT)),
+        "aggregates": [{"group": a["key"], "neurons": len(a["rows"]), "block": a["block"],
+                        "composite": rel(a["composite"]), "size": a["size"],
+                        "midline_drift_px": a["midline"]["drift_px"],
+                        "sum_member_core_px": a["sum_member_core_px"],
+                        "composite_core_px": a["composite_core_px"],
+                        "overlap_px": a["overlap_px"], "boxes": a["boxes"], "clamps": a["clamps"],
+                        "member_boxes": {r["bodyId"]: {"core": r["core_box"],
+                                                       "arbor": r["arbor_box"]}
+                                         for r in a["rows"]}}
+                       for a in aggs],
+        "layout": composed,
+        "deck": ({"path": rel(out_deck), "bytes": out_deck.stat().st_size,
+                  "sha256": sha256(out_deck)} if not args.no_page else {"skipped": True}),
+        "crops_dir": str(out_dir.relative_to(be.PROJECT)),
         "caveats": [
             "mesh on these files is nearly the file itself: they were cropped by content_bbox at "
             "export, which is why the deck shows four framings rather than three",
@@ -508,6 +841,10 @@ def main() -> int:
             "holds 1.09x..3.47x as many pixels depending on the image (crop_schemes.ink_measure)",
             "the ten DN3 fragments are plated under block-dorsal by the user's instruction, not by "
             "derivation — they settle blank, so they are in no block's population",
+            "an aggregate merges portraits by MAX DEVIATION, so two neurons crossing at one pixel "
+            "paint one; overlap_px per group is the count of core pixels the merge cannot separate",
+            "the double claim's three groups are the user's enumeration, declared here and gated to "
+            "the table's rows and instance sides — no column of 26 yields that pairing",
         ],
     }
     (record / "run_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -517,6 +854,85 @@ def main() -> int:
     print(f"[52] record -> {record.relative_to(be.PROJECT)}  "
           f"drocat {prov['drocat_sha'][:7]} dirty={prov['drocat_dirty']}")
     return 0
+
+
+def append_to_deck(out_deck: Path, rows: list, groups: list, aggs: list, note: str,
+                   blocks: list, drift: int, scratch: bool) -> dict:
+    """Gate 8: add this script's pages to a deck other scripts own, and prove nothing else moved.
+
+    `scratch` is the `--out-deck` case: a scratch deck has no prior generation in the deliverable
+    tree, and archiving a path outside the project would drop a /tmp file into `archive/`."""
+    from pptx import Presentation
+    if not out_deck.is_file():
+        raise SystemExit(f"[52] {out_deck.name} is the deck these pages belong to — it must exist "
+                         "before an append (22 builds it from scratch)")
+    prs = Presentation(str(out_deck))
+    geo = page_geometry(out_deck)
+    n_before = len(prs.slides)
+    pics_before = M05.page_pictures(prs)
+    titles_before = M05.first_lines(prs)
+    prev_dir = M05.preview_dir(out_deck)
+    previews_before = {p.name: sha256(p) for p in sorted(prev_dir.glob("*.png"))} \
+        if prev_dir.is_dir() else {}
+    clash = [t for t in titles_before if t.startswith(TITLE_PREFIX)]
+    if clash:
+        raise SystemExit(f"[52] the deck already holds {len(clash)} page(s) titled {clash[0]!r} — "
+                         "this script APPENDS once; replacing its own pages is a separate act "
+                         "(drop them by exact title first, the way 30 drops what it owns)")
+    blank = prs.slide_layouts[6]
+    page, previews, layouts = n_before + 1, [], []
+    if "groups" in blocks:
+        gp, gl, page = build_group_pages(prs, blank, out_deck, aggs, note, page, geo)
+        previews, layouts = previews + gp, layouts + gl
+    if "rows" in blocks:
+        rp, rl, page = build_row_pages(prs, blank, out_deck, plan_row_pages(groups, geo), note,
+                                       page, geo)
+        previews, layouts = previews + rp, layouts + rl
+    n_after = len(prs.slides)
+
+    staged = out_deck.with_name(out_deck.stem + ".staged.pptx")
+    prs.save(str(staged))
+    pics_after = M05.page_pictures(Presentation(str(staged)))
+    moved = [i + 1 for i in range(n_before) if pics_after[i] != pics_before[i]]
+    if moved:
+        staged.unlink()
+        raise SystemExit(f"[52] the append changed pre-existing page(s) {moved} — this script adds "
+                         "pages, it does not redraw 22's or 45's")
+    want = ((len(aggs) if "groups" in blocks else 0)
+            + (len(rows) if "rows" in blocks else 0)) * len(SCHEME_COLS)
+    got_pics = sum(len(p) for p in pics_after[n_before:])
+    if got_pics != want:
+        staged.unlink()
+        raise SystemExit(f"[52] the appended pages embed {got_pics} pictures for {want} — a crop "
+                         "was dropped between the crop folder and a page")
+    bad = M05.check_geometry(staged)
+    if bad:
+        staged.unlink()
+        raise SystemExit(f"[52] the saved deck overruns its page: {bad[:3]}")
+    archive = None if scratch else be.archive_superseded(out_deck)
+    staged.replace(out_deck)
+    live = Presentation(str(out_deck))
+    if len(live.slides) != n_after:
+        raise SystemExit(f"[52] the placed deck has {len(live.slides)} pages, expected {n_after}")
+    if M05.page_pictures(live)[:n_before] != pics_before:
+        raise SystemExit("[52] the placed deck's pre-existing pages differ from the ones read "
+                         "before the append")
+    for name, digest in previews_before.items():
+        now = prev_dir / name
+        if not now.is_file() or sha256(now) != digest:
+            raise SystemExit(f"[52] the append disturbed page {name} — the previews of pages a "
+                             "reader already cites must not change")
+    new_previews = sorted(p.name for p in prev_dir.glob("*.png") if p.name not in previews_before)
+    print(f"[52] deck -> {rel(out_deck)}: {n_before} + {n_after - n_before} "
+          f"pages, {got_pics} new pictures, geometry clean")
+    return {"pages_before": n_before, "pages_after": len(live.slides),
+            "appended": n_after - n_before, "pictures": got_pics,
+            "page_size_mm": [round(geo["w"], 1), round(geo["h"], 1)],
+            "row_band_mm": round(geo["budget"], 1), "appended_titles":
+            M05.first_lines(live)[n_before:], "previews": previews,
+            "previews_new": new_previews, "previews_unchanged": sorted(previews_before),
+            "superseded": (str(archive.relative_to(be.PROJECT)) if archive else None),
+            "per_page": layouts, "midline_drift_px_worst": drift}
 
 
 if __name__ == "__main__":
