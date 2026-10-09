@@ -1,0 +1,575 @@
+{
+  "FAFB": {
+    "mesh_hex": "#ff7f0e",
+    "reference_cell": "data/raw/skeleton_profiles/type_mapper-full5/FAFB/5th-LNv.png",
+    "reference_type": "5th-LNv",
+    "consensus_share": 0.9,
+    "consensus_cells": 21,
+    "midline_px_in_render": 1614,
+    "midline_fraction_of_template_width": 0.5067,
+    "template_bbox": [
+      930,
+      2280,
+      556,
+      1217
+    ],
+    "skeleton_bbox": [
+      1152,
+      2060,
+      606,
+      1067
+    ],
+    "template_height_px": 662,
+    "estimates": {
+      "mirror_axis_on_consensus_template": 1614,
+      "mirror_axis_on_reference_cell": 1614,
+      "ink_centroid": 1613,
+      "foramen": 1622,
+      "foramen_area_px": 29105,
+      "template_bbox_centre": 1605,
+      "image_centre": 1600
+    },
+    "midline_minus": {
+      "template_bbox_centre_px": 9,
+      "image_centre_px": 14,
+      "ink_centroid_px": 1
+    },
+    "fit_quality": {
+      "iou": 0.9118,
+      "plateau_px": 1,
+      "per_cell_axis_noise_floor_px": 6.0,
+      "per_cell_spread_measured_px": 4,
+      "layer_consensus_axis": 1614,
+      "min_iou_gate": 0.7
+    },
+    "axis_spread_within_kind_px": {
+      "group": 4,
+      "layer": 4
+    },
+    "midline_fraction_spread_across_kinds": 0.0029,
+    "kinds": {
+      "group": {
+        "n": 21,
+        "axis_px": [
+          1612,
+          1613,
+          1614,
+          1615,
+          1616
+        ],
+        "spread_px": 4,
+        "fraction_min": 0.5052,
+        "fraction_max": 0.5081
+      },
+      "layer": {
+        "n": 21,
+        "axis_px": [
+          1612,
+          1613,
+          1614,
+          1615,
+          1616
+        ],
+        "spread_px": 4,
+        "fraction_min": 0.5052,
+        "fraction_max": 0.5081
+      }
+    },
+    "cells_measured": 42,
+    "dev_percentiles_of_ink": [
+      10.0,
+      19.0,
+      96.0,
+      150.0
+    ],
+    "single_neuron_source": "NONE on disk (FAFB has no per-neuron render)",
+    "per_cell_axes": {
+      "group/5th-LNv.png": 1614,
+      "group/APDN3.png": 1613,
+      "group/DN1a.png": 1616,
+      "group/DN1pA.png": 1615,
+      "group/DN1pB.png": 1615,
+      "group/DN1pC.png": 1615,
+      "group/DN1pD.png": 1615,
+      "group/DN1pE.png": 1616,
+      "group/DN2.png": 1615,
+      "group/LNd_CRY+.png": 1615,
+      "group/LNd_CRY+_ITP+.png": 1612,
+      "group/LNd_CRY-.png": 1615,
+      "group/LPN.png": 1615,
+      "group/l-CPDN3.png": 1613,
+      "group/l-LNv.png": 1615,
+      "group/s-CPDN3A.png": 1616,
+      "group/s-CPDN3B.png": 1614,
+      "group/s-CPDN3C.png": 1614,
+      "group/s-CPDN3D.png": 1614,
+      "group/s-CPDN3E.png": 1614,
+      "group/s-LNv.png": 1614,
+      "layer/front_5th-LNv.png": 1614,
+      "layer/front_APDN3.png": 1613,
+      "layer/front_DN1a.png": 1616,
+      "layer/front_DN1pA.png": 1615,
+      "layer/front_DN1pB.png": 1615,
+      "layer/front_DN1pC.png": 1615,
+      "layer/front_DN1pD.png": 1615,
+      "layer/front_DN1pE.png": 1616,
+      "layer/front_DN2.png": 1615,
+      "layer/front_LNd_CRY+.png": 1615,
+      "layer/front_LNd_CRY+_ITP+.png": 1612,
+      "layer/front_LNd_CRY-.png": 1615,
+      "layer/front_LPN.png": 1615,
+      "layer/front_l-CPDN3.png": 1613,
+      "layer/front_l-LNv.png": 1615,
+      "layer/front_s-CPDN3A.png": 1616,
+      "layer/front_s-CPDN3B.png": 1614,
+      "layer/front_s-CPDN3C.png": 1614,
+      "layer/front_s-CPDN3D.png": 1614,
+      "layer/front_s-CPDN3E.png": 1614,
+      "layer/front_s-LNv.png": 1614
+    },
+    "why_a_crop_is_needed": {
+      "cells": 21,
+      "crop_equals_bright_ink_box_to_within_px": 0,
+      "crop_area_over_skeleton_area": {
+        "min": 1.3,
+        "median": 3,
+        "max": 10.2
+      },
+      "reference": {
+        "cell": "data/raw/skeleton_profiles/type_mapper-full5/FAFB/5th-LNv.png",
+        "crop_box": [
+          935,
+          562,
+          2117,
+          1209
+        ],
+        "bright_ink_box": [
+          935,
+          562,
+          2117,
+          1209
+        ],
+        "skeleton_box": [
+          1152,
+          606,
+          2061,
+          1068
+        ]
+      }
+    },
+    "per_layer_is_the_same_bytes_as_the_group_file": {
+      "compared": 21,
+      "identical_bytes": 21,
+      "no_layer_pair": 0
+    },
+    "single_neuron_check": null
+  },
+  "MCNS": {
+    "mesh_hex": "#1f77b4",
+    "reference_cell": "data/raw/skeleton_profiles/type_mapper-validated2/MCNS/5th-LNv.png",
+    "reference_type": "5th-LNv",
+    "consensus_share": 0.9,
+    "consensus_cells": 21,
+    "midline_px_in_render": 1605,
+    "midline_fraction_of_template_width": 0.5024,
+    "template_bbox": [
+      964,
+      2240,
+      521,
+      1253
+    ],
+    "skeleton_bbox": [
+      1172,
+      2006,
+      571,
+      1065
+    ],
+    "template_height_px": 733,
+    "estimates": {
+      "mirror_axis_on_consensus_template": 1605,
+      "mirror_axis_on_reference_cell": 1606,
+      "ink_centroid": 1604,
+      "foramen": 1608,
+      "foramen_area_px": 5263,
+      "template_bbox_centre": 1602,
+      "image_centre": 1600
+    },
+    "midline_minus": {
+      "template_bbox_centre_px": 3,
+      "image_centre_px": 5,
+      "ink_centroid_px": 1
+    },
+    "fit_quality": {
+      "iou": 0.8913,
+      "plateau_px": 1,
+      "per_cell_axis_noise_floor_px": 6.0,
+      "per_cell_spread_measured_px": 4,
+      "layer_consensus_axis": 1605,
+      "min_iou_gate": 0.7
+    },
+    "axis_spread_within_kind_px": {
+      "group": 4,
+      "layer": 4,
+      "single": 0
+    },
+    "midline_fraction_spread_across_kinds": 0.0035,
+    "kinds": {
+      "group": {
+        "n": 21,
+        "axis_px": [
+          1602,
+          1603,
+          1604,
+          1605,
+          1606
+        ],
+        "spread_px": 4,
+        "fraction_min": 0.5,
+        "fraction_max": 0.5035
+      },
+      "layer": {
+        "n": 21,
+        "axis_px": [
+          1602,
+          1603,
+          1604,
+          1605,
+          1606
+        ],
+        "spread_px": 4,
+        "fraction_min": 0.5,
+        "fraction_max": 0.5035
+      },
+      "single": {
+        "n": 6,
+        "axis_px": [
+          670
+        ],
+        "spread_px": 0,
+        "fraction_min": 0.5031,
+        "fraction_max": 0.5031
+      }
+    },
+    "cells_measured": 48,
+    "dev_percentiles_of_ink": [
+      9.0,
+      26.0,
+      116.0,
+      141.0
+    ],
+    "single_neuron_source": "type_mapper-validation-expansion-20261008_215500/smp227_portraits",
+    "per_cell_axes": {
+      "group/5th-LNv.png": 1606,
+      "group/APDN3.png": 1605,
+      "group/DN1a.png": 1606,
+      "group/DN1pA.png": 1605,
+      "group/DN1pB.png": 1605,
+      "group/DN1pC.png": 1605,
+      "group/DN1pD.png": 1606,
+      "group/DN1pE.png": 1605,
+      "group/DN2.png": 1605,
+      "group/LNd_CRY+.png": 1605,
+      "group/LNd_CRY+_ITP+.png": 1604,
+      "group/LNd_CRY-.png": 1606,
+      "group/LPN.png": 1605,
+      "group/l-CPDN3.png": 1604,
+      "group/l-LNv.png": 1606,
+      "group/s-CPDN3A.png": 1604,
+      "group/s-CPDN3B.png": 1603,
+      "group/s-CPDN3C.png": 1602,
+      "group/s-CPDN3D.png": 1604,
+      "group/s-CPDN3E.png": 1605,
+      "group/s-LNv.png": 1605,
+      "layer/front_5th-LNv.png": 1606,
+      "layer/front_APDN3.png": 1605,
+      "layer/front_DN1a.png": 1606,
+      "layer/front_DN1pA.png": 1605,
+      "layer/front_DN1pB.png": 1605,
+      "layer/front_DN1pC.png": 1605,
+      "layer/front_DN1pD.png": 1606,
+      "layer/front_DN1pE.png": 1605,
+      "layer/front_DN2.png": 1605,
+      "layer/front_LNd_CRY+.png": 1605,
+      "layer/front_LNd_CRY+_ITP+.png": 1604,
+      "layer/front_LNd_CRY-.png": 1606,
+      "layer/front_LPN.png": 1605,
+      "layer/front_l-CPDN3.png": 1604,
+      "layer/front_l-LNv.png": 1606,
+      "layer/front_s-CPDN3A.png": 1604,
+      "layer/front_s-CPDN3B.png": 1603,
+      "layer/front_s-CPDN3C.png": 1602,
+      "layer/front_s-CPDN3D.png": 1604,
+      "layer/front_s-CPDN3E.png": 1605,
+      "layer/front_s-LNv.png": 1605,
+      "single/px_100133.png": 670,
+      "single/px_105297.png": 670,
+      "single/px_124307.png": 670,
+      "single/px_42274.png": 670,
+      "single/px_84060.png": 670,
+      "single/px_94735.png": 670
+    },
+    "why_a_crop_is_needed": {
+      "cells": 21,
+      "crop_equals_bright_ink_box_to_within_px": 0,
+      "crop_area_over_skeleton_area": {
+        "min": 1.3,
+        "median": 3,
+        "max": 13.6
+      },
+      "reference": {
+        "cell": "data/raw/skeleton_profiles/type_mapper-validated2/MCNS/5th-LNv.png",
+        "crop_box": [
+          971,
+          522,
+          2236,
+          1251
+        ],
+        "bright_ink_box": [
+          971,
+          522,
+          2236,
+          1251
+        ],
+        "skeleton_box": [
+          1172,
+          571,
+          2007,
+          1066
+        ]
+      }
+    },
+    "per_layer_is_the_same_bytes_as_the_group_file": {
+      "compared": 21,
+      "identical_bytes": 21,
+      "no_layer_pair": 0
+    },
+    "single_neuron_check": {
+      "image": "data/processed/type_mapper-validation-expansion-20261008_215500/smp227_portraits/px_100133.png",
+      "own_fit_px": 670,
+      "projected_from_consensus_px": 669,
+      "offset_px": 1,
+      "template_bbox": [
+        28,
+        1304,
+        29,
+        761
+      ],
+      "skeleton_bbox": [
+        315,
+        628,
+        76,
+        195
+      ],
+      "single_images_available": 6
+    }
+  },
+  "BANC": {
+    "mesh_hex": "#2ca02c",
+    "reference_cell": "data/raw/skeleton_profiles/type_mapper-validated2/BANC/5th-LNv.png",
+    "reference_type": "5th-LNv",
+    "consensus_share": 0.9,
+    "consensus_cells": 21,
+    "midline_px_in_render": 1530,
+    "midline_fraction_of_template_width": 0.445,
+    "template_bbox": [
+      709,
+      2554,
+      614,
+      1183
+    ],
+    "skeleton_bbox": [
+      1047,
+      2016,
+      665,
+      1038
+    ],
+    "template_height_px": 570,
+    "estimates": {
+      "mirror_axis_on_consensus_template": 1530,
+      "mirror_axis_on_reference_cell": 1532,
+      "ink_centroid": 1572,
+      "foramen": 1531,
+      "foramen_area_px": 17580,
+      "template_bbox_centre": 1632,
+      "image_centre": 1600
+    },
+    "midline_minus": {
+      "template_bbox_centre_px": -102,
+      "image_centre_px": -70,
+      "ink_centroid_px": -42
+    },
+    "fit_quality": {
+      "iou": 0.8987,
+      "plateau_px": 1,
+      "per_cell_axis_noise_floor_px": 6.0,
+      "per_cell_spread_measured_px": 2,
+      "layer_consensus_axis": 1530,
+      "min_iou_gate": 0.7
+    },
+    "axis_spread_within_kind_px": {
+      "group": 2,
+      "layer": 2,
+      "single": 0
+    },
+    "midline_fraction_spread_across_kinds": 0.0011,
+    "kinds": {
+      "group": {
+        "n": 21,
+        "axis_px": [
+          1530,
+          1532
+        ],
+        "spread_px": 2,
+        "fraction_min": 0.445,
+        "fraction_max": 0.4461
+      },
+      "layer": {
+        "n": 21,
+        "axis_px": [
+          1530,
+          1532
+        ],
+        "spread_px": 2,
+        "fraction_min": 0.445,
+        "fraction_max": 0.4461
+      },
+      "single": {
+        "n": 22,
+        "axis_px": [
+          848
+        ],
+        "spread_px": 0,
+        "fraction_min": 0.4455,
+        "fraction_max": 0.4455
+      }
+    },
+    "cells_measured": 64,
+    "dev_percentiles_of_ink": [
+      9.0,
+      11.0,
+      66.0,
+      148.0
+    ],
+    "single_neuron_source": "type_mapper-unmatched-annot-annot12/portraits-full",
+    "per_cell_axes": {
+      "group/5th-LNv.png": 1532,
+      "group/APDN3.png": 1530,
+      "group/DN1a.png": 1530,
+      "group/DN1pA.png": 1532,
+      "group/DN1pB.png": 1532,
+      "group/DN1pC.png": 1530,
+      "group/DN1pD.png": 1532,
+      "group/DN1pE.png": 1532,
+      "group/DN2.png": 1532,
+      "group/LNd_CRY+.png": 1530,
+      "group/LNd_CRY+_ITP+.png": 1530,
+      "group/LNd_CRY-.png": 1530,
+      "group/LPN.png": 1530,
+      "group/l-CPDN3.png": 1532,
+      "group/l-LNv.png": 1530,
+      "group/s-CPDN3A.png": 1530,
+      "group/s-CPDN3B.png": 1532,
+      "group/s-CPDN3C.png": 1530,
+      "group/s-CPDN3D.png": 1530,
+      "group/s-CPDN3E.png": 1530,
+      "group/s-LNv.png": 1530,
+      "layer/front_5th-LNv.png": 1532,
+      "layer/front_APDN3.png": 1530,
+      "layer/front_DN1a.png": 1530,
+      "layer/front_DN1pA.png": 1532,
+      "layer/front_DN1pB.png": 1532,
+      "layer/front_DN1pC.png": 1530,
+      "layer/front_DN1pD.png": 1532,
+      "layer/front_DN1pE.png": 1532,
+      "layer/front_DN2.png": 1532,
+      "layer/front_LNd_CRY+.png": 1530,
+      "layer/front_LNd_CRY+_ITP+.png": 1530,
+      "layer/front_LNd_CRY-.png": 1530,
+      "layer/front_LPN.png": 1530,
+      "layer/front_l-CPDN3.png": 1532,
+      "layer/front_l-LNv.png": 1530,
+      "layer/front_s-CPDN3A.png": 1530,
+      "layer/front_s-CPDN3B.png": 1532,
+      "layer/front_s-CPDN3C.png": 1530,
+      "layer/front_s-CPDN3D.png": 1530,
+      "layer/front_s-CPDN3E.png": 1530,
+      "layer/front_s-LNv.png": 1530,
+      "single/px_720575941433226711.png": 848,
+      "single/px_720575941434192910.png": 848,
+      "single/px_720575941442027983.png": 848,
+      "single/px_720575941442149071.png": 848,
+      "single/px_720575941450021813.png": 848,
+      "single/px_720575941453998919.png": 848,
+      "single/px_720575941473335616.png": 848,
+      "single/px_720575941482320579.png": 848,
+      "single/px_720575941492682471.png": 848,
+      "single/px_720575941499907041.png": 848,
+      "single/px_720575941504744939.png": 848,
+      "single/px_720575941507576229.png": 848,
+      "single/px_720575941522052791.png": 848,
+      "single/px_720575941527691778.png": 848,
+      "single/px_720575941537522714.png": 848,
+      "single/px_720575941552883262.png": 848,
+      "single/px_720575941556631123.png": 848,
+      "single/px_720575941569161006.png": 848,
+      "single/px_720575941599714752.png": 848,
+      "single/px_720575941614563347.png": 848,
+      "single/px_720575941646523080.png": 848,
+      "single/px_720575941660346704.png": 848
+    },
+    "why_a_crop_is_needed": {
+      "cells": 21,
+      "crop_equals_bright_ink_box_to_within_px": 0,
+      "crop_area_over_skeleton_area": {
+        "min": 1.8,
+        "median": 5,
+        "max": 20.2
+      },
+      "reference": {
+        "cell": "data/raw/skeleton_profiles/type_mapper-validated2/BANC/5th-LNv.png",
+        "crop_box": [
+          721,
+          616,
+          2538,
+          1181
+        ],
+        "bright_ink_box": [
+          721,
+          616,
+          2538,
+          1181
+        ],
+        "skeleton_box": [
+          1047,
+          665,
+          2017,
+          1039
+        ]
+      }
+    },
+    "per_layer_is_the_same_bytes_as_the_group_file": {
+      "compared": 21,
+      "identical_bytes": 21,
+      "no_layer_pair": 0
+    },
+    "single_neuron_check": {
+      "image": "data/processed/type_mapper-unmatched-annot-annot12/portraits-full/px_720575941433226711.png",
+      "own_fit_px": 848,
+      "projected_from_consensus_px": 847,
+      "offset_px": 1,
+      "template_bbox": [
+        26,
+        1871,
+        29,
+        598
+      ],
+      "skeleton_bbox": [
+        517,
+        809,
+        46,
+        232
+      ],
+      "single_images_available": 22
+    }
+  }
+}
