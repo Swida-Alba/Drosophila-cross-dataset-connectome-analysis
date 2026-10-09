@@ -231,3 +231,58 @@ is what `[borrowed]` is for; page 19 reads five bands and ten rows with every la
 during this pass, `2fa5f7d → e642ce3 → e4f3034`). The script makes no DROCAT call — it reads PNGs and
 imports `05`/`08`/`22`/`50` from this repo — so the grade is about provenance, not doubt; the numbers
 will be identical on a clean tree and re-running is one command.
+
+## Third pass (same day) — the user looked, and two things were wrong
+
+**Pages 11 and 12 held the same image.** The composites were named `<vol>__<n members>__<block>`, and
+male-CNS's two three-neuron groups — `SMP227 → s-CPDN3B` and `SMP227 → s-CPDN3D` — are both
+`MCNS__3__block-dorsal`, so the second composite overwrote the first on disk before any page was
+drawn, and both pages embedded the same bytes. Every gate passed: the overlap numbers differed per
+group (117 px vs 38 px), because the gate read the members in memory, while the page read the file.
+That is the shape of the bug — a name two things can share is not an identity, and the collision is
+invisible to any check that does not look at the bytes a page actually carries. The user found it by
+looking at the deck. `group_slug()` now names each composite by its group key, and the run gates the
+thing the first pass could not see: **for every one of the four columns, no two groups' crops may be
+byte-identical unless their member sets are identical** — a check that fires on the collision and
+stays silent for a singleton, whose composite legitimately is its own portrait.
+
+**The eight aggregate pages were not what "per-group" meant.** The user asked for the 15 groups on
+**two pages** — one for male-CNS, one for BANC — one row per group, four columns for the four
+framings, and the existing group pages removed. So a group is now a ROW and a framing is a COLUMN:
+what varies down a column is the frame, compared across groups at one glance, and a single-neuron
+group composites to its own portrait, which is what lets 8 + 7 groups sit on two pages with one row
+shape. The deck is **18 pages / 356 pictures**: 10 (`22` + `45`) + 2 group pages + 6 per-neuron row
+pages, with 272 pictures on the pages this run owns.
+
+**Replacing rather than stacking, and the trap in it.** A re-run must not leave a second copy of its
+own pages, so `52` now appends the new pages and drops the old ones afterward — drop-first hands
+python-pptx a partname a live slide still owns (AGENTS §7, measured on `08`). The first time that ran,
+it deleted the NEW row pages and kept the OLD ones: `05.drop_pages` resolved titles through a dict,
+and a rebuilt row page repeats its own title (`per-neuron rows, page 1/6: 10 neurons in 5 bands` is
+byte-identical text when the packing is unchanged), so the map held the LAST element for that title —
+the new one. The helper now takes the FIRST slide in document order, which is the old one by
+construction, and reports an ambiguous title rather than resolving it silently. The check that caught
+it was the one that says *the deck's last pages must be the pages this run built* — a claim about
+identity, not about count: the page count was right (18) while the wrong 6 pages were in it.
+
+**Previews are named by position, so a shrinking deck has to fix them.** The deck went 24 → 18 pages,
+so previews 11-18 were rewritten at their FINAL positions (the builders hand back their canvases
+instead of writing files as they go) and 19-24 were pruned; otherwise page 19's caption would still be
+pointing at a picture that is now page 13's. `28` records the same hazard for a reorder.
+
+**One helper moved again.** `drop_pages` now lives in `05` beside `page_pictures`/`first_lines`, and
+`28` delegates to it: three scripts append to or drop from shared decks, and the drop has one
+non-obvious rule (first match, never last) that belongs in one file. Proved before delegating:
+`08.page_title` and `05.first_lines` agree on every page of both live decks, and `28 --dry-run` still
+passes its gates.
+
+**Two more refusals from `22.header_fits`, both answered by shortening text rather than growing the
+band**: an 85-character title, then a 4-line note, against the 18 mm head band at 186 mm width.
+
+Re-verified after the replace, from git and not from the script: the ten `22`/`45` pages' ordered
+embedded-picture digest lists are identical to HEAD's (84 pictures), their previews byte-identical, no
+title appears twice in the deck, `05.check_geometry` is clean, and the two group pages were read
+through a LibreOffice PDF conversion — male-CNS's page shows the two SMP227 rows with DIFFERENT
+arbors, which is the defect this pass exists to fix.
+
+**Grade unchanged**: DROCAT `e4f3034`, `drocat_dirty: true`; no DROCAT call, nothing re-rendered.

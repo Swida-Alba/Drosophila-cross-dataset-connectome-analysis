@@ -434,19 +434,14 @@ def drop_pages(prs, titles):
     The two single-basis overlay pages are subsumed by page 4's grid, but their PANEL files stay where
     they are: page 4 embeds them, so dropping the pages loses no content — the gate for that is page 4
     embedding its nine panels, which `main` checks after the save.
-    """
-    from pptx.oxml.ns import qn
 
-    id_list = prs.slides._sldIdLst
-    dropped = []
-    for slide, element in zip(list(prs.slides), list(id_list)):
-        if slide_title(slide) in titles:
-            r_id = element.get(qn("r:id"))
-            id_list.remove(element)
-            if r_id is not None:
-                prs.part.drop_rel(r_id)
-            dropped.append(slide_title(slide))
-    return {"dropped": dropped, "already_absent": [t for t in titles if t not in dropped]}
+    The mechanics moved to `05.drop_pages` on 2026-10-09, because `52` needs the same removal to
+    REPLACE its own pages and a slide-drop has one hazard worth owning in one file (append first, then
+    drop, or python-pptx reuses a live partname). `05.first_lines` and `08.page_title` were measured
+    equal on every page of both decks before this delegation, so the titles callers pass are read the
+    same way they were.
+    """
+    return p05.drop_pages(prs, titles)
 
 
 def reorder(prs, titles, optional=()):

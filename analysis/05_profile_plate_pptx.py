@@ -351,6 +351,44 @@ def first_lines(prs):
     return out
 
 
+def drop_pages(prs, titles):
+    """Remove the pages whose title is in `titles`, and report what was already absent.
+
+    The mechanics live here because three scripts now need them (`28` drops the pages a grid
+    subsumes, `30` drops the basis its own pages replace, `52` replaces its pages when a layout
+    changes), and a slide removal has one hazard worth owning in one place: dropping a non-last
+    slide and then appending hands python-pptx a partname it believes is free while another slide
+    still holds it (AGENTS §7, measured on `08`'s 4-page deck). Callers therefore APPEND first and
+    drop after. A page is addressed by title, never by index, because an append or a drop shifts
+    indices — the same reason `page_pictures` is keyed per page rather than per partname.
+
+    Because append-then-drop is the order, a replace that rebuilds a page with an IDENTICAL title
+    puts two slides with that title in the deck at the moment of the drop — measured on `52`'s first
+    replace, where the map-by-title version deleted the NEW page and kept the OLD one, and only the
+    "the deck's last pages are the pages this run built" check noticed. So the FIRST slide in
+    document order matching each title is the one dropped, which is the old one by construction, and
+    a title matching more than one slide is reported as ambiguous rather than resolved silently.
+    """
+    from pptx.oxml.ns import qn
+
+    id_list = prs.slides._sldIdLst
+    titles_now = first_lines(prs)
+    counts = {t: titles_now.count(t) for t in set(titles_now)}
+    remaining, dropped, ambiguous = list(titles), [], []
+    for title, element in zip(titles_now, list(id_list)):
+        if title in remaining:
+            remaining.remove(title)
+            if counts[title] > 1:
+                ambiguous.append(title)
+            r_id = element.get(qn("r:id"))
+            id_list.remove(element)
+            if r_id is not None:
+                prs.part.drop_rel(r_id)
+            dropped.append(title)
+    return {"dropped": dropped, "already_absent": [t for t in titles if t not in dropped],
+            "ambiguous_titles": sorted(set(ambiguous))}
+
+
 def check_geometry(pptx_path):
     """Re-open the deck and report any shape that overruns the A4 page."""
     from pptx import Presentation
