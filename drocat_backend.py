@@ -88,7 +88,9 @@ def preserve_prior_manifest(record: Path, name: str = "run_manifest.json",
     if not f.is_file():
         return None
     try:
-        stamp = json.loads(f.read_text(encoding="utf-8")).get("stamp") or "unknown-stamp"
+        prior = json.loads(f.read_text(encoding="utf-8"))
+        stamp = (prior.get("stamp") or str(prior.get("written_at") or "")[:19]
+                 .replace("-", "").replace(":", "").replace("T", "_") or "unknown")
     except (ValueError, OSError):
         stamp = "unreadable"
     stat = f.stat()

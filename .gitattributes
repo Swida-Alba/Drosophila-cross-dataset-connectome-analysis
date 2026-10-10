@@ -18,6 +18,11 @@
 # reproduces what DROCAT wrote. The 2026-09-10 mapping tables are CRLF, and a
 # `text=auto` normalization silently changes every line of them. Archives count
 # too — moving a file into archive/ must not re-normalize it.
+# The sha-pinned deliverable tables are the same case: their manifests publish a digest of
+# the exact bytes, so a normalization at commit would make HEAD's copy a file no run wrote.
+# Measured 2026-10-10 on 53's CRLF CSV (work 24b61e1267dd, blob 8503d25c0a79).
+data/clock_validated_expanded/** -text
+
 data/raw/** -text
 data/processed/** -text
 archive/** -text

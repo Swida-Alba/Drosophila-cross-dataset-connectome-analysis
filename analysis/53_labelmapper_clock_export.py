@@ -178,7 +178,12 @@ def main():
     OUT_JSON.write_text(json.dumps(mapping, indent=2) + "\n", encoding="utf-8")
 
     with OUT_CSV.open("w", newline="", encoding="utf-8") as fh:
-        writer = csv.writer(fh)
+        # `csv.writer`'s default dialect ends lines with CRLF, and this repo's `.gitattributes`
+        # normalizes `*.csv` to LF on commit — so the tracked copy stopped being the bytes this
+        # run hashed into its own manifest (measured 2026-10-10: work `24b61e1267dd`, blob
+        # `8503d25c0a79`). Every other CSV in this folder is LF because its writer passes
+        # lineterminator; this one is now the same, so a checkout reproduces the pinned digest.
+        writer = csv.writer(fh, lineterminator="\n")
         writer.writerow(["std_label", *[CSV_COLUMNS[ds] for ds in SOURCES]])
         for t in CLOCK_TYPES:
             writer.writerow(
@@ -290,6 +295,9 @@ def main():
                   "driver-generation equivalence",
                   "3 spot lookups on both mappers"],
     }
+    prior = be.preserve_prior_manifest(record, "export_manifest.json")
+    if prior:
+        manifest["same_folder_previous_run"] = prior
     (record / "export_manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     be.write_provenance(record)

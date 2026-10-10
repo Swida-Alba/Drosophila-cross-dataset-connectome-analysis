@@ -1,5 +1,5 @@
 {
-  "written_at": "2026-10-10T14:00:32",
+  "written_at": "2026-10-10T14:45:27",
   "sources": {
     "data/clock_native/fafb_circadian_clock.csv": {
       "bytes": 20222,
@@ -17,11 +17,11 @@
   "outputs": {
     "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json": {
       "bytes": 38497,
-      "sha256": "226d34e82454056f8842ae9722aeb4f665d3eece99e2c12de1174459466dcd5f"
+      "sha256": "f075745f2ab849cc2c07ead1a96604b6d0e7835e8aa0658e5005ac7488f2419e"
     },
     "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.csv": {
-      "bytes": 10123,
-      "sha256": "24b61e1267dd3f604a704e59b1fcb3489ea6dd59166f662c55e944a0f0cd9d53"
+      "bytes": 10101,
+      "sha256": "8503d25c0a79d2260281e705f879d03d8251b7c93c4a6f1ee72fc35bb1dc836b"
     }
   },
   "shapes": {
@@ -152,5 +152,12 @@
     "datasets disjoint in both reverse maps",
     "driver-generation equivalence",
     "3 spot lookups on both mappers"
-  ]
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "export_manifest-unknown-stamp.json",
+    "sha256": "d3c0f6aed51b80f4e16f763dd3c16b28a1e1bc064bfbbe2a75ea0eac6c966378",
+    "bytes": 4025,
+    "mtime_s": 1791612032.618779,
+    "stamp": "unknown-stamp"
+  }
 }

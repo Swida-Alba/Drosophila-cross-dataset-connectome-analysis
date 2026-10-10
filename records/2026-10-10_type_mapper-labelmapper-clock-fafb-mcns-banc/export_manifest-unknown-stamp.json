@@ -1,0 +1,156 @@
+{
+  "written_at": "2026-10-10T14:00:32",
+  "sources": {
+    "data/clock_native/fafb_circadian_clock.csv": {
+      "bytes": 20222,
+      "sha256": "8bd9fe55c58a3024770d38064c6458f1e377c2bf05f49072be28d7a463480a98"
+    },
+    "data/clock_validated_expanded/MCNS_validated_245.csv": {
+      "bytes": 14156,
+      "sha256": "9084fe22cd9b1390a601618400c7cedb47d50e21b6269282c645ec4e18b88cd8"
+    },
+    "data/clock_validated_expanded/BANC_validated_198.csv": {
+      "bytes": 16286,
+      "sha256": "b54416237de98eb1337581c93d9bf59ecae1668534ebf7416ea5934da220418e"
+    }
+  },
+  "outputs": {
+    "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json": {
+      "bytes": 38497,
+      "sha256": "226d34e82454056f8842ae9722aeb4f665d3eece99e2c12de1174459466dcd5f"
+    },
+    "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.csv": {
+      "bytes": 10123,
+      "sha256": "24b61e1267dd3f604a704e59b1fcb3489ea6dd59166f662c55e944a0f0cd9d53"
+    }
+  },
+  "shapes": {
+    "labels": 21,
+    "datasets": {
+      "flywire_FAFB_v783": 242,
+      "male-cns:v1.0": 245,
+      "banc_v888": 198
+    },
+    "per_label_members": {
+      "5th-LNv": {
+        "flywire_FAFB_v783": 2,
+        "male-cns:v1.0": 2,
+        "banc_v888": 2
+      },
+      "APDN3": {
+        "flywire_FAFB_v783": 12,
+        "male-cns:v1.0": 12,
+        "banc_v888": 12
+      },
+      "DN1a": {
+        "flywire_FAFB_v783": 4,
+        "male-cns:v1.0": 4,
+        "banc_v888": 4
+      },
+      "DN1pA": {
+        "flywire_FAFB_v783": 8,
+        "male-cns:v1.0": 8,
+        "banc_v888": 8
+      },
+      "DN1pB": {
+        "flywire_FAFB_v783": 4,
+        "male-cns:v1.0": 4,
+        "banc_v888": 4
+      },
+      "DN1pC": {
+        "flywire_FAFB_v783": 4,
+        "male-cns:v1.0": 4,
+        "banc_v888": 4
+      },
+      "DN1pD": {
+        "flywire_FAFB_v783": 8,
+        "male-cns:v1.0": 8,
+        "banc_v888": 8
+      },
+      "DN1pE": {
+        "flywire_FAFB_v783": 4,
+        "male-cns:v1.0": 4,
+        "banc_v888": 4
+      },
+      "DN2": {
+        "flywire_FAFB_v783": 3,
+        "male-cns:v1.0": 4,
+        "banc_v888": 3
+      },
+      "LNd_CRY+": {
+        "flywire_FAFB_v783": 4,
+        "male-cns:v1.0": 4,
+        "banc_v888": 4
+      },
+      "LNd_CRY+_ITP+": {
+        "flywire_FAFB_v783": 2,
+        "male-cns:v1.0": 2,
+        "banc_v888": 2
+      },
+      "LNd_CRY-": {
+        "flywire_FAFB_v783": 6,
+        "male-cns:v1.0": 6,
+        "banc_v888": 6
+      },
+      "LPN": {
+        "flywire_FAFB_v783": 6,
+        "male-cns:v1.0": 6,
+        "banc_v888": 6
+      },
+      "l-CPDN3": {
+        "flywire_FAFB_v783": 2,
+        "male-cns:v1.0": 2,
+        "banc_v888": 2
+      },
+      "l-LNv": {
+        "flywire_FAFB_v783": 8,
+        "male-cns:v1.0": 8,
+        "banc_v888": 6
+      },
+      "s-CPDN3A": {
+        "flywire_FAFB_v783": 38,
+        "male-cns:v1.0": 37,
+        "banc_v888": 31
+      },
+      "s-CPDN3B": {
+        "flywire_FAFB_v783": 25,
+        "male-cns:v1.0": 23,
+        "banc_v888": 16
+      },
+      "s-CPDN3C": {
+        "flywire_FAFB_v783": 32,
+        "male-cns:v1.0": 36,
+        "banc_v888": 19
+      },
+      "s-CPDN3D": {
+        "flywire_FAFB_v783": 37,
+        "male-cns:v1.0": 39,
+        "banc_v888": 35
+      },
+      "s-CPDN3E": {
+        "flywire_FAFB_v783": 25,
+        "male-cns:v1.0": 24,
+        "banc_v888": 14
+      },
+      "s-LNv": {
+        "flywire_FAFB_v783": 8,
+        "male-cns:v1.0": 8,
+        "banc_v888": 8
+      }
+    }
+  },
+  "equivalence_witness": "data/clock_validated_expanded/clock_settled_type_label_map.json",
+  "gates": [
+    "source counts 242/245/198",
+    "685/685 unique bodyIds",
+    "0 blank labels",
+    "labels within the 21 clock types",
+    "all 21 labels present per source",
+    "verify_json_format/verify_csv_format valid",
+    "685/685 get_label round trip on both mappers",
+    "member sets pivot==json==csv (63 cells)",
+    "datasets disjoint in both reverse maps",
+    "driver-generation equivalence",
+    "3 spot lookups on both mappers"
+  ]
+}
