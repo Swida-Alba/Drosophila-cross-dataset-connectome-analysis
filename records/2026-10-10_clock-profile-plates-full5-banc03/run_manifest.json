@@ -1,0 +1,54 @@
+{
+  "stamp": "full5-banc03",
+  "types": [
+    "5th-LNv",
+    "APDN3",
+    "DN1a",
+    "DN1pA",
+    "DN1pB",
+    "DN1pC",
+    "DN1pD",
+    "DN1pE",
+    "DN2",
+    "LNd_CRY+",
+    "LNd_CRY+_ITP+",
+    "LNd_CRY-",
+    "LPN",
+    "l-CPDN3",
+    "l-LNv",
+    "s-CPDN3A",
+    "s-CPDN3B",
+    "s-CPDN3C",
+    "s-CPDN3D",
+    "s-CPDN3E",
+    "s-LNv"
+  ],
+  "views": [
+    "front"
+  ],
+  "brain_mesh": "native",
+  "skeleton_mode": "tube",
+  "neuron_alpha": 0.6,
+  "mesh_alpha": {
+    "FAFB": 0.02,
+    "MCNS": 0.02,
+    "BANC": 0.03
+  },
+  "brain_mesh_color": {
+    "FAFB": "rgba(255,127,14,0.02)",
+    "MCNS": "rgba(31,119,180,0.02)",
+    "BANC": "rgba(44,160,44,0.03)"
+  },
+  "columns": {
+    "BANC": {
+      "dataset": "banc_v888",
+      "layers": 21,
+      "neurons": 198,
+      "plot_neurons_s": 289.7,
+      "plot_individuals_s": 48.4,
+      "png_dir": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-full5-banc03/BANC",
+      "pngs": 21,
+      "expected_pngs": 21
+    }
+  }
+}

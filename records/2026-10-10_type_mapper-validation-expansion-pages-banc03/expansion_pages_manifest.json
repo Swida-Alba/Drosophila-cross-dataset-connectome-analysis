@@ -1,0 +1,121 @@
+{
+  "script": "analysis/45_validation_expansion_pages.py",
+  "stamp": "banc03",
+  "deck": "figures/type_mapper-validation-expansion.pptx",
+  "blocks": [
+    "route",
+    "addition",
+    "double",
+    "smp227"
+  ],
+  "framing": "full",
+  "scenes": [
+    {
+      "column": "MCNS",
+      "block": "route",
+      "key": "aggregate-by-settled_type",
+      "scene": "plot-3d_MCNS_s-CPDN3A_s-CPDN3C_s-CPDN3D_20261010_221045",
+      "page": "data/raw/skeleton_profiles/type_mapper-validation-expansion-banc03/MCNS/plot-3d_MCNS_s-CPDN3A_s-CPDN3C_s-CPDN3D_20261010_221045/s-CPDN3A_s-CPDN3C_s-CPDN3D.html",
+      "layers": 3,
+      "profiles": 3
+    },
+    {
+      "column": "MCNS",
+      "block": "route",
+      "key": "per-neuron",
+      "scene": "plot-3d_MCNS_s-CPDN3A-32796_s-CPDN3A-39416_etc24_20261010_221113",
+      "page": "data/raw/skeleton_profiles/type_mapper-validation-expansion-banc03/MCNS/plot-3d_MCNS_s-CPDN3A-32796_s-CPDN3A-39416_etc24_20261010_221113/s-CPDN3A 32796_s-CPDN3A 39416_etc24.html",
+      "layers": 26,
+      "profiles": 26
+    },
+    {
+      "column": "BANC",
+      "block": "addition",
+      "key": "verified-addition",
+      "scene": "plot-3d_BANC_DN1pD-720575941461367507_20261010_221211",
+      "page": "data/raw/skeleton_profiles/type_mapper-validation-expansion-banc03/BANC/plot-3d_BANC_DN1pD-720575941461367507_20261010_221211/DN1pD 720575941461367507.html",
+      "layers": 1,
+      "profiles": 1
+    },
+    {
+      "column": "MCNS",
+      "block": "double",
+      "key": "double-claim-by-letter",
+      "scene": "plot-3d_MCNS_5th-LNv_LNd_CRY-_ITP_20261010_221224",
+      "page": "data/raw/skeleton_profiles/type_mapper-validation-expansion-banc03/MCNS/plot-3d_MCNS_5th-LNv_LNd_CRY-_ITP_20261010_221224/5th-LNv_LNd_CRY+_ITP+.html",
+      "layers": 2,
+      "profiles": 2
+    },
+    {
+      "column": "MCNS",
+      "block": "double",
+      "key": "double-claim-per-neuron",
+      "scene": "plot-3d_MCNS_5th-LNv-12254_5th-LNv-13531_etc2_20261010_221245",
+      "page": "data/raw/skeleton_profiles/type_mapper-validation-expansion-banc03/MCNS/plot-3d_MCNS_5th-LNv-12254_5th-LNv-13531_etc2_20261010_221245/5th-LNv 12254_5th-LNv 13531_etc2.html",
+      "layers": 4,
+      "profiles": 4
+    },
+    {
+      "column": "MCNS",
+      "block": "smp227",
+      "key": "smp227-by-letter",
+      "scene": "plot-3d_MCNS_s-CPDN3B_s-CPDN3D_20261010_221313",
+      "page": "data/raw/skeleton_profiles/type_mapper-validation-expansion-banc03/MCNS/plot-3d_MCNS_s-CPDN3B_s-CPDN3D_20261010_221313/s-CPDN3B_s-CPDN3D.html",
+      "layers": 2,
+      "profiles": 2
+    },
+    {
+      "column": "MCNS",
+      "block": "smp227",
+      "key": "smp227-per-neuron",
+      "scene": "plot-3d_MCNS_s-CPDN3B-84060_s-CPDN3B-100133_etc4_20261010_221328",
+      "page": "data/raw/skeleton_profiles/type_mapper-validation-expansion-banc03/MCNS/plot-3d_MCNS_s-CPDN3B-84060_s-CPDN3B-100133_etc4_20261010_221328/s-CPDN3B 84060_s-CPDN3B 100133_etc4.html",
+      "layers": 6,
+      "profiles": 6
+    }
+  ],
+  "pages": [],
+  "inputs": {
+    "mcns_table_26": {
+      "path": "data/clock_validated_expanded/MCNS_validated_245.csv",
+      "sha256": "9084fe22cd9b1390a601618400c7cedb47d50e21b6269282c645ec4e18b88cd8"
+    },
+    "edgelist_42": {
+      "path": "data/clock_validated_expanded/CB4091_SMP217_validated_edgelist.csv",
+      "sha256": "c774b2dba1a83b4cc04eee4f082caaf1118f9a635501fab39078b28f8f3dc4e2"
+    },
+    "edgelist_41": {
+      "path": "data/clock_validated_expanded/SMP227_validated_edgelist.csv",
+      "sha256": "c797d4e96ebee672965b2d250c4497f179850df9f6e1694e9d44705f779158c9",
+      "note": "read through 41.read_rows(), the same gated read the network ran \u2014 deck and view are one derivation"
+    },
+    "pack_25": {
+      "path": "data/processed/MCNS_candidate_CB4091_SMP217_map_back_FAFB/CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv",
+      "sha256": "18feda82eb2d44df5b0a824febd3efeef4a6bdffe486fdb5d99c31d9a672dcde"
+    },
+    "manifest_26": {
+      "path": "records/2026-10-05_type_mapper-mcns-validated-245/run_manifest.json",
+      "sha256": "22b9ee08fc5403e8d726e379d8543d2cd1b88dac8f42a3b6068337ccea506088"
+    },
+    "banc_table_35": {
+      "path": "data/clock_validated_expanded/BANC_validated_198.csv",
+      "sha256": "b54416237de98eb1337581c93d9bf59ecae1668534ebf7416ea5934da220418e"
+    },
+    "verified_additions": {
+      "path": "user_data/banc_verified_additions.csv",
+      "sha256": "f2ade7d0b50c04504c97eacdaf30457ae076c0ad55d76f5c6a0561c480bbcce3"
+    },
+    "pairs_15": {
+      "path": "data/clock_mapped/fafb_clock_to_mcns_v1_0.csv",
+      "sha256": "4e5b85fa0818828c86e9eedbb1e1ed22ca510c9066feea3e69bd825bf2501923"
+    },
+    "roster_16_mcns": {
+      "path": "data/clock_native_and_mapper/MCNS_native_and_mapper.csv",
+      "sha256": "ff427466ed6c11c06db9dd15d7839da81fca933047e215297a5614f812e23ebe"
+    },
+    "curated_double_claims": {
+      "path": "user_data/mcns_double_claimed_assignments.csv",
+      "sha256": "7d44c6f580cb53ef66d0441df5bdda427e62c821735bf98fedea937658cf562b"
+    }
+  }
+}

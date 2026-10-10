@@ -1,0 +1,544 @@
+{
+  "stamp": "sets5-banc03",
+  "dataset": "banc_v888",
+  "neuron_alpha": 0.2,
+  "viewport": "1600x900",
+  "brain_mesh_color": "rgba(44,160,44,0.03)",
+  "sets": {
+    "A_native": 162,
+    "B_mapped": 198,
+    "C_DN3": 133,
+    "D_curated": 64,
+    "A_or_C": 213,
+    "A_and_B": 153,
+    "A_and_C": 82,
+    "AC_not_B": 15,
+    "A_minus_C": 80,
+    "C_minus_A": 51,
+    "B_only": 45,
+    "A_only": 9
+  },
+  "relations_not_plated": [
+    {
+      "relation": "B \u2212 (A \u222a C)",
+      "n": 0,
+      "because": "B \u2286 A \u222a C \u2014 every claimed neuron is either in BANC's own class or in its DN3 lineage, so there is nothing left to draw"
+    },
+    {
+      "relation": "A \u222a B \u222a C",
+      "n": 213,
+      "because": "the identical set to the plated A \u222a C (213 neurons)"
+    }
+  ],
+  "census": {
+    "DN3_subclass_values": {
+      "APDN3": 12,
+      "DN3": 133
+    },
+    "lpn_equivalence": {
+      "by_names": 7,
+      "by_Sub_Class": 7
+    }
+  },
+  "curated_D_by_name": [
+    {
+      "column": "type",
+      "value": "l-LNv",
+      "group": "l-LNv",
+      "neurons": 6,
+      "bodyIds": [
+        "720575941442818239",
+        "720575941472649591",
+        "720575941512418576",
+        "720575941537266881",
+        "720575941548580788",
+        "720575941646079649"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "s-LNv_a",
+      "group": "s-LNv",
+      "neurons": 2,
+      "bodyIds": [
+        "720575941537261834",
+        "720575941583500409"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "s-LNv_b",
+      "group": "s-LNv",
+      "neurons": 8,
+      "bodyIds": [
+        "720575941505232578",
+        "720575941556652289",
+        "720575941560831859",
+        "720575941565085074",
+        "720575941589125687",
+        "720575941621783423",
+        "720575941645302945",
+        "720575941689244824"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "LNd_a",
+      "group": "LNd",
+      "neurons": 2,
+      "bodyIds": [
+        "720575941520621422",
+        "720575941645496264"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "LNd_b",
+      "group": "LNd",
+      "neurons": 4,
+      "bodyIds": [
+        "720575941393686934",
+        "720575941431856120",
+        "720575941516516195",
+        "720575941663494712"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "LNd_c",
+      "group": "LNd",
+      "neurons": 6,
+      "bodyIds": [
+        "720575941439654623",
+        "720575941516659523",
+        "720575941538499811",
+        "720575941575613853",
+        "720575941585640414",
+        "720575941620228479"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "DN1a",
+      "group": "DN1a",
+      "neurons": 4,
+      "bodyIds": [
+        "720575941596253297",
+        "720575941596735525",
+        "720575941691144088",
+        "720575941691799259"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "DN1pA",
+      "group": "DN1p",
+      "neurons": 9,
+      "bodyIds": [
+        "720575941442027983",
+        "720575941448083476",
+        "720575941450652494",
+        "720575941479917442",
+        "720575941520504755",
+        "720575941590022980",
+        "720575941609801901",
+        "720575941625090812",
+        "720575941652683249"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "DN1pB",
+      "group": "DN1p",
+      "neurons": 4,
+      "bodyIds": [
+        "720575941442485595",
+        "720575941510579728",
+        "720575941565754258",
+        "720575941599678656"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "APDN3",
+      "group": "APDN3",
+      "neurons": 7,
+      "bodyIds": [
+        "720575941414650516",
+        "720575941439647199",
+        "720575941459348895",
+        "720575941462805203",
+        "720575941472459531",
+        "720575941499911803",
+        "720575941514761804"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "LMTe01",
+      "group": "APDN3",
+      "neurons": 4,
+      "bodyIds": [
+        "720575941457820998",
+        "720575941481759139",
+        "720575941498950562",
+        "720575941681970109"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "LTe71",
+      "group": "APDN3",
+      "neurons": 1,
+      "bodyIds": [
+        "720575941482278083"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "CB1215",
+      "group": "LPN",
+      "neurons": 5,
+      "bodyIds": [
+        "720575941413804689",
+        "720575941482320579",
+        "720575941537212938",
+        "720575941576278685",
+        "720575941671574695"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "PV7c11",
+      "group": "LPN",
+      "neurons": 2,
+      "bodyIds": [
+        "720575941496079303",
+        "720575941653578993"
+      ]
+    }
+  ],
+  "jaccard_AB": 0.7391,
+  "jaccard_AC": 0.385,
+  "jaccard_AD": 0.3951,
+  "proofread_share": {
+    "A_native": 0.901,
+    "B_mapped": 0.884,
+    "C_DN3": 0.82,
+    "D_curated": 0.984,
+    "A_or_C": 0.883,
+    "A_and_B": 0.902,
+    "A_and_C": 0.817,
+    "AC_not_B": 0.867,
+    "A_minus_C": 0.988,
+    "C_minus_A": 0.824,
+    "B_only": 0.822,
+    "A_only": 0.889
+  },
+  "membership_csv": "banc_clock_set_membership.csv",
+  "panel_gate": {
+    "empty": [],
+    "duplicates": []
+  },
+  "annotations_csv": "banc_native_annotations.csv",
+  "annotations_partition": {
+    "DN3": 133,
+    "DN1p": 27,
+    "(no Sub Class)": 18,
+    "APDN3": 12,
+    "LNd": 12,
+    "LPN": 7,
+    "DN1a": 4
+  },
+  "annotations_unclassed": 51,
+  "panels": {
+    "A_native": {
+      "n": 162,
+      "seconds": 201.0,
+      "reused_raw": true,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/A_native/profiles/front_clock_set.png",
+      "panel_px": [
+        1586,
+        547
+      ],
+      "clipped": []
+    },
+    "B_mapped": {
+      "n": 198,
+      "seconds": 230.5,
+      "reused_raw": true,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/B_mapped/profiles/front_clock_set.png",
+      "panel_px": [
+        1586,
+        547
+      ],
+      "clipped": []
+    },
+    "C_DN3": {
+      "n": 133,
+      "seconds": 97.4,
+      "reused_raw": true,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/C_DN3/profiles/front_clock_set.png",
+      "panel_px": [
+        1586,
+        547
+      ],
+      "clipped": []
+    },
+    "D_curated": {
+      "n": 64,
+      "seconds": 125.2,
+      "reused_raw": true,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/D_curated/profiles/front_clock_set.png",
+      "panel_px": [
+        1586,
+        547
+      ],
+      "clipped": []
+    },
+    "A_or_C": {
+      "n": 213,
+      "seconds": 247.5,
+      "reused_raw": true,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/A_or_C/profiles/front_clock_set.png",
+      "panel_px": [
+        1586,
+        547
+      ],
+      "clipped": []
+    },
+    "A_and_B": {
+      "n": 153,
+      "seconds": 200.3,
+      "reused_raw": true,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/A_and_B/profiles/front_clock_set.png",
+      "panel_px": [
+        1586,
+        547
+      ],
+      "clipped": []
+    },
+    "A_and_C": {
+      "n": 82,
+      "seconds": 67.6,
+      "reused_raw": true,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/A_and_C/profiles/front_clock_set.png",
+      "panel_px": [
+        1586,
+        547
+      ],
+      "clipped": []
+    },
+    "AC_not_B": {
+      "n": 15,
+      "seconds": 25.5,
+      "reused_raw": true,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/AC_not_B/profiles/front_clock_set.png",
+      "panel_px": [
+        1586,
+        547
+      ],
+      "clipped": []
+    },
+    "A_minus_C": {
+      "n": 80,
+      "seconds": 147.2,
+      "reused_raw": true,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/A_minus_C/profiles/front_clock_set.png",
+      "panel_px": [
+        1586,
+        547
+      ],
+      "clipped": []
+    },
+    "C_minus_A": {
+      "n": 51,
+      "seconds": 36.4,
+      "reused_raw": true,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/C_minus_A/profiles/front_clock_set.png",
+      "panel_px": [
+        1586,
+        547
+      ],
+      "clipped": []
+    },
+    "B_only": {
+      "n": 45,
+      "seconds": 33.0,
+      "reused_raw": true,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/B_only/profiles/front_clock_set.png",
+      "panel_px": [
+        1586,
+        547
+      ],
+      "clipped": []
+    },
+    "A_only": {
+      "n": 9,
+      "seconds": 18.6,
+      "reused_raw": true,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/A_only/profiles/front_clock_set.png",
+      "panel_px": [
+        1586,
+        547
+      ],
+      "clipped": []
+    }
+  },
+  "panels_reused": true,
+  "shared_crop_box": [
+    769,
+    614,
+    2355,
+    1161
+  ],
+  "layout": {
+    "n": 12,
+    "reserve": 0,
+    "rows": 6,
+    "h_mm": 31.04,
+    "w_mm": 90.0,
+    "col_w_mm": 90.0,
+    "usable_mm": 261.0,
+    "bottom_mm": 269.24,
+    "aspect": 2.8995,
+    "overflows": false,
+    "slots": [
+      {
+        "x": 12.0,
+        "y": 26.0,
+        "w": 90.0,
+        "h": 31.040353089533415,
+        "cap_x": 12.0,
+        "cap_y": 57.84035308953341,
+        "cap_w": 90.0,
+        "cap_h": 5.5
+      },
+      {
+        "x": 108.0,
+        "y": 26.0,
+        "w": 90.0,
+        "h": 31.040353089533415,
+        "cap_x": 108.0,
+        "cap_y": 57.84035308953341,
+        "cap_w": 90.0,
+        "cap_h": 5.5
+      },
+      {
+        "x": 12.0,
+        "y": 67.04035308953341,
+        "w": 90.0,
+        "h": 31.040353089533415,
+        "cap_x": 12.0,
+        "cap_y": 98.88070617906682,
+        "cap_w": 90.0,
+        "cap_h": 5.5
+      },
+      {
+        "x": 108.0,
+        "y": 67.04035308953341,
+        "w": 90.0,
+        "h": 31.040353089533415,
+        "cap_x": 108.0,
+        "cap_y": 98.88070617906682,
+        "cap_w": 90.0,
+        "cap_h": 5.5
+      },
+      {
+        "x": 12.0,
+        "y": 108.08070617906682,
+        "w": 90.0,
+        "h": 31.040353089533415,
+        "cap_x": 12.0,
+        "cap_y": 139.92105926860026,
+        "cap_w": 90.0,
+        "cap_h": 5.5
+      },
+      {
+        "x": 108.0,
+        "y": 108.08070617906682,
+        "w": 90.0,
+        "h": 31.040353089533415,
+        "cap_x": 108.0,
+        "cap_y": 139.92105926860026,
+        "cap_w": 90.0,
+        "cap_h": 5.5
+      },
+      {
+        "x": 12.0,
+        "y": 149.12105926860022,
+        "w": 90.0,
+        "h": 31.040353089533415,
+        "cap_x": 12.0,
+        "cap_y": 180.96141235813366,
+        "cap_w": 90.0,
+        "cap_h": 5.5
+      },
+      {
+        "x": 108.0,
+        "y": 149.12105926860022,
+        "w": 90.0,
+        "h": 31.040353089533415,
+        "cap_x": 108.0,
+        "cap_y": 180.96141235813366,
+        "cap_w": 90.0,
+        "cap_h": 5.5
+      },
+      {
+        "x": 12.0,
+        "y": 190.16141235813365,
+        "w": 90.0,
+        "h": 31.040353089533415,
+        "cap_x": 12.0,
+        "cap_y": 222.00176544766708,
+        "cap_w": 90.0,
+        "cap_h": 5.5
+      },
+      {
+        "x": 108.0,
+        "y": 190.16141235813365,
+        "w": 90.0,
+        "h": 31.040353089533415,
+        "cap_x": 108.0,
+        "cap_y": 222.00176544766708,
+        "cap_w": 90.0,
+        "cap_h": 5.5
+      },
+      {
+        "x": 12.0,
+        "y": 231.20176544766707,
+        "w": 90.0,
+        "h": 31.040353089533415,
+        "cap_x": 12.0,
+        "cap_y": 263.0421185372005,
+        "cap_w": 90.0,
+        "cap_h": 5.5
+      },
+      {
+        "x": 108.0,
+        "y": 231.20176544766707,
+        "w": 90.0,
+        "h": 31.040353089533415,
+        "cap_x": 108.0,
+        "cap_y": 263.0421185372005,
+        "cap_w": 90.0,
+        "cap_h": 5.5
+      }
+    ]
+  },
+  "deck_structure": {
+    "pages": 2,
+    "slide_parts": [
+      "/ppt/slides/slide1.xml",
+      "/ppt/slides/slide2.xml"
+    ]
+  },
+  "preview": "figures/type_mapper-clock_profile_plate/2.png",
+  "caption_font": "DejaVuSans.ttf",
+  "unicode_operators": true,
+  "deck": "figures/type_mapper-clock_profile_plate.pptx",
+  "deck_pages": 2,
+  "deck_page_written": 2,
+  "dropped_own_page": 0,
+  "overflowing_shapes": []
+}

@@ -1,0 +1,632 @@
+{
+  "stamp": "banc213-banc03",
+  "viewport": "1600x900",
+  "export_scale": 2,
+  "neuron_alpha": 0.6,
+  "overlay_alpha": 0.2,
+  "palette_sha1": "952debb9a62a41aa4b92c893b094df33aae866e6",
+  "plate_manifest_read": "records/2026-10-10_type_mapper-clock-profile-plate-full5-banc03/plate_manifest.json",
+  "basis": {
+    "neurons": 213,
+    "claimed": 198,
+    "extra": 15,
+    "extra_by_tier": {
+      "evidence_reached": 7,
+      "not_mapped": 6,
+      "pooled": 2
+    },
+    "A_native": 162,
+    "C_DN3": 133,
+    "per_type": {
+      "5th-LNv": [
+        2,
+        2
+      ],
+      "APDN3": [
+        7,
+        12
+      ],
+      "DN1a": [
+        4,
+        4
+      ],
+      "DN1pA": [
+        9,
+        8
+      ],
+      "DN1pB": [
+        4,
+        4
+      ],
+      "DN1pC": [
+        4,
+        5
+      ],
+      "DN1pD": [
+        5,
+        7
+      ],
+      "DN1pE": [
+        5,
+        5
+      ],
+      "DN2": [
+        2,
+        3
+      ],
+      "LNd_CRY+": [
+        4,
+        4
+      ],
+      "LNd_CRY+_ITP+": [
+        2,
+        2
+      ],
+      "LNd_CRY-": [
+        6,
+        6
+      ],
+      "LPN": [
+        7,
+        7
+      ],
+      "l-CPDN3": [
+        2,
+        2
+      ],
+      "l-LNv": [
+        5,
+        6
+      ],
+      "s-CPDN3A": [
+        30,
+        36
+      ],
+      "s-CPDN3B": [
+        16,
+        16
+      ],
+      "s-CPDN3C": [
+        20,
+        20
+      ],
+      "s-CPDN3D": [
+        39,
+        40
+      ],
+      "s-CPDN3E": [
+        17,
+        16
+      ],
+      "s-LNv": [
+        8,
+        8
+      ]
+    },
+    "changed_rows": [
+      "APDN3",
+      "DN1pA",
+      "DN1pC",
+      "DN1pD",
+      "DN2",
+      "l-LNv",
+      "s-CPDN3A",
+      "s-CPDN3C",
+      "s-CPDN3D",
+      "s-CPDN3E"
+    ],
+    "hand_assigned": [
+      "720575941485617037",
+      "720575941504713666",
+      "720575941535285226",
+      "720575941535961882",
+      "720575941592219688",
+      "720575941637740405"
+    ],
+    "plated_on_corrected_type": [
+      {
+        "bodyId": "720575941442027983",
+        "fafb_mapped_type": "DN1pA",
+        "custom_annotation": "DN2"
+      },
+      {
+        "bodyId": "720575941499907041",
+        "fafb_mapped_type": "s-CPDN3A",
+        "custom_annotation": "s-CPDN3D"
+      },
+      {
+        "bodyId": "720575941442149071",
+        "fafb_mapped_type": "s-CPDN3C",
+        "custom_annotation": "DN1pD"
+      },
+      {
+        "bodyId": "720575941569161006",
+        "fafb_mapped_type": "s-CPDN3C",
+        "custom_annotation": "DN1pD"
+      },
+      {
+        "bodyId": "720575941450021813",
+        "fafb_mapped_type": "s-CPDN3D",
+        "custom_annotation": "DN1pC"
+      },
+      {
+        "bodyId": "720575941473335616",
+        "fafb_mapped_type": "s-CPDN3E",
+        "custom_annotation": "s-CPDN3A"
+      }
+    ],
+    "neurons_per_changed_row": {
+      "APDN3": [
+        "720575941457820998",
+        "720575941481759139",
+        "720575941482278083",
+        "720575941498950562",
+        "720575941681970109"
+      ],
+      "DN1pA": [],
+      "DN1pC": [],
+      "DN1pD": [],
+      "DN2": [],
+      "l-LNv": [
+        "720575941537266881"
+      ],
+      "s-CPDN3A": [
+        "720575941485617037",
+        "720575941504713666",
+        "720575941535285226",
+        "720575941535961882",
+        "720575941592219688",
+        "720575941637740405"
+      ],
+      "s-CPDN3C": [
+        "720575941487532610",
+        "720575941601795369"
+      ],
+      "s-CPDN3D": [
+        "720575941658994768"
+      ],
+      "s-CPDN3E": []
+    }
+  },
+  "mcns_basis": {
+    "neurons": 219,
+    "claimed": 204,
+    "extra": 15,
+    "extra_by_tier": {
+      "pooled": 15
+    },
+    "per_type": {
+      "5th-LNv": [
+        2,
+        2
+      ],
+      "APDN3": [
+        12,
+        12
+      ],
+      "DN1a": [
+        4,
+        4
+      ],
+      "DN1pA": [
+        8,
+        8
+      ],
+      "DN1pB": [
+        4,
+        4
+      ],
+      "DN1pC": [
+        4,
+        4
+      ],
+      "DN1pD": [
+        8,
+        8
+      ],
+      "DN1pE": [
+        4,
+        4
+      ],
+      "DN2": [
+        4,
+        4
+      ],
+      "LNd_CRY+": [
+        4,
+        4
+      ],
+      "LNd_CRY+_ITP+": [
+        2,
+        2
+      ],
+      "LNd_CRY-": [
+        6,
+        6
+      ],
+      "LPN": [
+        6,
+        6
+      ],
+      "l-CPDN3": [
+        2,
+        2
+      ],
+      "l-LNv": [
+        8,
+        8
+      ],
+      "s-CPDN3A": [
+        31,
+        31
+      ],
+      "s-CPDN3B": [
+        22,
+        23
+      ],
+      "s-CPDN3C": [
+        16,
+        22
+      ],
+      "s-CPDN3D": [
+        25,
+        33
+      ],
+      "s-CPDN3E": [
+        24,
+        24
+      ],
+      "s-LNv": [
+        8,
+        8
+      ]
+    },
+    "changed_rows": [
+      "s-CPDN3B",
+      "s-CPDN3C",
+      "s-CPDN3D"
+    ],
+    "neurons_per_changed_row": {
+      "s-CPDN3B": [
+        "105297"
+      ],
+      "s-CPDN3C": [
+        "56425",
+        "65631",
+        "83575",
+        "87370",
+        "110764",
+        "295020"
+      ],
+      "s-CPDN3D": [
+        "40165",
+        "45422",
+        "55187",
+        "56245",
+        "61017",
+        "61430",
+        "68236",
+        "68866"
+      ]
+    }
+  },
+  "columns": {
+    "BANC": {
+      "cells": 21,
+      "unified_crop_bounds": [
+        625,
+        1148,
+        781,
+        2341
+      ],
+      "cell_size_px": [
+        1400,
+        483
+      ],
+      "aspect": 2.899,
+      "neurons": 213,
+      "panel": "data/raw/skeleton_profiles/type_mapper-population-banc213-banc03/BANC/BANC.png",
+      "panel_px": [
+        1584,
+        547
+      ],
+      "panel_outline_delta_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "panel_clipped": [],
+      "shared_crop_box": [
+        769,
+        613,
+        2353,
+        1160
+      ]
+    },
+    "MCNS": {
+      "cells": 21,
+      "unified_crop_bounds": [
+        522,
+        1251,
+        965,
+        2236
+      ],
+      "cell_size_px": [
+        1400,
+        814
+      ],
+      "aspect": 1.72,
+      "neurons": 219,
+      "basis": "16's male-CNS roster, 219 neurons",
+      "panel": "data/raw/skeleton_profiles/type_mapper-population-banc213-banc03/MCNS/MCNS.png",
+      "panel_px": [
+        1295,
+        753
+      ],
+      "panel_outline_delta_px": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "panel_clipped": [],
+      "shared_crop_box": [
+        953,
+        510,
+        2248,
+        1263
+      ]
+    },
+    "FAFB": {
+      "cells": 21,
+      "unified_crop_bounds": [
+        559,
+        1214,
+        935,
+        2277
+      ],
+      "cell_size_px": [
+        1400,
+        696
+      ],
+      "aspect": 2.011,
+      "source": "reused from type_mapper-plate_cells_full5-banc03 (page 1's crops)"
+    }
+  },
+  "reused": {
+    "FAFB": {
+      "dir": "type_mapper-plate_cells_full5-banc03",
+      "n": 21,
+      "digests_match_page1": true,
+      "sha256_set": [
+        "04e6c74f000c344e",
+        "07ced7f381354eff",
+        "1d88dab5b34d52cf",
+        "2f661c6027e928a7",
+        "426c051bbaedd0a2",
+        "4855a1efef357051",
+        "54447e36763bb5dc",
+        "6c179288cadde9f4",
+        "6e2cf8f99a8657c4",
+        "6e4162d23f0318b6",
+        "71405b5a68c8a015",
+        "8227f623b4725e3b",
+        "88ed627eb60538d2",
+        "8a78bbf83b0b8a4d",
+        "94baf29e623c1109",
+        "97d4f3766e9ce31f",
+        "9982f506c77fc9ea",
+        "9f441c948e39da4f",
+        "b234e5c19d0ed4d6",
+        "c88313c8e899a091",
+        "d3b27b551564d15b"
+      ]
+    },
+    "FAFB_panel_on_deck_pages": [
+      4,
+      6
+    ],
+    "page1_pictures_embedded": 21,
+    "BANC_cells_pixel_identical_to_page1": [
+      "5th-LNv",
+      "DN1a",
+      "DN1pB",
+      "DN1pE",
+      "LNd_CRY+",
+      "LNd_CRY+_ITP+",
+      "LNd_CRY-",
+      "LPN",
+      "l-CPDN3",
+      "s-CPDN3B",
+      "s-LNv"
+    ],
+    "BANC_cells_redrawn": [
+      "APDN3",
+      "DN1pA",
+      "DN1pC",
+      "DN1pD",
+      "DN2",
+      "l-LNv",
+      "s-CPDN3A",
+      "s-CPDN3C",
+      "s-CPDN3D",
+      "s-CPDN3E"
+    ],
+    "BANC_unchanged_rows_within_tolerance": {},
+    "MCNS_cells_pixel_identical_to_page1": [
+      "5th-LNv",
+      "APDN3",
+      "DN1a",
+      "DN1pA",
+      "DN1pB",
+      "DN1pC",
+      "DN1pD",
+      "DN1pE",
+      "DN2",
+      "LNd_CRY+",
+      "LNd_CRY+_ITP+",
+      "LNd_CRY-",
+      "LPN",
+      "l-CPDN3",
+      "l-LNv",
+      "s-LNv"
+    ],
+    "MCNS_cells_redrawn": [
+      "s-CPDN3A",
+      "s-CPDN3B",
+      "s-CPDN3C",
+      "s-CPDN3D",
+      "s-CPDN3E"
+    ],
+    "MCNS_unchanged_rows_within_tolerance": {
+      "s-CPDN3A": 166,
+      "s-CPDN3E": 347
+    }
+  },
+  "BANC_column": {
+    "seconds": 257.9,
+    "rendered_this_run": false
+  },
+  "MCNS_column": {
+    "seconds": 107.6,
+    "rendered_this_run": false
+  },
+  "layout": {
+    "aspects": {
+      "MCNS": 1.72,
+      "FAFB": 2.011,
+      "BANC": 2.899
+    },
+    "fafb_width_mm": 25.76,
+    "row_h_mm": 12.81,
+    "gap_v_mm": 0.25,
+    "gap_h_mm": 1.998,
+    "top_band_mm": 13.0,
+    "margin_x_mm": 46.65,
+    "block_w_mm": 116.7,
+    "label_mm": 34.0,
+    "col_h_mm": {
+      "MCNS": 12.81,
+      "FAFB": 12.81,
+      "BANC": 10.663
+    },
+    "col_w_mm": {
+      "MCNS": 22.032,
+      "FAFB": 25.76,
+      "BANC": 30.912
+    }
+  },
+  "page1_measured": {
+    "top_band_mm": 13.0,
+    "pitch_mm": 13.059,
+    "row_h_mm": 12.809,
+    "margin_x_mm": 46.648,
+    "label_mm": 34.0,
+    "gap_h_mm": 1.998,
+    "rows": 21,
+    "labels": 21
+  },
+  "page1_boxes": {
+    "MCNS": {
+      "left_mm": 80.648,
+      "w_mm": 22.031,
+      "h_mm": 12.809,
+      "pics": 21
+    },
+    "FAFB": {
+      "left_mm": 104.677,
+      "w_mm": 25.766,
+      "h_mm": 12.809,
+      "pics": 21
+    },
+    "BANC": {
+      "left_mm": 132.443,
+      "w_mm": 30.907,
+      "h_mm": 10.663,
+      "pics": 21
+    }
+  },
+  "mcns_rows_vs_page1": {
+    "s-CPDN3B": [
+      22,
+      23
+    ],
+    "s-CPDN3C": [
+      16,
+      22
+    ],
+    "s-CPDN3D": [
+      25,
+      33
+    ]
+  },
+  "layout_free": {
+    "MCNS w mm page 1": 22.03,
+    "MCNS w mm here": 22.032,
+    "margin_x mm page 1": 46.648,
+    "margin_x mm here": 46.65
+  },
+  "geometry_gate_max_delta_mm": {
+    "FAFB width (F) mm": 0.0,
+    "row_h mm": 0.0,
+    "pitch mm": 0.001,
+    "top_band mm": 0.0,
+    "label_mm mm": 0.0,
+    "gap_h mm": 0.0,
+    "FAFB w mm": 0.0,
+    "BANC w mm": 0.002,
+    "MCNS h mm": 0.0,
+    "FAFB h mm": 0.0,
+    "BANC h mm": 0.003
+  },
+  "BANC_overlay": {
+    "seconds": 257.1,
+    "rendered_this_run": false
+  },
+  "MCNS_overlay": {
+    "seconds": 72.8,
+    "rendered_this_run": false
+  },
+  "deck": "figures/type_mapper-clock_profile_plate.pptx",
+  "deck_pages": 6,
+  "page5": 5,
+  "page6": 6,
+  "deck_structure": {
+    "pages": 6,
+    "slide_parts": [
+      "/ppt/slides/slide1.xml",
+      "/ppt/slides/slide2.xml",
+      "/ppt/slides/slide3.xml",
+      "/ppt/slides/slide4.xml",
+      "/ppt/slides/slide5.xml",
+      "/ppt/slides/slide6.xml"
+    ]
+  },
+  "pages_1_to_4_unchanged": true,
+  "previews": [
+    "figures/type_mapper-clock_profile_plate/5.png",
+    "figures/type_mapper-clock_profile_plate/6.png"
+  ],
+  "overflowing_shapes": [],
+  "page5_pictures": 63,
+  "page6_pictures": 3,
+  "reused_page1_crops_verified": true,
+  "note5": "Both mapped columns here are drawn on their volume's WHOLE roster rather than on page 1's claims. BANC is its OWN clock annotation, 213 neurons = Class 'circadian_neuron' (162) \u222a Sub Class 'DN3' (133) \u2014 the 14/08 set, partitioned onto the 21 FAFB types by 16: 198 mapper claims plus 7 evidence_reached + 6 not_mapped + 2 pooled, of which 6 SMP217 neurons carry no mapper evidence at all (user_data/banc_mapped_type_annotations.csv). male-CNS is `16`'s 219-neuron roster: 204 claims + 15 reached only through a type's pool, placed by the same rule. FAFB is page 1's pixels unchanged. * = the rows whose membership differs from page 1 (10 BANC: APDN3 7\u219212, DN1pA 9\u21928, DN1pC 4\u21925, DN1pD 5\u21927, DN2 2\u21923, l-LNv 5\u21926, s-CPDN3A 30\u219236, s-CPDN3C 20\u219220, s-CPDN3D 39\u219240, s-CPDN3E 17\u219216; 3 male-CNS: s-CPDN3B 22\u219223, s-CPDN3C 16\u219222, s-CPDN3D 25\u219233). Native coordinates, tab-default brain mesh at alpha 0.02, BANC 0.03, no VNC mesh, neuron alpha 0.6, tube mode. DROCAT 5cded7d (dirty tree \u2014 working figure, not quotable), stamp banc213-banc03.",
+  "note6": "Same page, same crop box and same millimetres as the plate on page 5, so 1 mm here is 1 mm there; only neuron alpha changes (0.2), because 674 arbors now share one frame. BANC is its own clock annotation here (213 neurons = 198 claims + 15 not claimed) and male-CNS is its whole roster (219 = 204 claims + 15 pooled), both re-drawn for this page; FAFB (242) is page 2's panel, byte-identical. Colours key to the type. DROCAT 5cded7d (dirty tree \u2014 working figure, not quotable), stamp banc213-banc03.",
+  "compose": {
+    "page5": {
+      "replaced_existing_page": true,
+      "caption_font": "DejaVuSans.ttf"
+    },
+    "page6": {
+      "replaced_existing_page": true,
+      "caption_font": "DejaVuSans.ttf"
+    }
+  },
+  "counts": {
+    "MCNS": 219,
+    "FAFB": 242,
+    "BANC": 213
+  }
+}

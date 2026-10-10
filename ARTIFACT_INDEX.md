@@ -103,6 +103,17 @@ and a page is addressed by its title (`08.own_slide`'s key), never by its number
 note, because python-pptx text boxes do not clip and `05`/`21`'s long provenance notes drew over the
 first two rows of profiles (seen in a LibreOffice render, not in any preview canvas).
 
+**The banc03 copies (2026-10-10/11).** The user set BANC's mesh alpha to 0.03 and had both decks
+regenerated **as copies, not replacements**:
+`figures/type_mapper-clock_profile_plate_banc03.pptx` (+ `…_banc03/{1..9}.png`) and
+`figures/type_mapper-validation-expansion_banc03.pptx` (+ `…_banc03/{1..19}.png`) — rebuilt through
+the full owner chains at the `-banc03` stamps, page maps identical to the tables below, BANC meshes
+at `04.mesh_alpha("BANC")` = 0.03. The originals at the plain paths are byte-identical to their
+pre-run state (30/30 SHA-256 against the pre-run snapshot). `records/2026-10-11_type_mapper-banc-mesh-alpha-0.03/`
+is the summary record; its five-trap list (the line-mode banner, the per-column content threshold,
+page 1's box as the follower crop, the set census, `52`'s same-alpha consensus) is the register for
+any future mesh-alpha change.
+
 | Position | Title (first line) | Owner | Basis of its BANC / male-CNS content |
 | --- | --- | --- | --- |
 | 1 | *Circadian clock types across three connectomes* | `05` (header wording: `28`; cells annotated by `38`) | mapper claims — MCNS 204, BANC 198. Every cell carries its `left\|right` count (`38`, from `36`'s file) |

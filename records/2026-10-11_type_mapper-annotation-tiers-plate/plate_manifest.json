@@ -1,0 +1,529 @@
+{
+  "stamp": "bt1-banc03",
+  "written_at": "2026-10-10T16:26:47+00:00",
+  "command": "python analysis/30_annotation_tiers_plate.py --stamp bt1-banc03 --volumes BANC,MCNS",
+  "inputs": {
+    "data/clock_native_and_mapper/BANC_annotation_tiers.csv": {
+      "sha256": "cc6d5e84355b0b9071a04ea9fe89d817ac1c8a2dfa26153dd2a5fd231f0e9187"
+    },
+    "data/clock_native_and_mapper/MCNS_annotation_tiers.csv": {
+      "sha256": "cb1f7e73f131d6bf0a7db8d574f6864e6f03aa80605d7d7c94f68af03a067caf"
+    },
+    "data/processed/type_mapper-annotation_tier_sets.json": {
+      "sha256": "316fb6e0edfd7b2cccc06c394dd2ced0967aaa7875979beeba1c726765ca27ce"
+    }
+  },
+  "template_page4": {
+    "title": "Nine population snapshots: three bases, three volumes, one scale",
+    "gutter_mm": 3.19,
+    "caption_h_mm": 6.0,
+    "left_mm": 55.84,
+    "usable_w_mm": 132.32,
+    "first_panel_top_mm": 24.0,
+    "title_box_mm": [
+      12.0,
+      1.5,
+      186.0,
+      6.6
+    ],
+    "panels": {
+      "MCNS": {
+        "w_mm": 35.25,
+        "h_mm": 20.49,
+        "aspect": 1.7204
+      },
+      "FAFB": {
+        "w_mm": 41.23,
+        "h_mm": 20.49,
+        "aspect": 2.0122
+      },
+      "BANC": {
+        "w_mm": 49.45,
+        "h_mm": 17.06,
+        "aspect": 2.8986
+      }
+    }
+  },
+  "pages": {
+    "BANC": {
+      "page": 7,
+      "replaced": false,
+      "panels": 12,
+      "pictures": 12,
+      "grid": {
+        "cols": 2,
+        "rows": 6,
+        "w_mm": 91.41,
+        "h_mm": 31.53,
+        "scale_vs_page4": 1.849,
+        "bottom_mm": 261.71
+      },
+      "panel_mm": [
+        91.41,
+        31.53
+      ],
+      "page4_panel_mm": [
+        49.45,
+        17.06
+      ],
+      "kinds": {
+        "reused": 6,
+        "rendered": 5,
+        "diagram": 1
+      }
+    },
+    "MCNS": {
+      "page": 8,
+      "replaced": false,
+      "panels": 4,
+      "pictures": 4,
+      "grid": {
+        "cols": 2,
+        "rows": 2,
+        "w_mm": 91.41,
+        "h_mm": 53.13,
+        "scale_vs_page4": 2.593,
+        "bottom_mm": 144.76
+      },
+      "panel_mm": [
+        91.41,
+        53.13
+      ],
+      "page4_panel_mm": [
+        35.25,
+        20.49
+      ],
+      "kinds": {
+        "reused": 2,
+        "rendered": 2,
+        "diagram": 0
+      }
+    }
+  },
+  "previews": {
+    "BANC": {
+      "path": "figures/type_mapper-clock_profile_plate/7.png",
+      "page": 7,
+      "bytes": 1236014
+    },
+    "MCNS": {
+      "path": "figures/type_mapper-clock_profile_plate/8.png",
+      "page": 8,
+      "bytes": 716419
+    }
+  },
+  "replaces": {
+    "dropped_pages": {
+      "dropped": [],
+      "already_absent": [
+        "BANC annotation breakdown: every count of 29 as one panel",
+        "male-CNS annotation breakdown: every count of 29 as one panel"
+      ],
+      "ambiguous_titles": []
+    },
+    "superseded_titles": [
+      "BANC annotation breakdown: every count of 29 as one panel",
+      "male-CNS annotation breakdown: every count of 29 as one panel"
+    ]
+  },
+  "registry": {
+    "BANC": {
+      "census": {
+        "entries": 12,
+        "reused": 6,
+        "scene_rows": 5,
+        "scenes": 5,
+        "draws": 240,
+        "diagram": 1
+      },
+      "registry_sets": 12,
+      "partitions": {
+        "admission": [
+          82,
+          80,
+          51,
+          0
+        ],
+        "granularity": [
+          66,
+          14,
+          127,
+          6
+        ]
+      },
+      "matched": [
+        {
+          "tier": "t0",
+          "label": "Class == 'circadian_neuron'",
+          "partition": null,
+          "deck_set": "A_native"
+        },
+        {
+          "tier": "t0",
+          "label": "Sub Class == 'DN3'",
+          "partition": null,
+          "deck_set": "C_DN3"
+        },
+        {
+          "tier": "t0",
+          "label": "union of the two admission columns",
+          "partition": null,
+          "deck_set": "A_or_C"
+        },
+        {
+          "tier": "t1",
+          "label": "Class AND Sub Class 'DN3'",
+          "partition": "admission",
+          "deck_set": "A_and_C"
+        },
+        {
+          "tier": "t1",
+          "label": "Class, not 'DN3'",
+          "partition": "admission",
+          "deck_set": "A_minus_C"
+        },
+        {
+          "tier": "t1",
+          "label": "'DN3', no Class",
+          "partition": "admission",
+          "deck_set": "C_minus_A"
+        }
+      ]
+    },
+    "MCNS": {
+      "census": {
+        "entries": 4,
+        "reused": 2,
+        "scene_rows": 2,
+        "scenes": 2,
+        "draws": 16,
+        "diagram": 0
+      },
+      "registry_sets": 3,
+      "partitions": {
+        "tiers": [
+          52,
+          152,
+          15
+        ]
+      },
+      "matched": [
+        {
+          "tier": "t1",
+          "label": "typed (native clock name)",
+          "partition": "tiers",
+          "deck_set": "M_native"
+        },
+        {
+          "tier": "t2",
+          "label": "map-claimed (no native name)",
+          "partition": "tiers",
+          "deck_set": "B_not_native"
+        }
+      ]
+    }
+  },
+  "panels": {
+    "BANC": [
+      {
+        "tier": "t0",
+        "label": "Class == 'circadian_neuron'",
+        "partition": null,
+        "neurons": 162,
+        "kind": "reused",
+        "deck_set": "A_native",
+        "why": null,
+        "panel": "data/raw/skeleton_profiles/type_mapper-tiers-bt1-banc03/BANC/panels/reused_t0_class_circadian_neuron.png"
+      },
+      {
+        "tier": "t0",
+        "label": "Sub Class == 'DN3'",
+        "partition": null,
+        "neurons": 133,
+        "kind": "reused",
+        "deck_set": "C_DN3",
+        "why": null,
+        "panel": "data/raw/skeleton_profiles/type_mapper-tiers-bt1-banc03/BANC/panels/reused_t0_sub_class_dn3.png"
+      },
+      {
+        "tier": "t0",
+        "label": "Sub Class == 'DN1p'",
+        "partition": null,
+        "neurons": 27,
+        "kind": "rendered",
+        "deck_set": "scene:sub_class_dn1p",
+        "why": null,
+        "panel": "data/raw/skeleton_profiles/type_mapper-tiers-bt1-banc03/BANC/panels/rendered_t0_sub_class_dn1p.png"
+      },
+      {
+        "tier": "t0",
+        "label": "union of the two admission columns",
+        "partition": null,
+        "neurons": 213,
+        "kind": "reused",
+        "deck_set": "A_or_C",
+        "why": null,
+        "panel": "data/raw/skeleton_profiles/type_mapper-tiers-bt1-banc03/BANC/panels/reused_t0_union_of_the_two_admission_columns.png"
+      },
+      {
+        "tier": "t1",
+        "label": "Class AND Sub Class 'DN3'",
+        "partition": "admission",
+        "neurons": 82,
+        "kind": "reused",
+        "deck_set": "A_and_C",
+        "why": null,
+        "panel": "data/raw/skeleton_profiles/type_mapper-tiers-bt1-banc03/BANC/panels/reused_t1_class_and_sub_class_dn3.png"
+      },
+      {
+        "tier": "t1",
+        "label": "Class, not 'DN3'",
+        "partition": "admission",
+        "neurons": 80,
+        "kind": "reused",
+        "deck_set": "A_minus_C",
+        "why": null,
+        "panel": "data/raw/skeleton_profiles/type_mapper-tiers-bt1-banc03/BANC/panels/reused_t1_class_not_dn3.png"
+      },
+      {
+        "tier": "t1",
+        "label": "'DN3', no Class",
+        "partition": "admission",
+        "neurons": 51,
+        "kind": "reused",
+        "deck_set": "C_minus_A",
+        "why": null,
+        "panel": "data/raw/skeleton_profiles/type_mapper-tiers-bt1-banc03/BANC/panels/reused_t1_dn3_no_class.png"
+      },
+      {
+        "tier": "t1",
+        "label": "neither",
+        "partition": "admission",
+        "neurons": 0,
+        "kind": "diagram",
+        "deck_set": null,
+        "why": "0 neurons: this cell is structurally empty, and the emptiness is the finding -- the two admission columns cover the population",
+        "panel": "data/raw/skeleton_profiles/type_mapper-tiers-bt1-banc03/BANC/panels/diagram_t1_neither.png"
+      },
+      {
+        "tier": "t2",
+        "label": "annotated (64 named + 2 DN2)",
+        "partition": "granularity",
+        "neurons": 66,
+        "kind": "rendered",
+        "deck_set": "scene:annotated_64_named_2_dn2",
+        "why": null,
+        "panel": "data/raw/skeleton_profiles/type_mapper-tiers-bt1-banc03/BANC/panels/rendered_t2_annotated_64_named_2_dn2.png"
+      },
+      {
+        "tier": "t2",
+        "label": "coarse DN1p (no DN1pA/B name)",
+        "partition": "granularity",
+        "neurons": 14,
+        "kind": "rendered",
+        "deck_set": "scene:coarse_dn1p_no_dn1pa_b_name",
+        "why": null,
+        "panel": "data/raw/skeleton_profiles/type_mapper-tiers-bt1-banc03/BANC/panels/rendered_t2_coarse_dn1p_no_dn1pa_b_name.png"
+      },
+      {
+        "tier": "t2",
+        "label": "coarse DN3 (mapped, not unmapped)",
+        "partition": "granularity",
+        "neurons": 127,
+        "kind": "rendered",
+        "deck_set": "scene:coarse_dn3_mapped_not_unmapped",
+        "why": null,
+        "panel": "data/raw/skeleton_profiles/type_mapper-tiers-bt1-banc03/BANC/panels/rendered_t2_coarse_dn3_mapped_not_unmapped.png"
+      },
+      {
+        "tier": "t2",
+        "label": "unmapped (SMP217)",
+        "partition": "granularity",
+        "neurons": 6,
+        "kind": "rendered",
+        "deck_set": "scene:unmapped_smp217",
+        "why": null,
+        "panel": "data/raw/skeleton_profiles/type_mapper-tiers-bt1-banc03/BANC/panels/rendered_t2_unmapped_smp217.png"
+      }
+    ],
+    "MCNS": [
+      {
+        "tier": "t1",
+        "label": "typed (native clock name)",
+        "partition": "tiers",
+        "neurons": 52,
+        "kind": "reused",
+        "deck_set": "M_native",
+        "why": null,
+        "panel": "data/raw/skeleton_profiles/type_mapper-tiers-bt1-banc03/MCNS/panels/reused_t1_typed_native_clock_name.png"
+      },
+      {
+        "tier": "t2",
+        "label": "map-claimed (no native name)",
+        "partition": "tiers",
+        "neurons": 152,
+        "kind": "reused",
+        "deck_set": "B_not_native",
+        "why": null,
+        "panel": "data/raw/skeleton_profiles/type_mapper-tiers-bt1-banc03/MCNS/panels/reused_t2_map_claimed_no_native_name.png"
+      },
+      {
+        "tier": "t3",
+        "label": "map-reached (pool, not adopted)",
+        "partition": "tiers",
+        "neurons": 15,
+        "kind": "rendered",
+        "deck_set": "scene:map_reached_pool_not_adopted",
+        "why": null,
+        "panel": "data/raw/skeleton_profiles/type_mapper-tiers-bt1-banc03/MCNS/panels/rendered_t3_map_reached_pool_not_adopted.png"
+      },
+      {
+        "tier": "t3",
+        "label": "map-reached, named by two FAFB types",
+        "partition": null,
+        "neurons": 1,
+        "kind": "rendered",
+        "deck_set": "scene:map_reached_named_by_two_fafb_types",
+        "why": null,
+        "panel": "data/raw/skeleton_profiles/type_mapper-tiers-bt1-banc03/MCNS/panels/rendered_t3_map_reached_named_by_two_fafb_types.png"
+      }
+    ]
+  },
+  "shared_crop": {
+    "BANC": {
+      "box": [
+        781,
+        618,
+        2343,
+        1156
+      ],
+      "viewport": [
+        3200,
+        1800
+      ],
+      "touches_frame": false,
+      "seconds": [
+        {
+          "set": "sub_class_dn1p",
+          "neurons": 27,
+          "neuron_alpha": 0.45,
+          "seconds": 57.7,
+          "reused": false,
+          "replaced_alpha": null
+        },
+        {
+          "set": "annotated_64_named_2_dn2",
+          "neurons": 66,
+          "neuron_alpha": 0.45,
+          "seconds": 136.1,
+          "reused": false,
+          "replaced_alpha": null
+        },
+        {
+          "set": "coarse_dn1p_no_dn1pa_b_name",
+          "neurons": 14,
+          "neuron_alpha": 0.7,
+          "seconds": 31.8,
+          "reused": false,
+          "replaced_alpha": null
+        },
+        {
+          "set": "coarse_dn3_mapped_not_unmapped",
+          "neurons": 127,
+          "neuron_alpha": 0.2,
+          "seconds": 90.7,
+          "reused": false,
+          "replaced_alpha": null
+        },
+        {
+          "set": "unmapped_smp217",
+          "neurons": 6,
+          "neuron_alpha": 0.7,
+          "seconds": 13.4,
+          "reused": false,
+          "replaced_alpha": null
+        }
+      ],
+      "registry_without_raw": []
+    },
+    "MCNS": {
+      "box": [
+        966,
+        518,
+        2236,
+        1256
+      ],
+      "viewport": [
+        3200,
+        1800
+      ],
+      "touches_frame": false,
+      "seconds": [
+        {
+          "set": "map_reached_pool_not_adopted",
+          "neurons": 15,
+          "neuron_alpha": 0.7,
+          "seconds": 18.6,
+          "reused": false,
+          "replaced_alpha": null
+        },
+        {
+          "set": "map_reached_named_by_two_fafb_types",
+          "neurons": 1,
+          "neuron_alpha": 0.7,
+          "seconds": 10.0,
+          "reused": false,
+          "replaced_alpha": null
+        }
+      ],
+      "registry_without_raw": []
+    }
+  },
+  "deck_after": {
+    "slides": 8,
+    "titles": [
+      "Circadian clock types across three connectomes",
+      "BANC's 213-neuron clock annotation plated on the 21 types",
+      "Validated clock populations plated on the 21 types",
+      "Nine population snapshots: three bases, three volumes, one scale",
+      "BANC clock: its own annotation vs the FAFB mapping",
+      "male-CNS clock: the conventional nuclei vs the FAFB mapping",
+      "BANC clock annotation tiers: two partitions of its 213, one panel per row",
+      "male-CNS clock annotation tiers: typed, map-claimed, map-reached over 219"
+    ]
+  },
+  "deck_order_check": {
+    "checked": true,
+    "deck_order": [
+      "Circadian clock types across three connectomes",
+      "BANC's 213-neuron clock annotation plated on the 21 types",
+      "Validated clock populations plated on the 21 types",
+      "Nine population snapshots: three bases, three volumes, one scale",
+      "BANC clock: its own annotation vs the FAFB mapping",
+      "male-CNS clock: the conventional nuclei vs the FAFB mapping",
+      "BANC clock annotation tiers: two partitions of its 213, one panel per row",
+      "male-CNS clock annotation tiers: typed, map-claimed, map-reached over 219"
+    ],
+    "missing": [],
+    "action": "28 already lists both pages, so a 28 re-run keeps them"
+  },
+  "gates": [
+    "every entry gets exactly one panel kind, and a missing panel aborts the run",
+    "reuse requires EXACT bodyId-set equality against 08's/13's own membership CSVs -- a name match with a different set does not reuse",
+    "distinct sets share one scene; the same set is never rendered twice",
+    "all image panels on a page crop through ONE box, and every raw must be the same viewport size or the run refuses",
+    "the panel aspect equals page 4's to 4 decimals, and the grid may not exceed the measured block width",
+    "every partition group on the page sums to the population, so a tier row cannot be missing from the sidecar while the panels still look complete",
+    "the deck's pages are keyed by TITLE for the before/after picture check, and duplicate titles refuse the run",
+    "after the save: no superseded page survived, and the slide count equals before - dropped + appended"
+  ],
+  "limits": [
+    "the t0 admission rows overlap the partitions they feed and are drawn beside them, not summed: a caption reading `t0` is a column count, and the row's second line says `not a partition row`",
+    "the one diagram panel is BANC's `neither` cell -- 0 neurons, and the emptiness is the finding (the two admission columns cover the 213)",
+    "panel millimetres are page 4's size only where the grid allows; the factor is printed on the page and in `pages.<V>.grid.scale_vs_page4`",
+    "the grid maximizes panel AREA under one-page-per-volume, it does not fill the sheet: male-CNS's 4 rows end at 144.9 mm of 287, because the one larger alternative (one column) would need 467 mm",
+    "new scenes were drawn on DROCAT's live tree, so AGENTS.md \u00a75 grades them working, not quotable, until DROCAT commits and this run repeats",
+    "08's sets5 panels were themselves rendered on a dirty tree; reusing their raws inherits that grade",
+    "this page draws `31`'s tier ladder only; `29`'s category/combination/coverage rows stay in its CSVs and have no panel here any more"
+  ]
+}

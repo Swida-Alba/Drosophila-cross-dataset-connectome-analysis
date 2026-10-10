@@ -1,0 +1,214 @@
+bodyId,fafb_row,instance,native_Class,native_Sub_Class,mapper_status,row_from,changed_vs_page1
+720575941537261834,5th-LNv,s-LNv_a,circadian_neuron,,claimed,fafb_mapped_type,
+720575941583500409,5th-LNv,s-LNv_a,circadian_neuron,,claimed,fafb_mapped_type,
+720575941414650516,APDN3,APDN3,circadian_neuron,APDN3,claimed,fafb_mapped_type,yes
+720575941439647199,APDN3,APDN3,circadian_neuron,APDN3,claimed,fafb_mapped_type,yes
+720575941457820998,APDN3,LMTe01,circadian_neuron,APDN3,evidence_reached,fafb_mapped_type,yes
+720575941459348895,APDN3,APDN3,circadian_neuron,APDN3,claimed,fafb_mapped_type,yes
+720575941462805203,APDN3,APDN3,circadian_neuron,APDN3,claimed,fafb_mapped_type,yes
+720575941472459531,APDN3,APDN3,circadian_neuron,APDN3,claimed,fafb_mapped_type,yes
+720575941481759139,APDN3,LMTe01,circadian_neuron,APDN3,evidence_reached,fafb_mapped_type,yes
+720575941482278083,APDN3,LTe71,circadian_neuron,APDN3,evidence_reached,fafb_mapped_type,yes
+720575941498950562,APDN3,LMTe01,circadian_neuron,APDN3,evidence_reached,fafb_mapped_type,yes
+720575941499911803,APDN3,APDN3,circadian_neuron,APDN3,claimed,fafb_mapped_type,yes
+720575941514761804,APDN3,APDN3,circadian_neuron,APDN3,claimed,fafb_mapped_type,yes
+720575941681970109,APDN3,LMTe01,circadian_neuron,APDN3,evidence_reached,fafb_mapped_type,yes
+720575941596253297,DN1a,DN1a,circadian_neuron,DN1a,claimed,fafb_mapped_type,
+720575941596735525,DN1a,DN1a,circadian_neuron,DN1a,claimed,fafb_mapped_type,
+720575941691144088,DN1a,DN1a,circadian_neuron,DN1a,claimed,fafb_mapped_type,
+720575941691799259,DN1a,DN1a,circadian_neuron,DN1a,claimed,fafb_mapped_type,
+720575941448083476,DN1pA,DN1pA,circadian_neuron,DN1p,claimed,fafb_mapped_type,yes
+720575941450652494,DN1pA,DN1pA,circadian_neuron,DN1p,claimed,fafb_mapped_type,yes
+720575941479917442,DN1pA,DN1pA,circadian_neuron,DN1p,claimed,fafb_mapped_type,yes
+720575941520504755,DN1pA,DN1pA,circadian_neuron,DN1p,claimed,fafb_mapped_type,yes
+720575941590022980,DN1pA,DN1pA,circadian_neuron,DN1p,claimed,fafb_mapped_type,yes
+720575941609801901,DN1pA,DN1pA,circadian_neuron,DN1p,claimed,fafb_mapped_type,yes
+720575941625090812,DN1pA,DN1pA,circadian_neuron,DN1p,claimed,fafb_mapped_type,yes
+720575941652683249,DN1pA,DN1pA,circadian_neuron,DN1p,claimed,fafb_mapped_type,yes
+720575941442485595,DN1pB,DN1pB,circadian_neuron,DN1p,claimed,fafb_mapped_type,
+720575941510579728,DN1pB,DN1pB,circadian_neuron,DN1p,claimed,fafb_mapped_type,
+720575941565754258,DN1pB,DN1pB,circadian_neuron,DN1p,claimed,fafb_mapped_type,
+720575941599678656,DN1pB,DN1pB,circadian_neuron,DN1p,claimed,fafb_mapped_type,
+720575941450021813,DN1pC,CB3508,circadian_neuron,DN3,claimed,custom_annotation (human-verified type over a rejected mapping),yes
+720575941496885115,DN1pC,SMP530,circadian_neuron,DN1p,claimed,fafb_mapped_type,yes
+720575941508085317,DN1pC,SMP530,circadian_neuron,DN1p,claimed,fafb_mapped_type,yes
+720575941614563347,DN1pC,SMP530,circadian_neuron,DN1p,claimed,fafb_mapped_type (match_annotation carries a rejection nobody corrected),yes
+720575941655705044,DN1pC,SMP530,circadian_neuron,DN1p,claimed,fafb_mapped_type,yes
+720575941442149071,DN1pD,CB2568,circadian_neuron,DN3,claimed,custom_annotation (human-verified type over a rejected mapping),yes
+720575941459183519,DN1pD,SMP539,circadian_neuron,DN1p,claimed,fafb_mapped_type,yes
+720575941478478145,DN1pD,SMP537,circadian_neuron,DN1p,claimed,fafb_mapped_type,yes
+720575941488237776,DN1pD,SMP537,circadian_neuron,DN1p,claimed,fafb_mapped_type,yes
+720575941569161006,DN1pD,CB1709,circadian_neuron,DN3,claimed,custom_annotation (human-verified type over a rejected mapping),yes
+720575941584682118,DN1pD,SMP539,circadian_neuron,DN1p,claimed,fafb_mapped_type,yes
+720575941633908896,DN1pD,SMP537,circadian_neuron,DN1p,claimed,fafb_mapped_type,yes
+720575941448003860,DN1pE,SMP532b,circadian_neuron,DN1p,claimed,fafb_mapped_type,
+720575941527691778,DN1pE,SMP532a,circadian_neuron,DN1p,claimed,fafb_mapped_type (match_annotation carries a rejection nobody corrected),
+720575941561782317,DN1pE,SMP532b,circadian_neuron,DN1p,claimed,fafb_mapped_type,
+720575941576768438,DN1pE,SMP532a,circadian_neuron,DN1p,claimed,fafb_mapped_type,
+720575941670537393,DN1pE,SMP532b,circadian_neuron,DN1p,claimed,fafb_mapped_type,
+720575941442027983,DN2,DN1pA,circadian_neuron,DN1p,claimed,custom_annotation (human-verified type over a rejected mapping),yes
+720575941483080890,DN2,SLP463,circadian_neuron,,claimed,fafb_mapped_type,yes
+720575941514651345,DN2,SLP463,circadian_neuron,,claimed,fafb_mapped_type,yes
+720575941393686934,LNd_CRY+,LNd_b,circadian_neuron,LNd,claimed,fafb_mapped_type,
+720575941431856120,LNd_CRY+,LNd_b,circadian_neuron,LNd,claimed,fafb_mapped_type,
+720575941516516195,LNd_CRY+,LNd_b,circadian_neuron,LNd,claimed,fafb_mapped_type,
+720575941663494712,LNd_CRY+,LNd_b,circadian_neuron,LNd,claimed,fafb_mapped_type,
+720575941520621422,LNd_CRY+_ITP+,LNd_a,circadian_neuron,LNd,claimed,fafb_mapped_type,
+720575941645496264,LNd_CRY+_ITP+,LNd_a,circadian_neuron,LNd,claimed,fafb_mapped_type,
+720575941439654623,LNd_CRY-,LNd_c,circadian_neuron,LNd,claimed,fafb_mapped_type,
+720575941516659523,LNd_CRY-,LNd_c,circadian_neuron,LNd,claimed,fafb_mapped_type,
+720575941538499811,LNd_CRY-,LNd_c,circadian_neuron,LNd,claimed,fafb_mapped_type,
+720575941575613853,LNd_CRY-,LNd_c,circadian_neuron,LNd,claimed,fafb_mapped_type,
+720575941585640414,LNd_CRY-,LNd_c,circadian_neuron,LNd,claimed,fafb_mapped_type,
+720575941620228479,LNd_CRY-,LNd_c,circadian_neuron,LNd,claimed,fafb_mapped_type,
+720575941413804689,LPN,CB1215,circadian_neuron,LPN,claimed,fafb_mapped_type,
+720575941482320579,LPN,CB1215,circadian_neuron,LPN,claimed,fafb_mapped_type (match_annotation carries a rejection nobody corrected),
+720575941496079303,LPN,PV7c11,circadian_neuron,LPN,claimed,fafb_mapped_type,
+720575941537212938,LPN,CB1215,circadian_neuron,LPN,claimed,fafb_mapped_type,
+720575941576278685,LPN,CB1215,circadian_neuron,LPN,claimed,fafb_mapped_type,
+720575941653578993,LPN,PV7c11,circadian_neuron,LPN,claimed,fafb_mapped_type,
+720575941671574695,LPN,CB1215,circadian_neuron,LPN,claimed,fafb_mapped_type,
+720575941479384426,l-CPDN3,aMe13,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941655673556,l-CPDN3,aMe13,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941442818239,l-LNv,l-LNv,circadian_neuron,,claimed,fafb_mapped_type,yes
+720575941472649591,l-LNv,l-LNv,circadian_neuron,,claimed,fafb_mapped_type,yes
+720575941512418576,l-LNv,l-LNv,circadian_neuron,,claimed,fafb_mapped_type,yes
+720575941537266881,l-LNv,l-LNv,circadian_neuron,,pooled,fafb_mapped_type,yes
+720575941548580788,l-LNv,l-LNv,circadian_neuron,,claimed,fafb_mapped_type,yes
+720575941646079649,l-LNv,l-LNv,circadian_neuron,,claimed,fafb_mapped_type,yes
+720575941413909140,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type,yes
+720575941415325585,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type,yes
+720575941433226711,s-CPDN3A,SMP229,,DN3,claimed,fafb_mapped_type (match_annotation carries a rejection nobody corrected),yes
+720575941434192910,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type (match_annotation carries a rejection nobody corrected),yes
+720575941442137807,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type,yes
+720575941446117034,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type,yes
+720575941448986805,s-CPDN3A,CB1770,,DN3,claimed,fafb_mapped_type,yes
+720575941460066975,s-CPDN3A,CB1770,,DN3,claimed,fafb_mapped_type,yes
+720575941463294477,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type,yes
+720575941473335616,s-CPDN3A,CB2989,circadian_neuron,DN3,claimed,custom_annotation (human-verified type over a rejected mapping),yes
+720575941485617037,s-CPDN3A,SMP217,,DN3,not_mapped,custom_annotation,yes
+720575941504713666,s-CPDN3A,SMP217,,DN3,not_mapped,custom_annotation,yes
+720575941505747762,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type,yes
+720575941507576229,s-CPDN3A,CB1791,circadian_neuron,DN3,claimed,fafb_mapped_type (match_annotation carries a rejection nobody corrected),yes
+720575941508548887,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type,yes
+720575941509394722,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type,yes
+720575941523231735,s-CPDN3A,SMP229,,DN3,claimed,fafb_mapped_type,yes
+720575941535285226,s-CPDN3A,SMP217,,DN3,not_mapped,custom_annotation,yes
+720575941535961882,s-CPDN3A,SMP217,,DN3,not_mapped,custom_annotation,yes
+720575941537410197,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type,yes
+720575941537522714,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type (match_annotation carries a rejection nobody corrected),yes
+720575941540706652,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type,yes
+720575941550059297,s-CPDN3A,SMP229,,DN3,claimed,fafb_mapped_type,yes
+720575941553295131,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type,yes
+720575941561602861,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type,yes
+720575941565390434,s-CPDN3A,CB1770,,DN3,claimed,fafb_mapped_type,yes
+720575941565718167,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type,yes
+720575941592219688,s-CPDN3A,SMP217,,DN3,not_mapped,custom_annotation,yes
+720575941599712553,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type,yes
+720575941599744192,s-CPDN3A,CB1770,,DN3,claimed,fafb_mapped_type,yes
+720575941613396582,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type,yes
+720575941627514506,s-CPDN3A,CB1770,,DN3,claimed,fafb_mapped_type,yes
+720575941637740405,s-CPDN3A,SMP217,,DN3,not_mapped,custom_annotation,yes
+720575941646523080,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type (match_annotation carries a rejection nobody corrected),yes
+720575941704086490,s-CPDN3A,SMP229,,DN3,claimed,fafb_mapped_type,yes
+720575941722109754,s-CPDN3A,CB1791,,DN3,claimed,fafb_mapped_type,yes
+720575941409568815,s-CPDN3B,CB1011,,DN3,claimed,fafb_mapped_type,
+720575941411191723,s-CPDN3B,CB1011,,DN3,claimed,fafb_mapped_type,
+720575941432053423,s-CPDN3B,CB3252,,DN3,claimed,fafb_mapped_type,
+720575941478249758,s-CPDN3B,CB1338,,DN3,claimed,fafb_mapped_type,
+720575941486561933,s-CPDN3B,CB1011,,DN3,claimed,fafb_mapped_type,
+720575941503714539,s-CPDN3B,CB1011,,DN3,claimed,fafb_mapped_type,
+720575941516046403,s-CPDN3B,CB1011,,DN3,claimed,fafb_mapped_type,
+720575941530041476,s-CPDN3B,CB1011,,DN3,claimed,fafb_mapped_type,
+720575941546105093,s-CPDN3B,CB1011,,DN3,claimed,fafb_mapped_type,
+720575941554637540,s-CPDN3B,CB3252,,DN3,claimed,fafb_mapped_type,
+720575941555853284,s-CPDN3B,CB1011,,DN3,claimed,fafb_mapped_type,
+720575941558361508,s-CPDN3B,CB1338,,DN3,claimed,fafb_mapped_type,
+720575941559576947,s-CPDN3B,CB3252,,DN3,claimed,fafb_mapped_type,
+720575941565828199,s-CPDN3B,CB1338,,DN3,claimed,fafb_mapped_type,
+720575941596905255,s-CPDN3B,CB3252,,DN3,claimed,fafb_mapped_type,
+720575941659982360,s-CPDN3B,CB1011,,DN3,claimed,fafb_mapped_type,
+720575941446873876,s-CPDN3C,CB3626,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941452151930,s-CPDN3C,CB1449,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941452160122,s-CPDN3C,CB3626,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941452187514,s-CPDN3C,CB2568,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941485181702,s-CPDN3C,CB1449,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941487532610,s-CPDN3C,CB3767,circadian_neuron,DN3,evidence_reached,fafb_mapped_type,
+720575941492682471,s-CPDN3C,CB2438,circadian_neuron,DN3,claimed,fafb_mapped_type (match_annotation carries a rejection nobody corrected),
+720575941495072638,s-CPDN3C,CB1709,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941525764685,s-CPDN3C,CB3626,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941551558143,s-CPDN3C,CB2438,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941557143332,s-CPDN3C,CB1449,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941564380519,s-CPDN3C,CB1709,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941575678217,s-CPDN3C,CB3626,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941600787753,s-CPDN3C,CB3626,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941601564201,s-CPDN3C,CB2438,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941601795369,s-CPDN3C,CB3767,circadian_neuron,DN3,evidence_reached,fafb_mapped_type,
+720575941612155053,s-CPDN3C,CB2438,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941619258239,s-CPDN3C,CB2438,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941646299080,s-CPDN3C,CB3095,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941652920853,s-CPDN3C,CB2438,circadian_neuron,DN3,claimed,fafb_mapped_type,
+720575941417769244,s-CPDN3D,CB3192,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941429346185,s-CPDN3D,CB3508,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941433443681,s-CPDN3D,CB3612,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941449615965,s-CPDN3D,CB3508,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941453998919,s-CPDN3D,CB3765,circadian_neuron,DN3,claimed,fafb_mapped_type (match_annotation carries a rejection nobody corrected),yes
+720575941459448991,s-CPDN3D,CB3508,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941461858704,s-CPDN3D,CB3764,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941461953732,s-CPDN3D,CB3612,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941463955725,s-CPDN3D,CB3508,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941472737803,s-CPDN3D,CB3764,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941478137962,s-CPDN3D,CB3192,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941479928450,s-CPDN3D,CB3764,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941490973644,s-CPDN3D,CB3192,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941492758222,s-CPDN3D,CB3508,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941496157822,s-CPDN3D,CB3449,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941497594823,s-CPDN3D,CB3508,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941499907041,s-CPDN3D,CB1791,,DN3,claimed,custom_annotation (human-verified type over a rejected mapping),yes
+720575941501939851,s-CPDN3D,CB3192,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941508593442,s-CPDN3D,CB3508,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941516214362,s-CPDN3D,CB3449,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941522052791,s-CPDN3D,CB3764,circadian_neuron,DN3,claimed,fafb_mapped_type (match_annotation carries a rejection nobody corrected),yes
+720575941528660902,s-CPDN3D,CB3765,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941529318276,s-CPDN3D,CB3508,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941552600575,s-CPDN3D,CB3192,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941552883262,s-CPDN3D,CB3449,circadian_neuron,DN3,claimed,fafb_mapped_type (match_annotation carries a rejection nobody corrected),yes
+720575941552976007,s-CPDN3D,CB3449,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941556464100,s-CPDN3D,CB3449,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941574962441,s-CPDN3D,CB3508,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941584028511,s-CPDN3D,CB3508,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941599714752,s-CPDN3D,CB3508,circadian_neuron,DN3,claimed,fafb_mapped_type (match_annotation carries a rejection nobody corrected),yes
+720575941601605161,s-CPDN3D,CB3449,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941612716262,s-CPDN3D,CB3192,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941625482634,s-CPDN3D,CB3449,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941625729435,s-CPDN3D,CB3508,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941634716603,s-CPDN3D,CB3449,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941645122130,s-CPDN3D,CB3508,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941646269128,s-CPDN3D,CB3192,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941657184468,s-CPDN3D,CB3508,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941658994768,s-CPDN3D,CB3508,circadian_neuron,DN3,pooled,fafb_mapped_type,yes
+720575941660346704,s-CPDN3D,CB3764,circadian_neuron,DN3,claimed,fafb_mapped_type (match_annotation carries a rejection nobody corrected),yes
+720575941414058607,s-CPDN3E,CB2989,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941498271360,s-CPDN3E,CB2901,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941504744939,s-CPDN3E,CB2989,circadian_neuron,DN3,claimed,fafb_mapped_type (match_annotation carries a rejection nobody corrected),yes
+720575941527321421,s-CPDN3E,CB2989,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941536989706,s-CPDN3E,CB2901,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941537549066,s-CPDN3E,CB2901,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941541371517,s-CPDN3E,CB2989,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941551308916,s-CPDN3E,CB2901,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941556631123,s-CPDN3E,CB2901,circadian_neuron,DN3,claimed,fafb_mapped_type (match_annotation carries a rejection nobody corrected),yes
+720575941574962696,s-CPDN3E,CB2989,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941590813438,s-CPDN3E,CB2901,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941590925964,s-CPDN3E,CB2901,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941599724224,s-CPDN3E,CB2989,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941627585337,s-CPDN3E,CB2989,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941631504108,s-CPDN3E,CB2901,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941704085210,s-CPDN3E,CB2901,circadian_neuron,DN3,claimed,fafb_mapped_type,yes
+720575941505232578,s-LNv,s-LNv_b,circadian_neuron,,claimed,fafb_mapped_type,
+720575941556652289,s-LNv,s-LNv_b,circadian_neuron,,claimed,fafb_mapped_type,
+720575941560831859,s-LNv,s-LNv_b,circadian_neuron,,claimed,fafb_mapped_type,
+720575941565085074,s-LNv,s-LNv_b,circadian_neuron,,claimed,fafb_mapped_type,
+720575941589125687,s-LNv,s-LNv_b,circadian_neuron,,claimed,fafb_mapped_type,
+720575941621783423,s-LNv,s-LNv_b,circadian_neuron,,claimed,fafb_mapped_type,
+720575941645302945,s-LNv,s-LNv_b,circadian_neuron,,claimed,fafb_mapped_type,
+720575941689244824,s-LNv,s-LNv_b,circadian_neuron,,claimed,fafb_mapped_type,
