@@ -2,7 +2,8 @@
 """52 — the crop schemes drawn on the neurons they are assigned to: pages of the validation deck.
 
 Question
-    The user named 53 neurons across four published groups and asked for each one visualized under
+    The user named 53 neurons across four published groups on 2026-10-09 and added BANC's SMP217 (6
+    more) on 2026-10-10, so the gallery is 59 rows in 16 groups, each neuron visualized under
     **the crop scheme that applies to it** — its `block-wide` or `block-dorsal` frame, plus `mesh`,
     `population` and `skeleton` — following `crop_guide.md`. The point is the comparison a single
     number cannot make: the same neurons, four framings, side by side.
@@ -44,12 +45,15 @@ What is NOT re-rendered is anything above these pages: `22`'s and `45`'s pages k
 copied: the ink split, the box convention, the fraction projection, the padding, the block lookup,
 the header-fit measurement and a page's picture identity all come from the files that define them.
 
-The 53 neurons are DERIVED, not typed
+The 59 neurons are DERIVED, not typed
     `MCNS_validated_245.csv`  the six `SMP227` rows (3 settling `s-CPDN3B`, 3 `s-CPDN3D`), the four
         `5thsLNv_LNd6` rows, and the 26 `route_added` rows grouped by source and settled letter
         (14 `s-CPDN3C`, 6 `s-CPDN3D`, 6 `s-CPDN3A`).
     `BANC_validated_198.csv`  the six rows whose `match_annotation` is `retyped_clock`, grouped by
-        the letter each settles (`DN1pD` carries two, which is the user's "2 DN1pD together"), and
+        the letter each settles (`DN1pD` carries two, which is the user's "2 DN1pD together"), the
+        six `SMP217` rows the user added on 2026-10-10 (gated to be exactly the table's `not_mapped`
+        class, all settling `s-CPDN3A` on a curator's annotation with no token and no mapper value,
+        which is a DIFFERENT basis from male-CNS's `SMP217 → s-CPDN3A` row of 24's window rule), and
         the one `verified_added` row (`SMP540`).
     `BANC_unmatched22_validated_edgelist.csv`  the ten neurons `46` draws into `DN3 fragments`.
     A row that is asked for and not found in a table refuses the run, and so does a selected row with
@@ -73,10 +77,11 @@ Which block, and the one borrowed answer
 
 Gates (each refuses rather than drawing something plausible)
     1. the population: every asked id resolves through its table, every selected row is on disk, and
-       the census is 53 rows / 15 groups / 8 aggregates — printed from measurement, not asserted;
+       the census is 59 rows / 16 groups / 9 of more than one neuron — printed from measurement,
+       not asserted (53 and 15 were the 2026-10-09 census; BANC's SMP217 added 6 and 1);
     2. the block: one hit per settled letter, and ONE block per group — an aggregate panel carries
        one frame, so a group spanning two blocks is two pages or a refusal, never one lying panel;
-    3. the alpha and the palette: every image — each of the 53 profiles and each of the 15
+    3. the alpha and the palette: every image — each of the 59 profiles and each of the 16
        aggregates — comes from a scene whose own `render_params.json` says `neuron_alpha 0.8`, this
        column, this dataset and this layer count, and its hues are read from
        `user_data/clock_neuron_palette.csv` through `04.load_palette`, which refuses a type with no
@@ -134,17 +139,12 @@ MEASUREMENT = (be.RECORDS / "2026-10-09_type_mapper-cropping-midline-test"
 TABLE_MCNS = be.PROJECT / "data/clock_validated_expanded/MCNS_validated_245.csv"
 TABLE_BANC = be.PROJECT / "data/clock_validated_expanded/BANC_validated_198.csv"
 LIST_46 = be.PROJECT / "data/clock_validated_expanded/BANC_unmatched22_validated_edgelist.csv"
-PORTRAIT_DIRS = {
-    "MCNS": ["data/processed/type_mapper-validation-expansion-20261008_215500/smp227_portraits",
-             "data/processed/type_mapper-validation-expansion-20261008_210400/double_portraits",
-             "data/processed/type_mapper-validation-expansion-20261008_202200/portraits"],
-    "BANC": ["data/processed/type_mapper-unmatched-annot-annot12/portraits-full",
-             "data/processed/type_mapper-validation-expansion-20261008_202200/addition"],
-}
-#: `addition/` holds SMP540 as `full.png`, which names no bodyId — the file is matched by the scene
-#: folder it came from rather than by a `px_<id>.png` glob, and the exception is stated here so the
-#: lookup does not quietly become "whatever single PNG is lying around".
-NAMED_FALLBACK = {"720575941461367507": "full.png"}
+#: The on-disk portrait inventory this script used to read (`px_<bodyId>.png` under three earlier
+#: stamps' crop folders, plus a named fallback for SMP540's `full.png`) is GONE: since the
+#: 2026-10-10 pass every image is rendered by this script and certified against its own scene's
+#: `render_params.json`, so a lookup that could only ever find a pre-0.5 pixel was a surface that
+#: reported its own absence. It was still here when that pass landed — pyflakes cannot see an
+#: uncalled function, and only reading the population asked why nothing called it.
 SCHEME_COLS = ("mesh", "population", "skeleton", "block")
 COL_HEAD = {"mesh": "mesh (today)", "population": "population", "skeleton": "skeleton",
             "block": "block (per row)"}
@@ -212,7 +212,7 @@ def rel(path: Path) -> str:
 
 # ---- the population, in the user's groups -----------------------------------------------------
 def read_population() -> list:
-    """The 53 rows, each carrying the table that named it and the user's group it belongs to."""
+    """The 59 rows, each carrying the table that named it and the user's group it belongs to."""
     mcns = pd.read_csv(TABLE_MCNS, dtype=str).fillna("")
     banc = pd.read_csv(TABLE_BANC, dtype=str).fillna("")
     e46 = pd.read_csv(LIST_46, dtype=str).fillna("")
@@ -282,8 +282,29 @@ def read_population() -> list:
         raise SystemExit(f"[52] BANC carries {len(added)} verified additions, not 1")
     n += take(banc, banc.mapper_status == "verified_added",
               "BANC · SMP540, verified addition", "BANC")
-    if n != len(rows) or len(rows) != 53:
-        raise SystemExit(f"[52] the gallery resolves to {len(rows)} rows, not 53")
+    # BANC's SMP217 joined by the user's request of 2026-10-10. Its key names its BASIS, the way
+    # `retyped →` and `verified addition` name theirs, because male-CNS already carries a row called
+    # `SMP217 → s-CPDN3A` whose six neurons arrived through 24's window rule: same name, same letter,
+    # same count, different evidence, and a reader who confuses them would be reading a curator's
+    # eye as an allocation.
+    s217 = banc[banc.type == "SMP217"]
+    if len(s217) != 6:
+        raise SystemExit(f"[52] BANC carries {len(s217)} SMP217 rows, not 6")
+    notmapped = sorted(banc[banc.mapper_status == "not_mapped"].bodyId)
+    if notmapped != sorted(s217.bodyId):
+        raise SystemExit("[52] BANC's `not_mapped` class is no longer exactly the SMP217 rows — the "
+                         "group is named by a type and gated against a status, and if the two sets "
+                         "part company the figure must be re-asked, not re-scoped silently")
+    if set(s217.settled_type) != {"s-CPDN3A"} or set(s217.custom_annotation) != {"s-CPDN3A"}:
+        raise SystemExit(f"[52] BANC's SMP217 settles {sorted(set(s217.settled_type))} on "
+                         f"{sorted(set(s217.custom_annotation))} — the group's key states one letter")
+    if (s217.fafb_mapped_type != "").any() or (s217.match_annotation != "").any():
+        raise SystemExit("[52] BANC's SMP217 now carries a mapper value or a disposition token, so "
+                         "`curated, no flow` in its key is no longer true of it")
+    n += take(banc, banc.type == "SMP217",
+              "BANC · SMP217 (curated, no flow) → s-CPDN3A", "BANC")
+    if n != len(rows) or len(rows) != 59:
+        raise SystemExit(f"[52] the gallery resolves to {len(rows)} rows, not 59")
     return rows
 
 
@@ -305,27 +326,6 @@ def group_census(rows) -> list:
     """The user's groups, in the order the user listed them, each with its members."""
     order = list(dict.fromkeys(r["group"] for r in rows))
     return [{"key": k, "rows": [r for r in rows if r["group"] == k]} for k in order]
-
-
-def find_portrait(vol: str, body_id: str) -> Path:
-    """The one PNG that IS this neuron, refusing on none and on two."""
-    hits = []
-    for d in PORTRAIT_DIRS[vol]:
-        p = be.PROJECT / d
-        if not p.is_dir():
-            continue
-        hits += sorted(p.glob(f"px_{body_id}.png"))
-        named = NAMED_FALLBACK.get(body_id)
-        if named and (p / named).is_file():
-            hits.append(p / named)
-    uniq = sorted(set(hits))
-    if not uniq:
-        raise SystemExit(f"[52] no single-neuron image on disk for {vol} {body_id} — the guide's §9 "
-                         "inventory is the authority on what exists")
-    if len(uniq) > 1:
-        raise SystemExit(f"[52] {vol} {body_id} has {len(uniq)} candidate portraits: "
-                         f"{[str(x.relative_to(be.PROJECT)) for x in uniq]} — one neuron, one source")
-    return uniq[0]
 
 
 # ---- measuring one image, and the gates that make its frames honest ---------------------------
@@ -1026,10 +1026,13 @@ def main() -> int:
         "script": "analysis/52_crop_scheme_gallery.py", "stamp": args.stamp,
         "run_kind": ("PROBE — a scratch --out-deck or --no-page compose; the deliverable deck and "
                      "its record are untouched" if probe else "the deliverable run"),
-        "basis": "the four published tables and 46's filed list; the 53 ids are derived, not typed, "
-                 "and the 15 groups are the user's enumeration of 2026-10-09",
+        "basis": "the four published tables and 46's filed list; the 59 ids are derived, not typed, "
+                 "and the 16 groups are that enumeration plus BANC's SMP217, added 2026-10-10",
         "population": {"rows": len(rows), "groups": len(groups),
-                       "groups_of_more_than_one": len(aggs),
+                       # `len(aggs)` stood here, which is EVERY group: an aggregate is drawn for a
+                       # singleton too, so the field reported 16 while the line above printed 9 for
+                       # the same fact. One computation, read by both (`multi` at the census print).
+                       "groups_of_more_than_one": len(multi),
                        "crops": len(rows) * len(SCHEME_COLS),
                        "by_group": {g["key"]: len(g["rows"]) for g in groups},
                        "by_block": dict(Counter(r["block"] for r in rows)),
@@ -1045,7 +1048,16 @@ def main() -> int:
                                "keys_used": ["template_bbox", "midline_px_in_render",
                                              "crop_schemes.population.as_fraction_of_template",
                                              "block_groups.<block>.as_fraction_of_template"]},
-        "gates": {"midline_drift_px_worst": drift, "noise_floor_px": M50.NOISE_PX,
+        # Two numbers, two names. `drift` is the WORST OVER THE ROWS (each is one neuron against
+        # its own mirror fit); the aggregates drift more because a wide group's mesh box is wider
+        # than any member's, and the fourth pass measured 3 px on the fourteen-neuron
+        # `CB4091 -> s-CPDN3C` scene while the row worst was 1 px. One field called
+        # `midline_drift_px_worst` published the row number beside an aggregate claim, which is
+        # §7's "one fact, two values" in a manifest key.
+        "gates": {"midline_drift_px_worst_rows": drift,
+                  "midline_drift_px_worst_aggregates":
+                      max((a["midline_drift_px"] for a in aggs), default=0),
+                  "noise_floor_px": M50.NOISE_PX,
                   "containment": "core and mesh-subtracted arbor boxes inside population and block, "
                                  "after clamping — per row AND per aggregate, enforced by refusal",
                   "alignment": "one mesh box per volume across every member of a group, measured per "
@@ -1081,6 +1093,12 @@ def main() -> int:
             "the table's rows and instance sides — no column of 26 yields that pairing",
         ],
     }
+    # A date-keyed record folder holds ONE manifest (§7), so a second pass of this topic on the
+    # same day lands HERE and would replace the first pass's paper. Measured 2026-10-10: the fifth
+    # pass overwrote the fourth's, and only `git show HEAD:` brought it back.
+    prior = be.preserve_prior_manifest(record, "run_manifest.json")
+    if prior:
+        manifest["same_folder_previous_run"] = prior
     (record / "run_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     be.write_provenance(record)
     prov = json.loads((record / "provenance.json").read_text())
@@ -1211,7 +1229,9 @@ def append_to_deck(out_deck: Path, rows: list, groups: list, aggs: list, note: s
             "previews_new": new_previews, "previews_pruned": gone,
             "previews_unchanged": sorted(n for n in previews_before if int(Path(n).stem) <= n_foreign),
             "superseded": (rel(archive) if archive else None),
-            "per_page": layouts, "midline_drift_px_worst": drift}
+            "per_page": layouts, "midline_drift_px_worst_rows": drift,
+            "midline_drift_px_worst_aggregates": max((a["midline_drift_px"] for a in aggs),
+                                                     default=0)}
 
 
 if __name__ == "__main__":

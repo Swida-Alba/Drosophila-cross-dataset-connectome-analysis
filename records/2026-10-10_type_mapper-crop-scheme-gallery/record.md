@@ -1,4 +1,4 @@
-# 2026-10-10 — `52` fourth pass: the plate's palette, neuron alpha 0.8, and the aggregates become renders
+# 2026-10-10 — `52` fourth and fifth passes: the plate's palette, neuron alpha 0.8, the aggregates become renders, and BANC's SMP217 joins
 
 **Script:** `analysis/52_crop_scheme_gallery.py` (`python analysis/52_crop_scheme_gallery.py`).
 **Datasets:** `flywire_FAFB_v783`, `male-cns:v1.0`, `banc_v888`. **DROCAT:** `d02369e`,
@@ -117,4 +117,87 @@ And 6 of its 22 neurons are the curator's *non-clock* answers plus 2 unnamed one
 type hues therefore needs a rule for what colour a neuron with no type gets, and a decision on whether
 the disposition axis moves to the grouping alone. This pass did not guess at either: it rendered the
 crop-scheme pages, which name their own population, and left `22`'s and `45`'s pixels and grades as
-they were.
+they were. **`45` moved later the same day** — the user chose to carry α 0.8 through the deck rather
+than leave two grades below page 11 — and `22` stayed as written here; see the fifth-pass
+section at the end of this file.
+
+---
+
+## Fifth pass, same day — BANC's `SMP217` joins, and the deck is rebuilt in owner order
+
+**The user's request:** *"add the SMP217 of BANC to @figures/type_mapper-validation-expansion.pptx as
+a new group of BANC."* (Its sibling request, the edge list and network, is
+`2026-10-10_type_mapper-smp540-smp217-verified-network/`.)
+
+**What joined.** Six rows of `BANC_validated_198.csv` where `type == SMP217`: `mapper_status
+= not_mapped`, `fafb_mapped_type` empty, `match_annotation` empty, `custom_annotation = settled_type =
+s-CPDN3A`, `Sub Class = DN3`, `Class` empty. They were not excluded by any earlier decision — they sat
+outside the three derivation rules this gallery had (`retyped_clock`, `verified_added`, `46`'s ten
+fragments), which is why `31`'s ladder carries them as their own tier. The group is gated to be
+**exactly the table's `not_mapped` class in both directions**, so a seventh no-flow neuron cannot join
+it by changing status while the key still says `SMP217`.
+
+**Why the key names the basis.** Male-CNS already has a row called `SMP217 → s-CPDN3A` — six neurons,
+same letter, same count — and those six arrived through `24`'s window rule with a pooled calibration
+behind them. The BANC six have no instrument at all: `16` publishes them as "a curator's assignment and
+no name from either source". Two rows that read alike on two pages of one deck would report an
+allocation where there is only an eye, so the key is `BANC · SMP217 (curated, no flow) → s-CPDN3A`.
+
+**The census moved, and everything downstream with it:** 53 → **59 rows**, 15 → **16 groups** (9 with
+more than one neuron), 17 → **18 scenes** (the BANC portrait scene grows 17 → 23 layers and one group
+scene is added), 212 → **236** row crops and 60 → **64** aggregate crops, and the deck from 18 pages /
+356 pictures to **19 pages / 384 pictures** — two group pages (11-12, 8 rows each) and **seven**
+per-neuron row pages (13-19), packing 10/7/7/12/6/11/**6** at the 18 mm row that §12 records.
+`s-CPDN3A` resolves to `block-wide`, the same block as the existing `retyped → s-CPDN3A` row, so the
+new group borrows a frame already measured for its letter. Aggregate mesh boxes are unchanged from the
+fourth pass (male-CNS 1332×790 at (35,30,1299,758); BANC 1899×627 at (38,31,1854,595)) — the fourth
+pass's record quoted (28,29,1304,761)/(26,29,1871,598), which were the numbers before the render pass
+moved the framing; what the gate asserts is the EQUALITY of an aggregate's box with its members', and
+that holds on both passes.
+
+**The rebuild, in owner order, rehearsed before it was run.** `45`'s pages had to be re-composed at
+α 0.8 first, so the deck was reset to `22`'s three pages, `45 --skip-render` re-appended its seven,
+then this script appended its nine. The whole sequence ran against a scratch `--out-deck` first, which
+is how `45`'s three defects were found (its record names them: a scene identified by profile COUNT,
+the project-relative path rule living in three files, and a note line claiming "pixels rendered here"
+on a recompose). Verified out of the saved package, not out of the log: pages 1-3 byte-identical to
+HEAD, pages 4-10 matching the scratch rebuild's digests exactly and hashing to `45`'s 0.8 crop set and
+to no 0.5 set, all 45 of them within **7.8°** of their letter's palette hue (median 4.9°), pages 11-19
+new. Looked at through LibreOffice, including page 3 beside page 4 to see what α 0.5 against α 0.8
+actually looks like: **denser, not wider** — the dev 4-12 and 13-30 bands are identical to three
+decimals between the two renders because that is the mesh, and the α 0.8 core (>90) share rises
+0.094 % → 0.143 %. A bare `dev > 12` count on an uncropped portrait is therefore not a neuron-ink
+measure; `52`'s mesh-subtracted arbor mask is the instrument.
+
+**Three defects, all fixed in code.**
+
+1. **The run replaced its own folder's manifest.** `be.new_record` keys on date + topic, so the fifth
+   pass landed in the fourth's folder and overwrote `run_manifest.json`; only `git show HEAD:` brought
+   the fourth's paper back, filed as `run_manifest-20261010_003845-palette-alpha-pass.json`. The rule
+   is now code: `be.preserve_prior_manifest()` moves the file it is about to overwrite aside, names it
+   uniquely per preservation (a third pass of one stamp would otherwise destroy the second's sidecar —
+   found by running it three times), and returns digest/bytes/mtime for the new manifest to publish as
+   `same_folder_previous_run`. `52` and `45` call it.
+2. **`population.groups_of_more_than_one` read `len(aggs)`** — every group gets an aggregate, including
+   the singletons — so the manifest said 16 while the same run's log line printed 9 for the same fact.
+   One computation (`multi`) is now read by both. Republishing the manifest meant a recompose, and the
+   recompose is verified to have moved **no pixels**: all 384 picture digests identical before and
+   after, which is what lets this be stated as a paper fix.
+3. **`find_portrait()` was still in the file**, with `PORTRAIT_DIRS` and `NAMED_FALLBACK`, dead ever
+   since the render pass made every image its own. pyflakes cannot see an uncalled function; a lookup
+   that could only find pre-0.5 pixels was a surface describing its own absence, and its
+   `SMP540 → full.png` exception was the kind of stale allowance that reads as a rule.
+
+**One quoted number corrected in three documents.** The fourth pass recorded the worst midline drift
+as 3 px; that is the **aggregate** worst (the fourteen-neuron `CB4091 → s-CPDN3C` scene), while the
+**row** worst is 1 px, and the manifest published the row figure under the single name
+`midline_drift_px_worst` — one field, two possible readings, the shape §7 records for a reused stage
+reporting 0.0 s. The fields are now `midline_drift_px_worst_rows` and `..._aggregates`. **The manifest
+this pass published still carries the old single key**, because fixing it in code without a third
+compose would have left the documentation citing a field that does not exist in the live bytes; the
+next run of this stamp's topic carries both.
+
+**Grade: DROCAT `d02369e`, `drocat_dirty: true`** — a sibling session has the toolkit modified (and
+moved the head twice during this pass, and added `53` alongside). Nothing above these 19 pages was
+re-drawn except `45`'s seven, which the user asked for; `22`'s three pages keep their clean `e005a35`
+pixels at α 0.5, and the deck states its alpha per page rather than once for the file.

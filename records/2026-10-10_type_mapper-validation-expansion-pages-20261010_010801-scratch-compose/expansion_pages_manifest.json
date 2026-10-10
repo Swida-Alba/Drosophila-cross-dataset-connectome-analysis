@@ -1,0 +1,387 @@
+{
+  "script": "analysis/45_validation_expansion_pages.py",
+  "stamp": "20261010_010801",
+  "deck": "/private/tmp/rb45/type_mapper-validation-expansion.pptx",
+  "blocks": [
+    "route",
+    "addition",
+    "double",
+    "smp227"
+  ],
+  "framing": "full",
+  "scenes": [
+    {
+      "column": "MCNS",
+      "block": "route",
+      "key": "aggregate-by-settled_type",
+      "scene": "plot-3d_MCNS_s-CPDN3A_s-CPDN3C_s-CPDN3D_20261010_010813",
+      "page": null,
+      "layers": 3,
+      "profiles": 3
+    },
+    {
+      "column": "MCNS",
+      "block": "route",
+      "key": "per-neuron",
+      "scene": "plot-3d_MCNS_s-CPDN3A-32796_s-CPDN3A-39416_etc24_20261010_010834",
+      "page": null,
+      "layers": 26,
+      "profiles": 26
+    },
+    {
+      "column": "BANC",
+      "block": "addition",
+      "key": "verified-addition",
+      "scene": "plot-3d_BANC_DN1pD-720575941461367507_20261010_010924",
+      "page": null,
+      "layers": 1,
+      "profiles": 1
+    },
+    {
+      "column": "MCNS",
+      "block": "double",
+      "key": "double-claim-by-letter",
+      "scene": "plot-3d_MCNS_5th-LNv_LNd_CRY-_ITP_20261010_010934",
+      "page": null,
+      "layers": 2,
+      "profiles": 2
+    },
+    {
+      "column": "MCNS",
+      "block": "double",
+      "key": "double-claim-per-neuron",
+      "scene": "plot-3d_MCNS_5th-LNv-12254_5th-LNv-13531_etc2_20261010_010946",
+      "page": null,
+      "layers": 4,
+      "profiles": 4
+    },
+    {
+      "column": "MCNS",
+      "block": "smp227",
+      "key": "smp227-by-letter",
+      "scene": "plot-3d_MCNS_s-CPDN3B_s-CPDN3D_20261010_011003",
+      "page": null,
+      "layers": 2,
+      "profiles": 2
+    },
+    {
+      "column": "MCNS",
+      "block": "smp227",
+      "key": "smp227-per-neuron",
+      "scene": "plot-3d_MCNS_s-CPDN3B-84060_s-CPDN3B-100133_etc4_20261010_011013",
+      "page": null,
+      "layers": 6,
+      "profiles": 6
+    }
+  ],
+  "pages": [
+    {
+      "block": "route",
+      "kind": "merged expansion by settled letter",
+      "slides": 1,
+      "first_slide": 4,
+      "panel_h_mm": 83.0,
+      "rows": [
+        {
+          "s-CPDN3A": 6
+        },
+        {
+          "s-CPDN3C": 14
+        },
+        {
+          "s-CPDN3D": 6
+        }
+      ],
+      "previews": [
+        "/private/tmp/rb45/type_mapper-validation-expansion/4.png"
+      ]
+    },
+    {
+      "block": "route",
+      "kind": "individual portraits",
+      "slides": 1,
+      "first_slide": 5,
+      "grid": "4 x 4 per band",
+      "cell_mm": [
+        35.2,
+        20.88
+      ],
+      "portraits": 26,
+      "bands": [
+        {
+          "heading": "s-CPDN3A - 6 neurons, settled by 24's window rule (from SMP217)",
+          "items": 6
+        },
+        {
+          "heading": "s-CPDN3C - 14 neurons, settled by 24's window rule (from CB4091)",
+          "items": 14
+        },
+        {
+          "heading": "s-CPDN3D - 6 neurons, settled by 24's window rule (from CB4091)",
+          "items": 6
+        }
+      ],
+      "previews": [
+        "/private/tmp/rb45/type_mapper-validation-expansion/5.png"
+      ]
+    },
+    {
+      "block": "addition",
+      "kind": "the verified addition, framed twice",
+      "slides": 1,
+      "picture_w_mm": 150.0,
+      "placed_mm": [
+        [
+          150.0,
+          49.53
+        ],
+        [
+          150.0,
+          45.45
+        ]
+      ],
+      "content_bottom_mm": 151.0,
+      "previews": [
+        "/private/tmp/rb45/type_mapper-validation-expansion/6.png"
+      ],
+      "first_slide": 6
+    },
+    {
+      "block": "double",
+      "kind": "the double claim, one panel per claiming letter",
+      "slides": 1,
+      "first_slide": 7,
+      "panel_h_mm": 88.96,
+      "rows": [
+        {
+          "5th-LNv": 2
+        },
+        {
+          "LNd_CRY+_ITP+": 2
+        }
+      ],
+      "previews": [
+        "/private/tmp/rb45/type_mapper-validation-expansion/7.png"
+      ]
+    },
+    {
+      "block": "double",
+      "kind": "the four double-claimed neurons",
+      "slides": 1,
+      "first_slide": 8,
+      "grid": "2 x 1 per band",
+      "cell_mm": [
+        90.5,
+        53.67
+      ],
+      "portraits": 4,
+      "bands": [
+        {
+          "heading": "5th-LNv - claims 2 of the 4 (all 4 are named by both letters)",
+          "items": 2
+        },
+        {
+          "heading": "LNd_CRY+_ITP+ - claims 2 of the 4 (all 4 are named by both letters)",
+          "items": 2
+        }
+      ],
+      "also_valid_letter_in_caption": true,
+      "previews": [
+        "/private/tmp/rb45/type_mapper-validation-expansion/8.png"
+      ]
+    },
+    {
+      "block": "smp227",
+      "kind": "the SMP227 split, one panel per settled letter",
+      "slides": 1,
+      "first_slide": 9,
+      "panel_h_mm": 88.96,
+      "rows": [
+        {
+          "s-CPDN3B": 3
+        },
+        {
+          "s-CPDN3D": 3
+        }
+      ],
+      "previews": [
+        "/private/tmp/rb45/type_mapper-validation-expansion/9.png"
+      ]
+    },
+    {
+      "block": "smp227",
+      "kind": "the six SMP227 neurons",
+      "slides": 1,
+      "first_slide": 10,
+      "grid": "3 x 1 per band",
+      "cell_mm": [
+        58.67,
+        34.79
+      ],
+      "portraits": 6,
+      "bands": [
+        {
+          "heading": "s-CPDN3B - settles 3 of the 6 neurons named by s-CPDN3B (1 of them named by more than one letter)",
+          "items": 3
+        },
+        {
+          "heading": "s-CPDN3D - settles 3 of the 6 neurons named by s-CPDN3D (3 of them named by more than one letter)",
+          "items": 3
+        }
+      ],
+      "also_valid_letters_in_caption": [
+        "105297",
+        "124307",
+        "42274",
+        "94735"
+      ],
+      "pooled_rows_in_caption": [
+        "105297"
+      ],
+      "settled_basis_census": {
+        "mapper_unique": 2,
+        "curated": 4
+      },
+      "previews": [
+        "/private/tmp/rb45/type_mapper-validation-expansion/10.png"
+      ]
+    }
+  ],
+  "inputs": {
+    "mcns_table_26": {
+      "path": "data/clock_validated_expanded/MCNS_validated_245.csv",
+      "sha256": "9084fe22cd9b1390a601618400c7cedb47d50e21b6269282c645ec4e18b88cd8"
+    },
+    "edgelist_42": {
+      "path": "data/clock_validated_expanded/CB4091_SMP217_validated_edgelist.csv",
+      "sha256": "c774b2dba1a83b4cc04eee4f082caaf1118f9a635501fab39078b28f8f3dc4e2"
+    },
+    "edgelist_41": {
+      "path": "data/clock_validated_expanded/SMP227_validated_edgelist.csv",
+      "sha256": "c797d4e96ebee672965b2d250c4497f179850df9f6e1694e9d44705f779158c9",
+      "note": "read through 41.read_rows(), the same gated read the network ran \u2014 deck and view are one derivation"
+    },
+    "pack_25": {
+      "path": "data/processed/MCNS_candidate_CB4091_SMP217_map_back_FAFB/CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv",
+      "sha256": "18feda82eb2d44df5b0a824febd3efeef4a6bdffe486fdb5d99c31d9a672dcde"
+    },
+    "manifest_26": {
+      "path": "records/2026-10-05_type_mapper-mcns-validated-245/run_manifest.json",
+      "sha256": "22b9ee08fc5403e8d726e379d8543d2cd1b88dac8f42a3b6068337ccea506088"
+    },
+    "banc_table_35": {
+      "path": "data/clock_validated_expanded/BANC_validated_198.csv",
+      "sha256": "b54416237de98eb1337581c93d9bf59ecae1668534ebf7416ea5934da220418e"
+    },
+    "verified_additions": {
+      "path": "user_data/banc_verified_additions.csv",
+      "sha256": "f2ade7d0b50c04504c97eacdaf30457ae076c0ad55d76f5c6a0561c480bbcce3"
+    },
+    "pairs_15": {
+      "path": "data/clock_mapped/fafb_clock_to_mcns_v1_0.csv",
+      "sha256": "4e5b85fa0818828c86e9eedbb1e1ed22ca510c9066feea3e69bd825bf2501923"
+    },
+    "roster_16_mcns": {
+      "path": "data/clock_native_and_mapper/MCNS_native_and_mapper.csv",
+      "sha256": "ff427466ed6c11c06db9dd15d7839da81fca933047e215297a5614f812e23ebe"
+    },
+    "curated_double_claims": {
+      "path": "user_data/mcns_double_claimed_assignments.csv",
+      "sha256": "7d44c6f580cb53ef66d0441df5bdda427e62c821735bf98fedea937658cf562b"
+    }
+  },
+  "deck_entry": {
+    "scratch_deck": true,
+    "path": "/private/tmp/rb45/type_mapper-validation-expansion.pptx",
+    "sha256": "7fa4e48b28b684e44bd3ef3f5f2afd3389e6ccf484771e262569b1b43b1c559b",
+    "pages_before": 3,
+    "pages_after": 10,
+    "pictures": 84,
+    "appended_titles": [
+      "Validation expansion \u2014 male-CNS's 26 route_added neurons, one panel per letter",
+      "Validation expansion \u2014 the same 26 neurons, one portrait each",
+      "Validation expansion \u2014 BANC's verified addition SMP540, framed twice",
+      "Validation expansion \u2014 the 5thsLNv_LNd6 double claim, one panel per letter",
+      "Validation expansion \u2014 the four neurons the mapper named twice",
+      "Validation expansion \u2014 SMP227's six validated neurons, one panel per letter",
+      "Validation expansion \u2014 the six neurons SMP227 splits over"
+    ],
+    "pre_pages_untouched": true,
+    "replaced_deck": null,
+    "previews_unchanged": [],
+    "previews_new": [
+      "10.png",
+      "4.png",
+      "5.png",
+      "6.png",
+      "7.png",
+      "8.png",
+      "9.png"
+    ],
+    "pruned_previews": []
+  },
+  "grade": {
+    "composed_on": "d02369e",
+    "drocat_dirty": true,
+    "note": "the appended pages are rendered and composed on the tree named here; the pages already in the deck keep their own render's grade, and their embedded picture digests are unchanged by this run \u2014 the deck is multi-grade and each page's own note line says which act drew it (AGENTS \u00a77)"
+  },
+  "pages_before_digests": [
+    {
+      "slide": 1,
+      "title": "TM VEV FAFB->BANC annotated: 22 unmatched pool targets, grouped by what the curator found",
+      "pictures": [
+        "2d6d5ef423281382",
+        "e8d05e3425a69b04",
+        "65e3630926280ea0"
+      ]
+    },
+    {
+      "slide": 2,
+      "title": "TM VEV FAFB->BANC annotated: 22 unmatched pool targets, front view \u2014 individual portraits",
+      "pictures": [
+        "d853f68776fef895",
+        "3c429d110c499283",
+        "b9ffd2c34b33a648",
+        "3dc2f32e7235be44",
+        "871cfeebed2d354a",
+        "e0f7d1472984158e",
+        "3ec03ce21c9491e8",
+        "1359b4ccad83e447",
+        "44939e3ca6259885",
+        "24395390ef0e7fc2",
+        "121be4e898d9cb7b",
+        "89f2544513da7d4b",
+        "8590893d262de323",
+        "4e8dc9f8611a8d90",
+        "d7feb1dfd1eb9253",
+        "6bf9a20a851e265e",
+        "770793b55510d73e",
+        "3007eeca8416c18b",
+        "cb1604e8e358fa5e",
+        "61c25532c4c43c05",
+        "054d53383eed5471",
+        "56d504a9de0828f4"
+      ]
+    },
+    {
+      "slide": 3,
+      "title": "TM VEV FAFB->BANC annotated: 22 unmatched pool targets, the panels, broken down by mapped FAFB type",
+      "pictures": [
+        "5f92c1d4287ac1c9",
+        "84c23f64bc44a692",
+        "2b68e6aeff897d3d",
+        "9ba7c2cc42b11a04",
+        "2cbb9ab708e8622c",
+        "cb00384675005867",
+        "57c1f445168eec4e",
+        "e52401918512bcda",
+        "8513b0ac9cb511d1",
+        "1156d1b4a5f57751",
+        "108444d6003ae1d1",
+        "cb1604e8e358fa5e",
+        "eca9f7adc69bfc99",
+        "ed86dcc07eb167ab"
+      ]
+    }
+  ]
+}

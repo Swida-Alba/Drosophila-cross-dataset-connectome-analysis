@@ -6,6 +6,7 @@ cache. Import through here instead of hardcoding paths in each analysis script.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -69,6 +70,39 @@ def new_record(topic: str) -> Path:
     folder = RECORDS / f"{datetime.now():%Y-%m-%d}_{topic}"
     folder.mkdir(parents=True, exist_ok=True)
     return folder
+
+
+def preserve_prior_manifest(record: Path, name: str = "run_manifest.json",
+                            tag: str = "") -> dict | None:
+    """Move a same-folder manifest aside before this run overwrites it, and say what was there.
+
+    `new_record()` keys a folder on date + topic, so a second run of one script on one day
+    legitimately lands in the same folder — and the first run's manifest then vanishes with no
+    trace, leaving a folder that holds the bytes of two passes while describing only the newer one.
+    Measured 2026-10-10, when `52`'s fifth pass replaced its fourth-pass manifest; §5 allows a
+    record to be UPDATED and forbids implying the earlier run never happened. The prior file is kept
+    beside the new one under the stamp it describes, and its digest and mtime come back for the new
+    manifest to publish as `same_folder_previous_run`.
+    """
+    f = Path(record) / name
+    if not f.is_file():
+        return None
+    try:
+        stamp = json.loads(f.read_text(encoding="utf-8")).get("stamp") or "unknown-stamp"
+    except (ValueError, OSError):
+        stamp = "unreadable"
+    stat = f.stat()
+    stem = f"{f.stem}-{stamp}{('-' + tag) if tag else ''}"
+    # A third pass of one stamp in one day would otherwise land on the sidecar the second pass
+    # preserved and destroy it, which is the defect this helper exists to prevent. The name is
+    # unique per PRESERVATION, not per stamp.
+    prior, n = f.parent / f"{stem}{f.suffix}", 1
+    while prior.exists():
+        n += 1
+        prior = f.parent / f"{stem}-{n}{f.suffix}"
+    f.replace(prior)
+    return {"preserved_as": prior.name, "sha256": hashlib.sha256(prior.read_bytes()).hexdigest(),
+            "bytes": stat.st_size, "mtime_s": stat.st_mtime, "stamp": stamp}
 
 
 def output_root() -> Path:

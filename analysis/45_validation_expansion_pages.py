@@ -781,6 +781,9 @@ def main() -> int:
     if args.no_page:
         rec = be.new_record(f"{be.PRODUCER}-validation-expansion-pages-{args.stamp}"
                             + ("-render-only" if args.render_only else ""))
+        prior = be.preserve_prior_manifest(rec, "expansion_pages_manifest.json")
+        if prior:
+            manifest["same_folder_previous_run"] = prior
         (rec / "expansion_pages_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",
                                                             encoding="utf-8")
         be.write_provenance(rec)
@@ -1072,11 +1075,22 @@ def main() -> int:
     if page_pictures(live)[:n_before] != pics_before:
         raise SystemExit("[45] the placed deck's pre-existing pages differ from the ones read "
                          "before the append")
-    for name, digest in previews_before.items():
+    #: The invariant is "a preview this run did NOT write is byte-identical", not "no preview
+    #: changed". Measured 2026-10-10 on the 0.5 → 0.8 rebuild: the deck was reset to `22`'s three
+    #: pages and this script re-appended its own seven, so `10.png` was rewritten with the new
+    #: pixels and the check that exists to catch an append disturbing a FOREIGN page refused the run
+    #: for redrawing its own. It never bit before because every earlier run appended at positions
+    #: beyond the old last page, where its previews were new files rather than overwritten ones.
+    mine = {f"{n}.png" for n in range(n_before + 1, page)}
+    for name, digest in sorted(previews_before.items()):
+        if name in mine:
+            continue
         now = prev_dir / name
         if not now.is_file() or sha256(now) != digest:
-            raise SystemExit(f"[45] the append disturbed page {name} — the previews of pages a "
-                             "reader already cites must not change")
+            raise SystemExit(f"[45] the append disturbed page {name}, which this run does not own — "
+                             "the previews of pages a reader already cites must not change")
+    redrawn = sorted(n for n in mine if n in previews_before and (prev_dir / n).is_file()
+                     and sha256(prev_dir / n) != previews_before[n])
     gone = A05.prune_previews(deck, len(live.slides))
     new_previews = sorted(p.name for p in prev_dir.glob("*.png") if p.name not in previews_before)
     manifest["deck_entry"] = {
@@ -1086,8 +1100,9 @@ def main() -> int:
         "appended_titles": first_lines(live)[n_before:],
         "pre_pages_untouched": not moved,
         "replaced_deck": (str(archive.relative_to(be.PROJECT)) if archive else None),
-        "previews_unchanged": sorted(previews_before), "previews_new": new_previews,
-        "pruned_previews": gone}
+        "previews_this_run_wrote": sorted(mine), "previews_redrawn": redrawn,
+        "previews_foreign_unchanged": sorted(set(previews_before) - mine),
+        "previews_new": new_previews, "pruned_previews": gone}
     manifest["grade"] = {
         "composed_on": str(prov["drocat_sha"])[:7], "drocat_dirty": bool(prov["drocat_dirty"]),
         "note": "the appended pages are rendered and composed on the tree named here; the pages "
@@ -1102,6 +1117,11 @@ def main() -> int:
     # on it.
     rec = be.new_record(f"{be.PRODUCER}-validation-expansion-pages-{args.stamp}"
                         + ("-scratch-compose" if args.out_deck else ""))
+    # `be.new_record` keys on date + topic, so a rebuild of the same stamp on the same day writes
+    # into the run whose manifest is already there — the folder must say it was updated.
+    prior = be.preserve_prior_manifest(rec, "expansion_pages_manifest.json")
+    if prior:
+        manifest["same_folder_previous_run"] = prior
     (rec / "expansion_pages_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",
                                                         encoding="utf-8")
     be.write_provenance(rec)
@@ -1110,7 +1130,9 @@ def main() -> int:
           f"pre-pages {'unchanged' if not moved else 'CHANGED'}")
     print("[45] appended: " + ", ".join(f"{p['block']}/{p['kind']} ({p['slides']} page(s))"
                                         for p in manifest["pages"]))
-    print(f"[45] previews new {new_previews}, unchanged {len(previews_before)}, pruned {gone or []}")
+    print(f"[45] previews new {new_previews}, redrawn {redrawn or []}, "
+          f"foreign-unchanged {len(manifest['deck_entry']['previews_foreign_unchanged'])}, "
+          f"pruned {gone or []}")
     print(f"[45] record -> {rec.relative_to(be.PROJECT)}  "
           f"drocat {pv['drocat_sha'][:7]} dirty={pv['drocat_dirty']}")
     return 0
