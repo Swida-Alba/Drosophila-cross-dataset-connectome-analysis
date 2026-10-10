@@ -41,6 +41,7 @@ Why the deck is built here rather than by DROCAT
 import argparse
 import csv
 import hashlib
+import importlib.util
 import json
 import math
 import sys
@@ -52,6 +53,18 @@ from pptx.util import Mm
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import drocat_backend as be  # noqa: E402
+
+
+def _load(name, file):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parent / file)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+#: The mesh scheme (hue and per-column alpha) is `04`'s; the note below states what the pixels
+#: were drawn with rather than restating a number.
+p04 = _load("render04_for05", "04_export_clock_profiles.py")
 
 # MCNS - FAFB - BANC: the reference volume sits in the middle, between
 # the two it is being mapped onto.
@@ -131,17 +144,19 @@ def content_bbox(image, threshold=12):
     return diff.point(lambda v: 255 if v > threshold else 0).getbbox()
 
 
-def check_clipped(paths, min_margin=8):
+def check_clipped(paths, min_margin=8, threshold=12):
     """Cells whose content touches the frame edge were cut by 04's viewport.
 
     Measured: a 900x900 viewport leaves a wide arbor at L=0 R=0, while 1600x900
     renders the same neuron with ~600px of margin. A crop cannot recover what was
     never rendered, so a clipped cell must be re-rendered rather than plated.
+    Callers know their column, so they pass `04.content_threshold(column)` — the
+    default 12 is the FAFB/MCNS value and reads the heavier BANC mesh as content.
     """
     suspects = []
     for path in paths:
         with Image.open(path) as image:
-            box = content_bbox(image)
+            box = content_bbox(image, threshold=threshold)
             if not box:
                 suspects.append((path.name, "blank"))
                 continue
@@ -151,16 +166,39 @@ def check_clipped(paths, min_margin=8):
     return suspects
 
 
-def crop_column(by_type, work_dir, tag):
+def crop_column(by_type, work_dir, tag, threshold=12, bounds=None):
     """Cut one column's cells to their shared minimal content box.
 
     ``tag`` namespaces the intermediates: cells are named ``<TYPE>.png`` in every
     column, so without it FAFB, MCNS and BANC all write the same paths and the
     last column silently replaces the other two in the deck.
-    """
-    from visualize_skeleton import _compute_unified_crop_bounds
 
-    bounds = _compute_unified_crop_bounds([str(p) for p in by_type.values()])
+    The unified bounds are measured HERE, at `threshold` (callers pass
+    `04.content_threshold(column)`), not by DROCAT's `_compute_unified_crop_bounds`:
+    that helper hardcodes tolerance 10, which the 0.03 BANC mesh crosses everywhere,
+    and DROCAT pipeline code is not edited from an article session (AGENTS §1). The
+    union semantics are the helper's: per-cell content boxes, min/max over all.
+    `bounds` overrides the measurement — a follower page (21) crops with page 1's
+    stored box so the pages share one framing exactly; the CROP_MARGIN band absorbs
+    a basis whose own union runs a pixel or two past it.
+    """
+    if bounds is None:
+        boxes = []
+        for path in by_type.values():
+            with Image.open(path) as image:
+                b = content_bbox(image, threshold=threshold)
+            if b:
+                boxes.append(b)
+        if boxes:
+            # content_bbox is PIL order (left, upper, right, lower), right/lower
+            # exclusive; the DROCAT helper's (row_min, row_max, col_min, col_max)
+            # bounds are inclusive, so the maxima step down one pixel to match.
+            bounds = (min(b[1] for b in boxes), max(b[3] for b in boxes) - 1,
+                      min(b[0] for b in boxes), max(b[2] for b in boxes) - 1)
+        else:
+            bounds = None
+    else:
+        bounds = tuple(int(round(v)) for v in bounds)
     out = {}
     for type_name, path in by_type.items():
         image = Image.open(path).convert("RGB")
@@ -480,7 +518,8 @@ def main() -> int:
     for column in COLUMNS:
         found = {name: src_root / column / f"{name}.png" for name in rows
                  if (src_root / column / f"{name}.png").is_file()}
-        clipped = check_clipped(list(found.values()))
+        clipped = check_clipped(list(found.values()),
+                                threshold=p04.content_threshold(column))
         if clipped and not args.allow_clipped:
             print(f"[05] {column}: {len(clipped)} cell(s) touch the frame edge, so "
                   f"04's viewport cut them off — re-render wider or pass "
@@ -488,7 +527,8 @@ def main() -> int:
             for name, why in clipped[:8]:
                 print(f"      {name}: {why}")
             return 2
-        cut, bounds = crop_column(found, work, column)
+        cut, bounds = crop_column(found, work, column,
+                                  threshold=p04.content_threshold(column))
         # resample to a common width so every cell in the column is the same size
         sized = {}
         for type_name, path in cut.items():
@@ -534,7 +574,7 @@ def main() -> int:
             f"before plating: page 1 would show colours no record attributes to these pixels.")
     note = (f"§0 clock population: 242 FAFB neurons in 21 types; claimed targets "
             f"204 male-CNS / 198 BANC. Native coordinates, tab-default brain mesh at "
-            f"alpha {params['mesh_alpha']}, no VNC mesh, neuron alpha "
+            f"alpha {p04.mesh_alpha_text(params['mesh_alpha'])}, no VNC mesh, neuron alpha "
             f"{params['neuron_alpha']}, {params['skeleton_mode']} mode. "
             f"DROCAT {prov['drocat_sha'][:7]}"
             f"{' (dirty tree — not quotable)' if prov['drocat_dirty'] else ''}, "

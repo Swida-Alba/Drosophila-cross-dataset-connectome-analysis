@@ -183,6 +183,11 @@ def load_mod(stem, filename):
     return m
 
 
+#: The brain-mesh scheme — hue AND per-column alpha — is `04`'s; the render below passes BANC's
+#: through instead of a hardcoded tuple.
+A04 = load_mod("render04_for22", "04_export_clock_profiles.py")
+
+
 def agree(hand, run):
     """Both copies of the curator's codes must be the same 77 (bodyId, branch, code) triples."""
     def key(d):
@@ -1062,7 +1067,8 @@ def main() -> int:
                 custom_layer_names=labels, neuron_colors=colors,
                 legend_mode="layer", skip_synapse=True, neuron_alpha=0.5,
                 skeleton_mode="tube", synapse_mode="cone", brain_mesh="native",
-                brain_mesh_color=(44, 160, 44, 0.02), vnc_mesh=False, mesh_roi=[],
+                brain_mesh_color=(44, 160, 44, A04.mesh_alpha_for(DATASET)),
+                vnc_mesh=False, mesh_roi=[],
                 cache_neurons=True, cache_synapses=True,
                 export_views=False, show_fig=False, verbose="simple",
                 export_method="webdriver", export_scale=args.scale)
@@ -1281,7 +1287,7 @@ def main() -> int:
     # argument, and the pages cannot drift apart into different files with different titles.
     if deck_parts and not args.no_deck:
         m05 = load_mod("plate05", "05_profile_plate_pptx.py")
-        deck = be.FIGURES / f"{be.PRODUCER}-tmvev_unmatched-{args.scope}.pptx"
+        deck = deck_path(args.scope)   # the ONE place the deck is named (2026-10-08 rename)
         staged = deck.with_name(deck.stem + ".staged.pptx")
         head = (f"TM VEV FAFB->BANC {args.scope}: {len(rows)} unmatched pool targets, front view")
         # The grade used to be a hardcoded sentence claiming DROCAT was dirty; measured now, so a

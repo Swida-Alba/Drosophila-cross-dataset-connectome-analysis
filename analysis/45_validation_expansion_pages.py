@@ -48,8 +48,8 @@ Outputs
         record.md, provenance.json}`.
 
 Backend — `22`'s builders and `05`'s frame, imported
-    The scene pass is `22`'s `VisualizeSkeleton` kwargs (tube, native mesh at `04.MESH_ALPHA` in
-    `04.BRAIN_MESH_HEX[column]`, `skip_synapse`, `legend_mode='layer'`) then
+    The scene pass is `22`'s `VisualizeSkeleton` kwargs (tube, native mesh at `04.mesh_alpha(col)`
+    in `04.BRAIN_MESH_HEX[col]`, `skip_synapse`, `legend_mode='layer'`) then
     `export_individuals_from_html`; the pages are `22.build_bytype_deck` / `22.build_portrait_deck`,
     which compose through `05.build_deck` / `05.fit`; the deck's own path comes from
     `22.deck_path()`, because two scripts naming one deck is how a live copy gets duplicated.
@@ -318,7 +318,7 @@ def scene_for(col: str, layers: list, labels: list, hues: list, out_dir: Path,
         legend_mode="layer", skip_synapse=True, neuron_alpha=NEURON_ALPHA,
         skeleton_mode="tube", synapse_mode="cone", brain_mesh="native",
         brain_mesh_color=(int(hexv[0:2], 16), int(hexv[2:4], 16), int(hexv[4:6], 16),
-                          A04.MESH_ALPHA),
+                          A04.mesh_alpha(col)),
         vnc_mesh=False, mesh_roi=[], cache_neurons=True, cache_synapses=True,
         export_views=False, show_fig=False, verbose="simple",
         export_method="webdriver", export_scale=SCALE)

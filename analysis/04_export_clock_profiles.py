@@ -67,7 +67,61 @@ BRAIN_MESH_HEX = {"FAFB": "#FF7F0E", "MCNS": "#1F77B4", "BANC": "#2CA02C"}
 #: in each script is how the four pages quietly stop matching each other — and how a note can
 #: state an alpha the pixels were not drawn with.
 MESH_ALPHA = 0.02
+#: BANC's outline is drawn heavier than the other two columns' (user decision, 2026-10-10):
+#: the green template sits behind green-hued neuron work, so it reads at 0.03. Read it through
+#: `mesh_alpha()` / `mesh_alpha_for()` — never retype the number.
+MESH_ALPHA_BANC = 0.03
 NEURON_ALPHA = 0.6
+
+#: Per-column mesh alpha as one table, for params files and notes.
+MESH_ALPHA_ALL = {"FAFB": MESH_ALPHA, "MCNS": MESH_ALPHA, "BANC": MESH_ALPHA_BANC}
+
+#: The ink cut `05.content_bbox` crops and clip-gates at, per column — the threshold has to
+#: track the mesh alpha or the mesh becomes "content". 12 was chosen when one 0.02-alpha mesh
+#: sat 4-19 levels off white and 05's cut missed it (07.MESH_THRESHOLD's comment); BANC's
+#: 0.03 tube-mode mesh measures dev 10-40 while neuron cores start at 91, and the 40-90 band
+#: holds 0.65 % of a render's ink (measured on full5-banc03's BANC/s-LNv, l-LNv, APDN3, DN1pA
+#: and s-CPDN3A tube renders), so BANC cuts at 60 — above every mesh level, below every
+#: neuron core. This instrument reads TUBE renders: the `--skeleton-mode line` default bakes
+#: DROCAT's line-mode warning banner across the top of every export, and no ink threshold
+#: separates a banner from neurons.
+CONTENT_THRESHOLD = {"FAFB": 12, "MCNS": 12, "BANC": 60}
+
+
+def content_threshold(column):
+    """The column's content-ink cut for crops and clip gates, matching its mesh alpha."""
+    return CONTENT_THRESHOLD[column]
+
+
+def mesh_alpha(column, override=None):
+    """The column's brain-mesh alpha: 0.02 for FAFB and MCNS, 0.03 for BANC.
+
+    `override` is `--mesh-alpha`'s pass-through: an explicit CLI value applies to every
+    column rendered; None takes the per-column default.
+    """
+    if override is not None:
+        return override
+    return MESH_ALPHA_ALL[column]
+
+
+#: dataset version string -> column, so render helpers that take a `dataset` (08.render_panel,
+#: 12, 22) pick up the right alpha without knowing the column word.
+DATASET_COLUMN = {v[0]: c for c, v in COLUMN_OF_DATASET.items()}
+
+
+def mesh_alpha_for(dataset, override=None):
+    """`mesh_alpha()` keyed the way render helpers receive their volume: as a dataset string."""
+    return mesh_alpha(DATASET_COLUMN[dataset], override)
+
+
+def mesh_alpha_text(per_column):
+    """The note-line form of a `mesh_alpha` params value: '0.02', or '0.02, BANC 0.03' when the
+    columns split. Accepts the old scalar shape so a note can never crash on a historic stamp."""
+    if not isinstance(per_column, dict):
+        return str(per_column)
+    base = per_column.get("FAFB", per_column.get("MCNS"))
+    others = sorted((c, a) for c, a in per_column.items() if a != base)
+    return ", ".join([str(base)] + [f"{c} {a}" for c, a in others])
 
 
 def rgba(hex_color, alpha):
@@ -128,8 +182,10 @@ def main() -> int:
                              "dataset. A mesh that is shown cannot be hidden at export "
                              "time, so this decides what every profile contains.")
     parser.add_argument("--skeleton-mode", default="line", choices=["line", "tube"])
-    parser.add_argument("--mesh-alpha", type=float, default=MESH_ALPHA,
-                        help="opacity of the per-dataset brain outline")
+    parser.add_argument("--mesh-alpha", type=float, default=None,
+                        help="opacity of the per-dataset brain outline; default is per column — "
+                             "0.02 for FAFB and MCNS, 0.03 for BANC. An explicit value applies "
+                             "to every column rendered.")
     parser.add_argument("--neuron-alpha", type=float, default=NEURON_ALPHA,
                         help="0.6 per the article's plate spec (the tab defaults to 0.3, the "
                              "backend to 0.2); the overlay pages run 0.2 because ~200 arbors "
@@ -157,8 +213,9 @@ def main() -> int:
     out_root = be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-{args.stamp}"
     run = {"stamp": args.stamp, "types": wanted, "views": views,
            "brain_mesh": args.brain_mesh, "skeleton_mode": args.skeleton_mode,
-           "neuron_alpha": args.neuron_alpha, "mesh_alpha": args.mesh_alpha,
-           "brain_mesh_color": {c: rgba(h, args.mesh_alpha)
+           "neuron_alpha": args.neuron_alpha,
+           "mesh_alpha": {c: mesh_alpha(c, args.mesh_alpha) for c in BRAIN_MESH_HEX},
+           "brain_mesh_color": {c: rgba(h, mesh_alpha(c, args.mesh_alpha))
                                 for c, h in BRAIN_MESH_HEX.items()},
            "columns": {}}
     # The directory that holds the pixels also states how they were drawn, so the consumer that
@@ -167,7 +224,7 @@ def main() -> int:
     out_root.mkdir(parents=True, exist_ok=True)
     (out_root / "render_params.json").write_text(json.dumps({
         "stamp": args.stamp, "skeleton_mode": args.skeleton_mode, "brain_mesh": args.brain_mesh,
-        "neuron_alpha": args.neuron_alpha, "mesh_alpha": args.mesh_alpha,
+        "neuron_alpha": args.neuron_alpha, "mesh_alpha": run["mesh_alpha"],
         "viewport": args.viewport, "export_scale": args.export_scale,
         "palette_file": PALETTE_FILE,
         "palette_sha1": hashlib.sha1((be.USER_DATA / PALETTE_FILE).read_bytes()).hexdigest(),
@@ -195,7 +252,7 @@ def main() -> int:
             skip_synapse=True, neuron_alpha=args.neuron_alpha,
             skeleton_mode=args.skeleton_mode, synapse_mode="cone",
             brain_mesh=args.brain_mesh,
-            brain_mesh_color=rgba(BRAIN_MESH_HEX[column], args.mesh_alpha),
+            brain_mesh_color=rgba(BRAIN_MESH_HEX[column], mesh_alpha(column, args.mesh_alpha)),
             vnc_mesh=False, mesh_roi=[],
             cache_neurons=True, cache_synapses=True,
             export_views=False, show_fig=False, verbose="simple",

@@ -429,7 +429,7 @@ def render_scene(col: str, layers: list, labels: list, hues: list, out_dir: Path
     """One scene through DROCAT's own skeleton backend, then its per-layer export.
 
     The kwargs are `45.scene_for`'s — viewport 1600x900 at scale 2, tube mode, the column's native
-    mesh at `04.MESH_ALPHA`, synapses skipped — because a figure that changes the framing changes
+    mesh at `04.mesh_alpha(col)`, synapses skipped — because a figure that changes the framing changes
     where §3's frames land, and §4's whole argument is that the fraction travels only when the
     template lands where it was measured. What differs is `neuron_alpha` (0.8, the user's) and that
     the hues come from the plate's palette table.
@@ -447,7 +447,7 @@ def render_scene(col: str, layers: list, labels: list, hues: list, out_dir: Path
         skip_synapse=True, neuron_alpha=NEURON_ALPHA, skeleton_mode="tube",
         synapse_mode="cone", brain_mesh="native",
         brain_mesh_color=(int(hexv[0:2], 16), int(hexv[2:4], 16), int(hexv[4:6], 16),
-                          M04.MESH_ALPHA),
+                          M04.mesh_alpha(col)),
         vnc_mesh=False, mesh_roi=[], cache_neurons=True, cache_synapses=True,
         export_views=False, show_fig=False, verbose="simple",
         export_method="webdriver", export_scale=SCALE)
@@ -469,7 +469,7 @@ def render_scene(col: str, layers: list, labels: list, hues: list, out_dir: Path
     secs = round(time.time() - started, 1)
     (scene / "render_params.json").write_text(json.dumps(
         {"column": col, "tag": tag, "layers": len(labels), "granularity": "legend",
-         "dataset": DATASETS[col], "neuron_alpha": NEURON_ALPHA, "mesh_alpha": M04.MESH_ALPHA,
+         "dataset": DATASETS[col], "neuron_alpha": NEURON_ALPHA, "mesh_alpha": M04.mesh_alpha(col),
          "palette_file": M04.PALETTE_FILE, "viewport": VIEWPORT, "scale": SCALE,
          "seconds": secs, "rendered_at": time.strftime("%F %T")}, indent=2) + "\n",
         encoding="utf-8")
@@ -891,7 +891,19 @@ def build_group_pages(prs, blank, deck, aggs, note, start, geo):
 
 
 # ---- the run ----------------------------------------------------------------------------------
-def load_measurement() -> dict:
+#: Where each volume's mesh-subtraction consensus comes from. The consensus must be built from
+#: renders drawn with the SAME mesh alpha as this run's own scenes: the arbor mask is
+#: `(dev > ARBOR_MIN) & ~consensus`, and a consensus measured on 0.02-alpha mesh leaves the
+#: darker 0.03 mesh (BANC since 2026-10-10) standing after subtraction — the leftover ink then
+#: inflates every member's arbor box to the mesh extent and gate 5 rightly refuses. Measured on
+#: the SMP217 fragment scene before this was parameterized.
+CONSENSUS_SRC_DEFAULT = {
+    "MCNS": "data/raw/skeleton_profiles/type_mapper-validated2/MCNS",
+    "BANC": "data/raw/skeleton_profiles/type_mapper-validated2/BANC",
+}
+
+
+def load_measurement(consensus_src: dict) -> dict:
     meas = json.loads(MEASUREMENT.read_text(encoding="utf-8"))
     per_vol = {}
     for vol in ("MCNS", "BANC"):
@@ -905,11 +917,14 @@ def load_measurement() -> dict:
                                        m["block_groups"][g]["as_fraction_of_template"]
                                        for g in ("wide", "dorsal")},
                         "mesh_ink": None}
-    # the arbor mask is a pixel array, so it is rebuilt here through 50's own instrument rather than
-    # read out of the JSON, which stores only its summary
-    for vol, src in (("MCNS", "data/raw/skeleton_profiles/type_mapper-validated2/MCNS"),
-                     ("BANC", "data/raw/skeleton_profiles/type_mapper-validated2/BANC")):
+    # the arbor mask is a pixel array, so it is rebuilt here through 50's own instrument rather
+    # than read out of the JSON, which stores only its summary — from `consensus_src`, the
+    # same-alpha render set per volume
+    for vol, src in consensus_src.items():
         files = sorted((be.PROJECT / src).glob("*.png"))
+        if not files:
+            raise SystemExit(f"[52] {vol}: consensus source {be.PROJECT / src} holds no PNG — "
+                             "the mesh subtraction has nothing to subtract")
         per_vol[vol]["mesh_ink"], _ = M50.consensus(files, M50.CONSENSUS_SHARE,
                                                     mask_of=lambda q: M50.ink_masks(Path(q))[1]
                                                     > M50.ARBOR_MIN)
@@ -934,14 +949,27 @@ def main() -> int:
                          "smallest group is a 30-second check that the pipeline works before the "
                          "seventeen-scene run")
     ap.add_argument("--no-page", action="store_true")
+    ap.add_argument("--consensus-src", default=None,
+                    help="VOL=DIR pairs — the per-volume render set the mesh-subtraction "
+                         "consensus is built from, relative to the project root. Must be drawn "
+                         "with the SAME mesh alpha as this run's scenes; default: "
+                         "MCNS/BANC from type_mapper-validated2")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     blocks = [b.strip() for b in args.blocks.split(",") if b.strip()]
     for b in blocks:
         if b not in ("groups", "rows"):
             raise SystemExit(f"[52] --blocks takes groups/rows, not {b!r}")
+    consensus_src = dict(CONSENSUS_SRC_DEFAULT)
+    if args.consensus_src:
+        for pair in args.consensus_src.split(","):
+            vol, _, path = pair.partition("=")
+            if vol.strip() not in consensus_src or not path.strip():
+                raise SystemExit(f"[52] --consensus-src takes VOL=DIR with VOL in "
+                                 f"{sorted(consensus_src)}, got {pair!r}")
+            consensus_src[vol.strip()] = path.strip()
 
-    per_vol = load_measurement()
+    per_vol = load_measurement(consensus_src)
     rows = read_population()
     resolve_blocks(rows)
     # the hue belongs to the neuron, not to the render: a --skip-run reuse must colour the same way
@@ -1057,7 +1085,7 @@ def main() -> int:
         # §7's "one fact, two values" in a manifest key.
         "gates": {"midline_drift_px_worst_rows": drift,
                   "midline_drift_px_worst_aggregates":
-                      max((a["midline_drift_px"] for a in aggs), default=0),
+                      max((a["midline"]["drift_px"] for a in aggs), default=0),
                   "noise_floor_px": M50.NOISE_PX,
                   "containment": "core and mesh-subtracted arbor boxes inside population and block, "
                                  "after clamping — per row AND per aggregate, enforced by refusal",
@@ -1231,7 +1259,7 @@ def append_to_deck(out_deck: Path, rows: list, groups: list, aggs: list, note: s
             "previews_unchanged": sorted(n for n in previews_before if int(Path(n).stem) <= n_foreign),
             "superseded": (rel(archive) if archive else None),
             "per_page": layouts, "midline_drift_px_worst_rows": drift,
-            "midline_drift_px_worst_aggregates": max((a["midline_drift_px"] for a in aggs),
+            "midline_drift_px_worst_aggregates": max((a["midline"]["drift_px"] for a in aggs),
                                                      default=0)}
 
 

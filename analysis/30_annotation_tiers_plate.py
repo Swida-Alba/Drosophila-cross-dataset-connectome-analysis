@@ -101,16 +101,35 @@ POPULATION = {"BANC": 213, "MCNS": 219}
 #: new pages are appended, so `add_slide` cannot be handed a partname an orphaned part still owns.
 SUPERSEDED_TITLES = ("BANC annotation breakdown: every count of 29 as one panel",
                      "male-CNS annotation breakdown: every count of 29 as one panel")
-MEMBERSHIP = {
-    "BANC": ("records/2026-10-02_type_mapper-banc-clock-sets-sets5/banc_clock_set_membership.csv",
-             "data/raw/skeleton_profiles/type_mapper-banc-sets-sets5",
+#: The record-dir glob and raw-panel root per volume, behind `--banc-sets-stamp` /
+#: `--mcns-sets-stamp`: the membership CSV that names each reuse row's set and the render dir the
+#: reused panels come from — `08`'s and `13`'s own outputs, at the stamp this run should cite.
+MEMBERSHIP_GLOB = {
+    "BANC": ("*banc-clock-sets-{stamp}/banc_clock_set_membership.csv",
+             "data/raw/skeleton_profiles/{producer}-banc-sets-{stamp}",
              {"A_native": "in_A_native_circadian", "B_mapped": "in_B_mapped_from_FAFB_clock",
               "C_DN3": "in_C_banc_subclass_DN3", "D_curated": "in_D_curated_clock_types"}, True),
-    "MCNS": ("records/2026-10-02_type_mapper-mcns-clock-sets-mcns2/mcns_clock_set_membership.csv",
-             "data/raw/skeleton_profiles/type_mapper-mcns-sets-mcns2",
+    "MCNS": ("*mcns-clock-sets-{stamp}/mcns_clock_set_membership.csv",
+             "data/raw/skeleton_profiles/{producer}-mcns-sets-{stamp}",
              {"M_native": "in_M_native_clock_types",
               "B_mapped": "in_B_mapped_from_FAFB_clock"}, False),
 }
+MEMBERSHIP_STAMPS = {"BANC": "sets5", "MCNS": "mcns2"}
+
+
+def membership(vol):
+    """`MEMBERSHIP_GLOB[vol]` resolved at this run's stamps, refusing an ambiguous glob."""
+    csv_glob, png_tpl, cols, derive = MEMBERSHIP_GLOB[vol]
+    hits = sorted(be.RECORDS.glob(csv_glob.format(stamp=MEMBERSHIP_STAMPS[vol])))
+    if not hits:
+        raise SystemExit(f"[30] no record matches {csv_glob.format(stamp=MEMBERSHIP_STAMPS[vol])} "
+                         f"— run 08/13 at stamp {MEMBERSHIP_STAMPS[vol]!r} first")
+    if len(hits) > 1:
+        raise SystemExit(f"[30] {len(hits)} records match stamp {MEMBERSHIP_STAMPS[vol]!r} for "
+                         f"{vol}: {[h.name for h in hits]} — disambiguate the stamp")
+    stamp = MEMBERSHIP_STAMPS[vol]
+    return (str(hits[-1].relative_to(be.PROJECT)),
+            png_tpl.format(producer=be.PRODUCER, stamp=stamp), cols, derive)
 VIEW, SCALE = (1600, 900), 2
 #: Alpha by group size, because the deck has two conventions and a panel of four neurons is not a
 #: panel of two hundred: `04.NEURON_ALPHA` (0.6) is the plate's per-type value and `07`'s 0.2 exists
@@ -213,7 +232,7 @@ def first_text(slide) -> str:
 
 def registry(vol: str):
     """frozenset(bodyIds) -> panel provenance, for every set the deck already draws."""
-    csv_rel, png_root, base_cols, derive = MEMBERSHIP[vol]
+    csv_rel, png_root, base_cols, derive = membership(vol)
     m = pd.read_csv(be.PROJECT / csv_rel, dtype=str, keep_default_na=False)
     m["bodyId"] = m.bodyId.astype(str)
     sets = {name: {str(r.bodyId) for r in m.itertuples()
@@ -386,7 +405,8 @@ def shared_crop(vol: str, plan: list, aspect: float, panel_dir: Path):
         raise SystemExit(f"[30] {vol}: raw profiles differ in size {sizes} -- one shared crop box "
                          "is only legal over one viewport")
     w, h = sizes.pop()
-    boxes = [p05.content_bbox(Image.open(i)) for i in imgs]
+    boxes = [p05.content_bbox(Image.open(i), threshold=p04.content_threshold(vol))
+             for i in imgs]
     ub = [min(b[0] for b in boxes), min(b[1] for b in boxes),
           max(b[2] for b in boxes), max(b[3] for b in boxes)]
     bw, bh = ub[2] - ub[0], ub[3] - ub[1]
@@ -467,7 +487,13 @@ def main() -> int:
     ap.add_argument("--volumes", default="BANC,MCNS")
     ap.add_argument("--skip-render", action="store_true",
                     help="reuse this stamp's scenes instead of drawing them again")
+    ap.add_argument("--banc-sets-stamp", default="sets5",
+                    help="08's stamp whose membership CSV and set panels the BANC page reuses")
+    ap.add_argument("--mcns-sets-stamp", default="mcns2",
+                    help="13's stamp whose membership CSV and set panels the MCNS page reuses")
     args = ap.parse_args()
+    MEMBERSHIP_STAMPS["BANC"] = args.banc_sets_stamp
+    MEMBERSHIP_STAMPS["MCNS"] = args.mcns_sets_stamp
     be.use_drocat()
     vols = [v.strip().upper() for v in args.volumes.split(",") if v.strip()]
     for v in vols:
@@ -497,7 +523,8 @@ def main() -> int:
     pages, registry_out = {}, {}
 
     for vol in vols:
-        for rel in (TIERS[vol], MEMBERSHIP[vol][0]):
+        mem = membership(vol)
+        for rel in (TIERS[vol], mem[0]):
             if not (be.PROJECT / rel).is_file():
                 raise SystemExit(f"[30] input {rel} missing")
         entries = side[vol]
@@ -801,7 +828,8 @@ def record_md(args, geo, pages, placed, previews, registry_out, inputs,
          "- **Datasets / versions**: `banc_v888`, `male-cns:v1.0`; renders through `08.render_panel` "
          f"at viewport {VIEW[0]}x{VIEW[1]} scale {SCALE}, alpha graded by group size "
          f"{json.dumps({f'n>={f}': a for f, a in ALPHA_TIERS})}, tube mode, "
-         "native brain mesh at `04.MESH_ALPHA` with the volume's own hue.",
+         "native brain mesh at `04`'s per-volume alpha (`04.mesh_alpha_for(dataset)`: 0.02, "
+         "BANC 0.03) with the volume's own hue.",
          f"- **Template**: the deck's grid page {geo['title']!r} measured out of the file — panels "
          f"{json.dumps(panel_mm)} mm, gutter {geo['gutter_mm']} mm, caption "
          f"{geo['caption_h_mm']} mm, block starting at {geo['left_mm']} mm and "

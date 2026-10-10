@@ -19,9 +19,11 @@ Inputs
     mapper was silent), BANC's 213 restated independently by ``data/clock_native/banc_clock_annotated.csv``
     (``14``) and by ``08.load_sets()``'s A ∪ C, male-CNS's 219 gated to partition as ``03``'s 204 claims
     plus the 15 `pooled`; ``03``'s claim manifest for both;
-    ``data/processed/<producer>-plate_cells_full5/`` (page 1's FAFB crops, reused byte-for-byte) and
-    ``data/raw/skeleton_profiles/<producer>-population-pop2/FAFB/`` (the reused panel);
-    ``data/raw/skeleton_profiles/<producer>-full5/render_params.json`` (the palette SHA-1 chain); and
+    ``data/processed/<producer>-plate_cells_<page1-stamp>/`` (page 1's FAFB crops, reused
+    byte-for-byte) and ``data/raw/skeleton_profiles/<producer>-population-<claims-overlay-stamp>/FAFB/``
+    (the reused panel);
+    ``data/raw/skeleton_profiles/<producer>-<page1-stamp>/render_params.json`` (the palette SHA-1
+    chain); and
     the live deck, whose page 1 is MEASURED for top band, pitch, gutter and column boxes rather than
     retyped here.
 
@@ -210,7 +212,12 @@ def load_basis():
         bucket.sort(key=int)
 
     deltas = {t: (len(groups[t][KEY]), len(per_type.get(t, []))) for t in groups}
-    changed = sorted(t for t, (claimed, plated) in deltas.items() if claimed != plated)
+    # A row's membership is a SET: the curator's corrections can move one neuron out and another
+    # in at the same row (measured: s-CPDN3C on the banc03 roster, 20 -> 20 with two members
+    # swapped), so the changed census compares sets — a count census would leave the row unstarred
+    # and feed it to the pixel-identity gate as if page 1 drew the same neurons.
+    changed = sorted(t for t in groups
+                     if set(groups[t][KEY]) != set(per_type.get(t, [])))
     if not changed:
         raise SystemExit("[21] the annotation basis plates the same cells as page 1, so this page "
                          "would duplicate it — either the mapping or the annotation moved")
@@ -323,7 +330,8 @@ def load_mcns_basis(groups, rows):
         bucket.sort(key=int)
 
     deltas = {t: (len(groups[t][MCNS_KEY]), len(per_type.get(t, []))) for t in groups}
-    changed = sorted(t for t, (claims, plated) in deltas.items() if claims != plated)
+    changed = sorted(t for t in groups
+                     if set(groups[t][MCNS_KEY]) != set(per_type.get(t, [])))
     if not changed:
         raise SystemExit("[21] the 219-roster basis plates the same male-CNS cells as page 1, so this "
                          "page would duplicate it — the 15 pooled neurons went nowhere")
@@ -414,10 +422,11 @@ def render_column(per_type, rows, out_root, args, column="BANC", basis=None, tag
     prior = (json.loads(params_path.read_text(encoding="utf-8")) if params_path.is_file() else None)
     params_written = _merge_params(params_path, {
         "stamp": args.stamp, "skeleton_mode": "tube", "brain_mesh": "native",
-        "neuron_alpha": args.neuron_alpha, "mesh_alpha": p04.MESH_ALPHA,
+        "neuron_alpha": args.neuron_alpha, "mesh_alpha": dict(p04.MESH_ALPHA_ALL),
         "viewport": args.viewport, "export_scale": args.export_scale,
         "palette_file": p04.PALETTE_FILE, "palette_sha1": palette_sha1,
-        "brain_mesh_color": {column: p04.rgba(p04.BRAIN_MESH_HEX[column], p04.MESH_ALPHA)},
+        "brain_mesh_color": {column: p04.rgba(p04.BRAIN_MESH_HEX[column],
+                                              p04.mesh_alpha(column))},
         **{f"marker_{column}_basis": basis or f"{column} population",
            f"marker_{column}_neurons": sum(len(l) for l in layers),
            f"marker_{column}_layers": names}})
@@ -449,7 +458,8 @@ def render_column(per_type, rows, out_root, args, column="BANC", basis=None, tag
         neuron_layers=layers, custom_layer_names=names,
         neuron_colors=[color_of[n] for n in names], legend_mode="layer", skip_synapse=True,
         neuron_alpha=args.neuron_alpha, skeleton_mode="tube", synapse_mode="cone",
-        brain_mesh="native", brain_mesh_color=p04.rgba(p04.BRAIN_MESH_HEX[column], p04.MESH_ALPHA),
+        brain_mesh="native", brain_mesh_color=p04.rgba(p04.BRAIN_MESH_HEX[column],
+                                                       p04.mesh_alpha(column)),
         vnc_mesh=False, mesh_roi=[], cache_neurons=True, cache_synapses=True,
         export_views=False, show_fig=False, verbose="simple",
         export_method="webdriver", export_scale=args.export_scale)
@@ -498,7 +508,7 @@ def render_overlay(per_type, rows, out_root, args, column="BANC", basis=None, ta
     prior = (json.loads(params_path.read_text(encoding="utf-8")) if params_path.is_file() else None)
     params_written = _merge_params(params_path, {
         "stamp": args.stamp, "skeleton_mode": "tube", "brain_mesh": "native",
-        "neuron_alpha": args.overlay_alpha, "mesh_alpha": p04.MESH_ALPHA,
+        "neuron_alpha": args.overlay_alpha, "mesh_alpha": dict(p04.MESH_ALPHA_ALL),
         "viewport": args.viewport, "export_scale": args.export_scale, "legend_name": p07.POP_NAME,
         "granularity": "legend",
         **{f"marker_{column}_overlay_basis": basis or f"{column} population",
@@ -534,7 +544,8 @@ def render_overlay(per_type, rows, out_root, args, column="BANC", basis=None, ta
         neuron_layers=layers, custom_layer_names=[p07.POP_NAME] * len(layers),
         neuron_colors=[color_of[t] for t in names], legend_mode="layer", skip_synapse=True,
         neuron_alpha=args.overlay_alpha, skeleton_mode="tube", synapse_mode="cone",
-        brain_mesh="native", brain_mesh_color=p04.rgba(p04.BRAIN_MESH_HEX[column], p04.MESH_ALPHA),
+        brain_mesh="native", brain_mesh_color=p04.rgba(p04.BRAIN_MESH_HEX[column],
+                                                       p04.mesh_alpha(column)),
         vnc_mesh=False, mesh_roi=[], cache_neurons=True, cache_synapses=True,
         export_views=False, show_fig=False, verbose="simple",
         export_method="webdriver", export_scale=args.export_scale)
@@ -778,7 +789,8 @@ def plate_note(census, mcns_census, args, prov, params):
             f"FAFB is page 1's pixels unchanged. * = the rows whose membership differs from page 1 "
             f"({len(census['changed_rows'])} BANC: {changed}; {len(mcns_census['changed_rows'])} "
             f"male-CNS: {mcns_changed}). Native coordinates, tab-default brain mesh at alpha "
-            f"{params['mesh_alpha']}, no VNC mesh, neuron alpha {args.neuron_alpha}, tube "
+            f"{p04.mesh_alpha_text(params['mesh_alpha'])}, no VNC mesh, neuron alpha "
+            f"{args.neuron_alpha}, tube "
             f"mode. DROCAT {prov['drocat_sha'][:7]}"
             f"{' (dirty tree — working figure, not quotable)' if prov['drocat_dirty'] else ''}, "
             f"stamp {args.stamp}.")
@@ -803,6 +815,11 @@ def overlay_note(census, mcns_census, counts, args, prov):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--stamp", default="banc213")
+    ap.add_argument("--page1-stamp", default="full5",
+                    help="the 04/05 stamp page 1 was built from; its render_params.json carries "
+                         "the palette chain and its manifest gates this page's crops")
+    ap.add_argument("--claims-overlay-stamp", default="pop2",
+                    help="07's population stamp whose FAFB panel page 2 reuses byte-for-byte")
     ap.add_argument("--neuron-alpha", type=float, default=p04.NEURON_ALPHA,
                     help="the plate's per-type alpha, read from 04 so page 5 matches page 1")
     ap.add_argument("--overlay-alpha", type=float, default=0.2,
@@ -850,7 +867,7 @@ def main() -> int:
     deck = be.FIGURES / f"{be.PRODUCER}-clock_profile_plate.pptx"
     if not deck.is_file():
         raise SystemExit(f"[21] {deck} missing — run 05 → 07 → 08 → 13 first")
-    full5_params = json.loads((be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-full5"
+    full5_params = json.loads((be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-{args.page1_stamp}"
                               / "render_params.json").read_text(encoding="utf-8"))
     palette_now = hashlib.sha1((be.USER_DATA / full5_params["palette_file"]).read_bytes()).hexdigest()
     if palette_now != full5_params.get("palette_sha1"):
@@ -860,9 +877,9 @@ def main() -> int:
                          "— page 5 would carry colours no record attributes to page 1's pixels")
 
     plate_path, plate = p07.newest_plate_manifest()
-    if plate.get("stamp") != "full5":
-        raise SystemExit(f"[21] the newest plate manifest is stamp {plate.get('stamp')!r}, but the "
-                         "live deck's page 1 came from full5 — check which plate the deck holds")
+    if plate.get("stamp") != args.page1_stamp:
+        raise SystemExit(f"[21] the newest plate manifest is stamp {plate.get('stamp')!r}, but "
+                         f"--page1-stamp says {args.page1_stamp} — check which plate the deck holds")
     src_cells = be.PROCESSED / f"{be.PRODUCER}-plate_cells_{plate['stamp']}"
     cell_px = args.cell_px or plate["columns"]["MCNS"]["cell_size_px"][0]
     print(f"[21] page 1's crops are {src_cells} at {cell_px}px; cells resampled to that width")
@@ -879,13 +896,19 @@ def main() -> int:
     column_dir, secs, drew = render_column(per_type, rows, render_root, args)
     run["BANC_column"] = {"seconds": secs, "rendered_this_run": drew}
     found = {t: column_dir / f"{t}.png" for t in rows if (column_dir / f"{t}.png").is_file()}
-    clipped = p05.check_clipped(list(found.values()))
+    clipped = p05.check_clipped(list(found.values()),
+                                threshold=p04.content_threshold("BANC"))
     if clipped and not args.allow_clipped:
         print("[21] cells touch the frame edge, so the viewport cut them off:")
         for name, why in clipped[:8]:
             print(f"      {name}: {why}")
         return 2
-    cut, bounds = p05.crop_column(found, work, "BANC")
+    # Page 2 crops with PAGE 1's stored box: one framing across the pages is what the pixel
+    # gates below measure, and the CROP_MARGIN band absorbs a basis whose own union runs past
+    # it (measured 1 px on the banc03 roster).
+    cut, bounds = p05.crop_column(found, work, "BANC",
+                                  threshold=p04.content_threshold("BANC"),
+                                  bounds=plate["columns"]["BANC"]["unified_crop_bounds"])
     cells = {"BANC": {}}
     for type_name, path in cut.items():
         with Image.open(path) as im:
@@ -905,13 +928,16 @@ def main() -> int:
                                               "neurons (`16`: 204 claims + 15 pooled)")
     run["MCNS_column"] = {"seconds": mcns_secs, "rendered_this_run": mcns_drew}
     found_m = {t: mcns_dir / f"{t}.png" for t in rows if (mcns_dir / f"{t}.png").is_file()}
-    clipped_m = p05.check_clipped(list(found_m.values()))
+    clipped_m = p05.check_clipped(list(found_m.values()),
+                                  threshold=p04.content_threshold("MCNS"))
     if clipped_m and not args.allow_clipped:
         print("[21] male-CNS cells touch the frame edge, so the viewport cut them off:")
         for name, why in clipped_m[:8]:
             print(f"      {name}: {why}")
         return 2
-    cut_m, bounds_m = p05.crop_column(found_m, work, "MCNS")
+    cut_m, bounds_m = p05.crop_column(found_m, work, "MCNS",
+                                      threshold=p04.content_threshold("MCNS"),
+                                      bounds=plate["columns"]["MCNS"]["unified_crop_bounds"])
     cells["MCNS"] = {}
     for type_name, path in cut_m.items():
         with Image.open(path) as im:
@@ -1068,7 +1094,7 @@ def main() -> int:
             same_px = list(a.size) == list(b.size)
             ba, bb = p07.outline_bbox(a), p07.outline_bbox(b)
         outline = [abs(x - y) for x, y in zip(ba, bb)] if ba and bb else [999]
-        clip = p05.check_clipped([panel])
+        clip = p05.check_clipped([panel], threshold=p04.content_threshold(column))
         if not same_px:
             raise SystemExit(f"[21] {column} panel {list(Image.open(panel).size)} is not the plate "
                              f"crop's box {list(Image.open(reference).size)}")
@@ -1089,7 +1115,7 @@ def main() -> int:
     panel = overlay_panel("BANC", per_type, bounds, cut)
     mcns_panel = overlay_panel("MCNS", mcns_type, bounds_m, cut_m)
 
-    pop2 = be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-population-pop2"
+    pop2 = be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-population-{args.claims_overlay_stamp}"
     panels = {"BANC": panel, "MCNS": mcns_panel}
     # "the deck already shows these pixels" is a claim about ANY page, not about slide index 1: `28`
     # reordered the deck and dropped this script's own overlay page, so the pop2 FAFB panel now sits on
@@ -1154,13 +1180,21 @@ def main() -> int:
     page1_pics = set(after_hashes[1])
     # A re-drawn column's framing must BE page 1's framing, or the two pages are not at one scale:
     # that is the crop box, checked directly, and it is what licenses everything below about pixels.
+    # Exact equality held only while the 0.02 mesh crossed the old tolerance-10 cut and pinned
+    # every basis' union box to the same mesh extent; the per-column content threshold follows the
+    # mesh alpha now, so a box is neuron-driven and a basis that adds neurons may extend it by a
+    # pixel or two (measured: 1 px on the banc03 rebuild, layout gate 0.003 mm). The cells are
+    # resampled to page 1's cell width either way, so a box within BOX_TOLERANCE_PX resamples to
+    # the same millimetres — the scale is what this gate means.
+    BOX_TOLERANCE_PX = 2
     for column in ("BANC", "MCNS"):
         was = plate["columns"][column]["unified_crop_bounds"]
         now = run["columns"][column]["unified_crop_bounds"]
-        if list(was) != list(now):
-            raise SystemExit(f"[21] {column}'s crop box is {now} where page 1's is {was} — this page "
-                             "would draw the same neurons at a different framing. Decide the layout "
-                             "(a shared box, or say the pages are not at one scale) before writing.")
+        if any(abs(a - b) > BOX_TOLERANCE_PX for a, b in zip(was, now)):
+            raise SystemExit(f"[21] {column}'s crop box is {now} where page 1's is {was} — more "
+                             f"than {BOX_TOLERANCE_PX} px apart on some edge, so this page would "
+                             "draw the neurons at a different scale. Decide the layout before "
+                             "writing.")
     same, wrong, small = {}, [], {}
     for column, changed in (("BANC", census["changed_rows"]), ("MCNS", mcns_census["changed_rows"])):
         same[column] = {t: digest(cells[column][t]) in page1_pics for t in rows}

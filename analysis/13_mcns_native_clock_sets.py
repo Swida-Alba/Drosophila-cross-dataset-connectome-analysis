@@ -164,7 +164,8 @@ def main() -> int:
         note_lines.append(f"  {x['value']} {x['neurons']} -> {claim or '(unclaimed)'}")
 
     manifest = {"stamp": args.stamp, "dataset": DATASET, "neuron_alpha": args.neuron_alpha,
-                "viewport": args.viewport, "brain_mesh_color": p04.rgba(MESH_HEX.lstrip("#"), p04.MESH_ALPHA),
+                "viewport": args.viewport,
+                "brain_mesh_color": p04.rgba(MESH_HEX.lstrip("#"), p04.mesh_alpha("MCNS")),
                 "sets": {k: len(v) for k, v in sets.items()},
                 "curated_M_by_name": m_names, "contains_would_have_added": near,
                 "relations_not_plated": collapse, "panel_gate": gate,
@@ -196,7 +197,8 @@ def main() -> int:
             im.convert("RGB").crop(box).save(p)
         panels[name] = p
         manifest["panels"][name]["panel_px"] = list(Image.open(p).size)
-        manifest["panels"][name]["clipped"] = p05.check_clipped([p])
+        manifest["panels"][name]["clipped"] = p05.check_clipped(
+            [p], threshold=p04.content_threshold("MCNS"))
     manifest["shared_crop_box"] = list(box)
 
     aspects = {tuple(Image.open(panels[k]).size) for k in SETS}

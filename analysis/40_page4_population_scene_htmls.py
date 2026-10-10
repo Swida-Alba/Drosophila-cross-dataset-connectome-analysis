@@ -168,7 +168,8 @@ def main() -> int:
             neuron_colors=[colors[t] for t in names],
             legend_mode="tree", skip_synapse=True,
             skeleton_mode="tube", synapse_mode="cone",
-            brain_mesh="native", brain_mesh_color=p04.rgba(p04.BRAIN_MESH_HEX[vol], p04.MESH_ALPHA),
+            brain_mesh="native",
+            brain_mesh_color=p04.rgba(p04.BRAIN_MESH_HEX[vol], p04.mesh_alpha(vol)),
             vnc_mesh=False, mesh_roi=[], cache_neurons=True, cache_synapses=True,
             export_views=False, show_fig=False, verbose="simple",
             neuron_alpha=NEURON_ALPHA)

@@ -408,12 +408,13 @@ def check_deck(prs, tag="[08]"):
 
 
 def render_panel(ids, hue, out_dir, neuron_alpha, view, scale, dataset=DATASET,
-                mesh_hex="2CA02C"):
+                 mesh_hex="2CA02C"):
     """One scene holding `ids`, exported exactly the way 04/07 do it.
 
     `dataset` and `mesh_hex` are parameters, not constants, because `analysis/13` renders the same
     figure shape for male-CNS: forking this call would put two render paths in the repo and let them
-    drift. They default to BANC's, so 08's own behaviour is unchanged.
+    drift. They default to BANC's, so 08's own behaviour is unchanged. The mesh alpha follows the
+    dataset through `04.mesh_alpha_for()` the same way the hue follows `mesh_hex`.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     be.use_drocat()
@@ -424,7 +425,7 @@ def render_panel(ids, hue, out_dir, neuron_alpha, view, scale, dataset=DATASET,
         neuron_layers=[[int(i) for i in ids]], custom_layer_names=[name],
         neuron_colors=[hue], legend_mode="layer", skip_synapse=True,
         neuron_alpha=neuron_alpha, skeleton_mode="tube", synapse_mode="cone",
-        brain_mesh="native", brain_mesh_color=p04.rgba(mesh_hex, p04.MESH_ALPHA),
+        brain_mesh="native", brain_mesh_color=p04.rgba(mesh_hex, p04.mesh_alpha_for(dataset)),
         vnc_mesh=False, mesh_roi=[], cache_neurons=True, cache_synapses=True,
         export_views=False, show_fig=False, verbose="simple",
         export_method="webdriver", export_scale=scale)
@@ -579,7 +580,7 @@ def main() -> int:
 
     manifest = {"stamp": args.stamp, "dataset": DATASET,
                 "neuron_alpha": args.neuron_alpha, "viewport": args.viewport,
-                "brain_mesh_color": p04.rgba("2CA02C", p04.MESH_ALPHA),
+                "brain_mesh_color": p04.rgba("2CA02C", p04.mesh_alpha("BANC")),
                 "sets": {k: len(v) for k, v in sets.items()},
                 "relations_not_plated": not_plated,
                 "census": census, "curated_D_by_name": d_names,
@@ -639,7 +640,8 @@ def main() -> int:
                                                   encoding="utf-8")
 
     # one shared crop box across all the panels, so scale and position compare
-    boxes = [p05.content_bbox(Image.open(p)) for p in raw.values()]
+    boxes = [p05.content_bbox(Image.open(p), threshold=p04.content_threshold("BANC"))
+             for p in raw.values()]
     lo_r = min(b[1] for b in boxes); hi_r = max(b[3] for b in boxes)
     lo_c = min(b[0] for b in boxes); hi_c = max(b[2] for b in boxes)
     m = p05.CROP_MARGIN
@@ -652,7 +654,7 @@ def main() -> int:
             im.convert("RGB").crop(box).save(p)
         panels[name] = p
         manifest["panels"][name]["panel_px"] = list(Image.open(p).size)
-        clipped = p05.check_clipped([p])
+        clipped = p05.check_clipped([p], threshold=p04.content_threshold("BANC"))
         manifest["panels"][name]["clipped"] = clipped
         print(f"[08] {name:14s} panel {Image.open(p).size} shared crop {box} "
               f"clip gate {clipped or 'clean'}")
@@ -707,7 +709,7 @@ def main() -> int:
                  f"cover every neuron the mapper claims, which is why no B − (A ∪ C) panel exists. "
                  f"Each panel is one set, drawn in one hue; per-neuron types are in "
                  f"banc_clock_set_membership.csv. banc_v888 tube, native outline "
-                 f"rgba(44,160,44,{p04.MESH_ALPHA}), neuron alpha {args.neuron_alpha}. DROCAT "
+                 f"rgba(44,160,44,{p04.mesh_alpha('BANC')}), neuron alpha {args.neuron_alpha}. DROCAT "
                  f"{prov['drocat_sha'][:7]}{' (dirty tree — not quotable)' if prov['drocat_dirty'] else ''}.")
     para.font.size = Pt(8)
 

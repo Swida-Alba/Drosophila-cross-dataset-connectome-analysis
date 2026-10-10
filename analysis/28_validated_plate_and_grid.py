@@ -13,8 +13,9 @@ Inputs
     ``data/clock_validated_expanded/MCNS_validated_245.csv`` and ``BANC_validated_198.csv`` (``26``/``27``:
     `16`'s columns plus the derived ``settled_type``), re-derived here against ``16.settled_type()`` — the
     rule's own home — so a table that drifted from its rule cannot be plated. FAFB's 242 cells and the
-    204/242 overlay panels are reused byte-for-byte from ``full5`` and ``population-pop2``, BANC's 213
-    panel from ``population-banc213``. Colours come from ``user_data/clock_neuron_palette.csv`` through
+    204/242 overlay panels are reused byte-for-byte from the page-1 and roster population stamps
+    (``--claims-overlay-stamp``, default ``pop2``; ``--roster-overlay-stamp``, default
+    ``banc213``). Colours come from ``user_data/clock_neuron_palette.csv`` through
     `04`, keyed to the settled type (one of §0's 21). The live deck supplies page 1's geometry and the
     two earlier plate pages' measured boxes.
 
@@ -103,13 +104,13 @@ VALIDATED = {
 # "204 / 242 / 213" would keep its numbers after a basis moved.
 ROWS = (
     ("claims", "Mapper claims",
-     {"MCNS": ("population-pop2", "MCNS"), "FAFB": ("population-pop2", "FAFB"),
-      "BANC": ("population-pop2", "BANC")}, PAGE1_TITLE),
+     {"MCNS": ("population-{claims}", "MCNS"), "FAFB": ("population-{claims}", "FAFB"),
+      "BANC": ("population-{claims}", "BANC")}, PAGE1_TITLE),
     ("annotation", "Each volume's roster",
-     {"MCNS": ("population-banc213", "MCNS"), "FAFB": ("population-pop2", "FAFB"),
-      "BANC": ("population-banc213", "BANC")}, p21.PAGE5_TITLE),
+     {"MCNS": ("population-{roster}", "MCNS"), "FAFB": ("population-{claims}", "FAFB"),
+      "BANC": ("population-{roster}", "BANC")}, p21.PAGE5_TITLE),
     ("validated", "Validated populations",
-     {"MCNS": ("population-{stamp}", "MCNS"), "FAFB": ("population-pop2", "FAFB"),
+     {"MCNS": ("population-{stamp}", "MCNS"), "FAFB": ("population-{claims}", "FAFB"),
       "BANC": ("population-{stamp}", "BANC")}, PLATE_TITLE),
 )
 #: Which committed table supplies each panel's neurons AND each neuron's own `type` label. FAFB's
@@ -282,7 +283,8 @@ def plate_order(available):
 
 def crop_and_size(found, work, column, cell_px):
     """One column's shared minimal crop box, then the resample width page 1 used."""
-    cut, bounds = p05.crop_column(found, work, column)
+    cut, bounds = p05.crop_column(found, work, column,
+                                  threshold=p04.content_threshold(column))
     sized = {}
     for type_name, path in cut.items():
         with Image.open(path) as im:
@@ -602,6 +604,13 @@ def shorten_headers(prs, notes):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--stamp", default="validated1")
+    ap.add_argument("--page1-stamp", default="full5",
+                    help="the 04/05 stamp page 1 was built from; its render_params.json and "
+                         "plate_cells folder supply page 3's FAFB crops and the palette chain")
+    ap.add_argument("--claims-overlay-stamp", default="pop2",
+                    help="07's population stamp behind the grid's claims row")
+    ap.add_argument("--roster-overlay-stamp", default="banc213",
+                    help="21's population stamp behind the grid's roster row")
     ap.add_argument("--neuron-alpha", type=float, default=p04.NEURON_ALPHA)
     ap.add_argument("--overlay-alpha", type=float, default=0.2)
     ap.add_argument("--viewport", default="1600x900")
@@ -639,7 +648,7 @@ def main() -> int:
     deck = be.FIGURES / f"{be.PRODUCER}-clock_profile_plate.pptx"
     if not deck.is_file():
         raise SystemExit(f"[28] {deck} missing — the chain is 05 → 07 → 08 → 13 → 21 → 28")
-    full5_params = json.loads((be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-full5"
+    full5_params = json.loads((be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-{args.page1_stamp}"
                               / "render_params.json").read_text(encoding="utf-8"))
     palette_now = hashlib.sha1((be.USER_DATA / full5_params["palette_file"]).read_bytes()).hexdigest()
     if palette_now != full5_params.get("palette_sha1"):
@@ -647,10 +656,11 @@ def main() -> int:
                          "share one colour key")
     plate_manifest_path = sorted(be.RECORDS.glob("*clock-profile-plate-*/plate_manifest.json"))[-1]
     plate = json.loads(plate_manifest_path.read_text(encoding="utf-8"))
-    if plate.get("stamp") != "full5":
-        raise SystemExit(f"[28] newest plate manifest is stamp {plate.get('stamp')!r}, not full5 — "
-                         "page 1's crops and boxes must come from the deck's own page 1")
-    src_cells = be.PROCESSED / f"{be.PRODUCER}-plate_cells_full5"
+    if plate.get("stamp") != args.page1_stamp:
+        raise SystemExit(f"[28] newest plate manifest is stamp {plate.get('stamp')!r}, not "
+                         f"{args.page1_stamp} — page 1's crops and boxes must come from the "
+                         "deck's own page 1")
+    src_cells = be.PROCESSED / f"{be.PRODUCER}-plate_cells_{args.page1_stamp}"
     cell_px = args.cell_px or plate["columns"]["MCNS"]["cell_size_px"][0]
 
     render_root = be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-{args.stamp}"
@@ -671,7 +681,8 @@ def main() -> int:
                                           column=column, basis=VALIDATED[column]["basis"], tag="[28]")
         run["renders"][f"{column}_column"] = {"seconds": secs, "rendered_this_run": drew}
         found = {t: out_dir / f"{t}.png" for t in rows if (out_dir / f"{t}.png").is_file()}
-        clipped = p05.check_clipped(list(found.values()))
+        clipped = p05.check_clipped(list(found.values()),
+                                    threshold=p04.content_threshold(column))
         if clipped and not args.allow_clipped:
             print(f"[28] {column}: {len(clipped)} cell(s) touch the frame edge, so the viewport cut "
                   f"them: {clipped[:6]}")
@@ -694,7 +705,8 @@ def main() -> int:
                                   "unified_crop_bounds": plate["columns"]["FAFB"]["unified_crop_bounds"],
                                   "cell_size_px": list(im.size),
                                   "aspect": round(im.width / im.height, 3),
-                                  "source": "reused from type_mapper-plate_cells_full5 (page 1's crops)"}
+                                  "source": f"reused from type_mapper-plate_cells_{args.page1_stamp} "
+                                            "(page 1's crops)"}
     run["reused"]["FAFB"] = {"n": len(rows), "dir": src_cells.name}
 
     collisions = [t for t in rows if len({digest(cells[c][t]) for c in p05.COLUMNS}) < 3]
@@ -745,7 +757,7 @@ def main() -> int:
             f"{basis['BANC']['basis_census'].get('curated', 0)}; by the mapper's sole named type: "
             f"{basis['MCNS']['basis_census'].get('mapper_unique', 0)} and "
             f"{basis['BANC']['basis_census'].get('mapper_unique', 0)}. Tube mode, brain mesh alpha "
-            f"{full5_params['mesh_alpha']}, neuron alpha {args.neuron_alpha}. DROCAT "
+            f"{p04.mesh_alpha_text(full5_params['mesh_alpha'])}, neuron alpha {args.neuron_alpha}. DROCAT "
             f"{prov['drocat_sha'][:7]}{dirty}, stamp {args.stamp}.")
 
     if args.no_page:
@@ -769,6 +781,8 @@ def main() -> int:
             folder, which = sources[column]
             if row == "validated" and column in ("MCNS", "BANC"):
                 continue  # rendered just below, cropped with this page's own box
+            folder = folder.format(stamp=args.stamp, claims=args.claims_overlay_stamp,
+                                   roster=args.roster_overlay_stamp)
             path = (be.RAW / "skeleton_profiles" / f"{be.PRODUCER}-{folder}"
                     / which / f"{column}.png")
             if not path.is_file():
@@ -782,7 +796,7 @@ def main() -> int:
         with Image.open(path) as a, Image.open(reference) as b:
             same_px = list(a.size) == list(b.size)
             delta = [abs(x - y) for x, y in zip(p07.outline_bbox(a), p07.outline_bbox(b))]
-            clip = p05.check_clipped([path])
+            clip = p05.check_clipped([path], threshold=p04.content_threshold(column))
         if not same_px or max(delta) > OUTLINE_GATE_PX or clip:
             raise SystemExit(f"[28] {column} panel: px {list(Image.open(path).size)} vs cell "
                              f"{list(Image.open(reference).size)}, outline delta {delta}, clip {clip} "
@@ -844,8 +858,9 @@ def main() -> int:
     banc213_moved = len(banc213_basis["changed_rows"])
     notes = {
         PAGE1_TITLE: lambda sha, dirty: ("§0: 242 FAFB in 21 types · claimed targets 204 male-CNS / "
-                                         f"198 BANC · tube, neuron α 0.6, mesh α 0.02 · DROCAT {sha} "
-                                         f"({dirty})"),
+                                         f"198 BANC · tube, neuron α 0.6, mesh α "
+                                         f"{p04.MESH_ALPHA} (BANC {p04.MESH_ALPHA_BANC}) · "
+                                         f"DROCAT {sha} ({dirty})"),
         p21.PAGE5_TITLE: lambda sha, dirty: (
             f"Roster basis: BANC on its own annotation, 213 = 198 claims + 15 not claimed "
             f"(14/08/16), and male-CNS on the 219 `16` reaches = 204 claims + 15 pool-only · "
@@ -882,7 +897,12 @@ def main() -> int:
     spec38.loader.exec_module(p38)
     order = list(DECK_ORDER)
     order.insert(order.index(GRID_TITLE) + 1, p38.SWARM_TITLE)
-    plan = reorder(prs, order, optional=(p38.SWARM_TITLE,))
+    # `38`'s page is optional by design; the two tier titles are optional ON A FRESH DECK — a
+    # from-scratch rebuild (05 → … → 28) cannot carry pages `30` has not appended yet, and the
+    # final order still lands because `30` appends at the end and `38` inserts after the grid.
+    # A deck that HAS the tier pages keeps them in `order`'s positions (they are in `titles`
+    # either way); only their ABSENCE is tolerated, never an unordered presence.
+    plan = reorder(prs, order, optional=(p38.SWARM_TITLE, p30.TITLES["BANC"], p30.TITLES["MCNS"]))
     prs.save(str(deck))
 
     after_prs = Presentation(str(deck))

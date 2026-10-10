@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import ast
 import hashlib
+import importlib.util
 import json
 import sys
 import time
@@ -45,6 +46,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import drocat_backend as be  # noqa: E402
+
+_spec04 = importlib.util.spec_from_file_location(
+    "render04_for12", Path(__file__).resolve().parent / "04_export_clock_profiles.py")
+p04 = importlib.util.module_from_spec(_spec04)
+_spec04.loader.exec_module(p04)
 
 MCNS_CSV = ("data/type_mapping/FAFB-to-MCNS/type_mapper_results/"
             "mapping_flywire_FAFB_v783_male-cns_v1.0_20260928_005147.csv")
@@ -242,7 +248,8 @@ def main() -> int:
             neuron_layers=layers, custom_layer_names=labels, neuron_colors=colors,
             legend_mode="layer", skip_synapse=True, neuron_alpha=0.5,
             skeleton_mode="tube", synapse_mode="cone", brain_mesh="native",
-            brain_mesh_color=(44, 160, 44, 0.02), vnc_mesh=False, mesh_roi=[],
+            brain_mesh_color=(44, 160, 44, p04.mesh_alpha_for("banc_v888")), vnc_mesh=False,
+            mesh_roi=[],
             cache_neurons=True, cache_synapses=True,
             export_views=False, show_fig=False, verbose="simple",
             export_method="webdriver", export_scale=args.scale,
