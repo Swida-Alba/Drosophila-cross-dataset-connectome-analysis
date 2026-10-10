@@ -5,7 +5,7 @@
   "neuron_alpha": 0.6,
   "overlay_alpha": 0.2,
   "palette_sha1": "952debb9a62a41aa4b92c893b094df33aae866e6",
-  "plate_manifest_read": "records/2026-10-10_type_mapper-clock-profile-plate-full5-banc03/plate_manifest.json",
+  "plate_manifest_read": "records/2026-10-11_type_mapper-clock-profile-plate-full5-banc03/plate_manifest.json",
   "basis": {
     "neurons": 213,
     "claimed": 198,
@@ -314,21 +314,21 @@
     "BANC": {
       "cells": 21,
       "unified_crop_bounds": [
-        625,
-        1148,
-        781,
-        2341
+        615,
+        1181,
+        714,
+        2551
       ],
       "cell_size_px": [
         1400,
-        483
+        444
       ],
-      "aspect": 2.899,
+      "aspect": 3.153,
       "neurons": 213,
       "panel": "data/raw/skeleton_profiles/type_mapper-population-banc213-banc03/BANC/BANC.png",
       "panel_px": [
-        1584,
-        547
+        1861,
+        590
       ],
       "panel_outline_delta_px": [
         0,
@@ -338,10 +338,10 @@
       ],
       "panel_clipped": [],
       "shared_crop_box": [
-        769,
-        613,
-        2353,
-        1160
+        702,
+        603,
+        2563,
+        1193
       ]
     },
     "MCNS": {
@@ -424,8 +424,7 @@
       ]
     },
     "FAFB_panel_on_deck_pages": [
-      4,
-      6
+      4
     ],
     "page1_pictures_embedded": 21,
     "BANC_cells_pixel_identical_to_page1": [
@@ -496,7 +495,7 @@
     "aspects": {
       "MCNS": 1.72,
       "FAFB": 2.011,
-      "BANC": 2.899
+      "BANC": 3.153
     },
     "fafb_width_mm": 25.76,
     "row_h_mm": 12.81,
@@ -509,7 +508,7 @@
     "col_h_mm": {
       "MCNS": 12.81,
       "FAFB": 12.81,
-      "BANC": 10.663
+      "BANC": 9.804
     },
     "col_w_mm": {
       "MCNS": 22.032,
@@ -541,9 +540,9 @@
       "pics": 21
     },
     "BANC": {
-      "left_mm": 132.443,
-      "w_mm": 30.907,
-      "h_mm": 10.663,
+      "left_mm": 132.439,
+      "w_mm": 30.913,
+      "h_mm": 9.804,
       "pics": 21
     }
   },
@@ -578,7 +577,7 @@
     "BANC w mm": 0.002,
     "MCNS h mm": 0.0,
     "FAFB h mm": 0.0,
-    "BANC h mm": 0.003
+    "BANC h mm": 0.004
   },
   "BANC_overlay": {
     "seconds": 257.1,
@@ -612,15 +611,15 @@
   "page5_pictures": 63,
   "page6_pictures": 3,
   "reused_page1_crops_verified": true,
-  "note5": "Both mapped columns here are drawn on their volume's WHOLE roster rather than on page 1's claims. BANC is its OWN clock annotation, 213 neurons = Class 'circadian_neuron' (162) \u222a Sub Class 'DN3' (133) \u2014 the 14/08 set, partitioned onto the 21 FAFB types by 16: 198 mapper claims plus 7 evidence_reached + 6 not_mapped + 2 pooled, of which 6 SMP217 neurons carry no mapper evidence at all (user_data/banc_mapped_type_annotations.csv). male-CNS is `16`'s 219-neuron roster: 204 claims + 15 reached only through a type's pool, placed by the same rule. FAFB is page 1's pixels unchanged. * = the rows whose membership differs from page 1 (10 BANC: APDN3 7\u219212, DN1pA 9\u21928, DN1pC 4\u21925, DN1pD 5\u21927, DN2 2\u21923, l-LNv 5\u21926, s-CPDN3A 30\u219236, s-CPDN3C 20\u219220, s-CPDN3D 39\u219240, s-CPDN3E 17\u219216; 3 male-CNS: s-CPDN3B 22\u219223, s-CPDN3C 16\u219222, s-CPDN3D 25\u219233). Native coordinates, tab-default brain mesh at alpha 0.02, BANC 0.03, no VNC mesh, neuron alpha 0.6, tube mode. DROCAT 5cded7d (dirty tree \u2014 working figure, not quotable), stamp banc213-banc03.",
-  "note6": "Same page, same crop box and same millimetres as the plate on page 5, so 1 mm here is 1 mm there; only neuron alpha changes (0.2), because 674 arbors now share one frame. BANC is its own clock annotation here (213 neurons = 198 claims + 15 not claimed) and male-CNS is its whole roster (219 = 204 claims + 15 pooled), both re-drawn for this page; FAFB (242) is page 2's panel, byte-identical. Colours key to the type. DROCAT 5cded7d (dirty tree \u2014 working figure, not quotable), stamp banc213-banc03.",
+  "note5": "Both mapped columns here are drawn on their volume's WHOLE roster rather than on page 1's claims. BANC is its OWN clock annotation, 213 neurons = Class 'circadian_neuron' (162) \u222a Sub Class 'DN3' (133) \u2014 the 14/08 set, partitioned onto the 21 FAFB types by 16: 198 mapper claims plus 7 evidence_reached + 6 not_mapped + 2 pooled, of which 6 SMP217 neurons carry no mapper evidence at all (user_data/banc_mapped_type_annotations.csv). male-CNS is `16`'s 219-neuron roster: 204 claims + 15 reached only through a type's pool, placed by the same rule. FAFB is page 1's pixels unchanged. * = the rows whose membership differs from page 1 (10 BANC: APDN3 7\u219212, DN1pA 9\u21928, DN1pC 4\u21925, DN1pD 5\u21927, DN2 2\u21923, l-LNv 5\u21926, s-CPDN3A 30\u219236, s-CPDN3C 20\u219220, s-CPDN3D 39\u219240, s-CPDN3E 17\u219216; 3 male-CNS: s-CPDN3B 22\u219223, s-CPDN3C 16\u219222, s-CPDN3D 25\u219233). Native coordinates, tab-default brain mesh at alpha 0.02, BANC 0.03, no VNC mesh, neuron alpha 0.6, tube mode. DROCAT b29eeb0 (dirty tree \u2014 working figure, not quotable), stamp banc213-banc03.",
+  "note6": "Same page, same crop box and same millimetres as the plate on page 5, so 1 mm here is 1 mm there; only neuron alpha changes (0.2), because 674 arbors now share one frame. BANC is its own clock annotation here (213 neurons = 198 claims + 15 not claimed) and male-CNS is its whole roster (219 = 204 claims + 15 pooled), both re-drawn for this page; FAFB (242) is page 2's panel, byte-identical. Colours key to the type. DROCAT b29eeb0 (dirty tree \u2014 working figure, not quotable), stamp banc213-banc03.",
   "compose": {
     "page5": {
-      "replaced_existing_page": true,
+      "replaced_existing_page": false,
       "caption_font": "DejaVuSans.ttf"
     },
     "page6": {
-      "replaced_existing_page": true,
+      "replaced_existing_page": false,
       "caption_font": "DejaVuSans.ttf"
     }
   },

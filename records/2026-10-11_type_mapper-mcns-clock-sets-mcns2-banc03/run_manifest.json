@@ -1,0 +1,320 @@
+{
+  "stamp": "mcns2-banc03",
+  "dataset": "male-cns:v1.0",
+  "neuron_alpha": 0.2,
+  "viewport": "1600x900",
+  "brain_mesh_color": "rgba(31,119,180,0.02)",
+  "sets": {
+    "M_native": 52,
+    "B_mapped": 204,
+    "B_not_native": 152
+  },
+  "curated_M_by_name": [
+    {
+      "column": "type",
+      "value": "l-LNv",
+      "group": "l-LNv",
+      "neurons": 8,
+      "bodyIds": [
+        "10870",
+        "11114",
+        "11212",
+        "11715",
+        "11999",
+        "17015",
+        "545813",
+        "553895"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "s-LNv",
+      "group": "s-LNv",
+      "neurons": 8,
+      "bodyIds": [
+        "15832",
+        "16461",
+        "16552",
+        "16634",
+        "17336",
+        "17355",
+        "17916",
+        "18945"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "5thsLNv_LNd6",
+      "group": "5th-LNv + LNd6",
+      "neurons": 4,
+      "bodyIds": [
+        "11901",
+        "12254",
+        "13531",
+        "14633"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "LNd_b",
+      "group": "LNd",
+      "neurons": 4,
+      "bodyIds": [
+        "13290",
+        "14287",
+        "16031",
+        "19469"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "LNd_c",
+      "group": "LNd",
+      "neurons": 6,
+      "bodyIds": [
+        "16011",
+        "16320",
+        "17219",
+        "18222",
+        "19086",
+        "24307"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "LPN_a",
+      "group": "LPN",
+      "neurons": 4,
+      "bodyIds": [
+        "14711",
+        "17620",
+        "18668",
+        "524719"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "LPN_b",
+      "group": "LPN",
+      "neurons": 2,
+      "bodyIds": [
+        "15634",
+        "512906"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "DN1a",
+      "group": "DN1a",
+      "neurons": 4,
+      "bodyIds": [
+        "12969",
+        "14636",
+        "21316",
+        "516397"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "DN1pA",
+      "group": "DN1p",
+      "neurons": 8,
+      "bodyIds": [
+        "110366",
+        "19151",
+        "31303",
+        "35381",
+        "39159",
+        "41049",
+        "42491",
+        "45390"
+      ]
+    },
+    {
+      "column": "type",
+      "value": "DN1pB",
+      "group": "DN1p",
+      "neurons": 4,
+      "bodyIds": [
+        "15016",
+        "15546",
+        "16696",
+        "28711"
+      ]
+    }
+  ],
+  "contains_would_have_added": {
+    "DN2": 0,
+    "DN3": 0,
+    "LN-DN1": 2,
+    "LN-DN2": 4,
+    "LNd6": 0,
+    "5th-LNv": 0
+  },
+  "relations_not_plated": [
+    {
+      "relation": "M \u2229 B",
+      "equals": "M_native",
+      "n": 52
+    },
+    {
+      "relation": "M \u222a B",
+      "equals": "B_mapped",
+      "n": 204
+    },
+    {
+      "relation": "M \u2212 B",
+      "equals": "empty",
+      "n": 0
+    }
+  ],
+  "panel_gate": {
+    "empty": [],
+    "duplicates": []
+  },
+  "status_share": {
+    "M_native": {
+      "Traced": 1.0
+    },
+    "B_mapped": {
+      "Traced": 1.0
+    },
+    "B_not_native": {
+      "Traced": 1.0
+    }
+  },
+  "membership_csv": "mcns_clock_set_membership.csv",
+  "panels": {
+    "M_native": {
+      "n": 52,
+      "seconds": 33.8,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-mcns-sets-mcns2-banc03/M_native/profiles/front_clock_set.png",
+      "panel_px": [
+        1294,
+        754
+      ],
+      "clipped": []
+    },
+    "B_mapped": {
+      "n": 204,
+      "seconds": 47.4,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-mcns-sets-mcns2-banc03/B_mapped/profiles/front_clock_set.png",
+      "panel_px": [
+        1294,
+        754
+      ],
+      "clipped": []
+    },
+    "B_not_native": {
+      "n": 152,
+      "seconds": 33.7,
+      "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-mcns-sets-mcns2-banc03/B_not_native/profiles/front_clock_set.png",
+      "panel_px": [
+        1294,
+        754
+      ],
+      "clipped": []
+    }
+  },
+  "shared_crop_box": [
+    954,
+    510,
+    2248,
+    1264
+  ],
+  "layout": {
+    "n": 3,
+    "reserve": 1,
+    "rows": 2,
+    "h_mm": 34.0,
+    "w_mm": 58.35,
+    "col_w_mm": 90.0,
+    "usable_mm": 261.0,
+    "bottom_mm": 111.0,
+    "aspect": 1.7162,
+    "overflows": false,
+    "slots": [
+      {
+        "x": 27.824933687002652,
+        "y": 26.0,
+        "w": 58.350132625994696,
+        "h": 34.0,
+        "cap_x": 27.824933687002652,
+        "cap_y": 60.8,
+        "cap_w": 58.350132625994696,
+        "cap_h": 5.5
+      },
+      {
+        "x": 123.82493368700266,
+        "y": 26.0,
+        "w": 58.350132625994696,
+        "h": 34.0,
+        "cap_x": 123.82493368700266,
+        "cap_y": 60.8,
+        "cap_w": 58.350132625994696,
+        "cap_h": 5.5
+      },
+      {
+        "x": 27.824933687002652,
+        "y": 70.0,
+        "w": 58.350132625994696,
+        "h": 34.0,
+        "cap_x": 27.824933687002652,
+        "cap_y": 104.8,
+        "cap_w": 58.350132625994696,
+        "cap_h": 5.5
+      },
+      {
+        "x": 123.82493368700266,
+        "y": 70.0,
+        "w": 58.350132625994696,
+        "h": 34.0,
+        "cap_x": 123.82493368700266,
+        "cap_y": 104.8,
+        "cap_w": 58.350132625994696,
+        "cap_h": 5.5
+      }
+    ]
+  },
+  "text_cell": {
+    "slot": {
+      "x": 123.82493368700266,
+      "y": 70.0,
+      "w": 58.350132625994696,
+      "h": 34.0,
+      "cap_x": 123.82493368700266,
+      "cap_y": 104.8,
+      "cap_w": 58.350132625994696,
+      "cap_h": 5.5
+    },
+    "lines": [
+      "M = 52 neurons from 10 male-CNS type names,",
+      "all of them inside the mapper's claims.",
+      "  l-LNv 8 -> l-LNv 8",
+      "  s-LNv 8 -> s-LNv 8",
+      "  5thsLNv_LNd6 4 -> 5th-LNv 2, LNd_CRY+_ITP+ 2",
+      "  LNd_b 4 -> LNd_CRY+ 4",
+      "  LNd_c 6 -> LNd_CRY- 6",
+      "  LPN_a 4 -> LPN 4",
+      "  LPN_b 2 -> LPN 2",
+      "  DN1a 4 -> DN1a 4",
+      "  DN1pA 8 -> DN1pA 8",
+      "  DN1pB 4 -> DN1pB 4"
+    ]
+  },
+  "deck_structure": {
+    "pages": 3,
+    "slide_parts": [
+      "/ppt/slides/slide1.xml",
+      "/ppt/slides/slide2.xml",
+      "/ppt/slides/slide3.xml"
+    ]
+  },
+  "preview": "figures/type_mapper-clock_profile_plate/3.png",
+  "caption_font": "DejaVuSans.ttf",
+  "unicode_operators": true,
+  "deck": "figures/type_mapper-clock_profile_plate.pptx",
+  "deck_pages": 3,
+  "deck_page_written": 3,
+  "overflowing_shapes": []
+}

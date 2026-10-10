@@ -1,23 +1,23 @@
 # 30 — annotation tiers plate
 
-- **Run**: 2026-10-11 00:26, `analysis/30_annotation_tiers_plate.py --stamp bt1-banc03` — the page builder for `31`'s tier ladders.
+- **Run**: 2026-10-11 01:29, `analysis/30_annotation_tiers_plate.py --stamp bt1-banc03` — the page builder for `31`'s tier ladders.
 - **Question**: every row of BANC's 12-row and male-CNS's 4-row tier CSV gets one panel — and having replaced the breakdown pages, does the ladder leave anything that cannot honestly be drawn as neurons at all?
 - **Replaces**: the two pages built from `29`'s breakdown tables are dropped by their exact titles through `28`'s own `drop_pages`, after the new pages are appended — the breakdown CSVs stay published as data, only their plate is superseded. Measured this run: {"dropped": [], "already_absent": ["BANC annotation breakdown: every count of 29 as one panel", "male-CNS annotation breakdown: every count of 29 as one panel"], "ambiguous_titles": []} — a re-run reports `already_absent`, because the pages left in the first run; the deck bytes that still hold them are the pre-edit copy that run archived under `archive/<date>_superseded/<HHMMSS>/figures/`,- **Datasets / versions**: `banc_v888`, `male-cns:v1.0`; renders through `08.render_panel` at viewport 1600x900 scale 2, alpha graded by group size {"n>=100": 0.2, "n>=20": 0.45, "n>=0": 0.7}, tube mode, native brain mesh at `04`'s per-volume alpha (`04.mesh_alpha_for(dataset)`: 0.02, BANC 0.03) with the volume's own hue.
-- **Template**: the deck's grid page 'Nine population snapshots: three bases, three volumes, one scale' measured out of the file — panels {"MCNS": [35.25, 20.49], "FAFB": [41.23, 20.49], "BANC": [49.45, 17.06]} mm, gutter 3.19 mm, caption 6.0 mm, block starting at 55.84 mm and 132.32 mm wide. Nothing about that is retyped here.
+- **Template**: the deck's grid page 'Nine population snapshots: three bases, three volumes, one scale' measured out of the file — panels {"MCNS": [35.25, 20.49], "FAFB": [41.23, 20.49], "BANC": [49.46, 15.69]} mm, gutter 3.19 mm, caption 6.0 mm, block starting at 55.84 mm and 132.32 mm wide. Nothing about that is retyped here.
 - **Inputs by digest**: `data/clock_native_and_mapper/BANC_annotation_tiers.csv` `cc6d5e84355b…`; `data/clock_native_and_mapper/MCNS_annotation_tiers.csv` `cb1f7e73f131…`; `data/processed/type_mapper-annotation_tier_sets.json` `316fb6e0edfd…`
 
 ## Result
 
 | volume | rows | reused deck panels | panels from new scenes (scenes drawn) | diagrams | grid | panel mm | scale vs page 4 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| BANC | 12 | 6 | 5 (5 scenes) | 1 | 2 x 6 | 91.41 x 31.53 | 1.849x |
+| BANC | 12 | 6 | 5 (5 scenes) | 1 | 2 x 6 | 91.41 x 29.0 | 1.848x |
 | MCNS | 4 | 2 | 2 (2 scenes) | 0 | 2 x 2 | 91.41 x 53.13 | 2.593x |
 
 Partitions as the page holds them (each must sum to the population, gated before any rendering): {"BANC": {"admission": [82, 80, 51, 0], "granularity": [66, 14, 127, 6]}, "MCNS": {"tiers": [52, 152, 15]}}. Every row that names neurons is drawn as those neurons; equal sets share one scene, so `scene rows` can exceed `scenes` -- planning census {"BANC": {"entries": 12, "reused": 6, "scene_rows": 5, "scenes": 5, "draws": 240, "diagram": 1}, "MCNS": {"entries": 4, "reused": 2, "scene_rows": 2, "scenes": 2, "draws": 16, "diagram": 0}}, final {"BANC": {"reused": 6, "rendered": 5, "diagram": 1}, "MCNS": {"reused": 2, "rendered": 2, "diagram": 0}}. Under `31` exactly ONE row has no neurons to draw.
 
-Deck pages: {"BANC": {"grid": {"bottom_mm": 261.71, "cols": 2, "h_mm": 31.53, "rows": 6, "scale_vs_page4": 1.849, "w_mm": 91.41}, "kinds": {"diagram": 1, "rendered": 5, "reused": 6}, "page": 7, "page4_panel_mm": [49.45, 17.06], "panel_mm": [91.41, 31.53], "panels": 12, "pictures": 12, "replaced": false}, "MCNS": {"grid": {"bottom_mm": 144.76, "cols": 2, "h_mm": 53.13, "rows": 2, "scale_vs_page4": 2.593, "w_mm": 91.41}, "kinds": {"diagram": 0, "rendered": 2, "reused": 2}, "page": 8, "page4_panel_mm": [35.25, 20.49], "panel_mm": [91.41, 53.13], "panels": 4, "pictures": 4, "replaced": false}}
+Deck pages: {"BANC": {"grid": {"bottom_mm": 246.48, "cols": 2, "h_mm": 29.0, "rows": 6, "scale_vs_page4": 1.848, "w_mm": 91.41}, "kinds": {"diagram": 1, "rendered": 5, "reused": 6}, "page": 7, "page4_panel_mm": [49.46, 15.69], "panel_mm": [91.41, 29.0], "panels": 12, "pictures": 12, "replaced": false}, "MCNS": {"grid": {"bottom_mm": 144.76, "cols": 2, "h_mm": 53.13, "rows": 2, "scale_vs_page4": 2.593, "w_mm": 91.41}, "kinds": {"diagram": 0, "rendered": 2, "reused": 2}, "page": 8, "page4_panel_mm": [35.25, 20.49], "panel_mm": [91.41, 53.13], "panels": 4, "pictures": 4, "replaced": false}}
 Previews: {"BANC": "figures/type_mapper-clock_profile_plate/7.png", "MCNS": "figures/type_mapper-clock_profile_plate/8.png"}
-Shared crop boxes: {"BANC": [781, 618, 2343, 1156], "MCNS": [966, 518, 2236, 1256]}
+Shared crop boxes: {"BANC": [714, 607, 2552, 1190], "MCNS": [966, 518, 2236, 1256]}
 
 ## Why a panel is reused, rendered or diagrammed
 - **Reused** means the row's bodyId set is *exactly* one of the sets `08`/`13` already plated, matched against their own membership CSVs. A name that looks equivalent with a different set reuses nothing — it renders. The tier ladder reuses more than the breakdown did because its `t0`/`t1` rows ARE `08`'s populations under the ladder's names (Class = A, DN3 = C, the union = A ∪ C, and the three admission cells), and male-CNS's typed and map-claimed tiers are `13`'s M and B − M.

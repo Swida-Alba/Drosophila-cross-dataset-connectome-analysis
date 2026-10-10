@@ -76,16 +76,16 @@ NEURON_ALPHA = 0.6
 #: Per-column mesh alpha as one table, for params files and notes.
 MESH_ALPHA_ALL = {"FAFB": MESH_ALPHA, "MCNS": MESH_ALPHA, "BANC": MESH_ALPHA_BANC}
 
-#: The ink cut `05.content_bbox` crops and clip-gates at, per column — the threshold has to
-#: track the mesh alpha or the mesh becomes "content". 12 was chosen when one 0.02-alpha mesh
-#: sat 4-19 levels off white and 05's cut missed it (07.MESH_THRESHOLD's comment); BANC's
-#: 0.03 tube-mode mesh measures dev 10-40 while neuron cores start at 91, and the 40-90 band
-#: holds 0.65 % of a render's ink (measured on full5-banc03's BANC/s-LNv, l-LNv, APDN3, DN1pA
-#: and s-CPDN3A tube renders), so BANC cuts at 60 — above every mesh level, below every
-#: neuron core. This instrument reads TUBE renders: the `--skeleton-mode line` default bakes
-#: DROCAT's line-mode warning banner across the top of every export, and no ink threshold
-#: separates a banner from neurons.
-CONTENT_THRESHOLD = {"FAFB": 12, "MCNS": 12, "BANC": 60}
+#: The ink cut `05.content_bbox` crops and clip-gates at, per column — the threshold decides
+#: what the crop CONTAINS, and for every column that is neurons PLUS the visible brain mesh.
+#: 12 goes back to `05`'s original cut: at BANC's 0.03 the mesh measures dev 10–40 with the
+#: bbox stable at cols 710–2554 / rows 614–1182 from threshold 8 through 12 (measured on
+#: full5-banc03's tube renders), so a 12 cut crops to the FULL mesh outline — the same framing
+#: the 0.02 renders' tolerance-10 cut produced (cols 713–2551), 4 px apart. A higher cut (60 was
+#: tried on 2026-10-10) crops to the neuron extent alone and shears the mesh's lateral lobes off
+#: the plate — the user caught it. The one thing a higher cut ever guarded against was the
+#: line-mode banner, and the cure for that is `--skeleton-mode tube`, not the threshold.
+CONTENT_THRESHOLD = {"FAFB": 12, "MCNS": 12, "BANC": 12}
 
 
 def content_threshold(column):

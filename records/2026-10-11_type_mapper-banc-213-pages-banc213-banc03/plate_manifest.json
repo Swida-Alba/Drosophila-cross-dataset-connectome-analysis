@@ -27,21 +27,21 @@
     "BANC": {
       "cells": 21,
       "unified_crop_bounds": [
-        625,
-        1148,
-        781,
-        2341
+        615,
+        1181,
+        714,
+        2551
       ],
       "cell_size_px": [
         1400,
-        483
+        444
       ],
-      "aspect": 2.899,
+      "aspect": 3.153,
       "neurons": 213,
       "panel": "data/raw/skeleton_profiles/type_mapper-population-banc213-banc03/BANC/BANC.png",
       "panel_px": [
-        1584,
-        547
+        1861,
+        590
       ],
       "panel_outline_delta_px": [
         0,
@@ -51,10 +51,10 @@
       ],
       "panel_clipped": [],
       "shared_crop_box": [
-        769,
-        613,
-        2353,
-        1160
+        702,
+        603,
+        2563,
+        1193
       ]
     },
     "MCNS": {
@@ -107,7 +107,7 @@
       "source": "reused from type_mapper-plate_cells_full5-banc03 (page 1's crops)"
     }
   },
-  "note": "Both mapped columns here are drawn on their volume's WHOLE roster rather than on page 1's claims. BANC is its OWN clock annotation, 213 neurons = Class 'circadian_neuron' (162) \u222a Sub Class 'DN3' (133) \u2014 the 14/08 set, partitioned onto the 21 FAFB types by 16: 198 mapper claims plus 7 evidence_reached + 6 not_mapped + 2 pooled, of which 6 SMP217 neurons carry no mapper evidence at all (user_data/banc_mapped_type_annotations.csv). male-CNS is `16`'s 219-neuron roster: 204 claims + 15 reached only through a type's pool, placed by the same rule. FAFB is page 1's pixels unchanged. * = the rows whose membership differs from page 1 (10 BANC: APDN3 7\u219212, DN1pA 9\u21928, DN1pC 4\u21925, DN1pD 5\u21927, DN2 2\u21923, l-LNv 5\u21926, s-CPDN3A 30\u219236, s-CPDN3C 20\u219220, s-CPDN3D 39\u219240, s-CPDN3E 17\u219216; 3 male-CNS: s-CPDN3B 22\u219223, s-CPDN3C 16\u219222, s-CPDN3D 25\u219233). Native coordinates, tab-default brain mesh at alpha 0.02, BANC 0.03, no VNC mesh, neuron alpha 0.6, tube mode. DROCAT 5cded7d (dirty tree \u2014 working figure, not quotable), stamp banc213-banc03.",
+  "note": "Both mapped columns here are drawn on their volume's WHOLE roster rather than on page 1's claims. BANC is its OWN clock annotation, 213 neurons = Class 'circadian_neuron' (162) \u222a Sub Class 'DN3' (133) \u2014 the 14/08 set, partitioned onto the 21 FAFB types by 16: 198 mapper claims plus 7 evidence_reached + 6 not_mapped + 2 pooled, of which 6 SMP217 neurons carry no mapper evidence at all (user_data/banc_mapped_type_annotations.csv). male-CNS is `16`'s 219-neuron roster: 204 claims + 15 reached only through a type's pool, placed by the same rule. FAFB is page 1's pixels unchanged. * = the rows whose membership differs from page 1 (10 BANC: APDN3 7\u219212, DN1pA 9\u21928, DN1pC 4\u21925, DN1pD 5\u21927, DN2 2\u21923, l-LNv 5\u21926, s-CPDN3A 30\u219236, s-CPDN3C 20\u219220, s-CPDN3D 39\u219240, s-CPDN3E 17\u219216; 3 male-CNS: s-CPDN3B 22\u219223, s-CPDN3C 16\u219222, s-CPDN3D 25\u219233). Native coordinates, tab-default brain mesh at alpha 0.02, BANC 0.03, no VNC mesh, neuron alpha 0.6, tube mode. DROCAT b29eeb0 (dirty tree \u2014 working figure, not quotable), stamp banc213-banc03.",
   "slides": 1,
   "rows_per_slide": 21,
   "fafb_width_mm": 25.76,
@@ -115,7 +115,7 @@
   "column_heights_mm": {
     "MCNS": 12.81,
     "FAFB": 12.81,
-    "BANC": 10.66
+    "BANC": 9.8
   },
   "column_widths_mm": {
     "MCNS": 22.03,

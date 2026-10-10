@@ -258,8 +258,8 @@
       "reused_raw": true,
       "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/A_native/profiles/front_clock_set.png",
       "panel_px": [
-        1586,
-        547
+        1862,
+        591
       ],
       "clipped": []
     },
@@ -269,8 +269,8 @@
       "reused_raw": true,
       "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/B_mapped/profiles/front_clock_set.png",
       "panel_px": [
-        1586,
-        547
+        1862,
+        591
       ],
       "clipped": []
     },
@@ -280,8 +280,8 @@
       "reused_raw": true,
       "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/C_DN3/profiles/front_clock_set.png",
       "panel_px": [
-        1586,
-        547
+        1862,
+        591
       ],
       "clipped": []
     },
@@ -291,8 +291,8 @@
       "reused_raw": true,
       "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/D_curated/profiles/front_clock_set.png",
       "panel_px": [
-        1586,
-        547
+        1862,
+        591
       ],
       "clipped": []
     },
@@ -302,8 +302,8 @@
       "reused_raw": true,
       "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/A_or_C/profiles/front_clock_set.png",
       "panel_px": [
-        1586,
-        547
+        1862,
+        591
       ],
       "clipped": []
     },
@@ -313,8 +313,8 @@
       "reused_raw": true,
       "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/A_and_B/profiles/front_clock_set.png",
       "panel_px": [
-        1586,
-        547
+        1862,
+        591
       ],
       "clipped": []
     },
@@ -324,8 +324,8 @@
       "reused_raw": true,
       "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/A_and_C/profiles/front_clock_set.png",
       "panel_px": [
-        1586,
-        547
+        1862,
+        591
       ],
       "clipped": []
     },
@@ -335,8 +335,8 @@
       "reused_raw": true,
       "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/AC_not_B/profiles/front_clock_set.png",
       "panel_px": [
-        1586,
-        547
+        1862,
+        591
       ],
       "clipped": []
     },
@@ -346,8 +346,8 @@
       "reused_raw": true,
       "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/A_minus_C/profiles/front_clock_set.png",
       "panel_px": [
-        1586,
-        547
+        1862,
+        591
       ],
       "clipped": []
     },
@@ -357,8 +357,8 @@
       "reused_raw": true,
       "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/C_minus_A/profiles/front_clock_set.png",
       "panel_px": [
-        1586,
-        547
+        1862,
+        591
       ],
       "clipped": []
     },
@@ -368,8 +368,8 @@
       "reused_raw": true,
       "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/B_only/profiles/front_clock_set.png",
       "panel_px": [
-        1586,
-        547
+        1862,
+        591
       ],
       "clipped": []
     },
@@ -379,38 +379,38 @@
       "reused_raw": true,
       "raw": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-banc-sets-sets5-banc03/A_only/profiles/front_clock_set.png",
       "panel_px": [
-        1586,
-        547
+        1862,
+        591
       ],
       "clipped": []
     }
   },
   "panels_reused": true,
   "shared_crop_box": [
-    769,
-    614,
-    2355,
-    1161
+    702,
+    603,
+    2564,
+    1194
   ],
   "layout": {
     "n": 12,
     "reserve": 0,
     "rows": 6,
-    "h_mm": 31.04,
+    "h_mm": 28.57,
     "w_mm": 90.0,
     "col_w_mm": 90.0,
     "usable_mm": 261.0,
-    "bottom_mm": 269.24,
-    "aspect": 2.8995,
+    "bottom_mm": 254.4,
+    "aspect": 3.1506,
     "overflows": false,
     "slots": [
       {
         "x": 12.0,
         "y": 26.0,
         "w": 90.0,
-        "h": 31.040353089533415,
+        "h": 28.566058002148228,
         "cap_x": 12.0,
-        "cap_y": 57.84035308953341,
+        "cap_y": 55.36605800214822,
         "cap_w": 90.0,
         "cap_h": 5.5
       },
@@ -418,134 +418,127 @@
         "x": 108.0,
         "y": 26.0,
         "w": 90.0,
-        "h": 31.040353089533415,
+        "h": 28.566058002148228,
         "cap_x": 108.0,
-        "cap_y": 57.84035308953341,
+        "cap_y": 55.36605800214822,
         "cap_w": 90.0,
         "cap_h": 5.5
       },
       {
         "x": 12.0,
-        "y": 67.04035308953341,
+        "y": 64.56605800214822,
         "w": 90.0,
-        "h": 31.040353089533415,
+        "h": 28.566058002148228,
         "cap_x": 12.0,
-        "cap_y": 98.88070617906682,
+        "cap_y": 93.93211600429645,
         "cap_w": 90.0,
         "cap_h": 5.5
       },
       {
         "x": 108.0,
-        "y": 67.04035308953341,
+        "y": 64.56605800214822,
         "w": 90.0,
-        "h": 31.040353089533415,
+        "h": 28.566058002148228,
         "cap_x": 108.0,
-        "cap_y": 98.88070617906682,
+        "cap_y": 93.93211600429645,
         "cap_w": 90.0,
         "cap_h": 5.5
       },
       {
         "x": 12.0,
-        "y": 108.08070617906682,
+        "y": 103.13211600429645,
         "w": 90.0,
-        "h": 31.040353089533415,
+        "h": 28.566058002148228,
         "cap_x": 12.0,
-        "cap_y": 139.92105926860026,
+        "cap_y": 132.49817400644469,
         "cap_w": 90.0,
         "cap_h": 5.5
       },
       {
         "x": 108.0,
-        "y": 108.08070617906682,
+        "y": 103.13211600429645,
         "w": 90.0,
-        "h": 31.040353089533415,
+        "h": 28.566058002148228,
         "cap_x": 108.0,
-        "cap_y": 139.92105926860026,
+        "cap_y": 132.49817400644469,
         "cap_w": 90.0,
         "cap_h": 5.5
       },
       {
         "x": 12.0,
-        "y": 149.12105926860022,
+        "y": 141.69817400644467,
         "w": 90.0,
-        "h": 31.040353089533415,
+        "h": 28.566058002148228,
         "cap_x": 12.0,
-        "cap_y": 180.96141235813366,
+        "cap_y": 171.0642320085929,
         "cap_w": 90.0,
         "cap_h": 5.5
       },
       {
         "x": 108.0,
-        "y": 149.12105926860022,
+        "y": 141.69817400644467,
         "w": 90.0,
-        "h": 31.040353089533415,
+        "h": 28.566058002148228,
         "cap_x": 108.0,
-        "cap_y": 180.96141235813366,
+        "cap_y": 171.0642320085929,
         "cap_w": 90.0,
         "cap_h": 5.5
       },
       {
         "x": 12.0,
-        "y": 190.16141235813365,
+        "y": 180.2642320085929,
         "w": 90.0,
-        "h": 31.040353089533415,
+        "h": 28.566058002148228,
         "cap_x": 12.0,
-        "cap_y": 222.00176544766708,
+        "cap_y": 209.63029001074113,
         "cap_w": 90.0,
         "cap_h": 5.5
       },
       {
         "x": 108.0,
-        "y": 190.16141235813365,
+        "y": 180.2642320085929,
         "w": 90.0,
-        "h": 31.040353089533415,
+        "h": 28.566058002148228,
         "cap_x": 108.0,
-        "cap_y": 222.00176544766708,
+        "cap_y": 209.63029001074113,
         "cap_w": 90.0,
         "cap_h": 5.5
       },
       {
         "x": 12.0,
-        "y": 231.20176544766707,
+        "y": 218.83029001074112,
         "w": 90.0,
-        "h": 31.040353089533415,
+        "h": 28.566058002148228,
         "cap_x": 12.0,
-        "cap_y": 263.0421185372005,
+        "cap_y": 248.19634801288936,
         "cap_w": 90.0,
         "cap_h": 5.5
       },
       {
         "x": 108.0,
-        "y": 231.20176544766707,
+        "y": 218.83029001074112,
         "w": 90.0,
-        "h": 31.040353089533415,
+        "h": 28.566058002148228,
         "cap_x": 108.0,
-        "cap_y": 263.0421185372005,
+        "cap_y": 248.19634801288936,
         "cap_w": 90.0,
         "cap_h": 5.5
       }
     ]
   },
   "deck_structure": {
-    "pages": 9,
+    "pages": 2,
     "slide_parts": [
       "/ppt/slides/slide1.xml",
-      "/ppt/slides/slide2.xml",
-      "/ppt/slides/slide3.xml",
-      "/ppt/slides/slide4.xml",
-      "/ppt/slides/slide5.xml",
-      "/ppt/slides/slide6.xml",
-      "/ppt/slides/slide7.xml",
-      "/ppt/slides/slide8.xml",
-      "/ppt/slides/slide9.xml"
+      "/ppt/slides/slide2.xml"
     ]
   },
-  "preview": "figures/type_mapper-clock_profile_plate/6.png",
+  "preview": "figures/type_mapper-clock_profile_plate/2.png",
   "caption_font": "DejaVuSans.ttf",
   "unicode_operators": true,
   "deck": "figures/type_mapper-clock_profile_plate.pptx",
-  "deck_pages": 9,
-  "deck_page_written": 6,
-  "dropped_own_page": 1,
+  "deck_pages": 2,
+  "deck_page_written": 2,
+  "dropped_own_page": 0,
   "overflowing_shapes": []
 }

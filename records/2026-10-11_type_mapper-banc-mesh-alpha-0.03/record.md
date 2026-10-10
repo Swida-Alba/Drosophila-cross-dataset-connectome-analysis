@@ -124,3 +124,36 @@ commits and the runs are repeated.
   (pre-existing shear, now measured on both decks).
 - If the 0.03 BANC mesh is adopted everywhere (`40`'s scene HTMLs and `12`'s sheets still render
   at their own stamps), re-run those producers when next needed.
+
+## Addendum (2026-10-11, same day): the BANC crop was truncated — fixed
+
+The user caught it on the copies: BANC's full-mesh view was cut down to the neuron skeleton
+ink. Trap 2's cure was wrong — the threshold-60 crop measured NEURON extent (cols 781–2341)
+while the brain mesh — visible now that it draws at 0.03 — spans cols 710–2554 / rows 614–1182
+at ANY threshold from 8 to 12, identical across cells and ~610 px inside the viewport. The
+original 0.02 crop (tolerance 10) was the MESH's own extent all along (cols 713–2551): the crop
+was always mesh-anchored, and 60 sheared ~70 px off the left lobe and ~210 px off the right.
+
+Fix: `04.CONTENT_THRESHOLD["BANC"]` 60 → **12** — mesh-inclusive, reproducing the original
+framing to within 4 px (measured [615, 1181, 714, 2551] on both rebuilt plates vs the 0.02
+[615, 1181, 713, 2551]). No clip/crop split is needed: at 12 the tube mesh sits hundreds of
+pixels inside the frame, so the single per-column cut keeps its original both-jobs semantics
+(05's 12 was always "content, mesh included"). The real cure for trap 2's banner was tube mode,
+not the threshold.
+
+Rebuilt through the owner chain with renders reused (crops + composes only): 05 → 07 (its page
+must precede 21 — FAFB-reuse gate) → 08 → 13 → 21 → 28 → 30 → 38. `30`'s record-ambiguity
+guard relaxed to warn-and-take-newest (same stamp across midnight is §5's normal shape, and
+content drift is what the reuse gates measure). Deliverable updated **in place**:
+`figures/type_mapper-clock_profile_plate_banc03.pptx` + previews; the original at the plain
+path re-verified byte-identical (30/30 SHA-256); tonight's false-supersede archive of the
+original removed (`archive/2026-10-11_superseded/011056`).
+
+**Full-scope inspection of the expansion copy** (user asked): pages 1–3 (`22 --framing full`,
+the exporter's own frame), page 6 (`45`'s whole-brain SMP540 frame), pages 11–19 (`52`'s mesh
+column crops at `content_bbox(12)`) — every BANC mesh view complete; the tighter gallery
+columns are that page's own named crop schemes, not truncation. No change needed there.
+
+Visual gate on the fixed plate copy: **pass on all six BANC pages** (1–4, 6, 8) — the judge's
+pixel scans found the outline closing on both sides in every panel, with white margin beyond
+the mesh.

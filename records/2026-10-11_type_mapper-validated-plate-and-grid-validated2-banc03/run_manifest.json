@@ -5,7 +5,7 @@
   "neuron_alpha": 0.6,
   "overlay_alpha": 0.2,
   "palette_sha1": "952debb9a62a41aa4b92c893b094df33aae866e6",
-  "plate_manifest_read": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/records/2026-10-10_type_mapper-clock-profile-plate-full5-banc03/plate_manifest.json",
+  "plate_manifest_read": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/records/2026-10-11_type_mapper-clock-profile-plate-full5-banc03/plate_manifest.json",
   "basis": {
     "MCNS": {
       "neurons": 245,
@@ -114,21 +114,21 @@
     "BANC": {
       "cells": 21,
       "unified_crop_bounds": [
-        625,
-        1148,
-        781,
-        2342
+        615,
+        1181,
+        714,
+        2551
       ],
       "cell_size_px": [
         1400,
-        483
+        444
       ],
-      "aspect": 2.899,
+      "aspect": 3.153,
       "neurons": 198,
       "panel": "data/raw/skeleton_profiles/type_mapper-population-validated2-banc03/BANC/BANC.png",
       "panel_px": [
-        1585,
-        547
+        1861,
+        590
       ],
       "panel_outline_delta_px": [
         0,
@@ -208,11 +208,11 @@
       "page_1": 12.81
     },
     "BANC h mm": {
-      "page_3": 10.663,
-      "page_1": 10.66
+      "page_3": 9.804,
+      "page_1": 9.8
     }
   },
-  "scale_max_delta_mm": 0.003,
+  "scale_max_delta_mm": 0.004,
   "rescaled": false,
   "deck": "figures/type_mapper-clock_profile_plate.pptx",
   "deck_pages": 6,
@@ -264,35 +264,35 @@
   },
   "headers": {
     "Circadian clock types across three connectomes": {
-      "note": "\u00a70: 242 FAFB in 21 types \u00b7 claimed targets 204 male-CNS / 198 BANC \u00b7 tube, neuron \u03b1 0.6, mesh \u03b1 0.02 (BANC 0.03) \u00b7 DROCAT 5cded7d (dirty)",
+      "note": "\u00a70: 242 FAFB in 21 types \u00b7 claimed targets 204 male-CNS / 198 BANC \u00b7 tube, neuron \u03b1 0.6, mesh \u03b1 0.02 (BANC 0.03) \u00b7 DROCAT b29eeb0 (dirty)",
       "note_chars": 137,
       "note_lines": 1,
       "note_chars_per_line": 162,
-      "carried_sha": "5cded7d",
+      "carried_sha": "b29eeb0",
       "column_labels_moved": 3
     },
     "BANC's 213-neuron clock annotation plated on the 21 types": {
-      "note": "Roster basis: BANC on its own annotation, 213 = 198 claims + 15 not claimed (14/08/16), and male-CNS on the 219 `16` reaches = 204 claims + 15 pool-only \u00b7 * = the rows that differ from page 1 in either column \u00b7 DROCAT 5cded7d (dirty)",
+      "note": "Roster basis: BANC on its own annotation, 213 = 198 claims + 15 not claimed (14/08/16), and male-CNS on the 219 `16` reaches = 204 claims + 15 pool-only \u00b7 * = the rows that differ from page 1 in either column \u00b7 DROCAT b29eeb0 (dirty)",
       "note_chars": 233,
       "note_lines": 2,
       "note_chars_per_line": 162,
-      "carried_sha": "5cded7d",
+      "carried_sha": "b29eeb0",
       "column_labels_moved": 3
     },
     "Validated clock populations plated on the 21 types": {
-      "note": "Validated: male-CNS 245 \u00b7 FAFB 242 \u00b7 BANC 198, placed and coloured by settled_type \u00b7 * = 12 rows differ from page 1 \u00b7 DROCAT 5cded7d (dirty)",
+      "note": "Validated: male-CNS 245 \u00b7 FAFB 242 \u00b7 BANC 198, placed and coloured by settled_type \u00b7 * = 12 rows differ from page 1 \u00b7 DROCAT b29eeb0 (dirty)",
       "note_chars": 140,
       "note_lines": 1,
       "note_chars_per_line": 162,
-      "carried_sha": "5cded7d",
+      "carried_sha": "b29eeb0",
       "column_labels_moved": 3
     },
     "Nine population snapshots: three bases, three volumes, one scale": {
-      "note": "3 bases \u00d7 3 volumes at 1.6\u00d7 the plates' millimetres (1 plate mm = 1.6 grid mm) \u00b7 colours key to the 21 FAFB rows the plates are ordered by \u00b7 a caption's type count is each volume's OWN labels among the neurons it names (FAFB 21, male-CNS 40, BANC 43) \u00b7 DROCAT 5cded7d (dirty)",
+      "note": "3 bases \u00d7 3 volumes at 1.6\u00d7 the plates' millimetres (1 plate mm = 1.6 grid mm) \u00b7 colours key to the 21 FAFB rows the plates are ordered by \u00b7 a caption's type count is each volume's OWN labels among the neurons it names (FAFB 21, male-CNS 40, BANC 43) \u00b7 DROCAT b29eeb0 (dirty)",
       "note_chars": 275,
       "note_lines": 2,
       "note_chars_per_line": 162,
-      "carried_sha": "5cded7d",
+      "carried_sha": "b29eeb0",
       "column_labels_moved": 0
     }
   },
@@ -334,16 +334,16 @@
         20.49
       ],
       "claims|FAFB": [
-        94.29,
+        94.28,
         24.0,
         41.23,
         20.49
       ],
       "claims|BANC": [
-        138.71,
-        25.72,
-        49.45,
-        17.06
+        138.7,
+        26.4,
+        49.46,
+        15.69
       ],
       "annotation|MCNS": [
         55.84,
@@ -352,16 +352,16 @@
         20.49
       ],
       "annotation|FAFB": [
-        94.29,
+        94.28,
         55.29,
         41.23,
         20.49
       ],
       "annotation|BANC": [
-        138.71,
-        57.01,
-        49.45,
-        17.06
+        138.7,
+        57.7,
+        49.46,
+        15.69
       ],
       "validated|MCNS": [
         55.84,
@@ -370,31 +370,31 @@
         20.49
       ],
       "validated|FAFB": [
-        94.29,
+        94.28,
         86.59,
         41.23,
         20.49
       ],
       "validated|BANC": [
-        138.71,
-        88.31,
-        49.45,
-        17.06
+        138.7,
+        88.99,
+        49.46,
+        15.69
       ]
     },
     "col_w": {
       "MCNS": 35.25,
       "FAFB": 41.23,
-      "BANC": 49.45
+      "BANC": 49.46
     },
     "row_h": {
       "claims": 20.49,
       "annotation": 20.49,
       "validated": 20.49
     },
-    "block_w": 166.32,
+    "block_w": 166.3296,
     "block_h": 89.0832,
-    "margin_x": 21.840000000000003,
+    "margin_x": 21.8352,
     "top": 24.0,
     "label_mm": 34.0,
     "gap_h": 3.1968,
@@ -462,6 +462,6 @@
       "caption_font": "DejaVuSans.ttf"
     }
   },
-  "note": "Same 21 rows, same column order and the same crop arithmetic as the two plates above it; every neuron is placed and coloured by its `settled_type` \u2014 16's rule, re-derived over all 245 + 198 rows here with 0 disagreements. male-CNS = the 245-neuron route population (26): 204 claims + 15 pooled + 26 route-added, the last settled to s-CPDN3 letters by 24's allocation. FAFB = \u00a70's 242, page 1's pixels unchanged. BANC = 198 validated neurons (35): 16's roster minus the removals 27 certified plus one verified addition, so 182 claims + 2 pooled + 7 evidence-reached + 6 not mapped + 1 verified-added. * = the 12 rows that differ from page 1. Settled by a curated assignment: male-CNS 34, BANC 7; by the mapper's sole named type: 211 and 185. Tube mode, brain mesh alpha 0.02, BANC 0.03, neuron alpha 0.6. DROCAT 5cded7d (dirty tree \u2014 working figure, not quotable), stamp validated2-banc03.",
-  "grid_note": "Rows are the three bases, columns the three volumes, and every panel is drawn at the millimetres of the plate page that sets its row (MCNS 22.03 x 12.81 mm, FAFB 25.77 x 12.81 mm, BANC 30.91 x 10.66 mm on the first row, the same boxes on the others) \u2014 so a panel compares with its own plate above it and with the other eight. Nothing is rescaled to fill the page. Colours key to the 21 FAFB rows, which are what the 21 plate rows are; a caption's type count is instead the volume's OWN labels among the neurons it names (43 for BANC's roster, 40 for male-CNS's, 21 for FAFB, whose native names ARE the rows). Row 2 is each mapped volume's own `16` roster, so male-CNS and BANC are both re-drawn there and only FAFB's bytes carry over from row 1; the whole third row is the validated basis. DROCAT 5cded7d (dirty tree \u2014 working figure, not quotable), stamp validated2-banc03."
+  "note": "Same 21 rows, same column order and the same crop arithmetic as the two plates above it; every neuron is placed and coloured by its `settled_type` \u2014 16's rule, re-derived over all 245 + 198 rows here with 0 disagreements. male-CNS = the 245-neuron route population (26): 204 claims + 15 pooled + 26 route-added, the last settled to s-CPDN3 letters by 24's allocation. FAFB = \u00a70's 242, page 1's pixels unchanged. BANC = 198 validated neurons (35): 16's roster minus the removals 27 certified plus one verified addition, so 182 claims + 2 pooled + 7 evidence-reached + 6 not mapped + 1 verified-added. * = the 12 rows that differ from page 1. Settled by a curated assignment: male-CNS 34, BANC 7; by the mapper's sole named type: 211 and 185. Tube mode, brain mesh alpha 0.02, BANC 0.03, neuron alpha 0.6. DROCAT b29eeb0 (dirty tree \u2014 working figure, not quotable), stamp validated2-banc03.",
+  "grid_note": "Rows are the three bases, columns the three volumes, and every panel is drawn at the millimetres of the plate page that sets its row (MCNS 22.03 x 12.81 mm, FAFB 25.77 x 12.81 mm, BANC 30.91 x 9.80 mm on the first row, the same boxes on the others) \u2014 so a panel compares with its own plate above it and with the other eight. Nothing is rescaled to fill the page. Colours key to the 21 FAFB rows, which are what the 21 plate rows are; a caption's type count is instead the volume's OWN labels among the neurons it names (43 for BANC's roster, 40 for male-CNS's, 21 for FAFB, whose native names ARE the rows). Row 2 is each mapped volume's own `16` roster, so male-CNS and BANC are both re-drawn there and only FAFB's bytes carry over from row 1; the whole third row is the validated basis. DROCAT b29eeb0 (dirty tree \u2014 working figure, not quotable), stamp validated2-banc03."
 }

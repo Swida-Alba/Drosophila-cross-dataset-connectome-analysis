@@ -125,8 +125,11 @@ def membership(vol):
         raise SystemExit(f"[30] no record matches {csv_glob.format(stamp=MEMBERSHIP_STAMPS[vol])} "
                          f"— run 08/13 at stamp {MEMBERSHIP_STAMPS[vol]!r} first")
     if len(hits) > 1:
-        raise SystemExit(f"[30] {len(hits)} records match stamp {MEMBERSHIP_STAMPS[vol]!r} for "
-                         f"{vol}: {[h.name for h in hits]} — disambiguate the stamp")
+        # Same stamp on two dates is the normal §5 shape (a render pass, then a recompose the
+        # next day): the newest record is the authoritative one, and the refusals this guard used
+        # to raise are on CONTENT drift, which the reuse gate below measures anyway.
+        print(f"[30] {vol}: {len(hits)} records match stamp {MEMBERSHIP_STAMPS[vol]!r} — "
+              f"using the newest, {hits[-1].parent.name}")
     stamp = MEMBERSHIP_STAMPS[vol]
     return (str(hits[-1].relative_to(be.PROJECT)),
             png_tpl.format(producer=be.PRODUCER, stamp=stamp), cols, derive)

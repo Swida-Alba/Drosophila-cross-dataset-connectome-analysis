@@ -54,21 +54,21 @@
     "BANC": {
       "cells": 21,
       "unified_crop_bounds": [
-        625,
-        1148,
-        781,
-        2342
+        615,
+        1181,
+        714,
+        2551
       ],
       "cell_size_px": [
         1400,
-        483
+        444
       ],
-      "aspect": 2.899,
+      "aspect": 3.153,
       "neurons": 198,
       "panel": "data/raw/skeleton_profiles/type_mapper-population-validated2-banc03/BANC/BANC.png",
       "panel_px": [
-        1585,
-        547
+        1861,
+        590
       ],
       "panel_outline_delta_px": [
         0,
@@ -94,7 +94,7 @@
       "source": "reused from type_mapper-plate_cells_full5-banc03 (page 1's crops)"
     }
   },
-  "note": "Same 21 rows, same column order and the same crop arithmetic as the two plates above it; every neuron is placed and coloured by its `settled_type` \u2014 16's rule, re-derived over all 245 + 198 rows here with 0 disagreements. male-CNS = the 245-neuron route population (26): 204 claims + 15 pooled + 26 route-added, the last settled to s-CPDN3 letters by 24's allocation. FAFB = \u00a70's 242, page 1's pixels unchanged. BANC = 198 validated neurons (35): 16's roster minus the removals 27 certified plus one verified addition, so 182 claims + 2 pooled + 7 evidence-reached + 6 not mapped + 1 verified-added. * = the 12 rows that differ from page 1. Settled by a curated assignment: male-CNS 34, BANC 7; by the mapper's sole named type: 211 and 185. Tube mode, brain mesh alpha 0.02, BANC 0.03, neuron alpha 0.6. DROCAT 5cded7d (dirty tree \u2014 working figure, not quotable), stamp validated2-banc03.",
+  "note": "Same 21 rows, same column order and the same crop arithmetic as the two plates above it; every neuron is placed and coloured by its `settled_type` \u2014 16's rule, re-derived over all 245 + 198 rows here with 0 disagreements. male-CNS = the 245-neuron route population (26): 204 claims + 15 pooled + 26 route-added, the last settled to s-CPDN3 letters by 24's allocation. FAFB = \u00a70's 242, page 1's pixels unchanged. BANC = 198 validated neurons (35): 16's roster minus the removals 27 certified plus one verified addition, so 182 claims + 2 pooled + 7 evidence-reached + 6 not mapped + 1 verified-added. * = the 12 rows that differ from page 1. Settled by a curated assignment: male-CNS 34, BANC 7; by the mapper's sole named type: 211 and 185. Tube mode, brain mesh alpha 0.02, BANC 0.03, neuron alpha 0.6. DROCAT b29eeb0 (dirty tree \u2014 working figure, not quotable), stamp validated2-banc03.",
   "slides": 1,
   "rows_per_slide": 21,
   "fafb_width_mm": 25.76,
@@ -102,7 +102,7 @@
   "column_heights_mm": {
     "MCNS": 12.81,
     "FAFB": 12.81,
-    "BANC": 10.66
+    "BANC": 9.8
   },
   "column_widths_mm": {
     "MCNS": 22.03,
@@ -119,7 +119,7 @@
     297.0
   ],
   "shapes_overflowing_page": [],
-  "scale_max_delta_mm": 0.003,
+  "scale_max_delta_mm": 0.004,
   "deck_page_after_order": 3,
   "basis": "validated: male-CNS 245 (26) / FAFB 242 (\u00a70) / BANC 198 verified (27+35), by settled_type"
 }

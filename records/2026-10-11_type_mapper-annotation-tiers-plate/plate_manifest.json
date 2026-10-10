@@ -1,6 +1,6 @@
 {
   "stamp": "bt1-banc03",
-  "written_at": "2026-10-10T16:26:47+00:00",
+  "written_at": "2026-10-10T17:29:45+00:00",
   "command": "python analysis/30_annotation_tiers_plate.py --stamp bt1-banc03 --volumes BANC,MCNS",
   "inputs": {
     "data/clock_native_and_mapper/BANC_annotation_tiers.csv": {
@@ -38,9 +38,9 @@
         "aspect": 2.0122
       },
       "BANC": {
-        "w_mm": 49.45,
-        "h_mm": 17.06,
-        "aspect": 2.8986
+        "w_mm": 49.46,
+        "h_mm": 15.69,
+        "aspect": 3.1523
       }
     }
   },
@@ -54,17 +54,17 @@
         "cols": 2,
         "rows": 6,
         "w_mm": 91.41,
-        "h_mm": 31.53,
-        "scale_vs_page4": 1.849,
-        "bottom_mm": 261.71
+        "h_mm": 29.0,
+        "scale_vs_page4": 1.848,
+        "bottom_mm": 246.48
       },
       "panel_mm": [
         91.41,
-        31.53
+        29.0
       ],
       "page4_panel_mm": [
-        49.45,
-        17.06
+        49.46,
+        15.69
       ],
       "kinds": {
         "reused": 6,
@@ -104,7 +104,7 @@
     "BANC": {
       "path": "figures/type_mapper-clock_profile_plate/7.png",
       "page": 7,
-      "bytes": 1236014
+      "bytes": 1017602
     },
     "MCNS": {
       "path": "figures/type_mapper-clock_profile_plate/8.png",
@@ -392,10 +392,10 @@
   "shared_crop": {
     "BANC": {
       "box": [
-        781,
-        618,
-        2343,
-        1156
+        714,
+        607,
+        2552,
+        1190
       ],
       "viewport": [
         3200,
@@ -407,41 +407,46 @@
           "set": "sub_class_dn1p",
           "neurons": 27,
           "neuron_alpha": 0.45,
-          "seconds": 57.7,
-          "reused": false,
-          "replaced_alpha": null
+          "seconds": null,
+          "reused": true,
+          "drawn_at": "2026-10-11 00:21:40",
+          "png": "front_clock_set.png"
         },
         {
           "set": "annotated_64_named_2_dn2",
           "neurons": 66,
           "neuron_alpha": 0.45,
-          "seconds": 136.1,
-          "reused": false,
-          "replaced_alpha": null
+          "seconds": null,
+          "reused": true,
+          "drawn_at": "2026-10-11 00:23:56",
+          "png": "front_clock_set.png"
         },
         {
           "set": "coarse_dn1p_no_dn1pa_b_name",
           "neurons": 14,
           "neuron_alpha": 0.7,
-          "seconds": 31.8,
-          "reused": false,
-          "replaced_alpha": null
+          "seconds": null,
+          "reused": true,
+          "drawn_at": "2026-10-11 00:24:28",
+          "png": "front_clock_set.png"
         },
         {
           "set": "coarse_dn3_mapped_not_unmapped",
           "neurons": 127,
           "neuron_alpha": 0.2,
-          "seconds": 90.7,
-          "reused": false,
-          "replaced_alpha": null
+          "seconds": null,
+          "reused": true,
+          "drawn_at": "2026-10-11 00:25:59",
+          "png": "front_clock_set.png"
         },
         {
           "set": "unmapped_smp217",
           "neurons": 6,
           "neuron_alpha": 0.7,
-          "seconds": 13.4,
-          "reused": false,
-          "replaced_alpha": null
+          "seconds": null,
+          "reused": true,
+          "drawn_at": "2026-10-11 00:26:12",
+          "png": "front_clock_set.png"
         }
       ],
       "registry_without_raw": []
@@ -463,17 +468,19 @@
           "set": "map_reached_pool_not_adopted",
           "neurons": 15,
           "neuron_alpha": 0.7,
-          "seconds": 18.6,
-          "reused": false,
-          "replaced_alpha": null
+          "seconds": null,
+          "reused": true,
+          "drawn_at": "2026-10-11 00:26:33",
+          "png": "front_clock_set.png"
         },
         {
           "set": "map_reached_named_by_two_fafb_types",
           "neurons": 1,
           "neuron_alpha": 0.7,
-          "seconds": 10.0,
-          "reused": false,
-          "replaced_alpha": null
+          "seconds": null,
+          "reused": true,
+          "drawn_at": "2026-10-11 00:26:43",
+          "png": "front_clock_set.png"
         }
       ],
       "registry_without_raw": []
