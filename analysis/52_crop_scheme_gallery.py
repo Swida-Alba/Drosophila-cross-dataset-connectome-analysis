@@ -55,7 +55,8 @@ The 59 neurons are DERIVED, not typed
         class, all settling `s-CPDN3A` on a curator's annotation with no token and no mapper value,
         which is a DIFFERENT basis from male-CNS's `SMP217 → s-CPDN3A` row of 24's window rule), and
         the one `verified_added` row (`SMP540`).
-    `BANC_unmatched22_validated_edgelist.csv`  the ten neurons `46` draws into `DN3 fragments`.
+    `BANC_validated_unmatched22_edgelist.csv`  the ten neurons `46` draws into `DN3 fragments`
+        (renamed 2026-10-10 so the list and its view share one stem).
     A row that is asked for and not found in a table refuses the run, and so does a selected row with
     no image on disk — the deck's population is the intersection, measured both ways.
 
@@ -138,7 +139,7 @@ MEASUREMENT = (be.RECORDS / "2026-10-09_type_mapper-cropping-midline-test"
                / "midline_measurement.json")
 TABLE_MCNS = be.PROJECT / "data/clock_validated_expanded/MCNS_validated_245.csv"
 TABLE_BANC = be.PROJECT / "data/clock_validated_expanded/BANC_validated_198.csv"
-LIST_46 = be.PROJECT / "data/clock_validated_expanded/BANC_unmatched22_validated_edgelist.csv"
+LIST_46 = be.PROJECT / "data/clock_validated_expanded/BANC_validated_unmatched22_edgelist.csv"
 #: The on-disk portrait inventory this script used to read (`px_<bodyId>.png` under three earlier
 #: stamps' crop folders, plus a named fallback for SMP540's `full.png`) is GONE: since the
 #: 2026-10-10 pass every image is rendered by this script and certified against its own scene's

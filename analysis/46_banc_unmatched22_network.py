@@ -76,7 +76,9 @@ Inputs (all read, none written by this script)
         failure hues — every colour is imported from a file that already publishes it.
 
 Outputs (the folder `41`/`42` file into, so the family reads as one set)
-    `data/clock_validated_expanded/BANC_unmatched22_validated_edgelist.csv`
+    `data/clock_validated_expanded/BANC_validated_unmatched22_edgelist.csv`
+        (renamed 2026-10-10 so the list and its view share the stem
+        `BANC_validated_unmatched22`; the bytes did not move)
         62 edges / 60 nodes = the header route's 4 role nodes on 3 arrows, then 8 mapped FAFB types +
         15 native types + 22 neurons + 11 outcome nodes; the 15 upstream edges are (FAFB type, native
         type) PAIRS with their witness bodyIds in `edge info`, the 44 lower edges are the 22 neurons'
@@ -170,7 +172,7 @@ MANIFEST_16 = be.RECORDS / "2026-10-05_native-and-mapper-clock-tables/run_manife
 VALIDATED_35 = be.PROJECT / "data/clock_validated_expanded/BANC_validated_198.csv"
 DATASET = "banc_v888"
 DEST_DIR = be.PROJECT / "data/clock_validated_expanded"
-CSV_NAME = "BANC_unmatched22_validated_edgelist.csv"
+CSV_NAME = "BANC_validated_unmatched22_edgelist.csv"
 HTML_NAME = "BANC_validated_unmatched22_network.html"
 WORK_ROOT = be.RAW / "network_scenes"
 GRAPH_NAME = "banc-unmatched22"
