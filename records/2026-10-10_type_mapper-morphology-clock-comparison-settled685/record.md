@@ -90,6 +90,27 @@ vector-quality validation is also still pending toolkit-side — the
 provisional warning is why BANC's numbers carry the caveat in the figure).
 Per §5, repeat on a committed DROCAT before quoting in the article.
 
+## Second pass, same evening (23:42) — the bodyId level, made explicit
+
+The user asked for the deliverables to "include the bodyId-level data". This
+one already did — the bodyId × bodyId matrix is the scored primitive both
+backends aggregate from — so the pass **re-certified instead of re-ran**:
+`55` gained `--verify-only` plus two new per-neuron gates, and the gates ran
+green over the live folders with no number moving —
+
+- every intra `bodyid_level/bodyid_similarity_vector_v2.csv` is square over
+  EXACTLY that volume's settled members (245 / 242 / 198, tree-legend axis
+  labels parsed back to bodyIds — an unknown id refuses);
+- every cross `morph_bodyid_matrix.csv` is exactly |source| × |target|
+  settled members (e.g. `MCNS_to_FAFB` 245 × 242, `FAFB_to_BANCv888`
+  242 × 198).
+
+`run_manifest.json` was republished with `verify_only: true`, the new gate
+list and `same_folder_previous_run` (the first pass's manifest preserved as
+a sidecar); the run folders, their bytes and the tracked results core are
+unchanged. For the connectivity half — which HAD skipped its bodyId level —
+see `54`'s second pass in its own record.
+
 ## Next steps
 
 - If the article wants the claimed-pair reading (FAFB neuron vs its

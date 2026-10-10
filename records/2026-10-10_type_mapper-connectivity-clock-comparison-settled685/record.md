@@ -1,5 +1,13 @@
 # 54 — the clock populations' connectivity profiles compared, within and across all three volumes, on the settled-type label map
 
+> **Superseded same evening** (the user: "they should include the bodyId-level
+> data"): the bodyId-inclusive re-run is
+> `records/2026-10-11_type_mapper-connectivity-clock-comparison-settled685/`,
+> its run folder `…_20261011_000409`; all 45 label-level matrices below came
+> out byte-identical there, and this pass's run folder is archived at
+> `archive/2026-10-11_superseded/001900/data/profiling_and_comparison/`. The
+> custom-lane decision below stands and is what the second pass ran on.
+
 **Date**: 2026-10-10 · **Script**: `analysis/54_connectivity_clock_comparison.py` ·
 **DROCAT**: `5cded7d8` (`drocat_dirty: true` — working record, §5)
 

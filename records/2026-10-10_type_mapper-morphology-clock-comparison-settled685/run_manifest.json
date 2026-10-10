@@ -1,7 +1,8 @@
 {
-  "written_at": "2026-10-10T23:09:40",
+  "written_at": "2026-10-10T23:42:27",
   "stamp": "settled685",
   "script": "analysis/55_morphology_clock_comparison.py",
+  "verify_only": true,
   "backends": [
     "morphology_comparison.MorphologyProfileComparer.run() (UI > Similarity > Morphology > Comparison, one dataset)",
     "comparison.morph_cross_dataset.CrossDatasetMorphComparer.run() (UI > Similarity > Morphology > Comparison, 3 datasets)"
@@ -22,6 +23,7 @@
     "male-cns:v1.0": {
       "run_folder": "data/profiling_and_comparison/morphology_comparison_MCNS_5th-LNv_APDN3_DN1a_DN1pA_20261010_225303",
       "group_matrix": "group_level/group_similarity_vector_v2.csv (21 x 21 settled labels)",
+      "bodyid_matrix": "bodyid_similarity_vector_v2.csv (245 x 245, settled members)",
       "members": 245,
       "files": {
         "parameters.json": {
@@ -49,6 +51,7 @@
     "flywire_FAFB_v783": {
       "run_folder": "data/profiling_and_comparison/morphology_comparison_FAFB_5th-LNv_APDN3_DN1a_DN1pA_20261010_225313",
       "group_matrix": "group_level/group_similarity_vector_v2.csv (21 x 21 settled labels)",
+      "bodyid_matrix": "bodyid_similarity_vector_v2.csv (242 x 242, settled members)",
       "members": 242,
       "files": {
         "parameters.json": {
@@ -76,6 +79,7 @@
     "banc_v888": {
       "run_folder": "data/profiling_and_comparison/morphology_comparison_BANC_5th-LNv_APDN3_DN1a_DN1pA_20261010_225316",
       "group_matrix": "group_level/group_similarity_vector_v2.csv (21 x 21 settled labels)",
+      "bodyid_matrix": "bodyid_similarity_vector_v2.csv (198 x 198, settled members)",
       "members": 198,
       "files": {
         "parameters.json": {
@@ -151,6 +155,12 @@
         "of": 441,
         "note": "derived by analysis/55: mean vector_v2 over the label map's member pairs of the backend's bodyId matrix"
       }
+    },
+    "pairs": 6,
+    "members_totals": {
+      "MCNS": 245,
+      "FAFB": 242,
+      "BANCv888": 198
     },
     "files": {
       "parameters.json": {
@@ -271,8 +281,17 @@
     "label map re-pivots to its 3 sources (54's gate)",
     "intra runs resolve at the custom level, 21 label rows",
     "intra members.csv compared counts equal the map per label",
+    "intra bodyId matrices square over the settled members",
     "BANC intra run carries the provisional-scores warning",
     "cross run writes all 6 ordered pairs, null baseline each",
-    "members_summary.csv re-measures 242/245/198"
-  ]
+    "cross bodyId matrices |source| x |target| settled members",
+    "members_summary.csv re-measures 245/242/198"
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-settled685-2.json",
+    "sha256": "102ef5267ef963d8ef15049427855586c542f80e4fed50fd2923ab2040a50aa0",
+    "bytes": 12334,
+    "mtime_s": 1791646891.0634825,
+    "stamp": "settled685"
+  }
 }

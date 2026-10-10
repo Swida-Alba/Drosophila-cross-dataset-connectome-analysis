@@ -21,10 +21,15 @@ How
     are the deliverable; scenes belong to the visualization scripts).
     Method is `vector_v2` everywhere — the Find-Similar space, the only
     scorer defined cross-dataset; NBLAST is intra-only and is not run.
-    The bodyId-level matrix is the scored primitive, so this script ALSO
-    derives the label-aligned view: per ordered pair, the mean vector_v2
-    score over the label map's member pairs, written beside the backend's
-    own outputs as `derived_label_level/` and marked derived.
+    The bodyId level is INTRINSIC to both backends — the bodyId x bodyId
+    matrix is the scored primitive they aggregate from — so every level of
+    this deliverable already carries per-neuron data: intra
+    `bodyid_level/bodyid_similarity_{method}.csv` (N x N per volume), cross
+    `<SRC>_to_<TGT>/results/morph_bodyid_matrix.csv` + `morph_bodyid_scores.csv`
+    (per ordered pair). The script additionally derives the label-aligned
+    view: per ordered pair, the mean vector_v2 score over the label map's
+    member pairs, written beside the backend's own outputs as
+    `derived_label_level/` and marked derived.
 
 Inputs
     `data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json` —
@@ -36,8 +41,9 @@ Inputs
 Outputs
     `data/profiling_and_comparison/<intra run folders>/` — one per volume:
         `group_level/group_similarity_vector_v2.csv` (21 x 21),
-        `bodyid_level/bodyid_similarity_vector_v2.csv`, `members.csv`,
-        `user_warning_notes.txt`, `report.html`, `parameters.json`.
+        `bodyid_level/bodyid_similarity_vector_v2.csv` (N x N),
+        `members.csv`, `user_warning_notes.txt`, `report.html`,
+        `parameters.json`.
     `data/profiling_and_comparison/<cross run folder>/` — `overview.csv`
         (queried type x ordered pair: best target cell + null p95),
         `members_summary.csv`, per ordered pair
@@ -52,10 +58,20 @@ Gates — refuse rather than run / publish
     `54`'s label-map gate (member sets reproduce 242/245/198, 685 unique);
     every intra run resolves at the custom level with 21 label rows and
     per-group compared counts equal to the map (a `no vector` member
-    refuses — a NaN cell would silently understate the matrix); BANC's
-    intra run carries the documented provisional-scores warning; the cross
-    run writes all SIX ordered pairs with a null baseline each, and
-    `members_summary.csv` re-measures 242/245/198.
+    refuses — a NaN cell would silently understate the matrix); every
+    intra `bodyid_similarity_*.csv` is square over exactly that volume's
+    settled members (245/242/198); BANC's intra run carries the documented
+    provisional-scores warning; the cross run writes all SIX ordered pairs
+    with a null baseline each and bodyId matrices of exactly
+    |source| x |target| settled members; `members_summary.csv`
+    re-measures 242/245/198.
+
+`--verify-only`
+    Re-gates the newest existing run folders without re-running anything:
+    the morphology deliverable carried bodyId-level data from its first
+    pass, so the user's "include the bodyId-level data" round adds the
+    explicit per-neuron gates and re-certifies the live folders instead of
+    paying a re-run for numbers that do not change.
 """
 import argparse
 import hashlib
@@ -91,6 +107,9 @@ p54 = _load("cmp54_for55", "54_connectivity_clock_comparison.py")
 OUT_DIR = be.PROJECT / "data" / "profiling_and_comparison"
 ABBREV = {"male-cns:v1.0": "MCNS", "flywire_FAFB_v783": "FAFB",
           "banc_v888": "BANCv888"}
+#: the intra comparer's own run-folder prefix spells BANC without the version
+GLOB_ABBREV = {"male-cns:v1.0": "MCNS", "flywire_FAFB_v783": "FAFB",
+               "banc_v888": "BANC"}
 METHOD = "vector_v2"
 
 INTRA_GLOBS = ["parameters.json", "README.txt", "members.csv",
@@ -119,20 +138,18 @@ def fail_at(run: Path, msg: str):
     raise SystemExit(f"[GATE FAIL] {msg} (run folder: {run})")
 
 
-def run_intra(ds: str, per_ds: dict) -> Path:
-    n = sum(len(v) for v in per_ds[ds].values())
-    print(f"[55] intra-dataset morphology: {ds} ({n} neurons, custom groups)")
-    comparer = MorphologyProfileComparer(
-        dataset=ds, custom_mapping_file=str(p54.LABEL_MAP), method=METHOD,
-        max_members_per_type=50, max_total_neurons=300,
-        generate_heatmaps=True, use_cache=True, verbose=True,
-        output_dir=str(OUT_DIR))
-    result = comparer.run()
-    run = Path(result["output_folder"])
-    if result.get("aggregation_level") != "custom":
-        fail_at(run, f"aggregation_level = "
-                     f"{result.get('aggregation_level')!r}, expected 'custom'")
+def bodyid_of(axis_label: str) -> int:
+    """A tree-legend axis label (`{bodyId}_{instance}` or
+    `{bodyId}_{type}_{L|R}`) -> the bodyId that heads it."""
+    head = str(axis_label).split("_", 1)[0]
+    if not head.isdigit():
+        raise ValueError(f"axis label {axis_label!r} does not head with a bodyId")
+    return int(head)
 
+
+def gate_intra(run: Path, ds: str, per_ds: dict) -> dict:
+    """Every intra gate, including the per-neuron level. Returns facts for
+    the manifest."""
     group_csv = run / "group_level" / f"group_similarity_{METHOD}.csv"
     if not group_csv.is_file():
         fail_at(run, f"missing {group_csv.name}")
@@ -153,26 +170,125 @@ def run_intra(ds: str, per_ds: dict) -> Path:
             fail_at(run, f"members.csv: {label} compared "
                          f"{int(got.get(label, 0))}, map says "
                          f"{len(per_ds[ds][label])}")
-    print(f"[55] {ds}: 21 x 21 group matrix, "
-          f"{len(members)} members all compared")
 
+    body_csv = run / "bodyid_level" / f"bodyid_similarity_{METHOD}.csv"
+    if not body_csv.is_file():
+        fail_at(run, f"missing {body_csv.name} — the per-neuron level is "
+                     "part of this deliverable")
+    body = pd.read_csv(body_csv, index_col=0)
+    want_ids = {int(b) for ids in per_ds[ds].values() for b in ids}
+    try:
+        heads = {bodyid_of(ix) for ix in body.index}
+        cols = {bodyid_of(ix) for ix in body.columns}
+    except ValueError as exc:
+        fail_at(run, f"{body_csv.name}: {exc}")
+    if heads != want_ids or cols != want_ids:
+        fail_at(run, f"{body_csv.name}: axes are not exactly the settled "
+                     f"members ({len(heads)} row ids / {len(cols)} col ids "
+                     f"vs {len(want_ids)})")
+    if sorted(body.index) != sorted(body.columns):
+        fail_at(run, f"{body_csv.name}: axes not aligned")
     if ds == "banc_v888":
         notes = run / "user_warning_notes.txt"
         if not notes.is_file() or "provisional" not in notes.read_text(
                 encoding="utf-8"):
             fail_at(run, "the BANC run does not carry the documented "
                          "provisional-scores warning")
+    return {"group_matrix": f"group_level/group_similarity_{METHOD}.csv "
+                            "(21 x 21 settled labels)",
+            "bodyid_matrix": f"{body_csv.name} "
+                             f"({len(body.index)} x {len(body.columns)}, "
+                             "settled members)",
+            "members": int(len(members)),
+            "files": core_inventory(run, INTRA_GLOBS)}
+
+
+def run_intra(ds: str, per_ds: dict) -> tuple[Path, dict]:
+    n = sum(len(v) for v in per_ds[ds].values())
+    print(f"[55] intra-dataset morphology: {ds} ({n} neurons, custom groups)")
+    comparer = MorphologyProfileComparer(
+        dataset=ds, custom_mapping_file=str(p54.LABEL_MAP), method=METHOD,
+        max_members_per_type=50, max_total_neurons=300,
+        generate_heatmaps=True, use_cache=True, verbose=True,
+        output_dir=str(OUT_DIR))
+    result = comparer.run()
+    run = Path(result["output_folder"])
+    if result.get("aggregation_level") != "custom":
+        fail_at(run, f"aggregation_level = "
+                     f"{result.get('aggregation_level')!r}, expected 'custom'")
+    facts = gate_intra(run, ds, per_ds)
+    print(f"[55] {ds}: 21 x 21 group matrix + {facts['members']} members "
+          "all compared, bodyId matrix over the settled members")
+    if ds == "banc_v888":
         print("[55] BANC provisional-scores warning present")
-    return run
+    return run, facts
 
 
-def label_of(axis_label: str) -> int:
-    """A tree-legend axis label (`{bodyId}_{instance}` or
-    `{bodyId}_{type}_{L|R}`) -> the bodyId that heads it."""
-    head = str(axis_label).split("_", 1)[0]
-    if not head.isdigit():
-        raise ValueError(f"axis label {axis_label!r} does not head with a bodyId")
-    return int(head)
+def gate_cross(run: Path, per_ds: dict) -> dict:
+    expected = {f"{ABBREV[a]}_to_{ABBREV[b]}"
+                for a in p54.DATASETS for b in p54.DATASETS if a != b}
+    seen = {p.name for p in run.iterdir() if p.is_dir() and "_to_" in p.name}
+    if seen != expected:
+        fail_at(run, f"pair folders {sorted(seen)} != {sorted(expected)}")
+    by_abbrev = {v: k for k, v in ABBREV.items()}
+    for pair in sorted(seen):
+        src, tgt = pair.split("_to_")
+        for name in ("morph_type_matrix.csv", "null_baseline.json"):
+            if not (run / pair / "results" / name).is_file():
+                fail_at(run, f"{pair}/results missing {name}")
+        body_csv = run / pair / "results" / "morph_bodyid_matrix.csv"
+        if not body_csv.is_file():
+            fail_at(run, f"{pair}/results missing morph_bodyid_matrix.csv — "
+                         "the per-neuron level is part of this deliverable")
+        body = pd.read_csv(body_csv, index_col=0)
+        src_ids = {int(b) for ids in per_ds[by_abbrev[src]].values()
+                   for b in ids}
+        tgt_ids = {int(b) for ids in per_ds[by_abbrev[tgt]].values()
+                   for b in ids}
+        try:
+            r = {bodyid_of(ix) for ix in body.index}
+            c = {bodyid_of(ix) for ix in body.columns}
+        except ValueError as exc:
+            fail_at(run, f"{pair}: {exc}")
+        if r != src_ids or c != tgt_ids:
+            fail_at(run, f"{pair}/morph_bodyid_matrix.csv: axes "
+                         f"{len(r)} x {len(c)} are not exactly the settled "
+                         f"members {len(src_ids)} x {len(tgt_ids)}")
+
+    summary = pd.read_csv(run / "members_summary.csv")
+    totals = {c: int(summary[c].sum()) for c in summary.columns
+              if c != "queried_type"}
+    want = {ABBREV[ds]: sum(len(v) for v in per_ds[ds].values())
+            for ds in p54.DATASETS}
+    if totals != want:
+        fail_at(run, f"members_summary totals {totals} != {want}")
+    derived = sorted((run / "derived_label_level").glob("*.csv")) \
+        if (run / "derived_label_level").is_dir() else []
+    if len(derived) != len(expected):
+        fail_at(run, f"derived_label_level holds {len(derived)} CSVs, "
+                     f"expected {len(expected)}")
+    print(f"[55] cross gates: {len(seen)} ordered pairs, bodyId matrices "
+          f"{len(src_ids)} x {len(tgt_ids)} (last pair), derived "
+          f"{len(derived)}/6")
+    return {"pairs": len(seen), "members_totals": totals,
+            "files": core_inventory(run, CROSS_GLOBS)}
+
+
+def run_cross(per_ds: dict) -> Path:
+    query = sorted({int(b) for ds in p54.DATASETS
+                    for ids in per_ds[ds].values() for b in ids})
+    n_pairs = len(p54.DATASETS) * (len(p54.DATASETS) - 1)
+    print(f"[55] cross-dataset morphology: {p54.DATASETS}, "
+          f"{len(query)} queried bodyIds, {n_pairs} ordered pairs, "
+          "null_k=200, visualize=False")
+    comparer = CrossDatasetMorphComparer(
+        datasets=list(p54.DATASETS), query=query,
+        max_members_per_type=50, null_k=200,
+        visualize=False, generate_heatmaps=True,
+        fetch_online=True, use_cache=True, verbose=True,
+        output_dir=str(OUT_DIR))
+    result = comparer.run()
+    return Path(result["output_folder"])
 
 
 def derive_label_matrices(run: Path, per_ds: dict) -> dict:
@@ -192,8 +308,8 @@ def derive_label_matrices(run: Path, per_ds: dict) -> dict:
             fail_at(run, f"missing {matrix_csv}")
         frame = pd.read_csv(matrix_csv, index_col=0)
         try:
-            rows = [body_to_label[label_of(ix)] for ix in frame.index]
-            cols = [body_to_label[label_of(ix)] for ix in frame.columns]
+            rows = [body_to_label[bodyid_of(ix)] for ix in frame.index]
+            cols = [body_to_label[bodyid_of(ix)] for ix in frame.columns]
         except ValueError as exc:
             fail_at(run, f"{pair_dir.name}: {exc}")
         wide = pd.DataFrame(frame.to_numpy(), index=rows, columns=cols)
@@ -212,42 +328,26 @@ def derive_label_matrices(run: Path, per_ds: dict) -> dict:
     return out
 
 
-def run_cross(per_ds: dict) -> Path:
-    query = sorted({int(b) for ds in p54.DATASETS
-                    for ids in per_ds[ds].values() for b in ids})
-    n_pairs = len(p54.DATASETS) * (len(p54.DATASETS) - 1)
-    print(f"[55] cross-dataset morphology: {p54.DATASETS}, "
-          f"{len(query)} queried bodyIds, {n_pairs} ordered pairs, "
-          "null_k=200, visualize=False")
-    comparer = CrossDatasetMorphComparer(
-        datasets=list(p54.DATASETS), query=query,
-        max_members_per_type=50, null_k=200,
-        visualize=False, generate_heatmaps=True,
-        fetch_online=True, use_cache=True, verbose=True,
-        output_dir=str(OUT_DIR))
-    result = comparer.run()
-    run = Path(result["output_folder"])
+def read_derived_facts(run: Path) -> dict:
+    """Manifest facts for derived matrices that previous passes wrote."""
+    out = {}
+    for dest in sorted((run / "derived_label_level").glob("*.csv")):
+        frame = pd.read_csv(dest, index_col=0)
+        covered = int(frame.notna().to_numpy().sum())
+        out[dest.name.replace(f"_label_mean_{METHOD}.csv", "")] = {
+            "csv": str(dest.relative_to(run)), "cells": covered, "of": 21 * 21,
+            "note": "derived by analysis/55: mean vector_v2 over the label "
+                    "map's member pairs of the backend's bodyId matrix",
+        }
+    return out
 
-    expected = {f"{ABBREV[a]}_to_{ABBREV[b]}"
-                for a in p54.DATASETS for b in p54.DATASETS if a != b}
-    seen = {p.name for p in run.iterdir() if p.is_dir() and "_to_" in p.name}
-    if seen != expected:
-        fail_at(run, f"pair folders {sorted(seen)} != {sorted(expected)}")
-    for pair in sorted(seen):
-        for name in ("morph_bodyid_matrix.csv", "morph_type_matrix.csv",
-                     "null_baseline.json"):
-            if not (run / pair / "results" / name).is_file():
-                fail_at(run, f"{pair}/results missing {name}")
 
-    summary = pd.read_csv(run / "members_summary.csv")
-    totals = {c: int(summary[c].sum()) for c in summary.columns
-              if c != "queried_type"}
-    want = {ABBREV[ds]: sum(len(v) for v in per_ds[ds].values())
-            for ds in p54.DATASETS}
-    if totals != want:
-        fail_at(run, f"members_summary totals {totals} != {want}")
-    print(f"[55] cross run: {len(seen)} ordered pairs, compared totals {totals}")
-    return run
+def newest(pattern: str) -> Path:
+    runs = sorted(OUT_DIR.glob(pattern))
+    if not runs:
+        raise SystemExit(f"[GATE FAIL] --verify-only: no {pattern} folder "
+                         f"under {OUT_DIR}")
+    return runs[-1]
 
 
 def main():
@@ -256,19 +356,36 @@ def main():
                     help="citable name for this pass (record)")
     ap.add_argument("--phase", choices=["intra", "cross", "both"],
                     default="both")
+    ap.add_argument("--verify-only", action="store_true",
+                    help="re-gate the newest existing run folders without "
+                         "re-running (numbers do not change)")
     args = ap.parse_args()
 
     print(f"[55] morphology clock comparison — {datetime.now():%Y-%m-%d %H:%M:%S}")
     # (the gate's '[54]'-prefixed lines are the shared gate module speaking)
     _, per_ds = p54.gate_label_map()
 
-    intra_runs, cross_run = {}, None
-    if args.phase in ("intra", "both"):
+    intra_runs, intra_facts = {}, {}
+    cross_run, cross_facts, derived = None, None, None
+    if args.verify_only:
         for ds in p54.DATASETS:
-            intra_runs[ds] = run_intra(ds, per_ds)
-    if args.phase in ("cross", "both"):
-        cross_run = run_cross(per_ds)
-        derived = derive_label_matrices(cross_run, per_ds)
+            intra_runs[ds] = newest(f"morphology_comparison_{GLOB_ABBREV[ds]}_*")
+        cross_run = newest("morph_cross_*")
+        print(f"[55] verify-only: {sorted(str(r.name) for r in intra_runs.values())} "
+              f"+ {cross_run.name}")
+        for ds, run in intra_runs.items():
+            intra_facts[ds] = gate_intra(run, ds, per_ds)
+            print(f"[55] intra gates green: {run.name}")
+        cross_facts = gate_cross(cross_run, per_ds)
+        derived = read_derived_facts(cross_run)
+    else:
+        if args.phase in ("intra", "both"):
+            for ds in p54.DATASETS:
+                intra_runs[ds], intra_facts[ds] = run_intra(ds, per_ds)
+        if args.phase in ("cross", "both"):
+            cross_run = run_cross(per_ds)
+            cross_facts = gate_cross(cross_run, per_ds)
+            derived = derive_label_matrices(cross_run, per_ds)
 
     # ---- record ----------------------------------------------------------
     record = be.new_record(
@@ -279,6 +396,7 @@ def main():
         "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
         "stamp": args.stamp,
         "script": "analysis/55_morphology_clock_comparison.py",
+        "verify_only": bool(args.verify_only),
         "backends": [
             "morphology_comparison.MorphologyProfileComparer.run() "
             "(UI > Similarity > Morphology > Comparison, one dataset)",
@@ -295,24 +413,23 @@ def main():
         },
         "intra": {ds: {
             "run_folder": str(run.relative_to(be.PROJECT)),
-            "group_matrix": f"group_level/group_similarity_{METHOD}.csv "
-                            "(21 x 21 settled labels)",
-            "members": population[ds],
-            "files": core_inventory(run, INTRA_GLOBS),
+            **intra_facts[ds],
         } for ds, run in intra_runs.items()},
         "cross": (None if cross_run is None else {
             "run_folder": str(cross_run.relative_to(be.PROJECT)),
             "null_k": 200, "visualize": False,
             "queried_bodyids": population,
-            "derived_label_level": derived,
-            "files": core_inventory(cross_run, CROSS_GLOBS),
+            "derived_label_level": derived or read_derived_facts(cross_run),
+            **cross_facts,
         }),
         "gates": ["label map re-pivots to its 3 sources (54's gate)",
                   "intra runs resolve at the custom level, 21 label rows",
                   "intra members.csv compared counts equal the map per label",
+                  "intra bodyId matrices square over the settled members",
                   "BANC intra run carries the provisional-scores warning",
                   "cross run writes all 6 ordered pairs, null baseline each",
-                  "members_summary.csv re-measures 242/245/198"],
+                  "cross bodyId matrices |source| x |target| settled members",
+                  "members_summary.csv re-measures 245/242/198"],
     }
     prior = be.preserve_prior_manifest(record, "run_manifest.json")
     if prior:

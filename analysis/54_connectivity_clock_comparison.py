@@ -18,9 +18,16 @@ How
     aggregation 'custom') and `group_partners_by_mapping=True` (the partner
     side of every profile is collapsed through the same map, so the compared
     feature space is the settled labels rather than raw type names).
-    BodyId-level matrices are skipped on purpose: the label level is the
-    article-facing product, and 685 neurons would square the cost without a
-    reader for it.
+    Since the user's second pass of 2026-10-10 ("they should include the
+    bodyId-level data"), `skip_bodyId_level=False`: every dataset also gets
+    its per-neuron matrices — `bodyid_similarity_{metric}_{direction}.csv`
+    (N × N over that volume's own members, tree-legend axis labels, METRIC
+    first in the name) and the 21 × 21 `type_avg_bodyid_similarity_*`
+    folded from them. The
+    cross-dataset overview stays at the label level because the backend's
+    multi-dataset mode defines bodyId matrices INTRA-dataset only (its own
+    documented boundary), and the label rows are what the volume pairs read
+    through.
 
     Why the custom-group lane and not the tier-0 `label_mapping_file`
     overlay (first tried, 2026-10-10): the tier-0 run pooled the right rows
@@ -50,8 +57,13 @@ Inputs
 Outputs
     `data/profiling_and_comparison/profiling_<query>_<stamp>/` — the
         backend's own export: `parameters.json`, `README.txt`,
-        `intra_dataset/<ds>/results/similarity_{metric}_{direction}.csv`,
-        `cross_dataset/all_types/results/…`, `profiles/`,
+        `intra_dataset/<ds>/results/similarity_{metric}_{direction}.csv`
+        (21 × 21 settled labels) AND `bodyid_similarity_{metric}_{direction}.csv`
+        (N × N over that volume's members) plus
+        `type_avg_bodyid_similarity_{metric}_{direction}.csv` (21 × 21,
+        the per-neuron scores folded by label),
+        `cross_dataset/all_types/results/…` (label level — the backend's
+        multi-dataset inter view), `profiles/`,
         `visualization/heatmap_*.html`, `report.html` (kept whole on disk;
         the results core is what the record pins).
     `records/<date>_type_mapper-connectivity-clock-comparison-<stamp>/` —
@@ -65,10 +77,13 @@ Gates — refuse rather than run
 Gates — refuse after the run
     `parameters.json` states this run's mapping file and partner grouping
     at the custom level; every intra `similarity_overall_jaccard.csv` is
-    labelled 21 x 21; the cross overview has the 21 label rows (all anchors
-    formed); every map member WITHOUT an individual profile carries zero
-    connection rows in its dataset's cache; `report.html` carries the
-    "Partner grouping" chip.
+    labelled 21 x 21; every intra `bodyid_similarity_jaccard_overall.csv`
+    has one axis entry per compared member (head digits = known bodyIds —
+    245 / 242 / 197; BANC's missing one is the zero-connection neuron);
+    the cross overview has the 21 label rows (all anchors formed); every
+    map member WITHOUT an individual profile carries zero connection rows
+    in its dataset's cache; `report.html` carries the "Partner grouping"
+    chip.
 """
 import argparse
 import hashlib
@@ -110,8 +125,9 @@ CLOCK_TYPES = [
 
 OUT_DIR = be.PROJECT / "data" / "profiling_and_comparison"
 
-#: the results core a record pins: the matrices, the members, the parameters
-#: and the backend's own README — never the regenerable renders.
+#: the results core a record pins: the matrices (label AND bodyId level),
+#: the members, the parameters and the backend's own README — never the
+#: regenerable renders.
 CORE_GLOBS = ["parameters.json", "README.txt",
               "intra_dataset/*/results/*.csv",
               "cross_dataset/**/results/*.csv",
@@ -124,6 +140,15 @@ def fail(msg):
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def bodyid_of(axis_label: str) -> int:
+    """A bodyId-level matrix axis label (`{bodyId}_{instance}` or
+    `{bodyId}_{type}_{L|R}`) -> the bodyId that heads it."""
+    head = str(axis_label).split("_", 1)[0]
+    if not head.isdigit():
+        raise ValueError(f"axis label {axis_label!r} does not head with a bodyId")
+    return int(head)
 
 
 def pivot(path: Path, label_col: str, expected_rows: int, ds_key: str):
@@ -201,7 +226,7 @@ def main():
     print(f"[54] connectivity clock comparison — {datetime.now():%Y-%m-%d %H:%M:%S}")
     print(f"[54] datasets: {DATASETS}")
     print(f"[54] mapper: {LABEL_MAP.relative_to(be.PROJECT)} "
-          "(custom groups + partner grouping), bodyId level skipped")
+          "(custom groups + partner grouping), bodyId level ON")
 
     labels, per_ds = gate_label_map()
     counts = {ds: sum(len(v) for v in per_ds[ds].values()) for ds in DATASETS}
@@ -219,7 +244,7 @@ def main():
             # query is positional-required; custom_mapping_file overrides it
             query=list(CLOCK_TYPES), datasets=list(DATASETS),
             custom_mapping_file=str(LABEL_MAP),
-            group_partners_by_mapping=True, skip_bodyId_level=True,
+            group_partners_by_mapping=True, skip_bodyId_level=False,
             use_cache=True, ensure_cache_complete=False,
             generate_heatmaps=True, verbose=True,
             output_dir=str(OUT_DIR))
@@ -227,9 +252,14 @@ def main():
         run = Path(result.get("output_path") or result.get("output_folder"))
         if sorted(result["type_labels"]) != sorted(CLOCK_TYPES):
             fail(f"run rows {result['type_labels']} != the 21 labels")
-        if not result.get("bodyid_level_skipped", False):
-            fail("the run computed bodyId-level matrices; this pass is "
-                 "label-level by design")
+        if result.get("bodyid_level_skipped", False):
+            fail("the run skipped the bodyId level; the second pass "
+                 "(user, 2026-10-10) includes it")
+        bodyid_counts = {ds: len(mats.get("bodyid") or {})
+                         for ds, mats in (result.get("bodyid_matrices_by_dataset")
+                                          or {}).items()}
+        if set(bodyid_counts) != set(DATASETS):
+            fail(f"bodyId matrices missing for: {set(DATASETS) - set(bodyid_counts)}")
 
     # ---- post-run gates --------------------------------------------------
     params = json.loads((run / "parameters.json").read_text(encoding="utf-8"))
@@ -253,6 +283,40 @@ def main():
             fail(f"{csv_path}: axes are not the 21 labels")
         intra_axes[ds] = list(frame.index)
     print(f"[54] intra matrices: 21 x 21 on {len(intra_axes)} datasets")
+
+    bodyid_axes = {}
+    for ds in DATASETS:
+        # bodyId-level files name metric FIRST (bodyid_similarity_jaccard_overall),
+        # unlike the label level's similarity_overall_jaccard
+        csv_path = run / "intra_dataset" / SAFE[ds] / "results" / \
+            "bodyid_similarity_jaccard_overall.csv"
+        if not csv_path.is_file():
+            fail(f"bodyId matrix missing for {ds}: {csv_path}")
+        frame = pd.read_csv(csv_path, index_col=0)
+        members = {int(b) for ids in per_ds[ds].values() for b in ids}
+        try:
+            heads = {bodyid_of(ix) for ix in frame.index}
+        except ValueError as exc:
+            fail(f"{csv_path}: {exc}")
+        unknown = heads - members
+        if unknown:
+            fail(f"{csv_path}: {len(unknown)} axis bodyIds outside the "
+                 f"settled population (e.g. {sorted(unknown)[:3]})")
+        if len(frame.index) != len(frame.columns) or \
+                sorted(frame.index) != sorted(frame.columns):
+            fail(f"{csv_path}: axes are not square/aligned "
+                 f"({len(frame.index)} x {len(frame.columns)})")
+        bodyid_axes[ds] = len(frame.index)
+    print(f"[54] bodyId matrices: {bodyid_axes} (square, members only)")
+
+    avg_csv = run / "intra_dataset" / SAFE[DATASETS[0]] / "results" / \
+        "type_avg_bodyid_similarity_jaccard_overall.csv"
+    if not avg_csv.is_file():
+        fail(f"type-avg-of-bodyId matrix missing: {avg_csv}")
+    avg_frame = pd.read_csv(avg_csv, index_col=0)
+    if sorted(avg_frame.index) != sorted(CLOCK_TYPES):
+        fail(f"{avg_csv.name}: axes are not the 21 labels")
+    print("[54] type-avg-of-bodyId matrices: 21 x 21")
 
     cross = run / "cross_dataset" / "all_types" / "results" / \
         "similarity_overall_jaccard.csv"
@@ -321,7 +385,7 @@ def main():
             "use_auto_type_mapping", "top_k", "top_m",
             "min_synapse_threshold", "direction",
             "mapping_resolution_counts_by_status")},
-        "run_flags": {"bodyid_level_skipped": True,
+        "run_flags": {"bodyid_level_skipped": False,
                       "use_cache": True, "ensure_cache_complete": False,
                       "generate_heatmaps": True},
         "unconnected_members": unconnected,
@@ -334,11 +398,17 @@ def main():
             "folder": "archive/2026-10-10_superseded/ (tier0 label-overlay "
                       "run, 19 x 3 cross overview)"},
         "matrices": {
-            "intra": {ds: "21 x 21 label matrix at intra_dataset/"
-                          f"{SAFE[ds]}/results/" for ds in DATASETS},
+            "intra_label": {ds: "21 x 21 label matrix at intra_dataset/"
+                                f"{SAFE[ds]}/results/" for ds in DATASETS},
+            "intra_bodyid": {ds: f"{bodyid_axes[ds]} x {bodyid_axes[ds]} "
+                                 "per-neuron matrix (tree-legend axes) at "
+                                 f"intra_dataset/{SAFE[ds]}/results/"
+                             for ds in DATASETS},
+            "type_avg_bodyid": "21 x 21, per-neuron scores folded by label",
             "cross": f"{cross_frame.shape[0]} labels x "
                      f"{cross_frame.shape[1]} dataset pairs at "
-                     "cross_dataset/all_types/results/",
+                     "cross_dataset/all_types/results/ (the backend's "
+                     "multi-dataset inter view is label-level by design)",
         },
         "results_core_files": core_inventory(run),
         "gates": ["label map re-pivots to its 3 sources (242/245/198, "
@@ -347,7 +417,10 @@ def main():
                   "connection cache present for all three datasets",
                   "parameters.json states this run's mapping file + "
                   "partner grouping at the custom level",
-                  "intra matrices 21 x 21 on all three datasets",
+                  "intra label matrices 21 x 21 on all three datasets",
+                  "intra bodyId matrices square over the settled members "
+                  "only (245 / 242 / 197)",
+                  "type-avg-of-bodyId matrices 21 x 21",
                   "cross overview rows are the 21 labels (all anchors formed)",
                   "every member without a profile is zero-connection in "
                   "its own dataset's cache",

@@ -1,0 +1,715 @@
+{
+  "written_at": "2026-10-11T00:08:20",
+  "stamp": "settled685",
+  "script": "analysis/54_connectivity_clock_comparison.py",
+  "backend": "comparison.profile_comparator.ConnectivityProfileComparer.run() (UI > Similarity > Connectivity > Comparison, multi-dataset mode)",
+  "deliverable_dir": "data/profiling_and_comparison",
+  "run_folder": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261011_000409",
+  "run_folder_bytes": 793605243,
+  "query": [
+    "5th-LNv",
+    "APDN3",
+    "DN1a",
+    "DN1pA",
+    "DN1pB",
+    "DN1pC",
+    "DN1pD",
+    "DN1pE",
+    "DN2",
+    "LNd_CRY+",
+    "LNd_CRY+_ITP+",
+    "LNd_CRY-",
+    "LPN",
+    "l-CPDN3",
+    "l-LNv",
+    "s-CPDN3A",
+    "s-CPDN3B",
+    "s-CPDN3C",
+    "s-CPDN3D",
+    "s-CPDN3E",
+    "s-LNv"
+  ],
+  "datasets": [
+    "male-cns:v1.0",
+    "flywire_FAFB_v783",
+    "banc_v888"
+  ],
+  "label_map": {
+    "path": "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json",
+    "bytes": 38497,
+    "sha256": "f075745f2ab849cc2c07ead1a96604b6d0e7835e8aa0658e5005ac7488f2419e",
+    "population": {
+      "male-cns:v1.0": 245,
+      "flywire_FAFB_v783": 242,
+      "banc_v888": 198
+    }
+  },
+  "parameters": {
+    "aggregation_level": "custom",
+    "custom_mapping_file": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json",
+    "group_partners_by_mapping": true,
+    "user_label_mapper_active": true,
+    "use_auto_type_mapping": true,
+    "top_k": 25,
+    "top_m": 5,
+    "min_synapse_threshold": 3,
+    "direction": "both",
+    "mapping_resolution_counts_by_status": {}
+  },
+  "run_flags": {
+    "bodyid_level_skipped": false,
+    "use_cache": true,
+    "ensure_cache_complete": false,
+    "generate_heatmaps": true
+  },
+  "unconnected_members": {
+    "720575941487532610": {
+      "dataset": "banc_v888",
+      "connection_rows": 0
+    }
+  },
+  "superseded_tier0_generation": {
+    "why": "the tier-0 label_mapping_file drive pooled the right rows but its inter-dataset anchors dropped the two '+' labels (the anchor builder pattern-matches any token containing '+'); the custom-group lane anchors by group name and all 21 form",
+    "folder": "archive/2026-10-10_superseded/ (tier0 label-overlay run, 19 x 3 cross overview)"
+  },
+  "matrices": {
+    "intra_label": {
+      "male-cns:v1.0": "21 x 21 label matrix at intra_dataset/male-cns_v1_0/results/",
+      "flywire_FAFB_v783": "21 x 21 label matrix at intra_dataset/flywire_FAFB_v783/results/",
+      "banc_v888": "21 x 21 label matrix at intra_dataset/banc_v888/results/"
+    },
+    "intra_bodyid": {
+      "male-cns:v1.0": "245 x 245 per-neuron matrix (tree-legend axes) at intra_dataset/male-cns_v1_0/results/",
+      "flywire_FAFB_v783": "242 x 242 per-neuron matrix (tree-legend axes) at intra_dataset/flywire_FAFB_v783/results/",
+      "banc_v888": "197 x 197 per-neuron matrix (tree-legend axes) at intra_dataset/banc_v888/results/"
+    },
+    "type_avg_bodyid": "21 x 21, per-neuron scores folded by label",
+    "cross": "21 labels x 3 dataset pairs at cross_dataset/all_types/results/ (the backend's multi-dataset inter view is label-level by design)"
+  },
+  "results_core_files": {
+    "parameters.json": {
+      "bytes": 7396,
+      "sha256": "1c34d42ac8b661215b1bfa6fc98f167cd66b2dc612d26388f72019494f7ed9fe"
+    },
+    "README.txt": {
+      "bytes": 2339,
+      "sha256": "f157c3f49191c00346504cd3a917a06c16b0005a6a329f298a4747b46811367d"
+    },
+    "intra_dataset/banc_v888/results/bodyid_similarity_cosine_downstream.csv": {
+      "bytes": 360807,
+      "sha256": "4a81a38f44767b3bfebff033a5feb9bf3bd4888985fa84622dd3129322cb2598"
+    },
+    "intra_dataset/banc_v888/results/bodyid_similarity_cosine_overall.csv": {
+      "bytes": 579365,
+      "sha256": "c84455356a2bbd3ec5853ab103e85949f870648f19946e6f780967ccdd4feb76"
+    },
+    "intra_dataset/banc_v888/results/bodyid_similarity_cosine_upstream.csv": {
+      "bytes": 460409,
+      "sha256": "5fd233aa105a0facc2d351ec4327531015e3941a9e25b3dc6b3c9814ea60423b"
+    },
+    "intra_dataset/banc_v888/results/bodyid_similarity_jaccard_downstream.csv": {
+      "bytes": 328651,
+      "sha256": "e34a83d8b1642a8139d7f1568e2d2ccda98025323feb5f46a82e0edc56e570bd"
+    },
+    "intra_dataset/banc_v888/results/bodyid_similarity_jaccard_overall.csv": {
+      "bytes": 535399,
+      "sha256": "f830b33a40281776829e670e21c96e6ed99302526c69dcf122d3e42c46e9f185"
+    },
+    "intra_dataset/banc_v888/results/bodyid_similarity_jaccard_upstream.csv": {
+      "bytes": 409643,
+      "sha256": "c2f1132c40a5fb73e2c3dc9897c3839f9e605b73eaf10475bcb66130093e08da"
+    },
+    "intra_dataset/banc_v888/results/bodyid_similarity_rank_corr_downstream.csv": {
+      "bytes": 751553,
+      "sha256": "e454b8692cfb9b5dc70d3b107a9988c7fd5a82015d37968898d8435d948c3ce6"
+    },
+    "intra_dataset/banc_v888/results/bodyid_similarity_rank_corr_overall.csv": {
+      "bytes": 780023,
+      "sha256": "6a082672e039e7a66701f00737072157bd98afc195aabe039b0249daf3633f50"
+    },
+    "intra_dataset/banc_v888/results/bodyid_similarity_rank_corr_union_downstream.csv": {
+      "bytes": 754625,
+      "sha256": "1f0fe92e5b1db4b2d24d429350f7473a0e10389be995432c8113f80810efb3b2"
+    },
+    "intra_dataset/banc_v888/results/bodyid_similarity_rank_corr_union_overall.csv": {
+      "bytes": 781337,
+      "sha256": "c06ed94cc534f068955bb75554ee09c2beeb81f2fb57e6617a91bde8b647d7f0"
+    },
+    "intra_dataset/banc_v888/results/bodyid_similarity_rank_corr_union_upstream.csv": {
+      "bytes": 779819,
+      "sha256": "356bb5064228dcd2392c2235e0c2b94a151a42c217b9b4e56602714aef9bedb2"
+    },
+    "intra_dataset/banc_v888/results/bodyid_similarity_rank_corr_upstream.csv": {
+      "bytes": 769569,
+      "sha256": "f59631714f1d0783977f6fe483f548d6f99445a920d95751c8a7aa5d5085025a"
+    },
+    "intra_dataset/banc_v888/results/bodyid_similarity_weighted_jaccard_downstream.csv": {
+      "bytes": 355805,
+      "sha256": "ec2bb52cb95930c7fc0175952373d32238924aeb017160f8150dc80065d70b2b"
+    },
+    "intra_dataset/banc_v888/results/bodyid_similarity_weighted_jaccard_overall.csv": {
+      "bytes": 577703,
+      "sha256": "3a46cf14145ae4706bf324077d164173a1a589b7edf729498ea88c5601a562b2"
+    },
+    "intra_dataset/banc_v888/results/bodyid_similarity_weighted_jaccard_upstream.csv": {
+      "bytes": 453509,
+      "sha256": "7ef14727a35e6efe406fe428ff662dfb6b5ef2e335a173bcf35b553903e9cff1"
+    },
+    "intra_dataset/banc_v888/results/similarity_downstream_cosine.csv": {
+      "bytes": 8363,
+      "sha256": "ff9e6aea4731f7050c972718d76e0023c368e491abe648db26c59a12798521a1"
+    },
+    "intra_dataset/banc_v888/results/similarity_downstream_jaccard.csv": {
+      "bytes": 8241,
+      "sha256": "8ea0699c4532cc6844a7dba0ef1889209422fcdc1715eb50b82e109fdba01cfe"
+    },
+    "intra_dataset/banc_v888/results/similarity_downstream_rank_corr.csv": {
+      "bytes": 8403,
+      "sha256": "bdf4c96a48097ed97a564dd20ff45efb7d35c1e3d190991b16c2a4190ce649a5"
+    },
+    "intra_dataset/banc_v888/results/similarity_downstream_rank_corr_union.csv": {
+      "bytes": 8805,
+      "sha256": "57de3e9dab89a80c22e1561afecafed009179fffd36fccb3f208e224a4803f07"
+    },
+    "intra_dataset/banc_v888/results/similarity_downstream_weighted_jaccard.csv": {
+      "bytes": 8595,
+      "sha256": "97ca3507217790fe1564776adcaffba7038f5e6f6cc799ebf11ffa6958658033"
+    },
+    "intra_dataset/banc_v888/results/similarity_overall_cosine.csv": {
+      "bytes": 8341,
+      "sha256": "e22f8b4bfce08612c14c02e9759dfa1f79aa4ba3aecf9d3e7d8e6da2304d947d"
+    },
+    "intra_dataset/banc_v888/results/similarity_overall_jaccard.csv": {
+      "bytes": 8437,
+      "sha256": "6f467e47fa60b59e52355077eb8183f4d9bea708f05df52f4e0ae49a0b37075d"
+    },
+    "intra_dataset/banc_v888/results/similarity_overall_rank_corr.csv": {
+      "bytes": 8615,
+      "sha256": "b8b549aae4ed457a3b62ff0bb66d4b094664e6735668a35f5495eef2e8b44d16"
+    },
+    "intra_dataset/banc_v888/results/similarity_overall_rank_corr_union.csv": {
+      "bytes": 8877,
+      "sha256": "79dbc0bcf3003ec8de71d8c2b55c27ff11f56c937be34779f31ac36ec22261db"
+    },
+    "intra_dataset/banc_v888/results/similarity_overall_weighted_jaccard.csv": {
+      "bytes": 8681,
+      "sha256": "46048601ad843de39b93e740ac30825d11716da1ac39b0b908388c0484c0b8e9"
+    },
+    "intra_dataset/banc_v888/results/similarity_upstream_cosine.csv": {
+      "bytes": 8581,
+      "sha256": "f0a08af906dbc9a53e8803799466cb6f600ed4d0fa756e346000c2ee636c1eeb"
+    },
+    "intra_dataset/banc_v888/results/similarity_upstream_jaccard.csv": {
+      "bytes": 8491,
+      "sha256": "ef2eacf1533a24f976ecea29d25a2d1755b0cb25f2543e5364c1f575d79455bf"
+    },
+    "intra_dataset/banc_v888/results/similarity_upstream_rank_corr.csv": {
+      "bytes": 8531,
+      "sha256": "9bae868329c6c42373bffd9d4cca54520cb6245ee0991dab5ea0c99b6e334bf7"
+    },
+    "intra_dataset/banc_v888/results/similarity_upstream_rank_corr_union.csv": {
+      "bytes": 8851,
+      "sha256": "86f4ff631de74815e51a4b0590c1653c9b2c1d55ae756f1ef35398f03a28cba6"
+    },
+    "intra_dataset/banc_v888/results/similarity_upstream_weighted_jaccard.csv": {
+      "bytes": 8781,
+      "sha256": "307116099079fb0d625ae5ebecedacd86b2ee70aa0f6b3fb5f0bec938775c8cc"
+    },
+    "intra_dataset/banc_v888/results/type_avg_bodyid_similarity_cosine_downstream.csv": {
+      "bytes": 8889,
+      "sha256": "394e15f86c05b6f08dd0584985dbe7255bdd00f169fd45c53f9976113d5326f1"
+    },
+    "intra_dataset/banc_v888/results/type_avg_bodyid_similarity_cosine_overall.csv": {
+      "bytes": 9077,
+      "sha256": "d963ead878b221ca62858cefb9d718de45bd0373a779e0739c653975c5d60491"
+    },
+    "intra_dataset/banc_v888/results/type_avg_bodyid_similarity_cosine_upstream.csv": {
+      "bytes": 8799,
+      "sha256": "71b77ec2f66aa844bf5090a240fb7da441aa96c4881f674ea9356abc06eb2fc1"
+    },
+    "intra_dataset/banc_v888/results/type_avg_bodyid_similarity_jaccard_downstream.csv": {
+      "bytes": 8868,
+      "sha256": "4fe062d168b4b35966c151b6ad221b1601a49d6ed21b7044c2514b9f90dd464d"
+    },
+    "intra_dataset/banc_v888/results/type_avg_bodyid_similarity_jaccard_overall.csv": {
+      "bytes": 9078,
+      "sha256": "8b22f16180e486177c89da1a8a1eb301a5b13c1c46aaaa1dac97a7d367ad3c61"
+    },
+    "intra_dataset/banc_v888/results/type_avg_bodyid_similarity_jaccard_upstream.csv": {
+      "bytes": 8717,
+      "sha256": "08e14c5e723f33aed938736b43a4298596ef564d3d8da6265a448bb57d6916ba"
+    },
+    "intra_dataset/banc_v888/results/type_avg_bodyid_similarity_rank_corr_downstream.csv": {
+      "bytes": 9062,
+      "sha256": "cf1bd2e78cc523df625d7c67e1cfd1841deda5e2c3e59e69e832351415d0b307"
+    },
+    "intra_dataset/banc_v888/results/type_avg_bodyid_similarity_rank_corr_overall.csv": {
+      "bytes": 9073,
+      "sha256": "43e89e1221d9d8ebf75374e87df6e6ebf27581a447be1fe40d120a85270e57fb"
+    },
+    "intra_dataset/banc_v888/results/type_avg_bodyid_similarity_rank_corr_union_downstream.csv": {
+      "bytes": 9093,
+      "sha256": "94144e9296a147218c004573e1694eb7a271c2db4c1b63bb6879672491134941"
+    },
+    "intra_dataset/banc_v888/results/type_avg_bodyid_similarity_rank_corr_union_overall.csv": {
+      "bytes": 9095,
+      "sha256": "1bbfa741a15451ad14f958247eb221beb2006ef379274a650cd96b63d8842649"
+    },
+    "intra_dataset/banc_v888/results/type_avg_bodyid_similarity_rank_corr_union_upstream.csv": {
+      "bytes": 9077,
+      "sha256": "f2f7ff5ff43219ad994358bbbd1850c2d35c79ed6b537134c7ea022aa11a989a"
+    },
+    "intra_dataset/banc_v888/results/type_avg_bodyid_similarity_rank_corr_upstream.csv": {
+      "bytes": 9069,
+      "sha256": "0ff8bbb548b333e2ca14614462da89e809a2de5f9fda6490dc19f67dcce65a14"
+    },
+    "intra_dataset/banc_v888/results/type_avg_bodyid_similarity_weighted_jaccard_downstream.csv": {
+      "bytes": 9011,
+      "sha256": "b184ff5c7d9a174b7bde7c980b056066b27d66a0238f8f0e9849886431139e77"
+    },
+    "intra_dataset/banc_v888/results/type_avg_bodyid_similarity_weighted_jaccard_overall.csv": {
+      "bytes": 9211,
+      "sha256": "3b89308a467e2d366c51450f6fb679d1711a2c63588adf1538bdd21b33daf143"
+    },
+    "intra_dataset/banc_v888/results/type_avg_bodyid_similarity_weighted_jaccard_upstream.csv": {
+      "bytes": 8929,
+      "sha256": "fee6076c9a3eb1f0e56f18c463ba5b61b8db43495e32aa630af18b285307c494"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_cosine_downstream.csv": {
+      "bytes": 724619,
+      "sha256": "09c2936262dcc3a150f6ef3b384509c8349a4f6269067cda8a7da1b79f108335"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_cosine_overall.csv": {
+      "bytes": 1043701,
+      "sha256": "9883b750a6b9b82313f36405b32b5ef3e7be1675fcf111a19cc5f5e4af86bf93"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_cosine_upstream.csv": {
+      "bytes": 868889,
+      "sha256": "45f2ac401db3a42ad14118d008eb82fc074096b67cdf0dd332b40b7a6add6a72"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_jaccard_downstream.csv": {
+      "bytes": 643965,
+      "sha256": "814342dfbf668a6d0a88283c87bf27759aea6c10ccf2b2b84edaa499f25c9fd6"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_jaccard_overall.csv": {
+      "bytes": 964537,
+      "sha256": "1b895050349dbac3b192aa9622e344d9e816ab6ee18983e683289acb987ccf29"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_jaccard_upstream.csv": {
+      "bytes": 776301,
+      "sha256": "2070a22ab72ed788ce7192ce734a83c76f7a8f63b6b1f436b3f2e14098705f4d"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_rank_corr_downstream.csv": {
+      "bytes": 1160195,
+      "sha256": "292b2750db9cfb90e27b5263e167991c5812a2b162dd0f64a885bd6a0127fb77"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_rank_corr_overall.csv": {
+      "bytes": 1176061,
+      "sha256": "53030bdf15d71b572a122fa84fdbaf3c0da44465380693a656c1ab4ca05e38f1"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_rank_corr_union_downstream.csv": {
+      "bytes": 1176711,
+      "sha256": "74d719997ded66a50ef214a59ef1bdfec15164037e68574c4e95455f646de0e2"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_rank_corr_union_overall.csv": {
+      "bytes": 1177399,
+      "sha256": "6bc65f0be8d69c799afe79b37fbbbdc9afd41d4fd0abf8c28072f371040e6ccd"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_rank_corr_union_upstream.csv": {
+      "bytes": 1177791,
+      "sha256": "091c78573bb3e2bff9e304327d97c099772ceb64f525dc3e99a696f1520dd7ad"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_rank_corr_upstream.csv": {
+      "bytes": 1146359,
+      "sha256": "8d100f8607ed560484eea3c0bd272519a27bad4249d2440a9efc40b1e3b22810"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_weighted_jaccard_downstream.csv": {
+      "bytes": 719353,
+      "sha256": "a90991a87d60b7c2e696ffa5c5f9501c462ea78de3060eb51e0f33e065b4ac41"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_weighted_jaccard_overall.csv": {
+      "bytes": 1047345,
+      "sha256": "04f11459a79a61dc55da74cc3fff8a5134ec36af59e0859d3a871ab6606358ba"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_weighted_jaccard_upstream.csv": {
+      "bytes": 864221,
+      "sha256": "8b434b37c34014448bc4963d33a1c2fbfcefa1fd5cda8516fd065973d52d6fbe"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/similarity_downstream_cosine.csv": {
+      "bytes": 8549,
+      "sha256": "22cd72596d289093a898d21112bc1305228a1f5346daf9e018afa034e8adefac"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/similarity_downstream_jaccard.csv": {
+      "bytes": 8129,
+      "sha256": "b5bc81c01076e5e7bf37779ce1dc0490ccfb26bcbc1b298aa028d471f61b59a0"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/similarity_downstream_rank_corr.csv": {
+      "bytes": 8733,
+      "sha256": "7f789fb4fe50ab7b7e4d81ad46f5500e1cd8d88768037025902c8bdd811b5377"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/similarity_downstream_rank_corr_union.csv": {
+      "bytes": 8837,
+      "sha256": "b96101efa071d7277c315cd3b7a8793eb64127e1bc63a607b918b9f866bc36c6"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/similarity_downstream_weighted_jaccard.csv": {
+      "bytes": 8625,
+      "sha256": "f8c8ed343e3f7f4eb1e916b605e23eb4e378cf53a65b12ea4d82e960bb10b3fc"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/similarity_overall_cosine.csv": {
+      "bytes": 8777,
+      "sha256": "59a5656afdc03095efb88f9196842b8858fbcb120489cac70c3ec6a3b1cf14ad"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/similarity_overall_jaccard.csv": {
+      "bytes": 8605,
+      "sha256": "d1f3eba5024444bf3f783273a7285fa5424de662d93dd0e42af229ab69a7183b"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/similarity_overall_rank_corr.csv": {
+      "bytes": 8875,
+      "sha256": "45baf2c43326eb0f421fca0122ea468d859990bd8d8d0644c8b494f2d1ea538d"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/similarity_overall_rank_corr_union.csv": {
+      "bytes": 8867,
+      "sha256": "c91549ca3954ddd7473590a1ca1ffe987814fa1e826cd558a184e09e7acf707d"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/similarity_overall_weighted_jaccard.csv": {
+      "bytes": 8881,
+      "sha256": "25774f1fa6a7fa6f4ed0d98b918730308fad4397c012f74cb6f27cc1b7bf2811"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/similarity_upstream_cosine.csv": {
+      "bytes": 8817,
+      "sha256": "224b12a85a03ef191f538a0fd768ba3c9977ecba9c678678765ee9286eb4d76b"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/similarity_upstream_jaccard.csv": {
+      "bytes": 8377,
+      "sha256": "c01434b1349ea20ba839b7d87c3977d5f2f29f41957173960e3233fda7af68a6"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/similarity_upstream_rank_corr.csv": {
+      "bytes": 8695,
+      "sha256": "f1891b78ba46cf871f232fb7bdf9277e2b6725f274037e7373653a306354fec7"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/similarity_upstream_rank_corr_union.csv": {
+      "bytes": 8867,
+      "sha256": "1c94d54495a5589e2a9489351a9da6cfbd10f56aefb4cfa1e934dbf5bf875976"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/similarity_upstream_weighted_jaccard.csv": {
+      "bytes": 8887,
+      "sha256": "5c78ceb872e8c11f79b67ff15883f7f64e4dc04b124bc77d9e1c1a3bd76c63e5"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/type_avg_bodyid_similarity_cosine_downstream.csv": {
+      "bytes": 8316,
+      "sha256": "572d4b87529d05858f4dd088d7e5879437ece532d286031761569327c77e6c7b"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/type_avg_bodyid_similarity_cosine_overall.csv": {
+      "bytes": 8972,
+      "sha256": "e198266b8dd7ce0b2b432f983b08652b6b42199d739568dfc148c209f97aa6a1"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/type_avg_bodyid_similarity_cosine_upstream.csv": {
+      "bytes": 8570,
+      "sha256": "4ed46b8dc9fb9717a150912e4f3028d4aff69470962038c011f6f11003b84329"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/type_avg_bodyid_similarity_jaccard_downstream.csv": {
+      "bytes": 8316,
+      "sha256": "b192420b4b2897678303aafb77f28e9023197983b4ba57f124788543eacabba7"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/type_avg_bodyid_similarity_jaccard_overall.csv": {
+      "bytes": 8965,
+      "sha256": "f4153176ecb4522f90acfcb4db064f165177fef49f8989e2e3249f56a106054e"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/type_avg_bodyid_similarity_jaccard_upstream.csv": {
+      "bytes": 8502,
+      "sha256": "c6e0644814be2688b85d8d4e47af475b28779c6d3d95fb99a02ff1f24e75e9ad"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/type_avg_bodyid_similarity_rank_corr_downstream.csv": {
+      "bytes": 9078,
+      "sha256": "81e34bbafa368d98ce5f0e57bba964d66037b6b64128bc241a59e8ffe9161cb5"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/type_avg_bodyid_similarity_rank_corr_overall.csv": {
+      "bytes": 9068,
+      "sha256": "de06c389c50337314189aa7226dd78d215a15d67899d7403662f0164cc132c80"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/type_avg_bodyid_similarity_rank_corr_union_downstream.csv": {
+      "bytes": 9092,
+      "sha256": "d9f7c66819ccf1adc02e9a22326aba5a577c0055432ccd0a18147008e6b7c456"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/type_avg_bodyid_similarity_rank_corr_union_overall.csv": {
+      "bytes": 9098,
+      "sha256": "c7cfb348ef4cd03f5fc3d35a1045f8680316910fc603b85aedfa7e9b5f006482"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/type_avg_bodyid_similarity_rank_corr_union_upstream.csv": {
+      "bytes": 9050,
+      "sha256": "bf640b0e67921eba1d61a27d0ea075c78dee5720fe35a5c52f3d15350bdc7305"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/type_avg_bodyid_similarity_rank_corr_upstream.csv": {
+      "bytes": 9067,
+      "sha256": "60f29e79a151360198cdc059d0e7601a82927d9c98c3d12cc96d9aa03375b01a"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/type_avg_bodyid_similarity_weighted_jaccard_downstream.csv": {
+      "bytes": 8486,
+      "sha256": "65f062d397f322de3f549837ce541d8acb1a2b9db881c30077dad375ecc47268"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/type_avg_bodyid_similarity_weighted_jaccard_overall.csv": {
+      "bytes": 9146,
+      "sha256": "afbe96afb18a86f3cb1031c97f2fbdaaac3d30d3a41ef8a1bdc0cc00e3a61e45"
+    },
+    "intra_dataset/flywire_FAFB_v783/results/type_avg_bodyid_similarity_weighted_jaccard_upstream.csv": {
+      "bytes": 8672,
+      "sha256": "e857a5755b2871072060768329c1374d9fd72e3939cc4a05cd32eb32b843c263"
+    },
+    "intra_dataset/male-cns_v1_0/results/bodyid_similarity_cosine_downstream.csv": {
+      "bytes": 735403,
+      "sha256": "f816189dfacea08407d75ac81cbe7b4a20dfe2f5b4b9eca8543b0607e7701854"
+    },
+    "intra_dataset/male-cns_v1_0/results/bodyid_similarity_cosine_overall.csv": {
+      "bytes": 1051239,
+      "sha256": "bef9f25472a7885c3ff725bd010a7f9d43b9c970cbb41a3d1cd9c4f8781036b2"
+    },
+    "intra_dataset/male-cns_v1_0/results/bodyid_similarity_cosine_upstream.csv": {
+      "bytes": 892155,
+      "sha256": "3623d2b65357e0bc9b83d7ab2a608bb4acabb35d6712f1e9fc2e948372d75e77"
+    },
+    "intra_dataset/male-cns_v1_0/results/bodyid_similarity_jaccard_downstream.csv": {
+      "bytes": 663813,
+      "sha256": "b58bf5e6e9824e1576d54a8c6ebb6813fcdf86687cdba64a6a09d9a27c323fff"
+    },
+    "intra_dataset/male-cns_v1_0/results/bodyid_similarity_jaccard_overall.csv": {
+      "bytes": 978407,
+      "sha256": "9eee3d29aa53f244dc21d1394eedf7a05ee81884d1bc63f0464ab2b43641518d"
+    },
+    "intra_dataset/male-cns_v1_0/results/bodyid_similarity_jaccard_upstream.csv": {
+      "bytes": 805677,
+      "sha256": "bec0ba36a0d3264100092fe50ec606675aca1cbfe03822facb9c290f719fe773"
+    },
+    "intra_dataset/male-cns_v1_0/results/bodyid_similarity_rank_corr_downstream.csv": {
+      "bytes": 1174717,
+      "sha256": "93a03f60a4517ceba1e84ee824dcaaf8d508e250c17b10645d32966ecaaf6237"
+    },
+    "intra_dataset/male-cns_v1_0/results/bodyid_similarity_rank_corr_overall.csv": {
+      "bytes": 1197545,
+      "sha256": "056d1c9d3fdce61f02efb8caaa6e73946fc0a0221dbd873ec78e3f3426b19e48"
+    },
+    "intra_dataset/male-cns_v1_0/results/bodyid_similarity_rank_corr_union_downstream.csv": {
+      "bytes": 1198839,
+      "sha256": "a9670d5b2119b2c647e79a3af3669d5acc24e795afc76579e23ec916da08d0e3"
+    },
+    "intra_dataset/male-cns_v1_0/results/bodyid_similarity_rank_corr_union_overall.csv": {
+      "bytes": 1198985,
+      "sha256": "4748cad1c1f159bef959eb3ec3b302956a272f7f540e80bac8cfea23259551ae"
+    },
+    "intra_dataset/male-cns_v1_0/results/bodyid_similarity_rank_corr_union_upstream.csv": {
+      "bytes": 1199205,
+      "sha256": "425a23d65da59979f59485328adf88cd1a28821ac17440ad1040e58847de9732"
+    },
+    "intra_dataset/male-cns_v1_0/results/bodyid_similarity_rank_corr_upstream.csv": {
+      "bytes": 1160063,
+      "sha256": "3d397aa6c11831b7c1944534d303a19cde3c2b4289a4b0793ab297d624924c19"
+    },
+    "intra_dataset/male-cns_v1_0/results/bodyid_similarity_weighted_jaccard_downstream.csv": {
+      "bytes": 733083,
+      "sha256": "f1ff105c5b24141521c0c349e7922f391a3048d0a61b1f09f30f9fdd5e6ad1e2"
+    },
+    "intra_dataset/male-cns_v1_0/results/bodyid_similarity_weighted_jaccard_overall.csv": {
+      "bytes": 1055977,
+      "sha256": "7ca4cb858350cd7e40d5887db534815d0477c1fc5d6f332a8274d74e48a69de8"
+    },
+    "intra_dataset/male-cns_v1_0/results/bodyid_similarity_weighted_jaccard_upstream.csv": {
+      "bytes": 891501,
+      "sha256": "484566d90b5ae695c65eaa708dbd8d4e4cfb5007c0c03ec72c1ce29f106356ff"
+    },
+    "intra_dataset/male-cns_v1_0/results/similarity_downstream_cosine.csv": {
+      "bytes": 8405,
+      "sha256": "779f676c6ec98dfef956c41225bd149701d99a867f033149c3699a575a66bb5c"
+    },
+    "intra_dataset/male-cns_v1_0/results/similarity_downstream_jaccard.csv": {
+      "bytes": 8099,
+      "sha256": "f03854fed491e21cb77b0ad8f56b971f34cdbacf9ea6039d10b4b81ba911a971"
+    },
+    "intra_dataset/male-cns_v1_0/results/similarity_downstream_rank_corr.csv": {
+      "bytes": 8713,
+      "sha256": "32ae58a0c2865b52a9b8558f11880e7cc06cca78bad8e6965914d0f703c51a71"
+    },
+    "intra_dataset/male-cns_v1_0/results/similarity_downstream_rank_corr_union.csv": {
+      "bytes": 8855,
+      "sha256": "895906173c171a889b3c2e583e3e907509a4e4cfeab61b36958f3d00ec916174"
+    },
+    "intra_dataset/male-cns_v1_0/results/similarity_downstream_weighted_jaccard.csv": {
+      "bytes": 8513,
+      "sha256": "0b0386a3ace70e811fa8de76ae752e389388288cf12d4afc5eda08498f3cf381"
+    },
+    "intra_dataset/male-cns_v1_0/results/similarity_overall_cosine.csv": {
+      "bytes": 8771,
+      "sha256": "62be27c7ee13717f8e576df49a9a3504edc7ceacc1880848435cb79157e9111e"
+    },
+    "intra_dataset/male-cns_v1_0/results/similarity_overall_jaccard.csv": {
+      "bytes": 8477,
+      "sha256": "ac0cdd9d3677095218bb8417da08040586e7598465c175d30eb85834aff3c231"
+    },
+    "intra_dataset/male-cns_v1_0/results/similarity_overall_rank_corr.csv": {
+      "bytes": 8845,
+      "sha256": "d80cd3fabd561253d64807bc39d03d7b61bf1904d392ea4eb32800885b99b05b"
+    },
+    "intra_dataset/male-cns_v1_0/results/similarity_overall_rank_corr_union.csv": {
+      "bytes": 8913,
+      "sha256": "65b3297054e61cf9c913ce57eb1b177ff18342a59dac60aacb37c7cbb215dd84"
+    },
+    "intra_dataset/male-cns_v1_0/results/similarity_overall_weighted_jaccard.csv": {
+      "bytes": 8887,
+      "sha256": "028f172f94810da4ff4068e0b8e3efedb9f91a684d8fb578894f5622aa718200"
+    },
+    "intra_dataset/male-cns_v1_0/results/similarity_upstream_cosine.csv": {
+      "bytes": 8829,
+      "sha256": "bf0efb9557b64a9083c67c01e7dfe91a7ed5eabb25a298dc990fba20fbb7d074"
+    },
+    "intra_dataset/male-cns_v1_0/results/similarity_upstream_jaccard.csv": {
+      "bytes": 8517,
+      "sha256": "de1184928de1b28bf896008a712a14faab4c5d7bcd4daa81d73b41190b1251cd"
+    },
+    "intra_dataset/male-cns_v1_0/results/similarity_upstream_rank_corr.csv": {
+      "bytes": 8615,
+      "sha256": "af8a9ef08ed8baa24774de0affdd4a2bea27cf7e4df6cb4e277066b06b2b6ad7"
+    },
+    "intra_dataset/male-cns_v1_0/results/similarity_upstream_rank_corr_union.csv": {
+      "bytes": 8897,
+      "sha256": "874d6889d3676b8bb686cb8de940cf634b773cdf6a7791cac9252cac35ca2e92"
+    },
+    "intra_dataset/male-cns_v1_0/results/similarity_upstream_weighted_jaccard.csv": {
+      "bytes": 8919,
+      "sha256": "677aace7c08407398d17e0b3389e677d568f08bd532ac98efd242b1a15d86adb"
+    },
+    "intra_dataset/male-cns_v1_0/results/type_avg_bodyid_similarity_cosine_downstream.csv": {
+      "bytes": 8042,
+      "sha256": "9f85d2bc1a608b91c9670cdb6a2295e701c3546f200b84c6eca724564d3179d7"
+    },
+    "intra_dataset/male-cns_v1_0/results/type_avg_bodyid_similarity_cosine_overall.csv": {
+      "bytes": 9025,
+      "sha256": "06709b7018dc3895261b0b572ba8bf05db966db7492bdfd20195428eaa0327ce"
+    },
+    "intra_dataset/male-cns_v1_0/results/type_avg_bodyid_similarity_cosine_upstream.csv": {
+      "bytes": 8480,
+      "sha256": "c0bb5c596e0a2469fb19312931af11f92236e233d6c260e4c6b98685599fc15e"
+    },
+    "intra_dataset/male-cns_v1_0/results/type_avg_bodyid_similarity_jaccard_downstream.csv": {
+      "bytes": 7899,
+      "sha256": "48bae93e890531cb830ce6a750d1df1ed56744db7dcf885745813e62dd569a97"
+    },
+    "intra_dataset/male-cns_v1_0/results/type_avg_bodyid_similarity_jaccard_overall.csv": {
+      "bytes": 9023,
+      "sha256": "a5647b47f71043a4aeb60e810f2f3b76c21087e884ceaac9ecefaad21094a42f"
+    },
+    "intra_dataset/male-cns_v1_0/results/type_avg_bodyid_similarity_jaccard_upstream.csv": {
+      "bytes": 8431,
+      "sha256": "0d371771f9a0a25d57e3918e1e243660dc8e53bbe5018373bbc8d47a7ef554da"
+    },
+    "intra_dataset/male-cns_v1_0/results/type_avg_bodyid_similarity_rank_corr_downstream.csv": {
+      "bytes": 9069,
+      "sha256": "9bead17f9aa1bb62829d9bf5a1dbfaad06080133d0cb379b5c8b0c288e709613"
+    },
+    "intra_dataset/male-cns_v1_0/results/type_avg_bodyid_similarity_rank_corr_overall.csv": {
+      "bytes": 9104,
+      "sha256": "3f42a2de386eb212ad4dcaada69f4d58e2f0c0e40f8884bda18c0617cce85d3f"
+    },
+    "intra_dataset/male-cns_v1_0/results/type_avg_bodyid_similarity_rank_corr_union_downstream.csv": {
+      "bytes": 9045,
+      "sha256": "4a56a7affa12d083d93d85805a96aa68f96f0f7da1eacf5cb465a54bf9584829"
+    },
+    "intra_dataset/male-cns_v1_0/results/type_avg_bodyid_similarity_rank_corr_union_overall.csv": {
+      "bytes": 9079,
+      "sha256": "926868cc1d48cb656e88774a11cfd32e43cd0296f89b6536b3621a22abac2b7c"
+    },
+    "intra_dataset/male-cns_v1_0/results/type_avg_bodyid_similarity_rank_corr_union_upstream.csv": {
+      "bytes": 9071,
+      "sha256": "9893f0291b5c48617dc45683ccc1ff10e153ba1356dc4a5c4ff297904efd89b2"
+    },
+    "intra_dataset/male-cns_v1_0/results/type_avg_bodyid_similarity_rank_corr_upstream.csv": {
+      "bytes": 9070,
+      "sha256": "65bb46f6b65c95021c95ce04abbca33ed930dee212ba29e15baabf636b0fbe07"
+    },
+    "intra_dataset/male-cns_v1_0/results/type_avg_bodyid_similarity_weighted_jaccard_downstream.csv": {
+      "bytes": 8152,
+      "sha256": "387ffb7394162adb4584a615f133ff9d1de82ace98fac907c73eb57c066e3f54"
+    },
+    "intra_dataset/male-cns_v1_0/results/type_avg_bodyid_similarity_weighted_jaccard_overall.csv": {
+      "bytes": 9199,
+      "sha256": "7af86223f038c99b2ab90690cd034d0494aa850b9d4531bf5b7b1b8e44eb2818"
+    },
+    "intra_dataset/male-cns_v1_0/results/type_avg_bodyid_similarity_weighted_jaccard_upstream.csv": {
+      "bytes": 8605,
+      "sha256": "389f25f5de69c78619e12bec095fd686b2d05d2b663c97f2388c1c12c54e95ee"
+    },
+    "cross_dataset/all_types/results/similarity_downstream_cosine.csv": {
+      "bytes": 1457,
+      "sha256": "bf6153ba5138eeef8e1ef86e2b508c259e19a93a59ee369bd829e45e0c5cef8e"
+    },
+    "cross_dataset/all_types/results/similarity_downstream_jaccard.csv": {
+      "bytes": 1433,
+      "sha256": "462fd81f88f8a79ac3d6ff0a5bf6ebc45122f93ea3262340e612ee3e121aae6d"
+    },
+    "cross_dataset/all_types/results/similarity_downstream_rank_corr.csv": {
+      "bytes": 1467,
+      "sha256": "7136f21042ae50bab796a5693ba5b5be74cfbd97f012c035ed7e21bc808b1487"
+    },
+    "cross_dataset/all_types/results/similarity_downstream_rank_corr_union.csv": {
+      "bytes": 1551,
+      "sha256": "7a7341693a7c047e8d0b820c93b3b0396f3179881ef26b1462a1bb42b0ccc36c"
+    },
+    "cross_dataset/all_types/results/similarity_downstream_weighted_jaccard.csv": {
+      "bytes": 1499,
+      "sha256": "738efd23b8eaa272796ab0ca97ac992dbb1b21c8800660b685cc5003a6045d5f"
+    },
+    "cross_dataset/all_types/results/similarity_overall_cosine.csv": {
+      "bytes": 1457,
+      "sha256": "bab3bf8c2085ad5d9cf6f10a6b86fb97cae0919e45d4adaa0e4207b38415f175"
+    },
+    "cross_dataset/all_types/results/similarity_overall_jaccard.csv": {
+      "bytes": 1404,
+      "sha256": "1c2d4bb9137ff592055940d2db29ad1beb13b65a719dcee18ce5e1f719b224d7"
+    },
+    "cross_dataset/all_types/results/similarity_overall_rank_corr.csv": {
+      "bytes": 1458,
+      "sha256": "912a8825b2a22d28713011da8cf7aac66a0594bc8522947458c3499e59814ade"
+    },
+    "cross_dataset/all_types/results/similarity_overall_rank_corr_union.csv": {
+      "bytes": 1544,
+      "sha256": "b0830df8fadcb3683634dff8ff280747179c73d13490c3e629d0234c9e6261f9"
+    },
+    "cross_dataset/all_types/results/similarity_overall_weighted_jaccard.csv": {
+      "bytes": 1491,
+      "sha256": "3bb49372e4998577f4ed8abb3f169157829b5e47baced810e647c186167adc60"
+    },
+    "cross_dataset/all_types/results/similarity_upstream_cosine.csv": {
+      "bytes": 1458,
+      "sha256": "e3be42c1cdfd59933e2e31df2fa049408ea883a840b073849f9ac3ef4b2e4dbe"
+    },
+    "cross_dataset/all_types/results/similarity_upstream_jaccard.csv": {
+      "bytes": 1394,
+      "sha256": "d6a6025cc7b7bf7d3fce3d94ac108232f027918056329fff9dfebd20f8f4ccf4"
+    },
+    "cross_dataset/all_types/results/similarity_upstream_rank_corr.csv": {
+      "bytes": 1442,
+      "sha256": "4d4fb59de487e133f8079a4eb327260cf1839b22da0e1e463e8ef6712cf56f8e"
+    },
+    "cross_dataset/all_types/results/similarity_upstream_rank_corr_union.csv": {
+      "bytes": 1555,
+      "sha256": "8d52979a8726b9723581ff6b3fbc20746419fd1b6dcce50a2b5b32010b161910"
+    },
+    "cross_dataset/all_types/results/similarity_upstream_weighted_jaccard.csv": {
+      "bytes": 1486,
+      "sha256": "51c46ff8459b5cbee3db436516ac199c828b75bf872b5cb7db82f226cf542774"
+    },
+    "cross_dataset/mapping_summary.csv": {
+      "bytes": 717,
+      "sha256": "0d5f3fd155a3a5c3b52589e05ec817e88f62b8d8ea9a1a58f82a8c514c4d21c5"
+    }
+  },
+  "gates": [
+    "label map re-pivots to its 3 sources (242/245/198, 685 unique bodyIds, member sets equal)",
+    "21 labels = the \u00a70 clock types",
+    "connection cache present for all three datasets",
+    "parameters.json states this run's mapping file + partner grouping at the custom level",
+    "intra label matrices 21 x 21 on all three datasets",
+    "intra bodyId matrices square over the settled members only (245 / 242 / 197)",
+    "type-avg-of-bodyId matrices 21 x 21",
+    "cross overview rows are the 21 labels (all anchors formed)",
+    "every member without a profile is zero-connection in its own dataset's cache",
+    "report.html carries the Partner grouping chip"
+  ]
+}
