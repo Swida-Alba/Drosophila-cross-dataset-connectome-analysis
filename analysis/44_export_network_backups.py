@@ -83,12 +83,17 @@ FAMILIES = (
     # a backup path that lives in two places is how one view ends up with two.
     {"dir": be.PROJECT / "data/clock_validated_expanded",
      "base": "BANC_validated_unmatched22_network"},
-    # `51`'s SMP540 view joined on 2026-10-09, three nodes and two arrows. It is in the table for the
-    # same reason as the rest: the rule is one backup per LIVE view and the rule lives here, so a
-    # figure of one neuron gets a backup too rather than a special case — and `44`'s restore gate is
-    # the only proof that a 3-node arrangement can be put back from the exported state alone.
+    # `51`'s view joined on 2026-10-09 as three nodes and two arrows, and became five nodes and three
+    # arrows on 2026-10-10 when SMP217's type-level route was added beside SMP540's — which is also
+    # when the figure's INK started carrying a number (weights 1, 1, 6 authored as a style bypass at
+    # `48`'s px-per-neuron law). It is in the table for the same reason as the rest: the rule is one
+    # backup per LIVE view and the rule lives here, so a figure of one neuron gets a backup too
+    # rather than a special case — and `44`'s restore gate is the only proof that a 3-node arrangement
+    # can be put back from the exported state alone. The rename means the predecessor base is gone:
+    # `51` refuses to run while a `BANC_validated_SMP540_network-*` is still live beside it, because
+    # one population cannot have two live names and a stale backup would describe a retired view.
     {"dir": be.PROJECT / "data/clock_validated_expanded",
-     "base": "BANC_validated_SMP540_network"},
+     "base": "BANC_validated_SMP540_SMP217_network"},
     # `48`'s TWO type-level views, split on 2026-10-09 into one validation figure and one
     # expansion figure. Its backups are the ones that have to prove something beyond positions:
     # the figure's claim is its EDGE WIDTHS (a neuron count per edge, authored as a style bypass),

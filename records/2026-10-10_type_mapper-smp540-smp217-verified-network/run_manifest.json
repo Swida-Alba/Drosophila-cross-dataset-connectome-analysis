@@ -1,0 +1,531 @@
+{
+  "script": "analysis/51_smp540_smp217_verified_network.py",
+  "stamp": "20261010_132550",
+  "subjects": {
+    "SMP540": {
+      "bodyIds": [
+        "720575941461367507"
+      ],
+      "settled": "DN1pD",
+      "granularity": "one neuron, drawn type -> bodyId -> letter",
+      "basis": "35's single verified_added row, graded by 33's map-back evidence",
+      "instrument": "yes (33, 34)"
+    },
+    "SMP217": {
+      "bodyIds": [
+        "720575941485617037",
+        "720575941504713666",
+        "720575941535285226",
+        "720575941535961882",
+        "720575941592219688",
+        "720575941637740405"
+      ],
+      "settled": "s-CPDN3A",
+      "granularity": "six neurons, drawn type -> letter with NO bodyId nodes (the user's instruction of 2026-10-10)",
+      "basis": "16's custom_annotation, published as settled_type by 35",
+      "instrument": "none \u2014 no map-back run, no grade, no disposition token"
+    }
+  },
+  "basis": "Two routes, one figure: both are BANC neurons that no FAFB clock flow reaches, settled by a person. There is deliberately NO 'mapped FAFB type' node on either route: `fafb_mapped_type` is empty on all seven rows because no FAFB clock pair mentions them (32 measured all 42 pairs for SMP540; 16 publishes the six SMP217 as not_mapped), so a hop naming a mapped type would point at ink the figure does not draw \u2014 46's gate-12 rule applied in the other direction.",
+  "inputs": {
+    "validated_35": {
+      "path": "data/clock_validated_expanded/BANC_validated_198.csv",
+      "sha256": "b54416237de98eb1337581c93d9bf59ecae1668534ebf7416ea5934da220418e",
+      "rows": 198,
+      "claims": 182
+    },
+    "roster_16": {
+      "path": "data/clock_native_and_mapper/BANC_native_and_mapper.csv",
+      "sha256": "33f14dc41c9342a598cfc7c3c10f7e20fb2681e68a194557ad848b3f5a1217b7",
+      "note": "where the 6 SMP217 custom_annotation values are published; compared column for column with 35's rows"
+    },
+    "tiers_31": {
+      "path": "data/clock_native_and_mapper/BANC_annotation_tiers.csv",
+      "sha256": "cc6d5e84355b0b9071a04ea9fe89d817ac1c8a2dfa26153dd2a5fd231f0e9187",
+      "witness_row": {
+        "tier": "t2",
+        "label": "unmapped (SMP217)",
+        "rule": "Sub Class == 'DN3' AND fafb_mapped_type == ''",
+        "neurons": "6",
+        "pct_of_population": "2.8",
+        "n_type_names": "1",
+        "type_names": "SMP217",
+        "fafb_names": "",
+        "mapper_named": "0",
+        "curator_coded": "6",
+        "note": "the only neurons with no fine identity from either source; each carries the curator's custom_annotation s-CPDN3A, an assignment rather than an annotation"
+      }
+    },
+    "curation": {
+      "path": "user_data/banc_verified_additions.csv",
+      "sha256": "f2ade7d0b50c04504c97eacdaf30457ae076c0ad55d76f5c6a0561c480bbcce3",
+      "banc_type": "SMP540",
+      "claimed_fafb_type": "DN1pD",
+      "verified_by": "user",
+      "verified_on": "2026-10-05",
+      "method": "visual inspection of the DN1pD branch scene beside the TM VEV bodyId-level evidence",
+      "note": "Verified as a CANDIDATE, not adopted into any claim set. BANC's own index carries a rival name reading: fafb_nblast_match = 720575940616330011, a FAFB neuron typed SMP540 (non-clock) \u2014 the name homonym; while fafb_match = auto:SMP537, the type FAFB DN1pD validly claims. The DN1pD call rests on the scene inspection and the backward/gap-fill evidence, not on the name."
+    },
+    "population_32": {
+      "path": "data/type_mapping/FAFB-to-BANC/BANC_clock_verified_population_214.csv",
+      "sha256": "9389a24501395d427fc64ea43846d2ca3a085571e8ce87da4e94b1e92ce9a0da",
+      "pairs_scanned": 42,
+      "pool_category_required": ""
+    },
+    "manifest_32": {
+      "path": "records/2026-10-05_type_mapper-banc-verified-population-214/banc_verified_population_manifest.json",
+      "sha256": "3cd2b380dc9ae16e662d1a8e3527c1657b88ac00ca6eb46f4069726ecb2a2440"
+    },
+    "manifest_35": {
+      "path": "records/2026-10-05_type_mapper-banc-validated-198-verified/run_manifest.json",
+      "sha256": "333076c2d39fcdda614e8b23aa108ebecf3c0601c7cf7ec753f6a9f489aad208"
+    },
+    "evidence_33": {
+      "path": "records/2026-10-05_type_mapper-smp540-map-back-evidence/evidence_manifest.json",
+      "sha256": "cc45a3fa9d1abe26512fcdd17a32f66c2baddd634b40c2a1bef863f460d252d8"
+    },
+    "pack_34": {
+      "path": "data/processed/BANC_candidate_SMP540_map_back_FAFB/SMP540_to_FAFB_DN1pD_mapping.csv",
+      "sha256": "b4bca4090272c8dbfba8f8e9b4a751333f065c1e4cde849b80be029f1dae24d5",
+      "ignored_by_git": true
+    },
+    "banc_index": {
+      "path": "neuron_indexes/banc_v888/neuron_index.parquet",
+      "note": "outside this repo's tree (the DROCAT data root), so no sha is filed; the columns read are listed in banc_index_columns"
+    }
+  },
+  "banc_index_columns": {
+    "type": "SMP540",
+    "instance": "SMP540",
+    "Class": "none",
+    "Sub Class": "none",
+    "soma_side": "right",
+    "fafb_match": "720575940616330011",
+    "fafb_nblast_match": "720575940616330011",
+    "hemibrain_cell_type": "auto:SMP537",
+    "super_class": "central_brain_intrinsic",
+    "nt_type": "glutamate",
+    "neuropeptide": "AstA"
+  },
+  "banc_index_columns_smp217": {
+    "720575941485617037": [
+      "SMP217",
+      "DN3",
+      ""
+    ],
+    "720575941504713666": [
+      "SMP217",
+      "DN3",
+      ""
+    ],
+    "720575941535285226": [
+      "SMP217",
+      "DN3",
+      ""
+    ],
+    "720575941535961882": [
+      "SMP217",
+      "DN3",
+      ""
+    ],
+    "720575941592219688": [
+      "SMP217",
+      "DN3",
+      ""
+    ],
+    "720575941637740405": [
+      "SMP217",
+      "DN3",
+      ""
+    ]
+  },
+  "smp217_soma_sides": {
+    "right": 5,
+    "left": 1
+  },
+  "grade": {
+    "applies_to": "SMP540",
+    "adopt": "ready",
+    "adopt_reason": "backward top-1 unanimous AND every window call AND connectivity rank-1 all equal the claimed type",
+    "source": "33's evidence_manifest summary.adopt \u2014 read by key path, never from the pack README",
+    "smp217": "NO GRADE. 33 exists for SMP540 because a map-back run was made for it; nothing comparable was ever run for the six SMP217, and the hover says so rather than letting the shared layout imply an equal footing."
+  },
+  "instruments": {
+    "window_best_rank_union": -0.3393,
+    "window_strong": {
+      "no": 6
+    },
+    "connectivity": {
+      "claimed_type_rank": 1,
+      "claimed_type_cosine": 0.9996,
+      "loo_mean_own_rank": 1.6
+    },
+    "per_cell": [
+      {
+        "cell": "type-map-validation_FAFB_to_BANC_restrictive_20260928_044254",
+        "evidence": "medium",
+        "morph": "blank",
+        "fill": "high",
+        "dedup": "candidates"
+      },
+      {
+        "cell": "type-map-validation_FAFB_to_BANC_family_20260928_053740",
+        "evidence": "high",
+        "morph": "native",
+        "fill": "high",
+        "dedup": "candidates"
+      },
+      {
+        "cell": "type-map-validation_FAFB_to_BANC_aggressive_20260928_074527",
+        "evidence": "high",
+        "morph": "native",
+        "fill": "high",
+        "dedup": "candidates"
+      },
+      {
+        "cell": "type-map-validation_FAFB_to_BANC_pooling_20260928_100810",
+        "evidence": "medium",
+        "morph": "blank",
+        "fill": "high",
+        "dedup": "candidates"
+      },
+      {
+        "cell": "type-map-validation_FAFB_to_BANC_family_curated_20261003_000849",
+        "evidence": "high",
+        "morph": "native",
+        "fill": "high",
+        "dedup": "candidates"
+      },
+      {
+        "cell": "type-map-validation_FAFB_to_BANC_family_full_20261003_023027",
+        "evidence": "high",
+        "morph": "native",
+        "fill": "high",
+        "dedup": "candidates"
+      }
+    ],
+    "counts": {
+      "backward_top1_letter": 6,
+      "evidence_high": 4,
+      "morph_native": 4,
+      "fill_high": 6
+    },
+    "cells_total": 6,
+    "dedup_categories": [
+      "candidates"
+    ]
+  },
+  "counter_evidence": [
+    "window best rank_union -0.3393 -- the run's own window rule does not rank DN1pD above chance for this neuron",
+    "BANC index fafb_nblast_match 720575940616330011 is FAFB SMP540 (non-clock) -- the homonym reading",
+    "the s-CPDN3B/CB3252 and s-CPDN3C/CB2568 branches examined this neuron ahead of their own targets (examinees), evidence medium",
+    "the CB4091 homolog scores are weak (rank_union about -0.67, status incomplete) -- SMP540 is NOT a CB4091-like neuron by that instrument"
+  ],
+  "record_discrepancies": [
+    {
+      "where": "34's pack README and the curation note",
+      "says": "fafb_match = auto:SMP537",
+      "measured": "fafb_match = 720575940616330011 and fafb_nblast_match = 720575940616330011 (both the same FAFB bodyId); auto:SMP537 is 'auto:SMP537' in column hemibrain_cell_type",
+      "used_by_this_figure": "the index values, labelled by their own column name",
+      "tracked": true
+    },
+    {
+      "where": "34's pack README ('morph ... in every cell')",
+      "says": "morph native in every cell",
+      "measured": "morph native in 4/6 cells; blank in restrictive_20260928_044254 and pooling_20260928_100810",
+      "used_by_this_figure": "4/6 in the hover"
+    },
+    {
+      "where": "34's pack README ('evidence high')",
+      "says": "backward evidence high in every cell",
+      "measured": "high in 4/6, medium in the same two cells; the top-1 LETTER is DN1pD in all six, so 'unanimous top-1' holds and 'every cell high' does not",
+      "used_by_this_figure": "both fractions stated separately in the hover"
+    }
+  ],
+  "gates": {
+    "one_verified_added_row_in_35": true,
+    "set_equal_curation_and_population_32": true,
+    "index_row_unique_and_type_agrees": true,
+    "index_Class_Sub_Class_empty_as_published": true,
+    "letter_five_way_agreement": [
+      "DN1pD",
+      "DN1pD",
+      "DN1pD",
+      "DN1pD",
+      "DN1pD"
+    ],
+    "letter_is_section_0": [
+      "DN1pD",
+      "s-CPDN3A"
+    ],
+    "not_a_claim": {
+      "fafb_mapped_type": "",
+      "match_annotation": "",
+      "claims_re_measured": 182,
+      "expected": 182
+    },
+    "per_cell_census": {
+      "backward_top1_letter": 6,
+      "evidence_high": 4,
+      "morph_native": 4,
+      "fill_high": 6
+    },
+    "weights_are_neuron_counts": [
+      1,
+      1,
+      6
+    ],
+    "endpoints_match_the_listed_arrows": true,
+    "curated_disposition_file_covers_this_neuron": false,
+    "smp217_rows_in_35": 6,
+    "smp217_is_exactly_the_not_mapped_class_both_ways": true,
+    "smp217_annotation_equals_settlement": "s-CPDN3A",
+    "smp217_roster_16_matches_35_column_for_column": true,
+    "smp217_tier_31_rule_re_derived_on_16": "Sub Class == 'DN3' AND fafb_mapped_type == ''",
+    "smp217_index_type_and_sub_class_agree": true,
+    "node_names_pairwise_disjoint_as_drawn": [
+      "720575941461367507",
+      "DN1pD",
+      "SMP217",
+      "SMP540",
+      "s-CPDN3A"
+    ],
+    "no_node_box_overlaps": true,
+    "no_same_band_labels_touch": true,
+    "edge_ink_matches_authored_width_px": {
+      "ran": true,
+      "law": "authored per-edge bypass: 0.35 px * weight (absolute, shared with 48)",
+      "px_per_neuron": 0.35,
+      "painted_px_per_weight": {
+        "1": 0.35,
+        "6": 2.1
+      },
+      "authored": [
+        {
+          "id": "edge_0",
+          "width": 0.35
+        },
+        {
+          "id": "edge_1",
+          "width": 2.1
+        },
+        {
+          "id": "edge_2",
+          "width": 0.35
+        }
+      ],
+      "proportionality_check": {
+        "counts": "6:1",
+        "ink_ratio": 6.0,
+        "count_ratio": 6.0
+      }
+    }
+  },
+  "style_source": {
+    "path": "figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json",
+    "sha256": "1eacbe776ad4aefc1ca1f88b25baf1b3a0f113be7c5a4b8fbecf965d7934812d",
+    "timestamp": "2026-10-06T14:36:46.165Z",
+    "graph": "mapping",
+    "nodes": 103
+  },
+  "style_imported": {
+    "group_hues": {
+      "BANC": {
+        "color": "#2ca02c",
+        "opacity": 0.6
+      },
+      "FAFB": {
+        "color": "#ff7f0e",
+        "opacity": 0.6
+      }
+    },
+    "node_geometry": {
+      "width": 45,
+      "height": 20,
+      "share": "88/103 nodes of the style file"
+    },
+    "edge_base": {
+      "baseColor": "rgb(100,116,139)",
+      "baseOpacity": 0.6,
+      "rgba": "rgba(100,116,139,0.6)"
+    },
+    "global_styles": {
+      "nodeShape": "round-square",
+      "nodeSize": 30,
+      "edgeWidth": 3,
+      "fontSize": 8,
+      "edgeLabelFontSize": 9,
+      "arrowSize": 4,
+      "edgeWidthScale": "log_e",
+      "metric": "weight"
+    }
+  },
+  "authored_layout": {
+    "rule": "SMP540's row is UNCHANGED from the previous generation (the user's instruction: keep the existing SMP540 layout) \u2014 three nodes on one row, the 18-digit bodyId in the middle. SMP217's route is a SECOND row beneath it in the same two columns, with the middle left empty because this subject draws no neuron nodes. Pitch is the widest measured label plus air, over every adjacent pair on both rows, so no two labels touch.",
+    "measured_label_px": {
+      "SMP540": 30.7,
+      "720575941461367507": 80.1,
+      "DN1pD": 26.2,
+      "SMP217": 30.7,
+      "s-CPDN3A": 39.1
+    },
+    "label_air_px": 22,
+    "node_pitch_px": 102.1,
+    "row_pitch_px": 130.0,
+    "zoom": 1.0,
+    "positions": {
+      "SMP540": {
+        "x": -102.1,
+        "y": 0.0
+      },
+      "720575941461367507": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "DN1pD": {
+        "x": 102.1,
+        "y": 0.0
+      },
+      "SMP217": {
+        "x": -102.1,
+        "y": 130.0
+      },
+      "s-CPDN3A": {
+        "x": 102.1,
+        "y": 130.0
+      }
+    },
+    "smp540_row_pitch_px": 102.1,
+    "second_subject_widened_the_first_rows_pitch": false
+  },
+  "graph": {
+    "nodes": 5,
+    "edges": 3,
+    "kinds": {
+      "SMP540": "banc_type",
+      "720575941461367507": "banc_neuron",
+      "DN1pD": "fafb_letter",
+      "SMP217": "banc_type",
+      "s-CPDN3A": "fafb_letter"
+    },
+    "groups": {
+      "SMP540": "BANC",
+      "720575941461367507": "BANC",
+      "DN1pD": "FAFB",
+      "SMP217": "BANC",
+      "s-CPDN3A": "FAFB"
+    },
+    "rendered_payload": {
+      "720575941461367507": {
+        "group": "BANC",
+        "role": "intermediate",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "DN1pD": {
+        "group": "FAFB",
+        "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "SMP217": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "SMP540": {
+        "group": "BANC",
+        "role": "source",
+        "color": "#2ca02c",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3A": {
+        "group": "FAFB",
+        "role": "target",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      }
+    }
+  },
+  "browser_gate": {
+    "ran": true,
+    "zoom": 4.618421052631579,
+    "canvas": [
+      1320,
+      822
+    ],
+    "graph_box_model_px": {
+      "x1": -124.6,
+      "y1": -10,
+      "x2": 124.6,
+      "y2": 140
+    },
+    "graph_box_rendered_px": {
+      "x1": 84.5447368421053,
+      "y1": 64.61842105263162,
+      "x2": 1235.4552631578945,
+      "y2": 757.3815789473684
+    },
+    "fit_ran": true,
+    "fills": [
+      [
+        "rgb(255,127,14)",
+        "0.6"
+      ],
+      [
+        "rgb(44,160,44)",
+        "0.6"
+      ]
+    ],
+    "shapes": [
+      "round-rectangle"
+    ],
+    "sizes": [
+      [
+        "45px",
+        "20px"
+      ]
+    ],
+    "edge_styles": [
+      [
+        "rgb(100,116,139)",
+        "0.6"
+      ]
+    ],
+    "edge_widths_px": {
+      "720575941461367507 -> DN1pD": "0.35px",
+      "SMP217 -> s-CPDN3A": "2.1px",
+      "SMP540 -> 720575941461367507": "0.35px"
+    },
+    "painted_png_bytes": 156252,
+    "max_position_drift_px": 0.5
+  },
+  "outputs": {
+    "edge_list": {
+      "path": "data/clock_validated_expanded/SMP540_SMP217_validated_edgelist.csv",
+      "bytes": 1865,
+      "sha256": "df46449d9b5b49df5291237abb3a3e55233a63c0e5a392bdae704eba4a552d82",
+      "edges": 3,
+      "nodes": 5
+    },
+    "view": {
+      "path": "data/clock_validated_expanded/BANC_validated_SMP540_SMP217_network-20261010_132550.html",
+      "bytes": 1978281,
+      "sha256": "285d4a91ad94db8a8e59483bf25d230584bf431874eb871b13c398d153b10677",
+      "working_render": "data/raw/network_scenes/plot-network_smp540-smp217-verified_20261010_132550/plot-network_smp540-smp217-verified_20261010_132550_network.html",
+      "layout_backup": "written by 44, which owns the family \u2014 see 44.FAMILIES"
+    }
+  },
+  "superseded": [],
+  "superseded_note": "archive_prior_generations keys on THIS view's base, so it retires only re-runs of this name; the SMP540-named predecessor (list, view and backup) was retired as a separate act before this run, and the run refuses while it is still live",
+  "caveats": [
+    "neither route is a claim and neither becomes one: BANC's claims stay 182 on 35's basis (198 on 16's roster basis \u2014 the two numbers are never mixed, \u00a79)",
+    "weight IS the neuron count here (1, 1, 6) and the ink is authored from it at 0.35 px per neuron \u2014 the same absolute law as 48's two type-level figures, so a neuron is one thickness across the family. This replaces the previous generation's 'every weight is 1, so width is schematic'",
+    "the two routes are NOT equally evidenced: SMP540's grade rides six TM VEV cells and a connectivity rank; SMP217 rests on the curator's assignment alone, with no instrument and no grade, and both hovers say so",
+    "SMP217 is drawn type -> letter with no bodyId nodes because that is what the user asked for; the six ids are in the edge's own `edge info` cell and in this manifest, so the collapsed count is auditable rather than implied",
+    "BANC's SMP217 and male-CNS's SMP217 (42, 45's route pages) are different neurons in different volumes that happen to share a name and, as it happens, both settle six neurons on s-CPDN3A \u2014 read the volume, not the name",
+    "the figure draws the SETTLEMENT and its instruments; the curator's eye is the decisive leg and lives in user_data/banc_verified_additions.csv, quoted in the hover",
+    "33's connectivity LOO is n=5 (the claimed DN1pD neurons), the only calibration possible at n=1 \u2014 33's own limits say so and the hover does not round it up"
+  ]
+}

@@ -1,5 +1,14 @@
 # 2026-10-09 — `51`: BANC's one verified addition (`SMP540` → `DN1pD`) as an edge list and a network
 
+> **Superseded as a description on 2026-10-10.** The script, the edge list and the view were
+> renamed to `51_smp540_smp217_verified_network.py`, `SMP540_SMP217_validated_edgelist.csv` and
+> `BANC_validated_SMP540_SMP217_network-<stamp>.html`; the generation named here retired to
+> `archive/2026-10-10_superseded/132457/`; the list gained BANC's `SMP217 → s-CPDN3A` as a
+> second route; and the weights became neuron counts whose ink is authored from them. Read
+> `records/2026-10-10_type_mapper-smp540-smp217-verified-network/` for the live figure, and this
+> file for what was measured on 2026-10-09 — which stands as history, and as the source of the
+> `record_discrepancies` the new pass carries forward.
+
 **Script:** `analysis/51_smp540_verified_network.py` (`python analysis/51_smp540_verified_network.py`).
 **Datasets:** `banc_v888` (the row, the index), `flywire_FAFB_v783` (§0's letter check),
 `male-cns:v1.0` untouched. **DROCAT:** `2fa5f7d`, **`drocat_dirty: true`** — see Grade below.
