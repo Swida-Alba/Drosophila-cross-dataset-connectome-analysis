@@ -1,0 +1,97 @@
+{
+  "script": "analysis/44_export_network_backups.py",
+  "producers": {
+    "layout": "the view's own exportLayout() (Export Layout button)",
+    "graph": "the view's own exportGraph() (Export Graph button)",
+    "driving": "headless Chrome over a temp harness copy; URL.createObjectURL captured, anchor click stubbed"
+  },
+  "live_views": [
+    "BANC_validated_SMP540_SMP217_network-20261010_132550.html"
+  ],
+  "backups": [
+    {
+      "view": "data/clock_validated_expanded/BANC_validated_SMP540_SMP217_network-20261010_132550.html",
+      "view_sha256": "285d4a91ad94db8a8e59483bf25d230584bf431874eb871b13c398d153b10677",
+      "graph": {
+        "nodes": 5,
+        "edges": 3
+      },
+      "layout": {
+        "path": "data/clock_validated_expanded/BANC_validated_SMP540_SMP217_network-20261010_132550-layout-bak.json",
+        "bytes": 5852,
+        "sha256": "c3ba0a64c1e623acfad343c5665aaec5b826fae4c877895759ed6cacf428d125",
+        "timestamp": "2026-10-10T05:28:33.615Z",
+        "state_members": [
+          "arrowSize",
+          "assignedGroups",
+          "background",
+          "colors",
+          "customGroups",
+          "edgeAnchor",
+          "edgeGeometry",
+          "edgeRoute",
+          "edgeStyles",
+          "edgeVisibility",
+          "edgeWeightLabels",
+          "edgeWidth",
+          "edgeWidthScale",
+          "filter",
+          "fontSize",
+          "globalStyles",
+          "graphName",
+          "groupDefaults",
+          "hemisphereMirrorEnabled",
+          "hideToggles",
+          "labelFontColor",
+          "labelPosition",
+          "labelsVisible",
+          "nodeGeometry",
+          "nodeSize",
+          "pan",
+          "positions",
+          "reciprocal",
+          "timestamp",
+          "version",
+          "visibility",
+          "zoom"
+        ],
+        "legacy_layout_agrees_with_state_positions": true,
+        "node_count_metadata": 5
+      },
+      "graph_export": {
+        "requested": false,
+        "note": "--with-graph was off; the user keeps only the layout backup"
+      },
+      "restore_gate": {
+        "applied_to": "BANC_validated_SMP540_SMP217_network-20261010_132550.html with its baked __SAVED_LAYOUT__/fit scripts stripped",
+        "max_position_drift_px": 0.5,
+        "colours_equal": true,
+        "nodes": 5,
+        "shapes": [
+          "round-rectangle"
+        ],
+        "sizes": [
+          [
+            "45px",
+            "20px"
+          ]
+        ],
+        "edge_styles": [
+          [
+            "rgb(100,116,139)",
+            "0.6"
+          ]
+        ],
+        "edge_widths_restored": {
+          "edges": 3,
+          "max_drift_px": 0.05,
+          "painted_px": {
+            "edge_0": 0.35,
+            "edge_1": 2.1,
+            "edge_2": 0.35
+          }
+        }
+      }
+    }
+  ]
+}

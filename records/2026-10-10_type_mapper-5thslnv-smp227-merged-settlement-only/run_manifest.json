@@ -1,0 +1,727 @@
+{
+  "script": "analysis/49_smp227_5thslnv_merged_network.py",
+  "stamp": "20261010_180000",
+  "subjects": [
+    "SMP227",
+    "5thsLNv_LNd6"
+  ],
+  "letters": [
+    "5th-LNv",
+    "LNd_CRY+_ITP+",
+    "s-CPDN3B",
+    "s-CPDN3D"
+  ],
+  "basis": "the union of 41's SMP227 network and 47's double-claim network, reduced to what 26 settles: one row of ten neurons under two male-CNS types and over four FAFB clock letters, on 41's three-band layout rule, ONE letter edge per neuron, with a header route \u2014 `MCNS type -> MCNS bodyId -> settled FAFB type` \u2014 as the list's first two rows and one row of role nodes above the type band (46's gate-12 shape, the user's request of 2026-10-10). Nothing is re-derived into a new claim \u2014 each half is read through its own source's gated reader, and the only subtraction is 47's own valid-only set",
+  "naming_unification": {
+    "asked": "unify the file naming (the user, 2026-10-10) \u2014 the list and its view are one deliverable pair and now share one stem",
+    "list": {
+      "was": "5thsLNv_LNd6_SMP227_validated_edgelist.csv",
+      "is": "MCNS_validated_5thsLNv_LNd6_SMP227_edgelist.csv",
+      "why": "the view side of the family files `<VOL>_validated_<subject>_\u2026` (48's type-level pair included), so the volume prefix moves onto the list rather than a second convention onto the views; the predecessor retired to archive/2026-10-10_superseded/174812/data/clock_validated_expanded/, bytes re-hashed against `git show HEAD:` before the move",
+      "predecessor_sha256": "48c7cee2a3de6645a1bffe10d1379844a841d508c1f34013ed0fd2c1689068e8"
+    },
+    "view": {
+      "is": "MCNS_validated_5thsLNv_LNd6_SMP227_network-<stamp>.html",
+      "why": "already the family's shape; only its stamp moves with this re-render, which is why the run itself can retire the prior generation"
+    },
+    "sibling_renamed_same_day": {
+      "list": {
+        "was": "BANC_unmatched22_validated_edgelist.csv",
+        "is": "BANC_validated_unmatched22_edgelist.csv"
+      },
+      "view": "BANC_validated_unmatched22_network-20261009_111337.html (unchanged)",
+      "why": "46's pair had the same defect mirrored \u2014 the list carried the volume prefix but read `<subject>_validated`, the view read `<vol>_validated_<subject>`; the view's shape is the family's, so the list moved (bytes unchanged, 18d707609727\u2026)"
+    }
+  },
+  "header_route": {
+    "asked": "add a header route like 46's BANC files (the user, 2026-10-10), answered in 46's proven shape: edge rows opening the list, role nodes in one row above the type band, the route's ink the style file's line colour",
+    "as_written_verbatim": "MCNS type -> MCNS bodyId -> settled FAFB type",
+    "nodes": [
+      "MCNS type",
+      "MCNS bodyId",
+      "settled FAFB type"
+    ],
+    "arrows": [
+      "MCNS type -> MCNS bodyId",
+      "MCNS bodyId -> settled FAFB type"
+    ],
+    "count_measured": {
+      "role_nodes": 3,
+      "arrows": 2,
+      "csv_rows": 2,
+      "why": "the sentence contains three names and TWO arrows, so the route is 3 nodes / 2 edges \u2014 writing a third arrow would have meant inventing a hop the route does not state"
+    },
+    "each_arrow_stands_for": {
+      "MCNS type -> MCNS bodyId": {
+        "as_rendered_kind_pair": "header_type -> header_neuron",
+        "data_edges": 10,
+        "data_classes": [
+          "mcns_type -> mcns_neuron"
+        ]
+      },
+      "MCNS bodyId -> settled FAFB type": {
+        "as_rendered_kind_pair": "header_neuron -> header_settled",
+        "data_edges": 10,
+        "data_classes": [
+          "mcns_neuron -> fafb_type"
+        ]
+      }
+    },
+    "why_settled_not_validated": "46's last role reads `validated FAFB type` because that curation's outcomes include non-clock names and fragments; every outcome on THIS page is the letter 26's settled_type puts the neuron on, so the role name is `settled FAFB type` \u2014 each figure states its own basis, not a borrowed word",
+    "weight": 1,
+    "group": {
+      "name": "HEADER",
+      "color": "#64748b",
+      "opacity": 0.6,
+      "reason": "the style file's own edge base \u2014 the only ink in it that no node group uses \u2014 so the legend is not a third dataset; gate 12 refuses if the two ever coincide"
+    }
+  },
+  "inputs": {
+    "edgelist_41": {
+      "path": "data/clock_validated_expanded/SMP227_validated_edgelist.csv",
+      "sha256": "c797d4e96ebee672965b2d250c4497f179850df9f6e1694e9d44705f779158c9",
+      "read_through": "41.read_rows()"
+    },
+    "edgelist_47": {
+      "path": "data/clock_validated_expanded/5thsLNv_LNd6_double_claim_edgelist.csv",
+      "sha256": "8a45b79877f36f643378de1a009439720e1c361be62130fca84609104b106856",
+      "read_through": "47.read_rows() + 47.build_edges()"
+    },
+    "table_26": {
+      "path": "data/clock_validated_expanded/MCNS_validated_245.csv",
+      "sha256": "9084fe22cd9b1390a601618400c7cedb47d50e21b6269282c645ec4e18b88cd8",
+      "claims_re_measured": 204
+    },
+    "roster_16": {
+      "path": "data/clock_native_and_mapper/MCNS_native_and_mapper.csv",
+      "sha256": "ff427466ed6c11c06db9dd15d7839da81fca933047e215297a5614f812e23ebe"
+    },
+    "plate_row_order": {
+      "path": "user_data/clock_plate_row_order.csv",
+      "sha256": "7228e5f6d0e64cc3a4b67c6999f20df86d8590b953ee0881bd0d88d2e4eb84a0",
+      "role": "sequences the four letters along the shared row"
+    }
+  },
+  "gates": {
+    "union_minus_the_non_settlement_edges": {
+      "edges_in_41s_list": 12,
+      "edges_in_47s_list": 12,
+      "dropped_as_not_settlements": [
+        [
+          "11901",
+          "5th-LNv"
+        ],
+        [
+          "12254",
+          "LNd_CRY+_ITP+"
+        ],
+        [
+          "13531",
+          "LNd_CRY+_ITP+"
+        ],
+        [
+          "14633",
+          "5th-LNv"
+        ]
+      ],
+      "merged": 22,
+      "rule": "the merge may only SUBTRACT 47's own `claim:valid only` rows, never a claim \u2014 the dropped set is read out of 47's filed list, not typed here"
+    },
+    "one_letter_edge_per_neuron_and_it_is_the_settled_one": {
+      "100133": 1,
+      "105297": 1,
+      "11901": 1,
+      "12254": 1,
+      "124307": 1,
+      "13531": 1,
+      "14633": 1,
+      "42274": 1,
+      "84060": 1,
+      "94735": 1
+    },
+    "settlement_census_per_letter": {
+      "s-CPDN3B": 3,
+      "LNd_CRY+_ITP+": 2,
+      "5th-LNv": 2,
+      "s-CPDN3D": 3
+    },
+    "populations_disjoint": [
+      "100133",
+      "105297",
+      "11901",
+      "12254",
+      "124307",
+      "13531",
+      "14633",
+      "42274",
+      "84060",
+      "94735"
+    ],
+    "settlement_re_derived_through_16": {
+      "100133": "s-CPDN3B",
+      "105297": "s-CPDN3B",
+      "11901": "LNd_CRY+_ITP+",
+      "12254": "5th-LNv",
+      "124307": "s-CPDN3D",
+      "13531": "5th-LNv",
+      "14633": "LNd_CRY+_ITP+",
+      "42274": "s-CPDN3D",
+      "84060": "s-CPDN3B",
+      "94735": "s-CPDN3D"
+    },
+    "settled_by_basis": {
+      "100133": "mapper_unique",
+      "105297": "curated",
+      "11901": "curated",
+      "12254": "curated",
+      "124307": "curated",
+      "13531": "curated",
+      "14633": "curated",
+      "42274": "curated",
+      "84060": "mapper_unique",
+      "94735": "curated"
+    },
+    "status_census": {
+      "claimed": 9,
+      "pooled": 1
+    },
+    "union_not_drawn": {
+      "neurons_named_by_more_letters_than_they_are_wired_to": {
+        "105297": [
+          "s-CPDN3C",
+          "s-CPDN3D"
+        ],
+        "11901": [
+          "5th-LNv"
+        ],
+        "12254": [
+          "LNd_CRY+_ITP+"
+        ],
+        "124307": [
+          "s-CPDN3C"
+        ],
+        "13531": [
+          "LNd_CRY+_ITP+"
+        ],
+        "14633": [
+          "5th-LNv"
+        ],
+        "42274": [
+          "s-CPDN3C"
+        ],
+        "94735": [
+          "s-CPDN3C"
+        ]
+      },
+      "relations": 9,
+      "uniform_across_both_halves": true,
+      "why": "the settlement-only pass made the two halves agree with each other, which is what the user's 'exclusively' buys \u2014 but eight of the ten neurons are still validly named by more letters than this page draws, so the figure must not be read as the mapper's whole answer. The union rides in every hover and 47's own list and view stay filed as the figure that draws it (\u00a79)"
+    },
+    "letters_in_section_0": [
+      "5th-LNv",
+      "LNd_CRY+_ITP+",
+      "s-CPDN3B",
+      "s-CPDN3D"
+    ],
+    "claims_still_204": 204,
+    "weights": [
+      1
+    ],
+    "no_overlapping_node_boxes": true,
+    "same_band_label_clearance": {
+      "clear_px": 14,
+      "collisions": [],
+      "widest": {
+        "settled FAFB type": 63.1,
+        "LNd_CRY+_ITP+": 62.1,
+        "5thsLNv_LNd6": 52.9,
+        "MCNS bodyId": 49.8
+      }
+    },
+    "header_route_is_the_users_sentence": {
+      "first_rows": [
+        "MCNS type -> MCNS bodyId",
+        "MCNS bodyId -> settled FAFB type"
+      ],
+      "role_nodes": [
+        "MCNS type",
+        "MCNS bodyId",
+        "settled FAFB type"
+      ],
+      "group": "HEADER",
+      "ink": "#64748b",
+      "ink_from": "the style file's edgeStyles base, which no node group uses",
+      "no_header_node_in_a_data_row": true,
+      "kinds": {
+        "MCNS type": "header_type",
+        "MCNS bodyId": "header_neuron",
+        "settled FAFB type": "header_settled"
+      },
+      "pitch_px_measured_from": {
+        "MCNS type": 40.9,
+        "MCNS bodyId": 49.8,
+        "settled FAFB type": 63.1
+      },
+      "pitch_px": 70.45,
+      "each_arrow_stands_for_drawn_data": {
+        "MCNS type -> MCNS bodyId": {
+          "as_rendered_kind_pair": "header_type -> header_neuron",
+          "data_edges": 10,
+          "data_classes": [
+            "mcns_type -> mcns_neuron"
+          ]
+        },
+        "MCNS bodyId -> settled FAFB type": {
+          "as_rendered_kind_pair": "header_neuron -> header_settled",
+          "data_edges": 10,
+          "data_classes": [
+            "mcns_neuron -> fafb_type"
+          ]
+        }
+      }
+    },
+    "arrows_endpoint_for_endpoint": {
+      "rule": "the payload's (source,target) multiset equals the filed list's, so no arrow \u2014 including a header one, whose kind census could not see a swap \u2014 is drawn against its own CSV (46's gate 10, ported)",
+      "directions_as_rendered": {
+        "header_neuron -> header_settled": 1,
+        "header_type -> header_neuron": 1,
+        "mcns_neuron -> fafb_type": 10,
+        "mcns_type -> mcns_neuron": 10
+      },
+      "edges": 22
+    }
+  },
+  "style_source": {
+    "path": "figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json",
+    "sha256": "1eacbe776ad4aefc1ca1f88b25baf1b3a0f113be7c5a4b8fbecf965d7934812d",
+    "timestamp": "2026-10-06T14:36:46.165Z",
+    "graph": "mapping",
+    "nodes": 103
+  },
+  "style_imported": {
+    "group_hues": {
+      "FAFB": {
+        "color": "#ff7f0e",
+        "opacity": 0.6
+      },
+      "MCNS": {
+        "color": "#1f77b4",
+        "opacity": 0.6
+      },
+      "HEADER": {
+        "color": "#64748b",
+        "opacity": 0.6
+      }
+    },
+    "node_geometry": {
+      "width": 45,
+      "height": 20,
+      "share": "88/103 nodes of the style file"
+    },
+    "edge_base": {
+      "baseColor": "rgb(100,116,139)",
+      "baseOpacity": 0.6,
+      "rgba": "rgba(100,116,139,0.6)"
+    },
+    "global_styles": {
+      "nodeShape": "round-square",
+      "nodeSize": 30,
+      "edgeWidth": 3,
+      "fontSize": 8,
+      "edgeLabelFontSize": 9,
+      "arrowSize": 4,
+      "edgeWidthScale": "log_e",
+      "metric": "weight"
+    },
+    "unclaimed_edge_opacity": 0.22
+  },
+  "edge_style_keying": "by the RENDERED edge's endpoints read back from the payload, not by the edge-list row order (47's lesson; this figure needs it more, because both halves of the row carry different classes)",
+  "authored_layout": {
+    "rule": "41's three bands kept as a RULE over the merged population: the ten neurons on one row at 90 px pitch ordered by (their letter in plate order, bodyId), each type centred over its own neurons, each letter at the mean x of the neurons it claims. SMP227's six keep their order and pitch and only shift, which is what 'keep the current SMP227 layout' asks for. The header route is ONE row 130 px above the topmost band (46's measured value, imported), centred on the data nodes' own x span and spaced by its own measured pitch \u2014 the widest adjacent pair of its three labels plus air \u2014 because its labels are not on the row's uniform grid",
+    "gap_x_px": 90,
+    "band_y_px": 150,
+    "reference_canvas": [
+      1320,
+      822
+    ],
+    "reference_margin_px": 60,
+    "zoom_floor": 0.6,
+    "header_label_px": {
+      "MCNS type": 40.9,
+      "MCNS bodyId": 49.8,
+      "settled FAFB type": 63.1
+    },
+    "header_pitch_px": 70.45,
+    "header_row": {
+      "y": -280,
+      "pitch_px": 70.45,
+      "centre_x": 0.0,
+      "order": [
+        "MCNS type",
+        "MCNS bodyId",
+        "settled FAFB type"
+      ]
+    },
+    "row_order": [
+      "12254",
+      "13531",
+      "11901",
+      "14633",
+      "84060",
+      "100133",
+      "105297",
+      "42274",
+      "94735",
+      "124307"
+    ],
+    "letters_left_to_right": [
+      "5th-LNv",
+      "LNd_CRY+_ITP+",
+      "s-CPDN3B",
+      "s-CPDN3D"
+    ],
+    "positions": {
+      "SMP227": {
+        "x": 180.0,
+        "y": -150
+      },
+      "5thsLNv_LNd6": {
+        "x": -270.0,
+        "y": -150
+      },
+      "12254": {
+        "x": -405.0,
+        "y": 0.0
+      },
+      "13531": {
+        "x": -315.0,
+        "y": 0.0
+      },
+      "11901": {
+        "x": -225.0,
+        "y": 0.0
+      },
+      "14633": {
+        "x": -135.0,
+        "y": 0.0
+      },
+      "84060": {
+        "x": -45.0,
+        "y": 0.0
+      },
+      "100133": {
+        "x": 45.0,
+        "y": 0.0
+      },
+      "105297": {
+        "x": 135.0,
+        "y": 0.0
+      },
+      "42274": {
+        "x": 225.0,
+        "y": 0.0
+      },
+      "94735": {
+        "x": 315.0,
+        "y": 0.0
+      },
+      "124307": {
+        "x": 405.0,
+        "y": 0.0
+      },
+      "5th-LNv": {
+        "x": -360.0,
+        "y": 150
+      },
+      "LNd_CRY+_ITP+": {
+        "x": -180.0,
+        "y": 150
+      },
+      "s-CPDN3B": {
+        "x": 45.0,
+        "y": 150
+      },
+      "s-CPDN3D": {
+        "x": 315.0,
+        "y": 150
+      },
+      "MCNS type": {
+        "x": -70.45,
+        "y": -280
+      },
+      "MCNS bodyId": {
+        "x": 0.0,
+        "y": -280
+      },
+      "settled FAFB type": {
+        "x": 70.45,
+        "y": -280
+      }
+    }
+  },
+  "graph": {
+    "nodes": 19,
+    "edges": 22,
+    "kinds": {
+      "SMP227": "mcns_type",
+      "5thsLNv_LNd6": "mcns_type",
+      "100133": "mcns_neuron",
+      "105297": "mcns_neuron",
+      "11901": "mcns_neuron",
+      "12254": "mcns_neuron",
+      "124307": "mcns_neuron",
+      "13531": "mcns_neuron",
+      "14633": "mcns_neuron",
+      "42274": "mcns_neuron",
+      "84060": "mcns_neuron",
+      "94735": "mcns_neuron",
+      "5th-LNv": "fafb_type",
+      "LNd_CRY+_ITP+": "fafb_type",
+      "s-CPDN3B": "fafb_type",
+      "s-CPDN3D": "fafb_type",
+      "MCNS type": "header_type",
+      "MCNS bodyId": "header_neuron",
+      "settled FAFB type": "header_settled"
+    },
+    "groups": {
+      "SMP227": "MCNS",
+      "5thsLNv_LNd6": "MCNS",
+      "100133": "MCNS",
+      "105297": "MCNS",
+      "11901": "MCNS",
+      "12254": "MCNS",
+      "124307": "MCNS",
+      "13531": "MCNS",
+      "14633": "MCNS",
+      "42274": "MCNS",
+      "84060": "MCNS",
+      "94735": "MCNS",
+      "5th-LNv": "FAFB",
+      "LNd_CRY+_ITP+": "FAFB",
+      "s-CPDN3B": "FAFB",
+      "s-CPDN3D": "FAFB",
+      "MCNS type": "HEADER",
+      "MCNS bodyId": "HEADER",
+      "settled FAFB type": "HEADER"
+    },
+    "edge_classes": {
+      "edge_0": "claimed",
+      "edge_1": "claimed",
+      "edge_2": "claimed",
+      "edge_3": "claimed",
+      "edge_4": "claimed",
+      "edge_5": "claimed",
+      "edge_6": "claimed",
+      "edge_7": "claimed",
+      "edge_8": "type",
+      "edge_9": "type",
+      "edge_10": "type",
+      "edge_11": "type",
+      "edge_12": "claimed",
+      "edge_13": "claimed",
+      "edge_14": "header",
+      "edge_15": "header",
+      "edge_16": "type",
+      "edge_17": "type",
+      "edge_18": "type",
+      "edge_19": "type",
+      "edge_20": "type",
+      "edge_21": "type"
+    },
+    "directions_as_rendered": {
+      "header_neuron -> header_settled": 1,
+      "header_type -> header_neuron": 1,
+      "mcns_neuron -> fafb_type": 10,
+      "mcns_type -> mcns_neuron": 10
+    },
+    "node_census": {
+      "mcns_types": 2,
+      "neurons": 10,
+      "fafb_letters": 4,
+      "header_role_nodes": 3,
+      "header_arrows": 2
+    },
+    "neuron_census": {
+      "SMP227": 6,
+      "5thsLNv_LNd6": 4
+    },
+    "rendered_payload": {
+      "100133": {
+        "group": "MCNS",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "105297": {
+        "group": "MCNS",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "11901": {
+        "group": "MCNS",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "12254": {
+        "group": "MCNS",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "124307": {
+        "group": "MCNS",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "13531": {
+        "group": "MCNS",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "14633": {
+        "group": "MCNS",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "42274": {
+        "group": "MCNS",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "5th-LNv": {
+        "group": "FAFB",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "5thsLNv_LNd6": {
+        "group": "MCNS",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "84060": {
+        "group": "MCNS",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "94735": {
+        "group": "MCNS",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "LNd_CRY+_ITP+": {
+        "group": "FAFB",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "MCNS bodyId": {
+        "group": "HEADER",
+        "color": "#64748b",
+        "shape": "round-rectangle"
+      },
+      "MCNS type": {
+        "group": "HEADER",
+        "color": "#64748b",
+        "shape": "round-rectangle"
+      },
+      "SMP227": {
+        "group": "MCNS",
+        "color": "#1f77b4",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3B": {
+        "group": "FAFB",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "s-CPDN3D": {
+        "group": "FAFB",
+        "color": "#ff7f0e",
+        "shape": "round-rectangle"
+      },
+      "settled FAFB type": {
+        "group": "HEADER",
+        "color": "#64748b",
+        "shape": "round-rectangle"
+      }
+    }
+  },
+  "browser_gate": {
+    "ran": true,
+    "zoom": 1.4002333722287048,
+    "canvas": [
+      1320,
+      822
+    ],
+    "graph_box_model_px": {
+      "x1": -427.5,
+      "y1": -290,
+      "x2": 427.5,
+      "y2": 160
+    },
+    "graph_box_rendered_px": {
+      "x1": 61.40023337222874,
+      "y1": 95.94749124854145,
+      "x2": 1258.599766627771,
+      "y2": 726.0525087514586
+    },
+    "fit_ran": true,
+    "fills": [
+      [
+        "rgb(100,116,139)",
+        "0.6"
+      ],
+      [
+        "rgb(255,127,14)",
+        "0.6"
+      ],
+      [
+        "rgb(31,119,180)",
+        "0.6"
+      ]
+    ],
+    "shapes": [
+      "round-rectangle"
+    ],
+    "sizes": [
+      [
+        "45px",
+        "20px"
+      ]
+    ],
+    "edge_styles_painted": [
+      {
+        "color": "rgb(100,116,139)",
+        "opacity": 0.6,
+        "edges": 22
+      }
+    ],
+    "painted_png_bytes": 176095,
+    "max_position_drift_px": 0.5
+  },
+  "outputs": {
+    "edge_list": {
+      "path": "data/clock_validated_expanded/MCNS_validated_5thsLNv_LNd6_SMP227_edgelist.csv",
+      "bytes": 5432,
+      "sha256": "35f8848bc65df18e48a9a2cc3e5d7518d59975f9befe605f0b28a8a2e8c892fa",
+      "edges": 22,
+      "nodes": 19
+    },
+    "view": {
+      "path": "data/clock_validated_expanded/MCNS_validated_5thsLNv_LNd6_SMP227_network-20261010_180000.html",
+      "bytes": 1994759,
+      "sha256": "d8d2fcc73016e82d115170d99242fe587672eac453176fbac317f7185e074944",
+      "working_render": "data/raw/network_scenes/plot-network_5thslnv-lnd6-smp227-merged_20261010_180000/plot-network_5thslnv-lnd6-smp227-merged_20261010_180000_network.html"
+    }
+  },
+  "retired_generations": [
+    "archive/2026-10-10_superseded/175501/data/clock_validated_expanded/MCNS_validated_5thsLNv_LNd6_SMP227_network-20261009_023500.html",
+    "archive/2026-10-10_superseded/175501/data/clock_validated_expanded/MCNS_validated_5thsLNv_LNd6_SMP227_network-20261009_023500-layout-bak.json"
+  ],
+  "source_edge_lists": "both stay live: 45's smp227/double deck blocks and 48's cross-checks read them through 41.read_rows()/47.read_rows(), and neither reads a view \u2014 measured before the retirement, not assumed",
+  "caveats": [
+    "the first two CSV rows and the top row of nodes are the HEADER ROUTE, not evidence: they state what the bands mean, they name roles rather than neurons, and they are painted in the style file's LINE ink so no reader can take them for a third dataset. The sentence contains three names and two arrows, so the route is 3 nodes / 2 edges / 2 CSV rows \u2014 a third arrow would be an invented hop",
+    "THIS FIGURE DRAWS THE SETTLEMENT ONLY, for both populations: each of the ten neurons is wired to exactly the one letter 26's settled_type gives it, so 5thsLNv_LNd6 reads as 2 -> 5th-LNv and 2 -> LNd_CRY+_ITP+ and nothing else (the user's instruction of 2026-10-09). That makes the two halves symmetric, but it is NOT the mapper's whole answer: eight of the ten are validly named by more letters than they are wired to (124307/42274/94735 also s-CPDN3C, 105297 by B;C;D, and all four 5thsLNv_LNd6 neurons by both their letters), s-CPDN3C is not even a node here, and 47 remains the figure that draws the union. Every neuron's whole union rides in its hover and the dropped pairs are listed in the manifest (\u00a79)",
+    "the 10 neurons are 9 claimed + 1 pooled (105297): the figure is not a mapping reach, and 26's claim count stays 204",
+    "every weight is 1, so link width is schematic and no flow quantity may be read off (48 is the family's weighted figure)",
+    "colour is dataset side (MCNS blue / FAFB orange) as in 41/42/46/47, with the header route in the style file's line grey; every edge \u2014 data and header arrows alike \u2014 is the style file's single base colour at its own opacity, so there is no second line ink on this page to explain",
+    "the merged list keeps 47's eight-column shape (the header rows included), because the columns are where each neuron's status, settlement basis and whole all-valid union live \u2014 41's three-column curated shape could not carry them"
+  ]
+}

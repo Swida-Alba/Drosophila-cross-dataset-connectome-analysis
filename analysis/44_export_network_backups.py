@@ -459,7 +459,7 @@ def main() -> int:
     if args.dry_run:
         print(f"[44] record -> {record.relative_to(be.PROJECT)} (nothing written)")
         return 0
-    (record / "backup_manifest.json").write_text(json.dumps({
+    manifest = {
         "script": "analysis/44_export_network_backups.py",
         "producers": {"layout": "the view's own exportLayout() (Export Layout button)",
                       "graph": "the view's own exportGraph() (Export Graph button)",
@@ -467,7 +467,16 @@ def main() -> int:
                                  "URL.createObjectURL captured, anchor click stubbed"},
         "live_views": sorted({Path(b["view"]).name for b in entries}),
         "backups": entries,
-    }, indent=2) + "\n", encoding="utf-8")
+    }
+    # A date-keyed record folder holds ONE manifest (§7), so a second pass of this topic on the
+    # same day lands HERE and would replace the first pass's paper — `52`'s measured defect, and
+    # `be.preserve_prior_manifest` is the repo's fix for it (this run re-exported the set the day
+    # `49`'s merged view re-rendered, into the folder `51`'s backup pass had already opened).
+    prior = be.preserve_prior_manifest(record, "backup_manifest.json")
+    if prior:
+        manifest["same_folder_previous_run"] = prior
+    (record / "backup_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",
+                                                 encoding="utf-8")
     be.write_provenance(record)
     prov = json.loads((record / "provenance.json").read_text())
     print(f"[44] record -> {record.relative_to(be.PROJECT)}  "
