@@ -55,6 +55,12 @@ outputs/
 *.npz
 *.log
 
+# The nine page-4 population scene HTMLs (`40`) are self-contained exports of ~20-44 MB each,
+# 241 MB on disk, and are UNTRACKED BY DESIGN: every file's sha256 is in the run's record, and the
+# figures themselves live in the deck. Ignored rather than merely left out, so a broad `git add`
+# cannot put 241 MB into history — where §3 says the only way out is a rewrite.
+figures/type_mapper-page4-population-scenes/
+
 # Office lock/owner files (the deck is often open while figures regenerate)
 ~$*
 
