@@ -18,6 +18,12 @@ data/processed/*
 # same 7.6 GB rule applies there — scenes stay on disk, the results cores are
 # force-added under AGENTS.md §3.
 data/type_mapping/*
+# Similarity profiling/comparison runs (`54`/`55`, UI > Similarity > Comparison
+# driven headless over the settled clock populations) — the same rule as
+# data/type_mapping/: the backends' reports, heatmaps and profile dumps stay on
+# disk under AGENTS.md §3, and the results cores (similarity matrices, members,
+# parameters) are force-added per run.
+data/profiling_and_comparison/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
