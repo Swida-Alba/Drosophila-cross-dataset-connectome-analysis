@@ -1,6 +1,6 @@
 {
   "stamp": "bt1-banc03",
-  "written_at": "2026-10-11T06:24:00+00:00",
+  "written_at": "2026-10-11T13:39:12+00:00",
   "command": "python analysis/30_annotation_tiers_plate.py --stamp bt1-banc03 --volumes BANC,MCNS",
   "inputs": {
     "data/clock_native_and_mapper/BANC_annotation_tiers.csv": {

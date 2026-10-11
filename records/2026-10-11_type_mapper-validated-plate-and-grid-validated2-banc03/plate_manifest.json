@@ -94,7 +94,7 @@
       "source": "reused from type_mapper-plate_cells_full5-banc03 (page 1's crops)"
     }
   },
-  "note": "Same 21 rows, same column order and the same crop arithmetic as the two plates above it; every neuron is placed and coloured by its `settled_type` \u2014 16's rule, re-derived over all 245 + 198 rows here with 0 disagreements. male-CNS = the 245-neuron route population (26): 204 claims + 15 pooled + 26 route-added, the last settled to s-CPDN3 letters by 24's allocation. FAFB = \u00a70's 242, page 1's pixels unchanged. BANC = 198 validated neurons (35): 16's roster minus the removals 27 certified plus one verified addition, so 182 claims + 2 pooled + 7 evidence-reached + 6 not mapped + 1 verified-added. * = the 12 rows that differ from page 1. Settled by a curated assignment: male-CNS 34, BANC 7; by the mapper's sole named type: 211 and 185. Tube mode, brain mesh alpha 0.02, BANC 0.03, neuron alpha 0.6. DROCAT b29eeb0 (dirty tree \u2014 working figure, not quotable), stamp validated2-banc03.",
+  "note": "Same 21 rows, same column order and the same crop arithmetic as the two plates above it; every neuron is placed and coloured by its `settled_type` \u2014 16's rule, re-derived over all 245 + 198 rows here with 0 disagreements. male-CNS = the 245-neuron route population (26): 204 claims + 15 pooled + 26 route-added, the last settled to s-CPDN3 letters by 24's allocation. FAFB = \u00a70's 242, page 1's pixels unchanged. BANC = 198 validated neurons (35): 16's roster minus the removals 27 certified plus one verified addition, so 182 claims + 2 pooled + 7 evidence-reached + 6 not mapped + 1 verified-added. * = the 12 rows that differ from page 1. Settled by a curated assignment: male-CNS 34, BANC 7; by the mapper's sole named type: 211 and 185. Tube mode, brain mesh alpha 0.02, BANC 0.03, neuron alpha 0.6. DROCAT 674aa53 (dirty tree \u2014 working figure, not quotable), stamp validated2-banc03.",
   "slides": 1,
   "rows_per_slide": 21,
   "fafb_width_mm": 25.76,
@@ -113,7 +113,7 @@
   "gap_v_mm": 0.25,
   "top_band_mm": 13.0,
   "label_mm": 34.0,
-  "margin_x_mm": 46.65,
+  "margin_x_mm": 46.64,
   "page_mm": [
     210.0,
     297.0
