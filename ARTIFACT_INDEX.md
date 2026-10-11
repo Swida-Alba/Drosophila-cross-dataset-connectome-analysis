@@ -1,4 +1,4 @@
-# `_clock_production` artifact index — exported file → script → DROCAT call → record
+# `clock-production` artifact index — exported file → script → DROCAT call → record
 
 Lookup table for **citing a file this repo produced**. Paste any path (an exact run folder
 is best) and this map resolves it to: the script that wrote it, the DROCAT symbol it drove,
@@ -10,14 +10,14 @@ toolkit's shipped docs carry no pointers into a repo that repo `.git/info/exclud
 cross-repo fact stays over there: which DROCAT entry point each producer here uses. The
 per-artifact rows live here, beside `AGENTS.md`.
 
-**Two path spaces.** `_clock_production/…` means this repo; an un-prefixed `src/…`, `ui/…`,
+**Two path spaces.** `clock-production/…` means this repo; an un-prefixed `src/…`, `ui/…`,
 `scripts/…`, `docs/…` or `skills/…` is DROCAT-root-relative (the DROCAT root itself is
-resolved only by `_clock_production/drocat_backend.py`, never hardcoded — `AGENTS.md` §1).
+resolved only by `clock-production/drocat_backend.py`, never hardcoded — `AGENTS.md` §1).
 
 **Cite form.** Anything under `analysis/` is cited by **symbol or grep-able string, not line
 number** — these scripts are edited in place, and a stale number routes a reader to unrelated
 code (the same rule DROCAT's index applies to its three hottest files). `<producer>` is
-`_clock_production/drocat_backend.py:47 PRODUCER = "type_mapper"`; record folders come from
+`clock-production/drocat_backend.py:47 PRODUCER = "type_mapper"`; record folders come from
 `:52 new_record()`.
 
 ## 1. Naming grammar (what a filename here can tell you)
@@ -61,10 +61,10 @@ BANC's differently-spelled `circadian_neuron`) and the pure writers in
 
 | Pattern | Script → DROCAT-side call | Answers |
 | --- | --- | --- |
-| `_clock_production/data/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*[_<scope>]_<stamp>.{csv,html}` | `analysis/01_type_mapping_clock_baseline.py` (`_compute_type_mapping`, then `comparison.mapping_visualization.build_bridges_csv`; `--scope FOLDER=SCOPE` with `SCOPE` one of `curated` or `full`, which writes one mapper call per scope and labels every filename with it) | the §0 clock population's type-level mapping into both volumes, as the app's own exports. `01` also computes the **claim set on DROCAT's own rule** (`flow_is_claimed` + `mapping_pool_key`) and asserts the curated side against §3's published numbers. Current heads: BANC curated **42 rows · 39 claimed flows · 198 claimed · 205 pool union** (unchanged basis); male-CNS **full** **51 · 51 · 230 claimed · 230 pool · 44 types**, against curated **43 · 204 · 205→204 · 40** on the same head — full-map is a strict target-side superset (+26, −0) but *loses* one source neuron (212 → 211 of 242), so it widens by rerouting as well as by licensing |
+| `clock-production/data/type_mapping/FAFB-to-{BANC,MCNS}/type_mapper_results/mapping_*[_<scope>]_<stamp>.{csv,html}` | `analysis/01_type_mapping_clock_baseline.py` (`_compute_type_mapping`, then `comparison.mapping_visualization.build_bridges_csv`; `--scope FOLDER=SCOPE` with `SCOPE` one of `curated` or `full`, which writes one mapper call per scope and labels every filename with it) | the §0 clock population's type-level mapping into both volumes, as the app's own exports. `01` also computes the **claim set on DROCAT's own rule** (`flow_is_claimed` + `mapping_pool_key`) and asserts the curated side against §3's published numbers. Current heads: BANC curated **42 rows · 39 claimed flows · 198 claimed · 205 pool union** (unchanged basis); male-CNS **full** **51 · 51 · 230 claimed · 230 pool · 44 types**, against curated **43 · 204 · 205→204 · 40** on the same head — full-map is a strict target-side superset (+26, −0) but *loses* one source neuron (212 → 211 of 242), so it widens by rerouting as well as by licensing |
 | `…/type_mapper_results/mapping_flywire_FAFB_v783_{banc_v888,male-cns_v1.0}_20260928_005147.csv` (the `mapping_*_<stamp>` shape with **no scope token**, and no scope token means curated) | still pinned by `analysis/12_route_lookalike_scene.py`, and force-added because it is the only versioned copy of a generation DROCAT has moved past | what every **pre-2026-10-02** number rests on: `10`'s nine A−B neurons, `08`'s four BANC sets, deck pages 1–4. **Two generations on disk is a deliberate exception to §3's newest-only rule** — a pinned-by-name script is a live reader — and the row below says which file each consumer uses |
 | `…/type_mapper_results/mapping_…_{banc_v888,male-cns_v1.0}_curated_20261003_192339.csv` (**the live basis**; it **replaces** `…_curated_20261002_234058.csv` — same measurement, today's head) | pinned by name in `analysis/15_mapped_clock_type_tables.py`'s `DIRECTIONS`; `08`/`13` take the newest *curated* file by name through `curated_export()`, which drops any `_full_` file and prints what it skipped | **Re-baselined again 2026-10-03** at the user's request ("curated mode of the current type mapper"), and the two generations are **byte-identical** for both targets — same SHA-256, 42/43 rows, identical pair sets, 0 columns differing cell-for-cell, `target_body_ids` union 207/219 on both. So the re-pin moved no count: BANC **42 pairs · 198 claimed · 207 pool**; MCNS **43 · 204 · 219**, and `03 → 15 → 16 → 23` re-ran with all four published tables hash-matching their pre-run digests. What the 10-02 re-baseline found still stands: against the 09-28 generation exactly two pairs left (`s-CPDN3A→CB3612`, `s-CPDN3D→CB1791` — the rival disclosure rows, each claiming 0 neuron), none added, 0 surviving pairs changed a count, and BANC's `mapper_ambiguous_neurons` **23 → 0** (§2.8). Provenance: DROCAT `c50233e` **dirty** (5 files); the one dirty file on the mapper's *import* graph is `src/comparison/comparison_analyzer.py`, and its only hunk is inside `_run_multi_threshold_replay`, which the mapper never reaches (`_compute_type_mapping` does not mention `ComparisonAnalyzer`, and `cross_dataset_type_mapper` does not import it) — §5 still grades the run dirty on the flag alone |
-| `_clock_production/data/processed/type_mapper-clock_profile_groups.json` | `analysis/03_clock_profile_groups.py` → `flow_is_claimed` + `mapping_pool_key` | the per-type **claim** groups (adopted flows only) feeding every figure; §3 keeps it untracked because `03` regenerates it |
+| `clock-production/data/processed/type_mapper-clock_profile_groups.json` | `analysis/03_clock_profile_groups.py` → `flow_is_claimed` + `mapping_pool_key` | the per-type **claim** groups (adopted flows only) feeding every figure; §3 keeps it untracked because `03` regenerates it |
 | `data/type_mapping/banc_only_clock_neurons.csv` (force-added) + `records/<date>_…-banc-only-clock-neurons-nine/per_type_reverse.csv` | `analysis/10_banc_only_clock_neurons.py` — one `_compute_type_mapping` call per direction, both `exact`; per-neuron rows in its row-building loop | who the nine A−B neurons are: BANC's own `circadian_neuron` members that FAFB's clock does not claim, forward flow (`mapping_status`, whether `flow_is_claimed` adopted it, whether the bodyId is in that flow's target pool) beside the reverse verdict. Three distinct causes, not one: 7 sit on unadopted flows, 2 sit inside adopted flows whose pool excludes them (one of those has an empty `fafb_cell_type`) |
 | `neuron_indexes/<dataset>/type_mapper_snapshot_v2.pkl` | rewritten by a cold mapper build | a **cache, not evidence** — never cite it (`AGENTS.md` §"Backend seams"; DROCAT's index §2) |
 
@@ -802,7 +802,7 @@ gated in the script named beside it:
 DROCAT's cite checker reaches this repo, run from the DROCAT root:
 
 ```
-python scripts/maintenance/verify_doc_cites.py --docs _clock_production
+python scripts/maintenance/verify_doc_cites.py --docs clock-production
 ```
 
 It walks every `*.md` here — this file, `AGENTS.md`, `records/`, `archive/` — asserts each

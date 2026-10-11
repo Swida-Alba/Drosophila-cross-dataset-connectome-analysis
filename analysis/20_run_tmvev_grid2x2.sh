@@ -21,7 +21,7 @@
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO="$(dirname "$HERE")"                       # _clock_production
+REPO="$(dirname "$HERE")"                       # clock-production
 DROCAT="$(dirname "$REPO")"
 PY=${PY:-/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python}
 OUT=${OUT:-"$DROCAT/local_data/tmvev-grid2x2-$(date +%Y%m%d_%H%M)"}

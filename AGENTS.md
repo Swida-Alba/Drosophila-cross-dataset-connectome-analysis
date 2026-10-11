@@ -1,9 +1,22 @@
-# `_clock_production` — Project Rules
+# `clock-production` — Project Rules
 
 Article-facing analysis of the *Drosophila* connectome data, run on the DROCAT
 toolkit. These rules carry over unchanged in intent from the `clock-connectome`
 skeleton (commit `5b4288a`), adapted for living inside the DROCAT checkout as a
 separate repository. Follow them in every session working here.
+
+> **Renamed 2026-10-11: `_clock_production` → `clock-production`.** A plain
+> filesystem rename; git history is unaffected and no remote exists (§6). All
+> *live* references were updated the same day — every doc in this repo,
+> `analysis/53`'s provenance strings, `analysis/20`'s comment, the `_plan/`
+> commands, DROCAT's `local_data/drive_*.py` drivers and the
+> `data/processed/type_mapper-banc03-deck-snapshot/stage_*.sh` rerun scripts.
+> Generated files (records/ manifests, archive/ parameters, run reports)
+> still cite the old absolute path as **historical provenance — leave them**;
+> a re-run refreshes them naturally. The sibling folder `_clock_production/`
+> should not exist: if you see one beside this repo, it is a stale husk
+> recreated by a tool anchoring the old cwd — safe to delete once nothing
+> holds it open. DROCAT's `pyproject.toml` lists the new name.
 
 ## 0. The source population (article axiom)
 
@@ -50,7 +63,7 @@ separate repository. Follow them in every session working here.
 ## 2. Repository layout
 
 ```
-_clock_production/
+clock-production/
 ├── AGENTS.md        # these rules
 ├── README.md        # front door: git model, how to reach the backend
 ├── drocat_backend.py# the only module that resolves DROCAT (+ provenance)

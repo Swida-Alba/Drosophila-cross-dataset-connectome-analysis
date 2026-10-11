@@ -96,9 +96,9 @@ CSV_COLUMNS = {
     "banc_v888": "banc_v888",
 }
 SOURCES_CITED = [
-    "_clock_production/data/clock_native/fafb_circadian_clock.csv",
-    "_clock_production/data/clock_validated_expanded/BANC_validated_198.csv",
-    "_clock_production/data/clock_validated_expanded/MCNS_validated_245.csv",
+    "clock-production/data/clock_native/fafb_circadian_clock.csv",
+    "clock-production/data/clock_validated_expanded/BANC_validated_198.csv",
+    "clock-production/data/clock_validated_expanded/MCNS_validated_245.csv",
 ]
 
 
@@ -158,7 +158,7 @@ def main():
     # ---- write BOTH formats from the one pivot ---------------------------
     groups_meta = {
         "updated_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
-        "origin": "_clock_production/analysis/53_labelmapper_clock_export.py",
+        "origin": "clock-production/analysis/53_labelmapper_clock_export.py",
         "basis": "settled_type (MCNS_validated_245, BANC_validated_198) and "
                  "native type (fafb_circadian_clock, 242)",
         "sources": SOURCES_CITED,

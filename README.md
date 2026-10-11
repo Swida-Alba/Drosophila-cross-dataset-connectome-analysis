@@ -1,4 +1,4 @@
-# `_clock_production`
+# `clock-production`
 
 Article codebase and derived data for the research written from
 [DROCAT](https://github.com/Swida-Alba/Drosophila-cross-dataset-connectome-analysis).
@@ -100,7 +100,7 @@ them; nothing here re-implements them.
 ## What DROCAT tooling does NOT see this folder
 
 Deliberate, and verified 2026-09-26: `tool.black`'s `extend-exclude` in
-DROCAT's `pyproject.toml` lists `_clock_production`, so a `black .` from the app
+DROCAT's `pyproject.toml` lists `clock-production`, so a `black .` from the app
 root skips these files; `pyrightconfig.json` `include` is an explicit list that
 omits this folder; `pytest` `testpaths` is `tests`. So formatting and type
-checking here are this repo's own business — run tools from inside `_clock_production`.
+checking here are this repo's own business — run tools from inside `clock-production`.
