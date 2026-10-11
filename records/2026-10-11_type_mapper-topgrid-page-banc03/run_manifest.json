@@ -7,39 +7,39 @@
   "title": "Top views of the population snapshots: three bases, three volumes, one framing",
   "panels": {
     "claims-MCNS": {
-      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-MCNS_claims_claims_top_clock_population.png",
+      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-MCNS_claims_claims_claims_top_clock_population.png",
       "sha256": "40646dfce87d5b3a77dd1817b279579490918cdca2003c6a3797aa50a374437b"
     },
     "claims-FAFB": {
-      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-FAFB_claims_claims_top_clock_population.png",
+      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-FAFB_claims_claims_claims_top_clock_population.png",
       "sha256": "80b221b0654709c6a8e831d8aa646389223af0eb7b442a5be98503506d3280e0"
     },
     "claims-BANC": {
-      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-BANC_claims_claims_top_clock_population.png",
+      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-BANC_claims_claims_claims_top_clock_population.png",
       "sha256": "a75bc9bffd7325ee8e298aef2b578b99073c548d84e8ac81f30f583596251fa2"
     },
     "roster-MCNS": {
-      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-MCNS_roster_roster_top_clock_population.png",
+      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-MCNS_roster_roster_roster_top_clock_population.png",
       "sha256": "40c1e502d01932fe799e7cb8c46df13cc6d64c3bbfb13c655921a7f173c0b32e"
     },
     "roster-FAFB": {
-      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-FAFB_roster_roster_top_clock_population.png",
+      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-FAFB_roster_roster_roster_top_clock_population.png",
       "sha256": "80b221b0654709c6a8e831d8aa646389223af0eb7b442a5be98503506d3280e0"
     },
     "roster-BANC": {
-      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-BANC_roster_roster_top_clock_population.png",
+      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-BANC_roster_roster_roster_top_clock_population.png",
       "sha256": "9588842ad2f2eb27eddbef9b567b7435b338c9361d8491f4ddbcc4356e23ead5"
     },
     "validated-MCNS": {
-      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-MCNS_validated_validated_top_clock_population.png",
+      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-MCNS_validated_validated_validated_top_clock_population.png",
       "sha256": "3c9fef9f6846434bab87c3c4bc854a7e870daad5b476ce8e5ec2d0c81b91cb40"
     },
     "validated-FAFB": {
-      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-FAFB_validated_validated_top_clock_population.png",
+      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-FAFB_validated_validated_validated_top_clock_population.png",
       "sha256": "80b221b0654709c6a8e831d8aa646389223af0eb7b442a5be98503506d3280e0"
     },
     "validated-BANC": {
-      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-BANC_validated_validated_top_clock_population.png",
+      "raw": "data/raw/skeleton_profiles/type_mapper-topgrid-banc03/top-BANC_validated_validated_validated_top_clock_population.png",
       "sha256": "ba3f2cdf8a1ecf80d1729b1fd022911e19f0254ce34422e1a37da7f11c8ba3ba"
     }
   },

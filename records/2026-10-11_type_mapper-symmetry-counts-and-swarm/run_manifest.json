@@ -1,10 +1,10 @@
 {
   "stamp": "banc03",
-  "written_at": "2026-10-11T13:58:03+00:00",
+  "written_at": "2026-10-11T15:02:28+00:00",
   "deck": {
     "path": "figures/type_mapper-clock_profile_plate.pptx",
     "pages": 9,
-    "sha256": "ec8dfafd601f4548a8058f639e3466e9d0adf5cd79593b5061e51ae55b25d8d2",
+    "sha256": "5debbcf93506b6459308be616396198b205df064d343746103d13768ba6e7c25",
     "swarm_page_position": 5,
     "annotations": {
       "Circadian clock types across three connectomes": 63,
@@ -15,7 +15,7 @@
   },
   "figure": {
     "svg": "data/processed/type_mapper-symmetry-swarm-banc03/symmetry_swarm.svg",
-    "svg_sha256": "5e0da1d9002e000e4af70bc22af9aecd0aaf76c747a62b1916b9c7a13e0038af",
+    "svg_sha256": "f0d513fc58820a118084bcb2631a2489318ba0cbaf132396237c7915719e8f2e",
     "png": "data/processed/type_mapper-symmetry-swarm-banc03/symmetry_swarm.png",
     "png_sha256": "06dd62143bd03534228f8359456af4b6b9c22f6bf51360297d4fcfade80a8b51"
   },

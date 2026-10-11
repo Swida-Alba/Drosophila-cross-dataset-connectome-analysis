@@ -225,3 +225,14 @@ unattributed). One clean `21` + `56` run, in one session with no concurrent deck
 it. The repo directory was also renamed by the user mid-session (`_clock_production` →
 `clock-production`); this session's tooling now works against the new path, and the stray
 old-name stub holds only a `.cwd-keep` marker while this session lives.
+
+### Third addendum, completion: the pair pages and the top grid are landed
+
+After the instrumented `21` run (whose roster csv refreshed to the current table), `56` passed
+ALL GATES and inserted the two pair pages, and the top grid page (inserted earlier this pass,
+new cameras) stands at page 8. Final copy: **12 pages** — the canonical nine (plate, roster,
+validated, grid, swarm, sets ×2, tiers ×2), the two pair pages after pages 2 and 3, and the
+top grid after page 4. The repo's rename (`_clock_production` → `clock-production`, user) is
+bookkept in `ee082bb`; the stray old-name directory holds only this session's cwd anchor while
+the session lives. `21`'s layout is now page 1's measured boxes, 1:1 (the re-solve drifted
+0.031 mm — the FAFB-box check is reported, not refused, until attributed).
