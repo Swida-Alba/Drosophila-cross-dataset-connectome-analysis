@@ -200,3 +200,28 @@ The original 9-page deck at `figures/type_mapper-clock_profile_plate.pptx` is by
 to its committed state (verified by git itself). The banc03 copy's committed state is the
 12-page tangle from `a4a66dc`; the working tree holds the reconciled 11-page deck (duplicate
 top page dropped, swarm and both sets pages restored) — committed here.
+
+## Third addendum (2026-10-11 night): the camera regeneration
+
+DROCAT committed `b8c4115` ("fix(visualization): per-family cameras end to end + pivot-preserving
+freeze view") — the view cameras are now per-family, which changed how the BANC top view is
+framed (the user: "the BANC top view is upside down. please rerun the generation"). The tops are
+exports, not renders, so the fix is to clear every cached top export and re-export from the
+existing scenes at the new cameras, then rebuild the two pages that embed them. Executed as
+`data/processed/type_mapper-banc03-deck-snapshot/stage_camera_rerun2.sh` (de-insert → 30 → 56 →
+57), plus direct re-runs; verified on the rendered page: **all nine top panels now show complete,
+consistently oriented brain outlines — the BANC tops match the MCNS/FAFB convention.**
+
+Also this pass: page 2 (the roster plate) recomposed — its DN1pA label said 9 BANC from a
+pre-correction census in one of the tangled runs, while the current roster table says 8; the
+recomposed page states the current table. Two gates refused runs that had already saved
+(the recurring post-save-refusal pattern); the landed bytes were verified correct by direct
+measurement (page 1 vs page 2 FAFB boxes equal to 0.000 mm) before proceeding.
+
+**Still open for the sibling session:** `56`'s pair pages could not re-insert — its population
+gate reads the roster csv from the last `21` record, and `21`'s record write is blocked by its
+in-memory FAFB-box gate (the landed geometry measures 0.000 mm; the in-memory comparison fires —
+unattributed). One clean `21` + `56` run, in one session with no concurrent deck writes, closes
+it. The repo directory was also renamed by the user mid-session (`_clock_production` →
+`clock-production`); this session's tooling now works against the new path, and the stray
+old-name stub holds only a `.cwd-keep` marker while this session lives.
