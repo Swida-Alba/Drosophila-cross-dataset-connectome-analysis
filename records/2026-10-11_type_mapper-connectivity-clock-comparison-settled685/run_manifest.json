@@ -1,11 +1,11 @@
 {
-  "written_at": "2026-10-11T00:08:20",
+  "written_at": "2026-10-11T13:56:59",
   "stamp": "settled685",
   "script": "analysis/54_connectivity_clock_comparison.py",
   "backend": "comparison.profile_comparator.ConnectivityProfileComparer.run() (UI > Similarity > Connectivity > Comparison, multi-dataset mode)",
   "deliverable_dir": "data/profiling_and_comparison",
-  "run_folder": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261011_000409",
-  "run_folder_bytes": 793605243,
+  "run_folder": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261011_135428",
+  "run_folder_bytes": 841674573,
   "query": [
     "5th-LNv",
     "APDN3",
@@ -88,72 +88,72 @@
   },
   "results_core_files": {
     "parameters.json": {
-      "bytes": 7396,
-      "sha256": "1c34d42ac8b661215b1bfa6fc98f167cd66b2dc612d26388f72019494f7ed9fe"
+      "bytes": 7371,
+      "sha256": "8fcb40fc4656883b1d90d6e539e93b01c696e83154c4271dbcc2563eb90e9c90"
     },
     "README.txt": {
-      "bytes": 2339,
-      "sha256": "f157c3f49191c00346504cd3a917a06c16b0005a6a329f298a4747b46811367d"
+      "bytes": 2520,
+      "sha256": "2024383e2900a538e61c6c59be90fdb0568f06b0df9aea61ec172e97fb16fd16"
     },
     "intra_dataset/banc_v888/results/bodyid_similarity_cosine_downstream.csv": {
-      "bytes": 360807,
-      "sha256": "4a81a38f44767b3bfebff033a5feb9bf3bd4888985fa84622dd3129322cb2598"
+      "bytes": 363915,
+      "sha256": "3234feb0da277b8a2f79135c0f33778fbdceab21b946a22162e7cc3fcc7d57d5"
     },
     "intra_dataset/banc_v888/results/bodyid_similarity_cosine_overall.csv": {
-      "bytes": 579365,
-      "sha256": "c84455356a2bbd3ec5853ab103e85949f870648f19946e6f780967ccdd4feb76"
+      "bytes": 582473,
+      "sha256": "46e80aa2a0915914fca1460f55acedd8161c7b10f286f8755c7706b1449e66f3"
     },
     "intra_dataset/banc_v888/results/bodyid_similarity_cosine_upstream.csv": {
-      "bytes": 460409,
-      "sha256": "5fd233aa105a0facc2d351ec4327531015e3941a9e25b3dc6b3c9814ea60423b"
+      "bytes": 463517,
+      "sha256": "0114793791b48ddba5d31a27ab279caf2dcc8a72e0a6b60b0e9669217ddae3b9"
     },
     "intra_dataset/banc_v888/results/bodyid_similarity_jaccard_downstream.csv": {
-      "bytes": 328651,
-      "sha256": "e34a83d8b1642a8139d7f1568e2d2ccda98025323feb5f46a82e0edc56e570bd"
+      "bytes": 331759,
+      "sha256": "a9ee09d61526954b7f48aae6679d716b3d86c0518ec2b5ea03f6cbd26c7e46be"
     },
     "intra_dataset/banc_v888/results/bodyid_similarity_jaccard_overall.csv": {
-      "bytes": 535399,
-      "sha256": "f830b33a40281776829e670e21c96e6ed99302526c69dcf122d3e42c46e9f185"
+      "bytes": 538507,
+      "sha256": "c1f8104339bf057c5925539acea981ec696f83e5f11453e41fbc4e03498e16b0"
     },
     "intra_dataset/banc_v888/results/bodyid_similarity_jaccard_upstream.csv": {
-      "bytes": 409643,
-      "sha256": "c2f1132c40a5fb73e2c3dc9897c3839f9e605b73eaf10475bcb66130093e08da"
+      "bytes": 412751,
+      "sha256": "df4bdf17cc7952b91a92d4d104c7505ac2e05dcda729a632ff089e302c9608e5"
     },
     "intra_dataset/banc_v888/results/bodyid_similarity_rank_corr_downstream.csv": {
-      "bytes": 751553,
-      "sha256": "e454b8692cfb9b5dc70d3b107a9988c7fd5a82015d37968898d8435d948c3ce6"
+      "bytes": 754661,
+      "sha256": "4a39d450dd83b879662070a18cad0936d1f3c93ea256e87c4de2bb3707510dd1"
     },
     "intra_dataset/banc_v888/results/bodyid_similarity_rank_corr_overall.csv": {
-      "bytes": 780023,
-      "sha256": "6a082672e039e7a66701f00737072157bd98afc195aabe039b0249daf3633f50"
+      "bytes": 783131,
+      "sha256": "f12a3701de344e56410fe1157809cecb64e9c9027ae4fc941fe37b975b3017bb"
     },
     "intra_dataset/banc_v888/results/bodyid_similarity_rank_corr_union_downstream.csv": {
-      "bytes": 754625,
-      "sha256": "1f0fe92e5b1db4b2d24d429350f7473a0e10389be995432c8113f80810efb3b2"
+      "bytes": 757733,
+      "sha256": "07cf16cef451e31bfa86d840ccb8b16433b8fba8cfb9d2326f5569674d3fc802"
     },
     "intra_dataset/banc_v888/results/bodyid_similarity_rank_corr_union_overall.csv": {
-      "bytes": 781337,
-      "sha256": "c06ed94cc534f068955bb75554ee09c2beeb81f2fb57e6617a91bde8b647d7f0"
+      "bytes": 784445,
+      "sha256": "e7bf3fdc33e05c35492237fccd635c9630ba8ff05ee682bf8989ca18857c3cde"
     },
     "intra_dataset/banc_v888/results/bodyid_similarity_rank_corr_union_upstream.csv": {
-      "bytes": 779819,
-      "sha256": "356bb5064228dcd2392c2235e0c2b94a151a42c217b9b4e56602714aef9bedb2"
+      "bytes": 782927,
+      "sha256": "4573a127b65603e4ddb419d68f8a3b7645f3bc5ebe4112ddd4c859049325637d"
     },
     "intra_dataset/banc_v888/results/bodyid_similarity_rank_corr_upstream.csv": {
-      "bytes": 769569,
-      "sha256": "f59631714f1d0783977f6fe483f548d6f99445a920d95751c8a7aa5d5085025a"
+      "bytes": 772677,
+      "sha256": "00407ed6f47fd91f9eeec30e29a9c9411ebe9fdf4bb22769a7e3828967e487a4"
     },
     "intra_dataset/banc_v888/results/bodyid_similarity_weighted_jaccard_downstream.csv": {
-      "bytes": 355805,
-      "sha256": "ec2bb52cb95930c7fc0175952373d32238924aeb017160f8150dc80065d70b2b"
+      "bytes": 358913,
+      "sha256": "471f506932b6f51b43438973c8b5aacb063839fb60180d0140247cd7566c2e94"
     },
     "intra_dataset/banc_v888/results/bodyid_similarity_weighted_jaccard_overall.csv": {
-      "bytes": 577703,
-      "sha256": "3a46cf14145ae4706bf324077d164173a1a589b7edf729498ea88c5601a562b2"
+      "bytes": 580811,
+      "sha256": "155f55b204641e1b33e63cd6f469922b69999b5f9d8bf1df8848b10b61e1c268"
     },
     "intra_dataset/banc_v888/results/bodyid_similarity_weighted_jaccard_upstream.csv": {
-      "bytes": 453509,
-      "sha256": "7ef14727a35e6efe406fe428ff662dfb6b5ef2e335a173bcf35b553903e9cff1"
+      "bytes": 456617,
+      "sha256": "03c783c2147102e13709ee904b990565eebdb2737912fc664dde38809826e361"
     },
     "intra_dataset/banc_v888/results/similarity_downstream_cosine.csv": {
       "bytes": 8363,
@@ -456,64 +456,64 @@
       "sha256": "e857a5755b2871072060768329c1374d9fd72e3939cc4a05cd32eb32b843c263"
     },
     "intra_dataset/male-cns_v1_0/results/bodyid_similarity_cosine_downstream.csv": {
-      "bytes": 735403,
-      "sha256": "f816189dfacea08407d75ac81cbe7b4a20dfe2f5b4b9eca8543b0607e7701854"
+      "bytes": 739407,
+      "sha256": "57495c0836cdd63f0d06a85d04cf0ef80b2b51570aaab3dea1ca6880aa8275d1"
     },
     "intra_dataset/male-cns_v1_0/results/bodyid_similarity_cosine_overall.csv": {
-      "bytes": 1051239,
-      "sha256": "bef9f25472a7885c3ff725bd010a7f9d43b9c970cbb41a3d1cd9c4f8781036b2"
+      "bytes": 1055243,
+      "sha256": "c216948e5e31af89f847d69df1de3e48659256ee1a5ae844deededd1fe3dd71b"
     },
     "intra_dataset/male-cns_v1_0/results/bodyid_similarity_cosine_upstream.csv": {
-      "bytes": 892155,
-      "sha256": "3623d2b65357e0bc9b83d7ab2a608bb4acabb35d6712f1e9fc2e948372d75e77"
+      "bytes": 896159,
+      "sha256": "8c60e56ecc81fd15f90e3eeeee024993bb502a0b083c276905d08eeceeea8016"
     },
     "intra_dataset/male-cns_v1_0/results/bodyid_similarity_jaccard_downstream.csv": {
-      "bytes": 663813,
-      "sha256": "b58bf5e6e9824e1576d54a8c6ebb6813fcdf86687cdba64a6a09d9a27c323fff"
+      "bytes": 667817,
+      "sha256": "369b9a297eef4b83b0fa5f310a98f688ef0ac994479314ebbba5fd2827213935"
     },
     "intra_dataset/male-cns_v1_0/results/bodyid_similarity_jaccard_overall.csv": {
-      "bytes": 978407,
-      "sha256": "9eee3d29aa53f244dc21d1394eedf7a05ee81884d1bc63f0464ab2b43641518d"
+      "bytes": 982411,
+      "sha256": "25d807152843b9544f44206b1503a12d2a445b9c0a7639a40bd1e1a4e7f53023"
     },
     "intra_dataset/male-cns_v1_0/results/bodyid_similarity_jaccard_upstream.csv": {
-      "bytes": 805677,
-      "sha256": "bec0ba36a0d3264100092fe50ec606675aca1cbfe03822facb9c290f719fe773"
+      "bytes": 809681,
+      "sha256": "b3bb599b11bbbda3c6dc430e2176a276b7791d74d784d56145e7645828fe7337"
     },
     "intra_dataset/male-cns_v1_0/results/bodyid_similarity_rank_corr_downstream.csv": {
-      "bytes": 1174717,
-      "sha256": "93a03f60a4517ceba1e84ee824dcaaf8d508e250c17b10645d32966ecaaf6237"
+      "bytes": 1178721,
+      "sha256": "deda9c0d6434ddbf292568ac583417c678433be1724b37c60428905cbdfc1fbb"
     },
     "intra_dataset/male-cns_v1_0/results/bodyid_similarity_rank_corr_overall.csv": {
-      "bytes": 1197545,
-      "sha256": "056d1c9d3fdce61f02efb8caaa6e73946fc0a0221dbd873ec78e3f3426b19e48"
+      "bytes": 1201549,
+      "sha256": "868e8da134d5d2d16af3e0ebea1041cfe25d493cfd5aeb7cf7c2a364fedbefdc"
     },
     "intra_dataset/male-cns_v1_0/results/bodyid_similarity_rank_corr_union_downstream.csv": {
-      "bytes": 1198839,
-      "sha256": "a9670d5b2119b2c647e79a3af3669d5acc24e795afc76579e23ec916da08d0e3"
+      "bytes": 1202843,
+      "sha256": "1063109c76035d43e5f0840f6f1fb100a70d73a8345d42648565f5b2ca3493a8"
     },
     "intra_dataset/male-cns_v1_0/results/bodyid_similarity_rank_corr_union_overall.csv": {
-      "bytes": 1198985,
-      "sha256": "4748cad1c1f159bef959eb3ec3b302956a272f7f540e80bac8cfea23259551ae"
+      "bytes": 1202989,
+      "sha256": "a21ecc8099d6fee34d60ef26382daf948a21748b97b5843c59a14ee40d558ddd"
     },
     "intra_dataset/male-cns_v1_0/results/bodyid_similarity_rank_corr_union_upstream.csv": {
-      "bytes": 1199205,
-      "sha256": "425a23d65da59979f59485328adf88cd1a28821ac17440ad1040e58847de9732"
+      "bytes": 1203209,
+      "sha256": "3ba2999b5fbc19b38bfcffb760cd353b26bbbdd827b86166fd551a8f3d85f35b"
     },
     "intra_dataset/male-cns_v1_0/results/bodyid_similarity_rank_corr_upstream.csv": {
-      "bytes": 1160063,
-      "sha256": "3d397aa6c11831b7c1944534d303a19cde3c2b4289a4b0793ab297d624924c19"
+      "bytes": 1164067,
+      "sha256": "2b2e62e28f730d82d76af62caf743770793179f93f8e753d6bbfc270880c9f93"
     },
     "intra_dataset/male-cns_v1_0/results/bodyid_similarity_weighted_jaccard_downstream.csv": {
-      "bytes": 733083,
-      "sha256": "f1ff105c5b24141521c0c349e7922f391a3048d0a61b1f09f30f9fdd5e6ad1e2"
+      "bytes": 737087,
+      "sha256": "b072302a7ddb2a66ac867cd0920800dfe487728ec9a0ceed1f1d503795e4ed3d"
     },
     "intra_dataset/male-cns_v1_0/results/bodyid_similarity_weighted_jaccard_overall.csv": {
-      "bytes": 1055977,
-      "sha256": "7ca4cb858350cd7e40d5887db534815d0477c1fc5d6f332a8274d74e48a69de8"
+      "bytes": 1059981,
+      "sha256": "f7a7fe682a124cf26c39e807d6df1f0e97c6569b24a23fc963c86aa2e98bfd79"
     },
     "intra_dataset/male-cns_v1_0/results/bodyid_similarity_weighted_jaccard_upstream.csv": {
-      "bytes": 891501,
-      "sha256": "484566d90b5ae695c65eaa708dbd8d4e4cfb5007c0c03ec72c1ce29f106356ff"
+      "bytes": 895505,
+      "sha256": "9ff6b74c9e9ac55d69516b25b25f9602de28515e002294bb2ee33c096d2b9779"
     },
     "intra_dataset/male-cns_v1_0/results/similarity_downstream_cosine.csv": {
       "bytes": 8405,
@@ -711,5 +711,12 @@
     "cross overview rows are the 21 labels (all anchors formed)",
     "every member without a profile is zero-connection in its own dataset's cache",
     "report.html carries the Partner grouping chip"
-  ]
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-settled685.json",
+    "sha256": "f5d11685b1ca0fd42087162bc203bcffab1a80219f8aa63463934267fe957703",
+    "bytes": 34238,
+    "mtime_s": 1791648500.2549615,
+    "stamp": "settled685"
+  }
 }

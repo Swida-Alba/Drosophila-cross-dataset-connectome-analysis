@@ -81,6 +81,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -159,16 +160,25 @@ def gate_intra(run: Path, ds: str, per_ds: dict) -> dict:
         fail_at(run, f"{group_csv.name}: axes are not the 21 labels")
 
     members = pd.read_csv(run / "members.csv", dtype={"bodyId": str})
+    if "label" not in members.columns:
+        fail_at(run, "members.csv has no 'label' column — the label mapper "
+                     "did not reach the member table")
+    label_by_id = {b: lab for lab, ids in per_ds[ds].items() for b in ids}
+    got = dict(zip(members["bodyId"], members["label"].fillna("")))
+    wrong = [b for b, lab in label_by_id.items() if got.get(b) != lab]
+    if wrong:
+        fail_at(run, f"members.csv 'label' disagrees with the preset for "
+                     f"{len(wrong)} members (e.g. {wrong[:3]})")
     bad = members[members["status"] != "compared"]
     if len(bad):
         fail_at(run, f"{len(bad)} members are not 'compared' "
                      f"({bad['status'].value_counts().to_dict()}) — a NaN cell "
                      "would understate the matrix")
-    got = members["row"].value_counts()
+    got_rows = members["row"].value_counts()
     for label in p54.CLOCK_TYPES:
-        if int(got.get(label, 0)) != len(per_ds[ds][label]):
+        if int(got_rows.get(label, 0)) != len(per_ds[ds][label]):
             fail_at(run, f"members.csv: {label} compared "
-                         f"{int(got.get(label, 0))}, map says "
+                         f"{int(got_rows.get(label, 0))}, map says "
                          f"{len(per_ds[ds][label])}")
 
     body_csv = run / "bodyid_level" / f"bodyid_similarity_{METHOD}.csv"
@@ -177,6 +187,17 @@ def gate_intra(run: Path, ds: str, per_ds: dict) -> dict:
                      "part of this deliverable")
     body = pd.read_csv(body_csv, index_col=0)
     want_ids = {int(b) for ids in per_ds[ds].values() for b in ids}
+    # native type per member (members.csv 'type' column); the landed format
+    # drops the parenthetical when label == native, so FAFB (labels ARE the
+    # native types) legitimately formats ZERO axes — expect the exact set
+    native_by_id = dict(zip(members["bodyId"], members["type"].fillna("")))
+    formatted_ids = _gate_label_axes(body, members, body_csv.name, run)
+    want_formatted = {int(b) for b in label_by_id
+                      if native_by_id.get(b, "") != label_by_id[b]}
+    if formatted_ids != want_formatted:
+        fail_at(run, f"{body_csv.name}: {len(formatted_ids)} axes carry the "
+                     "{{bodyId}}_{{label}}({{native}}) format, expected "
+                     f"exactly {len(want_formatted)}")
     try:
         heads = {bodyid_of(ix) for ix in body.index}
         cols = {bodyid_of(ix) for ix in body.columns}
@@ -198,9 +219,33 @@ def gate_intra(run: Path, ds: str, per_ds: dict) -> dict:
                             "(21 x 21 settled labels)",
             "bodyid_matrix": f"{body_csv.name} "
                              f"({len(body.index)} x {len(body.columns)}, "
-                             "settled members)",
+                             f"settled members; {len(formatted_ids)} axes in "
+                             "the {bodyId}_{label}({native}) format)",
             "members": int(len(members)),
             "files": core_inventory(run, INTRA_GLOBS)}
+
+
+def _gate_label_axes(body, members, name: str, run: Path) -> set:
+    """Axes must read {bodyId}_{label}({native}) when label != native and
+    {bodyId}_{label}[_{L|R}] when they agree. Returns the formatted ids."""
+    label = dict(zip(members["bodyId"], members["label"].fillna("")))
+    formatted = set()
+    for ix in list(body.index) + list(body.columns):
+        head = bodyid_of(ix)
+        b = str(head)
+        rest = str(ix).split("_", 1)[1] if "_" in str(ix) else ""
+        want = label.get(b, "")
+        if "(" in rest:
+            if rest.split("(", 1)[0] != want:
+                fail_at(run, f"{name}: axis {ix!r} label part != preset "
+                             f"label {want!r}")
+            formatted.add(head)
+        elif rest == want or rest.startswith(want + "_"):
+            pass  # label == native: the parenthetical is dropped by design
+        else:
+            fail_at(run, f"{name}: axis {ix!r} carries neither the label "
+                         f"format nor the label==native legacy form")
+    return formatted
 
 
 def run_intra(ds: str, per_ds: dict) -> tuple[Path, dict]:
@@ -208,6 +253,7 @@ def run_intra(ds: str, per_ds: dict) -> tuple[Path, dict]:
     print(f"[55] intra-dataset morphology: {ds} ({n} neurons, custom groups)")
     comparer = MorphologyProfileComparer(
         dataset=ds, custom_mapping_file=str(p54.LABEL_MAP), method=METHOD,
+        label_mapping_file=str(p54.LABEL_MAP),
         max_members_per_type=50, max_total_neurons=300,
         generate_heatmaps=True, use_cache=True, verbose=True,
         output_dir=str(OUT_DIR))
@@ -224,13 +270,15 @@ def run_intra(ds: str, per_ds: dict) -> tuple[Path, dict]:
     return run, facts
 
 
-def gate_cross(run: Path, per_ds: dict) -> dict:
+def gate_cross(run: Path, per_ds: dict, derived: dict | None = None) -> dict:
     expected = {f"{ABBREV[a]}_to_{ABBREV[b]}"
                 for a in p54.DATASETS for b in p54.DATASETS if a != b}
     seen = {p.name for p in run.iterdir() if p.is_dir() and "_to_" in p.name}
     if seen != expected:
         fail_at(run, f"pair folders {sorted(seen)} != {sorted(expected)}")
     by_abbrev = {v: k for k, v in ABBREV.items()}
+    label_by_ds = {ds: {int(b): lab for lab, ids in per_ds[ds].items()
+                        for b in ids} for ds in p54.DATASETS}
     for pair in sorted(seen):
         src, tgt = pair.split("_to_")
         for name in ("morph_type_matrix.csv", "null_baseline.json"):
@@ -254,7 +302,57 @@ def gate_cross(run: Path, per_ds: dict) -> dict:
             fail_at(run, f"{pair}/morph_bodyid_matrix.csv: axes "
                          f"{len(r)} x {len(c)} are not exactly the settled "
                          f"members {len(src_ids)} x {len(tgt_ids)}")
+        # axes carry the settled label: {bodyId}_{label}({native}) when it
+        # differs from the native type, the legacy form when they agree
+        native_csv = p54.SOURCES[by_abbrev[src]][0]
+        src_tbl = pd.read_csv(native_csv, dtype=str, keep_default_na=False)
+        native_of = dict(zip(src_tbl["bodyId"].str.strip(),
+                             src_tbl["type"].str.strip()))
+        formatted_src = set()
+        for axis in body.index:
+            head = bodyid_of(axis)
+            rest = str(axis).split("_", 1)[1] if "_" in str(axis) else ""
+            want = label_by_ds[by_abbrev[src]][head]
+            if "(" in rest:
+                if rest.split("(", 1)[0] != want:
+                    fail_at(run, f"{pair}: axis {axis!r} label part != {want!r}")
+                formatted_src.add(head)
+            elif not (rest == want or rest.startswith(want + "_")):
+                fail_at(run, f"{pair}: axis {axis!r} is neither label-formatted "
+                             f"nor the label==native legacy form")
+        want_formatted = {b for b in src_ids
+                          if native_of.get(str(b), "") !=
+                          label_by_ds[by_abbrev[src]][b]}
+        if formatted_src != want_formatted:
+            fail_at(run, f"{pair}: {len(formatted_src)} source axes formatted, "
+                         f"expected exactly {len(want_formatted)}")
+        # the backend's own label-aligned type matrix, BESIDE the native one,
+        # cross-checked against this script's derived label means
+        lt_csv = run / pair / "results" / "morph_labeltype_matrix.csv"
+        if not lt_csv.is_file():
+            fail_at(run, f"{pair}/results missing morph_labeltype_matrix.csv "
+                         "— the LabelMapper folding did not run")
+        lt = pd.read_csv(lt_csv, index_col=0)
+        if sorted(lt.index) != sorted(p54.CLOCK_TYPES) or \
+                sorted(lt.columns) != sorted(p54.CLOCK_TYPES):
+            fail_at(run, f"{pair}/morph_labeltype_matrix.csv: axes are not "
+                         "the 21 labels")
+        if derived is not None and pair in derived:
+            mine = pd.read_csv(run / derived[pair]["csv"], index_col=0)
+            diff = np.nanmax(np.abs(
+                lt.to_numpy() - mine.reindex(index=lt.index,
+                                             columns=lt.columns).to_numpy()))
+            # the backend publishes the labeltype matrix at 4 decimals, the
+            # derived means keep full precision — measured max diff 4.98e-5,
+            # exactly the half-ulp of the published digit
+            if not np.isclose(diff, 0, atol=1e-4):
+                fail_at(run, f"{pair}: morph_labeltype_matrix disagrees with "
+                             f"the derived label means by {diff:.3g}")
 
+    overview = pd.read_csv(run / "overview.csv")
+    if "label" not in overview.columns:
+        fail_at(run, "overview.csv has no 'label' column — the LabelMapper "
+                     "folding did not reach the overview")
     summary = pd.read_csv(run / "members_summary.csv")
     totals = {c: int(summary[c].sum()) for c in summary.columns
               if c != "queried_type"}
@@ -262,14 +360,15 @@ def gate_cross(run: Path, per_ds: dict) -> dict:
             for ds in p54.DATASETS}
     if totals != want:
         fail_at(run, f"members_summary totals {totals} != {want}")
-    derived = sorted((run / "derived_label_level").glob("*.csv")) \
-        if (run / "derived_label_level").is_dir() else []
-    if len(derived) != len(expected):
-        fail_at(run, f"derived_label_level holds {len(derived)} CSVs, "
+    derived_dir = run / "derived_label_level"
+    n_derived = len(sorted(derived_dir.glob("*.csv"))) \
+        if derived_dir.is_dir() else 0
+    if n_derived != len(expected):
+        fail_at(run, f"derived_label_level holds {n_derived} CSVs, "
                      f"expected {len(expected)}")
     print(f"[55] cross gates: {len(seen)} ordered pairs, bodyId matrices "
-          f"{len(src_ids)} x {len(tgt_ids)} (last pair), derived "
-          f"{len(derived)}/6")
+          f"label-axed, morph_labeltype_matrix == derived means, overview "
+          f"label column, derived {n_derived}/6")
     return {"pairs": len(seen), "members_totals": totals,
             "files": core_inventory(run, CROSS_GLOBS)}
 
@@ -283,6 +382,7 @@ def run_cross(per_ds: dict) -> Path:
           "null_k=200, visualize=False")
     comparer = CrossDatasetMorphComparer(
         datasets=list(p54.DATASETS), query=query,
+        label_mapping_file=str(p54.LABEL_MAP),
         max_members_per_type=50, null_k=200,
         visualize=False, generate_heatmaps=True,
         fetch_online=True, use_cache=True, verbose=True,
@@ -376,16 +476,16 @@ def main():
         for ds, run in intra_runs.items():
             intra_facts[ds] = gate_intra(run, ds, per_ds)
             print(f"[55] intra gates green: {run.name}")
-        cross_facts = gate_cross(cross_run, per_ds)
         derived = read_derived_facts(cross_run)
+        cross_facts = gate_cross(cross_run, per_ds, derived)
     else:
         if args.phase in ("intra", "both"):
             for ds in p54.DATASETS:
                 intra_runs[ds], intra_facts[ds] = run_intra(ds, per_ds)
         if args.phase in ("cross", "both"):
             cross_run = run_cross(per_ds)
-            cross_facts = gate_cross(cross_run, per_ds)
             derived = derive_label_matrices(cross_run, per_ds)
+            cross_facts = gate_cross(cross_run, per_ds, derived)
 
     # ---- record ----------------------------------------------------------
     record = be.new_record(
@@ -424,11 +524,17 @@ def main():
         }),
         "gates": ["label map re-pivots to its 3 sources (54's gate)",
                   "intra runs resolve at the custom level, 21 label rows",
-                  "intra members.csv compared counts equal the map per label",
-                  "intra bodyId matrices square over the settled members",
+                  "intra members.csv 'label' column equals the preset per "
+                  "bodyId; compared counts equal the map per label",
+                  "intra bodyId matrices square over the settled members, "
+                  "axes in the {bodyId}_{label}({native}) format",
                   "BANC intra run carries the provisional-scores warning",
                   "cross run writes all 6 ordered pairs, null baseline each",
-                  "cross bodyId matrices |source| x |target| settled members",
+                  "cross bodyId matrices |source| x |target| settled members, "
+                  "label-axed",
+                  "morph_labeltype_matrix.csv per pair (21 labels) equals the "
+                  "derived label means",
+                  "overview.csv carries the 'label' column",
                   "members_summary.csv re-measures 245/242/198"],
     }
     prior = be.preserve_prior_manifest(record, "run_manifest.json")

@@ -1,0 +1,34 @@
+{
+  "written_at": "2026-10-11T13:54:13",
+  "script": "analysis/56_top_front_plate_pages.py",
+  "deck": "figures/type_mapper-clock_profile_plate_banc03.pptx",
+  "pages_before": 9,
+  "pages_after": 11,
+  "inserted_after": [
+    2,
+    3
+  ],
+  "pair_height_mm": {
+    "2": 8.026,
+    "3": 8.026
+  },
+  "scenes": {
+    "roster-MCNS": "data/raw/skeleton_profiles/type_mapper-banc213-banc03/MCNS",
+    "roster-BANC": "data/raw/skeleton_profiles/type_mapper-banc213-banc03/BANC",
+    "validated-MCNS": "data/raw/skeleton_profiles/type_mapper-validated2-banc03/MCNS",
+    "validated-BANC": "data/raw/skeleton_profiles/type_mapper-validated2-banc03/BANC",
+    "claims-FAFB": "data/raw/skeleton_profiles/type_mapper-full5/FAFB"
+  },
+  "tops_raw": "data/raw/skeleton_profiles/type_mapper-topfront-banc03",
+  "tops_cropped": "data/processed/type_mapper-plate_cells_topfront-banc03",
+  "gates": [
+    "63 cells per source page map 1:1 onto 21 rows x 3 columns",
+    "row-label counts equal the roster/claims/validated tables",
+    "tops = 21 per column at viewport x scale, cropped by 05.crop_column at 04.content_threshold",
+    "front embeds byte-identical to the source cells",
+    "top embeds byte-identical to the crop files",
+    "no picture overlaps on the new pages",
+    "original pages' digest multiset unchanged and each at its mapped new index",
+    "deck 9 -> 11 pages; previews 1..11 re-emitted"
+  ]
+}

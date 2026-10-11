@@ -294,11 +294,48 @@ def main():
             fail(f"bodyId matrix missing for {ds}: {csv_path}")
         frame = pd.read_csv(csv_path, index_col=0)
         members = {int(b) for ids in per_ds[ds].values() for b in ids}
+        # native type per bodyId (the source tables), for the axis-format gate:
+        # with the label mapper loaded the axes read {bodyId}_{label}({native})
+        # (label != native) or {bodyId}_{label}[_{L|R}] (label == native)
+        native_of = {}
+        src_col = "type"
+        src = pd.read_csv(SOURCES[ds][0], dtype=str, keep_default_na=False)
+        native_of = dict(zip(src["bodyId"].str.strip(), src[src_col].str.strip()))
+        label_of_axis = {b: next(lab for lab, ids in per_ds[ds].items()
+                                 if str(b) in ids)
+                         for b in members}
+        heads = {bodyid_of(ix) for ix in frame.index}
+        # the landed format drops the parenthetical when label == native, so
+        # FAFB (labels ARE the native types) legitimately formats ZERO axes;
+        # the exact expectation is per member PRESENT IN THE MATRIX — the
+        # zero-connection member has no axis at all
+        formatted_ids = set()
+        for ix in frame.index:
+            head = bodyid_of(ix)
+            rest = str(ix).split("_", 1)[1] if "_" in str(ix) else ""
+            expected = label_of_axis[head]
+            if "(" in rest:
+                if rest.split("(", 1)[0] != expected:
+                    fail(f"{csv_path}: axis {ix!r} label part is not the "
+                         f"settled label {expected!r}")
+                formatted_ids.add(head)
+            elif not (rest == expected or rest.startswith(expected + "_")):
+                fail(f"{csv_path}: axis {ix!r} carries neither the "
+                     f"{expected!r} label format nor a legacy native form")
+            elif native_of.get(str(head)) != expected:
+                fail(f"{csv_path}: axis {ix!r} lacks the label parenthetical "
+                     f"(label {expected!r} != native {native_of.get(str(head))!r})")
+        want_formatted = {b for b in heads
+                          if native_of.get(str(b)) != label_of_axis[b]}
+        if formatted_ids != want_formatted:
+            fail(f"{csv_path}: {len(formatted_ids)} axes carry the "
+                 f"{{bodyId}}_{{label}}({{native}}) format, expected exactly "
+                 f"{len(want_formatted)} (the members whose settled label "
+                 "differs from the native type)")
         try:
-            heads = {bodyid_of(ix) for ix in frame.index}
+            unknown = heads - members
         except ValueError as exc:
             fail(f"{csv_path}: {exc}")
-        unknown = heads - members
         if unknown:
             fail(f"{csv_path}: {len(unknown)} axis bodyIds outside the "
                  f"settled population (e.g. {sorted(unknown)[:3]})")
@@ -307,7 +344,8 @@ def main():
             fail(f"{csv_path}: axes are not square/aligned "
                  f"({len(frame.index)} x {len(frame.columns)})")
         bodyid_axes[ds] = len(frame.index)
-    print(f"[54] bodyId matrices: {bodyid_axes} (square, members only)")
+    print(f"[54] bodyId matrices: {bodyid_axes} (square, members only, "
+          "axes in the {bodyId}_{label}({native}) format)")
 
     avg_csv = run / "intra_dataset" / SAFE[DATASETS[0]] / "results" / \
         "type_avg_bodyid_similarity_jaccard_overall.csv"

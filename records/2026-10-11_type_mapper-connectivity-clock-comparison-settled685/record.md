@@ -1,12 +1,45 @@
-# 54 — second pass: the per-neuron (bodyId) level joins the connectivity comparison
+# 54 — the per-neuron level joins the connectivity comparison, then the LabelMapper axes
 
-**Date**: 2026-10-10 23:39 → 2026-10-11 00:08 (the run straddled midnight, so
-this folder is date-keyed 10-11; the first pass is
-`records/2026-10-10_type_mapper-connectivity-clock-comparison-settled685/`) ·
-**Script**: `analysis/54_connectivity_clock_comparison.py` · **DROCAT**:
-`5cded7d8` (`drocat_dirty: true` — working record, §5)
+**Date**: 2026-10-10 23:39 → 2026-10-11 00:08 (second pass) and 2026-10-11
+13:54 (third pass) · **Script**: `analysis/54_connectivity_clock_comparison.py` ·
+**DROCAT**: third pass on `2604fec` with 31 dirty entries all in the
+Cross-Dataset **Paths** lane (`comparison_analyzer`, corridor/strength report
+sections) — none on this read path (`profile_comparator`,
+`morphology_comparison`, `morph_cross_dataset`, `label_utils` are the
+committed fixations `6fbe2d4`/`91febbf`) · **Grade**: working (`drocat_dirty:
+true` per §5, but the read path is the committed fixations)
 
-## Question
+## Third pass (2026-10-11 13:54) — the {bodyId}_{label}({native}) axes
+
+The issue report's fixation plan landed DROCAT-side (`6fbe2d4` tier-0
+LabelMapper identity + label axis format on the profiling lane;
+`91febbf` the morph family; `c19276a` docs; `517b1e0` `group_map_csv`
+retired). The profiler's `_axis_label` upgrades a resolved bodyId to
+`{bodyId}_{label}({native})` whenever a user label mapper is loaded — and
+`54`'s custom-group drive loads exactly that mapper from
+`custom_mapping_file` — so the SAME call, re-run, produces label-axed
+per-neuron matrices. No parameter changed; the gate did:
+
+- every bodyId axis's label part must equal the member's settled label;
+- axes must carry the `({native})` parenthetical exactly when the settled
+  label differs from the native type — measured **MCNS 213/245, BANC
+  169-in-map / 168-in-matrix (the zero-connection member has no axis at
+  all), FAFB 0/242** (FAFB's settled labels ARE the native types, and the
+  landed format drops the parenthetical when they agree — the gate's first
+  draft demanded a global floor of formatted axes and refused a correct
+  FAFB, then an exact-count version refused a correct BANC by including the
+  no-axis member; the expectation is now per member present in the matrix);
+- two checker bugs recorded because both refused CORRECT artifacts before
+  printing a right answer (§7): an int-vs-string id lookup (StopIteration),
+  and the two expectation errors above.
+
+Deliverable: `data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261011_135428/`
+— same populations and label-level matrices as the second pass (the
+custom-lane drive is unchanged), now with `bodyid_similarity_*` and
+`type_avg_bodyid_similarity_*` axes carrying the settled labels. The
+second pass's label-level-only folder (`…_000409`) is archived.
+
+## Second pass (2026-10-10 23:39 → 00:08) — bodyId level ON
 
 The user, on reading the first pass: **"they should include the bodyId-level
 data. please modify the scripts and rerun."** The first pass had skipped the

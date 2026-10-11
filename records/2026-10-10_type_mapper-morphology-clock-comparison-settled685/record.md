@@ -90,6 +90,10 @@ vector-quality validation is also still pending toolkit-side — the
 provisional warning is why BANC's numbers carry the caveat in the figure).
 Per §5, repeat on a committed DROCAT before quoting in the article.
 
+## Third pass (2026-10-11 13:55) — moved to its own record
+
+The LabelMapper-axes re-run is date-keyed 10-11: see `records/2026-10-11_type_mapper-morphology-clock-comparison-settled685/` (the 10-10 generation and one refused pass archived at `archive/2026-10-11_superseded/144900/`). The passes below are 2026-10-10.
+
 ## Second pass, same evening (23:42) — the bodyId level, made explicit
 
 The user asked for the deliverables to "include the bodyId-level data". This
