@@ -1,6 +1,6 @@
 {
   "stamp": "bt1-banc03",
-  "written_at": "2026-10-10T17:29:45+00:00",
+  "written_at": "2026-10-11T06:24:00+00:00",
   "command": "python analysis/30_annotation_tiers_plate.py --stamp bt1-banc03 --volumes BANC,MCNS",
   "inputs": {
     "data/clock_native_and_mapper/BANC_annotation_tiers.csv": {
@@ -15,10 +15,10 @@
   },
   "template_page4": {
     "title": "Nine population snapshots: three bases, three volumes, one scale",
-    "gutter_mm": 3.19,
+    "gutter_mm": 3.2,
     "caption_h_mm": 6.0,
-    "left_mm": 55.84,
-    "usable_w_mm": 132.32,
+    "left_mm": 55.9,
+    "usable_w_mm": 132.2,
     "first_panel_top_mm": 24.0,
     "title_box_mm": [
       12.0,
@@ -28,43 +28,43 @@
     ],
     "panels": {
       "MCNS": {
-        "w_mm": 35.25,
+        "w_mm": 35.21,
         "h_mm": 20.49,
-        "aspect": 1.7204
+        "aspect": 1.7184
       },
       "FAFB": {
-        "w_mm": 41.23,
+        "w_mm": 41.17,
         "h_mm": 20.49,
-        "aspect": 2.0122
+        "aspect": 2.0093
       },
       "BANC": {
-        "w_mm": 49.46,
-        "h_mm": 15.69,
-        "aspect": 3.1523
+        "w_mm": 49.41,
+        "h_mm": 15.67,
+        "aspect": 3.1532
       }
     }
   },
   "pages": {
     "BANC": {
-      "page": 7,
-      "replaced": false,
+      "page": 8,
+      "replaced": true,
       "panels": 12,
       "pictures": 12,
       "grid": {
         "cols": 2,
         "rows": 6,
-        "w_mm": 91.41,
-        "h_mm": 29.0,
-        "scale_vs_page4": 1.848,
-        "bottom_mm": 246.48
+        "w_mm": 91.4,
+        "h_mm": 28.99,
+        "scale_vs_page4": 1.85,
+        "bottom_mm": 246.42
       },
       "panel_mm": [
-        91.41,
-        29.0
+        91.4,
+        28.99
       ],
       "page4_panel_mm": [
-        49.46,
-        15.69
+        49.41,
+        15.67
       ],
       "kinds": {
         "reused": 6,
@@ -73,24 +73,24 @@
       }
     },
     "MCNS": {
-      "page": 8,
-      "replaced": false,
+      "page": 9,
+      "replaced": true,
       "panels": 4,
       "pictures": 4,
       "grid": {
         "cols": 2,
         "rows": 2,
-        "w_mm": 91.41,
-        "h_mm": 53.13,
-        "scale_vs_page4": 2.593,
-        "bottom_mm": 144.76
+        "w_mm": 91.4,
+        "h_mm": 53.19,
+        "scale_vs_page4": 2.596,
+        "bottom_mm": 144.88
       },
       "panel_mm": [
-        91.41,
-        53.13
+        91.4,
+        53.19
       ],
       "page4_panel_mm": [
-        35.25,
+        35.21,
         20.49
       ],
       "kinds": {
@@ -102,14 +102,14 @@
   },
   "previews": {
     "BANC": {
-      "path": "figures/type_mapper-clock_profile_plate/7.png",
-      "page": 7,
-      "bytes": 1017602
-    },
-    "MCNS": {
       "path": "figures/type_mapper-clock_profile_plate/8.png",
       "page": 8,
-      "bytes": 716419
+      "bytes": 1014494
+    },
+    "MCNS": {
+      "path": "figures/type_mapper-clock_profile_plate/9.png",
+      "page": 9,
+      "bytes": 715066
     }
   },
   "replaces": {
@@ -454,9 +454,9 @@
     "MCNS": {
       "box": [
         966,
-        518,
+        517,
         2236,
-        1256
+        1257
       ],
       "viewport": [
         3200,
@@ -487,12 +487,13 @@
     }
   },
   "deck_after": {
-    "slides": 8,
+    "slides": 9,
     "titles": [
       "Circadian clock types across three connectomes",
       "BANC's 213-neuron clock annotation plated on the 21 types",
       "Validated clock populations plated on the 21 types",
       "Nine population snapshots: three bases, three volumes, one scale",
+      "Left/right symmetry of the page 1-3 populations: 21 types per dataset and basis",
       "BANC clock: its own annotation vs the FAFB mapping",
       "male-CNS clock: the conventional nuclei vs the FAFB mapping",
       "BANC clock annotation tiers: two partitions of its 213, one panel per row",

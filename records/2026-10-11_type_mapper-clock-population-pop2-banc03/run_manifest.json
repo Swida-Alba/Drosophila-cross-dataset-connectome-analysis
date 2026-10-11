@@ -31,7 +31,7 @@
       "dataset": "male-cns:v1.0",
       "layers": 21,
       "neurons": 204,
-      "seconds": 67.6,
+      "seconds": 68.0,
       "profile": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-population-pop2-banc03/MCNS/profiles/front_clock_population.png",
       "panel": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-population-pop2-banc03/MCNS/MCNS.png",
       "panel_px": [
@@ -64,7 +64,7 @@
       "dataset": "flywire_FAFB_v783",
       "layers": 21,
       "neurons": 242,
-      "seconds": 145.4,
+      "seconds": 139.4,
       "profile": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-population-pop2-banc03/FAFB/profiles/front_clock_population.png",
       "panel": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-population-pop2-banc03/FAFB/FAFB.png",
       "panel_px": [
@@ -97,7 +97,7 @@
       "dataset": "banc_v888",
       "layers": 21,
       "neurons": 198,
-      "seconds": 226.4,
+      "seconds": 214.3,
       "profile": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-population-pop2-banc03/BANC/profiles/front_clock_population.png",
       "panel": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/_clock_production/data/raw/skeleton_profiles/type_mapper-population-pop2-banc03/BANC/BANC.png",
       "panel_px": [
@@ -128,5 +128,5 @@
     }
   },
   "deck": "figures/type_mapper-clock_profile_plate.pptx",
-  "preview": "figures/type_mapper-clock_profile_plate/4.png"
+  "preview": "figures/type_mapper-clock_profile_plate/10.png"
 }
