@@ -112,7 +112,8 @@ at `04.mesh_alpha("BANC")` = 0.03. The originals at the plain paths are byte-ide
 pre-run state (30/30 SHA-256 against the pre-run snapshot). `records/2026-10-11_type_mapper-banc-mesh-alpha-0.03/`
 is the summary record; its five-trap list (the line-mode banner, the per-column content threshold,
 page 1's box as the follower crop, the set census, `52`'s same-alpha consensus) is the register for
-any future mesh-alpha change.
+any future mesh-alpha change. The crop threshold stays 12 for EVERY column (mesh-anchored — the
+addendum records the neuron-only cut truncating the plate's BANC brains, caught 2026-10-11).
 
 | Position | Title (first line) | Owner | Basis of its BANC / male-CNS content |
 | --- | --- | --- | --- |

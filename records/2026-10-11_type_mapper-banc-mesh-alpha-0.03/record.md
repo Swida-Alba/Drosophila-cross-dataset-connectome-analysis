@@ -51,6 +51,8 @@ Change BANC's mesh alpha and regenerate
    cores ≥91; the 40–90 band holds 0.65 % of a render's ink), so both instruments read the mesh as
    content — clip gates refuse, and crops would become whole-brain sized (12's own lesson).
    `04.CONTENT_THRESHOLD = {"FAFB": 12, "MCNS": 12, "BANC": 60}`, measured on five tube renders.
+   *(Superseded the same night — see the addendum: 60 cropped the mesh out of the plate and the
+   correct value is 12 for every column.)*
 3. **The mesh used to pin the crop box.** With mesh ink excluded, unified boxes are neuron-driven,
    and a basis whose membership swaps neurons can extend the box by 1 px — which broke `21`'s
    exact box-equality gate AND its unchanged-row pixel-identity gate (a 1 px crop shift resamples
