@@ -89,19 +89,23 @@ CONTENT_THRESHOLD = {"FAFB": 12, "MCNS": 12, "BANC": 12}
 
 
 def content_threshold(column):
-    """The column's content-ink cut for crops and clip gates, matching its mesh alpha."""
-    return CONTENT_THRESHOLD[column]
+    """The column's content-ink cut for crops and clip gates, matching its mesh alpha.
+
+    A view-suffixed key ("MCNS.top") is that dataset's own cut — same camera, same mesh.
+    """
+    return CONTENT_THRESHOLD[column.split(".")[0]]
 
 
 def mesh_alpha(column, override=None):
     """The column's brain-mesh alpha: 0.02 for FAFB and MCNS, 0.03 for BANC.
 
     `override` is `--mesh-alpha`'s pass-through: an explicit CLI value applies to every
-    column rendered; None takes the per-column default.
+    column rendered; None takes the per-column default. A view-suffixed key ("MCNS.top")
+    is that dataset's own alpha — the top view draws the same mesh.
     """
     if override is not None:
         return override
-    return MESH_ALPHA_ALL[column]
+    return MESH_ALPHA_ALL[column.split(".")[0]]
 
 
 #: dataset version string -> column, so render helpers that take a `dataset` (08.render_panel,

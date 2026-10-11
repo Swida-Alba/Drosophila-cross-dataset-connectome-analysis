@@ -159,3 +159,44 @@ columns are that page's own named crop schemes, not truncation. No change needed
 Visual gate on the fixed plate copy: **pass on all six BANC pages** (1–4, 6, 8) — the judge's
 pixel scans found the outline closing on both sides in every panel, with white margin beyond
 the mesh.
+
+## Second addendum (2026-10-11 evening): top-view pages for pages 2-4, two sessions, one deck
+
+The user asked for top views beside today's front views on pages 2-3 (6 columns per row) and
+page 4 correspondingly. TWO sessions of this repo implemented it concurrently, and their writes
+interleaved on the same deck file; this record is the reconciliation.
+
+- **Pages 2-3** — the sibling session's `analysis/56_top_front_plate_pages.py` (committed in
+  `a4a66dc`): the user clarified the intent mid-flight — "write NEW pages of the top views +
+  front views, inserted after the current pages 2 and 3, don't replace them" — so pages 2-3
+  keep their 63-cell fronts and each carries an inserted pair page (front cells duplicated
+  byte-for-byte beside top views exported from the same scenes, 6 columns per row). This
+  session had independently built the other reading (convert pages 2-3 into six-column plates:
+  `05.PAIR_COLUMNS`, `05.plan_layout_pairs`, `21`/`28` six-column compose + gate rewrites);
+  that rewrite was complete and compiling but is superseded by the clarified intent and was
+  reverted to HEAD before commit.
+- **Page 4** — this session's `analysis/57_topfront_grid_page.py`: a top-views grid page
+  inserted directly after page 4 (found by title), the same nine populations seen from the top,
+  exported from page 4's own scene folders (no new renders), cropped by per-volume shared
+  top bounds (mesh-inclusive, threshold 12), solved at the grid's 1.6x plate scale, every
+  pre-existing page digest-gated unchanged. Its read-back gates caught four of this session's
+  own defects before they shipped (wrong scene folder, crop-name collisions, an index-naive
+  shift gate, a digest-length mismatch) and its idempotency refusal caught a doubled insert.
+
+**Concurrency damage and recovery** — the two sessions' deck writes interleaved several times
+(a stray chain survived a pkill; 07 appended pages into a deck another chain was composing;
+an owner run hit the standard path instead of the copy). The copy ended the night missing its
+BANC tiers page and carrying a duplicated top-grid page; the standard-path original was
+restored from the pre-run snapshot and re-verified byte-identical (30/30 SHA-256) after each
+collision. Current state: the copy is 11 pages
+[plate, roster, pair, validated, pair, grid, swarm, top-grid, tiers-MCNS, sets-08, sets-13]
+with one defect left for the sibling session: **the BANC tiers page is absent** because
+`30` refuses to run on the deck — the two inserted pair pages share the first line `l-LNv *`,
+which trips `30`'s title-uniqueness check ("a page owner cannot address its own page
+uniquely"). Once `56` gives its pair pages distinguishable head lines (or `30` learns
+position-addressing), one `30 --skip-render` run restores the page.
+
+The original 9-page deck at `figures/type_mapper-clock_profile_plate.pptx` is byte-identical
+to its committed state (verified by git itself). The banc03 copy's committed state is the
+12-page tangle from `a4a66dc`; the working tree holds the reconciled 11-page deck (duplicate
+top page dropped, swarm and both sets pages restored) — committed here.
