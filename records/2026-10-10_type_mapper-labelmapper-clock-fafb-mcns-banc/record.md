@@ -22,18 +22,35 @@ more validation round of the mapping against those sources.
 
 ## What was written
 
-- **`LabelMapper_clock_FAFB-MCNS-BANC.json`** (38,497 B, `26c9836fc341…`) —
+- **`LabelMapper_clock_FAFB-MCNS-BANC.json`** (38,497 B, `f075745f2ab8…`) —
   `drocat_custom_groups/v1`, raw dataset keys (`male-cns:v1.0` with the colon),
   bodyIds as STRINGS (§9), `source_mapping` and `target_mapping` identical,
   `groups_meta.sources` naming the three tables by repo-relative path and
   `groups_meta.sibling_generation` pointing at the driver JSON.
-- **`LabelMapper_clock_FAFB-MCNS-BANC.csv`** (10,123 B, `24b61e1267dd…`) — the
+- **`LabelMapper_clock_FAFB-MCNS-BANC.csv`** (10,101 B, `8503d25c0a79…`) — the
   legacy `std_label` grammar the loader documents: 21 rows, one per §0 label in
   §0 order, members semicolon-joined in source-row order, sanitized dataset
   columns (`flywire_FAFB_v783, male_cns_v1_0, banc_v888`;
   `_unsanitize_dataset_name` restores `male-cns:v1.0` exactly and round-trips
   the other two). Both files were written from ONE pivot of the three sources —
   neither is a conversion of the other.
+
+### Two generations in this folder (14:00:32 and 14:45:27)
+
+The digests above are the **delivered** ones, from the 14:45:27 re-run. The
+first generation (14:00:32) wrote the CSV with `csv.writer`'s default CRLF
+terminator — 10,123 B, `24b61e1267dd…` — and `.gitattributes`'s `*.csv text`
+then normalized it at commit, so HEAD's blob (`8503d25c0a79…`) was a file no
+run had written. Fixed at both layers (`53` now passes `lineterminator="\n"`
+like every neighbour CSV in the folder, and `data/clock_validated_expanded/**`
+joined the `-text` group so a digest-pinned export keeps its exact bytes), and
+`53` was re-executed: all eleven gates green again, CSV `8503d25c0a79…` at
+10,101 B — the 22-byte delta is the 22 CR bytes — and JSON `f075745f2ab8…`,
+moved only by `groups_meta.updated_at`, the one field the manifest declares
+non-deterministic. The 14:00:32 manifest is preserved beside this folder's as
+`export_manifest-unknown-stamp.json` (the sidecar helper gained a `written_at`
+fallback in the same pass; the file keeps the name the helper gave it at the
+time). Commit `688114e`.
 
 ## Validation round (all gates green, first run 13:58)
 
