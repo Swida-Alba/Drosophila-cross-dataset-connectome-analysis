@@ -29,17 +29,23 @@ How
     documented boundary), and the label rows are what the volume pairs read
     through.
 
-    Why the custom-group lane and not the tier-0 `label_mapping_file`
-    overlay (first tried, 2026-10-10): the tier-0 run pooled the right rows
-    (21 x 21 intra on all three volumes) but the INTER-dataset anchors are
-    keyed per query item through `_build_anchor_profiles`, whose
-    `_looks_like_pattern` routes any token containing `+` down the regex
-    branch — so `LNd_CRY+` and `LNd_CRY+_ITP+` were pattern-matched, their
-    licensed BANC names (`LNd_b`/`LNd_a`) are not rows, and both anchors
-    dropped: the cross overview came out 19 x 3. Custom groups anchor by
-    GROUP NAME (members already mapped per dataset during extraction), no
-    licensing — all 21 anchors form. The tier-0 run folder is archived
-    (§3) with this record citing it as the measured reason.
+    Why the custom-group lane is the default and the tier-0
+    `label_mapping_file` overlay (--lane tier0) is not: the tier-0 run of
+    2026-10-10 pooled the right rows (21 x 21 intra on all three volumes)
+    but the INTER-dataset anchors are keyed per query item through
+    `_build_anchor_profiles`, whose `_looks_like_pattern` routed any token
+    containing `+` down the regex branch — so `LNd_CRY+` and
+    `LNd_CRY+_ITP+` were pattern-matched, their licensed BANC names
+    (`LNd_b`/`LNd_a`) are not rows, and both anchors dropped: the cross
+    overview came out 19 x 3. Custom groups anchor by GROUP NAME (members
+    already mapped per dataset during extraction), no licensing — all 21
+    anchors form. The tier-0 run folder is archived (§3) with this record
+    citing it as the measured reason. DROCAT fixed the branch order the
+    same way on 2026-10-12 (`5e80190`: exact/tier-0-literal first, and
+    anything that anchors nothing is disclosed in `parameters.json ->
+    dropped_inter_anchors`), so `--lane tier0` re-measures that claim on
+    this repo's population instead of trusting it; the two lanes are two
+    readings of one population, and the article keeps citing the custom one.
 
 Inputs
     `data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json` —
@@ -76,14 +82,18 @@ Gates — refuse rather than run
     labels are §0's clock types; each dataset's connection cache exists.
 Gates — refuse after the run
     `parameters.json` states this run's mapping file and partner grouping
-    at the custom level; every intra `similarity_overall_jaccard.csv` is
-    labelled 21 x 21; every intra `bodyid_similarity_jaccard_overall.csv`
+    at this lane's aggregation level; every intra
+    `similarity_overall_jaccard.csv` is labelled 21 x 21; every intra
+    `bodyid_similarity_jaccard_overall.csv`
     has one axis entry per compared member (head digits = known bodyIds —
     245 / 242 / 197; BANC's missing one is the zero-connection neuron);
     the cross overview has the 21 label rows (all anchors formed); every
     map member WITHOUT an individual profile carries zero connection rows
     in its dataset's cache; `report.html` carries the "Partner grouping"
-    chip.
+    chip. On `--lane tier0` the anchor set itself is gated: `inter_anchors`
+    must be exactly the 21 labels and `dropped_inter_anchors` must be empty,
+    which is what the 2026-10-10 pass could not see (it published 19 x 3
+    with no disclosure anywhere).
 """
 import argparse
 import hashlib
@@ -219,14 +229,24 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--stamp", default="settled685",
                     help="citable name for this pass (record + deliverable)")
+    ap.add_argument("--lane", choices=("custom", "tier0"), default="custom",
+                    help="custom = custom_mapping_file (the article lane, "
+                         "rows = the 21 settled groups); tier0 = "
+                         "label_mapping_file (the user-label overlay, "
+                         "aggregation stays 'type' and the anchors are the "
+                         "labels themselves)")
     ap.add_argument("--skip-run", action="store_true",
                     help="gate + report on the newest existing run folder")
     args = ap.parse_args()
+    mapping_key = ("custom_mapping_file" if args.lane == "custom"
+                   else "label_mapping_file")
+    want_level = "custom" if args.lane == "custom" else "type"
 
     print(f"[54] connectivity clock comparison — {datetime.now():%Y-%m-%d %H:%M:%S}")
     print(f"[54] datasets: {DATASETS}")
     print(f"[54] mapper: {LABEL_MAP.relative_to(be.PROJECT)} "
-          "(custom groups + partner grouping), bodyId level ON")
+          f"({args.lane} lane via {mapping_key} + partner grouping), "
+          f"bodyId level ON")
 
     labels, per_ds = gate_label_map()
     counts = {ds: sum(len(v) for v in per_ds[ds].values()) for ds in DATASETS}
@@ -241,9 +261,9 @@ def main():
         print(f"[54] skip-run: reporting on {run.name}")
     else:
         comparer = ConnectivityProfileComparer(
-            # query is positional-required; custom_mapping_file overrides it
+            # query is positional-required; the lane's mapping file overrides it
             query=list(CLOCK_TYPES), datasets=list(DATASETS),
-            custom_mapping_file=str(LABEL_MAP),
+            **{mapping_key: str(LABEL_MAP)},
             group_partners_by_mapping=True, skip_bodyId_level=False,
             use_cache=True, ensure_cache_complete=False,
             generate_heatmaps=True, verbose=True,
@@ -263,13 +283,26 @@ def main():
 
     # ---- post-run gates --------------------------------------------------
     params = json.loads((run / "parameters.json").read_text(encoding="utf-8"))
-    for key, want in (("custom_mapping_file", str(LABEL_MAP)),
+    for key, want in ((mapping_key, str(LABEL_MAP)),
                       ("group_partners_by_mapping", True),
-                      ("aggregation_level", "custom")):
+                      ("aggregation_level", want_level)):
         if params.get(key) != want:
             fail(f"parameters.json[{key}] = {params.get(key)!r} != {want!r}")
     if sorted(params.get("datasets") or []) != sorted(DATASETS):
         fail(f"parameters.json[datasets] = {params.get('datasets')!r}")
+
+    if args.lane == "tier0":
+        anchors = list(params.get("inter_anchors") or [])
+        dropped = list(params.get("dropped_inter_anchors") or [])
+        if sorted(anchors) != sorted(CLOCK_TYPES):
+            fail(f"tier-0 inter anchors are {len(anchors)} of the 21 labels — "
+                 f"missing {sorted(set(CLOCK_TYPES) - set(anchors))} "
+                 "(the 2026-10-10 pass lost exactly the two '+' labels here)")
+        if dropped:
+            fail(f"tier-0 run disclosed {len(dropped)} dropped anchor(s): "
+                 f"{dropped}")
+        print(f"[54] tier-0 anchors: {len(anchors)}/21 formed, "
+              f"{len(dropped)} disclosed as dropped")
 
     intra_axes = {}
     for ds in DATASETS:
@@ -404,6 +437,7 @@ def main():
     manifest = {
         "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
         "stamp": args.stamp,
+        "lane": args.lane,
         "script": "analysis/54_connectivity_clock_comparison.py",
         "backend": "comparison.profile_comparator.ConnectivityProfileComparer.run() "
                    "(UI > Similarity > Connectivity > Comparison, multi-dataset mode)",
@@ -418,23 +452,16 @@ def main():
             "population": counts,
         },
         "parameters": {k: params.get(k) for k in (
-            "aggregation_level", "custom_mapping_file",
+            "aggregation_level", "custom_mapping_file", "label_mapping_file",
             "group_partners_by_mapping", "user_label_mapper_active",
             "use_auto_type_mapping", "top_k", "top_m",
             "min_synapse_threshold", "direction",
+            "inter_anchors", "dropped_inter_anchors",
             "mapping_resolution_counts_by_status")},
         "run_flags": {"bodyid_level_skipped": False,
                       "use_cache": True, "ensure_cache_complete": False,
                       "generate_heatmaps": True},
         "unconnected_members": unconnected,
-        "superseded_tier0_generation": {
-            "why": "the tier-0 label_mapping_file drive pooled the right "
-                   "rows but its inter-dataset anchors dropped the two '+' "
-                   "labels (the anchor builder pattern-matches any token "
-                   "containing '+'); the custom-group lane anchors by group "
-                   "name and all 21 form",
-            "folder": "archive/2026-10-10_superseded/ (tier0 label-overlay "
-                      "run, 19 x 3 cross overview)"},
         "matrices": {
             "intra_label": {ds: "21 x 21 label matrix at intra_dataset/"
                                 f"{SAFE[ds]}/results/" for ds in DATASETS},
@@ -454,7 +481,7 @@ def main():
                   "21 labels = the §0 clock types",
                   "connection cache present for all three datasets",
                   "parameters.json states this run's mapping file + "
-                  "partner grouping at the custom level",
+                  "partner grouping at this lane's aggregation level",
                   "intra label matrices 21 x 21 on all three datasets",
                   "intra bodyId matrices square over the settled members "
                   "only (245 / 242 / 197)",
@@ -464,6 +491,34 @@ def main():
                   "its own dataset's cache",
                   "report.html carries the Partner grouping chip"],
     }
+    if args.lane == "custom":
+        manifest["superseded_tier0_generation"] = {
+            "why": "the tier-0 label_mapping_file drive of 2026-10-10 pooled "
+                   "the right rows but its inter-dataset anchors dropped the "
+                   "two '+' labels (the anchor builder pattern-matched any "
+                   "token containing '+'); the custom-group lane anchors by "
+                   "group name and all 21 form",
+            "folder": "archive/2026-10-10_superseded/ (tier0 label-overlay "
+                      "run, 19 x 3 cross overview)",
+            "measured_since": "DROCAT 5e80190 (2026-10-12) fixed the branch "
+                              "order; --lane tier0 re-measures it, see that "
+                              "record folder's tier0_anchor_witness"}
+    else:
+        manifest["tier0_anchor_witness"] = {
+            "question": "does the tier-0 overlay now form all 21 "
+                        "inter-dataset anchors on this repo's population, "
+                        "after DROCAT 5e80190 put the exact/tier-0-literal "
+                        "lookup before the pattern branch?",
+            "anchors_formed": sorted(params.get("inter_anchors") or []),
+            "dropped_disclosed": list(params.get("dropped_inter_anchors") or []),
+            "predecessor": "archive/2026-10-10_superseded/ (19 x 3, "
+                           "undisclosed — the run published no signal that "
+                           "two anchors had gone)",
+            "article_lane_stays": "custom — this pass verifies the fix, it "
+                                  "does not replace the custom-lane numbers"}
+        manifest["gates"].append(
+            "tier-0 lane: parameters.json inter_anchors are the 21 labels "
+            "and dropped_inter_anchors is empty")
     prior = be.preserve_prior_manifest(record, "run_manifest.json")
     if prior:
         manifest["same_folder_previous_run"] = prior
