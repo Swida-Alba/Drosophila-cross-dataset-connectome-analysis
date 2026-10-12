@@ -26,3 +26,10 @@ data/clock_validated_expanded/** -text
 data/raw/** -text
 data/processed/** -text
 archive/** -text
+
+# The profiling/comparison results core (54/55) is force-added out of an ignored prefix and its
+# per-file sha256 is published in every run_manifest.json — the same digest-pinned case as the
+# deliverable tables above, one prefix later. Measured 2026-10-12 across both clock passes' 306 core
+# files: each HEAD blob already equals the bytes its manifest hashed (the backend writes LF here),
+# so this closes the trap 53 fell into rather than repairing a live break.
+data/profiling_and_comparison/** -text
