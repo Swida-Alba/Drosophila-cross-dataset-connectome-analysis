@@ -497,6 +497,32 @@ def morph_availability(dataset: str, ids: Sequence[str]) -> Dict[str, int]:
     }
 
 
+def write_scoped_frame(frame: pd.DataFrame, paths: Dict[str, Path], name: str,
+                       datasets: Sequence[str]) -> Dict[str, Any]:
+    """Write a table for the datasets in scope, keeping the other datasets' rows.
+
+    A per-dataset pass (`--dataset X`) must not clobber the sibling dataset's rows:
+    the study's tables are one row set per dataset, so each pass replaces only its
+    own scope. Measured need: the revision 5 chain ran FAFB then MCNS as two scoped
+    passes, and the plain second write dropped the first one's 16,037 rows.
+    """
+    csv_view = paths["tables"] / "csv" / f"{name}.csv"
+    parquet = paths["tables"] / f"{name}.parquet"
+    merged = frame
+    if csv_view.is_file() or parquet.is_file():
+        try:
+            existing = (pd.read_parquet(parquet) if parquet.is_file()
+                        else pd.read_csv(csv_view, dtype={"source_bodyId": str,
+                                                          "target_bodyId": str,
+                                                          "bodyId": str}))
+            if "dataset" in existing.columns:
+                keep = existing[~existing["dataset"].isin(list(datasets))]
+                merged = pd.concat([keep, frame], ignore_index=True) if len(keep) else frame
+        except Exception:                                  # noqa: BLE001
+            merged = frame
+    return write_frame(merged, parquet)
+
+
 def probe_parquet(path: Path) -> Dict[str, Any]:
     """Does this interpreter actually write Parquet? Nothing else in the repo does."""
     frame = pd.DataFrame({"bodyId": ["1"], "value": [1.0]})

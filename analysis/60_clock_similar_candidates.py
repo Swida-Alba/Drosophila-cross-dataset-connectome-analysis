@@ -17,27 +17,39 @@ How
     partner-bodyId scores the C gate reads, `morph_cross_dataset` for qualification
     — and nothing here reimplements a similarity calculation.
 
-    This invocation implements two stages, in the plan's own order:
+    This script implements five stages, in the plan's order:
 
     `preflight`  re-derive the §0 axiom from the neuron index instead of trusting
         the CSV, gate roster/label-map equality, capture the live backend (sha,
         dirty flag, per-file digests against the plan's §8 block, the signatures
         this study calls), census the caches, freeze the parent rosters and the
-        seeded background, and publish `workload_estimate.json` — the counted
-        decisive workload revision 4 requires before any budget is claimed.
-    `pilot`      one seeded eligible query per settled label per volume plus the
-        prespecified FAFB 5th-LNv pair and the MCNS pooled-label subdivision, run
-        through the whole chain on a small declared nomination depth: profiles →
-        background and between-label references → `tau_C(q)` → morphology
-        qualification of the C-passing set with the driver-side null ledger and
-        the parity diagnostic → measured per-neuron costs. The pilot measures
-        acquisition, scope, units, score validity and workload; it does not choose
-        favorable cells and does not tune a threshold to yield candidates.
+        seeded background, and publish `workload_estimate.json`.
+    `pilot`      revision 4's engineering pilot: one seeded eligible query per
+        settled label through the whole chain, including null-baseline
+        qualification, at a declared small depth. Kept because its measurements are
+        what replaced three of the plan's own answers (plan §15).
+    `homologs`   revision 5 (§16) step 1+2: ONE Connectivity Find Homolog run per
+        clock type, fast mode, at the UI's own defaults (`UI_DEFAULTS` below —
+        jaccard sort, vector pre-filtering on, Top N 100, K 25, M 5, synapse 3,
+        morph qualification OFF), with that run's embedded visualization of the top
+        6 candidate types. FAFB queries by type name because its settled label IS
+        the native type, gated against the settled roster and falling back to exact
+        bodyIds if the name resolves differently; male-CNS queries by exact member
+        bodyIds because `HomologFinder` has no custom-group path and one native
+        MCNS type straddles two settled labels.
+    `visualize`  step 2's cohort: read the backend's own `visualized` /
+        `visualization_rank` columns — the neurons the scenes contain — and never
+        re-derive a top-6 of the driver's own.
+    `morphvalues` step 3: production vector_v2 similarity for
+        (group's clock cells) × (that group's rendered neurons), capped per type,
+        through `fetch_source_skeletons` → `transform_queries` → `score_pairs`.
+        VALUES ONLY: no null sample, no bar, no verdict, no target-vector-store
+        write. Nothing this stage produces may be reported as qualified.
 
-    The later stages (`nominate`, `prepare`, `vector`, `calibrate`, `sensitivity`,
-    `report`) are NOT implemented here and this script refuses to pretend: they
-    exit with the stage name and the reason. A pilot that has not yet reported its
-    measured costs cannot license a whole-release acquisition.
+    The cohort stages (`nominate`, `prepare`, `vector`, `calibrate`, `sensitivity`)
+    are NOT implemented and this script refuses to pretend: they exit with the stage
+    name and the reason. Revision 5 is the shape the author chose instead, and §9.2's
+    cohort specification stays written down as what this pass stops meeting.
 
 Inputs
     `analysis/config/clock_similar_candidates_v2.json`,
@@ -70,14 +82,15 @@ Gates — refuse after the run (Gate A)
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, Sequence, Tuple  # noqa: E402
 
 import numpy as np
 import pandas as pd  # noqa: E402
-from typing import Dict  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -96,6 +109,8 @@ SIGNATURE_TARGETS = {
     "HomologFinder.__init__": HomologFinder.__init__,
     "HomologFinder.find_homologs_fast": HomologFinder.find_homologs_fast,
     "HomologFinder.find_homologs": HomologFinder.find_homologs,
+    "HomologFinder.find_homologs_multi": HomologFinder.find_homologs_multi,
+    "HomologFinder.get_bodyids_for_type": HomologFinder.get_bodyids_for_type,
     "HomologFinder.get_profiles_batch": HomologFinder.get_profiles_batch,
     "ProfileComparator.combined_score_intra_dataset":
         ProfileComparator.combined_score_intra_dataset,
@@ -107,9 +122,361 @@ SIGNATURE_TARGETS = {
     "mcd.dataset_bodyids": mcd.dataset_bodyids,
 }
 
-STAGES_IMPLEMENTED = ("preflight", "pilot")
+STAGES_IMPLEMENTED = ("preflight", "pilot", "homologs", "visualize", "morphvalues", "report")
 STAGES_KNOWN = STAGES_IMPLEMENTED + ("nominate", "prepare", "vector", "calibrate",
-                                     "sensitivity", "report", "all")
+                                     "sensitivity", "all")
+
+
+# ---------------------------------------------------------------- revision 5
+#: The Find Homolog panel's own defaults, read from `ui/tabs/connectivity.py`
+#: and `ui/config.py` `DEFAULTS` (`ui/local_config.json -> user_defaults` is empty,
+#: so the built-ins are what the UI runs). Revision 5 searches each clock type the
+#: way the default workflow does — including `jaccard` as the sort metric and
+#: vector pre-filtering ON — because this pass reports what the default ranks.
+UI_DEFAULTS = {
+    "top_n": 100, "top_k": 25, "top_m": 5, "min_synapse_threshold": 3,
+    "include_untyped_partners": True, "use_cache": True,
+    "visualize_skeleton": True, "visualize_top_n": 6,
+    "similarity_metric": "jaccard", "vector_prefiltering": True,
+    "min_shared_partners": 2, "use_auto_type_mapping": True,
+    "ensure_cache_complete": False, "output_folder_prefix": "homologs",
+}
+
+#: `TYPE_RENDER_MEMBER_CAP` in the backend's type-level scene (profile_comparator
+#: .py:8871); the driver caps below it when `--morph-per-type` asks for fewer.
+TYPE_RENDER_MEMBER_CAP = 20
+
+
+def slug(label: str) -> str:
+    return re.sub(r"[^A-Za-z0-9]+", "_", str(label)).strip("_").lower()
+
+
+def group_query(dataset: str, label: str, members: Sequence[str]) -> Tuple[Any, str, str]:
+    """How one settled group is handed to the backend, and what that means.
+
+    FAFB's settled label IS its native `type` (§0), so a type-name query is the
+    natural UI action and the backend expands it to members itself. male-CNS
+    settled labels are NOT queryable — `HomologFinder` has no custom-group path
+    (that exists only on `ConnectivityProfileComparer`), and a name resolves
+    against the native `type` column, where one native type straddles two settled
+    labels — so those groups go in as exact member bodyIds.
+    """
+    if dataset == "flywire_FAFB_v783":
+        return label, "type_name", "FAFB settled label equals native type (§0)"
+    return list(members), "bodyId_list", "MCNS settled labels are not queryable names"
+
+
+def find_run_folder(output_dir: Path, saveas: str, after: float) -> Path | None:
+    """The folder this call wrote, found by name and mtime, never assumed."""
+    candidates = sorted((p for p in output_dir.glob(f"*{saveas}*")
+                         if p.is_dir() and p.stat().st_mtime >= after),
+                        key=lambda p: p.stat().st_mtime)
+    return candidates[-1] if candidates else None
+
+
+def read_export(folder: Path, rel: str) -> pd.DataFrame:
+    path = folder / rel
+    if not path.is_file():
+        return pd.DataFrame()
+    return pd.read_csv(path, dtype={"bodyId": str, "source_bodyId": str,
+                                   "target_bodyId": str})
+
+
+def attach_settled(pairs: pd.DataFrame, settled: Dict[str, str], dataset: str) -> pd.DataFrame:
+    """Candidate-level settled labels, joined per bodyId, with outsiders named by
+    their native type. `is_same_type` stays native-level and is never relabelled."""
+    out = pairs.copy()
+    out["target_settled_label"] = out["target_bodyId"].map(
+        lambda b: settled.get(sup.canon_id(b)))
+    out["target_is_clock_core"] = out["target_settled_label"].notna()
+    out["target_group_key"] = np.where(
+        out["target_is_clock_core"], "clock:" + out["target_settled_label"].astype("string"),
+        "outside:" + out.get("target_type", pd.Series("", index=out.index)).astype("string"))
+    out["source_settled_label"] = out["source_bodyId"].map(
+        lambda b: settled.get(sup.canon_id(b)))
+    out["dataset"] = dataset
+    return out
+
+
+def rebuild_tables_from_exports(cfg: dict, args, paths: dict, run: str) -> dict:
+    """Reassemble the homolog tables from the backend's own export folders.
+
+    A scoped pass must not lose a sibling dataset's rows, and re-searching to recover
+    them would cost an hour of adjacency expansion. The exports are the record: read
+    them back and rebuild. Newest export folder wins per (dataset, group).
+    """
+    pair_frames, rank_frames, group_rows = [], [], []
+    for dataset in cfg["datasets"]:
+        safe = sup.ROSTER[dataset]["index_dir"]
+        core = sup.read_core(cfg, dataset)
+        settled = dict(zip(core["bodyId"], core["settled_label"]))
+        roots = {}
+        for folder in sorted(paths["backend_runs"].glob(f"*/{safe}/*"),
+                             key=lambda p: p.stat().st_mtime):
+            if (folder / "results" / "bodyid_results.csv").is_file():
+                roots[folder.name] = folder
+        for name, folder in sorted(roots.items()):
+            body = read_export(folder, "results/bodyid_results.csv")
+            ranks = read_export(folder, "results/type_summary.csv")
+            if not len(body):
+                group_rows.append({"dataset": dataset, "settled_label": name,
+                                   "query_mode": "rebuilt", "query_note": "no rows",
+                                   "state": "no_rows", "elapsed_s": None})
+                continue
+            label = (str(ranks["query"].iloc[0]) if len(ranks) and "query" in ranks
+                     else str(body["source_type"].iloc[0]))
+            pairs = attach_settled(body, settled, dataset)
+            pairs["query_group"] = label
+            monotone = verify_sort_order(
+                [r for r in pairs.to_dict("records")
+                 if sup.canon_id(r["source_bodyId"]) == sup.canon_id(pairs.source_bodyId.iloc[0])],
+                UI_DEFAULTS["similarity_metric"])
+            group_rows.append({
+                "dataset": dataset, "settled_label": label, "query_mode": "rebuilt",
+                "query_note": f"from {folder.name}", "members": int(
+                    pairs["source_bodyId"].nunique()),
+                "pairs_rows": int(len(pairs)),
+                "distinct_targets": int(pairs["target_bodyId"].nunique()),
+                "type_summary_rows": int(len(ranks)),
+                "export_folder": str(folder),
+                "monotone_in_requested_metric": bool(monotone.get("jaccard")),
+                "monotone_columns": json.dumps(monotone, default=str),
+                "elapsed_s": None, "state": "ok"})
+            pair_frames.append(pairs)
+            if len(ranks):
+                ranks = ranks.copy()
+                ranks["settled_query_label"] = label
+                ranks["dataset"] = dataset
+                rank_frames.append(ranks)
+        if pair_frames:
+            print(f"[60]   {dataset}: rebuilt {sum(len(f) for f in pair_frames):,} rows "
+                  f"from {len(roots)} export folders")
+    pairs_all = pd.concat(pair_frames, ignore_index=True) if pair_frames else pd.DataFrame()
+    ranks_all = pd.concat(rank_frames, ignore_index=True) if rank_frames else pd.DataFrame()
+    groups = pd.DataFrame(group_rows)
+    scoped = cfg["datasets"]
+    sup.write_scoped_frame(pairs_all, paths, "homolog_pairs", scoped)
+    sup.write_scoped_frame(ranks_all, paths, "group_type_ranking", scoped)
+    sup.write_scoped_frame(groups, paths, "homolog_groups", scoped)
+    manifest = {"protocol": sup.PROTOCOL, "revision": 5, "run_id": run,
+                "stage": "homologs", "mode": "rebuilt_from_exports",
+                "config_sha256": cfg["_config_sha256"], "datasets": list(scoped),
+                "groups": int(len(groups)),
+                "groups_with_rows": int((groups.state == "ok").sum()),
+                "pairs_total": int(len(pairs_all)),
+                "distinct_candidate_cells": int(pairs_all["target_bodyId"].nunique())
+                if len(pairs_all) else 0,
+                "sort_verified": int(groups.monotone_in_requested_metric.fillna(False).sum()),
+                "finished_at": sup.now_stamp()}
+    sup.write_json(paths["manifests"] / f"homologs_manifest_{'-'.join(scoped)}.json", manifest)
+    return manifest
+
+
+def stage_homologs(cfg: dict, args, paths: dict, run: str, record: Path) -> dict:
+    """Revision 5 step 1+2: one fast-mode, UI-default search per settled type,
+    with that run's own embedded top-6-type visualization."""
+    if args.rebuild_from_exports:
+        print(f"[60] homologs (rebuild from exports) — {datetime.now():%Y-%m-%d %H:%M:%S}")
+        return rebuild_tables_from_exports(cfg, args, paths, run)
+    print(f"[60] homologs — {datetime.now():%Y-%m-%d %H:%M:%S}")
+    print(f"[60]   UI defaults in force: {UI_DEFAULTS}")
+    started = time.perf_counter()
+    pair_frames, rank_frames, group_rows = [], [], []
+    for dataset in cfg["datasets"]:
+        safe = sup.ROSTER[dataset]["index_dir"]
+        core = sup.read_core(cfg, dataset)
+        settled = dict(zip(core["bodyId"], core["settled_label"]))
+        labelmap = sup.read_labelmap(cfg)[dataset]
+        out_dir = paths["backend_runs"] / run / safe
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for label in sup.CLOCK_TYPES:
+            members = labelmap.get(label, [])
+            if not members:
+                group_rows.append({"dataset": dataset, "settled_label": label,
+                                   "state": "no_members_in_labelmap", "elapsed_s": 0.0})
+                continue
+            query, mode, reason = group_query(dataset, label, members)
+            if mode == "type_name":
+                # Gate the name query against the settled roster: if the backend
+                # resolves the name to a different cell set, the search answers a
+                # different question and the group falls back to exact bodyIds.
+                resolved = None
+                try:
+                    probe = HomologFinder(source_dataset=dataset, target_dataset=dataset,
+                                          output_dir=str(out_dir), verbose=False)
+                    resolved = {sup.canon_id(b) for b in
+                                probe.get_bodyids_for_type(str(label), dataset)}
+                except Exception as exc:                    # noqa: BLE001
+                    resolved = None
+                    reason = f"type resolution failed: {type(exc).__name__}: {exc}"
+                if resolved is None or resolved != {sup.canon_id(b) for b in members}:
+                    query, mode = list(members), "bodyId_list"
+                    reason = ("fallback: type name resolved to "
+                              f"{len(resolved or set())} cells vs {len(members)} settled")
+            saveas = f"{safe}_{slug(label)}"
+            finder = HomologFinder(source_dataset=dataset, target_dataset=dataset,
+                                   output_dir=str(out_dir), saveas=saveas,
+                                   verbose=args.verbose, **UI_DEFAULTS)
+            t0 = time.perf_counter()
+            result = finder.find_homologs_multi(
+                source=query, use_fast=True, similarity_metric=UI_DEFAULTS["similarity_metric"],
+                visualize_skeleton=True, visualize_top_n=UI_DEFAULTS["visualize_top_n"],
+                morph_qualify=False, output_dir=str(out_dir), saveas=saveas,
+                show_progress=False)
+            elapsed = round(time.perf_counter() - t0, 2)
+            frame = (result if isinstance(result, pd.DataFrame)
+                     else pd.DataFrame(result or []))
+            folder = find_run_folder(out_dir, saveas, t0 - 1)
+            pairs = attach_settled(frame, settled, dataset) if len(frame) else pd.DataFrame()
+            if len(pairs):
+                pairs["query_group"] = label
+            ranks = read_export(folder, "results/type_summary.csv") if folder else pd.DataFrame()
+            monotone = verify_sort_order(
+                pairs[pairs.source_bodyId.astype(str) == str(pairs.source_bodyId.iloc[0])]
+                .to_dict("records"), UI_DEFAULTS["similarity_metric"]) if len(pairs) else {}
+            group_rows.append({
+                "dataset": dataset, "settled_label": label, "query_mode": mode,
+                "query_note": reason, "members": len(members),
+                "pairs_rows": int(len(pairs)), "distinct_targets": int(
+                    pairs["target_bodyId"].nunique()) if len(pairs) else 0,
+                "type_summary_rows": int(len(ranks)),
+                "export_folder": str(folder) if folder else None,
+                "monotone_in_requested_metric": bool(monotone.get("jaccard")),
+                "monotone_columns": json.dumps(monotone, default=str),
+                "elapsed_s": elapsed,
+                "state": "ok" if len(pairs) else "no_rows",
+            })
+            print(f"[60]   {dataset}/{label}: {mode} {len(members)} cells -> "
+                  f"{len(pairs):,} rows in {elapsed}s "
+                  f"{'(sort=ok)' if monotone.get('jaccard') else '(SORT NOT VERIFIED)'}")
+            if len(pairs):
+                pair_frames.append(pairs)
+            if len(ranks):
+                ranks = ranks.copy()
+                ranks["settled_query_label"] = label
+                ranks["dataset"] = dataset
+                rank_frames.append(ranks)
+    pairs_all = pd.concat(pair_frames, ignore_index=True) if pair_frames else pd.DataFrame()
+    ranks_all = pd.concat(rank_frames, ignore_index=True) if rank_frames else pd.DataFrame()
+    groups = pd.DataFrame(group_rows)
+    sup.write_scoped_frame(pairs_all, paths, "homolog_pairs", cfg["datasets"])
+    sup.write_scoped_frame(ranks_all, paths, "group_type_ranking", cfg["datasets"])
+    sup.write_scoped_frame(groups, paths, "homolog_groups", cfg["datasets"])
+    manifest = {
+        "protocol": sup.PROTOCOL, "revision": 5, "run_id": run, "stage": "homologs",
+        "mode": "searched", "stamp": args.stamp, "config_sha256": cfg["_config_sha256"],
+        "datasets": list(cfg["datasets"]),
+        "ui_defaults": UI_DEFAULTS, "type_render_member_cap": TYPE_RENDER_MEMBER_CAP,
+        "groups_requested": int(len(groups)), "groups_with_rows": int((groups.state == "ok").sum()),
+        "query_modes": groups.query_mode.value_counts().to_dict(),
+        "sort_verified": int(groups.monotone_in_requested_metric.fillna(False).sum()),
+        "elapsed_s": round(time.perf_counter() - started, 1),
+        "pairs_total": int(len(pairs_all)),
+        "distinct_candidate_cells": int(pairs_all["target_bodyId"].nunique()) if len(pairs_all) else 0,
+        "candidates_in_clock_core": int(pairs_all["target_is_clock_core"].sum()) if len(pairs_all) else 0,
+        "finished_at": sup.now_stamp(),
+    }
+    sup.write_json(paths["manifests"] / f"homologs_manifest_{'-'.join(sup.ROSTER[d]['index_dir'] for d in cfg['datasets'])}.json", manifest)
+    sup.write_checkpoint(paths, run, "homologs", {"status": "complete",
+                                                 "config_sha256": cfg["_config_sha256"]})
+    print(f"[60]   groups {manifest['groups_with_rows']}/{manifest['groups_requested']}, "
+          f"{manifest['pairs_total']:,} pair rows, "
+          f"{manifest['distinct_candidate_cells']:,} distinct candidates")
+    if manifest["groups_with_rows"] != manifest["groups_requested"]:
+        print("[60]   GATE: some groups returned no rows — see homolog_groups")
+    print(f"[60] record: {record}")
+    return manifest
+
+
+def stage_visualize(cfg: dict, args, paths: dict, run: str, record: Path) -> dict:
+    """Revision 5 step 2: publish the cohort the embedded type-level scene rendered.
+
+    The backend chose it — `type_summary.csv` carries `visualized` and
+    `visualization_rank` — so this stage reads that ranking instead of re-deriving a
+    top-6 of its own, which is what keeps the reviewed set and the recorded set one set.
+    """
+    print(f"[60] visualize — {datetime.now():%Y-%m-%d %H:%M:%S}")
+    started = time.perf_counter()
+    csv_dir = paths["tables"] / "csv"
+    pairs_path, ranks_path = csv_dir / "homolog_pairs.csv", csv_dir / "group_type_ranking.csv"
+    if not (pairs_path.is_file() and ranks_path.is_file()):
+        raise SystemExit("visualize needs the homologs stage: no homolog_pairs/group_type_ranking view")
+    pairs = pd.read_csv(pairs_path, dtype={"source_bodyId": str, "target_bodyId": str})
+    ranks = pd.read_csv(ranks_path)
+    if "visualization_rank" not in ranks.columns and "visualized" not in ranks.columns:
+        raise SystemExit("group_type_ranking carries neither visualization_rank nor visualized")
+    ranks["rank_num"] = pd.to_numeric(ranks.get("visualization_rank"), errors="coerce")
+    flagged = ranks.get("visualized").astype(str).str.lower().isin(["true", "1"])
+    selected = ranks[(ranks.rank_num <= int(args.visualize_types)) | flagged].copy()
+
+    # Group membership is decided by the QUERY side: a candidate type that appears in
+    # several groups' results belongs to each of them only through that group's own
+    # search, so filtering by (dataset, type) alone would hand every group the other
+    # groups' candidates.
+    queries = pd.read_csv(csv_dir / "queries.csv", dtype={"bodyId": str})
+    qmap = {(ds, lab): set(g["bodyId"].astype(str))
+            for (ds, lab), g in queries.groupby(["dataset", "settled_label"])}
+
+    keep_per_type = min(int(args.morph_per_type), TYPE_RENDER_MEMBER_CAP)
+    cohort_frames, per_type_rows = [], []
+    for (dataset, group), grp in selected.groupby(["dataset", "settled_query_label"], dropna=False):
+        wanted = {}
+        for type_name, rank in zip(grp["target_type"].astype(str), grp["rank_num"]):
+            wanted.setdefault(type_name, rank)
+        members = qmap.get((dataset, str(group)), set())
+        cand = pairs[(pairs.dataset == dataset)
+                     & (pairs.source_bodyId.astype(str).isin(members))
+                     & (pairs.target_type.astype(str).isin(wanted))].copy()
+        if not len(cand):
+            continue
+        cand["settled_group"] = group
+        cand["rendered_type_rank"] = cand["target_type"].astype(str).map(wanted)
+        cand["target_in_own_query_group"] = cand["target_bodyId"].astype(str).isin(members)
+        for type_name, sub in cand.groupby(cand["target_type"].astype(str)):
+            ids = sorted(set(sub["target_bodyId"].astype(str)))
+            kept = ids[:keep_per_type]
+            per_type_rows.append({
+                "dataset": dataset, "settled_group": group, "candidate_type": type_name,
+                "rendered_type_rank": wanted.get(type_name),
+                "members_in_export": len(ids), "members_kept": len(kept),
+                "kept_bodyIds": json.dumps(kept), "cap_applied": len(ids) > len(kept),
+                "cap": keep_per_type})
+            cand = cand[cand["target_bodyId"].astype(str).isin(set(kept))]
+        cohort_frames.append(cand)
+    cohort = pd.concat(cohort_frames, ignore_index=True) if cohort_frames else pd.DataFrame()
+    per_type_frame = pd.DataFrame(per_type_rows)
+    sup.write_scoped_frame(selected, paths, "rendered_types", cfg["datasets"])
+    sup.write_scoped_frame(per_type_frame, paths, "rendered_neurons", cfg["datasets"])
+    sup.write_scoped_frame(cohort, paths, "rendered_candidate_pairs", cfg["datasets"])
+
+    pairs_to_score = 0
+    for (dataset, group), grp in cohort.groupby(["dataset", "settled_group"], dropna=False):
+        q_cells = queries[(queries.dataset == dataset)
+                          & (queries.settled_label == group)]["bodyId"].tolist()
+        pairs_to_score += len(q_cells) * grp["target_bodyId"].nunique()
+    manifest = {
+        "protocol": sup.PROTOCOL, "revision": 5, "run_id": run, "stage": "visualize",
+        "config_sha256": cfg["_config_sha256"],
+        "visualize_types": int(args.visualize_types), "morph_per_type": int(args.morph_per_type),
+        "effective_cap_per_type": keep_per_type, "type_render_member_cap": TYPE_RENDER_MEMBER_CAP,
+        "ranking_rows": int(len(ranks)), "selected_type_rows": int(len(selected)),
+        "groups_with_candidates": int(cohort["settled_group"].nunique()) if len(cohort) else 0,
+        "candidate_types": int(per_type_frame.candidate_type.nunique()) if len(per_type_frame) else 0,
+        "distinct_candidate_cells": int(cohort["target_bodyId"].nunique()) if len(cohort) else 0,
+        "candidate_neuron_slots": int(per_type_frame.members_kept.sum()) if len(per_type_frame) else 0,
+        "pairs_to_score": int(pairs_to_score),
+        "elapsed_s": round(time.perf_counter() - started, 2),
+        "finished_at": sup.now_stamp(),
+    }
+    sup.write_json(paths["manifests"] / "visualize_manifest.json", manifest)
+    sup.write_checkpoint(paths, run, "visualize", {"status": "complete",
+                                                  "config_sha256": cfg["_config_sha256"]})
+    print(f"[60]   {manifest['selected_type_rows']:,} rendered type rows -> "
+          f"{manifest['distinct_candidate_cells']:,} candidate cells, "
+          f"{manifest['candidate_neuron_slots']:,} per-type slots, "
+          f"{manifest['pairs_to_score']:,} pairs to score")
+    print(f"[60] record: {record}")
+    return manifest
 
 
 # --------------------------------------------------------------------- utilities
@@ -214,6 +581,283 @@ def verify_sort_order(rows: list, metric: str) -> Dict[str, bool]:
         out[name] = bool(all(series[i] >= series[i + 1] - 1e-9
                               for i in range(len(series) - 1)))
     return out
+
+
+def stage_morphvalues(cfg: dict, args, paths: dict, run: str, record: Path) -> dict:
+    """Revision 5 step 3: production vector_v2 VALUES for the visualized cohort.
+
+    `fetch_source_skeletons` -> `transform_queries` -> `score_pairs`, which is the
+    qualification path's scoring kernel with the baseline removed: no null sample is
+    drawn, no bar is computed, no verdict is written, and no `TargetVectorStore` is
+    touched (the caches passed here are in-memory dicts, so a repeated candidate is
+    vectorized once per volume and nothing lands on disk).
+    """
+    print(f"[60] morphvalues — {datetime.now():%Y-%m-%d %H:%M:%S}")
+    started = time.perf_counter()
+    csv_dir = paths["tables"] / "csv"
+    cohort_path = csv_dir / "rendered_candidate_pairs.csv"
+    if not cohort_path.is_file():
+        raise SystemExit("morphvalues needs the visualize stage: no rendered_candidate_pairs view")
+    cohort = pd.read_csv(cohort_path, dtype={"source_bodyId": str, "target_bodyId": str})
+    queries = pd.read_csv(csv_dir / "queries.csv", dtype={"bodyId": str})
+    morphology = cfg["morphology"]
+    rows, states, timings = [], [], {}
+    for dataset in cfg["datasets"]:
+        vector_cache: dict = {}
+        side_cache: dict = {}
+        here = cohort[cohort.dataset == dataset]
+        qmap = {lab: sorted(set(g["bodyId"])) for lab, g in
+                queries[queries.dataset == dataset].groupby("settled_label")}
+        for group, grp in here.groupby("settled_group", dropna=False):
+            q_ids = qmap.get(group, [])
+            t_ids = sorted(set(grp["target_bodyId"].astype(str)))
+            if not q_ids or not t_ids:
+                states.append({"dataset": dataset, "settled_group": group, "state":
+                               "no_query_cells" if not q_ids else "no_candidates",
+                               "queries": len(q_ids), "targets": len(t_ids)})
+                continue
+            t0 = time.perf_counter()
+            skeletons = mcd.fetch_source_skeletons(
+                dataset, [int(b) for b in q_ids], project_root=str(be.DROCAT),
+                allow_fetch=not args.offline)
+            q_neurons, ok_bids = mcd.transform_queries(dataset, dataset, skeletons)
+            fetch_s = round(time.perf_counter() - t0, 2)
+            t0 = time.perf_counter()
+            frame = mcd.score_pairs(dataset, dataset, q_neurons,
+                                    [int(b) for b in ok_bids], [int(b) for b in t_ids],
+                                    project_root=str(be.DROCAT),
+                                    vector_cache=vector_cache, side_cache=side_cache)
+            score_s = round(time.perf_counter() - t0, 2)
+            got = {}
+            if frame is not None and len(frame):
+                for rec in frame.to_dict("records"):
+                    key = (sup.canon_id(rec["source_bodyId"]), sup.canon_id(rec["target_bodyId"]))
+                    value = rec.get("morph_v2_similarity")
+                    got[key] = (None if value is None or pd.isna(value) else float(value),
+                                rec.get("query_side"), rec.get("target_side"),
+                                rec.get("pair_side"))
+            for q in q_ids:
+                for t in t_ids:
+                    value, qs, ts, side = got.get((q, t), (None, None, None, None))
+                    row_ref = grp[grp["target_bodyId"].astype(str) == t]
+                    rows.append({
+                        "dataset": dataset, "settled_group": group,
+                        "source_bodyId": q, "target_bodyId": t,
+                        "target_type": row_ref["target_type"].iloc[0],
+                        "rendered_type_rank": row_ref["rendered_type_rank"].iloc[0],
+                        "target_in_own_query_group": bool(
+                            row_ref.get("target_in_own_query_group", pd.Series([False])).iloc[0]),
+                        "target_settled_label": (
+                            row_ref["target_settled_label"].iloc[0]
+                            if "target_settled_label" in row_ref.columns else None),
+                        "morph_v2_similarity": value,
+                        "query_side": qs, "target_side": ts, "pair_side": side,
+                        "state": "value" if value is not None else "no_value",
+                        "reason": ("scored" if value is not None else
+                                   ("query_skeleton_unavailable"
+                                    if sup.canon_id(q) not in {sup.canon_id(b) for b in ok_bids}
+                                    else "target_not_scored")),
+                        "baseline": "none: no null sample, no bar, no verdict",
+                        "weights": json.dumps(morphology["weights"]),
+                        "spatial_overlap": bool(morphology["spatial_overlap"]),
+                    })
+            timings[f"{dataset}|{group}"] = {"queries": len(q_ids), "targets": len(t_ids),
+                                             "queried_pairs": len(q_ids) * len(t_ids),
+                                             "values": sum(1 for r in rows
+                                                           if r["dataset"] == dataset
+                                                           and r["settled_group"] == group
+                                                           and r["state"] == "value"),
+                                             "fetch_s": fetch_s, "score_s": score_s}
+            print(f"[60]   {dataset}/{group}: {len(q_ids)}x{len(t_ids)} pairs, "
+                  f"{timings[f'{dataset}|{group}']['values']} values "
+                  f"(fetch {fetch_s}s, score {score_s}s)")
+    values = pd.DataFrame(rows)
+    sup.write_scoped_frame(values, paths, "morph_values", cfg["datasets"])
+    if len(states):
+        sup.write_frame(pd.DataFrame(states), paths["tables"] / "morphvalue_states.parquet")
+    scored = int((values.state == "value").sum()) if len(values) else 0
+    manifest = {
+        "protocol": sup.PROTOCOL, "revision": 5, "run_id": run, "stage": "morphvalues",
+        "config_sha256": cfg["_config_sha256"], "method": "vector_v2",
+        "weights": morphology["weights"], "spatial_overlap": morphology["spatial_overlap"],
+        "baseline": "none (values only, per the author's revision 5 directive)",
+        "pairs_requested": int(len(values)), "pairs_with_value": scored,
+        "pairs_without_value": int(len(values) - scored),
+        "distinct_neurons_scored": int(values.target_bodyId.nunique()) if len(values) else 0,
+        "value_summary": (None if not scored else
+                          {k: float(v) for k, v in values.loc[values.state == "value",
+                                                              "morph_v2_similarity"]
+                           .describe().items() if k in
+                           ("count", "mean", "std", "min", "25%", "50%", "75%", "max")}),
+        "store_writes": "none: score_pairs takes in-memory caches only",
+        "per_group": timings, "elapsed_s": round(time.perf_counter() - started, 1),
+        "finished_at": sup.now_stamp(),
+    }
+    sup.write_json(paths["manifests"] / "morphvalues_manifest.json", manifest)
+    sup.write_checkpoint(paths, run, "morphvalues", {"status": "complete",
+                                                    "config_sha256": cfg["_config_sha256"]})
+    print(f"[60]   {scored:,}/{len(values):,} pairs carry a vector_v2 value")
+    print(f"[60] record: {record}")
+    return manifest
+
+
+def stage_report(cfg: dict, args, paths: dict, run: str, record: Path) -> dict:
+    """Revision 5 step 4: the readable outputs — per-group summary, the outsider-type
+    rollup, and a study README that states what these numbers are and are not."""
+    print(f"[60] report — {datetime.now():%Y-%m-%d %H:%M:%S}")
+    csv_dir = paths["tables"] / "csv"
+    needed = ("homolog_groups.csv", "rendered_neurons.csv", "morph_values.csv")
+    missing = [n for n in needed if not (csv_dir / n).is_file()]
+    if missing:
+        raise SystemExit(f"report needs earlier stages, missing views: {missing}")
+    groups = pd.read_csv(csv_dir / "homolog_groups.csv")
+    per_type = pd.read_csv(csv_dir / "rendered_neurons.csv")
+    values = pd.read_csv(csv_dir / "morph_values.csv", dtype={"source_bodyId": str,
+                                                              "target_bodyId": str})
+    have = values[values.state == "value"].copy()
+
+    rows = []
+    for (dataset, group), grp in have.groupby(["dataset", "settled_group"], dropna=False):
+        rows.append({
+            "dataset": dataset, "settled_group": group,
+            "candidate_cells": int(grp.target_bodyId.nunique()),
+            "candidate_types": int(grp.target_type.nunique()),
+            "pairs_with_value": int(len(grp)),
+            "value_mean": round(float(grp.morph_v2_similarity.mean()), 4),
+            "value_median": round(float(grp.morph_v2_similarity.median()), 4),
+            "value_max": round(float(grp.morph_v2_similarity.max()), 4),
+            "outside_core_share": round(float((~grp.target_settled_label.notna()).mean()), 4),
+            "top_type_by_mean": (grp.groupby("target_type").morph_v2_similarity.mean()
+                                 .sort_values(ascending=False).index[0]),
+        })
+    summary = pd.DataFrame(rows)
+    sup.write_frame(summary, paths["tables"] / "summary_by_group.parquet")
+
+    rollup = (have[have.target_settled_label.isna()]
+              .groupby(["dataset", "target_type"])
+              .agg(candidate_cells=("target_bodyId", "nunique"),
+                   groups_reaching_it=("settled_group", "nunique"),
+                   pairs=("morph_v2_similarity", "size"),
+                   value_mean=("morph_v2_similarity", "mean"),
+                   value_max=("morph_v2_similarity", "max")).reset_index()
+              .sort_values(["groups_reaching_it", "value_mean"], ascending=False))
+    rollup["value_mean"] = rollup.value_mean.round(4)
+    rollup["value_max"] = rollup.value_max.round(4)
+    sup.write_frame(rollup, paths["tables"] / "outsider_type_rollup.parquet")
+
+    manifest = {
+        "protocol": sup.PROTOCOL, "revision": 5, "run_id": run, "stage": "report",
+        "config_sha256": cfg["_config_sha256"],
+        "groups_searched": int(len(groups)), "groups_with_rows": int((groups.state == "ok").sum()),
+        "query_modes": groups.query_mode.value_counts().to_dict() if "query_mode" in groups else {},
+        "pairs_requested": int(len(values)), "pairs_with_value": int(len(have)),
+        "pairs_without_value": int(len(values) - len(have)),
+        "reasons": values.state.value_counts().to_dict(),
+        "distinct_candidate_cells_scored": int(have.target_bodyId.nunique()) if len(have) else 0,
+        "candidate_type_slots_kept": int(per_type.members_kept.sum()) if len(per_type) else 0,
+        "candidate_types_where_cap_bit": int(per_type.cap_applied.sum()) if len(per_type) else 0,
+        "rendered_type_rows": int(len(per_type)) if len(per_type) else 0,
+        "outsider_cells": int(have[have.target_settled_label.isna()].target_bodyId.nunique())
+        if len(have) else 0,
+        "summary_by_group_rows": int(len(summary)),
+        "outsider_types": int(len(rollup)),
+        "finished_at": sup.now_stamp(),
+    }
+    sup.write_json(paths["manifests"] / "report_manifest.json", manifest)
+
+    hero = rollup.head(12).to_dict("records") if len(rollup) else []
+    readme = [
+        "# Clock-like candidates: type-level homolog finding, top-6 visualization, vector_v2 values",
+        "",
+        f"Protocol `drocat_clock_candidates/v2`, plan **revision 5** (§16 of "
+        "`todo-list/plan-2026-10-14-clock-similar-candidates.md`). Run "
+        f"`{run}` on {sup.now_stamp()}.",
+        "",
+        "**What this folder holds.** One Connectivity Find Homolog run per settled clock "
+        "type at the UI's own defaults (fast mode, jaccard sort, vector pre-filtering on, "
+        "Top N 100 / K 25 / M 5 / synapse 3, morphology qualification OFF); that run's own "
+        "embedded top-6-candidate-type visualization; and production vector_v2 similarity "
+        "VALUES for the clock cells of a group against the neurons those scenes rendered.",
+        "",
+        "**What these numbers are NOT.** There is no null sample, no reference bar and no "
+        "qualification verdict anywhere in this folder, by the author's directive. A high "
+        "`morph_v2_similarity` here is a measured resemblance, not evidence that a cell is "
+        "clock-like, and nothing here counts as a qualified candidate census or supports a "
+        "Figure 3 claim. The revision 4 machinery (background cohort, null ledger, "
+        "qualification, folds, NBLAST) is specified in §9-§12 and was not run.",
+        "",
+        f"- Groups searched: {manifest['groups_searched']} "
+        f"({manifest['groups_with_rows']} returned rows; query modes "
+        f"{manifest['query_modes']}).",
+        f"- Pair rows: {manifest['pairs_requested']:,} requested, "
+        f"{manifest['pairs_with_value']:,} carry a value, "
+        f"{manifest['pairs_without_value']:,} do not.",
+        f"- Distinct candidate cells scored: {manifest['distinct_candidate_cells_scored']:,}, "
+        f"of which {manifest['outsider_cells']:,} are outside the settled clock rosters.",
+        f"- Cohort slots kept under the per-type cap: {manifest['candidate_type_slots_kept']:,} "
+        f"across {manifest['rendered_type_rows']} rendered (group, type) pairs; the cap bound "
+        f"the member list in {manifest['candidate_types_where_cap_bit']} of them.",
+        "",
+        "## Tables",
+        "",
+        "| File | Rows | Reading |",
+        "| --- | --- | --- |",
+        "| `tables/csv/homolog_pairs.csv` | every exported bodyId row per group, with the "
+        "candidate's settled label attached by bodyId (or `outside:<native type>`) | the "
+        "connectivity evidence |",
+        "| `tables/csv/group_type_ranking.csv` | the backend's type summary, including its "
+        "own `visualized` / `visualization_rank` | what the default workflow ranked |",
+        "| `tables/csv/rendered_neurons.csv` | per (group, candidate type): members in the "
+        "export, members kept under the cap, whether the cap bit | the cohort that was scored |",
+        "| `tables/csv/morph_values.csv` | per pair: `morph_v2_similarity`, sides, and state "
+        "(value / no_value + reason) | the values only |",
+        f"| `tables/csv/summary_by_group.csv` | {manifest['summary_by_group_rows']} rows | "
+        "one line per settled group |",
+        f"| `tables/csv/outsider_type_rollup.csv` | {manifest['outsider_types']} rows | which "
+        "non-clock types the clock groups keep reaching, and how strongly |",
+        "",
+        "## Outsider types reached by the most clock groups",
+        "",
+        "| Dataset | Candidate type | Clock groups reaching it | Candidate cells | "
+        "Mean vector_v2 | Max |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for row in hero:
+        readme.append(f"| {row['dataset']} | `{row['target_type']}` | "
+                      f"{row['groups_reaching_it']} | {row['candidate_cells']} | "
+                      f"{row['value_mean']} | {row['value_max']} |")
+    readme += [
+        "",
+        "## MCNS relabeling",
+        "",
+        "male-CNS settled labels are not queryable names (`HomologFinder` has no custom-group "
+        "path), so each group was searched as its exact member bodyIds, and candidate "
+        "settlement is joined per `target_bodyId` from `MCNS_validated_245.csv`. One native "
+        "type straddles two settled labels (`5thsLNv_LNd6` = `5th-LNv` + `LNd_CRY+_ITP+`), so "
+        "`native_type` and `settled_label` are kept as separate columns everywhere and the "
+        "many-to-many mapping is never forced. `is_same_type` in the backend export is "
+        "native-level and is not a settled-level statement.",
+        "",
+        "## Provenance",
+        "",
+        "DROCAT is dirty for this pass, so every number here is working evidence, not a "
+        "quotable figure (AGENTS.md §5). `manifests/signatures.json` records the sha, branch, "
+        "dirty paths and the backend signatures in force; `records/` holds the run record.",
+        "",
+    ]
+    (paths["root"] / "README.md").write_text("\n".join(readme), encoding="utf-8")
+    prior = be.preserve_prior_manifest(record, "report_manifest.json")
+    if prior:
+        manifest["same_folder_previous_run"] = prior
+    sup.write_json(record / "report_manifest.json", manifest)
+    be.write_provenance(record)
+    sup.write_checkpoint(paths, run, "report", {"status": "complete",
+                                               "config_sha256": cfg["_config_sha256"]})
+    print(f"[60]   {manifest['pairs_with_value']:,} values over "
+          f"{manifest['distinct_candidate_cells_scored']:,} candidate cells; "
+          f"README + {manifest['outsider_types']} outsider-type rows")
+    print(f"[60] record: {record}")
+    return manifest
 
 
 def stage_preflight(cfg: dict, args, paths: dict, run: str, record: Path) -> dict:
@@ -807,6 +1451,15 @@ def main(argv=None) -> int:
                     help="queries per qualification call; all calls share one fixed target universe")
     ap.add_argument("--pilot-nomination-queries", type=int, default=2,
                     help="how many pilot queries also run the fast-search nomination lane")
+    ap.add_argument("--visualize-types", type=int, default=6,
+                    help="revision 5 step 2: how many candidate types the embedded scene renders")
+    ap.add_argument("--morph-per-type", type=int, default=10,
+                    help=f"revision 5 step 3: neurons per rendered type to score "
+                         f"(backend cap is {TYPE_RENDER_MEMBER_CAP})")
+    ap.add_argument("--verbose", action="store_true")
+    ap.add_argument("--rebuild-from-exports", action="store_true",
+                    help="homologs only: reassemble the tables from the backend's export "
+                         "folders instead of searching again")
     args = ap.parse_args(argv)
 
     cfg = sup.load_config(Path(args.config))
@@ -825,17 +1478,23 @@ def main(argv=None) -> int:
                 "promise would be false. `preflight` is the offline-capable stage "
                 "(local inventory only). Plan §13 says the same: do not claim "
                 "`use_cache=True` makes a stage offline.")
+        if args.stage == "morphvalues":
+            print("[60] --offline: skeleton acquisition is refused per id and those pairs "
+                  "come back `no_value`, which is a coverage limit, not a zero")
         print("[60] --offline: local inventory and replay only; no acquisition is attempted")
     if args.stage not in STAGES_IMPLEMENTED:
         raise SystemExit(
-            f"stage {args.stage!r} is not implemented in this pass. Revision 4 runs "
-            f"preflight and pilot first because the plan's §9.2 gates the later stages on "
-            f"the workload those two measure; the full-cohort acquisition has no budget "
-            f"until then, and a stage that cannot finish is a reported blocker, not a "
-            f"silent shortlist.")
+            f"stage {args.stage!r} is not implemented. Revision 5 (§16) replaced the cohort "
+            f"shape for this pass with `homologs` -> `visualize` -> `morphvalues`; the §9.2 "
+            f"cohort stages (background cohort, null ledger, qualification, folds) stay as "
+            f"the specification they stopped meeting, and they return if a later analysis "
+            f"needs a qualified cohort.")
 
     args.stamp = args.stamp or f"{args.stage}-{datetime.now(sup.TZ_SHANGHAI):%H%M%S}"
-    run = sup.run_id(cfg, extra=[args.stage] + (["restricted"] if args.dataset else []))
+    # The run id is the config plus its dataset scope, NOT the stage: one study run keeps
+    # one record folder and one checkpoint set, so a multi-stage pass does not scatter its
+    # evidence across a folder per stage.
+    run = sup.run_id(cfg, extra=(["restricted"] if args.dataset else []))
     paths = sup.study_paths(cfg)
     registered = sup.registry_entry(paths, run)
     record = Path(registered["record_dir"]) if registered else \
@@ -854,6 +1513,14 @@ def main(argv=None) -> int:
                 paths["tables"] / "csv" / "queries.csv").is_file():
             raise SystemExit("pilot needs preflight: no queries table in the study folder")
         stage_pilot(cfg, args, paths, run, record)
+    elif args.stage == "homologs":
+        stage_homologs(cfg, args, paths, run, record)
+    elif args.stage == "visualize":
+        stage_visualize(cfg, args, paths, run, record)
+    elif args.stage == "morphvalues":
+        stage_morphvalues(cfg, args, paths, run, record)
+    elif args.stage == "report":
+        stage_report(cfg, args, paths, run, record)
     return 0
 
 
