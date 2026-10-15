@@ -154,6 +154,16 @@ DROCAT-side issue report at this repo's root (`DROCAT_issue_<topic>.md`). **Neve
 patch DROCAT from an article session** (§1): the fix is DROCAT's own commit, after
 which provenance here is re-recorded.
 
+**Open, filed 2026-10-13**: `DROCAT_issue_heatmap_toggle_labels_dead.md` — the
+interactive heatmap's "Hide/Show Labels" button is dead in every page DROCAT's
+vispath template emits (340 pages under `data/profiling_and_comparison/`), because
+`Plotly.restyle` throws on the nested key `colorbar.title.text` before the
+`Plotly.relayout` that carries `showticklabels` can run. Reproduced in a browser
+against the generated files, isolated call by call, with a verified one-key fix. It
+costs review throughput, not a number: no CSV, matrix or statistic is involved.
+Do not patch the emitted HTML here — re-render `54`/`55`'s visualization folders once
+DROCAT commits, and re-provenance the run records.
+
 Resolved and **left at the root** with its status block, because the finding is
 the evidence for the rule above:
 `DROCAT_issue_tier0_plus_label_anchors.md` — closed by DROCAT `5e80190` +

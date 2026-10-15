@@ -86,6 +86,7 @@ Where every artifact lives and what each directory is for. Kept in full at `docs
   `analysis/`. No manual spreadsheet edits of derived data.
 - Every raw file gets provenance in its run record: which DROCAT script, which
   dataset version, when, with which parameters.
+- **Derived data lives in the folder of the data it derives from, not beside it.** A statistic or figure computed from a run's outputs belongs inside that run's data folder as one self-contained subfolder (README + tables + figures), force-added whole, not in a new top-level directory — the user's rule, 2026-10-13, which moved `statistics/` to `data/profiling_and_comparison/similarity_statistics/`. Such a subfolder keeps **only the latest generation**: a re-run replaces the files in place and superseded manifests go to `archive/`.
 - **Only final-used data lives in the main folders.** Superseded runs — pilots,
   re-renders, an older snapshot of anything the newest file replaces — move to
   `archive/<date>_<what-supersedes-it>/` mirroring their original path, never
@@ -239,6 +240,8 @@ including the per-operation notes after the table, and the four traps that fail 
 | 54 | The clock populations' connectivity profiles … |
 | 55 | The same population's morphology compared, … |
 | 56 | Top+front pair pages for the banc03 plate … |
+| 58 | Per-type cohesion: is each clock type closer to its … |
+| 59 | The cohesion census drawn, one figure per … |
 
 ## 8. Reproducibility state of each artifact
 

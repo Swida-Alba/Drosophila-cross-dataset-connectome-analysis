@@ -19,8 +19,18 @@ How
     (bodyId tokens resolve dataset-locally, so each volume contributes
     exactly its own settled population) and `visualize=False` (the matrices
     are the deliverable; scenes belong to the visualization scripts).
-    Method is `vector_v2` everywhere — the Find-Similar space, the only
-    scorer defined cross-dataset; NBLAST is intra-only and is not run.
+    Method is `vector_v2` for the cross run (the Find-Similar space is the only
+    scorer defined cross-dataset) and `--method` selects the intra ones:
+    `vector_v2` (default), `nblast`, or `both`. NBLAST is intra-dataset by
+    design (`morphology_comparison.py:17-22`), so a `--method nblast` pass adds
+    three intra folders and no cross folder; the two methods therefore live in
+    SEPARATE folders sharing one name prefix, and a consumer must discover the
+    method per folder (`analysis/58` does) rather than take the newest folder
+    and assume it holds the method it wants. Cost, measured 2026-10-13 on the
+    685-neuron population: NBLAST scores every pair twice at ~4.4 ms/pair, so
+    the three volumes are ~6 min of scoring (245/242/198 neurons), and the
+    backend's own 30-neuron cost warning (`NBLAST_WARN_NEURONS`) fires by
+    design at these sizes.
     The bodyId level is INTRINSIC to both backends — the bodyId x bodyId
     matrix is the scored primitive they aggregate from — so every level of
     this deliverable already carries per-neuron data: intra
@@ -148,10 +158,10 @@ def bodyid_of(axis_label: str) -> int:
     return int(head)
 
 
-def gate_intra(run: Path, ds: str, per_ds: dict) -> dict:
+def gate_intra(run: Path, ds: str, per_ds: dict, method: str = METHOD) -> dict:
     """Every intra gate, including the per-neuron level. Returns facts for
     the manifest."""
-    group_csv = run / "group_level" / f"group_similarity_{METHOD}.csv"
+    group_csv = run / "group_level" / f"group_similarity_{method}.csv"
     if not group_csv.is_file():
         fail_at(run, f"missing {group_csv.name}")
     frame = pd.read_csv(group_csv, index_col=0)
@@ -181,7 +191,7 @@ def gate_intra(run: Path, ds: str, per_ds: dict) -> dict:
                          f"{int(got_rows.get(label, 0))}, map says "
                          f"{len(per_ds[ds][label])}")
 
-    body_csv = run / "bodyid_level" / f"bodyid_similarity_{METHOD}.csv"
+    body_csv = run / "bodyid_level" / f"bodyid_similarity_{method}.csv"
     if not body_csv.is_file():
         fail_at(run, f"missing {body_csv.name} — the per-neuron level is "
                      "part of this deliverable")
@@ -215,7 +225,7 @@ def gate_intra(run: Path, ds: str, per_ds: dict) -> dict:
                 encoding="utf-8"):
             fail_at(run, "the BANC run does not carry the documented "
                          "provisional-scores warning")
-    return {"group_matrix": f"group_level/group_similarity_{METHOD}.csv "
+    return {"group_matrix": f"group_level/group_similarity_{method}.csv "
                             "(21 x 21 settled labels)",
             "bodyid_matrix": f"{body_csv.name} "
                              f"({len(body.index)} x {len(body.columns)}, "
@@ -248,11 +258,12 @@ def _gate_label_axes(body, members, name: str, run: Path) -> set:
     return formatted
 
 
-def run_intra(ds: str, per_ds: dict) -> tuple[Path, dict]:
+def run_intra(ds: str, per_ds: dict, method: str = METHOD) -> tuple[Path, dict]:
     n = sum(len(v) for v in per_ds[ds].values())
-    print(f"[55] intra-dataset morphology: {ds} ({n} neurons, custom groups)")
+    print(f"[55] intra-dataset morphology: {ds} ({n} neurons, custom groups, "
+          f"method {method})")
     comparer = MorphologyProfileComparer(
-        dataset=ds, custom_mapping_file=str(p54.LABEL_MAP), method=METHOD,
+        dataset=ds, custom_mapping_file=str(p54.LABEL_MAP), method=method,
         label_mapping_file=str(p54.LABEL_MAP),
         max_members_per_type=50, max_total_neurons=300,
         generate_heatmaps=True, use_cache=True, verbose=True,
@@ -262,7 +273,8 @@ def run_intra(ds: str, per_ds: dict) -> tuple[Path, dict]:
     if result.get("aggregation_level") != "custom":
         fail_at(run, f"aggregation_level = "
                      f"{result.get('aggregation_level')!r}, expected 'custom'")
-    facts = gate_intra(run, ds, per_ds)
+    facts = gate_intra(run, ds, per_ds, method)
+    facts["method"] = method
     print(f"[55] {ds}: 21 x 21 group matrix + {facts['members']} members "
           "all compared, bodyId matrix over the settled members")
     if ds == "banc_v888":
@@ -442,6 +454,21 @@ def read_derived_facts(run: Path) -> dict:
     return out
 
 
+def newest_method(abbrev: str, method: str) -> Path:
+    """Newest intra folder of this volume that actually carries `method`.
+
+    The intra folders are per run, not per method, so a second method (the
+    NBLAST pass) lands beside the vector one; a consumer that takes the newest
+    folder by name would look for a file the folder never wrote.
+    """
+    for run in sorted(OUT_DIR.glob(f"morphology_comparison_{abbrev}_*"),
+                      reverse=True):
+        if (run / "bodyid_level" / f"bodyid_similarity_{method}.csv").is_file():
+            return run
+    raise SystemExit(f"[GATE FAIL] no morphology_comparison_{abbrev}_* folder "
+                     f"carries method {method}")
+
+
 def newest(pattern: str) -> Path:
     runs = sorted(OUT_DIR.glob(pattern))
     if not runs:
@@ -456,6 +483,11 @@ def main():
                     help="citable name for this pass (record)")
     ap.add_argument("--phase", choices=["intra", "cross", "both"],
                     default="both")
+    ap.add_argument("--method", default="vector_v2",
+                    choices=["vector_v2", "nblast", "both"],
+                    help="intra methods to run; the cross backend scores "
+                         "vector_v2 only (NBLAST is intra-dataset by design, "
+                         "morphology_comparison.py:17-22)")
     ap.add_argument("--verify-only", action="store_true",
                     help="re-gate the newest existing run folders without "
                          "re-running (numbers do not change)")
@@ -465,23 +497,38 @@ def main():
     # (the gate's '[54]'-prefixed lines are the shared gate module speaking)
     _, per_ds = p54.gate_label_map()
 
+    intra_methods = (["vector_v2", "nblast"] if args.method == "both"
+                     else [args.method])
+    if args.phase == "cross" and intra_methods != [METHOD]:
+        raise SystemExit("[GATE FAIL] --method applies to the intra phase only")
     intra_runs, intra_facts = {}, {}
     cross_run, cross_facts, derived = None, None, None
+    multi = len(intra_methods) > 1
     if args.verify_only:
         for ds in p54.DATASETS:
-            intra_runs[ds] = newest(f"morphology_comparison_{GLOB_ABBREV[ds]}_*")
+            for method in intra_methods:
+                key = f"{ds}|{method}" if multi else ds
+                run = newest_method(GLOB_ABBREV[ds], method)
+                intra_runs[key] = {"dataset": ds, "method": method, "run": run}
         cross_run = newest("morph_cross_*")
-        print(f"[55] verify-only: {sorted(str(r.name) for r in intra_runs.values())} "
+        print(f"[55] verify-only: "
+              f"{sorted(v['run'].name for v in intra_runs.values())} "
               f"+ {cross_run.name}")
-        for ds, run in intra_runs.items():
-            intra_facts[ds] = gate_intra(run, ds, per_ds)
-            print(f"[55] intra gates green: {run.name}")
+        for key, v in intra_runs.items():
+            intra_facts[key] = gate_intra(v["run"], v["dataset"], per_ds,
+                                          v["method"])
+            print(f"[55] intra gates green ({v['method']}): {v['run'].name}")
         derived = read_derived_facts(cross_run)
         cross_facts = gate_cross(cross_run, per_ds, derived)
     else:
         if args.phase in ("intra", "both"):
             for ds in p54.DATASETS:
-                intra_runs[ds], intra_facts[ds] = run_intra(ds, per_ds)
+                for method in intra_methods:
+                    key = f"{ds}|{method}" if multi else ds
+                    run, facts = run_intra(ds, per_ds, method)
+                    intra_runs[key] = {"dataset": ds, "method": method,
+                                       "run": run}
+                    intra_facts[key] = facts
         if args.phase in ("cross", "both"):
             cross_run = run_cross(per_ds)
             derived = derive_label_matrices(cross_run, per_ds)
@@ -504,6 +551,8 @@ def main():
             "(UI > Similarity > Morphology > Comparison, 3 datasets)",
         ],
         "deliverable_dir": str(OUT_DIR.relative_to(be.PROJECT)),
+        "methods_intra": intra_methods,
+        "method_cross": METHOD if cross_run is not None else None,
         "method": METHOD,
         "label_map": {
             "path": str(p54.LABEL_MAP.relative_to(be.PROJECT)),
@@ -511,10 +560,11 @@ def main():
             "sha256": sha256(p54.LABEL_MAP),
             "population": population,
         },
-        "intra": {ds: {
-            "run_folder": str(run.relative_to(be.PROJECT)),
-            **intra_facts[ds],
-        } for ds, run in intra_runs.items()},
+        "intra": {key: {
+            "dataset": v["dataset"], "method": v["method"],
+            "run_folder": str(v["run"].relative_to(be.PROJECT)),
+            **intra_facts[key],
+        } for key, v in intra_runs.items()},
         "cross": (None if cross_run is None else {
             "run_folder": str(cross_run.relative_to(be.PROJECT)),
             "null_k": 200, "visualize": False,

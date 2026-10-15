@@ -1,0 +1,324 @@
+{
+  "written_at": "2026-10-13T14:11:19",
+  "stamp": "settled685",
+  "script": "analysis/55_morphology_clock_comparison.py",
+  "verify_only": false,
+  "backends": [
+    "morphology_comparison.MorphologyProfileComparer.run() (UI > Similarity > Morphology > Comparison, one dataset)",
+    "comparison.morph_cross_dataset.CrossDatasetMorphComparer.run() (UI > Similarity > Morphology > Comparison, 3 datasets)"
+  ],
+  "deliverable_dir": "data/profiling_and_comparison",
+  "method": "vector_v2",
+  "label_map": {
+    "path": "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json",
+    "bytes": 38497,
+    "sha256": "f075745f2ab849cc2c07ead1a96604b6d0e7835e8aa0658e5005ac7488f2419e",
+    "population": {
+      "male-cns:v1.0": 245,
+      "flywire_FAFB_v783": 242,
+      "banc_v888": 198
+    }
+  },
+  "intra": {
+    "male-cns:v1.0": {
+      "run_folder": "data/profiling_and_comparison/morphology_comparison_MCNS_5th-LNv_APDN3_DN1a_DN1pA_20261013_135617",
+      "group_matrix": "group_level/group_similarity_vector_v2.csv (21 x 21 settled labels)",
+      "bodyid_matrix": "bodyid_similarity_vector_v2.csv (245 x 245, settled members; 213 axes in the {bodyId}_{label}({native}) format)",
+      "members": 245,
+      "files": {
+        "parameters.json": {
+          "bytes": 876,
+          "sha256": "750f13ed4fe2fc3b5b9f38539861b04dc91715089c05d5102b98584909141ecf"
+        },
+        "README.txt": {
+          "bytes": 1517,
+          "sha256": "ee1f67e158aeda1b9f382efb64b79320f61ee2e6a33ba8841b70fba55b1cb331"
+        },
+        "members.csv": {
+          "bytes": 11616,
+          "sha256": "644964d197b60f714ccb0417721a218b5c805eff874162e429b0bd115a49969a"
+        },
+        "user_warning_notes.txt": {
+          "bytes": 348,
+          "sha256": "8f72ce6951f50bcec7f66441e1ebf8960b2a62316b0dc1968dd251f169affe8b"
+        },
+        "group_level/group_similarity_vector_v2.csv": {
+          "bytes": 9171,
+          "sha256": "10d360615cafaf0b63d1ead9f34134f40e3d26368674102f539dbb9789a781e9"
+        },
+        "bodyid_level/bodyid_similarity_vector_v2.csv": {
+          "bytes": 1212547,
+          "sha256": "83da123110e36cb6ad5f1e3e8a7531603043d91e7a0b550b415c1a34e0aaf6f3"
+        }
+      }
+    },
+    "flywire_FAFB_v783": {
+      "run_folder": "data/profiling_and_comparison/morphology_comparison_FAFB_5th-LNv_APDN3_DN1a_DN1pA_20261013_135619",
+      "group_matrix": "group_level/group_similarity_vector_v2.csv (21 x 21 settled labels)",
+      "bodyid_matrix": "bodyid_similarity_vector_v2.csv (242 x 242, settled members; 0 axes in the {bodyId}_{label}({native}) format)",
+      "members": 242,
+      "files": {
+        "parameters.json": {
+          "bytes": 880,
+          "sha256": "7ce69bb67d9b40b395b81a9d4c4f01d8f9471e5ae7d167cb558aed9190dd483d"
+        },
+        "README.txt": {
+          "bytes": 1521,
+          "sha256": "cfc7a0865eacccf9219b1dc927b98a04062f96f44c6587751adacab60eab2aee"
+        },
+        "members.csv": {
+          "bytes": 15004,
+          "sha256": "d9f20db2f0428ed53d5149f234ca2d916118da303f84ea31b1169ca7778d7595"
+        },
+        "user_warning_notes.txt": {
+          "bytes": 348,
+          "sha256": "8f72ce6951f50bcec7f66441e1ebf8960b2a62316b0dc1968dd251f169affe8b"
+        },
+        "group_level/group_similarity_vector_v2.csv": {
+          "bytes": 8975,
+          "sha256": "77df6db6cae1b5eb80ee52d9ed78b626d8b9a744f875a9959e76ace90051404c"
+        },
+        "bodyid_level/bodyid_similarity_vector_v2.csv": {
+          "bytes": 1166331,
+          "sha256": "56c676ad4ca19d4db9922ac8ac35b605f1374712f704769bc17bd37886107e39"
+        }
+      }
+    },
+    "banc_v888": {
+      "run_folder": "data/profiling_and_comparison/morphology_comparison_BANC_5th-LNv_APDN3_DN1a_DN1pA_20261013_135620",
+      "group_matrix": "group_level/group_similarity_vector_v2.csv (21 x 21 settled labels)",
+      "bodyid_matrix": "bodyid_similarity_vector_v2.csv (198 x 198, settled members; 169 axes in the {bodyId}_{label}({native}) format)",
+      "members": 198,
+      "files": {
+        "parameters.json": {
+          "bytes": 872,
+          "sha256": "7e1c6d30e2973845c6b5448a341eaba85fdc84418f3fc0ea5d9aaa601b731b44"
+        },
+        "README.txt": {
+          "bytes": 1513,
+          "sha256": "3853b7637430463338e4b8a4f27d34dccee8913f98f86067e9730024e5b0231b"
+        },
+        "members.csv": {
+          "bytes": 11414,
+          "sha256": "439300243056fcabcf5bf579ee8b4e20db3f57cf05a0d7805992d707cf5bfa6f"
+        },
+        "user_warning_notes.txt": {
+          "bytes": 543,
+          "sha256": "0c07b7d8505605422d166aa58651e8bea5ccd30ec25663612da74681631050ab"
+        },
+        "group_level/group_similarity_vector_v2.csv": {
+          "bytes": 9143,
+          "sha256": "a13a8fe9e7414863b9e8a499e2331459d0e1a8cad2e6197ccb3fbb8be2ab8557"
+        },
+        "bodyid_level/bodyid_similarity_vector_v2.csv": {
+          "bytes": 793851,
+          "sha256": "b4918d009ea1d48985fab94bdefbc95b2e511ff48449fd37826a4cd12776df27"
+        }
+      }
+    }
+  },
+  "cross": {
+    "run_folder": "data/profiling_and_comparison/morph_cross_MCNS_FAFB_BANCv888_10870_11114_11212_11715_11901_11999_12254_12969_13_20261013_135622",
+    "null_k": 200,
+    "visualize": false,
+    "queried_bodyids": {
+      "male-cns:v1.0": 245,
+      "flywire_FAFB_v783": 242,
+      "banc_v888": 198
+    },
+    "derived_label_level": {
+      "BANCv888_to_FAFB": {
+        "csv": "derived_label_level/BANCv888_to_FAFB_label_mean_vector_v2.csv",
+        "cells": 441,
+        "of": 441,
+        "note": "derived by analysis/55: mean vector_v2 over the label map's member pairs of the backend's bodyId matrix"
+      },
+      "BANCv888_to_MCNS": {
+        "csv": "derived_label_level/BANCv888_to_MCNS_label_mean_vector_v2.csv",
+        "cells": 441,
+        "of": 441,
+        "note": "derived by analysis/55: mean vector_v2 over the label map's member pairs of the backend's bodyId matrix"
+      },
+      "FAFB_to_BANCv888": {
+        "csv": "derived_label_level/FAFB_to_BANCv888_label_mean_vector_v2.csv",
+        "cells": 441,
+        "of": 441,
+        "note": "derived by analysis/55: mean vector_v2 over the label map's member pairs of the backend's bodyId matrix"
+      },
+      "FAFB_to_MCNS": {
+        "csv": "derived_label_level/FAFB_to_MCNS_label_mean_vector_v2.csv",
+        "cells": 441,
+        "of": 441,
+        "note": "derived by analysis/55: mean vector_v2 over the label map's member pairs of the backend's bodyId matrix"
+      },
+      "MCNS_to_BANCv888": {
+        "csv": "derived_label_level/MCNS_to_BANCv888_label_mean_vector_v2.csv",
+        "cells": 441,
+        "of": 441,
+        "note": "derived by analysis/55: mean vector_v2 over the label map's member pairs of the backend's bodyId matrix"
+      },
+      "MCNS_to_FAFB": {
+        "csv": "derived_label_level/MCNS_to_FAFB_label_mean_vector_v2.csv",
+        "cells": 441,
+        "of": 441,
+        "note": "derived by analysis/55: mean vector_v2 over the label map's member pairs of the backend's bodyId matrix"
+      }
+    },
+    "pairs": 6,
+    "members_totals": {
+      "MCNS": 245,
+      "FAFB": 242,
+      "BANCv888": 198
+    },
+    "files": {
+      "parameters.json": {
+        "bytes": 83585,
+        "sha256": "6e780d09420de60064b77ad0de3d5a8c082385fd7a684d5c442055fa0dce7f3e"
+      },
+      "README.txt": {
+        "bytes": 75953,
+        "sha256": "5852bab754149898817af96bbdd50dc03352fc72c4d2e9ec7d47c92b70467bfa"
+      },
+      "overview.csv": {
+        "bytes": 9076,
+        "sha256": "df870823aa9aa2785fbc4b7dba8f1dd35c32c8e34e125cda7e5043866d244cad"
+      },
+      "members_summary.csv": {
+        "bytes": 1181,
+        "sha256": "e2bd49564142aed4ce107251d67204a5a04736be7541aa7e062e7b079d3da6f5"
+      },
+      "BANCv888_to_FAFB/results/morph_bodyid_matrix.csv": {
+        "bytes": 970491,
+        "sha256": "05252dccd3743489af8a27cbc2baacbc8cc83e9e5a04cb6b0119b1cc5d70f22a"
+      },
+      "BANCv888_to_FAFB/results/morph_bodyid_scores.csv": {
+        "bytes": 4696362,
+        "sha256": "ee4be4433e7accb3ca1043a9546c3f1a803dd06912616e8aa09acb4de62c1133"
+      },
+      "BANCv888_to_FAFB/results/morph_labeltype_matrix.csv": {
+        "bytes": 3415,
+        "sha256": "56d7b823be6d6d30447ddab7be3e53f0b3912fcc53c04b15fc906c77da76350b"
+      },
+      "BANCv888_to_FAFB/results/morph_type_matrix.csv": {
+        "bytes": 6956,
+        "sha256": "67b4350c4247364477451848f2cc73957a963e1359d1b58379f5521409986210"
+      },
+      "BANCv888_to_MCNS/results/morph_bodyid_matrix.csv": {
+        "bytes": 990368,
+        "sha256": "0561a5874050f221b209fe102a71f39a936d43f90952147b3726db2a8d4ed426"
+      },
+      "BANCv888_to_MCNS/results/morph_bodyid_scores.csv": {
+        "bytes": 4099872,
+        "sha256": "26b575c7e4fe8f5356e5535cdde52891767916305c916604529e149a673dcecd"
+      },
+      "BANCv888_to_MCNS/results/morph_labeltype_matrix.csv": {
+        "bytes": 3484,
+        "sha256": "5d0162c839e242caeabe33538a9b4d03126068385d67f882ee51e550bc5ee566"
+      },
+      "BANCv888_to_MCNS/results/morph_type_matrix.csv": {
+        "bytes": 13771,
+        "sha256": "991b693ee4a2dda85613c282b26bb1ab11594bd1e624255ec145ec99c8442200"
+      },
+      "FAFB_to_BANCv888/results/morph_bodyid_matrix.csv": {
+        "bytes": 977571,
+        "sha256": "5107e0cee91a93ccd248001625812e78cf7ce3f24b7ab9206703f1381914d9a0"
+      },
+      "FAFB_to_BANCv888/results/morph_bodyid_scores.csv": {
+        "bytes": 4712993,
+        "sha256": "00775441e3d2841e88d712249633e937dcd9fe9c32574b439c375fbffccaa982"
+      },
+      "FAFB_to_BANCv888/results/morph_labeltype_matrix.csv": {
+        "bytes": 3468,
+        "sha256": "f44385ec8601d3629e16c49bf4184f67cb82de49a46f365032e0b4c63cc53a8e"
+      },
+      "FAFB_to_BANCv888/results/morph_type_matrix.csv": {
+        "bytes": 7052,
+        "sha256": "860cb95603d262e6559bff505bdf02977b1bed6a506881f961867e5704736961"
+      },
+      "FAFB_to_MCNS/results/morph_bodyid_matrix.csv": {
+        "bytes": 1196910,
+        "sha256": "7497d7091a80763a0747b27a14ef174edef4064479af965f1815bd126eff1ba9"
+      },
+      "FAFB_to_MCNS/results/morph_bodyid_scores.csv": {
+        "bytes": 5066249,
+        "sha256": "e7ffab328be62b0df989ab061d26a6272dc560be20c4b290e6a0b2fc5d4a09bf"
+      },
+      "FAFB_to_MCNS/results/morph_labeltype_matrix.csv": {
+        "bytes": 3451,
+        "sha256": "67438693fe75dd45df7ac7c0e4a2d49fac24850406f0116fdb678eaf8f0dcf35"
+      },
+      "FAFB_to_MCNS/results/morph_type_matrix.csv": {
+        "bytes": 6740,
+        "sha256": "d8768f36491afadaa930bccfbf79482ceb6ba51aa727ea3ee0b6f98aa6091262"
+      },
+      "MCNS_to_BANCv888/results/morph_bodyid_matrix.csv": {
+        "bytes": 989808,
+        "sha256": "2d22626cc03bb6c93e31307c0279d7a6d647e5e24ba67896663a59cab3d7fbd2"
+      },
+      "MCNS_to_BANCv888/results/morph_bodyid_scores.csv": {
+        "bytes": 4094211,
+        "sha256": "3a749100cf2fcbe9d4a99cb8cb91fa13ca245c4596c1ec7fd0deb46fa407fa9e"
+      },
+      "MCNS_to_BANCv888/results/morph_labeltype_matrix.csv": {
+        "bytes": 3470,
+        "sha256": "34e5845cf252f494abf33a72216b69fd5c267685d7a0931d7bf00a4faf2058c6"
+      },
+      "MCNS_to_BANCv888/results/morph_type_matrix.csv": {
+        "bytes": 13769,
+        "sha256": "e6a42ccaa3c61ab765549fb35d93464811213ca885fc5718f4c8f4da855f689f"
+      },
+      "MCNS_to_FAFB/results/morph_bodyid_matrix.csv": {
+        "bytes": 1189049,
+        "sha256": "e5376e39556eb2d1453c7c5546704631529de4deea42e03d6265ac8671f5fe86"
+      },
+      "MCNS_to_FAFB/results/morph_bodyid_scores.csv": {
+        "bytes": 5052126,
+        "sha256": "edca24366ffa19034ee65c2b36bdba520a61550a4437cdc052a715f30a510fd1"
+      },
+      "MCNS_to_FAFB/results/morph_labeltype_matrix.csv": {
+        "bytes": 3369,
+        "sha256": "4c3ed642eebcb2f21519a92e559efb2315d75b7558c3242bd815dc11a937d3c9"
+      },
+      "MCNS_to_FAFB/results/morph_type_matrix.csv": {
+        "bytes": 6566,
+        "sha256": "c23245b5d3fa7c26ad22e71f51cdac966c0a866d9cf4f9d4d9ae0d958506d871"
+      },
+      "derived_label_level/BANCv888_to_FAFB_label_mean_vector_v2.csv": {
+        "bytes": 9191,
+        "sha256": "626cdfbbfde4ec64da3c81326cebd7b4dc0dce6f451afe68001d82f717c54ccd"
+      },
+      "derived_label_level/BANCv888_to_MCNS_label_mean_vector_v2.csv": {
+        "bytes": 9243,
+        "sha256": "157e6bbd370c2ae0957b3566ba06fe3674abfa4b30530870bc599213d393db96"
+      },
+      "derived_label_level/FAFB_to_BANCv888_label_mean_vector_v2.csv": {
+        "bytes": 9222,
+        "sha256": "d5f4ce76320d8463fba588ba6af99ebe514956eef2b310b1f93ccaaaa3fa371f"
+      },
+      "derived_label_level/FAFB_to_MCNS_label_mean_vector_v2.csv": {
+        "bytes": 9238,
+        "sha256": "15690899a7d7f003134a896162c89461a4b9628dbb0fad8950e44486025f0443"
+      },
+      "derived_label_level/MCNS_to_BANCv888_label_mean_vector_v2.csv": {
+        "bytes": 9177,
+        "sha256": "2c04eeb9327281dc0e4240725c42491254dbc766b4ec60b17a6e073d1ce1e1a8"
+      },
+      "derived_label_level/MCNS_to_FAFB_label_mean_vector_v2.csv": {
+        "bytes": 9038,
+        "sha256": "ea7443ae7d6cc2808536127bbf47dcc3ac2bb4c084e1c077561e9f3dad7a679a"
+      }
+    }
+  },
+  "gates": [
+    "label map re-pivots to its 3 sources (54's gate)",
+    "intra runs resolve at the custom level, 21 label rows",
+    "intra members.csv 'label' column equals the preset per bodyId; compared counts equal the map per label",
+    "intra bodyId matrices square over the settled members, axes in the {bodyId}_{label}({native}) format",
+    "BANC intra run carries the provisional-scores warning",
+    "cross run writes all 6 ordered pairs, null baseline each",
+    "cross bodyId matrices |source| x |target| settled members, label-axed",
+    "morph_labeltype_matrix.csv per pair (21 labels) equals the derived label means",
+    "overview.csv carries the 'label' column",
+    "members_summary.csv re-measures 245/242/198"
+  ]
+}

@@ -1,0 +1,890 @@
+{
+  "written_at": "2026-10-13T20:48:25",
+  "stamp": "all685",
+  "script": "analysis/59_cohesion_by_dataset_figure.py",
+  "parameters": {
+    "swarm_n": 90,
+    "seed": 20261013,
+    "marker": 1.3,
+    "packing": 1.9,
+    "alpha": 0.05,
+    "dpi": 300,
+    "panel": "all"
+  },
+  "input_table": {
+    "path": "data/profiling_and_comparison/similarity_statistics/tables/similarity_per_cell_per_type.csv",
+    "sha256": "55584f8ec9a4d679e10127c61f53a5ca550559a5902bf87e2bb6ddb72a2f3e47",
+    "rows": 1197
+  },
+  "encoding": {
+    "law": "lightness = AUC, hue = the similarity definition, marks = the verdict; nothing about significance is carried by colour",
+    "auc": {
+      "statistic": "auc_within_gt_between (Mann-Whitney effect size: P(a within pair beats a between pair); 0.5 = chance)",
+      "lo": 0.5,
+      "cap": 0.85,
+      "cells_above_cap": 854,
+      "why_cap": "the census sits at AUC ~0.995, so a linear 0.5-1.0 scale would be one colour"
+    },
+    "ramps": {
+      "connectivity": {
+        "hex": "#0072b2",
+        "label": "connectivity",
+        "chroma": 41.46
+      },
+      "vector_v2": {
+        "hex": "#009e73",
+        "label": "morphology vector_v2",
+        "chroma": 46.0
+      },
+      "nblast": {
+        "hex": "#e69f00",
+        "label": "morphology NBLAST",
+        "chroma": 46.0
+      },
+      "morphology_cross": {
+        "hex": "#cc79a7",
+        "label": "cross-dataset morphology vector_v2",
+        "chroma": 39.96
+      }
+    },
+    "lightness_ladder": {
+      "L_star_at_chance": 94.0,
+      "L_star_at_cap": 41.0,
+      "stops": 256,
+      "shared_by_every_hue": true
+    },
+    "marks": {
+      "x": "both statistics failed",
+      "///": "the scale-free rank test failed (q_auc > alpha)",
+      "...": "the delta test failed (q_delta > alpha)",
+      "red frame": "delta <= 0 \u2014 the type's own members are no closer than its cross-type pairs"
+    },
+    "swarms": {
+      "every_within_pair_drawn": true,
+      "between_pool": "exact quartiles + 5th-95th whisker + median over ALL pairs; the swarm is a seeded subsample of --between-swarm-n",
+      "within_pool": "its own IQR band + median line under the points, so the mass is readable even where points coincide",
+      "mode_rule": "a panel fans out (beeswarm, via analysis/_symmetry_swarm.beeswarm_offsets) only when the densest column's window fits its half-column; otherwise every column in that panel is a seeded jittered strip and the panel says so \u2014 the mode is published per panel in swarm_spacing",
+      "pools_from": "each table row's own source_matrix, gated against that row's means, medians and pair counts"
+    }
+  },
+  "abbreviations": {
+    "column codes": "COS cosine \u00b7 JAC jaccard \u00b7 RC rank_corr \u00b7 RCU rank_corr_union \u00b7 WJAC weighted_jaccard, each \u00d7 U upstream / D downstream / O overall; VEC vector_v2 \u00b7 NB nblast, both \u00d7 I intra; the six cross panels are \u00d7 X cross",
+    "what is compared": "within = both endpoints carry this label; between = exactly one does; outside = neither (the comparator of `58`'s swap table \u2014 never drawn here)",
+    "the test": "label permutation with the 21 block sizes held fixed, 20,000 draws, a seeded stream per cell; Benjamini-Hochberg inside the declared family = the 21 types of one cell; a cell is cohesive only when BOTH its delta test and its rank test clear q \u2264 alpha",
+    "why AUC and lightness": "P(a within-type pair outscores a between-type pair): bounded, so five metrics and two shape spaces share one axis; the map saturates at the cap because most cells sit above it \u2014 read the marks for the verdict, the swarm panels for the values"
+  },
+  "columns": {
+    "metric_code": {
+      "cosine": "COS",
+      "jaccard": "JAC",
+      "rank_corr": "RC",
+      "rank_corr_union": "RCU",
+      "weighted_jaccard": "WJAC",
+      "vector_v2": "VEC",
+      "nblast": "NB"
+    },
+    "direction_code": {
+      "upstream": "U",
+      "downstream": "D",
+      "overall": "O",
+      "intra": "I",
+      "cross": "X"
+    }
+  },
+  "palette": {
+    "file": "clock_neuron_palette.csv",
+    "sha1": "952debb9a62a41aa4b92c893b094df33aae866e6",
+    "loaded_through": "analysis/04.load_palette()"
+  },
+  "swarm_packing": {
+    "MCNS|connectivity:jaccard overall": {
+      "mode": "jitter",
+      "densest_column_pairs": 97,
+      "fan_width_needed_in": 0.776,
+      "edge_in": 0.2522,
+      "column_half_width_in": 0.2841
+    },
+    "MCNS|morphology:nblast intra": {
+      "mode": "jitter",
+      "densest_column_pairs": 124,
+      "fan_width_needed_in": 0.9897,
+      "edge_in": 0.2522,
+      "column_half_width_in": 0.2841
+    },
+    "MCNS|morphology:vector_v2 intra": {
+      "mode": "jitter",
+      "densest_column_pairs": 56,
+      "fan_width_needed_in": 0.4513,
+      "edge_in": 0.2522,
+      "column_half_width_in": 0.2841
+    },
+    "FAFB|connectivity:jaccard overall": {
+      "mode": "jitter",
+      "densest_column_pairs": 102,
+      "fan_width_needed_in": 0.8155,
+      "edge_in": 0.2522,
+      "column_half_width_in": 0.2841
+    },
+    "FAFB|morphology:nblast intra": {
+      "mode": "jitter",
+      "densest_column_pairs": 198,
+      "fan_width_needed_in": 1.5757,
+      "edge_in": 0.2522,
+      "column_half_width_in": 0.2841
+    },
+    "FAFB|morphology:vector_v2 intra": {
+      "mode": "jitter",
+      "densest_column_pairs": 62,
+      "fan_width_needed_in": 0.4988,
+      "edge_in": 0.2522,
+      "column_half_width_in": 0.2841
+    },
+    "BANC|connectivity:jaccard overall": {
+      "mode": "jitter",
+      "densest_column_pairs": 104,
+      "fan_width_needed_in": 0.8314,
+      "edge_in": 0.2522,
+      "column_half_width_in": 0.2841
+    },
+    "BANC|morphology:nblast intra": {
+      "mode": "jitter",
+      "densest_column_pairs": 212,
+      "fan_width_needed_in": 1.6865,
+      "edge_in": 0.2522,
+      "column_half_width_in": 0.2841
+    },
+    "BANC|morphology:vector_v2 intra": {
+      "mode": "jitter",
+      "densest_column_pairs": 56,
+      "fan_width_needed_in": 0.4513,
+      "edge_in": 0.2522,
+      "column_half_width_in": 0.2841
+    },
+    "cross-dataset|banc_v888->flywire_FAFB_v783": {
+      "mode": "jitter",
+      "densest_column_pairs": 150,
+      "fan_width_needed_in": 1.1956,
+      "edge_in": 0.1082,
+      "column_half_width_in": 0.1166
+    },
+    "cross-dataset|banc_v888->male-cns:v1.0": {
+      "mode": "jitter",
+      "densest_column_pairs": 180,
+      "fan_width_needed_in": 1.4331,
+      "edge_in": 0.1082,
+      "column_half_width_in": 0.1166
+    },
+    "cross-dataset|flywire_FAFB_v783->banc_v888": {
+      "mode": "jitter",
+      "densest_column_pairs": 169,
+      "fan_width_needed_in": 1.346,
+      "edge_in": 0.1082,
+      "column_half_width_in": 0.1166
+    },
+    "cross-dataset|flywire_FAFB_v783->male-cns:v1.0": {
+      "mode": "jitter",
+      "densest_column_pairs": 195,
+      "fan_width_needed_in": 1.5519,
+      "edge_in": 0.1082,
+      "column_half_width_in": 0.1166
+    },
+    "cross-dataset|male-cns:v1.0->banc_v888": {
+      "mode": "jitter",
+      "densest_column_pairs": 172,
+      "fan_width_needed_in": 1.3698,
+      "edge_in": 0.1082,
+      "column_half_width_in": 0.1166
+    },
+    "cross-dataset|male-cns:v1.0->flywire_FAFB_v783": {
+      "mode": "jitter",
+      "densest_column_pairs": 193,
+      "fan_width_needed_in": 1.5361,
+      "edge_in": 0.1082,
+      "column_half_width_in": 0.1166
+    }
+  },
+  "panels": {
+    "MCNS": {
+      "figure": "data/profiling_and_comparison/similarity_statistics/figures/MCNS.png",
+      "svg": "data/profiling_and_comparison/similarity_statistics/figures/MCNS.svg",
+      "rows": 21,
+      "columns": 17,
+      "marked": 18,
+      "hue_groups": [
+        [
+          "connectivity",
+          0,
+          14
+        ],
+        [
+          "vector_v2",
+          15,
+          15
+        ],
+        [
+          "nblast",
+          16,
+          16
+        ]
+      ],
+      "column_labels": [
+        "connectivity:cosine upstream",
+        "connectivity:cosine downstream",
+        "connectivity:cosine overall",
+        "connectivity:jaccard upstream",
+        "connectivity:jaccard downstream",
+        "connectivity:jaccard overall",
+        "connectivity:rank_corr upstream",
+        "connectivity:rank_corr downstream",
+        "connectivity:rank_corr overall",
+        "connectivity:rank_corr_union upstream",
+        "connectivity:rank_corr_union downstream",
+        "connectivity:rank_corr_union overall",
+        "connectivity:weighted_jaccard upstream",
+        "connectivity:weighted_jaccard downstream",
+        "connectivity:weighted_jaccard overall",
+        "morphology:vector_v2 intra",
+        "morphology:nblast intra"
+      ],
+      "kinds_in_key": [
+        "connectivity",
+        "vector_v2",
+        "nblast"
+      ],
+      "marks_drawn": [
+        "auc",
+        "both",
+        "delta",
+        "heavy"
+      ],
+      "glyphs_drawn": [
+        "heavy",
+        "ring"
+      ],
+      "codes_drawn": [
+        "COSD",
+        "COSO",
+        "COSU",
+        "JACD",
+        "JACO",
+        "JACU",
+        "NBI",
+        "RCD",
+        "RCO",
+        "RCU",
+        "RCUD",
+        "RCUO",
+        "RCUU",
+        "VECI",
+        "WJACD",
+        "WJACO",
+        "WJACU"
+      ],
+      "legend_entries": [
+        "within-type mean",
+        "between-type mean (the comparator)",
+        "the delta = that gap",
+        "one within-type pair (all drawn)",
+        "within IQR band \u00b7 median line",
+        "between pairs: seeded subsample",
+        "between IQR band \u00b7 median \u00b7 5-95 pct",
+        "map cell: lightness = AUC, hue = definition",
+        "hatch ///  the scale-free rank test failed (q_auc > alpha)",
+        "hatch ...  the delta test failed (q_delta > alpha)",
+        "hatch x  both statistics failed",
+        "red frame  delta <= 0 \u2014 the type's own members are no closer than its cross-type pairs",
+        "open ring: not cohesive after BH"
+      ],
+      "swarm_panels": [
+        {
+          "ylim": [
+            -0.0375,
+            0.7875
+          ],
+          "swarm_mode": "jitter",
+          "densest_column_pairs": 97,
+          "fan_width_needed_in": 0.776,
+          "swarm_edge_in": 0.2522,
+          "column_half_width_in": 0.2841,
+          "within_points": 2813,
+          "within_max_per_label": 741,
+          "between_points": 1890,
+          "between_pairs_total": 54154,
+          "between_per_label": [
+            486,
+            8034
+          ],
+          "cell": "connectivity:jaccard overall"
+        },
+        {
+          "ylim": [
+            -0.3896,
+            1.022
+          ],
+          "swarm_mode": "jitter",
+          "densest_column_pairs": 124,
+          "fan_width_needed_in": 0.9897,
+          "swarm_edge_in": 0.2522,
+          "column_half_width_in": 0.2841,
+          "within_points": 2813,
+          "within_max_per_label": 741,
+          "between_points": 1890,
+          "between_pairs_total": 54154,
+          "between_per_label": [
+            486,
+            8034
+          ],
+          "cell": "morphology:nblast intra"
+        },
+        {
+          "ylim": [
+            -0.4992,
+            1.0415
+          ],
+          "swarm_mode": "jitter",
+          "densest_column_pairs": 56,
+          "fan_width_needed_in": 0.4513,
+          "swarm_edge_in": 0.2522,
+          "column_half_width_in": 0.2841,
+          "within_points": 2813,
+          "within_max_per_label": 741,
+          "between_points": 1890,
+          "between_pairs_total": 54154,
+          "between_per_label": [
+            486,
+            8034
+          ],
+          "cell": "morphology:vector_v2 intra"
+        }
+      ],
+      "tally": {
+        "within_pairs": 8439,
+        "between_pairs": 162462,
+        "between_drawn": 5670,
+        "cells": 63,
+        "seed": 20261013
+      },
+      "png_sha256": "8e5517a40ac67b911dfd056db76647cae21812e6389360f04fb9c38a71e04f2f"
+    },
+    "FAFB": {
+      "figure": "data/profiling_and_comparison/similarity_statistics/figures/FAFB.png",
+      "svg": "data/profiling_and_comparison/similarity_statistics/figures/FAFB.svg",
+      "rows": 21,
+      "columns": 17,
+      "marked": 30,
+      "hue_groups": [
+        [
+          "connectivity",
+          0,
+          14
+        ],
+        [
+          "vector_v2",
+          15,
+          15
+        ],
+        [
+          "nblast",
+          16,
+          16
+        ]
+      ],
+      "column_labels": [
+        "connectivity:cosine upstream",
+        "connectivity:cosine downstream",
+        "connectivity:cosine overall",
+        "connectivity:jaccard upstream",
+        "connectivity:jaccard downstream",
+        "connectivity:jaccard overall",
+        "connectivity:rank_corr upstream",
+        "connectivity:rank_corr downstream",
+        "connectivity:rank_corr overall",
+        "connectivity:rank_corr_union upstream",
+        "connectivity:rank_corr_union downstream",
+        "connectivity:rank_corr_union overall",
+        "connectivity:weighted_jaccard upstream",
+        "connectivity:weighted_jaccard downstream",
+        "connectivity:weighted_jaccard overall",
+        "morphology:vector_v2 intra",
+        "morphology:nblast intra"
+      ],
+      "kinds_in_key": [
+        "connectivity",
+        "vector_v2",
+        "nblast"
+      ],
+      "marks_drawn": [
+        "auc",
+        "both",
+        "heavy"
+      ],
+      "glyphs_drawn": [
+        "heavy",
+        "ring"
+      ],
+      "codes_drawn": [
+        "COSD",
+        "COSO",
+        "COSU",
+        "JACD",
+        "JACO",
+        "JACU",
+        "NBI",
+        "RCD",
+        "RCO",
+        "RCU",
+        "RCUD",
+        "RCUO",
+        "RCUU",
+        "VECI",
+        "WJACD",
+        "WJACO",
+        "WJACU"
+      ],
+      "legend_entries": [
+        "within-type mean",
+        "between-type mean (the comparator)",
+        "the delta = that gap",
+        "one within-type pair (all drawn)",
+        "within IQR band \u00b7 median line",
+        "between pairs: seeded subsample",
+        "between IQR band \u00b7 median \u00b7 5-95 pct",
+        "map cell: lightness = AUC, hue = definition",
+        "hatch ///  the scale-free rank test failed (q_auc > alpha)",
+        "hatch ...  the delta test failed (q_delta > alpha)",
+        "hatch x  both statistics failed",
+        "red frame  delta <= 0 \u2014 the type's own members are no closer than its cross-type pairs",
+        "open ring: not cohesive after BH"
+      ],
+      "swarm_panels": [
+        {
+          "ylim": [
+            -0.0429,
+            0.9
+          ],
+          "swarm_mode": "jitter",
+          "densest_column_pairs": 102,
+          "fan_width_needed_in": 0.8155,
+          "swarm_edge_in": 0.2522,
+          "column_half_width_in": 0.2841,
+          "within_points": 2709,
+          "within_max_per_label": 703,
+          "between_points": 1890,
+          "between_pairs_total": 52904,
+          "between_per_label": [
+            480,
+            7752
+          ],
+          "cell": "connectivity:jaccard overall"
+        },
+        {
+          "ylim": [
+            -0.9676,
+            0.9036
+          ],
+          "swarm_mode": "jitter",
+          "densest_column_pairs": 198,
+          "fan_width_needed_in": 1.5757,
+          "swarm_edge_in": 0.2522,
+          "column_half_width_in": 0.2841,
+          "within_points": 2709,
+          "within_max_per_label": 703,
+          "between_points": 1890,
+          "between_pairs_total": 52904,
+          "between_per_label": [
+            480,
+            7752
+          ],
+          "cell": "morphology:nblast intra"
+        },
+        {
+          "ylim": [
+            -0.3345,
+            1.0581
+          ],
+          "swarm_mode": "jitter",
+          "densest_column_pairs": 62,
+          "fan_width_needed_in": 0.4988,
+          "swarm_edge_in": 0.2522,
+          "column_half_width_in": 0.2841,
+          "within_points": 2709,
+          "within_max_per_label": 703,
+          "between_points": 1890,
+          "between_pairs_total": 52904,
+          "between_per_label": [
+            480,
+            7752
+          ],
+          "cell": "morphology:vector_v2 intra"
+        }
+      ],
+      "tally": {
+        "within_pairs": 8127,
+        "between_pairs": 158712,
+        "between_drawn": 5670,
+        "cells": 63,
+        "seed": 20261013
+      },
+      "png_sha256": "5a768a59abf57387b89af92e80252f8a0395a42756a35349fba916ab3366cb7c"
+    },
+    "BANC": {
+      "figure": "data/profiling_and_comparison/similarity_statistics/figures/BANC.png",
+      "svg": "data/profiling_and_comparison/similarity_statistics/figures/BANC.svg",
+      "rows": 21,
+      "columns": 17,
+      "marked": 33,
+      "hue_groups": [
+        [
+          "connectivity",
+          0,
+          14
+        ],
+        [
+          "vector_v2",
+          15,
+          15
+        ],
+        [
+          "nblast",
+          16,
+          16
+        ]
+      ],
+      "column_labels": [
+        "connectivity:cosine upstream",
+        "connectivity:cosine downstream",
+        "connectivity:cosine overall",
+        "connectivity:jaccard upstream",
+        "connectivity:jaccard downstream",
+        "connectivity:jaccard overall",
+        "connectivity:rank_corr upstream",
+        "connectivity:rank_corr downstream",
+        "connectivity:rank_corr overall",
+        "connectivity:rank_corr_union upstream",
+        "connectivity:rank_corr_union downstream",
+        "connectivity:rank_corr_union overall",
+        "connectivity:weighted_jaccard upstream",
+        "connectivity:weighted_jaccard downstream",
+        "connectivity:weighted_jaccard overall",
+        "morphology:vector_v2 intra",
+        "morphology:nblast intra"
+      ],
+      "kinds_in_key": [
+        "connectivity",
+        "vector_v2",
+        "nblast"
+      ],
+      "marks_drawn": [
+        "auc",
+        "both",
+        "delta",
+        "heavy"
+      ],
+      "glyphs_drawn": [
+        "heavy",
+        "ring"
+      ],
+      "codes_drawn": [
+        "COSD",
+        "COSO",
+        "COSU",
+        "JACD",
+        "JACO",
+        "JACU",
+        "NBI",
+        "RCD",
+        "RCO",
+        "RCU",
+        "RCUD",
+        "RCUO",
+        "RCUU",
+        "VECI",
+        "WJACD",
+        "WJACO",
+        "WJACU"
+      ],
+      "legend_entries": [
+        "within-type mean",
+        "between-type mean (the comparator)",
+        "the delta = that gap",
+        "one within-type pair (all drawn)",
+        "within IQR band \u00b7 median line",
+        "between pairs: seeded subsample",
+        "between IQR band \u00b7 median \u00b7 5-95 pct",
+        "map cell: lightness = AUC, hue = definition",
+        "hatch ///  the scale-free rank test failed (q_auc > alpha)",
+        "hatch ...  the delta test failed (q_delta > alpha)",
+        "hatch x  both statistics failed",
+        "red frame  delta <= 0 \u2014 the type's own members are no closer than its cross-type pairs",
+        "open ring: not cohesive after BH"
+      ],
+      "swarm_panels": [
+        {
+          "ylim": [
+            -0.0417,
+            0.875
+          ],
+          "swarm_mode": "jitter",
+          "densest_column_pairs": 104,
+          "fan_width_needed_in": 0.8314,
+          "swarm_edge_in": 0.2522,
+          "column_half_width_in": 0.2841,
+          "within_points": 1655,
+          "within_max_per_label": 595,
+          "between_points": 1890,
+          "between_pairs_total": 35302,
+          "between_per_label": [
+            390,
+            5670
+          ],
+          "cell": "connectivity:jaccard overall"
+        },
+        {
+          "ylim": [
+            -0.9664,
+            0.8553
+          ],
+          "swarm_mode": "jitter",
+          "densest_column_pairs": 212,
+          "fan_width_needed_in": 1.6865,
+          "swarm_edge_in": 0.2522,
+          "column_half_width_in": 0.2841,
+          "within_points": 1673,
+          "within_max_per_label": 595,
+          "between_points": 1890,
+          "between_pairs_total": 35660,
+          "between_per_label": [
+            392,
+            5705
+          ],
+          "cell": "morphology:nblast intra"
+        },
+        {
+          "ylim": [
+            -0.4843,
+            1.038
+          ],
+          "swarm_mode": "jitter",
+          "densest_column_pairs": 56,
+          "fan_width_needed_in": 0.4513,
+          "swarm_edge_in": 0.2522,
+          "column_half_width_in": 0.2841,
+          "within_points": 1673,
+          "within_max_per_label": 595,
+          "between_points": 1890,
+          "between_pairs_total": 35660,
+          "between_per_label": [
+            392,
+            5705
+          ],
+          "cell": "morphology:vector_v2 intra"
+        }
+      ],
+      "tally": {
+        "within_pairs": 5001,
+        "between_pairs": 106622,
+        "between_drawn": 5670,
+        "cells": 63,
+        "seed": 20261013
+      },
+      "png_sha256": "3bed8767d3711b7e90bdca304399f9afc23e8681b2e3abb09d5e4a292e5da77d"
+    },
+    "cross-dataset": {
+      "figure": "data/profiling_and_comparison/similarity_statistics/figures/cross-dataset.png",
+      "svg": "data/profiling_and_comparison/similarity_statistics/figures/cross-dataset.svg",
+      "rows": 21,
+      "columns": 6,
+      "marked": 23,
+      "hue_groups": [],
+      "pairs": [
+        "BANC\u2192FAFB",
+        "BANC\u2192MCNS",
+        "FAFB\u2192BANC",
+        "FAFB\u2192MCNS",
+        "MCNS\u2192BANC",
+        "MCNS\u2192FAFB"
+      ],
+      "shared_ylim": [
+        -0.708,
+        0.9349
+      ],
+      "marks_drawn": [
+        "auc",
+        "both",
+        "heavy"
+      ],
+      "glyphs_drawn": [
+        "heavy",
+        "ring"
+      ],
+      "codes_drawn": [
+        "VECX"
+      ],
+      "legend_entries": [
+        "within-type mean",
+        "between-type mean (the comparator)",
+        "the delta = that gap",
+        "one within-type pair (all drawn)",
+        "within IQR band \u00b7 median line",
+        "between pairs: seeded subsample",
+        "between IQR band \u00b7 median \u00b7 5-95 pct",
+        "map cell: lightness = AUC, hue = definition",
+        "hatch ///  the scale-free rank test failed (q_auc > alpha)",
+        "hatch ...  the delta test failed (q_delta > alpha)",
+        "hatch x  both statistics failed",
+        "red frame  delta <= 0 \u2014 the type's own members are no closer than its cross-type pairs",
+        "open ring: not cohesive after BH"
+      ],
+      "swarm_panels": [
+        {
+          "ylim": [
+            -0.708,
+            0.9349
+          ],
+          "swarm_mode": "jitter",
+          "densest_column_pairs": 150,
+          "fan_width_needed_in": 1.1956,
+          "swarm_edge_in": 0.1082,
+          "column_half_width_in": 0.1166,
+          "within_points": 4388,
+          "within_max_per_label": 1295,
+          "between_points": 1890,
+          "between_pairs_total": 87056,
+          "between_per_label": [
+            872,
+            13206
+          ],
+          "cell": "banc_v888->flywire_FAFB_v783"
+        },
+        {
+          "ylim": [
+            -0.708,
+            0.9349
+          ],
+          "swarm_mode": "jitter",
+          "densest_column_pairs": 180,
+          "fan_width_needed_in": 1.4331,
+          "swarm_edge_in": 0.1082,
+          "column_half_width_in": 0.1166,
+          "within_points": 4460,
+          "within_max_per_label": 1365,
+          "between_points": 1890,
+          "between_pairs_total": 88100,
+          "between_per_label": [
+            878,
+            13567
+          ],
+          "cell": "banc_v888->male-cns:v1.0"
+        },
+        {
+          "ylim": [
+            -0.708,
+            0.9349
+          ],
+          "swarm_mode": "jitter",
+          "densest_column_pairs": 169,
+          "fan_width_needed_in": 1.346,
+          "swarm_edge_in": 0.1082,
+          "column_half_width_in": 0.1166,
+          "within_points": 4388,
+          "within_max_per_label": 1295,
+          "between_points": 1890,
+          "between_pairs_total": 87056,
+          "between_per_label": [
+            872,
+            13206
+          ],
+          "cell": "flywire_FAFB_v783->banc_v888"
+        },
+        {
+          "ylim": [
+            -0.708,
+            0.9349
+          ],
+          "swarm_mode": "jitter",
+          "densest_column_pairs": 195,
+          "fan_width_needed_in": 1.5519,
+          "swarm_edge_in": 0.1082,
+          "column_half_width_in": 0.1166,
+          "within_points": 5752,
+          "within_max_per_label": 1443,
+          "between_points": 1890,
+          "between_pairs_total": 107076,
+          "between_per_label": [
+            966,
+            15617
+          ],
+          "cell": "flywire_FAFB_v783->male-cns:v1.0"
+        },
+        {
+          "ylim": [
+            -0.708,
+            0.9349
+          ],
+          "swarm_mode": "jitter",
+          "densest_column_pairs": 172,
+          "fan_width_needed_in": 1.3698,
+          "swarm_edge_in": 0.1082,
+          "column_half_width_in": 0.1166,
+          "within_points": 4460,
+          "within_max_per_label": 1365,
+          "between_points": 1890,
+          "between_pairs_total": 88100,
+          "between_per_label": [
+            878,
+            13567
+          ],
+          "cell": "male-cns:v1.0->banc_v888"
+        },
+        {
+          "ylim": [
+            -0.708,
+            0.9349
+          ],
+          "swarm_mode": "jitter",
+          "densest_column_pairs": 193,
+          "fan_width_needed_in": 1.5361,
+          "swarm_edge_in": 0.1082,
+          "column_half_width_in": 0.1166,
+          "within_points": 5752,
+          "within_max_per_label": 1443,
+          "between_points": 1890,
+          "between_pairs_total": 107076,
+          "between_per_label": [
+            966,
+            15617
+          ],
+          "cell": "male-cns:v1.0->flywire_FAFB_v783"
+        }
+      ],
+      "tally": {
+        "within_pairs": 29200,
+        "between_pairs": 564464,
+        "between_drawn": 11340,
+        "cells": 126,
+        "seed": 20261013
+      },
+      "png_sha256": "efb626d6e343336f592c1500993ea966effd27bd51a2ec4613da93b97ebc41c2"
+    }
+  },
+  "gates": [
+    "every cell of the table holds exactly the 21 labels",
+    "every verdict recomputed from its own q pair and delta agrees",
+    "an unknown failure statistic fails rather than drawing no mark",
+    "every source_matrix named by a drawn row still exists",
+    "pools recomputed from the matrices match the published means, medians and pair counts (1e-9 / exact)",
+    "every within-type pair is drawn; the between subsample size is the one published on the panel",
+    "the three ramps share one CIELAB L* ladder and are mutually distant, and distant from both mark colours",
+    "no drawn point reaches past its column (measured in inches), and every panel states whether it fans out or jitters",
+    "every drawn glyph is documented in the key and every column code is expanded in the abbreviation block",
+    "one saturating AUC ladder shared by all four figures",
+    "every PNG written and non-trivial"
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "figure_manifest-all685-4.json",
+    "sha256": "9561f8616dd717ab0aba926793091869ee0619fbdd38495d4296abc502655811",
+    "bytes": 27152,
+    "mtime_s": 1791895545.0761907,
+    "stamp": "all685"
+  }
+}

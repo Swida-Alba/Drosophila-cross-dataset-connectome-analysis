@@ -55,6 +55,24 @@ clock-production/
 │   │                # render.py,html}`, since 2026-10-04) — NOT a DROCAT run and not a data product:
 │   │                # the only DROCAT code touched is the vispath HTML renderer; hover titles carry
 │   │                # the full basis; `ARTIFACT_INDEX.md` §2.18 is the index
+│   ├── profiling_and_comparison/
+│   │                # `54`/`55`: the headless Similarity>Comparison exports over the settled 685
+│   │                # (connectivity `profiling_*`, morphology intra `morphology_comparison_*`,
+│   │                # cross `morph_cross_*`). The PREFIX IS GIT-IGNORED like `data/type_mapping/*`;
+│   │                # each run's results core (376 files today) is force-added and sha-pinned in
+│   │                # its record, and the folder's own README states the layout + the five reading
+│   │                # rules the witnesses imposed (pick a `profiling_*` by its `parameters.json`,
+│   │                # never by name order; a null bar is not citable; a morphology folder is per
+│   │                # method). `ARTIFACT_INDEX.md` §2.37/§2.38
+│   │   └── similarity_statistics/
+│   │                # `58` + `59`: the cohesion STATISTICS DELIVERABLE — one self-contained folder
+│   │                # (README.md + tables/ + figures/) so the numbers, the pictures and the method
+│   │                # note travel together and live with the per-neuron matrices they were computed
+│   │                # from. Force-added WHOLE (16 files, 2.8 MB, none near §3's 100 MB ceiling):
+│   │                # the ignore rule covers it, so this is §3's small-table exception applied to a
+│   │                # deliverable rather than a run artifact. Newest generation only — a re-run
+│   │                # replaces these files in place and the superseded manifests go to `archive/`.
+│   │                # `ARTIFACT_INDEX.md` §2.40/§2.41
 │   └── processed/   # derived files — regenerable by scripts in analysis/
 ├── figures/         # the current deliverables (deck + per-slide previews)
 ├── user_data/       # manually prepared data (curated by hand, not from DROCAT)
