@@ -347,6 +347,25 @@ def stage_homologs(cfg: dict, args, paths: dict, run: str, record: Path) -> dict
             name_units = sum(1 for q in query if not str(q).isdigit())
             body_units = len(query) - name_units
             saveas = f"{safe}_{slug(label)}"
+            if args.skip_existing_exports:
+                # A resumed pass must not re-search what an interrupted one already
+                # exported; the exports are the record and the rebuild path reads them.
+                done = sorted(paths["backend_runs"].glob(
+                    f"*/{safe}/{saveas}*/results/bodyid_results.csv"))
+                if done:
+                    group_rows.append({
+                        "dataset": dataset, "settled_label": label, "query_mode": mode,
+                        "query_note": "skipped: export already present",
+                        "members": len(members), "name_units": name_units,
+                        "bodyId_units": body_units,
+                        "pairs_rows": None, "distinct_targets": None,
+                        "type_summary_rows": None,
+                        "export_folder": str(done[-1].parent.parent),
+                        "monotone_in_requested_metric": None, "monotone_columns": None,
+                        "elapsed_s": 0.0, "state": "skipped_existing_export"})
+                    print(f"[60]   {dataset}/{label}: skipped — export exists at "
+                          f"{done[-1].parent.parent.name}")
+                    continue
             finder = HomologFinder(source_dataset=dataset, target_dataset=dataset,
                                    output_dir=str(out_dir), saveas=saveas,
                                    verbose=args.verbose, **UI_DEFAULTS)
@@ -1494,6 +1513,9 @@ def main(argv=None) -> int:
     ap.add_argument("--rebuild-from-exports", action="store_true",
                     help="homologs only: reassemble the tables from the backend's export "
                          "folders instead of searching again")
+    ap.add_argument("--skip-existing-exports", action="store_true",
+                    help="homologs only: skip a group whose export folder already exists "
+                         "(resume an interrupted pass without re-searching it)")
     args = ap.parse_args(argv)
 
     cfg = sup.load_config(Path(args.config))
