@@ -151,6 +151,30 @@ def slug(label: str) -> str:
     return re.sub(r"[^A-Za-z0-9]+", "_", str(label)).strip("_").lower()
 
 
+def saveas_map(labels: Sequence[str] | None = None) -> Dict[str, str]:
+    """Folder names for the 21 clock labels, made unique where the plain slug collides.
+
+    Measured 2026-10-15: `LNd_CRY+` and `LNd_CRY-` both slug to `lnd_cry`, so the
+    second group's export overwrote the first one's rendered scenes and the tree held
+    20 folders for 21 groups. Only the colliding labels get a suffix, so every
+    already-written folder keeps its name and a resumed pass still skips it.
+    """
+    labels = list(labels or sup.CLOCK_TYPES)
+    base = {lab: slug(lab) for lab in labels}
+    counts: Dict[str, int] = {}
+    for name in base.values():
+        counts[name] = counts.get(name, 0) + 1
+    out: Dict[str, str] = {}
+    for lab in labels:
+        name = base[lab]
+        if counts[name] > 1:
+            suffix = ("plus" if "+" in lab else "minus" if "-" in lab
+                      else sup.digest_text(lab)[:6])
+            name = f"{name}_{suffix}"
+        out[lab] = name
+    return out
+
+
 def type_resolver(probe):
     """Cached dataset-side resolution of a type name to its cells."""
     cache: Dict[str, set] = {}
@@ -337,6 +361,7 @@ def stage_homologs(cfg: dict, args, paths: dict, run: str, record: Path) -> dict
         probe = HomologFinder(source_dataset=dataset, target_dataset=dataset,
                               output_dir=str(out_dir), verbose=False)
         resolve = type_resolver(probe)
+        slugs = saveas_map()
         for label in sup.CLOCK_TYPES:
             members = labelmap.get(label, [])
             if not members:
@@ -346,7 +371,7 @@ def stage_homologs(cfg: dict, args, paths: dict, run: str, record: Path) -> dict
             query, mode, reason = group_query(dataset, label, members, core, resolve)
             name_units = sum(1 for q in query if not str(q).isdigit())
             body_units = len(query) - name_units
-            saveas = f"{safe}_{slug(label)}"
+            saveas = f"{safe}_{slugs[label]}"
             if args.skip_existing_exports:
                 # A resumed pass must not re-search what an interrupted one already
                 # exported; the exports are the record and the rebuild path reads them.

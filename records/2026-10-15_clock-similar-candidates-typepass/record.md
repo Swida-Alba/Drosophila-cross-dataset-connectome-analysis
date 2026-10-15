@@ -17,13 +17,17 @@ rendering) up to the pause; `visualize`, `morphvalues` and `report` have not run
 
 ## What ran
 
-- **FAFB v783 — complete.** 21/21 settled types searched by type name (settled label IS
-  the native type, §0), each gated so a name must resolve back to exactly the settled
-  roster; no group needed the bodyId fallback. 16,037 pair rows, **2,452 distinct
+- **FAFB v783 — 21/21 groups searched.** Each of the 21 settled types searched by type name
+  (settled label IS the native type, §0), gated so a name must resolve back to exactly the
+  settled roster; no group needed the bodyId fallback. 16,037 pair rows, **2,452 distinct
   candidate cells**, 6,868 rows land inside the clock core, sort monotonicity in the
   requested metric (`jaccard`) verified on 21/21 groups, **3,846 s** total (~183 s per
   group, flat in member count — the name path amortizes a group's candidate
-  neighbourhood across its members).
+  neighbourhood across its members). One defect found by counting folders afterwards:
+  `LNd_CRY+` and `LNd_CRY-` slug to the same folder name, so the export tree holds 20
+  folders for 21 groups and one group's rendered scenes were overwritten. Fixed by a
+  uniqueness pass over the 21 labels that renames only those two; the two groups re-run
+  in 6 minutes on resume (see `HANDOFF_resume.md`), and no other folder name changed.
 - **male-CNS — 7 of 21 groups.** 5th-LNv, APDN3, DN1a, DN1pA, DN1pB, DN1pC, DN1pD;
   3,466 rows, all `sort=ok`. Exports on disk; DN1pD's folder was deleted at the pause
   (search written, scene render cut) so it re-runs whole.
