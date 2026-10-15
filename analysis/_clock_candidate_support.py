@@ -601,6 +601,28 @@ def select_pilot_bank(core: pd.DataFrame, seed: int,
 CSV_VIEW_MAX_BYTES = 1_500_000
 
 
+def mixed_object_columns(frame: pd.DataFrame) -> List[str]:
+    """Object columns that hold text and non-text values together.
+
+    This is exactly what pyarrow refuses: it infers one type per column from the
+    values it samples, then raises on the first value of the other kind. Measured
+    2026-10-16 on the pair tables — `query_type` (int native types from one volume,
+    string from the other) and `query` (a group named by bodyId vs one named by
+    type). Both spellings are already text in the CSV view, so naming the column a
+    string is the faithful repair, not a lossy one.
+    """
+    out = []
+    for name in frame.columns:
+        if frame[name].dtype != object:
+            continue
+        values = frame[name].tolist()
+        has_text = any(isinstance(v, str) for v in values)
+        has_other = any(not isinstance(v, str) and not pd.isna(v) for v in values)
+        if has_text and has_other:
+            out.append(str(name))
+    return out
+
+
 def write_frame(frame: pd.DataFrame, path: Path) -> Dict[str, Any]:
     """Parquet on disk plus a CSV view, the view only while it stays committable.
 
@@ -617,17 +639,32 @@ def write_frame(frame: pd.DataFrame, path: Path) -> Dict[str, Any]:
     csv_dir.mkdir(parents=True, exist_ok=True)
     csv_path = csv_dir / (path.stem + ".csv")
     tmp = path.with_suffix(path.suffix + ".tmp")
+    coerced = mixed_object_columns(frame)
+    if coerced:
+        frame = frame.copy()
+        for name in coerced:
+            frame[name] = [None if pd.isna(v) else str(v) for v in frame[name]]
+    error = None
     try:
         frame.to_parquet(tmp, index=False)
     except Exception as exc:                                # noqa: BLE001
+        error = f"{type(exc).__name__}: {exc}"
         tmp.unlink(missing_ok=True)
+    if error is not None:
+        # Loud, not quiet: this branch used to look like a successful run while the
+        # Parquet the record cites simply did not exist on disk.
         frame.to_csv(csv_path, index=False)
+        print(f"[support] PARQUET WRITE FAILED for {path.name}: {error[:200]} — CSV view only")
         return {"path": str(csv_path), "format": "csv", "rows": int(len(frame)),
-                "sha256": sha256_file(csv_path),
-                "parquet_error": f"{type(exc).__name__}: {exc}"}
+                "sha256": sha256_file(csv_path), "parquet_error": error,
+                "parquet_coerced_columns": coerced}
     tmp.replace(path)
     result = {"path": str(path), "format": "parquet", "rows": int(len(frame)),
               "sha256": sha256_file(path)}
+    if coerced:
+        result["parquet_coerced_columns"] = coerced
+        print(f"[support] {path.name}: stringified mixed-type column(s) "
+              f"{', '.join(coerced)} so Parquet can hold them")
     if path.stat().st_size <= CSV_VIEW_MAX_BYTES:
         frame.to_csv(csv_path, index=False)
         result.update({"format": "parquet+csv", "csv_path": str(csv_path),
@@ -638,6 +675,18 @@ def write_frame(frame: pd.DataFrame, path: Path) -> Dict[str, Any]:
         if csv_path.exists():
             csv_path.unlink()
     return result
+
+
+def manifest_name(prefix: str, datasets: Sequence[str]) -> str:
+    """One manifest name for one dataset scope, spelled with index dirs, not ids.
+
+    A dataset identifier like `male-cns:v1.0` puts a colon in a tracked filename, which a
+    Windows checkout of this repo cannot have — and both homologs modes (searched,
+    rebuilt) must land on the same name for the same scope, so a rebuild replaces its
+    own generation instead of opening a second description of it.
+    """
+    safe = "-".join(ROSTER[d]["index_dir"] for d in datasets)
+    return f"{prefix}_{safe}.json" if safe else f"{prefix}.json"
 
 
 def write_json(path: Path, payload: Dict[str, Any]) -> Dict[str, Any]:

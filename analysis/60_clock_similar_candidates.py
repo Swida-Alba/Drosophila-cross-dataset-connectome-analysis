@@ -309,14 +309,62 @@ def attach_settled(pairs: pd.DataFrame, settled: Dict[str, str], dataset: str) -
     return out
 
 
+def gate_homolog_tables(groups: pd.DataFrame, pairs: pd.DataFrame) -> dict:
+    """Refuse a pair table that cannot carry the group-level claim printed beside it.
+
+    Three properties the delivered tables did not have, each measured on the
+    contaminated generation (plan §16.5): a rebuild that swept the export directory wider
+    than this protocol added the `pilot` stage's four single-cell exports, which named 4
+    extra groups and 138 duplicated pairs; group labels that were the backend's `query`
+    string rather than the §0 settled type; and a cohort built by appending both halves of
+    the same frame. A gate on each, so the same mistake exits instead of publishing.
+    """
+    problems = []
+    for ds, labels in groups.groupby("dataset")["settled_label"]:
+        unknown = sorted(set(labels) - set(sup.CLOCK_TYPES))
+        if unknown:
+            problems.append(f"{ds}: {len(unknown)} group label(s) outside the 21 settled "
+                            f"clock types, e.g. {unknown[:3]}")
+        twice = [l for l, n in labels.value_counts().items() if n > 1]
+        if twice:
+            problems.append(f"{ds}: settled label searched twice: {twice[:3]}")
+    if len(pairs):
+        dup = int(pairs.duplicated(
+            subset=["dataset", "source_bodyId", "target_bodyId"]).sum())
+        if dup:
+            problems.append(f"homolog_pairs: {dup} duplicate (dataset, source, target) "
+                            "row(s) — the export sweep reached folders outside this "
+                            "protocol's 21 groups per volume")
+        stray = sorted(set(pairs["query_group"].dropna()) - set(sup.CLOCK_TYPES))
+        if stray:
+            problems.append(f"homolog_pairs.query_group: {stray[:3]} "
+                            "is not a settled clock label")
+    if problems:
+        raise SystemExit("homologs refuses to publish — " + "; ".join(problems))
+    return {"groups": int(len(groups)), "datasets": int(groups.dataset.nunique()),
+            "duplicate_pair_rows": 0, "stray_group_labels": 0}
+
+
 def rebuild_tables_from_exports(cfg: dict, args, paths: dict, run: str) -> dict:
     """Reassemble the homolog tables from the backend's own export folders.
 
     A scoped pass must not lose a sibling dataset's rows, and re-searching to recover
     them would cost an hour of adjacency expansion. The exports are the record: read
-    them back and rebuild. Newest export folder wins per (dataset, group).
+    them back and rebuild. Newest export folder wins per (dataset, settled group).
+
+    The repair is a WHITELIST of this study's own 21 folder names per volume, not a
+    sweep of the dataset directory. Measured 2026-10-16: a plain sweep also picked up
+    the `pilot` stage's per-cell exports, whose query spelling is a bodyId, so they
+    keyed separately instead of colliding with their own group — 46 group rows where
+    the protocol has 42, 400 pilot rows folded into the 36,787 published pairs, and 138
+    (dataset, source, target) pairs counted twice. Keying on the folder's own slug names
+    each row by the settled label the protocol asked for, which the summary's `query`
+    string never is for a group searched as several native types.
     """
     pair_frames, rank_frames, group_rows = [], [], []
+    frames_before = 0
+    slugs = {label: slug_ for label, slug_ in saveas_map().items()}
+    by_length = sorted(slugs.items(), key=lambda kv: -len(kv[1]))
     for dataset in cfg["datasets"]:
         safe = sup.ROSTER[dataset]["index_dir"]
         core = sup.read_core(cfg, dataset)
@@ -326,12 +374,14 @@ def rebuild_tables_from_exports(cfg: dict, args, paths: dict, run: str) -> dict:
                              key=lambda p: p.stat().st_mtime):
             if not (folder / "results" / "bodyid_results.csv").is_file():
                 continue
-            probe_ts = read_export(folder, "results/type_summary.csv")
-            key = (str(probe_ts["query"].iloc[0]) if len(probe_ts) and "query" in probe_ts
-                   else folder.name)
-            # Newest export wins per queried group: a re-run writes a sibling folder,
+            rest = folder.name[len(f"{safe}_"):] if folder.name.startswith(f"{safe}_") else ""
+            label = next((lab for lab, slug_ in by_length
+                          if rest == slug_ or rest.startswith(f"{slug_}_")), None)
+            if label is None:
+                continue
+            # Newest export wins per settled group: a re-run writes a sibling folder,
             # and keeping both would double-count the same search.
-            roots[key] = folder
+            roots[label] = folder
         for name, folder in sorted(roots.items()):
             body = read_export(folder, "results/bodyid_results.csv")
             # Ranking comes from the per-query summaries: a group searched as several
@@ -345,10 +395,14 @@ def rebuild_tables_from_exports(cfg: dict, args, paths: dict, run: str) -> dict:
                                    "query_mode": "rebuilt", "query_note": "no rows",
                                    "state": "no_rows", "elapsed_s": None})
                 continue
-            label = (str(ranks["query"].iloc[0]) if len(ranks) and "query" in ranks
-                     else str(body["source_type"].iloc[0]))
+            # The backend's own query spelling, kept beside the settled label it was
+            # asked under: `LNd_CRY+_ITP+` searched as a name reads back the same, but
+            # a group narrowed to exact ids reads back as that id list.
+            query_spelling = (str(ranks["query"].iloc[0]) if len(ranks) and "query" in ranks
+                              else str(body["source_type"].iloc[0]))
             pairs = attach_settled(body, settled, dataset)
-            pairs["query_group"] = label
+            pairs["query_group"] = name
+            pairs["query_spelling"] = query_spelling
             marks = rendered_marks(ranks, int(args.visualize_types))
             # A group searched as exact bodyIds has its per-query subtree keyed by the
             # id, so a row counts as rendered under either spelling.
@@ -365,7 +419,8 @@ def rebuild_tables_from_exports(cfg: dict, args, paths: dict, run: str) -> dict:
                  if sup.canon_id(r["source_bodyId"]) == sup.canon_id(pairs.source_bodyId.iloc[0])],
                 UI_DEFAULTS["similarity_metric"])
             group_rows.append({
-                "dataset": dataset, "settled_label": label, "query_mode": "rebuilt",
+                "dataset": dataset, "settled_label": name, "query_mode": "rebuilt",
+                "query_spelling": query_spelling,
                 "query_note": f"from {folder.name}", "members": int(
                     pairs["source_bodyId"].nunique()),
                 "pairs_rows": int(len(pairs)),
@@ -378,19 +433,23 @@ def rebuild_tables_from_exports(cfg: dict, args, paths: dict, run: str) -> dict:
             pair_frames.append(pairs)
             if len(ranks):
                 ranks = ranks.copy()
-                ranks["settled_query_label"] = label
+                ranks["settled_query_label"] = name
                 ranks["dataset"] = dataset
                 rank_frames.append(ranks)
-        if pair_frames:
-            print(f"[60]   {dataset}: rebuilt {sum(len(f) for f in pair_frames):,} rows "
-                  f"from {len(roots)} export folders")
+        rows_here = sum(len(f) for f in pair_frames[frames_before:])
+        print(f"[60]   {dataset}: rebuilt {rows_here:,} rows from "
+              f"{len(roots)} export folders")
+        frames_before = len(pair_frames)
     pairs_all = pd.concat(pair_frames, ignore_index=True) if pair_frames else pd.DataFrame()
     ranks_all = pd.concat(rank_frames, ignore_index=True) if rank_frames else pd.DataFrame()
     groups = pd.DataFrame(group_rows)
+    gates = gate_homolog_tables(groups, pairs_all)
     scoped = cfg["datasets"]
-    sup.write_scoped_frame(pairs_all, paths, "homolog_pairs", scoped)
-    sup.write_scoped_frame(ranks_all, paths, "group_type_ranking", scoped)
-    sup.write_scoped_frame(groups, paths, "homolog_groups", scoped)
+    writes = {"homolog_pairs": sup.write_scoped_frame(pairs_all, paths, "homolog_pairs", scoped),
+              "group_type_ranking": sup.write_scoped_frame(ranks_all, paths,
+                                                           "group_type_ranking", scoped),
+              "homolog_groups": sup.write_scoped_frame(groups, paths, "homolog_groups", scoped)}
+
     manifest = {"protocol": sup.PROTOCOL, "revision": 5, "run_id": run,
                 "stage": "homologs", "mode": "rebuilt_from_exports",
                 "config_sha256": cfg["_config_sha256"], "datasets": list(scoped),
@@ -400,8 +459,15 @@ def rebuild_tables_from_exports(cfg: dict, args, paths: dict, run: str) -> dict:
                 "distinct_candidate_cells": int(pairs_all["target_bodyId"].nunique())
                 if len(pairs_all) else 0,
                 "sort_verified": int(groups.monotone_in_requested_metric.fillna(False).sum()),
+                "gates": gates,
+                "writes": {k: {kk: vv for kk, vv in v.items()
+                               if kk in ("format", "rows", "parquet_error", "sha256",
+                                         "parquet_coerced_columns")}
+                           for k, v in writes.items()},
                 "finished_at": sup.now_stamp()}
-    sup.write_json(paths["manifests"] / f"homologs_manifest_{'-'.join(scoped)}.json", manifest)
+    # One naming rule for both modes, so a rebuild replaces its own generation.
+    sup.write_json(paths["manifests"] / sup.manifest_name("homologs_manifest", scoped),
+                   manifest)
     return manifest
 
 
@@ -470,8 +536,11 @@ def stage_homologs(cfg: dict, args, paths: dict, run: str, record: Path) -> dict
             folder = find_run_folder(out_dir, saveas, t0 - 1)
             pairs = attach_settled(frame, settled, dataset) if len(frame) else pd.DataFrame()
             ranks = read_ranking(folder) if folder else pd.DataFrame()
+            spelling = (str(ranks["query"].iloc[0]) if len(ranks) and "query" in ranks
+                        else ",".join(str(q) for q in query))
             if len(pairs):
                 pairs["query_group"] = label
+                pairs["query_spelling"] = spelling
                 marks = rendered_marks(ranks, int(args.visualize_types))
                 hits = [marks.get((str(a), str(b))) or marks.get((str(c), str(b)))
                         for a, b, c in zip(pairs["source_type"], pairs["target_type"],
@@ -483,6 +552,7 @@ def stage_homologs(cfg: dict, args, paths: dict, run: str, record: Path) -> dict
                 .to_dict("records"), UI_DEFAULTS["similarity_metric"]) if len(pairs) else {}
             group_rows.append({
                 "dataset": dataset, "settled_label": label, "query_mode": mode,
+                "query_spelling": spelling,
                 "query_note": reason, "members": len(members),
                 "name_units": name_units, "bodyId_units": body_units,
                 "pairs_rows": int(len(pairs)), "distinct_targets": int(
@@ -507,6 +577,9 @@ def stage_homologs(cfg: dict, args, paths: dict, run: str, record: Path) -> dict
     pairs_all = pd.concat(pair_frames, ignore_index=True) if pair_frames else pd.DataFrame()
     ranks_all = pd.concat(rank_frames, ignore_index=True) if rank_frames else pd.DataFrame()
     groups = pd.DataFrame(group_rows)
+    # Gate BEFORE writing: a table that fails this must not reach the study folder even
+    # for the seconds it takes the next stage to read it back.
+    gates = gate_homolog_tables(groups, pairs_all)
     sup.write_scoped_frame(pairs_all, paths, "homolog_pairs", cfg["datasets"])
     sup.write_scoped_frame(ranks_all, paths, "group_type_ranking", cfg["datasets"])
     sup.write_scoped_frame(groups, paths, "homolog_groups", cfg["datasets"])
@@ -518,13 +591,15 @@ def stage_homologs(cfg: dict, args, paths: dict, run: str, record: Path) -> dict
         "groups_requested": int(len(groups)), "groups_with_rows": int((groups.state == "ok").sum()),
         "query_modes": groups.query_mode.value_counts().to_dict(),
         "sort_verified": int(groups.monotone_in_requested_metric.fillna(False).sum()),
+        "gates": gates,
         "elapsed_s": round(time.perf_counter() - started, 1),
         "pairs_total": int(len(pairs_all)),
         "distinct_candidate_cells": int(pairs_all["target_bodyId"].nunique()) if len(pairs_all) else 0,
         "candidates_in_clock_core": int(pairs_all["target_is_clock_core"].sum()) if len(pairs_all) else 0,
         "finished_at": sup.now_stamp(),
     }
-    sup.write_json(paths["manifests"] / f"homologs_manifest_{'-'.join(sup.ROSTER[d]['index_dir'] for d in cfg['datasets'])}.json", manifest)
+    sup.write_json(paths["manifests"] / sup.manifest_name("homologs_manifest", cfg["datasets"]),
+                   manifest)
     sup.write_checkpoint(paths, run, "homologs", {"status": "complete",
                                                  "config_sha256": cfg["_config_sha256"]})
     print(f"[60]   groups {manifest['groups_with_rows']}/{manifest['groups_requested']}, "
@@ -601,6 +676,7 @@ def stage_visualize(cfg: dict, args, paths: dict, run: str, record: Path) -> dic
             for (ds, lab), g in queries.groupby(["dataset", "settled_label"])}
     keep_per_type = min(int(args.morph_per_type), TYPE_RENDER_MEMBER_CAP)
     cohort_frames, per_type_rows = [], []
+    rows_in_groups = 0
     for (dataset, group), grp in marked.groupby(["dataset", "source_settled_label"],
                                                 dropna=False):
         if not isinstance(group, str):
@@ -611,6 +687,7 @@ def stage_visualize(cfg: dict, args, paths: dict, run: str, record: Path) -> dic
             continue
         cand["settled_group"] = group
         cand["target_in_own_query_group"] = cand["target_bodyId"].astype(str).isin(members)
+        rows_in_groups += len(cand)
         # Collect the kept ids FIRST and filter once: filtering `cand` inside the
         # per-type loop emptied it for every type after the first, which is how the
         # first downstream pass produced 461 ranked types and a zero-cell cohort.
@@ -627,9 +704,18 @@ def stage_visualize(cfg: dict, args, paths: dict, run: str, record: Path) -> dic
                 "members_in_export": len(ids), "members_kept": len(kept),
                 "kept_bodyIds": json.dumps(kept), "cap_applied": len(ids) > len(kept),
                 "cap": keep_per_type})
-        cohort_frames.append(cand[cand["target_bodyId"].astype(str).isin(keep_ids)])
-        cohort_frames.append(cand)
+        cohort_frames.append(cand[cand["target_bodyId"].astype(str).isin(keep_ids)].assign(
+            within_per_type_cap=True))
+        cohort_frames.append(cand[~cand["target_bodyId"].astype(str).isin(keep_ids)].assign(
+            within_per_type_cap=False))
     cohort = pd.concat(cohort_frames, ignore_index=True) if cohort_frames else pd.DataFrame()
+    # One row per marked pair, no more: the first cohort frame appended the capped and
+    # the uncapped halves of the same group, which published 34,067 rows for 19,152
+    # marked pairs and left the per-type cap binding nothing (plan §16.5).
+    if len(cohort) != rows_in_groups:
+        raise SystemExit(f"visualize refuses: the cohort has {len(cohort)} rows for "
+                         f"{rows_in_groups} marked pair rows inside a settled group — a "
+                         f"group's capped and uncapped frames were both appended")
     per_type_frame = pd.DataFrame(per_type_rows)
     sup.write_scoped_frame(marked[["dataset", "source_settled_label", "source_type",
                                    "target_type", "rendered_type_rank",
@@ -649,10 +735,21 @@ def stage_visualize(cfg: dict, args, paths: dict, run: str, record: Path) -> dic
         "visualize_types": int(args.visualize_types), "morph_per_type": int(args.morph_per_type),
         "effective_cap_per_type": keep_per_type, "type_render_member_cap": TYPE_RENDER_MEMBER_CAP,
         "ranking_rows": int(len(ranks)), "selected_type_rows": int(len(selected)),
+        "marked_pair_rows": int(len(marked)), "cohort_rows": int(len(cohort)),
+        "cohort_rows_equal_marked": bool(len(cohort) == rows_in_groups),
         "groups_with_candidates": int(cohort["settled_group"].nunique()) if len(cohort) else 0,
         "pair_rows_not_marked_rendered": unmapped,
         "candidate_types": int(per_type_frame.candidate_type.nunique()) if len(per_type_frame) else 0,
         "distinct_candidate_cells": int(cohort["target_bodyId"].nunique()) if len(cohort) else 0,
+        # The per-type cap is a GRADE on the cohort, not a filter on the scoring: the
+        # scored set is every cell the backend rendered, and `within_per_type_cap` says
+        # which cells the cap would have kept. Measured 2026-10-16 — the first pass
+        # appended the capped and uncapped rows together, so the table held 34,067 rows
+        # for 19,152 marked pairs and the cap silently bound nothing.
+        "candidate_cells_within_cap": int(cohort[cohort.within_per_type_cap]
+                                          ["target_bodyId"].nunique()) if len(cohort) else 0,
+        "cap_semantics": ("scored = every rendered candidate cell; per-type cap "
+                          f"{keep_per_type} recorded, not applied"),
         "candidate_neuron_slots": int(per_type_frame.members_kept.sum()) if len(per_type_frame) else 0,
         "pairs_to_score": int(pairs_to_score),
         "elapsed_s": round(time.perf_counter() - started, 2),

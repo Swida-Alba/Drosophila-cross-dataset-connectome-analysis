@@ -19,8 +19,8 @@ verdict — with the relabeled male-CNS neurons handled through the 21 settled t
 
 | Stage | Result |
 |---|---|
-| `homologs` | **42/42 groups searched** (FAFB 21 by type name; male-CNS 21 as their wholly-inside native names plus exact bodyIds for the three straddling types), **36,787 pair rows**, 5,108 distinct candidate cells, sort monotonicity in `jaccard` verified on every group. |
-| `visualize` | The backend's own per-query rendering markers selected **19,152 pair rows → 2,019 candidate cells** (1,097 FAFB, 922 male-CNS across all 21 groups each), 3,169 capped slots, **80,088 pairs queued**. |
+| `homologs` | **42/42 groups searched** (FAFB 21 by type name; male-CNS 21 as their wholly-inside native names plus exact bodyIds for the three straddling types), **36,387 pair rows**, 5,089 distinct candidate cells, sort monotonicity in `jaccard` verified on every group, no duplicate `(dataset, source, target)` row. |
+| `visualize` | The backend's own per-query rendering markers selected **19,152 pair rows → 2,019 candidate cells** (1,097 FAFB, 922 male-CNS across all 21 groups each), 3,169 capped slots of which **1,544 cells sit within `morph_per_type=10`**, **80,088 pairs queued**. |
 | `morphvalues` | **80,088 / 80,088 pairs carry a vector_v2 value — 100% on both volumes.** 212 missing male-CNS target skeletons were fetched through the NeuPrint API and persisted into the cache the scorer reads (141 + 71 in two rounds). |
 | `report` | Study README + `summary_by_group` (42 rows = **21 FAFB + 21 male-CNS**) + `outsider_type_rollup` (292 rows: 162 FAFB, 130 male-CNS). |
 
@@ -78,12 +78,56 @@ pass drew no null, no bar and no verdict.
 - **All 42 male-CNS native types resolve dataset-wide to exactly their roster cells**, and only
   three straddle two settled labels, so names are the cheap *and* sound route; the straddles
   carry 30 of 245 cells as ids.
-- **Four defects that only running exposed**, each fixed and re-measured: the cohort filter
+- **Seven defects that only running exposed**, each fixed and re-measured: the cohort filter
   emptied itself per type (461 ranked types → 0 cells); a folder-level query key collapsed a
   mixed male-CNS group onto one settled label (12 of 21 groups had no cohort); the rendering
   markers live only in the nested per-query summaries, not the folder-level one (9 → 19 → 21
-  groups as each was fixed); and `LNd_CRY+`/`LNd_CRY-` shared one folder name. Profile cost
-  4.4 ms/neuron (FAFB) and 62.3 ms/neuron (male-CNS, one-time index build); peak RSS ≈ 12 GB.
+  groups as each was fixed); `LNd_CRY+`/`LNd_CRY-` shared one folder name; the `visualize`
+  cohort appended the capped and the uncapped rows together (34,067 rows for 19,152 marked
+  pairs, and a per-type cap that bound nothing); `write_frame` swallowed a Parquet failure and
+  wrote CSV only, so the tracked `homolog_pairs.parquet` simply did not exist after a run that
+  printed success; and the `--rebuild-from-exports` path swept the whole dataset export
+  directory, folding the pilot stage's four per-cell exports into the pair table (see the
+  verification pass below). Profile cost 4.4 ms/neuron (FAFB) and 62.3 ms/neuron (male-CNS,
+  one-time index build); peak RSS ≈ 12 GB.
+
+## Verification pass, 2026-10-16 (after the results were in)
+
+A reconciliation of the published tables against the exports they come from. It moved two
+headline numbers and left every biological reading intact, because the rows it removed were
+not the clock groups' own searches:
+
+| Published first | Verified | Cause |
+|---|---|---|
+| 36,787 pair rows | **36,387** | 400 rows were the `pilot` stage's four single-cell exports, picked up by the rebuild glob |
+| "46 groups" | **42** | those 4 folders keyed separately, because a pilot export's `query` is a bodyId |
+| 138 pairs counted twice | **0** | a pilot cell is also a member of its own group's search |
+| 5,108 candidate cells | **5,089** | the 19 cells only the pilot lanes reached |
+| 2,019 cohort cells / 80,088 values / 1,532 outsiders | **unchanged** | pilot exports carry no rendering markers, so the cohort never contained them |
+
+Three gates now live in code rather than in this paragraph: `homolog_groups.settled_label` must
+be exactly the 21 §0 labels per volume (the rebuild had been naming groups by the backend's
+query spelling, so `CB3118,SMP216,SMP217,SMP228,SMP229` was a "group"); the pair table must have
+no duplicate `(dataset, source, target)` row; and `writes.format` in the homologs manifest must
+read `parquet+csv` for all three tables, with any surviving `parquet_error` published rather than
+printed and forgotten. Mixed object columns (`query_type`, `query`: int native types in one
+volume, strings in the other) are stringified before the Parquet write — the CSV view already
+rendered them as text, so the repair loses nothing and both forms now agree row-for-row. A fourth
+gate sits where the cohort is built: `visualize` refuses when the cohort's row count differs from
+the marked pair rows inside a settled group.
+
+Each predicate was run against both hypotheses on these tables, not only against the fixed one:
+the verified frame passes, and a reconstruction of the contaminated frame — the real pilot export
+folders appended, the capped and uncapped cohort frames appended — is refused by all four
+(`…/manifests/homologs_manifest_flywire_FAFB_v783-male-cns_v1_0.json -> gates`). The
+reconstruction over-states the historical damage (163 duplicate rows and a 36,462-row cohort
+against the 138 and 34,067 actually published), because the old sweep additionally collapsed the
+two `LNd_CRY+` generations onto one key; what the probe proves is that the gates bite.
+
+One housekeeping fix came out of the same pass: `be.preserve_prior_manifest()` read `stamp` then
+`written_at`, and the report manifest has only `finished_at`, so seven report generations
+preserved themselves as `report_manifest-unknown-N.json`. The helper now falls through to
+`finished_at` and the existing sidecars are renamed to the stamps they describe.
 
 ## Deliverables
 
@@ -98,6 +142,8 @@ pass drew no null, no bar and no verdict.
 No qualified candidate census, no false-discovery reading, no Figure 3 evidence, no NBLAST
 comparison. The §9.2 cohort machinery (background cohort, null ledger, qualification, folds)
 was not run — revision 5 deliberately replaced it — and `nominate`/`prepare`/`vector`/
-`calibrate`/`sensitivity` still exit with that reason. The 878 unscored male-CNS pairs are a
-material gap: any statement about male-CNS outsiders is conditional on the 144 cells that
-have local morphology material.
+`calibrate`/`sensitivity` still exit with that reason. The 878 unscored male-CNS pairs that an
+earlier printing of this record called "a material gap" are closed: those 144 outsider cells
+now have fetched skeletons and values, so the male-CNS half is no longer conditional on local
+morphology material — but every number here still ties to a dirty DROCAT tree, which is the
+remaining reason not to quote it.
