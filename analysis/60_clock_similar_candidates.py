@@ -237,6 +237,54 @@ def find_run_folder(output_dir: Path, saveas: str, after: float) -> Path | None:
     return candidates[-1] if candidates else None
 
 
+def rendered_marks(ranks: pd.DataFrame, visualize_types: int) -> Dict[tuple, tuple]:
+    """(queried type, candidate type) -> (rendered?, backend rank), from one folder.
+
+    The backend writes these markers on the per-query summary, so they are read in the
+    folder that produced them: a native type queried by two settled groups (male-CNS's
+    three straddles) then carries each folder's own rendering, never a merged one.
+    """
+    marks: Dict[tuple, tuple] = {}
+    if ranks is None or not len(ranks) or "target_type" not in ranks.columns:
+        return marks
+    query_col = "query" if "query" in ranks.columns else (
+        "settled_query_label" if "settled_query_label" in ranks.columns else None)
+    if query_col is None or "visualization_rank" not in ranks.columns:
+        # A folder-level summary aggregates without the rendering columns; the
+        # per-query summaries underneath it are what carry them.
+        return marks
+    rank_num = pd.to_numeric(ranks["visualization_rank"], errors="coerce")
+    flag = (ranks["visualized"].astype(str).str.lower().isin(["true", "1"])
+            if "visualized" in ranks.columns
+            else pd.Series([False] * len(ranks), index=ranks.index))
+    for q, t, rk, fl in zip(ranks[query_col].astype(str), ranks["target_type"].astype(str),
+                             rank_num, flag):
+        if bool(fl) or (rk == rk and rk <= int(visualize_types)):
+            prev = marks.get((q, t))
+            if prev is None or (rk == rk and (prev[1] != prev[1] or rk < prev[1])):
+                marks[(q, t)] = (True, rk)
+    return marks
+
+
+def read_ranking(folder: Path) -> pd.DataFrame:
+    """Every type-summary under one group folder, folder-level and per native query.
+
+    The nested `by_type/<name>/results/type_summary.csv` files are the ones carrying
+    `visualized` and `visualization_rank`, because the visualization runs per query;
+    the folder-level summary aggregates without those columns.
+    """
+    frames = []
+    top = folder / "results" / "type_summary.csv"
+    if top.is_file():
+        frames.append(pd.read_csv(top))
+    frames += [pd.read_csv(nested) for nested in
+               sorted((folder / "by_type").glob("*/results/type_summary.csv"))]
+    if not frames:
+        return pd.DataFrame()
+    return (frames[0] if len(frames) == 1
+            else pd.concat(frames, ignore_index=True))
+
+
 def read_export(folder: Path, rel: str) -> pd.DataFrame:
     path = folder / rel
     if not path.is_file():
@@ -286,7 +334,12 @@ def rebuild_tables_from_exports(cfg: dict, args, paths: dict, run: str) -> dict:
             roots[key] = folder
         for name, folder in sorted(roots.items()):
             body = read_export(folder, "results/bodyid_results.csv")
-            ranks = read_export(folder, "results/type_summary.csv")
+            # Ranking comes from the per-query summaries: a group searched as several
+            # native types has one `by_type/<name>/` subtree each, and only THOSE carry
+            # `visualized`/`visualization_rank` — the folder-level summary is written
+            # without them, which is why 12 of 21 male-CNS groups had nothing to join
+            # against (measured 2026-10-16). Read both.
+            ranks = read_ranking(folder)
             if not len(body):
                 group_rows.append({"dataset": dataset, "settled_label": name,
                                    "query_mode": "rebuilt", "query_note": "no rows",
@@ -296,6 +349,17 @@ def rebuild_tables_from_exports(cfg: dict, args, paths: dict, run: str) -> dict:
                      else str(body["source_type"].iloc[0]))
             pairs = attach_settled(body, settled, dataset)
             pairs["query_group"] = label
+            marks = rendered_marks(ranks, int(args.visualize_types))
+            # A group searched as exact bodyIds has its per-query subtree keyed by the
+            # id, so a row counts as rendered under either spelling.
+            def _mark(a: str, b: str, body: str):
+                hit = marks.get((str(a), str(b))) or marks.get((str(body), str(b)))
+                return hit
+            hits = [_mark(a, b, c) for a, b, c in
+                    zip(pairs["source_type"], pairs["target_type"],
+                        pairs["source_bodyId"])]
+            pairs["was_rendered"] = [h is not None for h in hits]
+            pairs["rendered_type_rank"] = [None if h is None else h[1] for h in hits]
             monotone = verify_sort_order(
                 [r for r in pairs.to_dict("records")
                  if sup.canon_id(r["source_bodyId"]) == sup.canon_id(pairs.source_bodyId.iloc[0])],
@@ -405,9 +469,15 @@ def stage_homologs(cfg: dict, args, paths: dict, run: str, record: Path) -> dict
                      else pd.DataFrame(result or []))
             folder = find_run_folder(out_dir, saveas, t0 - 1)
             pairs = attach_settled(frame, settled, dataset) if len(frame) else pd.DataFrame()
+            ranks = read_ranking(folder) if folder else pd.DataFrame()
             if len(pairs):
                 pairs["query_group"] = label
-            ranks = read_export(folder, "results/type_summary.csv") if folder else pd.DataFrame()
+                marks = rendered_marks(ranks, int(args.visualize_types))
+                hits = [marks.get((str(a), str(b))) or marks.get((str(c), str(b)))
+                        for a, b, c in zip(pairs["source_type"], pairs["target_type"],
+                                           pairs["source_bodyId"])]
+                pairs["was_rendered"] = [h is not None for h in hits]
+                pairs["rendered_type_rank"] = [None if h is None else h[1] for h in hits]
             monotone = verify_sort_order(
                 pairs[pairs.source_bodyId.astype(str) == str(pairs.source_bodyId.iloc[0])]
                 .to_dict("records"), UI_DEFAULTS["similarity_metric"]) if len(pairs) else {}
@@ -509,38 +579,37 @@ def stage_visualize(cfg: dict, args, paths: dict, run: str, record: Path) -> dic
     flagged = ranks.get("visualized").astype(str).str.lower().isin(["true", "1"])
     selected = ranks[(ranks.rank_num <= int(args.visualize_types)) | flagged].copy()
 
-    # Which SETTLED group a queried type belongs to. The backend ranks per queried
-    # type name; for FAFB that name IS the settled label, while a male-CNS group may
-    # be searched as several native names. The call's own source cells settle it, so
-    # the attribution comes from `query_group` joined to the sources' roster labels
-    # rather than from the type's spelling.
-    pairs["query_group"] = pairs.get("query_group", pairs.get("source_settled_label"))
-    q2g = {}
-    for (dataset, qgroup), grp in pairs.groupby(["dataset", "query_group"], dropna=False):
-        labels = grp["source_settled_label"].dropna().unique()
-        q2g[(dataset, str(qgroup))] = (str(labels[0]) if len(labels) == 1 else None)
-    selected["settled_group"] = [q2g.get((ds, str(q)), None) for ds, q in
-                                 zip(selected["dataset"], selected.get("query", selected.get("settled_query_label")))]
-    unmapped = int(selected["settled_group"].isna().sum())
+    # Which candidates were rendered, per SETTLED group. The backend's ranking is
+    # keyed by the queried type name, and one male-CNS group is searched as several
+    # native names, so keying the cohort by that spelling collapsed a folder's rows
+    # onto one label and left 12 of 21 male-CNS groups with no cohort at all
+    # (measured 2026-10-16). The marker is therefore joined onto the pair rows
+    # themselves: a row is rendered when its own (queried type, candidate type) pair
+    # carries the backend's `visualized`/`visualization_rank`, and its group is the
+    # source cell's settled label, which the export already states.
+    if "was_rendered" not in pairs.columns:
+        raise SystemExit("homolog_pairs carries no was_rendered column; re-run the "
+                         "homologs stage (the marker is attached where the folder that "
+                         "rendered it is still known)")
+    marked = pairs[pairs["was_rendered"] == True].copy()  # noqa: E712
+    unmapped = int(len(pairs) - len(marked))
+    print(f"[60]   rendered pairs marked by the backend's own per-query summary: "
+          f"{len(marked):,} of {len(pairs):,} rows, "
+          f"{marked.groupby(['dataset', 'source_settled_label']).ngroups} (dataset, group) cells")
 
     qmap = {(ds, lab): set(g["bodyId"].astype(str))
             for (ds, lab), g in queries.groupby(["dataset", "settled_label"])}
     keep_per_type = min(int(args.morph_per_type), TYPE_RENDER_MEMBER_CAP)
     cohort_frames, per_type_rows = [], []
-    for (dataset, group), grp in selected.groupby(["dataset", "settled_group"], dropna=False):
+    for (dataset, group), grp in marked.groupby(["dataset", "source_settled_label"],
+                                                dropna=False):
         if not isinstance(group, str):
             continue
-        wanted = {}
-        for type_name, rank in zip(grp["target_type"].astype(str), grp["rank_num"]):
-            wanted.setdefault(type_name, rank)
         members = qmap.get((dataset, group), set())
-        cand = pairs[(pairs.dataset == dataset)
-                     & (pairs.source_bodyId.astype(str).isin(members))
-                     & (pairs.target_type.astype(str).isin(wanted))].copy()
+        cand = grp.copy()
         if not len(cand):
             continue
         cand["settled_group"] = group
-        cand["rendered_type_rank"] = cand["target_type"].astype(str).map(wanted)
         cand["target_in_own_query_group"] = cand["target_bodyId"].astype(str).isin(members)
         # Collect the kept ids FIRST and filter once: filtering `cand` inside the
         # per-type loop emptied it for every type after the first, which is how the
@@ -552,7 +621,9 @@ def stage_visualize(cfg: dict, args, paths: dict, run: str, record: Path) -> dic
             keep_ids |= set(kept)
             per_type_rows.append({
                 "dataset": dataset, "settled_group": group, "candidate_type": type_name,
-                "rendered_type_rank": wanted.get(type_name),
+                "rendered_type_rank": (sub["rendered_type_rank"].iloc[0]
+                                       if "rendered_type_rank" in sub
+                                       and sub["rendered_type_rank"].notna().any() else None),
                 "members_in_export": len(ids), "members_kept": len(kept),
                 "kept_bodyIds": json.dumps(kept), "cap_applied": len(ids) > len(kept),
                 "cap": keep_per_type})
@@ -560,7 +631,10 @@ def stage_visualize(cfg: dict, args, paths: dict, run: str, record: Path) -> dic
         cohort_frames.append(cand)
     cohort = pd.concat(cohort_frames, ignore_index=True) if cohort_frames else pd.DataFrame()
     per_type_frame = pd.DataFrame(per_type_rows)
-    sup.write_scoped_frame(selected, paths, "rendered_types", cfg["datasets"])
+    sup.write_scoped_frame(marked[["dataset", "source_settled_label", "source_type",
+                                   "target_type", "rendered_type_rank",
+                                   "jaccard"]].drop_duplicates(),
+                           paths, "rendered_types", cfg["datasets"])
     sup.write_scoped_frame(per_type_frame, paths, "rendered_neurons", cfg["datasets"])
     sup.write_scoped_frame(cohort, paths, "rendered_candidate_pairs", cfg["datasets"])
 
@@ -576,7 +650,7 @@ def stage_visualize(cfg: dict, args, paths: dict, run: str, record: Path) -> dic
         "effective_cap_per_type": keep_per_type, "type_render_member_cap": TYPE_RENDER_MEMBER_CAP,
         "ranking_rows": int(len(ranks)), "selected_type_rows": int(len(selected)),
         "groups_with_candidates": int(cohort["settled_group"].nunique()) if len(cohort) else 0,
-        "rank_rows_without_a_settled_group": unmapped,
+        "pair_rows_not_marked_rendered": unmapped,
         "candidate_types": int(per_type_frame.candidate_type.nunique()) if len(per_type_frame) else 0,
         "distinct_candidate_cells": int(cohort["target_bodyId"].nunique()) if len(cohort) else 0,
         "candidate_neuron_slots": int(per_type_frame.members_kept.sum()) if len(per_type_frame) else 0,
@@ -745,25 +819,51 @@ def stage_morphvalues(cfg: dict, args, paths: dict, run: str, record: Path) -> d
                                "queries": len(q_ids), "targets": len(t_ids)})
                 continue
             t0 = time.perf_counter()
+            # `score_pairs` scores from local material only, so an outsider cell with
+            # no cached skeleton comes back valueless. The fix is the acquisition the
+            # visualization already does — DROCAT's own fetcher, NeuPrint online for
+            # male-CNS and the release bundle for FAFB, persisting into the cache the
+            # scorer reads — but driven off actual starvation rather than a membership
+            # guess: score first, then fetch only the targets that produced nothing,
+            # so FAFB's cells (already served by the vector cache) are never re-fetched.
             skeletons = mcd.fetch_source_skeletons(
                 dataset, [int(b) for b in q_ids], project_root=str(be.DROCAT),
                 allow_fetch=not args.offline)
             q_neurons, ok_bids = mcd.transform_queries(dataset, dataset, skeletons)
             fetch_s = round(time.perf_counter() - t0, 2)
-            t0 = time.perf_counter()
-            frame = mcd.score_pairs(dataset, dataset, q_neurons,
-                                    [int(b) for b in ok_bids], [int(b) for b in t_ids],
-                                    project_root=str(be.DROCAT),
-                                    vector_cache=vector_cache, side_cache=side_cache)
-            score_s = round(time.perf_counter() - t0, 2)
-            got = {}
-            if frame is not None and len(frame):
-                for rec in frame.to_dict("records"):
-                    key = (sup.canon_id(rec["source_bodyId"]), sup.canon_id(rec["target_bodyId"]))
-                    value = rec.get("morph_v2_similarity")
-                    got[key] = (None if value is None or pd.isna(value) else float(value),
-                                rec.get("query_side"), rec.get("target_side"),
-                                rec.get("pair_side"))
+            got: dict = {}
+            score_s, targets_fetched, starved_first = 0.0, 0, 0
+            for attempt in (1, 2):
+                t0s = time.perf_counter()
+                frame = mcd.score_pairs(dataset, dataset, q_neurons,
+                                        [int(b) for b in ok_bids], [int(b) for b in t_ids],
+                                        project_root=str(be.DROCAT),
+                                        vector_cache=vector_cache, side_cache=side_cache)
+                score_s = round(score_s + time.perf_counter() - t0s, 2)
+                got = {}
+                if frame is not None and len(frame):
+                    for rec in frame.to_dict("records"):
+                        key = (sup.canon_id(rec["source_bodyId"]),
+                               sup.canon_id(rec["target_bodyId"]))
+                        value = rec.get("morph_v2_similarity")
+                        got[key] = (None if value is None or pd.isna(value) else float(value),
+                                    rec.get("query_side"), rec.get("target_side"),
+                                    rec.get("pair_side"))
+                if attempt == 2 or args.offline:
+                    break
+                starved = [t for t in t_ids
+                           if all(got.get((sup.canon_id(q), sup.canon_id(t)), (None,))[0] is None
+                                  for q in q_ids)]
+                starved_first = len(starved)
+                if not starved:
+                    break
+                fetched = mcd.fetch_source_skeletons(
+                    dataset, [int(t) for t in starved], project_root=str(be.DROCAT),
+                    allow_fetch=True) or {}
+                targets_fetched = len(fetched)
+                if not targets_fetched:
+                    break
+                local_ids |= {int(t) for t in fetched}
             for q in q_ids:
                 for t in t_ids:
                     value, qs, ts, side = got.get((q, t), (None, None, None, None))
@@ -793,6 +893,8 @@ def stage_morphvalues(cfg: dict, args, paths: dict, run: str, record: Path) -> d
                         "spatial_overlap": bool(morphology["spatial_overlap"]),
                     })
             timings[f"{dataset}|{group}"] = {"queries": len(q_ids), "targets": len(t_ids),
+                                             "targets_starved_first_pass": starved_first,
+                                             "targets_acquired": targets_fetched,
                                              "queried_pairs": len(q_ids) * len(t_ids),
                                              "values": sum(1 for r in rows
                                                            if r["dataset"] == dataset
@@ -820,6 +922,8 @@ def stage_morphvalues(cfg: dict, args, paths: dict, run: str, record: Path) -> d
                                                               "morph_v2_similarity"]
                            .describe().items() if k in
                            ("count", "mean", "std", "min", "25%", "50%", "75%", "max")}),
+        "targets_acquired_online": int(sum(d.get("targets_acquired", 0)
+                                          for d in timings.values())),
         "store_writes": "none: score_pairs takes in-memory caches only",
         "per_group": timings, "elapsed_s": round(time.perf_counter() - started, 1),
         "finished_at": sup.now_stamp(),
@@ -830,6 +934,21 @@ def stage_morphvalues(cfg: dict, args, paths: dict, run: str, record: Path) -> d
     print(f"[60]   {scored:,}/{len(values):,} pairs carry a vector_v2 value")
     print(f"[60] record: {record}")
     return manifest
+
+
+def top_outsider(grp: pd.DataFrame, what: str):
+    """The outsider candidate type with the best mean value, or the mean itself.
+
+    `None` when the group reached no outsider at all, so the column cannot be read as
+    a zero.
+    """
+    out = grp[grp.target_settled_label.isna()]
+    if not len(out):
+        return None
+    if what == "value":
+        return round(float(out.morph_v2_similarity.max()), 4)
+    means = out.groupby("target_type").morph_v2_similarity.mean()
+    return str(means.sort_values(ascending=False).index[0])
 
 
 def stage_report(cfg: dict, args, paths: dict, run: str, record: Path) -> dict:
@@ -861,6 +980,13 @@ def stage_report(cfg: dict, args, paths: dict, run: str, record: Path) -> dict:
             "outside_core_share": round(float((~grp.target_settled_label.notna()).mean()), 4),
             "top_type_by_mean": (grp.groupby("target_type").morph_v2_similarity.mean()
                                  .sort_values(ascending=False).index[0]),
+            # The backend's top-6 scene usually contains the group's own type, so the
+            # plain leader is often a clock cell; the outsider leader is the column
+            # that answers the question the pass was asked.
+            "top_outsider_type_by_mean": top_outsider(grp, "target_type"),
+            "top_outsider_value_mean": top_outsider(grp, "value"),
+            "outsider_cells": int(grp[grp.target_settled_label.isna()]
+                                  .target_bodyId.nunique()),
         })
     summary = pd.DataFrame(rows)
     sup.write_frame(summary, paths["tables"] / "summary_by_group.parquet")

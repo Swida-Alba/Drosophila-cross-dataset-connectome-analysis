@@ -19,34 +19,47 @@ verdict — with the relabeled male-CNS neurons handled through the 21 settled t
 
 | Stage | Result |
 |---|---|
-| `homologs` | **42/42 groups searched** (FAFB 21 by type name; male-CNS 21 as their wholly-inside native names + exact bodyIds for the three straddling types). **36,787 pair rows**, **5,108 distinct candidate cells**, sort monotonicity in `jaccard` verified on all 46 queried keys, 16,037 rows from FAFB and 20,550 from male-CNS. |
-| `visualize` | 461 rendered type rows → **1,559 candidate cells**, 1,947 per-type slots under a cap of 10 (backend member cap is 20), **45,969 pairs queued**. The cohort is the backend's own `visualized`/`visualization_rank` selection, attributed to settled groups through the *call's source cells*, never through a type's spelling. |
-| `morphvalues` | **45,091 / 45,969 pairs carry a vector_v2 value** (98.1%). FAFB **42,787/42,787 = 100%**; male-CNS **2,304/3,182 = 72%**, the 878 misses all `target_not_in_local_morphology_cache` (144 outsider cells with no local skeleton or vector — a named coverage gap, not a zero). Values: mean 0.297, median 0.238, p10 −0.16, p90 0.55, max 1.0. |
-| `report` | Study README + `summary_by_group` (**30 rows** = 21 FAFB + 9 male-CNS groups; **12 of 21 male-CNS groups produced no scored pair at all**, all of them because their cohorts' targets have no local morphology material) + `outsider_type_rollup` (207 rows: 162 FAFB, 45 male-CNS). |
+| `homologs` | **42/42 groups searched** (FAFB 21 by type name; male-CNS 21 as their wholly-inside native names plus exact bodyIds for the three straddling types), **36,787 pair rows**, 5,108 distinct candidate cells, sort monotonicity in `jaccard` verified on every group. |
+| `visualize` | The backend's own per-query rendering markers selected **19,152 pair rows → 2,019 candidate cells** (1,097 FAFB, 922 male-CNS across all 21 groups each), 3,169 capped slots, **80,088 pairs queued**. |
+| `morphvalues` | **80,088 / 80,088 pairs carry a vector_v2 value — 100% on both volumes.** 212 missing male-CNS target skeletons were fetched through the NeuPrint API and persisted into the cache the scorer reads (141 + 71 in two rounds). |
+| `report` | Study README + `summary_by_group` (42 rows = **21 FAFB + 21 male-CNS**) + `outsider_type_rollup` (292 rows: 162 FAFB, 130 male-CNS). |
+
+**Acquisition is the part that was missing, not the scoring.** `score_pairs` reads local
+material only, so an outsider cell without a cached skeleton returns no value; the
+visualization has always fetched that material through DROCAT's own acquisition, and the
+scoring stage now does the same — it scores, finds the targets that came back empty, fetches
+exactly those and re-scores. Nothing is fetched speculatively, which is why FAFB (served by
+the local release bundle) costs no network calls at all.
 
 ## Answer — the outsider types the clock groups keep reaching
 
-Measured on 21,571 scored pairs against **1,050 distinct cells outside the settled clock
-rosters** (median value 0.130, p90 0.453, p99 0.695 — i.e. most outsiders are morphologically
-unlike the clock cells they were reached from, which is what makes the high tail interesting):
+Measured on **48,894 scored pairs against 1,532 distinct cells outside the settled clock
+rosters** (855 FAFB, 677 male-CNS; median value 0.099, p90 0.414, p99 0.660 — most
+reached outsiders are morphologically unlike the clock cells that reached them, which is
+what makes the high tail the interesting part):
 
-| Dataset | Candidate type | Clock groups reaching it | Cells | Mean vector_v2 | Max |
-|---|---|---|---|---|---|
-| FAFB | `SMP523` | **7** | 8 | 0.170 | 0.855 |
-| FAFB | `aMe8` | 6 | 4 | 0.128 | 0.591 |
-| FAFB | `SMP346` | 6 | 4 | 0.104 | 0.674 |
-| FAFB | `SMP517` | 5 | 9 | 0.250 | 0.729 |
-| FAFB | `SMP335` | 5 | 2 | 0.130 | 0.767 |
-| FAFB | `CB0386` | 4 | 2 | **0.404** | 0.846 |
-| FAFB | `CB3054` | 4 | 8 | 0.348 | 0.875 |
-| FAFB | `CB3501` | 4 | 3 | 0.223 | 0.630 |
-| FAFB | `CB1059` | 4 | 3 | 0.212 | 0.683 |
-| FAFB | `SLP364` | 4 | 4 | 0.209 | 0.589 |
+| Dataset | Candidate type | Clock groups reaching it | Cells | Pairs | Mean | Max |
+|---|---|---|---|---|---|---|
+| FAFB | `SMP523` | **7** | 8 | 825 | 0.170 | 0.855 |
+| FAFB | `aMe8` | 6 | 4 | 242 | 0.128 | 0.591 |
+| FAFB | `SMP346` | 6 | 4 | 388 | 0.104 | 0.674 |
+| FAFB | `SMP517` | 5 | 9 | 983 | 0.250 | 0.729 |
+| male-CNS | `SMP523` | 5 | 8 | 525 | 0.239 | — |
+| FAFB | `CB0386` | 4 | 2 | 204 | **0.404** | 0.846 |
+| male-CNS | `CB0386` | 3 | 2 | 198 | 0.305 | 0.679 |
+| FAFB | `CB3054` | 4 | 8 | 812 | 0.348 | 0.875 |
+| male-CNS | `SLP337` | 4 | 6 | 302 | 0.335 | 0.762 |
 
-Per-group means run 0.34–0.47 at the top (FAFB DN1pA 0.425 over 48 cells; male-CNS DN1pA 0.467
-over 30) and the deeply-sampled s-CPDN3 families sit at 0.34–0.37 over hundreds of cells. Every
-male-CNS top group's `top_type_by_mean` is the group itself; the outsider signal there is
-confined to the rows named above.
+**`CB0386` is the one that reproduces across volumes** — it is among the best-supported
+outsiders in FAFB (4 groups, mean 0.404) *and* in male-CNS (3 groups, mean 0.305), which is
+the only finding here that two independent connectomes agree on. `SMP523` is the breadth
+leader in both (7 and 5 groups). The cautionary case is male-CNS `CB1008`: reached by 5
+groups over 1,147 pairs with a mean of −0.001, i.e. broad connectivity reach and no
+morphological support at all.
+
+Per-group leaders (highest single outsider value per group) put the s-CPDN3 family and the
+DN1p* group at the top: `SMP540` 0.901 for FAFB s-CPDN3C, `SMP514` 0.881 for LPN,
+`CB3054` 0.875 for s-CPDN3E, `SMP523` 0.855 for DN2, `CB0386` 0.846/0.820 for s-CPDN3D/A.
 
 **Read with support, not by mean alone.** The highest means of all belong to single-group,
 8-pair readings (`aMe23` 0.695, `DN1-l` 0.527, `SLP184` 0.504) and are too thin to lean on.
@@ -60,16 +73,17 @@ pass drew no null, no bar and no verdict.
 ## The measurements that shaped the run
 
 - **Exact-bodyId queries cost ~134 s per cell** (APDN3's 12 cells: 1,604 s) while a type-name
-  group costs ~135–600 s whatever its size — ~8.8 h projected vs ~1.5 h measured for the
-  male-CNS half after the per-group planner (§16.2 revision).
-- **All 42 male-CNS native types resolve dataset-wide to exactly their roster cells**, and
-  only three straddle two settled labels — so names are the cheap *sound* route and the
-  straddles carry only 30 of 245 cells as ids.
-- **`LNd_CRY+`/`LNd_CRY-` shared one folder name** until a uniqueness pass over the 21 labels
-  fixed it; the pair was re-searched (6 min) and no other folder's name changed.
-- Two driver defects the first downstream pass exposed and this record's reruns fixed: the
-  cohort filter consumed itself inside its per-type loop (461 ranked types → 0 cells), and the
-  MCNS cohort was keyed by native names instead of settled groups.
+  group costs ~135–600 s whatever its size — ~8.8 h projected against ~1.5 h measured for the
+  male-CNS half after the per-group planner.
+- **All 42 male-CNS native types resolve dataset-wide to exactly their roster cells**, and only
+  three straddle two settled labels, so names are the cheap *and* sound route; the straddles
+  carry 30 of 245 cells as ids.
+- **Four defects that only running exposed**, each fixed and re-measured: the cohort filter
+  emptied itself per type (461 ranked types → 0 cells); a folder-level query key collapsed a
+  mixed male-CNS group onto one settled label (12 of 21 groups had no cohort); the rendering
+  markers live only in the nested per-query summaries, not the folder-level one (9 → 19 → 21
+  groups as each was fixed); and `LNd_CRY+`/`LNd_CRY-` shared one folder name. Profile cost
+  4.4 ms/neuron (FAFB) and 62.3 ms/neuron (male-CNS, one-time index build); peak RSS ≈ 12 GB.
 
 ## Deliverables
 
