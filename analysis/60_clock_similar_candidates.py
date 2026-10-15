@@ -466,6 +466,23 @@ def stage_homologs(cfg: dict, args, paths: dict, run: str, record: Path) -> dict
     return manifest
 
 
+def read_view(csv_dir: Path, name: str, dtype: dict | None = None) -> pd.DataFrame:
+    """A table view, tolerating an absent or zero-column file.
+
+    An empty CSV (a stage that legitimately wrote no rows) makes pandas raise
+    `EmptyDataError`, which is a coverage state, not a crash: measured on the first
+    revision-5 downstream pass, where a 0-byte `rendered_candidate_pairs.csv` turned
+    the report stage into a traceback.
+    """
+    path = csv_dir / f"{name}.csv"
+    if not path.is_file() or path.stat().st_size == 0:
+        return pd.DataFrame()
+    try:
+        return pd.read_csv(path, dtype=dtype or {})
+    except pd.errors.EmptyDataError:
+        return pd.DataFrame()
+
+
 def stage_visualize(cfg: dict, args, paths: dict, run: str, record: Path) -> dict:
     """Revision 5 step 2: publish the cohort the embedded type-level scene rendered.
 
@@ -476,32 +493,47 @@ def stage_visualize(cfg: dict, args, paths: dict, run: str, record: Path) -> dic
     print(f"[60] visualize — {datetime.now():%Y-%m-%d %H:%M:%S}")
     started = time.perf_counter()
     csv_dir = paths["tables"] / "csv"
-    pairs_path, ranks_path = csv_dir / "homolog_pairs.csv", csv_dir / "group_type_ranking.csv"
-    if not (pairs_path.is_file() and ranks_path.is_file()):
+    if not (csv_dir / "homolog_pairs.csv").is_file() or not (
+            csv_dir / "group_type_ranking.csv").is_file():
         raise SystemExit("visualize needs the homologs stage: no homolog_pairs/group_type_ranking view")
-    pairs = pd.read_csv(pairs_path, dtype={"source_bodyId": str, "target_bodyId": str})
-    ranks = pd.read_csv(ranks_path)
+    pairs = read_view(csv_dir, "homolog_pairs",
+                      dtype={"source_bodyId": str, "target_bodyId": str})
+    ranks = read_view(csv_dir, "group_type_ranking")
+    queries = read_view(csv_dir, "queries", dtype={"bodyId": str})
+    if not len(pairs) or not len(ranks) or not len(queries):
+        raise SystemExit(f"visualize has nothing to join: pairs={len(pairs)} "
+                         f"ranks={len(ranks)} queries={len(queries)}")
     if "visualization_rank" not in ranks.columns and "visualized" not in ranks.columns:
         raise SystemExit("group_type_ranking carries neither visualization_rank nor visualized")
     ranks["rank_num"] = pd.to_numeric(ranks.get("visualization_rank"), errors="coerce")
     flagged = ranks.get("visualized").astype(str).str.lower().isin(["true", "1"])
     selected = ranks[(ranks.rank_num <= int(args.visualize_types)) | flagged].copy()
 
-    # Group membership is decided by the QUERY side: a candidate type that appears in
-    # several groups' results belongs to each of them only through that group's own
-    # search, so filtering by (dataset, type) alone would hand every group the other
-    # groups' candidates.
-    queries = pd.read_csv(csv_dir / "queries.csv", dtype={"bodyId": str})
+    # Which SETTLED group a queried type belongs to. The backend ranks per queried
+    # type name; for FAFB that name IS the settled label, while a male-CNS group may
+    # be searched as several native names. The call's own source cells settle it, so
+    # the attribution comes from `query_group` joined to the sources' roster labels
+    # rather than from the type's spelling.
+    pairs["query_group"] = pairs.get("query_group", pairs.get("source_settled_label"))
+    q2g = {}
+    for (dataset, qgroup), grp in pairs.groupby(["dataset", "query_group"], dropna=False):
+        labels = grp["source_settled_label"].dropna().unique()
+        q2g[(dataset, str(qgroup))] = (str(labels[0]) if len(labels) == 1 else None)
+    selected["settled_group"] = [q2g.get((ds, str(q)), None) for ds, q in
+                                 zip(selected["dataset"], selected.get("query", selected.get("settled_query_label")))]
+    unmapped = int(selected["settled_group"].isna().sum())
+
     qmap = {(ds, lab): set(g["bodyId"].astype(str))
             for (ds, lab), g in queries.groupby(["dataset", "settled_label"])}
-
     keep_per_type = min(int(args.morph_per_type), TYPE_RENDER_MEMBER_CAP)
     cohort_frames, per_type_rows = [], []
-    for (dataset, group), grp in selected.groupby(["dataset", "settled_query_label"], dropna=False):
+    for (dataset, group), grp in selected.groupby(["dataset", "settled_group"], dropna=False):
+        if not isinstance(group, str):
+            continue
         wanted = {}
         for type_name, rank in zip(grp["target_type"].astype(str), grp["rank_num"]):
             wanted.setdefault(type_name, rank)
-        members = qmap.get((dataset, str(group)), set())
+        members = qmap.get((dataset, group), set())
         cand = pairs[(pairs.dataset == dataset)
                      & (pairs.source_bodyId.astype(str).isin(members))
                      & (pairs.target_type.astype(str).isin(wanted))].copy()
@@ -510,16 +542,21 @@ def stage_visualize(cfg: dict, args, paths: dict, run: str, record: Path) -> dic
         cand["settled_group"] = group
         cand["rendered_type_rank"] = cand["target_type"].astype(str).map(wanted)
         cand["target_in_own_query_group"] = cand["target_bodyId"].astype(str).isin(members)
+        # Collect the kept ids FIRST and filter once: filtering `cand` inside the
+        # per-type loop emptied it for every type after the first, which is how the
+        # first downstream pass produced 461 ranked types and a zero-cell cohort.
+        keep_ids: set = set()
         for type_name, sub in cand.groupby(cand["target_type"].astype(str)):
             ids = sorted(set(sub["target_bodyId"].astype(str)))
             kept = ids[:keep_per_type]
+            keep_ids |= set(kept)
             per_type_rows.append({
                 "dataset": dataset, "settled_group": group, "candidate_type": type_name,
                 "rendered_type_rank": wanted.get(type_name),
                 "members_in_export": len(ids), "members_kept": len(kept),
                 "kept_bodyIds": json.dumps(kept), "cap_applied": len(ids) > len(kept),
                 "cap": keep_per_type})
-            cand = cand[cand["target_bodyId"].astype(str).isin(set(kept))]
+        cohort_frames.append(cand[cand["target_bodyId"].astype(str).isin(keep_ids)])
         cohort_frames.append(cand)
     cohort = pd.concat(cohort_frames, ignore_index=True) if cohort_frames else pd.DataFrame()
     per_type_frame = pd.DataFrame(per_type_rows)
@@ -539,6 +576,7 @@ def stage_visualize(cfg: dict, args, paths: dict, run: str, record: Path) -> dic
         "effective_cap_per_type": keep_per_type, "type_render_member_cap": TYPE_RENDER_MEMBER_CAP,
         "ranking_rows": int(len(ranks)), "selected_type_rows": int(len(selected)),
         "groups_with_candidates": int(cohort["settled_group"].nunique()) if len(cohort) else 0,
+        "rank_rows_without_a_settled_group": unmapped,
         "candidate_types": int(per_type_frame.candidate_type.nunique()) if len(per_type_frame) else 0,
         "distinct_candidate_cells": int(cohort["target_bodyId"].nunique()) if len(cohort) else 0,
         "candidate_neuron_slots": int(per_type_frame.members_kept.sum()) if len(per_type_frame) else 0,
@@ -673,16 +711,28 @@ def stage_morphvalues(cfg: dict, args, paths: dict, run: str, record: Path) -> d
     print(f"[60] morphvalues — {datetime.now():%Y-%m-%d %H:%M:%S}")
     started = time.perf_counter()
     csv_dir = paths["tables"] / "csv"
-    cohort_path = csv_dir / "rendered_candidate_pairs.csv"
+    cohort_path = csv_dir / "rendered_candidate_pairs.csv"  # read via read_view below
     if not cohort_path.is_file():
         raise SystemExit("morphvalues needs the visualize stage: no rendered_candidate_pairs view")
-    cohort = pd.read_csv(cohort_path, dtype={"source_bodyId": str, "target_bodyId": str})
+    cohort = read_view(csv_dir, "rendered_candidate_pairs",
+                       dtype={"source_bodyId": str, "target_bodyId": str})
+    if not len(cohort):
+        raise SystemExit("morphvalues has an empty rendered cohort; re-run `visualize` — an "
+                         "empty cohort means the ranking/type join produced nothing, not "
+                         "that there is nothing to score")
+    queries = read_view(csv_dir, "queries", dtype={"bodyId": str})
     queries = pd.read_csv(csv_dir / "queries.csv", dtype={"bodyId": str})
     morphology = cfg["morphology"]
     rows, states, timings = [], [], {}
     for dataset in cfg["datasets"]:
         vector_cache: dict = {}
         side_cache: dict = {}
+        # Why a pair can carry no value: `score_pairs` scores from local material,
+        # so a target outside the vector cache AND the skeleton cache is a coverage
+        # gap with a name, not a silent hole (measured: 144 male-CNS outsider cells).
+        local_universe = set(mcd.dataset_bodyids(dataset, project_root=str(be.DROCAT)))
+        local_skels = set(mcd._skeleton_cached_ids(dataset, project_root=str(be.DROCAT)))
+        local_ids = local_universe | local_skels
         here = cohort[cohort.dataset == dataset]
         qmap = {lab: sorted(set(g["bodyId"])) for lab, g in
                 queries[queries.dataset == dataset].groupby("settled_label")}
@@ -732,9 +782,12 @@ def stage_morphvalues(cfg: dict, args, paths: dict, run: str, record: Path) -> d
                         "query_side": qs, "target_side": ts, "pair_side": side,
                         "state": "value" if value is not None else "no_value",
                         "reason": ("scored" if value is not None else
-                                   ("query_skeleton_unavailable"
-                                    if sup.canon_id(q) not in {sup.canon_id(b) for b in ok_bids}
-                                    else "target_not_scored")),
+                                   "query_skeleton_unavailable"
+                                   if sup.canon_id(q) not in {sup.canon_id(b) for b in ok_bids}
+                                   else "target_not_in_local_morphology_cache"
+                                   if int(t) not in local_ids
+                                   else "target_scored_but_no_finite_value"),
+                        "target_in_local_morphology_cache": bool(int(t) in local_ids),
                         "baseline": "none: no null sample, no bar, no verdict",
                         "weights": json.dumps(morphology["weights"]),
                         "spatial_overlap": bool(morphology["spatial_overlap"]),
@@ -784,14 +837,15 @@ def stage_report(cfg: dict, args, paths: dict, run: str, record: Path) -> dict:
     rollup, and a study README that states what these numbers are and are not."""
     print(f"[60] report — {datetime.now():%Y-%m-%d %H:%M:%S}")
     csv_dir = paths["tables"] / "csv"
-    needed = ("homolog_groups.csv", "rendered_neurons.csv", "morph_values.csv")
-    missing = [n for n in needed if not (csv_dir / n).is_file()]
+    groups = read_view(csv_dir, "homolog_groups")
+    per_type = read_view(csv_dir, "rendered_neurons")
+    values = read_view(csv_dir, "morph_values", dtype={"source_bodyId": str,
+                                                      "targetBodyId": str})
+    missing = [n for n, frame in (("homolog_groups", groups),
+                                  ("rendered_neurons", per_type),
+                                  ("morph_values", values)) if not len(frame)]
     if missing:
-        raise SystemExit(f"report needs earlier stages, missing views: {missing}")
-    groups = pd.read_csv(csv_dir / "homolog_groups.csv")
-    per_type = pd.read_csv(csv_dir / "rendered_neurons.csv")
-    values = pd.read_csv(csv_dir / "morph_values.csv", dtype={"source_bodyId": str,
-                                                              "target_bodyId": str})
+        raise SystemExit(f"report needs earlier stages; empty or absent: {missing}")
     have = values[values.state == "value"].copy()
 
     rows = []
