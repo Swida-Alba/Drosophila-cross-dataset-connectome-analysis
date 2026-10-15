@@ -22,7 +22,7 @@ verdict — with the relabeled male-CNS neurons handled through the 21 settled t
 | `homologs` | **42/42 groups searched** (FAFB 21 by type name; male-CNS 21 as their wholly-inside native names + exact bodyIds for the three straddling types). **36,787 pair rows**, **5,108 distinct candidate cells**, sort monotonicity in `jaccard` verified on all 46 queried keys, 16,037 rows from FAFB and 20,550 from male-CNS. |
 | `visualize` | 461 rendered type rows → **1,559 candidate cells**, 1,947 per-type slots under a cap of 10 (backend member cap is 20), **45,969 pairs queued**. The cohort is the backend's own `visualized`/`visualization_rank` selection, attributed to settled groups through the *call's source cells*, never through a type's spelling. |
 | `morphvalues` | **45,091 / 45,969 pairs carry a vector_v2 value** (98.1%). FAFB **42,787/42,787 = 100%**; male-CNS **2,304/3,182 = 72%**, the 878 misses all `target_not_in_local_morphology_cache` (144 outsider cells with no local skeleton or vector — a named coverage gap, not a zero). Values: mean 0.297, median 0.238, p10 −0.16, p90 0.55, max 1.0. |
-| `report` | Study README + `summary_by_group` (41 rows) + `outsider_type_rollup` (207 rows). |
+| `report` | Study README + `summary_by_group` (**30 rows** = 21 FAFB + 9 male-CNS groups; **12 of 21 male-CNS groups produced no scored pair at all**, all of them because their cohorts' targets have no local morphology material) + `outsider_type_rollup` (207 rows: 162 FAFB, 45 male-CNS). |
 
 ## Answer — the outsider types the clock groups keep reaching
 
@@ -48,11 +48,14 @@ over 30) and the deeply-sampled s-CPDN3 families sit at 0.34–0.37 over hundred
 male-CNS top group's `top_type_by_mean` is the group itself; the outsider signal there is
 confined to the rows named above.
 
-**Two types earn a second look on this reading:** `SMP523` (reached by 7 of 21 clock groups,
-which is breadth across the clock population rather than depth in one group) and `CB0386`
-(the highest mean among outsiders — 0.404 over 204 pairs, max 0.846). Nothing here is a
-qualification: a value is a measured resemblance, and the pass drew no null, no bar and no
-verdict.
+**Read with support, not by mean alone.** The highest means of all belong to single-group,
+8-pair readings (`aMe23` 0.695, `DN1-l` 0.527, `SLP184` 0.504) and are too thin to lean on.
+Among types reached by **at least three clock groups** the leaders are `CB0386`
+(4 groups, mean 0.404 over 204 pairs, max 0.846), `CB3054` (4 groups, 0.348 over **812**
+pairs — the best-supported high reading), `CB3751` (3 groups, 0.327) and `SMP517`
+(5 groups, 0.250 over 983 pairs). By breadth alone `SMP523` leads: 7 of 21 clock groups
+reach it. Nothing here is a qualification — a value is a measured resemblance, and the
+pass drew no null, no bar and no verdict.
 
 ## The measurements that shaped the run
 
