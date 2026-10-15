@@ -1,0 +1,33 @@
+{
+  "protocol": "clock-similar-candidates-v2r4",
+  "revision": 5,
+  "run_id": "clock-similar-candidates-v2r4-236d002fda",
+  "stage": "report",
+  "config_sha256": "9728eaeaea1e89d1471eca657796f100304698c011528065d76bd4271b899138",
+  "groups_searched": 42,
+  "groups_with_rows": 42,
+  "query_modes": {
+    "rebuilt": 42
+  },
+  "pairs_requested": 80088,
+  "pairs_with_value": 80088,
+  "pairs_without_value": 0,
+  "reasons": {
+    "value": 80088
+  },
+  "distinct_candidate_cells_scored": 2019,
+  "candidate_type_slots_kept": 3169,
+  "candidate_types_where_cap_bit": 59,
+  "rendered_type_rows": 740,
+  "outsider_cells": 1532,
+  "summary_by_group_rows": 42,
+  "outsider_types": 292,
+  "finished_at": "2026-10-16T02:30:17+0800",
+  "same_folder_previous_run": {
+    "preserved_as": "report_manifest-unknown-6.json",
+    "sha256": "a05f4afa724ab87469317f1891436df921b338edc501e513c5c79bceceabf7b1",
+    "bytes": 971,
+    "mtime_s": 1792088489.192469,
+    "stamp": "unknown"
+  }
+}

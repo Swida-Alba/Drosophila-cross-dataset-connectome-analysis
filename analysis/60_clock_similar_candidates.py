@@ -1055,10 +1055,13 @@ def stage_report(cfg: dict, args, paths: dict, run: str, record: Path) -> dict:
     csv_dir = paths["tables"] / "csv"
     groups = read_view(csv_dir, "homolog_groups")
     per_type = read_view(csv_dir, "rendered_neurons")
+    cohort = read_view(csv_dir, "rendered_candidate_pairs",
+                       dtype={"source_bodyId": str, "target_bodyId": str})
     values = read_view(csv_dir, "morph_values", dtype={"source_bodyId": str,
-                                                      "targetBodyId": str})
+                                                      "target_bodyId": str})
     missing = [n for n, frame in (("homolog_groups", groups),
                                   ("rendered_neurons", per_type),
+                                  ("rendered_candidate_pairs", cohort),
                                   ("morph_values", values)) if not len(frame)]
     if missing:
         raise SystemExit(f"report needs earlier stages; empty or absent: {missing}")
@@ -1100,6 +1103,12 @@ def stage_report(cfg: dict, args, paths: dict, run: str, record: Path) -> dict:
     rollup["value_max"] = rollup.value_max.round(4)
     sup.write_frame(rollup, paths["tables"] / "outsider_type_rollup.parquet")
 
+    # Published from the manifest that wrote the tables, not asserted here: an integrity
+    # line in a README has to name the run it describes.
+    homologs_manifest = paths["manifests"] / sup.manifest_name("homologs_manifest",
+                                                               cfg["datasets"])
+    gates = (json.loads(homologs_manifest.read_text()).get("gates")
+             if homologs_manifest.is_file() else None)
     manifest = {
         "protocol": sup.PROTOCOL, "revision": 5, "run_id": run, "stage": "report",
         "config_sha256": cfg["_config_sha256"],
@@ -1112,6 +1121,13 @@ def stage_report(cfg: dict, args, paths: dict, run: str, record: Path) -> dict:
         "candidate_type_slots_kept": int(per_type.members_kept.sum()) if len(per_type) else 0,
         "candidate_types_where_cap_bit": int(per_type.cap_applied.sum()) if len(per_type) else 0,
         "rendered_type_rows": int(len(per_type)) if len(per_type) else 0,
+        # The cap is a grade on the cohort, so the README must say how many of the scored
+        # cells the cap would have kept — the scored set is every rendered cell (§16.5).
+        "cohort_rows": int(len(cohort)),
+        "cohort_cells_within_cap": (int(cohort[cohort["within_per_type_cap"] == True]  # noqa: E712
+                                        ["target_bodyId"].nunique())
+                                    if "within_per_type_cap" in cohort else None),
+        "homologs_gates": gates,
         "outsider_cells": int(have[have.target_settled_label.isna()].target_bodyId.nunique())
         if len(have) else 0,
         "summary_by_group_rows": int(len(summary)),
@@ -1152,6 +1168,11 @@ def stage_report(cfg: dict, args, paths: dict, run: str, record: Path) -> dict:
         f"- Cohort slots kept under the per-type cap: {manifest['candidate_type_slots_kept']:,} "
         f"across {manifest['rendered_type_rows']} rendered (group, type) pairs; the cap bound "
         f"the member list in {manifest['candidate_types_where_cap_bit']} of them.",
+        f"- The scored cohort is every rendered cell ({manifest['cohort_rows']:,} marked pairs), "
+        f"of which {manifest['cohort_cells_within_cap']:,} cells sit within the per-type cap — "
+        f"the cap is published as `within_per_type_cap` on each cohort row, not applied as a "
+        f"filter, so a capped reading is recoverable from these tables without re-scoring.",
+        f"- Table gates recorded with the run that wrote them: {manifest['homologs_gates']}.",
         "",
         "## Tables",
         "",
@@ -1160,10 +1181,15 @@ def stage_report(cfg: dict, args, paths: dict, run: str, record: Path) -> dict:
         "| `tables/csv/homolog_pairs.csv` | every exported bodyId row per group, with the "
         "candidate's settled label attached by bodyId (or `outside:<native type>`) | the "
         "connectivity evidence |",
+        "| `tables/csv/homolog_groups.csv` | one row per settled group per volume: the label "
+        "asked for, the backend's own query spelling, members, rows, monotonicity | what was "
+        "searched, in whose words |",
         "| `tables/csv/group_type_ranking.csv` | the backend's type summary, including its "
         "own `visualized` / `visualization_rank` | what the default workflow ranked |",
         "| `tables/csv/rendered_neurons.csv` | per (group, candidate type): members in the "
         "export, members kept under the cap, whether the cap bit | the cohort that was scored |",
+        "| `tables/csv/rendered_candidate_pairs.csv` | one row per marked (query cell, "
+        "candidate cell), with `within_per_type_cap` | the scored cohort, and its cap grade |",
         "| `tables/csv/morph_values.csv` | per pair: `morph_v2_similarity`, sides, and state "
         "(value / no_value + reason) | the values only |",
         f"| `tables/csv/summary_by_group.csv` | {manifest['summary_by_group_rows']} rows | "
