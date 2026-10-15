@@ -240,8 +240,10 @@ including the per-operation notes after the table, and the four traps that fail 
 | 54 | The clock populations' connectivity profiles … |
 | 55 | The same population's morphology compared, … |
 | 56 | Top+front pair pages for the banc03 plate … |
+| 57 | A top-views grid page after plate page 4, from page 4's own scenes … |
 | 58 | Per-type cohesion: is each clock type closer to its … |
 | 59 | The cohesion census drawn, one figure per … |
+| 60 | Type-level Find Homolog at the UI defaults → top-6-type visualization → vector_v2 values only (rev 5); preflight + pilot measured the cohort shape (rev 4) … |
 
 ## 8. Reproducibility state of each artifact
 
