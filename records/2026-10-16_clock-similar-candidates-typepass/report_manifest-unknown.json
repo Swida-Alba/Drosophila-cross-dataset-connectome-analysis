@@ -1,0 +1,27 @@
+{
+  "protocol": "clock-similar-candidates-v2r4",
+  "revision": 5,
+  "run_id": "clock-similar-candidates-v2r4-236d002fda",
+  "stage": "report",
+  "config_sha256": "9728eaeaea1e89d1471eca657796f100304698c011528065d76bd4271b899138",
+  "groups_searched": 46,
+  "groups_with_rows": 46,
+  "query_modes": {
+    "rebuilt": 46
+  },
+  "pairs_requested": 45969,
+  "pairs_with_value": 45091,
+  "pairs_without_value": 878,
+  "reasons": {
+    "value": 45091,
+    "no_value": 878
+  },
+  "distinct_candidate_cells_scored": 1415,
+  "candidate_type_slots_kept": 1947,
+  "candidate_types_where_cap_bit": 48,
+  "rendered_type_rows": 461,
+  "outsider_cells": 1050,
+  "summary_by_group_rows": 30,
+  "outsider_types": 207,
+  "finished_at": "2026-10-16T00:28:40+0800"
+}
