@@ -448,6 +448,42 @@ def c_gate(cosine: float | None, profile_ok: bool, background_values: Sequence[f
 
 
 # ------------------------------------------------------------------ availability
+def straddling_native_types(dataset: str, core: pd.DataFrame) -> set:
+    """Native types whose cells split across more than one settled label.
+
+    male-CNS has exactly three (`5thsLNv_LNd6`, `CB4091`, `SMP227`, measured
+    2026-10-15), and they are why a settled group cannot simply be queried by its
+    native type names there: one name would answer for two settled groups at once.
+    """
+    if "native_type" not in core.columns:
+        return set()
+    counts = core.groupby("native_type")["settled_label"].nunique()
+    return {str(t) for t, n in counts.items() if n > 1}
+
+
+def group_query_plan(core: pd.DataFrame, label: str, members: Sequence[str],
+                     straddling: set) -> Tuple[List[str], List[str]]:
+    """Split one settled group into name-queryable and bodyId-only parts.
+
+    A native type wholly inside the group is a sound name query — and the name path
+    is the cheap one: measured 2026-10-15, a FAFB type-name group cost 126-190 s
+    whatever its member count, while the same cells passed as a bodyId list cost
+    ~134 s PER cell (12 cells took 1,604 s), because the numeric path re-expands the
+    candidate neighbourhood per unit. So: names where wholly inside, exact bodyIds
+    only for the straddling cells, which is 30 units of male-CNS's 245.
+    """
+    subset = core[core["settled_label"] == label]
+    natives = sorted({str(t) for t in subset["native_type"].dropna()})
+    names = [t for t in natives if t not in straddling]
+    ids = sorted({canon_id(b) for b in subset.loc[
+        subset["native_type"].astype(str).isin(straddling), "bodyId"]}) if straddling else []
+    covered = {canon_id(b) for b in subset.loc[
+        ~subset["native_type"].astype(str).isin(straddling), "bodyId"]}
+    missing = sorted({canon_id(b) for b in members} - covered - set(ids))
+    ids = sorted(set(ids) | set(missing))
+    return names, ids
+
+
 def cache_inventory(dataset: str) -> Dict[str, Any]:
     """What the connectivity lane can read without the network.
 

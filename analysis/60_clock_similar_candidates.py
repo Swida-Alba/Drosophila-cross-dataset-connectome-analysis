@@ -87,7 +87,7 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, Sequence, Tuple  # noqa: E402
+from typing import Any, Dict, List, Sequence, Tuple  # noqa: E402
 
 import numpy as np
 import pandas as pd  # noqa: E402
@@ -151,19 +151,58 @@ def slug(label: str) -> str:
     return re.sub(r"[^A-Za-z0-9]+", "_", str(label)).strip("_").lower()
 
 
-def group_query(dataset: str, label: str, members: Sequence[str]) -> Tuple[Any, str, str]:
-    """How one settled group is handed to the backend, and what that means.
+def type_resolver(probe):
+    """Cached dataset-side resolution of a type name to its cells."""
+    cache: Dict[str, set] = {}
 
-    FAFB's settled label IS its native `type` (§0), so a type-name query is the
-    natural UI action and the backend expands it to members itself. male-CNS
-    settled labels are NOT queryable — `HomologFinder` has no custom-group path
-    (that exists only on `ConnectivityProfileComparer`), and a name resolves
-    against the native `type` column, where one native type straddles two settled
-    labels — so those groups go in as exact member bodyIds.
+    def resolve(name: str) -> set:
+        if name not in cache:
+            try:
+                cache[name] = {sup.canon_id(b) for b in
+                               probe.get_bodyids_for_type(str(name), probe.source_dataset)}
+            except Exception:                              # noqa: BLE001
+                cache[name] = set()
+        return cache[name]
+    return resolve
+
+
+def group_query(dataset: str, label: str, members: Sequence[str], core: pd.DataFrame,
+                resolve) -> Tuple[List[Any], str, str]:
+    """The query list for one settled group, and why it is shaped that way.
+
+    Both volumes go through the type-NAME path wherever a name is sound, because the
+    numeric path costs ~134 s per cell while a name group costs ~150 s whatever its
+    size. A name is sound only if every cell it resolves to belongs to this settled
+    group — for FAFB that is the §0 identity, and for male-CNS it fails only for the
+    three native types that straddle two settled labels, whose cells go in as exact
+    bodyIds instead of dragging a sibling group's cells into this search.
     """
-    if dataset == "flywire_FAFB_v783":
-        return label, "type_name", "FAFB settled label equals native type (§0)"
-    return list(members), "bodyId_list", "MCNS settled labels are not queryable names"
+    want = {sup.canon_id(b) for b in members}
+    straddling = sup.straddling_native_types(dataset, core)
+    names, ids = sup.group_query_plan(core, label, members, straddling)
+    accepted, notes = [], []
+    for name in names:
+        got = resolve(name)
+        if got and got <= want:
+            accepted.append(name)
+        elif got:
+            notes.append(f"{name} resolves outside the group ({len(got - want)} cells)")
+        else:
+            notes.append(f"{name} unresolved")
+    covered = set()
+    for name in accepted:
+        covered |= resolve(name)
+    leftover = sorted(want - covered)
+    body_ids = sorted(set(ids) | set(leftover))
+    if not accepted and not body_ids:
+        return list(members), "bodyId_list", "no sound name query; whole group by bodyId"
+    query = accepted + body_ids
+    mode = ("type_name" if accepted and not body_ids else
+            "mixed_names_bodyIds" if accepted and body_ids else "bodyId_list")
+    reason = "; ".join(notes) if notes else (
+        "all cells reached by sound native-type names" if not body_ids else
+        f"{len(accepted)} name units + {len(body_ids)} exact bodyIds")
+    return query, mode, reason
 
 
 def find_run_folder(output_dir: Path, saveas: str, after: float) -> Path | None:
@@ -213,8 +252,14 @@ def rebuild_tables_from_exports(cfg: dict, args, paths: dict, run: str) -> dict:
         roots = {}
         for folder in sorted(paths["backend_runs"].glob(f"*/{safe}/*"),
                              key=lambda p: p.stat().st_mtime):
-            if (folder / "results" / "bodyid_results.csv").is_file():
-                roots[folder.name] = folder
+            if not (folder / "results" / "bodyid_results.csv").is_file():
+                continue
+            probe_ts = read_export(folder, "results/type_summary.csv")
+            key = (str(probe_ts["query"].iloc[0]) if len(probe_ts) and "query" in probe_ts
+                   else folder.name)
+            # Newest export wins per queried group: a re-run writes a sibling folder,
+            # and keeping both would double-count the same search.
+            roots[key] = folder
         for name, folder in sorted(roots.items()):
             body = read_export(folder, "results/bodyid_results.csv")
             ranks = read_export(folder, "results/type_summary.csv")
@@ -289,30 +334,18 @@ def stage_homologs(cfg: dict, args, paths: dict, run: str, record: Path) -> dict
         labelmap = sup.read_labelmap(cfg)[dataset]
         out_dir = paths["backend_runs"] / run / safe
         out_dir.mkdir(parents=True, exist_ok=True)
+        probe = HomologFinder(source_dataset=dataset, target_dataset=dataset,
+                              output_dir=str(out_dir), verbose=False)
+        resolve = type_resolver(probe)
         for label in sup.CLOCK_TYPES:
             members = labelmap.get(label, [])
             if not members:
                 group_rows.append({"dataset": dataset, "settled_label": label,
                                    "state": "no_members_in_labelmap", "elapsed_s": 0.0})
                 continue
-            query, mode, reason = group_query(dataset, label, members)
-            if mode == "type_name":
-                # Gate the name query against the settled roster: if the backend
-                # resolves the name to a different cell set, the search answers a
-                # different question and the group falls back to exact bodyIds.
-                resolved = None
-                try:
-                    probe = HomologFinder(source_dataset=dataset, target_dataset=dataset,
-                                          output_dir=str(out_dir), verbose=False)
-                    resolved = {sup.canon_id(b) for b in
-                                probe.get_bodyids_for_type(str(label), dataset)}
-                except Exception as exc:                    # noqa: BLE001
-                    resolved = None
-                    reason = f"type resolution failed: {type(exc).__name__}: {exc}"
-                if resolved is None or resolved != {sup.canon_id(b) for b in members}:
-                    query, mode = list(members), "bodyId_list"
-                    reason = ("fallback: type name resolved to "
-                              f"{len(resolved or set())} cells vs {len(members)} settled")
+            query, mode, reason = group_query(dataset, label, members, core, resolve)
+            name_units = sum(1 for q in query if not str(q).isdigit())
+            body_units = len(query) - name_units
             saveas = f"{safe}_{slug(label)}"
             finder = HomologFinder(source_dataset=dataset, target_dataset=dataset,
                                    output_dir=str(out_dir), saveas=saveas,
@@ -337,6 +370,7 @@ def stage_homologs(cfg: dict, args, paths: dict, run: str, record: Path) -> dict
             group_rows.append({
                 "dataset": dataset, "settled_label": label, "query_mode": mode,
                 "query_note": reason, "members": len(members),
+                "name_units": name_units, "bodyId_units": body_units,
                 "pairs_rows": int(len(pairs)), "distinct_targets": int(
                     pairs["target_bodyId"].nunique()) if len(pairs) else 0,
                 "type_summary_rows": int(len(ranks)),
