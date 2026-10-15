@@ -1,0 +1,591 @@
+{
+  "protocol": "clock-similar-candidates-v2r4",
+  "run_id": "clock-similar-candidates-v2r4-672e79d226",
+  "stage": "pilot",
+  "stamp": "cohort",
+  "config_sha256": "9728eaeaea1e89d1471eca657796f100304698c011528065d76bd4271b899138",
+  "elapsed_s": 1935.18,
+  "costs": {
+    "protocol": "clock-similar-candidates-v2r4",
+    "run_id": "clock-similar-candidates-v2r4-672e79d226",
+    "per_dataset": {
+      "flywire_FAFB_v783": {
+        "pilot_queries": 22,
+        "background_pilot": 5000,
+        "profile_neurons_requested": 5242,
+        "profile_neurons_present": 5242,
+        "profile_neurons_scorable": 5076,
+        "timings": {
+          "profiles_s": 23.134,
+          "profiles_per_neuron_ms": 4.413,
+          "connectivity_s": 157.89,
+          "connectivity_scorer_calls": 345906,
+          "connectivity_s_per_pair_call": 0.000456,
+          "morphology_s": 287.39,
+          "morphology_s_per_scored_pair": 0.0254,
+          "morphology_batches": 3,
+          "nomination_s_per_query": 73.057
+        },
+        "connectivity_pairs_total": 115302,
+        "connectivity_background_pairs": 110000,
+        "c_passing_background_pairs": 1716,
+        "background_pair_states": {
+          "pass": 1716,
+          "fail": 108284,
+          "unassessable": 0
+        },
+        "c_pass_rate_background": 0.0156,
+        "morphology_pairs_requested": 11308,
+        "morphology_pairs_scored": 11308,
+        "morphology_assessable": 11308,
+        "null_ids_drawn_total": 600,
+        "qualification_universe": {
+          "core": 242,
+          "c_passing_candidates": 273,
+          "fixed_targets": 515
+        },
+        "qualification_batches": 3,
+        "one_null_basis_for_the_volume": true,
+        "store_activity_last_batch": {
+          "loaded": 238,
+          "stale_dropped": 0,
+          "saved": 238,
+          "targets": 238
+        },
+        "candidate_evidence": {
+          "reference_pairs": 5302,
+          "candidate_pairs": 6006,
+          "reference_passes": 1590,
+          "candidate_passes": 335
+        },
+        "full_depth_extrapolation": {
+          "connectivity_s_at_full_background": 157.9,
+          "background_morphology_s_at_full_cohort": 43.6,
+          "basis": "linear extrapolation of the pilot's measured per-unit cost over the pilot's own query count; NOT a whole-release measurement"
+        }
+      },
+      "male-cns:v1.0": {
+        "pilot_queries": 23,
+        "background_pilot": 5000,
+        "profile_neurons_requested": 5245,
+        "profile_neurons_present": 5245,
+        "profile_neurons_scorable": 5013,
+        "timings": {
+          "profiles_s": 326.951,
+          "profiles_per_neuron_ms": 62.336,
+          "connectivity_s": 178.14,
+          "connectivity_scorer_calls": 361836,
+          "connectivity_s_per_pair_call": 0.000492,
+          "morphology_s": 576.89,
+          "morphology_s_per_scored_pair": 0.049,
+          "morphology_batches": 3,
+          "nomination_s_per_query": 114.798
+        },
+        "connectivity_pairs_total": 120612,
+        "connectivity_background_pairs": 115000,
+        "c_passing_background_pairs": 1513,
+        "background_pair_states": {
+          "pass": 1513,
+          "fail": 113487,
+          "unassessable": 0
+        },
+        "c_pass_rate_background": 0.01316,
+        "morphology_pairs_requested": 11776,
+        "morphology_pairs_scored": 11776,
+        "morphology_assessable": 11776,
+        "null_ids_drawn_total": 600,
+        "qualification_universe": {
+          "core": 245,
+          "c_passing_candidates": 268,
+          "fixed_targets": 513
+        },
+        "qualification_batches": 3,
+        "one_null_basis_for_the_volume": true,
+        "store_activity_last_batch": {
+          "loaded": 1330,
+          "stale_dropped": 0,
+          "saved": 1330,
+          "targets": 1330
+        },
+        "candidate_evidence": {
+          "reference_pairs": 5612,
+          "candidate_pairs": 6164,
+          "reference_passes": 1108,
+          "candidate_passes": 246
+        },
+        "full_depth_extrapolation": {
+          "connectivity_s_at_full_background": 178.1,
+          "background_morphology_s_at_full_cohort": 74.1,
+          "basis": "linear extrapolation of the pilot's measured per-unit cost over the pilot's own query count; NOT a whole-release measurement"
+        }
+      }
+    }
+  },
+  "gate_notes": {
+    "flywire_FAFB_v783": {
+      "traced_pair": true,
+      "profile_coverage": "5242/5242",
+      "connectivity_cost_measured": true,
+      "morphology_cost_measured": true,
+      "unassessable_pairs": 0,
+      "c_pass_rate_background": 0.0156,
+      "null_ids_ledgered": 600,
+      "one_null_basis_for_the_volume": true,
+      "qualification_batches": 3,
+      "candidate_evidence": {
+        "reference_pairs": 5302,
+        "candidate_pairs": 6006,
+        "reference_passes": 1590,
+        "candidate_passes": 335
+      }
+    },
+    "male-cns:v1.0": {
+      "traced_pair": true,
+      "profile_coverage": "5245/5245",
+      "connectivity_cost_measured": true,
+      "morphology_cost_measured": true,
+      "unassessable_pairs": 0,
+      "c_pass_rate_background": 0.01316,
+      "null_ids_ledgered": 600,
+      "one_null_basis_for_the_volume": true,
+      "qualification_batches": 3,
+      "candidate_evidence": {
+        "reference_pairs": 5612,
+        "candidate_pairs": 6164,
+        "reference_passes": 1108,
+        "candidate_passes": 246
+      }
+    }
+  },
+  "pilot_banks": {
+    "flywire_FAFB_v783": {
+      "pilot_bank": [
+        {
+          "bodyId": "720575940619074049",
+          "settled_label": "5th-LNv",
+          "native_type": "5th-LNv",
+          "pilot_reason": "prespecified"
+        },
+        {
+          "bodyId": "720575940625254636",
+          "settled_label": "5th-LNv",
+          "native_type": "5th-LNv",
+          "pilot_reason": "prespecified"
+        },
+        {
+          "bodyId": "720575940637041263",
+          "settled_label": "APDN3",
+          "native_type": "APDN3",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940617864961",
+          "settled_label": "DN1a",
+          "native_type": "DN1a",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940622398836",
+          "settled_label": "DN1pA",
+          "native_type": "DN1pA",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940621638593",
+          "settled_label": "DN1pB",
+          "native_type": "DN1pB",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940632575584",
+          "settled_label": "DN1pC",
+          "native_type": "DN1pC",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940621861133",
+          "settled_label": "DN1pD",
+          "native_type": "DN1pD",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940612391464",
+          "settled_label": "DN1pE",
+          "native_type": "DN1pE",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940643843620",
+          "settled_label": "DN2",
+          "native_type": "DN2",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940611617838",
+          "settled_label": "LNd_CRY+",
+          "native_type": "LNd_CRY+",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940634984800",
+          "settled_label": "LNd_CRY+_ITP+",
+          "native_type": "LNd_CRY+_ITP+",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940609504210",
+          "settled_label": "LNd_CRY-",
+          "native_type": "LNd_CRY-",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940637555288",
+          "settled_label": "LPN",
+          "native_type": "LPN",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940623286271",
+          "settled_label": "l-CPDN3",
+          "native_type": "l-CPDN3",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940616662284",
+          "settled_label": "l-LNv",
+          "native_type": "l-LNv",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940621103495",
+          "settled_label": "s-CPDN3A",
+          "native_type": "s-CPDN3A",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940622378474",
+          "settled_label": "s-CPDN3B",
+          "native_type": "s-CPDN3B",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940615722438",
+          "settled_label": "s-CPDN3C",
+          "native_type": "s-CPDN3C",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940627186435",
+          "settled_label": "s-CPDN3D",
+          "native_type": "s-CPDN3D",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940629163772",
+          "settled_label": "s-CPDN3E",
+          "native_type": "s-CPDN3E",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "720575940609174392",
+          "settled_label": "s-LNv",
+          "native_type": "s-LNv",
+          "pilot_reason": "hash_per_label"
+        }
+      ],
+      "c_bars_first_five": [
+        {
+          "dataset": "flywire_FAFB_v783",
+          "query_bodyId": "720575940619074049",
+          "query_label": "5th-LNv",
+          "background_finite_n": 4834,
+          "background_floor": 0.0,
+          "reference_label_count": 20,
+          "reference_floor": 0.0,
+          "threshold": 0.0,
+          "assessable": true,
+          "reason": "floors_computed",
+          "reference_audit": "{\"n_finite\": 240, \"total_weight\": 1.0, \"quantile\": 0.25, \"value\": 0.0, \"cumulative_weight_at_value\": 0.41578950331910863, \"n_ties_at_value\": 95, \"distinct_values\": 146}"
+        },
+        {
+          "dataset": "flywire_FAFB_v783",
+          "query_bodyId": "720575940625254636",
+          "query_label": "5th-LNv",
+          "background_finite_n": 4834,
+          "background_floor": 0.0,
+          "reference_label_count": 20,
+          "reference_floor": 0.0,
+          "threshold": 0.0,
+          "assessable": true,
+          "reason": "floors_computed",
+          "reference_audit": "{\"n_finite\": 240, \"total_weight\": 1.0000000000000002, \"quantile\": 0.25, \"value\": 0.0, \"cumulative_weight_at_value\": 0.35416260668563304, \"n_ties_at_value\": 82, \"distinct_values\": 159}"
+        },
+        {
+          "dataset": "flywire_FAFB_v783",
+          "query_bodyId": "720575940637041263",
+          "query_label": "APDN3",
+          "background_finite_n": 4834,
+          "background_floor": 0.0,
+          "reference_label_count": 20,
+          "reference_floor": 0.0,
+          "threshold": 0.0,
+          "assessable": true,
+          "reason": "floors_computed",
+          "reference_audit": "{\"n_finite\": 230, \"total_weight\": 1.0000000000000002, \"quantile\": 0.25, \"value\": 0.0, \"cumulative_weight_at_value\": 0.6477313300142252, \"n_ties_at_value\": 169, \"distinct_values\": 62}"
+        },
+        {
+          "dataset": "flywire_FAFB_v783",
+          "query_bodyId": "720575940617864961",
+          "query_label": "DN1a",
+          "background_finite_n": 4834,
+          "background_floor": 0.0,
+          "reference_label_count": 20,
+          "reference_floor": 0.0,
+          "threshold": 0.0,
+          "assessable": true,
+          "reason": "floors_computed",
+          "reference_audit": "{\"n_finite\": 238, \"total_weight\": 1.0000000000000004, \"quantile\": 0.25, \"value\": 0.0, \"cumulative_weight_at_value\": 0.42081801209103864, \"n_ties_at_value\": 93, \"distinct_values\": 146}"
+        },
+        {
+          "dataset": "flywire_FAFB_v783",
+          "query_bodyId": "720575940622398836",
+          "query_label": "DN1pA",
+          "background_finite_n": 4834,
+          "background_floor": 0.0,
+          "reference_label_count": 20,
+          "reference_floor": 0.009030004373393328,
+          "threshold": 0.009030004373393328,
+          "assessable": true,
+          "reason": "floors_computed",
+          "reference_audit": "{\"n_finite\": 234, \"total_weight\": 1.0, \"quantile\": 0.25, \"value\": 0.009030004373393328, \"cumulative_weight_at_value\": 0.260600580844002, \"n_ties_at_value\": 1, \"distinct_values\": 194}"
+        }
+      ]
+    },
+    "male-cns:v1.0": {
+      "pilot_bank": [
+        {
+          "bodyId": "12254",
+          "settled_label": "5th-LNv",
+          "native_type": "5thsLNv_LNd6",
+          "pilot_reason": "prespecified"
+        },
+        {
+          "bodyId": "13531",
+          "settled_label": "5th-LNv",
+          "native_type": "5thsLNv_LNd6",
+          "pilot_reason": "prespecified"
+        },
+        {
+          "bodyId": "18897",
+          "settled_label": "APDN3",
+          "native_type": "SLP249",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "12969",
+          "settled_label": "DN1a",
+          "native_type": "DN1a",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "41049",
+          "settled_label": "DN1pA",
+          "native_type": "DN1pA",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "16696",
+          "settled_label": "DN1pB",
+          "native_type": "DN1pB",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "37990",
+          "settled_label": "DN1pC",
+          "native_type": "SMP530_b",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "514443",
+          "settled_label": "DN1pD",
+          "native_type": "SMP537",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "75524",
+          "settled_label": "DN1pE",
+          "native_type": "SMP532_a",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "24484",
+          "settled_label": "DN2",
+          "native_type": "SLP463",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "16031",
+          "settled_label": "LNd_CRY+",
+          "native_type": "LNd_b",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "11901",
+          "settled_label": "LNd_CRY+_ITP+",
+          "native_type": "5thsLNv_LNd6",
+          "pilot_reason": "prespecified"
+        },
+        {
+          "bodyId": "14633",
+          "settled_label": "LNd_CRY+_ITP+",
+          "native_type": "5thsLNv_LNd6",
+          "pilot_reason": "prespecified"
+        },
+        {
+          "bodyId": "17219",
+          "settled_label": "LNd_CRY-",
+          "native_type": "LNd_c",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "18668",
+          "settled_label": "LPN",
+          "native_type": "LPN_a",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "13457",
+          "settled_label": "l-CPDN3",
+          "native_type": "aMe13",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "11715",
+          "settled_label": "l-LNv",
+          "native_type": "l-LNv",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "150222",
+          "settled_label": "s-CPDN3A",
+          "native_type": "SMP229",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "154408",
+          "settled_label": "s-CPDN3B",
+          "native_type": "CB1011",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "71417",
+          "settled_label": "s-CPDN3C",
+          "native_type": "CB4091",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "58554",
+          "settled_label": "s-CPDN3D",
+          "native_type": "CB4091",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "86871",
+          "settled_label": "s-CPDN3E",
+          "native_type": "SLP267",
+          "pilot_reason": "hash_per_label"
+        },
+        {
+          "bodyId": "16552",
+          "settled_label": "s-LNv",
+          "native_type": "s-LNv",
+          "pilot_reason": "hash_per_label"
+        }
+      ],
+      "c_bars_first_five": [
+        {
+          "dataset": "male-cns:v1.0",
+          "query_bodyId": "12254",
+          "query_label": "5th-LNv",
+          "background_finite_n": 4768,
+          "background_floor": 0.0,
+          "reference_label_count": 20,
+          "reference_floor": 0.0,
+          "threshold": 0.0,
+          "assessable": true,
+          "reason": "floors_computed",
+          "reference_audit": "{\"n_finite\": 243, \"total_weight\": 0.9999999999999994, \"quantile\": 0.25, \"value\": 0.0, \"cumulative_weight_at_value\": 0.32347772103206845, \"n_ties_at_value\": 81, \"distinct_values\": 163}"
+        },
+        {
+          "dataset": "male-cns:v1.0",
+          "query_bodyId": "13531",
+          "query_label": "5th-LNv",
+          "background_finite_n": 4768,
+          "background_floor": 0.0,
+          "reference_label_count": 20,
+          "reference_floor": 0.0,
+          "threshold": 0.0,
+          "assessable": true,
+          "reason": "floors_computed",
+          "reference_audit": "{\"n_finite\": 243, \"total_weight\": 0.9999999999999993, \"quantile\": 0.25, \"value\": 0.0, \"cumulative_weight_at_value\": 0.40314059879277236, \"n_ties_at_value\": 90, \"distinct_values\": 154}"
+        },
+        {
+          "dataset": "male-cns:v1.0",
+          "query_bodyId": "18897",
+          "query_label": "APDN3",
+          "background_finite_n": 4768,
+          "background_floor": 0.0,
+          "reference_label_count": 20,
+          "reference_floor": 0.0,
+          "threshold": 0.0,
+          "assessable": true,
+          "reason": "floors_computed",
+          "reference_audit": "{\"n_finite\": 233, \"total_weight\": 0.9999999999999991, \"quantile\": 0.25, \"value\": 0.0, \"cumulative_weight_at_value\": 0.47304032711641375, \"n_ties_at_value\": 104, \"distinct_values\": 130}"
+        },
+        {
+          "dataset": "male-cns:v1.0",
+          "query_bodyId": "12969",
+          "query_label": "DN1a",
+          "background_finite_n": 4768,
+          "background_floor": 0.0,
+          "reference_label_count": 20,
+          "reference_floor": 0.0,
+          "threshold": 0.0,
+          "assessable": true,
+          "reason": "floors_computed",
+          "reference_audit": "{\"n_finite\": 241, \"total_weight\": 0.9999999999999997, \"quantile\": 0.25, \"value\": 0.0, \"cumulative_weight_at_value\": 0.45351070133678817, \"n_ties_at_value\": 93, \"distinct_values\": 149}"
+        },
+        {
+          "dataset": "male-cns:v1.0",
+          "query_bodyId": "41049",
+          "query_label": "DN1pA",
+          "background_finite_n": 4768,
+          "background_floor": 0.0,
+          "reference_label_count": 20,
+          "reference_floor": 0.0028283204073681705,
+          "threshold": 0.0028283204073681705,
+          "assessable": true,
+          "reason": "floors_computed",
+          "reference_audit": "{\"n_finite\": 237, \"total_weight\": 0.9999999999999998, \"quantile\": 0.25, \"value\": 0.0028283204073681705, \"cumulative_weight_at_value\": 0.2582509767292375, \"n_ties_at_value\": 1, \"distinct_values\": 190}"
+        }
+      ]
+    }
+  },
+  "declared_depth": {
+    "pilot_background": 5000,
+    "pilot_top_n": 100,
+    "pilot_morph_cap": 20
+  },
+  "not_claimed": [
+    "any candidate result",
+    "any threshold choice",
+    "any whole-release coverage"
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "pilot_manifest-smoke.json",
+    "sha256": "062b31f36183165d711a93fff2d210f550ada69fa3b27b68317372cf65a12205",
+    "bytes": 17852,
+    "mtime_s": 1792049482.304889,
+    "stamp": "smoke"
+  }
+}

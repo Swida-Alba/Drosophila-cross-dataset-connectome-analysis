@@ -1,0 +1,61 @@
+{
+  "schema": "drocat_clock_candidates/v2",
+  "protocol_id": "clock-similar-candidates-v2r4",
+  "seed": 20261014,
+  "datasets": ["flywire_FAFB_v783", "male-cns:v1.0"],
+  "inputs": {
+    "fafb": "data/clock_native/fafb_circadian_clock.csv",
+    "mcns": "data/clock_validated_expanded/MCNS_validated_245.csv",
+    "labels": "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json",
+    "mcns_native_clock_types": "user_data/mcns_native_clock_types.csv"
+  },
+  "output": "data/profiling_and_comparison/clock_similar_candidates",
+  "background_n": 5000,
+  "min_finite_background_per_query": 1000,
+  "min_other_reference_labels": 3,
+  "connectivity": {
+    "top_k": 25,
+    "top_m": 5,
+    "min_synapse_threshold": 3,
+    "include_untyped_partners": true,
+    "nomination_metrics": ["cosine", "jaccard"],
+    "top_n_per_metric": 1000,
+    "min_shared_partners": 1,
+    "vector_prefiltering": false,
+    "min_weight": 3,
+    "background_percentile": 95,
+    "reference_percentile": 25,
+    "directions": ["both", "upstream", "downstream"]
+  },
+  "morphology": {
+    "method": "vector_v2",
+    "weights": {"shape": 0.30, "spatial": 0.70},
+    "spatial_overlap": false,
+    "lateral_normalize": true,
+    "qualification_mode": "null",
+    "null_k": 200,
+    "null_percentile": 95,
+    "bar_offset": 0.0,
+    "min_finite_null": 10,
+    "reference_percentile": 25
+  },
+  "benchmark": {
+    "method": "nblast",
+    "normalized": true,
+    "use_alpha": false,
+    "dotprops_k": 20,
+    "primary_score": "forward",
+    "symmetric_sensitivity": true,
+    "reflection": "vector_v2_centroid_rule",
+    "rank_cutoffs": [1, 5, 10, 20, 50],
+    "cost_queries_per_dataset": 12,
+    "cost_candidate_sizes": [250, 1000],
+    "warm_repeats": 5,
+    "score_workers": 1
+  },
+  "acquisition_batch": 64,
+  "score_target_block": 128,
+  "bootstrap_label_resamples": 10000,
+  "parity_atol": 1e-8,
+  "extensions": {"banc": false, "cross_volume": false}
+}

@@ -1,0 +1,34 @@
+{
+  "protocol": "clock-similar-candidates-v2r4",
+  "schema": "drocat_clock_candidates/v2",
+  "run_id": "clock-similar-candidates-v2r4-746c1cf711",
+  "stage": "preflight",
+  "stamp": "pilotpass",
+  "config_path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/analysis/config/clock_similar_candidates_v2.json",
+  "config_sha256": "9728eaeaea1e89d1471eca657796f100304698c011528065d76bd4271b899138",
+  "seed": 20261014,
+  "datasets": [
+    "flywire_FAFB_v783",
+    "male-cns:v1.0"
+  ],
+  "gates": {
+    "fafb_indexed_rows": 242,
+    "fafb_indexed_labels": 21,
+    "fafb_roster_rows": 242,
+    "flywire_FAFB_v783_rows": 242,
+    "flywire_FAFB_v783_labels": 21,
+    "male-cns:v1.0_rows": 245,
+    "male-cns:v1.0_labels": 21
+  },
+  "gates_green": true,
+  "drocat_dirty": true,
+  "evidence_level": "working, not quotable: the backend is dirty (AGENTS.md \u00a75)",
+  "background_n_requested": 5000,
+  "elapsed_s": 4.35,
+  "tables": {
+    "background_ids_flywire_FAFB_v783.parquet": "8635b9b9fb059596c1171b3e733fd32b5b46c57dade764bbd7cc902b7ba41829",
+    "background_ids_male-cns_v1_0.parquet": "ee5a433847d24fbc1ef8d1bb298b919b67f513a525f5bd3424e2eb86cb875960",
+    "parent_roster.parquet": "8a9d3eac8d127365676154cf43268ecd7525fd3d29542f5ede3d8d70250b8a16",
+    "queries.parquet": "19a99a3534ed0e0e890757fd12ab9c7171c5dcf656b1062ead2c87be788c9ce8"
+  }
+}
