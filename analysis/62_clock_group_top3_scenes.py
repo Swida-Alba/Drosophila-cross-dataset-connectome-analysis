@@ -21,11 +21,15 @@ How
     same kwargs operation `40` uses, and `skip_synapse=True`, tube skeletons, the volume's own
     native brain mesh at the figure set's alpha — once per (dataset, group, metric). Layers:
     ONE page per (volume, metric) — `VisualizeSkeleton` binds a single dataset, so "one page
-    per metric" is two pages per volume, four in all — whose layers are each clock type's own
-    cells followed by that type's top-3 analogue cells. `legend_mode='tree'` makes the layer
-    name the outer legend row and expands it to native type > bodyId, so a reader gets one
-    collapsible legend holding every entry of the ranking, one row per analogue, and can mute
-    any block to compare anatomy against the cells that reached it.
+    per metric" is two pages per volume, four in all — drawn as a 21-root tree: one root per
+    clock type, and under it a `clock` branch holding that type's own cells and a `similars`
+    branch holding its top-3 outsiders, with each similar's rank and similarity tagged on its
+    bodyId leaf (`43565_MeVP14_L (#2 RU -0.205)`). The middle legend row is normally the
+    neuron's native type, but it is a caller override keyed by bodyId
+    (`_drocat_legend_type_overrides`) — the mechanism DROCAT's own mapping-validation scenes
+    use to stamp `query · APDN3` rows — which is what lets one root carry the two branches, and
+    a root merges from the two layers `DN1a :: clock` / `DN1a :: similars` because the backend
+    splits a layer name at `' :: '` to get its group.
 
 Inputs
     `data/profiling_and_comparison/clock_similar_candidates/tables/csv/homolog_pairs.csv`
@@ -41,8 +45,8 @@ Outputs
     how many of the group's cells reached it, whether the backend rendered it, and its
     vector_v2 value when the morphology cohort carried one.
     `…/clock_similar_candidates/visualization/group_top3/<metric>/<index_dir>_top3_all_types.html`
-    — four self-contained scenes (~60 MB each, left untracked as renders), each sha256, byte
-    count, legend-entry count and neuron count in the manifest.
+    — four self-contained scenes (~25–30 MB each, left untracked as renders), each with its
+    sha256, byte count, root/branch/tag census and neuron counts in the manifest.
     `…/clock_similar_candidates/manifests/{group_top3_manifest,group_top3_render_manifest}.json`
     `records/<date>_clock-similar-candidates-group-top3/{record.md, scenes_manifest.json,
     provenance.json}`
@@ -52,12 +56,13 @@ Gates — refuse rather than publish
     missing metric value; an analogue cell is never one of the settled clock cells; the other
     metric's value is carried on every row so a reader can see the disagreement, not just one
     ranking.
-    `render`: exactly one scene HTML per call; the HTML is at least `--min-html-bytes` (a hollow
-    page means the geometry did not inline); EVERY requested legend entry and every requested
-    neuron must appear in the backend's own `viz_layer_info.csv` write-back — a lost entry would
-    be a figure of a different claim, so it exits with the missing names; and the run's own
-    `parameters.txt` must echo `Legend Mode: tree`, because claiming a legend mode the page does
-    not carry is exactly the kind of note this repo has been burned by.
+    `render`: exactly one scene HTML per call, and the HTML at least `--min-html-bytes` (a hollow
+    page means the geometry did not inline); EVERY requested layer and neuron present in the
+    backend's own `viz_layer_info.csv` write-back; and the PAGE itself re-read — the number of
+    `trace.meta.drocatLegend` roots must equal the 21 type roots asked for, every root must carry
+    exactly two branches, and every `similars` leaf must carry its rank/value tag. A legend claim
+    that is only true of the caller's kwargs, not of the emitted page, is the kind of note this
+    repo has been burned by.
 """
 from __future__ import annotations
 
@@ -65,6 +70,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import re
 import shutil
 import sys
 import time
@@ -260,42 +266,151 @@ def native_label(value: Any) -> str:
     return str(value) if isinstance(value, str) and value else "untyped"
 
 
-def consolidated_layers(dataset: str, metric: str, top: pd.DataFrame,
-                        queries: pd.DataFrame) -> tuple:
-    """One legend entry per clock type, then one per analogue cell under that type.
+class LegendMap(dict):
+    """A bodyId-keyed map that also answers the key form the backend actually asks with.
 
-    `legend_mode='tree'` makes the layer name the outer legend row, so with 84 entries on one
-    page an entry is only findable if its own group is spelled inside its own name:
-    `DN1a ▸ 1. MeVP14 · 43565 (RU -0.205)`. Colour rides on the PARENT type's curated hue
-    (`04.load_palette`, which refuses both an unknown name and a reused colour), so each
-    clock type's block — its cells and the outsiders that reached them — reads as one family,
-    and rank stays in the name rather than in the ink.
+    Measured on a probe scene (/tmp/probe_legend_keys.py, 2026-10-16): the tree legend looks up
+    `_drocat_legend_type_overrides` / `_tag_` / `_sort_` with the loaded neuron's NAME —
+    `'DN1a_R (14636)'`, and `'None (935789)'` for an untyped male-CNS cell — while the
+    constructor's own comment documents the map as "bodyId -> label" and the int-keyed maps are
+    what a caller holding a table of bodyIds can build. So `get`/`in` here peel the trailing
+    `(bodyId)` off whatever key arrives and resolve against the int key. This is a shim on the
+    caller side, deliberately: DROCAT's line is DROCAT's to fix, and an article session does not
+    patch it (§1) — but a legend stamp that silently never lands would be published as a
+    structure the page does not have, which is the failure this repo already gates against.
+    """
+
+    @staticmethod
+    def _body(key: Any) -> Any:
+        m = re.search(r"\((\d+)\)\s*$", str(key))
+        if m:
+            return int(m.group(1))
+        try:
+            return int(key)
+        except (TypeError, ValueError):
+            return key
+
+    def get(self, key: Any, default: Any = None) -> Any:
+        return dict.get(self, self._body(key), default)
+
+    def __contains__(self, key: Any) -> bool:
+        return dict.__contains__(self, self._body(key))
+
+    def __missing__(self, key: Any) -> Any:
+        # `in` is normalized but `[]` is `dict.__getitem__`, which is not: the backend's own
+        # lookup does `if nid in mp: return mp[nid]`, so without this a name-form key passes
+        # the membership test and then raises KeyError (measured 2026-10-16 on the first tree
+        # page, mid-render). Resolving the same peel on the miss makes `in`, `get` and `[]`
+        # agree.
+        body = self._body(key)
+        if body != key and dict.__contains__(self, body):
+            return dict.__getitem__(self, body)
+        raise KeyError(key)
+
+
+def per_type_tree_layers(dataset: str, metric: str, top: pd.DataFrame,
+                         queries: pd.DataFrame) -> dict:
+    """21 roots — one per clock type — each with a `clock` branch and a `similars` branch.
+
+    The backend's tree legend is group > type > bodyId, where the group is the layer name up to
+    its `' :: '` separator and the middle row is the neuron's type — and that middle row is a
+    CALLER override (`_drocat_legend_type_overrides`, keyed by bodyId), the same mechanism
+    DROCAT's own mapping-validation scenes use to stamp `query · APDN3` / `matched · CL125`
+    rows. So here:
+
+    - two layers per type, `DN1a :: clock` and `DN1a :: similars`, that merge into the root
+      `DN1a` because the split drops the category from the group name;
+    - branch stamps `clock` / `similars` on every bodyId;
+    - the rank and the similarity value tagged at the BODYId leaf, so a leaf reads
+      `43565_MeVP14_L (#2 RU -0.205)`.
+
+    One wrinkle the maps force into the open: they are keyed by bodyId for the whole page, so a
+    cell that is a similar under two roots can carry only one tag. When that happens the tag
+    names every root it belongs to — `(#1 DN1a RU -0.205 · #3 LPN RU -0.188)` — because a leaf
+    showing only the other root's rank would be a wrong claim, and the sort key takes the best
+    rank so the cell sits high under both.
     """
     pal = p04.load_palette(sup.CLOCK_TYPES)
+    here = top[(top.dataset == dataset) & (top.metric == metric)]
+    memberships: Dict[int, list] = {}
+    for r in here.itertuples():
+        memberships.setdefault(int(r.target_bodyId), []).append(r)
+
+    branch: Dict[int, str] = {}
+    tags: Dict[int, str] = {}
+    sorts: Dict[int, str] = {}
+    shared = 0
+    for r in here.itertuples():
+        bid = int(r.target_bodyId)
+        members = memberships[bid]
+        if len(members) > 1:
+            parts = [f"#{int(m.rank)} {m.settled_group} {METRIC_ABBR[metric]} {m.value:+.3f}"
+                     for m in sorted(members, key=lambda m: int(m.rank))]
+            tags[bid] = "(" + " · ".join(parts) + ")"
+            best = min(int(m.rank) for m in members)
+            shared += 1
+        else:
+            tags[bid] = f"(#{int(r.rank)} {METRIC_ABBR[metric]} {r.value:+.3f})"
+            best = int(r.rank)
+        branch[bid] = "similars"
+        sorts[bid] = f"{best:02d}|{r.value:+.4f}|{bid}"
     names: List[str] = []
     layers: List[List[int]] = []
     colors: List[str] = []
-    here = top[(top.dataset == dataset) & (top.metric == metric)]
     for group in sup.CLOCK_TYPES:
-        cells = queries[(queries.dataset == dataset)
-                       & (queries.settled_label == group)].bodyId.tolist()
-        analog = here[here.settled_group == group].sort_values("rank")
-        if not cells or not len(analog):
-            continue
-        names.append(f"clock · {group} ({len(cells)})")
-        layers.append([int(b) for b in cells])
-        colors.append(pal[group])
-        for r in analog.itertuples():
-            names.append(f"{group} ▸ {int(r.rank)}. {native_label(r.target_type)} "
-                         f"· {r.target_bodyId} ({METRIC_ABBR[metric]} {r.value:+.3f})")
-            layers.append([int(r.target_bodyId)])
-            colors.append(pal[group])
-    if any(c in ("", "#000", "#000000") for c in colors):
-        raise SystemExit(f"[62] {dataset}/{metric}: a layer colour is black")
+        cells = [int(b) for b in queries[(queries.dataset == dataset)
+                                         & (queries.settled_label == group)].bodyId.tolist()]
+        analog = [int(b) for b in here[here.settled_group == group]
+                  .sort_values("rank").target_bodyId.tolist()]
+        hue = pal[group]
+        if cells:
+            names.append(f"{group} :: clock")
+            layers.append(cells)
+            colors.append(hue)
+            for b in cells:
+                branch.setdefault(b, "clock")
+                sorts.setdefault(b, f"00|+0.0000|{b}")
+        if analog:
+            names.append(f"{group} :: similars")
+            layers.append(analog)
+            colors.append(hue)
     if len(names) != len(layers) or len(names) != len(colors):
         raise SystemExit(f"[62] {dataset}/{metric}: {len(names)} names vs {len(layers)} "
                          f"layers vs {len(colors)} colours")
-    return names, layers, colors
+    return {"names": names, "layers": layers, "colors": colors,
+            "branches": LegendMap(branch), "tags": LegendMap(tags),
+            "sorts": LegendMap(sorts), "shared_similar_cells": shared}
+
+
+def scene_tree_census(html: Path) -> Dict[str, Any]:
+    """Read the legend rows back out of the page itself, from the traces' own meta.
+
+    The panel is built client-side from `trace.meta.drocatLegend` (`group`, `type`, `item`), so
+    this checks the artifact rather than the caller's intent: a root that never merged, or a
+    branch stamp that did not land, shows up here as a missing or mis-shaped row.
+    """
+    text = html.read_text(encoding="utf-8", errors="ignore")
+    rows = []
+    for blob in re.findall(r'"drocatLegend":(\{[^{}]*\})', text):
+        try:
+            rows.append(json.loads(blob))
+        except ValueError:
+            continue
+    roots: Dict[str, Dict[str, int]] = {}
+    for r in rows:
+        roots.setdefault(str(r.get("group")), {}).setdefault(str(r.get("type")), 0)
+        roots[str(r.get("group"))][str(r.get("type"))] += 1
+    similar_rows = [r for r in rows if r.get("type") == "similars"]
+    return {"neuron_rows": len(rows), "roots": len(roots),
+            "branch_shapes": sorted({tuple(sorted(v)) for v in roots.values()}),
+            "branch_rows": sum(1 for r in rows
+                               if r.get("type") in ("clock", "similars")),
+            "similar_leaves": len(similar_rows),
+            "similar_leaves_tagged": sum(1 for r in similar_rows
+                                         if "(#" in str(r.get("item"))),
+            "leaves_sorted": sum(1 for r in rows
+                                 if r.get("type") in ("clock", "similars") and r.get("sortKey")),
+            "root_names": sorted(roots)}
 
 
 def stage_render(cfg: dict, args, record: Path) -> Dict[str, Any]:
@@ -322,7 +437,8 @@ def stage_render(cfg: dict, args, record: Path) -> Dict[str, Any]:
     print(f"[62] render — {len(todo)} scene(s), legend_mode='tree', skip_synapse=True, "
           f"one page per (volume, metric)")
     for dataset, metric in todo:
-        names, layers, colors = consolidated_layers(dataset, metric, top, queries)
+        plan = per_type_tree_layers(dataset, metric, top, queries)
+        names, layers, colors = plan["names"], plan["layers"], plan["colors"]
         if not names:
             notes.append({"dataset": dataset, "metric": metric, "state": "no_layers_to_draw"})
             continue
@@ -347,7 +463,16 @@ def stage_render(cfg: dict, args, record: Path) -> Dict[str, Any]:
                   export_views=False, show_fig=False, verbose="simple",
                   neuron_alpha=NEURON_ALPHA,
                   force_API_fetching=not args.offline)
-        VisualizeSkeleton(**kw).plot_neurons()
+        viz = VisualizeSkeleton(**kw)
+        # The tree legend's middle row is a caller override keyed by bodyId — the same
+        # mechanism DROCAT's mapping-validation scenes use to stamp `query · <type>` rows.
+        # Passed as the LegendMap itself: `dict(plan[...])` would rebuild a plain dict and
+        # throw the key normalization away, which is how the first tree pass rendered native
+        # type rows while the caller believed it had stamped clock/similars branches.
+        viz._drocat_legend_type_overrides = plan["branches"]
+        viz._drocat_legend_tag_overrides = plan["tags"]
+        viz._drocat_legend_sort_overrides = plan["sorts"]
+        viz.plot_neurons()
         secs = round(time.perf_counter() - t0, 1)
         htmls = sorted(out_dir.glob("plot-3d_*/*.html"))
         if len(htmls) != 1:
@@ -391,31 +516,52 @@ def stage_render(cfg: dict, args, record: Path) -> Dict[str, Any]:
                              f"{layer_check['state']}: layers "
                              f"{layer_check['missing_layers'][:3]} neurons "
                              f"{layer_check['missing_neurons'][:3]}")
+        census = scene_tree_census(htmls[0])
+        want_roots = sum(1 for g in sup.CLOCK_TYPES
+                         if any(n.startswith(f"{g} ::") for n in names))
+        if census["roots"] != want_roots:
+            raise SystemExit(f"[62] {dataset}/{metric}: the page carries {census['roots']} legend "
+                             f"roots where {want_roots} type roots were asked for")
+        if census["leaves_sorted"] != census["branch_rows"]:
+            raise SystemExit(f"[62] {dataset}/{metric}: only {census['leaves_sorted']} of "
+                             f"{census['branch_rows']} branch leaves carry a sort key — the "
+                             f"caller's override maps are not being read by the page")
+        if any(len(shape) != 2 for shape in census["branch_shapes"]):
+            raise SystemExit(f"[62] {dataset}/{metric}: a root lacks the clock/similars branch "
+                             f"pair — legend shapes {census['branch_shapes']}")
+        if census["similar_leaves_tagged"] != census["similar_leaves"]:
+            raise SystemExit(f"[62] {dataset}/{metric}: only "
+                             f"{census['similar_leaves_tagged']} of "
+                             f"{census['similar_leaves']} similar leaves carry their rank/value "
+                             f"tag")
         if legend_echo is None or "tree" not in legend_echo.lower():
             raise SystemExit(f"[62] {dataset}/{metric}: the run's own parameters do not echo a "
                              f"tree legend ({legend_echo!r})")
         dest = VIZ / metric / f"{safe}_top3_all_types.html"
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(htmls[0], dest)
-        n_types = sum(1 for n in names if n.startswith("clock ·"))
+        n_clock = sum(1 for n in names if n.endswith(" :: clock"))
         scenes[f"{dataset}|{metric}"] = {
             "html": str(dest.relative_to(be.PROJECT)), "sha256": sha256(dest), "bytes": size,
-            "seconds": secs, "legend_entries": len(names), "clock_types": n_types,
-            "analogue_entries": len(names) - n_types,
+            "seconds": secs, "legend_entries": len(names), "roots": want_roots, "clock_layers": n_clock,
+            "similar_layers": len(names) - n_clock,
             "neurons_requested": sum(len(l) for l in layers),
             "neurons_written_back": layer_check["neurons_written"],
-            "layer_check": layer_check, "legend_mode_echo_in_parameters": legend_echo,
+            "layer_check": layer_check, "legend_tree_census": census,
+            "shared_similar_cells": plan["shared_similar_cells"],
+            "legend_mode_echo_in_parameters": legend_echo,
             "backend_user_warnings": warn, "layer_names": names,
             "scene_dir": str(out_dir.relative_to(be.PROJECT))}
-        print(f"[62]   {dataset}/{metric}: {len(names)} legend entries "
-              f"({n_types} clock types + {len(names) - n_types} analogues), "
+        print(f"[62]   {dataset}/{metric}: {want_roots} roots, {len(names)} layers "
+              f"({n_clock} clock branches + {len(names) - n_clock} similar branches), "
               f"{sum(len(l) for l in layers)} neurons -> {dest.name} "
               f"({size/1e6:.1f} MB, {secs}s)")
     return {"scenes": scenes, "notes": notes, "dry_run": bool(args.dry_run),
             "requested": len(todo), "metrics": metrics,
-            "layout": ("one scene per (volume, metric); every clock type is one legend row and "
-                       "each of its top-3 analogues is another, named "
-                       "`<type> \u25b8 <rank>. <native type> \u00b7 <bodyId> (<metric> <value>)`")}
+            "layout": ("one scene per (volume, metric); 21 roots named for the clock type, "
+                       "each with a `clock` branch (that type's own cells) and a `similars` "
+                       "branch (its top-3 outsiders), the rank and similarity tagged at the "
+                       "bodyId leaf")}
 
 
 def main(argv=None) -> int:

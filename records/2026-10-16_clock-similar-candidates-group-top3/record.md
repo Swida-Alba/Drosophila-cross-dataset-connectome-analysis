@@ -22,13 +22,44 @@ out of a table?
 | Stage | Result |
 |---|---|
 | `top3` | **252 rows** = 42 (volume, type) cells × 2 metrics × rank 1–3, over 177 distinct outsider cells (31 of them untyped). Every group reached ≥3 outsiders, so no slot is padded. Gates green: no missing group, no missing metric value, no analogue that is a settled clock cell, ranks monotone in their own metric. |
-| `render`, first layout | 84 pages, one per (volume, type, metric), reached **33/84** before the author cancelled it. Its 34 written HTMLs and their scratch were untracked, regenerable renders, so they were deleted rather than archived; the manifest that listed them is preserved beside this record as `scenes_manifest-group-top3-{134239,134417}.json`. |
-| `render`, consolidated | **4 pages, 84 legend entries each** (21 `clock · <type>` rows + 63 `<type> ▸ <rank>. <native type> · <bodyId> (<metric> <value>)` rows): FAFB 305 neurons / 29.1 MB / 157 s, male-CNS 308 / 25.1 MB / 68 s for `rank_union`; FAFB 305 / 28.6 MB / 372 s, male-CNS 308 / 27.3 MB / 64 s for `jaccard`. |
+| `render`, first layout | 84 pages, one per (volume, type, metric), reached **33/84** before the author cancelled it. Its 34 written HTMLs and their scratch were untracked, regenerable renders, so they were deleted rather than archived; the manifests that listed them are preserved beside this record as `scenes_manifest-group-top3-{134239,134417}.json`. |
+| `render`, second layout | 4 pages, one per (volume, metric), **84 flat legend rows** each (`clock · DN1a (4)` then `DN1a ▸ 1. …`). Delivered and DOM-checked, then superseded in place by the third layout the author asked for. |
+| `render`, as delivered | **4 pages, one per (volume, metric), each a 21-root tree**: root = the clock type, and under it a `clock` branch (that type's own cells) and a `similars` branch (its top-3 outsiders) with the rank and the similarity tagged on the bodyId leaf — `43565_MeVP14_L (#2 RU -0.205)`. FAFB 305 neurons (29.1 MB / 168 s `rank_union`, 28.6 MB / 159 s `jaccard`), male-CNS 308 (25.1 MB / 63 s, 27.3 MB / 71 s). Census per page: **21 roots, every root exactly `['clock','similars']`, 63/63 similar leaves tagged, all 305/308 leaves carrying a sort key.** |
 
-The layout change is the author's instruction ("render them as two files simply, with the legend
-separating the entries"). `VisualizeSkeleton` binds **one dataset per call**, so "one page per
-metric" is necessarily two pages per volume — four files, not two — and that boundary is stated
-in the driver rather than papered over.
+
+Both layout changes are the author's instruction: first "two files simply, with the legend
+separating the entries", then "collapse the top-3 to the per-type group … a root, with a branch
+for leaves of clock neurons of the type, a branch for similars, with rank and similarity tagged at
+the bodyId-level legend". `VisualizeSkeleton` binds **one dataset per call**, so "one page per
+metric" is necessarily two pages per volume — four files, not two — and that boundary is stated in
+the driver rather than papered over.
+
+**How the branch rows are made, and the two failures the page gate caught.** The tree legend's
+middle row is normally the neuron's native type; it becomes `clock` / `similars` through
+`_drocat_legend_type_overrides`, the same caller override DROCAT's own mapping-validation scenes
+use to stamp `query · APDN3` rows, and a root merges from the two layers `DN1a :: clock` /
+`DN1a :: similars` because the backend splits a layer name at `' :: '`. Two things went wrong
+before it worked, and both were caught by the gate that reads the **emitted page** rather than the
+caller's kwargs:
+
+- The constructor's comment documents those maps as `bodyId -> label`, but a probe scene
+  (`/tmp/probe_legend_keys.py`) showed the backend looks them up with the loaded neuron's **name**
+  — `'5thsLNv_LNd6_R (12254)'`, and `'None (935789)'` for an untyped male-CNS cell. A caller-side
+  `LegendMap` peels the bodyId off whatever key arrives. Its first version then crashed the render
+  mid-page, because the backend does `if nid in mp: return mp[nid]`: `__contains__` was normalized
+  and `dict.__getitem__` was not, so a name key passed the test and raised `KeyError`. `__missing__`
+  closes that. No DROCAT file was touched (§1) — the disagreement is recorded here and the shim
+  lives in this driver.
+- The next attempt rendered native-type rows anyway: `dict(plan["branches"])` had rebuilt a plain
+  dict and thrown the normalization away. That is what the page census reported as 21 roots whose
+  branch shapes were `['5thsLNv_LNd6','MeVP14','None']` instead of `['clock','similars']`.
+
+A cell that is a similar under more than one root is the one thing the maps cannot express — they
+are keyed per bodyId for the whole page, so a leaf can carry one tag. Rather than show a leaf the
+rank belonging to some other root, the tag enumerates every membership
+(`293154_None (#1 5th-LNv RU +0.141 · #1 LNd_CRY+_ITP+ RU +0.028 · #1 l-CPDN3 RU -0.222 · …)`),
+and the count of such cells is published per page: 6 (FAFB `rank_union`), 14 (male-CNS
+`rank_union`), 22 (FAFB `jaccard`), 10 (male-CNS `jaccard`).
 
 ## Answer — how the two metrics differ, type by type
 
@@ -54,26 +85,35 @@ the per-group list; the pages carry the anatomy.
 ## The pages, and what was verified about them
 
 `visualization/group_top3/<metric>/<volume>_top3_all_types.html`, driven by DROCAT's
-visualization→skeleton backend with `legend_mode='tree'`, `skip_synapse=True`, tube skeletons,
-the volume's own native brain mesh at the figure set's alpha, `neuron_alpha=0.2` — the same kwargs
+visualization→skeleton backend with `legend_mode='tree'`, `skip_synapse=True`, tube skeletons, the
+volume's own native brain mesh at the figure set's alpha, `neuron_alpha=0.2` — the same kwargs
 operation `40` uses. Colour is **each type's curated hue** from `user_data/clock_neuron_palette.csv`
-via `04.load_palette`, shared by that type's cells and the analogues under it, so a block reads as
-one family and rank stays in the name; `04`'s own guards (unknown name, reused hue, black) apply.
+via `04.load_palette`, shared by that type's `clock` and `similars` branches, so a root reads as one
+family and the rank lives in the leaf tag; `04`'s own guards (unknown name, reused hue, black) apply.
 
-Every gate was checked against the run's own artifacts, not asserted:
+Every claim below is read back out of the run's own artifacts, not asserted from the kwargs:
 
-- `viz_layer_info.csv` write-back equals the request in both directions — **84 layers and
-  305/308 neurons each, zero missing** — so no legend entry silently dropped.
+- `viz_layer_info.csv` equals the request in both directions — **42 layers and 305/308 neurons per
+  page, zero missing** — so no branch or cell silently dropped.
 - the scene's own `parameters.txt` echoes `Legend Mode: tree`.
-- exactly one scene HTML per call, and above the 200 KB floor (a hollow page means the geometry
-  did not inline).
-- the backend's advisory notes are published verbatim per page (`skeleton_mesh_simplification=0.90`
-  on the tube mesh; the note states it affects rendering only).
-- **live page check** (browser, DOM): the FAFB `rank_union` page shows `#drocat-legend-tree` with
-  84 rows, `▶ clock · 5th-LNv (2)` … `▶ s-LNv ▸ 3. M_lvPNm37 · 720575940618404510 (RU -0.487)`,
-  a `MESHES FLYWIRE (native FAFB coordinates)` row, and 390 traces. **Not verified:** pixels — the
-  in-app Browser surface is a 0×0 hidden viewport, so the screenshot failed and the claim above is
-  structural, not visual.
+- the **page itself is parsed**: every `trace.meta.drocatLegend` row is read out of the HTML, and the
+  gate requires 21 roots, `['clock','similars']` under each, all 63 similar leaves carrying their
+  `(#rank RU ±value)` tag, and a sort key on every leaf. This is the gate that caught both failed
+  attempts described above — a legend claim true only of the caller's intent is worth nothing here.
+- exactly one scene HTML per call, above the 200 KB floor (a hollow page means the geometry did not
+  inline); the backend's advisory notes are published verbatim per page
+  (`skeleton_mesh_simplification=0.90` on the tube mesh, which the note itself says affects
+  rendering only).
+- **live browser check, pixels included** (the earlier DOM-only limit is closed): the folder was
+  served on `127.0.0.1:8731` for the check — the connected browser refuses `file://` — and the
+  male-CNS `rank_union` page was opened in real Chrome. The panel boots with 21 collapsed roots
+  (`▶ 5th-LNv 5`, `▶ APDN3 15`, …, each with its own hue swatch, `MESHES JRCFIB2022M (brain)/(VNC)`
+  pinned last, no `#drocat-legend-fallback`); expanding `5th-LNv` shows exactly `clock 2` →
+  `12254_5thsLNv_LNd6_R`, `13531_5thsLNv_LNd6_L` and `similars 3` →
+  `293154_None (#1 5th-LNv RU +0.141 · …)`, `30431_MeVP14_L (#2 RU -0.434)`,
+  `43565_MeVP14_L (#2 DN1a RU -0.205 · …)`. A screenshot at 2560×1267 confirms the geometry and the
+  brain/VNC meshes paint with all eyes on. The tab was returned to `about:blank` and the temporary
+  server stopped; the pages themselves are unchanged by the check.
 
 ## Deliverables
 
@@ -82,7 +122,7 @@ Every gate was checked against the run's own artifacts, not asserted:
   `…/manifests/{group_top3_manifest,group_top3_render_manifest}.json`.
 - `…/visualization/group_top3/{rank_union,jaccard}/{flywire_FAFB_v783,male-cns_v1_0}_top3_all_types.html`
   — 25–29 MB each, **left untracked** as renders (§3: bulk stays out of git); their sha256, byte
-  count, entry/neuron counts and gate outcomes are in the render manifest and in
+  counts, root/branch/tag censuses and gate outcomes are in the render manifest and in
   `scenes_manifest.json` beside this record. The backend's own scene directories, including the
   `parameters.txt` and `viz_layer_info.csv` the gates read, stay under `…/group_top3/_work/`.
 - This record; `provenance.json`.
