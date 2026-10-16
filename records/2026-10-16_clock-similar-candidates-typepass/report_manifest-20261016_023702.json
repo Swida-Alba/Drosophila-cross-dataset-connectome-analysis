@@ -1,0 +1,41 @@
+{
+  "protocol": "clock-similar-candidates-v2r4",
+  "revision": 5,
+  "run_id": "clock-similar-candidates-v2r4-236d002fda",
+  "stage": "report",
+  "config_sha256": "9728eaeaea1e89d1471eca657796f100304698c011528065d76bd4271b899138",
+  "groups_searched": 42,
+  "groups_with_rows": 42,
+  "query_modes": {
+    "rebuilt": 42
+  },
+  "pairs_requested": 80088,
+  "pairs_with_value": 80088,
+  "pairs_without_value": 0,
+  "reasons": {
+    "value": 80088
+  },
+  "distinct_candidate_cells_scored": 2019,
+  "candidate_type_slots_kept": 3169,
+  "candidate_types_where_cap_bit": 59,
+  "rendered_type_rows": 740,
+  "cohort_rows": 19152,
+  "cohort_cells_within_cap": 1544,
+  "homologs_gates": {
+    "groups": 42,
+    "datasets": 2,
+    "duplicate_pair_rows": 0,
+    "stray_group_labels": 0
+  },
+  "outsider_cells": 1532,
+  "summary_by_group_rows": 42,
+  "outsider_types": 292,
+  "finished_at": "2026-10-16T02:37:02+0800",
+  "same_folder_previous_run": {
+    "preserved_as": "report_manifest-20261016_023017.json",
+    "sha256": "8ea44e5c6526c3733cca3cd1c4d84524bd69b7001e9a76e399c63c6b03c4274e",
+    "bytes": 971,
+    "mtime_s": 1792089017.4020138,
+    "stamp": "20261016_023017"
+  }
+}

@@ -129,6 +129,26 @@ One housekeeping fix came out of the same pass: `be.preserve_prior_manifest()` r
 preserved themselves as `report_manifest-unknown-N.json`. The helper now falls through to
 `finished_at` and the existing sidecars are renamed to the stamps they describe.
 
+## What moved out, 2026-10-16
+
+Revision 5 replaced the cohort shape, so the generation that measured it is archived as
+process evidence (§5). `archive/2026-10-16_clock-similar-candidates-typepass/` now holds the
+preflight/pilot record folder, the 18 `pilot_*` tables and their 12 CSV views, `parent_roster`,
+`background_ids_*` (the seeded 5,000-ID background), `availability.json`,
+`workload_estimate.json`, `pilot_measured_costs.json`, the preflight and pilot checkpoints, the
+pilot stage's five own-export folders, the killed bodyId-shape test pass (426 MB of scenes,
+never tracked), the `snapshots/FAFB__*` safety copies and the stale pre-rename
+`flywire_FAFB_v783_lnd_cry` export folder. Kept live because this pass reads them: `queries`,
+`input_manifest.json`, `signatures.json`. Tracked files moved with `git mv`, so each is one
+rename in history.
+
+Proof rather than assertion: after the move the chain was re-run
+(`homologs --rebuild-from-exports → visualize → report`) and rebuilt the three tables
+**byte-identical** — `homolog_pairs 65a33565…`, `rendered_candidate_pairs aefc40d6…`,
+`morph_values d9ebadb8…`. The archive therefore holds nothing the pipeline needs, and the live
+`backend_runs/` is now exactly the 42 whitelisted group folders — the stale pre-rename folder
+that the old sweep could reach is gone from it, which is what makes the row count stable.
+
 ## Deliverables
 
 - `data/profiling_and_comparison/clock_similar_candidates/` — `README.md`, `manifests/`

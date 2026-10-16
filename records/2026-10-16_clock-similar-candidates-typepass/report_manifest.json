@@ -30,12 +30,12 @@
   "outsider_cells": 1532,
   "summary_by_group_rows": 42,
   "outsider_types": 292,
-  "finished_at": "2026-10-16T02:37:02+0800",
+  "finished_at": "2026-10-16T13:28:25+0800",
   "same_folder_previous_run": {
-    "preserved_as": "report_manifest-20261016_023017.json",
-    "sha256": "8ea44e5c6526c3733cca3cd1c4d84524bd69b7001e9a76e399c63c6b03c4274e",
-    "bytes": 971,
-    "mtime_s": 1792089017.4020138,
-    "stamp": "20261016_023017"
+    "preserved_as": "report_manifest-20261016_023702.json",
+    "sha256": "c097b92aed8f12ee7c1a5c4c0e48c92216db4d4dcab935e464cc2e4baa52d649",
+    "bytes": 1167,
+    "mtime_s": 1792089422.9019759,
+    "stamp": "20261016_023702"
   }
 }
