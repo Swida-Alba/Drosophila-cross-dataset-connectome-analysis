@@ -1,0 +1,64 @@
+{
+  "stamp": "group-top3-134417",
+  "config_sha256": "9728eaeaea1e89d1471eca657796f100304698c011528065d76bd4271b899138",
+  "same_folder_previous_run": {
+    "preserved_as": "scenes_manifest-group-top3-134239.json",
+    "sha256": "29dbf6db15d17a830c26ae73048fb76c5289ffda0eb79966371407765b4b1b5d",
+    "bytes": 2308,
+    "mtime_s": 1792129369.7066262,
+    "stamp": "group-top3-134239"
+  },
+  "datasets": [
+    "flywire_FAFB_v783",
+    "male-cns:v1.0"
+  ],
+  "top": 3,
+  "metric": "jaccard",
+  "backend": "the UI's visualization>skeleton backend: visualize_skeleton.VisualizeSkeleton with legend_mode='tree' (group > native type > bodyId), the same kwargs operation 40 renders its page-4 scenes with, plus skip_synapse=True, tube skeletons, the volume's own native brain mesh at the figure set's alpha, neuron_alpha 0.2",
+  "colours": {
+    "clock layer": "user_data/clock_neuron_palette.csv through 04.load_palette",
+    "analogue ranks": {
+      "1": "#E69F00",
+      "2": "#56B4E9",
+      "3": "#CC79A7"
+    }
+  },
+  "render": {
+    "notes": [],
+    "dry_run": false,
+    "requested": 1,
+    "metrics": [
+      "jaccard"
+    ],
+    "scene_count": 1,
+    "scenes": {
+      "male-cns:v1.0|DN1a|jaccard": {
+        "html": "data/profiling_and_comparison/clock_similar_candidates/visualization/group_top3/jaccard/male-cns_v1_0_dn1a.html",
+        "sha256": "dfb9e38503429dd4cb938b184b0a13b374434163582898a6fc64929c23c8c6aa",
+        "bytes": 7393681,
+        "seconds": 8.7,
+        "layers_requested": 4,
+        "neurons_requested": 7,
+        "clock_cells": 4,
+        "analogues": 3,
+        "layer_names": [
+          "clock DN1a (4 cells)",
+          "1. MeVP14 \u00b7 45298 (J 0.195)",
+          "2. MeVP14 \u00b7 85747 (J 0.195)",
+          "3. MeVP14 \u00b7 542508 (J 0.188)"
+        ],
+        "viz_layer_info": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/profiling_and_comparison/clock_similar_candidates/visualization/group_top3/_work/male-cns_v1_0_dn1a_jaccard/plot-3d_MCNS_clock-DN1a-4-cells-_1_20261016_134424/viz_layer_info.csv",
+        "layer_check": {
+          "state": "ok",
+          "layers_written": 4,
+          "neurons_written": 7,
+          "missing_layers": [],
+          "missing_neurons": []
+        },
+        "legend_mode_echo_in_parameters": "Legend Mode:      tree",
+        "backend_user_warnings": "DROCAT user warning notes\n============================================================\nThe following visualization settings affect rendering only; they do not trim analysis graphs or change query results.\n\n- [skeleton mesh simplification] dataset=male-cns:v1.0; neuprint_skeleton_pipeline=fast; skeleton_mode=tube; skeleton_mesh_simplification=0.90 (applied to the rendered tube mesh; in-page warning threshold >0.90).",
+        "scene_dir": "data/profiling_and_comparison/clock_similar_candidates/visualization/group_top3/_work/male-cns_v1_0_dn1a_jaccard"
+      }
+    }
+  }
+}
