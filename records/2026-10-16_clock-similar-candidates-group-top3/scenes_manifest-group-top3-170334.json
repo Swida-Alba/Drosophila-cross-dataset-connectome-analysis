@@ -1,0 +1,91 @@
+{
+  "stamp": "group-top3-170334",
+  "config_sha256": "9728eaeaea1e89d1471eca657796f100304698c011528065d76bd4271b899138",
+  "same_folder_previous_run": null,
+  "datasets": [
+    "flywire_FAFB_v783",
+    "male-cns:v1.0"
+  ],
+  "top": 3,
+  "metric": "both",
+  "backend": "the UI's visualization>skeleton backend: visualize_skeleton.VisualizeSkeleton with legend_mode='tree' (group > native type > bodyId), the same kwargs operation 40 renders its page-4 scenes with, plus skip_synapse=True, tube skeletons, the volume's own native brain mesh at the figure set's alpha, neuron_alpha 0.2",
+  "colours": "user_data/clock_neuron_palette.csv through 04.load_palette: one hue per settled type, shared by that type's own cells and by the analogue entries under it, so a block reads as one family; `04` refuses an unknown name, a reused hue and black",
+  "render": {
+    "notes": [
+      {
+        "dataset": "flywire_FAFB_v783",
+        "metric": "rank_union",
+        "state": "no_outsider_row_exceeds_zero",
+        "note": "rank_union > 0 is reached only by clock-to-clock pairs in this volume \u2014 a named empty result, not a blank page"
+      }
+    ],
+    "dry_run": false,
+    "requested": 2,
+    "metrics": [
+      "rank_union"
+    ],
+    "layout": "one scene per (volume, metric); 21 roots named for the clock type, each with a `clock` branch (that type's own cells) and a `similars` branch (its top-3 outsiders), the rank and similarity tagged at the bodyId leaf",
+    "scene_count": 1,
+    "scenes": {
+      "male-cns:v1.0|rank_union": {
+        "html": "data/profiling_and_comparison/clock_similar_candidates/visualization/rank_union_positive/rank_union/male-cns_v1_0_outsider_positives.html",
+        "sha256": "ae42be217d84c6752eb475a56e89a4fc13c9c9e7799e8bc35819ee5388ab5646",
+        "bytes": 7820915,
+        "seconds": 11.5,
+        "legend_entries": 12,
+        "roots": 6,
+        "clock_layers": 6,
+        "similar_layers": 6,
+        "neurons_requested": 15,
+        "neurons_written_back": 15,
+        "layer_check": {
+          "state": "ok",
+          "layers_written": 12,
+          "neurons_written": 15,
+          "missing_layers": [],
+          "missing_neurons": []
+        },
+        "legend_tree_census": {
+          "neuron_rows": 15,
+          "roots": 6,
+          "branch_shapes": [
+            [
+              "clock",
+              "similars"
+            ]
+          ],
+          "branch_rows": 15,
+          "similar_leaves": 6,
+          "similar_leaves_tagged": 6,
+          "leaves_sorted": 15,
+          "root_names": [
+            "5th-LNv",
+            "DN1a",
+            "DN1pA",
+            "LNd_CRY+_ITP+",
+            "l-LNv",
+            "s-CPDN3B"
+          ]
+        },
+        "shared_tagged_cells": 1,
+        "legend_mode_echo_in_parameters": "Legend Mode:      tree",
+        "backend_user_warnings": "DROCAT user warning notes\n============================================================\nThe following visualization settings affect rendering only; they do not trim analysis graphs or change query results.\n\n- [skeleton mesh simplification] dataset=male-cns:v1.0; neuprint_skeleton_pipeline=fast; skeleton_mode=tube; skeleton_mesh_simplification=0.90 (applied to the rendered tube mesh; in-page warning threshold >0.90).",
+        "layer_names": [
+          "5th-LNv :: clock",
+          "5th-LNv :: similars",
+          "DN1a :: clock",
+          "DN1a :: similars",
+          "DN1pA :: clock",
+          "DN1pA :: similars",
+          "LNd_CRY+_ITP+ :: clock",
+          "LNd_CRY+_ITP+ :: similars",
+          "l-LNv :: clock",
+          "l-LNv :: similars",
+          "s-CPDN3B :: clock",
+          "s-CPDN3B :: similars"
+        ],
+        "scene_dir": "data/profiling_and_comparison/clock_similar_candidates/visualization/group_top3/_work/male-cns_v1_0_rank_union"
+      }
+    }
+  }
+}

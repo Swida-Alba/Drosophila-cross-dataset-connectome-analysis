@@ -127,6 +127,43 @@ Every claim below is read back out of the run's own artifacts, not asserted from
   `parameters.txt` and `viz_layer_info.csv` the gates read, stay under `…/group_top3/_work/`.
 - This record; `provenance.json`.
 
+## One more cut: the pairs whose `rank_union` is above zero
+
+`--stage positives` → `--stage render --layout positives`. The metric's own positive scale is
+the finding: **517 of 36,387 pair rows exceed zero, and 508 of them are clock-to-clock pairs** —
+a settled clock cell resembling another one. Only **9 rows reach outside the roster**, all
+male-CNS, over **5 cells in 6 groups**, and **none of the 5 carries a vector_v2 value**, because
+the search's own top-6 scene never rendered any of them. Stored as
+`tables/rank_union_positive_pairs.{parquet,csv}` with a `scope` column
+(`clock-partner` / `outsider`), a `rank_in_group_scope`, both metrics, cosine, shared partners,
+partner counts and the best vector_v2 value per cell; gates refuse a row that is not above zero,
+a scope split that does not add up, an "outsider" that names a clock cell, or a missing metric.
+
+`visualization/rank_union_positive/male-cns_v1_0_outsider_positives.html` (7.8 MB, 15 neurons,
+11 s) draws the outsider side only: root = the querying type, `clock` = the cells that produced
+a positive, `similars` = the outsiders, value tagged at the leaf
+(`935789_None (RU +0.369)`, `293154_None (5th-LNv RU +0.141 · LNd_CRY+_ITP+ RU +0.028)`). The
+clock-partner rows stay in the table on purpose — a partner is itself a clock cell, and the
+legend maps hold **one branch label per bodyId for the whole page**, so putting both roles on one
+page would silently drop one of them. FAFB gets no page: its 232 positive rows are all
+clock-to-clock, and the run records that as `no_outsider_row_exceeds_zero` rather than emitting
+a blank scene.
+
+Two things this cut's first renders caught, both by the page-parsing gate rather than by eye:
+a partner reached from two query cells of the same root was being planted **twice in one branch**
+(`[935789, 935789]`), now one leaf per (root, cell) carrying the best value; and the tag check
+had been hard-coded to the top-3 shape (`(#rank …`), which reported 0 tagged leaves on a page
+whose leaves were in fact tagged `(RU +0.369)` — the marker is now passed per layout.
+
+Verified as the others are: the emitted page parses to 6 roots with `clock`/`similars` stamps on
+all 15 leaves and 6/6 similar leaves tagged, `viz_layer_info.csv` matches the request, and the
+page was opened in a real browser (`127.0.0.1:8732`, tab returned to `about:blank`, server
+stopped) where the panel shows the six roots, their tagged leaves and the brain/VNC mesh rows.
+One display rule worth knowing: the panel prints a branch row only where a root holds two or more
+distinct stamps, so a root with a single clock cell and a single similar shows those leaves
+directly under the root — the stamp is on every leaf (`type: clock|similars` in the trace meta),
+the extra row is the panel's own economy.
+
 ## Not claimed
 
 No qualification: the table carries no null, bar, verdict or NBLAST reading, and a high

@@ -308,86 +308,238 @@ class LegendMap(dict):
         raise KeyError(key)
 
 
-def per_type_tree_layers(dataset: str, metric: str, top: pd.DataFrame,
-                         queries: pd.DataFrame) -> dict:
-    """21 roots — one per clock type — each with a `clock` branch and a `similars` branch.
+POSITIVE_TABLE = "rank_union_positive_pairs"
+
+
+def stage_positives(cfg: dict, args) -> pd.DataFrame:
+    """Every pair row whose `rank_union` is above zero, with the scope it belongs to.
+
+    The pass measured that `rank_union`'s positive scale is almost entirely clock-to-clock
+    agreement — 508 of its 517 positive rows are a settled clock cell resembling another one —
+    and that only 9 rows, all male-CNS, reach an outsider. That split is the finding, so it is
+    stored as a column rather than left to be re-derived, and the scene draws only the outsider
+    side (a cell cannot hold two branch labels on one page).
+    """
+    print(f"[62] positives — {datetime.now(sup.TZ_SHANGHAI):%Y-%m-%d %H:%M:%S}")
+    pairs = pd.read_csv(CSV / "homolog_pairs.csv",
+                        dtype={"source_bodyId": str, "target_bodyId": str})
+    pairs = pairs[pairs.dataset.isin(cfg["datasets"])]
+    values = pd.read_csv(CSV / "morph_values.csv",
+                         dtype={"source_bodyId": str, "target_bodyId": str})
+    best = values[values.state == "value"].groupby(
+        ["dataset", "target_bodyId"]).morph_v2_similarity.max()
+    pos = pairs[pairs.rank_union > 0].copy()
+    if not len(pos):
+        raise SystemExit("[62] positives: no pair row has rank_union > 0 — that is a result, "
+                         "but it is not the one this stage was written to publish")
+    pos["scope"] = ["clock-partner" if c else "outsider" for c in pos.target_is_clock_core.astype(bool)]
+    pos["morph_v2_best"] = [best.get((d, str(t))) if (d, str(t)) in best.index else None
+                            for d, t in zip(pos.dataset, pos.target_bodyId)]
+    pos["rank_in_group_scope"] = (pos.sort_values(["dataset", "query_group", "scope", "rank_union"],
+                                                  ascending=[True, True, True, False])
+                                     .groupby(["dataset", "query_group", "scope"])
+                                     .cumcount() + 1)
+    pos = pos.sort_values(["dataset", "query_group", "scope", "rank_union"],
+                          ascending=[True, True, True, False]).reset_index(drop=True)
+
+    core = int((pos.scope == "clock-partner").sum())
+    outside = int((pos.scope == "outsider").sum())
+    roster = {(d, str(b)) for d in cfg["datasets"]
+              for b in pd.read_csv(CSV / "queries.csv", dtype={"bodyId": str})
+              .query("dataset == @d").bodyId.tolist()}
+    problems = []
+    if int((pos.rank_union <= 0).sum()):
+        problems.append(f"{int((pos.rank_union <= 0).sum())} rows are not above zero")
+    if core + outside != len(pos):
+        problems.append("the scope split does not add up")
+    if any((d, str(t)) in roster for d, t in zip(pos[pos.scope == "outsider"].dataset,
+                                                 pos[pos.scope == "outsider"].target_bodyId)):
+        problems.append("an outsider row names a settled clock cell")
+    if pos[["rank_union", "jaccard", "cosine"]].isna().any().any():
+        problems.append("a metric column is missing")
+    if problems:
+        raise SystemExit("[62] positives refuses to publish — " + "; ".join(problems))
+    written = {POSITIVE_TABLE: sup.write_frame(pos, TABLES / f"{POSITIVE_TABLE}.parquet")}
+    manifest = {
+        "protocol": sup.PROTOCOL, "run_id": sup.run_id(cfg), "stage": "positives",
+        "config_sha256": cfg["_config_sha256"], "datasets": list(cfg["datasets"]),
+        "rule": "rank_union > 0, on every exported pair row of the revision-5 pass",
+        "rows": int(len(pos)), "clock_partner_rows": core, "outsider_rows": outside,
+        "outsider_cells": int(pos[pos.scope == "outsider"].target_bodyId.nunique()),
+        "outsider_groups": int(pos[pos.scope == "outsider"].query_group.nunique()),
+        "outsider_by_dataset": pos[pos.scope == "outsider"].dataset.value_counts().to_dict(),
+        "outsider_with_morph_value": int(pos[(pos.scope == "outsider")].morph_v2_best.notna().sum()),
+        "pairs_table_rows": int(len(pairs)),
+        "gates": {"rows_not_above_zero": 0, "scope_split_reconciles": True,
+                  "outsider_rows_naming_clock_cells": 0, "missing_metric_values": 0},
+        "writes": {k: {kk: vv for kk, vv in v.items()
+                       if kk in ("format", "rows", "sha256", "parquet_coerced_columns")}
+                   for k, v in written.items()},
+        "finished_at": sup.now_stamp(),
+    }
+    sup.write_json(MANIFESTS / "positives_manifest.json", manifest)
+    print(f"[62]   {len(pos)} rows above zero: {core} clock-to-clock, {outside} outsider "
+          f"({manifest['outsider_cells']} cells in {manifest['outsider_groups']} groups, "
+          f"{manifest['outsider_with_morph_value']} with a vector_v2 value)")
+    return pos
+
+
+def assemble_tree(roots: Dict[str, Dict[str, List[tuple]]], palette: Dict[str, str]) -> dict:
+    """`{group: {branch: [(bodyId, value|None)]}}` -> the layer names and override maps.
 
     The backend's tree legend is group > type > bodyId, where the group is the layer name up to
     its `' :: '` separator and the middle row is the neuron's type — and that middle row is a
-    CALLER override (`_drocat_legend_type_overrides`, keyed by bodyId), the same mechanism
-    DROCAT's own mapping-validation scenes use to stamp `query · APDN3` / `matched · CL125`
-    rows. So here:
+    CALLER override (`_drocat_legend_type_overrides`, keyed by bodyId), the mechanism DROCAT's own
+    mapping-validation scenes use to stamp `query · APDN3` / `matched · CL125` rows. So:
 
-    - two layers per type, `DN1a :: clock` and `DN1a :: similars`, that merge into the root
-      `DN1a` because the split drops the category from the group name;
+    - two layers per type, `DN1a :: clock` and `DN1a :: similars`, merging into the root `DN1a`
+      because the split drops the category from the group name;
     - branch stamps `clock` / `similars` on every bodyId;
-    - the rank and the similarity value tagged at the BODYId leaf, so a leaf reads
-      `43565_MeVP14_L (#2 RU -0.205)`.
+    - a value tagged at the BODYId leaf (`43565_MeVP14_L (#2 RU -0.205)`), and leaves sorted so
+      the best value comes first (`1 - value` in fixed width, because the panel sorts the key
+      as a string and values go negative).
 
-    One wrinkle the maps force into the open: they are keyed by bodyId for the whole page, so a
-    cell that is a similar under two roots can carry only one tag. When that happens the tag
-    names every root it belongs to — `(#1 DN1a RU -0.205 · #3 LPN RU -0.188)` — because a leaf
-    showing only the other root's rank would be a wrong claim, and the sort key takes the best
-    rank so the cell sits high under both.
+    Two constraints the page-level maps impose, both handled here rather than hidden:
+    a bodyId has ONE branch and ONE tag for the whole page, so (a) a cell that belongs to
+    several roots gets a tag enumerating every membership — showing one root's rank under
+    another would be a wrong claim — and (b) a caller must never place the same cell in two
+    different branches, which is checked and refused below.
     """
-    pal = p04.load_palette(sup.CLOCK_TYPES)
-    here = top[(top.dataset == dataset) & (top.metric == metric)]
-    memberships: Dict[int, list] = {}
-    for r in here.itertuples():
-        memberships.setdefault(int(r.target_bodyId), []).append(r)
-
     branch: Dict[int, str] = {}
+    memberships: Dict[int, List[tuple]] = {}
+    for group, by_branch in roots.items():
+        for bname, entries in by_branch.items():
+            for bid, value in entries:
+                memberships.setdefault(bid, []).append((group, bname, value))
+                if bid in branch and branch[bid] != bname:
+                    raise SystemExit(
+                        f"[62] bodyId {bid} would sit in branch {bname!r} (root {group}) and "
+                        f"{branch[bid]!r} at once — the legend maps hold one label per bodyId")
+                branch[bid] = bname
+
     tags: Dict[int, str] = {}
     sorts: Dict[int, str] = {}
     shared = 0
-    for r in here.itertuples():
-        bid = int(r.target_bodyId)
-        members = memberships[bid]
-        if len(members) > 1:
-            parts = [f"#{int(m.rank)} {m.settled_group} {METRIC_ABBR[metric]} {m.value:+.3f}"
-                     for m in sorted(members, key=lambda m: int(m.rank))]
-            tags[bid] = "(" + " · ".join(parts) + ")"
-            best = min(int(m.rank) for m in members)
+    for bid, members in memberships.items():
+        scored = [(g, v) for g, b, v in members if b != "clock" and v is not None]
+        if not scored:
+            sorts.setdefault(bid, f"1.0000|{bid}")
+            continue
+        if len(scored) > 1:
             shared += 1
+            parts = [f"{g} {TAG_PREFIX} {v:+.3f}" for g, v in sorted(scored, key=lambda m: -m[1])]
+            tags[bid] = "(" + " · ".join(parts) + ")"
         else:
-            tags[bid] = f"(#{int(r.rank)} {METRIC_ABBR[metric]} {r.value:+.3f})"
-            best = int(r.rank)
-        branch[bid] = "similars"
-        sorts[bid] = f"{best:02d}|{r.value:+.4f}|{bid}"
+            tags[bid] = f"({TAG_PREFIX} {scored[0][1]:+.3f})"
+        sorts[bid] = f"{1.0 - max(v for _g, v in scored):0.4f}|{bid}"
+
     names: List[str] = []
     layers: List[List[int]] = []
     colors: List[str] = []
-    for group in sup.CLOCK_TYPES:
-        cells = [int(b) for b in queries[(queries.dataset == dataset)
-                                         & (queries.settled_label == group)].bodyId.tolist()]
-        analog = [int(b) for b in here[here.settled_group == group]
-                  .sort_values("rank").target_bodyId.tolist()]
-        hue = pal[group]
-        if cells:
-            names.append(f"{group} :: clock")
-            layers.append(cells)
-            colors.append(hue)
-            for b in cells:
-                branch.setdefault(b, "clock")
-                sorts.setdefault(b, f"00|+0.0000|{b}")
-        if analog:
-            names.append(f"{group} :: similars")
-            layers.append(analog)
-            colors.append(hue)
+    for group, by_branch in roots.items():
+        for bname, entries in by_branch.items():
+            ids = [bid for bid, _v in entries]
+            if not ids:
+                continue
+            names.append(f"{group} :: {bname}")
+            layers.append(ids)
+            colors.append(palette[group])
     if len(names) != len(layers) or len(names) != len(colors):
-        raise SystemExit(f"[62] {dataset}/{metric}: {len(names)} names vs {len(layers)} "
-                         f"layers vs {len(colors)} colours")
+        raise SystemExit(f"[62] {len(names)} names vs {len(layers)} layers vs {len(colors)} colours")
     return {"names": names, "layers": layers, "colors": colors,
             "branches": LegendMap(branch), "tags": LegendMap(tags),
-            "sorts": LegendMap(sorts), "shared_similar_cells": shared}
+            "sorts": LegendMap(sorts), "shared_tagged_cells": shared}
 
 
-def scene_tree_census(html: Path) -> Dict[str, Any]:
+TAG_PREFIX = "RU"
+
+
+def per_type_tree_layers(dataset: str, metric: str, top: pd.DataFrame,
+                         queries: pd.DataFrame) -> dict:
+    """21 roots — one per clock type — each with a `clock` branch and a `similars` branch."""
+    global TAG_PREFIX
+    pal = p04.load_palette(sup.CLOCK_TYPES)
+    here = top[(top.dataset == dataset) & (top.metric == metric)]
+    TAG_PREFIX = METRIC_ABBR[metric]
+    roots: Dict[str, Dict[str, List[tuple]]] = {}
+    for group in sup.CLOCK_TYPES:
+        cells = [int(b) for b in queries[(queries.dataset == dataset)
+                                        & (queries.settled_label == group)].bodyId.tolist()]
+        analog = [(int(r.target_bodyId), r.value) for r in here[here.settled_group == group]
+                  .sort_values("rank").itertuples()]
+        entry = {}
+        if cells:
+            entry["clock"] = [(b, None) for b in cells]
+        if analog:
+            entry["similars"] = analog
+        if entry:
+            roots[group] = entry
+    out = assemble_tree(roots, pal)
+    # Rebuild the tags with the RANK in them: the rank is the per-root fact this page is about,
+    # and a cell that is a similar under several roots needs each rank named with its root.
+    ranked: Dict[int, List[tuple]] = {}
+    for group, by_branch in roots.items():
+        for rank, (bid, value) in enumerate(by_branch.get("similars", []), start=1):
+            ranked.setdefault(bid, []).append((group, rank, value))
+    tags = {}
+    for bid, members in ranked.items():
+        parts = [f"#{rank}{(' ' + group) if len(members) > 1 else ''} {METRIC_ABBR[metric]} "
+                 f"{value:+.3f}" for group, rank, value in sorted(members, key=lambda m: m[1])]
+        tags[bid] = "(" + " · ".join(parts) + ")"
+    out["tags"] = LegendMap(tags)
+    out["roots"] = len(roots)
+    return out
+
+
+def positive_outsider_layers(dataset: str, pos: pd.DataFrame,
+                             queries: pd.DataFrame) -> dict:
+    """The same root/branch grammar for the one cut the metric's positive scale leaves behind.
+
+    `rank_union > 0` holds for 517 of 36,387 pair rows, and 508 of those are clock-to-clock
+    pairs — a settled clock cell resembling another one. The 9 rows whose partner is OUTSIDE
+    the roster are the actual analogue claim, and they are what this page draws: root = the
+    querying type, `clock` = the cells that produced a positive, `similars` = the outsiders,
+    tagged with the value. Clock-partner rows stay in the table, where they can be counted
+    without pretending a cell can hold two branch labels on one page.
+    """
+    global TAG_PREFIX
+    TAG_PREFIX = "RU"
+    pal = p04.load_palette(sup.CLOCK_TYPES)
+    here = pos[(pos.dataset == dataset) & (pos.scope == "outsider")]
+    roots: Dict[str, Dict[str, List[tuple]]] = {}
+    for group, grp in here.groupby("query_group"):
+        cells = sorted({int(r.source_bodyId) for r in grp.itertuples()})
+        # One legend row per (root, cell): the analogue is the CELL, and its value is the best
+        # pair the root reached it with. The per-query-cell rows are all in the table — a leaf
+        # duplicated inside one branch would render the same skeleton twice.
+        best: Dict[int, float] = {}
+        for r in grp.itertuples():
+            bid, v = int(r.target_bodyId), float(r.rank_union)
+            best[bid] = max(best.get(bid, v), v)
+        partners = sorted(best.items(), key=lambda kv: -kv[1])
+        entry = {}
+        if cells:
+            roster = [b for b in queries[(queries.dataset == dataset)
+                                         & (queries.settled_label == group)].bodyId.tolist()]
+            entry["clock"] = [(b, None) for b in sorted(set(int(x) for x in roster) & set(cells))]
+        if partners:
+            entry["similars"] = partners
+        roots[str(group)] = entry
+    out = assemble_tree(roots, pal)
+    out["roots"] = len(roots)
+    out["outsider_rows"] = int(len(here))
+    out["outsider_cells"] = int(here.target_bodyId.nunique()) if len(here) else 0
+    return out
+
+
+def scene_tree_census(html: Path, marker: str) -> Dict[str, Any]:
     """Read the legend rows back out of the page itself, from the traces' own meta.
 
     The panel is built client-side from `trace.meta.drocatLegend` (`group`, `type`, `item`), so
     this checks the artifact rather than the caller's intent: a root that never merged, or a
-    branch stamp that did not land, shows up here as a missing or mis-shaped row.
+    branch stamp that did not land, shows up here as a missing or mis-shaped row. `marker` is
+    what a tag must contain for THIS layout — `(#` on the top-3 pages, where the rank leads the
+    tag, and `RU +` on the positives page, where there is no rank to show.
     """
     text = html.read_text(encoding="utf-8", errors="ignore")
     rows = []
@@ -407,7 +559,7 @@ def scene_tree_census(html: Path) -> Dict[str, Any]:
                                if r.get("type") in ("clock", "similars")),
             "similar_leaves": len(similar_rows),
             "similar_leaves_tagged": sum(1 for r in similar_rows
-                                         if "(#" in str(r.get("item"))),
+                                         if marker in str(r.get("item"))),
             "leaves_sorted": sum(1 for r in rows
                                  if r.get("type") in ("clock", "similars") and r.get("sortKey")),
             "root_names": sorted(roots)}
@@ -421,10 +573,17 @@ def stage_render(cfg: dict, args, record: Path) -> Dict[str, Any]:
     scene across datasets. Nothing is capped here: the point of one page per metric is that the
     legend's 84 rows are the whole per-type ranking at once.
     """
-    frame_path = TABLES / "group_top3_analogues.parquet"
-    if not frame_path.is_file():
-        raise SystemExit("[62] render needs the top3 stage: no group_top3_analogues table")
-    top = pd.read_parquet(frame_path)
+    if args.layout == "top3":
+        frame_path = TABLES / "group_top3_analogues.parquet"
+        if not frame_path.is_file():
+            raise SystemExit("[62] render needs the top3 stage: no group_top3_analogues table")
+        top = pd.read_parquet(frame_path)
+    else:
+        pos_path = TABLES / f"{POSITIVE_TABLE}.parquet"
+        if not pos_path.is_file():
+            raise SystemExit("[62] render needs the positives stage: no "
+                             f"{POSITIVE_TABLE} table")
+        top = pd.read_parquet(pos_path)
     queries = pd.read_csv(CSV / "queries.csv", dtype={"bodyId": str})
     metrics = list(METRICS) if args.metric == "both" else [args.metric]
     only = set(args.only or [])
@@ -432,12 +591,24 @@ def stage_render(cfg: dict, args, record: Path) -> Dict[str, Any]:
     from visualize_skeleton import VisualizeSkeleton
 
     scenes, notes = {}, []
-    todo = [(ds, m) for m in metrics for ds in cfg["datasets"]
-            if not only or f"{ds}/{m}" in only or ds in only]
+    if args.layout == "top3":
+        todo = [(ds, m) for m in metrics for ds in cfg["datasets"]
+                if not only or f"{ds}/{m}" in only or ds in only]
+    else:
+        metrics = ["rank_union"]
+        todo = [(ds, "rank_union") for ds in cfg["datasets"]
+                if not only or ds in only or f"{ds}/rank_union" in only]
     print(f"[62] render — {len(todo)} scene(s), legend_mode='tree', skip_synapse=True, "
           f"one page per (volume, metric)")
     for dataset, metric in todo:
-        plan = per_type_tree_layers(dataset, metric, top, queries)
+        plan = (per_type_tree_layers(dataset, metric, top, queries) if args.layout == "top3"
+                else positive_outsider_layers(dataset, top, queries))
+        if args.layout != "top3" and not plan["outsider_rows"]:
+            notes.append({"dataset": dataset, "metric": metric,
+                          "state": "no_outsider_row_exceeds_zero",
+                          "note": ("rank_union > 0 is reached only by clock-to-clock pairs in "
+                                   "this volume — a named empty result, not a blank page")})
+            continue
         names, layers, colors = plan["names"], plan["layers"], plan["colors"]
         if not names:
             notes.append({"dataset": dataset, "metric": metric, "state": "no_layers_to_draw"})
@@ -516,7 +687,7 @@ def stage_render(cfg: dict, args, record: Path) -> Dict[str, Any]:
                              f"{layer_check['state']}: layers "
                              f"{layer_check['missing_layers'][:3]} neurons "
                              f"{layer_check['missing_neurons'][:3]}")
-        census = scene_tree_census(htmls[0])
+        census = scene_tree_census(htmls[0], "(#" if args.layout == "top3" else "RU +")
         want_roots = sum(1 for g in sup.CLOCK_TYPES
                          if any(n.startswith(f"{g} ::") for n in names))
         if census["roots"] != want_roots:
@@ -537,7 +708,10 @@ def stage_render(cfg: dict, args, record: Path) -> Dict[str, Any]:
         if legend_echo is None or "tree" not in legend_echo.lower():
             raise SystemExit(f"[62] {dataset}/{metric}: the run's own parameters do not echo a "
                              f"tree legend ({legend_echo!r})")
-        dest = VIZ / metric / f"{safe}_top3_all_types.html"
+        if args.layout == "top3":
+            dest = VIZ / metric / f"{safe}_top3_all_types.html"
+        else:
+            dest = VIZ.parent / "rank_union_positive" / f"{safe}_outsider_positives.html"
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(htmls[0], dest)
         n_clock = sum(1 for n in names if n.endswith(" :: clock"))
@@ -548,7 +722,7 @@ def stage_render(cfg: dict, args, record: Path) -> Dict[str, Any]:
             "neurons_requested": sum(len(l) for l in layers),
             "neurons_written_back": layer_check["neurons_written"],
             "layer_check": layer_check, "legend_tree_census": census,
-            "shared_similar_cells": plan["shared_similar_cells"],
+            "shared_tagged_cells": plan["shared_tagged_cells"],
             "legend_mode_echo_in_parameters": legend_echo,
             "backend_user_warnings": warn, "layer_names": names,
             "scene_dir": str(out_dir.relative_to(be.PROJECT))}
@@ -558,16 +732,25 @@ def stage_render(cfg: dict, args, record: Path) -> Dict[str, Any]:
               f"({size/1e6:.1f} MB, {secs}s)")
     return {"scenes": scenes, "notes": notes, "dry_run": bool(args.dry_run),
             "requested": len(todo), "metrics": metrics,
-            "layout": ("one scene per (volume, metric); 21 roots named for the clock type, "
-                       "each with a `clock` branch (that type's own cells) and a `similars` "
-                       "branch (its top-3 outsiders), the rank and similarity tagged at the "
-                       "bodyId leaf")}
+            "layout": (
+                ("one scene per (volume, metric); 21 roots named for the clock type, each with a "
+                 "`clock` branch (that type's own cells) and a `similars` branch (its top-3 "
+                 "outsiders), the rank and similarity tagged at the bodyId leaf")
+                if args.layout == "top3" else
+                ("one scene per volume: the pairs whose rank_union is above zero AND whose "
+                 "partner is outside the clock roster. Root = the querying type, `clock` = the "
+                 "cells that produced a positive, `similars` = the outsiders, value tagged at the "
+                 "leaf. A volume with no such row is a named empty result, not a blank page: "
+                 "FAFB's 232 positive rows are all clock-to-clock."))}
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--config", required=True)
-    ap.add_argument("--stage", required=True, choices=("top3", "render", "all"))
+    ap.add_argument("--stage", required=True,
+                    choices=("top3", "positives", "render", "all"))
+    ap.add_argument("--layout", default="top3", choices=("top3", "positives"),
+                    help="render: the top-3 pages, or the rank_union>0 outsider page per volume")
     ap.add_argument("--metric", default="both", choices=("rank_union", "jaccard", "both"))
     ap.add_argument("--top", type=int, default=3)
     ap.add_argument("--only", nargs="*", default=[],
@@ -610,6 +793,8 @@ def main(argv=None) -> int:
                                           "refuses an unknown name, a reused hue and black")}
     if args.stage in ("top3", "all"):
         frame = stage_top3(cfg, args)
+    if args.stage in ("positives", "all"):
+        stage_positives(cfg, args)
         result["top3"] = json.loads((MANIFESTS / "group_top3_manifest.json")
                                     .read_text(encoding="utf-8"))
     if args.stage in ("render", "all"):

@@ -1,0 +1,97 @@
+{
+  "stamp": "group-top3-170652",
+  "config_sha256": "9728eaeaea1e89d1471eca657796f100304698c011528065d76bd4271b899138",
+  "same_folder_previous_run": {
+    "preserved_as": "scenes_manifest-group-top3-170500.json",
+    "sha256": "ba473c1894c525e7daba8c9a7a5bd48aca969416d0137a2dd26e564e1855b028",
+    "bytes": 4075,
+    "mtime_s": 1792141511.838579,
+    "stamp": "group-top3-170500"
+  },
+  "datasets": [
+    "flywire_FAFB_v783",
+    "male-cns:v1.0"
+  ],
+  "top": 3,
+  "metric": "both",
+  "backend": "the UI's visualization>skeleton backend: visualize_skeleton.VisualizeSkeleton with legend_mode='tree' (group > native type > bodyId), the same kwargs operation 40 renders its page-4 scenes with, plus skip_synapse=True, tube skeletons, the volume's own native brain mesh at the figure set's alpha, neuron_alpha 0.2",
+  "colours": "user_data/clock_neuron_palette.csv through 04.load_palette: one hue per settled type, shared by that type's own cells and by the analogue entries under it, so a block reads as one family; `04` refuses an unknown name, a reused hue and black",
+  "render": {
+    "notes": [
+      {
+        "dataset": "flywire_FAFB_v783",
+        "metric": "rank_union",
+        "state": "no_outsider_row_exceeds_zero",
+        "note": "rank_union > 0 is reached only by clock-to-clock pairs in this volume \u2014 a named empty result, not a blank page"
+      }
+    ],
+    "dry_run": false,
+    "requested": 2,
+    "metrics": [
+      "rank_union"
+    ],
+    "layout": "one scene per volume: the pairs whose rank_union is above zero AND whose partner is outside the clock roster. Root = the querying type, `clock` = the cells that produced a positive, `similars` = the outsiders, value tagged at the leaf. A volume with no such row is a named empty result, not a blank page: FAFB's 232 positive rows are all clock-to-clock.",
+    "scene_count": 1,
+    "scenes": {
+      "male-cns:v1.0|rank_union": {
+        "html": "data/profiling_and_comparison/clock_similar_candidates/visualization/rank_union_positive/male-cns_v1_0_outsider_positives.html",
+        "sha256": "d66cf3743d1746d8ba42ea32c55a6ce8e877ca91a70bb2efe58317c7be3eee86",
+        "bytes": 7820915,
+        "seconds": 10.6,
+        "legend_entries": 12,
+        "roots": 6,
+        "clock_layers": 6,
+        "similar_layers": 6,
+        "neurons_requested": 15,
+        "neurons_written_back": 15,
+        "layer_check": {
+          "state": "ok",
+          "layers_written": 12,
+          "neurons_written": 15,
+          "missing_layers": [],
+          "missing_neurons": []
+        },
+        "legend_tree_census": {
+          "neuron_rows": 15,
+          "roots": 6,
+          "branch_shapes": [
+            [
+              "clock",
+              "similars"
+            ]
+          ],
+          "branch_rows": 15,
+          "similar_leaves": 6,
+          "similar_leaves_tagged": 6,
+          "leaves_sorted": 15,
+          "root_names": [
+            "5th-LNv",
+            "DN1a",
+            "DN1pA",
+            "LNd_CRY+_ITP+",
+            "l-LNv",
+            "s-CPDN3B"
+          ]
+        },
+        "shared_tagged_cells": 1,
+        "legend_mode_echo_in_parameters": "Legend Mode:      tree",
+        "backend_user_warnings": "DROCAT user warning notes\n============================================================\nThe following visualization settings affect rendering only; they do not trim analysis graphs or change query results.\n\n- [skeleton mesh simplification] dataset=male-cns:v1.0; neuprint_skeleton_pipeline=fast; skeleton_mode=tube; skeleton_mesh_simplification=0.90 (applied to the rendered tube mesh; in-page warning threshold >0.90).",
+        "layer_names": [
+          "5th-LNv :: clock",
+          "5th-LNv :: similars",
+          "DN1a :: clock",
+          "DN1a :: similars",
+          "DN1pA :: clock",
+          "DN1pA :: similars",
+          "LNd_CRY+_ITP+ :: clock",
+          "LNd_CRY+_ITP+ :: similars",
+          "l-LNv :: clock",
+          "l-LNv :: similars",
+          "s-CPDN3B :: clock",
+          "s-CPDN3B :: similars"
+        ],
+        "scene_dir": "data/profiling_and_comparison/clock_similar_candidates/visualization/group_top3/_work/male-cns_v1_0_rank_union"
+      }
+    }
+  }
+}
