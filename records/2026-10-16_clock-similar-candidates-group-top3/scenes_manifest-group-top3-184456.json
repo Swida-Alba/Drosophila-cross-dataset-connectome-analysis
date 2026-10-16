@@ -1,0 +1,203 @@
+{
+  "stamp": "group-top3-184456",
+  "config_sha256": "9728eaeaea1e89d1471eca657796f100304698c011528065d76bd4271b899138",
+  "same_folder_previous_run": {
+    "preserved_as": "scenes_manifest-group-top3-184019.json",
+    "sha256": "ea76dbd66a502a6c6bb0bb1aceda960d75fd7a68296a6d58053898ced1e7ca73",
+    "bytes": 7285,
+    "mtime_s": 1792147401.1470976,
+    "stamp": "group-top3-184019"
+  },
+  "datasets": [
+    "flywire_FAFB_v783",
+    "male-cns:v1.0"
+  ],
+  "top": 3,
+  "metric": "both",
+  "backend": "the UI's visualization>skeleton backend: visualize_skeleton.VisualizeSkeleton with legend_mode='tree' (group > native type > bodyId), the same kwargs operation 40 renders its page-4 scenes with, plus skip_synapse=True, tube skeletons, the volume's own native brain mesh at the figure set's alpha, neuron_alpha 0.2",
+  "colours": "user_data/clock_neuron_palette.csv through 04.load_palette: one hue per settled type, shared by that type's own cells and by the analogue entries under it, so a block reads as one family; `04` refuses an unknown name, a reused hue and black",
+  "render": {
+    "notes": [],
+    "dry_run": false,
+    "requested": 2,
+    "metrics": [
+      "shared"
+    ],
+    "layout": "one scene per volume: the cells BOTH metrics put in the same type's top-3; root = the clock type, `clock` = that type's own cells, `shared` = the cells the two rankings agree on, each leaf tagged with both readings (`(J #2 +0.109 \u00b7 RU #1 +0.028)`). A volume with no agreement is a named empty result, not a blank page.",
+    "scene_count": 2,
+    "scenes": {
+      "flywire_FAFB_v783|shared": {
+        "html": "data/profiling_and_comparison/clock_similar_candidates/visualization/group_top3_shared/flywire_FAFB_v783_agreed_analogues.html",
+        "sha256": "61ed5fda11d87ef27bead28b785aa269723db636e911684f8d9bb11478dcbbab",
+        "bytes": 21154985,
+        "seconds": 120.6,
+        "legend_entries": 30,
+        "roots": 15,
+        "clock_layers": 15,
+        "similar_layers": 15,
+        "neurons_requested": 205,
+        "neurons_written_back": 205,
+        "layer_check": {
+          "state": "ok",
+          "layers_written": 30,
+          "neurons_written": 205,
+          "missing_layers": [],
+          "missing_neurons": []
+        },
+        "legend_tree_census": {
+          "neuron_rows": 205,
+          "roots": 15,
+          "branch_shapes": [
+            [
+              "clock",
+              "shared"
+            ]
+          ],
+          "branch_rows": 205,
+          "partner_branches": [
+            "shared"
+          ],
+          "partner_leaves": 23,
+          "partner_leaves_tagged": 23,
+          "leaves_sorted": 205,
+          "root_names": [
+            "APDN3",
+            "DN1a",
+            "DN1pA",
+            "DN1pD",
+            "DN1pE",
+            "DN2",
+            "LNd_CRY+_ITP+",
+            "LNd_CRY-",
+            "LPN",
+            "l-CPDN3",
+            "l-LNv",
+            "s-CPDN3B",
+            "s-CPDN3C",
+            "s-CPDN3D",
+            "s-CPDN3E"
+          ]
+        },
+        "shared_tagged_cells": 1,
+        "legend_mode_echo_in_parameters": "Legend Mode:      tree",
+        "backend_user_warnings": "DROCAT user warning notes\n============================================================\nThe following visualization settings affect rendering only; they do not trim analysis graphs or change query results.\n\n- [skeleton mesh simplification] dataset=flywire_FAFB_v783; neuprint_skeleton_pipeline=fast; skeleton_mode=tube; skeleton_mesh_simplification=0.90 (applied to the rendered tube mesh; in-page warning threshold >0.95).",
+        "layer_names": [
+          "APDN3 :: clock",
+          "APDN3 :: shared",
+          "DN1a :: clock",
+          "DN1a :: shared",
+          "DN1pA :: clock",
+          "DN1pA :: shared",
+          "DN1pD :: clock",
+          "DN1pD :: shared",
+          "DN1pE :: clock",
+          "DN1pE :: shared",
+          "DN2 :: clock",
+          "DN2 :: shared",
+          "LNd_CRY+_ITP+ :: clock",
+          "LNd_CRY+_ITP+ :: shared",
+          "LNd_CRY- :: clock",
+          "LNd_CRY- :: shared",
+          "LPN :: clock",
+          "LPN :: shared",
+          "l-CPDN3 :: clock",
+          "l-CPDN3 :: shared",
+          "l-LNv :: clock",
+          "l-LNv :: shared",
+          "s-CPDN3B :: clock",
+          "s-CPDN3B :: shared",
+          "s-CPDN3C :: clock",
+          "s-CPDN3C :: shared",
+          "s-CPDN3D :: clock",
+          "s-CPDN3D :: shared",
+          "s-CPDN3E :: clock",
+          "s-CPDN3E :: shared"
+        ],
+        "scene_dir": "data/profiling_and_comparison/clock_similar_candidates/visualization/group_top3/_work/flywire_FAFB_v783_shared"
+      },
+      "male-cns:v1.0|shared": {
+        "html": "data/profiling_and_comparison/clock_similar_candidates/visualization/group_top3_shared/male-cns_v1_0_agreed_analogues.html",
+        "sha256": "d5c375f035545e3e83d41666d31ccc95e9f21a1eb4976996d420ea5e6062c69c",
+        "bytes": 17218287,
+        "seconds": 50.7,
+        "legend_entries": 26,
+        "roots": 13,
+        "clock_layers": 13,
+        "similar_layers": 13,
+        "neurons_requested": 138,
+        "neurons_written_back": 138,
+        "layer_check": {
+          "state": "ok",
+          "layers_written": 26,
+          "neurons_written": 138,
+          "missing_layers": [],
+          "missing_neurons": []
+        },
+        "legend_tree_census": {
+          "neuron_rows": 138,
+          "roots": 13,
+          "branch_shapes": [
+            [
+              "clock",
+              "shared"
+            ]
+          ],
+          "branch_rows": 138,
+          "partner_branches": [
+            "shared"
+          ],
+          "partner_leaves": 19,
+          "partner_leaves_tagged": 19,
+          "leaves_sorted": 138,
+          "root_names": [
+            "5th-LNv",
+            "APDN3",
+            "DN1pA",
+            "DN1pC",
+            "DN1pE",
+            "DN2",
+            "LNd_CRY+",
+            "LNd_CRY+_ITP+",
+            "LNd_CRY-",
+            "LPN",
+            "l-LNv",
+            "s-CPDN3B",
+            "s-CPDN3C"
+          ]
+        },
+        "shared_tagged_cells": 1,
+        "legend_mode_echo_in_parameters": "Legend Mode:      tree",
+        "backend_user_warnings": "DROCAT user warning notes\n============================================================\nThe following visualization settings affect rendering only; they do not trim analysis graphs or change query results.\n\n- [skeleton mesh simplification] dataset=male-cns:v1.0; neuprint_skeleton_pipeline=fast; skeleton_mode=tube; skeleton_mesh_simplification=0.90 (applied to the rendered tube mesh; in-page warning threshold >0.90).",
+        "layer_names": [
+          "5th-LNv :: clock",
+          "5th-LNv :: shared",
+          "APDN3 :: clock",
+          "APDN3 :: shared",
+          "DN1pA :: clock",
+          "DN1pA :: shared",
+          "DN1pC :: clock",
+          "DN1pC :: shared",
+          "DN1pE :: clock",
+          "DN1pE :: shared",
+          "DN2 :: clock",
+          "DN2 :: shared",
+          "LNd_CRY+ :: clock",
+          "LNd_CRY+ :: shared",
+          "LNd_CRY+_ITP+ :: clock",
+          "LNd_CRY+_ITP+ :: shared",
+          "LNd_CRY- :: clock",
+          "LNd_CRY- :: shared",
+          "LPN :: clock",
+          "LPN :: shared",
+          "l-LNv :: clock",
+          "l-LNv :: shared",
+          "s-CPDN3B :: clock",
+          "s-CPDN3B :: shared",
+          "s-CPDN3C :: clock",
+          "s-CPDN3C :: shared"
+        ],
+        "scene_dir": "data/profiling_and_comparison/clock_similar_candidates/visualization/group_top3/_work/male-cns_v1_0_shared"
+      }
+    }
+  }
+}

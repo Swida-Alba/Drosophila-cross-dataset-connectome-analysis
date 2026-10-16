@@ -164,6 +164,52 @@ distinct stamps, so a root with a single clock cell and a single similar shows t
 directly under the root — the stamp is on every leaf (`type: clock|similars` in the trace meta),
 the extra row is the panel's own economy.
 
+## The agreement set: cells both metrics put in the same type's top-3
+
+`--stage shared` → `--stage render --layout shared`. The two rankings disagree at the head, so
+the interesting residue is where they *do* agree: **42 (volume, type, cell) agreements over 40
+distinct cells in 28 of the 42 groups** — 23 rows / 22 cells / 15 groups in FAFB, 19 / 18 / 13 in
+male-CNS — and only **11 of the 42 sit at the same rank in both**. Agreement on a cell rarely
+means agreement on its place: FAFB `s-CPDN3C` puts `CB3413` at Jaccard #1 and #2 but #3 for both
+under `rank_union`, and male-CNS `5th-LNv` has `293154` at RU #1 and J #2.
+
+Stored as `tables/group_top3_shared.{parquet,csv}` — one row per agreement with both ranks, both
+values, `rank_agrees`, cosine and partner counts per metric, the cell's own type/instance/status,
+and the best vector_v2 value — plus `manifests/shared_manifest.json`, which publishes the 14
+groups with **no** agreement by name (`flywire_FAFB_v783/5th-LNv`, `…/DN1pB`, `…/DN1pC`,
+`…/LNd_CRY+`, …) so the absence is a stated result rather than a missing row.
+
+`visualization/group_top3_shared/<volume>_agreed_analogues.html`: FAFB 15 roots / 205 neurons /
+21.2 MB / 121 s, male-CNS 13 roots / 138 neurons / 17.2 MB / 51 s. Root = the clock type,
+`clock` = that type's own cells, `shared` = the agreed cells, each leaf tagged with both readings
+(`720575940637381466_CB3413_L (J #1 +0.264 · RU #3 -0.194)`).
+
+**Three defects this cut found in the tooling, not in the data.** All three were caught by
+counting, and two of them were bugs in checks that had been passing:
+
+- `wide.dropna(how="any")` was meant to mean "in both lists" and silently deleted the untyped
+  cells and every cell with no vector_v2 value — 6 of the 42 agreements. The join now tests the
+  rank/value columns only, and the legitimately-blank descriptive columns are counted and
+  published (`target_type`: 3, `target_instance`: 2) instead of refused.
+- The agreement gate said "no empty cells anywhere", which is false of any honest table of
+  candidates. It now refuses a blank in the columns that *define* the agreement and reports the
+  rest.
+- The page census counted leaves whose branch was literally named `similars`, so on a page whose
+  branch is `shared` it reported `0 of 0 tagged` and **passed**. The census is branch-agnostic
+  now (any non-`clock` branch is the partner branch), the gate refuses a page with no partner
+  leaves at all, and the tag check takes the markers per layout — which is how it then reported
+  the truth: 23/23 and 19/19 tagged.
+- `groups_without` compared `"dataset/group"` strings against `(dataset, group)` tuples, so it
+  subtracted nothing and claimed all 42 groups were gaps. Fixed; 28 + 14 = 42 reconciles.
+
+Also changed on the way: the render manifest is now **one per layout**
+(`{top3,positives,shared}_render_manifest.json`), because three renders of one study were
+overwriting each other's record of what had been drawn.
+
+Verified in the browser as the others were — the FAFB page over `127.0.0.1:8733` (tab returned to
+`about:blank`, server stopped) shows the 15 roots, and expanding `s-CPDN3C` gives `clock 32` and
+`shared 2` with the two tagged `CB3413` leaves and the brain outline painted.
+
 ## Not claimed
 
 No qualification: the table carries no null, bar, verdict or NBLAST reading, and a high

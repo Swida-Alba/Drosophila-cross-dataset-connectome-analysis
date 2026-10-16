@@ -47,7 +47,8 @@ Outputs
     `…/clock_similar_candidates/visualization/group_top3/<metric>/<index_dir>_top3_all_types.html`
     — four self-contained scenes (~25–30 MB each, left untracked as renders), each with its
     sha256, byte count, root/branch/tag census and neuron counts in the manifest.
-    `…/clock_similar_candidates/manifests/{group_top3_manifest,group_top3_render_manifest}.json`
+    `…/clock_similar_candidates/manifests/{group_top3,shared,positives}_manifest.json` and one
+    render manifest per layout (`{top3,positives,shared}_render_manifest.json`)
     `records/<date>_clock-similar-candidates-group-top3/{record.md, scenes_manifest.json,
     provenance.json}`
 
@@ -384,6 +385,109 @@ def stage_positives(cfg: dict, args) -> pd.DataFrame:
     return pos
 
 
+SHARED_TABLE = "group_top3_shared"
+
+
+def stage_shared(cfg: dict, args) -> pd.DataFrame:
+    """The cells BOTH metrics put in the same type's top-3 — the two rankings' agreement set.
+
+    §16.5 measured that `rank_union` and `jaccard` agree broadly down the list (Spearman 0.83)
+    and share nothing at its head, so the intersection of their per-type top-3 lists is the
+    short list of analogues neither metric produced alone: 42 (volume, type, cell) rows over 28
+    of the 42 groups. Each row carries BOTH ranks and values, so a reader can see that agreement
+    on a cell rarely means agreement on its place — only 11 of the 42 sit at the same rank.
+    """
+    print(f"[62] shared — {datetime.now(sup.TZ_SHANGHAI):%Y-%m-%d %H:%M:%S}")
+    path = TABLES / "group_top3_analogues.parquet"
+    if not path.is_file():
+        raise SystemExit("[62] shared needs the top3 stage: no group_top3_analogues table")
+    top = pd.read_parquet(path)
+    top = top[top.dataset.isin(cfg["datasets"])]
+    wide = top.pivot_table(index=["dataset", "settled_group", "target_bodyId"],
+                           columns="metric", values=["rank", "value", "cosine",
+                                                     "shared_type_count", "union_type_count",
+                                                     "group_cells_reaching", "morph_v2_best",
+                                                     "was_rendered_by_the_search"],
+                           aggfunc="first")
+    missing = [c for c in wide.columns if c[1] not in METRICS]
+    if missing:
+        raise SystemExit(f"[62] shared: the top-3 table has unexpected metric(s) {missing}")
+    # "in both lists" means both metrics produced a rank AND a value for this cell — and
+    # nothing more than that. A blanket dropna also deletes the untyped cells (no
+    # `target_type`) and every cell the search never rendered (no vector_v2 value), which is
+    # how the first run of this stage lost 6 of the 42 agreements.
+    needed = [c for c in wide.columns if c[0] in ("rank", "value")]
+    both = wide[wide[needed].notna().all(axis=1)].reset_index()
+    both.columns = ["_".join(str(p) for p in col if p).strip("_") for col in both.columns]
+    meta = (top.drop_duplicates(["dataset", "settled_group", "target_bodyId"])
+               [["dataset", "settled_group", "target_bodyId", "target_type", "target_instance",
+                 "target_status", "reached_from_bodyId", "reached_from_type", "other_metric_name"]])
+    both = both.merge(meta, on=["dataset", "settled_group", "target_bodyId"], how="left")
+    both["rank_agrees"] = both["rank_jaccard"] == both["rank_rank_union"]
+    both = both.sort_values(["dataset", "settled_group", "rank_jaccard", "rank_rank_union",
+                             "target_bodyId"]).reset_index(drop=True)
+
+    # The columns that may legitimately be blank are the ones describing the cell, not the
+    # agreement: an untyped cell has no `target_type`, and a cell the search never rendered has
+    # no `morph_v2_best`. Those are counted and published, not refused; a blank RANK or VALUE
+    # would mean the join is wrong, and that does refuse.
+    required = ["dataset", "settled_group", "target_bodyId", "rank_jaccard", "rank_rank_union",
+                "value_jaccard", "value_rank_union"]
+    blank_optional = {c: int(both[c].isna().sum()) for c in
+                      ("target_type", "target_instance", "morph_v2_best", "cosine_jaccard",
+                       "cosine_rank_union") if c in both.columns and both[c].isna().any()}
+    problems = []
+    if not len(both):
+        problems.append("no cell is in both metrics' top-3 anywhere — a real result, but not "
+                        "one to publish as a table of agreements")
+    missing_required = [c for c in required if c not in both.columns]
+    if missing_required:
+        problems.append(f"the join lost columns: {missing_required}")
+    else:
+        holes = int(both[required].isna().sum().sum())
+        if holes:
+            problems.append(f"{holes} empty cells among the columns that define the agreement")
+    per_group = top.groupby(["dataset", "settled_group", "metric"]).size().unstack()
+    if (per_group.dropna() < 1).any().any():
+        problems.append("a group's top-3 list is empty in some metric")
+    if problems:
+        raise SystemExit("[62] shared refuses to publish — " + "; ".join(problems))
+    written = {SHARED_TABLE: sup.write_frame(both, TABLES / f"{SHARED_TABLE}.parquet")}
+    groups_all = int(top.groupby(["dataset", "settled_group"]).ngroups)
+    manifest = {
+        "protocol": sup.PROTOCOL, "run_id": sup.run_id(cfg), "stage": "shared",
+        "config_sha256": cfg["_config_sha256"], "datasets": list(cfg["datasets"]),
+        "rule": "the candidate cell sits in the SAME (volume, type) top-3 of both metrics",
+        "rows": int(len(both)),
+        "distinct_cells": int(both.target_bodyId.nunique()),
+        "groups_with_agreement": int(both.groupby(["dataset", "settled_group"]).ngroups),
+        "groups_total": groups_all,
+        # one key shape on both sides: comparing "dataset/group" strings against (dataset,
+        # group) tuples subtracts nothing and silently reports every group as a gap.
+        "groups_without": sorted({f"{d}/{g}" for d, g in
+                                  top[["dataset", "settled_group"]].drop_duplicates().values}
+                                 - {f"{d}/{g}" for d, g in
+                                    both[["dataset", "settled_group"]].drop_duplicates().values}),
+        "per_volume": {d: {"rows": int((both.dataset == d).sum()),
+                           "cells": int(both[both.dataset == d].target_bodyId.nunique()),
+                           "groups": int(both[both.dataset == d].settled_group.nunique())}
+                       for d in cfg["datasets"]},
+        "rank_agrees": int(both.rank_agrees.sum()),
+        "blank_optional_cells": blank_optional,
+        "gates": {"rows_with_missing_required_values": 0, "metric_columns_present": True,
+                  "every_group_has_both_lists": True},
+        "writes": {k: {kk: vv for kk, vv in v.items()
+                       if kk in ("format", "rows", "sha256", "parquet_coerced_columns")}
+                   for k, v in written.items()},
+        "finished_at": sup.now_stamp(),
+    }
+    sup.write_json(MANIFESTS / "shared_manifest.json", manifest)
+    print(f"[62]   {len(both)} agreements over {manifest['distinct_cells']} cells in "
+          f"{manifest['groups_with_agreement']} of {groups_all} (volume, type) cells; "
+          f"{int(both.rank_agrees.sum())} sit at the same rank in both")
+    return both
+
+
 def assemble_tree(roots: Dict[str, Dict[str, List[tuple]]], palette: Dict[str, str]) -> dict:
     """`{group: {branch: [(bodyId, value|None)]}}` -> the layer names and override maps.
 
@@ -491,6 +595,45 @@ def per_type_tree_layers(dataset: str, metric: str, top: pd.DataFrame,
     return out
 
 
+def shared_layers(dataset: str, shared: pd.DataFrame, queries: pd.DataFrame) -> dict:
+    """One page per volume: the cells both metrics agreed are this type's top-3 analogues.
+
+    The leaf tag carries BOTH readings — `(J #1 +0.187 · RU #1 -0.274)` — because the point of
+    the agreement set is that the two metrics can name the same cell and still rank it
+    differently (11 of the 42 rows share a rank; the rest do not).
+    """
+    global TAG_PREFIX
+    TAG_PREFIX = "J"
+    pal = p04.load_palette(sup.CLOCK_TYPES)
+    here = shared[shared.dataset == dataset]
+    roots: Dict[str, Dict[str, List[tuple]]] = {}
+    for group, grp in here.groupby("settled_group"):
+        # The clock branch is the whole type, as on the top-3 pages: the agreed analogues are
+        # read against the cells they were reached from, not against one query cell.
+        roster = [int(b) for b in queries[(queries.dataset == dataset)
+                                          & (queries.settled_label == group)].bodyId.tolist()]
+        partners = sorted({int(b) for b in grp.target_bodyId.tolist()},
+                          key=lambda b: (float(grp[grp.target_bodyId.astype(int) == b]
+                                               .value_jaccard.iloc[0]), str(b)), reverse=True)
+        entry = {}
+        if roster:
+            entry["clock"] = [(b, None) for b in roster]
+        if partners:
+            entry["shared"] = [(b, float(grp[grp.target_bodyId.astype(int) == b]
+                                         .value_jaccard.iloc[0])) for b in partners]
+        roots[str(group)] = entry
+    out = assemble_tree(roots, pal)
+    tags = {}
+    for r in here.itertuples():
+        tags[int(r.target_bodyId)] = (f"(J #{int(r.rank_jaccard)} {r.value_jaccard:+.3f} "
+                                      f"· RU #{int(r.rank_rank_union)} {r.value_rank_union:+.3f})")
+    out["tags"] = LegendMap(tags)
+    out["roots"] = len(roots)
+    out["agreement_rows"] = int(len(here))
+    out["agreement_cells"] = int(here.target_bodyId.nunique()) if len(here) else 0
+    return out
+
+
 def positive_outsider_layers(dataset: str, pos: pd.DataFrame,
                              queries: pd.DataFrame) -> dict:
     """The same root/branch grammar for the one cut the metric's positive scale leaves behind.
@@ -532,7 +675,7 @@ def positive_outsider_layers(dataset: str, pos: pd.DataFrame,
     return out
 
 
-def scene_tree_census(html: Path, marker: str) -> Dict[str, Any]:
+def scene_tree_census(html: Path, marker: tuple) -> Dict[str, Any]:
     """Read the legend rows back out of the page itself, from the traces' own meta.
 
     The panel is built client-side from `trace.meta.drocatLegend` (`group`, `type`, `item`), so
@@ -552,16 +695,19 @@ def scene_tree_census(html: Path, marker: str) -> Dict[str, Any]:
     for r in rows:
         roots.setdefault(str(r.get("group")), {}).setdefault(str(r.get("type")), 0)
         roots[str(r.get("group"))][str(r.get("type"))] += 1
-    similar_rows = [r for r in rows if r.get("type") == "similars"]
+    # "partner" is whichever branch is not the type's own cells — `similars` on the top-3 and
+    # positives pages, `shared` on the agreement page. Counting one hard-coded name is how the
+    # tag check passed at 0 of 0 on a page that had 19 tagged leaves.
+    partner_rows = [r for r in rows if r.get("type") not in (None, "clock", "None")]
+    branch_rows = [r for r in rows if r.get("type") not in (None, "None")]
     return {"neuron_rows": len(rows), "roots": len(roots),
             "branch_shapes": sorted({tuple(sorted(v)) for v in roots.values()}),
-            "branch_rows": sum(1 for r in rows
-                               if r.get("type") in ("clock", "similars")),
-            "similar_leaves": len(similar_rows),
-            "similar_leaves_tagged": sum(1 for r in similar_rows
-                                         if marker in str(r.get("item"))),
-            "leaves_sorted": sum(1 for r in rows
-                                 if r.get("type") in ("clock", "similars") and r.get("sortKey")),
+            "branch_rows": len(branch_rows),
+            "partner_branches": sorted({str(r.get("type")) for r in partner_rows}),
+            "partner_leaves": len(partner_rows),
+            "partner_leaves_tagged": sum(1 for r in partner_rows
+                                         if all(m in str(r.get("item")) for m in marker)),
+            "leaves_sorted": sum(1 for r in branch_rows if r.get("sortKey")),
             "root_names": sorted(roots)}
 
 
@@ -578,12 +724,16 @@ def stage_render(cfg: dict, args, record: Path) -> Dict[str, Any]:
         if not frame_path.is_file():
             raise SystemExit("[62] render needs the top3 stage: no group_top3_analogues table")
         top = pd.read_parquet(frame_path)
+    elif args.layout == "positives":
+        path = TABLES / f"{POSITIVE_TABLE}.parquet"
+        if not path.is_file():
+            raise SystemExit(f"[62] render needs the positives stage: no {POSITIVE_TABLE} table")
+        top = pd.read_parquet(path)
     else:
-        pos_path = TABLES / f"{POSITIVE_TABLE}.parquet"
-        if not pos_path.is_file():
-            raise SystemExit("[62] render needs the positives stage: no "
-                             f"{POSITIVE_TABLE} table")
-        top = pd.read_parquet(pos_path)
+        path = TABLES / f"{SHARED_TABLE}.parquet"
+        if not path.is_file():
+            raise SystemExit(f"[62] render needs the shared stage: no {SHARED_TABLE} table")
+        top = pd.read_parquet(path)
     queries = pd.read_csv(CSV / "queries.csv", dtype={"bodyId": str})
     metrics = list(METRICS) if args.metric == "both" else [args.metric]
     only = set(args.only or [])
@@ -598,12 +748,21 @@ def stage_render(cfg: dict, args, record: Path) -> Dict[str, Any]:
         metrics = ["rank_union"]
         todo = [(ds, "rank_union") for ds in cfg["datasets"]
                 if not only or ds in only or f"{ds}/rank_union" in only]
+        if args.layout == "shared":
+            metrics = ["shared"]
+            todo = [(ds, "shared") for ds in cfg["datasets"]
+                    if not only or ds in only or f"{ds}/shared" in only]
     print(f"[62] render — {len(todo)} scene(s), legend_mode='tree', skip_synapse=True, "
           f"one page per (volume, metric)")
     for dataset, metric in todo:
-        plan = (per_type_tree_layers(dataset, metric, top, queries) if args.layout == "top3"
-                else positive_outsider_layers(dataset, top, queries))
-        if args.layout != "top3" and not plan["outsider_rows"]:
+        if args.layout == "top3":
+            plan = per_type_tree_layers(dataset, metric, top, queries)
+        elif args.layout == "positives":
+            plan = positive_outsider_layers(dataset, top, queries)
+        else:
+            plan = shared_layers(dataset, top, queries)
+        empty_key = "outsider_rows" if args.layout == "positives" else "agreement_rows"
+        if args.layout != "top3" and not plan.get(empty_key):
             notes.append({"dataset": dataset, "metric": metric,
                           "state": "no_outsider_row_exceeds_zero",
                           "note": ("rank_union > 0 is reached only by clock-to-clock pairs in "
@@ -687,7 +846,11 @@ def stage_render(cfg: dict, args, record: Path) -> Dict[str, Any]:
                              f"{layer_check['state']}: layers "
                              f"{layer_check['missing_layers'][:3]} neurons "
                              f"{layer_check['missing_neurons'][:3]}")
-        census = scene_tree_census(htmls[0], "(#" if args.layout == "top3" else "RU +")
+        markers = {"top3": ("(#",), "positives": ("RU +",),
+                  "shared": ("J #", "RU #")}[args.layout]
+        want_branches = {"top3": ("clock", "similars"), "positives": ("clock", "similars"),
+                         "shared": ("clock", "shared")}[args.layout]
+        census = scene_tree_census(htmls[0], markers)
         want_roots = sum(1 for g in sup.CLOCK_TYPES
                          if any(n.startswith(f"{g} ::") for n in names))
         if census["roots"] != want_roots:
@@ -697,21 +860,26 @@ def stage_render(cfg: dict, args, record: Path) -> Dict[str, Any]:
             raise SystemExit(f"[62] {dataset}/{metric}: only {census['leaves_sorted']} of "
                              f"{census['branch_rows']} branch leaves carry a sort key — the "
                              f"caller's override maps are not being read by the page")
-        if any(len(shape) != 2 for shape in census["branch_shapes"]):
-            raise SystemExit(f"[62] {dataset}/{metric}: a root lacks the clock/similars branch "
-                             f"pair — legend shapes {census['branch_shapes']}")
-        if census["similar_leaves_tagged"] != census["similar_leaves"]:
+        if any(tuple(shape) != want_branches for shape in census["branch_shapes"]):
+            raise SystemExit(f"[62] {dataset}/{metric}: a root's branches are "
+                             f"{census['branch_shapes']}, expected {want_branches}")
+        if not census["partner_leaves"]:
+            raise SystemExit(f"[62] {dataset}/{metric}: the page has no partner branch at all — "
+                             f"branches {census['branch_shapes']}")
+        if census["partner_leaves_tagged"] != census["partner_leaves"]:
             raise SystemExit(f"[62] {dataset}/{metric}: only "
-                             f"{census['similar_leaves_tagged']} of "
-                             f"{census['similar_leaves']} similar leaves carry their rank/value "
-                             f"tag")
+                             f"{census['partner_leaves_tagged']} of "
+                             f"{census['partner_leaves']} partner leaves carry their tag "
+                             f"(markers {markers})")
         if legend_echo is None or "tree" not in legend_echo.lower():
             raise SystemExit(f"[62] {dataset}/{metric}: the run's own parameters do not echo a "
                              f"tree legend ({legend_echo!r})")
         if args.layout == "top3":
             dest = VIZ / metric / f"{safe}_top3_all_types.html"
-        else:
+        elif args.layout == "positives":
             dest = VIZ.parent / "rank_union_positive" / f"{safe}_outsider_positives.html"
+        else:
+            dest = VIZ.parent / "group_top3_shared" / f"{safe}_agreed_analogues.html"
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(htmls[0], dest)
         n_clock = sum(1 for n in names if n.endswith(" :: clock"))
@@ -726,8 +894,10 @@ def stage_render(cfg: dict, args, record: Path) -> Dict[str, Any]:
             "legend_mode_echo_in_parameters": legend_echo,
             "backend_user_warnings": warn, "layer_names": names,
             "scene_dir": str(out_dir.relative_to(be.PROJECT))}
+        partner_word = {"top3": "similar", "positives": "similar",
+                       "shared": "agreed"}[args.layout]
         print(f"[62]   {dataset}/{metric}: {want_roots} roots, {len(names)} layers "
-              f"({n_clock} clock branches + {len(names) - n_clock} similar branches), "
+              f"({n_clock} clock branches + {len(names) - n_clock} {partner_word} branches), "
               f"{sum(len(l) for l in layers)} neurons -> {dest.name} "
               f"({size/1e6:.1f} MB, {secs}s)")
     return {"scenes": scenes, "notes": notes, "dry_run": bool(args.dry_run),
@@ -737,6 +907,12 @@ def stage_render(cfg: dict, args, record: Path) -> Dict[str, Any]:
                  "`clock` branch (that type's own cells) and a `similars` branch (its top-3 "
                  "outsiders), the rank and similarity tagged at the bodyId leaf")
                 if args.layout == "top3" else
+                ("one scene per volume: the cells BOTH metrics put in the same type's top-3; "
+                 "root = the clock type, `clock` = that type's own cells, `shared` = the cells "
+                 "the two rankings agree on, each leaf tagged with both readings "
+                 "(`(J #2 +0.109 · RU #1 +0.028)`). A volume with no agreement is a named empty "
+                 "result, not a blank page.")
+                if args.layout == "shared" else
                 ("one scene per volume: the pairs whose rank_union is above zero AND whose "
                  "partner is outside the clock roster. Root = the querying type, `clock` = the "
                  "cells that produced a positive, `similars` = the outsiders, value tagged at the "
@@ -748,8 +924,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--config", required=True)
     ap.add_argument("--stage", required=True,
-                    choices=("top3", "positives", "render", "all"))
-    ap.add_argument("--layout", default="top3", choices=("top3", "positives"),
+                    choices=("top3", "positives", "shared", "render", "all"))
+    ap.add_argument("--layout", default="top3", choices=("top3", "positives", "shared"),
                     help="render: the top-3 pages, or the rank_union>0 outsider page per volume")
     ap.add_argument("--metric", default="both", choices=("rank_union", "jaccard", "both"))
     ap.add_argument("--top", type=int, default=3)
@@ -795,6 +971,8 @@ def main(argv=None) -> int:
         frame = stage_top3(cfg, args)
     if args.stage in ("positives", "all"):
         stage_positives(cfg, args)
+    if args.stage in ("shared", "all"):
+        stage_shared(cfg, args)
         result["top3"] = json.loads((MANIFESTS / "group_top3_manifest.json")
                                     .read_text(encoding="utf-8"))
     if args.stage in ("render", "all"):
@@ -806,7 +984,9 @@ def main(argv=None) -> int:
             (record / "scenes_manifest.json").write_text(
                 json.dumps(result, indent=2, default=str) + "\n", encoding="utf-8")
     if not args.dry_run:
-        sup.write_json(MANIFESTS / "group_top3_render_manifest.json", result)
+        # One manifest per layout: three renders of one study must not overwrite each
+        # other's record of what was drawn.
+        sup.write_json(MANIFESTS / f"{args.layout}_render_manifest.json", result)
         be.write_provenance(record)
     if args.dry_run:
         print("[62] --dry-run: nothing rendered, nothing written")
