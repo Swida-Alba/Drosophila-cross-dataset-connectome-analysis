@@ -244,6 +244,7 @@ including the per-operation notes after the table, and the four traps that fail 
 | 58 | Per-type cohesion: is each clock type closer to its … |
 | 59 | The cohesion census drawn, one figure per … |
 | 60 | Type-level Find Homolog at the UI defaults → top-6-type visualization → vector_v2 values only (rev 5); preflight + pilot measured the cohort shape (rev 4) … |
+| 62 | Per-type top-3 analogues of `60`'s pair table, ranked by `rank_union` and by `jaccard` separately, then drawn as four `legend_mode='tree'` skeleton pages … |
 
 ## 8. Reproducibility state of each artifact
 
