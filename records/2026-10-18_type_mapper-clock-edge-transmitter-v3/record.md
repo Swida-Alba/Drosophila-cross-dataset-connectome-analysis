@@ -1,4 +1,4 @@
-# 65 — bodyId-level transmitter conservation  (2026-10-17)
+# 65 — bodyId-level transmitter conservation  (2026-10-18)
 
 **Question.** For the FAFB∧MCNS conserved clock connections, is the presynaptic transmitter consistent at bodyId level (100% rule) in each volume, and do the volumes agree? Does BANC agree too?
 **Script.** `analysis/65_clock_edge_transmitter.py`.

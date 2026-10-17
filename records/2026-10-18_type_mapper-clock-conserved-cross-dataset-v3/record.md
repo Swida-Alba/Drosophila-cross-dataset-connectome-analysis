@@ -1,4 +1,4 @@
-# 64 — cross-dataset clock conservation  (2026-10-17)
+# 64 — cross-dataset clock conservation  (2026-10-18)
 
 **Question.** Which clock↔clock connections are conserved between FAFB and male-CNS; does BANC agree; which 1-interlayer paths route only through non-clock neurons.
 **Script.** `analysis/64_clock_conserved_cross_dataset.py`.

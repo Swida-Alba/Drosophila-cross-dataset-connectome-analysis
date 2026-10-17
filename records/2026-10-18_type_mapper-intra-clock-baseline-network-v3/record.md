@@ -1,4 +1,4 @@
-# 63 — intra-clock baseline network  (2026-10-17)
+# 63 — intra-clock baseline network  (2026-10-18)
 
 **Question.** Within each volume's own clock population, which of the 21 settled clock types connect directly and how strongly.
 

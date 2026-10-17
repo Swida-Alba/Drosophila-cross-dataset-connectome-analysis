@@ -1,0 +1,30 @@
+{
+  "script": "analysis/66_clock_conservation_heatmap.py",
+  "backend": "vispath_pkg.VisualizePath.build_network()+create_heatmap(cell_fill, cell_outline, fill_scale) \u2014 DROCAT per-cell style API (DROCAT_issue_heatmap_per_cell_style.md, commit 798c025d)",
+  "operation": "66 \u2014 conservation + transmitter connection heatmaps",
+  "stamp": "v3",
+  "inputs": {
+    "02": "data/clock-network/tables/02_conserved_fafb_mcns.csv",
+    "09": "data/clock-network/tables/09_nt_conservation_fafb_mcns.csv"
+  },
+  "figures": {
+    "conservation": "data/clock-network/figures/clock_conservation_heatmap_heatmap.html",
+    "transmitter": "data/clock-network/figures/clock_transmitter_heatmap_heatmap.html"
+  },
+  "encoding": {
+    "conservation": "colour = mean(FAFB, male-CNS) synapse count over the 174 conserved edges (a normal value heatmap); outline = also present in BANC",
+    "transmitter": "fill = bodyId transmitter status (agreeing/disagreeing/heterogeneous); outline = BANC agreed across all"
+  },
+  "counts": {
+    "conserved_edges": 174,
+    "banc_outlined": 117,
+    "transmitter_edges": 174
+  },
+  "gates": [
+    "label map re-pivots (242/245/198, 685 unique)",
+    "base edges + every style key inside the 21 clock labels",
+    "every fill category priced by its scale (no silent grey)",
+    "each emitted HTML carries cellOutlineMap and exceeds the byte floor"
+  ],
+  "written_at": "2026-10-18T02:21:46"
+}
