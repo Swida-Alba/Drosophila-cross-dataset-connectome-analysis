@@ -245,6 +245,9 @@ including the per-operation notes after the table, and the four traps that fail 
 | 59 | The cohesion census drawn, one figure per … |
 | 60 | Type-level Find Homolog at the UI defaults → top-6-type visualization → vector_v2 values only (rev 5); preflight + pilot measured the cohort shape (rev 4) … |
 | 62 | Per-type top-3 analogues of `60`'s pair table, ranked by `rank_union` and by `jaccard` separately, then drawn as four `legend_mode='tree'` skeleton pages … |
+| 63 | Per-dataset intra-clock direct network at the full-connection baseline (FAFB/MCNS synapse≥1, BANC≥3) via the Connection>Network backend … |
+| 64 | Cross-dataset conservation: FAFB∧MCNS conserved clock connections + BANC agreement, standard-≥3 and density-aligned (`auto`) regimes, direct + non-clock one-interlayer, via the Cross-dataset>Paths backend … |
+| 65 | BodyId-level transmitter conservation under the 100% within-type rule (the type-edge `nt_type` is a `first`-aggregate that hides heterogeneity) … |
 
 ## 8. Reproducibility state of each artifact
 

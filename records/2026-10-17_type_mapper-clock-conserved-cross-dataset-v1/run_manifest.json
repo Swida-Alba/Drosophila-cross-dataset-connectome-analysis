@@ -1,0 +1,287 @@
+{
+  "script": "analysis/64_clock_conserved_cross_dataset.py",
+  "support": "analysis/_clock_network_support.py",
+  "backend": "comparison.ComparisonParameters + ComparisonAnalyzer.run_comparison()/export_results() (UI > Cross-dataset > Paths)",
+  "operation": "64 \u2014 FAFB\u2227MCNS conserved clock connections, BANC agreement, density-aligned tiers, non-clock 1-interlayer",
+  "stamp": "v1",
+  "reuse_existing": true,
+  "label_map": {
+    "path": "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json",
+    "sha256": "f075745f2ab849cc2c07ead1a96604b6d0e7835e8aa0658e5005ac7488f2419e",
+    "population": {
+      "male-cns:v1.0": 245,
+      "flywire_FAFB_v783": 242,
+      "banc_v888": 198
+    }
+  },
+  "census": {
+    "a3_std_t3_d0": {
+      "run": "a3_std_t3_d0",
+      "mode": "standard",
+      "interlayer": 0,
+      "run_root": "data/processed/clock_network/clock_net_a3_std_t3_d0_v1",
+      "union_edges": 256,
+      "conserved_fafb_mcns": 174,
+      "banc_agrees": 117,
+      "nonclock_kept": null,
+      "nonclock_dropped": null,
+      "auto_per_query": null
+    },
+    "fm_std_t3_d0": {
+      "run": "fm_std_t3_d0",
+      "mode": "standard",
+      "interlayer": 0,
+      "run_root": "data/processed/clock_network/clock_net_fm_std_t3_d0_v1",
+      "union_edges": 241,
+      "conserved_fafb_mcns": 174,
+      "banc_agrees": null,
+      "nonclock_kept": null,
+      "nonclock_dropped": null,
+      "auto_per_query": null
+    },
+    "a3_auto_d0": {
+      "run": "a3_auto_d0",
+      "mode": "auto",
+      "interlayer": 0,
+      "run_root": "data/processed/clock_network/clock_net_a3_auto_d0_v1",
+      "union_edges": 256,
+      "conserved_fafb_mcns": 174,
+      "banc_agrees": 117,
+      "nonclock_kept": null,
+      "nonclock_dropped": null,
+      "auto_per_query": {
+        "aligned_density=0.05208": {
+          "union_edges": 9,
+          "conserved_fafb_mcns": 4
+        },
+        "aligned_density=1.49": {
+          "union_edges": 77,
+          "conserved_fafb_mcns": 43
+        },
+        "aligned_density=2.927": {
+          "union_edges": 136,
+          "conserved_fafb_mcns": 67
+        },
+        "aligned_density=4.365": {
+          "union_edges": 184,
+          "conserved_fafb_mcns": 82
+        },
+        "threshold=12": {
+          "union_edges": 76,
+          "conserved_fafb_mcns": 42
+        },
+        "threshold=20": {
+          "union_edges": 37,
+          "conserved_fafb_mcns": 22
+        },
+        "threshold=3": {
+          "union_edges": 256,
+          "conserved_fafb_mcns": 174
+        },
+        "threshold=38": {
+          "union_edges": 18,
+          "conserved_fafb_mcns": 8
+        },
+        "threshold=4": {
+          "union_edges": 208,
+          "conserved_fafb_mcns": 138
+        },
+        "threshold=5": {
+          "union_edges": 182,
+          "conserved_fafb_mcns": 108
+        },
+        "threshold=7": {
+          "union_edges": 137,
+          "conserved_fafb_mcns": 76
+        }
+      }
+    },
+    "a3_auto_d1": {
+      "run": "a3_auto_d1",
+      "mode": "auto",
+      "interlayer": 1,
+      "run_root": "data/processed/clock_network/clock_net_a3_auto_d1_v1",
+      "union_edges": 3585,
+      "conserved_fafb_mcns": 1401,
+      "banc_agrees": 644,
+      "nonclock_kept": 4351,
+      "nonclock_dropped": 2659,
+      "auto_per_query": {
+        "aligned_density=0.05893": {
+          "union_edges": 17,
+          "conserved_fafb_mcns": 2
+        },
+        "aligned_density=1.259": {
+          "union_edges": 718,
+          "conserved_fafb_mcns": 305
+        },
+        "aligned_density=2.459": {
+          "union_edges": 1264,
+          "conserved_fafb_mcns": 568
+        },
+        "aligned_density=3.659": {
+          "union_edges": 2538,
+          "conserved_fafb_mcns": 966
+        },
+        "threshold=12": {
+          "union_edges": 440,
+          "conserved_fafb_mcns": 171
+        },
+        "threshold=20": {
+          "union_edges": 177,
+          "conserved_fafb_mcns": 68
+        },
+        "threshold=3": {
+          "union_edges": 3585,
+          "conserved_fafb_mcns": 1401
+        },
+        "threshold=38": {
+          "union_edges": 51,
+          "conserved_fafb_mcns": 18
+        },
+        "threshold=4": {
+          "union_edges": 2355,
+          "conserved_fafb_mcns": 936
+        },
+        "threshold=5": {
+          "union_edges": 1701,
+          "conserved_fafb_mcns": 684
+        },
+        "threshold=7": {
+          "union_edges": 1042,
+          "conserved_fafb_mcns": 422
+        }
+      }
+    },
+    "fm_auto_d0": {
+      "run": "fm_auto_d0",
+      "mode": "auto",
+      "interlayer": 0,
+      "run_root": "data/processed/clock_network/clock_net_fm_auto_d0_v1",
+      "union_edges": 241,
+      "conserved_fafb_mcns": 174,
+      "banc_agrees": null,
+      "nonclock_kept": null,
+      "nonclock_dropped": null,
+      "auto_per_query": {
+        "aligned_density=0.004132": {
+          "union_edges": 1,
+          "conserved_fafb_mcns": 1
+        },
+        "aligned_density=2.763": {
+          "union_edges": 120,
+          "conserved_fafb_mcns": 67
+        },
+        "aligned_density=5.522": {
+          "union_edges": 160,
+          "conserved_fafb_mcns": 98
+        },
+        "aligned_density=8.281": {
+          "union_edges": 229,
+          "conserved_fafb_mcns": 156
+        },
+        "threshold=13": {
+          "union_edges": 62,
+          "conserved_fafb_mcns": 38
+        },
+        "threshold=24": {
+          "union_edges": 32,
+          "conserved_fafb_mcns": 17
+        },
+        "threshold=3": {
+          "union_edges": 241,
+          "conserved_fafb_mcns": 174
+        },
+        "threshold=44": {
+          "union_edges": 11,
+          "conserved_fafb_mcns": 7
+        },
+        "threshold=6": {
+          "union_edges": 150,
+          "conserved_fafb_mcns": 88
+        },
+        "threshold=8": {
+          "union_edges": 118,
+          "conserved_fafb_mcns": 65
+        },
+        "threshold=86": {
+          "union_edges": 1,
+          "conserved_fafb_mcns": 1
+        }
+      }
+    },
+    "fm_auto_d1": {
+      "run": "fm_auto_d1",
+      "mode": "auto",
+      "interlayer": 1,
+      "run_root": "data/processed/clock_network/clock_net_fm_auto_d1_v1",
+      "union_edges": 3473,
+      "conserved_fafb_mcns": 1403,
+      "banc_agrees": null,
+      "nonclock_kept": 3762,
+      "nonclock_dropped": 2186,
+      "auto_per_query": {
+        "aligned_density=0.02685": {
+          "union_edges": 6,
+          "conserved_fafb_mcns": 1
+        },
+        "aligned_density=1.237": {
+          "union_edges": 742,
+          "conserved_fafb_mcns": 299
+        },
+        "aligned_density=2.448": {
+          "union_edges": 1288,
+          "conserved_fafb_mcns": 569
+        },
+        "aligned_density=3.659": {
+          "union_edges": 2594,
+          "conserved_fafb_mcns": 964
+        },
+        "threshold=13": {
+          "union_edges": 379,
+          "conserved_fafb_mcns": 149
+        },
+        "threshold=24": {
+          "union_edges": 117,
+          "conserved_fafb_mcns": 51
+        },
+        "threshold=3": {
+          "union_edges": 3473,
+          "conserved_fafb_mcns": 1403
+        },
+        "threshold=44": {
+          "union_edges": 30,
+          "conserved_fafb_mcns": 7
+        },
+        "threshold=6": {
+          "union_edges": 1290,
+          "conserved_fafb_mcns": 513
+        },
+        "threshold=8": {
+          "union_edges": 866,
+          "conserved_fafb_mcns": 326
+        },
+        "threshold=86": {
+          "union_edges": 1,
+          "conserved_fafb_mcns": 1
+        }
+      }
+    }
+  },
+  "nonclock_rule": "a 1-interlayer path is kept only if NONE of its intermediates is one of the 21 clock labels (intermediate_labels=[]: no backend exclusion pool, so this filter is the control)",
+  "auto_schema_note": "auto mode writes query-tagged unified_edge_comparison (weight_<ds>/threshold_<ds>) and per-query path_presence_matrix_query_* files; the extractor counts DISTINCT edges to stay correct across rungs",
+  "gates": [
+    "label map re-pivots to its 3 sources (242/245/198, 685 unique)",
+    "FAFB and MCNS presence resolve in either standard or auto schema",
+    "every conserved endpoint is a settled clock label",
+    "non-clock 1-interlayer kept/dropped counts disclosed per query"
+  ],
+  "written_at": "2026-10-17T15:25:40",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v1-2.json",
+    "sha256": "0ae129b1c3ed2071d846c49d7dfdc2cd85dbbaab2825251ac6d35fc88b3de995",
+    "bytes": 3231,
+    "mtime_s": 1792219493.212448,
+    "stamp": "v1"
+  }
+}
