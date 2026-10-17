@@ -3,8 +3,8 @@
   "support": "analysis/_clock_network_support.py",
   "backend": "comparison.ComparisonParameters + ComparisonAnalyzer.run_comparison()/export_results() (UI > Cross-dataset > Paths)",
   "operation": "64 \u2014 FAFB\u2227MCNS conserved clock connections, BANC agreement, density-aligned tiers, non-clock 1-interlayer",
-  "stamp": "v1",
-  "reuse_existing": true,
+  "stamp": "v2",
+  "reuse_existing": false,
   "label_map": {
     "path": "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json",
     "sha256": "f075745f2ab849cc2c07ead1a96604b6d0e7835e8aa0658e5005ac7488f2419e",
@@ -19,7 +19,7 @@
       "run": "a3_std_t3_d0",
       "mode": "standard",
       "interlayer": 0,
-      "run_root": "data/processed/clock_network/clock_net_a3_std_t3_d0_v1",
+      "run_root": "data/processed/clock_network/clock_net_a3_std_t3_d0_v2",
       "union_edges": 256,
       "conserved_fafb_mcns": 174,
       "banc_agrees": 117,
@@ -31,7 +31,7 @@
       "run": "fm_std_t3_d0",
       "mode": "standard",
       "interlayer": 0,
-      "run_root": "data/processed/clock_network/clock_net_fm_std_t3_d0_v1",
+      "run_root": "data/processed/clock_network/clock_net_fm_std_t3_d0_v2",
       "union_edges": 241,
       "conserved_fafb_mcns": 174,
       "banc_agrees": null,
@@ -43,7 +43,7 @@
       "run": "a3_auto_d0",
       "mode": "auto",
       "interlayer": 0,
-      "run_root": "data/processed/clock_network/clock_net_a3_auto_d0_v1",
+      "run_root": "data/processed/clock_network/clock_net_a3_auto_d0_v2",
       "union_edges": 256,
       "conserved_fafb_mcns": 174,
       "banc_agrees": 117,
@@ -100,7 +100,7 @@
       "run": "a3_auto_d1",
       "mode": "auto",
       "interlayer": 1,
-      "run_root": "data/processed/clock_network/clock_net_a3_auto_d1_v1",
+      "run_root": "data/processed/clock_network/clock_net_a3_auto_d1_v2",
       "union_edges": 3585,
       "conserved_fafb_mcns": 1401,
       "banc_agrees": 644,
@@ -157,7 +157,7 @@
       "run": "fm_auto_d0",
       "mode": "auto",
       "interlayer": 0,
-      "run_root": "data/processed/clock_network/clock_net_fm_auto_d0_v1",
+      "run_root": "data/processed/clock_network/clock_net_fm_auto_d0_v2",
       "union_edges": 241,
       "conserved_fafb_mcns": 174,
       "banc_agrees": null,
@@ -214,7 +214,7 @@
       "run": "fm_auto_d1",
       "mode": "auto",
       "interlayer": 1,
-      "run_root": "data/processed/clock_network/clock_net_fm_auto_d1_v1",
+      "run_root": "data/processed/clock_network/clock_net_fm_auto_d1_v2",
       "union_edges": 3473,
       "conserved_fafb_mcns": 1403,
       "banc_agrees": null,
@@ -276,12 +276,5 @@
     "every conserved endpoint is a settled clock label",
     "non-clock 1-interlayer kept/dropped counts disclosed per query"
   ],
-  "written_at": "2026-10-17T15:25:40",
-  "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v1-2.json",
-    "sha256": "0ae129b1c3ed2071d846c49d7dfdc2cd85dbbaab2825251ac6d35fc88b3de995",
-    "bytes": 3231,
-    "mtime_s": 1792219493.212448,
-    "stamp": "v1"
-  }
+  "written_at": "2026-10-17T16:57:00"
 }
