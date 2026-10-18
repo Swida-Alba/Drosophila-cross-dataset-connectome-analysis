@@ -1,0 +1,350 @@
+{
+  "written_at": "2026-10-18T15:49:38",
+  "inputs": {
+    "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.csv": {
+      "bytes": 10101,
+      "sha256": "8503d25c0a79d2260281e705f879d03d8251b7c93c4a6f1ee72fc35bb1dc836b"
+    },
+    "docs/type_order.md": {
+      "bytes": 2640,
+      "sha256": "fbb876b7f258e5cbf15d0b6528a77f5c7269d629132db55ba78ae988bc5768cb"
+    },
+    "data/clock_native/fafb_circadian_clock.csv": {
+      "bytes": 20222,
+      "sha256": "8bd9fe55c58a3024770d38064c6458f1e377c2bf05f49072be28d7a463480a98"
+    },
+    "data/clock_validated_expanded/MCNS_validated_245.csv": {
+      "bytes": 14156,
+      "sha256": "9084fe22cd9b1390a601618400c7cedb47d50e21b6269282c645ec4e18b88cd8"
+    },
+    "data/clock_validated_expanded/BANC_validated_198.csv": {
+      "bytes": 16286,
+      "sha256": "b54416237de98eb1337581c93d9bf59ecae1668534ebf7416ea5934da220418e"
+    }
+  },
+  "output": {
+    "data/clock_validated_expanded/combined_clock_21types_per-dataset.csv": {
+      "bytes": 17116,
+      "sha256": "b0837910dc7944152210328633d6ca5c73c49c6c24cdce47a968b98fa973fb64"
+    }
+  },
+  "shape": {
+    "columns": [
+      "validated_type",
+      "FAFB bodyId",
+      "FAFB type",
+      "MCNS bodyId",
+      "MCNS type",
+      "BANC bodyId",
+      "BANC type"
+    ],
+    "data_rows": 249,
+    "sections": 21,
+    "section_order": [
+      "l-LNv",
+      "s-LNv",
+      "5th-LNv",
+      "LNd_CRY+_ITP+",
+      "LNd_CRY+",
+      "LNd_CRY-",
+      "LPN",
+      "DN1a",
+      "DN1pA",
+      "DN1pB",
+      "DN1pC",
+      "DN1pD",
+      "DN1pE",
+      "DN2",
+      "APDN3",
+      "l-CPDN3",
+      "s-CPDN3A",
+      "s-CPDN3B",
+      "s-CPDN3C",
+      "s-CPDN3D",
+      "s-CPDN3E"
+    ],
+    "section_order_source": "docs/type_order.md",
+    "rows_per_section": {
+      "l-LNv": 8,
+      "s-LNv": 8,
+      "5th-LNv": 2,
+      "LNd_CRY+_ITP+": 2,
+      "LNd_CRY+": 4,
+      "LNd_CRY-": 6,
+      "LPN": 6,
+      "DN1a": 4,
+      "DN1pA": 8,
+      "DN1pB": 4,
+      "DN1pC": 4,
+      "DN1pD": 8,
+      "DN1pE": 4,
+      "DN2": 4,
+      "APDN3": 12,
+      "l-CPDN3": 2,
+      "s-CPDN3A": 38,
+      "s-CPDN3B": 25,
+      "s-CPDN3C": 36,
+      "s-CPDN3D": 39,
+      "s-CPDN3E": 25
+    },
+    "filled_cells_per_dataset": {
+      "flywire_FAFB_v783": 242,
+      "male-cns:v1.0": 245,
+      "banc_v888": 198
+    },
+    "blank_cells": 62
+  },
+  "per_type_counts": {
+    "flywire_FAFB_v783": {
+      "l-LNv": 8,
+      "s-LNv": 8,
+      "5th-LNv": 2,
+      "LNd_CRY+_ITP+": 2,
+      "LNd_CRY+": 4,
+      "LNd_CRY-": 6,
+      "LPN": 6,
+      "DN1a": 4,
+      "DN1pA": 8,
+      "DN1pB": 4,
+      "DN1pC": 4,
+      "DN1pD": 8,
+      "DN1pE": 4,
+      "DN2": 3,
+      "APDN3": 12,
+      "l-CPDN3": 2,
+      "s-CPDN3A": 38,
+      "s-CPDN3B": 25,
+      "s-CPDN3C": 32,
+      "s-CPDN3D": 37,
+      "s-CPDN3E": 25
+    },
+    "male-cns:v1.0": {
+      "l-LNv": 8,
+      "s-LNv": 8,
+      "5th-LNv": 2,
+      "LNd_CRY+_ITP+": 2,
+      "LNd_CRY+": 4,
+      "LNd_CRY-": 6,
+      "LPN": 6,
+      "DN1a": 4,
+      "DN1pA": 8,
+      "DN1pB": 4,
+      "DN1pC": 4,
+      "DN1pD": 8,
+      "DN1pE": 4,
+      "DN2": 4,
+      "APDN3": 12,
+      "l-CPDN3": 2,
+      "s-CPDN3A": 37,
+      "s-CPDN3B": 23,
+      "s-CPDN3C": 36,
+      "s-CPDN3D": 39,
+      "s-CPDN3E": 24
+    },
+    "banc_v888": {
+      "l-LNv": 6,
+      "s-LNv": 8,
+      "5th-LNv": 2,
+      "LNd_CRY+_ITP+": 2,
+      "LNd_CRY+": 4,
+      "LNd_CRY-": 6,
+      "LPN": 6,
+      "DN1a": 4,
+      "DN1pA": 8,
+      "DN1pB": 4,
+      "DN1pC": 4,
+      "DN1pD": 8,
+      "DN1pE": 4,
+      "DN2": 3,
+      "APDN3": 12,
+      "l-CPDN3": 2,
+      "s-CPDN3A": 31,
+      "s-CPDN3B": 16,
+      "s-CPDN3C": 19,
+      "s-CPDN3D": 35,
+      "s-CPDN3E": 14
+    }
+  },
+  "native_vs_validated": {
+    "flywire_FAFB_v783": {
+      "native_type_differs_from_validated": 0,
+      "total": 242
+    },
+    "male-cns:v1.0": {
+      "native_type_differs_from_validated": 213,
+      "total": 245
+    },
+    "banc_v888": {
+      "native_type_differs_from_validated": 169,
+      "total": 198
+    }
+  },
+  "type_order_md_plate_labels_vs_this_table": {
+    "note": "type_order.md states its MCNS/FAFB/BANC numbers are the deck's own labels, not a re-count; they are reported, never gated \u2014 this run takes only the ORDER from that doc",
+    "differing_types": {
+      "l-LNv": {
+        "plate_labels_MCNS_FAFB_BANC": [
+          "8",
+          "8",
+          "5"
+        ],
+        "this_table_MCNS_FAFB_BANC": [
+          "8",
+          "8",
+          "6"
+        ]
+      },
+      "LPN": {
+        "plate_labels_MCNS_FAFB_BANC": [
+          "6",
+          "6",
+          "7"
+        ],
+        "this_table_MCNS_FAFB_BANC": [
+          "6",
+          "6",
+          "6"
+        ]
+      },
+      "DN1pA": {
+        "plate_labels_MCNS_FAFB_BANC": [
+          "8",
+          "8",
+          "9"
+        ],
+        "this_table_MCNS_FAFB_BANC": [
+          "8",
+          "8",
+          "8"
+        ]
+      },
+      "DN1pD": {
+        "plate_labels_MCNS_FAFB_BANC": [
+          "8",
+          "8",
+          "5"
+        ],
+        "this_table_MCNS_FAFB_BANC": [
+          "8",
+          "8",
+          "8"
+        ]
+      },
+      "DN1pE": {
+        "plate_labels_MCNS_FAFB_BANC": [
+          "4",
+          "4",
+          "5"
+        ],
+        "this_table_MCNS_FAFB_BANC": [
+          "4",
+          "4",
+          "4"
+        ]
+      },
+      "DN2": {
+        "plate_labels_MCNS_FAFB_BANC": [
+          "4",
+          "3",
+          "2"
+        ],
+        "this_table_MCNS_FAFB_BANC": [
+          "4",
+          "3",
+          "3"
+        ]
+      },
+      "APDN3": {
+        "plate_labels_MCNS_FAFB_BANC": [
+          "12",
+          "12",
+          "7"
+        ],
+        "this_table_MCNS_FAFB_BANC": [
+          "12",
+          "12",
+          "12"
+        ]
+      },
+      "s-CPDN3A": {
+        "plate_labels_MCNS_FAFB_BANC": [
+          "31",
+          "38",
+          "30"
+        ],
+        "this_table_MCNS_FAFB_BANC": [
+          "37",
+          "38",
+          "31"
+        ]
+      },
+      "s-CPDN3B": {
+        "plate_labels_MCNS_FAFB_BANC": [
+          "22",
+          "25",
+          "16"
+        ],
+        "this_table_MCNS_FAFB_BANC": [
+          "23",
+          "25",
+          "16"
+        ]
+      },
+      "s-CPDN3C": {
+        "plate_labels_MCNS_FAFB_BANC": [
+          "16",
+          "32",
+          "20"
+        ],
+        "this_table_MCNS_FAFB_BANC": [
+          "36",
+          "32",
+          "19"
+        ]
+      },
+      "s-CPDN3D": {
+        "plate_labels_MCNS_FAFB_BANC": [
+          "25",
+          "37",
+          "39"
+        ],
+        "this_table_MCNS_FAFB_BANC": [
+          "39",
+          "37",
+          "35"
+        ]
+      },
+      "s-CPDN3E": {
+        "plate_labels_MCNS_FAFB_BANC": [
+          "24",
+          "25",
+          "17"
+        ],
+        "this_table_MCNS_FAFB_BANC": [
+          "24",
+          "25",
+          "14"
+        ]
+      }
+    }
+  },
+  "ordering_basis": "sections in plate order; member order inside a block copied verbatim from each LabelMapper cell; no cross-dataset pairing is implied by row position",
+  "gates": [
+    "type_order.md: 21 unique rows, exactly \u00a70's 21 types",
+    "mapper 21 rows in \u00a70 order, 685 member cells",
+    "685/685 members resolve in their own source table",
+    "source grouping label == std_label on every member",
+    "per-type counts == a direct pivot of the three sources",
+    "non-blank native type per member",
+    "written file: 249 rows / 242+245+198 filled / 21 max-height blocks",
+    "every block column reproduces its mapper cell verbatim",
+    "validated_type column == plate order repeated per block"
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "combine_manifest-20261018_154105.json",
+    "sha256": "e31bf8dde57955fc7c7ef8d10a341f707008f03602ba2c84b9c02957ca09df30",
+    "bytes": 4017,
+    "mtime_s": 1792309265.3521676,
+    "stamp": "20261018_154105"
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "written_at": "2026-10-18T15:41:05",
+  "inputs": {
+    "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.csv": {
+      "bytes": 10101,
+      "sha256": "8503d25c0a79d2260281e705f879d03d8251b7c93c4a6f1ee72fc35bb1dc836b"
+    },
+    "data/clock_native/fafb_circadian_clock.csv": {
+      "bytes": 20222,
+      "sha256": "8bd9fe55c58a3024770d38064c6458f1e377c2bf05f49072be28d7a463480a98"
+    },
+    "data/clock_validated_expanded/MCNS_validated_245.csv": {
+      "bytes": 14156,
+      "sha256": "9084fe22cd9b1390a601618400c7cedb47d50e21b6269282c645ec4e18b88cd8"
+    },
+    "data/clock_validated_expanded/BANC_validated_198.csv": {
+      "bytes": 16286,
+      "sha256": "b54416237de98eb1337581c93d9bf59ecae1668534ebf7416ea5934da220418e"
+    }
+  },
+  "output": {
+    "data/clock_validated_expanded/combined_clock_21types_per-dataset.csv": {
+      "bytes": 17116,
+      "sha256": "99ddbbaa52433f56b2a98d1f2cf26570ce3503b779376bea0ac34162072074e3"
+    }
+  },
+  "shape": {
+    "columns": [
+      "validated_type",
+      "FAFB bodyId",
+      "FAFB type",
+      "MCNS bodyId",
+      "MCNS type",
+      "BANC bodyId",
+      "BANC type"
+    ],
+    "data_rows": 249,
+    "sections": 21,
+    "rows_per_section": {
+      "5th-LNv": 2,
+      "APDN3": 12,
+      "DN1a": 4,
+      "DN1pA": 8,
+      "DN1pB": 4,
+      "DN1pC": 4,
+      "DN1pD": 8,
+      "DN1pE": 4,
+      "DN2": 4,
+      "LNd_CRY+": 4,
+      "LNd_CRY+_ITP+": 2,
+      "LNd_CRY-": 6,
+      "LPN": 6,
+      "l-CPDN3": 2,
+      "l-LNv": 8,
+      "s-CPDN3A": 38,
+      "s-CPDN3B": 25,
+      "s-CPDN3C": 36,
+      "s-CPDN3D": 39,
+      "s-CPDN3E": 25,
+      "s-LNv": 8
+    },
+    "filled_cells_per_dataset": {
+      "flywire_FAFB_v783": 242,
+      "male-cns:v1.0": 245,
+      "banc_v888": 198
+    },
+    "blank_cells": 62
+  },
+  "per_type_counts": {
+    "flywire_FAFB_v783": {
+      "5th-LNv": 2,
+      "APDN3": 12,
+      "DN1a": 4,
+      "DN1pA": 8,
+      "DN1pB": 4,
+      "DN1pC": 4,
+      "DN1pD": 8,
+      "DN1pE": 4,
+      "DN2": 3,
+      "LNd_CRY+": 4,
+      "LNd_CRY+_ITP+": 2,
+      "LNd_CRY-": 6,
+      "LPN": 6,
+      "l-CPDN3": 2,
+      "l-LNv": 8,
+      "s-CPDN3A": 38,
+      "s-CPDN3B": 25,
+      "s-CPDN3C": 32,
+      "s-CPDN3D": 37,
+      "s-CPDN3E": 25,
+      "s-LNv": 8
+    },
+    "male-cns:v1.0": {
+      "5th-LNv": 2,
+      "APDN3": 12,
+      "DN1a": 4,
+      "DN1pA": 8,
+      "DN1pB": 4,
+      "DN1pC": 4,
+      "DN1pD": 8,
+      "DN1pE": 4,
+      "DN2": 4,
+      "LNd_CRY+": 4,
+      "LNd_CRY+_ITP+": 2,
+      "LNd_CRY-": 6,
+      "LPN": 6,
+      "l-CPDN3": 2,
+      "l-LNv": 8,
+      "s-CPDN3A": 37,
+      "s-CPDN3B": 23,
+      "s-CPDN3C": 36,
+      "s-CPDN3D": 39,
+      "s-CPDN3E": 24,
+      "s-LNv": 8
+    },
+    "banc_v888": {
+      "5th-LNv": 2,
+      "APDN3": 12,
+      "DN1a": 4,
+      "DN1pA": 8,
+      "DN1pB": 4,
+      "DN1pC": 4,
+      "DN1pD": 8,
+      "DN1pE": 4,
+      "DN2": 3,
+      "LNd_CRY+": 4,
+      "LNd_CRY+_ITP+": 2,
+      "LNd_CRY-": 6,
+      "LPN": 6,
+      "l-CPDN3": 2,
+      "l-LNv": 6,
+      "s-CPDN3A": 31,
+      "s-CPDN3B": 16,
+      "s-CPDN3C": 19,
+      "s-CPDN3D": 35,
+      "s-CPDN3E": 14,
+      "s-LNv": 8
+    }
+  },
+  "native_vs_validated": {
+    "flywire_FAFB_v783": {
+      "native_type_differs_from_validated": 0,
+      "total": 242
+    },
+    "male-cns:v1.0": {
+      "native_type_differs_from_validated": 213,
+      "total": 245
+    },
+    "banc_v888": {
+      "native_type_differs_from_validated": 169,
+      "total": 198
+    }
+  },
+  "ordering_basis": "member order copied verbatim from each LabelMapper cell; no cross-dataset pairing is implied by row position",
+  "gates": [
+    "mapper 21 rows in \u00a70 order, 685 member cells",
+    "685/685 members resolve in their own source table",
+    "source grouping label == std_label on every member",
+    "per-type counts == a direct pivot of the three sources",
+    "non-blank native type per member",
+    "written file: 249 rows / 242+245+198 filled / 21 max-height blocks",
+    "every block column reproduces its mapper cell verbatim"
+  ]
+}

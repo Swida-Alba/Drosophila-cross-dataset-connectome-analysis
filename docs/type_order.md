@@ -51,6 +51,13 @@ The counts are the plate's own labels (`MCNS / FAFB / BANC`), not a re-count.
   `init_clustered=False` — so the pages open on this order. The axis names are
   drawn (no tick bars after them, DROCAT `a90885a0`); the reader can still
   cluster or hide the names.
+- `analysis/67_combined_clock_21types_per_dataset.py` **parses this file's table**
+  and writes `data/clock_validated_expanded/combined_clock_21types_per-dataset.csv`
+  with its 21 type sections in this order. So **the table below is machine-read**:
+  a row whose label is retyped, dropped or reordered moves a published table, and
+  `67` refuses (21 unique rows, exactly §0's 21 types) rather than writing a
+  partial order. `67` reads the order only — never the counts column, which it
+  reports against its own settled tallies instead (they differ on 12 of 21 rows).
 - The reader can still cluster (the Ordering control) or restore the labels
   (Hide/Show Labels); nothing about the page forces the order.
 
