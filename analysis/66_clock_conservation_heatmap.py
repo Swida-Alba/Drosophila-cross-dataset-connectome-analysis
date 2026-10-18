@@ -57,14 +57,10 @@ import drocat_backend as be  # noqa: E402
 be.use_drocat()
 sys.path.insert(0, str(be.VISPATH))
 from vispath_pkg import VisualizePath  # noqa: E402
+from vispath_pkg.vispath import NT_COLORS  # noqa: E402
 
 TABLES = cs.TABLES
 FIGURES = cs.DELIVERABLE / "figures"
-
-# The colour tiers the renderer will price (transmitter page).
-TRANSMITTER_SCALE = {"agreeing": "#2ca02c",             # both sides consistent + same
-                     "disagreeing": "#ff7f0e",          # both consistent, different NT
-                     "heterogeneous": "#b0b0b0"}        # a side not 100% consistent
 
 # Conservation page: one class per connection by how many of the three datasets
 # carry it at the comparison floor (>=3), shaded INSIDE the class by the edge's
@@ -162,13 +158,6 @@ DATASET_TABLES = {
 CLASS_LABEL = "Conservation (datasets sharing the edge)"
 CLASS_RUN = "a3_std_t3_d0"
 CLASS_TABLE = "11_conservation_classes.csv"
-
-
-def _load_edges(csv_path):
-    d = pd.read_csv(csv_path, dtype=str, keep_default_na=False)
-    return d, pd.DataFrame({"source": d["source"].str.strip(),
-                            "target": d["target"].str.strip(),
-                            "weight": 1.0})
 
 
 def render(base_df, cell_fill, cell_outline, fill_scale, name, log,
@@ -300,6 +289,74 @@ def _colormixer_page(log):
                   fill_range=CLASS_RANGE)
 
 
+#: Transmitter page: one flat colour per agreed transmitter, two neutrals for
+#: the edges no single transmitter can be asserted for. The NT hues are the
+#: backend's own network defaults (`vispath.vispath.NT_COLORS`), so a
+#: glutamatergic edge is the same green here as in a network view.
+NT_FILES = {"FAFB": "flywire_FAFB_v783", "MCNS": "male-cns_v1_0",
+            "BANC": "banc_v888"}
+NT_NORMALISE = {"unclear": "unknown", "": "unknown", "none": "unknown"}
+NT_SCALE = {
+    "glutamate": NT_COLORS["glutamate"],
+    "acetylcholine": NT_COLORS["acetylcholine"],
+    "serotonin": NT_COLORS["serotonin"],
+    "dopamine": NT_COLORS["dopamine"],
+    "gaba": NT_COLORS["gaba"],
+    "unknown": NT_COLORS["unknown"],
+    "disagreed": "#7F7F7F",   # the datasets carrying the edge name different NTs
+    "mixed": "#BFBFBF",       # a carrying dataset is not 100 % one NT itself
+    "0 none": "#FFFFFF",
+}
+
+
+def _transmitter_page(log):
+    """The conservation page's 256-edge base, filled by the agreed transmitter.
+
+    For each edge, take every dataset that carries it at the >=3 floor and its
+    per-type majority transmitter (07). One colour only when every such dataset
+    is internally consistent AND they name the same NT; a dataset that is mixed
+    at bodyId level, or datasets that disagree, get a neutral grey.
+    """
+    d, source = _classes_table(log)
+    edges = pd.DataFrame({"source": d["source"].astype(str).str.strip(),
+                          "target": d["target"].astype(str).str.strip(),
+                          "weight": d["weight"]})
+    lookups = {}
+    for ds, stem in NT_FILES.items():
+        t = pd.read_csv(TABLES / f"07_nt_per_type_edge_{stem}.csv")
+        if t["edge"].duplicated().any():
+            cs.fail(f"[66] duplicate type-edges in 07 for {ds}")
+        lookups[ds] = {str(e).strip(): (str(nt).strip(), bool(ok))
+                       for e, nt, ok in zip(t["edge"], t["majority_nt"],
+                                            t["consistent"])}
+    combo = {(str(r.source).strip(), str(r.target).strip()):
+             _combo_name((int(r.fafb_present), int(r.mcns_present),
+                          int(r.banc_present)))
+             for r in d.itertuples()}
+    tally, fill = {}, {}
+    for a_ in cs.CLOCK_TYPES:
+        for b_ in cs.CLOCK_TYPES:
+            edge = f"{a_} -> {b_}"
+            if combo.get((a_, b_), "0 none") == "0 none":
+                fill[(a_, b_)] = "0 none"
+                continue
+            seen = [lookups[ds][edge] for ds in NT_FILES if edge in lookups[ds]]
+            if not seen:
+                cs.fail(f"[66] transmitter: {edge} is in the union but in no 07 table")
+            if not all(ok for _nt, ok in seen):
+                cat = "mixed"
+            else:
+                nts = {NT_NORMALISE.get(nt, nt) for nt, _ok in seen}
+                cat = list(nts)[0] if len(nts) == 1 else "disagreed"
+            if cat not in NT_SCALE:
+                cs.fail(f"[66] transmitter: no colour for {cat!r} ({edge})")
+            fill[(a_, b_)] = cat
+            tally[cat] = tally.get(cat, 0) + 1
+    return render(edges, fill, {}, NT_SCALE, "clock_transmitter_heatmap", log,
+                  fill_label="Transmitter (agreed across the datasets "
+                             "carrying the edge)"), tally
+
+
 def _dataset_page(ds, log):
     """One volume's own clock matrix on the shared 0..800 scale: a two-point
     colormap from white at 0 to that volume's theme colour at 800+."""
@@ -342,34 +399,11 @@ def main():
     for ds in ("FAFB", "MCNS", "BANC"):
         figures[f"dataset_{ds}"] = _dataset_page(ds, log)
 
-    # (2) transmitter: fill = status, outline = BANC agreed across all.
+    # (2) transmitter: the SAME 256-edge union as the conservation page, filled
+    # by the agreed transmitter with the backend's network NT palette.
+    nt_tally = {}
     if not args.no_transmitter:
-        d09, edges09 = _load_edges(TABLES / "09_nt_conservation_fafb_mcns.csv")
-        # The page colours by status, so its metric is only read on hover and by
-        # the value toggle — give it the same synapse mean the conservation page
-        # uses instead of a column of 1s.
-        d02 = pd.read_csv(TABLES / "02_conserved_fafb_mcns.csv")
-        mean_w = {(str(s).strip(), str(t).strip()):
-                  (float(f) + float(m)) / 2.0
-                  for s, t, f, m in zip(d02["source"], d02["target"],
-                                        pd.to_numeric(d02["fafb_weight"]),
-                                        pd.to_numeric(d02["mcns_weight"]))}
-        edges09["weight"] = [mean_w.get((s, t), 1.0)
-                             for s, t in zip(edges09["source"], edges09["target"])]
-        fill09 = {}
-        outline09 = {}
-        statuses = set()
-        for _, r in d09.iterrows():
-            key = (str(r["source"]).strip(), str(r["target"]).strip())
-            st = str(r["status"]).strip()
-            fill09[key] = st
-            statuses.add(st)
-            if str(r.get("banc_status", "")).strip() == "agreeing":
-                outline09[key] = True
-        figures["transmitter"] = render(
-            edges09, fill09, outline09, TRANSMITTER_SCALE,
-            "clock_transmitter_heatmap", log,
-            fill_label="Transmitter status (100% within-type rule)")
+        figures["transmitter"], nt_tally = _transmitter_page(log)
 
     topic = f"{be.PRODUCER}-clock-conservation-heatmap-{args.stamp}"
     tally = dcls["class"].value_counts().to_dict()
@@ -390,7 +424,8 @@ def main():
         "operation": "66 — conservation + transmitter connection heatmaps",
         "stamp": args.stamp,
         "inputs": {"classes": classes_src,
-                   "09": str((TABLES / '09_nt_conservation_fafb_mcns.csv').relative_to(be.PROJECT))},
+                   "nt": [str((TABLES / f'07_nt_per_type_edge_{stem}.csv').relative_to(be.PROJECT))
+                          for stem in NT_FILES.values()]},
         "figures": figures,
         "encoding": {
             "conservation": "fill = how many of FAFB / male-CNS / BANC carry the "
@@ -411,8 +446,13 @@ def main():
                         "colormap from white at 0 to the volume's theme colour at 800 - "
                         "FAFB #FF7F0E, MCNS #1F77B4, BANC #2CA02C, imported from "
                         "04.BRAIN_MESH_HEX (the brain-mesh hues)",
-            "transmitter": "fill = bodyId transmitter status (agreeing/disagreeing/"
-                           "heterogeneous); outline = BANC agreed across all",
+            "transmitter": "the same 256-edge union as the conservation page, "
+                           "filled flat by the transmitter every carrying dataset "
+                           "agrees on, in the backend's NT_COLORS (glutamate green, "
+                           "acetylcholine orange, serotonin yellow, dopamine red, "
+                           "GABA blue, unknown grey). A dataset that is not 100% "
+                           "one NT makes the edge 'mixed' (light grey); datasets "
+                           "naming different NTs make it 'disagreed' (dark grey).",
         },
         "counts": {"union_edges": len(edges_c),
                    "dataset_edges": {ds: int(len(pd.read_csv(TABLES / DATASET_TABLES[ds])))
@@ -422,13 +462,15 @@ def main():
                    "shared": tally.get("shared", 0),
                    "conserved": tally.get("conserved", 0),
                    "empty_cells": len(fill_c) - len(edges_c),
-                   "transmitter_edges": None if args.no_transmitter else len(d09)},
+                   "transmitter_edges": 256 if not args.no_transmitter else None,
+                   "transmitter_classes": nt_tally},
         "gates": [
             "label map re-pivots (242/245/198, 685 unique)",
             "base edges + every style key inside the 21 clock labels",
             "all 441 ordered pairs classed; every class priced, the three hue "
             "classes as embedded-colormap ramps",
             "conserved class == 64's BANC-agrees count for the same run",
+            "every union edge resolves in a 07 transmitter table; every category priced",
             "each emitted HTML carries cellStyleFields, its classes and fill label",
         ],
     }
@@ -470,8 +512,11 @@ def main():
     ]
     if "transmitter" in figures:
         record_md.append(
-            f"- transmitter: `{figures['transmitter']}` — fill = transmitter status "
-            "(agreeing 114 / disagreeing 22 / heterogeneous 38), outline = BANC agreed.")
+            f"- transmitter: `{figures['transmitter']}` — the same 256-edge union as "
+            f"the conservation page, flat fill by the transmitter every carrying "
+            f"dataset agrees on (" + ", ".join(f"{k} {v}" for k, v in sorted(nt_tally.items())) + "), "
+            "in vispath's network NT palette; dataset disagreement is dark grey, a "
+            "bodyId-mixed type-edge light grey.")
     record_md += [
         "",
         "**Reproduce.** `DROOT=<drocat>; PYTHONNOUSERSITE=1 "

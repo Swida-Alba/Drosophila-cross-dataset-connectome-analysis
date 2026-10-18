@@ -68,8 +68,12 @@ are averaged in linear RGB so a pair keeps a hue instead of turning taupe.
 
 ## Other colours you may see
 
-- The transmitter page's status fills: `agreeing` `#2ca02c`, `disagreeing`
-  `#ff7f0e`, `heterogeneous` `#b0b0b0` (the same green/orange as above, used as
-  categorical statuses rather than dataset identities).
+- The transmitter page uses the backend's **network transmitter palette**
+  (`vispath.vispath.NT_COLORS`, imported, not retyped): glutamate `#008000`,
+  acetylcholine `#FFA500`, GABA `#0000FF`, dopamine `#FF0000`, serotonin
+  `#FFD700`, octopamine `#800080`, histamine `#00FFFF`, unknown `#95A5A6`.
+  On that page the only extra fills are `#7F7F7F` for **disagreed** (the
+  datasets carrying the edge name different transmitters) and `#BFBFBF` for
+  **mixed** (a carrying type-edge is not 100 % one transmitter at bodyId level).
 - The default metric colormap on any page without a style field is Plotly
   `Greens` (the page's Color dropdown can change it).

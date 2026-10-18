@@ -11,6 +11,6 @@
 - colour mixer: `data/clock-network/figures/clock_conservation_colormixer_heatmap.html` — the same grid and 0..800 domain, with the three theme hues mixed as LIGHT (linear-RGB average) by which datasets carry the edge: orange FAFB, blue male-CNS, green BANC, and the pair/trio mixes, each shaded from white at 0 to the mix at 800. One colourbar per membership class.
 
 **Per-volume pages** (same 0..800 domain, two-point white -> theme): `data/clock-network/figures/clock_network_FAFB_heatmap.html` (#FF7F0E), `data/clock-network/figures/clock_network_MCNS_heatmap.html` (#1F77B4), `data/clock-network/figures/clock_network_BANC_heatmap.html` (#2CA02C).
-- transmitter: `data/clock-network/figures/clock_transmitter_heatmap_heatmap.html` — fill = transmitter status (agreeing 114 / disagreeing 22 / heterogeneous 38), outline = BANC agreed.
+- transmitter: `data/clock-network/figures/clock_transmitter_heatmap_heatmap.html` — the same 256-edge union as the conservation page, flat fill by the transmitter every carrying dataset agrees on (acetylcholine 22, disagreed 42, dopamine 4, gaba 2, glutamate 112, mixed 64, serotonin 4, unknown 6), in vispath's network NT palette; dataset disagreement is dark grey, a bodyId-mixed type-edge light grey.
 
 **Reproduce.** `DROOT=<drocat>; PYTHONNOUSERSITE=1 PYTHONPATH="$DROOT/src:$DROOT:$DROOT/vispath-subproject/src" <env py> analysis/66_clock_conservation_heatmap.py`.
