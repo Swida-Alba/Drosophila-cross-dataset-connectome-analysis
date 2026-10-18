@@ -58,7 +58,10 @@ reading under the mixed-type fold and should be cited from this generation.
 - The 2026-10-13 connectivity generation is superseded and archived under
   `archive/2026-10-18_superseded/175202/data/profiling_and_comparison/` (its
   records beside it).
-- The article keeps the custom lane; the tier-0 folder remains the lane-crossing
-  witness and is recorded separately.
+- The article keeps the custom lane; the tier-0 witness was run beside it and
+  then **retired at the user's request** (2026-10-18). Its folder and record are
+  archived under `archive/2026-10-18_tier0-lane-retired/`; the 153-file core is
+  preserved as hardlinks to this custom lane, so the witness keeps no duplicate
+  bytes and the custom folder is the only live connectivity lane.
 - A BANC label/cross number must name `d563b94`; the per-neuron matrices and the
   MCNS/FAFB readings are the same numbers as `78ffc8e`.
