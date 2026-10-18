@@ -41,6 +41,7 @@ Gates
     transmitter fill_scale prices every status present.
 """
 import argparse
+import importlib.util
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -68,19 +69,39 @@ TRANSMITTER_SCALE = {"agreeing": "#2ca02c",             # both sides consistent 
 # Conservation page: one class per connection by how many of the three datasets
 # carry it at the comparison floor (>=3), shaded INSIDE the class by the edge's
 # mean synapse count using Plotly's embedded colormap — Greys for one dataset,
-# Greens for two, Oranges for all three. Each ramp is clipped above its white
-# end so a class's lowest value still reads as a colour: pure white is not a
-# class of connection, it is the absence of one.
+# Greens for two, Oranges for all three. Every ramp starts at t=0 (white) and all
+# three share ONE domain, 0..800 synapses, so a shade means the same count in
+# every class and 0 is exactly white. The three classes get parallel colourbars
+# over that domain (a stitched bar cannot show three windows of one scale).
 CLASS_MAPS = {"unique": "Greys", "shared": "Greens", "conserved": "Oranges"}
+CLASS_RANGE = (0.0, 800.0)
 
 
-def _colormap(name, samples=6, lo=0.25):
-    ts = [lo + (1.0 - lo) * i / (samples - 1) for i in range(samples)]
-    return [str(c) for c in pcolors.sample_colorscale(name, ts)]
+def _colormap(name, samples=6):
+    ts = [i / (samples - 1) for i in range(samples)]
+    cols = [str(c) for c in pcolors.sample_colorscale(name, ts)]
+    # Oranges and Greens open on a near-white, not #ffffff; pin the first stop so
+    # value 0 is exactly white in every class, as on a two-point colormap.
+    cols[0] = "#ffffff"
+    return cols
 
 
 CLASS_SCALE = {cls: _colormap(name) for cls, name in CLASS_MAPS.items()}
 CLASS_SCALE["none"] = "#ffffff"            # no dataset carries the pair
+
+#: The three volumes' theme colours are the brain-mesh hues — imported, not
+#: retyped, so a volume is the same colour here as in every skeleton figure.
+_spec = importlib.util.spec_from_file_location(
+    "theme04", Path(__file__).with_name("04_export_clock_profiles.py"))
+_p04 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_p04)
+THEME_HEX = dict(_p04.BRAIN_MESH_HEX)       # {"FAFB": "#FF7F0E", ...}
+
+DATASET_TABLES = {
+    "FAFB": "01_baseline_network_flywire_FAFB_v783_type_edges.csv",
+    "MCNS": "01_baseline_network_male-cns_v1_0_type_edges.csv",
+    "BANC": "01_baseline_network_banc_v888_type_edges.csv",
+}
 CLASS_LABEL = "Conservation (datasets sharing the edge)"
 CLASS_RUN = "a3_std_t3_d0"
 CLASS_TABLE = "11_conservation_classes.csv"
@@ -94,7 +115,7 @@ def _load_edges(csv_path):
 
 
 def render(base_df, cell_fill, cell_outline, fill_scale, name, log,
-           fill_label=None, fill_value=None):
+           fill_label=None, fill_value=None, fill_range=None):
     # label-set gate: every map key must name a real 21-label pair we drew
     present = set(zip(base_df["source"], base_df["target"]))
     all_labels = set(base_df["source"]) | set(base_df["target"])
@@ -118,7 +139,7 @@ def render(base_df, cell_fill, cell_outline, fill_scale, name, log,
     vp.build_network()
     out = vp.create_heatmap(cell_fill=cell_fill, cell_outline=cell_outline,
                             fill_scale=fill_scale, fill_label=fill_label,
-                            fill_value=fill_value)
+                            fill_value=fill_value, fill_range=fill_range)
     out = Path(out) if out else None
     if not (out and out.is_file() and out.stat().st_size > 200_000):
         cs.fail(f"{name}: heatmap not written / too small: {out}")
@@ -197,6 +218,19 @@ def _conservation_page(log):
     return edges, fill, val, source, d
 
 
+def _dataset_page(ds, log):
+    """One volume's own clock matrix on the shared 0..800 scale: a two-point
+    colormap from white at 0 to that volume's theme colour at 800+."""
+    d = pd.read_csv(TABLES / DATASET_TABLES[ds])
+    edges = pd.DataFrame({"source": d["type_pre"].astype(str).str.strip(),
+                          "target": d["type_post"].astype(str).str.strip(),
+                          "weight": pd.to_numeric(d["weight"], errors="coerce").fillna(0)})
+    fill = {(a, b): ds for a in cs.CLOCK_TYPES for b in cs.CLOCK_TYPES}
+    return render(edges, fill, {}, {ds: ["#ffffff", THEME_HEX[ds]]},
+                  f"clock_network_{ds}", log,
+                  fill_label=f"{ds} synapses", fill_range=CLASS_RANGE)
+
+
 def main():
     ap = argparse.ArgumentParser(description="66 conservation/transmitter heatmap")
     ap.add_argument("--stamp", default=f"{datetime.now():%Y%m%d_%H%M%S}")
@@ -217,7 +251,11 @@ def main():
     edges_c, fill_c, val_c, classes_src, dcls = _conservation_page(log)
     figures["conservation"] = render(
         edges_c, fill_c, {}, CLASS_SCALE, "clock_conservation_heatmap", log,
-        fill_label=CLASS_LABEL, fill_value=val_c)
+        fill_label=CLASS_LABEL, fill_value=val_c, fill_range=CLASS_RANGE)
+
+    # (1b) each volume on its own, same 0..800 domain, two-point white -> theme.
+    for ds in ("FAFB", "MCNS", "BANC"):
+        figures[f"dataset_{ds}"] = _dataset_page(ds, log)
 
     # (2) transmitter: fill = status, outline = BANC agreed across all.
     if not args.no_transmitter:
@@ -272,13 +310,23 @@ def main():
             "conservation": "fill = how many of FAFB / male-CNS / BANC carry the "
                             "edge at the >=3 floor (unique 1, shared 2, conserved 3), "
                             "shaded INSIDE the class by the mean synapse count over the "
-                            "datasets present: Plotly's embedded Greys / Greens / Oranges "
-                            "ramps clipped above white (lo=0.25), normalised per class; a "
-                            "pair no dataset carries is pure white #ffffff",
+                            "datasets present along Plotly's embedded Greys / Greens / "
+                            "Oranges ramps. All three share ONE 0..800 domain and every "
+                            "ramp starts at white, so 0 is pure white in every class and "
+                            "a shade means the same count everywhere. One PARALLEL "
+                            "colourbar per class spans that domain (a stitched bar cannot "
+                            "show three windows of the same scale).",
+            "datasets": "one page per volume on the same 0..800 domain: a two-point "
+                        "colormap from white at 0 to the volume's theme colour at 800 - "
+                        "FAFB #FF7F0E, MCNS #1F77B4, BANC #2CA02C, imported from "
+                        "04.BRAIN_MESH_HEX (the brain-mesh hues)",
             "transmitter": "fill = bodyId transmitter status (agreeing/disagreeing/"
                            "heterogeneous); outline = BANC agreed across all",
         },
         "counts": {"union_edges": len(edges_c),
+                   "dataset_edges": {ds: int(len(pd.read_csv(TABLES / DATASET_TABLES[ds])))
+                                     for ds in DATASET_TABLES},
+                   "theme_hex": THEME_HEX,
                    "unique": tally.get("unique", 0),
                    "shared": tally.get("shared", 0),
                    "conserved": tally.get("conserved", 0),
@@ -301,8 +349,9 @@ def main():
         "heatmaps using DROCAT's per-cell fill API.",
         "**Script.** `analysis/66_clock_conservation_heatmap.py`.",
         "**Backend.** `vispath_pkg.VisualizePath(...).build_network().create_heatmap("
-        "cell_fill, cell_outline, fill_scale, fill_label)` — the feature requested "
-        "in `DROCAT_issue_heatmap_per_cell_style.md`, shipped in DROCAT `798c025d`.",
+        "cell_fill, cell_outline, fill_scale, fill_label, fill_value, fill_range)` — "
+        "the feature requested in `DROCAT_issue_heatmap_per_cell_style.md`, shipped "
+        "in DROCAT `798c025d`; ramps and parallel bars are later DROCAT commits.",
         "**Why direct, not the analyzer producer:** `visualize_conserved_paths` "
         "styles only the all-3-conserved subset (every cell would be filled AND "
         "outlined); this builds the class map from `64`'s all-three run and `65`'s "
@@ -315,8 +364,12 @@ def main():
         f"**conserved in 3 {tally.get('conserved', 0)}** (Oranges), and "
         f"**{len(fill_c) - len(edges_c)}** of the 441 pairs carried by nobody "
         f"(pure white). Inside each class the shade follows the edge's mean synapse "
-        f"count over the datasets that carry it (normalised per class), so the "
-        f"legend band is the value scale and its label carries the range.",
+        f"count over the datasets that carry it, on ONE shared 0..800 domain whose "
+        f"ramps start at white; the three parallel colourbars are the value scale.",
+        "",
+        "**Per-volume pages** (same 0..800 domain, two-point white -> theme): "
+        + ", ".join(f"`{figures[f'dataset_{ds}']}` ({THEME_HEX[ds]})"
+                    for ds in ("FAFB", "MCNS", "BANC")) + ".",
     ]
     if "transmitter" in figures:
         record_md.append(
