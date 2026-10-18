@@ -32,8 +32,8 @@
   "counts": {
     "union_edges": 256,
     "dataset_edges": {
-      "FAFB": 356,
-      "MCNS": 344,
+      "FAFB": 208,
+      "MCNS": 207,
       "BANC": 149
     },
     "theme_hex": {
@@ -55,16 +55,16 @@
     "transmitter_outlined": 23,
     "dataset_transmitter_classes": {
       "FAFB": {
-        "unknown": 153,
         "acetylcholine": 39,
         "glutamate": 141,
         "serotonin": 22,
+        "unknown": 5,
         "mixed": 1
       },
       "MCNS": {
-        "unknown": 142,
         "acetylcholine": 72,
-        "glutamate": 130
+        "glutamate": 130,
+        "unknown": 5
       },
       "BANC": {
         "dopamine": 28,
@@ -84,5 +84,12 @@
     "every conserved edge resolves in all three 07 tables; every vote is a majority of known calls; every category priced",
     "each emitted HTML carries cellStyleFields, its classes and fill label"
   ],
-  "written_at": "2026-10-18T20:14:05"
+  "written_at": "2026-10-18T20:18:32",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v38.json",
+    "sha256": "ed5b5c31849feeefdb7b571775503e3f857c4238b278ee7053ace5db1f8915a3",
+    "bytes": 5182,
+    "mtime_s": 1792325645.284418,
+    "stamp": "v38"
+  }
 }

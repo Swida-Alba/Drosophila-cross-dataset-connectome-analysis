@@ -1,0 +1,88 @@
+{
+  "script": "analysis/66_clock_conservation_heatmap.py",
+  "backend": "vispath_pkg.VisualizePath.build_network()+create_heatmap(cell_fill, cell_outline, fill_scale, fill_label) \u2014 DROCAT per-cell style API (DROCAT_issue_heatmap_per_cell_style.md, commits 798c025d, 3119e8d5, d7193a6c, f18536a9, 2a041d70)",
+  "operation": "66 \u2014 conservation + transmitter connection heatmaps",
+  "stamp": "v38",
+  "inputs": {
+    "classes": "data/clock-network/tables/11_conservation_classes.csv",
+    "nt": [
+      "data/clock-network/tables/07_nt_per_type_edge_flywire_FAFB_v783.csv",
+      "data/clock-network/tables/07_nt_per_type_edge_male-cns_v1_0.csv",
+      "data/clock-network/tables/07_nt_per_type_edge_banc_v888.csv"
+    ]
+  },
+  "figures": {
+    "conservation": "data/clock-network/figures/clock_conservation_heatmap_heatmap.html",
+    "colormixer": "data/clock-network/figures/clock_conservation_colormixer_heatmap.html",
+    "dataset_FAFB": "data/clock-network/figures/clock_network_FAFB_heatmap.html",
+    "dataset_FAFB_transmitter": "data/clock-network/figures/clock_network_FAFB_transmitter_heatmap.html",
+    "dataset_MCNS": "data/clock-network/figures/clock_network_MCNS_heatmap.html",
+    "dataset_MCNS_transmitter": "data/clock-network/figures/clock_network_MCNS_transmitter_heatmap.html",
+    "dataset_BANC": "data/clock-network/figures/clock_network_BANC_heatmap.html",
+    "dataset_BANC_transmitter": "data/clock-network/figures/clock_network_BANC_transmitter_heatmap.html",
+    "transmitter": "data/clock-network/figures/clock_transmitter_heatmap_heatmap.html"
+  },
+  "encoding": {
+    "conservation": "fill = how many of FAFB / male-CNS / BANC carry the edge at the >=3 floor (unique 1, shared 2, conserved 3), shaded INSIDE the class by the mean synapse count over the datasets present along Plotly's embedded Greys / Greens / Oranges ramps. All three share ONE 0..800 domain and every ramp starts at white, so 0 is pure white in every class and a shade means the same count everywhere. One PARALLEL colourbar per class spans that domain (a stitched bar cannot show three windows of the same scale).",
+    "colormixer": "fill = the SET of datasets carrying the edge, its hue the LIGHT mix (linear-RGB average) of those datasets' theme hues; shaded from white at 0 to that mix at 800 on the same domain as the conservation page, one colourbar per membership class.",
+    "datasets": "one page per volume on the same 0..800 domain: a two-point colormap from white at 0 to the volume's theme colour at 800 - FAFB #FF7F0E, MCNS #1F77B4, BANC #2CA02C, imported from 04.BRAIN_MESH_HEX (the brain-mesh hues)",
+    "dataset_transmitter": "a transmitter version of each per-volume page: one two-point ramp PER TRANSMITTER running from the volume's theme colour at 0 to that transmitter's NT_COLORS hue at 800, so an absent cell (0) is the volume's own colour and a stronger edge moves toward its transmitter; 'unknown' covers no >=3 call or no known call, 'mixed' a tie among known calls",
+    "transmitter": "the CONSERVED-in-three edges of the conservation page, coloured by the FAFB + male-CNS vote and outlined where BANC disagrees. Each class is a TWO-POINT ramp white at 0 to the transmitter's NT_COLORS hue at 800, so the hue is the transmitter and the shade the synapse strength. Each of the pair votes with the MAJORITY of its bodyId calls after dropping unknown/unclear; an abstention lets the other decide, a tie makes the edge 'mixed' (light grey), different known NTs make it 'disagreed' (dark grey). A cell is OUTLINED when BANC's known majority differs from the pair's colour; a BANC abstention or tie is not a disagreement and is not outlined."
+  },
+  "counts": {
+    "union_edges": 256,
+    "dataset_edges": {
+      "FAFB": 356,
+      "MCNS": 344,
+      "BANC": 149
+    },
+    "theme_hex": {
+      "FAFB": "#FF7F0E",
+      "MCNS": "#1F77B4",
+      "BANC": "#2CA02C"
+    },
+    "unique": 70,
+    "shared": 69,
+    "conserved": 117,
+    "empty_cells": 185,
+    "transmitter_edges": 117,
+    "transmitter_classes": {
+      "disagreed": 19,
+      "glutamate": 75,
+      "unknown": 1,
+      "acetylcholine": 22
+    },
+    "transmitter_outlined": 23,
+    "dataset_transmitter_classes": {
+      "FAFB": {
+        "unknown": 153,
+        "acetylcholine": 39,
+        "glutamate": 141,
+        "serotonin": 22,
+        "mixed": 1
+      },
+      "MCNS": {
+        "unknown": 142,
+        "acetylcholine": 72,
+        "glutamate": 130
+      },
+      "BANC": {
+        "dopamine": 28,
+        "acetylcholine": 25,
+        "glutamate": 89,
+        "unknown": 2,
+        "gaba": 2,
+        "mixed": 3
+      }
+    }
+  },
+  "gates": [
+    "label map re-pivots (242/245/198, 685 unique)",
+    "base edges + every style key inside the 21 clock labels",
+    "all 441 ordered pairs classed; every class priced, the three hue classes as embedded-colormap ramps",
+    "conserved class == 64's BANC-agrees count for the same run",
+    "every conserved edge resolves in all three 07 tables; every vote is a majority of known calls; every category priced",
+    "each emitted HTML carries cellStyleFields, its classes and fill label"
+  ],
+  "written_at": "2026-10-18T20:14:05"
+}
