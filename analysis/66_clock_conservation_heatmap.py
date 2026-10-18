@@ -31,8 +31,9 @@ Inputs
 Outputs
     `data/clock-network/tables/11_conservation_classes.csv` (256 edges × class);
     `data/clock-network/figures/clock_conservation_heatmap_heatmap.html`
-        (fill = conservation class) and `clock_transmitter_heatmap_heatmap.html`
-        (fill = transmitter status, outline = BANC-agreed);
+        (fill = conservation class) and `clock_transmitter_heatmap.html`
+        (fill = transmitter agreed by >=2 datasets, outline = exactly 2,
+        grey = no agreement / unknown);
     `records/<date>_...-clock-conservation-heatmap-<stamp>/`.
 Gates
     all 21 labels; all 441 ordered pairs classed; every class priced; the
@@ -369,15 +370,15 @@ def _majority_nt(counts):
 
 
 def _transmitter_page(log):
-    """The CONSERVED-in-three edges, coloured by the FAFB+male-CNS vote, with
-    BANC's disagreement outlined.
+    """The CONSERVED-in-three edges, filled by the transmitter at least two of
+    the three datasets name.
 
-    Colour: each of FAFB and male-CNS votes with the majority of its known
-    bodyId calls (unknown/unclear dropped); an abstention lets the other decide,
-    different known transmitters make the edge 'disagreed' (dark grey), a tie
-    'mixed' (light grey). Outline: BANC has a known majority that differs from
-    the pair's colour (a BANC abstention or tie is not a disagreement and is not
-    outlined).
+    Each dataset votes with the majority of its known bodyId calls
+    (unknown/unclear dropped; a tie or an all-unknown edge abstains). A
+    transmitter with 2 or 3 votes fills the cell in its NT colour, shaded by
+    synapse strength; exactly two votes also get a dark outline. A cell with
+    no transmitter reaching two votes — three different known calls, or
+    unknowns — is flat grey.
     """
     d, source = _classes_table(log)
     d = d[d["class"] == "conserved"].reset_index(drop=True)
@@ -407,40 +408,39 @@ def _transmitter_page(log):
             if missing:
                 cs.fail(f"[66] transmitter: {edge} is conserved but missing from "
                         f"the 07 table(s) {missing}")
-            votes, tie = set(), False
-            for ds in ("FAFB", "MCNS"):
+            votes = []
+            for ds in ("FAFB", "MCNS", "BANC"):
                 nt, state = _majority_nt(lookups[ds][edge])
-                if state == "tie":
-                    tie = True
-                elif state == "ok":
-                    votes.add(nt)
-            if tie:
-                cat = "mixed"
-            elif not votes:
-                cat = "unknown"
-            elif len(votes) == 1:
-                cat = votes.pop()
+                votes.append(nt if state == "ok" else None)
+            counts = {}
+            for nt in votes:
+                if nt:
+                    counts[nt] = counts.get(nt, 0) + 1
+            winners = [nt for nt, n in counts.items() if n >= 2]
+            if len(winners) > 1:
+                cs.fail(f"[66] transmitter: two transmitters each carry two "
+                        f"votes on {edge} ({counts})")
+            if winners:
+                cat = winners[0]
+                if counts[cat] == 2:
+                    outline[(a_, b_)] = {"color": "#1A1A1A", "width": 2}
             else:
-                cat = "disagreed"
-            if cat not in NT_SCALE:
-                cs.fail(f"[66] transmitter: no colour for {cat!r} ({edge})")
+                cat = "no agreement"
             fill[(a_, b_)] = cat
             tally[cat] = tally.get(cat, 0) + 1
-            if cat not in ("disagreed", "mixed", "unknown"):
-                b_nt, b_state = _majority_nt(lookups["BANC"][edge])
-                if b_state == "ok" and b_nt != cat:
-                    outline[(a_, b_)] = True
     # Two-point ramp per transmitter: white at 0, the NT colour at 800, so the
-    # hue says WHICH transmitter and the shade says how strong the connection is
-    # (the same 0..800 domain as the conservation page).
-    scale = {cat: ["#ffffff", colour] for cat, colour in NT_SCALE.items()
-             if cat != "0 none"}
+    # hue says WHICH transmitter and the shade how strong the connection is.
+    # 'no agreement' is a flat grey (three different calls, or unknown); empty
+    # cells stay pure white.
+    scale = {nt: ["#ffffff", NT_COLORS[nt]] for nt in
+             ("glutamate", "acetylcholine", "serotonin", "dopamine", "gaba")}
+    scale["no agreement"] = NT_COLORS["unknown"]
     scale["0 none"] = "#ffffff"
-    return render(edges, fill, outline, scale, "clock_transmitter_heatmap", log,
-                  fill_label="Transmitter (FAFB + male-CNS; shade = synapses; "
-                             "outline = BANC differs)",
+    return render(edges, fill, outline, scale, "clock_transmitter", log,
+                  fill_label="Transmitter agreed by 2+ datasets "
+                             "(shade = synapses; outline = exactly 2; "
+                             "grey = no agreement / unknown)",
                   fill_range=CLASS_RANGE), tally, len(outline)
-
 
 def _dataset_transmitter_page(ds, log):
     """One volume's own matrix, shaded from its theme colour to each
@@ -595,17 +595,14 @@ def main():
                         "edge moves toward its transmitter; 'unknown' covers no >=3 call "
                         "or no known call, 'mixed' a tie among known calls",
             "transmitter": "the CONSERVED-in-three edges of the conservation page, "
-                           "coloured by the FAFB + male-CNS vote and outlined where "
-                           "BANC disagrees. Each class is a TWO-POINT ramp white at 0 "
-                           "to the transmitter's NT_COLORS hue at 800, so the hue is "
-                           "the transmitter and the shade the synapse strength. Each of the pair votes with the MAJORITY "
-                           "of its bodyId calls after dropping unknown/unclear; an "
-                           "abstention lets the other decide, a tie makes the edge "
-                           "'mixed' (light grey), different known NTs make it "
-                           "'disagreed' (dark grey). A cell is OUTLINED when BANC's "
-                           "known majority differs from the pair's colour; a BANC "
-                           "abstention or tie is not a disagreement and is not "
-                           "outlined.",
+                           "filled by the transmitter named by AT LEAST TWO of "
+                           "FAFB / male-CNS / BANC. Each dataset votes with the "
+                           "MAJORITY of its bodyId calls after dropping "
+                           "unknown/unclear; a transmitter with two or three votes "
+                           "gets its NT_COLORS two-point ramp (white at 0, hue at "
+                           "800, shade = synapses). Exactly two votes also add a dark "
+                           "outline; no transmitter reaching two votes (three "
+                           "different calls, or unknown) is flat grey.",
         },
         "counts": {"union_edges": len(edges_c),
                    "dataset_edges": {ds: int(len(pd.read_csv(TABLES / DATASET_TABLES[ds])))
@@ -675,11 +672,13 @@ def main():
     if "transmitter" in figures:
         record_md.append(
             f"- transmitter: `{figures['transmitter']}` — the **conserved-in-3** "
-            f"edges coloured by the FAFB + male-CNS majority vote (unknown/unclear "
-            f"dropped), with **{nt_outlined} outlined cells** where BANC's known "
-            f"majority differs (" + ", ".join(f"{k} {v}" for k, v in sorted(nt_tally.items())) + "), "
-            "in vispath's network NT palette; dataset disagreement is dark grey, a "
-            "bodyId-mixed type-edge light grey.")
+            f"edges filled by the transmitter named by **at least two of FAFB / "
+            f"male-CNS / BANC** (each votes with its bodyId majority after "
+            f"dropping unknown/unclear), shaded by synapse strength; "
+            f"**{nt_outlined} cells are outlined** because exactly two datasets "
+            f"agree, and **grey** marks the rest (three different known calls, "
+            f"or unknown). Tally: "
+            + ", ".join(f"{k} {v}" for k, v in sorted(nt_tally.items())) + ".")
     record_md += [
         "",
         "**Reproduce.** `DROOT=<drocat>; PYTHONNOUSERSITE=1 "
