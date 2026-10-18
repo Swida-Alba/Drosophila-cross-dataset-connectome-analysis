@@ -29,7 +29,9 @@ Method
         runs on the UNFILTERED edge table, so unconserved pairs are still
         measured (they are the denominator of the Jaccard).
 
-    Floors follow 63 (users' baseline): FAFB synapse>=1, MCNS>=1, BANC>=3.
+    Floors: ALL THREE at synapse >=3 (user, 2026-10-18). Only BANC's released
+    table is itself 3-floored; FAFB (66.7% of its edges <3) and male-CNS
+    (58.9% <3) reach the same floor only through the run threshold.
     Neurons without a side (`_U`) are kept by the backend but a U-touching
     edge cannot be assigned to either class; DROCAT's symmetry maps count
     only L/R-L/R edges and this script discloses the excluded U mass.
@@ -43,7 +45,13 @@ Outputs
     `data/clock-network/tables/12_hemisphere_ipsi_<ds>.csv`,
     `12_hemisphere_contra_<ds>.csv` (DROCAT's mirror tables verbatim),
     `12_hemisphere_summary.csv` (one row per volume),
-    `12_hemisphere_conserved_edges.csv` (the conserved sets, tidy).
+    `12_hemisphere_conserved_edges.csv` (the per-volume conserved sets),
+    `13_hemisphere_conserved_all_datasets.csv` (pairs conserved in all three
+    volumes, per class, with the per-volume minimum and the figure mean).
+    `data/clock-network/figures/clock_hemisphere_{ipsi,contra}_conserved_all_
+    {heatmap,network}.html` — plate order, clustering off; heatmap fill is the
+    class hue ramp over the mean conserved strength, network edges the class
+    hue. Ipsi `#2F6C8E`, contra `#B4553D`.
     Bulk runs: ignored `data/processed/clock_network/network_<abbrev>_<stamp>/`.
     Record: `records/<date>_type_mapper-clock-hemisphere-network-<stamp>/`.
 
@@ -54,6 +62,7 @@ Backend / versions
 """
 import argparse
 import json
+import math
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -65,18 +74,32 @@ import drocat_backend as be  # noqa: E402
 be.use_drocat()
 import coana  # noqa: E402
 import pandas as pd  # noqa: E402
+from vispath_pkg import VisualizePath  # noqa: E402
 
-# dataset -> (run abbrev, min_synapse_num). Same floors as 63.
+# dataset -> (run abbrev, min_synapse_num). UNIFIED at >=3 (user, 2026-10-18):
+# only BANC's released table is itself 3-floored; FAFB (66.7% of edges <3) and
+# MCNS (58.9% <3) need the run threshold to reach the same floor.
 RUNS = {
-    "flywire_FAFB_v783": ("fafb_v783", 1),
-    "male-cns:v1.0": ("mcns_v1_0", 1),
-    "banc_v888": ("banc_v888", cs.MIN_SYNAPSE),
+    "flywire_FAFB_v783": ("fafb_v783", 3),
+    "male-cns:v1.0": ("mcns_v1_0", 3),
+    "banc_v888": ("banc_v888", 3),
 }
 SUFFIX = r'_(L|R|U)$'
 IPSI_COLS = ['base_pre', 'base_post', 'weight_L', 'weight_R',
              'present_L', 'present_R', 'conserved', 'ratio']
 CONTRA_COLS = ['base_pre', 'base_post', 'weight_LR', 'weight_RL',
                'present_LR', 'present_RL', 'conserved', 'ratio']
+#: The article's plate order (same as 66): row/column i is plate row i.
+TYPE_ORDER = [
+    "l-LNv", "s-LNv", "5th-LNv", "LNd_CRY+_ITP+", "LNd_CRY+", "LNd_CRY-",
+    "LPN", "DN1a", "DN1pA", "DN1pB", "DN1pC", "DN1pD", "DN1pE", "DN2",
+    "APDN3", "l-CPDN3", "s-CPDN3A", "s-CPDN3B", "s-CPDN3C", "s-CPDN3D",
+    "s-CPDN3E",
+]
+#: Hemisphere-class hues (not the dataset themes, not the NT palette).
+IPSI_HEX = "#2F6C8E"
+CONTRA_HEX = "#B4553D"
+FIGURES = cs.DELIVERABLE / "figures"
 
 
 def _suffix_counts(frame, col):
@@ -270,6 +293,102 @@ def _conserved_union(per_ds, log):
     return out
 
 
+def _all_dataset_conserved(log):
+    """Pairs whose mirror pair is conserved in ALL THREE volumes, per class.
+
+    The per-dataset strength is min(weight_a, weight_b): the mass the WEAKER
+    side carries, i.e. the part guaranteed on both sides. The figure value is
+    the mean of those three minima; the weakest volume's value rides along.
+    """
+    rows = []
+    for cls, cols in (("ipsi", ("weight_L", "weight_R")),
+                      ("contra", ("weight_LR", "weight_RL"))):
+        per = {}
+        for ds, (abbrev, _thr) in RUNS.items():
+            t = pd.read_csv(cs.TABLES / f"12_hemisphere_{cls}_{abbrev}.csv")
+            t = t[t["conserved"].astype(bool)]
+            w = t[list(cols)].min(axis=1)
+            per[ds] = {(str(r.base_pre), str(r.base_post)): float(v)
+                       for r, v in zip(t.itertuples(), w)}
+            if not per[ds]:
+                cs.fail(f"{ds}: no conserved {cls} pairs")
+        common = set.intersection(*[set(v) for v in per.values()])
+        if not common:
+            cs.fail(f"no {cls} pair is conserved in all three volumes")
+        for key in sorted(common):
+            vals = {ds: per[ds][key] for ds in RUNS}
+            rows.append({
+                "class": cls,
+                "base_pre": key[0], "base_post": key[1],
+                "FAFB_weight": vals["flywire_FAFB_v783"],
+                "MCNS_weight": vals["male-cns:v1.0"],
+                "BANC_weight": vals["banc_v888"],
+                "mean_weight": sum(vals.values()) / len(vals),
+                "min_dataset_weight": min(vals.values()),
+            })
+    out = pd.DataFrame(rows, columns=[
+        "class", "base_pre", "base_post", "FAFB_weight", "MCNS_weight",
+        "BANC_weight", "mean_weight", "min_dataset_weight"])
+    cs.write_deliverable("13_hemisphere_conserved_all_datasets.csv", out)
+    tally = out.groupby("class").size().to_dict()
+    log(f"[69] conserved in ALL three: {len(out)} pairs {tally}")
+    return out
+
+
+def _draw_figures(unified, log):
+    """Two heatmaps + two networks over the all-three conserved sets."""
+    figures = {}
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    for cls, hue in (("ipsi", IPSI_HEX), ("contra", CONTRA_HEX)):
+        t = unified[unified["class"] == cls].copy()
+        if t.empty:
+            cs.fail(f"{cls}: no all-three conserved pairs to draw")
+        edges = t[["base_pre", "base_post", "mean_weight"]].rename(
+            columns={"base_pre": "source", "base_post": "target",
+                     "mean_weight": "weight"})
+        edges = edges.sort_values(["source", "target"]).reset_index(drop=True)
+        domain = max(25.0, math.ceil(float(edges["weight"].max()) / 25.0) * 25.0)
+        name = f"clock_hemisphere_{cls}_conserved_all"
+        fill = {(a, b): cls for a in TYPE_ORDER for b in TYPE_ORDER}
+        label = (f"{cls} conserved strength "
+                 f"(min of the two sides, mean of 3 volumes)")
+
+        vp = VisualizePath(path_file=edges, output_folder=str(FIGURES),
+                           showfig=False, verbose=False)
+        vp.base_filename = name
+        vp.build_network()
+        heat = vp.create_heatmap(
+            cell_fill=fill, fill_scale={cls: ["#ffffff", hue]},
+            fill_label=label, fill_range=(0, domain),
+            custom_row_order=TYPE_ORDER, custom_col_order=TYPE_ORDER,
+            node_universe=TYPE_ORDER, init_clustered=False)
+        heat = Path(heat) if heat else None
+        if not (heat and heat.is_file() and heat.stat().st_size > 200_000):
+            cs.fail(f"{name}: heatmap not written / too small: {heat}")
+        html = heat.read_text(encoding="utf-8")
+        for needle in ("cellStyleFields", f'"{cls}"', label):
+            if needle not in html:
+                cs.fail(f"{name}: emitted page lacks {needle!r}")
+        figures[f"{cls}_heatmap"] = str(heat.relative_to(be.PROJECT))
+
+        net_edges = edges.copy()
+        net_edges["color"] = hue
+        vp2 = VisualizePath(path_file=net_edges, output_folder=str(FIGURES),
+                            showfig=False, verbose=False,
+                            color_edges_by_nt=False, link_color=hue,
+                            network_layout="distributed", edgeN_limit=500)
+        vp2.base_filename = name
+        vp2.build_network()
+        net = vp2.create_network()
+        net = Path(net) if net else None
+        if not (net and net.is_file() and net.stat().st_size > 100_000):
+            cs.fail(f"{name}: network not written / too small: {net}")
+        figures[f"{cls}_network"] = str(net.relative_to(be.PROJECT))
+        log(f"[69]   {cls}: {len(edges)} all-three conserved pairs -> "
+            f"{heat.name}, {net.name} (0..{domain:g})")
+    return figures
+
+
 def main():
     ap = argparse.ArgumentParser(description="69 hemisphere-aware clock network")
     ap.add_argument("--only", default="fafb,mcns,banc",
@@ -308,6 +427,8 @@ def main():
     cs.write_deliverable("12_hemisphere_summary.csv", summary)
     per_ds = dict(zip(summary["dataset"], summary.to_dict("records")))
     conserved = _conserved_union(per_ds, log)
+    unified = _all_dataset_conserved(log)
+    figures = _draw_figures(unified, log)
 
     topic = f"{be.PRODUCER}-clock-hemisphere-network-{args.stamp}"
     manifest = {
@@ -318,7 +439,8 @@ def main():
                    "symmetry_analysis=True, "
                    "keep_only_hemisphere_conserved_connections=False",
         "operation": "69 — hemisphere-aware intra-clock direct network: "
-                     "ipsi (L-L & R-R) vs contra (L-R & R-L), conserved pairs",
+                     "ipsi (L-L & R-R) vs contra (L-R & R-L), conserved pairs; "
+                     "all-three conserved heatmaps + networks",
         "stamp": args.stamp,
         "label_map": {"path": str(cs.LABEL_MAP.relative_to(be.PROJECT)),
                       "sha256": cs.sha256(cs.LABEL_MAP), "population": counts},
@@ -327,7 +449,10 @@ def main():
             "rows": len(conserved),
             "per_class": {f"{k[0]}/{k[1]}": int(v) for k, v in
                           conserved.groupby(["dataset", "class"]).size().items()},
+            "all_three": {k: int(v) for k, v in
+                          unified.groupby("class").size().items()},
         },
+        "figures": figures,
         "gates": [
             "label map re-pivots to its 3 sources (242/245/198, 685 unique)",
             "per run: resolved neurons == 242/245/198",
@@ -337,6 +462,9 @@ def main():
             "every base endpoint in the 21 clock labels",
             "present flags agree with weights; conserved weights >= the floor",
             "types_conserved == 21 on every volume",
+            "each class has at least one pair conserved in all three volumes",
+            "heatmaps carry the class fill, label and style fields; "
+            "networks are written",
         ],
     }
     record_md = [
@@ -358,8 +486,12 @@ def main():
         "`pairwise_strength.csv`, `type_counts_by_role.csv`). The unconserved "
         "filter stayed OFF so both directions are measured.",
         f"**Datasets/versions.** {', '.join(ds for ds in want)}.",
-        "**Baseline thresholds (same as 63).** FAFB synapse>=1, MCNS >=1, "
-        "BANC >=3.",
+        "**Thresholds (user, 2026-10-18).** ALL THREE at synapse ≥3. The "
+        "whole-brain inspection that motivated it: BANC's release is itself "
+        "3-floored (8,691,309 rows, min 3, 0% below), while FAFB (19,773,733 "
+        "rows, min 1, **66.7% below 3**) and male-CNS (25,862,574 rows, min 1, "
+        "**58.9% below 3**) are not — so only the two run thresholds change. "
+        "63's asymmetric baseline remains its own operation.",
         "",
         "**Results.**",
         "| dataset | neurons L/R/U | ipsi L · R · union · conserved | "
@@ -372,6 +504,15 @@ def main():
           f"{m['contra_union']} · {m['contra_conserved']} | "
           f"{m['ipsi_jaccard']:.3f} | {m['contra_jaccard']:.3f} |"
           for m in results],
+        "",
+        f"**Conserved in ALL three volumes.** Restricting each class to pairs "
+        f"whose mirror pair is conserved in FAFB **and** male-CNS **and** "
+        f"BANC leaves **{int((unified['class'] == 'ipsi').sum())} ipsi** and "
+        f"**{int((unified['class'] == 'contra').sum())} contra** pairs "
+        f"(`13_hemisphere_conserved_all_datasets.csv`). The figure value is "
+        f"the mean over the three volumes of min(weight_a, weight_b) — the "
+        f"mass the weaker side carries. The weakest volume's value rides "
+        f"along as `min_dataset_weight`.",
         "",
         "**Definitions.** Ipsilateral = same-side type-edge; the conserved "
         "ipsilateral pair is present in BOTH L→L and R→R. Contralateral = "
@@ -386,15 +527,25 @@ def main():
                     for m in results) + ". FAFB and MCNS are fully sided; "
         "BANC's side-less neurons are the only exclusion.",
         "",
+        "**Figures.** Two heatmaps and two networks over the all-three "
+        "conserved sets, plate order, clustering off: "
+        f"`{figures['ipsi_heatmap']}`, `{figures['contra_heatmap']}`, "
+        f"`{figures['ipsi_network']}`, `{figures['contra_network']}`. "
+        f"Ipsi is `{IPSI_HEX}`, contra `{CONTRA_HEX}`; heatmaps are white at 0 "
+        "to the class hue at the pinned domain (ceil of the max mean to 25).",
+        "",
         "**Deliverables.** `12_hemisphere_ipsi_<ds>.csv` and "
         "`12_hemisphere_contra_<ds>.csv` (DROCAT mirror tables verbatim, "
         "presence flags as 1/0), `12_hemisphere_summary.csv` (per volume), "
-        "`12_hemisphere_conserved_edges.csv` (the conserved sets: class, base "
-        "pair, weight_a/weight_b — ipsi a=L b=R, contra a=L→R b=R→L).",
+        "`12_hemisphere_conserved_edges.csv` (the per-volume conserved sets), "
+        "`13_hemisphere_conserved_all_datasets.csv` (the all-three sets and "
+        "the figure values), and the four figure pages.",
         "**Run bulk.** `data/processed/clock_network/network_<abbrev>_<stamp>/` "
         "(ignored, regenerable).",
-        "**Next.** A cross-dataset comparison of the conserved classes can be "
-        "pivoted from `12_hemisphere_conserved_edges.csv`.",
+        "**Next.** Which volume carries the stronger side of an all-three pair "
+        "is in `13_hemisphere_conserved_all_datasets.csv` (per-volume minima "
+        "beside the mean); the bodyId pairs behind each type-edge remain "
+        "`65`'s pass.",
     ]
     record = cs.write_record(topic, manifest, record_md_lines=record_md,
                              dropped_kwargs=all_dropped or None)
