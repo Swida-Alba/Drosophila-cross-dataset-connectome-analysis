@@ -248,7 +248,7 @@ including the per-operation notes after the table, and the four traps that fail 
 | 63 | Per-dataset intra-clock direct network at the full-connection baseline (FAFB/MCNS synapse≥1, BANC≥3) via the Connection>Network backend … |
 | 64 | Cross-dataset conservation: FAFB∧MCNS conserved clock connections + BANC agreement, standard-≥3 and density-aligned (`auto`) regimes, direct + non-clock one-interlayer, via the Cross-dataset>Paths backend … |
 | 65 | BodyId-level transmitter conservation under the 100% within-type rule (the type-edge `nt_type` is a `first`-aggregate that hides heterogeneity) … |
-| 66 | Draw each clock edge's conservation class (unique / shared by 2 / conserved in 3 → grey / green / orange, white = none) and `65`'s transmitter statuses as two connection heatmaps via vispath's per-cell `cell_fill`/`cell_outline` API … |
+| 66 | Draw each clock edge's conservation class with its value (unique / shared by 2 / conserved in 3 as Greys / Greens / Oranges ramps shaded by synapses, white = none) and `65`'s transmitter statuses as two connection heatmaps via vispath's per-cell `cell_fill`/`cell_outline` API … |
 
 ## 8. Reproducibility state of each artifact
 

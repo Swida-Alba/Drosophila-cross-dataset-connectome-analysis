@@ -2,13 +2,13 @@
   "script": "analysis/66_clock_conservation_heatmap.py",
   "backend": "vispath_pkg.VisualizePath.build_network()+create_heatmap(cell_fill, cell_outline, fill_scale, fill_label) \u2014 DROCAT per-cell style API (DROCAT_issue_heatmap_per_cell_style.md, commits 798c025d, 3119e8d5, d7193a6c, f18536a9, 2a041d70)",
   "operation": "66 \u2014 conservation + transmitter connection heatmaps",
-  "stamp": "v6",
+  "stamp": "v7",
   "inputs": {
     "classes": "data/clock-network/tables/11_conservation_classes.csv",
     "09": "data/clock-network/tables/09_nt_conservation_fafb_mcns.csv"
   },
   "encoding": {
-    "conservation": "fill = how many of FAFB / male-CNS / BANC carry the edge at the >=3 floor: unique 1 (grey #b0b0b0), shared 2 (green #4daf4a), conserved 3 (orange #ff7f00), a pair no dataset carries pure white #ffffff; the cell value and the hover keep the mean synapse count over the datasets present",
+    "conservation": "fill = how many of FAFB / male-CNS / BANC carry the edge at the >=3 floor (unique 1, shared 2, conserved 3), shaded INSIDE the class by the mean synapse count over the datasets present: Plotly's embedded Greys / Greens / Oranges ramps clipped above white (lo=0.25), normalised per class; a pair no dataset carries is pure white #ffffff",
     "transmitter": "fill = bodyId transmitter status (agreeing/disagreeing/heterogeneous); outline = BANC agreed across all"
   },
   "counts": {
@@ -22,9 +22,9 @@
   "gates": [
     "label map re-pivots (242/245/198, 685 unique)",
     "base edges + every style key inside the 21 clock labels",
-    "all 441 ordered pairs classed; every class priced by its scale",
+    "all 441 ordered pairs classed; every class priced, the three hue classes as embedded-colormap ramps",
     "conserved class == 64's BANC-agrees count for the same run",
     "each emitted HTML carries cellStyleFields, its classes and fill label"
   ],
-  "written_at": "2026-10-18T14:07:01"
+  "written_at": "2026-10-18T14:17:41"
 }

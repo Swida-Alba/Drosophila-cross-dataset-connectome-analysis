@@ -46,6 +46,7 @@ from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
+import plotly.colors as pcolors
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[0]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -65,13 +66,21 @@ TRANSMITTER_SCALE = {"agreeing": "#2ca02c",             # both sides consistent 
                      "heterogeneous": "#b0b0b0"}        # a side not 100% consistent
 
 # Conservation page: one class per connection by how many of the three datasets
-# carry it at the comparison floor (>=3). White is not a class of connection —
-# it is the absence of one, which is why it must stay pure white against the
-# page background and sit outside the grey used for a single-dataset edge.
-CLASS_COLORS = {"unique": "#b0b0b0",       # exactly 1 of FAFB / male-CNS / BANC
-                "shared": "#4daf4a",       # exactly 2
-                "conserved": "#ff7f00",    # all 3
-                "none": "#ffffff"}         # no dataset
+# carry it at the comparison floor (>=3), shaded INSIDE the class by the edge's
+# mean synapse count using Plotly's embedded colormap — Greys for one dataset,
+# Greens for two, Oranges for all three. Each ramp is clipped above its white
+# end so a class's lowest value still reads as a colour: pure white is not a
+# class of connection, it is the absence of one.
+CLASS_MAPS = {"unique": "Greys", "shared": "Greens", "conserved": "Oranges"}
+
+
+def _colormap(name, samples=6, lo=0.25):
+    ts = [lo + (1.0 - lo) * i / (samples - 1) for i in range(samples)]
+    return [str(c) for c in pcolors.sample_colorscale(name, ts)]
+
+
+CLASS_SCALE = {cls: _colormap(name) for cls, name in CLASS_MAPS.items()}
+CLASS_SCALE["none"] = "#ffffff"            # no dataset carries the pair
 CLASS_LABEL = "Conservation (datasets sharing the edge)"
 CLASS_RUN = "a3_std_t3_d0"
 CLASS_TABLE = "11_conservation_classes.csv"
@@ -85,7 +94,7 @@ def _load_edges(csv_path):
 
 
 def render(base_df, cell_fill, cell_outline, fill_scale, name, log,
-           fill_label=None):
+           fill_label=None, fill_value=None):
     # label-set gate: every map key must name a real 21-label pair we drew
     present = set(zip(base_df["source"], base_df["target"]))
     all_labels = set(base_df["source"]) | set(base_df["target"])
@@ -108,7 +117,8 @@ def render(base_df, cell_fill, cell_outline, fill_scale, name, log,
     vp.base_filename = name
     vp.build_network()
     out = vp.create_heatmap(cell_fill=cell_fill, cell_outline=cell_outline,
-                            fill_scale=fill_scale, fill_label=fill_label)
+                            fill_scale=fill_scale, fill_label=fill_label,
+                            fill_value=fill_value)
     out = Path(out) if out else None
     if not (out and out.is_file() and out.stat().st_size > 200_000):
         cs.fail(f"{name}: heatmap not written / too small: {out}")
@@ -175,15 +185,16 @@ def _classes_table(log):
 
 
 def _conservation_page(log):
-    """Base edges + a colour for every one of the 441 ordered type pairs."""
+    """Base edges + a class and a value for every one of the 441 type pairs."""
     d, source = _classes_table(log)
     edges = pd.DataFrame({"source": d["source"].astype(str).str.strip(),
                           "target": d["target"].astype(str).str.strip(),
                           "weight": d["weight"]})
     cls = dict(zip(zip(edges["source"], edges["target"]), d["class"]))
+    val = dict(zip(zip(edges["source"], edges["target"]), d["weight"]))
     fill = {(a, b): cls.get((a, b), "none")
             for a in cs.CLOCK_TYPES for b in cs.CLOCK_TYPES}
-    return edges, fill, source, d
+    return edges, fill, val, source, d
 
 
 def main():
@@ -203,10 +214,10 @@ def main():
     # carried by exactly one dataset is grey, by two green, by all three orange,
     # and a pair no dataset carries is pure white. The mean synapse count is no
     # longer the colour; it survives as the cell value and the hover.
-    edges_c, fill_c, classes_src, dcls = _conservation_page(log)
+    edges_c, fill_c, val_c, classes_src, dcls = _conservation_page(log)
     figures["conservation"] = render(
-        edges_c, fill_c, {}, CLASS_COLORS, "clock_conservation_heatmap", log,
-        fill_label=CLASS_LABEL)
+        edges_c, fill_c, {}, CLASS_SCALE, "clock_conservation_heatmap", log,
+        fill_label=CLASS_LABEL, fill_value=val_c)
 
     # (2) transmitter: fill = status, outline = BANC agreed across all.
     if not args.no_transmitter:
@@ -259,10 +270,11 @@ def main():
                    "09": str((TABLES / '09_nt_conservation_fafb_mcns.csv').relative_to(be.PROJECT))},
         "encoding": {
             "conservation": "fill = how many of FAFB / male-CNS / BANC carry the "
-                            "edge at the >=3 floor: unique 1 (grey #b0b0b0), shared 2 "
-                            "(green #4daf4a), conserved 3 (orange #ff7f00), a pair no "
-                            "dataset carries pure white #ffffff; the cell value and the "
-                            "hover keep the mean synapse count over the datasets present",
+                            "edge at the >=3 floor (unique 1, shared 2, conserved 3), "
+                            "shaded INSIDE the class by the mean synapse count over the "
+                            "datasets present: Plotly's embedded Greys / Greens / Oranges "
+                            "ramps clipped above white (lo=0.25), normalised per class; a "
+                            "pair no dataset carries is pure white #ffffff",
             "transmitter": "fill = bodyId transmitter status (agreeing/disagreeing/"
                            "heterogeneous); outline = BANC agreed across all",
         },
@@ -275,7 +287,8 @@ def main():
         "gates": [
             "label map re-pivots (242/245/198, 685 unique)",
             "base edges + every style key inside the 21 clock labels",
-            "all 441 ordered pairs classed; every class priced by its scale",
+            "all 441 ordered pairs classed; every class priced, the three hue "
+            "classes as embedded-colormap ramps",
             "conserved class == 64's BANC-agrees count for the same run",
             "each emitted HTML carries cellStyleFields, its classes and fill label",
         ],
@@ -298,11 +311,12 @@ def main():
         "**Figures.**",
         f"- conservation: `{figures['conservation']}` — fill = number of datasets "
         f"carrying the edge at the >=3 floor: **unique 1 {tally.get('unique', 0)}** "
-        f"(grey), **shared by 2 {tally.get('shared', 0)}** (green), "
-        f"**conserved in 3 {tally.get('conserved', 0)}** (orange), and "
+        f"(Greys), **shared by 2 {tally.get('shared', 0)}** (Greens), "
+        f"**conserved in 3 {tally.get('conserved', 0)}** (Oranges), and "
         f"**{len(fill_c) - len(edges_c)}** of the 441 pairs carried by nobody "
-        f"(pure white). Cell value / hover = mean synapse count over the datasets "
-        f"that carry it.",
+        f"(pure white). Inside each class the shade follows the edge's mean synapse "
+        f"count over the datasets that carry it (normalised per class), so the "
+        f"legend band is the value scale and its label carries the range.",
     ]
     if "transmitter" in figures:
         record_md.append(
