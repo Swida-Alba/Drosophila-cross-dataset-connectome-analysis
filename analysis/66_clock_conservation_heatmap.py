@@ -306,6 +306,7 @@ def main():
         "stamp": args.stamp,
         "inputs": {"classes": classes_src,
                    "09": str((TABLES / '09_nt_conservation_fafb_mcns.csv').relative_to(be.PROJECT))},
+        "figures": figures,
         "encoding": {
             "conservation": "fill = how many of FAFB / male-CNS / BANC carry the "
                             "edge at the >=3 floor (unique 1, shared 2, conserved 3), "

@@ -7,6 +7,13 @@
     "classes": "data/clock-network/tables/11_conservation_classes.csv",
     "09": "data/clock-network/tables/09_nt_conservation_fafb_mcns.csv"
   },
+  "figures": {
+    "conservation": "data/clock-network/figures/clock_conservation_heatmap_heatmap.html",
+    "dataset_FAFB": "data/clock-network/figures/clock_network_FAFB_heatmap.html",
+    "dataset_MCNS": "data/clock-network/figures/clock_network_MCNS_heatmap.html",
+    "dataset_BANC": "data/clock-network/figures/clock_network_BANC_heatmap.html",
+    "transmitter": "data/clock-network/figures/clock_transmitter_heatmap_heatmap.html"
+  },
   "encoding": {
     "conservation": "fill = how many of FAFB / male-CNS / BANC carry the edge at the >=3 floor (unique 1, shared 2, conserved 3), shaded INSIDE the class by the mean synapse count over the datasets present along Plotly's embedded Greys / Greens / Oranges ramps. All three share ONE 0..800 domain and every ramp starts at white, so 0 is pure white in every class and a shade means the same count everywhere. One PARALLEL colourbar per class spans that domain (a stitched bar cannot show three windows of the same scale).",
     "datasets": "one page per volume on the same 0..800 domain: a two-point colormap from white at 0 to the volume's theme colour at 800 - FAFB #FF7F0E, MCNS #1F77B4, BANC #2CA02C, imported from 04.BRAIN_MESH_HEX (the brain-mesh hues)",
@@ -37,5 +44,5 @@
     "conserved class == 64's BANC-agrees count for the same run",
     "each emitted HTML carries cellStyleFields, its classes and fill label"
   ],
-  "written_at": "2026-10-18T14:38:10"
+  "written_at": "2026-10-18T14:40:27"
 }
