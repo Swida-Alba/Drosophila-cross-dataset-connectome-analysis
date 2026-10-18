@@ -100,10 +100,28 @@ THEME_HEX = dict(_p04.BRAIN_MESH_HEX)       # {"FAFB": "#FF7F0E", ...}
 #: The colour-mixer page: one class per SET of datasets that carry the edge, its
 #: colour the plain RGB mean of those datasets' theme hues. Single-dataset cells
 #: are the theme colour itself; a pair or the trio is the mix a mixer would give.
+def _srgb_to_linear(c):
+    c = c / 255.0
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _linear_to_srgb(c):
+    c = min(1.0, max(0.0, c))
+    return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+
+
 def _mix_hex(hexes):
+    """Average the hues as LIGHT (linear RGB), not as paint (sRGB).
+
+    Averaging sRGB values mixes pigments: orange + blue comes out a muddy taupe
+    and the trio a dark moss. Light adds in linear space, so the same pair is a
+    rose and the trio a warm taupe — the spectrum mixer the reader asked for.
+    The values are averaged, not summed: summing three lights clips to white.
+    """
     cs = [[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in hexes]
-    mean = [round(sum(c[k] for c in cs) / len(cs)) for k in range(3)]
-    return "#%02X%02X%02X" % tuple(mean)
+    lin = [[_srgb_to_linear(v) for v in c] for c in cs]
+    mean = [sum(ch[k] for ch in lin) / len(lin) for k in range(3)]
+    return "#%02X%02X%02X" % tuple(round(_linear_to_srgb(m) * 255) for m in mean)
 
 
 def _combo_name(flags):
@@ -111,8 +129,11 @@ def _combo_name(flags):
     if not names:
         return "0 none"
     if len(names) == 3:
-        return "3 all three"
-    return f"{len(names)} " + "+".join(names)
+        return "3 F+M+B"
+    short = {"FAFB": "F", "MCNS": "M", "BANC": "B"}
+    if len(names) == 1:
+        return "1 " + names[0]
+    return "2 " + "+".join(short[n] for n in names)
 
 
 MIXER_SCALE = {}
@@ -255,9 +276,14 @@ def _colormixer_page(log):
              for r in d.itertuples()}
     fill = {(a, b): combo.get((a, b), "0 none")
             for a in cs.CLOCK_TYPES for b in cs.CLOCK_TYPES}
-    return render(edges, fill, {}, MIXER_SCALE,
+    # Same 0..800 domain as the conservation page: 0 white, 800 the mixed hue.
+    scale = {name: ("#ffffff" if name == "0 none" else ["#ffffff", colour])
+             for name, colour in MIXER_SCALE.items()}
+    return render(edges, fill, {}, scale,
                   "clock_conservation_colormixer", log,
-                  fill_label="Datasets sharing the edge (theme hues mixed)")
+                  fill_label="Datasets sharing the edge "
+                             "(F=FAFB, M=male-CNS, B=BANC; light-mixed)",
+                  fill_range=CLASS_RANGE)
 
 
 def _dataset_page(ds, log):
@@ -362,11 +388,11 @@ def main():
                             "a shade means the same count everywhere. One PARALLEL "
                             "colourbar per class spans that domain (a stitched bar cannot "
                             "show three windows of the same scale).",
-            "colormixer": "fill = the SET of datasets carrying the edge, its colour "
-                          "the plain RGB mean of those datasets' theme hues (a single "
-                          "dataset shows its hue; a pair or the trio shows the mix). "
-                          "No value ramp on this page: the synapse count stays in the "
-                          "cell label and the hover.",
+            "colormixer": "fill = the SET of datasets carrying the edge, its hue the "
+                          "LIGHT mix (linear-RGB average) of those datasets' theme "
+                          "hues; shaded from white at 0 to that mix at 800 on the same "
+                          "domain as the conservation page, one colourbar per membership "
+                          "class.",
             "datasets": "one page per volume on the same 0..800 domain: a two-point "
                         "colormap from white at 0 to the volume's theme colour at 800 - "
                         "FAFB #FF7F0E, MCNS #1F77B4, BANC #2CA02C, imported from "
@@ -418,10 +444,11 @@ def main():
         f"count over the datasets that carry it, on ONE shared 0..800 domain whose "
         f"ramps start at white; the three parallel colourbars are the value scale.",
         "",
-        f"- colour mixer: `{figures['colormixer']}` — the same grid with the three "
-        f"theme hues mixed by which datasets carry the edge (orange FAFB, blue "
-        f"male-CNS, green BANC; a pair or the trio is their RGB mean); the value "
-        f"lives in the label/hover here, not in the shade.",
+        f"- colour mixer: `{figures['colormixer']}` — the same grid and 0..800 "
+        f"domain, with the three theme hues mixed as LIGHT (linear-RGB average) by "
+        f"which datasets carry the edge: orange FAFB, blue male-CNS, green BANC, "
+        f"and the pair/trio mixes, each shaded from white at 0 to the mix at 800. "
+        f"One colourbar per membership class.",
         "",
         "**Per-volume pages** (same 0..800 domain, two-point white -> theme): "
         + ", ".join(f"`{figures[f'dataset_{ds}']}` ({THEME_HEX[ds]})"
