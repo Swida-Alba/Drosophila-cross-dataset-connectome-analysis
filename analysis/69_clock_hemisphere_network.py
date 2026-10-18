@@ -51,13 +51,13 @@ Outputs
     `data/clock-network/figures/clock_hemisphere_{ipsi,contra}_conserved_all_
     heatmap.html` — plate order, clustering off; fill is the class hue ramp
     over the mean conserved strength. `clock_hemisphere_conserved_all_42node_
-    network.html` — THREE networks, each with the 42 declared nodes
-    (`<type>[L]` / bare right side; the universe keeps the types with no
-    all-three conserved edge), the page-1 type palette, weight + ratio +
-    ratio_adj edges and a footer legend: the combined one (L-L / R-R /
-    R-L / L-R), `clock_hemisphere_ipsi_conserved_all_network.html`
-    (L-L + R-R) and `clock_hemisphere_contra_conserved_all_network.html`
-    (R-L + L-R).
+    network.html` — THREE networks with the page-1 type palette and
+    weight + ratio + ratio_adj edges: the combined one has the 42 declared
+    hemisphere nodes (`<type>[L]` / bare right side) grouped L-L / R-R /
+    R-L / L-R; `clock_hemisphere_ipsi_conserved_all_network.html` and
+    `clock_hemisphere_contra_conserved_all_network.html` collapse the mirror
+    halves to 21 nodes (one per type, no suffix), 55 ipsi or 23 contra edges
+    in the class hue.
     Bulk runs: ignored `data/processed/clock_network/network_<abbrev>_<stamp>/`.
     Record: `records/<date>_type_mapper-clock-hemisphere-network-<stamp>/`.
 
@@ -463,13 +463,15 @@ def _draw_figures(unified, results, log):
                             f"({ratio}, {ratio_adj})")
                 group = f"{a}-{b}"
                 rows.append({"source": src, "target": tgt,
+                             "base_pre": str(r.base_pre),
+                             "base_post": str(r.base_post),
                              "weight": float(r.mean_weight),
                              "ratio": ratio, "ratio_adj": ratio_adj,
                              "direction": group,
                              "color": group_color[group]})
     net_edges = pd.DataFrame(rows, columns=[
-        "source", "target", "weight", "ratio", "ratio_adj",
-        "direction", "color"])
+        "source", "target", "base_pre", "base_post", "weight", "ratio",
+        "ratio_adj", "direction", "color"])
     n_ipsi = int((unified["class"] == "ipsi").sum())
     n_contra = int((unified["class"] == "contra").sum())
     tally = net_edges.groupby("direction").size().to_dict()
@@ -477,16 +479,17 @@ def _draw_figures(unified, results, log):
                        "R-L": n_contra, "L-R": n_contra}
     if tally != expected_groups:
         cs.fail(f"edge groups {tally} != expected {expected_groups}")
-    def _render_network(name, edges, legend_groups, tag, expect_edges):
+    def _render_network(name, edges, legend_groups, tag, expect_edges,
+                        universe, colors, labels, hemi):
         vp = VisualizePath(path_file=edges, output_folder=str(FIGURES),
                            showfig=False, verbose=False,
                            color_edges_by_nt=False,
                            network_layout="distributed", edgeN_limit=500,
-                           separate_hemispheres=True,
+                           separate_hemispheres=hemi,
                            hemisphere_desaturate_factor=0.0,
-                           network_node_universe=node_universe,
-                           network_node_colors=node_colors,
-                           network_node_labels=node_labels,
+                           network_node_universe=universe,
+                           network_node_colors=colors,
+                           network_node_labels=labels,
                            edge_group_legend=legend_groups,
                            network_role_legend=False)
         vp.base_filename = name
@@ -503,31 +506,48 @@ def _draw_figures(unified, results, log):
         nodes = json.loads(m.group(1))
         net_elements = json.loads(m.group(2))
         ids = {n["data"]["id"] for n in nodes}
-        if ids != set(node_universe):
-            cs.fail(f"{name}: {len(ids)} nodes, expected the 42 declared "
-                    f"(missing {sorted(set(node_universe) - ids)[:6]}, "
-                    f"extra {sorted(ids - set(node_universe))[:6]})")
+        if ids != set(universe):
+            cs.fail(f"{name}: {len(ids)} nodes, expected the declared "
+                    f"{len(universe)} (missing {sorted(set(universe) - ids)[:6]}, "
+                    f"extra {sorted(ids - set(universe))[:6]})")
         if len(net_elements) != expect_edges:
             cs.fail(f"{name}: {len(net_elements)} edges, expected "
                     f"{expect_edges}")
         figures[tag] = str(net.relative_to(be.PROJECT))
-        groups_here = edges.groupby("direction").size().to_dict()
+        if "direction" in edges.columns:
+            groups_here = edges.groupby("direction").size().to_dict()
+            detail = f"groups {groups_here}"
+        else:
+            detail = "one class hue"
         log(f"[69]   network: {len(ids)} nodes / {len(net_elements)} edges "
-            f"({tag}; groups {groups_here}) -> {net.name}")
+            f"({tag}; {detail}) -> {net.name}")
 
     # One combined network (all four directions) plus a dedicated ipsilateral
     # (L-L, R-R) and contralateral (R-L, L-R) network beside it.
     _render_network("clock_hemisphere_conserved_all_42node", net_edges,
                     [{"label": g, "color": c} for g, c in EDGE_GROUPS],
-                    "network_42node", len(net_edges))
-    for cls, dirs, tag in (("ipsi", ("L-L", "R-R"), "ipsi_network"),
-                           ("contra", ("R-L", "L-R"), "contra_network")):
-        edges = net_edges[net_edges["direction"].isin(dirs)
-                          ].reset_index(drop=True)
-        legend = [{"label": g, "color": c}
-                  for g, c in EDGE_GROUPS if g in dirs]
-        _render_network(f"clock_hemisphere_{cls}_conserved_all", edges,
-                        legend, tag, len(edges))
+                    "network_42node", len(net_edges),
+                    node_universe, node_colors, node_labels, True)
+    # The two class networks collapse the mirror halves into ONE node per
+    # clock type (no side suffix); the pair's strength and metrics are the
+    # mean over its two mirror edges.
+    base_colors = {t: type_color[t] for t in TYPE_ORDER}
+    for cls, dirs, hue, tag in (
+            ("ipsi", ("L-L", "R-R"), IPSI_HEX, "ipsi_network"),
+            ("contra", ("R-L", "L-R"), CONTRA_HEX, "contra_network")):
+        sub = net_edges[net_edges["direction"].isin(dirs)]
+        collapsed = sub.groupby(["base_pre", "base_post"], as_index=False).agg(
+            weight=("weight", "mean"), ratio=("ratio", "mean"),
+            ratio_adj=("ratio_adj", "mean"))
+        collapsed["source"] = collapsed["base_pre"]
+        collapsed["target"] = collapsed["base_post"]
+        collapsed["color"] = hue
+        collapsed = collapsed.sort_values(
+            ["source", "target"]).reset_index(drop=True)
+        label = "ipsilateral" if cls == "ipsi" else "contralateral"
+        _render_network(f"clock_hemisphere_{cls}_conserved_all", collapsed,
+                        [{"label": label, "color": hue}], tag, len(collapsed),
+                        TYPE_ORDER, base_colors, {}, False)
     return figures
 
 
@@ -678,19 +698,24 @@ def main():
         "BANC's side-less neurons are the only exclusion.",
         "",
         "**Figures.** Two heatmaps (plate order, clustering off) and THREE "
-        "hemisphere-resolved networks over the all-three conserved sets — "
-        "one combined, one ipsilateral (L-L + R-R), one contralateral "
-        "(R-L + L-R): "
+        "networks over the all-three conserved sets — one combined (42 "
+        "hemisphere nodes), one ipsilateral and one contralateral (each "
+        "collapsed to 21 type-level nodes, no side suffix): "
         f"`{figures['ipsi_heatmap']}`, `{figures['contra_heatmap']}`, "
         f"`{figures['network_42node']}`, `{figures['ipsi_network']}`, "
-        f"`{figures['contra_network']}`. Every network has **42 nodes**, every "
-        "clock type as `<type>[L]` and `type` (the right side carries no suffix), "
-        "each filled with its **page-1 plate colour** (`user_data/clock_neuron_palette.csv`); the "
+        f"`{figures['contra_network']}`. The combined network has **42 "
+        "nodes**, every clock type as `<type>[L]` and `type` (the right side "
+        "carries no suffix), grouped **L-L, R-R, R-L, L-R** with one hue per "
+        "group and a footer legend; the two class networks collapse the mirror "
+        "halves to **21 nodes — one per clock type, no suffix** — with the "
+        "ipsilateral edges (55 pairs) in the ipsi hue and the contralateral "
+        "edges (23 pairs) in the contra hue. Every node is filled with its "
+        "**page-1 plate colour** (`user_data/clock_neuron_palette.csv`); the "
         "structural role legend is suppressed because the fills are per "
-        "type. Edges are grouped by direction — **L-L, R-R, R-L, L-R** — "
-        f"with one hue per group and a footer legend ({group_txt}). Each "
-        "conserved pair contributes two ipsi edges (L→L, R→R) and two "
-        "contra edges (R→L, L→R) at the pair's mean conserved strength. "
+        "type. On the combined page each conserved pair contributes two ipsi "
+        "edges (L→L, R→R) and two contra edges (R→L, L→R) at the pair's mean "
+        "conserved strength; on a class page its two mirror edges merge into "
+        "one type-level edge (mean weight/ratio/ratio_adj). "
         "Every edge also carries `ratio` and `ratio_adj` — the mean over the "
         "three volumes of that hemisphere edge's own F9 share and "
         "≥3-conditioned share — so the Connection Metric offers Synapse "
