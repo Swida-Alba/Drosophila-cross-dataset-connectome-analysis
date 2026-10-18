@@ -56,6 +56,14 @@ external-path/cache/server-root dependency. The shared `plotly.min.js` stays on
 disk (hardlinked) for the suite's standalone heatmaps and reruns. No matrix,
 members or gate changed.
 
+**Chrome file-access fix:** macOS TCC let Chrome read the hub but returned
+`ERR_ACCESS_DENIED` for the linked per-dataset reports (Safari could read them).
+The hub's `com.apple.macl` grant was copied to the per-dataset and suite reports,
+and `open_report_in_chrome.command` serves the run folder on localhost and opens
+the hub in Chrome, so every relative link is an HTTP request with no file grant
+needed. The permanent alternative is granting Google Chrome access to the
+Documents folder in System Settings → Privacy & Security → Files and Folders.
+
 Headline readings that did not move (the MCNS↔FAFB column is byte-identical):
 MCNS↔FAFB is the most similar pair for all 21 labels, median 0.365; strongest
 `LNd_CRY+` 0.512; weakest `DN2` 0.100. The BANC type-level cells are the new
