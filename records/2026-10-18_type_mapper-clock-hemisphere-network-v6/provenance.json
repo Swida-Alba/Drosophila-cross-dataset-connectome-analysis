@@ -1,0 +1,7 @@
+{
+  "drocat_sha": "9e359727c20235a2d05fc82c7befefcad97ec29b",
+  "drocat_branch": "HEAD",
+  "drocat_dirty": false,
+  "data_root": "/private/tmp/drocat_mirror",
+  "python": "/Users/apple/anaconda3/bin/python3"
+}
