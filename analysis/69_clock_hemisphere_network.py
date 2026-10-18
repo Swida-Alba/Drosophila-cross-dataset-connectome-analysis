@@ -49,9 +49,11 @@ Outputs
     `13_hemisphere_conserved_all_datasets.csv` (pairs conserved in all three
     volumes, per class, with the per-volume minimum and the figure mean).
     `data/clock-network/figures/clock_hemisphere_{ipsi,contra}_conserved_all_
-    {heatmap,network}.html` — plate order, clustering off; heatmap fill is the
-    class hue ramp over the mean conserved strength, network edges the class
-    hue. Ipsi `#2F6C8E`, contra `#B4553D`.
+    heatmap.html` — plate order, clustering off; fill is the class hue ramp
+    over the mean conserved strength. `clock_hemisphere_conserved_all_42node_
+    network.html` — ONE network with both classes, 42 nodes named
+    `<type>_L` / `<type>_R` (the declared node universe keeps the types with
+    no all-three conserved edge), ipsi `#2F6C8E`, contra `#B4553D`.
     Bulk runs: ignored `data/processed/clock_network/network_<abbrev>_<stamp>/`.
     Record: `records/<date>_type_mapper-clock-hemisphere-network-<stamp>/`.
 
@@ -161,8 +163,13 @@ def run_one(dataset_key: str, expected: int, stamp: str, log):
         if not path.is_file():
             cs.fail(f"{dataset_key}: missing backend output {path}")
 
-    ipsi = pd.read_csv(ipsi_p)
-    contra = pd.read_csv(contra_p)
+    # DROCAT's symmetry tables inherit the enriched frame's row order,
+    # which varies with polars thread scheduling; sort on the keys so a
+    # repeated run is byte-identical.
+    ipsi = pd.read_csv(ipsi_p).sort_values(
+        ['base_pre', 'base_post']).reset_index(drop=True)
+    contra = pd.read_csv(contra_p).sort_values(
+        ['base_pre', 'base_post']).reset_index(drop=True)
     summary = json.loads(summary_p.read_text(encoding="utf-8"))
     conn = pd.read_csv(type_p)
     if list(ipsi.columns) != IPSI_COLS or list(contra.columns) != CONTRA_COLS:
@@ -286,7 +293,9 @@ def _conserved_union(per_ds, log):
                              "ratio": float(r.ratio)})
     out = pd.DataFrame(rows, columns=[
         "dataset", "class", "base_pre", "base_post",
-        "weight_a", "weight_b", "min_weight", "ratio"])
+        "weight_a", "weight_b", "min_weight", "ratio"]
+    ).sort_values(["dataset", "class", "base_pre", "base_post"]
+                  ).reset_index(drop=True)
     cs.write_deliverable("12_hemisphere_conserved_edges.csv", out)
     log(f"[69] conserved sets: {len(out)} rows "
         f"({out.groupby(['dataset', 'class']).size().to_dict()})")
@@ -336,7 +345,16 @@ def _all_dataset_conserved(log):
 
 
 def _draw_figures(unified, log):
-    """Two heatmaps + two networks over the all-three conserved sets."""
+    """Two heatmaps + one combined 42-node network over the all-three sets.
+
+    The network is hemisphere-resolved: every conserved base pair becomes
+    its two ipsi edges (A_L->B_L, A_R->B_R) and its two contra edges
+    (A_L->B_R, A_R->B_L), so each clock type contributes an _L and an _R
+    node. A declared node universe keeps the types that carry no
+    all-three conserved edge on the canvas, giving all 42 nodes.
+    """
+    import re
+
     figures = {}
     FIGURES.mkdir(parents=True, exist_ok=True)
     for cls, hue in (("ipsi", IPSI_HEX), ("contra", CONTRA_HEX)):
@@ -370,22 +388,55 @@ def _draw_figures(unified, log):
             if needle not in html:
                 cs.fail(f"{name}: emitted page lacks {needle!r}")
         figures[f"{cls}_heatmap"] = str(heat.relative_to(be.PROJECT))
-
-        net_edges = edges.copy()
-        net_edges["color"] = hue
-        vp2 = VisualizePath(path_file=net_edges, output_folder=str(FIGURES),
-                            showfig=False, verbose=False,
-                            color_edges_by_nt=False, link_color=hue,
-                            network_layout="distributed", edgeN_limit=500)
-        vp2.base_filename = name
-        vp2.build_network()
-        net = vp2.create_network()
-        net = Path(net) if net else None
-        if not (net and net.is_file() and net.stat().st_size > 100_000):
-            cs.fail(f"{name}: network not written / too small: {net}")
-        figures[f"{cls}_network"] = str(net.relative_to(be.PROJECT))
         log(f"[69]   {cls}: {len(edges)} all-three conserved pairs -> "
-            f"{heat.name}, {net.name} (0..{domain:g})")
+            f"{heat.name} (0..{domain:g})")
+
+    # Combined network: both classes, one edge pair per side/direction.
+    node_universe = [f"{t}_{side}" for t in TYPE_ORDER for side in ("L", "R")]
+    rows = []
+    for cls, hue, mirrors in (
+            ("ipsi", IPSI_HEX, (("L", "L"), ("R", "R"))),
+            ("contra", CONTRA_HEX, (("L", "R"), ("R", "L")))):
+        t = unified[unified["class"] == cls]
+        for r in t.itertuples():
+            for a, b in mirrors:
+                rows.append({"source": f"{r.base_pre}_{a}",
+                             "target": f"{r.base_post}_{b}",
+                             "weight": float(r.mean_weight),
+                             "color": hue})
+    net_edges = pd.DataFrame(rows, columns=[
+        "source", "target", "weight", "color"])
+    name = "clock_hemisphere_conserved_all_42node"
+    vp = VisualizePath(path_file=net_edges, output_folder=str(FIGURES),
+                       showfig=False, verbose=False,
+                       color_edges_by_nt=False,
+                       network_layout="distributed", edgeN_limit=500,
+                       separate_hemispheres=True,
+                       hemisphere_desaturate_factor=0.0,
+                       network_node_universe=node_universe)
+    vp.base_filename = name
+    vp.build_network()
+    net = vp.create_network()
+    net = Path(net) if net else None
+    if not (net and net.is_file() and net.stat().st_size > 100_000):
+        cs.fail(f"{name}: network not written / too small: {net}")
+    html = net.read_text(encoding="utf-8")
+    m = re.search(r"const elements = \{\s*nodes:\s*(\[.*?\])\s*,"
+                  r"\s*edges:\s*(\[.*?\])\s*\};", html, re.S)
+    if not m:
+        cs.fail(f"{name}: embedded elements JSON not found")
+    nodes = json.loads(m.group(1))
+    net_elements = json.loads(m.group(2))
+    ids = {n["data"]["id"] for n in nodes}
+    if ids != set(node_universe):
+        cs.fail(f"{name}: {len(ids)} nodes, expected the 42 declared "
+                f"(missing {sorted(set(node_universe) - ids)[:6]}, "
+                f"extra {sorted(ids - set(node_universe))[:6]})")
+    if len(net_elements) != len(net_edges):
+        cs.fail(f"{name}: {len(net_elements)} edges, expected {len(net_edges)}")
+    figures["network_42node"] = str(net.relative_to(be.PROJECT))
+    log(f"[69]   network: {len(ids)} nodes / {len(net_elements)} edges "
+        f"(ipsi {IPSI_HEX}, contra {CONTRA_HEX}) -> {net.name}")
     return figures
 
 
@@ -527,12 +578,15 @@ def main():
                     for m in results) + ". FAFB and MCNS are fully sided; "
         "BANC's side-less neurons are the only exclusion.",
         "",
-        "**Figures.** Two heatmaps and two networks over the all-three "
-        "conserved sets, plate order, clustering off: "
+        "**Figures.** Two heatmaps (plate order, clustering off) and ONE "
+        "hemisphere-resolved network over the all-three conserved sets: "
         f"`{figures['ipsi_heatmap']}`, `{figures['contra_heatmap']}`, "
-        f"`{figures['ipsi_network']}`, `{figures['contra_network']}`. "
-        f"Ipsi is `{IPSI_HEX}`, contra `{CONTRA_HEX}`; heatmaps are white at 0 "
-        "to the class hue at the pinned domain (ceil of the max mean to 25).",
+        f"`{figures['network_42node']}`. The network has **42 nodes**, every "
+        "clock type as `<type>_L` and `<type>_R`; each conserved pair "
+        "contributes two ipsi edges (L→L, R→R) and two contra edges (L→R, "
+        "R→L), both drawn at the pair's mean conserved strength. Ipsi is "
+        f"`{IPSI_HEX}`, contra `{CONTRA_HEX}`; heatmaps are white at 0 to the "
+        "class hue at the pinned domain (ceil of the max mean to 25).",
         "",
         "**Deliverables.** `12_hemisphere_ipsi_<ds>.csv` and "
         "`12_hemisphere_contra_<ds>.csv` (DROCAT mirror tables verbatim, "
