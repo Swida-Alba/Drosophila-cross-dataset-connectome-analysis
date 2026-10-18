@@ -8,6 +8,8 @@
 **Figures.**
 - conservation: `data/clock-network/figures/clock_conservation_heatmap_heatmap.html` — fill = number of datasets carrying the edge at the >=3 floor: **unique 1 70** (Greys), **shared by 2 69** (Greens), **conserved in 3 117** (Oranges), and **185** of the 441 pairs carried by nobody (pure white). Inside each class the shade follows the edge's mean synapse count over the datasets that carry it, on ONE shared 0..800 domain whose ramps start at white; the three parallel colourbars are the value scale.
 
+- colour mixer: `data/clock-network/figures/clock_conservation_colormixer_heatmap.html` — the same grid with the three theme hues mixed by which datasets carry the edge (orange FAFB, blue male-CNS, green BANC; a pair or the trio is their RGB mean); the value lives in the label/hover here, not in the shade.
+
 **Per-volume pages** (same 0..800 domain, two-point white -> theme): `data/clock-network/figures/clock_network_FAFB_heatmap.html` (#FF7F0E), `data/clock-network/figures/clock_network_MCNS_heatmap.html` (#1F77B4), `data/clock-network/figures/clock_network_BANC_heatmap.html` (#2CA02C).
 - transmitter: `data/clock-network/figures/clock_transmitter_heatmap_heatmap.html` — fill = transmitter status (agreeing 114 / disagreeing 22 / heterogeneous 38), outline = BANC agreed.
 

@@ -97,6 +97,31 @@ _p04 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_p04)
 THEME_HEX = dict(_p04.BRAIN_MESH_HEX)       # {"FAFB": "#FF7F0E", ...}
 
+#: The colour-mixer page: one class per SET of datasets that carry the edge, its
+#: colour the plain RGB mean of those datasets' theme hues. Single-dataset cells
+#: are the theme colour itself; a pair or the trio is the mix a mixer would give.
+def _mix_hex(hexes):
+    cs = [[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in hexes]
+    mean = [round(sum(c[k] for c in cs) / len(cs)) for k in range(3)]
+    return "#%02X%02X%02X" % tuple(mean)
+
+
+def _combo_name(flags):
+    names = [ds for ds, on in zip(("FAFB", "MCNS", "BANC"), flags) if on]
+    if not names:
+        return "0 none"
+    if len(names) == 3:
+        return "3 all three"
+    return f"{len(names)} " + "+".join(names)
+
+
+MIXER_SCALE = {}
+for _flags in [(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)]:
+    _name = _combo_name(_flags)
+    _on = [ds for ds, on in zip(("FAFB", "MCNS", "BANC"), _flags) if on]
+    MIXER_SCALE[_name] = ("#FFFFFF" if not _on
+                          else _mix_hex([THEME_HEX[d] for d in _on]))
+
 DATASET_TABLES = {
     "FAFB": "01_baseline_network_flywire_FAFB_v783_type_edges.csv",
     "MCNS": "01_baseline_network_male-cns_v1_0_type_edges.csv",
@@ -218,6 +243,23 @@ def _conservation_page(log):
     return edges, fill, val, source, d
 
 
+def _colormixer_page(log):
+    """The conservation grid with the three theme hues mixed by presence."""
+    d, source = _classes_table(log)
+    edges = pd.DataFrame({"source": d["source"].astype(str).str.strip(),
+                          "target": d["target"].astype(str).str.strip(),
+                          "weight": d["weight"]})
+    combo = {(str(r.source).strip(), str(r.target).strip()):
+             _combo_name((int(r.fafb_present), int(r.mcns_present),
+                          int(r.banc_present)))
+             for r in d.itertuples()}
+    fill = {(a, b): combo.get((a, b), "0 none")
+            for a in cs.CLOCK_TYPES for b in cs.CLOCK_TYPES}
+    return render(edges, fill, {}, MIXER_SCALE,
+                  "clock_conservation_colormixer", log,
+                  fill_label="Datasets sharing the edge (theme hues mixed)")
+
+
 def _dataset_page(ds, log):
     """One volume's own clock matrix on the shared 0..800 scale: a two-point
     colormap from white at 0 to that volume's theme colour at 800+."""
@@ -253,7 +295,10 @@ def main():
         edges_c, fill_c, {}, CLASS_SCALE, "clock_conservation_heatmap", log,
         fill_label=CLASS_LABEL, fill_value=val_c, fill_range=CLASS_RANGE)
 
-    # (1b) each volume on its own, same 0..800 domain, two-point white -> theme.
+    # (1b) the same grid with the three theme hues mixed by presence.
+    figures["colormixer"] = _colormixer_page(log)
+
+    # (1c) each volume on its own, same 0..800 domain, two-point white -> theme.
     for ds in ("FAFB", "MCNS", "BANC"):
         figures[f"dataset_{ds}"] = _dataset_page(ds, log)
 
@@ -317,6 +362,11 @@ def main():
                             "a shade means the same count everywhere. One PARALLEL "
                             "colourbar per class spans that domain (a stitched bar cannot "
                             "show three windows of the same scale).",
+            "colormixer": "fill = the SET of datasets carrying the edge, its colour "
+                          "the plain RGB mean of those datasets' theme hues (a single "
+                          "dataset shows its hue; a pair or the trio shows the mix). "
+                          "No value ramp on this page: the synapse count stays in the "
+                          "cell label and the hover.",
             "datasets": "one page per volume on the same 0..800 domain: a two-point "
                         "colormap from white at 0 to the volume's theme colour at 800 - "
                         "FAFB #FF7F0E, MCNS #1F77B4, BANC #2CA02C, imported from "
@@ -367,6 +417,11 @@ def main():
         f"(pure white). Inside each class the shade follows the edge's mean synapse "
         f"count over the datasets that carry it, on ONE shared 0..800 domain whose "
         f"ramps start at white; the three parallel colourbars are the value scale.",
+        "",
+        f"- colour mixer: `{figures['colormixer']}` — the same grid with the three "
+        f"theme hues mixed by which datasets carry the edge (orange FAFB, blue "
+        f"male-CNS, green BANC; a pair or the trio is their RGB mean); the value "
+        f"lives in the label/hover here, not in the shade.",
         "",
         "**Per-volume pages** (same 0..800 domain, two-point white -> theme): "
         + ", ".join(f"`{figures[f'dataset_{ds}']}` ({THEME_HEX[ds]})"
