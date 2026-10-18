@@ -52,8 +52,9 @@ Outputs
     heatmap.html` — plate order, clustering off; fill is the class hue ramp
     over the mean conserved strength. `clock_hemisphere_conserved_all_42node_
     network.html` — ONE network with both classes, 42 nodes named
-    `<type>_L` / `<type>_R` (the declared node universe keeps the types with
-    no all-three conserved edge), ipsi `#2F6C8E`, contra `#B4553D`.
+    `<type>[L]` / `<type>[R]` (the declared node universe keeps the types
+    with no all-three conserved edge), edges carrying weight, ratio and
+    ratio_adj, ipsi `#2F6C8E`, contra `#B4553D`.
     Bulk runs: ignored `data/processed/clock_network/network_<abbrev>_<stamp>/`.
     Record: `records/<date>_type_mapper-clock-hemisphere-network-<stamp>/`.
 
@@ -344,7 +345,7 @@ def _all_dataset_conserved(log):
     return out
 
 
-def _draw_figures(unified, log):
+def _draw_figures(unified, results, log):
     """Two heatmaps + one combined 42-node network over the all-three sets.
 
     The network is hemisphere-resolved: every conserved base pair becomes
@@ -391,8 +392,24 @@ def _draw_figures(unified, log):
         log(f"[69]   {cls}: {len(edges)} all-three conserved pairs -> "
             f"{heat.name} (0..{domain:g})")
 
+    # Per-dataset hemisphere edge metrics: each run's connection_type.csv
+    # already carries the F9 connection_ratio and the threshold-conditioned
+    # connection_ratio_adj for every hemisphere type pair.
+    lookups = {}
+    for m in results:
+        run_dir = Path(be.PROJECT) / str(m["run_folder"])
+        ct = pd.read_csv(run_dir / "data_details" / "connection_type.csv")
+        lookups[m["dataset"]] = {
+            (str(a_), str(b_)): (float(cr), float(ca))
+            for a_, b_, cr, ca in zip(
+                ct["type_pre"], ct["type_post"],
+                pd.to_numeric(ct["connection_ratio"], errors="coerce"),
+                pd.to_numeric(ct["connection_ratio_adj"], errors="coerce"))
+        }
+
     # Combined network: both classes, one edge pair per side/direction.
-    node_universe = [f"{t}_{side}" for t in TYPE_ORDER for side in ("L", "R")]
+    # Node labels use the bracket side suffix, e.g. s-LNv[L] / s-LNv[R].
+    node_universe = [f"{t}[{side}]" for t in TYPE_ORDER for side in ("L", "R")]
     rows = []
     for cls, hue, mirrors in (
             ("ipsi", IPSI_HEX, (("L", "L"), ("R", "R"))),
@@ -400,12 +417,28 @@ def _draw_figures(unified, log):
         t = unified[unified["class"] == cls]
         for r in t.itertuples():
             for a, b in mirrors:
-                rows.append({"source": f"{r.base_pre}_{a}",
-                             "target": f"{r.base_post}_{b}",
+                src = f"{r.base_pre}[{a}]"
+                tgt = f"{r.base_post}[{b}]"
+                # The backend's own table labels the sides type_L/type_R;
+                # the figure nodes use the bracket spelling.
+                lk_src = f"{r.base_pre}_{a}"
+                lk_tgt = f"{r.base_post}_{b}"
+                vals = [lookups[ds].get((lk_src, lk_tgt)) for ds in RUNS]
+                vals = [v for v in vals if v is not None]
+                if len(vals) != len(RUNS):
+                    cs.fail(f"{src}->{tgt}: ratio present in "
+                            f"{len(vals)}/{len(RUNS)} volumes")
+                ratio = sum(v[0] for v in vals) / len(vals)
+                ratio_adj = sum(v[1] for v in vals) / len(vals)
+                if not (0.0 <= ratio <= 1.0 and 0.0 <= ratio_adj <= 1.0):
+                    cs.fail(f"{src}->{tgt}: ratio out of range "
+                            f"({ratio}, {ratio_adj})")
+                rows.append({"source": src, "target": tgt,
                              "weight": float(r.mean_weight),
+                             "ratio": ratio, "ratio_adj": ratio_adj,
                              "color": hue})
     net_edges = pd.DataFrame(rows, columns=[
-        "source", "target", "weight", "color"])
+        "source", "target", "weight", "ratio", "ratio_adj", "color"])
     name = "clock_hemisphere_conserved_all_42node"
     vp = VisualizePath(path_file=net_edges, output_folder=str(FIGURES),
                        showfig=False, verbose=False,
@@ -436,7 +469,8 @@ def _draw_figures(unified, log):
         cs.fail(f"{name}: {len(net_elements)} edges, expected {len(net_edges)}")
     figures["network_42node"] = str(net.relative_to(be.PROJECT))
     log(f"[69]   network: {len(ids)} nodes / {len(net_elements)} edges "
-        f"(ipsi {IPSI_HEX}, contra {CONTRA_HEX}) -> {net.name}")
+        f"(weight + ratio + ratio_adj; ipsi {IPSI_HEX}, contra "
+        f"{CONTRA_HEX}) -> {net.name}")
     return figures
 
 
@@ -479,7 +513,7 @@ def main():
     per_ds = dict(zip(summary["dataset"], summary.to_dict("records")))
     conserved = _conserved_union(per_ds, log)
     unified = _all_dataset_conserved(log)
-    figures = _draw_figures(unified, log)
+    figures = _draw_figures(unified, results, log)
 
     topic = f"{be.PRODUCER}-clock-hemisphere-network-{args.stamp}"
     manifest = {
@@ -582,9 +616,13 @@ def main():
         "hemisphere-resolved network over the all-three conserved sets: "
         f"`{figures['ipsi_heatmap']}`, `{figures['contra_heatmap']}`, "
         f"`{figures['network_42node']}`. The network has **42 nodes**, every "
-        "clock type as `<type>_L` and `<type>_R`; each conserved pair "
+        "clock type as `<type>[L]` and `<type>[R]`; each conserved pair "
         "contributes two ipsi edges (L→L, R→R) and two contra edges (L→R, "
-        "R→L), both drawn at the pair's mean conserved strength. Ipsi is "
+        "R→L), drawn at the pair's mean conserved strength. Every edge also "
+        "carries `ratio` and `ratio_adj` — the mean over the three volumes "
+        "of that hemisphere edge's own F9 share and ≥3-conditioned share — "
+        "so the Connection Metric offers Synapse Count / Connection Ratio / "
+        "Adj. Ratio. Ipsi is "
         f"`{IPSI_HEX}`, contra `{CONTRA_HEX}`; heatmaps are white at 0 to the "
         "class hue at the pinned domain (ceil of the max mean to 25).",
         "",
