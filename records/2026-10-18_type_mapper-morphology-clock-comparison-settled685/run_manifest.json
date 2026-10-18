@@ -1,12 +1,12 @@
 {
-  "written_at": "2026-10-18T17:56:55",
+  "written_at": "2026-10-18T18:25:29",
   "stamp": "settled685",
   "script": "analysis/55_morphology_clock_comparison.py",
   "verify_only": true,
   "backend": "comparison.morph_multi_dataset.MultiDatasetMorphComparer.run() (UI > Similarity > Morphology > Comparison, multi-dataset mode: intra per volume + ordered cross pairs in one folder)",
   "deliverable_dir": "data/profiling_and_comparison",
   "run_folder": "data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261018_170756",
-  "run_folder_bytes": 299709173,
+  "run_folder_bytes": 298070699,
   "methods_intra": [
     "vector_v2",
     "nblast"
@@ -994,18 +994,52 @@
       "FAFB": 242,
       "BANCv888": 198
     },
+    "matched_label_overview": {
+      "rows": [
+        "5th-LNv",
+        "APDN3",
+        "DN1a",
+        "DN1pA",
+        "DN1pB",
+        "DN1pC",
+        "DN1pD",
+        "DN1pE",
+        "DN2",
+        "LNd_CRY+",
+        "LNd_CRY+_ITP+",
+        "LNd_CRY-",
+        "LPN",
+        "l-CPDN3",
+        "l-LNv",
+        "s-CPDN3A",
+        "s-CPDN3B",
+        "s-CPDN3C",
+        "s-CPDN3D",
+        "s-CPDN3E",
+        "s-LNv"
+      ],
+      "pair_columns": [
+        "BANCv888\u2192FAFB",
+        "BANCv888\u2192MCNS",
+        "FAFB\u2192BANCv888",
+        "FAFB\u2192MCNS",
+        "MCNS\u2192BANCv888",
+        "MCNS\u2192FAFB"
+      ],
+      "rule": "same label in source and target only"
+    },
     "files": {
       "parameters.json": {
-        "bytes": 16252,
-        "sha256": "03cc8cf1de7820fb9a28e761d9676706f44df78861d9063c118f7cc178fd706c"
+        "bytes": 16483,
+        "sha256": "5f56394545e84cb38245106b72c1b534b019bd55ecb6b924802c4e0e0346fc64"
       },
       "README.txt": {
-        "bytes": 12721,
-        "sha256": "c58c9bb669447e70c3dd285ff90e5591a0a28067ce0482727c638cc977e9d8a5"
+        "bytes": 2547,
+        "sha256": "0539b3c731f51ce4c67662a24f86e769df690034af0f092dfd8d230f85c93b0a"
       },
       "overview.csv": {
-        "bytes": 9076,
-        "sha256": "df870823aa9aa2785fbc4b7dba8f1dd35c32c8e34e125cda7e5043866d244cad"
+        "bytes": 2162,
+        "sha256": "3bf6827f1e8e7a8a00a546818a5aa2a68ab0933bc5224d99574c4c9873a5d50d"
       },
       "members_summary.csv": {
         "bytes": 1181,
@@ -1023,6 +1057,10 @@
         "bytes": 3415,
         "sha256": "56d7b823be6d6d30447ddab7be3e53f0b3912fcc53c04b15fc906c77da76350b"
       },
+      "BANCv888_to_FAFB/results/morph_matched_label.csv": {
+        "bytes": 598,
+        "sha256": "6c8c14340556aa8ca0f7e02629547e5ec25074da1960759bbe5de08532170079"
+      },
       "BANCv888_to_FAFB/results/morph_type_matrix.csv": {
         "bytes": 6956,
         "sha256": "67b4350c4247364477451848f2cc73957a963e1359d1b58379f5521409986210"
@@ -1038,6 +1076,10 @@
       "BANCv888_to_MCNS/results/morph_labeltype_matrix.csv": {
         "bytes": 3484,
         "sha256": "5d0162c839e242caeabe33538a9b4d03126068385d67f882ee51e550bc5ee566"
+      },
+      "BANCv888_to_MCNS/results/morph_matched_label.csv": {
+        "bytes": 607,
+        "sha256": "f8059ebeaeb3e9d89c1e257e515d989475ae2e3fd0479ca92d5922a8cb686917"
       },
       "BANCv888_to_MCNS/results/morph_type_matrix.csv": {
         "bytes": 13771,
@@ -1055,6 +1097,10 @@
         "bytes": 3468,
         "sha256": "f44385ec8601d3629e16c49bf4184f67cb82de49a46f365032e0b4c63cc53a8e"
       },
+      "FAFB_to_BANCv888/results/morph_matched_label.csv": {
+        "bytes": 597,
+        "sha256": "7d41bbbaa09aef8c82da6040815b3b1d88019b09feb9b50289239ca152c34145"
+      },
       "FAFB_to_BANCv888/results/morph_type_matrix.csv": {
         "bytes": 7052,
         "sha256": "860cb95603d262e6559bff505bdf02977b1bed6a506881f961867e5704736961"
@@ -1070,6 +1116,10 @@
       "FAFB_to_MCNS/results/morph_labeltype_matrix.csv": {
         "bytes": 3451,
         "sha256": "67438693fe75dd45df7ac7c0e4a2d49fac24850406f0116fdb678eaf8f0dcf35"
+      },
+      "FAFB_to_MCNS/results/morph_matched_label.csv": {
+        "bytes": 592,
+        "sha256": "4588af082316b6086cee912c7b2afd6f313db25b9d3a66dc95126fc7e8359050"
       },
       "FAFB_to_MCNS/results/morph_type_matrix.csv": {
         "bytes": 6740,
@@ -1087,6 +1137,10 @@
         "bytes": 3470,
         "sha256": "34e5845cf252f494abf33a72216b69fd5c267685d7a0931d7bf00a4faf2058c6"
       },
+      "MCNS_to_BANCv888/results/morph_matched_label.csv": {
+        "bytes": 598,
+        "sha256": "57575469cef7b22e63ff5dd9a3ba57220d16970cf9c5ac0a62707aa477ee6e7a"
+      },
       "MCNS_to_BANCv888/results/morph_type_matrix.csv": {
         "bytes": 13769,
         "sha256": "e6a42ccaa3c61ab765549fb35d93464811213ca885fc5718f4c8f4da855f689f"
@@ -1102,6 +1156,10 @@
       "MCNS_to_FAFB/results/morph_labeltype_matrix.csv": {
         "bytes": 3369,
         "sha256": "4c3ed642eebcb2f21519a92e559efb2315d75b7558c3242bd815dc11a937d3c9"
+      },
+      "MCNS_to_FAFB/results/morph_matched_label.csv": {
+        "bytes": 596,
+        "sha256": "a34235bc22e5b045db4b365e920c1776e39b6ef0f861593e8cf06dfe10296188"
       },
       "MCNS_to_FAFB/results/morph_type_matrix.csv": {
         "bytes": 6566,
@@ -1143,16 +1201,16 @@
     "BANC intra run carries the provisional-scores warning",
     "cross run writes all 6 ordered pairs, null baseline each",
     "cross bodyId matrices |source| x |target| settled members, label-axed",
-    "morph_labeltype_matrix.csv per pair (21 labels) equals the derived label means",
-    "overview.csv carries the 'label' column",
+    "morph_labeltype_matrix.csv per pair (21 labels) equals the derived label means; the report's Type-level cards link it",
+    "the inter-dataset comparison is matched-label only: overview.csv is 21 labels x 6 pairs (same label in source and target) and equals each pair's labeltype diagonal; morph_matched_label.csv carries the same rows",
     "members_summary.csv re-measures 245/242/198",
     "top-level report.html links both halves"
   ],
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-settled685.json",
-    "sha256": "692c4350431ae2ec43934df2f6c19fe7b1f7fa2ef415273bb35365a0b9004a6b",
-    "bytes": 33155,
-    "mtime_s": 1792316574.6939132,
+    "preserved_as": "run_manifest-settled685-2.json",
+    "sha256": "45165a1cb4d31b61c60a93ca2eaf53c58e7184097ecd890fbc9fe1624598a993",
+    "bytes": 34058,
+    "mtime_s": 1792317415.183095,
     "stamp": "settled685"
   }
 }

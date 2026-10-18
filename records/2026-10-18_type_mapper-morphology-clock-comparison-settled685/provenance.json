@@ -1,7 +1,7 @@
 {
-  "drocat_sha": "d563b940722359ec35322a1a01738c0529b7c489",
+  "drocat_sha": "2d6cac23bcc5fb1717d206499df4e62094860503",
   "drocat_branch": "HEAD",
   "drocat_dirty": false,
-  "data_root": "/private/tmp/drocat_clean_morph",
+  "data_root": "/private/tmp/drocat_morph_labels",
   "python": "/Users/apple/anaconda3/bin/python"
 }

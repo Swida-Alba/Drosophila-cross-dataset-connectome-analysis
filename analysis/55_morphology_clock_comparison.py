@@ -29,7 +29,13 @@ How — ONE run, ONE folder (full parity with `54`)
     one half than in the other.
     `55` additionally derives the label-aligned view: per ordered pair, the
     mean vector_v2 score over the label map's member pairs, written inside
-    `cross_dataset/derived_label_level/` and marked derived.
+    `cross_dataset/derived_label_level/` and marked derived. The backend's
+    own type-level comparison is `morph_labeltype_matrix.csv` (LabelMapper
+    labels, not native type names); the **inter-dataset comparison** is
+    `overview.csv` / `morph_matched_label.csv` — only the SAME label in
+    source and target (the labeltype diagonal), the connectivity comparison
+    tab's cross-overview shape. The native `morph_type_matrix.csv` remains a
+    diagnostic CSV.
 
 Inputs
     `data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json` —
@@ -42,7 +48,9 @@ Outputs
     `data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_<query>_<stamp>/` —
         `intra_dataset/<VOL>/{group_level,bodyid_level}/*_{method}.csv`,
         `members.csv`, per-volume `report.html`/`parameters.json`;
-        `cross_dataset/<SRC>_to_<TGT>/results/...`,
+        `cross_dataset/<SRC>_to_<TGT>/results/{morph_labeltype_matrix,
+        morph_matched_label, morph_type_matrix (native diagnostic),
+        morph_bodyid_matrix, morph_bodyid_scores.csv, null_baseline.json}`,
         `cross_dataset/{overview.csv,members_summary.csv,report.html}`,
         `cross_dataset/derived_label_level/*.csv`;
         top-level `report.html`, `parameters.json`, `README.txt`,
@@ -61,9 +69,13 @@ Gates — refuse rather than run / publish
     with a null baseline each and bodyId matrices of exactly
     |source| x |target| settled members; every `morph_labeltype_matrix.csv`
     equals this script's independently derived label means at the published
-    4-decimal precision; `members_summary.csv` re-measures 242/245/198; the
-    top-level `parameters.json` states the one shared population and
-    `report.html` links both halves.
+    4-decimal precision; the report's Type-level cards link that matrix (not
+    the native one); `overview.csv` is the 21-label x 6-pair matched-label
+    matrix (same label in source and target only) and equals each pair's
+    labeltype diagonal; each `morph_matched_label.csv` carries the same rows;
+    `members_summary.csv` re-measures 242/245/198; the top-level
+    `parameters.json` states the one shared population and `report.html`
+    links both halves.
 
 `--verify-only`
     Re-gates the newest suite folder without re-running anything. The
@@ -332,6 +344,54 @@ def gate_cross(run: Path, per_ds: dict, derived: dict | None = None) -> dict:
     if "label" not in overview.columns:
         fail_at(run, "overview.csv has no 'label' column — the LabelMapper "
                      "folding did not reach the overview")
+    labels = [str(x) for x in overview["label"]]
+    if len(labels) != len(p54.CLOCK_TYPES) or set(labels) != set(
+            p54.CLOCK_TYPES):
+        fail_at(run, "overview.csv rows are not the 21 settled labels — the "
+                     "inter-dataset comparison is not the matched-label view")
+    pair_cols = {f"{ABBREV[a]}→{ABBREV[b]}": (a, b)
+                 for a in p54.DATASETS for b in p54.DATASETS if a != b}
+    if set(pair_cols) - set(overview.columns):
+        fail_at(run, f"overview.csv is missing pair columns "
+                     f"{sorted(set(pair_cols) - set(overview.columns))}")
+    for col, (a, b) in pair_cols.items():
+        base_col = f"{col} baseline_p95"
+        if base_col not in overview.columns:
+            fail_at(run, f"overview.csv is missing {base_col!r}")
+        if overview[base_col].isna().any():
+            fail_at(run, f"overview.csv {base_col!r} has a missing baseline "
+                         "— the matched-label source members did not resolve")
+        pair = f"{ABBREV[a]}_to_{ABBREV[b]}"
+        matched_csv = run / pair / "results" / "morph_matched_label.csv"
+        if not matched_csv.is_file():
+            fail_at(run, f"{pair}/results missing morph_matched_label.csv — "
+                         "the inter-dataset comparison is not matched-label")
+        matched = pd.read_csv(matched_csv)
+        if set(matched["label"].astype(str)) != set(p54.CLOCK_TYPES):
+            fail_at(run, f"{pair}/morph_matched_label.csv: rows are not the "
+                         "21 settled labels")
+        lt = pd.read_csv(run / pair / "results"
+                         / "morph_labeltype_matrix.csv", index_col=0)
+        by_label = dict(zip(matched["label"].astype(str),
+                            matched["morph_v2"]))
+        for _, row in overview.iterrows():
+            lab = str(row["label"])
+            got = row[col]
+            want = float(lt.loc[lab, lab])
+            if pd.isna(got) or not np.isclose(float(got), want, atol=1e-4):
+                fail_at(run, f"overview.csv {col} {lab}: {got!r} != the "
+                             f"labeltype diagonal {want!r}")
+            if not np.isclose(float(by_label[lab]), float(got), atol=1e-4):
+                fail_at(run, f"{pair}/morph_matched_label.csv {lab}: "
+                             f"{by_label[lab]!r} != overview {got!r}")
+    report_text = (run / "report.html").read_text(encoding="utf-8")
+    if "morph_labeltype_matrix.csv" not in report_text:
+        fail_at(run, "report.html type-level cards do not link "
+                     "morph_labeltype_matrix.csv — the comparison is still "
+                     "native-type-keyed")
+    if "matched labels" not in report_text:
+        fail_at(run, "report.html does not present the matched-label "
+                     "inter-dataset overview")
     summary = pd.read_csv(run / "members_summary.csv")
     totals = {c: int(summary[c].sum()) for c in summary.columns
               if c != "queried_type"}
@@ -346,9 +406,13 @@ def gate_cross(run: Path, per_ds: dict, derived: dict | None = None) -> dict:
         fail_at(run, f"derived_label_level holds {n_derived} CSVs, "
                      f"expected {len(expected)}")
     print(f"[55] cross gates: {len(seen)} ordered pairs, bodyId matrices "
-          f"label-axed, morph_labeltype_matrix == derived means, overview "
-          f"label column, derived {n_derived}/6")
+          f"label-axed, type-level view = LabelMapper labels, matched-label "
+          f"overview 21 labels x {len(pair_cols)} pairs, derived "
+          f"{n_derived}/6")
     return {"pairs": len(seen), "members_totals": totals,
+            "matched_label_overview": {
+                "rows": labels, "pair_columns": sorted(pair_cols),
+                "rule": "same label in source and target only"},
             "files": core_inventory(run, CROSS_GLOBS)}
 
 
@@ -454,6 +518,14 @@ def gate_suite(run: Path, per_ds: dict, methods) -> dict:
         fail_at(run, f"cross_dataset.run_folder = {cross.get('run_folder')!r}")
     if len(cross.get("pairs") or []) != 6:
         fail_at(run, f"cross_dataset.pairs = {cross.get('pairs')!r}")
+    cross_params = params.get("cross_parameters") or {}
+    if cross_params.get("overview_kind") != "matched_label":
+        fail_at(run, "cross_parameters.overview_kind is not 'matched_label' "
+                     "— the inter-dataset comparison still carries the "
+                     "native best-target search")
+    if cross_params.get("type_level_view") != "labeltype":
+        fail_at(run, "cross_parameters.type_level_view is not 'labeltype' "
+                     "— the type-level comparison is still native-keyed")
     for name in ("report.html", "README.txt", "parameters.json"):
         if not (run / name).is_file():
             fail_at(run, f"missing top-level {name}")
@@ -606,8 +678,11 @@ def main():
                   "cross bodyId matrices |source| x |target| settled members, "
                   "label-axed",
                   "morph_labeltype_matrix.csv per pair (21 labels) equals the "
-                  "derived label means",
-                  "overview.csv carries the 'label' column",
+                  "derived label means; the report's Type-level cards link it",
+                  "the inter-dataset comparison is matched-label only: "
+                  "overview.csv is 21 labels x 6 pairs (same label in source "
+                  "and target) and equals each pair's labeltype diagonal; "
+                  "morph_matched_label.csv carries the same rows",
                   "members_summary.csv re-measures 245/242/198",
                   "top-level report.html links both halves"],
     }
