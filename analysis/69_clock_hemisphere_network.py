@@ -117,6 +117,11 @@ EDGE_GROUPS = [
 #: Page 1 of the article's plate is rendered from this curated table
 #: (04's palette, `user_data/clock_neuron_palette.csv`).
 PALETTE = be.USER_DATA / "clock_neuron_palette.csv"
+#: The user's saved 42-node arrangement, exported from the page's Chrome
+#: localStorage state as positions only. The page bakes these in after its
+#: initial layout so the fills can change without orphaning the arrangement;
+#: the saved state's own colors/filters are deliberately not restored.
+LAYOUT_42NODE = be.USER_DATA / "clock_hemisphere_42node_layout.json"
 FIGURES = cs.DELIVERABLE / "figures"
 
 
@@ -510,6 +515,15 @@ def _draw_figures(unified, results, log):
         f"{len(HUE_TARGETS)} close hues re-spaced to "
         f">= {CLOSE_HUE_MIN_SEPARATION:g} deg")
     node_universe = [f"{t}[{side}]" for t in TYPE_ORDER for side in ("L", "R")]
+    layout_doc = json.loads(LAYOUT_42NODE.read_text(encoding="utf-8"))
+    preserved_layout = {
+        str(k): {"x": float(v["x"]), "y": float(v["y"])}
+        for k, v in layout_doc["nodes"].items()}
+    if set(preserved_layout) != set(node_universe):
+        cs.fail(f"preserved 42-node layout ids mismatch: "
+                f"{len(preserved_layout)} vs {len(node_universe)}")
+    log(f"[69]   42-node layout: {len(preserved_layout)} saved positions "
+        f"from {LAYOUT_42NODE.name}")
     node_colors = {f"{t}[{side}]": type_color[t]
                    for t in TYPE_ORDER for side in ("L", "R")}
     # Show the side suffix on the LEFT nodes only; the right nodes keep a
@@ -559,7 +573,8 @@ def _draw_figures(unified, results, log):
     if tally != expected_groups:
         cs.fail(f"edge groups {tally} != expected {expected_groups}")
     def _render_network(name, edges, legend_groups, tag, expect_edges,
-                        universe, colors, labels, hemi):
+                        universe, colors, labels, hemi,
+                        preserved_layout=None):
         vp = VisualizePath(path_file=edges, output_folder=str(FIGURES),
                            showfig=False, verbose=False,
                            color_edges_by_nt=False,
@@ -592,6 +607,29 @@ def _draw_figures(unified, results, log):
         if len(net_elements) != expect_edges:
             cs.fail(f"{name}: {len(net_elements)} edges, expected "
                     f"{expect_edges}")
+        if preserved_layout is not None:
+            anchor = "cy.layout(initialLayout).run();"
+            if html.count(anchor) != 1:
+                cs.fail(f"{name}: initial-layout anchor occurs "
+                        f"{html.count(anchor)} times")
+            if set(preserved_layout) != set(universe):
+                cs.fail(f"{name}: preserved layout ids != declared nodes")
+            snippet = (
+                anchor + "\n\n        // The user's saved arrangement (positions\n"
+                "        // only), baked in so the new fills do not orphan it.\n"
+                "        const PRESERVED_NODE_POSITIONS = "
+                + json.dumps(preserved_layout, separators=(",", ":")) + ";\n"
+                "        Object.keys(PRESERVED_NODE_POSITIONS).forEach(\n"
+                "            function(id) {\n"
+                "                const node = cy.getElementById(id);\n"
+                "                if (node.length > 0) {\n"
+                "                    node.position(PRESERVED_NODE_POSITIONS[id]);\n"
+                "                }\n"
+                "            });\n")
+            html = html.replace(anchor, snippet, 1)
+            net.write_text(html, encoding="utf-8")
+            if html.count("const PRESERVED_NODE_POSITIONS = ") != 1:
+                cs.fail(f"{name}: preserved-layout snippet not written once")
         figures[tag] = str(net.relative_to(be.PROJECT))
         if "direction" in edges.columns:
             groups_here = edges.groupby("direction").size().to_dict()
@@ -606,7 +644,8 @@ def _draw_figures(unified, results, log):
     _render_network("clock_hemisphere_conserved_all_42node", net_edges,
                     [{"label": g, "color": c} for g, c in EDGE_GROUPS],
                     "network_42node", len(net_edges),
-                    node_universe, node_colors, node_labels, True)
+                    node_universe, node_colors, node_labels, True,
+                    preserved_layout=preserved_layout)
     # The two class networks collapse the mirror halves into ONE node per
     # clock type (no side suffix); the pair's strength and metrics are the
     # mean over its two mirror edges.
@@ -627,7 +666,16 @@ def _draw_figures(unified, results, log):
         _render_network(f"clock_hemisphere_{cls}_conserved_all", collapsed,
                         [{"label": label, "color": hue}], tag, len(collapsed),
                         TYPE_ORDER, base_colors, {}, False)
-    return figures, avg_s, avg_l, target_s, target_l
+    layout_meta = {
+        "path": str(LAYOUT_42NODE.relative_to(be.PROJECT)),
+        "sha256": cs.sha256(LAYOUT_42NODE),
+        "source": layout_doc.get("source"),
+        "saved_at": layout_doc.get("saved_at"),
+        "node_count": len(preserved_layout),
+        "applied_to": "clock_hemisphere_conserved_all_42node_network.html",
+        "applied": "positions only; the saved colors/filters are not restored",
+    }
+    return figures, avg_s, avg_l, target_s, target_l, layout_meta
 
 
 def main():
@@ -669,7 +717,7 @@ def main():
     per_ds = dict(zip(summary["dataset"], summary.to_dict("records")))
     conserved = _conserved_union(per_ds, log)
     unified = _all_dataset_conserved(log)
-    figures, avg_s, avg_l, target_s, target_l = _draw_figures(
+    figures, avg_s, avg_l, target_s, target_l, layout_meta = _draw_figures(
         unified, results, log)
 
     topic = f"{be.PRODUCER}-clock-hemisphere-network-{args.stamp}"
@@ -702,6 +750,7 @@ def main():
                     "target_lightness": round(target_l, 6),
                     "close_hue_min_separation_deg": CLOSE_HUE_MIN_SEPARATION,
                     "hue_adjustments_deg": HUE_TARGETS},
+        "saved_layout": layout_meta,
         "edge_groups": {label: color for label, color in EDGE_GROUPS},
         "conserved_sets": {
             "rows": len(conserved),
@@ -723,6 +772,7 @@ def main():
             "each class has at least one pair conserved in all three volumes",
             "the palette covers all 21 clock types",
             "no two rendered fills closer than 7 deg; no duplicate fills",
+            "the 42-node page embeds all 42 saved positions",
             "the four edge groups match 2x ipsi / 2x contra pair counts",
             "heatmaps carry the class fill, label and style fields; "
             "networks are written",
@@ -798,7 +848,12 @@ def main():
         f"`{figures['contra_network']}`. The combined network has **42 "
         "nodes**, every clock type as `<type>[L]` and `type` (the right side "
         "carries no suffix), grouped **L-L, R-R, R-L, L-R** with one hue per "
-        "group and a footer legend; the two class networks collapse the mirror "
+        "group and a footer legend. The page opens on the user's saved "
+        "arrangement (`user_data/clock_hemisphere_42node_layout.json`, 42 "
+        "positions saved 2026-10-18T15:07:26Z) baked in after the initial "
+        "layout; **only the positions** are applied, so the saved state's "
+        "own colors and filter do not override the new fills. The two class "
+        "networks collapse the mirror "
         "halves to **21 nodes — one per clock type, no suffix** — with the "
         "ipsilateral edges (55 pairs) in the ipsi hue and the contralateral "
         "edges (23 pairs) in the contra hue. Every node is filled with its "

@@ -3,7 +3,7 @@
   "support": "analysis/_clock_network_support.py",
   "backend": "coana.FindNeuronConnection + InitializeNeuronInfo + FindNetwork with separate_hemispheres=True, symmetry_analysis=True, keep_only_hemisphere_conserved_connections=False",
   "operation": "69 \u2014 hemisphere-aware intra-clock direct network: ipsi (L-L & R-R) vs contra (L-R & R-L), conserved pairs; all-three conserved heatmaps + networks",
-  "stamp": "v19",
+  "stamp": "v20",
   "label_map": {
     "path": "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json",
     "sha256": "f075745f2ab849cc2c07ead1a96604b6d0e7835e8aa0658e5005ac7488f2419e",
@@ -34,7 +34,7 @@
       "ipsi_conserved": 134,
       "ipsi_jaccard": 0.6979166666666666,
       "ipsi_mean_ratio": 0.45990785951888724,
-      "ipsi_pearson": 0.9274277163783803,
+      "ipsi_pearson": 0.9274277163783804,
       "ipsi_spearman": 0.8252858267171814,
       "ipsi_cosine": 0.9554632846373019,
       "contra_pairs_LR": 58,
@@ -42,14 +42,14 @@
       "contra_union": 81,
       "contra_conserved": 42,
       "contra_jaccard": 0.5185185185185185,
-      "contra_mean_ratio": 0.342750998518406,
-      "contra_pearson": 0.9485524191491025,
+      "contra_mean_ratio": 0.34275099851840607,
+      "contra_pearson": 0.9485524191491019,
       "contra_spearman": 0.8200693570389153,
       "contra_cosine": 0.9690777110178023,
       "types_L": 21,
       "types_R": 21,
       "types_conserved": 21,
-      "run_folder": "data/processed/clock_network/network_fafb_v783_v19"
+      "run_folder": "data/processed/clock_network/network_fafb_v783_v20"
     },
     {
       "dataset": "male-cns:v1.0",
@@ -71,7 +71,7 @@
       "ipsi_conserved": 136,
       "ipsi_jaccard": 0.7157894736842105,
       "ipsi_mean_ratio": 0.46930291307688654,
-      "ipsi_pearson": 0.9449614518901646,
+      "ipsi_pearson": 0.9449614518901643,
       "ipsi_spearman": 0.851230351747165,
       "ipsi_cosine": 0.9641244456845721,
       "contra_pairs_LR": 85,
@@ -79,14 +79,14 @@
       "contra_union": 103,
       "contra_conserved": 56,
       "contra_jaccard": 0.5436893203883495,
-      "contra_mean_ratio": 0.3844009835439081,
+      "contra_mean_ratio": 0.38440098354390817,
       "contra_pearson": 0.9482248945298624,
       "contra_spearman": 0.8890641490032156,
       "contra_cosine": 0.9667583179328569,
       "types_L": 21,
       "types_R": 21,
       "types_conserved": 21,
-      "run_folder": "data/processed/clock_network/network_mcns_v1_0_v19"
+      "run_folder": "data/processed/clock_network/network_mcns_v1_0_v20"
     },
     {
       "dataset": "banc_v888",
@@ -108,7 +108,7 @@
       "ipsi_conserved": 73,
       "ipsi_jaccard": 0.5447761194029851,
       "ipsi_mean_ratio": 0.33594750243985877,
-      "ipsi_pearson": 0.7026161754677087,
+      "ipsi_pearson": 0.7026161754677093,
       "ipsi_spearman": 0.7677600950696603,
       "ipsi_cosine": 0.839024272680467,
       "contra_pairs_LR": 40,
@@ -123,7 +123,7 @@
       "types_L": 21,
       "types_R": 21,
       "types_conserved": 21,
-      "run_folder": "data/processed/clock_network/network_banc_v888_v19"
+      "run_folder": "data/processed/clock_network/network_banc_v888_v20"
     }
   ],
   "palette": {
@@ -152,6 +152,15 @@
       "DN1a": 276.0,
       "APDN3": 194.0
     }
+  },
+  "saved_layout": {
+    "path": "user_data/clock_hemisphere_42node_layout.json",
+    "sha256": "c8fd133d0d5f627de316d19006b0cd91425b2fa5064a3130d5ea9a8c3a1507bb",
+    "source": "Chrome localStorage cytoscape_layout_clock_hemisphere_conserved_all_42node_network#20261018222738",
+    "saved_at": "2026-10-18T15:07:26.684Z",
+    "node_count": 42,
+    "applied_to": "clock_hemisphere_conserved_all_42node_network.html",
+    "applied": "positions only; the saved colors/filters are not restored"
   },
   "edge_groups": {
     "L-L": "#2F6C8E",
@@ -193,15 +202,9 @@
     "each class has at least one pair conserved in all three volumes",
     "the palette covers all 21 clock types",
     "no two rendered fills closer than 7 deg; no duplicate fills",
+    "the 42-node page embeds all 42 saved positions",
     "the four edge groups match 2x ipsi / 2x contra pair counts",
     "heatmaps carry the class fill, label and style fields; networks are written"
   ],
-  "written_at": "2026-10-19T00:30:07",
-  "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v19.json",
-    "sha256": "86967ae45d2099609065f37a41b5a1e2fc72021bb5d9556f5110c21dd56e723b",
-    "bytes": 6941,
-    "mtime_s": 1792340783.2637298,
-    "stamp": "v19"
-  }
+  "written_at": "2026-10-19T00:47:17"
 }
