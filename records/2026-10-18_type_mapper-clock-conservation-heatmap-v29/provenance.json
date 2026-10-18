@@ -1,6 +1,6 @@
 {
-  "drocat_sha": "f664cbc7b9f02f3c0393830640be05b66ea349c1",
-  "drocat_branch": "HEAD",
+  "drocat_sha": "d707945119e8adbd883ccbda7d06a8b94e8bd3e2",
+  "drocat_branch": "v4.5.0",
   "drocat_dirty": false,
   "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
   "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
