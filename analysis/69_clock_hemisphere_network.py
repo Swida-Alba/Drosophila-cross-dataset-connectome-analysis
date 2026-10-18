@@ -114,6 +114,17 @@ EDGE_GROUPS = [
     ("R-L", "#B4553D"),
     ("L-R", "#E8A07F"),
 ]
+#: The two class pages group edges by the among-dataset mean conserved
+#: weight and paint each band in the class hue at a fixed opacity (user,
+#: 2026-10-19). The colours are OPAQUE white blends, not rgba: this
+#: Cytoscape build drops alpha from arrow colours, which would leave solid
+#: arrowheads on faint lines.
+WEIGHT_BINS = (
+    ("1–20", 20.0, 0.35),
+    ("21–50", 50.0, 0.55),
+    ("51–100", 100.0, 0.75),
+    (">100", math.inf, 1.00),
+)
 #: Page 1 of the article's plate is rendered from this curated table
 #: (04's palette, `user_data/clock_neuron_palette.csv`).
 PALETTE = be.USER_DATA / "clock_neuron_palette.csv"
@@ -195,6 +206,21 @@ def _normalized_palette(palette):
                for c in set(out.values()) if list(out.values()).count(c) > 1}
         cs.fail(f"duplicate network fills: {dup}")
     return out, avg_s, avg_l, target_s, target_l
+
+
+def _weight_bin(weight):
+    if weight < 1.0:
+        cs.fail(f"class edge below the 1-synapse bin: {weight}")
+    for label, upper, alpha in WEIGHT_BINS:
+        if weight <= upper:
+            return label, alpha
+    cs.fail(f"weight {weight} matches no bin")
+
+
+def _opacity_hex(color, alpha):
+    rgb = [int(color.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)]
+    return '#%02x%02x%02x' % tuple(
+        round(255 - alpha * (255 - c)) for c in rgb)
 
 
 def _suffix_counts(frame, col):
@@ -670,9 +696,12 @@ def _draw_figures(unified, results, log):
             if html.count("const PRESERVED_NODE_POSITIONS = ") != 1:
                 cs.fail(f"{name}: preserved-layout snippet not written once")
         figures[tag] = str(net.relative_to(be.PROJECT))
-        if "direction" in edges.columns:
+        if "direction" in edges.columns and edges["direction"].astype(
+                str).str.len().gt(0).any():
             groups_here = edges.groupby("direction").size().to_dict()
             detail = f"groups {groups_here}"
+        elif "weight_bin" in edges.columns:
+            detail = f"weight bins {edges.groupby('weight_bin').size().to_dict()}"
         else:
             detail = "one class hue"
         log(f"[69]   network: {len(ids)} nodes / {len(net_elements)} edges "
@@ -697,6 +726,7 @@ def _draw_figures(unified, results, log):
     # clock type (no side suffix); the pair's strength and metrics are the
     # mean over its two mirror edges.
     base_colors = {t: type_color[t] for t in TYPE_ORDER}
+    bin_counts = {}
     for cls, dirs, hue, tag in (
             ("ipsi", ("L-L", "R-R"), IPSI_HEX, "ipsi_network"),
             ("contra", ("R-L", "L-R"), CONTRA_HEX, "contra_network")):
@@ -706,12 +736,21 @@ def _draw_figures(unified, results, log):
             ratio_adj=("ratio_adj", "mean"))
         collapsed["source"] = collapsed["base_pre"]
         collapsed["target"] = collapsed["base_post"]
-        collapsed["color"] = hue
+        collapsed["weight_bin"] = [
+            _weight_bin(w)[0] for w in collapsed["weight"]]
+        bin_color = {label: _opacity_hex(hue, alpha)
+                     for label, _upper, alpha in WEIGHT_BINS}
+        collapsed["color"] = collapsed["weight_bin"].map(bin_color)
         collapsed = collapsed.sort_values(
             ["source", "target"]).reset_index(drop=True)
-        label = "ipsilateral" if cls == "ipsi" else "contralateral"
+        bin_counts[cls] = {
+            label: int((collapsed["weight_bin"] == label).sum())
+            for label, _upper, _alpha in WEIGHT_BINS}
+        legend = [{"label": f"{label} ({int(round(alpha * 100))}%)",
+                   "color": bin_color[label]}
+                  for label, _upper, alpha in WEIGHT_BINS]
         _render_network(f"clock_hemisphere_{cls}_conserved_all", collapsed,
-                        [{"label": label, "color": hue}], tag, len(collapsed),
+                        legend, tag, len(collapsed),
                         TYPE_ORDER, base_colors, {}, False)
     layout_meta = {
         "path": str(LAYOUT_42NODE.relative_to(be.PROJECT)),
@@ -722,7 +761,18 @@ def _draw_figures(unified, results, log):
         "applied_to": "clock_hemisphere_conserved_all_42node_network.html",
         "applied": "positions only; the saved colors/filters are not restored",
     }
-    return figures, avg_s, avg_l, target_s, target_l, layout_meta
+    bin_meta = {
+        "metric": "among-dataset mean conserved weight (min of the mirror "
+                  "sides, mean of the 3 volumes), synapses",
+        "bins": [{"label": label,
+                  "max": None if math.isinf(upper) else upper,
+                  "opacity": alpha,
+                  "ipsi_color": _opacity_hex(IPSI_HEX, alpha),
+                  "contra_color": _opacity_hex(CONTRA_HEX, alpha)}
+                 for label, upper, alpha in WEIGHT_BINS],
+        "counts": bin_counts,
+    }
+    return figures, avg_s, avg_l, target_s, target_l, layout_meta, bin_meta
 
 
 def main():
@@ -764,8 +814,8 @@ def main():
     per_ds = dict(zip(summary["dataset"], summary.to_dict("records")))
     conserved = _conserved_union(per_ds, log)
     unified = _all_dataset_conserved(log)
-    figures, avg_s, avg_l, target_s, target_l, layout_meta = _draw_figures(
-        unified, results, log)
+    figures, avg_s, avg_l, target_s, target_l, layout_meta, bin_meta = (
+        _draw_figures(unified, results, log))
 
     topic = f"{be.PRODUCER}-clock-hemisphere-network-{args.stamp}"
     manifest = {
@@ -798,6 +848,7 @@ def main():
                     "close_hue_min_separation_deg": CLOSE_HUE_MIN_SEPARATION,
                     "hue_adjustments_deg": HUE_TARGETS},
         "saved_layout": layout_meta,
+        "weight_bins": bin_meta,
         "edge_groups": {label: color for label, color in EDGE_GROUPS},
         "conserved_sets": {
             "rows": len(conserved),
@@ -822,12 +873,19 @@ def main():
             "the 42-node page embeds all 42 saved positions",
             "the inter-hemisphere page has 55 R-R + 23 R-L edges, each the "
             "mean of its mirror pair",
+            "the class pages colour the four weight bands (1-20 / 21-50 / "
+            "51-100 / >100) at 35/55/75/100% of the class hue",
             "the four edge groups match 2x ipsi / 2x contra pair counts",
             "heatmaps carry the class fill, label and style fields; "
             "networks are written",
         ],
     }
     group_txt = ", ".join(f"{g} `{c}`" for g, c in EDGE_GROUPS)
+    bin_txt = "; ".join(
+        f"{cls} " + "/".join(
+            str(bin_meta["counts"][cls][label])
+            for label, _upper, _alpha in WEIGHT_BINS)
+        for cls in ("ipsi", "contra"))
     record_md = [
         f"# 69 — hemisphere-aware intra-clock network  ({datetime.now():%Y-%m-%d})",
         "",
@@ -905,7 +963,13 @@ def main():
         "networks collapse the mirror "
         "halves to **21 nodes — one per clock type, no suffix** — with the "
         "ipsilateral edges (55 pairs) in the ipsi hue and the contralateral "
-        "edges (23 pairs) in the contra hue. A fourth page, the "
+        "edges (23 pairs) in the contra hue. **The two class pages group "
+        "their edges by the among-dataset mean conserved weight** into "
+        "**1–20 / 21–50 / 51–100 / >100 synapses** and paint each band in "
+        "the class hue at **35 / 55 / 75 / 100%** opacity (opaque white "
+        "blends, because this Cytoscape build drops alpha in arrow "
+        "colours), with a four-chip footer legend; widths still follow the "
+        f"weight (bin counts: {bin_txt}). A fourth page, the "
         "**inter-hemisphere view**, keeps only the right-sourced directions: "
         "55 **R-R** edges, each the mean of its pair's L-L and R-R, and 23 "
         "**R-L** edges, each the mean of L-R and R-L (78 edges over the same "
