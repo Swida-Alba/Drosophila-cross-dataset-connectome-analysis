@@ -134,6 +134,14 @@ Heatmaps run **white at 0 → class hue at the pinned domain** (ceil of the
 maximum mean conserved strength to 25); networks draw the same edges in the
 class hue with widths by the same mean.
 
+## Transmitter page custom ramps
+
+The transmitter heatmap uses the user's saved UI colormaps rather than the
+plain NT palette: **glutamate** `#8accff` → `#32d262`, **acetylcholine**
+`#ffe229` → `#ff5005`, and the **no-agreement** flat colour `#4c4848` (with a
+`#1A1A1A` 2 px outline on exactly-two-dataset agreement). The canonical NT
+hues above remain the palette for the per-volume transmitter pages.
+
 ## Other colours you may see
 
 - The transmitter page uses the backend's **network transmitter palette**
