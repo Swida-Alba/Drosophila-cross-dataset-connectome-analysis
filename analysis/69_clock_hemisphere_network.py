@@ -431,6 +431,10 @@ def _draw_figures(unified, results, log):
     node_universe = [f"{t}[{side}]" for t in TYPE_ORDER for side in ("L", "R")]
     node_colors = {f"{t}[{side}]": type_color[t]
                    for t in TYPE_ORDER for side in ("L", "R")}
+    # Show the side suffix on the LEFT nodes only; the right nodes keep a
+    # bare type label while their IDs retain [R] for grouping/mirroring.
+    node_labels = {f"{t}[L]": f"{t}[L]" for t in TYPE_ORDER}
+    node_labels.update({f"{t}[R]": t for t in TYPE_ORDER})
     group_color = dict(EDGE_GROUPS)
     rows = []
     for cls, hue, mirrors in (
@@ -480,6 +484,7 @@ def _draw_figures(unified, results, log):
                        hemisphere_desaturate_factor=0.0,
                        network_node_universe=node_universe,
                        network_node_colors=node_colors,
+                       network_node_labels=node_labels,
                        edge_group_legend=[{"label": g, "color": c}
                                           for g, c in EDGE_GROUPS],
                        network_role_legend=False)
@@ -659,8 +664,8 @@ def main():
         "hemisphere-resolved network over the all-three conserved sets: "
         f"`{figures['ipsi_heatmap']}`, `{figures['contra_heatmap']}`, "
         f"`{figures['network_42node']}`. The network has **42 nodes**, every "
-        "clock type as `<type>[L]` and `<type>[R]`, each filled with its "
-        "**page-1 plate colour** (`user_data/clock_neuron_palette.csv`); the "
+        "clock type as `<type>[L]` and `type` (the right side carries no suffix), "
+        "each filled with its **page-1 plate colour** (`user_data/clock_neuron_palette.csv`); the "
         "structural role legend is suppressed because the fills are per "
         "type. Edges are grouped by direction — **L-L, R-R, R-L, L-R** — "
         f"with one hue per group and a footer legend ({group_txt}). Each "
