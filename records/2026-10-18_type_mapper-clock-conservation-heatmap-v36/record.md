@@ -17,25 +17,3 @@
 - transmitter: `data/clock-network/figures/clock_transmitter_heatmap_heatmap.html` — the **conserved-in-3** edges coloured by the FAFB + male-CNS majority vote (unknown/unclear dropped), with **23 outlined cells** where BANC's known majority differs (acetylcholine 22, disagreed 19, glutamate 75, unknown 1), in vispath's network NT palette; dataset disagreement is dark grey, a bodyId-mixed type-edge light grey.
 
 **Reproduce.** `DROOT=<drocat>; PYTHONNOUSERSITE=1 PYTHONPATH="$DROOT/src:$DROOT:$DROOT/vispath-subproject/src" <env py> analysis/66_clock_conservation_heatmap.py`.
-
-**Why v35 (2026-10-18).** The user asked the heatmaps to carry synapse count,
-connection ratio and the adjusted ratio as metrics. DROCAT already embedded a
-`ratio_adj` matrix whenever the input frame had the column, but the heatmap's
-Metric select rendered only the first two; `f49a07fa` adds the third option
-and gives it the ratio's 0–1 bar domain under its own override key. `66` now
-supplies `ratio_adj` on every base frame (per-dataset `connection_ratio_adj`
-on the per-volume pages; the mean over present datasets on the shared pages).
-
-**The third metric is an identity here.** The adjusted matrix equals the plain
-ratio in **all 441 cells of every page** (checked in the shipped pages'
-`metricsData`): BANC's released connectome is itself floored at three synapses
-(8,691,309 rows, min weight 3), so its ≥1 and ≥3 denominators are the same
-table, and FAFB/male-CNS run at threshold 1. The option is provided as asked;
-its identical shading is the evidence that the plain ratio is already
-threshold-conditioned, not a second measurement.
-
-**UI verification (Chrome/CDP, all nine shipped pages).** The Metric select
-lists `weight`, `ratio`, `ratio_adj` (none disabled); switching to the adjusted
-ratio puts the class bars on 0–1 with quarter ticks; a range override made in
-the adjusted metric does not deform the plain ratio's bar; zero console
-errors. Tests: `tests/vispath/test_heatmap_metric_domain.py::test_the_adjusted_ratio_metric_is_selectable_on_its_own_domain`.
