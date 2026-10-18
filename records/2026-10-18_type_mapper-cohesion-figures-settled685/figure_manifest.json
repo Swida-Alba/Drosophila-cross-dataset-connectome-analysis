@@ -1,6 +1,6 @@
 {
-  "written_at": "2026-10-13T20:48:25",
-  "stamp": "all685",
+  "written_at": "2026-10-18T17:54:02",
+  "stamp": "settled685",
   "script": "analysis/59_cohesion_by_dataset_figure.py",
   "parameters": {
     "swarm_n": 90,
@@ -13,7 +13,7 @@
   },
   "input_table": {
     "path": "data/profiling_and_comparison/similarity_statistics/tables/similarity_per_cell_per_type.csv",
-    "sha256": "55584f8ec9a4d679e10127c61f53a5ca550559a5902bf87e2bb6ddb72a2f3e47",
+    "sha256": "1c3530fdd651385ce37620dc7737a3909062d44ce59ec8f2e97ae7f353b0c41c",
     "rows": 1197
   },
   "encoding": {
@@ -364,7 +364,7 @@
         "cells": 63,
         "seed": 20261013
       },
-      "png_sha256": "8e5517a40ac67b911dfd056db76647cae21812e6389360f04fb9c38a71e04f2f"
+      "png_sha256": "c53307b1d34a5cd0daeb1721be35606748c6721261182a902a29fad2d5ee177d"
     },
     "FAFB": {
       "figure": "data/profiling_and_comparison/similarity_statistics/figures/FAFB.png",
@@ -525,7 +525,7 @@
         "cells": 63,
         "seed": 20261013
       },
-      "png_sha256": "5a768a59abf57387b89af92e80252f8a0395a42756a35349fba916ab3366cb7c"
+      "png_sha256": "54bef5fb9533e2d786aeecae0112453178647b8ac566c80959d1a20b9f96154a"
     },
     "BANC": {
       "figure": "data/profiling_and_comparison/similarity_statistics/figures/BANC.png",
@@ -687,7 +687,7 @@
         "cells": 63,
         "seed": 20261013
       },
-      "png_sha256": "3bed8767d3711b7e90bdca304399f9afc23e8681b2e3abb09d5e4a292e5da77d"
+      "png_sha256": "ba824d5dd4662777e1e2946b2bd3284f116644578428b580b0b24ccb0fef1198"
     },
     "cross-dataset": {
       "figure": "data/profiling_and_comparison/similarity_statistics/figures/cross-dataset.png",
@@ -864,7 +864,7 @@
         "cells": 126,
         "seed": 20261013
       },
-      "png_sha256": "efb626d6e343336f592c1500993ea966effd27bd51a2ec4613da93b97ebc41c2"
+      "png_sha256": "c0121bc68b864d8d1613fcecb2975920ef88c0f0085ed5b7a7be2a6a9ce15927"
     }
   },
   "gates": [
@@ -879,12 +879,5 @@
     "every drawn glyph is documented in the key and every column code is expanded in the abbreviation block",
     "one saturating AUC ladder shared by all four figures",
     "every PNG written and non-trivial"
-  ],
-  "same_folder_previous_run": {
-    "preserved_as": "figure_manifest-all685-4.json",
-    "sha256": "9561f8616dd717ab0aba926793091869ee0619fbdd38495d4296abc502655811",
-    "bytes": 27152,
-    "mtime_s": 1791895545.0761907,
-    "stamp": "all685"
-  }
+  ]
 }

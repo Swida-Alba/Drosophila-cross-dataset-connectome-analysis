@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""55 — drive the Similarity > Morphology > Comparison backend over the
+"""55 — drive the multi-dataset Morphology > Comparison backend over the
 settled clock populations of all three volumes, intra- and inter-dataset,
 with the settled-type label mapping as the row vocabulary.
 
@@ -9,37 +9,27 @@ Question
     neuron of one volume scored against every clock neuron of another, in
     the target's render space, against a seeded null)?
 
-How
-    Two headless backends behind UI > Similarity > Morphology > Comparison:
-    intra-dataset, `MorphologyProfileComparer` once per volume with the
-    label map as `custom_mapping_file` (rows = the 21 settled labels, each
-    holding that volume's members; forces aggregation 'custom'); inter-
-    dataset, ONE `CrossDatasetMorphComparer` run over all three volumes —
-    the UI's own 3-dataset dispatch — with the 685 bodyIds as the query
-    (bodyId tokens resolve dataset-locally, so each volume contributes
-    exactly its own settled population) and `visualize=False` (the matrices
-    are the deliverable; scenes belong to the visualization scripts).
-    Method is `vector_v2` for the cross run (the Find-Similar space is the only
-    scorer defined cross-dataset) and `--method` selects the intra ones:
-    `vector_v2` (default), `nblast`, or `both`. NBLAST is intra-dataset by
-    design (`morphology_comparison.py:17-22`), so a `--method nblast` pass adds
-    three intra folders and no cross folder; the two methods therefore live in
-    SEPARATE folders sharing one name prefix, and a consumer must discover the
-    method per folder (`analysis/58` does) rather than take the newest folder
-    and assume it holds the method it wants. Cost, measured 2026-10-13 on the
-    685-neuron population: NBLAST scores every pair twice at ~4.4 ms/pair, so
-    the three volumes are ~6 min of scoring (245/242/198 neurons), and the
-    backend's own 30-neuron cost warning (`NBLAST_WARN_NEURONS`) fires by
-    design at these sizes.
-    The bodyId level is INTRINSIC to both backends — the bodyId x bodyId
-    matrix is the scored primitive they aggregate from — so every level of
-    this deliverable already carries per-neuron data: intra
-    `bodyid_level/bodyid_similarity_{method}.csv` (N x N per volume), cross
-    `<SRC>_to_<TGT>/results/morph_bodyid_matrix.csv` + `morph_bodyid_scores.csv`
-    (per ordered pair). The script additionally derives the label-aligned
-    view: per ordered pair, the mean vector_v2 score over the label map's
-    member pairs, written beside the backend's own outputs as
-    `derived_label_level/` and marked derived.
+How — ONE run, ONE folder (full parity with `54`)
+    One headless call to DROCAT's `MultiDatasetMorphComparer.run()` — the
+    backend behind UI > Similarity > Morphology > Comparison's
+    multi-dataset mode. It writes one folder holding:
+      * each volume's intra comparison under `intra_dataset/<VOL>/`, at the
+        custom group level, with the method(s) selected by `--method`
+        (`vector_v2`, `nblast`, or `both` — both methods share the folder,
+        the morphology analogue of the connectivity comparison's metric
+        set);
+      * all six ordered cross-dataset pairs under `cross_dataset/`
+        (vector_v2 only — the cross scorer is the only one defined across
+        datasets), with the seeded null baseline per pair;
+      * a hub `report.html` linking both halves, a combined
+        `parameters.json`, and the per-volume/cross reports.
+    The suite resolves the 685 bodyIds ONCE, applies the total cap ONCE,
+    and hands the same member set to both phases (`resolved_members` /
+    `members_override`), so no volume is compared against a larger pool in
+    one half than in the other.
+    `55` additionally derives the label-aligned view: per ordered pair, the
+    mean vector_v2 score over the label map's member pairs, written inside
+    `cross_dataset/derived_label_level/` and marked derived.
 
 Inputs
     `data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json` —
@@ -49,39 +39,36 @@ Inputs
     find_similar}`); cache misses fetch online and persist.
 
 Outputs
-    `data/profiling_and_comparison/<intra run folders>/` — one per volume:
-        `group_level/group_similarity_vector_v2.csv` (21 x 21),
-        `bodyid_level/bodyid_similarity_vector_v2.csv` (N x N),
-        `members.csv`, `user_warning_notes.txt`, `report.html`,
-        `parameters.json`.
-    `data/profiling_and_comparison/<cross run folder>/` — `overview.csv`
-        (queried type x ordered pair: best target cell + null p95),
-        `members_summary.csv`, per ordered pair
-        `<ABBREV>_to_<ABBREV>/results/{morph_type_matrix.csv,
-        morph_bodyid_matrix.csv, morph_bodyid_scores.csv,
-        null_baseline.json}`, `derived_label_level/` (this script's
-        label-mean matrices), `report.html`, `parameters.json`.
+    `data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_<query>_<stamp>/` —
+        `intra_dataset/<VOL>/{group_level,bodyid_level}/*_{method}.csv`,
+        `members.csv`, per-volume `report.html`/`parameters.json`;
+        `cross_dataset/<SRC>_to_<TGT>/results/...`,
+        `cross_dataset/{overview.csv,members_summary.csv,report.html}`,
+        `cross_dataset/derived_label_level/*.csv`;
+        top-level `report.html`, `parameters.json`, `README.txt`,
+        `user_warning_notes.txt`.
     `records/<date>_type_mapper-morphology-clock-comparison-<stamp>/` —
         `run_manifest.json`, `provenance.json`.
 
 Gates — refuse rather than run / publish
     `54`'s label-map gate (member sets reproduce 242/245/198, 685 unique);
-    every intra run resolves at the custom level with 21 label rows and
-    per-group compared counts equal to the map (a `no vector` member
-    refuses — a NaN cell would silently understate the matrix); every
-    intra `bodyid_similarity_*.csv` is square over exactly that volume's
-    settled members (245/242/198); BANC's intra run carries the documented
+    the suite resolves each volume to exactly its settled population (no
+    total-cap truncation); every intra run is at the custom level with 21
+    group rows and every member `compared` for every requested method; every
+    intra bodyId matrix is square over exactly that volume's members with the
+    `{bodyId}_{label}({native})` axes; BANC's intra run carries the
     provisional-scores warning; the cross run writes all SIX ordered pairs
     with a null baseline each and bodyId matrices of exactly
-    |source| x |target| settled members; `members_summary.csv`
-    re-measures 242/245/198.
+    |source| x |target| settled members; every `morph_labeltype_matrix.csv`
+    equals this script's independently derived label means at the published
+    4-decimal precision; `members_summary.csv` re-measures 242/245/198; the
+    top-level `parameters.json` states the one shared population and
+    `report.html` links both halves.
 
 `--verify-only`
-    Re-gates the newest existing run folders without re-running anything:
-    the morphology deliverable carried bodyId-level data from its first
-    pass, so the user's "include the bodyId-level data" round adds the
-    explicit per-neuron gates and re-certifies the live folders instead of
-    paying a re-run for numbers that do not change.
+    Re-gates the newest suite folder without re-running anything. The
+    numbers do not change on a rerun (the 2026-10-13 generation reproduced
+    every score), so a certification pass can skip the expensive scoring.
 """
 import argparse
 import hashlib
@@ -99,8 +86,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import drocat_backend as be  # noqa: E402
 
 be.use_drocat()
-from morphology_comparison import MorphologyProfileComparer  # noqa: E402
-from comparison.morph_cross_dataset import CrossDatasetMorphComparer  # noqa: E402
+from comparison.morph_multi_dataset import MultiDatasetMorphComparer  # noqa: E402
 
 
 def _load(name, file):
@@ -118,10 +104,9 @@ p54 = _load("cmp54_for55", "54_connectivity_clock_comparison.py")
 OUT_DIR = be.PROJECT / "data" / "profiling_and_comparison"
 ABBREV = {"male-cns:v1.0": "MCNS", "flywire_FAFB_v783": "FAFB",
           "banc_v888": "BANCv888"}
-#: the intra comparer's own run-folder prefix spells BANC without the version
-GLOB_ABBREV = {"male-cns:v1.0": "MCNS", "flywire_FAFB_v783": "FAFB",
-               "banc_v888": "BANC"}
-METHOD = "vector_v2"
+#: the suite's run-folder prefix for this exact three-volume population
+SUITE_PATTERN = "morphology_comparison_MCNS_FAFB_BANCv888_*"
+METHOD = "vector_v2"  # the cross method; intra methods come from --method
 
 INTRA_GLOBS = ["parameters.json", "README.txt", "members.csv",
                "user_warning_notes.txt", "group_level/*.csv",
@@ -129,6 +114,8 @@ INTRA_GLOBS = ["parameters.json", "README.txt", "members.csv",
 CROSS_GLOBS = ["parameters.json", "README.txt", "overview.csv",
                "members_summary.csv", "*_to_*/results/*.csv",
                "derived_label_level/*.csv"]
+TOP_GLOBS = ["parameters.json", "README.txt", "report.html",
+             "user_warning_notes.txt"]
 
 
 def sha256(path: Path) -> str:
@@ -158,83 +145,6 @@ def bodyid_of(axis_label: str) -> int:
     return int(head)
 
 
-def gate_intra(run: Path, ds: str, per_ds: dict, method: str = METHOD) -> dict:
-    """Every intra gate, including the per-neuron level. Returns facts for
-    the manifest."""
-    group_csv = run / "group_level" / f"group_similarity_{method}.csv"
-    if not group_csv.is_file():
-        fail_at(run, f"missing {group_csv.name}")
-    frame = pd.read_csv(group_csv, index_col=0)
-    if sorted(frame.index) != sorted(p54.CLOCK_TYPES) or \
-            sorted(frame.columns) != sorted(p54.CLOCK_TYPES):
-        fail_at(run, f"{group_csv.name}: axes are not the 21 labels")
-
-    members = pd.read_csv(run / "members.csv", dtype={"bodyId": str})
-    if "label" not in members.columns:
-        fail_at(run, "members.csv has no 'label' column — the label mapper "
-                     "did not reach the member table")
-    label_by_id = {b: lab for lab, ids in per_ds[ds].items() for b in ids}
-    got = dict(zip(members["bodyId"], members["label"].fillna("")))
-    wrong = [b for b, lab in label_by_id.items() if got.get(b) != lab]
-    if wrong:
-        fail_at(run, f"members.csv 'label' disagrees with the preset for "
-                     f"{len(wrong)} members (e.g. {wrong[:3]})")
-    bad = members[members["status"] != "compared"]
-    if len(bad):
-        fail_at(run, f"{len(bad)} members are not 'compared' "
-                     f"({bad['status'].value_counts().to_dict()}) — a NaN cell "
-                     "would understate the matrix")
-    got_rows = members["row"].value_counts()
-    for label in p54.CLOCK_TYPES:
-        if int(got_rows.get(label, 0)) != len(per_ds[ds][label]):
-            fail_at(run, f"members.csv: {label} compared "
-                         f"{int(got_rows.get(label, 0))}, map says "
-                         f"{len(per_ds[ds][label])}")
-
-    body_csv = run / "bodyid_level" / f"bodyid_similarity_{method}.csv"
-    if not body_csv.is_file():
-        fail_at(run, f"missing {body_csv.name} — the per-neuron level is "
-                     "part of this deliverable")
-    body = pd.read_csv(body_csv, index_col=0)
-    want_ids = {int(b) for ids in per_ds[ds].values() for b in ids}
-    # native type per member (members.csv 'type' column); the landed format
-    # drops the parenthetical when label == native, so FAFB (labels ARE the
-    # native types) legitimately formats ZERO axes — expect the exact set
-    native_by_id = dict(zip(members["bodyId"], members["type"].fillna("")))
-    formatted_ids = _gate_label_axes(body, members, body_csv.name, run)
-    want_formatted = {int(b) for b in label_by_id
-                      if native_by_id.get(b, "") != label_by_id[b]}
-    if formatted_ids != want_formatted:
-        fail_at(run, f"{body_csv.name}: {len(formatted_ids)} axes carry the "
-                     "{{bodyId}}_{{label}}({{native}}) format, expected "
-                     f"exactly {len(want_formatted)}")
-    try:
-        heads = {bodyid_of(ix) for ix in body.index}
-        cols = {bodyid_of(ix) for ix in body.columns}
-    except ValueError as exc:
-        fail_at(run, f"{body_csv.name}: {exc}")
-    if heads != want_ids or cols != want_ids:
-        fail_at(run, f"{body_csv.name}: axes are not exactly the settled "
-                     f"members ({len(heads)} row ids / {len(cols)} col ids "
-                     f"vs {len(want_ids)})")
-    if sorted(body.index) != sorted(body.columns):
-        fail_at(run, f"{body_csv.name}: axes not aligned")
-    if ds == "banc_v888":
-        notes = run / "user_warning_notes.txt"
-        if not notes.is_file() or "provisional" not in notes.read_text(
-                encoding="utf-8"):
-            fail_at(run, "the BANC run does not carry the documented "
-                         "provisional-scores warning")
-    return {"group_matrix": f"group_level/group_similarity_{method}.csv "
-                            "(21 x 21 settled labels)",
-            "bodyid_matrix": f"{body_csv.name} "
-                             f"({len(body.index)} x {len(body.columns)}, "
-                             f"settled members; {len(formatted_ids)} axes in "
-                             "the {bodyId}_{label}({native}) format)",
-            "members": int(len(members)),
-            "files": core_inventory(run, INTRA_GLOBS)}
-
-
 def _gate_label_axes(body, members, name: str, run: Path) -> set:
     """Axes must read {bodyId}_{label}({native}) when label != native and
     {bodyId}_{label}[_{L|R}] when they agree. Returns the formatted ids."""
@@ -258,28 +168,85 @@ def _gate_label_axes(body, members, name: str, run: Path) -> set:
     return formatted
 
 
-def run_intra(ds: str, per_ds: dict, method: str = METHOD) -> tuple[Path, dict]:
-    n = sum(len(v) for v in per_ds[ds].values())
-    print(f"[55] intra-dataset morphology: {ds} ({n} neurons, custom groups, "
-          f"method {method})")
-    comparer = MorphologyProfileComparer(
-        dataset=ds, custom_mapping_file=str(p54.LABEL_MAP), method=method,
-        label_mapping_file=str(p54.LABEL_MAP),
-        max_members_per_type=50, max_total_neurons=300,
-        generate_heatmaps=True, use_cache=True, verbose=True,
-        output_dir=str(OUT_DIR))
-    result = comparer.run()
-    run = Path(result["output_folder"])
-    if result.get("aggregation_level") != "custom":
-        fail_at(run, f"aggregation_level = "
-                     f"{result.get('aggregation_level')!r}, expected 'custom'")
-    facts = gate_intra(run, ds, per_ds, method)
-    facts["method"] = method
-    print(f"[55] {ds}: 21 x 21 group matrix + {facts['members']} members "
-          "all compared, bodyId matrix over the settled members")
+def gate_intra(run: Path, ds: str, per_ds: dict, methods) -> dict:
+    """Every intra gate, including the per-neuron level."""
+    facts: dict = {"methods": list(methods), "group_matrix": {},
+                   "bodyid_matrix": {}}
+    members = pd.read_csv(run / "members.csv", dtype={"bodyId": str})
+    if "label" not in members.columns:
+        fail_at(run, "members.csv has no 'label' column — the label mapper "
+                     "did not reach the member table")
+    label_by_id = {b: lab for lab, ids in per_ds[ds].items() for b in ids}
+    got = dict(zip(members["bodyId"], members["label"].fillna("")))
+    wrong = [b for b, lab in label_by_id.items() if got.get(b) != lab]
+    if wrong:
+        fail_at(run, f"members.csv 'label' disagrees with the preset for "
+                     f"{len(wrong)} members (e.g. {wrong[:3]})")
+    bad = members[members["status"] != "compared"]
+    if len(bad):
+        fail_at(run, f"{len(bad)} members are not 'compared' "
+                     f"({bad['status'].value_counts().to_dict()}) — a NaN "
+                     "cell would understate the matrix")
+    got_rows = members["row"].value_counts()
+    for label in p54.CLOCK_TYPES:
+        if int(got_rows.get(label, 0)) != len(per_ds[ds][label]):
+            fail_at(run, f"members.csv: {label} compared "
+                         f"{int(got_rows.get(label, 0))}, map says "
+                         f"{len(per_ds[ds][label])}")
+
+    native_by_id = dict(zip(members["bodyId"], members["type"].fillna("")))
+    want_ids = {int(b) for ids in per_ds[ds].values() for b in ids}
+    for method in methods:
+        group_csv = run / "group_level" / f"group_similarity_{method}.csv"
+        if not group_csv.is_file():
+            fail_at(run, f"missing {group_csv.name}")
+        frame = pd.read_csv(group_csv, index_col=0)
+        if sorted(frame.index) != sorted(p54.CLOCK_TYPES) or \
+                sorted(frame.columns) != sorted(p54.CLOCK_TYPES):
+            fail_at(run, f"{group_csv.name}: axes are not the 21 labels")
+        facts["group_matrix"][method] = str(group_csv.relative_to(run))
+
+        body_csv = run / "bodyid_level" / f"bodyid_similarity_{method}.csv"
+        if not body_csv.is_file():
+            fail_at(run, f"missing {body_csv.name} — the per-neuron level is "
+                         "part of this deliverable")
+        body = pd.read_csv(body_csv, index_col=0)
+        formatted_ids = _gate_label_axes(body, members, body_csv.name, run)
+        want_formatted = {int(b) for b in label_by_id
+                          if native_by_id.get(b, "") != label_by_id[b]}
+        if formatted_ids != want_formatted:
+            fail_at(run, f"{body_csv.name}: {len(formatted_ids)} axes carry "
+                         "the {bodyId}_{label}({native}) format, expected "
+                         f"exactly {len(want_formatted)}")
+        try:
+            heads = {bodyid_of(ix) for ix in body.index}
+            cols = {bodyid_of(ix) for ix in body.columns}
+        except ValueError as exc:
+            fail_at(run, f"{body_csv.name}: {exc}")
+        if heads != want_ids or cols != want_ids:
+            fail_at(run, f"{body_csv.name}: axes are not exactly the settled "
+                         f"members ({len(heads)} row ids / {len(cols)} col "
+                         f"ids vs {len(want_ids)})")
+        if sorted(body.index) != sorted(body.columns):
+            fail_at(run, f"{body_csv.name}: axes not aligned")
+        facts["bodyid_matrix"][method] = {
+            "csv": str(body_csv.relative_to(run)),
+            "shape": [len(body.index), len(body.columns)],
+            "formatted_axes": len(formatted_ids),
+        }
+
     if ds == "banc_v888":
-        print("[55] BANC provisional-scores warning present")
-    return run, facts
+        notes = run / "user_warning_notes.txt"
+        if not notes.is_file() or "provisional" not in notes.read_text(
+                encoding="utf-8"):
+            fail_at(run, "the BANC run does not carry the documented "
+                         "provisional-scores warning")
+    facts["run_folder"] = str(run.relative_to(be.PROJECT))
+    facts["rows_compared"] = int(members["row"].nunique())
+    facts["neurons_compared"] = int(len(members))
+    facts["members"] = int(len(members))
+    facts["files"] = core_inventory(run, INTRA_GLOBS)
+    return facts
 
 
 def gate_cross(run: Path, per_ds: dict, derived: dict | None = None) -> dict:
@@ -385,45 +352,27 @@ def gate_cross(run: Path, per_ds: dict, derived: dict | None = None) -> dict:
             "files": core_inventory(run, CROSS_GLOBS)}
 
 
-def run_cross(per_ds: dict) -> Path:
-    query = sorted({int(b) for ds in p54.DATASETS
-                    for ids in per_ds[ds].values() for b in ids})
-    n_pairs = len(p54.DATASETS) * (len(p54.DATASETS) - 1)
-    print(f"[55] cross-dataset morphology: {p54.DATASETS}, "
-          f"{len(query)} queried bodyIds, {n_pairs} ordered pairs, "
-          "null_k=200, visualize=False")
-    comparer = CrossDatasetMorphComparer(
-        datasets=list(p54.DATASETS), query=query,
-        label_mapping_file=str(p54.LABEL_MAP),
-        max_members_per_type=50, null_k=200,
-        visualize=False, generate_heatmaps=True,
-        fetch_online=True, use_cache=True, verbose=True,
-        output_dir=str(OUT_DIR))
-    result = comparer.run()
-    return Path(result["output_folder"])
-
-
-def derive_label_matrices(run: Path, per_ds: dict) -> dict:
+def derive_label_matrices(cross_run: Path, per_ds: dict) -> dict:
     """Per ordered pair: the backend's bodyId matrix averaged over the label
     map's member pairs. Written to `derived_label_level/` — this script's
     view, never citable as the backend's own output."""
     body_to_label = {int(b): lab
                      for ds in p54.DATASETS
                      for lab, ids in per_ds[ds].items() for b in ids}
-    derived = run / "derived_label_level"
+    derived = cross_run / "derived_label_level"
     derived.mkdir(parents=True, exist_ok=True)
     out = {}
-    for pair_dir in sorted(p for p in run.iterdir()
+    for pair_dir in sorted(p for p in cross_run.iterdir()
                            if p.is_dir() and "_to_" in p.name):
         matrix_csv = pair_dir / "results" / "morph_bodyid_matrix.csv"
         if not matrix_csv.is_file():
-            fail_at(run, f"missing {matrix_csv}")
+            fail_at(cross_run, f"missing {matrix_csv}")
         frame = pd.read_csv(matrix_csv, index_col=0)
         try:
             rows = [body_to_label[bodyid_of(ix)] for ix in frame.index]
             cols = [body_to_label[bodyid_of(ix)] for ix in frame.columns]
         except ValueError as exc:
-            fail_at(run, f"{pair_dir.name}: {exc}")
+            fail_at(cross_run, f"{pair_dir.name}: {exc}")
         wide = pd.DataFrame(frame.to_numpy(), index=rows, columns=cols)
         mean = wide.groupby(level=0).mean().T.groupby(level=0).mean().T
         mean = mean.reindex(index=p54.CLOCK_TYPES, columns=p54.CLOCK_TYPES)
@@ -431,7 +380,8 @@ def derive_label_matrices(run: Path, per_ds: dict) -> dict:
         mean.to_csv(dest, index_label="settled_label")
         covered = int(mean.notna().to_numpy().sum())
         out[pair_dir.name] = {
-            "csv": str(dest.relative_to(run)), "cells": covered, "of": 21 * 21,
+            "csv": str(dest.relative_to(cross_run)), "cells": covered,
+            "of": 21 * 21,
             "note": "derived by analysis/55: mean vector_v2 over the label "
                     "map's member pairs of the backend's bodyId matrix",
         }
@@ -440,99 +390,167 @@ def derive_label_matrices(run: Path, per_ds: dict) -> dict:
     return out
 
 
-def read_derived_facts(run: Path) -> dict:
+def read_derived_facts(cross_run: Path) -> dict:
     """Manifest facts for derived matrices that previous passes wrote."""
     out = {}
-    for dest in sorted((run / "derived_label_level").glob("*.csv")):
+    for dest in sorted((cross_run / "derived_label_level").glob("*.csv")):
         frame = pd.read_csv(dest, index_col=0)
         covered = int(frame.notna().to_numpy().sum())
         out[dest.name.replace(f"_label_mean_{METHOD}.csv", "")] = {
-            "csv": str(dest.relative_to(run)), "cells": covered, "of": 21 * 21,
+            "csv": str(dest.relative_to(cross_run)), "cells": covered,
+            "of": 21 * 21,
             "note": "derived by analysis/55: mean vector_v2 over the label "
                     "map's member pairs of the backend's bodyId matrix",
         }
     return out
 
 
-def newest_method(abbrev: str, method: str) -> Path:
-    """Newest intra folder of this volume that actually carries `method`.
-
-    The intra folders are per run, not per method, so a second method (the
-    NBLAST pass) lands beside the vector one; a consumer that takes the newest
-    folder by name would look for a file the folder never wrote.
-    """
-    for run in sorted(OUT_DIR.glob(f"morphology_comparison_{abbrev}_*"),
-                      reverse=True):
-        if (run / "bodyid_level" / f"bodyid_similarity_{method}.csv").is_file():
-            return run
-    raise SystemExit(f"[GATE FAIL] no morphology_comparison_{abbrev}_* folder "
-                     f"carries method {method}")
-
-
-def newest(pattern: str) -> Path:
+def newest(pattern: str = SUITE_PATTERN) -> Path:
     runs = sorted(OUT_DIR.glob(pattern))
     if not runs:
-        raise SystemExit(f"[GATE FAIL] --verify-only: no {pattern} folder "
-                         f"under {OUT_DIR}")
+        raise SystemExit(f"[GATE FAIL] no {pattern} folder under {OUT_DIR}")
     return runs[-1]
+
+
+def gate_suite(run: Path, per_ds: dict, methods) -> dict:
+    params = json.loads((run / "parameters.json").read_text(encoding="utf-8"))
+    for key, want in (
+            ("datasets", list(p54.DATASETS)),
+            ("methods_intra", list(methods)),
+            ("aggregation_level_intra", "custom"),
+            ("custom_mapping_file", str(p54.LABEL_MAP)),
+            ("label_mapping_file", str(p54.LABEL_MAP)),
+            ("method_cross", METHOD),
+            ("max_members_per_type", 50),
+            ("max_total_neurons", 300),
+            ("null_k", 200)):
+        if params.get(key) != want:
+            fail_at(run, f"parameters.json[{key}] = {params.get(key)!r} != "
+                         f"{want!r}")
+    # The suite's resolved rows are NATIVE types (the cross phase's row
+    # vocabulary); count them from the source tables rather than assuming one
+    # native type per settled label (MCNS/BANC split several labels).
+    expected_rows = {}
+    for ds, (path, _col, _n) in p54.SOURCES.items():
+        source = pd.read_csv(path, dtype=str, keep_default_na=False)
+        ids = {str(b) for label in p54.CLOCK_TYPES
+               for b in per_ds[ds][label]}
+        sub = source[source["bodyId"].str.strip().isin(ids)]
+        expected_rows[ds] = int(sub["type"].str.strip().nunique())
+    want_population = {
+        ds: {"rows": expected_rows[ds],
+             "neurons": sum(len(v) for v in per_ds[ds].values())}
+        for ds in p54.DATASETS}
+    if params.get("resolved_population") != want_population:
+        fail_at(run, f"resolved_population {params.get('resolved_population')}"
+                     f" != {want_population} — a volume was capped or "
+                     "resolved differently from the settled map")
+    intra_keys = set(params.get("intra_dataset") or {})
+    if intra_keys != set(ABBREV.values()):
+        fail_at(run, f"intra_dataset keys {sorted(intra_keys)} != "
+                     f"{sorted(ABBREV.values())}")
+    cross = params.get("cross_dataset") or {}
+    if cross.get("run_folder") != "cross_dataset":
+        fail_at(run, f"cross_dataset.run_folder = {cross.get('run_folder')!r}")
+    if len(cross.get("pairs") or []) != 6:
+        fail_at(run, f"cross_dataset.pairs = {cross.get('pairs')!r}")
+    for name in ("report.html", "README.txt", "parameters.json"):
+        if not (run / name).is_file():
+            fail_at(run, f"missing top-level {name}")
+    report = (run / "report.html").read_text(encoding="utf-8")
+    for link in ("intra_dataset/", "cross_dataset/", "report.html"):
+        if link not in report:
+            fail_at(run, f"top-level report.html does not link {link!r}")
+    return {
+        "parameters": params,
+        "intra": params.get("intra_dataset") or {},
+        "cross": cross,
+        "files": core_inventory(run, TOP_GLOBS),
+    }
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--stamp", default="settled685",
-                    help="citable name for this pass (record)")
-    ap.add_argument("--phase", choices=["intra", "cross", "both"],
-                    default="both")
+                    help="citable name for this pass (record + deliverable)")
     ap.add_argument("--method", default="vector_v2",
                     choices=["vector_v2", "nblast", "both"],
-                    help="intra methods to run; the cross backend scores "
-                         "vector_v2 only (NBLAST is intra-dataset by design, "
-                         "morphology_comparison.py:17-22)")
+                    help="intra methods; the cross backend scores vector_v2 "
+                         "only (NBLAST is intra-dataset by design)")
+    ap.add_argument("--phase", choices=["intra", "cross", "both"],
+                    default="both",
+                    help="the suite writes both halves in one folder; only "
+                         "'both' is supported now")
     ap.add_argument("--verify-only", action="store_true",
-                    help="re-gate the newest existing run folders without "
+                    help="re-gate the newest existing suite folder without "
                          "re-running (numbers do not change)")
     args = ap.parse_args()
 
+    if args.phase != "both":
+        raise SystemExit("[GATE FAIL] the aligned multi-dataset run writes "
+                         "intra + cross together; --phase intra/cross is no "
+                         "longer supported")
+    methods = (["vector_v2", "nblast"] if args.method == "both"
+               else [args.method])
     print(f"[55] morphology clock comparison — {datetime.now():%Y-%m-%d %H:%M:%S}")
     # (the gate's '[54]'-prefixed lines are the shared gate module speaking)
     _, per_ds = p54.gate_label_map()
 
-    intra_methods = (["vector_v2", "nblast"] if args.method == "both"
-                     else [args.method])
-    if args.phase == "cross" and intra_methods != [METHOD]:
-        raise SystemExit("[GATE FAIL] --method applies to the intra phase only")
-    intra_runs, intra_facts = {}, {}
-    cross_run, cross_facts, derived = None, None, None
-    multi = len(intra_methods) > 1
     if args.verify_only:
-        for ds in p54.DATASETS:
-            for method in intra_methods:
-                key = f"{ds}|{method}" if multi else ds
-                run = newest_method(GLOB_ABBREV[ds], method)
-                intra_runs[key] = {"dataset": ds, "method": method, "run": run}
-        cross_run = newest("morph_cross_*")
-        print(f"[55] verify-only: "
-              f"{sorted(v['run'].name for v in intra_runs.values())} "
-              f"+ {cross_run.name}")
-        for key, v in intra_runs.items():
-            intra_facts[key] = gate_intra(v["run"], v["dataset"], per_ds,
-                                          v["method"])
-            print(f"[55] intra gates green ({v['method']}): {v['run'].name}")
-        derived = read_derived_facts(cross_run)
-        cross_facts = gate_cross(cross_run, per_ds, derived)
+        run = newest()
+        print(f"[55] verify-only: {run.name}")
+        params = json.loads((run / "parameters.json").read_text(
+            encoding="utf-8"))
+        methods = list(params.get("methods_intra") or methods)
     else:
-        if args.phase in ("intra", "both"):
-            for ds in p54.DATASETS:
-                for method in intra_methods:
-                    key = f"{ds}|{method}" if multi else ds
-                    run, facts = run_intra(ds, per_ds, method)
-                    intra_runs[key] = {"dataset": ds, "method": method,
-                                       "run": run}
-                    intra_facts[key] = facts
-        if args.phase in ("cross", "both"):
-            cross_run = run_cross(per_ds)
-            derived = derive_label_matrices(cross_run, per_ds)
-            cross_facts = gate_cross(cross_run, per_ds, derived)
+        query = sorted({int(b) for ds in p54.DATASETS
+                        for ids in per_ds[ds].values() for b in ids})
+        print(f"[55] one suite run: {p54.DATASETS}, {len(query)} bodyIds, "
+              f"intra methods {'+'.join(methods)}, cross {METHOD}, "
+              "null_k=200, visualize=False")
+        comparer = MultiDatasetMorphComparer(
+            datasets=list(p54.DATASETS),
+            query=query,
+            method=args.method,
+            aggregation_level="custom",
+            custom_mapping_file=str(p54.LABEL_MAP),
+            label_mapping_file=str(p54.LABEL_MAP),
+            max_members_per_type=50,
+            max_total_neurons=300,
+            null_k=200,
+            visualize=False,
+            intra_visualize=False,
+            fetch_online=True,
+            use_cache=True,
+            generate_heatmaps=True,
+            show_figures=False,
+            output_dir=str(OUT_DIR),
+            verbose=True)
+        result = comparer.run()
+        run = Path(result["output_folder"])
+        if result.get("methods") != methods:
+            raise SystemExit(f"[GATE FAIL] suite methods {result.get('methods')}"
+                             f" != requested {methods}")
+        if result.get("datasets") != list(p54.DATASETS):
+            raise SystemExit(f"[GATE FAIL] suite datasets "
+                             f"{result.get('datasets')}")
+
+    # ---- post-run gates --------------------------------------------------
+    suite_facts = gate_suite(run, per_ds, methods)
+    intra_facts = {}
+    for ds in p54.DATASETS:
+        abbreviation = ABBREV[ds]
+        intra_run = run / "intra_dataset" / abbreviation
+        intra_facts[abbreviation] = gate_intra(
+            intra_run, ds, per_ds, methods)
+        print(f"[55] intra gates green ({'+'.join(methods)}): "
+              f"{abbreviation}")
+    cross_run = run / "cross_dataset"
+    if args.verify_only:
+        derived = read_derived_facts(cross_run)
+    else:
+        derived = derive_label_matrices(cross_run, per_ds)
+    cross_facts = gate_cross(cross_run, per_ds, derived)
 
     # ---- record ----------------------------------------------------------
     record = be.new_record(
@@ -544,38 +562,43 @@ def main():
         "stamp": args.stamp,
         "script": "analysis/55_morphology_clock_comparison.py",
         "verify_only": bool(args.verify_only),
-        "backends": [
-            "morphology_comparison.MorphologyProfileComparer.run() "
-            "(UI > Similarity > Morphology > Comparison, one dataset)",
-            "comparison.morph_cross_dataset.CrossDatasetMorphComparer.run() "
-            "(UI > Similarity > Morphology > Comparison, 3 datasets)",
-        ],
+        "backend": ("comparison.morph_multi_dataset.MultiDatasetMorphComparer"
+                    ".run() (UI > Similarity > Morphology > Comparison, "
+                    "multi-dataset mode: intra per volume + ordered cross "
+                    "pairs in one folder)"),
         "deliverable_dir": str(OUT_DIR.relative_to(be.PROJECT)),
-        "methods_intra": intra_methods,
-        "method_cross": METHOD if cross_run is not None else None,
-        "method": METHOD,
+        "run_folder": str(run.relative_to(be.PROJECT)),
+        "run_folder_bytes": sum(p.stat().st_size for p in run.rglob("*")
+                                if p.is_file()),
+        "methods_intra": list(methods),
+        "method_cross": METHOD,
         "label_map": {
             "path": str(p54.LABEL_MAP.relative_to(be.PROJECT)),
             "bytes": p54.LABEL_MAP.stat().st_size,
             "sha256": sha256(p54.LABEL_MAP),
             "population": population,
         },
-        "intra": {key: {
-            "dataset": v["dataset"], "method": v["method"],
-            "run_folder": str(v["run"].relative_to(be.PROJECT)),
-            **intra_facts[key],
-        } for key, v in intra_runs.items()},
-        "cross": (None if cross_run is None else {
-            "run_folder": str(cross_run.relative_to(be.PROJECT)),
+        "parameters": {k: suite_facts["parameters"].get(k) for k in (
+            "datasets", "query", "aggregation_level_intra",
+            "custom_mapping_file", "label_mapping_file",
+            "max_members_per_type", "max_total_neurons", "null_k",
+            "resolved_population", "methods_intra", "method_cross")},
+        "intra": intra_facts,
+        "cross": {
+            "run_folder": "cross_dataset",
             "null_k": 200, "visualize": False,
             "queried_bodyids": population,
-            "derived_label_level": derived or read_derived_facts(cross_run),
+            "derived_label_level": derived,
             **cross_facts,
-        }),
+        },
         "gates": ["label map re-pivots to its 3 sources (54's gate)",
-                  "intra runs resolve at the custom level, 21 label rows",
+                  "one suite folder holds intra_dataset/ + cross_dataset/",
+                  "top-level parameters.json states the one shared population"
+                  " (no volume capped)",
+                  "every intra run is at the custom level, 21 label rows",
                   "intra members.csv 'label' column equals the preset per "
-                  "bodyId; compared counts equal the map per label",
+                  "bodyId; compared counts equal the map per label; every "
+                  "member compared for every requested method",
                   "intra bodyId matrices square over the settled members, "
                   "axes in the {bodyId}_{label}({native}) format",
                   "BANC intra run carries the provisional-scores warning",
@@ -585,7 +608,8 @@ def main():
                   "morph_labeltype_matrix.csv per pair (21 labels) equals the "
                   "derived label means",
                   "overview.csv carries the 'label' column",
-                  "members_summary.csv re-measures 245/242/198"],
+                  "members_summary.csv re-measures 245/242/198",
+                  "top-level report.html links both halves"],
     }
     prior = be.preserve_prior_manifest(record, "run_manifest.json")
     if prior:

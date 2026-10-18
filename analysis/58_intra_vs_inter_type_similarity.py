@@ -47,13 +47,14 @@ How
     asked. `connectivity` — 15 metric x direction cells per volume (all five
     metrics DROCAT's `profile_comparator.py:11895` lists, in all three
     directions). `morphology` — one cell per volume PER METHOD PRESENT:
-    `vector_v2` always and `nblast` once `55 --method nblast` has run it; the
-    two methods land in separate folders that share one name prefix, so
-    discovery is per (volume, method) and an absent method is printed rather
-    than silently skipped. `morphology_cross` — the six ordered pairs of the
-    cross run, a rectangular |source| x |target| matrix scored in the target's
-    render space, whose null re-deals the TARGET labels (there is no self-pair
-    to exclude: these three volumes share no numeric bodyId, measured).
+    `vector_v2` always and `nblast` once `55 --method both` has run it; since
+    the 2026-10-18 alignment, ONE suite folder holds every volume's
+    `intra_dataset/<VOL>/` and the `cross_dataset/` half, and a `both` run
+    writes both method matrices inside each intra folder. `morphology_cross`
+    — the six ordered pairs of the cross half, a rectangular |source| x
+    |target| matrix scored in the target's render space, whose null re-deals
+    the TARGET labels (there is no self-pair to exclude: these three volumes
+    share no numeric bodyId, measured).
     The one metric space this census cannot reach is `54`'s cross-dataset
     connectivity overview — the backend defines bodyId matrices intra-dataset
     only, so that folder holds no per-neuron cross connectivity matrix to test.
@@ -68,8 +69,10 @@ Inputs
             `type_avg_bodyid_similarity_{metric}_{direction}.csv`
             (DROCAT's own label folding, read as the cross-check gate) +
             `profiles/<ds>/individual/*.json` (which members have no profile)
-        `morphology_comparison_<MCNS|FAFB|BANC>_*` ->
-            `bodyid_level/bodyid_similarity_vector_v2.csv` (N x N)
+        `morphology_comparison_MCNS_FAFB_BANCv888_*` (the one suite folder) ->
+            `intra_dataset/<VOL>/bodyid_level/bodyid_similarity_{method}.csv`
+            (N x N, one per method present) and
+            `cross_dataset/<SRC>_to_<TGT>/results/morph_bodyid_matrix.csv`
     The connectivity folder is chosen by CONTENT, not by folder order:
     `54 --lane tier0` writes the same `profiling_*` prefix, and `54`'s own
     cross-lane witness measured 38,202 of 60,025 male-CNS per-neuron cells
@@ -264,40 +267,44 @@ def profile_less_members(conn_run: Path, ds: str, members: dict) -> set:
     return want - have
 
 
-def discover_morph_intra() -> dict:
-    """(dataset, method) -> (folder, matrix), newest folder per pair.
+def discover_morph_suite() -> Path:
+    """The newest `55` suite folder (intra per volume + cross, one folder)."""
+    runs = sorted(DELIVERABLE.glob(p55.SUITE_PATTERN))
+    if not runs:
+        fail(f"no `55` suite folder ({p55.SUITE_PATTERN}) under {DELIVERABLE}")
+    print(f"[58] morphology suite: {runs[-1].name} (newest of "
+          f"{len(runs)} candidates)")
+    return runs[-1]
 
-    The two morphology methods live in different folders that share one name
-    prefix, and each folder holds only the method that produced it, so
-    discovery is per (volume, method): taking the newest folder and asking it
-    for `vector_v2` would fail once the NBLAST pass lands.
+
+def discover_morph_intra(suite_run: Path) -> dict:
+    """(dataset, method) -> (intra folder, matrix).
+
+    One suite folder holds every volume's intra half; a `both` run writes
+    both method matrices inside the same `bodyid_level/`.
     """
     found = {}
     for ds in p54.DATASETS:
-        runs = sorted(DELIVERABLE.glob(
-            f"morphology_comparison_{p55.GLOB_ABBREV[ds]}_*"), reverse=True)
-        if not runs:
-            fail(f"no `55` intra folder for {ds} under {DELIVERABLE}")
+        run = suite_run / "intra_dataset" / p55.ABBREV[ds]
+        if not run.is_dir():
+            fail(f"suite folder has no intra run for {ds}: {run}")
         for method in MORPH_METHODS:
-            for run in runs:
-                src = run / "bodyid_level" / f"bodyid_similarity_{method}.csv"
-                if src.is_file():
-                    found[(ds, method)] = (run, src)
-                    print(f"[58] morphology {method} ({ds}): {run.name} "
-                          f"(newest of {len(runs)} folders for this method)")
-                    break
+            src = run / "bodyid_level" / f"bodyid_similarity_{method}.csv"
+            if src.is_file():
+                found[(ds, method)] = (run, src)
+                print(f"[58] morphology {method} ({ds}): {run.name}")
             else:
-                print(f"[58] morphology {method} ({ds}): ABSENT — no folder of "
-                      f"{len(runs)} carries it (run `55 --method {method}`)")
+                print(f"[58] morphology {method} ({ds}): ABSENT — the suite "
+                      f"folder carries no {method} matrix (run `55 --method "
+                      f"{method}` or `both`)")
     return found
 
 
-def discover_morph_cross() -> tuple[Path, list[tuple[str, tuple[str, str], Path]]]:
-    """The newest cross run and its six ordered-pair matrices."""
-    runs = sorted(DELIVERABLE.glob("morph_cross_*"))
-    if not runs:
-        fail(f"no `55` cross-dataset folder (morph_cross_*) under {DELIVERABLE}")
-    run = runs[-1]
+def discover_morph_cross(suite_run: Path) -> tuple[Path, list[tuple[str, tuple[str, str], Path]]]:
+    """The suite's cross half and its six ordered-pair matrices."""
+    run = suite_run / "cross_dataset"
+    if not run.is_dir():
+        fail(f"suite folder has no cross_dataset/ half: {run}")
     pairs = []
     for ds_src in p54.DATASETS:
         for ds_tgt in p54.DATASETS:
@@ -309,8 +316,8 @@ def discover_morph_cross() -> tuple[Path, list[tuple[str, tuple[str, str], Path]
                 fail(f"cross pair {name} has no morph_bodyid_matrix.csv in "
                      f"{run.name}")
             pairs.append((name, (ds_src, ds_tgt), matrix))
-    print(f"[58] cross-dataset morphology from {run.name} (newest of "
-          f"{len(runs)} candidates), {len(pairs)} ordered pairs")
+    print(f"[58] cross-dataset morphology from {suite_run.name}, "
+          f"{len(pairs)} ordered pairs")
     return run, pairs
 
 
@@ -845,8 +852,11 @@ def main():
     _, members = p54.gate_label_map()
 
     conn_run = discover_connectivity() if "connectivity" in lanes else None
-    morph_found = discover_morph_intra() if "morphology" in lanes else {}
-    cross_run, cross_pairs = (discover_morph_cross()
+    suite_run = (discover_morph_suite()
+                 if {"morphology", "morphology_cross"} & set(lanes) else None)
+    morph_found = (discover_morph_intra(suite_run)
+                   if "morphology" in lanes else {})
+    cross_run, cross_pairs = (discover_morph_cross(suite_run)
                               if "morphology_cross" in lanes else (None, []))
 
     rows = []
@@ -987,6 +997,8 @@ def main():
     run_folders = {
         "connectivity": (str(conn_run.relative_to(be.PROJECT))
                          if conn_run else None),
+        "morphology_suite": (str(suite_run.relative_to(be.PROJECT))
+                             if suite_run else None),
         "morphology_intra": {f"{ds}|{method}": str(run.relative_to(be.PROJECT))
                              for (ds, method), (run, _) in morph_found.items()},
         "morphology_cross": (str(cross_run.relative_to(be.PROJECT))
