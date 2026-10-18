@@ -43,6 +43,7 @@ Gates
 """
 import argparse
 import importlib.util
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -344,6 +345,18 @@ NT_SCALE = {
 }
 NT_DROP = {"unknown", "unclear", "none", ""}
 
+#: The user's saved UI colormaps for the transmitter page (Chrome
+#: localStorage, 2026-10-18): custom two-point ramps for the two transmitters
+#: that reach agreement, the no-agreement grey, and the storage key their
+#: browser settings live under. Re-rendering preserves that key so the saved
+#: scale/ranges/metric keep loading in the user's browser.
+TX_RAMPS = {
+    "glutamate": ["#8accff", "#32d262"],
+    "acetylcholine": ["#ffe229", "#ff5005"],
+}
+TX_NO_AGREEMENT = "#4c4848"
+TX_SAVED_STORAGE_KEY = "heatmap_settings_clock_transmitter_heatmap#20261018214925"
+
 
 def _majority_nt(counts):
     """The most common KNOWN transmitter in one type-edge's bodyId calls.
@@ -433,14 +446,26 @@ def _transmitter_page(log):
     # 'no agreement' is a flat grey (three different calls, or unknown); empty
     # cells stay pure white.
     scale = {nt: ["#ffffff", NT_COLORS[nt]] for nt in
-             ("glutamate", "acetylcholine", "serotonin", "dopamine", "gaba")}
-    scale["no agreement"] = NT_COLORS["unknown"]
+             ("serotonin", "dopamine", "gaba")}
+    scale.update(TX_RAMPS)
+    scale["no agreement"] = TX_NO_AGREEMENT
     scale["0 none"] = "#ffffff"
-    return render(edges, fill, outline, scale, "clock_transmitter", log,
-                  fill_label="Transmitter agreed by 2+ datasets "
-                             "(shade = synapses; outline = exactly 2; "
-                             "grey = no agreement / unknown)",
-                  fill_range=CLASS_RANGE), tally, len(outline)
+    out = render(edges, fill, outline, scale, "clock_transmitter", log,
+                 fill_label="Transmitter agreed by 2+ datasets "
+                            "(shade = synapses; outline = exactly 2; "
+                            "grey = no agreement / unknown)",
+                 fill_range=CLASS_RANGE)
+    # Keep the user's saved UI settings loading: the page's storage key
+    # carries the render timestamp, so a re-render would orphan the saved
+    # scale/ranges/custom ramps. Pin it to the key they saved under.
+    page = Path(be.PROJECT) / out
+    html = page.read_text(encoding="utf-8")
+    html, n = re.subn(r"heatmap_settings_clock_transmitter_heatmap#\d+",
+                      TX_SAVED_STORAGE_KEY, html)
+    if n != 1:
+        cs.fail(f"[66] transmitter: storage-key occurrences {n}, expected 1")
+    page.write_text(html, encoding="utf-8")
+    return out, tally, len(outline)
 
 def _dataset_transmitter_page(ds, log):
     """One volume's own matrix, shaded from its theme colour to each
@@ -677,7 +702,11 @@ def main():
             f"dropping unknown/unclear), shaded by synapse strength; "
             f"**{nt_outlined} cells are outlined** because exactly two datasets "
             f"agree, and **grey** marks the rest (three different known calls, "
-            f"or unknown). Tally: "
+            f"or unknown). The ramps are the user's saved UI colormaps "
+            f"(glutamate `#8accff` → `#32d262`, acetylcholine `#ffe229` → "
+            f"`#ff5005`; no agreement `#4c4848`), and the page keeps the "
+            f"storage key those settings were saved under, so the saved "
+            f"scale/ranges/metric reload in the browser. Tally: "
             + ", ".join(f"{k} {v}" for k, v in sorted(nt_tally.items())) + ".")
     record_md += [
         "",
