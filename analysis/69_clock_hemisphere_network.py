@@ -560,11 +560,11 @@ def _draw_figures(unified, results, log):
                              "base_post": str(r.base_post),
                              "weight": float(r.mean_weight),
                              "ratio": ratio, "ratio_adj": ratio_adj,
-                             "direction": group,
+                             "direction": group, "class": cls,
                              "color": group_color[group]})
     net_edges = pd.DataFrame(rows, columns=[
         "source", "target", "base_pre", "base_post", "weight", "ratio",
-        "ratio_adj", "direction", "color"])
+        "ratio_adj", "direction", "class", "color"])
     n_ipsi = int((unified["class"] == "ipsi").sum())
     n_contra = int((unified["class"] == "contra").sum())
     tally = net_edges.groupby("direction").size().to_dict()
@@ -572,6 +572,45 @@ def _draw_figures(unified, results, log):
                        "R-L": n_contra, "L-R": n_contra}
     if tally != expected_groups:
         cs.fail(f"edge groups {tally} != expected {expected_groups}")
+
+    # Inter-hemisphere view: right-sourced edges only, each mirror pair
+    # collapsed to one edge — R-R = mean(L-L, R-R) for ipsi and
+    # R-L = mean(R-L, L-R) for contra (user, 2026-10-19).
+    inter_rows = []
+    for (bp, bq, cls), g in net_edges.groupby(
+            ["base_pre", "base_post", "class"], sort=False):
+        by = g.set_index("direction")
+        if cls == "ipsi":
+            pair, src, tgt, direction = (
+                ("L-L", "R-R"), f"{bp}[R]", f"{bq}[R]", "R-R")
+        else:
+            pair, src, tgt, direction = (
+                ("R-L", "L-R"), f"{bp}[R]", f"{bq}[L]", "R-L")
+        if set(by.index) != set(pair):
+            cs.fail(f"inter {bp}->{bq} ({cls}): directions "
+                    f"{sorted(by.index)} != {sorted(pair)}")
+        a, b = by.loc[pair[0]], by.loc[pair[1]]
+        inter_rows.append({
+            "source": src, "target": tgt,
+            "base_pre": bp, "base_post": bq, "class": cls,
+            "weight": (float(a["weight"]) + float(b["weight"])) / 2,
+            "ratio": (float(a["ratio"]) + float(b["ratio"])) / 2,
+            "ratio_adj": (float(a["ratio_adj"]) + float(b["ratio_adj"])) / 2,
+            "direction": direction, "color": group_color[direction]})
+    inter_edges = pd.DataFrame(inter_rows, columns=[
+        "source", "target", "base_pre", "base_post", "class", "weight",
+        "ratio", "ratio_adj", "direction", "color"])
+    expected_inter = {"R-R": n_ipsi, "R-L": n_contra}
+    if inter_edges.groupby("direction").size().to_dict() != expected_inter:
+        cs.fail(f"inter groups {inter_edges.groupby('direction').size().to_dict()}"
+                f" != {expected_inter}")
+    checks = net_edges.groupby(
+        ["base_pre", "base_post", "class"], as_index=False)["weight"].mean()
+    chk = inter_edges.merge(checks, on=["base_pre", "base_post", "class"],
+                            suffixes=("", "_mirror_mean"))
+    if len(chk) != len(inter_edges) or not (
+            (chk["weight"] - chk["weight_mirror_mean"]).abs() < 1e-9).all():
+        cs.fail("inter weights are not the mirror-pair means")
     def _render_network(name, edges, legend_groups, tag, expect_edges,
                         universe, colors, labels, hemi,
                         preserved_layout=None):
@@ -645,6 +684,14 @@ def _draw_figures(unified, results, log):
                     [{"label": g, "color": c} for g, c in EDGE_GROUPS],
                     "network_42node", len(net_edges),
                     node_universe, node_colors, node_labels, True,
+                    preserved_layout=preserved_layout)
+    # Inter-hemisphere view: the same 42 nodes, only the right-sourced
+    # directions, one edge per conserved pair (mean of its mirror pair).
+    _render_network("clock_hemisphere_inter_conserved_all_42node", inter_edges,
+                    [{"label": "R-R ipsi", "color": group_color["R-R"]},
+                     {"label": "R-L contra", "color": group_color["R-L"]}],
+                    "inter_network", len(inter_edges),
+                    node_universe, node_colors, node_labels, False,
                     preserved_layout=preserved_layout)
     # The two class networks collapse the mirror halves into ONE node per
     # clock type (no side suffix); the pair's strength and metrics are the
@@ -773,6 +820,8 @@ def main():
             "the palette covers all 21 clock types",
             "no two rendered fills closer than 7 deg; no duplicate fills",
             "the 42-node page embeds all 42 saved positions",
+            "the inter-hemisphere page has 55 R-R + 23 R-L edges, each the "
+            "mean of its mirror pair",
             "the four edge groups match 2x ipsi / 2x contra pair counts",
             "heatmaps carry the class fill, label and style fields; "
             "networks are written",
@@ -856,7 +905,12 @@ def main():
         "networks collapse the mirror "
         "halves to **21 nodes — one per clock type, no suffix** — with the "
         "ipsilateral edges (55 pairs) in the ipsi hue and the contralateral "
-        "edges (23 pairs) in the contra hue. Every node is filled with its "
+        "edges (23 pairs) in the contra hue. A fourth page, the "
+        "**inter-hemisphere view**, keeps only the right-sourced directions: "
+        "55 **R-R** edges, each the mean of its pair's L-L and R-R, and 23 "
+        "**R-L** edges, each the mean of L-R and R-L (78 edges over the same "
+        "42 nodes, fills, metrics and saved arrangement). Every node is "
+        "filled with its "
         "**page-1 plate hue** (`user_data/clock_neuron_palette.csv`), with "
         "saturation and lightness set off the palette mean "
         f"(mean S {avg_s:.3f} x {SATURATION_FACTOR:.2f} = {target_s:.3f}, "
