@@ -67,6 +67,7 @@ Backend / versions
     `RUNS`. `drocat_backend.write_provenance` carries the DROCAT sha.
 """
 import argparse
+import colorsys
 import json
 import math
 import sys
@@ -117,6 +118,28 @@ EDGE_GROUPS = [
 #: (04's palette, `user_data/clock_neuron_palette.csv`).
 PALETTE = be.USER_DATA / "clock_neuron_palette.csv"
 FIGURES = cs.DELIVERABLE / "figures"
+
+
+def _normalized_palette(palette):
+    """The page-1 hues with saturation and lightness set to the palette MEAN.
+
+    The curated table mixes pastels and saturated darks (S 0.00–1.00,
+    L 0.35–0.84); on the network canvas that spread reads as uneven
+    emphasis. Every hue is kept and its S/L pinned to the table's average,
+    so the types differ by HUE alone at one weight.
+    """
+    hls = {}
+    for t, c in zip(palette["fafb_type"], palette["color"]):
+        rgb = [int(str(c).strip().lstrip('#')[i:i + 2], 16) / 255
+               for i in (0, 2, 4)]
+        hls[str(t)] = colorsys.rgb_to_hls(*rgb)
+    avg_s = sum(v[2] for v in hls.values()) / len(hls)
+    avg_l = sum(v[1] for v in hls.values()) / len(hls)
+    out = {}
+    for t, (h, _l, _s) in hls.items():
+        r, g, b = colorsys.hls_to_rgb(h, avg_l, avg_s)
+        out[t] = '#%02x%02x%02x' % tuple(round(v * 255) for v in (r, g, b))
+    return out, avg_s, avg_l
 
 
 def _suffix_counts(frame, col):
@@ -425,11 +448,14 @@ def _draw_figures(unified, results, log):
     # Node labels use the bracket side suffix, e.g. s-LNv[L] / s-LNv[R];
     # each node takes its type's page-1 palette hue.
     palette = pd.read_csv(PALETTE)
-    type_color = {str(t): str(c).strip()
-                  for t, c in zip(palette["fafb_type"], palette["color"])}
-    missing = set(TYPE_ORDER) - set(type_color)
+    raw_color = {str(t): str(c).strip()
+                 for t, c in zip(palette["fafb_type"], palette["color"])}
+    missing = set(TYPE_ORDER) - set(raw_color)
     if missing:
         cs.fail(f"palette lacks clock types: {sorted(missing)}")
+    type_color, avg_s, avg_l = _normalized_palette(palette)
+    log(f"[69]   palette S/L normalized to the mean "
+        f"(S {avg_s:.3f}, L {avg_l:.3f})")
     node_universe = [f"{t}[{side}]" for t in TYPE_ORDER for side in ("L", "R")]
     node_colors = {f"{t}[{side}]": type_color[t]
                    for t in TYPE_ORDER for side in ("L", "R")}
@@ -548,7 +574,7 @@ def _draw_figures(unified, results, log):
         _render_network(f"clock_hemisphere_{cls}_conserved_all", collapsed,
                         [{"label": label, "color": hue}], tag, len(collapsed),
                         TYPE_ORDER, base_colors, {}, False)
-    return figures
+    return figures, avg_s, avg_l
 
 
 def main():
@@ -590,7 +616,7 @@ def main():
     per_ds = dict(zip(summary["dataset"], summary.to_dict("records")))
     conserved = _conserved_union(per_ds, log)
     unified = _all_dataset_conserved(log)
-    figures = _draw_figures(unified, results, log)
+    figures, avg_s, avg_l = _draw_figures(unified, results, log)
 
     topic = f"{be.PRODUCER}-clock-hemisphere-network-{args.stamp}"
     manifest = {
@@ -610,7 +636,11 @@ def main():
         "palette": {"path": str(PALETTE.relative_to(be.PROJECT)),
                     "sha256": cs.sha256(PALETTE),
                     "sha1": __import__("hashlib").sha1(
-                        PALETTE.read_bytes()).hexdigest()},
+                        PALETTE.read_bytes()).hexdigest(),
+                    "normalization": "S and L pinned to the 21-colour mean; "
+                                     "hue preserved",
+                    "avg_saturation": round(avg_s, 6),
+                    "avg_lightness": round(avg_l, 6)},
         "edge_groups": {label: color for label, color in EDGE_GROUPS},
         "conserved_sets": {
             "rows": len(conserved),
@@ -710,7 +740,9 @@ def main():
         "halves to **21 nodes — one per clock type, no suffix** — with the "
         "ipsilateral edges (55 pairs) in the ipsi hue and the contralateral "
         "edges (23 pairs) in the contra hue. Every node is filled with its "
-        "**page-1 plate colour** (`user_data/clock_neuron_palette.csv`); the "
+        "**page-1 plate hue** (`user_data/clock_neuron_palette.csv`), with "
+        "saturation and lightness normalized to the palette mean "
+        "(S 0.581, L 0.591) so the types differ by hue alone; the "
         "structural role legend is suppressed because the fills are per "
         "type. On the combined page each conserved pair contributes two ipsi "
         "edges (L→L, R→R) and two contra edges (R→L, L→R) at the pair's mean "
@@ -727,7 +759,7 @@ def main():
         "presence flags as 1/0), `12_hemisphere_summary.csv` (per volume), "
         "`12_hemisphere_conserved_edges.csv` (the per-volume conserved sets), "
         "`13_hemisphere_conserved_all_datasets.csv` (the all-three sets and "
-        "the figure values), and the four figure pages.",
+        "the figure values), and the five figure pages.",
         "**Run bulk.** `data/processed/clock_network/network_<abbrev>_<stamp>/` "
         "(ignored, regenerable).",
         "**Next.** Which volume carries the stronger side of an all-three pair "

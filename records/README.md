@@ -295,6 +295,7 @@ Under `archive/2026-10-11_superseded/223931/`: `DROCAT_issue_morph_comparison_la
 | 2026-10-18 | `2026-10-18_type_mapper-intra-vs-inter-similarity-settled685/` | **`58` re-run on the aligned generation: the 1,197 verdicts reproduce cell for cell** — 1,093 cohesive / 85 not-significant / 19 intra-not-above-inter, 25 of 57 cells with a failing type; connectivity 921/945, morphology 69/126 (`vector_v2` 53/63, NBLAST 16/63), cross 103/126; comparator swap 79/104 and 4/1,093. The BANC label movement and MCNS NBLAST noise do not change a verdict. Six tables, 10 gates | all three | **ALL GATES GREEN; quotable.** |
 | 2026-10-18 | `2026-10-18_type_mapper-cohesion-figures-settled685/` | **`59` re-draws the four cohesion pages from the 2026-10-18 census** (same 1,197-row input, sha `1c3530fd…`): MCNS/FAFB/BANC 21×17 maps with 18/30/33 marked cells and 8,439/8,127/5,001 within pairs, cross 21×6 with 23 marked and 29,200 within pairs; 854/1,197 cells above the AUC cap 0.85. 11 gates, every verdict recomputed before drawing | all three + cross | **ALL GATES GREEN; quotable.** |
 | 2026-10-18 | `2026-10-18_type_mapper-clock-hemisphere-network-v16/` | **`69`: the ipsilateral and contralateral networks collapse to one node per type** — 21 bare type nodes each, class hue, metrics preserved | all three | **ALL GATES GREEN; quotable on clean `7c7b69b` (`drocat_dirty: false`).** Ipsi: 21 nodes / 55 edges (all `#2F6C8E`), legend `ipsilateral`; contra: 21 / 23 (`#B4553D`), legend `contralateral`; isolated types shown (l-LNv on ipsi; eight on contra). The combined page is unchanged (42 hemisphere nodes / 156 edges, four direction groups). Verified in Chrome: no side suffix in any node id, page-1 palette fills, three metric options, alpha 0 hides the arrowheads. Other pages byte-identical. Supersedes v15, archived to `archive/2026-10-18_superseded-class-network-hemi-nodes/records/` |
+| 2026-10-18 | `2026-10-18_type_mapper-clock-hemisphere-network-v17/` | **`69`: node fills normalized to the palette-mean saturation/lightness** — every type keeps its page-1 hue, S and L pinned to **S 0.581016 / L 0.590570**; combined 42/156, ipsi 21/55, contra 21/23 | all three | **ALL GATES GREEN; quotable on clean `7c7b69b` (`drocat_dirty: false`).** Tested on the contralateral page in Chrome: 21 bare-type nodes / 23 edges in `#B4553D`, every node's HLS within 0.005 of (its page-1 hue, the two means), three metric options, ratio + ratio_adj on every edge. Measured consequence: **DN1pC and DN1pD now share one fill** `#d36e5a` (identical page-1 hue, different S/L); near-identical (Δhue < 2°) 5th-LNv / LNd_CRY+_ITP+, s-CPDN3D / s-CPDN3E, LNd_CRY- / DN1pE. The same run re-rendered the two class heatmaps at `7c7b69b` (flat-category paint and saved-metric initialization fixes) and refreshed `12_hemisphere_summary.csv` to the v17 run folders; every count and statistic unchanged (float last-digit noise). Supersedes v16, archived to `archive/2026-10-18_superseded-palette-normalization/records/` |
 | 2026-10-18 | `2026-10-18_type_mapper-standalone-clock-type-comparisons-direct-settled685/` | **`68`: standalone bodyId-level connectivity + morphology deep dives for APDN3, s-CPDN3A-E and s-CPDN3B/C/D as DIRECT runs of the current UI backends**, all three volumes. Connectivity is the 54-style multi-dataset run (query = the group labels, `53`'s map as the tier-0 overlay, partner grouping ON, bodyId ON, profile cache bypassed so every profile is rebuilt from the connection caches under current auto partner typing); morphology is the 55-style one-folder suite (both methods; APDN3 `bodyid`, the s-CPDN groups `custom` with a group-only LabelMapper subset for intra and `53`'s full map for the cross; matched-label overview + labeltype type cards). Six run folders, `maps/`, `tables/within_between_summary.csv` (81 rows), hub report + README + launcher. Values reproduce the 21-type generation's group submatrices: APDN3 connectivity within **0.1952 / 0.2021 / 0.1461** (MCNS/FAFB/BANC); s-CPDN3A-E **0.0824–0.2354**; s-CPDN3B/C/D **0.0875–0.1917**. Two measured backend defects were fixed before publishing: the first pass reused legacy profile-cache rows (BANC APDN3 0.1653, partners `untyped`) and was rerun with the cache bypassed (**0.1461**); and DROCAT `b2f3ef0d` drops a connectionless profile on every batch path, so BANC's `720575941487532610` is absent from both connectivity matrices (114/69 axes) and kept in morphology (115/70), with s-CPDN3C reading 0.1105 in both groups. 594 core files; 7 gates | all three | **ALL GATES GREEN; quotable.** The earlier extracted generation (360 files) is archived under `archive/2026-10-18_superseded/extracted-standalone/` |
 
 
@@ -479,3 +480,27 @@ no side suffix**, with the pair's mean weight/ratio/ratio_adj. Ipsi: 55 edges
 in `#2F6C8E`, legend `ipsilateral`; contra: 23 edges in `#B4553D`, legend
 `contralateral`. The combined page keeps the 42 hemisphere nodes / 156 edges
 and the four direction groups.
+
+**The raw page-1 palette generation archived (2026-10-18).**
+`archive/2026-10-18_superseded-palette-normalization/records/` holds the
+`2026-10-18_type_mapper-clock-hemisphere-network-v16/` record. The user asked
+for the network fills' saturation and lightness to be normalized to the
+palette average: the curated page-1 colours span S 0.00–1.00 and L 0.35–0.84,
+which reads as uneven emphasis on the canvas. v17 keeps every type's hue and
+pins S/L to the 21-colour mean (S 0.581016, L 0.590570) on all three network
+pages. Consequence measured: DN1pC and DN1pD collapse to one fill `#d36e5a`
+(their page-1 colours share a hue and differ only in S/L); the closest
+remaining pairs are within 2° of hue. The v16 record's raw-palette renders
+are superseded; the `docs/color_guide.md` table keeps both the raw hexes and
+the network fills.
+
+**The superseded hemisphere-network run bulk pruned to v17 (2026-10-18).**
+Following the standing "keep only the newest" rule, `data/processed/clock_network/`
+lost five superseded network generations: the v15 and v16 hemisphere runs
+(182 files, 278,062,472 bytes, sha256 `1f6a6ee59…` over the sorted
+`relpath|size` list) and the v4 baseline plus v13/v14 hemisphere runs
+(273 files, 416,956,233 bytes, sha256 `6a80577fa…`). Verified first: 0 tracked
+files under the prefix, 0 symlinks, and the only citations to those folders
+are `run_folder` fields inside `archive/` manifests (historical provenance,
+left as written). `12_hemisphere_summary.csv` now points at the v17 folders;
+`network_*_v17` (91 files) is the only hemisphere generation retained.

@@ -103,32 +103,44 @@ section), not the structural role colours.
 
 Page 1 of `figures/type_mapper-clock_profile_plate_banc03.pptx` is rendered from
 `user_data/clock_neuron_palette.csv` (04's curated palette; its sha1 is recorded
-in the render parameters). The hemisphere network uses the same hues for
-`type[L]` / `type[R]`.
+in the render parameters). The hemisphere networks use the same hues for
+`type[L]` / `type[R]`, with their saturation and lightness normalized as the
+third column below describes.
 
-| type | hex | family |
-| --- | --- | --- |
-| `l-LNv` | `#aec7e8` | LNv |
-| `s-LNv` | `#1f77b4` | LNv |
-| `5th-LNv` | `#ffbb78` | 5th-LNv + LNd_CRY+_ITP+ |
-| `LNd_CRY+_ITP+` | `#ff7f0e` | 5th-LNv + LNd_CRY+_ITP+ |
-| `LNd_CRY+` | `#ff9896` | LNd_CRY |
-| `LNd_CRY-` | `#d62728` | LNd_CRY |
-| `LPN` | `#9467bd` | single |
-| `DN1a` | `#c5b0d5` | single |
-| `DN1pA` | `#f7b6d2` | DN1p |
-| `DN1pB` | `#e377c2` | DN1p |
-| `DN1pC` | `#8c564b` | DN1p |
-| `DN1pD` | `#c49c94` | DN1p |
-| `DN1pE` | `#7f7f7f` | DN1p |
-| `DN2` | `#393b79` | single |
-| `APDN3` | `#9edae5` | CPDN3 |
-| `l-CPDN3` | `#17becf` | CPDN3 |
-| `s-CPDN3A` | `#98df8a` | CPDN3 |
-| `s-CPDN3B` | `#2ca02c` | CPDN3 |
-| `s-CPDN3C` | `#70883a` | CPDN3 |
-| `s-CPDN3D` | `#dbdb8d` | CPDN3 |
-| `s-CPDN3E` | `#bcbd22` | CPDN3 |
+| type | page-1 hex | network fill (S/L-normalized) | family |
+| --- | --- | --- | --- |
+| `l-LNv` | `#aec7e8` | `#5a8ed3` | LNv |
+| `s-LNv` | `#1f77b4` | `#5aa2d3` | LNv |
+| `5th-LNv` | `#ffbb78` | `#d3965a` | 5th-LNv + LNd_CRY+_ITP+ |
+| `LNd_CRY+_ITP+` | `#ff7f0e` | `#d3935a` | 5th-LNv + LNd_CRY+_ITP+ |
+| `LNd_CRY+` | `#ff9896` | `#d35c5a` | LNd_CRY |
+| `LNd_CRY-` | `#d62728` | `#d35a5b` | LNd_CRY |
+| `LPN` | `#9467bd` | `#995ad3` | single |
+| `DN1a` | `#c5b0d5` | `#9f5ad3` | single |
+| `DN1pA` | `#f7b6d2` | `#d35a8e` | DN1p |
+| `DN1pB` | `#e377c2` | `#d35aae` | DN1p |
+| `DN1pC` | `#8c564b` | `#d36e5a` | DN1p |
+| `DN1pD` | `#c49c94` | `#d36e5a` | DN1p |
+| `DN1pE` | `#7f7f7f` | `#d35a5a` | DN1p |
+| `DN2` | `#393b79` | `#5a5ed3` | single |
+| `APDN3` | `#9edae5` | `#5ac0d3` | CPDN3 |
+| `l-CPDN3` | `#17becf` | `#5ac8d3` | CPDN3 |
+| `s-CPDN3A` | `#98df8a` | `#6ed35a` | CPDN3 |
+| `s-CPDN3B` | `#2ca02c` | `#5ad35a` | CPDN3 |
+| `s-CPDN3C` | `#70883a` | `#aed35a` | CPDN3 |
+| `s-CPDN3D` | `#dbdb8d` | `#d3d35a` | CPDN3 |
+| `s-CPDN3E` | `#bcbd22` | `#d2d35a` | CPDN3 |
+
+**The third column is only for the three hemisphere-network pages**
+(`clock_hemisphere_conserved_all_42node_network.html` and the ipsi/contra
+pages). Their fills keep each type's page-1 **hue** but pin saturation and
+lightness to the 21-colour mean (**S 0.581016, L 0.590570**; the raw palette
+spans S 0.00–1.00, L 0.35–0.84, which reads as uneven emphasis on the canvas).
+Because only H survives, **`DN1pC` and `DN1pD` share the fill `#d36e5a`** —
+their page-1 colours differ only in S/L — and the nearest remaining hue pairs
+are within 2° (`5th-LNv`/`LNd_CRY+_ITP+`, `s-CPDN3D`/`s-CPDN3E`,
+`LNd_CRY-`/`DN1pE`, `DN1pE`/`LNd_CRY+`). Labels are the identifying cue on
+those pairs. Every other figure keeps the raw page-1 hexes.
 
 Heatmaps run **white at 0 → class hue at the pinned domain** (ceil of the
 maximum mean conserved strength to 25); networks draw the same edges in the
