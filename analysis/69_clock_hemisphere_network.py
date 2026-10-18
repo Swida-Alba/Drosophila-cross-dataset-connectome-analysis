@@ -122,24 +122,52 @@ FIGURES = cs.DELIVERABLE / "figures"
 
 #: Scales off the palette mean (user, 2026-10-19): the mean-level fills
 #: read as too heavy on the canvas, so every type takes 80% of the mean
-#: saturation and 110% of the mean lightness.
+#: saturation. Lightness is 1.10 x the mean at v18 plus a further +10%.
 SATURATION_FACTOR = 0.80
-LIGHTNESS_FACTOR = 1.10
+LIGHTNESS_FACTOR = 1.21
+
+#: Page-1 repeats a hue within a few degrees for several related types
+#: (DN1pC/D 0.15 deg, s-CPDN3D/E 0.39 deg, the red trio 0.34-1.14 deg,
+#: 5th-LNv/LNd_CRY+_ITP+ 1.64 deg, LPN/DN1a 2.66 deg, APDN3/l-CPDN3
+#: 3.75 deg). With S/L pinned those fills are indistinguishable, so these
+#: types are re-spaced to a >= 7 deg separation (user, 2026-10-19). The
+#: targets sit 8 deg apart because the 8-bit hex rounding costs up to 0.8
+#: deg at this lightness; the gate checks the ROUNDED fills. Every other
+#: type keeps its page-1 hue.
+CLOSE_HUE_MIN_SEPARATION = 7.0
+HUE_TARGETS = {
+    "LNd_CRY-": 351.0,
+    "DN1pE": 359.0,
+    "LNd_CRY+": 7.0,
+    "DN1pD": 15.0,
+    "DN1pC": 23.0,
+    "LNd_CRY+_ITP+": 31.0,
+    "5th-LNv": 39.0,
+    "s-CPDN3D": 54.0,
+    "s-CPDN3E": 63.0,
+    "LPN": 267.0,
+    "DN1a": 276.0,
+    "APDN3": 194.0,
+}
 
 
 def _normalized_palette(palette):
     """The page-1 hues at a fixed saturation/lightness off the palette mean.
 
     The curated table mixes pastels and saturated darks (S 0.00–1.00,
-    L 0.35–0.84); on the network canvas that spread reads as uneven
-    emphasis. Every hue is kept and its S/L set to the table's average
-    times the two factors below, so the types differ by HUE alone.
+    L 0.35–0.84) and repeats a hue within a few degrees for several
+    related types; on the network canvas both read as uneven emphasis.
+    S/L are set to the table's average times the two factors below and
+    the close hues are re-spaced, so the types differ by HUE alone.
     """
     hls = {}
     for t, c in zip(palette["fafb_type"], palette["color"]):
         rgb = [int(str(c).strip().lstrip('#')[i:i + 2], 16) / 255
                for i in (0, 2, 4)]
-        hls[str(t)] = colorsys.rgb_to_hls(*rgb)
+        h, l, s = colorsys.rgb_to_hls(*rgb)
+        if str(t) in HUE_TARGETS:
+            h = HUE_TARGETS[str(t)] / 360.0
+        hls[str(t)] = (h, l, s)
     avg_s = sum(v[2] for v in hls.values()) / len(hls)
     avg_l = sum(v[1] for v in hls.values()) / len(hls)
     target_s = min(1.0, avg_s * SATURATION_FACTOR)
@@ -148,6 +176,19 @@ def _normalized_palette(palette):
     for t, (h, _l, _s) in hls.items():
         r, g, b = colorsys.hls_to_rgb(h, target_l, target_s)
         out[t] = '#%02x%02x%02x' % tuple(round(v * 255) for v in (r, g, b))
+    ordered = sorted(
+        colorsys.rgb_to_hls(
+            *[int(v.lstrip('#')[i:i + 2], 16) / 255 for i in (0, 2, 4)])[0]
+        for v in out.values())
+    gaps = [((b - a) % 1.0) * 360
+            for a, b in zip(ordered, ordered[1:] + ordered[:1])]
+    if gaps and min(gaps) < CLOSE_HUE_MIN_SEPARATION - 1e-9:
+        cs.fail(f"rendered fills closer than "
+                f"{CLOSE_HUE_MIN_SEPARATION:g} deg: {min(gaps):.2f}")
+    if len(set(out.values())) != len(out):
+        dup = {c: [t for t, v in out.items() if v == c]
+               for c in set(out.values()) if list(out.values()).count(c) > 1}
+        cs.fail(f"duplicate network fills: {dup}")
     return out, avg_s, avg_l, target_s, target_l
 
 
@@ -465,7 +506,9 @@ def _draw_figures(unified, results, log):
     type_color, avg_s, avg_l, target_s, target_l = _normalized_palette(palette)
     log(f"[69]   palette S/L normalized: mean S {avg_s:.3f} x"
         f"{SATURATION_FACTOR:.2f} = {target_s:.3f}, mean L {avg_l:.3f} x"
-        f"{LIGHTNESS_FACTOR:.2f} = {target_l:.3f}")
+        f"{LIGHTNESS_FACTOR:.2f} = {target_l:.3f}; "
+        f"{len(HUE_TARGETS)} close hues re-spaced to "
+        f">= {CLOSE_HUE_MIN_SEPARATION:g} deg")
     node_universe = [f"{t}[{side}]" for t in TYPE_ORDER for side in ("L", "R")]
     node_colors = {f"{t}[{side}]": type_color[t]
                    for t in TYPE_ORDER for side in ("L", "R")}
@@ -648,14 +691,17 @@ def main():
                     "sha256": cs.sha256(PALETTE),
                     "sha1": __import__("hashlib").sha1(
                         PALETTE.read_bytes()).hexdigest(),
-                    "normalization": "H preserved; S = 0.80 x the 21-colour "
-                                     "mean, L = 1.10 x the mean",
+                    "normalization": "S = 0.80 x the 21-colour mean, "
+                                     "L = 1.21 x the mean (1.10 at v18 "
+                                     "plus a further +10%)",
                     "avg_saturation": round(avg_s, 6),
                     "avg_lightness": round(avg_l, 6),
                     "saturation_factor": SATURATION_FACTOR,
                     "lightness_factor": LIGHTNESS_FACTOR,
                     "target_saturation": round(target_s, 6),
-                    "target_lightness": round(target_l, 6)},
+                    "target_lightness": round(target_l, 6),
+                    "close_hue_min_separation_deg": CLOSE_HUE_MIN_SEPARATION,
+                    "hue_adjustments_deg": HUE_TARGETS},
         "edge_groups": {label: color for label, color in EDGE_GROUPS},
         "conserved_sets": {
             "rows": len(conserved),
@@ -676,6 +722,7 @@ def main():
             "types_conserved == 21 on every volume",
             "each class has at least one pair conserved in all three volumes",
             "the palette covers all 21 clock types",
+            "no two rendered fills closer than 7 deg; no duplicate fills",
             "the four edge groups match 2x ipsi / 2x contra pair counts",
             "heatmaps carry the class fill, label and style fields; "
             "networks are written",
@@ -759,7 +806,10 @@ def main():
         "saturation and lightness set off the palette mean "
         f"(mean S {avg_s:.3f} x {SATURATION_FACTOR:.2f} = {target_s:.3f}, "
         f"mean L {avg_l:.3f} x {LIGHTNESS_FACTOR:.2f} = {target_l:.3f}) "
-        "so the types differ by hue alone; the "
+        f"and the {len(HUE_TARGETS)} types whose page-1 hues lay within 4° "
+        f"of a neighbour re-spaced to a >= {CLOSE_HUE_MIN_SEPARATION:g}° "
+        "separation (`hue_adjustments_deg` in the run manifest) so every "
+        "pair is distinguishable; the "
         "structural role legend is suppressed because the fills are per "
         "type. On the combined page each conserved pair contributes two ipsi "
         "edges (L→L, R→R) and two contra edges (R→L, L→R) at the pair's mean "
