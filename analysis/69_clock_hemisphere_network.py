@@ -224,12 +224,6 @@ def _weight_bin(weight):
     cs.fail(f"weight {weight} matches no bin")
 
 
-def _opacity_hex(color, alpha):
-    rgb = [int(color.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)]
-    return '#%02x%02x%02x' % tuple(
-        round(255 - alpha * (255 - c)) for c in rgb)
-
-
 def _rgba_hex(color, alpha):
     rgb = [int(color.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)]
     return f"rgba({rgb[0]},{rgb[1]},{rgb[2]},{alpha:g})"
@@ -766,11 +760,11 @@ def _draw_figures(unified, results, log):
         bin_color = {label: _rgba_hex(hue, alpha)
                      for label, _upper, alpha in WEIGHT_BINS}
         bin_alpha = {label: alpha for label, _upper, alpha in WEIGHT_BINS}
-        bin_arrow = {label: _opacity_hex(hue, alpha)
-                     for label, _upper, alpha in WEIGHT_BINS}
         collapsed["color"] = hue
         collapsed["edge_alpha"] = collapsed["weight_bin"].map(bin_alpha)
-        collapsed["arrow_color"] = collapsed["weight_bin"].map(bin_arrow)
+        # The arrowhead carries the SAME hex as the body; the band alpha is
+        # the edge's line opacity, so both fade together (user, 2026-10-19).
+        collapsed["arrow_color"] = hue
         collapsed = collapsed.sort_values(
             ["source", "target"]).reset_index(drop=True)
         bin_counts[cls] = {
@@ -805,10 +799,8 @@ def _draw_figures(unified, results, log):
     bin_meta = {
         "metric": "among-dataset mean conserved weight (min of the mirror "
                   "sides, mean of the 3 volumes), synapses",
-        "color_rule": "one class hex per network; each edge's line opacity is "
-                      "its band alpha; the arrowhead is the same colour "
-                      "pre-blended over white because this build drops alpha "
-                      "in arrow colours",
+        "color_rule": "one class hex for both the line and the arrowhead; "
+                      "each edge's line opacity is its band alpha",
         "selectable_groups": True,
         "bins": [{"label": label,
                   "max": None if math.isinf(upper) else upper,
@@ -816,8 +808,8 @@ def _draw_figures(unified, results, log):
                   "ipsi_hex": IPSI_HEX, "contra_hex": CONTRA_HEX,
                   "ipsi_color": _rgba_hex(IPSI_HEX, alpha),
                   "contra_color": _rgba_hex(CONTRA_HEX, alpha),
-                  "ipsi_arrow": _opacity_hex(IPSI_HEX, alpha),
-                  "contra_arrow": _opacity_hex(CONTRA_HEX, alpha)}
+                  "ipsi_arrow": IPSI_HEX,
+                  "contra_arrow": CONTRA_HEX}
                  for label, upper, alpha in WEIGHT_BINS],
         "counts": bin_counts,
     }
@@ -1019,9 +1011,8 @@ def main():
         "their edges by the among-dataset mean conserved weight** into "
         "**1–20 / 21–50 / 51–100 / >100 synapses** and paint each band in "
         "the **same class hex** (`#2F6C8E` ipsi, `#B4553D` contra) with "
-        "**real line opacity 0.20 / 0.40 / 0.75 / 1.00** per band (the "
-        "arrowheads are the same colour pre-blended over white, because this "
-        "Cytoscape build drops alpha from arrow colours). The "
+        "**real line opacity 0.20 / 0.40 / 0.75 / 1.00** per band; the "
+        "arrowhead carries the **same hex as the body**. The "
         "four bands are **selectable edge groups** in the Groups selector "
         "(`1–20 Edges` … `>100 Edges`), with a four-chip footer legend; "
         f"widths still follow the weight (bin counts: {bin_txt}). The "
