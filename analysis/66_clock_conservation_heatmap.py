@@ -5,35 +5,40 @@ connection heatmaps, using the heatmap feature filed in
 
 Question
     Can ONE connection-matrix heatmap read the tiers at a glance —
-      * conservation: **fill** = present in BOTH FAFB and male-CNS, **outline** =
-        that connection also appears in BANC; and
+      * conservation: **fill** = how many of FAFB / male-CNS / BANC carry the
+        edge at the >=3 floor — one dataset grey, two green, all three orange,
+        a pair nobody carries pure white; and
       * transmitter: **fill** = the bodyId-grounded transmitter status (agreeing /
         disagreeing / heterogeneous), **outline** = also agreed in BANC.
 
 How
     Drive DROCAT's heatmap directly: `vispath_pkg.VisualizePath(path_file=<edges>)
-    .build_network()` then `create_heatmap(cell_fill, cell_outline, fill_scale)`.
-    The cross-dataset producer (`comparison_analyzer.visualize_conserved_paths`)
-    only styles the all-three-conserved subset, which would make every cell both
-    filled and outlined — so this builds the base edge matrix itself from `64`/`65`'s
-    tracked tables and supplies the two per-cell maps (keyed by label, the renderer's
-    reorder-safe contract).
+    .build_network()` then `create_heatmap(cell_fill, cell_outline, fill_scale,
+    fill_label)`. The cross-dataset producer
+    (`comparison_analyzer.visualize_conserved_paths`) only styles the
+    all-three-conserved subset and cannot express the one- and two-dataset
+    classes — so this builds the base matrix itself from `64`'s all-three run
+    and supplies the maps (keyed by label, the renderer's reorder-safe contract).
 
 Inputs
-    `data/clock-network/tables/02_conserved_fafb_mcns.csv` (conserved edges +
-        `banc_present`), `09_nt_conservation_fafb_mcns.csv` (per-edge transmitter
-        `status` + `banc_status`); the label map via `_clock_network_support`.
+    `06_cross_dataset_run_census.csv` → the `a3_std_t3_d0` run root →
+        `comparison_results/unified_edge_comparison.csv` (the only place
+        FAFB∧BANC, male-CNS∧BANC and BANC-only edges appear). The classified
+        union is written to `11_conservation_classes.csv`; if that bulk run has
+        been pruned the tracked table is used instead.
+    `02_conserved_fafb_mcns.csv` + `09_nt_conservation_fafb_mcns.csv` for the
+        transmitter page; the label map via `_clock_network_support`.
 Outputs
-    `data/clock-network/figures/clock_conservation_heatmap_heatmap.html` (value =
-        mean(FAFB, male-CNS) synapses, outline BANC) and
-        `clock_transmitter_heatmap_heatmap.html` (fill transmitter status, outline
-        BANC-agreed) — vispath appends `_heatmap` to `base_filename`;
+    `data/clock-network/tables/11_conservation_classes.csv` (256 edges × class);
+    `data/clock-network/figures/clock_conservation_heatmap_heatmap.html`
+        (fill = conservation class) and `clock_transmitter_heatmap_heatmap.html`
+        (fill = transmitter status, outline = BANC-agreed);
     `records/<date>_...-clock-conservation-heatmap-<stamp>/`.
 Gates
-    base edges all within the 21 labels; every fill/outline key names a real
-    label pair; each emitted HTML actually carries the outline map (styling was
-    applied) and exceeds a byte floor; transmitter fill_scale prices every status
-    present (a missing colour would raise in the renderer — pre-checked here).
+    all 21 labels; all 441 ordered pairs classed; every class priced; the
+    conserved class equals `64`'s BANC-agrees count for the same run; each
+    emitted HTML carries the style field, its classes and the fill label; the
+    transmitter fill_scale prices every status present.
 """
 import argparse
 import sys
@@ -59,19 +64,28 @@ TRANSMITTER_SCALE = {"agreeing": "#2ca02c",             # both sides consistent 
                      "disagreeing": "#ff7f0e",          # both consistent, different NT
                      "heterogeneous": "#b0b0b0"}        # a side not 100% consistent
 
+# Conservation page: one class per connection by how many of the three datasets
+# carry it at the comparison floor (>=3). White is not a class of connection —
+# it is the absence of one, which is why it must stay pure white against the
+# page background and sit outside the grey used for a single-dataset edge.
+CLASS_COLORS = {"unique": "#b0b0b0",       # exactly 1 of FAFB / male-CNS / BANC
+                "shared": "#4daf4a",       # exactly 2
+                "conserved": "#ff7f00",    # all 3
+                "none": "#ffffff"}         # no dataset
+CLASS_LABEL = "Conservation (datasets sharing the edge)"
+CLASS_RUN = "a3_std_t3_d0"
+CLASS_TABLE = "11_conservation_classes.csv"
 
-def _load_edges(csv_path, weight_col):
+
+def _load_edges(csv_path):
     d = pd.read_csv(csv_path, dtype=str, keep_default_na=False)
-    out = pd.DataFrame({"source": d["source"].str.strip(),
-                        "target": d["target"].str.strip()})
-    if weight_col and weight_col in d.columns:
-        out["weight"] = pd.to_numeric(d[weight_col], errors="coerce").fillna(0)
-    else:
-        out["weight"] = 1
-    return d, out
+    return d, pd.DataFrame({"source": d["source"].str.strip(),
+                            "target": d["target"].str.strip(),
+                            "weight": 1.0})
 
 
-def render(base_df, cell_fill, cell_outline, fill_scale, name, log):
+def render(base_df, cell_fill, cell_outline, fill_scale, name, log,
+           fill_label=None):
     # label-set gate: every map key must name a real 21-label pair we drew
     present = set(zip(base_df["source"], base_df["target"]))
     all_labels = set(base_df["source"]) | set(base_df["target"])
@@ -94,15 +108,82 @@ def render(base_df, cell_fill, cell_outline, fill_scale, name, log):
     vp.base_filename = name
     vp.build_network()
     out = vp.create_heatmap(cell_fill=cell_fill, cell_outline=cell_outline,
-                            fill_scale=fill_scale)
+                            fill_scale=fill_scale, fill_label=fill_label)
     out = Path(out) if out else None
     if not (out and out.is_file() and out.stat().st_size > 200_000):
         cs.fail(f"{name}: heatmap not written / too small: {out}")
     html = out.read_text(encoding="utf-8")
-    if "cellOutlineMap" not in html:
+    if "cellStyleFields" not in html:
+        cs.fail(f"{name}: emitted page carries no style field (styling not applied)")
+    if cell_outline and "cellOutlineMap" not in html:
         cs.fail(f"{name}: emitted page lacks the outline map (styling not applied)")
+    for cat in cats:
+        if f'"{cat}"' not in html:
+            cs.fail(f"{name}: category {cat!r} missing from the emitted page")
+    if fill_label and fill_label not in html:
+        cs.fail(f"{name}: fill label {fill_label!r} missing from the emitted page")
     log(f"[66]   wrote {out.relative_to(be.PROJECT)} ({out.stat().st_size:,} bytes)")
     return str(out.relative_to(be.PROJECT))
+
+
+def _classes_table(log):
+    """64's 256-edge union with per-dataset presence, one class per edge.
+
+    The all-three standard run is the only place the FAFB∧BANC, male-CNS∧BANC
+    and BANC-only edges appear — `02`/`03` hold just the FAFB∧male-CNS sets.
+    The table is written under `tables/` so a re-render needs no bulk run; if
+    the run folder has been pruned, the tracked table is used instead.
+    """
+    out = TABLES / CLASS_TABLE
+    census = pd.read_csv(TABLES / "06_cross_dataset_run_census.csv")
+    row = census[census["run"] == CLASS_RUN]
+    if row.empty:
+        cs.fail(f"[66] {CLASS_RUN} missing from 06_cross_dataset_run_census.csv")
+    run_root = Path(be.PROJECT) / str(row.iloc[0]["run_root"])
+    unified = run_root / "comparison_results" / "unified_edge_comparison.csv"
+    if not unified.is_file():
+        if out.is_file():
+            log(f"[66] run root pruned; using the tracked {out.name}")
+            return pd.read_csv(out), str(out.relative_to(be.PROJECT))
+        cs.fail(f"[66] neither {unified} nor {out} exists — re-run 64 first")
+    d = pd.read_csv(unified)
+    pres = {"fafb": "flywire_FAFB_v783_present",
+            "mcns": "male-cns_v1_0_present",
+            "banc": "banc_v888_present"}
+    wts = {"fafb": "flywire_FAFB_v783_weight",
+           "mcns": "male-cns_v1_0_weight",
+           "banc": "banc_v888_weight"}
+    for k in pres:
+        d[f"{k}_present"] = pd.to_numeric(d[pres[k]], errors="coerce").fillna(0).astype(int)
+        d[f"{k}_weight"] = pd.to_numeric(d[wts[k]], errors="coerce").fillna(0.0)
+    cols = [f"{k}_present" for k in pres]
+    d["n_datasets"] = d[cols].sum(axis=1).astype(int)
+    d["class"] = d["n_datasets"].map({1: "unique", 2: "shared", 3: "conserved"})
+    # the value a reader still sees is the mean over the datasets that CARRY the
+    # edge — averaging in an absent dataset's 0 would halve a two-dataset edge
+    d["weight"] = (sum(d[f"{k}_weight"] * d[f"{k}_present"] for k in pres)
+                   / d[cols].sum(axis=1))
+    d = d[["edge_key", "source", "target", "class", "n_datasets",
+           "fafb_present", "mcns_present", "banc_present",
+           "fafb_weight", "mcns_weight", "banc_weight", "weight"]]
+    d.to_csv(out, index=False)
+    tally = d["class"].value_counts()
+    log(f"[66] wrote {out.relative_to(be.PROJECT)} ({len(d)} edges: "
+        + ", ".join(f"{k} {tally.get(k, 0)}" for k in ("unique", "shared", "conserved"))
+        + ")")
+    return d, str(out.relative_to(be.PROJECT))
+
+
+def _conservation_page(log):
+    """Base edges + a colour for every one of the 441 ordered type pairs."""
+    d, source = _classes_table(log)
+    edges = pd.DataFrame({"source": d["source"].astype(str).str.strip(),
+                          "target": d["target"].astype(str).str.strip(),
+                          "weight": d["weight"]})
+    cls = dict(zip(zip(edges["source"], edges["target"]), d["class"]))
+    fill = {(a, b): cls.get((a, b), "none")
+            for a in cs.CLOCK_TYPES for b in cs.CLOCK_TYPES}
+    return edges, fill, source, d
 
 
 def main():
@@ -118,22 +199,29 @@ def main():
 
     figures = {}
 
-    # (1) conservation: a NORMAL value heatmap — colour = the MEAN of the FAFB and
-    # male-CNS synapse counts over the 174 conserved edges, outline = also present
-    # in BANC. No categorical fill on this page (the user wants value-as-colour;
-    # the discrete conserved/not recolor read as an inset/margin artifact).
-    d02, edges02 = _load_edges(TABLES / "02_conserved_fafb_mcns.csv", "fafb_weight")
-    fb = pd.to_numeric(d02["fafb_weight"], errors="coerce").fillna(0)
-    mb = pd.to_numeric(d02["mcns_weight"], errors="coerce").fillna(0)
-    edges02["weight"] = (fb + mb) / 2.0
-    outline02 = {(str(r['source']).strip(), str(r['target']).strip()): True
-                 for _, r in d02.iterrows() if str(r['banc_present']).strip() == "1"}
+    # (1) conservation: one class per edge over the 256-edge union — a connection
+    # carried by exactly one dataset is grey, by two green, by all three orange,
+    # and a pair no dataset carries is pure white. The mean synapse count is no
+    # longer the colour; it survives as the cell value and the hover.
+    edges_c, fill_c, classes_src, dcls = _conservation_page(log)
     figures["conservation"] = render(
-        edges02, {}, outline02, {}, "clock_conservation_heatmap", log)
+        edges_c, fill_c, {}, CLASS_COLORS, "clock_conservation_heatmap", log,
+        fill_label=CLASS_LABEL)
 
     # (2) transmitter: fill = status, outline = BANC agreed across all.
     if not args.no_transmitter:
-        d09, edges09 = _load_edges(TABLES / "09_nt_conservation_fafb_mcns.csv", None)
+        d09, edges09 = _load_edges(TABLES / "09_nt_conservation_fafb_mcns.csv")
+        # The page colours by status, so its metric is only read on hover and by
+        # the value toggle — give it the same synapse mean the conservation page
+        # uses instead of a column of 1s.
+        d02 = pd.read_csv(TABLES / "02_conserved_fafb_mcns.csv")
+        mean_w = {(str(s).strip(), str(t).strip()):
+                  (float(f) + float(m)) / 2.0
+                  for s, t, f, m in zip(d02["source"], d02["target"],
+                                        pd.to_numeric(d02["fafb_weight"]),
+                                        pd.to_numeric(d02["mcns_weight"]))}
+        edges09["weight"] = [mean_w.get((s, t), 1.0)
+                             for s, t in zip(edges09["source"], edges09["target"])]
         fill09 = {}
         outline09 = {}
         statuses = set()
@@ -146,53 +234,75 @@ def main():
                 outline09[key] = True
         figures["transmitter"] = render(
             edges09, fill09, outline09, TRANSMITTER_SCALE,
-            "clock_transmitter_heatmap", log)
+            "clock_transmitter_heatmap", log,
+            fill_label="Transmitter status (100% within-type rule)")
 
     topic = f"{be.PRODUCER}-clock-conservation-heatmap-{args.stamp}"
+    tally = dcls["class"].value_counts().to_dict()
+    census = pd.read_csv(TABLES / "06_cross_dataset_run_census.csv")
+    expect = int(census.loc[census["run"] == CLASS_RUN, "banc_agrees"].iloc[0])
+    if len(fill_c) != len(cs.CLOCK_TYPES) ** 2:
+        cs.fail(f"[66] {len(fill_c)} cells classed, expected "
+                f"{len(cs.CLOCK_TYPES) ** 2}")
+    if tally.get("conserved", 0) != expect:
+        cs.fail(f"[66] conserved class {tally.get('conserved')} != 64's "
+                f"banc_agrees {expect} for {CLASS_RUN}")
     manifest = {
         "script": "analysis/66_clock_conservation_heatmap.py",
         "backend": "vispath_pkg.VisualizePath.build_network()+create_heatmap("
-                   "cell_fill, cell_outline, fill_scale) — DROCAT per-cell style "
-                   "API (DROCAT_issue_heatmap_per_cell_style.md, commit 798c025d)",
+                   "cell_fill, cell_outline, fill_scale, fill_label) — DROCAT "
+                   "per-cell style API (DROCAT_issue_heatmap_per_cell_style.md, "
+                   "commits 798c025d, 3119e8d5, d7193a6c, f18536a9, 2a041d70)",
         "operation": "66 — conservation + transmitter connection heatmaps",
         "stamp": args.stamp,
-        "inputs": {"02": str((TABLES / '02_conserved_fafb_mcns.csv').relative_to(be.PROJECT)),
+        "inputs": {"classes": classes_src,
                    "09": str((TABLES / '09_nt_conservation_fafb_mcns.csv').relative_to(be.PROJECT))},
-        "figures": figures,
         "encoding": {
-            "conservation": "colour = mean(FAFB, male-CNS) synapse count over the "
-                            "174 conserved edges (a normal value heatmap); outline "
-                            "= also present in BANC",
+            "conservation": "fill = how many of FAFB / male-CNS / BANC carry the "
+                            "edge at the >=3 floor: unique 1 (grey #b0b0b0), shared 2 "
+                            "(green #4daf4a), conserved 3 (orange #ff7f00), a pair no "
+                            "dataset carries pure white #ffffff; the cell value and the "
+                            "hover keep the mean synapse count over the datasets present",
             "transmitter": "fill = bodyId transmitter status (agreeing/disagreeing/"
                            "heterogeneous); outline = BANC agreed across all",
         },
-        "counts": {"conserved_edges": len(d02), "banc_outlined": len(outline02),
+        "counts": {"union_edges": len(edges_c),
+                   "unique": tally.get("unique", 0),
+                   "shared": tally.get("shared", 0),
+                   "conserved": tally.get("conserved", 0),
+                   "empty_cells": len(fill_c) - len(edges_c),
                    "transmitter_edges": None if args.no_transmitter else len(d09)},
         "gates": [
             "label map re-pivots (242/245/198, 685 unique)",
             "base edges + every style key inside the 21 clock labels",
-            "every fill category priced by its scale (no silent grey)",
-            "each emitted HTML carries cellOutlineMap and exceeds the byte floor",
+            "all 441 ordered pairs classed; every class priced by its scale",
+            "conserved class == 64's BANC-agrees count for the same run",
+            "each emitted HTML carries cellStyleFields, its classes and fill label",
         ],
     }
     record_md = [
         f"# 66 — clock conservation + transmitter heatmaps  ({datetime.now():%Y-%m-%d})",
         "",
-        "**Question.** Render the conservation tiers and the transmitter agreement "
-        "as connection heatmaps using DROCAT's new per-cell fill+outline API.",
+        "**Question.** Render each clock↔clock connection's conservation class "
+        "(one / two / three datasets) and the transmitter agreement as connection "
+        "heatmaps using DROCAT's per-cell fill API.",
         "**Script.** `analysis/66_clock_conservation_heatmap.py`.",
         "**Backend.** `vispath_pkg.VisualizePath(...).build_network().create_heatmap("
-        "cell_fill, cell_outline, fill_scale)` — the feature requested in "
-        "`DROCAT_issue_heatmap_per_cell_style.md`, shipped in DROCAT `798c025d`.",
+        "cell_fill, cell_outline, fill_scale, fill_label)` — the feature requested "
+        "in `DROCAT_issue_heatmap_per_cell_style.md`, shipped in DROCAT `798c025d`.",
         "**Why direct, not the analyzer producer:** `visualize_conserved_paths` "
         "styles only the all-3-conserved subset (every cell would be filled AND "
-        "outlined); this builds the conserved/transmitter base from `64`/`65`'s "
-        "tracked tables and supplies the maps itself.",
+        "outlined); this builds the class map from `64`'s all-three run and `65`'s "
+        "tracked table and supplies the maps itself.",
         "",
         "**Figures.**",
-        f"- conservation: `{figures['conservation']}` — a normal value heatmap, "
-        f"colour = mean(FAFB, male-CNS) synapse count over the 174 conserved "
-        f"edges; **outline = also in BANC ({len(outline02)}/174)**.",
+        f"- conservation: `{figures['conservation']}` — fill = number of datasets "
+        f"carrying the edge at the >=3 floor: **unique 1 {tally.get('unique', 0)}** "
+        f"(grey), **shared by 2 {tally.get('shared', 0)}** (green), "
+        f"**conserved in 3 {tally.get('conserved', 0)}** (orange), and "
+        f"**{len(fill_c) - len(edges_c)}** of the 441 pairs carried by nobody "
+        f"(pure white). Cell value / hover = mean synapse count over the datasets "
+        f"that carry it.",
     ]
     if "transmitter" in figures:
         record_md.append(
