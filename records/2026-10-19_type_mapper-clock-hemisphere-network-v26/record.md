@@ -26,18 +26,15 @@
 **Run bulk.** `data/processed/clock_network/network_<abbrev>_<stamp>/` (ignored, regenerable).
 **Next.** Which volume carries the stronger side of an all-three pair is in `13_hemisphere_conserved_all_datasets.csv` (per-volume minima beside the mean); the bodyId pairs behind each type-edge remain `65`'s pass.
 
-**Why v25 (2026-10-19).** The user asked the networks to use one hex colour
-with real opacity rather than four pre-blended hexes. All four bands now carry
-the class hex (`#2F6C8E` ipsi, `#B4553D` contra) and a declared per-edge alpha
-(0.20 / 0.40 / 0.75 / 1.00); vispath's initial-opacity pass honours it
-(DROCAT `6e1b8875`), replacing the page's global 50% default. Each edge's
-arrowhead uses the same colour pre-blended over white (`#d5e2e8` / `#acc4d2`
-/ `#6391aa` / `#2f6c8e` ipsi and `#f0ddd8` / `#e1bbb1` / `#c7806e` /
-`#b4553d` contra), because this build drops alpha from arrow colours. The
-legend chips are rgba and show the true alpha; all four bands remain
-selectable Groups entries. Verified live in Chrome: every band's line colour
-is `rgb(47,108,142)` with `line-opacity` 0.2 / 0.4 / 0.75 / 1 and matching
-arrow colours, and the ipsi page still opens on the supplied 21-node layout.
-Counts unchanged (ipsi 12/18/18/7, contra 9/6/6/2); the other pages and every
-statistic are unchanged (heatmaps keys only). Clean `6e1b8875`,
-`drocat_dirty: false`.
+**Why v26 (2026-10-19).** The arrowhead/body discrepancy came from the
+highlight restore path: `setEdgeBaseAppearance` stored only the line colour
+and opacity, so clearing a selection repainted the arrowhead with the solid
+line hex while the body kept its band opacity; the first paint could also
+keep the pre-opacity arrow. DROCAT `0a8eb37` stores `__baseArrowColor`,
+captures/restores it in the layout state, and forces a render at the end of
+the initial-opacity pass. Verified live on the ipsi page: for every band the
+arrow returns to its pre-blended colour after select/deselect
+(`#d5e2e8` / `#acc4d2` / `#6391aa` / `#2f6c8e`), the line stays
+`rgb(47,108,142)` at 0.2 / 0.4 / 0.75 / 1, and the 21-node layout is
+unchanged. No counts or statistics change; the other pages carry the same
+fix with their solid arrow colours. Clean `0a8eb37`, `drocat_dirty: false`.
