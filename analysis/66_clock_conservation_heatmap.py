@@ -394,6 +394,50 @@ def _transmitter_page(log):
                              "ignoring unknown)"), tally
 
 
+def _dataset_transmitter_page(ds, log):
+    """One volume's own matrix, shaded from its theme colour to each
+    transmitter's colour.
+
+    Every cell is a two-point ramp `[theme_hex at 0, transmitter colour at 800]`:
+    an absent cell (value 0) is the volume's own theme hue, and the stronger the
+    connection the closer the cell moves to its transmitter's colour. A type-edge
+    with no >=3 transmitter call (edges below the Network floor) or with no
+    known call votes 'unknown' (grey); a tie among known calls votes 'mixed'.
+    """
+    e = pd.read_csv(TABLES / DATASET_TABLES[ds])
+    nt = pd.read_csv(TABLES / f"07_nt_per_type_edge_{NT_FILES[ds]}.csv")
+    lut = {f"{str(a_).strip()} -> {str(b_).strip()}": c
+           for a_, b_, c in zip(nt["edge"].str.split(" -> ").str[0],
+                                nt["edge"].str.split(" -> ").str[1],
+                                nt["nt_counts"])}
+    edges = pd.DataFrame({"source": e["type_pre"].astype(str).str.strip(),
+                          "target": e["type_post"].astype(str).str.strip(),
+                          "weight": pd.to_numeric(e["weight"], errors="coerce").fillna(0)})
+    theme = THEME_HEX[ds]
+    combo, tally = {}, {}
+    for r in edges.itertuples():
+        key = (r.source, r.target)
+        nt_counts = lut.get(f"{r.source} -> {r.target}")
+        if nt_counts is None:
+            cat = "unknown"          # below the >=3 floor: no transmitter call
+        else:
+            nt_name, state = _majority_nt(nt_counts)
+            cat = nt_name if state == "ok" else ("mixed" if state == "tie"
+                                                 else "unknown")
+        combo[key] = cat
+        tally[cat] = tally.get(cat, 0) + 1
+    scale = {}
+    for cat in combo.values():
+        colour = "#BFBFBF" if cat == "mixed" else NT_COLORS.get(cat, "#95A5A6")
+        scale[cat] = [theme, colour]
+    scale["0 none"] = theme
+    fill = {(a_, b_): combo.get((a_, b_), "0 none")
+            for a_ in cs.CLOCK_TYPES for b_ in cs.CLOCK_TYPES}
+    return render(edges, fill, {}, scale, f"clock_network_{ds}_transmitter", log,
+                  fill_label=f"{ds} transmitter (ramp: theme at 0, NT at 800)",
+                  fill_range=CLASS_RANGE), tally
+
+
 def _dataset_page(ds, log):
     """One volume's own clock matrix on the shared 0..800 scale: a two-point
     colormap from white at 0 to that volume's theme colour at 800+."""
@@ -432,9 +476,11 @@ def main():
     # (1b) the same grid with the three theme hues mixed by presence.
     figures["colormixer"] = _colormixer_page(log)
 
+    ds_tx = {}
     # (1c) each volume on its own, same 0..800 domain, two-point white -> theme.
     for ds in ("FAFB", "MCNS", "BANC"):
         figures[f"dataset_{ds}"] = _dataset_page(ds, log)
+        figures[f"dataset_{ds}_transmitter"], ds_tx[ds] = _dataset_transmitter_page(ds, log)
 
     # (2) transmitter: the SAME 256-edge union as the conservation page, filled
     # by the agreed transmitter with the backend's network NT palette.
@@ -483,6 +529,12 @@ def main():
                         "colormap from white at 0 to the volume's theme colour at 800 - "
                         "FAFB #FF7F0E, MCNS #1F77B4, BANC #2CA02C, imported from "
                         "04.BRAIN_MESH_HEX (the brain-mesh hues)",
+            "dataset_transmitter": "a transmitter version of each per-volume page: "
+                        "one two-point ramp PER TRANSMITTER running from the volume's "
+                        "theme colour at 0 to that transmitter's NT_COLORS hue at 800, "
+                        "so an absent cell (0) is the volume's own colour and a stronger "
+                        "edge moves toward its transmitter; 'unknown' covers no >=3 call "
+                        "or no known call, 'mixed' a tie among known calls",
             "transmitter": "the CONSERVED-in-three edges of the conservation page "
                            "(all three datasets carry them), filled flat by the "
                            "transmitter the datasets agree on, in the backend's "
@@ -503,7 +555,8 @@ def main():
                    "empty_cells": len(fill_c) - len(edges_c),
                    "transmitter_edges": int((dcls["class"] == "conserved").sum())
                    if not args.no_transmitter else None,
-                   "transmitter_classes": nt_tally},
+                   "transmitter_classes": nt_tally,
+                   "dataset_transmitter_classes": ds_tx},
         "gates": [
             "label map re-pivots (242/245/198, 685 unique)",
             "base edges + every style key inside the 21 clock labels",
@@ -546,6 +599,11 @@ def main():
         f"which datasets carry the edge: orange FAFB, blue male-CNS, green BANC, "
         f"and the pair/trio mixes, each shaded from white at 0 to the mix at 800. "
         f"One colourbar per membership class.",
+        "",
+        "",
+        f"**Per-volume transmitter pages** (ramp: theme at 0, NT at 800): "
+        + ", ".join(f"`{figures[f'dataset_{ds}_transmitter']}`" for ds in ("FAFB","MCNS","BANC"))
+        + " — " + "; ".join(f"{ds}: " + ", ".join(f"{k} {v}" for k, v in sorted(ds_tx[ds].items())) for ds in ("FAFB","MCNS","BANC")) + ".",
         "",
         "**Per-volume pages** (same 0..800 domain, two-point white -> theme): "
         + ", ".join(f"`{figures[f'dataset_{ds}']}` ({THEME_HEX[ds]})"

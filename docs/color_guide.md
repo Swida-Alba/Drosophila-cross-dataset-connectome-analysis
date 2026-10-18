@@ -66,6 +66,16 @@ hues as **light** (linear-RGB average, not sRGB pigment averaging):
 Averaged, not summed: summing three lights clips the trio to white. The values
 are averaged in linear RGB so a pair keeps a hue instead of turning taupe.
 
+## Per-volume transmitter ramps
+
+The three `clock_network_<volume>_transmitter` pages use the volume's theme hue
+as the **zero** of every ramp and the transmitter's hue as its top:
+`[theme at 0, NT at 800]`. So an absent cell (0) is the volume's own colour, a
+weak edge is a tint of it, and a strong edge reaches its transmitter. The
+transmitter ends are the same `NT_COLORS` hues as above; `unknown` (grey) also
+covers edges below the ≥3 floor that have no bodyId call, and `mixed` (light
+grey) a tie among a type-edge's known calls.
+
 ## Other colours you may see
 
 - The transmitter page uses the backend's **network transmitter palette**

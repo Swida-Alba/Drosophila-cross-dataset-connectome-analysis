@@ -10,6 +10,9 @@
 
 - colour mixer: `data/clock-network/figures/clock_conservation_colormixer_heatmap.html` — the same grid and 0..800 domain, with the three theme hues mixed as LIGHT (linear-RGB average) by which datasets carry the edge: orange FAFB, blue male-CNS, green BANC, and the pair/trio mixes, each shaded from white at 0 to the mix at 800. One colourbar per membership class.
 
+
+**Per-volume transmitter pages** (ramp: theme at 0, NT at 800): `data/clock-network/figures/clock_network_FAFB_transmitter_heatmap.html`, `data/clock-network/figures/clock_network_MCNS_transmitter_heatmap.html`, `data/clock-network/figures/clock_network_BANC_transmitter_heatmap.html` — FAFB: acetylcholine 39, glutamate 141, mixed 1, serotonin 22, unknown 153; MCNS: acetylcholine 72, glutamate 130, unknown 142; BANC: acetylcholine 25, dopamine 28, gaba 2, glutamate 89, mixed 3, unknown 2.
+
 **Per-volume pages** (same 0..800 domain, two-point white -> theme): `data/clock-network/figures/clock_network_FAFB_heatmap.html` (#FF7F0E), `data/clock-network/figures/clock_network_MCNS_heatmap.html` (#1F77B4), `data/clock-network/figures/clock_network_BANC_heatmap.html` (#2CA02C).
 - transmitter: `data/clock-network/figures/clock_transmitter_heatmap_heatmap.html` — the **conserved-in-3** edges of the conservation page, flat fill by the transmitter the datasets agree on under a majority vote that drops unknown/unclear (acetylcholine 1, disagreed 42, glutamate 72, mixed 2), in vispath's network NT palette; dataset disagreement is dark grey, a bodyId-mixed type-edge light grey.
 
