@@ -136,6 +136,10 @@ PALETTE = be.USER_DATA / "clock_neuron_palette.csv"
 #: initial layout so the fills can change without orphaning the arrangement;
 #: the saved state's own colors/filters are deliberately not restored.
 LAYOUT_42NODE = be.USER_DATA / "clock_hemisphere_42node_layout.json"
+#: The user's saved arrangement of the ipsilateral class page (21 bare
+#: type nodes), exported from a network-state v2.0 file. Positions only;
+#: its colors/filters are not restored.
+LAYOUT_IPSI = be.USER_DATA / "clock_hemisphere_ipsi_layout.json"
 FIGURES = cs.DELIVERABLE / "figures"
 
 
@@ -560,6 +564,15 @@ def _draw_figures(unified, results, log):
                 f"{len(preserved_layout)} vs {len(node_universe)}")
     log(f"[69]   42-node layout: {len(preserved_layout)} saved positions "
         f"from {LAYOUT_42NODE.name}")
+    ipsi_layout_doc = json.loads(LAYOUT_IPSI.read_text(encoding="utf-8"))
+    ipsi_layout = {
+        str(k): {"x": float(v["x"]), "y": float(v["y"])}
+        for k, v in ipsi_layout_doc["nodes"].items()}
+    if set(ipsi_layout) != set(TYPE_ORDER):
+        cs.fail(f"ipsi layout ids mismatch: {len(ipsi_layout)} vs "
+                f"{len(TYPE_ORDER)}")
+    log(f"[69]   ipsi layout: {len(ipsi_layout)} saved positions "
+        f"from {LAYOUT_IPSI.name}")
     node_colors = {f"{t}[{side}]": type_color[t]
                    for t in TYPE_ORDER for side in ("L", "R")}
     # Show the side suffix on the LEFT nodes only; the right nodes keep a
@@ -766,7 +779,9 @@ def _draw_figures(unified, results, log):
                   for label, _upper, alpha in WEIGHT_BINS]
         _render_network(f"clock_hemisphere_{cls}_conserved_all", collapsed,
                         legend, tag, len(collapsed),
-                        TYPE_ORDER, base_colors, {}, False)
+                        TYPE_ORDER, base_colors, {}, False,
+                        preserved_layout=(ipsi_layout if cls == "ipsi"
+                                          else None))
     layout_meta = {
         "path": str(LAYOUT_42NODE.relative_to(be.PROJECT)),
         "sha256": cs.sha256(LAYOUT_42NODE),
@@ -774,6 +789,15 @@ def _draw_figures(unified, results, log):
         "saved_at": layout_doc.get("saved_at"),
         "node_count": len(preserved_layout),
         "applied_to": "clock_hemisphere_conserved_all_42node_network.html",
+        "applied": "positions only; the saved colors/filters are not restored",
+    }
+    ipsi_layout_meta = {
+        "path": str(LAYOUT_IPSI.relative_to(be.PROJECT)),
+        "sha256": cs.sha256(LAYOUT_IPSI),
+        "source": ipsi_layout_doc.get("source"),
+        "saved_at": ipsi_layout_doc.get("saved_at"),
+        "node_count": len(ipsi_layout),
+        "applied_to": "clock_hemisphere_ipsi_conserved_all_network.html",
         "applied": "positions only; the saved colors/filters are not restored",
     }
     bin_meta = {
@@ -791,7 +815,8 @@ def _draw_figures(unified, results, log):
                  for label, upper, alpha in WEIGHT_BINS],
         "counts": bin_counts,
     }
-    return figures, avg_s, avg_l, target_s, target_l, layout_meta, bin_meta
+    return (figures, avg_s, avg_l, target_s, target_l, layout_meta,
+            ipsi_layout_meta, bin_meta)
 
 
 def main():
@@ -833,8 +858,8 @@ def main():
     per_ds = dict(zip(summary["dataset"], summary.to_dict("records")))
     conserved = _conserved_union(per_ds, log)
     unified = _all_dataset_conserved(log)
-    figures, avg_s, avg_l, target_s, target_l, layout_meta, bin_meta = (
-        _draw_figures(unified, results, log))
+    (figures, avg_s, avg_l, target_s, target_l, layout_meta,
+     ipsi_layout_meta, bin_meta) = _draw_figures(unified, results, log)
 
     topic = f"{be.PRODUCER}-clock-hemisphere-network-{args.stamp}"
     manifest = {
@@ -867,6 +892,7 @@ def main():
                     "close_hue_min_separation_deg": CLOSE_HUE_MIN_SEPARATION,
                     "hue_adjustments_deg": HUE_TARGETS},
         "saved_layout": layout_meta,
+        "ipsi_saved_layout": ipsi_layout_meta,
         "weight_bins": bin_meta,
         "edge_groups": {label: color for label, color in EDGE_GROUPS},
         "conserved_sets": {
@@ -890,6 +916,7 @@ def main():
             "the palette covers all 21 clock types",
             "no two rendered fills closer than 7 deg; no duplicate fills",
             "the 42-node page embeds all 42 saved positions",
+            "the ipsi page embeds all 21 saved positions",
             "the inter-hemisphere page has 55 R-R + 23 R-L edges, each the "
             "mean of its mirror pair",
             "the class pages colour the four weight bands (1-20 / 21-50 / "
@@ -991,7 +1018,11 @@ def main():
         "because this Cytoscape build drops alpha in arrow colours). The "
         "four bands are **selectable edge groups** in the Groups selector "
         "(`1–20 Edges` … `>100 Edges`), with a four-chip footer legend; "
-        f"widths still follow the weight (bin counts: {bin_txt}). A fourth "
+        f"widths still follow the weight (bin counts: {bin_txt}). The "
+        "**ipsilateral page opens on the arrangement** in "
+        "`user_data/clock_hemisphere_ipsi_layout.json` (21 positions, saved "
+        f"{ipsi_layout_meta['saved_at']}), baked in after the initial "
+        "layout; only positions are applied. A fourth "
         "page, the "
         "**inter-hemisphere view**, keeps only the right-sourced directions: "
         "55 **R-R** edges, each the mean of its pair's L-L and R-R, and 23 "
