@@ -78,13 +78,57 @@ grey) a tie among a type-edge's known calls.
 
 ## Hemisphere classes (`69`)
 
-The two all-three conserved pages use one hue per hemisphere class, distinct
-from the dataset themes and the transmitter palette:
+The two all-three conserved **heatmaps** use one hue per hemisphere class,
+distinct from the dataset themes and the transmitter palette:
 
 | class | hex | name |
 | --- | --- | --- |
 | ipsilateral (L→L & R→R) | `#2F6C8E` | steel blue |
 | contralateral (L→R & R→L) | `#B4553D` | terracotta |
+
+The **42-node network** groups its edges by the four directions, each with its
+own hue and a footer legend:
+
+| group | hex | name |
+| --- | --- | --- |
+| L-L | `#2F6C8E` | steel blue |
+| R-R | `#7FB3D5` | light steel blue |
+| R-L | `#B4553D` | terracotta |
+| L-R | `#E8A07F` | light terracotta |
+
+Its **nodes** are filled with the per-type colours of plate page 1 (next
+section), not the structural role colours.
+
+## Per-type colours on plate page 1
+
+Page 1 of `figures/type_mapper-clock_profile_plate_banc03.pptx` is rendered from
+`user_data/clock_neuron_palette.csv` (04's curated palette; its sha1 is recorded
+in the render parameters). The hemisphere network uses the same hues for
+`type[L]` / `type[R]`.
+
+| type | hex | family |
+| --- | --- | --- |
+| `l-LNv` | `#aec7e8` | LNv |
+| `s-LNv` | `#1f77b4` | LNv |
+| `5th-LNv` | `#ffbb78` | 5th-LNv + LNd_CRY+_ITP+ |
+| `LNd_CRY+_ITP+` | `#ff7f0e` | 5th-LNv + LNd_CRY+_ITP+ |
+| `LNd_CRY+` | `#ff9896` | LNd_CRY |
+| `LNd_CRY-` | `#d62728` | LNd_CRY |
+| `LPN` | `#9467bd` | single |
+| `DN1a` | `#c5b0d5` | single |
+| `DN1pA` | `#f7b6d2` | DN1p |
+| `DN1pB` | `#e377c2` | DN1p |
+| `DN1pC` | `#8c564b` | DN1p |
+| `DN1pD` | `#c49c94` | DN1p |
+| `DN1pE` | `#7f7f7f` | DN1p |
+| `DN2` | `#393b79` | single |
+| `APDN3` | `#9edae5` | CPDN3 |
+| `l-CPDN3` | `#17becf` | CPDN3 |
+| `s-CPDN3A` | `#98df8a` | CPDN3 |
+| `s-CPDN3B` | `#2ca02c` | CPDN3 |
+| `s-CPDN3C` | `#70883a` | CPDN3 |
+| `s-CPDN3D` | `#dbdb8d` | CPDN3 |
+| `s-CPDN3E` | `#bcbd22` | CPDN3 |
 
 Heatmaps run **white at 0 → class hue at the pinned domain** (ceil of the
 maximum mean conserved strength to 25); networks draw the same edges in the
