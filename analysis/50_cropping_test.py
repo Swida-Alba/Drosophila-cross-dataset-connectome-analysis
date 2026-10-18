@@ -15,7 +15,7 @@ provenance, kept in `CROP_SCHEMES[...]["asked_as"]` and published into the JSON 
 Everything is measured on the pixels that already exist — nothing in this script renders anything.
 Frames are published as boxes AND as fractions of the template's own extent, because the fraction
 is the form that travels to an image of a different framing. The reusable rules live in
-`crop_guide.md` at the repo root; this docstring is the method, that file is the recipe.
+`docs/crop_guide.md`; this docstring is the method, that file is the recipe.
 
 Question (the user, 2026-10-09, after inspecting `figures/type_mapper-clock_profile_plate.pptx` and
 `figures/type_mapper-validation-expansion.pptx`): every skeleton is framed by the RECTANGLE OF THE
@@ -74,7 +74,7 @@ Outputs (all under the git-ignored `data/raw/`, because this is a test and not a
         with its box, the symmetric frame and the midline, and the members under that frame
     `data/raw/cropping_test/summary_<VOL>.png`, `midline_measurement.json` (every number, per
         dataset, per cell, per block), `cropping_test.pptx` (105 image slides + a legend)
-    `crop_guide.md` (repo root, TRACKED — the crop may later feed other exports) and
+    `docs/crop_guide.md` (TRACKED — the crop may later feed other exports) and
         `records/<date>_<producer>-cropping-midline-test/{record.md,midline_measurement.json}`
 
 Backend
@@ -1384,7 +1384,7 @@ def main() -> int:
                         "padding and usage below",
         "ink_measure": "every *_pct_cut / *_px number in this file is measured on the dev>90 CORE of "
                        "the arbor, not its whole — see <VOLUME>.crop_schemes.ink_measure for the "
-                       "measured ratio and the box difference, and crop_guide.md §1/§6 for the rule "
+                       "measured ratio and the box difference, and docs/crop_guide.md §1/§6 for the rule "
                        "that an ink share is comparable only within a volume and a kind of source",
         "share_numbers": {
             "anatomical": f"top {ANATOMICAL_HEIGHT_SHARE:.4g} of the template height from the "
@@ -1630,7 +1630,7 @@ def main() -> int:
             "alpha 0.02 clears that threshold wherever its triangles overlap. Median 73 % of a cell's "
             "area carries no neuron ink.\n\n"
             "Every number is in midline_measurement.json; the reusable procedure is in "
-            "crop_guide.md.")
+            "docs/crop_guide.md.")
     deck = build_deck(slides, RAW / "cropping_test.pptx", note)
     be.write_provenance(record)
     prov = json.loads((record / "provenance.json").read_text())

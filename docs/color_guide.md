@@ -1,0 +1,75 @@
+# `color_guide.md` — the colour language of the clock figures
+
+Two things are fixed across the figure family and should be reused by anything
+added later: the **dataset theme colours** and the **conservation classes**.
+Everything else (a value ramp's endpoints) is adjustable on the page.
+
+## Dataset theme colours
+
+| dataset | hex | name |
+| --- | --- | --- |
+| FAFB (`flywire_FAFB_v783`) | `#FF7F0E` | orange |
+| male-CNS (`male-cns_v1_0`) | `#1F77B4` | blue |
+| BANC (`banc_v888`) | `#2CA02C` | green |
+
+**These are the brain-mesh hues**, not a new palette: `analysis/04_export_clock_profiles.py`
+defines `BRAIN_MESH_HEX` with exactly these three values, and every skeleton
+render colours a volume's mesh with its own hue (`21`, `30`, `41`, `46`, `50`,
+`52` import that constant). `analysis/66_clock_conservation_heatmap.py` imports
+it too, so a volume is the same colour in a matrix as in every anatomical
+figure. Never retype the hexes; import them.
+
+Per-volume heatmaps use a two-point ramp from **white at 0** to that hue at 800.
+
+## The 21 clock types the plate shows
+
+`5th-LNv`, `APDN3`, `DN1a`, `DN1pA`, `DN1pB`, `DN1pC`, `DN1pD`, `DN1pE`, `DN2`,
+`LNd_CRY+`, `LNd_CRY+_ITP+`, `LNd_CRY-`, `LPN`, `l-CPDN3`, `l-LNv`,
+`s-CPDN3A`, `s-CPDN3B`, `s-CPDN3C`, `s-CPDN3D`, `s-CPDN3E`, `s-LNv`.
+
+Their order on the page (and in every matrix) is `docs/type_order.md`; their
+membership counts are on the plate (`242 FAFB / 245 male-CNS / 198 BANC`).
+
+## Conservation classes
+
+On the conservation page the hue family says how many volumes carry the edge,
+and the shade says how strong it is, on one shared **0–800 synapse** domain
+where 0 is pure white:
+
+| class | how many volumes | colormap (embedded Plotly ramp) |
+| --- | --- | --- |
+| `1` unique | exactly one | **Greys** (white → black) |
+| `2` shared | any two | **Greens** (white → `#00441b`) |
+| `3` conserved | all three | **Oranges** (white → `#7f2704`) |
+| `0 none` | none | pure white `#FFFFFF` |
+
+Each class has its own colourbar; every ramp starts at `#ffffff` (Plotly's
+Oranges/Greens open on a near-white, so the first stop is pinned) and every bar's
+Min/Max can be re-ranged on the page.
+
+## The colour mixer
+
+The mixer page names the **exact set** of carrying volumes and mixes their theme
+hues as **light** (linear-RGB average, not sRGB pigment averaging):
+
+| set | hex | reads as |
+| --- | --- | --- |
+| FAFB | `#FF7F0E` | orange |
+| male-CNS | `#1F77B4` | blue |
+| BANC | `#2CA02C` | green |
+| FAFB + male-CNS | `#BD7B84` | rose |
+| FAFB + BANC | `#BE9120` | golden |
+| male-CNS + BANC | `#268D87` | teal |
+| all three | `#9F8970` | warm taupe |
+| none | `#FFFFFF` | white |
+
+Averaged, not summed: summing three lights clips the trio to white. The values
+are averaged in linear RGB so a pair keeps a hue instead of turning taupe.
+
+## Other colours you may see
+
+- The transmitter page's status fills: `agreeing` `#2ca02c`, `disagreeing`
+  `#ff7f0e`, `heterogeneous` `#b0b0b0` (the same green/orange as above, used as
+  categorical statuses rather than dataset identities).
+- The default metric colormap on any page without a style field is Plotly
+  `Greens` (the page's Color dropdown can change it).

@@ -86,6 +86,17 @@ def _colormap(name, samples=6):
     return cols
 
 
+#: Top-to-bottom order of the 21 types on page 1 of
+#: `figures/type_mapper-clock_profile_plate_banc03.pptx` — the article's plate
+#: order. Every heatmap opens on it (clustering off), so a reader can move
+#: between the plate and the matrices without re-orienting.
+TYPE_ORDER = [
+    "l-LNv", "s-LNv", "5th-LNv", "LNd_CRY+_ITP+", "LNd_CRY+", "LNd_CRY-",
+    "LPN", "DN1a", "DN1pA", "DN1pB", "DN1pC", "DN1pD", "DN1pE", "DN2",
+    "APDN3", "l-CPDN3", "s-CPDN3A", "s-CPDN3B", "s-CPDN3C", "s-CPDN3D",
+    "s-CPDN3E",
+]
+
 CLASS_SCALE = {cls: _colormap(name) for cls, name in CLASS_MAPS.items()}
 CLASS_SCALE["none"] = "#ffffff"            # no dataset carries the pair
 
@@ -185,7 +196,10 @@ def render(base_df, cell_fill, cell_outline, fill_scale, name, log,
     vp.build_network()
     out = vp.create_heatmap(cell_fill=cell_fill, cell_outline=cell_outline,
                             fill_scale=fill_scale, fill_label=fill_label,
-                            fill_value=fill_value, fill_range=fill_range)
+                            fill_value=fill_value, fill_range=fill_range,
+                            custom_row_order=TYPE_ORDER,
+                            custom_col_order=TYPE_ORDER,
+                            init_clustered=False, show_tick_labels=False)
     out = Path(out) if out else None
     if not (out and out.is_file() and out.stat().st_size > 200_000):
         cs.fail(f"{name}: heatmap not written / too small: {out}")

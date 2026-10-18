@@ -5,7 +5,7 @@ Question
     The user named 53 neurons across four published groups on 2026-10-09 and added BANC's SMP217 (6
     more) on 2026-10-10, so the gallery is 59 rows in 16 groups, each neuron visualized under
     **the crop scheme that applies to it** — its `block-wide` or `block-dorsal` frame, plus `mesh`,
-    `population` and `skeleton` — following `crop_guide.md`. The point is the comparison a single
+    `population` and `skeleton` — following `docs/crop_guide.md`. The point is the comparison a single
     number cannot make: the same neurons, four framings, side by side.
 
 Two page kinds, because the user's GROUPS are the unit (their instruction of 2026-10-09)
