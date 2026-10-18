@@ -76,6 +76,20 @@ transmitter ends are the same `NT_COLORS` hues as above; `unknown` (grey) also
 covers edges below the ≥3 floor that have no bodyId call, and `mixed` (light
 grey) a tie among a type-edge's known calls.
 
+## Hemisphere classes (`69`)
+
+The two all-three conserved pages use one hue per hemisphere class, distinct
+from the dataset themes and the transmitter palette:
+
+| class | hex | name |
+| --- | --- | --- |
+| ipsilateral (L→L & R→R) | `#2F6C8E` | steel blue |
+| contralateral (L→R & R→L) | `#B4553D` | terracotta |
+
+Heatmaps run **white at 0 → class hue at the pinned domain** (ceil of the
+maximum mean conserved strength to 25); networks draw the same edges in the
+class hue with widths by the same mean.
+
 ## Other colours you may see
 
 - The transmitter page uses the backend's **network transmitter palette**
