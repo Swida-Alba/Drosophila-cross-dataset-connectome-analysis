@@ -448,7 +448,11 @@ def _transmitter_page(log):
     scale = {nt: ["#ffffff", NT_COLORS[nt]] for nt in
              ("serotonin", "dopamine", "gaba")}
     scale.update(TX_RAMPS)
-    scale["no agreement"] = TX_NO_AGREEMENT
+    # Its own STANDALONE grey band: both endpoints start at the user's
+    # #4c4848, so the class gets a colourbar whose endpoints are editable
+    # like the transmitters'. The class is a CATEGORICAL status, so the band
+    # carries no strength shading (weak edges stay the same grey).
+    scale["no agreement"] = [TX_NO_AGREEMENT, TX_NO_AGREEMENT]
     scale["0 none"] = "#ffffff"
     out = render(edges, fill, outline, scale, "clock_transmitter", log,
                  fill_label="Transmitter agreed by 2+ datasets "
@@ -704,7 +708,8 @@ def main():
             f"agree, and **grey** marks the rest (three different known calls, "
             f"or unknown). The ramps are the user's saved UI colormaps "
             f"(glutamate `#8accff` → `#32d262`, acetylcholine `#ffe229` → "
-            f"`#ff5005`; no agreement `#4c4848`), and the page keeps the "
+            f"`#ff5005`; no agreement's own standalone grey bar, both endpoints "
+            f"`#4c4848`), and the page keeps the "
             f"storage key those settings were saved under, so the saved "
             f"scale/ranges/metric reload in the browser. Tally: "
             + ", ".join(f"{k} {v}" for k, v in sorted(nt_tally.items())) + ".")
