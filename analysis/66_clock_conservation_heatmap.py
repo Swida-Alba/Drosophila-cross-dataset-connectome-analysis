@@ -255,12 +255,40 @@ def _classes_table(log):
     return d, str(out.relative_to(be.PROJECT))
 
 
+#: Connection ratio per type-edge (63's `connection_ratio`), and the flag that
+#: says which datasets carry a union edge — the ratio is the mean over those.
+RATIO_FLAG = {"fafb": "fafb_present", "mcns": "mcns_present", "banc": "banc_present"}
+RATIO_DATASET = {"fafb": "FAFB", "mcns": "MCNS", "banc": "BANC"}
+
+
+def _ratio_maps():
+    maps = {}
+    for key, ds in RATIO_DATASET.items():
+        t = pd.read_csv(TABLES / DATASET_TABLES[ds])
+        maps[key] = {(str(a_).strip(), str(b_).strip()): float(v)
+                     for a_, b_, v in zip(t["type_pre"], t["type_post"],
+                                          pd.to_numeric(t["connection_ratio"],
+                                                        errors="coerce").fillna(0.0))}
+    return maps
+
+
+def _union_ratio(d, maps):
+    out = []
+    for row in d.itertuples():
+        key = (str(row.source).strip(), str(row.target).strip())
+        vals = [maps[k][key] for k in maps
+                if int(getattr(row, RATIO_FLAG[k])) and key in maps[k]]
+        out.append(sum(vals) / len(vals) if vals else 0.0)
+    return out
+
+
 def _conservation_page(log):
     """Base edges + a class and a value for every one of the 441 type pairs."""
     d, source = _classes_table(log)
     edges = pd.DataFrame({"source": d["source"].astype(str).str.strip(),
                           "target": d["target"].astype(str).str.strip(),
                           "weight": d["weight"]})
+    edges["ratio"] = _union_ratio(d, _ratio_maps())
     cls = dict(zip(zip(edges["source"], edges["target"]), d["class"]))
     val = dict(zip(zip(edges["source"], edges["target"]), d["weight"]))
     fill = {(a, b): cls.get((a, b), "none")
@@ -274,6 +302,7 @@ def _colormixer_page(log):
     edges = pd.DataFrame({"source": d["source"].astype(str).str.strip(),
                           "target": d["target"].astype(str).str.strip(),
                           "weight": d["weight"]})
+    edges["ratio"] = _union_ratio(d, _ratio_maps())
     combo = {(str(r.source).strip(), str(r.target).strip()):
              _combo_name((int(r.fafb_present), int(r.mcns_present),
                           int(r.banc_present)))
@@ -358,6 +387,7 @@ def _transmitter_page(log):
             cs.fail(f"[66] duplicate type-edges in 07 for {ds}")
         lookups[ds] = {str(e).strip(): str(c)
                        for e, c in zip(t["edge"], t["nt_counts"])}
+    edges["ratio"] = _union_ratio(d, _ratio_maps())
     present = {(str(r.source).strip(), str(r.target).strip())
                for r in d.itertuples()}
     tally, fill, outline = {}, {}, {}
@@ -424,7 +454,9 @@ def _dataset_transmitter_page(ds, log):
                                 nt["nt_counts"])}
     edges = pd.DataFrame({"source": e["type_pre"].astype(str).str.strip(),
                           "target": e["type_post"].astype(str).str.strip(),
-                          "weight": pd.to_numeric(e["weight"], errors="coerce").fillna(0)})
+                          "weight": pd.to_numeric(e["weight"], errors="coerce").fillna(0),
+                          "ratio": pd.to_numeric(e["connection_ratio"],
+                                                 errors="coerce").fillna(0)})
     theme = THEME_HEX[ds]
     combo, tally = {}, {}
     for r in edges.itertuples():
@@ -456,7 +488,9 @@ def _dataset_page(ds, log):
     d = pd.read_csv(TABLES / DATASET_TABLES[ds])
     edges = pd.DataFrame({"source": d["type_pre"].astype(str).str.strip(),
                           "target": d["type_post"].astype(str).str.strip(),
-                          "weight": pd.to_numeric(d["weight"], errors="coerce").fillna(0)})
+                          "weight": pd.to_numeric(d["weight"], errors="coerce").fillna(0),
+                          "ratio": pd.to_numeric(d["connection_ratio"],
+                                                 errors="coerce").fillna(0)})
     fill = {(a, b): ds for a in cs.CLOCK_TYPES for b in cs.CLOCK_TYPES}
     return render(edges, fill, {}, {ds: ["#ffffff", THEME_HEX[ds]]},
                   f"clock_network_{ds}", log,
