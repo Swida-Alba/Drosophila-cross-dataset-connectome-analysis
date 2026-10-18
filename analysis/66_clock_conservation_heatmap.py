@@ -199,7 +199,7 @@ def render(base_df, cell_fill, cell_outline, fill_scale, name, log,
                             fill_value=fill_value, fill_range=fill_range,
                             custom_row_order=TYPE_ORDER,
                             custom_col_order=TYPE_ORDER,
-                            init_clustered=False, show_tick_labels=False)
+                            init_clustered=False)
     out = Path(out) if out else None
     if not (out and out.is_file() and out.stat().st_size > 200_000):
         cs.fail(f"{name}: heatmap not written / too small: {out}")

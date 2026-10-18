@@ -48,8 +48,9 @@ The counts are the plate's own labels (`MCNS / FAFB / BANC`), not a re-count.
 
 - `analysis/66_clock_conservation_heatmap.py` holds it as `TYPE_ORDER` and
   passes it as `custom_row_order` / `custom_col_order` with
-  `init_clustered=False` and `show_tick_labels=False` — so the pages open on
-  this order, with no axis text to read against it.
+  `init_clustered=False` — so the pages open on this order. The axis names are
+  drawn (no tick bars after them, DROCAT `a90885a0`); the reader can still
+  cluster or hide the names.
 - The reader can still cluster (the Ordering control) or restore the labels
   (Hide/Show Labels); nothing about the page forces the order.
 
