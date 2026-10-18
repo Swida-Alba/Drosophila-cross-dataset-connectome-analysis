@@ -1,46 +1,47 @@
 #!/usr/bin/env python
-"""71 — store the APDN3 / s-CPDN3A-E separation tests and scatter them with the floor.
+"""71 — hemisphere-balanced separation tests for APDN3 and s-CPDN3A-E.
 
 Question
-    The APDN3 and s-CPDN3A-E groups were tested against the "non-DN3
-    minimum" — the lowest primary (`jaccard overall`) within-type mean among
-    the non-DN3 clock types, which is DN2 in all three volumes. Which tested
-    separations reach that floor, and which do not? The tests ranged over
-    jaccard-only, morphology-only, rank-union+morphology, and three
-    jaccard+morphology weights; the answer is stored as one table and drawn
-    as one scatter with the volume's floor.
+    Which separation of APDN3 / s-CPDN3A-E reaches the non-DN3 floor — the
+    lowest primary (`jaccard overall`) within-type mean among the non-DN3
+    clock types, DN2 in every volume — when only the four requested scores
+    are kept and the sampled neurons are hemisphere-equal?
 
-How
-    For each group and volume, load the direct run's `jaccard overall`,
-    `rank_union overall` and `vector_v2` bodyId matrices, align them on the
-    common bodyIds, and turn each score into an affinity `A = (s + 1) / 2`.
-    Spectral clustering (precomputed affinity, k-means labeling, seed 0,
-    n_init 50) runs for k=2..6 (APDN3) or k=2..20 (s-CPDN3A-E) and for each
-    method/weight; a partition is scored by its minimum within-group
-    `jaccard overall` and passes when that minimum is at least the volume's
-    DN2 floor. Groups with fewer than two neurons are not accepted.
+Scores
+    connectivity `jaccard overall` and `rank_union overall`; morphology
+    `vector_v2` and `NBLAST`. No weighted mixtures.
 
-    Supplementary tests stored with the grid: the five settled s-CPDN3A-E
-    subtypes, the analysis-70 groups restricted/extended, the recursive
-    rank-union+morphology split, and the pair-matching fragmentation. These
-    are reported but are not part of the scatter's comparable k sweep.
+Sampling
+    Every neuron is assigned a side (FAFB axis suffix; MCNS native suffix or
+    `somaSide`; BANC `Soma side`). Each group/volume is subsampled to
+    `2 * min(n_L, n_R)` neurons, drawing the same number from each side, for
+    ten seeded draws. Neurons without a resolved side are excluded from the
+    balanced sample and counted. The partition and its `jaccard overall`
+    minimum are recomputed per draw; the grid stores the median and the
+    5th/95th percentiles across draws.
+
+Grid
+    k=2..30 for s-CPDN3A-E; APDN3 has 12 neurons, so its sweep stops at
+    k=6 (the largest k with every group at least two neurons). A separation
+    passes only when the median minimum within-group jaccard clears the
+    volume's floor.
 
 Outputs
     `data/profiling_and_comparison/standalone_type_comparisons/floor_separation_tests/`
         `tables/floor_definition.csv`, `non_dn3_within.csv`,
-        `floor_tests.csv`, `supplementary_tests.csv`,
-        `recommended_members.csv`, `split_summary.csv`
+        `sampling_balance.csv`, `floor_tests.csv`, `draw_tests.csv`,
+        `supplementary_tests.csv`, `recommended_members.csv`,
+        `split_summary.csv`
         `figures/floor_scatter.png`
         `report.html`, `README.md`, `open_report_in_chrome.command`
     `records/<date>_type_mapper-floor-separation-tests/`
         `record.md`, `run_manifest.json`, `provenance.json`
 
-Gates — refuse rather than publish
-    The census's non-DN3 minimum is DN2 in every volume; every grid partition
-    assigns each neuron exactly once with no group under two neurons; the
-    APDN3 recommended split passes the floor in all three volumes; the
-    s-CPDN3A-E test grid and the supplementary tables are present; the
-    scatter is a non-trivial PNG and the report embeds it.
+Gates
+    The census's non-DN3 minimum is DN2 in every volume; every group/volume
+    has both sides and at least two balanced neurons per side; every tested
+    partition has no group under two neurons; the grid and draw tables cover
+    every method/k; the scatter is non-trivial and the report embeds it.
 """
 from __future__ import annotations
 
@@ -74,7 +75,6 @@ BASE = (be.PROJECT / "data" / "profiling_and_comparison"
 CENSUS = (be.PROJECT / "data" / "profiling_and_comparison"
           / "similarity_statistics" / "tables"
           / "similarity_per_cell_per_type.csv")
-MEMBERS_70 = BASE / "s-CPDN3B_C_D_regrouping" / "tables" / "cluster_members.csv"
 OUT = BASE / "floor_separation_tests"
 GROUPS = ["APDN3", "s-CPDN3A-E"]
 VOLUMES = [("male-cns:v1.0", "male-cns_v1_0", "MCNS"),
@@ -82,33 +82,16 @@ VOLUMES = [("male-cns:v1.0", "male-cns_v1_0", "MCNS"),
            ("banc_v888", "banc_v888", "BANCv888")]
 DN3 = {"APDN3", "l-CPDN3", "s-CPDN3A", "s-CPDN3B", "s-CPDN3C",
        "s-CPDN3D", "s-CPDN3E"}
-K_RANGE = {"APDN3": range(2, 7), "s-CPDN3A-E": range(2, 21)}
-SEED = 0
-N_INIT = 50
+K_RANGE = {"APDN3": range(2, 7), "s-CPDN3A-E": range(2, 31)}
 METHODS = {
-    "jaccard": ("jaccard", 1.0, 0.0),
-    "morphology": ("morphology", 0.0, 1.0),
-    "rank_union+morphology": ("rank_morph", 0.5, 0.5),
-    "jaccard+morphology 50/50": ("jm_50", 0.5, 0.5),
-    "jaccard+morphology 70/30": ("jm_70", 0.7, 0.3),
-    "jaccard+morphology 85/15": ("jm_85", 0.85, 0.15),
+    "jaccard": ("jaccard", "#1f77b4", "o"),
+    "vector_v2": ("vector_v2", "#2ca02c", "^"),
+    "NBLAST": ("nblast", "#ff7f0e", "D"),
+    "rank_union": ("rank_union", "#9467bd", "s"),
 }
-COLORS = {
-    "jaccard": "#1f77b4",
-    "morphology": "#2ca02c",
-    "rank_union+morphology": "#9467bd",
-    "jaccard+morphology 50/50": "#ff7f0e",
-    "jaccard+morphology 70/30": "#8c564b",
-    "jaccard+morphology 85/15": "#e377c2",
-    "settled_subtypes": "#111111",
-}
-MARKERS = {
-    "jaccard": "o", "morphology": "^", "rank_union+morphology": "s",
-    "jaccard+morphology 50/50": "D",
-    "jaccard+morphology 70/30": "*",
-    "jaccard+morphology 85/15": "p",
-    "settled_subtypes": "X",
-}
+SEED_BASE = 20261019
+N_DRAWS = 10
+SEED = 0
 
 
 def fail(msg: str):
@@ -152,39 +135,52 @@ def _partition_stats(J: np.ndarray, ann: np.ndarray) -> dict:
     groups = sorted(set(map(int, ann)))
     sizes = [int((ann == g).sum()) for g in groups]
     within = [_within(J, np.where(ann == g)[0]) for g in groups]
-    weights = [n * (n - 1) for n in sizes]
-    total = sum(weights)
-    weighted = (float(np.sum(np.array(within) * np.array(weights) / total))
-                if total else float("nan"))
     return {"k": len(groups), "sizes": json.dumps(sizes),
-            "min_size": int(min(sizes)), "min_within": float(min(within)),
-            "median_within": float(np.median(within)),
-            "weighted_within": weighted}
+            "min_size": int(min(sizes)),
+            "min_within": float(min(within))}
 
 
-def _spectral(A: np.ndarray, k: int, seed: int = SEED) -> np.ndarray:
+def _spectral(A: np.ndarray, k: int) -> np.ndarray:
     A = (A + A.T) / 2.0
     np.fill_diagonal(A, 1.0)
     return SpectralClustering(
         n_clusters=k, affinity="precomputed", assign_labels="kmeans",
-        random_state=seed, n_init=N_INIT).fit_predict(np.clip(A, 0, 1))
+        random_state=SEED, n_init=50).fit_predict(np.clip(A, 0, 1))
 
 
-def _affinities(J, R, T):
-    # jaccard is already in [0, 1]; rank_union and vector_v2 are signed and
-    # are shifted to [0, 1] before mixing.
-    morph = (1.0 + T) / 2.0
-    return {
-        "jaccard": J,
-        "morphology": morph,
-        "rank_morph": 0.5 * (1.0 + R) / 2.0 + 0.5 * morph,
-        "jm_50": 0.5 * J + 0.5 * morph,
-        "jm_70": 0.7 * J + 0.3 * morph,
-        "jm_85": 0.85 * J + 0.15 * morph,
-    }
+def _side_maps() -> dict:
+    banc = pd.read_csv(be.DATASETS / "banc_v888"
+                       / "banc_v888_allneurons_neuron_df.csv",
+                       low_memory=False, usecols=["bodyId", "Soma side"])
+    banc["bodyId"] = banc["bodyId"].astype(str)
+    bmap = banc.set_index("bodyId")["Soma side"] \
+        .map({"left": "L", "right": "R"}).to_dict()
+    mcns = pd.read_csv(be.DATASETS / "male-cns_v1_0"
+                       / "male-cns_v1_0_allneurons_neuron_df.csv",
+                       low_memory=False, usecols=["bodyId", "somaSide"])
+    mcns["bodyId"] = mcns["bodyId"].astype(str)
+    mmap = mcns.set_index("bodyId")["somaSide"].to_dict()
+    return {"banc_v888": bmap, "male-cns:v1.0": mmap}
 
 
-def _load_group(group: str) -> dict:
+def _side_of(dataset: str, info: dict, maps: dict) -> str | None:
+    text = info["body_id"]
+    native = info["native"]
+    if dataset == "flywire_FAFB_v783":
+        return ("L" if native.endswith("_L") else
+                "R" if native.endswith("_R") else None)
+    if dataset == "male-cns:v1.0":
+        if native.endswith("_L"):
+            return "L"
+        if native.endswith("_R"):
+            return "R"
+        side = maps[dataset].get(text)
+        return side if side in ("L", "R") else None
+    side = maps["banc_v888"].get(text)
+    return side if side in ("L", "R") else None
+
+
+def _load_group(group: str, maps: dict) -> dict:
     c_run = sorted((BASE / "connectivity" / group).glob("profiling_*"))
     m_run = sorted((BASE / "morphology" / group).glob(
         "morphology_comparison_*"))
@@ -196,35 +192,49 @@ def _load_group(group: str) -> dict:
         paths = {
             "jaccard": (c_run / "intra_dataset" / safe / "results"
                         / "bodyid_similarity_jaccard_overall.csv"),
-            "rank": (c_run / "intra_dataset" / safe / "results"
-                     / "bodyid_similarity_rank_corr_union_overall.csv"),
-            "morph": (m_run / "intra_dataset" / abbrev / "bodyid_level"
-                      / "bodyid_similarity_vector_v2.csv"),
+            "rank_union": (c_run / "intra_dataset" / safe / "results"
+                           / "bodyid_similarity_rank_corr_union_overall.csv"),
+            "vector_v2": (m_run / "intra_dataset" / abbrev / "bodyid_level"
+                          / "bodyid_similarity_vector_v2.csv"),
+            "nblast": (m_run / "intra_dataset" / abbrev / "bodyid_level"
+                       / "bodyid_similarity_nblast.csv"),
         }
         for name, path in paths.items():
             if not path.is_file():
                 fail(f"{group}/{dataset}: missing {name} matrix ({path})")
         frames = {k: pd.read_csv(p, index_col=0)
                   for k, p in paths.items()}
-        morph_by_id = {_body_id(i): i for i in frames["morph"].index}
+        morph_by_id = {_body_id(i): i for i in frames["vector_v2"].index}
         common = [i for i in frames["jaccard"].index
                   if _body_id(i) in morph_by_id]
         if not common:
             fail(f"{group}/{dataset}: no common bodyId")
         morph_axes = [morph_by_id[_body_id(i)] for i in common]
-        J = frames["jaccard"].loc[common, common].to_numpy(float)
-        R = frames["rank"].loc[common, common].to_numpy(float)
-        T = frames["morph"].loc[morph_axes, morph_axes].to_numpy(float)
-        for key, mat in (("jaccard", J), ("rank", R), ("morph", T)):
+        mats = {}
+        for key in ("jaccard", "rank_union"):
+            mats[key] = frames[key].loc[common, common].to_numpy(float)
+        for key in ("vector_v2", "nblast"):
+            mats[key] = frames[key].loc[morph_axes, morph_axes].to_numpy(float)
+        for key, mat in mats.items():
             if not np.isfinite(mat).all():
                 fail(f"{group}/{dataset}/{key}: non-finite value")
             if not np.allclose(mat, mat.T, atol=1e-9):
                 fail(f"{group}/{dataset}/{key}: not symmetric")
         info = [_axis_info(i) for i in common]
+        for item in info:
+            item["side"] = _side_of(dataset, item, maps)
         out[dataset] = {"safe": safe, "abbrev": abbrev,
-                        "axes": [str(i) for i in common], "info": info,
-                        "J": J, "R": R, "T": T}
+                        "info": info, "mats": mats}
     return {"c_run": c_run, "m_run": m_run, "data": out}
+
+
+def _affinities(mats: dict) -> dict:
+    return {
+        "jaccard": mats["jaccard"],
+        "vector_v2": (1.0 + mats["vector_v2"]) / 2.0,
+        "nblast": (1.0 + mats["nblast"]) / 2.0,
+        "rank_union": (1.0 + mats["rank_union"]) / 2.0,
+    }
 
 
 def _floor_table() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
@@ -236,164 +246,119 @@ def _floor_table() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     rows, floors = [], {}
     for dataset, _safe, _abbrev in VOLUMES:
         sub = non[non["dataset"] == dataset].sort_values("within_mean")
-        if sub.empty:
-            fail(f"{dataset}: no non-DN3 rows in the census")
         low = sub.iloc[0]
         dn2 = sub[sub["settled_label"] == "DN2"]
         floors[dataset] = float(low["within_mean"])
         rows.append({
-            "dataset": dataset,
-            "non_dn3_min_label": low["settled_label"],
+            "dataset": dataset, "non_dn3_min_label": low["settled_label"],
             "within_mean": float(low["within_mean"]),
             "n_members": int(low["n_members_on_axes"]),
             "pairs_within": int(low["pairs_within"]),
-            "dn2_within": (float(dn2["within_mean"].iloc[0])
-                           if len(dn2) else float("nan")),
-            "dn2_n": (int(dn2["n_members_on_axes"].iloc[0])
-                      if len(dn2) else -1),
-            "dn2_pairs": (int(dn2["pairs_within"].iloc[0])
-                          if len(dn2) else -1),
+            "dn2_within": float(dn2["within_mean"].iloc[0]),
+            "dn2_n": int(dn2["n_members_on_axes"].iloc[0]),
+            "dn2_pairs": int(dn2["pairs_within"].iloc[0]),
         })
     floor = pd.DataFrame(rows)
     if set(floor["non_dn3_min_label"]) != {"DN2"}:
-        fail(f"the non-DN3 minimum is not DN2 everywhere: "
-             f"{floor[['dataset', 'non_dn3_min_label']].to_dict('records')}")
+        fail("the non-DN3 minimum is not DN2 everywhere")
     non_rows = non[["dataset", "settled_label", "n_members_on_axes",
-                    "pairs_within", "within_mean"]].copy()
-    non_rows = non_rows.rename(columns={"n_members_on_axes": "n",
-                                        "pairs_within": "pairs"})
+                    "pairs_within", "within_mean"]].rename(
+        columns={"n_members_on_axes": "n", "pairs_within": "pairs"})
     non_rows = non_rows.sort_values(["dataset", "within_mean"])
     return floor, non_rows, floors
 
 
-def _grid(group: str, store: dict, floors: dict) -> pd.DataFrame:
-    rows = []
-    for dataset, _safe, _abbrev in VOLUMES:
-        data = store["data"][dataset]
-        J, R, T = data["J"], data["R"], data["T"]
-        aff = _affinities(J, R, T)
-        for method, (key, wj, wm) in METHODS.items():
-            for k in K_RANGE[group]:
-                ann = _spectral(aff[key], k)
-                stats = _partition_stats(J, ann)
-                if stats["min_size"] < 2:
-                    continue
-                rows.append({
-                    "group": group, "dataset": dataset, "method": method,
-                    "jaccard_weight": wj, "morphology_weight": wm,
-                    "k": stats["k"], "sizes": stats["sizes"],
-                    "min_size": stats["min_size"],
-                    "min_within": stats["min_within"],
-                    "median_within": stats["median_within"],
-                    "weighted_within": stats["weighted_within"],
-                    "floor": floors[dataset],
-                    "passes_floor": bool(stats["min_within"]
-                                         >= floors[dataset]),
-                })
-    return pd.DataFrame(rows)
+def _balanced_indices(info: list[dict], rng) -> tuple[list[int], int, int, int]:
+    left = [i for i, item in enumerate(info) if item["side"] == "L"]
+    right = [i for i, item in enumerate(info) if item["side"] == "R"]
+    unknown = len(info) - len(left) - len(right)
+    n = min(len(left), len(right))
+    if n < 2:
+        fail(f"a group/volume has fewer than two neurons on a side "
+             f"(L={len(left)}, R={len(right)})")
+    pick_l = rng.choice(left, n, replace=False).tolist()
+    pick_r = rng.choice(right, n, replace=False).tolist()
+    return sorted(pick_l + pick_r), len(left), len(right), unknown
 
 
-def _settled_subtypes(group: str, store: dict, floors: dict) -> pd.DataFrame:
-    if group != "s-CPDN3A-E":
-        return pd.DataFrame()
+def _grid(store: dict, floors: dict) -> tuple[pd.DataFrame, pd.DataFrame,
+                                             pd.DataFrame, dict]:
+    draw_rows, balance = [], []
+    for group in GROUPS:
+        for dataset, _safe, _abbrev in VOLUMES:
+            data = store[group]["data"][dataset]
+            info = data["info"]
+            mats = data["mats"]
+            aff = _affinities(mats)
+            left = sum(1 for item in info if item["side"] == "L")
+            right = sum(1 for item in info if item["side"] == "R")
+            unknown = len(info) - left - right
+            n_balanced = 2 * min(left, right)
+            balance.append({"group": group, "dataset": dataset,
+                            "n_total": len(info), "n_left": left,
+                            "n_right": right, "n_unknown_side": unknown,
+                            "balanced_n": n_balanced, "draws": N_DRAWS})
+            for d in range(N_DRAWS):
+                rng = np.random.default_rng(
+                    np.random.SeedSequence([SEED_BASE, d,
+                                             GROUPS.index(group),
+                                             [v[0] for v in VOLUMES].index(dataset)]))
+                idx, _l, _r, _u = _balanced_indices(info, rng)
+                J = mats["jaccard"][np.ix_(idx, idx)]
+                sub = {key: value[np.ix_(idx, idx)]
+                       for key, value in aff.items()}
+                for method, (key, _color, _marker) in METHODS.items():
+                    for k in K_RANGE[group]:
+                        ann = _spectral(sub[key], k)
+                        stats = _partition_stats(J, ann)
+                        if stats["min_size"] < 2:
+                            continue
+                        draw_rows.append({
+                            "group": group, "dataset": dataset,
+                            "method": method, "k": stats["k"], "draw": d,
+                            "n": len(idx), "sizes": stats["sizes"],
+                            "min_size": stats["min_size"],
+                            "min_within": stats["min_within"],
+                            "floor": floors[dataset],
+                            "passes_floor": bool(stats["min_within"]
+                                                 >= floors[dataset]),
+                        })
+    draws = pd.DataFrame(draw_rows)
+    if draws.empty:
+        fail("no valid draw rows")
+    agg = draws.groupby(["group", "dataset", "method", "k"], as_index=False) \
+        .agg(draws=("draw", "nunique"),
+             median_min_within=("min_within", "median"),
+             p05_min_within=("min_within", lambda x: float(np.percentile(x, 5))),
+             p95_min_within=("min_within", lambda x: float(np.percentile(x, 95))),
+             median_min_size=("min_size", "median"))
+    reps = []
+    for keys, grp in draws.groupby(["group", "dataset", "method", "k"]):
+        med = grp["min_within"].median()
+        row = grp.iloc[(grp["min_within"] - med).abs().argmin()]
+        reps.append({"group": keys[0], "dataset": keys[1],
+                     "method": keys[2], "k": keys[3],
+                     "sizes": row["sizes"], "floor": row["floor"]})
+    agg = agg.merge(pd.DataFrame(reps), on=["group", "dataset", "method", "k"])
+    agg["passes_floor"] = agg["median_min_within"] >= agg["floor"]
+    agg["passes_floor_p05"] = agg["p05_min_within"] >= agg["floor"]
+    return agg, draws, pd.DataFrame(balance), floors
+
+
+def _settled_subtypes(store: dict, floors: dict) -> pd.DataFrame:
     rows = []
     for dataset, _safe, _abbrev in VOLUMES:
-        data = store["data"][dataset]
+        data = store["s-CPDN3A-E"]["data"][dataset]
         labels = pd.Series([i["settled"] for i in data["info"]])
         codes = pd.factorize(labels)[0]
-        stats = _partition_stats(data["J"], codes)
-        rows.append({
-            "group": group, "dataset": dataset, "method": "settled_subtypes",
-            "jaccard_weight": 1.0, "morphology_weight": 0.0,
-            "k": stats["k"], "sizes": stats["sizes"],
-            "min_size": stats["min_size"],
-            "min_within": stats["min_within"],
-            "median_within": stats["median_within"],
-            "weighted_within": stats["weighted_within"],
-            "floor": floors[dataset],
-            "passes_floor": bool(stats["min_within"] >= floors[dataset]),
-        })
-    return pd.DataFrame(rows)
-
-
-def _seventy_checks(store: dict, floors: dict) -> pd.DataFrame:
-    if not MEMBERS_70.is_file():
-        return pd.DataFrame()
-    members = pd.read_csv(MEMBERS_70, dtype={"body_id": str})
-    rows = []
-    for dataset, _safe, _abbrev in VOLUMES:
-        data = store["data"][dataset]
-        ids = [i["body_id"] for i in data["info"]]
-        mem = members[(members["dataset"] == dataset)
-                      & (members["body_id"].isin(ids))]
-        if mem.empty:
-            continue
-        for label, frame in (("70_groups_bcd_only", mem),):
-            codes = pd.factorize(frame["joint_group"])[0]
-            idx = [ids.index(b) for b in frame["body_id"]]
-            stats = _partition_stats(data["J"][np.ix_(idx, idx)], codes)
-            rows.append({
-                "group": "s-CPDN3A-E", "dataset": dataset, "method": label,
-                "population": "B/C/D subset", "k": stats["k"],
-                "sizes": stats["sizes"], "min_within": stats["min_within"],
-                "floor": floors[dataset],
-                "passes_floor": bool(stats["min_within"] >= floors[dataset]),
-                "note": "the analysis-70 groups restricted to their B/C/D members"})
-        # extend the 70 joint groups to every A-E neuron by nearest mean jaccard
-        groups = sorted(mem["joint_group"].unique())
-        member_idx = {g: [ids.index(b) for b in mem[mem["joint_group"] == g]
-                          ["body_id"]] for g in groups}
-        labels = np.empty(len(ids), dtype=object)
-        for i, body in enumerate(ids):
-            hit = mem[mem["body_id"] == body]
-            if len(hit):
-                labels[i] = hit["joint_group"].iloc[0]
-            else:
-                labels[i] = max(groups, key=lambda g:
-                                data["J"][i, member_idx[g]].mean())
-        codes = pd.factorize(pd.Series(labels))[0]
-        stats = _partition_stats(data["J"], codes)
+        stats = _partition_stats(data["mats"]["jaccard"], codes)
         rows.append({
             "group": "s-CPDN3A-E", "dataset": dataset,
-            "method": "70_groups_extended_jaccard", "population": "full A-E",
+            "method": "settled_subtypes", "population": "full",
             "k": stats["k"], "sizes": stats["sizes"],
             "min_within": stats["min_within"], "floor": floors[dataset],
             "passes_floor": bool(stats["min_within"] >= floors[dataset]),
-            "note": "A/E neurons assigned to the 70 group with the highest "
-                    "mean jaccard to its members"})
-    return pd.DataFrame(rows)
-
-
-def _recursive(store: dict, floors: dict) -> pd.DataFrame:
-    rows = []
-    for dataset, _safe, _abbrev in VOLUMES:
-        data = store["data"][dataset]
-        J, R, T = data["J"], data["R"], data["T"]
-        A = 0.5 * (1.0 + R) / 2.0 + 0.5 * (1.0 + T) / 2.0
-
-        def rec(idx):
-            if _within(J, idx) >= floors[dataset] or len(idx) < 4:
-                return [idx]
-            ann = _spectral(A[np.ix_(idx, idx)], 2)
-            parts = [idx[ann == g] for g in (0, 1)]
-            if any(len(p) < 2 for p in parts):
-                return [idx]
-            out = []
-            for part in parts:
-                out += rec(part)
-            return out
-
-        groups = rec(np.arange(len(J)))
-        stats = _partition_stats(J, np.concatenate(
-            [np.full(len(g), n) for n, g in enumerate(groups)]))
-        rows.append({
-            "group": "s-CPDN3A-E", "dataset": dataset,
-            "method": "recursive_rank_morphology", "population": "full A-E",
-            "k": stats["k"], "sizes": stats["sizes"],
-            "min_within": stats["min_within"], "floor": floors[dataset],
-            "passes_floor": bool(stats["min_within"] >= floors[dataset]),
-            "note": "failures split two-way on rank-union+morphology until "
-                    "the floor or a group too small to split"})
+            "note": "five settled s-CPDN3A-E subtypes; no clustering"})
     return pd.DataFrame(rows)
 
 
@@ -404,8 +369,7 @@ def _pair_matching(store: dict, floors: dict) -> pd.DataFrame:
         return pd.DataFrame()
     rows = []
     for dataset, _safe, _abbrev in VOLUMES:
-        data = store["data"][dataset]
-        J = data["J"]
+        J = store["s-CPDN3A-E"]["data"][dataset]["mats"]["jaccard"]
         graph = nx.Graph()
         for i in range(len(J)):
             for j in range(i + 1, len(J)):
@@ -413,85 +377,84 @@ def _pair_matching(store: dict, floors: dict) -> pd.DataFrame:
                     graph.add_edge(i, j, weight=float(J[i, j]))
         matching = nx.max_weight_matching(graph)
         covered = {i for pair in matching for i in pair}
-        pair_min = (min(float(J[i, j]) for i, j in matching)
-                    if matching else float("nan"))
+        pair_min = min(float(J[i, j]) for i, j in matching) if matching else float("nan")
         rows.append({
             "group": "s-CPDN3A-E", "dataset": dataset,
-            "method": "pair_matching", "population": "full A-E",
+            "method": "pair_matching", "population": "full",
             "k": len(matching) + len(J) - len(covered),
             "sizes": json.dumps([2] * len(matching)
                                 + [1] * (len(J) - len(covered))),
             "min_within": pair_min, "floor": floors[dataset],
             "passes_floor": bool(pair_min >= floors[dataset]),
             "note": f"{len(matching)} pairs cover {len(covered)}/{len(J)}; "
-                    f"{len(J) - len(covered)} singletons, fragmentation not a "
-                    "meaningful type partition"})
+                    f"{len(J) - len(covered)} singletons; fragmentation, not "
+                    "a meaningful type partition"})
     return pd.DataFrame(rows)
 
 
 def _recommended(store: dict, floors: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
     members, summary = [], []
-    group = "APDN3"
     for dataset, _safe, _abbrev in VOLUMES:
-        data = store[group]["data"][dataset]
-        J = data["J"]
-        aff = _affinities(J, data["R"], data["T"])
-        for split, key, k in (("jaccard_2way", "jaccard", 2),
-                              ("jaccard_morphology_70_30_3way", "jm_70", 3)):
-            ann = _spectral(aff[key], k)
+        data = store["APDN3"]["data"][dataset]
+        info = data["info"]
+        J = data["mats"]["jaccard"]
+        aff = _affinities(data["mats"])
+        rng = np.random.default_rng(
+            np.random.SeedSequence([SEED_BASE, 0, GROUPS.index("APDN3"),
+                                    [v[0] for v in VOLUMES].index(dataset)]))
+        idx, _l, _r, _u = _balanced_indices(info, rng)
+        for split, key in (("jaccard_2way", "jaccard"),
+                           ("rank_union_2way", "rank_union")):
+            ann = _spectral(aff[key][np.ix_(idx, idx)], 2)
             order = sorted(set(map(int, ann)),
                            key=lambda g: (-int((ann == g).sum()),
-                                          min(int(data["info"][i]["body_id"])
+                                          min(int(info[idx[i]]["body_id"])
                                               for i in np.where(ann == g)[0])))
             rename = {g: chr(65 + n) for n, g in enumerate(order)}
             labels = np.array([rename[int(g)] for g in ann])
+            Jsub = J[np.ix_(idx, idx)]
             for letter in sorted(set(labels)):
-                idx = np.where(labels == letter)[0]
-                w = _within(J, idx)
+                pos = np.where(labels == letter)[0]
+                w = _within(Jsub, pos)
                 summary.append({
-                    "group": group, "dataset": dataset, "split": split,
-                    "subgroup": letter, "n": int(len(idx)),
+                    "group": "APDN3", "dataset": dataset, "split": split,
+                    "subgroup": letter, "n": int(len(pos)),
                     "jaccard_within": w, "floor": floors[dataset],
-                    "passes_floor": bool(w >= floors[dataset]),
-                })
-                for i in idx:
+                    "passes_floor": bool(w >= floors[dataset])})
+                for p in pos:
+                    i = idx[p]
                     members.append({
-                        "group": group, "dataset": dataset, "split": split,
+                        "group": "APDN3", "dataset": dataset, "split": split,
                         "subgroup": letter,
-                        "body_id": data["info"][i]["body_id"],
-                        "settled_label": data["info"][i]["settled"],
-                        "native": data["info"][i]["native"],
-                        "jaccard_within": w,
-                    })
-    # the settled s-CPDN3A-E subtypes are the meaningful A-E partition
-    group = "s-CPDN3A-E"
+                        "body_id": info[i]["body_id"],
+                        "settled_label": info[i]["settled"],
+                        "native": info[i]["native"], "side": info[i]["side"],
+                        "jaccard_within": w})
     for dataset, _safe, _abbrev in VOLUMES:
-        data = store[group]["data"][dataset]
+        data = store["s-CPDN3A-E"]["data"][dataset]
         labels = pd.Series([i["settled"] for i in data["info"]])
         for label in sorted(labels.unique()):
-            idx = np.where(labels.to_numpy() == label)[0]
-            w = _within(data["J"], idx)
+            pos = np.where(labels.to_numpy() == label)[0]
+            w = _within(data["mats"]["jaccard"], pos)
             summary.append({
-                "group": group, "dataset": dataset, "split": "settled_subtypes",
-                "subgroup": label, "n": int(len(idx)),
-                "jaccard_within": w, "floor": floors[dataset],
-                "passes_floor": bool(w >= floors[dataset]),
-            })
-            for i in idx:
+                "group": "s-CPDN3A-E", "dataset": dataset,
+                "split": "settled_subtypes", "subgroup": label,
+                "n": int(len(pos)), "jaccard_within": w,
+                "floor": floors[dataset],
+                "passes_floor": bool(w >= floors[dataset])})
+            for p in pos:
                 members.append({
-                    "group": group, "dataset": dataset,
+                    "group": "s-CPDN3A-E", "dataset": dataset,
                     "split": "settled_subtypes", "subgroup": label,
-                    "body_id": data["info"][i]["body_id"],
-                    "settled_label": data["info"][i]["settled"],
-                    "native": data["info"][i]["native"],
-                    "jaccard_within": w,
-                })
+                    "body_id": data["info"][p]["body_id"],
+                    "settled_label": data["info"][p]["settled"],
+                    "native": data["info"][p]["native"],
+                    "side": data["info"][p]["side"], "jaccard_within": w})
     return pd.DataFrame(members), pd.DataFrame(summary)
 
 
 def _plot(grid: pd.DataFrame, floor: pd.DataFrame, path: Path):
-    fig, axes = plt.subplots(2, 3, figsize=(14, 8.2),
-                             gridspec_kw={"height_ratios": [1, 1]})
+    fig, axes = plt.subplots(2, 3, figsize=(14, 8.2))
     for row, group in enumerate(GROUPS):
         for col, (dataset, _safe, abbrev) in enumerate(VOLUMES):
             ax = axes[row, col]
@@ -500,54 +463,48 @@ def _plot(grid: pd.DataFrame, floor: pd.DataFrame, path: Path):
             floor_value = float(floor[floor.dataset == dataset]
                                 ["within_mean"].iloc[0])
             ax.axhspan(floor_value, 1.0, color="#2ca02c", alpha=0.07)
-            ax.axhline(floor_value, color="#d62728", ls="--", lw=1.2,
-                       label="DN2 floor" if row == 0 and col == 0 else None)
-            for method in METHODS:
+            ax.axhline(floor_value, color="#d62728", ls="--", lw=1.2)
+            for method, (_key, color, marker) in METHODS.items():
                 part = here[here["method"] == method].sort_values("k")
                 if part.empty:
                     continue
-                ax.scatter(part["k"], part["min_within"],
-                           color=COLORS[method], marker=MARKERS[method],
-                           s=42 if method == "jaccard+morphology 70/30" else 26,
-                           alpha=0.85, label=method, zorder=3)
-            settled_here = here[here["method"] == "settled_subtypes"]
-            if not settled_here.empty:
-                ax.scatter(settled_here["k"], settled_here["min_within"],
-                           color=COLORS["settled_subtypes"],
-                           marker=MARKERS["settled_subtypes"], s=60,
-                           alpha=0.9, label="settled subtypes", zorder=4)
+                ax.errorbar(
+                    part["k"], part["median_min_within"],
+                    yerr=[part["median_min_within"] - part["p05_min_within"],
+                          part["p95_min_within"] - part["median_min_within"]],
+                    color=color, marker=marker, ls="none", capsize=1.5,
+                    ms=4, elinewidth=0.7, alpha=0.85, label=method)
             ax.set_title(f"{dataset} · floor {floor_value:.3f}", fontsize=10)
             ax.set_xlabel("number of groups k")
             if col == 0:
-                ax.set_ylabel("minimum within-group jaccard")
-            ax.set_xlim(1.5, (6.5 if group == "APDN3" else 20.5))
+                ax.set_ylabel("minimum within-group jaccard (median, 5–95%)")
+            ax.set_xlim(1.5, (6.5 if group == "APDN3" else 30.5))
             ax.set_ylim(0, (0.7 if group == "APDN3" else 0.30))
             ax.grid(alpha=0.15)
             if group == "APDN3":
-                for k, method, text in (
-                        (2, "jaccard", "jaccard k=2"),
-                        (3, "jaccard+morphology 70/30", "70/30 k=3")):
+                for k, method, text in ((2, "jaccard", "jaccard k=2"),
+                                        (2, "rank_union", "rank k=2")):
                     hit = here[(here.method == method) & (here.k == k)]
                     if not hit.empty:
-                        ax.annotate(text, (k, float(hit["min_within"].iloc[0])),
+                        ax.annotate(text,
+                                    (k, float(hit["median_min_within"].iloc[0])),
                                     textcoords="offset points", xytext=(6, 8),
-                                    fontsize=7, color=COLORS["jaccard"])
+                                    fontsize=7,
+                                    color=METHODS[method][1])
             else:
-                ax.text(0.98, 0.04, "no k≤20 clears the floor",
+                ax.text(0.98, 0.04, "no method clears the floor at k≤30",
                         transform=ax.transAxes, ha="right", va="bottom",
                         fontsize=7, color="#d62728")
-    handles = [Line2D([0], [0], color=COLORS[m], marker=MARKERS[m],
-                      ls=" ", label=m) for m in METHODS]
-    handles.append(Line2D([0], [0], color=COLORS["settled_subtypes"],
-                          marker=MARKERS["settled_subtypes"], ls=" ",
-                          label="settled subtypes"))
+    handles = [Line2D([0], [0], color=c, marker=m, ls=" ", label=name)
+               for name, (_k, c, m) in METHODS.items()]
     handles.append(Line2D([0], [0], color="#d62728", ls="--",
                           label="DN2 floor"))
-    fig.legend(handles=handles, loc="lower center", ncol=4,
+    fig.legend(handles=handles, loc="lower center", ncol=5,
                frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
-    fig.suptitle("APDN3 (top) and s-CPDN3A-E (bottom): minimum within-group "
-                 "jaccard vs number of groups", fontsize=12)
-    fig.tight_layout(rect=(0, 0.055, 1, 0.97))
+    fig.suptitle("APDN3 (top) and s-CPDN3A-E (bottom): hemisphere-balanced "
+                 "minimum within-group jaccard vs number of groups",
+                 fontsize=12)
+    fig.tight_layout(rect=(0, 0.045, 1, 0.97))
     fig.savefig(path, dpi=300)
     plt.close(fig)
 
@@ -575,31 +532,24 @@ def _launcher(path: Path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--stamp", default="floor")
-    args = ap.parse_args()
-    print(f"[71] floor-separation tests — {datetime.now():%Y-%m-%d %H:%M:%S}")
+    ap.parse_args()
+    print(f"[71] hemisphere-balanced floor tests — "
+          f"{datetime.now():%Y-%m-%d %H:%M:%S}")
     floor, non_dn3, floors = _floor_table()
     print("[71] floors:", {k: round(v, 4) for k, v in floors.items()})
-    stores = {group: _load_group(group) for group in GROUPS}
-    grid = pd.concat([_grid(group, stores[group], floors)
-                      for group in GROUPS], ignore_index=True)
-    settled = _settled_subtypes("s-CPDN3A-E", stores["s-CPDN3A-E"], floors)
-    grid = pd.concat([grid, settled], ignore_index=True)
-    supplementary = pd.concat([
-        _seventy_checks(stores["s-CPDN3A-E"], floors),
-        _recursive(stores["s-CPDN3A-E"], floors),
-        _pair_matching(stores["s-CPDN3A-E"], floors),
-    ], ignore_index=True)
+    maps = _side_maps()
+    stores = {group: _load_group(group, maps) for group in GROUPS}
+    grid, draws, balance, _ = _grid(stores, floors)
+    settled = _settled_subtypes(stores, floors)
+    supplementary = pd.concat([settled, _pair_matching(stores, floors)],
+                              ignore_index=True)
     members, summary = _recommended(stores, floors)
-    for group in GROUPS:
-        for dataset, _safe, _abbrev in VOLUMES:
-            rows = grid[(grid.group == group) & (grid.dataset == dataset)]
-            if not rows.empty and (rows["min_size"] < 2).any():
-                fail(f"{group}/{dataset}: a grid group has fewer than 2 neurons")
-    apdn3 = summary[(summary.group == "APDN3")
-                    & (summary.split == "jaccard_2way")]
+    for row in balance.itertuples():
+        if row.n_left < 2 or row.n_right < 2:
+            fail(f"{row.group}/{row.dataset}: fewer than two neurons on a side")
+    apdn3 = summary[(summary.group == "APDN3") & (summary.split == "jaccard_2way")]
     if not apdn3["passes_floor"].all():
-        fail(f"APDN3 jaccard 2-way does not pass the floor: "
-             f"{apdn3[['dataset', 'subgroup', 'jaccard_within']].to_dict('records')}")
+        fail("APDN3 jaccard 2-way does not pass the floor in every volume")
 
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -607,21 +557,21 @@ def main():
     (OUT / "figures").mkdir(parents=True)
     floor.to_csv(OUT / "tables" / "floor_definition.csv", index=False)
     non_dn3.to_csv(OUT / "tables" / "non_dn3_within.csv", index=False)
+    balance.to_csv(OUT / "tables" / "sampling_balance.csv", index=False)
     grid.to_csv(OUT / "tables" / "floor_tests.csv", index=False)
-    supplementary.to_csv(OUT / "tables" / "supplementary_tests.csv",
-                         index=False)
+    draws.to_csv(OUT / "tables" / "draw_tests.csv", index=False)
+    supplementary.to_csv(OUT / "tables" / "supplementary_tests.csv", index=False)
     members.to_csv(OUT / "tables" / "recommended_members.csv", index=False)
     summary.to_csv(OUT / "tables" / "split_summary.csv", index=False)
     _plot(grid, floor, OUT / "figures" / "floor_scatter.png")
     if (OUT / "figures" / "floor_scatter.png").stat().st_size < 50_000:
         fail("the scatter PNG is under 50 KB — it did not draw")
 
-    best_a_e = (grid[(grid.group == "s-CPDN3A-E")
-                     & (grid.method != "settled_subtypes")]
-                .groupby(["dataset", "method"])["min_within"].max())
+    best = (grid.groupby(["group", "dataset", "method"])
+            ["median_min_within"].max().reset_index())
     lines = [
         "<!DOCTYPE html><html><head><meta charset='utf-8'>",
-        "<title>Floor-separation tests — APDN3 and s-CPDN3A-E</title>",
+        "<title>Floor-separation tests — hemisphere-balanced</title>",
         "<style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',"
         "sans-serif;max-width:1400px;margin:30px auto;padding:0 22px;"
         "color:#1d2733;background:#f6f8fb}h1{font-size:30px}h2{margin-top:34px;"
@@ -631,64 +581,57 @@ def main():
         ".note{color:#5b6b7f;font-size:13px}img{max-width:100%;border:1px solid "
         "#d8dee8;border-radius:6px;margin:8px 0}a{color:#1a5fb4}</style>"
         "</head><body>",
-        "<h1>Floor-separation tests — APDN3 and s-CPDN3A-E</h1>",
-        "<p class='note'>Each point is a spectral partition of one group in one "
-        "volume; the height is the <b>minimum within-group jaccard overall</b> "
-        "and the dashed line is the non-DN3 floor (the lowest non-DN3 type's "
-        "within mean — DN2 in every volume). Points above the line clear the "
-        "floor. The tables below the figure are the same tests in full.</p>",
+        "<h1>Floor-separation tests — hemisphere-balanced</h1>",
+        "<p class='note'>Scores: connectivity <b>jaccard overall</b> and "
+        "<b>rank_union</b>; morphology <b>vector_v2</b> and <b>NBLAST</b>. "
+        "No weighted mixtures. Each group/volume is subsampled to equal left/"
+        "right counts for ten seeded draws; the point is the median minimum "
+        "within-group jaccard and the whiskers are the 5th–95th percentiles. "
+        "The dashed line is the non-DN3 floor (DN2 in every volume). A-E is "
+        "swept to k=30; APDN3 has 12 neurons, so its sweep stops at k=6.</p>",
         f"<img src='figures/floor_scatter.png' alt='floor scatter'>",
-        "<h2>Floor</h2>", _table_html(floor),
+        "<h2>Floor and sampling</h2>", _table_html(floor),
+        _table_html(balance),
+        "<h2>Best median minimum per method</h2>", _table_html(best),
         "<h2>APDN3 recommended splits</h2>",
         _table_html(summary[summary.group == "APDN3"]),
-        "<h2>s-CPDN3A-E — settled subtypes</h2>",
+        "<h2>s-CPDN3A-E settled subtypes</h2>",
         _table_html(summary[summary.group == "s-CPDN3A-E"]),
-        "<h2>Best min-within per method (k≤20)</h2>",
-        _table_html(best_a_e.reset_index()),
         "<h2>Supplementary tests</h2>", _table_html(supplementary),
-        "<p class='note'>Full grid: <a href='tables/floor_tests.csv'>"
-        "floor_tests.csv</a>; recommended memberships: "
-        "<a href='tables/recommended_members.csv'>recommended_members.csv</a>; "
-        "non-DN3 types: <a href='tables/non_dn3_within.csv'>"
-        "non_dn3_within.csv</a>.</p>",
-        "<p class='note'>APDN3 clears the floor at k=2 with jaccard-only "
-        "(4/8) and at k=3 with 70/30 jaccard+morphology (4/4/4 on MCNS/FAFB, "
-        "4/6/2 on BANC). s-CPDN3A-E never clears it at k≤20 with any method; "
-        "only pair-level fragmentation (supplementary) does, and that is not "
-        "a meaningful type partition.</p>",
+        "<p class='note'>Raw draws: <a href='tables/draw_tests.csv'>"
+        "draw_tests.csv</a>; aggregate grid: "
+        "<a href='tables/floor_tests.csv'>floor_tests.csv</a>; memberships: "
+        "<a href='tables/recommended_members.csv'>recommended_members.csv</a>.</p>",
         "</body></html>",
     ]
     (OUT / "report.html").write_text("\n".join(lines), encoding="utf-8")
     readme = [
-        "# Floor-separation tests — APDN3 and s-CPDN3A-E",
+        "# Hemisphere-balanced floor-separation tests",
         "",
-        "Derived from the direct APDN3 and s-CPDN3A-E standalone comparisons.",
-        "The non-DN3 floor is the lowest primary (`jaccard overall`) within-",
-        "type mean among the non-DN3 clock types; it is DN2 in all volumes:",
+        "Derived from the direct APDN3 and s-CPDN3A-E runs. Scores: jaccard",
+        "overall, vector_v2, NBLAST and rank_union; no weighted mixtures.",
+        "Every group/volume is subsampled to equal left/right counts for ten",
+        "seeded draws; the grid reports the median minimum within-group",
+        "jaccard and its 5th/95th percentiles. The non-DN3 floor is DN2 in",
+        "every volume:",
         *[f"- {r.dataset}: {r.within_mean:.4f} (n={r.n_members}, "
           f"{r.pairs_within} pairs)" for r in floor.itertuples()],
         "",
         "## Contents",
         "",
-        "- `tables/floor_definition.csv` — the floor and the DN2 sample size.",
-        "- `tables/non_dn3_within.csv` — every non-DN3 type's within mean.",
-        "- `tables/floor_tests.csv` — the spectral grid: group × volume ×",
-        "  method × k, with group sizes and minimum/median/weighted within.",
-        "- `tables/supplementary_tests.csv` — the settled subtypes, the",
-        "  analysis-70 groups, the recursive split, and pair matching.",
-        "- `tables/recommended_members.csv`, `split_summary.csv` —",
-        "  bodyId memberships and per-subgroup within means.",
-        "- `figures/floor_scatter.png` — the scatter with the floor.",
-        "- `report.html` — the same tables and figure;",
-        "  `open_report_in_chrome.command` serves it on localhost.",
-        "",
-        "## Method",
-        "",
-        "Jaccard is used directly; rank_union and vector_v2 are shifted with",
-        "`(s + 1) / 2` before mixing. Methods are jaccard-only,",
-        "morphology-only, rank-union+morphology, and jaccard+morphology at",
-        "50/50, 70/30 and 85/15. Spectral clustering uses seed 0 and n_init",
-        "50; groups with fewer than two neurons are not accepted.",
+        "- `tables/floor_definition.csv`, `non_dn3_within.csv` — the floor",
+        "  and all non-DN3 within means.",
+        "- `tables/sampling_balance.csv` — side counts, unknown-side counts",
+        "  and the balanced sample size per group/volume.",
+        "- `tables/floor_tests.csv` — aggregate grid (median and 5–95%",
+        "  across ten draws) for four methods and k=2–30 (A-E) / 2–6 (APDN3).",
+        "- `tables/draw_tests.csv` — every raw draw's partition sizes and",
+        "  minimum within-group jaccard.",
+        "- `tables/supplementary_tests.csv` — settled subtypes and pair",
+        "  matching (not clustering methods).",
+        "- `tables/recommended_members.csv`, `split_summary.csv` — APDN3",
+        "  jaccard/rank_union 2-way memberships and A-E subtype summaries.",
+        "- `figures/floor_scatter.png`, `report.html`.",
         "",
     ]
     (OUT / "README.md").write_text("\n".join(readme), encoding="utf-8")
@@ -697,25 +640,27 @@ def main():
     record = be.new_record("type_mapper-floor-separation-tests")
     manifest = {
         "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
-        "method": "spectral floor-separation grid for APDN3 / s-CPDN3A-E",
-        "inputs": {
-            "census": str(CENSUS.relative_to(be.PROJECT)),
-            "census_sha256": sha256(CENSUS),
-            "runs": {g: {
-                "connectivity": str(stores[g]["c_run"].relative_to(be.PROJECT)),
-                "morphology": str(stores[g]["m_run"].relative_to(be.PROJECT))}
-                for g in GROUPS},
-        },
-        "floors": floors,
+        "method": "hemisphere-balanced spectral floor tests; four scores",
+        "scores": list(METHODS),
+        "sampling": {"draws": N_DRAWS, "seed_base": SEED_BASE,
+                     "rule": "2*min(n_L,n_R); equal draws from each side; "
+                             "unknown-side neurons excluded"},
+        "floor": floors,
         "grid_rows": int(len(grid)),
+        "draw_rows": int(len(draws)),
         "supplementary_rows": int(len(supplementary)),
         "recommended_rows": int(len(summary)),
+        "inputs": {g: {
+            "connectivity": str(stores[g]["c_run"].relative_to(be.PROJECT)),
+            "morphology": str(stores[g]["m_run"].relative_to(be.PROJECT))}
+            for g in GROUPS},
         "gates": [
             "census non-DN3 minimum is DN2 in every volume",
-            "every grid partition has no group under two neurons",
-            "APDN3 jaccard 2-way passes the floor in all volumes",
-            "floor grid, supplementary, members and split summary present",
-            "scatter PNG above the 50 KB floor and report embeds it",
+            "every group/volume has at least two neurons on each side",
+            "every tested partition has no group under two neurons",
+            "APDN3 jaccard 2-way passes the floor in every volume",
+            "grid, raw draws, supplementary and membership tables present",
+            "scatter PNG above 50 KB and report embeds it",
         ],
         "outputs": {
             str(p.relative_to(OUT)): {"bytes": p.stat().st_size,

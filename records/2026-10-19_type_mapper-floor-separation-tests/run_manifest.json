@@ -1,78 +1,95 @@
 {
-  "written_at": "2026-10-19T02:23:39",
-  "method": "spectral floor-separation grid for APDN3 / s-CPDN3A-E",
-  "inputs": {
-    "census": "data/profiling_and_comparison/similarity_statistics/tables/similarity_per_cell_per_type.csv",
-    "census_sha256": "1c3530fdd651385ce37620dc7737a3909062d44ce59ec8f2e97ae7f353b0c41c",
-    "runs": {
-      "APDN3": {
-        "connectivity": "data/profiling_and_comparison/standalone_type_comparisons/connectivity/APDN3/profiling_MCNS_FAFB_BANC_APDN3_20261018_215259",
-        "morphology": "data/profiling_and_comparison/standalone_type_comparisons/morphology/APDN3/morphology_comparison_MCNS_FAFB_BANCv888_APDN3_20261018_215302"
-      },
-      "s-CPDN3A-E": {
-        "connectivity": "data/profiling_and_comparison/standalone_type_comparisons/connectivity/s-CPDN3A-E/profiling_MCNS_FAFB_BANC_s-CPDN3A_etc_20261018_220326",
-        "morphology": "data/profiling_and_comparison/standalone_type_comparisons/morphology/s-CPDN3A-E/morphology_comparison_MCNS_FAFB_BANCv888_s-CPDN3A_s-CPDN3B_s-CPDN3C_s-CPDN3D_etc_20261018_220340"
-      }
-    }
+  "written_at": "2026-10-19T02:55:37",
+  "method": "hemisphere-balanced spectral floor tests; four scores",
+  "scores": [
+    "jaccard",
+    "vector_v2",
+    "NBLAST",
+    "rank_union"
+  ],
+  "sampling": {
+    "draws": 10,
+    "seed_base": 20261019,
+    "rule": "2*min(n_L,n_R); equal draws from each side; unknown-side neurons excluded"
   },
-  "floors": {
+  "floor": {
     "male-cns:v1.0": 0.2655472325838504,
     "flywire_FAFB_v783": 0.2586244504849155,
     "banc_v888": 0.1356415231627455
   },
-  "grid_rows": 402,
-  "supplementary_rows": 12,
-  "recommended_rows": 30,
+  "grid_rows": 338,
+  "draw_rows": 3090,
+  "supplementary_rows": 6,
+  "recommended_rows": 27,
+  "inputs": {
+    "APDN3": {
+      "connectivity": "data/profiling_and_comparison/standalone_type_comparisons/connectivity/APDN3/profiling_MCNS_FAFB_BANC_APDN3_20261018_215259",
+      "morphology": "data/profiling_and_comparison/standalone_type_comparisons/morphology/APDN3/morphology_comparison_MCNS_FAFB_BANCv888_APDN3_20261018_215302"
+    },
+    "s-CPDN3A-E": {
+      "connectivity": "data/profiling_and_comparison/standalone_type_comparisons/connectivity/s-CPDN3A-E/profiling_MCNS_FAFB_BANC_s-CPDN3A_etc_20261018_220326",
+      "morphology": "data/profiling_and_comparison/standalone_type_comparisons/morphology/s-CPDN3A-E/morphology_comparison_MCNS_FAFB_BANCv888_s-CPDN3A_s-CPDN3B_s-CPDN3C_s-CPDN3D_etc_20261018_220340"
+    }
+  },
   "gates": [
     "census non-DN3 minimum is DN2 in every volume",
-    "every grid partition has no group under two neurons",
-    "APDN3 jaccard 2-way passes the floor in all volumes",
-    "floor grid, supplementary, members and split summary present",
-    "scatter PNG above the 50 KB floor and report embeds it"
+    "every group/volume has at least two neurons on each side",
+    "every tested partition has no group under two neurons",
+    "APDN3 jaccard 2-way passes the floor in every volume",
+    "grid, raw draws, supplementary and membership tables present",
+    "scatter PNG above 50 KB and report embeds it"
   ],
   "outputs": {
     "README.md": {
-      "bytes": 1394,
-      "sha256": "9647950faf15820115531f2439c5e2754f62339afe3438e1bd3458b737e785c4"
+      "bytes": 1256,
+      "sha256": "f4199c00ebcc8877c854ab5223d5f39e656ce00d530437ca4e011e0149039064"
     },
     "figures/floor_scatter.png": {
-      "bytes": 572212,
-      "sha256": "5aaff0bcd7c318072e1495bfc18cba574cafca1015aafb982644f6bedc859396"
+      "bytes": 480734,
+      "sha256": "1a82d480261805314d51b241a06634872fd14d8899d584d94f54782c44e9d1a8"
     },
     "report.html": {
-      "bytes": 17042,
-      "sha256": "2679707698c00db20c3ad2c9e88f36a66b928cf238ec1b2adf00917d0b424f9f"
+      "bytes": 16105,
+      "sha256": "f4da752c22b8b310b1dba95583bcef27f366c50a39e8e48b13a39befd8a5e7d0"
+    },
+    "tables/draw_tests.csv": {
+      "bytes": 408897,
+      "sha256": "4980d3bcbd794c3a260a4916d365cf6568d706231991f32b216065f45a6e36b7"
     },
     "tables/floor_definition.csv": {
       "bytes": 280,
       "sha256": "a71791bd4381013684d44fa96159e733ead06e315ddeee9bb1905d7f7ba965de"
     },
     "tables/floor_tests.csv": {
-      "bytes": 71079,
-      "sha256": "df78a517db814ec5ff179293d73ff7b96e8f951a9850a9b273c3a661240d6f0e"
+      "bytes": 60218,
+      "sha256": "ddda5791d76c4b03a40c34494b7d3039fd3d60979dda30bb06e5a88c4f8ee08a"
     },
     "tables/non_dn3_within.csv": {
       "bytes": 1880,
       "sha256": "e2e684f4d0bf6cf94a091cb18eb3a466b6765f6a9aeaca84fc01c92520345356"
     },
     "tables/recommended_members.csv": {
-      "bytes": 51188,
-      "sha256": "e9d95ae5273815ef799fa84a69b33ab0098a1f23b9ea2aca017466b84ef7f241"
+      "bytes": 51701,
+      "sha256": "327c6b0135d65c29504814d53367a8a902a3d995f5fef7b08b3b2bf24ae717eb"
+    },
+    "tables/sampling_balance.csv": {
+      "bytes": 306,
+      "sha256": "6020bd4a4cf561de5baf691bb4dfef6b5b363ab3a3dc7e63edd93c2ad87c2199"
     },
     "tables/split_summary.csv": {
-      "bytes": 2891,
-      "sha256": "5a85aa9c3cb17f657dbaf0bc10ecfaa7d47f1d3821b53b4542f952e378e230eb"
+      "bytes": 2527,
+      "sha256": "10c729b1f12b358e50cd6452a184cd5322ef6b7b12e3486ed84edfe31ada594b"
     },
     "tables/supplementary_tests.csv": {
-      "bytes": 3286,
-      "sha256": "2336e1547eea76df582c01a89044e68b17d4dd3d0575c47e066c40dd24b89a14"
+      "bytes": 1770,
+      "sha256": "ba9464f5b66d66b8fd627355211ac3d0f0bf9e98f85d55b2cd334f3f2d05a8b8"
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261019_022111.json",
-    "sha256": "91f103e1cd2b5bb19fbf35bcd1b91b2c281510a500f1c017bf97efca360d1622",
-    "bytes": 2929,
-    "mtime_s": 1792347671.7293403,
-    "stamp": "20261019_022111"
+    "preserved_as": "run_manifest-20261019_022339.json",
+    "sha256": "967c93f273446d8c00c826b294e0dd974ed0a08b8b6de784695837a394974b0a",
+    "bytes": 3190,
+    "mtime_s": 1792347819.2906253,
+    "stamp": "20261019_022339"
   }
 }

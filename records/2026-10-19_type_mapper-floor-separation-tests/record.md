@@ -1,22 +1,21 @@
-# 71 — APDN3 / s-CPDN3A-E separation tests stored and scattered against the floor
+# 71 — hemisphere-balanced floor tests for APDN3 / s-CPDN3A-E
 
-**Date**: 2026-10-19 02:18 → 02:23 · **Script**:
+**Date**: 2026-10-19 02:41 → 02:55 · **Script**:
 `analysis/71_floor_separation_tests.py` ·
-**DROCAT**: `6e1b88750ef877cfa1df6f855f9a31f1940d67e5` on `v4.5.0`,
+**DROCAT**: `0a8eb37bee9e10adf7225479104e36670894919d` on `v4.5.0`,
 **`drocat_dirty: false`** (no DROCAT module is on the analysis path) ·
-**Grade**: **quotable** (deterministic grid; inputs hash-pinned).
+**Grade**: **quotable** (deterministic draws and grid; inputs hash-pinned).
 
 ## Question
 
-The APDN3 and s-CPDN3A-E groups were tested against the non-DN3 floor — the
+Which separation of APDN3 / s-CPDN3A-E reaches the non-DN3 floor — the
 lowest primary (`jaccard overall`) within-type mean among the non-DN3 clock
-types. Which tested separations clear it, and which do not? Store the tests as
-one data table and draw the minimum within-group jaccard against the number of
-groups, with the floor marked.
+types, DN2 in every volume — when only four scores are kept and the sampled
+neurons are **hemisphere-equal**? The earlier grid also mixed scores; the
+user asked to drop all weighted combinations, add the missing NBLAST, balance
+the sides, and extend the s-CPDN3A-E sweep to 30 groups.
 
 ## Floor
-
-The census's non-DN3 minimum is **DN2** in every volume:
 
 | volume | DN2 within | n | within pairs |
 | --- | ---: | ---: | ---: |
@@ -24,83 +23,120 @@ The census's non-DN3 minimum is **DN2** in every volume:
 | flywire_FAFB_v783 | 0.2586 | 3 | 3 |
 | banc_v888 | 0.1356 | 3 | 3 |
 
-The small sample matters: DN2's within mean rests on 3–6 pairs, so its point
-estimate is a wide interval, not a tight floor. It is nevertheless the
-declared benchmark for this test.
+The floor is a 3–4 neuron point estimate; DN2 rests on 3–6 pairs, so the
+benchmark is a wide interval, not a tight constant. It is kept as declared.
 
-## Method
+## Scores and sampling
 
-- Inputs: the direct APDN3 and s-CPDN3A-E runs' `jaccard overall`,
-  `rank_union overall` and morphology `vector_v2` bodyId matrices, aligned on
-  the common bodyIds.
-- Affinities: jaccard is used directly (already [0, 1]); `rank_union` and
-  `vector_v2` are shifted with `(s + 1) / 2` before mixing.
-- Methods: jaccard-only, morphology-only, rank-union+morphology, and
-  jaccard+morphology at 50/50, 70/30 and 85/15. Spectral clustering with a
-  precomputed affinity, k-means labeling, seed 0 and `n_init=50`.
-- Grid: k=2…6 for APDN3, k=2…20 for s-CPDN3A-E, every group at least two
-  neurons. The metric is the **minimum** within-group `jaccard overall`.
-- Supplementary tests: the five settled s-CPDN3A-E subtypes, the analysis-70
-  groups restricted to B/C/D and extended to A/E, a recursive
-  rank-union+morphology split, and pair-matching fragmentation.
+- Scores: connectivity `jaccard overall` and `rank_union overall`; morphology
+  `vector_v2` and `NBLAST`. **No weighted mixtures.**
+- Jaccard is used directly as an affinity; `rank_union`, `vector_v2` and
+  `NBLAST` are shifted with `(s + 1) / 2`.
+- Side assignment: FAFB from the axis `_L`/`_R` suffix; MCNS from the native
+  suffix or `somaSide`; BANC from `Soma side`.
+- Each group/volume is subsampled to `2·min(n_L, n_R)` neurons, drawing the
+  same number from each side, for **10 seeded draws**
+  (`SeedSequence(20261019, draw, group, volume)`). The partition and its
+  `jaccard overall` minimum are recomputed per draw; the grid stores the
+  median and 5th/95th percentiles. A separation passes only when the
+  **median minimum** clears the floor.
+
+Side balance and sample size:
+
+| group | volume | total | L | R | unknown | balanced n |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| APDN3 | MCNS / FAFB / BANC | 12 | 6 | 6 | 0 | 12 |
+| s-CPDN3A-E | male-cns:v1.0 | 159 | 80 | 79 | 0 | 158 |
+| s-CPDN3A-E | flywire_FAFB_v783 | 157 | 78 | 79 | 0 | 156 |
+| s-CPDN3A-E | banc_v888 | 114 | 57 | 51 | **6** | 102 |
+
+The six BANC neurons without a `Soma side` are excluded from the balanced
+sample (their bodyIds are in the source matrices; the side table is the
+authority). The balanced BANC test therefore uses 102 of 114 neurons.
+
+Grid: k=2…6 for APDN3 (12 neurons; k=6 is the largest with every group at
+least two neurons) and **k=2…30** for s-CPDN3A-E. Partitions with a group of
+fewer than two neurons are skipped, so some high-k series stop before 30.
 
 ## Findings
 
-- **APDN3 clears the floor.** Jaccard-only k=2 gives the stable 4/8 split with
-  minima **0.2866 / 0.2622 / 0.1858** (MCNS/FAFB/BANC) against floors
-  0.2655 / 0.2586 / 0.1356. The 70/30 jaccard+morphology k=3 gives 4/4/4 on
-  MCNS and FAFB and 4/6/2 on BANC, minima **0.3108 / 0.2701 / 0.2330**. The
-  jaccard-bearing methods pass at k=2/3; morphology-only fails on MCNS k=2
-  (0.2273) and FAFB k=2/3/5 (0.1716 / 0.1542 / 0.2582), and 50/50 fails FAFB
-  k=2 (0.2163) but passes at k=3 (0.2701).
-- **s-CPDN3A-E never clears the floor at k≤20.** Best minima:
-  jaccard **0.2284 / 0.2493 / 0.0853**, jaccard+morphology 70/30
-  **0.2353 / 0.2493 / 0.0726**, rank-union+morphology
-  **0.2275 / 0.2401 / 0.0932**, morphology-only
-  **0.1422 / 0.1230 / 0.0651**, settled five subtypes
-  **0.1516 / 0.1476 / 0.0824**. Every method misses every volume floor.
-- **Fragmentation is the only A-E route.** A maximum matching of pairs above
-  the floor finds **79 / 77 / 54 pairs** covering 158 / 157 / 108 neurons,
-  with minimum pair values 0.2679 / 0.2609 / 0.1364; the leftovers are
-  singletons. That is a fragmentation, not a type partition. The recursive
-  rank-union+morphology split produces 22 / 43 / 20 groups and still bottoms
-  out at 0.0429 / 0.0213 / 0.0000.
-- The scatter makes the separation obvious: APDN3's points sit above the
-  dashed floor at k=2–3; the A-E points remain below it across the whole
-  k≤20 sweep, and morphology-only is the lowest series.
+- **APDN3 clears the floor with both connectivity scores.** At k=2 the
+  jaccard and rank-union partitions are the same 4/8 split, with medians
+  **0.2866 / 0.2622 / 0.1858** (MCNS/FAFB/BANC) against 0.2655 / 0.2586 /
+  0.1356; the 5th percentiles equal the medians because APDN3's balanced
+  sample is all 12 neurons. The morphology scores do not pass: `vector_v2`
+  and `NBLAST` stay below the floor at every tested k.
+- **s-CPDN3A-E never clears the floor at k≤30.** Best medians per method:
+
+  | volume | jaccard | rank_union | NBLAST | vector_v2 | floor |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | male-cns:v1.0 | 0.2421 | **0.2491** | 0.1431 | 0.1323 | 0.2655 |
+  | flywire_FAFB_v783 | **0.2493** | 0.2474 | 0.1748 | 0.1212 | 0.2586 |
+  | banc_v888 | 0.0857 | **0.0947** | 0.0679 | 0.0657 | 0.1356 |
+
+  The two connectivity scores are the closest series, but they plateau
+  around 0.24–0.25 on MCNS/FAFB and 0.09 on BANC; NBLAST and vector_v2 are
+  lower still. **NBLAST is not an exception**: it is the second-lowest series
+  in every volume. Increasing the group count to 30 does not cross the floor.
+- **Hemisphere balancing does not rescue A-E.** The balanced MCNS jaccard
+  maximum is 0.2421 (unbalanced earlier: 0.2284); FAFB 0.2493 (unchanged);
+  BANC 0.0857 (0.0853). The conclusion is unchanged, and the whiskers on the
+  scatter show the sampling spread (the high-k BANC and FAFB partitions are
+  the least stable).
+- **Fragmentation is still the only A-E route.** A maximum matching of pairs
+  above the floor finds **79 / 77 / 54 pairs** covering 158 / 157 / 108
+  neurons, with minimum pair values 0.2679 / 0.2609 / 0.1364; the leftovers
+  are singletons. This is a pair fragmentation, not a meaningful type
+  partition, and is stored in the supplementary table only.
+
+The scatter makes the result visible: APDN3's jaccard/rank-union points sit
+above the dashed floor at k=2; the A-E series stay below it across the whole
+k≤30 sweep, with NBLAST and vector_v2 the lowest.
 
 ## Deliverables
 
 `data/profiling_and_comparison/standalone_type_comparisons/floor_separation_tests/`
+(1.0 MB):
 
-- `tables/floor_definition.csv` — DN2 floor, n and pair count per volume;
-- `tables/non_dn3_within.csv` — every non-DN3 type's within mean;
-- `tables/floor_tests.csv` — **402** grid rows (group × volume × method × k)
-  with sizes, minimum, median and weighted within, floor and pass flag;
-- `tables/supplementary_tests.csv` — **12** rows for the 70 groups, recursive
-  split and pair matching;
-- `tables/recommended_members.csv`, `tables/split_summary.csv` — **30** rows
-  with the APDN3 2-way and 3-way memberships and the A-E settled subtypes;
-- `figures/floor_scatter.png` — the six-panel scatter (**559 KB**);
+- `tables/floor_definition.csv`, `tables/non_dn3_within.csv` — the floor and
+  every non-DN3 within mean;
+- `tables/sampling_balance.csv` — side counts, unknown-side count and the
+  balanced sample size;
+- `tables/floor_tests.csv` — **338** aggregate rows (group × volume × method
+  × k) with median, 5th/95th percentile, representative sizes, floor and pass
+  flag;
+- `tables/draw_tests.csv` — **3,090** raw draw rows;
+- `tables/supplementary_tests.csv` — **6** rows: the five settled subtypes and
+  pair matching (no clustering method);
+- `tables/recommended_members.csv`, `tables/split_summary.csv` — **27** rows:
+  APDN3 jaccard/rank-union 2-way memberships and A-E subtype summaries;
+- `figures/floor_scatter.png` — six-panel scatter with 5–95% whiskers;
 - `report.html` + `README.md` + `open_report_in_chrome.command`.
 
-## Gates — all green (5)
+The prior grid's manifest is preserved as
+`run_manifest-20261019_022339.json`.
 
-The census's non-DN3 minimum is DN2 in every volume; every grid partition has
-no group under two neurons; the APDN3 jaccard 2-way split passes the floor in
-all three volumes; the grid, supplementary, membership and summary tables are
-present; the scatter is above the 50 KB floor and the report embeds it.
+## Gates — all green (6)
+
+The census's non-DN3 minimum is DN2 in every volume; every group/volume has
+at least two neurons on each side; every tested partition has no group under
+two neurons; the APDN3 jaccard 2-way split passes the floor in every volume;
+the grid, raw draws, supplementary and membership tables are present; the
+scatter is above the 50 KB floor and the report embeds it.
 
 ## Decisions
 
-- **Jaccard is used directly** as an affinity; only the signed scores are
-  shifted. This matters: the earlier 70-pipeline/jaccard-mixture runs used
-  `(1+jaccard)/2`, which changes the spectral graph and produced a different
-  APDN3 k=2 partition. The stored grid is the corrected comparison.
-- The grid keeps the minimum within-group value as the criterion, not the
-  weighted mean: a separation is only useful if **every** subgroup clears the
-  floor.
-- The supplementary tests are stored but not plotted in the k≤20 sweep
-  because fragmentation has k≈60–80 and the recursive split has k=22–43;
-  plotting them on the same axis would compress the comparable grid.
+- **Only four scores** are tested. The weighted mixtures and the
+  rank-union+morphology supplementary tests were removed as the user
+  requested; the settled subtypes and pair matching remain as label-level
+  and fragmentation references, not as clustering methods.
+- **Hemisphere-equal sampling**, not post-hoc hemisphere weighting: every
+  draw draws the same number from each side, so the partition itself is fit on
+  a balanced population. The cost is that the majority side loses a few
+  neurons per draw and six BANC neurons without a side are excluded.
+- The criterion is the **minimum** within-group jaccard, not the weighted
+  mean: a split is only useful if every subgroup clears the floor.
+- k=30 is the A-E cap; APDN3's 12 neurons cap it at k=6. The high-k partitions
+  are increasingly unstable (wide whiskers) and some are skipped when a group
+  would fall below two neurons.
 - The analysis reads committed matrices; no DROCAT module runs on the path.
