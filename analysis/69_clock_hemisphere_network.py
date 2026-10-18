@@ -120,11 +120,14 @@ EDGE_GROUPS = [
 #: Cytoscape build drops alpha from arrow colours, which would leave solid
 #: arrowheads on faint lines.
 WEIGHT_BINS = (
-    ("1–20", 20.0, 0.35),
-    ("21–50", 50.0, 0.55),
+    ("1–20", 20.0, 0.20),
+    ("21–50", 50.0, 0.40),
     ("51–100", 100.0, 0.75),
     (">100", math.inf, 1.00),
 )
+#: The band opacities are applied to a DARKENED class hue (user, 2026-10-19:
+#: "the color should be darker"): the class hex at 75% of its HLS lightness.
+CLASS_HUE_DARKEN = 0.75
 #: Page 1 of the article's plate is rendered from this curated table
 #: (04's palette, `user_data/clock_neuron_palette.csv`).
 PALETTE = be.USER_DATA / "clock_neuron_palette.csv"
@@ -221,6 +224,13 @@ def _opacity_hex(color, alpha):
     rgb = [int(color.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)]
     return '#%02x%02x%02x' % tuple(
         round(255 - alpha * (255 - c)) for c in rgb)
+
+
+def _darken_hex(color, factor):
+    rgb = [int(color.lstrip('#')[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    h, l, s = colorsys.rgb_to_hls(*rgb)
+    r, g, b = colorsys.hls_to_rgb(h, l * factor, s)
+    return '#%02x%02x%02x' % tuple(round(v * 255) for v in (r, g, b))
 
 
 def _suffix_counts(frame, col):
@@ -738,7 +748,12 @@ def _draw_figures(unified, results, log):
         collapsed["target"] = collapsed["base_post"]
         collapsed["weight_bin"] = [
             _weight_bin(w)[0] for w in collapsed["weight"]]
-        bin_color = {label: _opacity_hex(hue, alpha)
+        # The bin label is the edge's declared group; vispath copies it into
+        # the payload's `direction`, which the page turns into a
+        # Groups-selector entry ("1–20 Edges" ...).
+        collapsed["edge_group"] = collapsed["weight_bin"]
+        base_hue = _darken_hex(hue, CLASS_HUE_DARKEN)
+        bin_color = {label: _opacity_hex(base_hue, alpha)
                      for label, _upper, alpha in WEIGHT_BINS}
         collapsed["color"] = collapsed["weight_bin"].map(bin_color)
         collapsed = collapsed.sort_values(
@@ -764,11 +779,15 @@ def _draw_figures(unified, results, log):
     bin_meta = {
         "metric": "among-dataset mean conserved weight (min of the mirror "
                   "sides, mean of the 3 volumes), synapses",
+        "base_darkening": CLASS_HUE_DARKEN,
+        "selectable_groups": True,
         "bins": [{"label": label,
                   "max": None if math.isinf(upper) else upper,
                   "opacity": alpha,
-                  "ipsi_color": _opacity_hex(IPSI_HEX, alpha),
-                  "contra_color": _opacity_hex(CONTRA_HEX, alpha)}
+                  "ipsi_color": _opacity_hex(
+                      _darken_hex(IPSI_HEX, CLASS_HUE_DARKEN), alpha),
+                  "contra_color": _opacity_hex(
+                      _darken_hex(CONTRA_HEX, CLASS_HUE_DARKEN), alpha)}
                  for label, upper, alpha in WEIGHT_BINS],
         "counts": bin_counts,
     }
@@ -874,7 +893,8 @@ def main():
             "the inter-hemisphere page has 55 R-R + 23 R-L edges, each the "
             "mean of its mirror pair",
             "the class pages colour the four weight bands (1-20 / 21-50 / "
-            "51-100 / >100) at 35/55/75/100% of the class hue",
+            "51-100 / >100) at 20/40/75/100% of a darkened class hue and "
+            "expose each band as a selectable edge group",
             "the four edge groups match 2x ipsi / 2x contra pair counts",
             "heatmaps carry the class fill, label and style fields; "
             "networks are written",
@@ -965,11 +985,14 @@ def main():
         "ipsilateral edges (55 pairs) in the ipsi hue and the contralateral "
         "edges (23 pairs) in the contra hue. **The two class pages group "
         "their edges by the among-dataset mean conserved weight** into "
-        "**1–20 / 21–50 / 51–100 / >100 synapses** and paint each band in "
-        "the class hue at **35 / 55 / 75 / 100%** opacity (opaque white "
-        "blends, because this Cytoscape build drops alpha in arrow "
-        "colours), with a four-chip footer legend; widths still follow the "
-        f"weight (bin counts: {bin_txt}). A fourth page, the "
+        "**1–20 / 21–50 / 51–100 / >100 synapses** and paint each band at "
+        "**20 / 40 / 75 / 100%** opacity of a **darkened class hue** (the "
+        "class colour at 75% of its HLS lightness; opaque white blends, "
+        "because this Cytoscape build drops alpha in arrow colours). The "
+        "four bands are **selectable edge groups** in the Groups selector "
+        "(`1–20 Edges` … `>100 Edges`), with a four-chip footer legend; "
+        f"widths still follow the weight (bin counts: {bin_txt}). A fourth "
+        "page, the "
         "**inter-hemisphere view**, keeps only the right-sourced directions: "
         "55 **R-R** edges, each the mean of its pair's L-L and R-R, and 23 "
         "**R-L** edges, each the mean of L-R and R-L (78 edges over the same "
