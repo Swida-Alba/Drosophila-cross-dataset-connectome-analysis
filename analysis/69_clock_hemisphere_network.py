@@ -53,8 +53,9 @@ Outputs
     over the mean conserved strength. `clock_hemisphere_conserved_all_42node_
     network.html` — ONE network with both classes, 42 nodes named
     `<type>[L]` / `<type>[R]` (the declared node universe keeps the types
-    with no all-three conserved edge), edges carrying weight, ratio and
-    ratio_adj, ipsi `#2F6C8E`, contra `#B4553D`.
+    with no all-three conserved edge), filled with the page-1 type palette;
+    edges carry weight, ratio and ratio_adj and are grouped L-L / R-R /
+    R-L / L-R with a footer legend.
     Bulk runs: ignored `data/processed/clock_network/network_<abbrev>_<stamp>/`.
     Record: `records/<date>_type_mapper-clock-hemisphere-network-<stamp>/`.
 
@@ -102,6 +103,17 @@ TYPE_ORDER = [
 #: Hemisphere-class hues (not the dataset themes, not the NT palette).
 IPSI_HEX = "#2F6C8E"
 CONTRA_HEX = "#B4553D"
+#: The four edge-direction groups, in the user's order, with one hue each
+#: (same-side pair = steel blues, cross-side pair = terracottas).
+EDGE_GROUPS = [
+    ("L-L", "#2F6C8E"),
+    ("R-R", "#7FB3D5"),
+    ("R-L", "#B4553D"),
+    ("L-R", "#E8A07F"),
+]
+#: Page 1 of the article's plate is rendered from this curated table
+#: (04's palette, `user_data/clock_neuron_palette.csv`).
+PALETTE = be.USER_DATA / "clock_neuron_palette.csv"
 FIGURES = cs.DELIVERABLE / "figures"
 
 
@@ -408,12 +420,22 @@ def _draw_figures(unified, results, log):
         }
 
     # Combined network: both classes, one edge pair per side/direction.
-    # Node labels use the bracket side suffix, e.g. s-LNv[L] / s-LNv[R].
+    # Node labels use the bracket side suffix, e.g. s-LNv[L] / s-LNv[R];
+    # each node takes its type's page-1 palette hue.
+    palette = pd.read_csv(PALETTE)
+    type_color = {str(t): str(c).strip()
+                  for t, c in zip(palette["fafb_type"], palette["color"])}
+    missing = set(TYPE_ORDER) - set(type_color)
+    if missing:
+        cs.fail(f"palette lacks clock types: {sorted(missing)}")
     node_universe = [f"{t}[{side}]" for t in TYPE_ORDER for side in ("L", "R")]
+    node_colors = {f"{t}[{side}]": type_color[t]
+                   for t in TYPE_ORDER for side in ("L", "R")}
+    group_color = dict(EDGE_GROUPS)
     rows = []
     for cls, hue, mirrors in (
             ("ipsi", IPSI_HEX, (("L", "L"), ("R", "R"))),
-            ("contra", CONTRA_HEX, (("L", "R"), ("R", "L")))):
+            ("contra", CONTRA_HEX, (("R", "L"), ("L", "R")))):
         t = unified[unified["class"] == cls]
         for r in t.itertuples():
             for a, b in mirrors:
@@ -433,12 +455,22 @@ def _draw_figures(unified, results, log):
                 if not (0.0 <= ratio <= 1.0 and 0.0 <= ratio_adj <= 1.0):
                     cs.fail(f"{src}->{tgt}: ratio out of range "
                             f"({ratio}, {ratio_adj})")
+                group = f"{a}-{b}"
                 rows.append({"source": src, "target": tgt,
                              "weight": float(r.mean_weight),
                              "ratio": ratio, "ratio_adj": ratio_adj,
-                             "color": hue})
+                             "direction": group,
+                             "color": group_color[group]})
     net_edges = pd.DataFrame(rows, columns=[
-        "source", "target", "weight", "ratio", "ratio_adj", "color"])
+        "source", "target", "weight", "ratio", "ratio_adj",
+        "direction", "color"])
+    n_ipsi = int((unified["class"] == "ipsi").sum())
+    n_contra = int((unified["class"] == "contra").sum())
+    tally = net_edges.groupby("direction").size().to_dict()
+    expected_groups = {"L-L": n_ipsi, "R-R": n_ipsi,
+                       "R-L": n_contra, "L-R": n_contra}
+    if tally != expected_groups:
+        cs.fail(f"edge groups {tally} != expected {expected_groups}")
     name = "clock_hemisphere_conserved_all_42node"
     vp = VisualizePath(path_file=net_edges, output_folder=str(FIGURES),
                        showfig=False, verbose=False,
@@ -446,7 +478,11 @@ def _draw_figures(unified, results, log):
                        network_layout="distributed", edgeN_limit=500,
                        separate_hemispheres=True,
                        hemisphere_desaturate_factor=0.0,
-                       network_node_universe=node_universe)
+                       network_node_universe=node_universe,
+                       network_node_colors=node_colors,
+                       edge_group_legend=[{"label": g, "color": c}
+                                          for g, c in EDGE_GROUPS],
+                       network_role_legend=False)
     vp.base_filename = name
     vp.build_network()
     net = vp.create_network()
@@ -469,8 +505,7 @@ def _draw_figures(unified, results, log):
         cs.fail(f"{name}: {len(net_elements)} edges, expected {len(net_edges)}")
     figures["network_42node"] = str(net.relative_to(be.PROJECT))
     log(f"[69]   network: {len(ids)} nodes / {len(net_elements)} edges "
-        f"(weight + ratio + ratio_adj; ipsi {IPSI_HEX}, contra "
-        f"{CONTRA_HEX}) -> {net.name}")
+        f"(weight + ratio + ratio_adj; groups {tally}) -> {net.name}")
     return figures
 
 
@@ -530,6 +565,11 @@ def main():
         "label_map": {"path": str(cs.LABEL_MAP.relative_to(be.PROJECT)),
                       "sha256": cs.sha256(cs.LABEL_MAP), "population": counts},
         "runs": results,
+        "palette": {"path": str(PALETTE.relative_to(be.PROJECT)),
+                    "sha256": cs.sha256(PALETTE),
+                    "sha1": __import__("hashlib").sha1(
+                        PALETTE.read_bytes()).hexdigest()},
+        "edge_groups": {label: color for label, color in EDGE_GROUPS},
         "conserved_sets": {
             "rows": len(conserved),
             "per_class": {f"{k[0]}/{k[1]}": int(v) for k, v in
@@ -548,10 +588,13 @@ def main():
             "present flags agree with weights; conserved weights >= the floor",
             "types_conserved == 21 on every volume",
             "each class has at least one pair conserved in all three volumes",
+            "the palette covers all 21 clock types",
+            "the four edge groups match 2x ipsi / 2x contra pair counts",
             "heatmaps carry the class fill, label and style fields; "
             "networks are written",
         ],
     }
+    group_txt = ", ".join(f"{g} `{c}`" for g, c in EDGE_GROUPS)
     record_md = [
         f"# 69 — hemisphere-aware intra-clock network  ({datetime.now():%Y-%m-%d})",
         "",
@@ -616,15 +659,18 @@ def main():
         "hemisphere-resolved network over the all-three conserved sets: "
         f"`{figures['ipsi_heatmap']}`, `{figures['contra_heatmap']}`, "
         f"`{figures['network_42node']}`. The network has **42 nodes**, every "
-        "clock type as `<type>[L]` and `<type>[R]`; each conserved pair "
-        "contributes two ipsi edges (L→L, R→R) and two contra edges (L→R, "
-        "R→L), drawn at the pair's mean conserved strength. Every edge also "
-        "carries `ratio` and `ratio_adj` — the mean over the three volumes "
-        "of that hemisphere edge's own F9 share and ≥3-conditioned share — "
-        "so the Connection Metric offers Synapse Count / Connection Ratio / "
-        "Adj. Ratio. Ipsi is "
-        f"`{IPSI_HEX}`, contra `{CONTRA_HEX}`; heatmaps are white at 0 to the "
-        "class hue at the pinned domain (ceil of the max mean to 25).",
+        "clock type as `<type>[L]` and `<type>[R]`, each filled with its "
+        "**page-1 plate colour** (`user_data/clock_neuron_palette.csv`); the "
+        "structural role legend is suppressed because the fills are per "
+        "type. Edges are grouped by direction — **L-L, R-R, R-L, L-R** — "
+        f"with one hue per group and a footer legend ({group_txt}). Each "
+        "conserved pair contributes two ipsi edges (L→L, R→R) and two "
+        "contra edges (R→L, L→R) at the pair's mean conserved strength. "
+        "Every edge also carries `ratio` and `ratio_adj` — the mean over the "
+        "three volumes of that hemisphere edge's own F9 share and "
+        "≥3-conditioned share — so the Connection Metric offers Synapse "
+        "Count / Connection Ratio / Adj. Ratio. Heatmaps are white at 0 to "
+        "the class hue at the pinned domain (ceil of the max mean to 25).",
         "",
         "**Deliverables.** `12_hemisphere_ipsi_<ds>.csv` and "
         "`12_hemisphere_contra_<ds>.csv` (DROCAT mirror tables verbatim, "
