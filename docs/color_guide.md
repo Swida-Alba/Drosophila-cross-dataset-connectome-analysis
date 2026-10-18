@@ -104,43 +104,44 @@ section), not the structural role colours.
 Page 1 of `figures/type_mapper-clock_profile_plate_banc03.pptx` is rendered from
 `user_data/clock_neuron_palette.csv` (04's curated palette; its sha1 is recorded
 in the render parameters). The hemisphere networks use the same hues for
-`type[L]` / `type[R]`, with their saturation and lightness normalized as the
-third column below describes.
+`type[L]` / `type[R]`, with their saturation and lightness set to 0.80×/1.10× the mean as
+the third column below describes.
 
 | type | page-1 hex | network fill (S/L-normalized) | family |
 | --- | --- | --- | --- |
-| `l-LNv` | `#aec7e8` | `#5a8ed3` | LNv |
-| `s-LNv` | `#1f77b4` | `#5aa2d3` | LNv |
-| `5th-LNv` | `#ffbb78` | `#d3965a` | 5th-LNv + LNd_CRY+_ITP+ |
-| `LNd_CRY+_ITP+` | `#ff7f0e` | `#d3935a` | 5th-LNv + LNd_CRY+_ITP+ |
-| `LNd_CRY+` | `#ff9896` | `#d35c5a` | LNd_CRY |
-| `LNd_CRY-` | `#d62728` | `#d35a5b` | LNd_CRY |
-| `LPN` | `#9467bd` | `#995ad3` | single |
-| `DN1a` | `#c5b0d5` | `#9f5ad3` | single |
-| `DN1pA` | `#f7b6d2` | `#d35a8e` | DN1p |
-| `DN1pB` | `#e377c2` | `#d35aae` | DN1p |
-| `DN1pC` | `#8c564b` | `#d36e5a` | DN1p |
-| `DN1pD` | `#c49c94` | `#d36e5a` | DN1p |
-| `DN1pE` | `#7f7f7f` | `#d35a5a` | DN1p |
-| `DN2` | `#393b79` | `#5a5ed3` | single |
-| `APDN3` | `#9edae5` | `#5ac0d3` | CPDN3 |
-| `l-CPDN3` | `#17becf` | `#5ac8d3` | CPDN3 |
-| `s-CPDN3A` | `#98df8a` | `#6ed35a` | CPDN3 |
-| `s-CPDN3B` | `#2ca02c` | `#5ad35a` | CPDN3 |
-| `s-CPDN3C` | `#70883a` | `#aed35a` | CPDN3 |
-| `s-CPDN3D` | `#dbdb8d` | `#d3d35a` | CPDN3 |
-| `s-CPDN3E` | `#bcbd22` | `#d2d35a` | CPDN3 |
+| `l-LNv` | `#aec7e8` | `#7ca0cf` | LNv |
+| `s-LNv` | `#1f77b4` | `#7cadcf` | LNv |
+| `5th-LNv` | `#ffbb78` | `#cfa57c` | 5th-LNv + LNd_CRY+_ITP+ |
+| `LNd_CRY+_ITP+` | `#ff7f0e` | `#cfa37c` | 5th-LNv + LNd_CRY+_ITP+ |
+| `LNd_CRY+` | `#ff9896` | `#cf7e7c` | LNd_CRY |
+| `LNd_CRY-` | `#d62728` | `#cf7c7d` | LNd_CRY |
+| `LPN` | `#9467bd` | `#a87ccf` | single |
+| `DN1a` | `#c5b0d5` | `#ab7ccf` | single |
+| `DN1pA` | `#f7b6d2` | `#cf7ca0` | DN1p |
+| `DN1pB` | `#e377c2` | `#cf7cb6` | DN1p |
+| `DN1pC` | `#8c564b` | `#cf8a7c` | DN1p |
+| `DN1pD` | `#c49c94` | `#cf8a7c` | DN1p |
+| `DN1pE` | `#7f7f7f` | `#cf7c7c` | DN1p |
+| `DN2` | `#393b79` | `#7c7fcf` | single |
+| `APDN3` | `#9edae5` | `#7cc2cf` | CPDN3 |
+| `l-CPDN3` | `#17becf` | `#7cc8cf` | CPDN3 |
+| `s-CPDN3A` | `#98df8a` | `#8acf7c` | CPDN3 |
+| `s-CPDN3B` | `#2ca02c` | `#7ccf7c` | CPDN3 |
+| `s-CPDN3C` | `#70883a` | `#b6cf7c` | CPDN3 |
+| `s-CPDN3D` | `#dbdb8d` | `#cfcf7c` | CPDN3 |
+| `s-CPDN3E` | `#bcbd22` | `#cfcf7c` | CPDN3 |
 
 **The third column is only for the three hemisphere-network pages**
 (`clock_hemisphere_conserved_all_42node_network.html` and the ipsi/contra
-pages). Their fills keep each type's page-1 **hue** but pin saturation and
-lightness to the 21-colour mean (**S 0.581016, L 0.590570**; the raw palette
-spans S 0.00–1.00, L 0.35–0.84, which reads as uneven emphasis on the canvas).
-Because only H survives, **`DN1pC` and `DN1pD` share the fill `#d36e5a`** —
-their page-1 colours differ only in S/L — and the nearest remaining hue pairs
-are within 2° (`5th-LNv`/`LNd_CRY+_ITP+`, `s-CPDN3D`/`s-CPDN3E`,
-`LNd_CRY-`/`DN1pE`, `DN1pE`/`LNd_CRY+`). Labels are the identifying cue on
-those pairs. Every other figure keeps the raw page-1 hexes.
+pages). Their fills keep each type's page-1 **hue**; saturation is **0.80× the
+21-colour mean** and lightness **1.10× the mean** (S 0.581016 → **0.464813**,
+L 0.590570 → **0.649627**; the raw palette spans S 0.00–1.00, L 0.35–0.84).
+Because only H survives, two pairs share a fill: **DN1pC = DN1pD `#cf8a7c`**
+(their page-1 colours have the same hue) and **s-CPDN3D = s-CPDN3E `#cfcf7c`**
+(0.4° apart, collapsed by rounding). The nearest remaining groups are within
+2° of hue (5th-LNv / LNd_CRY+_ITP+ 1.6°, LNd_CRY+ / LNd_CRY- 1.4°,
+LNd_CRY- / DN1pE 0.3°, DN1pE / LNd_CRY+ 1.1°); labels are the identifying cue.
+Every other figure keeps the raw page-1 hexes.
 
 Heatmaps run **white at 0 → class hue at the pinned domain** (ceil of the
 maximum mean conserved strength to 25); networks draw the same edges in the

@@ -3,7 +3,7 @@
   "support": "analysis/_clock_network_support.py",
   "backend": "coana.FindNeuronConnection + InitializeNeuronInfo + FindNetwork with separate_hemispheres=True, symmetry_analysis=True, keep_only_hemisphere_conserved_connections=False",
   "operation": "69 \u2014 hemisphere-aware intra-clock direct network: ipsi (L-L & R-R) vs contra (L-R & R-L), conserved pairs; all-three conserved heatmaps + networks",
-  "stamp": "v17",
+  "stamp": "v18",
   "label_map": {
     "path": "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json",
     "sha256": "f075745f2ab849cc2c07ead1a96604b6d0e7835e8aa0658e5005ac7488f2419e",
@@ -33,8 +33,8 @@
       "ipsi_union": 192,
       "ipsi_conserved": 134,
       "ipsi_jaccard": 0.6979166666666666,
-      "ipsi_mean_ratio": 0.45990785951888724,
-      "ipsi_pearson": 0.9274277163783802,
+      "ipsi_mean_ratio": 0.4599078595188872,
+      "ipsi_pearson": 0.9274277163783805,
       "ipsi_spearman": 0.8252858267171814,
       "ipsi_cosine": 0.9554632846373019,
       "contra_pairs_LR": 58,
@@ -43,13 +43,13 @@
       "contra_conserved": 42,
       "contra_jaccard": 0.5185185185185185,
       "contra_mean_ratio": 0.34275099851840607,
-      "contra_pearson": 0.9485524191491023,
+      "contra_pearson": 0.9485524191491022,
       "contra_spearman": 0.8200693570389153,
       "contra_cosine": 0.9690777110178023,
       "types_L": 21,
       "types_R": 21,
       "types_conserved": 21,
-      "run_folder": "data/processed/clock_network/network_fafb_v783_v17"
+      "run_folder": "data/processed/clock_network/network_fafb_v783_v18"
     },
     {
       "dataset": "male-cns:v1.0",
@@ -70,7 +70,7 @@
       "ipsi_union": 190,
       "ipsi_conserved": 136,
       "ipsi_jaccard": 0.7157894736842105,
-      "ipsi_mean_ratio": 0.4693029130768865,
+      "ipsi_mean_ratio": 0.46930291307688654,
       "ipsi_pearson": 0.9449614518901643,
       "ipsi_spearman": 0.851230351747165,
       "ipsi_cosine": 0.9641244456845721,
@@ -80,13 +80,13 @@
       "contra_conserved": 56,
       "contra_jaccard": 0.5436893203883495,
       "contra_mean_ratio": 0.38440098354390817,
-      "contra_pearson": 0.9482248945298624,
+      "contra_pearson": 0.9482248945298625,
       "contra_spearman": 0.8890641490032156,
       "contra_cosine": 0.9667583179328569,
       "types_L": 21,
       "types_R": 21,
       "types_conserved": 21,
-      "run_folder": "data/processed/clock_network/network_mcns_v1_0_v17"
+      "run_folder": "data/processed/clock_network/network_mcns_v1_0_v18"
     },
     {
       "dataset": "banc_v888",
@@ -123,16 +123,20 @@
       "types_L": 21,
       "types_R": 21,
       "types_conserved": 21,
-      "run_folder": "data/processed/clock_network/network_banc_v888_v17"
+      "run_folder": "data/processed/clock_network/network_banc_v888_v18"
     }
   ],
   "palette": {
     "path": "user_data/clock_neuron_palette.csv",
     "sha256": "ec5d6135115487e8c278a8bcec3c7bbf849206c98ef2fa86dd0577820c5f5318",
     "sha1": "952debb9a62a41aa4b92c893b094df33aae866e6",
-    "normalization": "S and L pinned to the 21-colour mean; hue preserved",
+    "normalization": "H preserved; S = 0.80 x the 21-colour mean, L = 1.10 x the mean",
     "avg_saturation": 0.581016,
-    "avg_lightness": 0.59057
+    "avg_lightness": 0.59057,
+    "saturation_factor": 0.8,
+    "lightness_factor": 1.1,
+    "target_saturation": 0.464813,
+    "target_lightness": 0.649627
   },
   "edge_groups": {
     "L-L": "#2F6C8E",
@@ -176,5 +180,5 @@
     "the four edge groups match 2x ipsi / 2x contra pair counts",
     "heatmaps carry the class fill, label and style fields; networks are written"
   ],
-  "written_at": "2026-10-18T23:44:32"
+  "written_at": "2026-10-19T00:15:59"
 }

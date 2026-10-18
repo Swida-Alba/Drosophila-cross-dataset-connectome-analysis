@@ -120,13 +120,20 @@ PALETTE = be.USER_DATA / "clock_neuron_palette.csv"
 FIGURES = cs.DELIVERABLE / "figures"
 
 
+#: Scales off the palette mean (user, 2026-10-19): the mean-level fills
+#: read as too heavy on the canvas, so every type takes 80% of the mean
+#: saturation and 110% of the mean lightness.
+SATURATION_FACTOR = 0.80
+LIGHTNESS_FACTOR = 1.10
+
+
 def _normalized_palette(palette):
-    """The page-1 hues with saturation and lightness set to the palette MEAN.
+    """The page-1 hues at a fixed saturation/lightness off the palette mean.
 
     The curated table mixes pastels and saturated darks (S 0.00–1.00,
     L 0.35–0.84); on the network canvas that spread reads as uneven
-    emphasis. Every hue is kept and its S/L pinned to the table's average,
-    so the types differ by HUE alone at one weight.
+    emphasis. Every hue is kept and its S/L set to the table's average
+    times the two factors below, so the types differ by HUE alone.
     """
     hls = {}
     for t, c in zip(palette["fafb_type"], palette["color"]):
@@ -135,11 +142,13 @@ def _normalized_palette(palette):
         hls[str(t)] = colorsys.rgb_to_hls(*rgb)
     avg_s = sum(v[2] for v in hls.values()) / len(hls)
     avg_l = sum(v[1] for v in hls.values()) / len(hls)
+    target_s = min(1.0, avg_s * SATURATION_FACTOR)
+    target_l = min(1.0, avg_l * LIGHTNESS_FACTOR)
     out = {}
     for t, (h, _l, _s) in hls.items():
-        r, g, b = colorsys.hls_to_rgb(h, avg_l, avg_s)
+        r, g, b = colorsys.hls_to_rgb(h, target_l, target_s)
         out[t] = '#%02x%02x%02x' % tuple(round(v * 255) for v in (r, g, b))
-    return out, avg_s, avg_l
+    return out, avg_s, avg_l, target_s, target_l
 
 
 def _suffix_counts(frame, col):
@@ -453,9 +462,10 @@ def _draw_figures(unified, results, log):
     missing = set(TYPE_ORDER) - set(raw_color)
     if missing:
         cs.fail(f"palette lacks clock types: {sorted(missing)}")
-    type_color, avg_s, avg_l = _normalized_palette(palette)
-    log(f"[69]   palette S/L normalized to the mean "
-        f"(S {avg_s:.3f}, L {avg_l:.3f})")
+    type_color, avg_s, avg_l, target_s, target_l = _normalized_palette(palette)
+    log(f"[69]   palette S/L normalized: mean S {avg_s:.3f} x"
+        f"{SATURATION_FACTOR:.2f} = {target_s:.3f}, mean L {avg_l:.3f} x"
+        f"{LIGHTNESS_FACTOR:.2f} = {target_l:.3f}")
     node_universe = [f"{t}[{side}]" for t in TYPE_ORDER for side in ("L", "R")]
     node_colors = {f"{t}[{side}]": type_color[t]
                    for t in TYPE_ORDER for side in ("L", "R")}
@@ -574,7 +584,7 @@ def _draw_figures(unified, results, log):
         _render_network(f"clock_hemisphere_{cls}_conserved_all", collapsed,
                         [{"label": label, "color": hue}], tag, len(collapsed),
                         TYPE_ORDER, base_colors, {}, False)
-    return figures, avg_s, avg_l
+    return figures, avg_s, avg_l, target_s, target_l
 
 
 def main():
@@ -616,7 +626,8 @@ def main():
     per_ds = dict(zip(summary["dataset"], summary.to_dict("records")))
     conserved = _conserved_union(per_ds, log)
     unified = _all_dataset_conserved(log)
-    figures, avg_s, avg_l = _draw_figures(unified, results, log)
+    figures, avg_s, avg_l, target_s, target_l = _draw_figures(
+        unified, results, log)
 
     topic = f"{be.PRODUCER}-clock-hemisphere-network-{args.stamp}"
     manifest = {
@@ -637,10 +648,14 @@ def main():
                     "sha256": cs.sha256(PALETTE),
                     "sha1": __import__("hashlib").sha1(
                         PALETTE.read_bytes()).hexdigest(),
-                    "normalization": "S and L pinned to the 21-colour mean; "
-                                     "hue preserved",
+                    "normalization": "H preserved; S = 0.80 x the 21-colour "
+                                     "mean, L = 1.10 x the mean",
                     "avg_saturation": round(avg_s, 6),
-                    "avg_lightness": round(avg_l, 6)},
+                    "avg_lightness": round(avg_l, 6),
+                    "saturation_factor": SATURATION_FACTOR,
+                    "lightness_factor": LIGHTNESS_FACTOR,
+                    "target_saturation": round(target_s, 6),
+                    "target_lightness": round(target_l, 6)},
         "edge_groups": {label: color for label, color in EDGE_GROUPS},
         "conserved_sets": {
             "rows": len(conserved),
@@ -741,8 +756,10 @@ def main():
         "ipsilateral edges (55 pairs) in the ipsi hue and the contralateral "
         "edges (23 pairs) in the contra hue. Every node is filled with its "
         "**page-1 plate hue** (`user_data/clock_neuron_palette.csv`), with "
-        "saturation and lightness normalized to the palette mean "
-        "(S 0.581, L 0.591) so the types differ by hue alone; the "
+        "saturation and lightness set off the palette mean "
+        f"(mean S {avg_s:.3f} x {SATURATION_FACTOR:.2f} = {target_s:.3f}, "
+        f"mean L {avg_l:.3f} x {LIGHTNESS_FACTOR:.2f} = {target_l:.3f}) "
+        "so the types differ by hue alone; the "
         "structural role legend is suppressed because the fills are per "
         "type. On the combined page each conserved pair contributes two ipsi "
         "edges (L→L, R→R) and two contra edges (R→L, L→R) at the pair's mean "
