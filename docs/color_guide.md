@@ -84,9 +84,10 @@ grey) a tie among a type-edge's known calls.
   `#FFD700`, octopamine `#800080`, histamine `#00FFFF`, unknown `#95A5A6`.
   That page shows only the **conserved-in-3** edges and colours them by the
   **FAFB + male-CNS** majority vote (unknown/unclear dropped; an abstention lets
-  the other decide): glutamate (75) and acetylcholine (22), `#7F7F7F` for
-  **disagreed** (the pair names different transmitters, 19), `#95A5A6` for
-  **unknown** (1). **BANC's disagreement is the outline**: a black border on the
+  the other decide), and each class is a **two-point ramp from white at 0 to its
+  colour at 800**, so the shade carries synapse strength: glutamate (75) and
+  acetylcholine (22), `#7F7F7F` for **disagreed** (the pair names different
+  transmitters, 19), `#95A5A6` for **unknown** (1). **BANC's disagreement is the outline**: a black border on the
   23 cells whose known BANC majority differs from the pair's colour (22 dopamine
   vs acetylcholine); a BANC abstention or tie is not a disagreement.
 - The default metric colormap on any page without a style field is Plotly

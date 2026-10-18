@@ -394,9 +394,16 @@ def _transmitter_page(log):
                 b_nt, b_state = _majority_nt(lookups["BANC"][edge])
                 if b_state == "ok" and b_nt != cat:
                     outline[(a_, b_)] = True
-    return render(edges, fill, outline, NT_SCALE, "clock_transmitter_heatmap", log,
-                  fill_label="Transmitter (FAFB + male-CNS; outline = BANC differs)"
-                  ), tally, len(outline)
+    # Two-point ramp per transmitter: white at 0, the NT colour at 800, so the
+    # hue says WHICH transmitter and the shade says how strong the connection is
+    # (the same 0..800 domain as the conservation page).
+    scale = {cat: ["#ffffff", colour] for cat, colour in NT_SCALE.items()
+             if cat != "0 none"}
+    scale["0 none"] = "#ffffff"
+    return render(edges, fill, outline, scale, "clock_transmitter_heatmap", log,
+                  fill_label="Transmitter (FAFB + male-CNS; shade = synapses; "
+                             "outline = BANC differs)",
+                  fill_range=CLASS_RANGE), tally, len(outline)
 
 
 def _dataset_transmitter_page(ds, log):
@@ -543,7 +550,9 @@ def main():
                         "or no known call, 'mixed' a tie among known calls",
             "transmitter": "the CONSERVED-in-three edges of the conservation page, "
                            "coloured by the FAFB + male-CNS vote and outlined where "
-                           "BANC disagrees. Each of the pair votes with the MAJORITY "
+                           "BANC disagrees. Each class is a TWO-POINT ramp white at 0 "
+                           "to the transmitter's NT_COLORS hue at 800, so the hue is "
+                           "the transmitter and the shade the synapse strength. Each of the pair votes with the MAJORITY "
                            "of its bodyId calls after dropping unknown/unclear; an "
                            "abstention lets the other decide, a tie makes the edge "
                            "'mixed' (light grey), different known NTs make it "
