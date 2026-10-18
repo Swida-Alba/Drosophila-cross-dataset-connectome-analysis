@@ -335,14 +335,15 @@ def _majority_nt(counts):
 
 
 def _transmitter_page(log):
-    """The CONSERVED-in-three edges of the conservation page, by transmitter.
+    """The CONSERVED-in-three edges, coloured by the FAFB+male-CNS vote, with
+    BANC's disagreement outlined.
 
-    Transmitter consistency is discussed only where all three datasets carry the
-    edge, so the base is the `conserved` class alone. Each dataset's vote is the
-    majority of its bodyId calls IGNORING unknown/unclear (missing information,
-    not a competing transmitter). A dataset with no known call abstains; a tie
-    among its known calls makes the edge 'mixed'. The colour is the single
-    transmitter the voters agree on, dark grey when they disagree.
+    Colour: each of FAFB and male-CNS votes with the majority of its known
+    bodyId calls (unknown/unclear dropped); an abstention lets the other decide,
+    different known transmitters make the edge 'disagreed' (dark grey), a tie
+    'mixed' (light grey). Outline: BANC has a known majority that differs from
+    the pair's colour (a BANC abstention or tie is not a disagreement and is not
+    outlined).
     """
     d, source = _classes_table(log)
     d = d[d["class"] == "conserved"].reset_index(drop=True)
@@ -359,7 +360,7 @@ def _transmitter_page(log):
                        for e, c in zip(t["edge"], t["nt_counts"])}
     present = {(str(r.source).strip(), str(r.target).strip())
                for r in d.itertuples()}
-    tally, fill = {}, {}
+    tally, fill, outline = {}, {}, {}
     for a_ in cs.CLOCK_TYPES:
         for b_ in cs.CLOCK_TYPES:
             edge = f"{a_} -> {b_}"
@@ -371,7 +372,7 @@ def _transmitter_page(log):
                 cs.fail(f"[66] transmitter: {edge} is conserved but missing from "
                         f"the 07 table(s) {missing}")
             votes, tie = set(), False
-            for ds in NT_FILES:
+            for ds in ("FAFB", "MCNS"):
                 nt, state = _majority_nt(lookups[ds][edge])
                 if state == "tie":
                     tie = True
@@ -389,9 +390,13 @@ def _transmitter_page(log):
                 cs.fail(f"[66] transmitter: no colour for {cat!r} ({edge})")
             fill[(a_, b_)] = cat
             tally[cat] = tally.get(cat, 0) + 1
-    return render(edges, fill, {}, NT_SCALE, "clock_transmitter_heatmap", log,
-                  fill_label="Transmitter (conserved in all three; majority "
-                             "ignoring unknown)"), tally
+            if cat not in ("disagreed", "mixed", "unknown"):
+                b_nt, b_state = _majority_nt(lookups["BANC"][edge])
+                if b_state == "ok" and b_nt != cat:
+                    outline[(a_, b_)] = True
+    return render(edges, fill, outline, NT_SCALE, "clock_transmitter_heatmap", log,
+                  fill_label="Transmitter (FAFB + male-CNS; outline = BANC differs)"
+                  ), tally, len(outline)
 
 
 def _dataset_transmitter_page(ds, log):
@@ -485,8 +490,9 @@ def main():
     # (2) transmitter: the SAME 256-edge union as the conservation page, filled
     # by the agreed transmitter with the backend's network NT palette.
     nt_tally = {}
+    nt_outlined = 0
     if not args.no_transmitter:
-        figures["transmitter"], nt_tally = _transmitter_page(log)
+        figures["transmitter"], nt_tally, nt_outlined = _transmitter_page(log)
 
     topic = f"{be.PRODUCER}-clock-conservation-heatmap-{args.stamp}"
     tally = dcls["class"].value_counts().to_dict()
@@ -535,15 +541,16 @@ def main():
                         "so an absent cell (0) is the volume's own colour and a stronger "
                         "edge moves toward its transmitter; 'unknown' covers no >=3 call "
                         "or no known call, 'mixed' a tie among known calls",
-            "transmitter": "the CONSERVED-in-three edges of the conservation page "
-                           "(all three datasets carry them), filled flat by the "
-                           "transmitter the datasets agree on, in the backend's "
-                           "NT_COLORS. Each dataset's vote is the MAJORITY of its "
-                           "bodyId calls with unknown/unclear dropped (missing "
-                           "information, not a competing transmitter); a dataset "
-                           "with no known call abstains, a tie among its known "
-                           "calls makes the edge 'mixed' (light grey), and voters "
-                           "naming different NTs make it 'disagreed' (dark grey).",
+            "transmitter": "the CONSERVED-in-three edges of the conservation page, "
+                           "coloured by the FAFB + male-CNS vote and outlined where "
+                           "BANC disagrees. Each of the pair votes with the MAJORITY "
+                           "of its bodyId calls after dropping unknown/unclear; an "
+                           "abstention lets the other decide, a tie makes the edge "
+                           "'mixed' (light grey), different known NTs make it "
+                           "'disagreed' (dark grey). A cell is OUTLINED when BANC's "
+                           "known majority differs from the pair's colour; a BANC "
+                           "abstention or tie is not a disagreement and is not "
+                           "outlined.",
         },
         "counts": {"union_edges": len(edges_c),
                    "dataset_edges": {ds: int(len(pd.read_csv(TABLES / DATASET_TABLES[ds])))
@@ -556,6 +563,7 @@ def main():
                    "transmitter_edges": int((dcls["class"] == "conserved").sum())
                    if not args.no_transmitter else None,
                    "transmitter_classes": nt_tally,
+                   "transmitter_outlined": nt_outlined,
                    "dataset_transmitter_classes": ds_tx},
         "gates": [
             "label map re-pivots (242/245/198, 685 unique)",
@@ -612,8 +620,9 @@ def main():
     if "transmitter" in figures:
         record_md.append(
             f"- transmitter: `{figures['transmitter']}` — the **conserved-in-3** "
-            f"edges of the conservation page, flat fill by the transmitter the "
-            f"datasets agree on under a majority vote that drops unknown/unclear (" + ", ".join(f"{k} {v}" for k, v in sorted(nt_tally.items())) + "), "
+            f"edges coloured by the FAFB + male-CNS majority vote (unknown/unclear "
+            f"dropped), with **{nt_outlined} outlined cells** where BANC's known "
+            f"majority differs (" + ", ".join(f"{k} {v}" for k, v in sorted(nt_tally.items())) + "), "
             "in vispath's network NT palette; dataset disagreement is dark grey, a "
             "bodyId-mixed type-edge light grey.")
     record_md += [
