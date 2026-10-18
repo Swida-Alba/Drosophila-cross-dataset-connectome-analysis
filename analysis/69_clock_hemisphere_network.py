@@ -125,9 +125,9 @@ WEIGHT_BINS = (
     ("51–100", 100.0, 0.75),
     (">100", math.inf, 1.00),
 )
-#: The band opacities are applied to a DARKENED class hue (user, 2026-10-19:
-#: "the color should be darker"): the class hex at 75% of its HLS lightness.
-CLASS_HUE_DARKEN = 0.75
+#: All four bands share the class hex and differ by real alpha (user,
+#: 2026-10-19). rgba lines carry the alpha; arrowheads take the same colour
+#: pre-blended over white because this build drops alpha from arrow colours.
 #: Page 1 of the article's plate is rendered from this curated table
 #: (04's palette, `user_data/clock_neuron_palette.csv`).
 PALETTE = be.USER_DATA / "clock_neuron_palette.csv"
@@ -230,11 +230,9 @@ def _opacity_hex(color, alpha):
         round(255 - alpha * (255 - c)) for c in rgb)
 
 
-def _darken_hex(color, factor):
-    rgb = [int(color.lstrip('#')[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-    h, l, s = colorsys.rgb_to_hls(*rgb)
-    r, g, b = colorsys.hls_to_rgb(h, l * factor, s)
-    return '#%02x%02x%02x' % tuple(round(v * 255) for v in (r, g, b))
+def _rgba_hex(color, alpha):
+    rgb = [int(color.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)]
+    return f"rgba({rgb[0]},{rgb[1]},{rgb[2]},{alpha:g})"
 
 
 def _suffix_counts(frame, col):
@@ -765,10 +763,14 @@ def _draw_figures(unified, results, log):
         # the payload's `direction`, which the page turns into a
         # Groups-selector entry ("1–20 Edges" ...).
         collapsed["edge_group"] = collapsed["weight_bin"]
-        base_hue = _darken_hex(hue, CLASS_HUE_DARKEN)
-        bin_color = {label: _opacity_hex(base_hue, alpha)
+        bin_color = {label: _rgba_hex(hue, alpha)
                      for label, _upper, alpha in WEIGHT_BINS}
-        collapsed["color"] = collapsed["weight_bin"].map(bin_color)
+        bin_alpha = {label: alpha for label, _upper, alpha in WEIGHT_BINS}
+        bin_arrow = {label: _opacity_hex(hue, alpha)
+                     for label, _upper, alpha in WEIGHT_BINS}
+        collapsed["color"] = hue
+        collapsed["edge_alpha"] = collapsed["weight_bin"].map(bin_alpha)
+        collapsed["arrow_color"] = collapsed["weight_bin"].map(bin_arrow)
         collapsed = collapsed.sort_values(
             ["source", "target"]).reset_index(drop=True)
         bin_counts[cls] = {
@@ -803,15 +805,19 @@ def _draw_figures(unified, results, log):
     bin_meta = {
         "metric": "among-dataset mean conserved weight (min of the mirror "
                   "sides, mean of the 3 volumes), synapses",
-        "base_darkening": CLASS_HUE_DARKEN,
+        "color_rule": "one class hex per network; each edge's line opacity is "
+                      "its band alpha; the arrowhead is the same colour "
+                      "pre-blended over white because this build drops alpha "
+                      "in arrow colours",
         "selectable_groups": True,
         "bins": [{"label": label,
                   "max": None if math.isinf(upper) else upper,
-                  "opacity": alpha,
-                  "ipsi_color": _opacity_hex(
-                      _darken_hex(IPSI_HEX, CLASS_HUE_DARKEN), alpha),
-                  "contra_color": _opacity_hex(
-                      _darken_hex(CONTRA_HEX, CLASS_HUE_DARKEN), alpha)}
+                  "alpha": alpha,
+                  "ipsi_hex": IPSI_HEX, "contra_hex": CONTRA_HEX,
+                  "ipsi_color": _rgba_hex(IPSI_HEX, alpha),
+                  "contra_color": _rgba_hex(CONTRA_HEX, alpha),
+                  "ipsi_arrow": _opacity_hex(IPSI_HEX, alpha),
+                  "contra_arrow": _opacity_hex(CONTRA_HEX, alpha)}
                  for label, upper, alpha in WEIGHT_BINS],
         "counts": bin_counts,
     }
@@ -919,9 +925,8 @@ def main():
             "the ipsi page embeds all 21 saved positions",
             "the inter-hemisphere page has 55 R-R + 23 R-L edges, each the "
             "mean of its mirror pair",
-            "the class pages colour the four weight bands (1-20 / 21-50 / "
-            "51-100 / >100) at 20/40/75/100% of a darkened class hue and "
-            "expose each band as a selectable edge group",
+            "the class pages use one class hex with real alpha at "
+            "20/40/75/100% and expose each band as a selectable edge group",
             "the four edge groups match 2x ipsi / 2x contra pair counts",
             "heatmaps carry the class fill, label and style fields; "
             "networks are written",
@@ -1012,10 +1017,11 @@ def main():
         "ipsilateral edges (55 pairs) in the ipsi hue and the contralateral "
         "edges (23 pairs) in the contra hue. **The two class pages group "
         "their edges by the among-dataset mean conserved weight** into "
-        "**1–20 / 21–50 / 51–100 / >100 synapses** and paint each band at "
-        "**20 / 40 / 75 / 100%** opacity of a **darkened class hue** (the "
-        "class colour at 75% of its HLS lightness; opaque white blends, "
-        "because this Cytoscape build drops alpha in arrow colours). The "
+        "**1–20 / 21–50 / 51–100 / >100 synapses** and paint each band in "
+        "the **same class hex** (`#2F6C8E` ipsi, `#B4553D` contra) with "
+        "**real line opacity 0.20 / 0.40 / 0.75 / 1.00** per band (the "
+        "arrowheads are the same colour pre-blended over white, because this "
+        "Cytoscape build drops alpha from arrow colours). The "
         "four bands are **selectable edge groups** in the Groups selector "
         "(`1–20 Edges` … `>100 Edges`), with a four-chip footer legend; "
         f"widths still follow the weight (bin counts: {bin_txt}). The "
