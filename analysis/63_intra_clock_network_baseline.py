@@ -1,11 +1,11 @@
 #!/usr/bin/env python
-"""63 — per-dataset intra-clock network at the full-connection baseline.
+"""63 — per-dataset intra-clock network at the unified 3-synapse baseline.
 
 Question
     Within each volume's OWN clock population, which of the 21 settled clock
     types connect directly to which, and how strongly? This is the
     intra-clock induced sub-network (source = target = the clock set), read at
-    the loosest threshold that still means "a connection exists".
+    a COMMON floor of 3 synapses.
 
 How
     Three runs of the Connection > Network tab backend —
@@ -16,11 +16,15 @@ How
     the 21-type intra-clock edge list (directed, 1-hop; the backend forces
     max_interlayer=0).
 
-    Baseline thresholds are deliberately asymmetric (the user's instruction,
-    2026-10-17): FAFB and MCNS at **synapse >= 1** (full-connection census),
-    BANC at **synapse >= 3** (BANC's own floor). Making the three comparable
-    is `64`'s density-alignment job, not this script's — here each volume is
-    simply measured whole.
+    All three volumes run at **synapse >= 3** (user, 2026-10-18). The
+    whole-brain inspection behind it: only BANC's released connectome is
+    itself 3-floored (8,691,309 rows, min 3, 0% below); FAFB (19,773,733
+    rows, min 1, 66.7% below 3) and MCNS (25,862,574 rows, min 1, 58.9%
+    below 3) reach the same floor only through the run threshold. This
+    supersedes the 2026-10-17 asymmetric baseline (FAFB/MCNS >=1).
+    `connection_ratio` stays the threshold-free F9 share (all incoming mass
+    at min_weight=1); at >=3 the exported `connection_ratio_adj` is the
+    threshold-conditioned share and is the comparable ratio for these runs.
 
 Inputs
     `data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json` + its
@@ -29,8 +33,9 @@ Inputs
 
 Outputs
     `data/clock-network/tables/01_baseline_network_<ds>_type_edges.csv` —
-        `dataset, type_pre, type_post, weight, connection_ratio, nt_type`
-        (type-level; the bodyId-grounded transmitter is `65`).
+        `dataset, type_pre, type_post, weight, connection_ratio, nt_type,
+        connection_ratio_adj` (type-level; the bodyId-grounded transmitter
+        is `65`).
     `data/clock-network/tables/01_baseline_network_summary.csv` — per-dataset
         neuron / type-edge / min-weight / labels-seen census.
     `records/<date>_type_mapper-intra-clock-baseline-network-<stamp>/` —
@@ -41,8 +46,8 @@ Outputs
 Gates — refuse
     label map re-pivots to its 3 sources (242/245/198, 685 unique); per run the
     resolved neuron count == that dataset's expectation; every
-    `connection_type.csv` endpoint is one of the 21; every weight >= that run's
-    floor; a `connection_type.csv` exists for every requested dataset.
+    `connection_type.csv` endpoint is one of the 21; every weight >= 3;
+    a `connection_type.csv` exists for every requested dataset.
 """
 import argparse
 import sys
@@ -56,11 +61,12 @@ import drocat_backend as be  # noqa: E402
 be.use_drocat()
 import coana  # noqa: E402
 
-# dataset -> (run abbrev, min_synapse_num). FAFB/MCNS full-connection, BANC floored.
+# dataset -> (run abbrev, min_synapse_num). UNIFIED at >=3 (user, 2026-10-18);
+# only BANC's release is itself 3-floored, so FAFB/MCNS need the run threshold.
 RUNS = {
-    "flywire_FAFB_v783": ("fafb_v783", 1),
-    "male-cns:v1.0": ("mcns_v1_0", 1),
-    "banc_v888": ("banc_v888", cs.MIN_SYNAPSE),
+    "flywire_FAFB_v783": ("fafb_v783", 3),
+    "male-cns:v1.0": ("mcns_v1_0", 3),
+    "banc_v888": ("banc_v888", 3),
 }
 
 
@@ -181,7 +187,7 @@ def main():
         "backend": "coana.FindNeuronConnection + InitializeNeuronInfo + "
                    "FindNetwork (UI > Connection > Network, custom grouping)",
         "operation": "63 — per-dataset intra-clock direct network at the "
-                     "full-connection baseline (FAFB/MCNS synapse>=1, BANC>=3)",
+                     "unified 3-synapse baseline (all volumes synapse>=3)",
         "stamp": args.stamp,
         "label_map": {"path": str(cs.LABEL_MAP.relative_to(be.PROJECT)),
                       "sha256": cs.sha256(cs.LABEL_MAP), "population": counts},
@@ -190,7 +196,7 @@ def main():
             "label map re-pivots to its 3 sources (242/245/198, 685 unique)",
             "per run: resolved neurons == 242/245/198",
             "every connection_type.csv endpoint in the 21 clock labels",
-            "every weight >= that run's floor (1 / 1 / 3)",
+            "every weight >= 3",
         ],
     }
     record_md = [
@@ -207,9 +213,16 @@ def main():
         "query = the 21 label chips, `skip_bodyId=True` (direct, type-level).",
         f"**Datasets/versions.** {', '.join(ds for ds in want)} (FAFB "
         "`flywire_FAFB_v783`, MCNS `male-cns:v1.0`, BANC `banc_v888`).",
-        "**Baseline thresholds (user, 2026-10-17).** FAFB synapse>=1, MCNS "
-        "synapse>=1, BANC synapse>=3 — full-connection census; cross-dataset "
-        "comparability is `64`'s density-alignment job.",
+        "**Threshold (user, 2026-10-18).** ALL THREE at synapse>=3. The "
+        "whole-brain inspection: BANC's released table is itself 3-floored "
+        "(8,691,309 rows, min 3, 0% below); FAFB (19,773,733 rows, min 1, "
+        "**66.7% below 3**) and MCNS (25,862,574 rows, min 1, **58.9% below "
+        "3**) reach the floor only through the run threshold. This supersedes "
+        "the 2026-10-17 asymmetric baseline (FAFB/MCNS >=1). "
+        "`connection_ratio` remains the threshold-free F9 share; "
+        "`connection_ratio_adj` is the >=3-conditioned share and is the "
+        "comparable ratio across volumes (equal for BANC, which is itself "
+        "3-floored).",
         "",
         "**Main results.**",
         "| dataset | neurons | type-edges | min_weight | labels/21 |",
@@ -218,10 +231,12 @@ def main():
           f"{m['min_weight']} | {m['labels_seen']} |" for m in results],
         "",
         "**Deliverables.** `data/clock-network/tables/01_baseline_network_<ds>"
-        "_type_edges.csv` + `01_baseline_network_summary.csv`.",
+        "_type_edges.csv` (`...connection_ratio,nt_type,connection_ratio_adj`) "
+        "+ `01_baseline_network_summary.csv`.",
         "**Run bulk.** backends' folders under ignored `data/processed/"
         "clock_network/` (regenerable).",
-        "**Next.** `64` cross-dataset conservation; `65` bodyId-level transmitter.",
+        "**Next.** `64` cross-dataset conservation; `65` bodyId-level "
+        "transmitter; `66` re-renders the per-volume pages from these tables.",
     ]
     record = cs.write_record(topic, manifest, record_md_lines=record_md,
                              dropped_kwargs=all_dropped or None)
