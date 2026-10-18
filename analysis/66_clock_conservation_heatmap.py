@@ -257,17 +257,20 @@ def _classes_table(log):
 
 #: Connection ratio per type-edge (63's `connection_ratio`), and the flag that
 #: says which datasets carry a union edge — the ratio is the mean over those.
+#: The adjusted ratio (`connection_ratio_adj`) is the same mean over the same
+#: present set; it equals the plain ratio throughout this generation (BANC's
+#: release is 3-floored, FAFB/MCNS run at 1) but stays a separate metric.
 RATIO_FLAG = {"fafb": "fafb_present", "mcns": "mcns_present", "banc": "banc_present"}
 RATIO_DATASET = {"fafb": "FAFB", "mcns": "MCNS", "banc": "BANC"}
 
 
-def _ratio_maps():
+def _ratio_maps(column="connection_ratio"):
     maps = {}
     for key, ds in RATIO_DATASET.items():
         t = pd.read_csv(TABLES / DATASET_TABLES[ds])
         maps[key] = {(str(a_).strip(), str(b_).strip()): float(v)
                      for a_, b_, v in zip(t["type_pre"], t["type_post"],
-                                          pd.to_numeric(t["connection_ratio"],
+                                          pd.to_numeric(t[column],
                                                         errors="coerce").fillna(0.0))}
     return maps
 
@@ -289,6 +292,7 @@ def _conservation_page(log):
                           "target": d["target"].astype(str).str.strip(),
                           "weight": d["weight"]})
     edges["ratio"] = _union_ratio(d, _ratio_maps())
+    edges["ratio_adj"] = _union_ratio(d, _ratio_maps("connection_ratio_adj"))
     cls = dict(zip(zip(edges["source"], edges["target"]), d["class"]))
     val = dict(zip(zip(edges["source"], edges["target"]), d["weight"]))
     fill = {(a, b): cls.get((a, b), "none")
@@ -303,6 +307,7 @@ def _colormixer_page(log):
                           "target": d["target"].astype(str).str.strip(),
                           "weight": d["weight"]})
     edges["ratio"] = _union_ratio(d, _ratio_maps())
+    edges["ratio_adj"] = _union_ratio(d, _ratio_maps("connection_ratio_adj"))
     combo = {(str(r.source).strip(), str(r.target).strip()):
              _combo_name((int(r.fafb_present), int(r.mcns_present),
                           int(r.banc_present)))
@@ -388,6 +393,7 @@ def _transmitter_page(log):
         lookups[ds] = {str(e).strip(): str(c)
                        for e, c in zip(t["edge"], t["nt_counts"])}
     edges["ratio"] = _union_ratio(d, _ratio_maps())
+    edges["ratio_adj"] = _union_ratio(d, _ratio_maps("connection_ratio_adj"))
     present = {(str(r.source).strip(), str(r.target).strip())
                for r in d.itertuples()}
     tally, fill, outline = {}, {}, {}
@@ -456,7 +462,10 @@ def _dataset_transmitter_page(ds, log):
                           "target": e["type_post"].astype(str).str.strip(),
                           "weight": pd.to_numeric(e["weight"], errors="coerce").fillna(0),
                           "ratio": pd.to_numeric(e["connection_ratio"],
-                                                 errors="coerce").fillna(0)})
+                                                 errors="coerce").fillna(0),
+                          "ratio_adj": pd.to_numeric(
+                              e["connection_ratio_adj"],
+                              errors="coerce").fillna(0)})
     theme = THEME_HEX[ds]
     combo, tally = {}, {}
     for r in edges.itertuples():
@@ -490,7 +499,10 @@ def _dataset_page(ds, log):
                           "target": d["type_post"].astype(str).str.strip(),
                           "weight": pd.to_numeric(d["weight"], errors="coerce").fillna(0),
                           "ratio": pd.to_numeric(d["connection_ratio"],
-                                                 errors="coerce").fillna(0)})
+                                                 errors="coerce").fillna(0),
+                          "ratio_adj": pd.to_numeric(
+                              d["connection_ratio_adj"],
+                              errors="coerce").fillna(0)})
     fill = {(a, b): ds for a in cs.CLOCK_TYPES for b in cs.CLOCK_TYPES}
     return render(edges, fill, {}, {ds: ["#ffffff", THEME_HEX[ds]]},
                   f"clock_network_{ds}", log,
