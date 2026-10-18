@@ -2,7 +2,7 @@
   "script": "analysis/66_clock_conservation_heatmap.py",
   "backend": "vispath_pkg.VisualizePath.build_network()+create_heatmap(cell_fill, cell_outline, fill_scale, fill_label) \u2014 DROCAT per-cell style API (DROCAT_issue_heatmap_per_cell_style.md, commits 798c025d, 3119e8d5, d7193a6c, f18536a9, 2a041d70)",
   "operation": "66 \u2014 conservation + transmitter connection heatmaps",
-  "stamp": "v17",
+  "stamp": "v21",
   "inputs": {
     "classes": "data/clock-network/tables/11_conservation_classes.csv",
     "nt": [
@@ -23,7 +23,7 @@
     "conservation": "fill = how many of FAFB / male-CNS / BANC carry the edge at the >=3 floor (unique 1, shared 2, conserved 3), shaded INSIDE the class by the mean synapse count over the datasets present along Plotly's embedded Greys / Greens / Oranges ramps. All three share ONE 0..800 domain and every ramp starts at white, so 0 is pure white in every class and a shade means the same count everywhere. One PARALLEL colourbar per class spans that domain (a stitched bar cannot show three windows of the same scale).",
     "colormixer": "fill = the SET of datasets carrying the edge, its hue the LIGHT mix (linear-RGB average) of those datasets' theme hues; shaded from white at 0 to that mix at 800 on the same domain as the conservation page, one colourbar per membership class.",
     "datasets": "one page per volume on the same 0..800 domain: a two-point colormap from white at 0 to the volume's theme colour at 800 - FAFB #FF7F0E, MCNS #1F77B4, BANC #2CA02C, imported from 04.BRAIN_MESH_HEX (the brain-mesh hues)",
-    "transmitter": "the same 256-edge union as the conservation page, filled flat by the transmitter every carrying dataset agrees on, in the backend's NT_COLORS (glutamate green, acetylcholine orange, serotonin yellow, dopamine red, GABA blue, unknown grey). A dataset that is not 100% one NT makes the edge 'mixed' (light grey); datasets naming different NTs make it 'disagreed' (dark grey)."
+    "transmitter": "the CONSERVED-in-three edges of the conservation page (all three datasets carry them), filled flat by the transmitter all three agree on, in the backend's NT_COLORS (glutamate green, acetylcholine orange, serotonin yellow, dopamine red, GABA blue, unknown grey). A dataset that is not 100% one NT makes the edge 'mixed' (light grey); datasets naming different NTs make it 'disagreed' (dark grey)."
   },
   "counts": {
     "union_edges": 256,
@@ -41,16 +41,12 @@
     "shared": 69,
     "conserved": 117,
     "empty_cells": 185,
-    "transmitter_edges": 256,
+    "transmitter_edges": 117,
     "transmitter_classes": {
-      "disagreed": 42,
-      "mixed": 64,
-      "serotonin": 4,
-      "glutamate": 112,
-      "unknown": 6,
-      "gaba": 2,
-      "acetylcholine": 22,
-      "dopamine": 4
+      "mixed": 48,
+      "disagreed": 28,
+      "glutamate": 40,
+      "acetylcholine": 1
     }
   },
   "gates": [
@@ -58,8 +54,8 @@
     "base edges + every style key inside the 21 clock labels",
     "all 441 ordered pairs classed; every class priced, the three hue classes as embedded-colormap ramps",
     "conserved class == 64's BANC-agrees count for the same run",
-    "every union edge resolves in a 07 transmitter table; every category priced",
+    "every conserved edge resolves in all three 07 tables; every category priced",
     "each emitted HTML carries cellStyleFields, its classes and fill label"
   ],
-  "written_at": "2026-10-18T16:32:15"
+  "written_at": "2026-10-18T16:45:40"
 }

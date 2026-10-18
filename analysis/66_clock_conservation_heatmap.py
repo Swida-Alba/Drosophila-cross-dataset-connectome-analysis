@@ -188,6 +188,7 @@ def render(base_df, cell_fill, cell_outline, fill_scale, name, log,
                             fill_value=fill_value, fill_range=fill_range,
                             custom_row_order=TYPE_ORDER,
                             custom_col_order=TYPE_ORDER,
+                            node_universe=TYPE_ORDER,
                             init_clustered=False)
     out = Path(out) if out else None
     if not (out and out.is_file() and out.stat().st_size > 200_000):
@@ -310,14 +311,17 @@ NT_SCALE = {
 
 
 def _transmitter_page(log):
-    """The conservation page's 256-edge base, filled by the agreed transmitter.
+    """The CONSERVED-in-three edges of the conservation page, by transmitter.
 
-    For each edge, take every dataset that carries it at the >=3 floor and its
-    per-type majority transmitter (07). One colour only when every such dataset
-    is internally consistent AND they name the same NT; a dataset that is mixed
-    at bodyId level, or datasets that disagree, get a neutral grey.
+    Transmitter consistency is discussed only where all three datasets carry the
+    edge, so the base is the `conserved` class alone. Each dataset's per-type
+    majority transmitter (07) must be internally 100% one NT, and all three must
+    name the same one; a dataset that is mixed at bodyId level, or datasets that
+    disagree, get a neutral grey.
     """
     d, source = _classes_table(log)
+    d = d[d["class"] == "conserved"].reset_index(drop=True)
+    log(f"[66] transmitter base: {len(d)} conserved-in-3 edges")
     edges = pd.DataFrame({"source": d["source"].astype(str).str.strip(),
                           "target": d["target"].astype(str).str.strip(),
                           "weight": d["weight"]})
@@ -329,20 +333,18 @@ def _transmitter_page(log):
         lookups[ds] = {str(e).strip(): (str(nt).strip(), bool(ok))
                        for e, nt, ok in zip(t["edge"], t["majority_nt"],
                                             t["consistent"])}
-    combo = {(str(r.source).strip(), str(r.target).strip()):
-             _combo_name((int(r.fafb_present), int(r.mcns_present),
-                          int(r.banc_present)))
-             for r in d.itertuples()}
+    present = {(str(r.source).strip(), str(r.target).strip())
+               for r in d.itertuples()}
     tally, fill = {}, {}
     for a_ in cs.CLOCK_TYPES:
         for b_ in cs.CLOCK_TYPES:
             edge = f"{a_} -> {b_}"
-            if combo.get((a_, b_), "0 none") == "0 none":
+            if (a_, b_) not in present:
                 fill[(a_, b_)] = "0 none"
                 continue
             seen = [lookups[ds][edge] for ds in NT_FILES if edge in lookups[ds]]
-            if not seen:
-                cs.fail(f"[66] transmitter: {edge} is in the union but in no 07 table")
+            if len(seen) != len(NT_FILES):
+                cs.fail(f"[66] transmitter: {edge} is conserved but missing from a 07 table")
             if not all(ok for _nt, ok in seen):
                 cat = "mixed"
             else:
@@ -353,8 +355,7 @@ def _transmitter_page(log):
             fill[(a_, b_)] = cat
             tally[cat] = tally.get(cat, 0) + 1
     return render(edges, fill, {}, NT_SCALE, "clock_transmitter_heatmap", log,
-                  fill_label="Transmitter (agreed across the datasets "
-                             "carrying the edge)"), tally
+                  fill_label="Transmitter (conserved in all three; agreed NT)"), tally
 
 
 def _dataset_page(ds, log):
@@ -446,13 +447,14 @@ def main():
                         "colormap from white at 0 to the volume's theme colour at 800 - "
                         "FAFB #FF7F0E, MCNS #1F77B4, BANC #2CA02C, imported from "
                         "04.BRAIN_MESH_HEX (the brain-mesh hues)",
-            "transmitter": "the same 256-edge union as the conservation page, "
-                           "filled flat by the transmitter every carrying dataset "
-                           "agrees on, in the backend's NT_COLORS (glutamate green, "
-                           "acetylcholine orange, serotonin yellow, dopamine red, "
-                           "GABA blue, unknown grey). A dataset that is not 100% "
-                           "one NT makes the edge 'mixed' (light grey); datasets "
-                           "naming different NTs make it 'disagreed' (dark grey).",
+            "transmitter": "the CONSERVED-in-three edges of the conservation page "
+                           "(all three datasets carry them), filled flat by the "
+                           "transmitter all three agree on, in the backend's "
+                           "NT_COLORS (glutamate green, acetylcholine orange, "
+                           "serotonin yellow, dopamine red, GABA blue, unknown "
+                           "grey). A dataset that is not 100% one NT makes the edge "
+                           "'mixed' (light grey); datasets naming different NTs "
+                           "make it 'disagreed' (dark grey).",
         },
         "counts": {"union_edges": len(edges_c),
                    "dataset_edges": {ds: int(len(pd.read_csv(TABLES / DATASET_TABLES[ds])))
@@ -462,7 +464,8 @@ def main():
                    "shared": tally.get("shared", 0),
                    "conserved": tally.get("conserved", 0),
                    "empty_cells": len(fill_c) - len(edges_c),
-                   "transmitter_edges": 256 if not args.no_transmitter else None,
+                   "transmitter_edges": int((dcls["class"] == "conserved").sum())
+                   if not args.no_transmitter else None,
                    "transmitter_classes": nt_tally},
         "gates": [
             "label map re-pivots (242/245/198, 685 unique)",
@@ -470,7 +473,7 @@ def main():
             "all 441 ordered pairs classed; every class priced, the three hue "
             "classes as embedded-colormap ramps",
             "conserved class == 64's BANC-agrees count for the same run",
-            "every union edge resolves in a 07 transmitter table; every category priced",
+            "every conserved edge resolves in all three 07 tables; every category priced",
             "each emitted HTML carries cellStyleFields, its classes and fill label",
         ],
     }
@@ -512,9 +515,9 @@ def main():
     ]
     if "transmitter" in figures:
         record_md.append(
-            f"- transmitter: `{figures['transmitter']}` — the same 256-edge union as "
-            f"the conservation page, flat fill by the transmitter every carrying "
-            f"dataset agrees on (" + ", ".join(f"{k} {v}" for k, v in sorted(nt_tally.items())) + "), "
+            f"- transmitter: `{figures['transmitter']}` — the **conserved-in-3** "
+            f"edges of the conservation page, flat fill by the transmitter all three "
+            f"datasets agree on (" + ", ".join(f"{k} {v}" for k, v in sorted(nt_tally.items())) + "), "
             "in vispath's network NT palette; dataset disagreement is dark grey, a "
             "bodyId-mixed type-edge light grey.")
     record_md += [

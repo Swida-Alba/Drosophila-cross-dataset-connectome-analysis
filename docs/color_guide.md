@@ -72,8 +72,9 @@ are averaged in linear RGB so a pair keeps a hue instead of turning taupe.
   (`vispath.vispath.NT_COLORS`, imported, not retyped): glutamate `#008000`,
   acetylcholine `#FFA500`, GABA `#0000FF`, dopamine `#FF0000`, serotonin
   `#FFD700`, octopamine `#800080`, histamine `#00FFFF`, unknown `#95A5A6`.
-  On that page the only extra fills are `#7F7F7F` for **disagreed** (the
-  datasets carrying the edge name different transmitters) and `#BFBFBF` for
-  **mixed** (a carrying type-edge is not 100 % one transmitter at bodyId level).
+  That page shows only the **conserved-in-3** edges, so the fills actually used
+  are glutamate (40) and acetylcholine (1), plus `#7F7F7F` for **disagreed**
+  (the three volumes name different transmitters, 28) and `#BFBFBF` for
+  **mixed** (a type-edge is not 100 % one transmitter at bodyId level, 48).
 - The default metric colormap on any page without a style field is Plotly
   `Greens` (the page's Color dropdown can change it).
