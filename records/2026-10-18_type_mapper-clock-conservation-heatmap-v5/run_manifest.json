@@ -2,7 +2,7 @@
   "script": "analysis/66_clock_conservation_heatmap.py",
   "backend": "vispath_pkg.VisualizePath.build_network()+create_heatmap(cell_fill, cell_outline, fill_scale) \u2014 DROCAT per-cell style API (DROCAT_issue_heatmap_per_cell_style.md, commit 798c025d)",
   "operation": "66 \u2014 conservation + transmitter connection heatmaps",
-  "stamp": "v3",
+  "stamp": "v5",
   "inputs": {
     "02": "data/clock-network/tables/02_conserved_fafb_mcns.csv",
     "09": "data/clock-network/tables/09_nt_conservation_fafb_mcns.csv"
@@ -26,5 +26,5 @@
     "every fill category priced by its scale (no silent grey)",
     "each emitted HTML carries cellOutlineMap and exceeds the byte floor"
   ],
-  "written_at": "2026-10-18T02:21:46"
+  "written_at": "2026-10-18T13:49:15"
 }
