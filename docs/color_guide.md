@@ -138,8 +138,9 @@ class hue with widths by the same mean.
 
 The transmitter heatmap uses the user's saved UI colormaps rather than the
 plain NT palette: **glutamate** `#8accff` → `#32d262`, **acetylcholine**
-`#ffe229` → `#ff5005`, and the **no-agreement** flat colour `#4c4848` (with a
-`#1A1A1A` 2 px outline on exactly-two-dataset agreement). The canonical NT
+`#ffe229` → `#ff5005`, and the **no agreement** its own standalone grey bar (both endpoints `#4c4848`;
+editable in the Cell style panel, with a `#1A1A1A` 2 px outline on
+exactly-two-dataset agreement). The canonical NT
 hues above remain the palette for the per-volume transmitter pages.
 
 ## Other colours you may see
