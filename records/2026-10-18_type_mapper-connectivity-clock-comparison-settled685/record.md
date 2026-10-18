@@ -48,6 +48,14 @@ the cross overview is 21 labels × 3 dataset-pair columns; all 21 inter anchors
 formed. `run_manifest.json` carries the 153 sha256 pins, parameters and gates;
 `provenance.json` carries the clean head.
 
+**Post-run render fix (2026-10-18):** the four `report*.html` files were made
+self-contained by inlining the Plotly bundle (5.0 / 9.7 / 11.9 / 12.0 MB). The
+run's own external `plotly.min.js` path blanked every card in the user's Chrome
+even though headless Chrome rendered it; the inline copy removes the
+external-path/cache/server-root dependency. The shared `plotly.min.js` stays on
+disk (hardlinked) for the suite's standalone heatmaps and reruns. No matrix,
+members or gate changed.
+
 Headline readings that did not move (the MCNS↔FAFB column is byte-identical):
 MCNS↔FAFB is the most similar pair for all 21 labels, median 0.365; strongest
 `LNd_CRY+` 0.512; weakest `DN2` 0.100. The BANC type-level cells are the new
