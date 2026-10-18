@@ -51,11 +51,13 @@ Outputs
     `data/clock-network/figures/clock_hemisphere_{ipsi,contra}_conserved_all_
     heatmap.html` — plate order, clustering off; fill is the class hue ramp
     over the mean conserved strength. `clock_hemisphere_conserved_all_42node_
-    network.html` — ONE network with both classes, 42 nodes named
-    `<type>[L]` / `<type>[R]` (the declared node universe keeps the types
-    with no all-three conserved edge), filled with the page-1 type palette;
-    edges carry weight, ratio and ratio_adj and are grouped L-L / R-R /
-    R-L / L-R with a footer legend.
+    network.html` — THREE networks, each with the 42 declared nodes
+    (`<type>[L]` / bare right side; the universe keeps the types with no
+    all-three conserved edge), the page-1 type palette, weight + ratio +
+    ratio_adj edges and a footer legend: the combined one (L-L / R-R /
+    R-L / L-R), `clock_hemisphere_ipsi_conserved_all_network.html`
+    (L-L + R-R) and `clock_hemisphere_contra_conserved_all_network.html`
+    (R-L + L-R).
     Bulk runs: ignored `data/processed/clock_network/network_<abbrev>_<stamp>/`.
     Record: `records/<date>_type_mapper-clock-hemisphere-network-<stamp>/`.
 
@@ -475,42 +477,57 @@ def _draw_figures(unified, results, log):
                        "R-L": n_contra, "L-R": n_contra}
     if tally != expected_groups:
         cs.fail(f"edge groups {tally} != expected {expected_groups}")
-    name = "clock_hemisphere_conserved_all_42node"
-    vp = VisualizePath(path_file=net_edges, output_folder=str(FIGURES),
-                       showfig=False, verbose=False,
-                       color_edges_by_nt=False,
-                       network_layout="distributed", edgeN_limit=500,
-                       separate_hemispheres=True,
-                       hemisphere_desaturate_factor=0.0,
-                       network_node_universe=node_universe,
-                       network_node_colors=node_colors,
-                       network_node_labels=node_labels,
-                       edge_group_legend=[{"label": g, "color": c}
-                                          for g, c in EDGE_GROUPS],
-                       network_role_legend=False)
-    vp.base_filename = name
-    vp.build_network()
-    net = vp.create_network()
-    net = Path(net) if net else None
-    if not (net and net.is_file() and net.stat().st_size > 100_000):
-        cs.fail(f"{name}: network not written / too small: {net}")
-    html = net.read_text(encoding="utf-8")
-    m = re.search(r"const elements = \{\s*nodes:\s*(\[.*?\])\s*,"
-                  r"\s*edges:\s*(\[.*?\])\s*\};", html, re.S)
-    if not m:
-        cs.fail(f"{name}: embedded elements JSON not found")
-    nodes = json.loads(m.group(1))
-    net_elements = json.loads(m.group(2))
-    ids = {n["data"]["id"] for n in nodes}
-    if ids != set(node_universe):
-        cs.fail(f"{name}: {len(ids)} nodes, expected the 42 declared "
-                f"(missing {sorted(set(node_universe) - ids)[:6]}, "
-                f"extra {sorted(ids - set(node_universe))[:6]})")
-    if len(net_elements) != len(net_edges):
-        cs.fail(f"{name}: {len(net_elements)} edges, expected {len(net_edges)}")
-    figures["network_42node"] = str(net.relative_to(be.PROJECT))
-    log(f"[69]   network: {len(ids)} nodes / {len(net_elements)} edges "
-        f"(weight + ratio + ratio_adj; groups {tally}) -> {net.name}")
+    def _render_network(name, edges, legend_groups, tag, expect_edges):
+        vp = VisualizePath(path_file=edges, output_folder=str(FIGURES),
+                           showfig=False, verbose=False,
+                           color_edges_by_nt=False,
+                           network_layout="distributed", edgeN_limit=500,
+                           separate_hemispheres=True,
+                           hemisphere_desaturate_factor=0.0,
+                           network_node_universe=node_universe,
+                           network_node_colors=node_colors,
+                           network_node_labels=node_labels,
+                           edge_group_legend=legend_groups,
+                           network_role_legend=False)
+        vp.base_filename = name
+        vp.build_network()
+        net = vp.create_network()
+        net = Path(net) if net else None
+        if not (net and net.is_file() and net.stat().st_size > 100_000):
+            cs.fail(f"{name}: network not written / too small: {net}")
+        html = net.read_text(encoding="utf-8")
+        m = re.search(r"const elements = \{\s*nodes:\s*(\[.*?\])\s*,"
+                      r"\s*edges:\s*(\[.*?\])\s*\};", html, re.S)
+        if not m:
+            cs.fail(f"{name}: embedded elements JSON not found")
+        nodes = json.loads(m.group(1))
+        net_elements = json.loads(m.group(2))
+        ids = {n["data"]["id"] for n in nodes}
+        if ids != set(node_universe):
+            cs.fail(f"{name}: {len(ids)} nodes, expected the 42 declared "
+                    f"(missing {sorted(set(node_universe) - ids)[:6]}, "
+                    f"extra {sorted(ids - set(node_universe))[:6]})")
+        if len(net_elements) != expect_edges:
+            cs.fail(f"{name}: {len(net_elements)} edges, expected "
+                    f"{expect_edges}")
+        figures[tag] = str(net.relative_to(be.PROJECT))
+        groups_here = edges.groupby("direction").size().to_dict()
+        log(f"[69]   network: {len(ids)} nodes / {len(net_elements)} edges "
+            f"({tag}; groups {groups_here}) -> {net.name}")
+
+    # One combined network (all four directions) plus a dedicated ipsilateral
+    # (L-L, R-R) and contralateral (R-L, L-R) network beside it.
+    _render_network("clock_hemisphere_conserved_all_42node", net_edges,
+                    [{"label": g, "color": c} for g, c in EDGE_GROUPS],
+                    "network_42node", len(net_edges))
+    for cls, dirs, tag in (("ipsi", ("L-L", "R-R"), "ipsi_network"),
+                           ("contra", ("R-L", "L-R"), "contra_network")):
+        edges = net_edges[net_edges["direction"].isin(dirs)
+                          ].reset_index(drop=True)
+        legend = [{"label": g, "color": c}
+                  for g, c in EDGE_GROUPS if g in dirs]
+        _render_network(f"clock_hemisphere_{cls}_conserved_all", edges,
+                        legend, tag, len(edges))
     return figures
 
 
@@ -660,10 +677,13 @@ def main():
                     for m in results) + ". FAFB and MCNS are fully sided; "
         "BANC's side-less neurons are the only exclusion.",
         "",
-        "**Figures.** Two heatmaps (plate order, clustering off) and ONE "
-        "hemisphere-resolved network over the all-three conserved sets: "
+        "**Figures.** Two heatmaps (plate order, clustering off) and THREE "
+        "hemisphere-resolved networks over the all-three conserved sets — "
+        "one combined, one ipsilateral (L-L + R-R), one contralateral "
+        "(R-L + L-R): "
         f"`{figures['ipsi_heatmap']}`, `{figures['contra_heatmap']}`, "
-        f"`{figures['network_42node']}`. The network has **42 nodes**, every "
+        f"`{figures['network_42node']}`, `{figures['ipsi_network']}`, "
+        f"`{figures['contra_network']}`. Every network has **42 nodes**, every "
         "clock type as `<type>[L]` and `type` (the right side carries no suffix), "
         "each filled with its **page-1 plate colour** (`user_data/clock_neuron_palette.csv`); the "
         "structural role legend is suppressed because the fills are per "
