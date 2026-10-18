@@ -296,7 +296,6 @@ def _colormixer_page(log):
 #: glutamatergic edge is the same green here as in a network view.
 NT_FILES = {"FAFB": "flywire_FAFB_v783", "MCNS": "male-cns_v1_0",
             "BANC": "banc_v888"}
-NT_NORMALISE = {"unclear": "unknown", "": "unknown", "none": "unknown"}
 NT_SCALE = {
     "glutamate": NT_COLORS["glutamate"],
     "acetylcholine": NT_COLORS["acetylcholine"],
@@ -304,20 +303,46 @@ NT_SCALE = {
     "dopamine": NT_COLORS["dopamine"],
     "gaba": NT_COLORS["gaba"],
     "unknown": NT_COLORS["unknown"],
-    "disagreed": "#7F7F7F",   # the datasets carrying the edge name different NTs
-    "mixed": "#BFBFBF",       # a carrying dataset is not 100 % one NT itself
+    "disagreed": "#7F7F7F",   # the datasets name different known transmitters
+    "mixed": "#BFBFBF",       # no majority even after dropping the unknowns
     "0 none": "#FFFFFF",
 }
+NT_DROP = {"unknown", "unclear", "none", ""}
+
+
+def _majority_nt(counts):
+    """The most common KNOWN transmitter in one type-edge's bodyId calls.
+
+    Unknown/unclear calls are missing information, not a competing transmitter,
+    so they are dropped before the vote: `serotonin:6;unknown:4` is serotonin.
+    Returns (nt, 'ok'), (None, 'tie') when the known calls are level, or
+    (None, 'none') when nothing but unknowns was called.
+    """
+    known = {}
+    for part in str(counts).split(";"):
+        if ":" not in part:
+            continue
+        name, count = part.split(":", 1)
+        name = name.strip().lower()
+        if name in NT_DROP:
+            continue
+        known[name] = known.get(name, 0) + int(float(count))
+    if not known:
+        return None, "none"
+    top = max(known.values())
+    winners = [name for name, count in known.items() if count == top]
+    return (winners[0], "ok") if len(winners) == 1 else (None, "tie")
 
 
 def _transmitter_page(log):
     """The CONSERVED-in-three edges of the conservation page, by transmitter.
 
     Transmitter consistency is discussed only where all three datasets carry the
-    edge, so the base is the `conserved` class alone. Each dataset's per-type
-    majority transmitter (07) must be internally 100% one NT, and all three must
-    name the same one; a dataset that is mixed at bodyId level, or datasets that
-    disagree, get a neutral grey.
+    edge, so the base is the `conserved` class alone. Each dataset's vote is the
+    majority of its bodyId calls IGNORING unknown/unclear (missing information,
+    not a competing transmitter). A dataset with no known call abstains; a tie
+    among its known calls makes the edge 'mixed'. The colour is the single
+    transmitter the voters agree on, dark grey when they disagree.
     """
     d, source = _classes_table(log)
     d = d[d["class"] == "conserved"].reset_index(drop=True)
@@ -330,9 +355,8 @@ def _transmitter_page(log):
         t = pd.read_csv(TABLES / f"07_nt_per_type_edge_{stem}.csv")
         if t["edge"].duplicated().any():
             cs.fail(f"[66] duplicate type-edges in 07 for {ds}")
-        lookups[ds] = {str(e).strip(): (str(nt).strip(), bool(ok))
-                       for e, nt, ok in zip(t["edge"], t["majority_nt"],
-                                            t["consistent"])}
+        lookups[ds] = {str(e).strip(): str(c)
+                       for e, c in zip(t["edge"], t["nt_counts"])}
     present = {(str(r.source).strip(), str(r.target).strip())
                for r in d.itertuples()}
     tally, fill = {}, {}
@@ -342,20 +366,32 @@ def _transmitter_page(log):
             if (a_, b_) not in present:
                 fill[(a_, b_)] = "0 none"
                 continue
-            seen = [lookups[ds][edge] for ds in NT_FILES if edge in lookups[ds]]
-            if len(seen) != len(NT_FILES):
-                cs.fail(f"[66] transmitter: {edge} is conserved but missing from a 07 table")
-            if not all(ok for _nt, ok in seen):
+            missing = [ds for ds in NT_FILES if edge not in lookups[ds]]
+            if missing:
+                cs.fail(f"[66] transmitter: {edge} is conserved but missing from "
+                        f"the 07 table(s) {missing}")
+            votes, tie = set(), False
+            for ds in NT_FILES:
+                nt, state = _majority_nt(lookups[ds][edge])
+                if state == "tie":
+                    tie = True
+                elif state == "ok":
+                    votes.add(nt)
+            if tie:
                 cat = "mixed"
+            elif not votes:
+                cat = "unknown"
+            elif len(votes) == 1:
+                cat = votes.pop()
             else:
-                nts = {NT_NORMALISE.get(nt, nt) for nt, _ok in seen}
-                cat = list(nts)[0] if len(nts) == 1 else "disagreed"
+                cat = "disagreed"
             if cat not in NT_SCALE:
                 cs.fail(f"[66] transmitter: no colour for {cat!r} ({edge})")
             fill[(a_, b_)] = cat
             tally[cat] = tally.get(cat, 0) + 1
     return render(edges, fill, {}, NT_SCALE, "clock_transmitter_heatmap", log,
-                  fill_label="Transmitter (conserved in all three; agreed NT)"), tally
+                  fill_label="Transmitter (conserved in all three; majority "
+                             "ignoring unknown)"), tally
 
 
 def _dataset_page(ds, log):
@@ -449,12 +485,13 @@ def main():
                         "04.BRAIN_MESH_HEX (the brain-mesh hues)",
             "transmitter": "the CONSERVED-in-three edges of the conservation page "
                            "(all three datasets carry them), filled flat by the "
-                           "transmitter all three agree on, in the backend's "
-                           "NT_COLORS (glutamate green, acetylcholine orange, "
-                           "serotonin yellow, dopamine red, GABA blue, unknown "
-                           "grey). A dataset that is not 100% one NT makes the edge "
-                           "'mixed' (light grey); datasets naming different NTs "
-                           "make it 'disagreed' (dark grey).",
+                           "transmitter the datasets agree on, in the backend's "
+                           "NT_COLORS. Each dataset's vote is the MAJORITY of its "
+                           "bodyId calls with unknown/unclear dropped (missing "
+                           "information, not a competing transmitter); a dataset "
+                           "with no known call abstains, a tie among its known "
+                           "calls makes the edge 'mixed' (light grey), and voters "
+                           "naming different NTs make it 'disagreed' (dark grey).",
         },
         "counts": {"union_edges": len(edges_c),
                    "dataset_edges": {ds: int(len(pd.read_csv(TABLES / DATASET_TABLES[ds])))
@@ -473,7 +510,8 @@ def main():
             "all 441 ordered pairs classed; every class priced, the three hue "
             "classes as embedded-colormap ramps",
             "conserved class == 64's BANC-agrees count for the same run",
-            "every conserved edge resolves in all three 07 tables; every category priced",
+            "every conserved edge resolves in all three 07 tables; every vote is a "
+            "majority of known calls; every category priced",
             "each emitted HTML carries cellStyleFields, its classes and fill label",
         ],
     }
@@ -516,8 +554,8 @@ def main():
     if "transmitter" in figures:
         record_md.append(
             f"- transmitter: `{figures['transmitter']}` — the **conserved-in-3** "
-            f"edges of the conservation page, flat fill by the transmitter all three "
-            f"datasets agree on (" + ", ".join(f"{k} {v}" for k, v in sorted(nt_tally.items())) + "), "
+            f"edges of the conservation page, flat fill by the transmitter the "
+            f"datasets agree on under a majority vote that drops unknown/unclear (" + ", ".join(f"{k} {v}" for k, v in sorted(nt_tally.items())) + "), "
             "in vispath's network NT palette; dataset disagreement is dark grey, a "
             "bodyId-mixed type-edge light grey.")
     record_md += [
