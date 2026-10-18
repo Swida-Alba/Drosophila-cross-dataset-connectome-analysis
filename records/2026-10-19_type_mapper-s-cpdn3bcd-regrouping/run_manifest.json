@@ -1,0 +1,1312 @@
+{
+  "written_at": "2026-10-19T01:51:17",
+  "method": "per-volume spectral 3-group clustering of rank_corr_union overall and vector_v2; equal-weight joint affinity; skeleton scenes via VisualizeSkeleton layer_map_csv",
+  "inputs": {
+    "connectivity_run": "data/profiling_and_comparison/standalone_type_comparisons/connectivity/s-CPDN3B_C_D/profiling_MCNS_FAFB_BANC_s-CPDN3B_etc_20261018_222015",
+    "morphology_run": "data/profiling_and_comparison/standalone_type_comparisons/morphology/s-CPDN3B_C_D/morphology_comparison_MCNS_FAFB_BANCv888_s-CPDN3B_s-CPDN3C_s-CPDN3D_20261018_222022",
+    "matrices": {
+      "male-cns:v1.0": [
+        {
+          "path": "data/profiling_and_comparison/standalone_type_comparisons/connectivity/s-CPDN3B_C_D/profiling_MCNS_FAFB_BANC_s-CPDN3B_etc_20261018_222015/intra_dataset/male-cns_v1_0/results/bodyid_similarity_rank_corr_union_overall.csv",
+          "sha256": "b49de3e0b10a5cc366695a013afe466fb582eb7ae7827d14f2b15f91eb0b99bc"
+        },
+        {
+          "path": "data/profiling_and_comparison/standalone_type_comparisons/morphology/s-CPDN3B_C_D/morphology_comparison_MCNS_FAFB_BANCv888_s-CPDN3B_s-CPDN3C_s-CPDN3D_20261018_222022/intra_dataset/MCNS/bodyid_level/bodyid_similarity_vector_v2.csv",
+          "sha256": "9ba2235ad6808f5d6a620ff49f7b92327b421e5f4f7308798b83e03d35d47ba7"
+        }
+      ],
+      "flywire_FAFB_v783": [
+        {
+          "path": "data/profiling_and_comparison/standalone_type_comparisons/connectivity/s-CPDN3B_C_D/profiling_MCNS_FAFB_BANC_s-CPDN3B_etc_20261018_222015/intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_rank_corr_union_overall.csv",
+          "sha256": "361d63e3a7ac469afab124fbda22c53553203a4c64de08c2188cc0bc69c3307d"
+        },
+        {
+          "path": "data/profiling_and_comparison/standalone_type_comparisons/morphology/s-CPDN3B_C_D/morphology_comparison_MCNS_FAFB_BANCv888_s-CPDN3B_s-CPDN3C_s-CPDN3D_20261018_222022/intra_dataset/FAFB/bodyid_level/bodyid_similarity_vector_v2.csv",
+          "sha256": "66583b20b9f06740d5e14c13d5580d36fe4ab92005e20a52d203c09a92798566"
+        }
+      ],
+      "banc_v888": [
+        {
+          "path": "data/profiling_and_comparison/standalone_type_comparisons/connectivity/s-CPDN3B_C_D/profiling_MCNS_FAFB_BANC_s-CPDN3B_etc_20261018_222015/intra_dataset/banc_v888/results/bodyid_similarity_rank_corr_union_overall.csv",
+          "sha256": "b9492c80f41c70914ed7cf584bd6ac5dbbcd11b256cf426c2015538a1bce1226"
+        },
+        {
+          "path": "data/profiling_and_comparison/standalone_type_comparisons/morphology/s-CPDN3B_C_D/morphology_comparison_MCNS_FAFB_BANCv888_s-CPDN3B_s-CPDN3C_s-CPDN3D_20261018_222022/intra_dataset/BANCv888/bodyid_level/bodyid_similarity_vector_v2.csv",
+          "sha256": "b62ccb1d82118a6b324440ba51499cabbf0542162bbf8eca579f87233ca5bebf"
+        }
+      ]
+    },
+    "connectivity_parameters": {
+      "query": [
+        "s-CPDN3B",
+        "s-CPDN3C",
+        "s-CPDN3D"
+      ],
+      "custom_group_names": null,
+      "custom_mapping_file": null,
+      "label_mapping_file": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json",
+      "group_partners_by_mapping": true,
+      "user_label_mapper_active": true,
+      "partner_fold_mixed": [
+        {
+          "dataset": "banc_v888",
+          "raw_type": "CB1215",
+          "label": "LPN",
+          "residuals": 1,
+          "population": 5
+        },
+        {
+          "dataset": "banc_v888",
+          "raw_type": "CB2438",
+          "label": "s-CPDN3C",
+          "residuals": 1,
+          "population": 6
+        },
+        {
+          "dataset": "banc_v888",
+          "raw_type": "CB3449",
+          "label": "s-CPDN3D",
+          "residuals": 1,
+          "population": 8
+        },
+        {
+          "dataset": "banc_v888",
+          "raw_type": "CB3764",
+          "label": "s-CPDN3D",
+          "residuals": 2,
+          "population": 5
+        },
+        {
+          "dataset": "banc_v888",
+          "raw_type": "CB3765",
+          "label": "s-CPDN3D",
+          "residuals": 1,
+          "population": 2
+        },
+        {
+          "dataset": "banc_v888",
+          "raw_type": "SMP229",
+          "label": "s-CPDN3A",
+          "residuals": 1,
+          "population": 4
+        },
+        {
+          "dataset": "banc_v888",
+          "raw_type": "SMP530",
+          "label": "DN1pC",
+          "residuals": 1,
+          "population": 4
+        },
+        {
+          "dataset": "banc_v888",
+          "raw_type": "SMP532a",
+          "label": "DN1pE",
+          "residuals": 1,
+          "population": 2
+        },
+        {
+          "dataset": "banc_v888",
+          "raw_type": "SMP540",
+          "label": "DN1pD",
+          "residuals": 4,
+          "population": 5
+        }
+      ],
+      "aggregation_level": "type",
+      "query_name": "s-CPDN3B_etc",
+      "datasets": [
+        "male-cns:v1.0",
+        "flywire_FAFB_v783",
+        "banc_v888"
+      ],
+      "top_k": 25,
+      "top_m": 5,
+      "min_synapse_threshold": 3,
+      "direction": "both",
+      "use_auto_type_mapping": true,
+      "inter_anchors": [
+        "s-CPDN3B",
+        "s-CPDN3C",
+        "s-CPDN3D"
+      ],
+      "dropped_inter_anchors": [],
+      "timestamp": "2026-10-18T22:20:18.252536",
+      "requested": true,
+      "active": true,
+      "loaded": true,
+      "source": "male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
+      "source_path": "/private/tmp/drocat_direct/datasets/male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
+      "version": "1786874221366468492:46054064",
+      "load_error": null,
+      "policy_version": "1",
+      "auto_type_mapping_requested": true,
+      "auto_type_mapping_active": true,
+      "auto_type_mapping_status": "active",
+      "auto_type_mapping_source": "male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
+      "auto_type_mapping_version_or_hash": "1786874221366468492:46054064",
+      "auto_type_mapping_load_error": null,
+      "mapping_policy_version": "1",
+      "mapping_resolution_counts_by_status": {
+        "user_label": 9
+      },
+      "mapping_resolution_counts_basis": "unique_type_resolutions",
+      "mapping_partner_type_resolutions_by_status": {
+        "mapped": 12536,
+        "unmapped": 1080,
+        "evidence_only": 284,
+        "bridged": 448,
+        "_fallback_profiles": 72,
+        "conflict": 444
+      },
+      "raw_fallback_used": false
+    },
+    "morphology_parameters": {
+      "aggregation_level_intra": "custom",
+      "methods_intra": [
+        "vector_v2",
+        "nblast"
+      ],
+      "label_mapping_file": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json",
+      "custom_mapping_file": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/profiling_and_comparison/standalone_type_comparisons/maps/s-CPDN3B_C_D_LabelMapper.json"
+    }
+  },
+  "populations": {
+    "male-cns:v1.0": {
+      "n": 98,
+      "settled": {
+        "s-CPDN3D": "39",
+        "s-CPDN3C": "36",
+        "s-CPDN3B": "23"
+      },
+      "excluded": [],
+      "group_sizes": {
+        "connectivity": [
+          54,
+          24,
+          20
+        ],
+        "morphology": [
+          41,
+          29,
+          28
+        ],
+        "joint": [
+          40,
+          29,
+          29
+        ]
+      }
+    },
+    "flywire_FAFB_v783": {
+      "n": 94,
+      "settled": {
+        "s-CPDN3D": "37",
+        "s-CPDN3C": "32",
+        "s-CPDN3B": "25"
+      },
+      "excluded": [],
+      "group_sizes": {
+        "connectivity": [
+          51,
+          25,
+          18
+        ],
+        "morphology": [
+          41,
+          32,
+          21
+        ],
+        "joint": [
+          38,
+          35,
+          21
+        ]
+      }
+    },
+    "banc_v888": {
+      "n": 69,
+      "settled": {
+        "s-CPDN3D": "35",
+        "s-CPDN3C": "18",
+        "s-CPDN3B": "16"
+      },
+      "excluded": [
+        "720575941487532610"
+      ],
+      "group_sizes": {
+        "connectivity": [
+          27,
+          23,
+          19
+        ],
+        "morphology": [
+          29,
+          23,
+          17
+        ],
+        "joint": [
+          29,
+          25,
+          15
+        ]
+      }
+    }
+  },
+  "clustering": {
+    "score_connectivity": "rank_corr_union_overall",
+    "score_morphology": "vector_v2",
+    "affinity": "(s + 1) / 2",
+    "joint_affinity": "0.5 * A_conn + 0.5 * A_morph",
+    "algorithm": "sklearn.cluster.SpectralClustering",
+    "affinity_parameter": "precomputed",
+    "assign_labels": "kmeans",
+    "seed": 0,
+    "n_init": 50,
+    "k": 3,
+    "group_order": "size descending, then min bodyId",
+    "stability_seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "k_sweep": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "versions": {
+      "numpy": "1.26.4",
+      "pandas": "1.5.3",
+      "sklearn": "1.5.2"
+    }
+  },
+  "agreement": [
+    {
+      "dataset": "male-cns:v1.0",
+      "comparison": "connectivity_vs_morphology",
+      "ari": 0.08899921807176098
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "comparison": "connectivity_vs_joint",
+      "ari": 0.2854610411727252
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "comparison": "morphology_vs_joint",
+      "ari": 0.5031798634039216
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "comparison": "connectivity_vs_settled_labels",
+      "ari": 0.24618036729643686
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "comparison": "morphology_vs_settled_labels",
+      "ari": 0.12941260994393308
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "comparison": "joint_vs_settled_labels",
+      "ari": 0.24345456256712913
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "comparison": "connectivity_overall_vs_connectivity_upstream",
+      "ari": 0.48898220345293436
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "comparison": "connectivity_overall_vs_connectivity_downstream",
+      "ari": 0.6991748104894852
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "comparison": "connectivity_vs_morphology",
+      "ari": 0.018288198353002858
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "comparison": "connectivity_vs_joint",
+      "ari": 0.03996526103257752
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "comparison": "morphology_vs_joint",
+      "ari": 0.752657232228666
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "comparison": "connectivity_vs_settled_labels",
+      "ari": 0.24092203889450892
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "comparison": "morphology_vs_settled_labels",
+      "ari": 0.16530069579383624
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "comparison": "joint_vs_settled_labels",
+      "ari": 0.14746797833718558
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "comparison": "connectivity_overall_vs_connectivity_upstream",
+      "ari": 0.5357495775068264
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "comparison": "connectivity_overall_vs_connectivity_downstream",
+      "ari": 0.41377065703546606
+    },
+    {
+      "dataset": "banc_v888",
+      "comparison": "connectivity_vs_morphology",
+      "ari": 0.13280211508096795
+    },
+    {
+      "dataset": "banc_v888",
+      "comparison": "connectivity_vs_joint",
+      "ari": 0.2667875144193341
+    },
+    {
+      "dataset": "banc_v888",
+      "comparison": "morphology_vs_joint",
+      "ari": 0.587256162370379
+    },
+    {
+      "dataset": "banc_v888",
+      "comparison": "connectivity_vs_settled_labels",
+      "ari": 0.10520039632087962
+    },
+    {
+      "dataset": "banc_v888",
+      "comparison": "morphology_vs_settled_labels",
+      "ari": 0.1504713085982585
+    },
+    {
+      "dataset": "banc_v888",
+      "comparison": "joint_vs_settled_labels",
+      "ari": 0.09813365109492628
+    },
+    {
+      "dataset": "banc_v888",
+      "comparison": "connectivity_overall_vs_connectivity_upstream",
+      "ari": 0.3664051972694933
+    },
+    {
+      "dataset": "banc_v888",
+      "comparison": "connectivity_overall_vs_connectivity_downstream",
+      "ari": 0.5166323534942225
+    }
+  ],
+  "stability": [
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "connectivity",
+      "seeds": 20,
+      "median_ari": 1.0,
+      "min_ari": 1.0,
+      "max_ari": 1.0
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "morphology",
+      "seeds": 20,
+      "median_ari": 1.0,
+      "min_ari": 1.0,
+      "max_ari": 1.0
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "joint",
+      "seeds": 20,
+      "median_ari": 1.0,
+      "min_ari": 1.0,
+      "max_ari": 1.0
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "connectivity",
+      "seeds": 20,
+      "median_ari": 1.0,
+      "min_ari": 1.0,
+      "max_ari": 1.0
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "morphology",
+      "seeds": 20,
+      "median_ari": 1.0,
+      "min_ari": 1.0,
+      "max_ari": 1.0
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "joint",
+      "seeds": 20,
+      "median_ari": 1.0,
+      "min_ari": 1.0,
+      "max_ari": 1.0
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "connectivity",
+      "seeds": 20,
+      "median_ari": 1.0,
+      "min_ari": 1.0,
+      "max_ari": 1.0
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "morphology",
+      "seeds": 20,
+      "median_ari": 1.0,
+      "min_ari": 1.0,
+      "max_ari": 1.0
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "joint",
+      "seeds": 20,
+      "median_ari": 1.0,
+      "min_ari": 1.0,
+      "max_ari": 1.0
+    }
+  ],
+  "k_selection": [
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "connectivity",
+      "k": 2,
+      "silhouette": 0.1277997028797914
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "connectivity",
+      "k": 3,
+      "silhouette": 0.15732775937996862
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "connectivity",
+      "k": 4,
+      "silhouette": 0.18761074551783802
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "connectivity",
+      "k": 5,
+      "silhouette": 0.20406925283670196
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "connectivity",
+      "k": 6,
+      "silhouette": 0.22515690390773363
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "morphology",
+      "k": 2,
+      "silhouette": 0.38256209589372125
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "morphology",
+      "k": 3,
+      "silhouette": 0.34531820974805244
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "morphology",
+      "k": 4,
+      "silhouette": 0.33057366957495277
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "morphology",
+      "k": 5,
+      "silhouette": 0.3069360393365861
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "morphology",
+      "k": 6,
+      "silhouette": 0.29964239358989964
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "joint",
+      "k": 2,
+      "silhouette": 0.18292857245763855
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "joint",
+      "k": 3,
+      "silhouette": 0.1954813991488778
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "joint",
+      "k": 4,
+      "silhouette": 0.21623047617122895
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "joint",
+      "k": 5,
+      "silhouette": 0.20821571701071767
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "joint",
+      "k": 6,
+      "silhouette": 0.19698277675275702
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "connectivity",
+      "k": 2,
+      "silhouette": 0.14113139972235098
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "connectivity",
+      "k": 3,
+      "silhouette": 0.15328217476200492
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "connectivity",
+      "k": 4,
+      "silhouette": 0.18907416108613104
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "connectivity",
+      "k": 5,
+      "silhouette": 0.20993330122008574
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "connectivity",
+      "k": 6,
+      "silhouette": 0.22064681702791314
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "morphology",
+      "k": 2,
+      "silhouette": 0.5612955428200271
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "morphology",
+      "k": 3,
+      "silhouette": 0.5060574385202449
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "morphology",
+      "k": 4,
+      "silhouette": 0.5012871645978065
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "morphology",
+      "k": 5,
+      "silhouette": 0.4701501189078001
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "morphology",
+      "k": 6,
+      "silhouette": 0.34160477580499227
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "joint",
+      "k": 2,
+      "silhouette": 0.17276241912289883
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "joint",
+      "k": 3,
+      "silhouette": 0.16481437990092623
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "joint",
+      "k": 4,
+      "silhouette": 0.1576478909615121
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "joint",
+      "k": 5,
+      "silhouette": 0.16208281380141298
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "joint",
+      "k": 6,
+      "silhouette": 0.15800206063849417
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "connectivity",
+      "k": 2,
+      "silhouette": 0.10434523538958447
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "connectivity",
+      "k": 3,
+      "silhouette": 0.08897161576291113
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "connectivity",
+      "k": 4,
+      "silhouette": 0.0996855214874849
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "connectivity",
+      "k": 5,
+      "silhouette": 0.10900332963939645
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "connectivity",
+      "k": 6,
+      "silhouette": 0.11605760941954377
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "morphology",
+      "k": 2,
+      "silhouette": 0.45144987426500727
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "morphology",
+      "k": 3,
+      "silhouette": 0.31682436495337046
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "morphology",
+      "k": 4,
+      "silhouette": 0.29286495786814837
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "morphology",
+      "k": 5,
+      "silhouette": 0.2763546188287078
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "morphology",
+      "k": 6,
+      "silhouette": 0.2891831390046678
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "joint",
+      "k": 2,
+      "silhouette": 0.16380360637098632
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "joint",
+      "k": 3,
+      "silhouette": 0.11140659651225876
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "joint",
+      "k": 4,
+      "silhouette": 0.09661383220095435
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "joint",
+      "k": 5,
+      "silhouette": 0.09416690104859238
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "joint",
+      "k": 6,
+      "silhouette": 0.09870026498532995
+    }
+  ],
+  "summary": [
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "connectivity",
+      "group": "G1",
+      "n": 54,
+      "n_B": 3,
+      "n_C": 22,
+      "n_D": 29,
+      "within_conn": -0.45717031910574885,
+      "between_conn": -0.6966023151851335,
+      "within_morph": 0.3903573076938115,
+      "between_morph": 0.2846552942806497,
+      "within_joint_affinity": 0.48329674714701565,
+      "silhouette": 0.15732775937996862
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "connectivity",
+      "group": "G2",
+      "n": 24,
+      "n_B": 19,
+      "n_C": 0,
+      "n_D": 5,
+      "within_conn": -0.3835099837661735,
+      "between_conn": -0.7094276565449745,
+      "within_morph": 0.48276335655640507,
+      "between_morph": 0.3085915623775772,
+      "within_joint_affinity": 0.5248133431975579,
+      "silhouette": 0.15732775937996862
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "connectivity",
+      "group": "G3",
+      "n": 20,
+      "n_B": 1,
+      "n_C": 14,
+      "n_D": 5,
+      "within_conn": -0.2412815966200139,
+      "between_conn": -0.710446050090568,
+      "within_morph": 0.3470408403040713,
+      "between_morph": 0.26906215523267696,
+      "within_joint_affinity": 0.5264398109210143,
+      "silhouette": 0.15732775937996862
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "morphology",
+      "group": "G1",
+      "n": 41,
+      "n_B": 10,
+      "n_C": 16,
+      "n_D": 15,
+      "within_conn": -0.539566728734418,
+      "between_conn": -0.6261756490334365,
+      "within_morph": 0.4675431541208069,
+      "between_morph": 0.2613386983050705,
+      "within_joint_affinity": 0.4819941063465972,
+      "silhouette": 0.34531820974805244
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "morphology",
+      "group": "G2",
+      "n": 29,
+      "n_B": 13,
+      "n_C": 0,
+      "n_D": 16,
+      "within_conn": -0.578874489392212,
+      "between_conn": -0.6391927298032719,
+      "within_morph": 0.5458167411110654,
+      "between_morph": 0.2275701432430276,
+      "within_joint_affinity": 0.4917355629297134,
+      "silhouette": 0.34531820974805244
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "morphology",
+      "group": "G3",
+      "n": 28,
+      "n_B": 0,
+      "n_C": 20,
+      "n_D": 8,
+      "within_conn": -0.3582645427984602,
+      "between_conn": -0.6464243719827444,
+      "within_morph": 0.7200502287653617,
+      "between_morph": 0.17308761676305007,
+      "within_joint_affinity": 0.5904464214917253,
+      "silhouette": 0.34531820974805244
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "joint",
+      "group": "G1",
+      "n": 40,
+      "n_B": 21,
+      "n_C": 0,
+      "n_D": 19,
+      "within_conn": -0.5414410107749894,
+      "between_conn": -0.666795010995605,
+      "within_morph": 0.5127226458622398,
+      "between_morph": 0.2355300890088469,
+      "within_joint_affinity": 0.49282040877181255,
+      "silhouette": 0.1954813991488778
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "joint",
+      "group": "G2",
+      "n": 29,
+      "n_B": 2,
+      "n_C": 14,
+      "n_D": 13,
+      "within_conn": -0.36941601657287737,
+      "between_conn": -0.6817554704110326,
+      "within_morph": 0.3985593761529192,
+      "between_morph": 0.28244582475033814,
+      "within_joint_affinity": 0.5072858398950104,
+      "silhouette": 0.1954813991488778
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "partition": "joint",
+      "group": "G3",
+      "n": 29,
+      "n_B": 0,
+      "n_C": 22,
+      "n_D": 7,
+      "within_conn": -0.328332950605622,
+      "between_conn": -0.6560695492853672,
+      "within_morph": 0.7038274493706155,
+      "between_morph": 0.1764671320412754,
+      "within_joint_affinity": 0.5938736246912484,
+      "silhouette": 0.1954813991488778
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "connectivity",
+      "group": "G1",
+      "n": 51,
+      "n_B": 4,
+      "n_C": 23,
+      "n_D": 24,
+      "within_conn": -0.3916491062615877,
+      "between_conn": -0.6584777360078756,
+      "within_morph": 0.47188633639936384,
+      "between_morph": 0.460376970199208,
+      "within_joint_affinity": 0.520059307534444,
+      "silhouette": 0.15328217476200492
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "connectivity",
+      "group": "G2",
+      "n": 25,
+      "n_B": 21,
+      "n_C": 0,
+      "n_D": 4,
+      "within_conn": -0.4203905273953399,
+      "between_conn": -0.6962886530160801,
+      "within_morph": 0.5231655757043918,
+      "between_morph": 0.46181421248124765,
+      "within_joint_affinity": 0.525693762077263,
+      "silhouette": 0.15328217476200492
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "connectivity",
+      "group": "G3",
+      "n": 18,
+      "n_B": 0,
+      "n_C": 9,
+      "n_D": 9,
+      "within_conn": -0.22076166009897014,
+      "between_conn": -0.645084075282006,
+      "within_morph": 0.5274555395127529,
+      "between_morph": 0.46662440784163417,
+      "within_joint_affinity": 0.5766734698534457,
+      "silhouette": 0.15328217476200492
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "morphology",
+      "group": "G1",
+      "n": 41,
+      "n_B": 11,
+      "n_C": 12,
+      "n_D": 18,
+      "within_conn": -0.5516285465091086,
+      "between_conn": -0.5502686787123668,
+      "within_morph": 0.7798573449143231,
+      "between_morph": 0.26989701279819334,
+      "within_joint_affinity": 0.5570571996013036,
+      "silhouette": 0.5060574385202449
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "morphology",
+      "group": "G2",
+      "n": 32,
+      "n_B": 14,
+      "n_C": 1,
+      "n_D": 17,
+      "within_conn": -0.5700154541239899,
+      "between_conn": -0.5759500320195937,
+      "within_morph": 0.7484297486989901,
+      "between_morph": 0.3386077205890104,
+      "within_joint_affinity": 0.5446035736437501,
+      "silhouette": 0.5060574385202449
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "morphology",
+      "group": "G3",
+      "n": 21,
+      "n_B": 0,
+      "n_C": 19,
+      "n_D": 2,
+      "within_conn": -0.37317940049252846,
+      "between_conn": -0.5745773154316282,
+      "within_morph": 0.6370571155303087,
+      "between_morph": 0.37569016900560787,
+      "within_joint_affinity": 0.565969428759445,
+      "silhouette": 0.5060574385202449
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "joint",
+      "group": "G1",
+      "n": 38,
+      "n_B": 11,
+      "n_C": 9,
+      "n_D": 18,
+      "within_conn": -0.5621565296031992,
+      "between_conn": -0.5565049524033934,
+      "within_morph": 0.7884061013087237,
+      "between_morph": 0.29692673688036025,
+      "within_joint_affinity": 0.5565623929263811,
+      "silhouette": 0.16481437990092623
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "joint",
+      "group": "G2",
+      "n": 35,
+      "n_B": 14,
+      "n_C": 4,
+      "n_D": 17,
+      "within_conn": -0.5858663225783979,
+      "between_conn": -0.5825909366927493,
+      "within_morph": 0.7253669057820702,
+      "between_morph": 0.3261524528579785,
+      "within_joint_affinity": 0.5348751458009181,
+      "silhouette": 0.16481437990092623
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "partition": "joint",
+      "group": "G3",
+      "n": 21,
+      "n_B": 0,
+      "n_C": 19,
+      "n_D": 2,
+      "within_conn": -0.19998621067376943,
+      "between_conn": -0.5787652876320991,
+      "within_morph": 0.5746551251386393,
+      "between_morph": 0.39450987627149126,
+      "within_joint_affinity": 0.5936672286162175,
+      "silhouette": 0.16481437990092623
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "connectivity",
+      "group": "G1",
+      "n": 27,
+      "n_B": 6,
+      "n_C": 13,
+      "n_D": 8,
+      "within_conn": -0.48472467990330076,
+      "between_conn": -0.6620246673042598,
+      "within_morph": 0.43825071274496874,
+      "between_morph": 0.4095202767414518,
+      "within_joint_affinity": 0.48838150821041704,
+      "silhouette": 0.08897161576291113
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "connectivity",
+      "group": "G2",
+      "n": 23,
+      "n_B": 10,
+      "n_C": 1,
+      "n_D": 12,
+      "within_conn": -0.5472059497390712,
+      "between_conn": -0.7107547053771579,
+      "within_morph": 0.49755620565759756,
+      "between_morph": 0.37203353166857145,
+      "within_joint_affinity": 0.4875875639796316,
+      "silhouette": 0.08897161576291113
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "connectivity",
+      "group": "G3",
+      "n": 19,
+      "n_B": 0,
+      "n_C": 4,
+      "n_D": 15,
+      "within_conn": -0.3937806099398072,
+      "between_conn": -0.6510571739066097,
+      "within_morph": 0.42186644115437844,
+      "between_morph": 0.3761720838282428,
+      "within_joint_affinity": 0.5070214578036428,
+      "silhouette": 0.08897161576291113
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "morphology",
+      "group": "G1",
+      "n": 29,
+      "n_B": 15,
+      "n_C": 1,
+      "n_D": 13,
+      "within_conn": -0.6514959374481313,
+      "between_conn": -0.6568572906119068,
+      "within_morph": 0.5713644223039217,
+      "between_morph": 0.31746033039415766,
+      "within_joint_affinity": 0.47996712121394763,
+      "silhouette": 0.31682436495337046
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "morphology",
+      "group": "G2",
+      "n": 23,
+      "n_B": 1,
+      "n_C": 7,
+      "n_D": 15,
+      "within_conn": -0.5042409624224153,
+      "between_conn": -0.592583449815382,
+      "within_morph": 0.6202020418641309,
+      "between_morph": 0.37416174217889897,
+      "within_joint_affinity": 0.5289902698604289,
+      "silhouette": 0.31682436495337046
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "morphology",
+      "group": "G3",
+      "n": 17,
+      "n_B": 0,
+      "n_C": 10,
+      "n_D": 7,
+      "within_conn": -0.5053599847220994,
+      "between_conn": -0.6363443208487808,
+      "within_morph": 0.7071494686597823,
+      "between_morph": 0.20908688597228714,
+      "within_joint_affinity": 0.5504473709844208,
+      "silhouette": 0.31682436495337046
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "joint",
+      "group": "G1",
+      "n": 29,
+      "n_B": 4,
+      "n_C": 8,
+      "n_D": 17,
+      "within_conn": -0.472001221109476,
+      "between_conn": -0.628976212785488,
+      "within_morph": 0.5866575554059084,
+      "between_morph": 0.3766251065377227,
+      "within_joint_affinity": 0.5286640835741081,
+      "silhouette": 0.11140659651225876
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "joint",
+      "group": "G2",
+      "n": 25,
+      "n_B": 12,
+      "n_C": 1,
+      "n_D": 12,
+      "within_conn": -0.612695095382892,
+      "between_conn": -0.6916529706822664,
+      "within_morph": 0.527850393208641,
+      "between_morph": 0.3390862215316203,
+      "within_joint_affinity": 0.4787888244564372,
+      "silhouette": 0.11140659651225876
+    },
+    {
+      "dataset": "banc_v888",
+      "partition": "joint",
+      "group": "G3",
+      "n": 15,
+      "n_B": 0,
+      "n_C": 9,
+      "n_D": 6,
+      "within_conn": -0.5243274432652494,
+      "between_conn": -0.6439915854874728,
+      "within_morph": 0.7320980191777006,
+      "between_morph": 0.20045430992698185,
+      "within_joint_affinity": 0.5519426439781128,
+      "silhouette": 0.11140659651225876
+    }
+  ],
+  "scenes": [
+    {
+      "dataset": "male-cns:v1.0",
+      "layer_map": "layer_maps/layer_map_male-cns_v1_0.csv",
+      "html": "visualization/male-cns_v1_0/plot-3d_MCNS_groups_MCNS/groups_MCNS.html",
+      "bytes": 11467504,
+      "sha256": "3a462e5d586ca8d31afb886afbe92064b09bc0c36fa6b95977ca63846a58b021",
+      "layers": 3,
+      "neurons": 98,
+      "seconds": 18.7,
+      "html_size_mb": 10.94
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "layer_map": "layer_maps/layer_map_flywire_FAFB_v783.csv",
+      "html": "visualization/flywire_FAFB_v783/plot-3d_FAFB_groups_FAFB/groups_FAFB.html",
+      "bytes": 10597440,
+      "sha256": "b932ec865dd4134f5f8638efb61668ef9fcef257f0f3892bd6afe7fff0ff08d1",
+      "layers": 3,
+      "neurons": 94,
+      "seconds": 34.2,
+      "html_size_mb": 10.11
+    },
+    {
+      "dataset": "banc_v888",
+      "layer_map": "layer_maps/layer_map_banc_v888.csv",
+      "html": "visualization/banc_v888/plot-3d_BANC_groups_BANCv888/groups_BANCv888.html",
+      "bytes": 16509514,
+      "sha256": "bf1b3ddd5113dd57123c134f5f844230801dc73519e3ec91deba25632659b9f3",
+      "layers": 3,
+      "neurons": 69,
+      "seconds": 39.4,
+      "html_size_mb": 15.74
+    }
+  ],
+  "gates": [
+    "one s-CPDN3B/C/D connectivity and one morphology run folder",
+    "three labels in both run parameters; both morphology methods",
+    "square finite symmetric matrices on a non-empty common bodyId set",
+    "three non-empty groups per partition, covering every neuron once",
+    "joint partition stable across 20 spectral seeds (median ARI >= 0.99)",
+    "three unique layer colors and every bodyId once in every layer map",
+    "one skeleton HTML per volume above the hollow-page floor",
+    "viz_layer_info.csv carries every layer and neuron",
+    "report, tables, figures and layer maps present"
+  ],
+  "outputs": {
+    "README.md": {
+      "bytes": 1755,
+      "sha256": "c54fc5438f42153375654416cc06b9c5bd18dbdc09a1049484c0d2bceb9b560c"
+    },
+    "figures/affinity_banc_v888.png": {
+      "bytes": 104445,
+      "sha256": "c7ac447fe957d1e5f0c6eaaa2c47f769251be15a9cd9aa82b936b297312c57f3"
+    },
+    "figures/affinity_flywire_FAFB_v783.png": {
+      "bytes": 122073,
+      "sha256": "25329751aa824fb0d092f0f0c19bf07d672bc8505c712caab9bdc644983f329e"
+    },
+    "figures/affinity_male-cns_v1_0.png": {
+      "bytes": 123563,
+      "sha256": "6eedf60bd1c4d2c05876cadaeadea2c6c07452452d723574ba25cf4954f2ca94"
+    },
+    "figures/partitions_banc_v888.png": {
+      "bytes": 72273,
+      "sha256": "30da497b77261a34a0dd00604903497248c772aa3b1ea544b25331f196549700"
+    },
+    "figures/partitions_flywire_FAFB_v783.png": {
+      "bytes": 73212,
+      "sha256": "af896df1d0257fd1e07071ac43416110b4dbdacbf1e617841e8c3f3d80abe31d"
+    },
+    "figures/partitions_male-cns_v1_0.png": {
+      "bytes": 71384,
+      "sha256": "f38e0c43a3ad526aa004eac5abe5fa6c26dc4098186d4b0cd7362a37c3c918a3"
+    },
+    "layer_maps/layer_map_banc_v888.csv": {
+      "bytes": 2365,
+      "sha256": "b2f6d613686db23c22a5cbacc2086835ae2292d8a6253dddd10640943b4e2805"
+    },
+    "layer_maps/layer_map_flywire_FAFB_v783.csv": {
+      "bytes": 3215,
+      "sha256": "32d0b49c4a9f62c5f6ec6f69b7de9f79a86868b66113c34e2e6e32e964596360"
+    },
+    "layer_maps/layer_map_male-cns_v1_0.csv": {
+      "bytes": 2102,
+      "sha256": "1f2bd4e5089a216b92b40fbd55c981938188eaf0b9ccbbaef762763c0de1d49d"
+    },
+    "open_report_in_chrome.command": {
+      "bytes": 387,
+      "sha256": "3edfc4bc20b2eea5d209ac26ea8d5b1aa69901011985e42cfc6f66220c35abdd"
+    },
+    "report.html": {
+      "bytes": 13500,
+      "sha256": "07962d276b9c35d3b8ca803006bd28e501fcf4f0543bd1caaa6a41d43d912450"
+    },
+    "tables/affinity_joint_banc_v888.csv": {
+      "bytes": 95443,
+      "sha256": "e6ad88adf9363b2502bface9242a51a4e3c651944bf2abfc1a02dcbaecca7f4d"
+    },
+    "tables/affinity_joint_flywire_FAFB_v783.csv": {
+      "bytes": 173703,
+      "sha256": "abb05754492517b32a97821760f12a02d25f98b184e124ed328b739d8cec91c6"
+    },
+    "tables/affinity_joint_male-cns_v1_0.csv": {
+      "bytes": 188727,
+      "sha256": "57aad1f7d09d4a39072711c715b0a42897ecbea2a18cb5aace5fe441e1b77834"
+    },
+    "tables/cluster_members.csv": {
+      "bytes": 27826,
+      "sha256": "15051b9c68aa4c7a76e0d68378303d1304b04229c13c32a9d78560c7abf3e3e0"
+    },
+    "tables/cluster_stability.csv": {
+      "bytes": 402,
+      "sha256": "e158d231ec3b3f2382d8420137e25bf6eff98bfaaf24b0a37df630be51f3f313"
+    },
+    "tables/cluster_summary.csv": {
+      "bytes": 4302,
+      "sha256": "f9b65a066f27f67e2040820854237fb8cbb9daa54444f790b84acf46c45dea0a"
+    },
+    "tables/k_selection.csv": {
+      "bytes": 2090,
+      "sha256": "6e442458da72af830bfe4772ce2931530a766c0c295c6724e92c63637494e6c0"
+    },
+    "tables/partition_agreement.csv": {
+      "bytes": 1569,
+      "sha256": "8a0e3bb451a45cdf3c230106c69b23ee65aeb5e67d4876514e390b2e00686b94"
+    }
+  },
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261019_014909.json",
+    "sha256": "06863cdf4f118e8dc023e7d9ef6deca81ef08e9cc4b052c08968b4f5bf6ca218",
+    "bytes": 35168,
+    "mtime_s": 1792345749.379324,
+    "stamp": "20261019_014909"
+  }
+}
