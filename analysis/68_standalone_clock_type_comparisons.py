@@ -1,57 +1,55 @@
 #!/usr/bin/env python
-"""68 — standalone bodyId-level comparisons for APDN3 and the s-CPDN3 families.
+"""68 — direct standalone comparisons for APDN3 and the s-CPDN3 families.
 
 Question
-    The 21-type cohesion census flags APDN3 and the s-CPDN3A-E / s-CPDN3B/C/D
-    subtypes as low-intra-type groups. What do their per-neuron connectivity
-    and morphology comparisons look like when isolated from the 21-label
-    matrices — the full bodyId-level submatrices, their type-level block
-    means, and the 58 census rows restricted to these labels?
+    The 21-type census flags APDN3 and the s-CPDN3 subtypes as low-intra-type
+    groups. Run their **own** connectivity and morphology comparisons through
+    the current UI backends, not an extraction of the 21-type matrices, so the
+    standalone folders inherit every current feature (LabelMapper axes,
+    partner grouping, the label-level type cards, the matched-label
+    inter-dataset overview, both morphology methods, reports).
 
 How
-    Extract, do not re-score. The 2026-10-18 generation already carries every
-    per-neuron matrix:
-      * connectivity: `profiling_…_170625/intra_dataset/<DS>/results/`
-        `bodyid_similarity_{metric}_{direction}.csv` (15 metric × direction
-        cells) and the 21 × 21 `similarity_{metric}_{direction}.csv`;
-      * morphology: the one-suite folder's
-        `intra_dataset/<VOL>/bodyid_level/bodyid_similarity_{vector_v2,nblast}.csv`
-        and `group_level/group_similarity_{method}.csv`;
-      * the census: `similarity_statistics/tables/similarity_per_cell_per_type.csv`
-        (57 cells × 21 labels).
-    For each group and dataset the script selects the group's settled members
-    by bodyId, takes the exact submatrix (values equal the global cells), and
-    writes the type-level block submatrix, the bodyId submatrix, the filtered
-    census rows, static heatmaps and a self-contained report. No network,
-    cache or scorer is touched.
+    Three direct runs per backend, all three volumes:
+      * connectivity — `ConnectivityProfileComparer` multi-dataset, query =
+        the group labels, `label_mapping_file` = 53's map (the tier-0 label
+        overlay), partner grouping ON, bodyId level ON, and the profile cache
+        bypassed so every profile is rebuilt from the connection caches under
+        the current auto partner typing (legacy rows would leave partners
+        `untyped`). This produces the group's label matrices, its bodyId
+        matrices and the matched-label cross overview in one 54-style folder.
+      * morphology — `MultiDatasetMorphComparer`, method `both`:
+        APDN3 at `aggregation_level='bodyid'`; s-CPDN3A-E and s-CPDN3B/C/D at
+        `aggregation_level='custom'` with a group-only LabelMapper subset (the
+        cross keeps the full preset for its labels). One suite folder per
+        group with intra bodyId/group matrices, the six ordered cross pairs,
+        the label-level type comparison and the matched-label overview.
 
 Groups
-    APDN3          — the one settled label at bodyId level (12 members/volume)
+    APDN3          — one settled label, bodyId-level comparison
     s-CPDN3A-E     — the five settled labels
-    s-CPDN3B/C/D   — the three B/C/D labels (a subset of the five)
+    s-CPDN3B/C/D   — the three B/C/D labels
 
 Outputs
     `data/profiling_and_comparison/standalone_type_comparisons/`
-        `README.md`, `report.html` (figures embedded, no external script)
-        `tables/type_level/{connectivity,morphology}/<GROUP>/…`
-        `tables/bodyid/{connectivity,morphology}/<GROUP>/…`
-        `tables/cohesion/<GROUP>_{per_type,primary,not_cohesive}.csv`
-        `figures/{type_level,bodyid,cohesion}_*.png`
-    `records/<date>_type_mapper-standalone-clock-type-comparisons/`
+        `connectivity/<GROUP>/profiling_…/` + `morphology/<GROUP>/morphology_comparison_…/`
+        `maps/<GROUP>_LabelMapper.json`
+        `tables/within_between_summary.csv` (the direct matrices' per-label
+        within/between means; the group subset, not the 21-type census)
+        `report.html` (hub linking the six run reports + the summary)
+        `README.md`, `open_report_in_chrome.command`
+    `records/<date>_type_mapper-standalone-clock-type-comparisons-direct-<stamp>/`
         `record.md`, `run_manifest.json`, `provenance.json`
 
 Gates — refuse rather than publish
-    54's label-map gate; the global run folders exist with the expected
-    custom/suite parameters; every type-level submatrix axis is exactly the
-    group's labels and every cell equals the global matrix; every bodyId
-    submatrix axis is exactly the group's members present in the global
-    matrix (a member absent from a connectivity matrix must be the known
-    zero-connection neuron) and every cell equals the global matrix; the
-    census rows are the 21-label families filtered to the group; every figure
-    is written and non-trivial; the report contains every group.
+    54's label-map gate; each connectivity run's type labels/anchors are the
+    group labels and every bodyId matrix covers exactly that group's members
+    (the known BANC zero-connection member may be absent); each morphology
+    suite states the group's intra level, both methods, the matched-label
+    overview and the label-level type view; every run report exists; the
+    within/between summary is computed from the direct matrices only.
 """
 import argparse
-import base64
 import hashlib
 import importlib.util
 import json
@@ -60,16 +58,15 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+import numpy as np
+import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import drocat_backend as be  # noqa: E402
 
 be.use_drocat()
+from comparison.profile_comparator import ConnectivityProfileComparer  # noqa: E402
+from comparison.morph_multi_dataset import MultiDatasetMorphComparer  # noqa: E402
 
 
 def _load(name, file):
@@ -85,24 +82,24 @@ p55 = _load("cmp55_for68", "55_morphology_clock_comparison.py")
 
 OUT_DIR = p54.OUT_DIR
 DELIVERABLE = OUT_DIR / "standalone_type_comparisons"
-STATS_TABLE = (OUT_DIR / "similarity_statistics" / "tables"
-               / "similarity_per_cell_per_type.csv")
 LABEL_MAP = p54.LABEL_MAP
+ZERO_CONNECTION = "720575941487532610"
 
 GROUPS = {
-    "APDN3": ["APDN3"],
-    "s-CPDN3A-E": ["s-CPDN3A", "s-CPDN3B", "s-CPDN3C", "s-CPDN3D",
+    "APDN3": {"labels": ["APDN3"], "morph_level": "bodyid"},
+    "s-CPDN3A-E": {
+        "labels": ["s-CPDN3A", "s-CPDN3B", "s-CPDN3C", "s-CPDN3D",
                    "s-CPDN3E"],
-    "s-CPDN3B_C_D": ["s-CPDN3B", "s-CPDN3C", "s-CPDN3D"],
+        "morph_level": "custom"},
+    "s-CPDN3B_C_D": {
+        "labels": ["s-CPDN3B", "s-CPDN3C", "s-CPDN3D"],
+        "morph_level": "custom"},
 }
-METRICS = ["jaccard", "weighted_jaccard", "cosine", "rank_corr",
-           "rank_corr_union"]
+CONN_METRICS = ["jaccard", "weighted_jaccard", "cosine", "rank_corr",
+                "rank_corr_union"]
 DIRECTIONS = ["overall", "upstream", "downstream"]
 METHODS = ["vector_v2", "nblast"]
 PRIMARY_CONN = ("jaccard", "overall")
-PRIMARY_MORPH = ("vector_v2", "intra")
-MORPH_COLORS = "RdBu_r"
-CONN_COLORS = "OrRd"
 
 
 def fail(msg: str):
@@ -119,173 +116,103 @@ def _inventory(root: Path) -> dict:
         for p in sorted(root.rglob("*")) if p.is_file()}
 
 
-def _discover_connectivity() -> tuple[Path, dict]:
-    for run in sorted(OUT_DIR.glob("profiling_MCNS_FAFB_BANC_5th-LNv_etc_*"),
-                      reverse=True):
-        params = json.loads((run / "parameters.json").read_text())
-        if params.get("aggregation_level") == "custom" and \
-                params.get("custom_mapping_file"):
-            return run, params
-    fail("no custom-lane 54 profiling folder under data/profiling_and_comparison")
+def _core_inventory(root: Path, globs) -> dict:
+    out = {}
+    for pattern in globs:
+        for p in sorted(root.glob(pattern)):
+            if p.is_file():
+                out[str(p.relative_to(root))] = {
+                    "bytes": p.stat().st_size, "sha256": sha256(p)}
+    return out
 
 
-def bodyid_of(axis_label) -> int:
+SUITE_CORE_GLOBS = [
+    "parameters.json", "README.txt", "report.html",
+    "user_warning_notes.txt",
+    "intra_dataset/*/parameters.json", "intra_dataset/*/README.txt",
+    "intra_dataset/*/members.csv", "intra_dataset/*/user_warning_notes.txt",
+    "intra_dataset/*/group_level/*.csv",
+    "intra_dataset/*/bodyid_level/*.csv",
+    "cross_dataset/parameters.json", "cross_dataset/README.txt",
+    "cross_dataset/overview.csv", "cross_dataset/members_summary.csv",
+    "cross_dataset/*_to_*/results/*.csv",
+    "cross_dataset/derived_label_level/*.csv",
+]
+
+
+def _bodyid_of(axis_label) -> int:
     head = str(axis_label).split("_", 1)[0]
     if not head.isdigit():
         raise ValueError(f"axis label {axis_label!r} does not head with a bodyId")
     return int(head)
 
 
-def _head_map(frame) -> dict:
-    out = {}
-    for ix in frame.index:
-        out[bodyid_of(ix)] = str(ix)
+def _subset_map(group: str, labels: list[str], path: Path):
+    """A LabelMapper preset with only this group's labels and their members."""
+    data = json.loads(LABEL_MAP.read_text(encoding="utf-8"))
+    side = data.get("source_mapping") or {}
+    all_labels = side.get("custom_label") or side.get("std_label") or []
+    idx = [all_labels.index(label) for label in labels]
+    subset = {"format": data.get("format"),
+              "source_mapping": {"custom_label": list(labels)}}
+    for key, rows in side.items():
+        if key in ("custom_label", "std_label"):
+            continue
+        if isinstance(rows, list) and len(rows) == len(all_labels):
+            subset["source_mapping"][key] = [rows[i] for i in idx]
+    path.write_text(json.dumps(subset, indent=2), encoding="utf-8")
+
+
+def _labels_in(matrix_axes, label_by_id: dict) -> list[str]:
+    out = []
+    for ix in matrix_axes:
+        label = label_by_id.get(str(_bodyid_of(ix)), "")
+        if label and label not in out:
+            out.append(label)
     return out
 
 
-def _select_bodyid(frame, ids: set[int], name: str):
-    rows = [ix for ix in frame.index if bodyid_of(ix) in ids]
-    cols = [ix for ix in frame.columns if bodyid_of(ix) in ids]
-    if rows != cols:
-        fail(f"{name}: bodyId selection is not aligned "
-             f"({len(rows)} rows vs {len(cols)} cols)")
-    if not rows:
-        fail(f"{name}: no group member on the axes")
-    sub = frame.loc[rows, rows]
-    missing = sorted(ids - {bodyid_of(ix) for ix in rows})
-    return sub, missing
+def _within_between(matrix: pd.DataFrame, label_by_id: dict,
+                    group_labels: list[str]) -> list[dict]:
+    """Per-label within/between means over the DIRECT group bodyId matrix.
 
-
-def _select_labels(frame, labels: list[str], name: str) -> pd.DataFrame:
-    order = [label for label in frame.index if str(label) in set(labels)]
-    if sorted(map(str, order)) != sorted(map(str, labels)):
-        fail(f"{name}: axes are not exactly the group labels "
-             f"({list(frame.index)} vs {labels})")
-    sub = frame.loc[order, order]
-    if sub.isna().all().all():
-        fail(f"{name}: group submatrix is empty")
-    return sub
-
-
-def _block_layout(axes, label_of: dict, ds: str):
-    labels = []
-    for ix in axes:
-        label = label_of[ds].get(str(bodyid_of(ix)), "")
-        labels.append(str(label))
-    runs = []
-    start = 0
-    for i in range(1, len(labels) + 1):
-        if i == len(labels) or labels[i] != labels[start]:
-            runs.append((labels[start], start, i))
-            start = i
-    centers = [(a + b - 1) / 2 for _, a, b in runs]
-    names = [f"{lab} ({b - a})" for lab, a, b in runs]
-    bounds = [a for _, a, _ in runs[1:]]
-    return centers, names, bounds
-
-
-def _heatmap(matrix: pd.DataFrame, path: Path, title: str, cmap: str,
-             vmin: float, vmax: float, blocks=None, annotate=False,
-             bodyid_ticks=False):
+    within = both endpoints in the label; between = one endpoint in the label
+    and the other in a different label OF THE GROUP (the direct comparison's
+    universe). The diagonal and cross-group cells are excluded pairwise.
+    """
+    labels = [label_by_id.get(str(_bodyid_of(ix)), "") for ix in matrix.index]
     values = matrix.to_numpy(dtype=float)
-    n = values.shape[0]
-    size = 13 if n > 140 else 10 if n > 90 else 8 if n > 30 else 6
-    fig, ax = plt.subplots(figsize=(size, size))
-    im = ax.imshow(values, cmap=cmap, vmin=vmin, vmax=vmax,
-                   aspect="auto", interpolation="nearest")
-    if blocks is not None:
-        centers, names, bounds = blocks
-        ax.set_xticks(centers)
-        ax.set_xticklabels(names, rotation=90, fontsize=8)
-        ax.set_yticks(centers)
-        ax.set_yticklabels(names, fontsize=8)
-        for b in bounds:
-            ax.axvline(b - 0.5, color="black", lw=0.4, alpha=0.5)
-            ax.axhline(b - 0.5, color="black", lw=0.4, alpha=0.5)
-    elif bodyid_ticks:
-        names = [str(ix) for ix in matrix.index]
-        ax.set_xticks(range(n))
-        ax.set_xticklabels(names, rotation=90, fontsize=6)
-        ax.set_yticks(range(n))
-        ax.set_yticklabels(names, fontsize=6)
-    else:
-        ax.set_xticks(range(n))
-        ax.set_xticklabels([str(x) for x in matrix.columns], rotation=90,
-                           fontsize=8)
-        ax.set_yticks(range(n))
-        ax.set_yticklabels([str(x) for x in matrix.index], fontsize=8)
-    if annotate and n <= 8:
-        for i in range(n):
-            for j in range(n):
-                val = values[i, j]
-                if np.isfinite(val):
-                    ax.text(j, i, f"{val:.2f}", ha="center", va="center",
-                            fontsize=6,
-                            color="white" if abs(val) > 0.55 else "black")
-    cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
-    cbar.ax.tick_params(labelsize=7)
-    ax.set_title(title, fontsize=10)
-    ax.set_xlabel("Target neuron" if n > 8 else "Target", fontsize=8)
-    ax.set_ylabel("Source neuron" if n > 8 else "Source", fontsize=8)
-    fig.tight_layout()
-    if path.exists():
-        path.unlink()
-    fig.savefig(path, dpi=200)
-    plt.close(fig)
-    if path.stat().st_size < 1000:
-        fail(f"{path} looks empty ({path.stat().st_size} bytes)")
-
-
-def _cohesion_figure(group: str, primary_all: pd.DataFrame,
-                     primary: pd.DataFrame, path: Path):
-    lanes = [("connectivity", "Connectivity"),
-             ("morphology", "Morphology (vector_v2)")]
-    datasets = list(p54.DATASETS)
-    fig, axes = plt.subplots(2, 3, figsize=(16, 8), sharex=False)
-    labels = list(GROUPS[group])
-    for i, (lane, lane_label) in enumerate(lanes):
-        for j, ds in enumerate(datasets):
-            ax = axes[i, j]
-            sub = primary[(primary["lane"] == lane)
-                          & (primary["dataset"] == ds)]
-            sub = sub.set_index("settled_label").reindex(labels)
-            y = np.arange(len(labels))
-            within = sub["within_mean"].to_numpy(dtype=float)
-            between = sub["between_mean"].to_numpy(dtype=float)
-            for k in range(len(labels)):
-                ax.plot([between[k], within[k]], [k, k], color="grey",
-                        lw=1, zorder=1)
-            ax.scatter(within, y, color="#b2182b", marker="o", s=32,
-                       label="within-type mean", zorder=2)
-            ax.scatter(between, y, color="#2166ac", marker="x", s=32,
-                       label="between-type mean", zorder=2)
-            all_cell = primary_all[(primary_all["lane"] == lane)
-                                   & (primary_all["dataset"] == ds)]
-            median = float(all_cell["within_mean"].median())
-            ax.axvline(median, color="black", ls="--", lw=1, alpha=0.7,
-                       label="21-type median within")
-            ax.set_yticks(y)
-            ax.set_yticklabels(labels, fontsize=8)
-            ax.invert_yaxis()
-            ax.set_title(f"{lane_label} · {ds}", fontsize=9)
-            ax.set_xlabel("mean similarity", fontsize=8)
-            ax.grid(axis="x", color="#dddddd", lw=0.6)
-            if i == 0 and j == 0:
-                ax.legend(fontsize=6, loc="lower right")
-    fig.suptitle(f"{group} — within-type vs between-type means (primary cells)",
-                 fontsize=12)
-    fig.tight_layout(rect=(0, 0, 1, 0.96))
-    if path.exists():
-        path.unlink()
-    fig.savefig(path, dpi=180)
-    plt.close(fig)
-    if path.stat().st_size < 1000:
-        fail(f"{path} looks empty")
-
-
-def _html_table(df: pd.DataFrame) -> str:
-    return df.to_html(index=False, na_rep="—", border=0,
-                      classes="mapping-table", escape=True)
+    out = []
+    from scipy.stats import mannwhitneyu
+    for label in group_labels:
+        idx = [i for i, lab in enumerate(labels) if lab == label]
+        other = [i for i, lab in enumerate(labels) if lab and lab != label]
+        within, between = [], []
+        for a in idx:
+            for b in idx:
+                if a != b and np.isfinite(values[a, b]):
+                    within.append(values[a, b])
+        for a in idx:
+            for b in other:
+                if np.isfinite(values[a, b]):
+                    between.append(values[a, b])
+        w = float(np.mean(within)) if within else np.nan
+        b = float(np.mean(between)) if between else np.nan
+        auc = np.nan
+        if within and between:
+            u = mannwhitneyu(within, between, alternative="greater")
+            auc = float(u.statistic) / (len(within) * len(between))
+        out.append({
+            "settled_label": label,
+            "n_members": len(idx),
+            "pairs_within": len(within),
+            "pairs_between": len(between),
+            "within_mean": w,
+            "between_mean": b,
+            "delta": (w - b) if np.isfinite(w) and np.isfinite(b) else np.nan,
+            "auc_within_gt_between": auc,
+        })
+    return out
 
 
 def main():
@@ -293,413 +220,337 @@ def main():
     ap.add_argument("--stamp", default="settled685")
     args = ap.parse_args()
 
-    print(f"[68] standalone clock-type comparisons — "
+    print(f"[68] direct standalone comparisons — "
           f"{datetime.now():%Y-%m-%d %H:%M:%S}")
-    labels, per_ds = p54.gate_label_map()
-    members = {ds: {label: {int(b) for b in per_ds[ds][label]}
-                    for label in p54.CLOCK_TYPES}
-               for ds in p54.DATASETS}
-    for group, group_labels in GROUPS.items():
-        for label in group_labels:
+    labels_all, per_ds = p54.gate_label_map()
+    labels_by_ds = {ds: {str(b): label for label in p54.CLOCK_TYPES
+                         for b in per_ds[ds][label]}
+                    for ds in p54.DATASETS}
+    for group, spec in GROUPS.items():
+        for label in spec["labels"]:
             if label not in p54.CLOCK_TYPES:
                 fail(f"{group}: {label!r} is not a settled clock type")
 
-    conn_run, conn_params = _discover_connectivity()
-    suite_run = p55.newest()
-    if not STATS_TABLE.is_file():
-        fail(f"58 census table missing: {STATS_TABLE}")
-    stats = pd.read_csv(STATS_TABLE)
-    print(f"[68] connectivity source: {conn_run.name}")
-    print(f"[68] morphology source:   {suite_run.name}")
-    print(f"[68] census:              {STATS_TABLE.name} "
-          f"({len(stats)} rows)")
-
     if DELIVERABLE.exists():
         shutil.rmtree(DELIVERABLE)
-    for sub in ("tables/type_level/connectivity",
-                "tables/type_level/morphology",
-                "tables/bodyid/connectivity",
-                "tables/bodyid/morphology",
-                "tables/cohesion", "figures"):
-        (DELIVERABLE / sub).mkdir(parents=True, exist_ok=True)
+    (DELIVERABLE / "maps").mkdir(parents=True)
+    (DELIVERABLE / "tables").mkdir()
+    (DELIVERABLE / "connectivity").mkdir()
+    (DELIVERABLE / "morphology").mkdir()
+    for group, spec in GROUPS.items():
+        if spec["morph_level"] == "custom":
+            _subset_map(group, spec["labels"],
+                        DELIVERABLE / "maps"
+                        / f"{group.replace('/', '_')}_LabelMapper.json")
 
-    report_sections = []
-    facts = {}
-    gates = [
-        "54's label-map gate (242/245/198, 685 unique bodyIds)",
-        "global connectivity source is the custom article lane "
-        "(aggregation_level=custom, custom_mapping_file set)",
-        "global morphology source is the one-suite folder",
-        "every type-level submatrix axis is exactly the group labels and "
-        "every cell equals the global matrix",
-        "every bodyId submatrix axis is exactly the group members present "
-        "in the global matrix and every cell equals it; an absent "
-        "connectivity member is a zero-connection neuron with no profile",
-        "the 58 census rows are the 57 cells x the group labels",
-        "every figure is written and non-trivial; report.html is "
-        "self-contained and contains every group",
-    ]
-    for group, group_labels in GROUPS.items():
+    runs = {}
+    summary_rows = []
+    gates = ["54's label-map gate (242/245/198, 685 unique bodyIds)"]
+    for group, spec in GROUPS.items():
+        group_labels = spec["labels"]
         safe_group = group.replace("/", "_")
-        for sub in ("tables/type_level/connectivity",
-                    "tables/type_level/morphology",
-                    "tables/bodyid/connectivity",
-                    "tables/bodyid/morphology"):
-            (DELIVERABLE / sub / safe_group).mkdir(parents=True,
-                                                  exist_ok=True)
-        group_set = set(group_labels)
-        group_stats = stats[stats["settled_label"].isin(group_labels)].copy()
-        if len(group_stats) != len(group_labels) * 57:
-            fail(f"{group}: census rows {len(group_stats)} != "
-                 f"{len(group_labels)} x 57")
-        primary_mask = (
-            (group_stats["lane"] == "connectivity")
-            & (group_stats["metric"] == PRIMARY_CONN[0])
-            & (group_stats["direction"] == PRIMARY_CONN[1])
-        ) | (
-            (group_stats["lane"] == "morphology")
-            & (group_stats["metric"] == PRIMARY_MORPH[0])
-            & (group_stats["direction"] == PRIMARY_MORPH[1])
-        )
-        primary = group_stats[primary_mask].copy()
-        not_cohesive = group_stats[group_stats["verdict"] != "cohesive"].copy()
-        group_stats.sort_values(
-            ["lane", "dataset", "metric", "direction", "settled_label"]
-        ).to_csv(DELIVERABLE / "tables" / "cohesion"
-                 / f"{safe_group}_per_type.csv", index=False)
-        primary.sort_values(
-            ["lane", "dataset", "settled_label"]
-        ).to_csv(DELIVERABLE / "tables" / "cohesion"
-                 / f"{safe_group}_primary.csv", index=False)
-        not_cohesive.sort_values(
-            ["lane", "dataset", "metric", "direction", "settled_label"]
-        ).to_csv(DELIVERABLE / "tables" / "cohesion"
-                 / f"{safe_group}_not_cohesive.csv", index=False)
-        primary_all = stats[
-            ((stats["lane"] == "connectivity")
-             & (stats["metric"] == PRIMARY_CONN[0])
-             & (stats["direction"] == PRIMARY_CONN[1]))
-            | ((stats["lane"] == "morphology")
-               & (stats["metric"] == PRIMARY_MORPH[0])
-               & (stats["direction"] == PRIMARY_MORPH[1]))
-        ]
-        cohesion_fig = DELIVERABLE / "figures" / f"cohesion_{safe_group}.png"
-        _cohesion_figure(group, primary_all, primary, cohesion_fig)
+        print("=" * 60)
+        print(f"[68] {group}: {', '.join(group_labels)}")
+        # ---- connectivity: tier-0 label overlay, bodyId level ON --------
+        cdir = DELIVERABLE / "connectivity" / safe_group
+        comp = ConnectivityProfileComparer(
+            query=list(group_labels), datasets=list(p54.DATASETS),
+            label_mapping_file=str(LABEL_MAP),
+            group_partners_by_mapping=True, skip_bodyId_level=False,
+            # The profile cache's legacy rows predate auto partner typing:
+            # a <=100-neuron query would reuse them (the 21-type lane skipped
+            # the cache at >100 and rebuilt). Force a fresh build from the
+            # connection caches so the scores are current.
+            use_cache=False, ensure_cache_complete=False,
+            generate_heatmaps=True, verbose=True, output_dir=str(cdir))
+        result = comp.run()
+        crun = Path(result.get("output_path") or result.get("output_folder"))
+        if sorted(result.get("type_labels") or []) != sorted(group_labels):
+            fail(f"{group}: connectivity type_labels "
+                 f"{result.get('type_labels')} != {group_labels}")
+        if result.get("bodyid_level_skipped", False):
+            fail(f"{group}: connectivity skipped the bodyId level")
+        if sorted(result.get("inter_anchors") or []) != sorted(group_labels):
+            fail(f"{group}: connectivity inter_anchors "
+                 f"{result.get('inter_anchors')} != {group_labels}")
+        if result.get("dropped_inter_anchors"):
+            fail(f"{group}: connectivity dropped anchors "
+                 f"{result.get('dropped_inter_anchors')}")
+        cparams = json.loads((crun / "parameters.json").read_text())
+        if cparams.get("label_mapping_file") != str(LABEL_MAP):
+            fail(f"{group}: connectivity run did not use 53's map")
+        if cparams.get("aggregation_level") != "type":
+            fail(f"{group}: connectivity lane is not the tier-0 type overlay")
+        # gates on the output matrices
+        for ds in p54.DATASETS:
+            safe_ds = p54.SAFE[ds]
+            if len(group_labels) >= 2:
+                label_csv = (crun / "intra_dataset" / safe_ds / "results"
+                             / "similarity_overall_jaccard.csv")
+                frame = pd.read_csv(label_csv, index_col=0)
+                if sorted(map(str, frame.index)) != sorted(group_labels):
+                    fail(f"{group}/{ds}: connectivity label rows "
+                         f"{list(frame.index)} != {group_labels}")
+            else:
+                # a single queried label has no intra label pair; the
+                # comparer skips the type-level matrices by design
+                agg_csv = (crun / "intra_dataset" / safe_ds / "results"
+                           / "type_avg_bodyid_similarity_jaccard_overall.csv")
+                agg = pd.read_csv(agg_csv, index_col=0)
+                if agg.shape != (1, 1):
+                    fail(f"{group}/{ds}: single-label aggregated profile "
+                         f"is {agg.shape}, expected 1x1")
+            body_csv = (crun / "intra_dataset" / safe_ds / "results"
+                        / "bodyid_similarity_jaccard_overall.csv")
+            body = pd.read_csv(body_csv, index_col=0)
+            want = {int(b) for label in group_labels
+                    for b in per_ds[ds][label]}
+            heads = {_bodyid_of(ix) for ix in body.index}
+            missing = want - heads
+            if missing - {int(ZERO_CONNECTION)}:
+                fail(f"{group}/{ds}: bodyId axes miss {sorted(missing)}")
+            if any(str(b) == ZERO_CONNECTION for b in missing):
+                print(f"[68] {group}/{ds}: zero-connection member absent "
+                      f"from the bodyId matrix (expected)")
+            # summary from the direct jaccard-overall body matrix
+            label_by_id = labels_by_ds[ds]
+            for row in _within_between(body, label_by_id, group_labels):
+                summary_rows.append({"group": group, "dataset": ds,
+                                     "backend": "connectivity",
+                                     "cell": f"{PRIMARY_CONN[0]}_"
+                                             f"{PRIMARY_CONN[1]}",
+                                     **row})
+        cross_csv = (crun / "cross_dataset" / "all_types" / "results"
+                     / "similarity_overall_jaccard.csv")
+        cross = pd.read_csv(cross_csv, index_col=0)
+        if sorted(map(str, cross.index)) != sorted(group_labels):
+            fail(f"{group}: cross overview rows "
+                 f"{list(cross.index)} != {group_labels}")
+        if not (crun / "report.html").is_file():
+            fail(f"{group}: connectivity report missing")
+        runs[f"{group}|connectivity"] = {
+            "group": group, "run_folder": str(crun.relative_to(DELIVERABLE)),
+            "parameters": {k: cparams.get(k) for k in (
+                "datasets", "label_mapping_file", "aggregation_level",
+                "group_partners_by_mapping", "top_k", "top_m",
+                "min_synapse_threshold", "direction", "inter_anchors",
+                "dropped_inter_anchors")},
+            "type_labels": list(result.get("type_labels") or []),
+            "profile_cache_bypassed": True,
+            "report": str(crun.relative_to(DELIVERABLE) / "report.html"),
+            "core": _core_inventory(crun, p54.CORE_GLOBS),
+        }
+        gates.append(f"{group}: connectivity type labels/anchors = the "
+                     "group labels; bodyId matrices cover the group members; "
+                     "profiles rebuilt from the connection caches")
+        print(f"[68] connectivity folder: {crun}")
 
-        group_facts = {"labels": group_labels, "datasets": {},
-                       "bodyid": {}, "type_level": {},
-                       "census": {
-                           "rows": int(len(group_stats)),
-                           "primary_rows": int(len(primary)),
-                           "not_cohesive_rows": int(len(not_cohesive)),
-                           "primary": primary[
-                               ["lane", "dataset", "settled_label",
-                                "within_mean", "between_mean", "delta",
-                                "auc_within_gt_between",
-                                "q_bh_within_family", "verdict"]
-                           ].to_dict("records"),
-                       },
-                       "figures": [str(cohesion_fig.relative_to(DELIVERABLE))]}
-        group_members = {
-            ds: {label: len(members[ds][label]) for label in group_labels}
-            for ds in p54.DATASETS}
-
+        # ---- morphology: suite, both methods, matched-label cross --------
+        mdir = DELIVERABLE / "morphology" / safe_group
+        subset = (DELIVERABLE / "maps"
+                  / f"{safe_group}_LabelMapper.json")
+        suite = MultiDatasetMorphComparer(
+            datasets=list(p54.DATASETS), query=list(group_labels),
+            method="both", aggregation_level=spec["morph_level"],
+            custom_mapping_file=str(subset)
+            if spec["morph_level"] == "custom" else None,
+            label_mapping_file=str(LABEL_MAP),
+            max_members_per_type=50, max_total_neurons=300, null_k=200,
+            visualize=False, intra_visualize=False,
+            fetch_online=True, use_cache=True,
+            generate_heatmaps=True, show_figures=False,
+            output_dir=str(mdir), verbose=True)
+        mresult = suite.run()
+        mrun = Path(mresult["output_folder"])
+        mparams = json.loads((mrun / "parameters.json").read_text())
+        if mparams.get("aggregation_level_intra") != spec["morph_level"]:
+            fail(f"{group}: morphology level "
+                 f"{mparams.get('aggregation_level_intra')} != "
+                 f"{spec['morph_level']}")
+        if mparams.get("methods_intra") != METHODS:
+            fail(f"{group}: morphology methods {mparams.get('methods_intra')}")
+        if mparams.get("label_mapping_file") != str(LABEL_MAP):
+            fail(f"{group}: morphology cross did not use 53's map")
+        if spec["morph_level"] == "custom" and \
+                mparams.get("custom_mapping_file") != str(subset):
+            fail(f"{group}: morphology intra did not use the group subset")
+        cross_params = mparams.get("cross_parameters") or {}
+        if cross_params.get("overview_kind") != "matched_label" or \
+                cross_params.get("type_level_view") != "labeltype":
+            fail(f"{group}: morphology cross is not the matched-label / "
+                 "label-level contract")
+        overview = pd.read_csv(mrun / "cross_dataset" / "overview.csv")
+        if sorted(map(str, overview["label"])) != sorted(group_labels):
+            fail(f"{group}: morphology matched overview rows "
+                 f"{list(overview['label'])} != {group_labels}")
+        mreport = mrun / "cross_dataset" / "report.html"
+        if not mreport.is_file() or \
+                "morph_labeltype_matrix.csv" not in mreport.read_text(
+                    encoding="utf-8"):
+            fail(f"{group}: morphology cross report missing the label view")
         for ds in p54.DATASETS:
             abbr = p55.ABBREV[ds]
-            safe_ds = p54.SAFE[ds]
-            ids = {b for label in group_labels for b in members[ds][label]}
-            ds_facts = {"labels": {}, "type_level": {}, "bodyid": {}}
-            # ---- connectivity: type-level block + bodyId submatrix ------
-            for metric in METRICS:
-                for direction in DIRECTIONS:
-                    src = (conn_run / "intra_dataset" / safe_ds / "results"
-                           / f"similarity_{direction}_{metric}.csv")
-                    if not src.is_file():
-                        fail(f"missing connectivity label matrix {src}")
-                    frame = pd.read_csv(src, index_col=0)
-                    sub = _select_labels(frame, group_labels, str(src))
-                    dest = (DELIVERABLE / "tables" / "type_level"
-                            / "connectivity" / safe_group
-                            / f"{abbr}_{metric}_{direction}.csv")
-                    sub.to_csv(dest)
-                    if not np.allclose(sub.to_numpy(),
-                                       frame.loc[sub.index, sub.columns]
-                                       .to_numpy(), equal_nan=True):
-                        fail(f"{dest}: values differ from the global matrix")
-                    ds_facts["type_level"][f"connectivity_{metric}_{direction}"] = str(
-                        dest.relative_to(DELIVERABLE))
-                    # bodyId
-                    src = (conn_run / "intra_dataset" / safe_ds / "results"
-                           / f"bodyid_similarity_{metric}_{direction}.csv")
-                    if not src.is_file():
-                        fail(f"missing connectivity bodyId matrix {src}")
-                    frame = pd.read_csv(src, index_col=0)
-                    sub, missing = _select_bodyid(frame, ids, str(src))
-                    if missing:
-                        for bid in missing:
-                            profiles = (conn_run / "profiles" / safe_ds
-                                        / "individual")
-                            if any(profiles.glob(f"{bid}_*.json")):
-                                fail(f"{src}: {bid} has an individual "
-                                     "profile but no bodyId axis")
-                            conn_cache = (be.DROCAT / "cache" / safe_ds
-                                          / "connections.parquet")
-                            if not conn_cache.is_file():
-                                fail(f"{src}: {bid} absent and no connection "
-                                     "cache")
-                            cache = pd.read_parquet(
-                                conn_cache,
-                                columns=["bodyId_pre", "bodyId_post"])
-                            rows_n = int((cache["bodyId_pre"] == bid).sum()
-                                         + (cache["bodyId_post"] == bid).sum())
-                            if rows_n:
-                                fail(f"{src}: {bid} absent but has "
-                                     f"{rows_n} connection rows")
-                        ds_facts["bodyid"][
-                            f"missing_{metric}_{direction}"] = missing
-                    dest = (DELIVERABLE / "tables" / "bodyid"
-                            / "connectivity" / safe_group
-                            / f"{abbr}_{metric}_{direction}.csv")
-                    sub.to_csv(dest)
-                    ds_facts["bodyid"][
-                        f"connectivity_{metric}_{direction}"] = {
-                        "csv": str(dest.relative_to(DELIVERABLE)),
-                        "shape": list(sub.shape)}
-            # ---- morphology: type-level block + bodyId submatrix --------
-            intra = suite_run / "intra_dataset" / abbr
-            for method in METHODS:
-                src = intra / "group_level" / f"group_similarity_{method}.csv"
-                if not src.is_file():
-                    fail(f"missing morphology label matrix {src}")
-                frame = pd.read_csv(src, index_col=0)
-                sub = _select_labels(frame, group_labels, str(src))
-                dest = (DELIVERABLE / "tables" / "type_level" / "morphology"
-                        / safe_group / f"{abbr}_{method}.csv")
-                sub.to_csv(dest)
-                if not np.allclose(sub.to_numpy(),
-                                   frame.loc[sub.index, sub.columns]
-                                   .to_numpy(), equal_nan=True):
-                    fail(f"{dest}: values differ from the global matrix")
-                ds_facts["type_level"][f"morphology_{method}"] = str(
-                    dest.relative_to(DELIVERABLE))
-                src = intra / "bodyid_level" / f"bodyid_similarity_{method}.csv"
-                if not src.is_file():
-                    fail(f"missing morphology bodyId matrix {src}")
-                frame = pd.read_csv(src, index_col=0)
-                sub, missing = _select_bodyid(frame, ids, str(src))
-                if missing:
-                    fail(f"{src}: group members absent from the bodyId axes: "
-                         f"{missing}")
-                dest = (DELIVERABLE / "tables" / "bodyid" / "morphology"
-                        / safe_group / f"{abbr}_{method}.csv")
-                sub.to_csv(dest)
-                ds_facts["bodyid"][f"morphology_{method}"] = {
-                    "csv": str(dest.relative_to(DELIVERABLE)),
-                    "shape": list(sub.shape)}
-            group_facts["datasets"][ds] = {
-                "members": group_members[ds],
-                "type_level": ds_facts["type_level"],
-                "bodyid": ds_facts["bodyid"],
-            }
+            body_csv = (mrun / "intra_dataset" / abbr / "bodyid_level"
+                        / "bodyid_similarity_vector_v2.csv")
+            body = pd.read_csv(body_csv, index_col=0)
+            want = {int(b) for label in group_labels
+                    for b in per_ds[ds][label]}
+            heads = {_bodyid_of(ix) for ix in body.index}
+            if heads != want:
+                fail(f"{group}/{ds}: morphology bodyId axes "
+                     f"{len(heads)} != group members {len(want)}")
+            if spec["morph_level"] == "custom":
+                group_csv = (mrun / "intra_dataset" / abbr / "group_level"
+                             / "group_similarity_vector_v2.csv")
+                group_matrix = pd.read_csv(group_csv, index_col=0)
+                if sorted(map(str, group_matrix.index)) != sorted(group_labels):
+                    fail(f"{group}/{ds}: morphology group rows "
+                         f"{list(group_matrix.index)} != {group_labels}")
+            label_by_id = labels_by_ds[ds]
+            for row in _within_between(body, label_by_id, group_labels):
+                summary_rows.append({"group": group, "dataset": ds,
+                                     "backend": "morphology",
+                                     "cell": "vector_v2_intra", **row})
+            nblast_csv = (mrun / "intra_dataset" / abbr / "bodyid_level"
+                          / "bodyid_similarity_nblast.csv")
+            nblast = pd.read_csv(nblast_csv, index_col=0)
+            for row in _within_between(nblast, label_by_id, group_labels):
+                summary_rows.append({"group": group, "dataset": ds,
+                                     "backend": "morphology",
+                                     "cell": "nblast_intra", **row})
+        runs[f"{group}|morphology"] = {
+            "group": group, "run_folder": str(mrun.relative_to(DELIVERABLE)),
+            "level": spec["morph_level"],
+            "custom_mapping_file": (
+                str(subset.relative_to(DELIVERABLE))
+                if spec["morph_level"] == "custom" else None),
+            "methods": list(mparams.get("methods_intra") or []),
+            "resolved_population": mparams.get("resolved_population"),
+            "report": str(mrun.relative_to(DELIVERABLE) / "report.html"),
+            "cross_report": str(mrun.relative_to(DELIVERABLE)
+                                / "cross_dataset" / "report.html"),
+            "core": _core_inventory(mrun, SUITE_CORE_GLOBS),
+        }
+        gates.append(f"{group}: morphology suite level/methods/maps; "
+                     "matched overview and label-level type view")
+        print(f"[68] morphology folder: {mrun}")
 
-            label_of = {ds: {str(b): label for label, ids_ in
-                             members[ds].items() for b in ids_}}
-            # ---- figures: type-level (multi-label) + bodyId + methods ---
-            figures = []
-            if len(group_labels) > 1:
-                for kind, metric, direction, method, cmap, vmin, vmax in [
-                    ("connectivity", PRIMARY_CONN[0], PRIMARY_CONN[1], None,
-                     CONN_COLORS, 0.0, 1.0),
-                    ("morphology", None, None, PRIMARY_MORPH[0],
-                     MORPH_COLORS, -1.0, 1.0),
-                ]:
-                    if kind == "connectivity":
-                        src = (DELIVERABLE / "tables" / "type_level"
-                               / "connectivity" / safe_group
-                               / f"{abbr}_{metric}_{direction}.csv")
-                        title = (f"{group} · {abbr} · connectivity "
-                                 f"{metric} {direction} (type level)")
-                        fname = (f"type_level_{safe_group}_{abbr}_"
-                                 f"connectivity_{metric}_{direction}.png")
-                    else:
-                        src = (DELIVERABLE / "tables" / "type_level"
-                               / "morphology" / safe_group
-                               / f"{abbr}_{method}.csv")
-                        title = (f"{group} · {abbr} · morphology {method} "
-                                 "(type level)")
-                        fname = (f"type_level_{safe_group}_{abbr}_"
-                                 f"morphology_{method}.png")
-                    fig_path = DELIVERABLE / "figures" / fname
-                    _heatmap(pd.read_csv(src, index_col=0), fig_path, title,
-                             cmap, vmin, vmax, annotate=True)
-                    figures.append(str(fig_path.relative_to(DELIVERABLE)))
-            # bodyId connectivity primary
-            src = (DELIVERABLE / "tables" / "bodyid" / "connectivity"
-                   / safe_group / f"{abbr}_{PRIMARY_CONN[0]}"
-                   f"_{PRIMARY_CONN[1]}.csv")
-            frame = pd.read_csv(src, index_col=0)
-            blocks = _block_layout(frame.index, label_of, ds) \
-                if len(group_labels) > 1 else None
-            fig_path = (DELIVERABLE / "figures"
-                        / f"bodyid_{safe_group}_{abbr}_connectivity_"
-                          f"{PRIMARY_CONN[0]}_{PRIMARY_CONN[1]}.png")
-            _heatmap(frame, fig_path,
-                     f"{group} · {abbr} · connectivity "
-                     f"{PRIMARY_CONN[0]} {PRIMARY_CONN[1]} (bodyId)",
-                     CONN_COLORS, 0.0, 1.0, blocks=blocks,
-                     bodyid_ticks=len(group_labels) == 1)
-            figures.append(str(fig_path.relative_to(DELIVERABLE)))
-            # bodyId morphology both methods
-            for method in METHODS:
-                src = (DELIVERABLE / "tables" / "bodyid" / "morphology"
-                       / safe_group / f"{abbr}_{method}.csv")
-                frame = pd.read_csv(src, index_col=0)
-                blocks = _block_layout(frame.index, label_of, ds) \
-                    if len(group_labels) > 1 else None
-                fig_path = (DELIVERABLE / "figures"
-                            / f"bodyid_{safe_group}_{abbr}_"
-                              f"morphology_{method}.png")
-                _heatmap(frame, fig_path,
-                         f"{group} · {abbr} · morphology {method} (bodyId)",
-                         MORPH_COLORS, -1.0, 1.0, blocks=blocks,
-                         bodyid_ticks=len(group_labels) == 1)
-                figures.append(str(fig_path.relative_to(DELIVERABLE)))
-            group_facts["datasets"][ds]["figures"] = figures
+    summary = pd.DataFrame(summary_rows)
+    summary.to_csv(DELIVERABLE / "tables" / "within_between_summary.csv",
+                   index=False)
+    print(f"[68] within/between summary rows: {len(summary)}")
 
-        facts[group] = group_facts
-        report_sections.append((group, group_labels, group_members,
-                                 primary, not_cohesive,
-                                 [fig for ds in p54.DATASETS
-                                  for fig in group_facts["datasets"][ds]["figures"]],
-                                 cohesion_fig))
-        gates.append(f"{group}: census {len(group_stats)} rows, "
-                     f"{len(primary)} primary, {len(not_cohesive)} not-cohesive")
-        print(f"[68] {group}: {len(group_stats)} census rows, "
-              f"{len(primary)} primary, {len(not_cohesive)} not-cohesive")
+    # ---- hub report ---------------------------------------------------
+    def _table(df):
+        return df.to_html(index=False, na_rep="—", border=0,
+                          classes="mapping-table", float_format=lambda x:
+                          f"{x:.4f}" if isinstance(x, float) else str(x))
 
-    # ---- self-contained report ----------------------------------------
-    def _img(rel: str) -> str:
-        data = base64.b64encode(
-            (DELIVERABLE / rel).read_bytes()).decode("ascii")
-        return (f'<img src="data:image/png;base64,{data}" alt="{rel}" '
-                'style="max-width:100%;height:auto;border:1px solid #d8dee8;'
-                'border-radius:8px;margin:8px 0">')
-
-    html = [
+    lines = [
         "<!DOCTYPE html><html><head><meta charset='utf-8'>",
-        "<title>Standalone clock-type comparisons</title>",
+        "<title>Standalone clock-type comparisons (direct runs)</title>",
         "<style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',"
         "sans-serif;max-width:1500px;margin:30px auto;padding:0 22px;"
         "color:#1d2733;background:#f6f8fb}h1{font-size:30px}h2{margin-top:34px;"
         "border-bottom:1px solid #d8dee8;padding-bottom:6px}table{border-collapse:"
         "collapse;font-size:12px;margin:10px 0;width:100%}th,td{border:1px solid "
         "#d8dee8;padding:5px 7px;text-align:left}th{background:#eef3f9}"
-        ".note{color:#5b6b7f;font-size:13px}.grid{display:grid;grid-template-"
-        "columns:1fr 1fr;gap:18px}@media(max-width:1000px){.grid{grid-template-"
-        "columns:1fr}}</style></head><body>",
-        "<h1>Standalone clock-type comparisons</h1>",
-        "<p class='note'>Extracted from the 2026-10-18 21-type generation "
-        "(<code>54</code> custom lane + <code>55</code> suite) and the "
-        "<code>58</code> census. No re-scoring: every value is the exact "
-        "submatrix cell of the global per-neuron matrix. Groups: "
-        "<b>APDN3</b> (bodyId level), <b>s-CPDN3A-E</b>, "
-        "<b>s-CPDN3B/C/D</b>.</p>",
+        ".note{color:#5b6b7f;font-size:13px}a{color:#1a5fb4}</style></head><body>",
+        "<h1>Standalone clock-type comparisons — direct runs</h1>",
+        "<p class='note'>Fresh runs of the current UI backends for "
+        "<b>APDN3</b> (bodyId-level comparison), <b>s-CPDN3A-E</b> and "
+        "<b>s-CPDN3B/C/D</b>, all three volumes. Each connectivity folder is "
+        "a 54-style tier-0 label-overlay run; each morphology folder is a "
+        "55-style multi-dataset suite with both methods and the matched-label "
+        "cross view. Open the six run reports below.</p>",
     ]
-    for group, group_labels, group_members, primary, not_cohesive, figs, coh in report_sections:
-        html.append(f"<h2>{group}</h2>")
-        html.append("<p class='note'>Members per dataset: " + "; ".join(
-            f"{p55.ABBREV[ds]}: " + ", ".join(
-                f"{label} {n}" for label, n in group_members[ds].items())
-            for ds in p54.DATASETS) + "</p>")
-        html.append("<h3>Primary cohesion cells</h3>")
-        html.append(_html_table(primary[[
-            "lane", "dataset", "settled_label", "n_members_on_axes",
-            "within_mean", "between_mean", "delta",
-            "auc_within_gt_between", "q_bh_within_family", "verdict"]]))
-        if len(not_cohesive):
-            html.append("<h3>Not-cohesive census rows (all 57 cells)</h3>")
-            html.append(_html_table(not_cohesive[[
-                "lane", "dataset", "metric", "direction", "settled_label",
-                "within_mean", "between_mean", "delta",
-                "auc_within_gt_between", "q_bh_within_family", "verdict",
-                "failed_statistic"]]))
-        html.append(f"<h3>Cohesion figure</h3>{_img(str(coh.relative_to(DELIVERABLE)))}")
-        html.append("<h3>Type-level and bodyId comparisons</h3>")
-        html.append("<div class='grid'>")
-        for rel in figs:
-            html.append(_img(rel))
-        html.append("</div>")
-    html.append("<p class='note'>Full per-metric tables: "
-                "<code>tables/type_level/</code> and <code>tables/bodyid/</code>; "
-                "per-type census rows: <code>tables/cohesion/</code>.</p>")
-    html.append("</body></html>")
-    report_path = DELIVERABLE / "report.html"
-    report_path.write_text("\n".join(html), encoding="utf-8")
-    gates.append("report.html is self-contained (figures embedded, no external script)")
+    for group, spec in GROUPS.items():
+        lines.append(f"<h2>{group}</h2>")
+        lines.append("<p class='note'>Labels: "
+                     + ", ".join(spec["labels"]) + "</p>")
+        c = runs[f"{group}|connectivity"]
+        m = runs[f"{group}|morphology"]
+        lines.append("<ul>")
+        lines.append(f"<li>Connectivity: <a href='{c['report']}'>"
+                     f"{c['run_folder']}/report.html</a> — tier-0 label "
+                     "overlay, bodyId level, matched-label cross.</li>")
+        lines.append(f"<li>Morphology: <a href='{m['report']}'>"
+                     f"{m['run_folder']}/report.html</a> — suite, "
+                     f"{m['level']} intra, both methods; cross: "
+                     f"<a href='{m['cross_report']}'>cross_dataset/report.html</a>"
+                     " (LabelMapper type cards + matched-label overview).</li>")
+        lines.append("</ul>")
+        sub = summary[summary["group"] == group]
+        lines.append("<h3>Direct within/between summary (group subset)</h3>")
+        lines.append(_table(sub))
+    lines.append("<p class='note'>The summary uses only the direct group "
+                 "bodyId matrices: within = both endpoints in the label; "
+                 "between = the label against the other labels of the group. "
+                 "The 21-type census's between/outside pools are not used "
+                 "here.</p>")
+    lines.append("</body></html>")
+    (DELIVERABLE / "report.html").write_text("\n".join(lines),
+                                             encoding="utf-8")
 
     # ---- README -------------------------------------------------------
     readme = [
-        "# Standalone clock-type comparisons",
+        "# Standalone clock-type comparisons — direct runs",
         "",
-        "BodyId-level connectivity and morphology comparisons for the clock",
-        "groups with low intra-type cohesion, extracted from the 2026-10-18",
-        "21-type generation (DROCAT `d563b94` for the scores; the 58 census",
-        "tables) without re-scoring.",
+        "Fresh comparisons of the current UI backends for the low-intra-type",
+        "groups, all three volumes:",
         "",
-        "## Groups",
-        "",
-        "| group | labels |",
-        "| --- | --- |",
+        "| group | labels | connectivity | morphology intra level |",
+        "| --- | --- | --- | --- |",
     ]
-    for group, group_labels in GROUPS.items():
-        readme.append(f"| {group} | {', '.join(group_labels)} |")
+    for group, spec in GROUPS.items():
+        readme.append(f"| {group} | {', '.join(spec['labels'])} | "
+                      "tier-0 label overlay, bodyId ON | "
+                      f"{spec['morph_level']} |")
     readme += [
         "",
         "## Contents",
         "",
-        "- `report.html` — self-contained summary (figures embedded, primary",
-        "  and not-cohesive tables); open this first.",
-        "- `tables/type_level/connectivity/<GROUP>/` — the group's label × label",
-        "  submatrix for all 15 metric × direction cells.",
-        "- `tables/type_level/morphology/<GROUP>/` — the group's label × label",
-        "  submatrix for vector_v2 and NBLAST.",
-        "- `tables/bodyid/connectivity/<GROUP>/` — the group members' bodyId",
-        "  submatrix for all 15 cells (the exact global per-neuron matrix",
-        "  restricted to these axes).",
-        "- `tables/bodyid/morphology/<GROUP>/` — the group members' bodyId",
-        "  submatrix for vector_v2 and NBLAST.",
-        "- `tables/cohesion/<GROUP>_per_type.csv` — the 58 census rows",
-        "  (57 cells × group labels).",
-        "- `tables/cohesion/<GROUP>_primary.csv` — connectivity jaccard overall",
-        "  and morphology vector_v2 intra.",
-        "- `tables/cohesion/<GROUP>_not_cohesive.csv` — every census row in",
-        "  the group whose verdict is not cohesive.",
-        "- `figures/` — static heatmaps (connectivity jaccard overall; morphology",
-        "  vector_v2 and NBLAST) and the within-vs-between cohesion figure.",
+        "- `report.html` — hub linking the six run reports and the direct",
+        "  within/between summary; `open_report_in_chrome.command` serves it",
+        "  on localhost for Chrome.",
+        "- `connectivity/<GROUP>/profiling_…/` — 54-style run: the group's",
+        "  label matrices for multi-label groups (`similarity_{direction}_{"
+        "metric}.csv`; a single-label group has no intra label pair, so its",
+        "  bodyId matrices and 1x1 aggregated profile are the comparison);",
+        "  bodyId matrices (`bodyid_similarity_{metric}_{direction}.csv`),",
+        "  profiles, matched-label cross overview and reports.",
+        "- `morphology/<GROUP>/morphology_comparison_…/` — 55-style suite:",
+        "  intra `group_level/` (custom groups) and `bodyid_level/` per",
+        "  volume, both methods, the six ordered cross pairs with the",
+        "  LabelMapper label matrix and matched-label overview.",
+        "- `maps/<GROUP>_LabelMapper.json` — the group-only preset used by",
+        "  the morphology custom intra phase (the cross uses 53's full map).",
+        "- `tables/within_between_summary.csv` — the direct group bodyId",
+        "  matrices' per-label within/between means (connectivity jaccard",
+        "  overall; morphology vector_v2 and NBLAST).",
         "",
-        "## Reading",
+        "## Notes",
         "",
-        "The bodyId matrices are the exact global matrices restricted to the",
-        "group members; the group labels are contiguous in the global order,",
-        "so the block boundaries in the figures are the settled labels. BANC's",
-        "zero-connection neuron is absent from the connectivity matrices by",
-        "design (it has no profile); the morphology matrices keep it. The",
-        "type-level matrices are the group's submatrix of the 21-label matrix.",
-        "The census tables are the 58 label-permutation tests filtered to the",
-        "group; a not-cohesive row is a cell where the type's within-pairs did",
-        "not clear the declared threshold.",
-        "",
-        "Source generation: `profiling_…_20261018_170625/` (54 custom lane),",
-        "`morphology_comparison_MCNS_FAFB_BANCv888_…_20261018_170756/` (55),",
-        "`similarity_statistics/tables/similarity_per_cell_per_type.csv` (58).",
+        "These are new runs, not extractions: the connectivity runs use the",
+        "full 53 map as the tier-0 label overlay and the partner fold, and",
+        "bypass the profile cache so every profile is rebuilt under the",
+        "current auto partner typing (the 21-type lane skipped the cache at",
+        ">100 neurons; a small query would otherwise reuse legacy rows whose",
+        "partners stay `untyped`). The",
+        "morphology suites use the group-only custom preset for the intra",
+        "rows and the full map for the cross labels. BANC's zero-connection",
+        "neuron `720575941487532610` is absent from the connectivity bodyId",
+        "matrices by design (no profile) and present in the morphology",
+        "matrices. The within/between summary's `between` pool is the other",
+        "labels of the group, so it answers the group's internal contrasts,",
+        "not the 21-type census's whole-matrix contrast.",
         "",
     ]
-    (DELIVERABLE / "README.md").write_text("\n".join(readme), encoding="utf-8")
+    (DELIVERABLE / "README.md").write_text("\n".join(readme),
+                                            encoding="utf-8")
     launcher = DELIVERABLE / "open_report_in_chrome.command"
     launcher.write_text(
         "#!/bin/zsh\n"
-        "# Serve this folder on localhost and open the report in Chrome;\n"
-        "# avoids macOS per-file Chrome access (ERR_ACCESS_DENIED).\n"
         "set -e\n"
         'cd "$(dirname "$0")"\n'
         'PORT=$(python3 - <<\'PY\'\n'
@@ -712,41 +563,33 @@ def main():
         ">/tmp/drocat_standalone_server.log 2>&1 &\n"
         "sleep 1\n"
         'open -a "Google Chrome" "http://127.0.0.1:$PORT/report.html" '
-        '2>/dev/null || open "http://127.0.0.1:$PORT/report.html"\n'
-        'echo "Serving $(pwd) at http://127.0.0.1:$PORT/report.html"\n',
+        '2>/dev/null || open "http://127.0.0.1:$PORT/report.html"\n',
         encoding="utf-8")
     launcher.chmod(0o755)
 
     # ---- record -------------------------------------------------------
     record = be.new_record(
-        f"{be.PRODUCER}-standalone-clock-type-comparisons-{args.stamp}")
+        f"{be.PRODUCER}-standalone-clock-type-comparisons-direct-"
+        f"{args.stamp}")
     manifest = {
         "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
         "stamp": args.stamp,
         "script": "analysis/68_standalone_clock_type_comparisons.py",
-        "method": "extract exact per-neuron submatrices from the 2026-10-18 "
-                  "21-type generation; no re-scoring",
+        "method": "direct backend runs (54 tier-0 connectivity; 55 "
+                  "multi-dataset morphology suite), no extraction",
         "deliverable_dir": str(DELIVERABLE.relative_to(be.PROJECT)),
-        "sources": {
-            "connectivity_run": str(conn_run.relative_to(be.PROJECT)),
-            "connectivity_parameters": {k: conn_params.get(k) for k in (
-                "aggregation_level", "custom_mapping_file",
-                "group_partners_by_mapping", "top_k", "top_m",
-                "min_synapse_threshold", "direction")},
-            "morphology_suite": str(suite_run.relative_to(be.PROJECT)),
-            "morphology_parameters": json.loads(
-                (suite_run / "parameters.json").read_text()),
-            "census_table": str(STATS_TABLE.relative_to(be.PROJECT)),
-            "census_sha256": sha256(STATS_TABLE),
-            "label_map": {
-                "path": str(LABEL_MAP.relative_to(be.PROJECT)),
-                "sha256": sha256(LABEL_MAP),
-            },
+        "groups": {group: spec for group, spec in GROUPS.items()},
+        "label_map": {
+            "path": str(LABEL_MAP.relative_to(be.PROJECT)),
+            "sha256": sha256(LABEL_MAP),
         },
-        "groups": facts,
+        "runs": runs,
+        "summary_rows": len(summary),
         "gates": gates,
-        "report": "report.html (self-contained)",
-        "outputs": _inventory(DELIVERABLE),
+        "outputs": _core_inventory(
+            DELIVERABLE, ["README.md", "report.html",
+                          "open_report_in_chrome.command", "maps/*.json",
+                          "tables/*.csv"]),
     }
     prior = be.preserve_prior_manifest(record, "run_manifest.json")
     if prior:

@@ -238,7 +238,7 @@ including the per-operation notes after the table, and the four traps that fail 
 | 52 | The crop schemes drawn on the neurons they … |
 | 53 | The settled-type label map exported as the … |
 | 54 | The clock populations' connectivity profiles … |
-| 55 | The same population's morphology compared, … |
+| 55 | The same population's morphology compared — one multi-dataset suite folder holds every volume's intra matrices (both methods) and the six ordered cross pairs … |
 | 56 | Top+front pair pages for the banc03 plate … |
 | 57 | A top-views grid page after plate page 4, from page 4's own scenes … |
 | 58 | Per-type cohesion: is each clock type closer to its … |
@@ -250,6 +250,7 @@ including the per-operation notes after the table, and the four traps that fail 
 | 65 | BodyId-level transmitter conservation under the 100% within-type rule (the type-edge `nt_type` is a `first`-aggregate that hides heterogeneity) … |
 | 66 | Draw each clock edge's conservation class with its value (unique / shared by 2 / conserved in 3 as Greys / Greens / Oranges ramps on one 0–800 domain, white = none, one parallel colourbar each), each conserved-in-3 edge coloured by the FAFB+male-CNS majority (ignoring unknown; white→NT ramps so shade = synapses; grey = pair-disagreed) and outlined where BANC differs, and, per volume, a white→theme page and a transmitter version whose ramps run theme→NT, with both metrics embedded (synapses 0–800, connection ratio 0–1), via vispath's per-cell `cell_fill`/`cell_outline` API … |
 | 67 | Expand `53`'s LabelMapper into one padded per-dataset table of the 21 clock types (7 cols: validated_type + FAFB/MCNS/BANC bodyId and native type), sections in the plate order parsed from `docs/type_order.md`, each block max(FAFB,MCNS,BANC) rows tall, short columns blank … |
+| 68 | Standalone bodyId-level connectivity + morphology comparisons for APDN3, s-CPDN3A-E and s-CPDN3B/C/D as **direct runs** of the current UI backends (54-style tier-0 label-overlay connectivity with bodyId level ON; 55-style one-folder morphology suite with both methods, the LabelMapper type cards and the matched-label cross), all three volumes, plus a within/between summary computed from the direct group bodyId matrices … |
 
 ## 8. Reproducibility state of each artifact
 
