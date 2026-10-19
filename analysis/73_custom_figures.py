@@ -37,8 +37,9 @@ Outputs
         `floor_scatter/{floor_scatter.png,floor_scatter.svg,
           floor_scatter_swarm.png,floor_scatter_swarm.svg,
           floor_scatter_group_swarm.png,floor_scatter_group_swarm.svg,
+          floor_scatter_group_mean.png,floor_scatter_group_mean.svg,
           floor_tests_filled.csv,draw_tests_filled.csv,
-          group_tests_filled.csv}`
+          group_tests_filled.csv,group_mean_tests_filled.csv}`
         `jaccard_21types/{jaccard_21types_<VOL>_heatmap.html,
           <VOL>_type_avg_jaccard.csv}`
         `bodyid_jaccard_apdn3_cpdn3ae/{bodyid_jaccard_<VOL>_heatmap.html,
@@ -50,7 +51,8 @@ Outputs
 Gates — refuse rather than publish
     The filled floor table has ten draws and every method for every k; every
     group has at least two neurons; the filled group table covers every group
-    of every draw; the 21-type matrices are 21x21 with APDN3/l-CPDN3 swapped
+    of every draw; the group and group-mean swarm PNGs are above 50 KB; the
+    21-type matrices are 21x21 with APDN3/l-CPDN3 swapped
     from the documented order and a frame spanning the six
     APDN3 + s-CPDN3A-E types, with the bodyId expansion embedded; the bodyId
     matrices are the profiling subset and contain all six labels; every
@@ -700,6 +702,104 @@ def _plot_group_swarm(group_draws: pd.DataFrame, grid: pd.DataFrame,
     plt.close(fig)
 
 
+def _group_mean_table(group_draws: pd.DataFrame,
+                      floor: pd.DataFrame) -> pd.DataFrame:
+    """Per-draw average of the k group means, then mean and 95% CI."""
+    per_draw = group_draws.groupby(
+        ["group", "dataset", "method", "k", "draw"], as_index=False
+    ).agg(mean_group_mean=("within_jaccard", "mean"))
+    agg = per_draw.groupby(["group", "dataset", "method", "k"],
+                           as_index=False).agg(
+        draws=("draw", "nunique"),
+        mean_group_mean=("mean_group_mean", "mean"),
+        sd_group_mean=("mean_group_mean",
+                       lambda x: float(np.std(x, ddof=1))))
+    crit = t_dist.ppf(0.975, agg["draws"] - 1)
+    agg["ci95_low"] = (agg["mean_group_mean"]
+                       - crit * agg["sd_group_mean"] / np.sqrt(agg["draws"]))
+    agg["ci95_high"] = (agg["mean_group_mean"]
+                        + crit * agg["sd_group_mean"] / np.sqrt(agg["draws"]))
+    agg = agg.merge(floor[["dataset", "within_mean"]], on="dataset")
+    agg = agg.rename(columns={"within_mean": "floor"})
+    agg["passes_floor"] = agg["mean_group_mean"] >= agg["floor"]
+    agg["passes_floor_ci_low"] = agg["ci95_low"] >= agg["floor"]
+    return agg
+
+
+def _plot_group_mean(agg: pd.DataFrame, floor: pd.DataFrame,
+                     png_path: Path, svg_path: Path):
+    """Mean of the k group means per draw, with a 95% CI across draws."""
+    mpl.rcParams.update({
+        "svg.fonttype": "none",
+        "pdf.fonttype": 42,
+        "font.family": "Arial",
+        "axes.linewidth": 0.8,
+        "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8,
+    })
+    fig, axes = plt.subplots(2, 3, figsize=(14, 8.2))
+    for row, group in enumerate(GROUPS):
+        for col, (dataset, _safe, _abbrev) in enumerate(VOLUMES):
+            ax = axes[row, col]
+            here = agg[(agg["group"] == group)
+                       & (agg["dataset"] == dataset)]
+            floor_value = float(floor[floor.dataset == dataset]
+                                ["within_mean"].iloc[0])
+            ax.axhspan(floor_value, 1.0, color="#2ca02c", alpha=0.05)
+            ax.axhline(floor_value, color="#222222", ls="--", lw=1.0)
+            for method, (_key, color, marker) in p71.METHODS.items():
+                part = here[here["method"] == method].sort_values("k")
+                if part.empty:
+                    continue
+                face = to_rgba(color, 0.6)
+                ax.errorbar(
+                    part["k"], part["mean_group_mean"],
+                    yerr=[part["mean_group_mean"] - part["ci95_low"],
+                          part["ci95_high"] - part["mean_group_mean"]],
+                    fmt="none", ecolor=face, elinewidth=0.8, capsize=2.0,
+                    capthick=0.8, zorder=1)
+                marker_size = 10.0 if group == "s-CPDN3A-E" else 22.0
+                ax.scatter(part["k"], part["mean_group_mean"],
+                           s=marker_size, marker=marker, facecolors=face,
+                           edgecolors=color, linewidths=0.7, zorder=3,
+                           label=method)
+            ax.set_title(f"{dataset} · floor {floor_value:.3f}", fontsize=10)
+            ax.set_xlabel("number of groups k")
+            if col == 0:
+                ax.set_ylabel("mean group jaccard "
+                              "(average of k group means; 95% CI)")
+            ax.set_xlim(1.5, (6.5 if group == "APDN3" else 30.5))
+            ax.set_ylim((0.0, 0.60) if group == "s-CPDN3A-E" else (0.0, 0.80))
+            ax.grid(False)
+            ax.spines["top"].set_visible(False)
+            ax.spines["right"].set_visible(False)
+            ax.spines["bottom"].set_linewidth(0.8)
+            ax.spines["left"].set_linewidth(0.8)
+            ax.tick_params(width=0.8, length=3)
+            if group == "s-CPDN3A-E":
+                ax.text(0.02, 0.96,
+                        "average of the k group means per draw; "
+                        "whiskers = 95% CI across draws",
+                        transform=ax.transAxes, ha="left", va="top",
+                        fontsize=7, color="#444444")
+    handles = [Line2D([0], [0], color=c, marker=m, ls=" ",
+                      markerfacecolor=to_rgba(c, 0.6), markeredgecolor=c,
+                      label=name)
+               for name, (_k, c, m) in p71.METHODS.items()]
+    handles.append(Line2D([0], [0], color="#222222", ls="--",
+                          label="DN2 floor"))
+    fig.legend(handles=handles, loc="lower center", ncol=5,
+               frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
+    fig.suptitle("APDN3 (top) and s-CPDN3A-E (bottom): mean of group means "
+                 "(95% CI across draws)", fontsize=12)
+    fig.tight_layout(rect=(0, 0.045, 1, 0.97))
+    fig.savefig(png_path, format="png", dpi=300, transparent=True,
+                bbox_inches="tight", pad_inches=0.1)
+    fig.savefig(svg_path, format="svg", transparent=True,
+                bbox_inches="tight", pad_inches=0.1)
+    plt.close(fig)
+
+
 def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
              label: str, color_scale=None, blocks=None,
              extra_html: str = "") -> Path:
@@ -913,10 +1013,17 @@ def main():
     _plot_group_swarm(group_draws, floor, floor_def,
                       floor_dir / "floor_scatter_group_swarm.png",
                       floor_dir / "floor_scatter_group_swarm.svg")
+    group_mean = _group_mean_table(group_draws, floor_def)
+    group_mean.to_csv(floor_dir / "group_mean_tests_filled.csv", index=False)
+    _plot_group_mean(group_mean, floor_def,
+                     floor_dir / "floor_scatter_group_mean.png",
+                     floor_dir / "floor_scatter_group_mean.svg")
     if (floor_dir / "floor_scatter_swarm.png").stat().st_size < 50_000:
         fail("the swarm scatter PNG is too small — it did not draw")
     if (floor_dir / "floor_scatter_group_swarm.png").stat().st_size < 50_000:
         fail("the group swarm PNG is too small — it did not draw")
+    if (floor_dir / "floor_scatter_group_mean.png").stat().st_size < 50_000:
+        fail("the group mean PNG is too small — it did not draw")
     for group in GROUPS:
         for dataset, _safe, _abbrev in VOLUMES:
             rows = floor[(floor.group == group) & (floor.dataset == dataset)]
@@ -982,6 +1089,16 @@ def main():
         f"<a href='floor_scatter/group_tests_filled.csv'>group table</a></p>",
         "<img src='floor_scatter/floor_scatter_group_swarm.png' "
         "alt='group mean swarm'>",
+        "<p class='note'>Group mean + errorbar: for each draw average the k "
+        "group means, then plot the mean of those per-draw averages and its "
+        "95% CI across draws.</p>",
+        f"<p><a href='floor_scatter/floor_scatter_group_mean.svg'>group-mean "
+        f"SVG</a> · <a href='floor_scatter/floor_scatter_group_mean.png'>"
+        f"group-mean PNG</a> · "
+        f"<a href='floor_scatter/group_mean_tests_filled.csv'>group-mean "
+        f"table</a></p>",
+        "<img src='floor_scatter/floor_scatter_group_mean.png' "
+        "alt='group mean with 95% CI'>",
         "<h2>2. 21-type Jaccard (type average of bodyIds)</h2>",
         "<p class='note'>Rows and columns follow <code>docs/type_order.md</code> "
         "with <b>APDN3 and l-CPDN3 swapped</b>, so the APDN3 + s-CPDN3A-E "
@@ -1029,7 +1146,10 @@ def main():
         "markers and adds every raw draw as an s=2 point. "
         "`floor_scatter_group_swarm.png/svg` shows every group mean as an s=2 "
         "point, rings each draw's weakest group and overlays the mean of those "
-        "minima; `group_tests_filled.csv` stores one row per group per draw.",
+        "minima; `group_tests_filled.csv` stores one row per group per draw. "
+        "`floor_scatter_group_mean.png/svg` takes the average of the k group "
+        "means per draw and plots its mean with a 95% CI across draws; "
+        "`group_mean_tests_filled.csv` stores that aggregate.",
         "2. `jaccard_21types/` — per-dataset type-average bodyId Jaccard, "
         "rows/columns in `docs/type_order.md` order with **APDN3 and "
         "l-CPDN3 swapped** so the APDN3 + s-CPDN3A-E block is contiguous; a "
@@ -1103,6 +1223,7 @@ def main():
             "every filled partition has all groups at least two neurons",
             "the filled group table covers every group of every draw",
             "the group swarm PNG is above 50 KB",
+            "the group mean-with-CI PNG is above 50 KB",
             "21-type matrices are 21x21 with APDN3 and l-CPDN3 swapped from "
             "the documented order; the frame spans the six "
             "APDN3+s-CPDN3A-E types",

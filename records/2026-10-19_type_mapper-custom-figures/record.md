@@ -1,7 +1,8 @@
 # 73 — custom figures: filled floor scatter, 21-type heatmaps, APDN3 + s-CPDN3A-E bodyId heatmaps
 
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
-21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02 · **Script**:
+21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
+revision 01:09 → 01:13 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `f0b6799b50b73eef58aaacb1337edf4d5a5c21e3` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -51,7 +52,13 @@ group mean** as an s=2 point at its k, rings the weakest group of each draw
 and overlays the mean of those per-draw minima; `group_tests_filled.csv`
 stores one row per group per draw. It shows why the minimum can stay below
 the floor while many groups clear it: e.g. FAFB jaccard k=21 has 16 of 21
-group means above 0.2586, with the weakest at 0.249.
+group means above 0.2586, with the weakest at 0.249. A fourth copy,
+`floor_scatter_group_mean.png/svg`, averages the k group means **per draw**,
+then plots the mean of those per-draw averages with a **95% CI across draws**;
+`group_mean_tests_filled.csv` stores that aggregate. It is the average-group
+counterpart of the minimum scatter: the average group clears the floor in
+**186 of 408** A-E cells (182 at the CI lower bound), versus **0 of 348** for
+the minimum statistic.
 
 ### Statistic audit: means and best pairs
 
@@ -222,12 +229,13 @@ the APDN3 × A-E block, not a data difference.
 
 ## Deliverables
 
-`data/profiling_and_comparison/figures/` (65 MB on disk; 29 tracked files):
+`data/profiling_and_comparison/figures/` (65 MB on disk; 32 tracked files):
 
 - `floor_scatter/` — mean+CI PNG/SVG, raw-draw swarm PNG/SVG, group-mean
-  swarm PNG/SVG, `floor_tests_filled.csv` (408 rows),
-  `draw_tests_filled.csv` (4,080 draws), `group_tests_filled.csv` (58,080
-  group rows; 20,814 from repaired draws);
+  swarm PNG/SVG, group-mean+95% CI PNG/SVG, `floor_tests_filled.csv`
+  (408 rows), `draw_tests_filled.csv` (4,080 draws), `group_tests_filled.csv`
+  (58,080 group rows; 20,814 from repaired draws) and
+  `group_mean_tests_filled.csv` (408 aggregate rows);
 - `jaccard_21types/` — 3 HTML heatmaps (with the APDN3/l-CPDN3 swap, framed
   six-type block and embedded bodyId expansion) + 3 reordered 21 × 21 CSVs;
 - `bodyid_jaccard_apdn3_cpdn3ae/` — 3 HTML heatmaps (8.4–11 MB) + ordered
@@ -235,11 +243,12 @@ the APDN3 × A-E block, not a data difference.
   `profiling_parameters.json`;
 - `report.html`, `README.md`, `open_report_in_chrome.command`.
 
-## Gates — all green (10)
+## Gates — all green (11)
 
 Ten draws for every group/volume/method/k in the filled grid; every filled
 partition has all groups at least two neurons; the filled group table covers
-every group of every draw; the group-swarm PNG is above 50 KB; the 21-type
+every group of every draw; the group-swarm and group-mean PNGs are above
+50 KB; the 21-type
 matrices are 21 × 21 with APDN3 and l-CPDN3 swapped from the documented order
 and the frame spans the six APDN3 + s-CPDN3A-E types; the 21-type pages embed
 the bodyId-level expansion; the bodyId matrices are the profiling subset and
@@ -276,7 +285,9 @@ node; report and README present.
   with s=2 raw points and the existing mean markers; the mean+95% CI copy is
   unchanged. The group-level copy is an audit view: it plots every group mean,
   rings each draw's weakest group and overlays the mean of those minima; the
-  main scatter still reports the minimum statistic.
+  main scatter still reports the minimum statistic. The group-mean copy
+  averages each draw's k group means, then plots the mean and its 95% CI
+  across draws; it is the average-group counterpart.
 - The profiling run's own reports/profiles stay in their live run folder;
   the custom figure folder keeps only the sliced matrices, axis orders,
   `profiling_parameters.json` and the heatmaps.
