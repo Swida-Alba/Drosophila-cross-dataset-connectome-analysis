@@ -66,7 +66,7 @@ axis-order tables are stored. The weight channel is labeled **“Jaccard
 
 ## Deliverables
 
-`data/profiling_and_comparison/figures/` (92 MB on disk; 22 tracked outputs):
+`data/profiling_and_comparison/figures/` (92 MB on disk; 23 tracked files):
 
 - `floor_scatter/` — PNG, SVG, `floor_tests_filled.csv` (408 rows),
   `draw_tests_filled.csv` (4,080 draws);
