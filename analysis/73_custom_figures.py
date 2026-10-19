@@ -3,9 +3,12 @@
 
 Question
     Three custom versions of existing results:
-      1. the floor scatter, with every method present at every k;
+      1. the floor scatter, with every method present at every k, plus an
+         additive raw-draw swarm copy (s=2 points, mean markers kept);
       2. per-dataset Jaccard of the 21 clock types (type average of bodyIds),
-         rows and columns in docs/type_order.md order, no clustering;
+         in docs/type_order.md order with APDN3/l-CPDN3 swapped, no clustering,
+         a dashed frame around APDN3 + s-CPDN3A-E and an embedded bodyId-level
+         expansion;
       3. bodyId Jaccard of APDN3 + s-CPDN3A-E, globally ordered by type name
          with within-type clustering, per type.
 
@@ -32,6 +35,7 @@ Inputs
 Outputs
     `data/profiling_and_comparison/figures/`
         `floor_scatter/{floor_scatter.png,floor_scatter.svg,
+          floor_scatter_swarm.png,floor_scatter_swarm.svg,
           floor_tests_filled.csv,draw_tests_filled.csv}`
         `jaccard_21types/{jaccard_21types_<VOL>_heatmap.html,
           <VOL>_type_avg_jaccard.csv}`
@@ -43,10 +47,12 @@ Outputs
 
 Gates — refuse rather than publish
     The filled floor table has ten draws and every method for every k; every
-    group has at least two neurons; the 21-type matrices are 21x21 and their
-    order equals the documented plate order; the bodyId matrices are the profiling subset
-    contain all six labels; every heatmap HTML is above the hollow-page floor
-    and carries the requested order; the report and README exist.
+    group has at least two neurons; the 21-type matrices are 21x21 with
+    APDN3/l-CPDN3 swapped from the documented order and a frame spanning the
+    six APDN3 + s-CPDN3A-E types, with the bodyId expansion embedded; the
+    bodyId matrices are the profiling subset and contain all six labels; every
+    heatmap HTML is above the hollow-page floor and carries the requested
+    order; the report and README exist.
 """
 from __future__ import annotations
 
@@ -62,6 +68,14 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+import matplotlib  # noqa: E402
+
+matplotlib.use("Agg")
+import matplotlib as mpl  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.colors import to_rgba  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import drocat_backend as be  # noqa: E402
@@ -395,8 +409,176 @@ def _type_axis_script(row_blocks: list[tuple[str, int, int]],
 """
 
 
+def _plot_swarm(draws: pd.DataFrame, grid: pd.DataFrame, floor: pd.DataFrame,
+                png_path: Path, svg_path: Path):
+    """Raw ten-draw points (s=2) with the current mean markers overlaid."""
+    mpl.rcParams.update({
+        "svg.fonttype": "none",
+        "pdf.fonttype": 42,
+        "font.family": "Arial",
+        "axes.linewidth": 0.8,
+        "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8,
+    })
+    fig, axes = plt.subplots(2, 3, figsize=(14, 8.2))
+    group_idx = {g: i for i, g in enumerate(GROUPS)}
+    dataset_idx = {v[0]: i for i, v in enumerate(VOLUMES)}
+    method_idx = {m: i for i, m in enumerate(p71.METHODS)}
+    for row, group in enumerate(GROUPS):
+        for col, (dataset, _safe, _abbrev) in enumerate(VOLUMES):
+            ax = axes[row, col]
+            here_draws = draws[(draws["group"] == group)
+                               & (draws["dataset"] == dataset)]
+            here_grid = grid[(grid["group"] == group)
+                             & (grid["dataset"] == dataset)]
+            floor_value = float(floor[floor.dataset == dataset]
+                                ["within_mean"].iloc[0])
+            ax.axhspan(floor_value, 1.0, color="#2ca02c", alpha=0.05)
+            ax.axhline(floor_value, color="#222222", ls="--", lw=1.0)
+            for method, (_key, color, marker) in p71.METHODS.items():
+                part = here_draws[here_draws["method"] == method]
+                face = to_rgba(color, 0.6)
+                for k, cell in part.groupby("k"):
+                    vals = np.sort(cell["min_within"].to_numpy(float))
+                    n = len(vals)
+                    offsets = (np.linspace(-0.18, 0.18, n)
+                               if n > 1 else np.zeros(1))
+                    seed = (p71.SEED_BASE + group_idx[group] * 100003
+                            + dataset_idx[dataset] * 1009
+                            + method_idx[method] * 101 + int(k) * 7) % (2 ** 32)
+                    offsets = np.random.default_rng(seed).permutation(offsets)
+                    ax.scatter(np.full(n, k) + offsets, vals, s=2.0,
+                               marker=marker, facecolors=face,
+                               edgecolors=color, linewidths=0.3, zorder=3)
+                means = here_grid[here_grid["method"] == method].sort_values("k")
+                marker_size = 10.0 if group == "s-CPDN3A-E" else 22.0
+                ax.scatter(means["k"], means["mean_min_within"],
+                           s=marker_size, marker=marker, facecolors=face,
+                           edgecolors=color, linewidths=0.7, zorder=5,
+                           label=method)
+            ax.set_title(f"{dataset} · floor {floor_value:.3f}", fontsize=10)
+            ax.set_xlabel("number of groups k")
+            if col == 0:
+                ax.set_ylabel("minimum within-group jaccard "
+                              "(draws s=2; mean marker)")
+            ax.set_xlim(1.5, (6.5 if group == "APDN3" else 30.5))
+            ax.set_ylim((-0.02, 0.30) if group == "s-CPDN3A-E" else (0, 0.7))
+            ax.grid(False)
+            ax.spines["top"].set_visible(False)
+            ax.spines["right"].set_visible(False)
+            ax.spines["bottom"].set_linewidth(0.8)
+            ax.spines["left"].set_linewidth(0.8)
+            ax.tick_params(width=0.8, length=3)
+            if group == "APDN3":
+                for k, method, text in ((2, "jaccard", "jaccard k=2"),
+                                        (2, "rank_union", "rank k=2")):
+                    hit = here_grid[(here_grid.method == method)
+                                    & (here_grid.k == k)]
+                    if not hit.empty:
+                        ax.annotate(
+                            text,
+                            (k, float(hit["mean_min_within"].iloc[0])),
+                            textcoords="offset points", xytext=(6, 8),
+                            fontsize=7, color=p71.METHODS[method][1])
+            else:
+                ax.text(0.02, 0.96,
+                        "no method's mean clears the floor at k≤30",
+                        transform=ax.transAxes, ha="left", va="top",
+                        fontsize=7, color="#444444")
+    handles = [Line2D([0], [0], color=c, marker=m, ls=" ",
+                      markerfacecolor=to_rgba(c, 0.6), markeredgecolor=c,
+                      label=name)
+               for name, (_k, c, m) in p71.METHODS.items()]
+    handles.append(Line2D([0], [0], marker="o", color="none",
+                          markerfacecolor="#555555",
+                          markeredgecolor="#555555", markersize=3,
+                          label="10 draws (s=2)"))
+    handles.append(Line2D([0], [0], color="#222222", ls="--",
+                          label="DN2 floor"))
+    fig.legend(handles=handles, loc="lower center", ncol=6,
+               frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
+    fig.suptitle("APDN3 (top) and s-CPDN3A-E (bottom): raw draws (s=2) and "
+                 "mean minimum within-group jaccard", fontsize=12)
+    fig.tight_layout(rect=(0, 0.045, 1, 0.97))
+    fig.savefig(png_path, format="png", dpi=300, transparent=True,
+                bbox_inches="tight", pad_inches=0.1)
+    fig.savefig(svg_path, format="svg", transparent=True,
+                bbox_inches="tight", pad_inches=0.1)
+    plt.close(fig)
+
+
+def _frame_script(start: int, count: int) -> str:
+    """Dashed frame around one contiguous diagonal type block."""
+    import json as _json
+    frame = {
+        "type": "rect", "xref": "x", "yref": "y",
+        "x0": start - 0.5, "x1": start + count - 0.5,
+        "y0": start - 0.5, "y1": start + count - 0.5,
+        "line": {"color": "rgba(40,40,40,0.45)", "width": 1, "dash": "dot"},
+        "layer": "above",
+    }
+    return f"""
+<style>
+#btn-clustered, #transposeBtn, #clusteringMethodSelect, #orderPanel {{
+  display: none !important;
+}}
+</style>
+<script>
+(function() {{
+  const frame = {_json.dumps(frame)};
+  function applyFrame() {{
+    const gd = document.querySelector('.js-plotly-plot');
+    if (!gd || !gd._fullLayout) return false;
+    Plotly.relayout(gd, {{shapes:[frame]}});
+    window.__typeFrameApplied = true;
+    return true;
+  }}
+  window.__applyTypeFrame = applyFrame;
+  function wire() {{
+    ['squareCellsBtn', 'toggleCellValuesBtn'].forEach(function(id) {{
+      const btn = document.getElementById(id);
+      if (!btn || btn.dataset.typeFrameWired) return;
+      btn.dataset.typeFrameWired = '1';
+      btn.addEventListener('click', function() {{
+        [0, 50, 200, 600].forEach(function(t) {{
+          setTimeout(applyFrame, t);
+        }});
+      }});
+    }});
+  }}
+  window.addEventListener('load', function() {{
+    [200, 500, 1000, 2000, 4000, 7000].forEach(function(t) {{
+      setTimeout(function() {{ applyFrame(); wire(); }}, t);
+    }});
+  }});
+}})();
+</script>
+"""
+
+
+def _expansion_html(abbrev: str) -> str:
+    href = ("../bodyid_jaccard_apdn3_cpdn3ae/"
+            f"bodyid_jaccard_{abbrev}_heatmap.html")
+    return f"""
+<section style="max-width:1280px;margin:30px auto 60px;padding:0 22px;
+font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+color:#1d2733">
+  <h2 style="font-size:22px;border-bottom:1px solid #d8dee8;
+padding-bottom:6px">APDN3 + s-CPDN3A-E — bodyId-level expansion</h2>
+  <p style="color:#5b6b7f;font-size:13px">The dashed frame on the 21-type
+matrix marks this block. The panel below is the bodyId-level Jaccard
+sub-matrix (APDN3 + s-CPDN3A-E) with within-type clustering;
+<a href="{href}">open the full bodyId page</a>.</p>
+  <iframe src="{href}" title="APDN3 + s-CPDN3A-E bodyId-level expansion"
+loading="lazy" style="width:100%;height:1300px;border:1px solid #d8dee8;
+border-radius:6px;background:#fff"></iframe>
+</section>
+"""
+
+
 def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
-             label: str, color_scale=None, blocks=None) -> Path:
+             label: str, color_scale=None, blocks=None,
+             extra_html: str = "") -> Path:
     """Render with the report's Jaccard style; optional type-range axis."""
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{name}_heatmap.html"
@@ -421,9 +603,10 @@ def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
     text = text.replace("Synapse Count", label)
     if blocks:
         row_blocks, col_blocks = blocks
-        text = text.replace(
-            "</body>", _type_axis_script(row_blocks, col_blocks, len(matrix))
-            + "\n</body>")
+        extra_html = _type_axis_script(row_blocks, col_blocks,
+                                       len(matrix)) + extra_html
+    if extra_html:
+        text = text.replace("</body>", extra_html + "\n</body>")
     path.write_text(text, encoding="utf-8")
     for node in matrix.index:
         if str(node) not in text:
@@ -441,6 +624,13 @@ def _edge_frame(matrix: pd.DataFrame, order: list[str]) -> pd.DataFrame:
 def _type_heatmaps(order: list[str]) -> dict:
     out = FIGS / "jaccard_21types"
     out.mkdir(parents=True, exist_ok=True)
+    display = list(order)
+    a, b = display.index("APDN3"), display.index("l-CPDN3")
+    display[a], display[b] = display[b], display[a]
+    positions = [display.index(t) for t in COMBINED_LABELS]
+    start = min(positions)
+    if sorted(positions) != list(range(start, start + len(COMBINED_LABELS))):
+        fail("APDN3 + s-CPDN3A-E are not contiguous after the swap")
     results = {}
     for dataset, safe, abbrev in VOLUMES:
         path = (TYPE_RUN / "intra_dataset" / safe / "results"
@@ -449,17 +639,21 @@ def _type_heatmaps(order: list[str]) -> dict:
         if set(matrix.index) != set(order) or len(matrix) != 21:
             fail(f"{dataset}: type-average matrix labels differ from the "
                  "documented 21")
-        matrix = matrix.reindex(index=order, columns=order)
+        matrix = matrix.reindex(index=display, columns=display)
         csv = out / f"{abbrev}_type_avg_jaccard.csv"
         matrix.to_csv(csv)
         theme = p04.BRAIN_MESH_HEX[{"MCNS": "MCNS", "FAFB": "FAFB",
                                      "BANCv888": "BANC"}[abbrev]]
         scale = ((0.0, "#FFFFFF"),
                  (1.0, _blend_linear(theme, JACCARD_RED, 0.2)))
-        html = _heatmap(matrix, out, f"jaccard_21types_{abbrev}",
-                        "Jaccard (type-average bodyIds)",
-                        color_scale=scale)
-        results[dataset] = {"csv": csv, "html": html, "shape": matrix.shape}
+        html = _heatmap(
+            matrix, out, f"jaccard_21types_{abbrev}",
+            "Jaccard (type-average bodyIds)", color_scale=scale,
+            extra_html=_frame_script(start, len(COMBINED_LABELS))
+            + _expansion_html(abbrev))
+        results[dataset] = {"csv": csv, "html": html, "shape": matrix.shape,
+                            "display_order": display,
+                            "frame": (start, len(COMBINED_LABELS))}
     return results
 
 
@@ -584,9 +778,15 @@ def main():
     floor_dir.mkdir(parents=True)
     floor.to_csv(floor_dir / "floor_tests_filled.csv", index=False)
     filled_draws.to_csv(floor_dir / "draw_tests_filled.csv", index=False)
-    p71._plot(floor, pd.read_csv(FLOOR / "tables" / "floor_definition.csv"),
+    floor_def = pd.read_csv(FLOOR / "tables" / "floor_definition.csv")
+    p71._plot(floor, floor_def,
               floor_dir / "floor_scatter.png",
               floor_dir / "floor_scatter.svg")
+    _plot_swarm(filled_draws, floor, floor_def,
+                floor_dir / "floor_scatter_swarm.png",
+                floor_dir / "floor_scatter_swarm.svg")
+    if (floor_dir / "floor_scatter_swarm.png").stat().st_size < 50_000:
+        fail("the swarm scatter PNG is too small — it did not draw")
     for group in GROUPS:
         for dataset, _safe, _abbrev in VOLUMES:
             rows = floor[(floor.group == group) & (floor.dataset == dataset)]
@@ -636,9 +836,18 @@ def main():
         f"<a href='floor_scatter/floor_scatter.png'>PNG</a> · "
         f"<a href='floor_scatter/floor_tests_filled.csv'>filled grid</a></p>",
         "<img src='floor_scatter/floor_scatter.png' alt='floor scatter'>",
+        "<p class='note'>The swarm copy keeps the mean markers (s=22 APDN3 / "
+        "s=10 s-CPDN3A-E) and adds every raw draw as an s=2 point.</p>",
+        f"<p><a href='floor_scatter/floor_scatter_swarm.svg'>swarm SVG</a> · "
+        f"<a href='floor_scatter/floor_scatter_swarm.png'>swarm PNG</a></p>",
+        "<img src='floor_scatter/floor_scatter_swarm.png' "
+        "alt='floor scatter swarm'>",
         "<h2>2. 21-type Jaccard (type average of bodyIds)</h2>",
-        "<p class='note'>Rows and columns follow <code>docs/type_order.md</code>; "
-        "no clustering. Three per-dataset vispath heatmaps, each on a white → "
+        "<p class='note'>Rows and columns follow <code>docs/type_order.md</code> "
+        "with <b>APDN3 and l-CPDN3 swapped</b>, so the APDN3 + s-CPDN3A-E "
+        "block is contiguous. A dashed frame marks that block, and each page "
+        "embeds the bodyId-level expansion below the type-average heatmap. "
+        "No clustering; three per-dataset vispath heatmaps, each on a white → "
         "dataset-theme ramp (80% theme + 20% Jaccard red).</p>",
     ]
     for ds, _safe, abbrev in VOLUMES:
@@ -675,10 +884,15 @@ def main():
         "method present at every k. Points are draw **means** and whiskers are "
         "their 95% confidence intervals (t, n=10); the median and 5–95 "
         "percentiles are retained in the grid. Missing high-k draws were "
-        "repaired to a minimum group size of 2; filled rows are flagged.",
+        "repaired to a minimum group size of 2; filled rows are flagged. "
+        "`floor_scatter_swarm.png/svg` is a second copy that keeps the mean "
+        "markers and adds every raw draw as an s=2 point.",
         "2. `jaccard_21types/` — per-dataset type-average bodyId Jaccard, "
-        "rows/columns in `docs/type_order.md` order, no clustering, vispath "
-        "heatmaps on a white → dataset-theme ramp (80% theme + 20% Jaccard red).",
+        "rows/columns in `docs/type_order.md` order with **APDN3 and "
+        "l-CPDN3 swapped** so the APDN3 + s-CPDN3A-E block is contiguous; a "
+        "dashed frame marks that block and each page embeds the bodyId-level "
+        "expansion. No clustering; vispath heatmaps on a white → dataset-theme "
+        "ramp (80% theme + 20% Jaccard red).",
         "3. `bodyid_jaccard_apdn3_cpdn3ae/` — the 21-type profiling run's "
         "bodyId Jaccard subset to APDN3 + s-CPDN3A-E, grouped by type name and "
         "clustered within each type. Columns run APDN3 → E; the reversed "
@@ -709,19 +923,26 @@ def main():
     manifest = {
         "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
         "method": "custom floor scatter (min-size-2 repair) from the 21-type "
-                  "profiling matrices, 21-type vispath heatmaps in plate order "
-                  "on dataset-theme ramps, bodyId heatmaps subset from the "
-                  "21-type profiling matrix with within-type clustering, the "
-                  "reversed y-axis putting APDN3 at the top and a type-label "
-                  "toggle",
+                  "profiling matrices plus a raw-draw swarm copy, 21-type "
+                  "vispath heatmaps on dataset-theme ramps with APDN3 and "
+                  "l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that "
+                  "embeds the bodyId expansion, bodyId heatmaps subset from "
+                  "the 21-type profiling matrix with within-type clustering, "
+                  "the reversed y-axis putting APDN3 at the top and a "
+                  "type-label toggle",
         "type_order": order,
+        "display_order": type_maps[VOLUMES[0][0]]["display_order"],
+        "display_order_note": "docs/type_order.md with APDN3 and l-CPDN3 "
+                              "swapped so APDN3 + s-CPDN3A-E is contiguous",
         "floor_fill": fill_stats,
         "floor_rows": int(len(floor)),
         "floor_draws": int(len(filled_draws)),
         "type_heatmaps": {ds: {
             "html": str(v["html"].relative_to(FIGS)),
             "csv": str(v["csv"].relative_to(FIGS)),
-            "shape": list(v["shape"])} for ds, v in type_maps.items()},
+            "shape": list(v["shape"]),
+            "display_order": v["display_order"],
+            "frame": list(v["frame"])} for ds, v in type_maps.items()},
         "bodyid_heatmaps": {ds: {
             "html": str(v["html"].relative_to(FIGS)),
             "csv": str(v["csv"].relative_to(FIGS)),
@@ -735,7 +956,10 @@ def main():
         "gates": [
             "ten draws for every group/volume/method/k in the filled floor grid",
             "every filled partition has all groups at least two neurons",
-            "21-type matrices are 21x21 in docs/type_order.md order",
+            "21-type matrices are 21x21 with APDN3 and l-CPDN3 swapped from "
+            "the documented order; the frame spans the six "
+            "APDN3+s-CPDN3A-E types",
+            "the 21-type pages embed the bodyId-level expansion",
             "the bodyId matrices are the 21-type profiling matrix subset to all six labels",
             "the bodyId zero audit covers the four blocks on all three volumes",
             "every heatmap HTML is above 200 KB and names every ordered node",

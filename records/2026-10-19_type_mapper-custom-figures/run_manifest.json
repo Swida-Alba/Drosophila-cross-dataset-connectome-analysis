@@ -1,6 +1,6 @@
 {
-  "written_at": "2026-10-19T22:13:00",
-  "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices, 21-type vispath heatmaps in plate order on dataset-theme ramps, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle",
+  "written_at": "2026-10-19T22:59:30",
+  "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices plus a raw-draw swarm copy, 21-type vispath heatmaps on dataset-theme ramps with APDN3 and l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that embeds the bodyId expansion, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle",
   "type_order": [
     "l-LNv",
     "s-LNv",
@@ -24,6 +24,30 @@
     "s-CPDN3D",
     "s-CPDN3E"
   ],
+  "display_order": [
+    "l-LNv",
+    "s-LNv",
+    "5th-LNv",
+    "LNd_CRY+_ITP+",
+    "LNd_CRY+",
+    "LNd_CRY-",
+    "LPN",
+    "DN1a",
+    "DN1pA",
+    "DN1pB",
+    "DN1pC",
+    "DN1pD",
+    "DN1pE",
+    "DN2",
+    "l-CPDN3",
+    "APDN3",
+    "s-CPDN3A",
+    "s-CPDN3B",
+    "s-CPDN3C",
+    "s-CPDN3D",
+    "s-CPDN3E"
+  ],
+  "display_order_note": "docs/type_order.md with APDN3 and l-CPDN3 swapped so APDN3 + s-CPDN3A-E is contiguous",
   "floor_fill": {
     "added_draws": 990,
     "original_draws": 3090,
@@ -38,6 +62,33 @@
       "shape": [
         21,
         21
+      ],
+      "display_order": [
+        "l-LNv",
+        "s-LNv",
+        "5th-LNv",
+        "LNd_CRY+_ITP+",
+        "LNd_CRY+",
+        "LNd_CRY-",
+        "LPN",
+        "DN1a",
+        "DN1pA",
+        "DN1pB",
+        "DN1pC",
+        "DN1pD",
+        "DN1pE",
+        "DN2",
+        "l-CPDN3",
+        "APDN3",
+        "s-CPDN3A",
+        "s-CPDN3B",
+        "s-CPDN3C",
+        "s-CPDN3D",
+        "s-CPDN3E"
+      ],
+      "frame": [
+        15,
+        6
       ]
     },
     "flywire_FAFB_v783": {
@@ -46,6 +97,33 @@
       "shape": [
         21,
         21
+      ],
+      "display_order": [
+        "l-LNv",
+        "s-LNv",
+        "5th-LNv",
+        "LNd_CRY+_ITP+",
+        "LNd_CRY+",
+        "LNd_CRY-",
+        "LPN",
+        "DN1a",
+        "DN1pA",
+        "DN1pB",
+        "DN1pC",
+        "DN1pD",
+        "DN1pE",
+        "DN2",
+        "l-CPDN3",
+        "APDN3",
+        "s-CPDN3A",
+        "s-CPDN3B",
+        "s-CPDN3C",
+        "s-CPDN3D",
+        "s-CPDN3E"
+      ],
+      "frame": [
+        15,
+        6
       ]
     },
     "banc_v888": {
@@ -54,6 +132,33 @@
       "shape": [
         21,
         21
+      ],
+      "display_order": [
+        "l-LNv",
+        "s-LNv",
+        "5th-LNv",
+        "LNd_CRY+_ITP+",
+        "LNd_CRY+",
+        "LNd_CRY-",
+        "LPN",
+        "DN1a",
+        "DN1pA",
+        "DN1pB",
+        "DN1pC",
+        "DN1pD",
+        "DN1pE",
+        "DN2",
+        "l-CPDN3",
+        "APDN3",
+        "s-CPDN3A",
+        "s-CPDN3B",
+        "s-CPDN3C",
+        "s-CPDN3D",
+        "s-CPDN3E"
+      ],
+      "frame": [
+        15,
+        6
       ]
     }
   },
@@ -105,7 +210,8 @@
   "gates": [
     "ten draws for every group/volume/method/k in the filled floor grid",
     "every filled partition has all groups at least two neurons",
-    "21-type matrices are 21x21 in docs/type_order.md order",
+    "21-type matrices are 21x21 with APDN3 and l-CPDN3 swapped from the documented order; the frame spans the six APDN3+s-CPDN3A-E types",
+    "the 21-type pages embed the bodyId-level expansion",
     "the bodyId matrices are the 21-type profiling matrix subset to all six labels",
     "the bodyId zero audit covers the four blocks on all three volumes",
     "every heatmap HTML is above 200 KB and names every ordered node",
@@ -113,8 +219,8 @@
   ],
   "outputs": {
     "README.md": {
-      "bytes": 1117,
-      "sha256": "706f9d4b9f89f6f47661cf5051a8c67b8b07bbd72f3a4f5f69d04c3ef8c4d796"
+      "bytes": 1395,
+      "sha256": "8f27ba787826dd4e468b19b430467722d23b17e04d109013153280c6821dbd4b"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_jaccard_ordered.csv": {
       "bytes": 206471,
@@ -142,15 +248,15 @@
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_BANCv888_heatmap.html": {
       "bytes": 8778696,
-      "sha256": "82669da95185701d473d82d8e6f1b3d649002e383f2268bfbc11d4520f8502d2"
+      "sha256": "e8c736866bcc50c4cb3dfa7e5535b049a8815fe6cf25fe112d879d60437cbc42"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_FAFB_heatmap.html": {
       "bytes": 11541255,
-      "sha256": "c47428402ab7d5e3955ba12f0429081f5168a04ed6ec8991d182e804c9bc8515"
+      "sha256": "606f6c93c24d7a7efc1227c21fce3780b4c36afd183a93e8c9803a8d52d1f6bf"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_MCNS_heatmap.html": {
       "bytes": 11426219,
-      "sha256": "7b1e6e511c96df252637d3df3ad7ec8ec5b3ae6a44066d1b563520b9e6ce4ae3"
+      "sha256": "0f69d053aed8797132710fb62785b6edc1061e66f47ad82f3844860329caef84"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/profiling_parameters.json": {
       "bytes": 8794,
@@ -170,7 +276,15 @@
     },
     "floor_scatter/floor_scatter.svg": {
       "bytes": 321680,
-      "sha256": "b6238b25079b805a848a0dc42379fb07ac21cbbd5292423b74155ab24dfb4daf"
+      "sha256": "386da2132770499f3c80d2ea7860ed8d694fefaaead317569a15862cad339022"
+    },
+    "floor_scatter/floor_scatter_swarm.png": {
+      "bytes": 569915,
+      "sha256": "31b4b04e4123f845496fb680a84cea8e2678b71ae092d324404e7bc653f71f53"
+    },
+    "floor_scatter/floor_scatter_swarm.svg": {
+      "bytes": 738512,
+      "sha256": "7c5a7647fc16a0fcf3f204cd117002cc3a3e313640be356814ea2fc0661dbc7e"
     },
     "floor_scatter/floor_tests_filled.csv": {
       "bytes": 107945,
@@ -178,38 +292,38 @@
     },
     "jaccard_21types/BANCv888_type_avg_jaccard.csv": {
       "bytes": 8451,
-      "sha256": "bc2d2f119ef14a73b723211add859544dadd48082cbc86042c61629401a26cf9"
+      "sha256": "3c14bfb078cbd725ef2915028c036a053e91006d40099aa659cbe6af825f2f62"
     },
     "jaccard_21types/FAFB_type_avg_jaccard.csv": {
       "bytes": 8419,
-      "sha256": "0a139efe804f96a616c03a87d002c98643607cb44cfd79486fb717d9e590b8a7"
+      "sha256": "43ed2ccca4a53d2d3065c42af4cc6a479140940dfd325cda044483817acb2525"
     },
     "jaccard_21types/MCNS_type_avg_jaccard.csv": {
       "bytes": 8384,
-      "sha256": "8be9a51ba0d327289b8d2d3ccf42a2bd2ca7554cc3e11d8b1828c72a78c191b6"
+      "sha256": "dc8129960cf83c1aa420182328e16f06875c6c0c6b79321d982a620ee7261118"
     },
     "jaccard_21types/jaccard_21types_BANCv888_heatmap.html": {
-      "bytes": 5140692,
-      "sha256": "124548ba70c70f8bdd94ac84872ba94ad3782ad861a91afa4a060abf71497c6f"
+      "bytes": 5142766,
+      "sha256": "694a756667353502998d314e82ad2f01f432c6376cd2f47a3301d4854daffc6e"
     },
     "jaccard_21types/jaccard_21types_FAFB_heatmap.html": {
-      "bytes": 5140622,
-      "sha256": "c0da832baebd95913b06be2032a580776ec117a367dfad099d36600ba4aaa961"
+      "bytes": 5142688,
+      "sha256": "e84b457bc5810c1db7c7488034884ff42d62d688f0c3c49add12ffc1a36dc798"
     },
     "jaccard_21types/jaccard_21types_MCNS_heatmap.html": {
-      "bytes": 5140579,
-      "sha256": "4e6acd7f4f26dbfcde327c345e0c87f28b8db1f4282cc598eb2fc3a3fbeec043"
+      "bytes": 5142645,
+      "sha256": "9b3e7b8b634c0463c8f94eb5c08f2cba6f1b8f28561681833c0f8ef398aa943e"
     },
     "report.html": {
-      "bytes": 3940,
-      "sha256": "fb40457ff4dce8231a2a863e02e3458e659186d11b8514dedb56c55d4d9304ce"
+      "bytes": 4478,
+      "sha256": "84e3321351907b425d9b1e246aefe7f9de2abe6fcc4297729978651ea2e59dd1"
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261019_213152.json",
-    "sha256": "5067883aec68187a5fe44309a4e5fdbab7213335baea5db9dfc4d8c8b1fe94f4",
-    "bytes": 8023,
-    "mtime_s": 1792416712.567477,
-    "stamp": "20261019_213152"
+    "preserved_as": "run_manifest-20261019_221300.json",
+    "sha256": "7873c226fb47178d6e972de88a7ca0caca542fec3547b5ad9c6bcd6e73b3a793",
+    "bytes": 8024,
+    "mtime_s": 1792419180.7592082,
+    "stamp": "20261019_221300"
   }
 }
