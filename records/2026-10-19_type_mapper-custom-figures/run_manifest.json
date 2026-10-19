@@ -1,5 +1,5 @@
 {
-  "written_at": "2026-10-19T21:23:24",
+  "written_at": "2026-10-19T21:31:52",
   "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices, 21-type vispath heatmaps in plate order on dataset-theme ramps, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle",
   "type_order": [
     "l-LNv",
@@ -113,8 +113,8 @@
   ],
   "outputs": {
     "README.md": {
-      "bytes": 911,
-      "sha256": "a90ba00714b1cf9fc0af919e1ebaa13d085b6d40ff72609697a88be34a494a94"
+      "bytes": 972,
+      "sha256": "ea1cd27e755c02c6d580f97b7e1a6c253c9b7224483584e447fe6587d2e2c9d3"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_jaccard_ordered.csv": {
       "bytes": 206471,
@@ -141,16 +141,16 @@
       "sha256": "99bba0bee44302c6dd7d4d2e81b22671dfcea958256fd9c0e68ddfc730465690"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_BANCv888_heatmap.html": {
-      "bytes": 8778602,
-      "sha256": "002f9c39032d3bcf3c13894d96572fb01128f0253ff14d66710eef2b85b2086e"
+      "bytes": 8778696,
+      "sha256": "52366010644b3ce13a92c223c9cce7936baf2de47c9bdb11a167ccb205d57b0c"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_FAFB_heatmap.html": {
-      "bytes": 11541159,
-      "sha256": "4654b6069c214855b79306fa63f475826eb90adeb2300ed8937ba34aeac70f93"
+      "bytes": 11541255,
+      "sha256": "cbffd8fe8d8e566331d74049af683238247fc9806ccbc22c2579e0cbd84846f6"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_MCNS_heatmap.html": {
-      "bytes": 11426123,
-      "sha256": "42123a94d6b9a07c4a49f584bbc8af8455ff3aae3c85157bba662c13de3b76fc"
+      "bytes": 11426219,
+      "sha256": "6b5eaafe9db0fafebdeeeff7cc5d4c5471e8bf5ff934c3bacdc2a3880993a479"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/profiling_parameters.json": {
       "bytes": 8794,
@@ -170,7 +170,7 @@
     },
     "floor_scatter/floor_scatter.svg": {
       "bytes": 321664,
-      "sha256": "9c9cef5e619a3855ec202544f63eff3ae27970cc461a190daa5c4980b943cfba"
+      "sha256": "332b4f74b0fbd42174476ebda4951a82d0f76e4c03c9eabc7394b0a637c9469e"
     },
     "floor_scatter/floor_tests_filled.csv": {
       "bytes": 73983,
@@ -190,26 +190,26 @@
     },
     "jaccard_21types/jaccard_21types_BANCv888_heatmap.html": {
       "bytes": 5140692,
-      "sha256": "e21711aea03c5a06b48ec426dd7fd1721f1446bc96e1fe01bc8af3f451c657e1"
+      "sha256": "871df37287938f630eb365c6ad4be0dc15a4659536467486935299c082ea551c"
     },
     "jaccard_21types/jaccard_21types_FAFB_heatmap.html": {
       "bytes": 5140622,
-      "sha256": "df726d7f87bf4b6decf1031def356e853675e47568563646da3dac4fbde1a273"
+      "sha256": "7a0bc1cf7ff2486dedaa17d5919f4ac5f8249ffb2484fcbe0621f8d48a50f1fa"
     },
     "jaccard_21types/jaccard_21types_MCNS_heatmap.html": {
       "bytes": 5140579,
-      "sha256": "c5fc36d56e8f6ac47b27550d0001b331d14f96cc3128dfb794619c454ea2911d"
+      "sha256": "cdf7d5f12ee03a206001c42fe2cb11cc2cbb5263113b87b1fa49ff822b694a52"
     },
     "report.html": {
-      "bytes": 3694,
-      "sha256": "09c85938f7b93f2ee22e8037bfaae96dd5ec8fedbcc3409c7972e81dc85db48f"
+      "bytes": 3755,
+      "sha256": "636adc5664b428c38ee6b7a4b8d39e5eeb0b96129fb963f71d4b8bb844a30ecd"
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261019_211137.json",
-    "sha256": "148315feac3b6ca20493f30d42b242a0c6bd349743c0f5a61bc29013d52de537",
-    "bytes": 8015,
-    "mtime_s": 1792415497.2429924,
-    "stamp": "20261019_211137"
+    "preserved_as": "run_manifest-20261019_212324.json",
+    "sha256": "75bb8dcc38575f9863c320513cc816f977d280abf365dbb688a188d0cce50d16",
+    "bytes": 8023,
+    "mtime_s": 1792416204.5198848,
+    "stamp": "20261019_212324"
   }
 }

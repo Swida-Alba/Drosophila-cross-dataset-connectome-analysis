@@ -305,14 +305,14 @@ def _type_axis_script(row_blocks: list[tuple[str, int, int]],
   const yc = {_json.dumps(yc)}, yb = {_json.dumps(yb)};
   const xt = {_json.dumps([t for t, _s, _c in col_blocks])};
   const yt = {_json.dumps([t for t, _s, _c in row_blocks])};
+  const rb = {_json.dumps([[s, c] for _t, s, c in row_blocks])};
+  const cb = {_json.dumps([[s, c] for _t, s, c in col_blocks])};
   const shapes = [];
-  for (const b of xb) {{
-    shapes.push({{type:'line', xref:'x', yref:'paper', x0:b, x1:b, y0:0, y1:1,
-                  line:{{color:'rgba(40,40,40,0.45)', width:1, dash:'dot'}},
-                  layer:'above'}});
-  }}
-  for (const b of yb) {{
-    shapes.push({{type:'line', xref:'paper', yref:'y', x0:0, x1:1, y0:b, y1:b,
+  for (let i = 0; i < cb.length; i++) {{
+    const x0 = cb[i][0] - 0.5, x1 = cb[i][0] + cb[i][1] - 0.5;
+    const y0 = rb[i][0] - 0.5, y1 = rb[i][0] + rb[i][1] - 0.5;
+    shapes.push({{type:'rect', xref:'x', yref:'y', x0:x0, x1:x1,
+                  y0:y0, y1:y1,
                   line:{{color:'rgba(40,40,40,0.45)', width:1, dash:'dot'}},
                   layer:'above'}});
   }}
@@ -643,7 +643,8 @@ def main():
         "clustering. Columns run APDN3 → E left to right; the y-axis is "
         "reversed so APDN3 is at the top, with the matrix and CSV both in "
         "canonical APDN3 → E order. The visible label button collapses the six "
-        "type labels.</p>",
+        "type labels, and a dashed frame encloses each type's diagonal "
+        "sub-matrix.</p>",
     ]
     for ds, _safe, abbrev in VOLUMES:
         info = body_maps[ds]
@@ -669,7 +670,8 @@ def main():
         "clustered within each type. Columns run APDN3 → E; the reversed "
         "y-axis puts APDN3 at the top while the matrix stays in canonical "
         "order. The visible label button toggles the six "
-        "type labels. `zero_fractions.csv` audits the zero pattern per block.",
+        "type labels, and a dashed frame encloses each type's diagonal "
+        "sub-matrix. `zero_fractions.csv` audits the zero pattern per block.",
         "",
         "Open `report.html` (or run `open_report_in_chrome.command`) for links "
         "to every heatmap and the floor figure.",

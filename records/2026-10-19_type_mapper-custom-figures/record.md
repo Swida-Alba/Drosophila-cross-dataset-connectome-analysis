@@ -1,7 +1,7 @@
 # 73 — custom figures: filled floor scatter, 21-type heatmaps, APDN3 + s-CPDN3A-E bodyId heatmaps
 
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
-21:03 → 21:24 · **Script**:
+21:03 → 21:32 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `fb6feabeb9dedd149b683fb3cf0a962eae59033f` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -116,20 +116,22 @@ heatmaps use the same per-volume ramps; only the bodyId pages carry the
 type-range axis and the label toggle.
 
 The bodyId axes show **one type label per bodyId block at its centre**, with
-**no major tick marks**; minor ticks and dotted lines mark every type
-boundary. The matrix keeps the canonical APDN3 → E order and the y-axis is
-pinned reversed, so **APDN3 is at the top** and the six type blocks sit on
-the main diagonal; columns still run APDN3 → E. The label toggle is visible
-(“🏷️ Hide Labels” / “🏷️ Show Labels”) and collapses/restores the six type
-labels without touching the colorbar. The Clustered/transpose controls stay
-hidden so the block order cannot become invalid.
+**no major tick marks**; minor ticks mark every type boundary, and a **dashed
+frame encloses each type's diagonal sub-matrix** (the within-type bodyId
+block) rather than full-width/full-height boundary lines. The matrix keeps
+the canonical APDN3 → E order and the y-axis is pinned reversed, so **APDN3
+is at the top** and the six type blocks sit on the main diagonal; columns
+still run APDN3 → E. The label toggle is visible (“🏷️ Hide Labels” / “🏷️ Show
+Labels”) and collapses/restores the six type labels without touching the
+colorbar. The Clustered/transpose controls stay hidden so the block order
+cannot become invalid.
 
 ### Label-toggle render fix
 
 The first attempt called two `Plotly.relayout`s back-to-back per timer (type
 ticks, then visibility). Plotly applied the second call's axis object over the
 first, so the page fell back to `tickmode: "auto"` and showed numeric ticks;
-the button and boundary shapes survived, which made the failure look partial.
+the button and shape layer survived, which made the failure look partial.
 The page now issues **one** relayout carrying the ticks, boundaries and the
 visibility flag; toggle clicks reuse the same function. Verified in Chrome on
 the loaded page: `tickmode: "array"`, six labels on both axes, and the toggle
