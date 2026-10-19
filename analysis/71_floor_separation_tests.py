@@ -497,8 +497,7 @@ def _plot(grid: pd.DataFrame, floor: pd.DataFrame, png_path: Path,
                           part["p95_min_within"] - part["median_min_within"]],
                     fmt="none", ecolor=face, elinewidth=0.8, capsize=2.0,
                     capthick=0.8, zorder=1)
-                marker_size = 22.0 * (2.0 / 3.0 if group == "s-CPDN3A-E"
-                                      else 1.0)
+                marker_size = 10.0 if group == "s-CPDN3A-E" else 22.0
                 ax.scatter(
                     part["k"], part["median_min_within"], s=marker_size,
                     marker=marker, facecolors=face, edgecolors=color,
@@ -599,7 +598,7 @@ def _figure_manifest(png: Path, svg: Path):
             "grid": False, "top_right_spines": False,
             "scatter_face_alpha": 0.6, "solid_marker_edge": True,
             "scatter_size_apdn3": 22.0,
-            "scatter_size_cpdn3ae": 22.0 * 2.0 / 3.0,
+            "scatter_size_cpdn3ae": 10.0,
             "cpdn3ae_ylim": [-0.05, 0.30],
             "transparent_background": True, "tight_bbox": True,
             "text_editable": True,

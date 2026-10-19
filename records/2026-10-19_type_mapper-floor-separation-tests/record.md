@@ -118,7 +118,7 @@ k≤30 sweep, with NBLAST and vector_v2 the lowest.
 The prior grid's manifest is preserved as
 `run_manifest-20261019_022339.json`.
 
-## Figure refinement (13:29; alpha 13:35; marker size 13:39)
+## Figure refinement (13:29; alpha 13:35; marker size 13:41)
 
 The data grid is unchanged; `--figure-only` redrew the figure from the stored
 tables and added the vector export, following
@@ -132,7 +132,7 @@ tables and added the vector export, following
   paths);
 - the report links the SVG beside the PNG; the run manifest's data hashes stay
   valid and the figure hashes are in `figure_manifest.json`
-  (PNG 395,392 B / SVG 277,285 B).
+  (PNG 389,767 B / SVG 277,285 B).
 
 **Alpha root cause and fix.** The first pass passed `color=color` together
 with `markerfacecolor=to_rgba(color, 0.6)` and `ecolor=to_rgba(color, 0.6)`
@@ -144,8 +144,7 @@ artists: `errorbar(fmt='none', ecolor=face)` draws the whiskers, and
 edge. The SVG now has 1,018 `fill-opacity: 0.6` and 1,018
 `stroke-opacity: 0.6` entries; the 82 scatter markers carry
 `fill-opacity: 0.6` with an opaque 0.7 pt edge. The s-CPDN3A-E scatter
-area is **2/3** of the APDN3 area (`s=22` top, `14.67` bottom); the error bars
-are unchanged.
+area is **10** (`s=22` top, `s=10` bottom); the error bars are unchanged.
 
 Method colours are retained as the established encoding; the spec's export,
 font and spine requirements are applied.
