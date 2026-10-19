@@ -507,7 +507,7 @@ def _plot(grid: pd.DataFrame, floor: pd.DataFrame, png_path: Path,
             if col == 0:
                 ax.set_ylabel("minimum within-group jaccard (median, 5–95%)")
             ax.set_xlim(1.5, (6.5 if group == "APDN3" else 30.5))
-            ax.set_ylim((-0.05, 0.30) if group == "s-CPDN3A-E" else (0, 0.7))
+            ax.set_ylim((-0.02, 0.30) if group == "s-CPDN3A-E" else (0, 0.7))
             ax.grid(False)
             ax.spines["top"].set_visible(False)
             ax.spines["right"].set_visible(False)
@@ -525,8 +525,8 @@ def _plot(grid: pd.DataFrame, floor: pd.DataFrame, png_path: Path,
                                     fontsize=7,
                                     color=METHODS[method][1])
             else:
-                ax.text(0.98, 0.04, "no method clears the floor at k≤30",
-                        transform=ax.transAxes, ha="right", va="bottom",
+                ax.text(0.02, 0.96, "no method clears the floor at k≤30",
+                        transform=ax.transAxes, ha="left", va="top",
                         fontsize=7, color="#444444")
     handles = [Line2D([0], [0], color=c, marker=m, ls=" ",
                       markerfacecolor=to_rgba(c, 0.6), markeredgecolor=c,
@@ -599,7 +599,7 @@ def _figure_manifest(png: Path, svg: Path):
             "scatter_face_alpha": 0.6, "solid_marker_edge": True,
             "scatter_size_apdn3": 22.0,
             "scatter_size_cpdn3ae": 10.0,
-            "cpdn3ae_ylim": [-0.05, 0.30],
+            "cpdn3ae_ylim": [-0.02, 0.30],
             "transparent_background": True, "tight_bbox": True,
             "text_editable": True,
         },

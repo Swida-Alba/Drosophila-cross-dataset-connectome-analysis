@@ -118,7 +118,7 @@ k≤30 sweep, with NBLAST and vector_v2 the lowest.
 The prior grid's manifest is preserved as
 `run_manifest-20261019_022339.json`.
 
-## Figure refinement (13:29; alpha 13:35; marker size 13:41)
+## Figure refinement (13:29; alpha 13:35; marker size 13:41; ylim 13:47)
 
 The data grid is unchanged; `--figure-only` redrew the figure from the stored
 tables and added the vector export, following
@@ -126,13 +126,13 @@ tables and added the vector export, following
 
 - no background grid; top and right spines hidden;
 - marker face alpha 0.6 with a solid, opaque edge; the 5–95% whiskers remain;
-- s-CPDN3A-E ylim set to **−0.05 … 0.30** so the BANC values at 0 are visible;
+- s-CPDN3A-E ylim set to **−0.02 … 0.30** so the BANC values at 0 are visible;
 - `svg.fonttype='none'`, `pdf.fonttype=42`, Arial, transparent background,
   tight bounding boxes; the SVG carries 110 `<text>` elements (editable, not
   paths);
 - the report links the SVG beside the PNG; the run manifest's data hashes stay
   valid and the figure hashes are in `figure_manifest.json`
-  (PNG 389,767 B / SVG 277,285 B).
+  (PNG 392,325 B / SVG 276,235 B).
 
 **Alpha root cause and fix.** The first pass passed `color=color` together
 with `markerfacecolor=to_rgba(color, 0.6)` and `ecolor=to_rgba(color, 0.6)`
@@ -144,7 +144,7 @@ artists: `errorbar(fmt='none', ecolor=face)` draws the whiskers, and
 edge. The SVG now has 1,018 `fill-opacity: 0.6` and 1,018
 `stroke-opacity: 0.6` entries; the 82 scatter markers carry
 `fill-opacity: 0.6` with an opaque 0.7 pt edge. The s-CPDN3A-E scatter
-area is **10** (`s=22` top, `s=10` bottom); the error bars are unchanged.
+area is **10** (`s=22` top, `s=10` bottom); the error bars are unchanged; the "no method clears" note moved to the upper left so it does not collide with the BANC values at 0.
 
 Method colours are retained as the established encoding; the spec's export,
 font and spine requirements are applied.
