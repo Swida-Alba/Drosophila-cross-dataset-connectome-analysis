@@ -100,8 +100,8 @@
       "sha256": "1d74bcc3133ce9b83d1be40a030c024a77fd617f4f4111bf9fce928ec5ad5b34"
     },
     "README.md": {
-      "bytes": 1388,
-      "sha256": "75a4bd04f7c90839153ffca7734a4eef414ee2590791eb40e91cd6c94d29b8b9"
+      "bytes": 1617,
+      "sha256": "f3d5783f7f7fe86474ad3d36418c7acce9cff1cb3a1276ff9801e96ec2457a54"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_jaccard_ordered.csv": {
       "bytes": 206471,
@@ -128,16 +128,16 @@
       "sha256": "99bba0bee44302c6dd7d4d2e81b22671dfcea958256fd9c0e68ddfc730465690"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_BANCv888_heatmap.html": {
-      "bytes": 8775191,
-      "sha256": "602bbbe13a61ccea10ed36ba721079497dd5f7e5c1f02f4cf7d2002d9a4be3b4"
+      "bytes": 8776701,
+      "sha256": "4349def641e831640b6c3716f4890ec902fc374b6e3a05469f3e53d724fbbc4c"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_FAFB_heatmap.html": {
-      "bytes": 11537744,
-      "sha256": "ab2c96da75d21cf701aa43af62e06d5832e2cf9ae85ca83c8ced53327d60a5fd"
+      "bytes": 11539256,
+      "sha256": "18485f1095392e3080c2dac0f048012a433ff0d12bf3d3c1520ce654edaace1b"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_MCNS_heatmap.html": {
-      "bytes": 11422708,
-      "sha256": "5c44e0ab9041cf6258d00f0ef605f93a7eaadd0835a43c3c7a6c8aac8c377db7"
+      "bytes": 11424220,
+      "sha256": "9122667a81ac28ad57e38b009aced213d3318afff59fb5d3b4e699e0aecd9594"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/profiling_parameters.json": {
       "bytes": 8794,
@@ -188,8 +188,8 @@
       "sha256": "4a71d6354959617a7280bfca851cc8f58d647d71ef5963a4371c12af3481a31d"
     },
     "report.html": {
-      "bytes": 4356,
-      "sha256": "e716ecab4bd839708b23063c2a8f3320dafec77c40367550c6d19fda50cedb27"
+      "bytes": 4891,
+      "sha256": "f0c464117a3a703714de2a6001eb34e6af70312d4a59e2a396d2ebbac0042387"
     }
   },
   "heatmap_metric_label": {
@@ -233,5 +233,15 @@
     "source": "VisConnMatInteractive direct, REPORT_POSITIVE_COLORSCALE, zmin=0, zmax=1",
     "colorbar_ticks": ".2f",
     "standalone_integer_ticks_remain": true
+  },
+  "bodyid_style": {
+    "theme_blend": "80% dataset theme + 20% #a50f15 linear RGB",
+    "tops": {
+      "FAFB": "#F07310",
+      "MCNS": "#536CA3",
+      "BANC": "#579128"
+    },
+    "axis": "one type label per block centre; minor ticks + dotted boundaries",
+    "order_locked": "Clustered/transpose hidden"
   }
 }

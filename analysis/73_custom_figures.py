@@ -111,6 +111,22 @@ def _load(name: str, rel: str):
 
 
 p71 = _load("p71_for73", "71_floor_separation_tests.py")
+p04 = _load("p04_for73", "04_export_clock_profiles.py")
+JACCARD_RED = REPORT_POSITIVE_COLORSCALE[-1][1]
+
+
+def _blend_linear(hex_a: str, hex_b: str, w: float) -> str:
+    def lin(v):
+        v /= 255.0
+        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+    def srgb(v):
+        return 12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055
+
+    a = [int(hex_a[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(hex_b[i:i + 2], 16) for i in (1, 3, 5)]
+    mixed = [srgb((1 - w) * lin(x) + w * lin(y)) for x, y in zip(a, b)]
+    return "#%02X%02X%02X" % tuple(round(c * 255) for c in mixed)
 
 
 def _type_order() -> list[str]:
@@ -265,15 +281,70 @@ def _fill_floor() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
                             "filled_draws": len(all_draws)}
 
 
+def _type_axis_script(blocks: list[tuple[str, int, int]], n: int) -> str:
+    centers = [start + (count - 1) / 2 for _t, start, count in blocks]
+    boundaries = []
+    at = 0
+    for _t, _start, count in blocks[:-1]:
+        at += count
+        boundaries.append(at - 0.5)
+    import json as _json
+    return f"""
+<style>
+#btn-clustered, #toggleLabelsBtn, #transposeBtn, #clusteringMethodSelect {{
+  display: none !important;
+}}
+</style>
+<script>
+(function() {{
+  const centers = {_json.dumps(centers)};
+  const boundaries = {_json.dumps(boundaries)};
+  const types = {_json.dumps([t for t, _s, _c in blocks])};
+  const shapes = [];
+  for (const b of boundaries) {{
+    shapes.push({{type:'line', xref:'x', yref:'paper', x0:b, x1:b, y0:0, y1:1,
+                  line:{{color:'rgba(40,40,40,0.45)', width:1, dash:'dot'}},
+                  layer:'above'}});
+    shapes.push({{type:'line', xref:'paper', yref:'y', x0:0, x1:1, y0:b, y1:b,
+                  line:{{color:'rgba(40,40,40,0.45)', width:1, dash:'dot'}},
+                  layer:'above'}});
+  }}
+  const axis = {{
+    tickmode:'array', tickvals:centers, ticktext:types, showticklabels:true,
+    ticks:'outside', ticklen:5, tickcolor:'#333', tickfont:{{size:11}},
+    minor:{{tickvals:boundaries, ticks:'outside', ticklen:8,
+             tickcolor:'#333', showgrid:false}}
+  }};
+  const layout = {{xaxis:Object.assign({{tickangle:-35}}, axis),
+                   yaxis:Object.assign({{}}, axis), shapes:shapes}};
+  function applyTypeAxis() {{
+    const gd = document.querySelector('.js-plotly-plot');
+    if (!gd || !gd._fullLayout) return false;
+    Plotly.relayout(gd, layout);
+    window.__typeAxisApplied = true;
+    return true;
+  }}
+  window.__applyTypeAxis = applyTypeAxis;
+  window.addEventListener('load', function() {{
+    [200, 500, 1000, 2000, 4000, 7000].forEach(function(t) {{
+      setTimeout(applyTypeAxis, t);
+    }});
+  }});
+}})();
+</script>
+"""
+
+
 def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
-             label: str) -> Path:
-    """Render with the report's Jaccard style, not create_heatmap defaults."""
+             label: str, color_scale=None, blocks=None) -> Path:
+    """Render with the report's Jaccard style; optional type-range axis."""
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{name}_heatmap.html"
     VisConnMatInteractive(
         cmat=matrix, filename=str(path), title=f"Jaccard Matrix - {name}",
         matrices_dict=None, showfig=False, verbose=False,
-        init_clustered=False, color_scale=REPORT_POSITIVE_COLORSCALE,
+        init_clustered=False,
+        color_scale=color_scale or REPORT_POSITIVE_COLORSCALE,
         zmin=0.0, zmax=1.0, metric_name=label, square_cells=True,
         inline_plotly=True)
     if not path.is_file() or path.stat().st_size < MIN_HTML_BYTES:
@@ -288,6 +359,9 @@ def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
     text = text.replace(
         '<option value="ratio">Connection Ratio</option>', "")
     text = text.replace("Synapse Count", label)
+    if blocks:
+        text = text.replace("</body>", _type_axis_script(blocks, len(matrix))
+                            + "\n</body>")
     path.write_text(text, encoding="utf-8")
     for node in matrix.index:
         if str(node) not in text:
@@ -368,6 +442,8 @@ def _bodyid_heatmaps(order: list[str]) -> dict:
         labels = [i["settled"] for i in info]
         if set(labels) != set(COMBINED_LABELS):
             fail(f"{dataset}: profiling bodyId subset labels {set(labels)}")
+        present_types = [t for t in order
+                         if t in set(i["settled"] for i in info)]
         order_labels = _within_type_order(matrix, info, order)
         ordered = matrix.reindex(index=order_labels, columns=order_labels)
         csv = out / f"{abbrev}_bodyid_jaccard_ordered.csv"
@@ -380,8 +456,19 @@ def _bodyid_heatmaps(order: list[str]) -> dict:
              "native": by_axis[label]["native"]}
             for n, label in enumerate(order_labels, 1)
         ]).to_csv(order_csv, index=False)
+        blocks = []
+        pos = 0
+        axis_type = {i["axis"]: i["settled"] for i in info}
+        for typ in present_types:
+            n = sum(1 for label in order_labels if axis_type[label] == typ)
+            blocks.append((typ, pos, n))
+            pos += n
+        theme = p04.BRAIN_MESH_HEX[{"MCNS": "MCNS", "FAFB": "FAFB",
+                                     "BANCv888": "BANC"}[abbrev]]
+        top = _blend_linear(theme, JACCARD_RED, 0.2)
+        scale = ((0.0, "#FFFFFF"), (1.0, top))
         html = _heatmap(ordered, out, f"bodyid_jaccard_{abbrev}",
-                        "Jaccard (bodyId)")
+                        "Jaccard (bodyId)", color_scale=scale, blocks=blocks)
         results[dataset] = {"csv": csv, "order_csv": order_csv,
                             "html": html, "shape": ordered.shape}
     return results

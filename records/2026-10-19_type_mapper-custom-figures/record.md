@@ -88,6 +88,25 @@ while `rank_corr`/`rank_corr_union` have almost no exact zeros because they are
 signed correlations. A zero in the custom Jaccard heatmap therefore does not
 mean a missing measurement.
 
+### Dataset colours and type-range axes
+
+Each bodyId heatmap uses 80% of the documented dataset theme colour plus 20%
+of the Jaccard red `#a50f15`, blended in linear RGB:
+
+| volume | theme | blended top |
+| --- | --- | --- |
+| FAFB | `#FF7F0E` | `#F07310` |
+| MCNS | `#1F77B4` | `#536CA3` |
+| BANC | `#2CA02C` | `#579128` |
+
+The ramp is white at 0 → blended top at 1; the colorbar label is Jaccard and
+the ticks are decimal. Axes show **one type label per bodyId block at its
+centre**, with minor ticks and dotted lines at every type boundary. The
+Clustered/transpose controls are hidden so the type-block order (and its
+labels) cannot become invalid. Verified with headless-Chrome screenshots of
+all three pages: labels, boundary ticks/lines, and the three blended colours
+are visible.
+
 ### Render root cause and fix
 
 The custom pages were first generated through `VisualizePath.create_heatmap`,
