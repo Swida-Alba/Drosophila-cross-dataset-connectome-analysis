@@ -95,6 +95,10 @@
     "report and README present"
   ],
   "outputs": {
+    ".DS_Store": {
+      "bytes": 6148,
+      "sha256": "1d74bcc3133ce9b83d1be40a030c024a77fd617f4f4111bf9fce928ec5ad5b34"
+    },
     "README.md": {
       "bytes": 645,
       "sha256": "f86da6ca27ccb325b28aa98d9b64c3bbce5fb80d229127fa6c39bdba29256fcf"
@@ -139,6 +143,10 @@
       "bytes": 8794,
       "sha256": "ea0e0bad2b050b5bb5773d998d6bbb0a30810e6fdcd5265660c764235ecd23b0"
     },
+    "bodyid_jaccard_apdn3_cpdn3ae/zero_fractions.csv": {
+      "bytes": 844,
+      "sha256": "130f82d2ffa79249282560149724dca670233a87493b802675b2fb3f27700fb4"
+    },
     "floor_scatter/draw_tests_filled.csv": {
       "bytes": 578892,
       "sha256": "a2b1a6011844bd3060cec2a66141b882739ad7e1b690296de21402e776344a9a"
@@ -180,8 +188,8 @@
       "sha256": "b402c621dc97880961f22fc8a394357e01b095dc21c5c01fb74d7c6d5490c6b3"
     },
     "report.html": {
-      "bytes": 3341,
-      "sha256": "f96b57ff2762419648292b994ffc51c9b0fc68122628aac8a96d7fb9cccae742"
+      "bytes": 3795,
+      "sha256": "5f15a1523ffedcd33264d91ee5d8c5c7db894c584c95b6f20e4095e2c110fd9b"
     }
   },
   "heatmap_metric_label": {
@@ -211,5 +219,14 @@
     "floor_tests": "existing standalone APDN3/A-E matrices; profiling subsets identical",
     "combined_run_removed": true
   },
-  "source_correction_at": "2026-10-19T18:37:00"
+  "source_correction_at": "2026-10-19T18:37:00",
+  "zero_audit": {
+    "zero_fractions_csv": "bodyid_jaccard_apdn3_cpdn3ae/zero_fractions.csv",
+    "A-E_within": "same as standalone A-E; max |\u0394| 0.0",
+    "APDN3_x_A-E": {
+      "MCNS": 0.3983,
+      "FAFB": 0.3402,
+      "BANCv888": 0.4437
+    }
+  }
 }

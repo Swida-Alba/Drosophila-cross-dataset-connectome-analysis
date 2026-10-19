@@ -68,6 +68,26 @@ toggle remains available. Three vispath heatmaps and the ordered matrices /
 axis-order tables are stored. The weight channel is labeled **“Jaccard
 (bodyId)”**.
 
+### Why the bodyId heatmaps show many zeros
+
+A Jaccard zero means the two neurons share no connectivity partners; it is a
+real value, not a missing entry. Block counts (`zero_fractions.csv`):
+
+| volume | APDN3 within | A-E within | APDN3 × A-E | all |
+| --- | ---: | ---: | ---: | ---: |
+| MCNS | 0.0% | 5.6% | 39.8% | 10.1% |
+| FAFB | 0.0% | 6.4% | 34.0% | 10.0% |
+| BANC | 0.0% | 31.7% | 44.4% | 33.6% |
+
+The A-E block has exactly the standalone A-E report's zero fraction (and the
+same values, max |Δ| 0.0). The extra zeros are the **APDN3 × A-E cross block**,
+where the two cell groups share few partners. The standalone A-E report has no
+APDN3 block; it also offers separate bodyId cards per metric. Jaccard,
+weighted Jaccard and cosine share the zero pattern (no shared partners ⇒ 0),
+while `rank_corr`/`rank_corr_union` have almost no exact zeros because they are
+signed correlations. A zero in the custom Jaccard heatmap therefore does not
+mean a missing measurement.
+
 ## Deliverables
 
 `data/profiling_and_comparison/figures/` (92 MB on disk; 23 tracked files):
