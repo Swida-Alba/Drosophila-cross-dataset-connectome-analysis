@@ -472,21 +472,22 @@ def _transmitter_page(log):
     return out, tally, len(outline)
 
 def _dataset_transmitter_page(ds, log):
-    """One volume's own matrix, shaded from its theme colour to each
-    transmitter's colour.
+    """One volume's own matrix, filled by its DOMINANT known transmitter.
 
-    Every cell is a two-point ramp `[theme_hex at 0, transmitter colour at 800]`:
-    an absent cell (value 0) is the volume's own theme hue, and the stronger the
-    connection the closer the cell moves to its transmitter's colour. A type-edge
-    with no >=3 transmitter call (edges below the Network floor) or with no
-    known call votes 'unknown' (grey); a tie among known calls votes 'mixed'.
+    Each type-edge takes the majority transmitter of its bodyId calls after
+    dropping unknown/unclear (the user, 2026-10-19); a tie among known calls is
+    'mixed', and no known call is 'unknown'. Every edge whose bodyId calls are
+    not 100% one value (07's `consistent=False`) gets a DOTTED outline, even
+    when a majority names a transmitter. White -> NT ramps match the
+    conserved-in-three transmitter page (including the user's saved
+    glutamate/ACh ramps); absent cells are white, unknown/mixed are flat grey.
     """
     e = pd.read_csv(TABLES / DATASET_TABLES[ds])
     nt = pd.read_csv(TABLES / f"07_nt_per_type_edge_{NT_FILES[ds]}.csv")
-    lut = {f"{str(a_).strip()} -> {str(b_).strip()}": c
-           for a_, b_, c in zip(nt["edge"].str.split(" -> ").str[0],
-                                nt["edge"].str.split(" -> ").str[1],
-                                nt["nt_counts"])}
+    lut = {}
+    for r in nt.itertuples():
+        a_, b_ = [str(x).strip() for x in str(r.edge).split(" -> ", 1)]
+        lut[f"{a_} -> {b_}"] = (str(r.nt_counts), bool(r.consistent))
     edges = pd.DataFrame({"source": e["type_pre"].astype(str).str.strip(),
                           "target": e["type_post"].astype(str).str.strip(),
                           "weight": pd.to_numeric(e["weight"], errors="coerce").fillna(0),
@@ -495,29 +496,40 @@ def _dataset_transmitter_page(ds, log):
                           "ratio_adj": pd.to_numeric(
                               e["connection_ratio_adj"],
                               errors="coerce").fillna(0)})
-    theme = THEME_HEX[ds]
-    combo, tally = {}, {}
+    combo, cons, tally = {}, {}, {}
     for r in edges.itertuples():
         key = (r.source, r.target)
-        nt_counts = lut.get(f"{r.source} -> {r.target}")
-        if nt_counts is None:
-            cat = "unknown"          # below the >=3 floor: no transmitter call
+        row = lut.get(f"{r.source} -> {r.target}")
+        if row is None:
+            cat, consistent = "unknown", None
         else:
+            nt_counts, consistent = row
             nt_name, state = _majority_nt(nt_counts)
             cat = nt_name if state == "ok" else ("mixed" if state == "tie"
                                                  else "unknown")
         combo[key] = cat
+        cons[key] = consistent
         tally[cat] = tally.get(cat, 0) + 1
+    outline = {(a_, b_): {"dash": "dot", "color": "#1A1A1A", "width": 2}
+               for (a_, b_), c in cons.items() if c is False}
     scale = {}
-    for cat in combo.values():
-        colour = "#BFBFBF" if cat == "mixed" else NT_COLORS.get(cat, "#95A5A6")
-        scale[cat] = [theme, colour]
-    scale["0 none"] = theme
+    for cat in set(combo.values()):
+        if cat == "unknown":
+            colour = NT_COLORS["unknown"]
+            scale[cat] = [colour, colour]
+        elif cat == "mixed":
+            scale[cat] = ["#BFBFBF", "#BFBFBF"]
+        else:
+            scale[cat] = TX_RAMPS.get(cat, ["#ffffff", NT_COLORS[cat]])
+    scale["0 none"] = "#ffffff"
     fill = {(a_, b_): combo.get((a_, b_), "0 none")
             for a_ in cs.CLOCK_TYPES for b_ in cs.CLOCK_TYPES}
-    return render(edges, fill, {}, scale, f"clock_network_{ds}_transmitter", log,
-                  fill_label=f"{ds} transmitter (ramp: theme at 0, NT at 800)",
-                  fill_range=CLASS_RANGE), tally
+    return render(edges, fill, outline, scale,
+                  f"clock_network_{ds}_transmitter", log,
+                  fill_label=(f"{ds} dominant transmitter (shade = synapses; "
+                              "dotted = not 100% consistent within the pair; "
+                              "grey = unknown / mixed)"),
+                  fill_range=CLASS_RANGE), tally, len(outline)
 
 
 def _dataset_page(ds, log):
@@ -563,11 +575,12 @@ def main():
     # (1b) the same grid with the three theme hues mixed by presence.
     figures["colormixer"] = _colormixer_page(log)
 
-    ds_tx = {}
+    ds_tx, ds_tx_out = {}, {}
     # (1c) each volume on its own, same 0..800 domain, two-point white -> theme.
     for ds in ("FAFB", "MCNS", "BANC"):
         figures[f"dataset_{ds}"] = _dataset_page(ds, log)
-        figures[f"dataset_{ds}_transmitter"], ds_tx[ds] = _dataset_transmitter_page(ds, log)
+        (figures[f"dataset_{ds}_transmitter"], ds_tx[ds],
+         ds_tx_out[ds]) = _dataset_transmitter_page(ds, log)
 
     # (2) transmitter: the SAME 256-edge union as the conservation page, filled
     # by the agreed transmitter with the backend's network NT palette.
@@ -617,12 +630,13 @@ def main():
                         "colormap from white at 0 to the volume's theme colour at 800 - "
                         "FAFB #FF7F0E, MCNS #1F77B4, BANC #2CA02C, imported from "
                         "04.BRAIN_MESH_HEX (the brain-mesh hues)",
-            "dataset_transmitter": "a transmitter version of each per-volume page: "
-                        "one two-point ramp PER TRANSMITTER running from the volume's "
-                        "theme colour at 0 to that transmitter's NT_COLORS hue at 800, "
-                        "so an absent cell (0) is the volume's own colour and a stronger "
-                        "edge moves toward its transmitter; 'unknown' covers no >=3 call "
-                        "or no known call, 'mixed' a tie among known calls",
+            "dataset_transmitter": "each per-volume transmitter page fills with the "
+                        "DOMINANT known transmitter (bodyId majority after dropping "
+                        "unknown/unclear); a dotted outline marks every pair whose calls "
+                        "are not 100% one value (heterogeneous or tied), including an "
+                        "edge that still has a majority; 'unknown' = no known call, "
+                        "'mixed' = a tie; ramps are white -> NT, with the user's saved "
+                        "glutamate/ACh ramps and flat grey for unknown/mixed",
             "transmitter": "the CONSERVED-in-three edges of the conservation page, "
                            "filled by the transmitter named by AT LEAST TWO of "
                            "FAFB / male-CNS / BANC. Each dataset votes with the "
@@ -645,7 +659,8 @@ def main():
                    if not args.no_transmitter else None,
                    "transmitter_classes": nt_tally,
                    "transmitter_outlined": nt_outlined,
-                   "dataset_transmitter_classes": ds_tx},
+                   "dataset_transmitter_classes": ds_tx,
+                   "dataset_transmitter_outlined": ds_tx_out},
         "gates": [
             "label map re-pivots (242/245/198, 685 unique)",
             "base edges + every style key inside the 21 clock labels",
@@ -690,9 +705,11 @@ def main():
         f"One colourbar per membership class.",
         "",
         "",
-        f"**Per-volume transmitter pages** (ramp: theme at 0, NT at 800): "
+        f"**Per-volume transmitter pages** (dominant known transmitter; white -> NT "
+        f"ramps; dotted outline = not 100% consistent within the pair): "
         + ", ".join(f"`{figures[f'dataset_{ds}_transmitter']}`" for ds in ("FAFB","MCNS","BANC"))
-        + " — " + "; ".join(f"{ds}: " + ", ".join(f"{k} {v}" for k, v in sorted(ds_tx[ds].items())) for ds in ("FAFB","MCNS","BANC")) + ".",
+        + " — " + "; ".join(f"{ds}: " + ", ".join(f"{k} {v}" for k, v in sorted(ds_tx[ds].items()))
+                            + f"; {ds_tx_out[ds]} dotted" for ds in ("FAFB","MCNS","BANC")) + ".",
         "",
         "**Per-volume pages** (same 0..800 domain, two-point white -> theme): "
         + ", ".join(f"`{figures[f'dataset_{ds}']}` ({THEME_HEX[ds]})"

@@ -2,7 +2,7 @@
   "script": "analysis/66_clock_conservation_heatmap.py",
   "backend": "vispath_pkg.VisualizePath.build_network()+create_heatmap(cell_fill, cell_outline, fill_scale, fill_label) \u2014 DROCAT per-cell style API (DROCAT_issue_heatmap_per_cell_style.md, commits 798c025d, 3119e8d5, d7193a6c, f18536a9, 2a041d70)",
   "operation": "66 \u2014 conservation + transmitter connection heatmaps",
-  "stamp": "v44",
+  "stamp": "v45",
   "inputs": {
     "classes": "data/clock-network/tables/11_conservation_classes.csv",
     "nt": [
@@ -26,7 +26,7 @@
     "conservation": "fill = how many of FAFB / male-CNS / BANC carry the edge at the >=3 floor (unique 1, shared 2, conserved 3), shaded INSIDE the class by the mean synapse count over the datasets present along Plotly's embedded Greys / Greens / Oranges ramps. All three share ONE 0..800 domain and every ramp starts at white, so 0 is pure white in every class and a shade means the same count everywhere. One PARALLEL colourbar per class spans that domain (a stitched bar cannot show three windows of the same scale).",
     "colormixer": "fill = the SET of datasets carrying the edge, its hue the LIGHT mix (linear-RGB average) of those datasets' theme hues; shaded from white at 0 to that mix at 800 on the same domain as the conservation page, one colourbar per membership class.",
     "datasets": "one page per volume on the same 0..800 domain: a two-point colormap from white at 0 to the volume's theme colour at 800 - FAFB #FF7F0E, MCNS #1F77B4, BANC #2CA02C, imported from 04.BRAIN_MESH_HEX (the brain-mesh hues)",
-    "dataset_transmitter": "a transmitter version of each per-volume page: one two-point ramp PER TRANSMITTER running from the volume's theme colour at 0 to that transmitter's NT_COLORS hue at 800, so an absent cell (0) is the volume's own colour and a stronger edge moves toward its transmitter; 'unknown' covers no >=3 call or no known call, 'mixed' a tie among known calls",
+    "dataset_transmitter": "each per-volume transmitter page fills with the DOMINANT known transmitter (bodyId majority after dropping unknown/unclear); a dotted outline marks every pair whose calls are not 100% one value (heterogeneous or tied), including an edge that still has a majority; 'unknown' = no known call, 'mixed' = a tie; ramps are white -> NT, with the user's saved glutamate/ACh ramps and flat grey for unknown/mixed",
     "transmitter": "the CONSERVED-in-three edges of the conservation page, filled by the transmitter named by AT LEAST TWO of FAFB / male-CNS / BANC. Each dataset votes with the MAJORITY of its bodyId calls after dropping unknown/unclear; a transmitter with two or three votes gets its NT_COLORS two-point ramp (white at 0, hue at 800, shade = synapses). Exactly two votes also add a dark outline; no transmitter reaching two votes (three different calls, or unknown) is flat grey."
   },
   "counts": {
@@ -73,6 +73,11 @@
         "gaba": 2,
         "mixed": 3
       }
+    },
+    "dataset_transmitter_outlined": {
+      "FAFB": 40,
+      "MCNS": 0,
+      "BANC": 26
     }
   },
   "gates": [
@@ -83,5 +88,5 @@
     "every conserved edge resolves in all three 07 tables; every vote is a majority of known calls; every category priced",
     "each emitted HTML carries cellStyleFields, its classes and fill label"
   ],
-  "written_at": "2026-10-18T22:19:52"
+  "written_at": "2026-10-19T14:47:59"
 }
