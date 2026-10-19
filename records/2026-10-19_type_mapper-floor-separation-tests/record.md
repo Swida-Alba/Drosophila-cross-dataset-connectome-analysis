@@ -118,7 +118,7 @@ k≤30 sweep, with NBLAST and vector_v2 the lowest.
 The prior grid's manifest is preserved as
 `run_manifest-20261019_022339.json`.
 
-## Figure refinement (13:29)
+## Figure refinement (13:29; alpha corrected 13:35)
 
 The data grid is unchanged; `--figure-only` redrew the figure from the stored
 tables and added the vector export, following
@@ -132,7 +132,18 @@ tables and added the vector export, following
   paths);
 - the report links the SVG beside the PNG; the run manifest's data hashes stay
   valid and the figure hashes are in `figure_manifest.json`
-  (PNG 339,988 B / SVG 241,512 B).
+  (PNG 405,942 B / SVG 276,211 B).
+
+**Alpha root cause and fix.** The first pass passed `color=color` together
+with `markerfacecolor=to_rgba(color, 0.6)` and `ecolor=to_rgba(color, 0.6)`
+to `errorbar`; Matplotlib's `color` then overrode the RGBA face/error colors,
+so the SVG held only four `fill-opacity: 0.6` entries (the manually built
+legend handles) and every data marker was solid. The redraw separates the two
+artists: `errorbar(fmt='none', ecolor=face)` draws the whiskers, and
+`scatter(facecolors=face, edgecolors=color)` draws the markers with an opaque
+edge. The SVG now has 1,018 `fill-opacity: 0.6` and 1,018
+`stroke-opacity: 0.6` entries; the 82 scatter markers carry
+`fill-opacity: 0.6` with an opaque 0.7 pt edge.
 
 Method colours are retained as the established encoding; the spec's export,
 font and spine requirements are applied.

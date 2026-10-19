@@ -487,14 +487,20 @@ def _plot(grid: pd.DataFrame, floor: pd.DataFrame, png_path: Path,
                 if part.empty:
                     continue
                 face = to_rgba(color, 0.6)
+                # Draw the bars and the markers separately. Passing
+                # color=color to errorbar overrides markerfacecolor/ecolor
+                # with the opaque cycle color, so the 0.6 alpha never
+                # reaches the SVG.
                 ax.errorbar(
                     part["k"], part["median_min_within"],
                     yerr=[part["median_min_within"] - part["p05_min_within"],
                           part["p95_min_within"] - part["median_min_within"]],
-                    color=color, marker=marker, ls="none", capsize=2.0,
-                    ms=4.5, elinewidth=0.8, ecolor=face,
-                    markerfacecolor=face, markeredgecolor=color,
-                    markeredgewidth=0.7, alpha=1.0, label=method)
+                    fmt="none", ecolor=face, elinewidth=0.8, capsize=2.0,
+                    capthick=0.8, zorder=1)
+                ax.scatter(
+                    part["k"], part["median_min_within"], s=22,
+                    marker=marker, facecolors=face, edgecolors=color,
+                    linewidths=0.7, zorder=3, label=method)
             ax.set_title(f"{dataset} · floor {floor_value:.3f}", fontsize=10)
             ax.set_xlabel("number of groups k")
             if col == 0:
