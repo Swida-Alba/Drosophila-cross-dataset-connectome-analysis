@@ -1,7 +1,7 @@
 # 73 — custom figures: filled floor scatter, 21-type heatmaps, APDN3 + s-CPDN3A-E bodyId heatmaps
 
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
-21:03 → 21:12 · **Script**:
+21:03 → 21:24 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `fb6feabeb9dedd149b683fb3cf0a962eae59033f` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -69,14 +69,15 @@ APDN3 ↔ s-CPDN3A-E scores; the six-label subset is:
 Axes are grouped by the six type names in the documented type order —
 APDN3, s-CPDN3A, B, C, D, E — and the bodyIds are clustered **within each
 type** with average linkage on 1 − Jaccard. There is **no global clustering**;
-the page opens on the custom “Original” order, with the **rows flipped** so
-APDN3 is at the top and the six type blocks sit on the main diagonal (columns
-still run APDN3 → E left to right). The stored CSV keeps the canonical
-APDN3 → E order; only the rendering is flipped. The backend's
-Clustered/transpose controls are hidden so the type-block order cannot become
-invalid. Three vispath heatmaps and the ordered matrices / axis-order tables
-are stored. The weight channel is labeled **“Jaccard (bodyId)”**.
-`zero_fractions.csv` audits the zero pattern per block and volume.
+the page opens on the custom “Original” order with the **y-axis reversed**, so
+APDN3 (the first canonical row) is at the top and the six type blocks sit on
+the main diagonal (columns still run APDN3 → E left to right). The matrix and
+the stored CSV both keep the canonical APDN3 → E order; only the axis
+direction is reversed. The backend's Clustered/transpose controls are hidden
+so the type-block order cannot become invalid. Three vispath heatmaps and the
+ordered matrices / axis-order tables are stored. The weight channel is labeled
+**“Jaccard (bodyId)”**. `zero_fractions.csv` audits the zero pattern per block
+and volume.
 
 ### Why the bodyId heatmaps show many zeros
 
@@ -115,12 +116,13 @@ heatmaps use the same per-volume ramps; only the bodyId pages carry the
 type-range axis and the label toggle.
 
 The bodyId axes show **one type label per bodyId block at its centre**, with
-minor ticks and dotted lines at every type boundary. Rows are rendered
-reversed relative to the canonical CSV so **APDN3 is at the top** and the six
-type blocks sit on the main diagonal; columns still run APDN3 → E. The label
-toggle is visible (“🏷️ Hide Labels” / “🏷️ Show Labels”) and collapses/restores
-the six type labels without touching the colorbar. The Clustered/transpose
-controls stay hidden so the block order cannot become invalid.
+**no major tick marks**; minor ticks and dotted lines mark every type
+boundary. The matrix keeps the canonical APDN3 → E order and the y-axis is
+pinned reversed, so **APDN3 is at the top** and the six type blocks sit on
+the main diagonal; columns still run APDN3 → E. The label toggle is visible
+(“🏷️ Hide Labels” / “🏷️ Show Labels”) and collapses/restores the six type
+labels without touching the colorbar. The Clustered/transpose controls stay
+hidden so the block order cannot become invalid.
 
 ### Label-toggle render fix
 
@@ -132,6 +134,27 @@ The page now issues **one** relayout carrying the ticks, boundaries and the
 visibility flag; toggle clicks reuse the same function. Verified in Chrome on
 the loaded page: `tickmode: "array"`, six labels on both axes, and the toggle
 sets `showticklabels` false/true while preserving `ticktext`.
+
+### Square-cell lock and axis properties
+
+The injected type-axis relayout originally passed only tick properties, and
+Plotly dropped the page's axis constraints with it: `autorange` reverted from
+reversed to normal, and `xaxis.scaleanchor`/`scaleratio` plus
+`yaxis.constrain` were lost. That produced the two reported symptoms: the
+button still said “Unlock Cells” while the heatmap area was 436 × 517
+(rectangular cells), and the square-cell toggle's `createHeatmap()` restored
+the page's reversed axis and flipped the visible row order.
+
+The relayout now pins `xaxis.autorange=true` and
+`yaxis.autorange='reversed'`, and when `squareCellsLocked` is true it also
+carries `xaxis.scaleanchor='y'`, `xaxis.scaleratio=1` and
+`yaxis.constrain='domain'`. The square-cell button is wired to reapply the
+type axis 0/50/200/600 ms after its own handler, so its `createHeatmap()`
+cannot drop the type labels. Verified in Chrome on FAFB: locked gives
+436 × 436 plot lengths (square cells) with APDN3 still on top; unlocking
+returns a 436 × 517 area and “Square Cells”, without changing the row order.
+Major ticks were removed (`ticks: ''`), leaving only the boundary minor
+ticks; the label toggle still works.
 
 ### Render root cause and fix
 
@@ -190,9 +213,11 @@ report and README present.
 - The vispath heatmap's weight channel is Jaccard, so the default “Synapse
   Count” label and the ratio toggle were relabeled/removed in the emitted
   HTML. The underlying values are unchanged.
-- The bodyId CSV keeps the canonical APDN3 → E order; only the rendered page
-  flips the rows (APDN3 at the top). The label toggle acts on the six
-  simplified type labels, leaving the colorbar in place.
+- The bodyId matrix and CSV keep the canonical APDN3 → E order; only the
+  y-axis direction is reversed (APDN3 at the top). The label toggle acts on
+  the six simplified type labels, leaving the colorbar in place.
+- The 80% theme + 20% Jaccard-red blend and the three blended tops are
+  recorded in `docs/color_guide.md` (“Custom profiling-figure ramps (73)”).
 - `zero_fractions.csv` is written by the script (four blocks × three volumes);
   it is byte-identical to the earlier audit.
 - The profiling run's own reports/profiles stay in their live run folder;

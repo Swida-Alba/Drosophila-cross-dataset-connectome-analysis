@@ -162,6 +162,33 @@ Heatmaps run **white at 0 → class hue at the pinned domain** (ceil of the
 maximum mean conserved strength to 25); networks draw the same edges in the
 class hue with widths by the same mean.
 
+## Custom profiling-figure ramps (`73`)
+
+The custom heatmaps in `data/profiling_and_comparison/figures/` (three
+21-type type-average Jaccard pages and three APDN3 + s-CPDN3A-E bodyId
+Jaccard pages) use one ramp per volume:
+
+| volume | theme (`BRAIN_MESH_HEX`) | blended top |
+| --- | --- | --- |
+| FAFB | `#FF7F0E` | `#F07310` |
+| male-CNS | `#1F77B4` | `#536CA3` |
+| BANC | `#2CA02C` | `#579128` |
+
+Each top is **80% of the dataset theme + 20% of the Jaccard red**, blended in
+**linear RGB**, not in sRGB. The protocol is `_blend_linear` in
+`analysis/73_custom_figures.py`: convert each sRGB channel to linear
+(`c/12.92` below 0.04045, otherwise `((c+0.055)/1.055)**2.4`), average
+`0.8*theme + 0.2*red` per channel, then convert back to sRGB. The Jaccard red
+is the last stop of `report_kit.REPORT_POSITIVE_COLORSCALE` (`#a50f15`),
+imported rather than retyped; the theme hexes are imported from
+`BRAIN_MESH_HEX` (04).
+
+The ramp is **white at 0 → the blended top at 1**, on a fixed 0–1 domain with
+`.2f` colorbar ticks; the colorbar label is “Jaccard (type-average bodyIds)”
+or “Jaccard (bodyId)”. The bodyId pages show the matrix in canonical
+APDN3 → E order with a reversed y-axis (APDN3 at the top), and their visible
+label button toggles the six type labels.
+
 ## Transmitter page custom ramps
 
 The transmitter heatmap uses the user's saved UI colormaps rather than the

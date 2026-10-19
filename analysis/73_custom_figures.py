@@ -317,12 +317,14 @@ def _type_axis_script(row_blocks: list[tuple[str, int, int]],
                   layer:'above'}});
   }}
   const xaxis = {{tickmode:'array', tickvals:xc, ticktext:xt, showticklabels:true,
-                  tickangle:-35, ticks:'outside', ticklen:5, tickcolor:'#333',
+                  autorange:true,
+                  tickangle:-35, ticks:'', ticklen:0, tickcolor:'#333',
                   tickfont:{{size:11}},
                   minor:{{tickvals:xb, ticks:'outside', ticklen:8,
                           tickcolor:'#333', showgrid:false}}}};
   const yaxis = {{tickmode:'array', tickvals:yc, ticktext:yt, showticklabels:true,
-                  ticks:'outside', ticklen:5, tickcolor:'#333',
+                  autorange:'reversed',
+                  ticks:'', ticklen:0, tickcolor:'#333',
                   tickfont:{{size:11}},
                   minor:{{tickvals:yb, ticks:'outside', ticklen:8,
                           tickcolor:'#333', showgrid:false}}}};
@@ -330,11 +332,16 @@ def _type_axis_script(row_blocks: list[tuple[str, int, int]],
   function applyTypeAxis() {{
     const gd = document.querySelector('.js-plotly-plot');
     if (!gd || !gd._fullLayout) return false;
-    Plotly.relayout(gd, {{
-      xaxis: Object.assign({{}}, xaxis, {{showticklabels:labelsVisible}}),
-      yaxis: Object.assign({{}}, yaxis, {{showticklabels:labelsVisible}}),
-      shapes: shapes
-    }});
+    const locked = (typeof squareCellsLocked === 'undefined')
+      ? true : squareCellsLocked;
+    const xax = Object.assign({{}}, xaxis, {{showticklabels:labelsVisible}});
+    const yax = Object.assign({{}}, yaxis, {{showticklabels:labelsVisible}});
+    if (locked) {{
+      xax.scaleanchor = 'y';
+      xax.scaleratio = 1;
+      yax.constrain = 'domain';
+    }}
+    Plotly.relayout(gd, {{xaxis:xax, yaxis:yax, shapes:shapes}});
     window.__typeAxisApplied = true;
     return true;
   }}
@@ -355,9 +362,23 @@ def _type_axis_script(row_blocks: list[tuple[str, int, int]],
       clone.textContent = labelsVisible ? '🏷️ Hide Labels' : '🏷️ Show Labels';
     }});
   }}
+  function wireSquareCells() {{
+    const btn = document.getElementById('squareCellsBtn');
+    if (!btn || btn.dataset.typeAxisWired) return;
+    btn.dataset.typeAxisWired = '1';
+    btn.addEventListener('click', function() {{
+      [0, 50, 200, 600].forEach(function(t) {{
+        setTimeout(applyTypeAxis, t);
+      }});
+    }});
+  }}
   window.addEventListener('load', function() {{
     [200, 500, 1000, 2000, 4000, 7000].forEach(function(t) {{
-      setTimeout(function() {{ applyTypeAxis(); wireLabelToggle(); }}, t);
+      setTimeout(function() {{
+        applyTypeAxis();
+        wireLabelToggle();
+        wireSquareCells();
+      }}, t);
     }});
   }});
 }})();
@@ -528,16 +549,14 @@ def _bodyid_heatmaps(order: list[str]) -> dict:
                 else:
                     out_blocks.append((typ, pos, 1))
             return out_blocks
-        col_blocks = blocks_for(order_labels)
-        render = ordered.iloc[::-1]
-        row_blocks = blocks_for(list(render.index))
+        blocks = blocks_for(order_labels)
         theme = p04.BRAIN_MESH_HEX[{"MCNS": "MCNS", "FAFB": "FAFB",
                                      "BANCv888": "BANC"}[abbrev]]
         top = _blend_linear(theme, JACCARD_RED, 0.2)
         scale = ((0.0, "#FFFFFF"), (1.0, top))
-        html = _heatmap(render, out, f"bodyid_jaccard_{abbrev}",
+        html = _heatmap(ordered, out, f"bodyid_jaccard_{abbrev}",
                         "Jaccard (bodyId)", color_scale=scale,
-                        blocks=(row_blocks, col_blocks))
+                        blocks=(blocks, blocks))
         results[dataset] = {"csv": csv, "order_csv": order_csv,
                             "html": html, "shape": ordered.shape}
     zero_csv = out / "zero_fractions.csv"
@@ -621,9 +640,10 @@ def main():
         "subset to APDN3 + s-CPDN3A-E; the axes are grouped by the six type "
         "names in the documented type order, and the bodyIds are clustered "
         "within each type (average linkage on 1 − Jaccard). No global "
-        "clustering. Columns run APDN3 → E left to right; rows are flipped so "
-        "APDN3 is at the top and the type blocks sit on the main diagonal. "
-        "The visible label button collapses the six type labels.</p>",
+        "clustering. Columns run APDN3 → E left to right; the y-axis is "
+        "reversed so APDN3 is at the top, with the matrix and CSV both in "
+        "canonical APDN3 → E order. The visible label button collapses the six "
+        "type labels.</p>",
     ]
     for ds, _safe, abbrev in VOLUMES:
         info = body_maps[ds]
@@ -646,8 +666,9 @@ def main():
         "heatmaps on a white → dataset-theme ramp (80% theme + 20% Jaccard red).",
         "3. `bodyid_jaccard_apdn3_cpdn3ae/` — the 21-type profiling run's "
         "bodyId Jaccard subset to APDN3 + s-CPDN3A-E, grouped by type name and "
-        "clustered within each type. Columns run APDN3 → E; rows are flipped "
-        "so APDN3 is at the top. The visible label button toggles the six "
+        "clustered within each type. Columns run APDN3 → E; the reversed "
+        "y-axis puts APDN3 at the top while the matrix stays in canonical "
+        "order. The visible label button toggles the six "
         "type labels. `zero_fractions.csv` audits the zero pattern per block.",
         "",
         "Open `report.html` (or run `open_report_in_chrome.command`) for links "
@@ -674,8 +695,9 @@ def main():
         "method": "custom floor scatter (min-size-2 repair) from the 21-type "
                   "profiling matrices, 21-type vispath heatmaps in plate order "
                   "on dataset-theme ramps, bodyId heatmaps subset from the "
-                  "21-type profiling matrix with within-type clustering, rows "
-                  "flipped to put APDN3 at the top and a type-label toggle",
+                  "21-type profiling matrix with within-type clustering, the "
+                  "reversed y-axis putting APDN3 at the top and a type-label "
+                  "toggle",
         "type_order": order,
         "floor_fill": fill_stats,
         "floor_rows": int(len(floor)),

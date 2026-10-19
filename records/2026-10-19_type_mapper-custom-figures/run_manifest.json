@@ -1,6 +1,6 @@
 {
-  "written_at": "2026-10-19T21:11:37",
-  "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices, 21-type vispath heatmaps in plate order on dataset-theme ramps, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, rows flipped to put APDN3 at the top and a type-label toggle",
+  "written_at": "2026-10-19T21:23:24",
+  "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices, 21-type vispath heatmaps in plate order on dataset-theme ramps, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle",
   "type_order": [
     "l-LNv",
     "s-LNv",
@@ -113,8 +113,8 @@
   ],
   "outputs": {
     "README.md": {
-      "bytes": 867,
-      "sha256": "e9103446fccac41109036d24a7c65fc9eeb864f5e072c7271c46842d5a8d7080"
+      "bytes": 911,
+      "sha256": "a90ba00714b1cf9fc0af919e1ebaa13d085b6d40ff72609697a88be34a494a94"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_jaccard_ordered.csv": {
       "bytes": 206471,
@@ -141,16 +141,16 @@
       "sha256": "99bba0bee44302c6dd7d4d2e81b22671dfcea958256fd9c0e68ddfc730465690"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_BANCv888_heatmap.html": {
-      "bytes": 8777940,
-      "sha256": "1616d383bbf3f2addcd6b7525f1cb04b1971ff6b48743ac0acbe4ff423b08617"
+      "bytes": 8778602,
+      "sha256": "002f9c39032d3bcf3c13894d96572fb01128f0253ff14d66710eef2b85b2086e"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_FAFB_heatmap.html": {
-      "bytes": 11540499,
-      "sha256": "8b6f94b772993889c7dc5077c5a0395b1dd0367d9b8b07f10838bad543f5b032"
+      "bytes": 11541159,
+      "sha256": "4654b6069c214855b79306fa63f475826eb90adeb2300ed8937ba34aeac70f93"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_MCNS_heatmap.html": {
-      "bytes": 11425463,
-      "sha256": "82380159cb6dfeed929538e60b2f449d9ae0bc1d2d1293a236367dbb40c7985c"
+      "bytes": 11426123,
+      "sha256": "42123a94d6b9a07c4a49f584bbc8af8455ff3aae3c85157bba662c13de3b76fc"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/profiling_parameters.json": {
       "bytes": 8794,
@@ -170,7 +170,7 @@
     },
     "floor_scatter/floor_scatter.svg": {
       "bytes": 321664,
-      "sha256": "5e16c968983e8810bd793db0b87372cd5a7f77b576bfd7c73cfbf0270228e72f"
+      "sha256": "9c9cef5e619a3855ec202544f63eff3ae27970cc461a190daa5c4980b943cfba"
     },
     "floor_scatter/floor_tests_filled.csv": {
       "bytes": 73983,
@@ -190,26 +190,26 @@
     },
     "jaccard_21types/jaccard_21types_BANCv888_heatmap.html": {
       "bytes": 5140692,
-      "sha256": "4d5e9cb867b4f9dc42c7bb8be888de0ff3b20786908d7dba066c4e5191a0cbbc"
+      "sha256": "e21711aea03c5a06b48ec426dd7fd1721f1446bc96e1fe01bc8af3f451c657e1"
     },
     "jaccard_21types/jaccard_21types_FAFB_heatmap.html": {
       "bytes": 5140622,
-      "sha256": "974359beb5689ee0e0c17913ad3087acffd7f22669348d7f5d294be95cabe3d4"
+      "sha256": "df726d7f87bf4b6decf1031def356e853675e47568563646da3dac4fbde1a273"
     },
     "jaccard_21types/jaccard_21types_MCNS_heatmap.html": {
       "bytes": 5140579,
-      "sha256": "95d20502044c8fef603766ac7c51ddb94eeffe854e9f96ae8a97f5955e0b59c3"
+      "sha256": "c5fc36d56e8f6ac47b27550d0001b331d14f96cc3128dfb794619c454ea2911d"
     },
     "report.html": {
-      "bytes": 3672,
-      "sha256": "6678e278c8e887cd7b799a4139ae4da229d5b26a0baceff4bda6d85d23248af7"
+      "bytes": 3694,
+      "sha256": "09c85938f7b93f2ee22e8037bfaae96dd5ec8fedbcc3409c7972e81dc85db48f"
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261019_210553.json",
-    "sha256": "28c5d737340a4cdbbc7da53f9f5593a64c6a3cb5a1775b13ea6deae834c2ccfb",
-    "bytes": 7774,
-    "mtime_s": 1792415153.5587716,
-    "stamp": "20261019_210553"
+    "preserved_as": "run_manifest-20261019_211137.json",
+    "sha256": "148315feac3b6ca20493f30d42b242a0c6bd349743c0f5a61bc29013d52de537",
+    "bytes": 8015,
+    "mtime_s": 1792415497.2429924,
+    "stamp": "20261019_211137"
   }
 }
