@@ -20,10 +20,14 @@ Why the original floor scatter had gaps
     the original floor-test data is untouched.
 
 Inputs
-    `…/standalone_type_comparisons/floor_separation_tests/tables/`
-    `…/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625/`
-    A new combined APDN3 + s-CPDN3A-E bodyId run inside
-    `figures/bodyid_jaccard_apdn3_cpdn3ae/run/`.
+    `…/standalone_type_comparisons/floor_separation_tests/tables/` (the
+    original test grid, used only for the filled/missing-draw flags)
+    `…/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625/` — the live
+    21-type connectivity profiling results
+    `…/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_…/` — the live
+    21-type morphology suite (vector_v2, NBLAST)
+    The six-label bodyId matrix is a subset of the 21-type profiling matrix;
+    no standalone group run and no new connectivity run is used.
 
 Outputs
     `data/profiling_and_comparison/figures/`
@@ -33,14 +37,14 @@ Outputs
           <VOL>_type_avg_jaccard.csv}`
         `bodyid_jaccard_apdn3_cpdn3ae/{bodyid_jaccard_<VOL>_heatmap.html,
           <VOL>_bodyid_jaccard_ordered.csv,<VOL>_bodyid_order.csv,
-          combined_parameters.json}`
+          profiling_parameters.json}`
         `report.html`, `README.md`, `open_report_in_chrome.command`
     `records/<date>_type_mapper-custom-figures/record.md`, manifest, provenance.
 
 Gates — refuse rather than publish
     The filled floor table has ten draws and every method for every k; every
     group has at least two neurons; the 21-type matrices are 21x21 and their
-    order equals the documented plate order; the combined bodyId matrices
+    order equals the documented plate order; the bodyId matrices are the profiling subset
     contain all six labels; every heatmap HTML is above the hollow-page floor
     and carries the requested order; the report and README exist.
 """
@@ -72,6 +76,8 @@ BASE = be.PROJECT / "data" / "profiling_and_comparison"
 FIGS = BASE / "figures"
 FLOOR = BASE / "standalone_type_comparisons" / "floor_separation_tests"
 TYPE_RUN = next(BASE.glob("profiling_MCNS_FAFB_BANC_5th-LNv_etc_*"))
+MORPH_RUN = next(BASE.glob(
+    "morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_*"))
 LABEL_MAP = (be.PROJECT / "data" / "clock_validated_expanded"
              / "LabelMapper_clock_FAFB-MCNS-BANC.json")
 GROUPS = ["APDN3", "s-CPDN3A-E"]
@@ -135,11 +141,56 @@ def _repair(ann: np.ndarray, J: np.ndarray, k: int) -> np.ndarray:
         ann[pick] = g
 
 
+def _profiling_store(group: str, maps: dict) -> dict:
+    """BodyId matrices subset from the live 21-type profiling results.
+
+    Connectivity comes from the 21-type profiling run; vector_v2/NBLAST from
+    the 21-type morphology suite. No standalone group run is read.
+    """
+    out = {}
+    for dataset, safe, abbrev in VOLUMES:
+        j = pd.read_csv(TYPE_RUN / "intra_dataset" / safe / "results"
+                        / "bodyid_similarity_jaccard_overall.csv", index_col=0)
+        r = pd.read_csv(TYPE_RUN / "intra_dataset" / safe / "results"
+                        / "bodyid_similarity_rank_corr_union_overall.csv",
+                        index_col=0)
+        m = pd.read_csv(MORPH_RUN / "intra_dataset" / abbrev / "bodyid_level"
+                        / "bodyid_similarity_vector_v2.csv", index_col=0)
+        n = pd.read_csv(MORPH_RUN / "intra_dataset" / abbrev / "bodyid_level"
+                        / "bodyid_similarity_nblast.csv", index_col=0)
+        info_all = {str(i): p71._axis_info(i) for i in j.index}
+        if group == "APDN3":
+            want = [i for i in j.index if info_all[str(i)]["settled"] == "APDN3"]
+        else:
+            want = [i for i in j.index if info_all[str(i)]["settled"]
+                    in {"s-CPDN3A", "s-CPDN3B", "s-CPDN3C", "s-CPDN3D",
+                        "s-CPDN3E"}]
+        morph_by_id = {p71._body_id(i): i for i in m.index}
+        common = [i for i in want if p71._body_id(i) in morph_by_id]
+        morph_axes = [morph_by_id[p71._body_id(i)] for i in common]
+        mats = {
+            "jaccard": j.loc[common, common].to_numpy(float),
+            "rank_union": r.loc[common, common].to_numpy(float),
+            "vector_v2": m.loc[morph_axes, morph_axes].to_numpy(float),
+            "nblast": n.loc[morph_axes, morph_axes].to_numpy(float),
+        }
+        for key, mat in mats.items():
+            if not np.isfinite(mat).all():
+                fail(f"{group}/{dataset}/{key}: non-finite value")
+            if not np.allclose(mat, mat.T, atol=1e-9):
+                fail(f"{group}/{dataset}/{key}: not symmetric")
+        info = [p71._axis_info(i) for i in common]
+        for item in info:
+            item["side"] = p71._side_of(dataset, item, maps)
+        out[dataset] = {"info": info, "mats": mats}
+    return {"data": out}
+
+
 def _fill_floor() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     floor = pd.read_csv(FLOOR / "tables" / "floor_definition.csv")
     draws = pd.read_csv(FLOOR / "tables" / "draw_tests.csv")
     maps = p71._side_maps()
-    stores = {g: p71._load_group(g, maps) for g in GROUPS}
+    stores = {g: _profiling_store(g, maps) for g in GROUPS}
     have = {(r.group, r.dataset, r.method, int(r.k), int(r.draw))
             for r in draws.itertuples()}
     added, repaired = [], 0
@@ -159,8 +210,6 @@ def _fill_floor() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
                        for key, value in aff.items()}
                 for method, (key, _color, _marker) in p71.METHODS.items():
                     for k in p71.K_RANGE[group]:
-                        if (group, dataset, method, k, d) in have:
-                            continue
                         ann = p71._spectral(sub[key], k)
                         ann = _repair(ann, J, k)
                         stats = p71._partition_stats(J, ann)
@@ -178,9 +227,11 @@ def _fill_floor() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
                             "passes_floor": bool(stats["min_within"] >=
                                                  float(floor[floor.dataset == dataset]
                                                        ["within_mean"].iloc[0])),
-                            "filled": True,
+                            "filled": (group, dataset, method, k, d)
+                                      not in have,
                         })
-                        repaired += 1
+                        if (group, dataset, method, k, d) not in have:
+                            repaired += 1
     all_draws = pd.concat([draws.assign(filled=False),
                            pd.DataFrame(added)], ignore_index=True)
     # aggregate: every group/dataset/method/k now has all draws
@@ -273,29 +324,6 @@ def _type_heatmaps(order: list[str]) -> dict:
     return results
 
 
-def _combined_run() -> Path:
-    out = FIGS / "bodyid_jaccard_apdn3_cpdn3ae"
-    run_dir = out / "run"
-    found = sorted(run_dir.glob("profiling_*")) if run_dir.exists() else []
-    if found:
-        run = found[-1]
-        print(f"[73] reusing combined run {run.name}")
-        return run
-    from comparison.profile_comparator import ConnectivityProfileComparer
-    run_dir.mkdir(parents=True, exist_ok=True)
-    comparer = ConnectivityProfileComparer(
-        query=list(COMBINED_LABELS), datasets=[v[0] for v in VOLUMES],
-        label_mapping_file=str(LABEL_MAP),
-        group_partners_by_mapping=True, skip_bodyId_level=False,
-        use_cache=False, ensure_cache_complete=False,
-        generate_heatmaps=False, verbose=True, output_dir=str(run_dir))
-    result = comparer.run()
-    run = Path(result.get("output_path") or result.get("output_folder"))
-    if not run.is_dir():
-        fail(f"combined run folder missing: {run}")
-    return run
-
-
 def _within_type_order(matrix: pd.DataFrame, info: list[dict],
                        type_order: list[str]) -> list[str]:
     labels = [i["axis"] for i in info]
@@ -319,14 +347,21 @@ def _within_type_order(matrix: pd.DataFrame, info: list[dict],
     return [labels[i] for i in ordered]
 
 
-def _bodyid_heatmaps(run: Path, order: list[str]) -> dict:
+def _bodyid_heatmaps(order: list[str]) -> dict:
+    """Subset the live 21-type profiling bodyId matrix to the six labels."""
     out = FIGS / "bodyid_jaccard_apdn3_cpdn3ae"
     out.mkdir(parents=True, exist_ok=True)
     results = {}
     for dataset, safe, abbrev in VOLUMES:
-        path = (run / "intra_dataset" / safe / "results"
+        path = (TYPE_RUN / "intra_dataset" / safe / "results"
                 / "bodyid_similarity_jaccard_overall.csv")
         matrix = pd.read_csv(path, index_col=0)
+        keep = []
+        for label in matrix.index:
+            item = p71._axis_info(label)
+            if item["settled"] in COMBINED_LABELS:
+                keep.append(label)
+        matrix = matrix.loc[keep, keep]
         info = []
         for label in matrix.index:
             item = p71._axis_info(label)
@@ -334,7 +369,7 @@ def _bodyid_heatmaps(run: Path, order: list[str]) -> dict:
             info.append(item)
         labels = [i["settled"] for i in info]
         if set(labels) != set(COMBINED_LABELS):
-            fail(f"{dataset}: combined bodyId matrix labels {set(labels)}")
+            fail(f"{dataset}: profiling bodyId subset labels {set(labels)}")
         order_labels = _within_type_order(matrix, info, order)
         ordered = matrix.reindex(index=order_labels, columns=order_labels)
         csv = out / f"{abbrev}_bodyid_jaccard_ordered.csv"
@@ -380,12 +415,11 @@ def main():
                          f"{int(grp['draws'].iloc[0])} draws, expected "
                          f"{p71.N_DRAWS}")
     type_maps = _type_heatmaps(order)
-    run = _combined_run()
-    params_src = run / "parameters.json"
+    params_src = TYPE_RUN / "parameters.json"
     if params_src.is_file():
         shutil.copy2(params_src, FIGS / "bodyid_jaccard_apdn3_cpdn3ae"
-                     / "combined_parameters.json")
-    body_maps = _bodyid_heatmaps(run, order)
+                     / "profiling_parameters.json")
+    body_maps = _bodyid_heatmaps(order)
 
     lines = [
         "<!DOCTYPE html><html><head><meta charset='utf-8'>",
@@ -424,9 +458,10 @@ def main():
                      f"CSV</a></p>")
     lines += [
         "<h2>3. APDN3 + s-CPDN3A-E bodyId Jaccard</h2>",
-        "<p class='note'>One combined connectivity run; the axes are grouped by "
-        "the six type names in the documented type order, and the bodyIds are "
-        "clustered within each type (average linkage on 1 − Jaccard). No global "
+        "<p class='note'>The 21-type profiling run's bodyId Jaccard matrix, "
+        "subset to APDN3 + s-CPDN3A-E; the axes are grouped by the six type "
+        "names in the documented type order, and the bodyIds are clustered "
+        "within each type (average linkage on 1 − Jaccard). No global "
         "clustering.</p>",
     ]
     for ds, _safe, abbrev in VOLUMES:
@@ -446,9 +481,9 @@ def main():
         "2. `jaccard_21types/` — per-dataset type-average bodyId Jaccard, "
         "rows/columns in `docs/type_order.md` order, no clustering, vispath "
         "heatmaps.",
-        "3. `bodyid_jaccard_apdn3_cpdn3ae/` — combined APDN3 + s-CPDN3A-E "
-        "bodyId Jaccard, grouped by type name and clustered within each type, "
-        "vispath heatmaps.",
+        "3. `bodyid_jaccard_apdn3_cpdn3ae/` — the 21-type profiling run's "
+        "bodyId Jaccard subset to APDN3 + s-CPDN3A-E, grouped by type name and "
+        "clustered within each type, vispath heatmaps.",
         "",
         "Open `report.html` (or run `open_report_in_chrome.command`) for links "
         "to every heatmap and the floor figure.",
@@ -471,9 +506,10 @@ def main():
     record = be.new_record("type_mapper-custom-figures")
     manifest = {
         "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
-        "method": "custom floor scatter (min-size-2 repair), 21-type vispath "
-                  "heatmaps in plate order, combined bodyId heatmaps with "
-                  "within-type clustering",
+        "method": "custom floor scatter (min-size-2 repair) from the 21-type "
+                  "profiling matrices, 21-type vispath heatmaps in plate order, "
+                  "bodyId heatmaps subset from the 21-type profiling matrix "
+                  "with within-type clustering",
         "type_order": order,
         "floor_fill": fill_stats,
         "floor_rows": int(len(floor)),
@@ -487,15 +523,16 @@ def main():
             "csv": str(v["csv"].relative_to(FIGS)),
             "order_csv": str(v["order_csv"].relative_to(FIGS)),
             "shape": list(v["shape"])} for ds, v in body_maps.items()},
-        "combined_run": str(run.relative_to(be.PROJECT)),
-        "combined_matrices": {ds: {
+        "profiling_run": str(TYPE_RUN.relative_to(be.PROJECT)),
+        "morphology_run": str(MORPH_RUN.relative_to(be.PROJECT)),
+        "bodyid_matrices": {ds: {
             "path": str(v["csv"].relative_to(be.PROJECT)),
             "sha256": sha256(v["csv"])} for ds, v in body_maps.items()},
         "gates": [
             "ten draws for every group/volume/method/k in the filled floor grid",
             "every filled partition has all groups at least two neurons",
             "21-type matrices are 21x21 in docs/type_order.md order",
-            "combined bodyId matrices carry all six labels",
+            "the bodyId matrices are the 21-type profiling matrix subset to all six labels",
             "every heatmap HTML is above 200 KB and names every ordered node",
             "report and README present",
         ],

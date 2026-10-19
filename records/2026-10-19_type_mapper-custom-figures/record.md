@@ -13,8 +13,11 @@ of APDN3 + s-CPDN3A-E.
 
 ## 1. Floor scatter — all methods at every k
 
-The original scatter had gaps because a (method, k, draw) was skipped when
-spectral clustering produced a group with fewer than two neurons: a singleton
+The floor tests are the existing APDN3 / s-CPDN3A-E comparison matrices in
+`standalone_type_comparisons/connectivity`; their 21-type profiling subsets
+are numerically identical (max |Δ| 0.0). The original scatter had gaps
+because a (method, k, draw) was skipped when spectral clustering produced a
+group with fewer than two neurons: a singleton
 has no within-group pair, so the minimum within-group Jaccard is undefined.
 For this custom version every failing partition is repaired:
 
@@ -46,9 +49,10 @@ removed; the backend still renders the heatmap.
 
 ## 3. APDN3 + s-CPDN3A-E bodyId Jaccard
 
-One fresh connectivity run (`ConnectivityProfileComparer`, query = APDN3,
-s-CPDN3A–E; the 53 label map as the tier-0 overlay; partner grouping; bodyId
-level ON; profile cache bypassed) produced the combined matrices:
+The bodyId matrix is **sliced from the live 21-type profiling run**
+(`profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625`), not from a new
+combined run. The profiling bodyId matrix already contains the cross
+APDN3 ↔ s-CPDN3A-E scores; the six-label subset is:
 
 | volume | bodyIds | matrix |
 | --- | ---: | ---: |
@@ -72,15 +76,14 @@ axis-order tables are stored. The weight channel is labeled **“Jaccard
   `draw_tests_filled.csv` (4,080 draws);
 - `jaccard_21types/` — 3 × 5.1 MB HTML heatmaps + 3 reordered 21 × 21 CSVs;
 - `bodyid_jaccard_apdn3_cpdn3ae/` — 3 HTML heatmaps (8.5–11 MB) + ordered
-  matrices, axis orders and `combined_parameters.json`; the full combined run
-  stays on disk under `run/` and is not tracked;
+  matrices, axis orders and `profiling_parameters.json`;
 - `report.html`, `README.md`, `open_report_in_chrome.command`.
 
 ## Gates — all green (6)
 
 Ten draws for every group/volume/method/k in the filled grid; every filled
 partition has all groups at least two neurons; the 21-type matrices are
-21 × 21 in `docs/type_order.md` order; the combined matrices carry all six
+21 × 21 in `docs/type_order.md` order; the bodyId matrices are the profiling subset and carry all six
 labels; every heatmap HTML is above 200 KB and names every ordered node;
 report and README present.
 
@@ -89,12 +92,14 @@ report and README present.
 - The original floor-test data is not rewritten; the filled grid is a custom
   copy with `filled` flags. The repair is a presentation aid, not a new
   scoring run.
-- The combined bodyId run is a fresh run, not a block-diagonal stitch of the
-  two standalone matrices: the cross APDN3 ↔ s-CPDN3A-E similarities did not
-  exist in either standalone run.
+- **No combined run.** The 21-type profiling matrix already contains the
+  cross block. The standalone APDN3 / s-CPDN3A-E matrices are numerically
+  identical to the profiling subsets (max |Δ| 0.0), so the earlier combined
+  run was redundant; it was removed and the bodyId heatmaps are now sliced
+  from the profiling matrix.
 - The vispath heatmap's weight channel is Jaccard, so the default “Synapse
   Count” label and the ratio toggle were relabeled/removed in the emitted
   HTML. The underlying values are unchanged.
-- The combined run's profiles and its own report are left on disk under
-  `run/`; only the ordered matrices, parameters and custom heatmaps are
-  tracked.
+- The profiling run's own reports/profiles stay in their live run folder;
+  the custom figure folder keeps only the sliced matrices, axis orders,
+  `profiling_parameters.json` and the heatmaps.
