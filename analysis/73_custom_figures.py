@@ -36,7 +36,9 @@ Outputs
     `data/profiling_and_comparison/figures/`
         `floor_scatter/{floor_scatter.png,floor_scatter.svg,
           floor_scatter_swarm.png,floor_scatter_swarm.svg,
-          floor_tests_filled.csv,draw_tests_filled.csv}`
+          floor_scatter_group_swarm.png,floor_scatter_group_swarm.svg,
+          floor_tests_filled.csv,draw_tests_filled.csv,
+          group_tests_filled.csv}`
         `jaccard_21types/{jaccard_21types_<VOL>_heatmap.html,
           <VOL>_type_avg_jaccard.csv}`
         `bodyid_jaccard_apdn3_cpdn3ae/{bodyid_jaccard_<VOL>_heatmap.html,
@@ -47,10 +49,11 @@ Outputs
 
 Gates — refuse rather than publish
     The filled floor table has ten draws and every method for every k; every
-    group has at least two neurons; the 21-type matrices are 21x21 with
-    APDN3/l-CPDN3 swapped from the documented order and a frame spanning the
-    six APDN3 + s-CPDN3A-E types, with the bodyId expansion embedded; the
-    bodyId matrices are the profiling subset and contain all six labels; every
+    group has at least two neurons; the filled group table covers every group
+    of every draw; the 21-type matrices are 21x21 with APDN3/l-CPDN3 swapped
+    from the documented order and a frame spanning the six
+    APDN3 + s-CPDN3A-E types, with the bodyId expansion embedded; the bodyId
+    matrices are the profiling subset and contain all six labels; every
     heatmap HTML is above the hollow-page floor and carries the requested
     order; the report and README exist.
 """
@@ -218,7 +221,7 @@ def _profiling_store(group: str, maps: dict) -> dict:
     return {"data": out}
 
 
-def _fill_floor() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+def _fill_floor() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
     floor = pd.read_csv(FLOOR / "tables" / "floor_definition.csv")
     draws = pd.read_csv(FLOOR / "tables" / "draw_tests.csv")
     maps = p71._side_maps()
@@ -254,6 +257,7 @@ def _fill_floor() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
                             "group": group, "dataset": dataset,
                             "method": method, "k": k, "draw": d, "n": len(idx),
                             "sizes": stats["sizes"],
+                            "group_within": json.dumps(stats["within"]),
                             "min_size": stats["min_size"],
                             "min_within": stats["min_within"],
                             "floor": float(floor[floor.dataset == dataset]
@@ -266,6 +270,24 @@ def _fill_floor() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
                         repaired += 1
     all_draws = pd.concat([draws.assign(filled=False),
                            pd.DataFrame(added)], ignore_index=True)
+    if "group_within" not in all_draws.columns:
+        fail("draw_tests.csv has no group_within column; rerun 71 first")
+    group_rows = []
+    for row in all_draws.itertuples():
+        sizes = json.loads(row.sizes)
+        within = json.loads(row.group_within)
+        if len(sizes) != len(within):
+            fail(f"{row.group}/{row.dataset}/{row.method}/k={row.k}/"
+                 f"d={row.draw}: sizes and group means differ in length")
+        for group_index, (size, value) in enumerate(zip(sizes, within)):
+            group_rows.append({
+                "group": row.group, "dataset": row.dataset,
+                "method": row.method, "k": row.k, "draw": row.draw,
+                "group_index": group_index, "n": int(size),
+                "within_jaccard": float(value),
+                "is_min": bool(abs(float(value) - row.min_within) < 1e-12),
+                "filled": bool(row.filled)})
+    group_draws = pd.DataFrame(group_rows)
     # aggregate: every group/dataset/method/k now has all draws
     agg = all_draws.groupby(["group", "dataset", "method", "k"],
                             as_index=False).agg(
@@ -299,9 +321,14 @@ def _fill_floor() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
                    * p71.N_DRAWS for g in GROUPS)
     if len(all_draws) != expected:
         fail(f"filled draw table has {len(all_draws)} rows, expected {expected}")
-    return agg, all_draws, {"added_draws": repaired,
-                            "original_draws": len(draws),
-                            "filled_draws": len(all_draws)}
+    expected_groups = sum(int(k) for k in all_draws["k"])
+    if len(group_draws) != expected_groups:
+        fail(f"group table has {len(group_draws)} rows, expected "
+             f"{expected_groups}")
+    return agg, all_draws, group_draws, {"added_draws": repaired,
+                                         "original_draws": len(draws),
+                                         "filled_draws": len(all_draws),
+                                         "group_rows": len(group_draws)}
 
 
 def _type_axis_script(row_blocks: list[tuple[str, int, int]],
@@ -576,6 +603,103 @@ border-radius:6px;background:#fff"></iframe>
 """
 
 
+def _plot_group_swarm(group_draws: pd.DataFrame, grid: pd.DataFrame,
+                      floor: pd.DataFrame, png_path: Path, svg_path: Path):
+    """All k group means as small points, with the per-draw minima ringed."""
+    mpl.rcParams.update({
+        "svg.fonttype": "none",
+        "pdf.fonttype": 42,
+        "font.family": "Arial",
+        "axes.linewidth": 0.8,
+        "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8,
+    })
+    fig, axes = plt.subplots(2, 3, figsize=(14, 8.2))
+    group_idx = {g: i for i, g in enumerate(GROUPS)}
+    dataset_idx = {v[0]: i for i, v in enumerate(VOLUMES)}
+    method_idx = {m: i for i, m in enumerate(p71.METHODS)}
+    for row, group in enumerate(GROUPS):
+        for col, (dataset, _safe, _abbrev) in enumerate(VOLUMES):
+            ax = axes[row, col]
+            here_groups = group_draws[(group_draws["group"] == group)
+                                      & (group_draws["dataset"] == dataset)]
+            here_grid = grid[(grid["group"] == group)
+                             & (grid["dataset"] == dataset)]
+            floor_value = float(floor[floor.dataset == dataset]
+                                ["within_mean"].iloc[0])
+            ax.axhspan(floor_value, 1.0, color="#2ca02c", alpha=0.05)
+            ax.axhline(floor_value, color="#222222", ls="--", lw=1.0)
+            for method, (_key, color, marker) in p71.METHODS.items():
+                part = here_groups[here_groups["method"] == method]
+                face = to_rgba(color, 0.6)
+                base = (method_idx[method] - 1.5) * 0.08
+                for k, cell in part.groupby("k"):
+                    values = cell["within_jaccard"].to_numpy(float)
+                    n = len(values)
+                    seed = (p71.SEED_BASE + group_idx[group] * 100003
+                            + dataset_idx[dataset] * 1009
+                            + method_idx[method] * 101 + int(k) * 7) % (2 ** 32)
+                    jitter = np.random.default_rng(seed).uniform(-0.06, 0.06, n)
+                    ax.scatter(np.full(n, float(k)) + base + jitter, values,
+                               s=2.0, marker=marker, facecolors=face,
+                               edgecolors=color, linewidths=0.2, zorder=3)
+                    mask = cell["is_min"].to_numpy(bool)
+                    if mask.any():
+                        ax.scatter(
+                            np.full(int(mask.sum()), float(k)) + base
+                            + jitter[mask],
+                            values[mask],
+                            s=8.0, marker="o", facecolors="none",
+                            edgecolors="#222222", linewidths=0.4, zorder=4)
+                means = here_grid[here_grid["method"] == method].sort_values("k")
+                marker_size = 10.0 if group == "s-CPDN3A-E" else 22.0
+                ax.scatter(means["k"], means["mean_min_within"],
+                           s=marker_size, marker=marker, facecolors=face,
+                           edgecolors=color, linewidths=0.7, zorder=5,
+                           label=method)
+            ax.set_title(f"{dataset} · floor {floor_value:.3f}", fontsize=10)
+            ax.set_xlabel("number of groups k")
+            if col == 0:
+                ax.set_ylabel("within-group jaccard "
+                              "(group means s=2; large = min mean)")
+            ax.set_xlim(1.5, (6.5 if group == "APDN3" else 30.5))
+            ax.set_ylim((0.0, 0.70) if group == "s-CPDN3A-E" else (0.0, 0.80))
+            ax.grid(False)
+            ax.spines["top"].set_visible(False)
+            ax.spines["right"].set_visible(False)
+            ax.spines["bottom"].set_linewidth(0.8)
+            ax.spines["left"].set_linewidth(0.8)
+            ax.tick_params(width=0.8, length=3)
+            if group == "s-CPDN3A-E":
+                ax.text(0.02, 0.96,
+                        "small = all group means; rings = per-draw minima; "
+                        "large = their mean",
+                        transform=ax.transAxes, ha="left", va="top",
+                        fontsize=6.5, color="#444444")
+    handles = [Line2D([0], [0], color=c, marker=m, ls=" ",
+                      markerfacecolor=to_rgba(c, 0.6), markeredgecolor=c,
+                      label=name)
+               for name, (_k, c, m) in p71.METHODS.items()]
+    handles.append(Line2D([0], [0], marker="o", color="none",
+                          markerfacecolor="none", markeredgecolor="#222222",
+                          markersize=5, label="per-draw minimum"))
+    handles.append(Line2D([0], [0], marker="o", color="none",
+                          markerfacecolor="#888888", markeredgecolor="#222222",
+                          markersize=6, label="mean of minima"))
+    handles.append(Line2D([0], [0], color="#222222", ls="--",
+                          label="DN2 floor"))
+    fig.legend(handles=handles, loc="lower center", ncol=7,
+               frameon=False, fontsize=7.5, bbox_to_anchor=(0.5, -0.01))
+    fig.suptitle("APDN3 (top) and s-CPDN3A-E (bottom): all group means "
+                 "(s=2) and the per-draw minimum mean", fontsize=12)
+    fig.tight_layout(rect=(0, 0.045, 1, 0.97))
+    fig.savefig(png_path, format="png", dpi=300, transparent=True,
+                bbox_inches="tight", pad_inches=0.1)
+    fig.savefig(svg_path, format="svg", transparent=True,
+                bbox_inches="tight", pad_inches=0.1)
+    plt.close(fig)
+
+
 def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
              label: str, color_scale=None, blocks=None,
              extra_html: str = "") -> Path:
@@ -773,11 +897,12 @@ def main():
         shutil.rmtree(FIGS)
     FIGS.mkdir(parents=True)
     order = _type_order()
-    floor, filled_draws, fill_stats = _fill_floor()
+    floor, filled_draws, group_draws, fill_stats = _fill_floor()
     floor_dir = FIGS / "floor_scatter"
     floor_dir.mkdir(parents=True)
     floor.to_csv(floor_dir / "floor_tests_filled.csv", index=False)
     filled_draws.to_csv(floor_dir / "draw_tests_filled.csv", index=False)
+    group_draws.to_csv(floor_dir / "group_tests_filled.csv", index=False)
     floor_def = pd.read_csv(FLOOR / "tables" / "floor_definition.csv")
     p71._plot(floor, floor_def,
               floor_dir / "floor_scatter.png",
@@ -785,8 +910,13 @@ def main():
     _plot_swarm(filled_draws, floor, floor_def,
                 floor_dir / "floor_scatter_swarm.png",
                 floor_dir / "floor_scatter_swarm.svg")
+    _plot_group_swarm(group_draws, floor, floor_def,
+                      floor_dir / "floor_scatter_group_swarm.png",
+                      floor_dir / "floor_scatter_group_swarm.svg")
     if (floor_dir / "floor_scatter_swarm.png").stat().st_size < 50_000:
         fail("the swarm scatter PNG is too small — it did not draw")
+    if (floor_dir / "floor_scatter_group_swarm.png").stat().st_size < 50_000:
+        fail("the group swarm PNG is too small — it did not draw")
     for group in GROUPS:
         for dataset, _safe, _abbrev in VOLUMES:
             rows = floor[(floor.group == group) & (floor.dataset == dataset)]
@@ -842,6 +972,16 @@ def main():
         f"<a href='floor_scatter/floor_scatter_swarm.png'>swarm PNG</a></p>",
         "<img src='floor_scatter/floor_scatter_swarm.png' "
         "alt='floor scatter swarm'>",
+        "<p class='note'>Group-level view: every group mean is an s=2 point; "
+        "rings mark each draw's weakest group and the large markers are the "
+        "mean of those per-draw minima. This shows groups above the floor "
+        "that the minimum statistic does not plot.</p>",
+        f"<p><a href='floor_scatter/floor_scatter_group_swarm.svg'>group "
+        f"SVG</a> · <a href='floor_scatter/floor_scatter_group_swarm.png'>"
+        f"group PNG</a> · "
+        f"<a href='floor_scatter/group_tests_filled.csv'>group table</a></p>",
+        "<img src='floor_scatter/floor_scatter_group_swarm.png' "
+        "alt='group mean swarm'>",
         "<h2>2. 21-type Jaccard (type average of bodyIds)</h2>",
         "<p class='note'>Rows and columns follow <code>docs/type_order.md</code> "
         "with <b>APDN3 and l-CPDN3 swapped</b>, so the APDN3 + s-CPDN3A-E "
@@ -886,7 +1026,10 @@ def main():
         "percentiles are retained in the grid. Missing high-k draws were "
         "repaired to a minimum group size of 2; filled rows are flagged. "
         "`floor_scatter_swarm.png/svg` is a second copy that keeps the mean "
-        "markers and adds every raw draw as an s=2 point.",
+        "markers and adds every raw draw as an s=2 point. "
+        "`floor_scatter_group_swarm.png/svg` shows every group mean as an s=2 "
+        "point, rings each draw's weakest group and overlays the mean of those "
+        "minima; `group_tests_filled.csv` stores one row per group per draw.",
         "2. `jaccard_21types/` — per-dataset type-average bodyId Jaccard, "
         "rows/columns in `docs/type_order.md` order with **APDN3 and "
         "l-CPDN3 swapped** so the APDN3 + s-CPDN3A-E block is contiguous; a "
@@ -923,7 +1066,8 @@ def main():
     manifest = {
         "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
         "method": "custom floor scatter (min-size-2 repair) from the 21-type "
-                  "profiling matrices plus a raw-draw swarm copy, 21-type "
+                  "profiling matrices plus raw-draw and group-mean swarm "
+                  "copies, 21-type "
                   "vispath heatmaps on dataset-theme ramps with APDN3 and "
                   "l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that "
                   "embeds the bodyId expansion, bodyId heatmaps subset from "
@@ -937,6 +1081,7 @@ def main():
         "floor_fill": fill_stats,
         "floor_rows": int(len(floor)),
         "floor_draws": int(len(filled_draws)),
+        "group_rows": int(fill_stats["group_rows"]),
         "type_heatmaps": {ds: {
             "html": str(v["html"].relative_to(FIGS)),
             "csv": str(v["csv"].relative_to(FIGS)),
@@ -956,6 +1101,8 @@ def main():
         "gates": [
             "ten draws for every group/volume/method/k in the filled floor grid",
             "every filled partition has all groups at least two neurons",
+            "the filled group table covers every group of every draw",
+            "the group swarm PNG is above 50 KB",
             "21-type matrices are 21x21 with APDN3 and l-CPDN3 swapped from "
             "the documented order; the frame spans the six "
             "APDN3+s-CPDN3A-E types",

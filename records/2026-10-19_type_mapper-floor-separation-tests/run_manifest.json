@@ -1,5 +1,5 @@
 {
-  "written_at": "2026-10-19T22:06:01",
+  "written_at": "2026-10-20T00:47:53",
   "method": "hemisphere-balanced spectral floor tests; four scores",
   "scores": [
     "jaccard",
@@ -19,6 +19,7 @@
   },
   "grid_rows": 338,
   "draw_rows": 3090,
+  "group_rows": 37266,
   "supplementary_rows": 9,
   "recommended_rows": 27,
   "inputs": {
@@ -36,13 +37,13 @@
     "every group/volume has at least two neurons on each side",
     "every tested partition has no group under two neurons",
     "APDN3 jaccard 2-way passes the floor in every volume",
-    "grid, raw draws, supplementary and membership tables present",
+    "grid, raw draws, group means, supplementary and membership tables present",
     "scatter PNG above 50 KB and report embeds it"
   ],
   "outputs": {
     "README.md": {
-      "bytes": 1344,
-      "sha256": "e2bcd91df4414379ed01c9c3a9cf5e03843420322c0d248ad601b3b0bf313643"
+      "bytes": 1464,
+      "sha256": "0d392d6ecf0111d8fa84d6de53f1cdbba9a1afccdbfe6c8c497a7b70fecfaeef"
     },
     "figures/floor_scatter.png": {
       "bytes": 395032,
@@ -50,15 +51,15 @@
     },
     "figures/floor_scatter.svg": {
       "bytes": 272754,
-      "sha256": "bb614d69db40348f2b4a6737781ab2078879a252c5e0d1afa6213eb3764d6d1a"
+      "sha256": "6b7db5bbc5c5cced1a2c66358fd619176461f8d5d50d18997288d263e4f1d54f"
     },
     "report.html": {
-      "bytes": 17950,
-      "sha256": "8d3ca9dc61c6067164becd42fc49e857142d54648c46bbd7f7192e534bd43d67"
+      "bytes": 18017,
+      "sha256": "0413bee5911a90f26c06e2e16ad010b4f154db646dae29df0c16a13684647634"
     },
     "tables/draw_tests.csv": {
-      "bytes": 408897,
-      "sha256": "4980d3bcbd794c3a260a4916d365cf6568d706231991f32b216065f45a6e36b7"
+      "bytes": 1178635,
+      "sha256": "3864c0475ec0347e9c853f59dabe7e679e87671869a2f3a7532a8bdc195a0437"
     },
     "tables/floor_definition.csv": {
       "bytes": 280,
@@ -67,6 +68,10 @@
     "tables/floor_tests.csv": {
       "bytes": 87939,
       "sha256": "e5ad740b312972a1e03ee35d2e898d08b001ac4a522b09aea547749665c37382"
+    },
+    "tables/group_tests.csv": {
+      "bytes": 2602706,
+      "sha256": "04c9b6eb3a81e8a68530b58dc8c9e22119fb296504543ea1a30550818120b8bd"
     },
     "tables/non_dn3_within.csv": {
       "bytes": 1880,
@@ -90,10 +95,10 @@
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261019_025537.json",
-    "sha256": "21c063b51800b07157fb4febdf570f242900b03a6e9a9bfe9ce4f716fa98ca40",
-    "bytes": 3558,
-    "mtime_s": 1792349737.215104,
-    "stamp": "20261019_025537"
+    "preserved_as": "run_manifest-20261019_220601.json",
+    "sha256": "195b561f48227cfa1d51b6e96eb883cdbd8b4201944c6b258f63570f423db617",
+    "bytes": 3705,
+    "mtime_s": 1792418761.3857484,
+    "stamp": "20261019_220601"
   }
 }

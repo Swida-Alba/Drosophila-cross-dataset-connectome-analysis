@@ -1,9 +1,10 @@
 # 71 — hemisphere-balanced floor tests for APDN3 / s-CPDN3A-E
 
-**Date**: 2026-10-19 02:41 → 02:55; mean/CI revision 21:56 → 22:06 ·
+**Date**: 2026-10-19 02:41 → 02:55; mean/CI revision 21:56 → 22:06;
+group-table revision 2026-10-20 00:28 → 00:48 ·
 **Script**:
 `analysis/71_floor_separation_tests.py` ·
-**DROCAT**: `0a8eb37bee9e10adf7225479104e36670894919d` on `v4.5.0`,
+**DROCAT**: `f0b6799b50b73eef58aaacb1337edf4d5a5c21e3` on `v4.5.0`,
 **`drocat_dirty: false`** (no DROCAT module is on the analysis path) ·
 **Grade**: **quotable** (deterministic draws and grid; inputs hash-pinned).
 
@@ -114,10 +115,25 @@ scatter uses them; `median_min_within` and `p05/p95_min_within` remain for
 audit. Switching the statistic does not change the verdict: **0 of 293**
 A-E cells clear the floor on the mean.
 
+## Group-level audit (2026-10-20 00:48)
+
+`group_tests.csv` stores every group's within-type mean for every valid draw.
+The scatter's point is the **minimum** across those groups (mean over draws),
+not the individual group means. In draw 0:
+
+- FAFB jaccard k=21: **16/21** group means above 0.2586; min 0.249,
+  max 0.442.
+- MCNS rank-union k=15: **12/15** above 0.2655; min 0.250, max 0.464.
+- BANC rank-union k=11: **6/11** above 0.1356; min 0.080, max 0.316.
+
+So many groups cross the floor even though the weakest group does not. The
+bodyId heatmap values >0.5 are single pairs; a group's mean dilutes them with
+all the other pairs in that group.
+
 ## Deliverables
 
 `data/profiling_and_comparison/standalone_type_comparisons/floor_separation_tests/`
-(1.0 MB):
+(4.4 MB):
 
 - `tables/floor_definition.csv`, `tables/non_dn3_within.csv` — the floor and
   every non-DN3 within mean;
@@ -126,7 +142,10 @@ A-E cells clear the floor on the mean.
 - `tables/floor_tests.csv` — **338** aggregate rows (group × volume × method
   × k) with mean, 95% CI, median, 5th/95th percentile, representative sizes,
   floor and pass flags;
-- `tables/draw_tests.csv` — **3,090** raw draw rows;
+- `tables/draw_tests.csv` — **3,090** raw draw rows (sizes, `group_within`
+  means JSON, minimum, floor and pass flag);
+- `tables/group_tests.csv` — **37,266** rows, one per group per valid draw
+  (size, mean Jaccard, `is_min`);
 - `tables/supplementary_tests.csv` — **9** rows: three settled-subtype
   summaries and six pair-matching rows (`pair_matching_at_floor`,
   `pair_matching_maxmin`);
@@ -139,7 +158,7 @@ A-E cells clear the floor on the mean.
 - `report.html` + `README.md` + `open_report_in_chrome.command`.
 
 The prior grid's manifest is preserved as
-`run_manifest-20261019_022339.json`.
+`run_manifest-20261019_220601.json`.
 
 ## Figure refinement (13:29; alpha 13:35; marker size 13:41; ylim 13:47; mean/CI 22:10)
 
@@ -180,7 +199,8 @@ font and spine requirements are applied.
 The census's non-DN3 minimum is DN2 in every volume; every group/volume has
 at least two neurons on each side; every tested partition has no group under
 two neurons; the APDN3 jaccard 2-way split passes the floor in every volume;
-the grid, raw draws, supplementary and membership tables are present; the
+the grid, raw draws, group means, supplementary and membership tables are
+present; the
 scatter is above the 50 KB floor and the report embeds it.
 
 ## Decisions

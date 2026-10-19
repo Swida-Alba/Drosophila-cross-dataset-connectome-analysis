@@ -31,7 +31,7 @@ Outputs
     `data/profiling_and_comparison/standalone_type_comparisons/floor_separation_tests/`
         `tables/floor_definition.csv`, `non_dn3_within.csv`,
         `sampling_balance.csv`, `floor_tests.csv`, `draw_tests.csv`,
-        `supplementary_tests.csv`, `recommended_members.csv`,
+        `group_tests.csv`, `supplementary_tests.csv`, `recommended_members.csv`,
         `split_summary.csv`
         `figures/floor_scatter.png`, `figures/floor_scatter.svg` (PPT-safe,
         editable text)
@@ -146,6 +146,7 @@ def _partition_stats(J: np.ndarray, ann: np.ndarray) -> dict:
     sizes = [int((ann == g).sum()) for g in groups]
     within = [_within(J, np.where(ann == g)[0]) for g in groups]
     return {"k": len(groups), "sizes": json.dumps(sizes),
+            "within": within,
             "min_size": int(min(sizes)),
             "min_within": float(min(within))}
 
@@ -327,6 +328,7 @@ def _grid(store: dict, floors: dict) -> tuple[pd.DataFrame, pd.DataFrame,
                             "group": group, "dataset": dataset,
                             "method": method, "k": stats["k"], "draw": d,
                             "n": len(idx), "sizes": stats["sizes"],
+                            "group_within": json.dumps(stats["within"]),
                             "min_size": stats["min_size"],
                             "min_within": stats["min_within"],
                             "floor": floors[dataset],
@@ -336,6 +338,21 @@ def _grid(store: dict, floors: dict) -> tuple[pd.DataFrame, pd.DataFrame,
     draws = pd.DataFrame(draw_rows)
     if draws.empty:
         fail("no valid draw rows")
+    group_rows = []
+    for row in draws.itertuples():
+        sizes = json.loads(row.sizes)
+        within = json.loads(row.group_within)
+        if len(sizes) != len(within):
+            fail(f"{row.group}/{row.dataset}/{row.method}/k={row.k}/"
+                 f"d={row.draw}: sizes and group means differ in length")
+        for group_index, (size, value) in enumerate(zip(sizes, within)):
+            group_rows.append({
+                "group": row.group, "dataset": row.dataset,
+                "method": row.method, "k": row.k, "draw": row.draw,
+                "group_index": group_index, "n": int(size),
+                "within_jaccard": float(value),
+                "is_min": bool(abs(float(value) - row.min_within) < 1e-12)})
+    group_draws = pd.DataFrame(group_rows)
     agg = draws.groupby(["group", "dataset", "method", "k"], as_index=False) \
         .agg(draws=("draw", "nunique"),
              mean_min_within=("min_within", "mean"),
@@ -361,7 +378,7 @@ def _grid(store: dict, floors: dict) -> tuple[pd.DataFrame, pd.DataFrame,
     agg["passes_floor"] = agg["mean_min_within"] >= agg["floor"]
     agg["passes_floor_ci_low"] = agg["ci95_low"] >= agg["floor"]
     agg["passes_floor_p05"] = agg["p05_min_within"] >= agg["floor"]
-    return agg, draws, pd.DataFrame(balance), floors
+    return agg, draws, group_draws, pd.DataFrame(balance), floors
 
 
 def _settled_subtypes(store: dict, floors: dict) -> pd.DataFrame:
@@ -704,7 +721,7 @@ def main():
     print("[71] floors:", {k: round(v, 4) for k, v in floors.items()})
     maps = _side_maps()
     stores = {group: _load_group(group, maps) for group in GROUPS}
-    grid, draws, balance, _ = _grid(stores, floors)
+    grid, draws, group_draws, balance, _ = _grid(stores, floors)
     settled = _settled_subtypes(stores, floors)
     supplementary = pd.concat([settled, _pair_matching(stores, floors)],
                               ignore_index=True)
@@ -725,6 +742,7 @@ def main():
     balance.to_csv(OUT / "tables" / "sampling_balance.csv", index=False)
     grid.to_csv(OUT / "tables" / "floor_tests.csv", index=False)
     draws.to_csv(OUT / "tables" / "draw_tests.csv", index=False)
+    group_draws.to_csv(OUT / "tables" / "group_tests.csv", index=False)
     supplementary.to_csv(OUT / "tables" / "supplementary_tests.csv", index=False)
     members.to_csv(OUT / "tables" / "recommended_members.csv", index=False)
     summary.to_csv(OUT / "tables" / "split_summary.csv", index=False)
@@ -772,7 +790,8 @@ def main():
         _table_html(summary[summary.group == "s-CPDN3A-E"]),
         "<h2>Supplementary tests</h2>", _table_html(supplementary),
         "<p class='note'>Raw draws: <a href='tables/draw_tests.csv'>"
-        "draw_tests.csv</a>; aggregate grid: "
+        "draw_tests.csv</a>; group means: "
+        "<a href='tables/group_tests.csv'>group_tests.csv</a>; aggregate grid: "
         "<a href='tables/floor_tests.csv'>floor_tests.csv</a>; memberships: "
         "<a href='tables/recommended_members.csv'>recommended_members.csv</a>.</p>",
         "</body></html>",
@@ -802,6 +821,8 @@ def main():
         "  (A-E) / 2–6 (APDN3).",
         "- `tables/draw_tests.csv` — every raw draw's partition sizes and",
         "  minimum within-group jaccard.",
+        "- `tables/group_tests.csv` — one row per group per valid draw: size,",
+        "  within-group mean Jaccard and the is_min flag.",
         "- `tables/supplementary_tests.csv` — settled subtypes and pair",
         "  matching (not clustering methods).",
         "- `tables/recommended_members.csv`, `split_summary.csv` — APDN3",
@@ -823,6 +844,7 @@ def main():
         "floor": floors,
         "grid_rows": int(len(grid)),
         "draw_rows": int(len(draws)),
+        "group_rows": int(len(group_draws)),
         "supplementary_rows": int(len(supplementary)),
         "recommended_rows": int(len(summary)),
         "inputs": {g: {
@@ -834,7 +856,8 @@ def main():
             "every group/volume has at least two neurons on each side",
             "every tested partition has no group under two neurons",
             "APDN3 jaccard 2-way passes the floor in every volume",
-            "grid, raw draws, supplementary and membership tables present",
+            "grid, raw draws, group means, supplementary and membership "
+            "tables present",
             "scatter PNG above 50 KB and report embeds it",
         ],
         "outputs": {
