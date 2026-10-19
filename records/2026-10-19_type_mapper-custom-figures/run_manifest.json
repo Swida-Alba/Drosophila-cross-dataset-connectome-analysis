@@ -100,8 +100,8 @@
       "sha256": "1d74bcc3133ce9b83d1be40a030c024a77fd617f4f4111bf9fce928ec5ad5b34"
     },
     "README.md": {
-      "bytes": 1212,
-      "sha256": "c903f4e6a29d9c7c9450aaa902d4cb71f825c91a07fa6a5c03f09878b39a0a16"
+      "bytes": 1388,
+      "sha256": "75a4bd04f7c90839153ffca7734a4eef414ee2590791eb40e91cd6c94d29b8b9"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_jaccard_ordered.csv": {
       "bytes": 206471,
@@ -128,16 +128,16 @@
       "sha256": "99bba0bee44302c6dd7d4d2e81b22671dfcea958256fd9c0e68ddfc730465690"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_BANCv888_heatmap.html": {
-      "bytes": 8536356,
-      "sha256": "684664ab0f04202bfec9b04bc08be0c87325779ad1c594f404b5e3ba0e66064f"
+      "bytes": 8775191,
+      "sha256": "602bbbe13a61ccea10ed36ba721079497dd5f7e5c1f02f4cf7d2002d9a4be3b4"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_FAFB_heatmap.html": {
-      "bytes": 10984092,
-      "sha256": "e0a2fa51ed442b84287c79c4e61e4558062cadfbce5d8d4c6fb1d0fdd358e218"
+      "bytes": 11537744,
+      "sha256": "ab2c96da75d21cf701aa43af62e06d5832e2cf9ae85ca83c8ced53327d60a5fd"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_MCNS_heatmap.html": {
-      "bytes": 10848175,
-      "sha256": "058bbcef67c492fda848f6ec2350edade504737f4a874b02d5b634b135da825f"
+      "bytes": 11422708,
+      "sha256": "5c44e0ab9041cf6258d00f0ef605f93a7eaadd0835a43c3c7a6c8aac8c377db7"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/profiling_parameters.json": {
       "bytes": 8794,
@@ -176,16 +176,16 @@
       "sha256": "8be9a51ba0d327289b8d2d3ccf42a2bd2ca7554cc3e11d8b1828c72a78c191b6"
     },
     "jaccard_21types/jaccard_21types_BANCv888_heatmap.html": {
-      "bytes": 5132417,
-      "sha256": "aa71c98216b1f5b635f9936e7a3fbffe4049db3680c24d2588c058cb678f0d88"
+      "bytes": 5140803,
+      "sha256": "6ec8be0b26ea605acfacf27ade5caaf77c2ed5b88504df72da44898e7cc9af6d"
     },
     "jaccard_21types/jaccard_21types_FAFB_heatmap.html": {
-      "bytes": 5132347,
-      "sha256": "89e58fde4a45a1ebb35714429d7070cb35a1a007087872b9275f46d585cc0c7b"
+      "bytes": 5140733,
+      "sha256": "7d5757e39ee02baf12d41d588337c78645e62a27c311b8b5cbfa9b719ca4c966"
     },
     "jaccard_21types/jaccard_21types_MCNS_heatmap.html": {
-      "bytes": 5132304,
-      "sha256": "b402c621dc97880961f22fc8a394357e01b095dc21c5c01fb74d7c6d5490c6b3"
+      "bytes": 5140690,
+      "sha256": "4a71d6354959617a7280bfca851cc8f58d647d71ef5963a4371c12af3481a31d"
     },
     "report.html": {
       "bytes": 4209,
@@ -228,5 +228,10 @@
       "FAFB": 0.3402,
       "BANCv888": 0.4437
     }
+  },
+  "render_fix": {
+    "source": "VisConnMatInteractive direct, REPORT_POSITIVE_COLORSCALE, zmin=0, zmax=1",
+    "colorbar_ticks": ".2f",
+    "standalone_integer_ticks_remain": true
   }
 }

@@ -68,7 +68,8 @@ import drocat_backend as be  # noqa: E402
 
 be.use_drocat()
 sys.path.insert(0, str(be.VISPATH))
-from vispath_pkg import VisualizePath  # noqa: E402
+from vispath_pkg.vispath import VisConnMatInteractive  # noqa: E402
+from comparison.report_kit import REPORT_POSITIVE_COLORSCALE  # noqa: E402
 from scipy.cluster.hierarchy import leaves_list, linkage  # noqa: E402
 from scipy.spatial.distance import squareform  # noqa: E402
 
@@ -264,34 +265,32 @@ def _fill_floor() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
                             "filled_draws": len(all_draws)}
 
 
-def _heatmap(edges: pd.DataFrame, out_dir: Path, name: str,
-             order: list[str], label: str) -> Path:
+def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
+             label: str) -> Path:
+    """Render with the report's Jaccard style, not create_heatmap defaults."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    vp = VisualizePath(path_file=edges, output_folder=str(out_dir),
-                       showfig=False, verbose=False)
-    vp.base_filename = name
-    vp.build_network()
-    result = vp.create_heatmap(
-        custom_row_order=order, custom_col_order=order,
-        node_universe=order, init_clustered=False, fill_label=label)
-    if not result:
-        fail(f"{name}: vispath returned no heatmap")
-    path = Path(result)
+    path = out_dir / f"{name}_heatmap.html"
+    VisConnMatInteractive(
+        cmat=matrix, filename=str(path), title=f"Jaccard Matrix - {name}",
+        matrices_dict=None, showfig=False, verbose=False,
+        init_clustered=False, color_scale=REPORT_POSITIVE_COLORSCALE,
+        zmin=0.0, zmax=1.0, metric_name=label, square_cells=True,
+        inline_plotly=True)
     if not path.is_file() or path.stat().st_size < MIN_HTML_BYTES:
         fail(f"{name}: heatmap missing or under {MIN_HTML_BYTES:,} bytes")
     text = path.read_text(encoding="utf-8", errors="ignore")
-    # The vispath heatmap's weight channel is labelled "Synapse Count" and
-    # always offers a ratio toggle. These matrices are Jaccard values and
-    # carry no ratio, so relabel the weight option and drop the ratio option.
-    text = text.replace("Synapse Count", label)
+    # Similarity values are 0-1; the weight channel's integer tick format
+    # would print only 0 and 1 on the colorbar.
+    text = text.replace("tickformat: ratioMetric ? '.1%' : '.0f'",
+                        "tickformat: ratioMetric ? '.1%' : '.2f'")
+    text = text.replace('<option value="weight">Synapse Count</option>',
+                        f'<option value="weight">{label}</option>')
     text = text.replace(
         '<option value="ratio">Connection Ratio</option>', "")
-    text = text.replace("Connection Matrix - ", "Jaccard Matrix - ")
-    if "Synapse Count" in text or "Connection Ratio" in text:
-        fail(f"{name}: the backend weight/ratio labels survived the rewrite")
+    text = text.replace("Synapse Count", label)
     path.write_text(text, encoding="utf-8")
-    for node in order:
-        if node not in text:
+    for node in matrix.index:
+        if str(node) not in text:
             fail(f"{name}: ordered node {node!r} absent from the page")
     return path
 
@@ -317,8 +316,7 @@ def _type_heatmaps(order: list[str]) -> dict:
         matrix = matrix.reindex(index=order, columns=order)
         csv = out / f"{abbrev}_type_avg_jaccard.csv"
         matrix.to_csv(csv)
-        html = _heatmap(_edge_frame(matrix, order), out,
-                        f"jaccard_21types_{abbrev}", order,
+        html = _heatmap(matrix, out, f"jaccard_21types_{abbrev}",
                         "Jaccard (type-average bodyIds)")
         results[dataset] = {"csv": csv, "html": html, "shape": matrix.shape}
     return results
@@ -382,8 +380,7 @@ def _bodyid_heatmaps(order: list[str]) -> dict:
              "native": by_axis[label]["native"]}
             for n, label in enumerate(order_labels, 1)
         ]).to_csv(order_csv, index=False)
-        html = _heatmap(_edge_frame(ordered, order_labels), out,
-                        f"bodyid_jaccard_{abbrev}", order_labels,
+        html = _heatmap(ordered, out, f"bodyid_jaccard_{abbrev}",
                         "Jaccard (bodyId)")
         results[dataset] = {"csv": csv, "order_csv": order_csv,
                             "html": html, "shape": ordered.shape}

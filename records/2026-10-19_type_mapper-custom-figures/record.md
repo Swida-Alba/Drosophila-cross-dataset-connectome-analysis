@@ -88,6 +88,19 @@ while `rank_corr`/`rank_corr_union` have almost no exact zeros because they are
 signed correlations. A zero in the custom Jaccard heatmap therefore does not
 mean a missing measurement.
 
+### Render root cause and fix
+
+The custom pages were first generated through `VisualizePath.create_heatmap`,
+whose defaults are Greens, an automatic range, a “Synapses” colorbar label and
+integer tick formatting. The standalone Jaccard card uses
+`report_kit`’s Jaccard style: white→red, zmin 0 / zmax 1, the Jaccard label.
+That is why equal A-E values looked sparse/green in the custom pages and
+dense/red in the standalone card. The custom heatmaps are now rendered with
+`VisConnMatInteractive` directly, using `REPORT_POSITIVE_COLORSCALE`,
+zmin=0, zmax=1, `metric_name` = the Jaccard label, and `.2f` colorbar ticks.
+The standalone card still uses integer ticks (the backend weight-channel
+format); its values and color style are otherwise the same.
+
 ### Comparison with the standalone A-E heatmap
 
 The standalone `heatmap_intra_bodyid_overall_jaccard.html` is A-E only
