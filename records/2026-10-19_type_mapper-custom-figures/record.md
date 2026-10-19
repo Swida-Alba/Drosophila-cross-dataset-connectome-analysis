@@ -1,7 +1,7 @@
 # 73 — custom figures: filled floor scatter, 21-type heatmaps, APDN3 + s-CPDN3A-E bodyId heatmaps
 
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
-21:03 → 22:59 · **Script**:
+21:03 → 23:29 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `fb6feabeb9dedd149b683fb3cf0a962eae59033f` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -78,7 +78,7 @@ Per volume the 21 × 21 `type_avg_bodyid_similarity_jaccard_overall.csv` was
 reordered to `docs/type_order.md` **with APDN3 and l-CPDN3 swapped**, so the
 APDN3 + s-CPDN3A-E block is contiguous; the CSV uses the same display order.
 No clustering (`init_clustered=False`); the clustering, transpose and reorder
-controls are hidden so the frame cannot become invalid. A **dashed frame**
+controls are hidden so the frame cannot become invalid. A **solid frame**
 encloses the six-type diagonal block (data range 14.5–20.5 in both axes), and
 each page embeds the **bodyId-level expansion** in an iframe and links the
 full bodyId page. Three vispath heatmaps are stored, plus the reordered

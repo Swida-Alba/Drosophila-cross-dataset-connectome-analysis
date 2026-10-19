@@ -7,7 +7,7 @@ Question
          additive raw-draw swarm copy (s=2 points, mean markers kept);
       2. per-dataset Jaccard of the 21 clock types (type average of bodyIds),
          in docs/type_order.md order with APDN3/l-CPDN3 swapped, no clustering,
-         a dashed frame around APDN3 + s-CPDN3A-E and an embedded bodyId-level
+         a solid frame around APDN3 + s-CPDN3A-E and an embedded bodyId-level
          expansion;
       3. bodyId Jaccard of APDN3 + s-CPDN3A-E, globally ordered by type name
          with within-type clustering, per type.
@@ -508,13 +508,13 @@ def _plot_swarm(draws: pd.DataFrame, grid: pd.DataFrame, floor: pd.DataFrame,
 
 
 def _frame_script(start: int, count: int) -> str:
-    """Dashed frame around one contiguous diagonal type block."""
+    """Solid frame around one contiguous diagonal type block."""
     import json as _json
     frame = {
         "type": "rect", "xref": "x", "yref": "y",
         "x0": start - 0.5, "x1": start + count - 0.5,
         "y0": start - 0.5, "y1": start + count - 0.5,
-        "line": {"color": "rgba(40,40,40,0.45)", "width": 1, "dash": "dot"},
+        "line": {"color": "rgba(40,40,40,0.45)", "width": 1, "dash": "solid"},
         "layer": "above",
     }
     return f"""
@@ -565,7 +565,7 @@ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 color:#1d2733">
   <h2 style="font-size:22px;border-bottom:1px solid #d8dee8;
 padding-bottom:6px">APDN3 + s-CPDN3A-E — bodyId-level expansion</h2>
-  <p style="color:#5b6b7f;font-size:13px">The dashed frame on the 21-type
+  <p style="color:#5b6b7f;font-size:13px">The solid frame on the 21-type
 matrix marks this block. The panel below is the bodyId-level Jaccard
 sub-matrix (APDN3 + s-CPDN3A-E) with within-type clustering;
 <a href="{href}">open the full bodyId page</a>.</p>
@@ -845,7 +845,7 @@ def main():
         "<h2>2. 21-type Jaccard (type average of bodyIds)</h2>",
         "<p class='note'>Rows and columns follow <code>docs/type_order.md</code> "
         "with <b>APDN3 and l-CPDN3 swapped</b>, so the APDN3 + s-CPDN3A-E "
-        "block is contiguous. A dashed frame marks that block, and each page "
+        "block is contiguous. A solid frame marks that block, and each page "
         "embeds the bodyId-level expansion below the type-average heatmap. "
         "No clustering; three per-dataset vispath heatmaps, each on a white → "
         "dataset-theme ramp (80% theme + 20% Jaccard red).</p>",
@@ -890,7 +890,7 @@ def main():
         "2. `jaccard_21types/` — per-dataset type-average bodyId Jaccard, "
         "rows/columns in `docs/type_order.md` order with **APDN3 and "
         "l-CPDN3 swapped** so the APDN3 + s-CPDN3A-E block is contiguous; a "
-        "dashed frame marks that block and each page embeds the bodyId-level "
+        "solid frame marks that block and each page embeds the bodyId-level "
         "expansion. No clustering; vispath heatmaps on a white → dataset-theme "
         "ramp (80% theme + 20% Jaccard red).",
         "3. `bodyid_jaccard_apdn3_cpdn3ae/` — the 21-type profiling run's "
