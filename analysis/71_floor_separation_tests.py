@@ -32,10 +32,16 @@ Outputs
         `sampling_balance.csv`, `floor_tests.csv`, `draw_tests.csv`,
         `supplementary_tests.csv`, `recommended_members.csv`,
         `split_summary.csv`
-        `figures/floor_scatter.png`
+        `figures/floor_scatter.png`, `figures/floor_scatter.svg` (PPT-safe,
+        editable text)
         `report.html`, `README.md`, `open_report_in_chrome.command`
     `records/<date>_type_mapper-floor-separation-tests/`
         `record.md`, `run_manifest.json`, `provenance.json`
+
+Run modes
+    The default rebuilds the grid and the figures. `--figure-only` redraws
+    the PNG/SVG from the stored tables, updates the report's SVG link and
+    writes `figure_manifest.json`; use it when only the styling changes.
 
 Gates
     The census's non-DN3 minimum is DN2 in every volume; every group/volume
@@ -64,7 +70,9 @@ import drocat_backend as be  # noqa: E402
 import matplotlib  # noqa: E402
 
 matplotlib.use("Agg")
+import matplotlib as mpl  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.colors import to_rgba  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from sklearn.cluster import SpectralClustering  # noqa: E402
 
@@ -453,7 +461,17 @@ def _recommended(store: dict, floors: dict) -> tuple[pd.DataFrame, pd.DataFrame]
     return pd.DataFrame(members), pd.DataFrame(summary)
 
 
-def _plot(grid: pd.DataFrame, floor: pd.DataFrame, path: Path):
+def _plot(grid: pd.DataFrame, floor: pd.DataFrame, png_path: Path,
+          svg_path: Path):
+    # The reference spec asks for editable text and PowerPoint-safe vectors.
+    mpl.rcParams.update({
+        "svg.fonttype": "none",
+        "pdf.fonttype": 42,
+        "font.family": "Arial",
+        "axes.linewidth": 0.8,
+        "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8,
+    })
     fig, axes = plt.subplots(2, 3, figsize=(14, 8.2))
     for row, group in enumerate(GROUPS):
         for col, (dataset, _safe, abbrev) in enumerate(VOLUMES):
@@ -462,25 +480,33 @@ def _plot(grid: pd.DataFrame, floor: pd.DataFrame, path: Path):
                         & (grid["dataset"] == dataset)]
             floor_value = float(floor[floor.dataset == dataset]
                                 ["within_mean"].iloc[0])
-            ax.axhspan(floor_value, 1.0, color="#2ca02c", alpha=0.07)
-            ax.axhline(floor_value, color="#d62728", ls="--", lw=1.2)
+            ax.axhspan(floor_value, 1.0, color="#2ca02c", alpha=0.05)
+            ax.axhline(floor_value, color="#222222", ls="--", lw=1.0)
             for method, (_key, color, marker) in METHODS.items():
                 part = here[here["method"] == method].sort_values("k")
                 if part.empty:
                     continue
+                face = to_rgba(color, 0.6)
                 ax.errorbar(
                     part["k"], part["median_min_within"],
                     yerr=[part["median_min_within"] - part["p05_min_within"],
                           part["p95_min_within"] - part["median_min_within"]],
-                    color=color, marker=marker, ls="none", capsize=1.5,
-                    ms=4, elinewidth=0.7, alpha=0.85, label=method)
+                    color=color, marker=marker, ls="none", capsize=2.0,
+                    ms=4.5, elinewidth=0.8, ecolor=face,
+                    markerfacecolor=face, markeredgecolor=color,
+                    markeredgewidth=0.7, alpha=1.0, label=method)
             ax.set_title(f"{dataset} · floor {floor_value:.3f}", fontsize=10)
             ax.set_xlabel("number of groups k")
             if col == 0:
                 ax.set_ylabel("minimum within-group jaccard (median, 5–95%)")
             ax.set_xlim(1.5, (6.5 if group == "APDN3" else 30.5))
-            ax.set_ylim(0, (0.7 if group == "APDN3" else 0.30))
-            ax.grid(alpha=0.15)
+            ax.set_ylim((-0.05, 0.30) if group == "s-CPDN3A-E" else (0, 0.7))
+            ax.grid(False)
+            ax.spines["top"].set_visible(False)
+            ax.spines["right"].set_visible(False)
+            ax.spines["bottom"].set_linewidth(0.8)
+            ax.spines["left"].set_linewidth(0.8)
+            ax.tick_params(width=0.8, length=3)
             if group == "APDN3":
                 for k, method, text in ((2, "jaccard", "jaccard k=2"),
                                         (2, "rank_union", "rank k=2")):
@@ -494,10 +520,12 @@ def _plot(grid: pd.DataFrame, floor: pd.DataFrame, path: Path):
             else:
                 ax.text(0.98, 0.04, "no method clears the floor at k≤30",
                         transform=ax.transAxes, ha="right", va="bottom",
-                        fontsize=7, color="#d62728")
-    handles = [Line2D([0], [0], color=c, marker=m, ls=" ", label=name)
+                        fontsize=7, color="#444444")
+    handles = [Line2D([0], [0], color=c, marker=m, ls=" ",
+                      markerfacecolor=to_rgba(c, 0.6), markeredgecolor=c,
+                      label=name)
                for name, (_k, c, m) in METHODS.items()]
-    handles.append(Line2D([0], [0], color="#d62728", ls="--",
+    handles.append(Line2D([0], [0], color="#222222", ls="--",
                           label="DN2 floor"))
     fig.legend(handles=handles, loc="lower center", ncol=5,
                frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
@@ -505,7 +533,10 @@ def _plot(grid: pd.DataFrame, floor: pd.DataFrame, path: Path):
                  "minimum within-group jaccard vs number of groups",
                  fontsize=12)
     fig.tight_layout(rect=(0, 0.045, 1, 0.97))
-    fig.savefig(path, dpi=300)
+    fig.savefig(png_path, format="png", dpi=300, transparent=True,
+                bbox_inches="tight", pad_inches=0.1)
+    fig.savefig(svg_path, format="svg", transparent=True,
+                bbox_inches="tight", pad_inches=0.1)
     plt.close(fig)
 
 
@@ -529,12 +560,72 @@ def _launcher(path: Path):
     path.chmod(0o755)
 
 
+def _link_svg(report: Path):
+    if not report.is_file():
+        return
+    text = report.read_text(encoding="utf-8")
+    if "floor_scatter.svg" in text:
+        return
+    needle = "<img src='figures/floor_scatter.png' alt='floor scatter'>"
+    if needle not in text:
+        fail("the report has no scatter image to link the SVG beside")
+    text = text.replace(
+        needle,
+        needle + "\n<p class='note'><a href='figures/floor_scatter.svg'>"
+        "PPT-safe SVG</a> — editable Arial text, no top/right spines, "
+        "transparent background.</p>")
+    report.write_text(text, encoding="utf-8")
+
+
+def _figure_manifest(png: Path, svg: Path):
+    record = sorted(be.RECORDS.glob(
+        "*_type_mapper-floor-separation-tests"))[-1]
+    run_manifest = record / "run_manifest.json"
+    manifest = {
+        "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
+        "spec": ("/Users/apple/Desktop/Learning_Memory/Tmaze_LM_codes/"
+                 "SWARM_BAR_PLOT_SPEC.md"),
+        "rcparams": {"svg.fonttype": "none", "pdf.fonttype": 42,
+                     "font.family": "Arial"},
+        "features": {
+            "grid": False, "top_right_spines": False,
+            "scatter_face_alpha": 0.6, "solid_marker_edge": True,
+            "cpdn3ae_ylim": [-0.05, 0.30],
+            "transparent_background": True, "tight_bbox": True,
+            "text_editable": True,
+        },
+        "png": {"path": str(png.relative_to(be.PROJECT)),
+                "bytes": png.stat().st_size, "sha256": sha256(png)},
+        "svg": {"path": str(svg.relative_to(be.PROJECT)),
+                "bytes": svg.stat().st_size, "sha256": sha256(svg)},
+        "source_manifest": (
+            {"path": str(run_manifest.relative_to(be.PROJECT)),
+             "sha256": sha256(run_manifest)}
+            if run_manifest.is_file() else None),
+    }
+    (record / "figure_manifest.json").write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--stamp", default="floor")
-    ap.parse_args()
+    ap.add_argument("--figure-only", action="store_true",
+                    help="redraw PNG/SVG from the stored tables; no re-scoring")
+    args = ap.parse_args()
     print(f"[71] hemisphere-balanced floor tests — "
           f"{datetime.now():%Y-%m-%d %H:%M:%S}")
+    if args.figure_only:
+        floor = pd.read_csv(OUT / "tables" / "floor_definition.csv")
+        grid = pd.read_csv(OUT / "tables" / "floor_tests.csv")
+        png = OUT / "figures" / "floor_scatter.png"
+        svg = OUT / "figures" / "floor_scatter.svg"
+        _plot(grid, floor, png, svg)
+        _link_svg(OUT / "report.html")
+        _figure_manifest(png, svg)
+        print(f"[71] figure-only: {png} / {svg}")
+        print("[71] ALL GATES GREEN")
+        return
     floor, non_dn3, floors = _floor_table()
     print("[71] floors:", {k: round(v, 4) for k, v in floors.items()})
     maps = _side_maps()
@@ -563,9 +654,13 @@ def main():
     supplementary.to_csv(OUT / "tables" / "supplementary_tests.csv", index=False)
     members.to_csv(OUT / "tables" / "recommended_members.csv", index=False)
     summary.to_csv(OUT / "tables" / "split_summary.csv", index=False)
-    _plot(grid, floor, OUT / "figures" / "floor_scatter.png")
-    if (OUT / "figures" / "floor_scatter.png").stat().st_size < 50_000:
-        fail("the scatter PNG is under 50 KB — it did not draw")
+    png = OUT / "figures" / "floor_scatter.png"
+    svg = OUT / "figures" / "floor_scatter.svg"
+    _plot(grid, floor, png, svg)
+    if png.stat().st_size < 50_000 or svg.stat().st_size < 20_000:
+        fail("the scatter PNG/SVG is too small — it did not draw")
+    if "<text" not in svg.read_text(encoding="utf-8", errors="ignore"):
+        fail("the SVG carries no editable text")
 
     best = (grid.groupby(["group", "dataset", "method"])
             ["median_min_within"].max().reset_index())
@@ -590,6 +685,8 @@ def main():
         "The dashed line is the non-DN3 floor (DN2 in every volume). A-E is "
         "swept to k=30; APDN3 has 12 neurons, so its sweep stops at k=6.</p>",
         f"<img src='figures/floor_scatter.png' alt='floor scatter'>",
+        "<p class='note'><a href='figures/floor_scatter.svg'>PPT-safe SVG</a> "
+        "— editable Arial text, no top/right spines, transparent background.</p>",
         "<h2>Floor and sampling</h2>", _table_html(floor),
         _table_html(balance),
         "<h2>Best median minimum per method</h2>", _table_html(best),

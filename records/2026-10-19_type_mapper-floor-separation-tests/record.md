@@ -111,10 +111,31 @@ k≤30 sweep, with NBLAST and vector_v2 the lowest.
 - `tables/recommended_members.csv`, `tables/split_summary.csv` — **27** rows:
   APDN3 jaccard/rank-union 2-way memberships and A-E subtype summaries;
 - `figures/floor_scatter.png` — six-panel scatter with 5–95% whiskers;
+- `figures/floor_scatter.svg` — PPT-safe vector export (editable Arial text,
+  transparent background);
 - `report.html` + `README.md` + `open_report_in_chrome.command`.
 
 The prior grid's manifest is preserved as
 `run_manifest-20261019_022339.json`.
+
+## Figure refinement (13:29)
+
+The data grid is unchanged; `--figure-only` redrew the figure from the stored
+tables and added the vector export, following
+`/Users/apple/Desktop/Learning_Memory/Tmaze_LM_codes/SWARM_BAR_PLOT_SPEC.md`:
+
+- no background grid; top and right spines hidden;
+- marker face alpha 0.6 with a solid, opaque edge; the 5–95% whiskers remain;
+- s-CPDN3A-E ylim set to **−0.05 … 0.30** so the BANC values at 0 are visible;
+- `svg.fonttype='none'`, `pdf.fonttype=42`, Arial, transparent background,
+  tight bounding boxes; the SVG carries 110 `<text>` elements (editable, not
+  paths);
+- the report links the SVG beside the PNG; the run manifest's data hashes stay
+  valid and the figure hashes are in `figure_manifest.json`
+  (PNG 339,988 B / SVG 241,512 B).
+
+Method colours are retained as the established encoding; the spec's export,
+font and spine requirements are applied.
 
 ## Gates — all green (6)
 
