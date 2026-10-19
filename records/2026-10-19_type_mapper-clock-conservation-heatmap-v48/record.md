@@ -18,19 +18,14 @@
 
 **Reproduce.** `DROOT=<drocat>; PYTHONNOUSERSITE=1 PYTHONPATH="$DROOT/src:$DROOT:$DROOT/vispath-subproject/src" <env py> analysis/66_clock_conservation_heatmap.py`.
 
-**Why v47 (2026-10-19).** The user customized the BANC per-volume transmitter
-page in Chrome: four white-based ramps — glutamate `#ffffff→#32d262`,
-acetylcholine `#ffffff→#ffbb00`, unknown `#ffffff→#000000`, mixed
-`#ffffff→#00eeff` — metric **Adj. Ratio**, scale **sqrt**, and every category
-ceiling at **0.30 (30%)**. Those settings are baked as a preset into all three
-per-volume transmitter pages (written under each page's own storage key only
-when empty, then the normal silent load applies it; Save writes a new state,
-Reset removes it and the baked preset re-applies). DROCAT `9906380` also syncs
-the Metric dropdown when a saved state restores a non-default metric — the page
-had shown Synapse Count while drawing ratios. Verified in Chrome on all three
-pages: `metricSelect=ratio_adj`, sqrt active, the four custom ramps, and every
-category ceiling 0.3 (ranges 10 FAFB / 6 MCNS / 12 BANC). The conservation,
-mixer and per-volume synapse pages were restored to their prior bytes to keep
-their saved UI keys; the three preset pages have new keys, and the shared
-transmitter page keeps its pinned key and gains the metric-select sync. Clean `9906380`,
-`drocat_dirty: false`.
+**Why v48 (2026-10-19).** Adjacent dotted cells each drew a full rectangle, so
+a shared edge carried two dot patterns that overlapped into a solid-looking
+line. DROCAT `fb6feabe` emits dashed outlines as edge segments and draws a
+shared edge **once** (owned by the upper/left cell); solid outlines keep their
+rectangles. Measured in Chrome: the BANC page has **97** dashed segments and
+the FAFB page **137**, with **0 duplicate segment coordinates** (the old
+per-cell frames would have drawn 104 and 160); a three-cell harness draws 10,
+also with no duplicates. The custom BANC preset still loads on all three pages
+(Adj. Ratio, sqrt, the four ramps, ceiling 0.3). The other matrix pages were
+restored to their prior bytes; the three preset pages have new keys. Clean
+`fb6feabe`, `drocat_dirty: false`.
