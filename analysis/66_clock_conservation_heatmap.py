@@ -43,6 +43,7 @@ Gates
 """
 import argparse
 import importlib.util
+import json
 import re
 import sys
 from datetime import datetime
@@ -357,6 +358,69 @@ TX_RAMPS = {
 TX_NO_AGREEMENT = "#4c4848"
 TX_SAVED_STORAGE_KEY = "heatmap_settings_clock_transmitter_heatmap#20261018214925"
 
+#: The user's custom BANC per-volume transmitter page (Chrome localStorage,
+#: 2026-10-19): four white-based category ramps, sqrt scale, the adjusted-ratio
+#: metric, and every category's ceiling at 30%. Baked into all three
+#: per-volume transmitter pages as their default state.
+TX_PRESET_RAMPS = {
+    "glutamate": ["#ffffff", "#32d262"],
+    "acetylcholine": ["#ffffff", "#ffbb00"],
+    "unknown": ["#ffffff", "#000000"],
+    "mixed": ["#ffffff", "#00eeff"],
+}
+TX_PRESET_CEIL = 0.3
+TX_PRESET_METRIC = "ratio_adj"
+TX_PRESET_SCALE = "sqrt"
+
+
+def _apply_transmitter_preset(page_rel, categories, log):
+    """Write the custom BANC transmitter settings into one page's default.
+
+    The preset is stored under the page's own storage key only when that key is
+    empty, then the page's normal silent load applies it (metric, scale, ramps,
+    ranges); Save/Reset still override it afterwards.
+    """
+    page = Path(be.PROJECT) / page_rel
+    html = page.read_text(encoding="utf-8")
+    cats = [c for c in categories if c != "0 none"]
+    ranges = {f"{cat}\t{metric}": [0, TX_PRESET_CEIL]
+              for cat in cats for metric in ("ratio", "ratio_adj")}
+    preset = {
+        "scale": TX_PRESET_SCALE,
+        "currentMetric": TX_PRESET_METRIC,
+        "cellStyle": {
+            "fillId": "__fill__", "colors": {},
+            "ramps": {"__fill__": dict(TX_PRESET_RAMPS)},
+            "ranges": {"__fill__": ranges},
+            "binCounts": {},
+            "outlineId": "__caller__", "outlineColor": "#1A1A1A",
+            "outlineWidth": 2,
+        },
+    }
+    anchor = ("            const saved = localStorage.getItem(storageKey);\n"
+              "            if (saved) {\n"
+              "                loadSettings(false);  // Silent load on initialization")
+    if html.count(anchor) != 1:
+        cs.fail(f"preset: silent-load anchor occurs {html.count(anchor)} times")
+    block = (
+        "            // Baked transmitter preset (the user's custom BANC page, 2026-10-19):\n"
+        "            // write it only when this page has no saved state, then the normal\n"
+        "            // silent load applies it; Save/Reset still override it.\n"
+        "            try {\n"
+        "                if (!localStorage.getItem(storageKey)) {\n"
+        "                    localStorage.setItem(storageKey, JSON.stringify("
+        + json.dumps(preset) + "));\n"
+        "                }\n"
+        "            } catch (e) { /* privacy mode */ }\n"
+        + anchor)
+    html = html.replace(anchor, block, 1)
+    page.write_text(html, encoding="utf-8")
+    for cat, ramp in TX_PRESET_RAMPS.items():
+        if cat in cats and ramp[1] not in html:
+            cs.fail(f"preset: {cat} endpoint {ramp[1]} missing from {page.name}")
+    log(f"[66]   preset: {page.name} (metric {TX_PRESET_METRIC}, scale "
+        f"{TX_PRESET_SCALE}, ceilings {TX_PRESET_CEIL:g}; {len(cats)} categories)")
+
 
 def _majority_nt(counts):
     """The most common KNOWN transmitter in one type-edge's bodyId calls.
@@ -524,12 +588,14 @@ def _dataset_transmitter_page(ds, log):
     scale["0 none"] = "#ffffff"
     fill = {(a_, b_): combo.get((a_, b_), "0 none")
             for a_ in cs.CLOCK_TYPES for b_ in cs.CLOCK_TYPES}
-    return render(edges, fill, outline, scale,
+    page = render(edges, fill, outline, scale,
                   f"clock_network_{ds}_transmitter", log,
                   fill_label=(f"{ds} dominant transmitter (shade = synapses; "
                               "dotted = not 100% consistent within the pair; "
-                              "grey = unknown / mixed)"),
-                  fill_range=CLASS_RANGE), tally, len(outline)
+                              "grey = unknown / mixed)").replace("shade = synapses", "shade = active metric"),
+                  fill_range=CLASS_RANGE)
+    _apply_transmitter_preset(page, sorted(set(combo.values())), log)
+    return page, tally, len(outline)
 
 
 def _dataset_page(ds, log):
@@ -660,7 +726,12 @@ def main():
                    "transmitter_classes": nt_tally,
                    "transmitter_outlined": nt_outlined,
                    "dataset_transmitter_classes": ds_tx,
-                   "dataset_transmitter_outlined": ds_tx_out},
+                   "dataset_transmitter_outlined": ds_tx_out,
+                   "dataset_transmitter_preset": {
+                       "source": "Chrome localStorage BANC per-volume transmitter page #20261019144759",
+                       "metric": TX_PRESET_METRIC, "scale": TX_PRESET_SCALE,
+                       "ceil": TX_PRESET_CEIL, "ramps": TX_PRESET_RAMPS,
+                       "applied_to": ["FAFB", "MCNS", "BANC"]}},
         "gates": [
             "label map re-pivots (242/245/198, 685 unique)",
             "base edges + every style key inside the 21 clock labels",
@@ -709,7 +780,11 @@ def main():
         f"ramps; dotted outline = not 100% consistent within the pair): "
         + ", ".join(f"`{figures[f'dataset_{ds}_transmitter']}`" for ds in ("FAFB","MCNS","BANC"))
         + " — " + "; ".join(f"{ds}: " + ", ".join(f"{k} {v}" for k, v in sorted(ds_tx[ds].items()))
-                            + f"; {ds_tx_out[ds]} dotted" for ds in ("FAFB","MCNS","BANC")) + ".",
+                            + f"; {ds_tx_out[ds]} dotted" for ds in ("FAFB","MCNS","BANC"))
+        + ". All three carry the custom BANC preset: white-based ramps for glutamate "
+          "(#ffffff→#32d262), acetylcholine (#ffffff→#ffbb00), unknown (#ffffff→#000000) "
+          "and mixed (#ffffff→#00eeff), metric Adj. Ratio, scale sqrt, and every "
+          "category ceiling at 30% (0.3).",
         "",
         "**Per-volume pages** (same 0..800 domain, two-point white -> theme): "
         + ", ".join(f"`{figures[f'dataset_{ds}']}` ({THEME_HEX[ds]})"
