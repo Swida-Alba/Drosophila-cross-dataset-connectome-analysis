@@ -74,3 +74,7 @@ figures/type_mapper-page4-population-scenes/
 # repo content: nothing under `analysis/`, `data/`, `figures/` or `records/` reads it.
 .zcode/
 .zcodeignore
+
+# 72's superseded connectivity report renders (old reports, hidden metric
+# heatmaps, root plotly.min.js) stay on disk under AGENTS.md §3; not committed.
+archive/2026-10-19_superseded-connectivity-reports/
