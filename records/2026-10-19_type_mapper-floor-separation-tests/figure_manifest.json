@@ -1,5 +1,5 @@
 {
-  "written_at": "2026-10-19T13:47:05",
+  "written_at": "2026-10-19T22:10:34",
   "spec": "/Users/apple/Desktop/Learning_Memory/Tmaze_LM_codes/SWARM_BAR_PLOT_SPEC.md",
   "rcparams": {
     "svg.fonttype": "none",
@@ -17,22 +17,24 @@
       -0.02,
       0.3
     ],
+    "point_statistic": "mean over ten draws",
+    "errorbar": "95% confidence interval (t, n=10)",
     "transparent_background": true,
     "tight_bbox": true,
     "text_editable": true
   },
   "png": {
     "path": "data/profiling_and_comparison/standalone_type_comparisons/floor_separation_tests/figures/floor_scatter.png",
-    "bytes": 392325,
-    "sha256": "df78e2c07d7bdc23252b13d5b54b7264cbc99f818ba02799a216837490d8e1d7"
+    "bytes": 395032,
+    "sha256": "d2e8e681d670858031b163b1308adea78068b3cec542920cdf4fb81052f72edd"
   },
   "svg": {
     "path": "data/profiling_and_comparison/standalone_type_comparisons/floor_separation_tests/figures/floor_scatter.svg",
-    "bytes": 276235,
-    "sha256": "e2bd48e118262e96de28cada27523fcbf8224269400f7315e81269e8ed6817b4"
+    "bytes": 272754,
+    "sha256": "7333d53c14e4a033a175800ebbe76e2f5c29e2ce9ee476a01343974dc632fca6"
   },
   "source_manifest": {
     "path": "records/2026-10-19_type_mapper-floor-separation-tests/run_manifest.json",
-    "sha256": "21c063b51800b07157fb4febdf570f242900b03a6e9a9bfe9ce4f716fa98ca40"
+    "sha256": "195b561f48227cfa1d51b6e96eb883cdbd8b4201944c6b258f63570f423db617"
   }
 }

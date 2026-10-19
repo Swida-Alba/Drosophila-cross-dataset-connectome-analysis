@@ -1,6 +1,7 @@
 # 71 — hemisphere-balanced floor tests for APDN3 / s-CPDN3A-E
 
-**Date**: 2026-10-19 02:41 → 02:55 · **Script**:
+**Date**: 2026-10-19 02:41 → 02:55; mean/CI revision 21:56 → 22:06 ·
+**Script**:
 `analysis/71_floor_separation_tests.py` ·
 **DROCAT**: `0a8eb37bee9e10adf7225479104e36670894919d` on `v4.5.0`,
 **`drocat_dirty: false`** (no DROCAT module is on the analysis path) ·
@@ -38,8 +39,9 @@ benchmark is a wide interval, not a tight constant. It is kept as declared.
   same number from each side, for **10 seeded draws**
   (`SeedSequence(20261019, draw, group, volume)`). The partition and its
   `jaccard overall` minimum are recomputed per draw; the grid stores the
-  median and 5th/95th percentiles. A separation passes only when the
-  **median minimum** clears the floor.
+  **mean** minimum and its 95% confidence interval (t, n=10), with the median
+  and 5th/95th percentiles retained for audit. A separation passes only when
+  the **mean minimum** clears the floor.
 
 Side balance and sample size:
 
@@ -61,37 +63,56 @@ fewer than two neurons are skipped, so some high-k series stop before 30.
 ## Findings
 
 - **APDN3 clears the floor with both connectivity scores.** At k=2 the
-  jaccard and rank-union partitions are the same 4/8 split, with medians
+  jaccard and rank-union partitions are the same 4/8 split, with means
   **0.2866 / 0.2622 / 0.1858** (MCNS/FAFB/BANC) against 0.2655 / 0.2586 /
-  0.1356; the 5th percentiles equal the medians because APDN3's balanced
-  sample is all 12 neurons. The morphology scores do not pass: `vector_v2`
-  and `NBLAST` stay below the floor at every tested k.
-- **s-CPDN3A-E never clears the floor at k≤30.** Best medians per method:
+  0.1356; the 95% CI is zero because APDN3's balanced sample is all 12
+  neurons. BANC's two morphology scores also clear the floor at k=2
+  (`vector_v2` 0.1533, NBLAST 0.1405 vs 0.1356); MCNS and FAFB morphology
+  stay below it.
+- **s-CPDN3A-E never clears the floor at k≤30 on the mean.** Best mean per
+  method (k at the maximum):
 
   | volume | jaccard | rank_union | NBLAST | vector_v2 | floor |
   | --- | ---: | ---: | ---: | ---: | ---: |
-  | male-cns:v1.0 | 0.2421 | **0.2491** | 0.1431 | 0.1323 | 0.2655 |
-  | flywire_FAFB_v783 | **0.2493** | 0.2474 | 0.1748 | 0.1212 | 0.2586 |
-  | banc_v888 | 0.0857 | **0.0947** | 0.0679 | 0.0657 | 0.1356 |
+  | male-cns:v1.0 | 0.2421 (26) | **0.2454 (15)** | 0.1420 (10) | 0.1344 (14) | 0.2655 |
+  | flywire_FAFB_v783 | **0.2493 (21)** | 0.2468 (20) | 0.1748 (26) | 0.1181 (18) | 0.2586 |
+  | banc_v888 | 0.0846 (6) | **0.0899 (11)** | 0.0674 (4) | 0.0658 (3) | 0.1356 |
 
-  The two connectivity scores are the closest series, but they plateau
-  around 0.24–0.25 on MCNS/FAFB and 0.09 on BANC; NBLAST and vector_v2 are
-  lower still. **NBLAST is not an exception**: it is the second-lowest series
-  in every volume. Increasing the group count to 30 does not cross the floor.
-- **Hemisphere balancing does not rescue A-E.** The balanced MCNS jaccard
-  maximum is 0.2421 (unbalanced earlier: 0.2284); FAFB 0.2493 (unchanged);
-  BANC 0.0857 (0.0853). The conclusion is unchanged, and the whiskers on the
-  scatter show the sampling spread (the high-k BANC and FAFB partitions are
-  the least stable).
-- **Fragmentation is still the only A-E route.** A maximum matching of pairs
-  above the floor finds **79 / 77 / 54 pairs** covering 158 / 157 / 108
-  neurons, with minimum pair values 0.2679 / 0.2609 / 0.1364; the leftovers
-  are singletons. This is a pair fragmentation, not a meaningful type
-  partition, and is stored in the supplementary table only.
+  The two connectivity scores are the closest series, but they stay below the
+  floor in every volume; the best means occur at low-to-mid k and the high-k
+  series fall back. **NBLAST is not an exception**: it is the second-lowest
+  series in every volume. Increasing the group count to 30 does not cross the
+  floor.
+- **Hemisphere balancing does not rescue A-E.** The best balanced means are
+  0.2421 (MCNS), 0.2493 (FAFB) and 0.0846 (BANC); the conclusion is unchanged.
+  The whiskers are now 95% CIs, which are tight for most cells and widest in
+  the high-k BANC and FAFB partitions.
+- **Best-pair grouping clears the floor only for a pairable core.** At the
+  floor, a maximum-cardinality matching covers **158/159** (MCNS),
+  **156/157** (FAFB) and **110/114** (BANC) neurons, with minimum pair values
+  **0.2667 / 0.2600 / 0.1364**; the leftovers are 1 / 1 / 4 singletons. The
+  maximum-minimum pairing at maximum positive coverage reaches
+  **0.2778 / 0.2632 / 0.1200** over 158 / 156 / 112 neurons, so MCNS and FAFB
+  clear the floor with one leftover, while BANC must leave four out. These are
+  55–79 pairs (k≈58–80), not a k≤30 partition: the high value comes from
+  selecting a pairable core, not from clustering the whole type. Both
+  diagnostics are in the supplementary table.
 
 The scatter makes the result visible: APDN3's jaccard/rank-union points sit
 above the dashed floor at k=2; the A-E series stay below it across the whole
 k≤30 sweep, with NBLAST and vector_v2 the lowest.
+
+## Mean/median audit (22:06)
+
+The type-average bodyId Jaccard is a **mean** over within-type bodyId pairs:
+`ConnectivityProfileComparer._compute_type_avg_bodyid_matrices` averages the
+pair scores with `np.mean` for the diagonal, and the floor's `within_mean`
+uses the same mean. The earlier scatter aggregated the ten per-draw minima
+with a median, so its point did not share the floor/type-view statistic. The
+grid now stores `mean_min_within` with `ci95_low/high` (t, n=10) and the
+scatter uses them; `median_min_within` and `p05/p95_min_within` remain for
+audit. Switching the statistic does not change the verdict: **0 of 293**
+A-E cells clear the floor on the mean.
 
 ## Deliverables
 
@@ -103,14 +124,16 @@ k≤30 sweep, with NBLAST and vector_v2 the lowest.
 - `tables/sampling_balance.csv` — side counts, unknown-side count and the
   balanced sample size;
 - `tables/floor_tests.csv` — **338** aggregate rows (group × volume × method
-  × k) with median, 5th/95th percentile, representative sizes, floor and pass
-  flag;
+  × k) with mean, 95% CI, median, 5th/95th percentile, representative sizes,
+  floor and pass flags;
 - `tables/draw_tests.csv` — **3,090** raw draw rows;
-- `tables/supplementary_tests.csv` — **6** rows: the five settled subtypes and
-  pair matching (no clustering method);
+- `tables/supplementary_tests.csv` — **9** rows: three settled-subtype
+  summaries and six pair-matching rows (`pair_matching_at_floor`,
+  `pair_matching_maxmin`);
 - `tables/recommended_members.csv`, `tables/split_summary.csv` — **27** rows:
   APDN3 jaccard/rank-union 2-way memberships and A-E subtype summaries;
-- `figures/floor_scatter.png` — six-panel scatter with 5–95% whiskers;
+- `figures/floor_scatter.png` — six-panel scatter with mean points and 95% CI
+  whiskers;
 - `figures/floor_scatter.svg` — PPT-safe vector export (editable Arial text,
   transparent background);
 - `report.html` + `README.md` + `open_report_in_chrome.command`.
@@ -118,21 +141,24 @@ k≤30 sweep, with NBLAST and vector_v2 the lowest.
 The prior grid's manifest is preserved as
 `run_manifest-20261019_022339.json`.
 
-## Figure refinement (13:29; alpha 13:35; marker size 13:41; ylim 13:47)
+## Figure refinement (13:29; alpha 13:35; marker size 13:41; ylim 13:47; mean/CI 22:10)
 
-The data grid is unchanged; `--figure-only` redrew the figure from the stored
-tables and added the vector export, following
+The figure was redrawn from the stored tables at 22:10 after the statistic
+revision: points are the ten-draw **mean**, whiskers are the **95% CI**
+(t, n=10), and the marker/alpha/ylim styling below is unchanged. The earlier
+styling pass followed
 `/Users/apple/Desktop/Learning_Memory/Tmaze_LM_codes/SWARM_BAR_PLOT_SPEC.md`:
 
 - no background grid; top and right spines hidden;
-- marker face alpha 0.6 with a solid, opaque edge; the 5–95% whiskers remain;
+- marker face alpha 0.6 with a solid, opaque edge; mean points carry 95% CI
+  whiskers;
 - s-CPDN3A-E ylim set to **−0.02 … 0.30** so the BANC values at 0 are visible;
 - `svg.fonttype='none'`, `pdf.fonttype=42`, Arial, transparent background,
   tight bounding boxes; the SVG carries 110 `<text>` elements (editable, not
   paths);
 - the report links the SVG beside the PNG; the run manifest's data hashes stay
   valid and the figure hashes are in `figure_manifest.json`
-  (PNG 392,325 B / SVG 276,235 B).
+  (PNG 395,032 B / SVG 272,754 B).
 
 **Alpha root cause and fix.** The first pass passed `color=color` together
 with `markerfacecolor=to_rgba(color, 0.6)` and `ecolor=to_rgba(color, 0.6)`
@@ -144,7 +170,7 @@ artists: `errorbar(fmt='none', ecolor=face)` draws the whiskers, and
 edge. The SVG now has 1,018 `fill-opacity: 0.6` and 1,018
 `stroke-opacity: 0.6` entries; the 82 scatter markers carry
 `fill-opacity: 0.6` with an opaque 0.7 pt edge. The s-CPDN3A-E scatter
-area is **10** (`s=22` top, `s=10` bottom); the error bars are unchanged; the "no method clears" note moved to the upper left so it does not collide with the BANC values at 0.
+area is **10** (`s=22` top, `s=10` bottom); the whiskers are now 95% CIs; the "no method clears" note moved to the upper left so it does not collide with the BANC values at 0.
 
 Method colours are retained as the established encoding; the spec's export,
 font and spine requirements are applied.
@@ -168,7 +194,12 @@ scatter is above the 50 KB floor and the report embeds it.
   a balanced population. The cost is that the majority side loses a few
   neurons per draw and six BANC neurons without a side are excluded.
 - The criterion is the **minimum** within-group jaccard, not the weighted
-  mean: a split is only useful if every subgroup clears the floor.
+  mean: a split is only useful if every subgroup clears the floor. The
+  statistic is the **mean** across ten draws with a 95% CI; the earlier median
+  did not match the mean-based type view and floor.
+- Pairing the best two neurons is a **selection of a pairable core** with
+  1–4 leftover singletons, not a k≤30 partition. It is recorded as a
+  supplementary diagnostic, not as a replacement clustering method.
 - k=30 is the A-E cap; APDN3's 12 neurons cap it at k=6. The high-k partitions
   are increasingly unstable (wide whiskers) and some are skipped when a group
   would fall below two neurons.

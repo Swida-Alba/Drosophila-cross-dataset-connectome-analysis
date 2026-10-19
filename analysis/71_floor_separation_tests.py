@@ -17,13 +17,14 @@ Sampling
     `2 * min(n_L, n_R)` neurons, drawing the same number from each side, for
     ten seeded draws. Neurons without a resolved side are excluded from the
     balanced sample and counted. The partition and its `jaccard overall`
-    minimum are recomputed per draw; the grid stores the median and the
-    5th/95th percentiles across draws.
+    minimum are recomputed per draw; the grid stores the mean minimum and its
+    95% confidence interval across draws (median and 5th/95th percentiles are
+    retained for audit).
 
 Grid
     k=2..30 for s-CPDN3A-E; APDN3 has 12 neurons, so its sweep stops at
     k=6 (the largest k with every group at least two neurons). A separation
-    passes only when the median minimum within-group jaccard clears the
+    passes only when the mean minimum within-group jaccard clears the
     volume's floor.
 
 Outputs
@@ -74,6 +75,7 @@ import matplotlib as mpl  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.colors import to_rgba  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
+from scipy.stats import t as t_dist  # noqa: E402
 from sklearn.cluster import SpectralClustering  # noqa: E402
 
 warnings.filterwarnings("ignore", message="Graph is not fully connected")
@@ -336,19 +338,28 @@ def _grid(store: dict, floors: dict) -> tuple[pd.DataFrame, pd.DataFrame,
         fail("no valid draw rows")
     agg = draws.groupby(["group", "dataset", "method", "k"], as_index=False) \
         .agg(draws=("draw", "nunique"),
+             mean_min_within=("min_within", "mean"),
+             sd_min_within=("min_within",
+                            lambda x: float(np.std(x, ddof=1))),
              median_min_within=("min_within", "median"),
              p05_min_within=("min_within", lambda x: float(np.percentile(x, 5))),
              p95_min_within=("min_within", lambda x: float(np.percentile(x, 95))),
              median_min_size=("min_size", "median"))
+    crit = t_dist.ppf(0.975, agg["draws"] - 1)
+    agg["ci95_low"] = (agg["mean_min_within"]
+                       - crit * agg["sd_min_within"] / np.sqrt(agg["draws"]))
+    agg["ci95_high"] = (agg["mean_min_within"]
+                        + crit * agg["sd_min_within"] / np.sqrt(agg["draws"]))
     reps = []
     for keys, grp in draws.groupby(["group", "dataset", "method", "k"]):
-        med = grp["min_within"].median()
-        row = grp.iloc[(grp["min_within"] - med).abs().argmin()]
+        mean = grp["min_within"].mean()
+        row = grp.iloc[(grp["min_within"] - mean).abs().argmin()]
         reps.append({"group": keys[0], "dataset": keys[1],
                      "method": keys[2], "k": keys[3],
                      "sizes": row["sizes"], "floor": row["floor"]})
     agg = agg.merge(pd.DataFrame(reps), on=["group", "dataset", "method", "k"])
-    agg["passes_floor"] = agg["median_min_within"] >= agg["floor"]
+    agg["passes_floor"] = agg["mean_min_within"] >= agg["floor"]
+    agg["passes_floor_ci_low"] = agg["ci95_low"] >= agg["floor"]
     agg["passes_floor_p05"] = agg["p05_min_within"] >= agg["floor"]
     return agg, draws, pd.DataFrame(balance), floors
 
@@ -371,6 +382,15 @@ def _settled_subtypes(store: dict, floors: dict) -> pd.DataFrame:
 
 
 def _pair_matching(store: dict, floors: dict) -> pd.DataFrame:
+    """Pair the best two neurons, with and without the floor constraint.
+
+    ``pair_matching_at_floor`` keeps only edges at/above the floor and
+    maximizes the number of covered neurons, so every pair clears the floor
+    by construction; the uncovered neurons are the ones with no floor-level
+    partner. ``pair_matching_maxmin`` covers the largest possible positive
+    set and then maximizes the minimum pair, which shows what it costs to
+    include the last pairable neurons.
+    """
     try:
         import networkx as nx
     except ImportError:
@@ -378,25 +398,68 @@ def _pair_matching(store: dict, floors: dict) -> pd.DataFrame:
     rows = []
     for dataset, _safe, _abbrev in VOLUMES:
         J = store["s-CPDN3A-E"]["data"][dataset]["mats"]["jaccard"]
-        graph = nx.Graph()
-        for i in range(len(J)):
-            for j in range(i + 1, len(J)):
-                if J[i, j] >= floors[dataset]:
-                    graph.add_edge(i, j, weight=float(J[i, j]))
-        matching = nx.max_weight_matching(graph)
-        covered = {i for pair in matching for i in pair}
-        pair_min = min(float(J[i, j]) for i, j in matching) if matching else float("nan")
+        n = len(J)
+        iu = np.triu_indices(n, 1)
+        positive = np.unique(J[iu][J[iu] > 0])[::-1]
+
+        def matching(threshold: float):
+            graph = nx.Graph()
+            graph.add_nodes_from(range(n))
+            for i, j in zip(*iu):
+                if J[i, j] >= threshold:
+                    graph.add_edge(int(i), int(j))
+            return nx.max_weight_matching(graph, maxcardinality=True)
+
+        floor = float(floors[dataset])
+        at_floor = matching(floor)
+        covered_floor = {i for pair in at_floor for i in pair}
+        floor_min = min((float(J[i, j]) for i, j in at_floor),
+                        default=float("nan"))
         rows.append({
             "group": "s-CPDN3A-E", "dataset": dataset,
-            "method": "pair_matching", "population": "full",
-            "k": len(matching) + len(J) - len(covered),
-            "sizes": json.dumps([2] * len(matching)
-                                + [1] * (len(J) - len(covered))),
-            "min_within": pair_min, "floor": floors[dataset],
-            "passes_floor": bool(pair_min >= floors[dataset]),
-            "note": f"{len(matching)} pairs cover {len(covered)}/{len(J)}; "
-                    f"{len(J) - len(covered)} singletons; fragmentation, not "
-                    "a meaningful type partition"})
+            "method": "pair_matching_at_floor", "population": "full",
+            "k": n - len(at_floor),
+            "sizes": json.dumps([2] * len(at_floor)
+                                + [1] * (n - len(covered_floor))),
+            "min_within": floor_min, "floor": floor,
+            "passes_floor": bool(floor_min >= floor),
+            "note": f"{len(at_floor)} pairs cover {len(covered_floor)}/{n} "
+                    f"at the floor; {n - len(covered_floor)} singletons; a "
+                    "pairable core, not a full partition"})
+
+        graph = nx.Graph()
+        graph.add_nodes_from(range(n))
+        for i, j in zip(*iu):
+            if J[i, j] > 0:
+                graph.add_edge(int(i), int(j))
+        positive_match = nx.max_weight_matching(graph, maxcardinality=True)
+        target = len(positive_match)
+        best = None
+        if target and len(positive):
+            low, high = 0, len(positive) - 1
+            while low <= high:
+                mid = (low + high) // 2
+                if len(matching(positive[mid])) >= target:
+                    best = positive[mid]
+                    high = mid - 1
+                else:
+                    low = mid + 1
+        if best is not None:
+            maxmin = matching(best)
+            covered = {i for pair in maxmin for i in pair}
+            pair_min = min((float(J[i, j]) for i, j in maxmin),
+                           default=float("nan"))
+            rows.append({
+                "group": "s-CPDN3A-E", "dataset": dataset,
+                "method": "pair_matching_maxmin", "population": "full",
+                "k": n - len(maxmin),
+                "sizes": json.dumps([2] * len(maxmin)
+                                    + [1] * (n - len(covered))),
+                "min_within": pair_min, "floor": floor,
+                "passes_floor": bool(pair_min >= floor),
+                "note": f"maximum-minimum pairing covers {len(covered)}/{n} "
+                        f"with minimum {pair_min:.4f}; "
+                        f"{n - len(covered)} singletons"})
     return pd.DataFrame(rows)
 
 
@@ -492,20 +555,20 @@ def _plot(grid: pd.DataFrame, floor: pd.DataFrame, png_path: Path,
                 # with the opaque cycle color, so the 0.6 alpha never
                 # reaches the SVG.
                 ax.errorbar(
-                    part["k"], part["median_min_within"],
-                    yerr=[part["median_min_within"] - part["p05_min_within"],
-                          part["p95_min_within"] - part["median_min_within"]],
+                    part["k"], part["mean_min_within"],
+                    yerr=[part["mean_min_within"] - part["ci95_low"],
+                          part["ci95_high"] - part["mean_min_within"]],
                     fmt="none", ecolor=face, elinewidth=0.8, capsize=2.0,
                     capthick=0.8, zorder=1)
                 marker_size = 10.0 if group == "s-CPDN3A-E" else 22.0
                 ax.scatter(
-                    part["k"], part["median_min_within"], s=marker_size,
+                    part["k"], part["mean_min_within"], s=marker_size,
                     marker=marker, facecolors=face, edgecolors=color,
                     linewidths=0.7, zorder=3, label=method)
             ax.set_title(f"{dataset} · floor {floor_value:.3f}", fontsize=10)
             ax.set_xlabel("number of groups k")
             if col == 0:
-                ax.set_ylabel("minimum within-group jaccard (median, 5–95%)")
+                ax.set_ylabel("minimum within-group jaccard (mean, 95% CI)")
             ax.set_xlim(1.5, (6.5 if group == "APDN3" else 30.5))
             ax.set_ylim((-0.02, 0.30) if group == "s-CPDN3A-E" else (0, 0.7))
             ax.grid(False)
@@ -520,7 +583,7 @@ def _plot(grid: pd.DataFrame, floor: pd.DataFrame, png_path: Path,
                     hit = here[(here.method == method) & (here.k == k)]
                     if not hit.empty:
                         ax.annotate(text,
-                                    (k, float(hit["median_min_within"].iloc[0])),
+                                    (k, float(hit["mean_min_within"].iloc[0])),
                                     textcoords="offset points", xytext=(6, 8),
                                     fontsize=7,
                                     color=METHODS[method][1])
@@ -600,6 +663,8 @@ def _figure_manifest(png: Path, svg: Path):
             "scatter_size_apdn3": 22.0,
             "scatter_size_cpdn3ae": 10.0,
             "cpdn3ae_ylim": [-0.02, 0.30],
+            "point_statistic": "mean over ten draws",
+            "errorbar": "95% confidence interval (t, n=10)",
             "transparent_background": True, "tight_bbox": True,
             "text_editable": True,
         },
@@ -672,7 +737,7 @@ def main():
         fail("the SVG carries no editable text")
 
     best = (grid.groupby(["group", "dataset", "method"])
-            ["median_min_within"].max().reset_index())
+            ["mean_min_within"].max().reset_index())
     lines = [
         "<!DOCTYPE html><html><head><meta charset='utf-8'>",
         "<title>Floor-separation tests — hemisphere-balanced</title>",
@@ -689,8 +754,10 @@ def main():
         "<p class='note'>Scores: connectivity <b>jaccard overall</b> and "
         "<b>rank_union</b>; morphology <b>vector_v2</b> and <b>NBLAST</b>. "
         "No weighted mixtures. Each group/volume is subsampled to equal left/"
-        "right counts for ten seeded draws; the point is the median minimum "
-        "within-group jaccard and the whiskers are the 5th–95th percentiles. "
+        "right counts for ten seeded draws; the point is the mean minimum "
+        "within-group jaccard and the whiskers are its 95% confidence "
+        "interval (t, n=10). Median and 5th–95th percentiles remain in the "
+        "grid for audit. "
         "The dashed line is the non-DN3 floor (DN2 in every volume). A-E is "
         "swept to k=30; APDN3 has 12 neurons, so its sweep stops at k=6.</p>",
         f"<img src='figures/floor_scatter.png' alt='floor scatter'>",
@@ -698,7 +765,7 @@ def main():
         "— editable Arial text, no top/right spines, transparent background.</p>",
         "<h2>Floor and sampling</h2>", _table_html(floor),
         _table_html(balance),
-        "<h2>Best median minimum per method</h2>", _table_html(best),
+        "<h2>Best mean minimum per method</h2>", _table_html(best),
         "<h2>APDN3 recommended splits</h2>",
         _table_html(summary[summary.group == "APDN3"]),
         "<h2>s-CPDN3A-E settled subtypes</h2>",
@@ -717,9 +784,10 @@ def main():
         "Derived from the direct APDN3 and s-CPDN3A-E runs. Scores: jaccard",
         "overall, vector_v2, NBLAST and rank_union; no weighted mixtures.",
         "Every group/volume is subsampled to equal left/right counts for ten",
-        "seeded draws; the grid reports the median minimum within-group",
-        "jaccard and its 5th/95th percentiles. The non-DN3 floor is DN2 in",
-        "every volume:",
+        "seeded draws; the grid reports the mean minimum within-group",
+        "jaccard and its 95% confidence interval (t, n=10); the median and",
+        "5th/95th percentiles are retained for audit. The non-DN3 floor is",
+        "DN2 in every volume:",
         *[f"- {r.dataset}: {r.within_mean:.4f} (n={r.n_members}, "
           f"{r.pairs_within} pairs)" for r in floor.itertuples()],
         "",
@@ -729,8 +797,9 @@ def main():
         "  and all non-DN3 within means.",
         "- `tables/sampling_balance.csv` — side counts, unknown-side counts",
         "  and the balanced sample size per group/volume.",
-        "- `tables/floor_tests.csv` — aggregate grid (median and 5–95%",
-        "  across ten draws) for four methods and k=2–30 (A-E) / 2–6 (APDN3).",
+        "- `tables/floor_tests.csv` — aggregate grid (mean and 95% CI,",
+        "  plus median and 5–95% for audit) for four methods and k=2–30",
+        "  (A-E) / 2–6 (APDN3).",
         "- `tables/draw_tests.csv` — every raw draw's partition sizes and",
         "  minimum within-group jaccard.",
         "- `tables/supplementary_tests.csv` — settled subtypes and pair",

@@ -1,5 +1,5 @@
 {
-  "written_at": "2026-10-19T02:55:37",
+  "written_at": "2026-10-19T22:06:01",
   "method": "hemisphere-balanced spectral floor tests; four scores",
   "scores": [
     "jaccard",
@@ -19,7 +19,7 @@
   },
   "grid_rows": 338,
   "draw_rows": 3090,
-  "supplementary_rows": 6,
+  "supplementary_rows": 9,
   "recommended_rows": 27,
   "inputs": {
     "APDN3": {
@@ -41,16 +41,20 @@
   ],
   "outputs": {
     "README.md": {
-      "bytes": 1256,
-      "sha256": "f4199c00ebcc8877c854ab5223d5f39e656ce00d530437ca4e011e0149039064"
+      "bytes": 1344,
+      "sha256": "e2bcd91df4414379ed01c9c3a9cf5e03843420322c0d248ad601b3b0bf313643"
     },
     "figures/floor_scatter.png": {
-      "bytes": 480734,
-      "sha256": "1a82d480261805314d51b241a06634872fd14d8899d584d94f54782c44e9d1a8"
+      "bytes": 395032,
+      "sha256": "d2e8e681d670858031b163b1308adea78068b3cec542920cdf4fb81052f72edd"
+    },
+    "figures/floor_scatter.svg": {
+      "bytes": 272754,
+      "sha256": "bb614d69db40348f2b4a6737781ab2078879a252c5e0d1afa6213eb3764d6d1a"
     },
     "report.html": {
-      "bytes": 16105,
-      "sha256": "f4da752c22b8b310b1dba95583bcef27f366c50a39e8e48b13a39befd8a5e7d0"
+      "bytes": 17950,
+      "sha256": "8d3ca9dc61c6067164becd42fc49e857142d54648c46bbd7f7192e534bd43d67"
     },
     "tables/draw_tests.csv": {
       "bytes": 408897,
@@ -61,8 +65,8 @@
       "sha256": "a71791bd4381013684d44fa96159e733ead06e315ddeee9bb1905d7f7ba965de"
     },
     "tables/floor_tests.csv": {
-      "bytes": 60218,
-      "sha256": "ddda5791d76c4b03a40c34494b7d3039fd3d60979dda30bb06e5a88c4f8ee08a"
+      "bytes": 87939,
+      "sha256": "e5ad740b312972a1e03ee35d2e898d08b001ac4a522b09aea547749665c37382"
     },
     "tables/non_dn3_within.csv": {
       "bytes": 1880,
@@ -81,15 +85,15 @@
       "sha256": "10c729b1f12b358e50cd6452a184cd5322ef6b7b12e3486ed84edfe31ada594b"
     },
     "tables/supplementary_tests.csv": {
-      "bytes": 1770,
-      "sha256": "ba9464f5b66d66b8fd627355211ac3d0f0bf9e98f85d55b2cd334f3f2d05a8b8"
+      "bytes": 2946,
+      "sha256": "bdc737110a7b1a9ff6270d8d44d548e7513a457732e15acd1dde1e2b11ca8800"
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261019_022339.json",
-    "sha256": "967c93f273446d8c00c826b294e0dd974ed0a08b8b6de784695837a394974b0a",
-    "bytes": 3190,
-    "mtime_s": 1792347819.2906253,
-    "stamp": "20261019_022339"
+    "preserved_as": "run_manifest-20261019_025537.json",
+    "sha256": "21c063b51800b07157fb4febdf570f242900b03a6e9a9bfe9ce4f716fa98ca40",
+    "bytes": 3558,
+    "mtime_s": 1792349737.215104,
+    "stamp": "20261019_025537"
   }
 }

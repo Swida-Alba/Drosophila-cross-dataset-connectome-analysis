@@ -1,7 +1,7 @@
 # 73 — custom figures: filled floor scatter, 21-type heatmaps, APDN3 + s-CPDN3A-E bodyId heatmaps
 
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
-21:03 → 21:32 · **Script**:
+21:03 → 22:13 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `fb6feabeb9dedd149b683fb3cf0a962eae59033f` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -39,8 +39,35 @@ untouched.
 
 The custom scatter uses the same presentation as the refined original: no
 grid, hidden top/right spines, 0.6 face alpha with a solid edge, `s=22` for
-APDN3 and `s=10` for s-CPDN3A-E, and the s-CPDN3A-E ylim −0.02…0.30. Both PNG
-and the PPT-safe editable SVG are stored.
+APDN3 and `s=10` for s-CPDN3A-E, and the s-CPDN3A-E ylim −0.02…0.30. Points
+are the **mean** of the ten draws and whiskers are the **95% confidence
+interval** (t, n=10); the median and 5–95 percentiles remain in
+`floor_tests_filled.csv` for audit. Both PNG and the PPT-safe editable SVG are
+stored.
+
+### Statistic audit: means and best pairs
+
+The type-average bodyId Jaccard is a **mean** over within-type bodyId pairs:
+`ConnectivityProfileComparer._compute_type_avg_bodyid_matrices` averages the
+pair scores with `np.mean`, and the floor's `within_mean` is the same mean.
+The original floor grid aggregated the ten per-draw minima by median, so the
+scatter point did not share the floor/type-view statistic. The custom scatter
+now uses the mean with a 95% CI; the verdict is unchanged — **0 of 348**
+A-E cells in the filled grid clear the floor on the mean (0 of 293 in the
+source grid). The best A-E means are 0.2493 (FAFB
+jaccard, k=21), 0.2454 (MCNS rank-union, k=15) and 0.0899 (BANC rank-union,
+k=11).
+
+The **best-two grouping** is a selection, not a full partition. At the floor,
+a maximum-cardinality matching covers 158/159 (MCNS), 156/157 (FAFB) and
+110/114 (BANC) neurons with minimum pairs 0.2667 / 0.2600 / 0.1364; the
+leftovers are 1 / 1 / 4 singletons. The max-min pairing at maximum positive
+coverage reaches 0.2778 / 0.2632 / 0.1200 over 158 / 156 / 112 neurons, so
+MCNS and FAFB clear the floor with one leftover, BANC does not when two more
+neurons are included. The grouping is 55–79 pairs (k≈58–80), and the high
+value comes from leaving the divergent neurons out. The source diagnostics
+are in the 71 supplementary table; the source record is
+`records/2026-10-19_type_mapper-floor-separation-tests/`.
 
 ## 2. 21-type Jaccard — type average of bodyIds
 

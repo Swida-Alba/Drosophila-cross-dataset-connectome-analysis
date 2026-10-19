@@ -70,6 +70,7 @@ be.use_drocat()
 sys.path.insert(0, str(be.VISPATH))
 from vispath_pkg.vispath import VisConnMatInteractive  # noqa: E402
 from comparison.report_kit import REPORT_POSITIVE_COLORSCALE  # noqa: E402
+from scipy.stats import t as t_dist  # noqa: E402
 from scipy.cluster.hierarchy import leaves_list, linkage  # noqa: E402
 from scipy.spatial.distance import squareform  # noqa: E402
 
@@ -255,22 +256,30 @@ def _fill_floor() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     agg = all_draws.groupby(["group", "dataset", "method", "k"],
                             as_index=False).agg(
         draws=("draw", "nunique"),
+        mean_min_within=("min_within", "mean"),
+        sd_min_within=("min_within", lambda x: float(np.std(x, ddof=1))),
         median_min_within=("min_within", "median"),
         p05_min_within=("min_within", lambda x: float(np.percentile(x, 5))),
         p95_min_within=("min_within", lambda x: float(np.percentile(x, 95))),
         median_min_size=("min_size", "median"),
         filled_draws=("filled", "sum"))
+    crit = t_dist.ppf(0.975, agg["draws"] - 1)
+    agg["ci95_low"] = (agg["mean_min_within"]
+                       - crit * agg["sd_min_within"] / np.sqrt(agg["draws"]))
+    agg["ci95_high"] = (agg["mean_min_within"]
+                        + crit * agg["sd_min_within"] / np.sqrt(agg["draws"]))
     reps = []
     for keys, grp in all_draws.groupby(["group", "dataset", "method", "k"]):
-        med = grp["min_within"].median()
-        row = grp.iloc[(grp["min_within"] - med).abs().argmin()]
+        mean = grp["min_within"].mean()
+        row = grp.iloc[(grp["min_within"] - mean).abs().argmin()]
         reps.append({"group": keys[0], "dataset": keys[1],
                      "method": keys[2], "k": keys[3],
                      "sizes": row["sizes"],
                      "floor": float(row["floor"])})
     agg = agg.merge(pd.DataFrame(reps),
                     on=["group", "dataset", "method", "k"])
-    agg["passes_floor"] = agg["median_min_within"] >= agg["floor"]
+    agg["passes_floor"] = agg["mean_min_within"] >= agg["floor"]
+    agg["passes_floor_ci_low"] = agg["ci95_low"] >= agg["floor"]
     agg["passes_floor_p05"] = agg["p05_min_within"] >= agg["floor"]
     expected = sum(len(p71.K_RANGE[g]) * len(VOLUMES) * len(p71.METHODS)
                    * p71.N_DRAWS for g in GROUPS)
@@ -619,7 +628,10 @@ def main():
         "by moving the most similar donor neuron (or the donor outlier for an "
         "empty group) until all groups have at least two neurons. "
         f"{fill_stats['added_draws']} draws were filled; the filled flags are "
-        "in <code>draw_tests_filled.csv</code>.</p>",
+        "in <code>draw_tests_filled.csv</code>. The plotted point is the "
+        "<b>mean</b> of the ten draws and the whiskers are its 95% confidence "
+        "interval (t, n=10); the median and 5–95 percentiles remain in the "
+        "filled grid for audit.</p>",
         f"<p><a href='floor_scatter/floor_scatter.svg'>SVG</a> · "
         f"<a href='floor_scatter/floor_scatter.png'>PNG</a> · "
         f"<a href='floor_scatter/floor_tests_filled.csv'>filled grid</a></p>",
@@ -660,8 +672,10 @@ def main():
         "# Custom figures",
         "",
         "1. `floor_scatter/` — the hemisphere-balanced floor scatter with every "
-        "method present at every k. Missing high-k draws were repaired to a "
-        "minimum group size of 2; filled rows are flagged.",
+        "method present at every k. Points are draw **means** and whiskers are "
+        "their 95% confidence intervals (t, n=10); the median and 5–95 "
+        "percentiles are retained in the grid. Missing high-k draws were "
+        "repaired to a minimum group size of 2; filled rows are flagged.",
         "2. `jaccard_21types/` — per-dataset type-average bodyId Jaccard, "
         "rows/columns in `docs/type_order.md` order, no clustering, vispath "
         "heatmaps on a white → dataset-theme ramp (80% theme + 20% Jaccard red).",
