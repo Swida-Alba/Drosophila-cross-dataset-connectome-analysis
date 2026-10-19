@@ -1,6 +1,7 @@
 # 73 — custom figures: filled floor scatter, 21-type heatmaps, APDN3 + s-CPDN3A-E bodyId heatmaps
 
-**Date**: 2026-10-19 17:34 → 17:50 · **Script**:
+**Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
+21:03 → 21:12 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `fb6feabeb9dedd149b683fb3cf0a962eae59033f` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -14,8 +15,11 @@ of APDN3 + s-CPDN3A-E.
 ## 1. Floor scatter — all methods at every k
 
 The floor tests are the existing APDN3 / s-CPDN3A-E comparison matrices in
-`standalone_type_comparisons/connectivity`; their 21-type profiling subsets
-are numerically identical (max |Δ| 0.0). The original scatter had gaps
+`standalone_type_comparisons/connectivity`. Their 21-type profiling subsets
+are identical for Jaccard, rank-union and vector_v2 (max |Δ| 0.0); the MCNS
+NBLAST matrices differ by at most **7.4e-4**, which can flip partitions at
+high k. The 3,090 original draws are copied unchanged; the **990** filled
+draws use the profiling/morphology store. The original scatter had gaps
 because a (method, k, draw) was skipped when spectral clustering produced a
 group with fewer than two neurons: a singleton
 has no within-group pair, so the minimum within-group Jaccard is undefined.
@@ -43,7 +47,9 @@ and the PPT-safe editable SVG are stored.
 Per volume the 21 × 21 `type_avg_bodyid_similarity_jaccard_overall.csv` was
 reordered to `docs/type_order.md` on both axes (the documented plate order),
 with **no clustering** (`init_clustered=False`). Three vispath heatmaps are
-stored, plus the reordered matrices. The vispath weight channel was relabeled
+stored, plus the reordered matrices. Each heatmap uses a **white → dataset-theme
+ramp** (80% theme + 20% Jaccard red, the same blend as the bodyId pages)
+instead of the plain red Jaccard ramp. The vispath weight channel was relabeled
 **“Jaccard (type-average bodyIds)”** and the meaningless ratio option was
 removed; the backend still renders the heatmap.
 
@@ -63,10 +69,14 @@ APDN3 ↔ s-CPDN3A-E scores; the six-label subset is:
 Axes are grouped by the six type names in the documented type order —
 APDN3, s-CPDN3A, B, C, D, E — and the bodyIds are clustered **within each
 type** with average linkage on 1 − Jaccard. There is **no global clustering**;
-the page opens on the custom “Original” order, and the backend's clustered
-toggle remains available. Three vispath heatmaps and the ordered matrices /
-axis-order tables are stored. The weight channel is labeled **“Jaccard
-(bodyId)”**.
+the page opens on the custom “Original” order, with the **rows flipped** so
+APDN3 is at the top and the six type blocks sit on the main diagonal (columns
+still run APDN3 → E left to right). The stored CSV keeps the canonical
+APDN3 → E order; only the rendering is flipped. The backend's
+Clustered/transpose controls are hidden so the type-block order cannot become
+invalid. Three vispath heatmaps and the ordered matrices / axis-order tables
+are stored. The weight channel is labeled **“Jaccard (bodyId)”**.
+`zero_fractions.csv` audits the zero pattern per block and volume.
 
 ### Why the bodyId heatmaps show many zeros
 
@@ -88,10 +98,10 @@ while `rank_corr`/`rank_corr_union` have almost no exact zeros because they are
 signed correlations. A zero in the custom Jaccard heatmap therefore does not
 mean a missing measurement.
 
-### Dataset colours and type-range axes
+### Dataset colours, row orientation and type-range axes
 
-Each bodyId heatmap uses 80% of the documented dataset theme colour plus 20%
-of the Jaccard red `#a50f15`, blended in linear RGB:
+Every custom heatmap uses the documented dataset theme colour, blended in
+linear RGB with 20% of the Jaccard red `#a50f15` (80% theme, 20% red):
 
 | volume | theme | blended top |
 | --- | --- | --- |
@@ -100,12 +110,28 @@ of the Jaccard red `#a50f15`, blended in linear RGB:
 | BANC | `#2CA02C` | `#579128` |
 
 The ramp is white at 0 → blended top at 1; the colorbar label is Jaccard and
-the ticks are decimal. Axes show **one type label per bodyId block at its
-centre**, with minor ticks and dotted lines at every type boundary. The
-Clustered/transpose controls are hidden so the type-block order (and its
-labels) cannot become invalid. Verified with headless-Chrome screenshots of
-all three pages: labels, boundary ticks/lines, and the three blended colours
-are visible.
+the ticks are decimal. The three 21-type heatmaps and the three bodyId
+heatmaps use the same per-volume ramps; only the bodyId pages carry the
+type-range axis and the label toggle.
+
+The bodyId axes show **one type label per bodyId block at its centre**, with
+minor ticks and dotted lines at every type boundary. Rows are rendered
+reversed relative to the canonical CSV so **APDN3 is at the top** and the six
+type blocks sit on the main diagonal; columns still run APDN3 → E. The label
+toggle is visible (“🏷️ Hide Labels” / “🏷️ Show Labels”) and collapses/restores
+the six type labels without touching the colorbar. The Clustered/transpose
+controls stay hidden so the block order cannot become invalid.
+
+### Label-toggle render fix
+
+The first attempt called two `Plotly.relayout`s back-to-back per timer (type
+ticks, then visibility). Plotly applied the second call's axis object over the
+first, so the page fell back to `tickmode: "auto"` and showed numeric ticks;
+the button and boundary shapes survived, which made the failure look partial.
+The page now issues **one** relayout carrying the ticks, boundaries and the
+visibility flag; toggle clicks reuse the same function. Verified in Chrome on
+the loaded page: `tickmode: "array"`, six labels on both axes, and the toggle
+sets `showticklabels` false/true while preserving `ticktext`.
 
 ### Render root cause and fix
 
@@ -131,28 +157,31 @@ the APDN3 × A-E block, not a data difference.
 
 ## Deliverables
 
-`data/profiling_and_comparison/figures/` (92 MB on disk; 23 tracked files):
+`data/profiling_and_comparison/figures/` (48 MB on disk; 24 tracked files):
 
 - `floor_scatter/` — PNG, SVG, `floor_tests_filled.csv` (408 rows),
   `draw_tests_filled.csv` (4,080 draws);
-- `jaccard_21types/` — 3 × 5.1 MB HTML heatmaps + 3 reordered 21 × 21 CSVs;
-- `bodyid_jaccard_apdn3_cpdn3ae/` — 3 HTML heatmaps (8.5–11 MB) + ordered
-  matrices, axis orders and `profiling_parameters.json`;
+- `jaccard_21types/` — 3 × 4.9 MB HTML heatmaps + 3 reordered 21 × 21 CSVs;
+- `bodyid_jaccard_apdn3_cpdn3ae/` — 3 HTML heatmaps (8.4–11 MB) + ordered
+  matrices, axis orders, `zero_fractions.csv` and
+  `profiling_parameters.json`;
 - `report.html`, `README.md`, `open_report_in_chrome.command`.
 
-## Gates — all green (6)
+## Gates — all green (7)
 
 Ten draws for every group/volume/method/k in the filled grid; every filled
 partition has all groups at least two neurons; the 21-type matrices are
 21 × 21 in `docs/type_order.md` order; the bodyId matrices are the profiling subset and carry all six
-labels; every heatmap HTML is above 200 KB and names every ordered node;
+labels; the bodyId zero audit covers the four blocks on all three volumes;
+every heatmap HTML is above 200 KB and names every ordered node;
 report and README present.
 
 ## Decisions
 
 - The original floor-test data is not rewritten; the filled grid is a custom
   copy with `filled` flags. The repair is a presentation aid, not a new
-  scoring run.
+  scoring run. Only missing (method, k, draw) cells are recomputed; the
+  3,090 existing draws are copied unchanged.
 - **No combined run.** The 21-type profiling matrix already contains the
   cross block. The standalone APDN3 / s-CPDN3A-E matrices are numerically
   identical to the profiling subsets (max |Δ| 0.0), so the earlier combined
@@ -161,6 +190,11 @@ report and README present.
 - The vispath heatmap's weight channel is Jaccard, so the default “Synapse
   Count” label and the ratio toggle were relabeled/removed in the emitted
   HTML. The underlying values are unchanged.
+- The bodyId CSV keeps the canonical APDN3 → E order; only the rendered page
+  flips the rows (APDN3 at the top). The label toggle acts on the six
+  simplified type labels, leaving the colorbar in place.
+- `zero_fractions.csv` is written by the script (four blocks × three volumes);
+  it is byte-identical to the earlier audit.
 - The profiling run's own reports/profiles stay in their live run folder;
   the custom figure folder keeps only the sliced matrices, axis orders,
   `profiling_parameters.json` and the heatmaps.

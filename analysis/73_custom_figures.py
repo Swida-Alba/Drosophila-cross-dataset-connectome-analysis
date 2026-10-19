@@ -37,7 +37,7 @@ Outputs
           <VOL>_type_avg_jaccard.csv}`
         `bodyid_jaccard_apdn3_cpdn3ae/{bodyid_jaccard_<VOL>_heatmap.html,
           <VOL>_bodyid_jaccard_ordered.csv,<VOL>_bodyid_order.csv,
-          profiling_parameters.json}`
+          zero_fractions.csv,profiling_parameters.json}`
         `report.html`, `README.md`, `open_report_in_chrome.command`
     `records/<date>_type_mapper-custom-figures/record.md`, manifest, provenance.
 
@@ -227,6 +227,8 @@ def _fill_floor() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
                        for key, value in aff.items()}
                 for method, (key, _color, _marker) in p71.METHODS.items():
                     for k in p71.K_RANGE[group]:
+                        if (group, dataset, method, k, d) in have:
+                            continue
                         ann = p71._spectral(sub[key], k)
                         ann = _repair(ann, J, k)
                         stats = p71._partition_stats(J, ann)
@@ -244,11 +246,9 @@ def _fill_floor() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
                             "passes_floor": bool(stats["min_within"] >=
                                                  float(floor[floor.dataset == dataset]
                                                        ["within_mean"].iloc[0])),
-                            "filled": (group, dataset, method, k, d)
-                                      not in have,
+                            "filled": True,
                         })
-                        if (group, dataset, method, k, d) not in have:
-                            repaired += 1
+                        repaired += 1
     all_draws = pd.concat([draws.assign(filled=False),
                            pd.DataFrame(added)], ignore_index=True)
     # aggregate: every group/dataset/method/k now has all draws
@@ -281,53 +281,83 @@ def _fill_floor() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
                             "filled_draws": len(all_draws)}
 
 
-def _type_axis_script(blocks: list[tuple[str, int, int]], n: int) -> str:
-    centers = [start + (count - 1) / 2 for _t, start, count in blocks]
-    boundaries = []
-    at = 0
-    for _t, _start, count in blocks[:-1]:
-        at += count
-        boundaries.append(at - 0.5)
+def _type_axis_script(row_blocks: list[tuple[str, int, int]],
+                      col_blocks: list[tuple[str, int, int]], n: int) -> str:
+    def centers_bounds(blocks):
+        centers = [start + (count - 1) / 2 for _t, start, count in blocks]
+        bounds, at = [], 0
+        for _t, _s, count in blocks[:-1]:
+            at += count
+            bounds.append(at - 0.5)
+        return centers, bounds
+    xc, xb = centers_bounds(col_blocks)
+    yc, yb = centers_bounds(row_blocks)
     import json as _json
     return f"""
 <style>
-#btn-clustered, #toggleLabelsBtn, #transposeBtn, #clusteringMethodSelect {{
+#btn-clustered, #transposeBtn, #clusteringMethodSelect {{
   display: none !important;
 }}
 </style>
 <script>
 (function() {{
-  const centers = {_json.dumps(centers)};
-  const boundaries = {_json.dumps(boundaries)};
-  const types = {_json.dumps([t for t, _s, _c in blocks])};
+  const xc = {_json.dumps(xc)}, xb = {_json.dumps(xb)};
+  const yc = {_json.dumps(yc)}, yb = {_json.dumps(yb)};
+  const xt = {_json.dumps([t for t, _s, _c in col_blocks])};
+  const yt = {_json.dumps([t for t, _s, _c in row_blocks])};
   const shapes = [];
-  for (const b of boundaries) {{
+  for (const b of xb) {{
     shapes.push({{type:'line', xref:'x', yref:'paper', x0:b, x1:b, y0:0, y1:1,
                   line:{{color:'rgba(40,40,40,0.45)', width:1, dash:'dot'}},
                   layer:'above'}});
+  }}
+  for (const b of yb) {{
     shapes.push({{type:'line', xref:'paper', yref:'y', x0:0, x1:1, y0:b, y1:b,
                   line:{{color:'rgba(40,40,40,0.45)', width:1, dash:'dot'}},
                   layer:'above'}});
   }}
-  const axis = {{
-    tickmode:'array', tickvals:centers, ticktext:types, showticklabels:true,
-    ticks:'outside', ticklen:5, tickcolor:'#333', tickfont:{{size:11}},
-    minor:{{tickvals:boundaries, ticks:'outside', ticklen:8,
-             tickcolor:'#333', showgrid:false}}
-  }};
-  const layout = {{xaxis:Object.assign({{tickangle:-35}}, axis),
-                   yaxis:Object.assign({{}}, axis), shapes:shapes}};
+  const xaxis = {{tickmode:'array', tickvals:xc, ticktext:xt, showticklabels:true,
+                  tickangle:-35, ticks:'outside', ticklen:5, tickcolor:'#333',
+                  tickfont:{{size:11}},
+                  minor:{{tickvals:xb, ticks:'outside', ticklen:8,
+                          tickcolor:'#333', showgrid:false}}}};
+  const yaxis = {{tickmode:'array', tickvals:yc, ticktext:yt, showticklabels:true,
+                  ticks:'outside', ticklen:5, tickcolor:'#333',
+                  tickfont:{{size:11}},
+                  minor:{{tickvals:yb, ticks:'outside', ticklen:8,
+                          tickcolor:'#333', showgrid:false}}}};
+  let labelsVisible = true;
   function applyTypeAxis() {{
     const gd = document.querySelector('.js-plotly-plot');
     if (!gd || !gd._fullLayout) return false;
-    Plotly.relayout(gd, layout);
+    Plotly.relayout(gd, {{
+      xaxis: Object.assign({{}}, xaxis, {{showticklabels:labelsVisible}}),
+      yaxis: Object.assign({{}}, yaxis, {{showticklabels:labelsVisible}}),
+      shapes: shapes
+    }});
     window.__typeAxisApplied = true;
     return true;
   }}
   window.__applyTypeAxis = applyTypeAxis;
+  function wireLabelToggle() {{
+    const btn = document.getElementById('toggleLabelsBtn');
+    if (!btn || btn.dataset.typeAxisWired) return;
+    const clone = btn.cloneNode(true);
+    clone.removeAttribute('onclick');
+    clone.dataset.typeAxisWired = '1';
+    btn.parentNode.replaceChild(clone, btn);
+    clone.textContent = '🏷️ Hide Labels';
+    clone.addEventListener('click', function(e) {{
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      labelsVisible = !labelsVisible;
+      applyTypeAxis();
+      clone.textContent = labelsVisible ? '🏷️ Hide Labels' : '🏷️ Show Labels';
+    }});
+  }}
   window.addEventListener('load', function() {{
     [200, 500, 1000, 2000, 4000, 7000].forEach(function(t) {{
-      setTimeout(applyTypeAxis, t);
+      setTimeout(function() {{ applyTypeAxis(); wireLabelToggle(); }}, t);
     }});
   }});
 }})();
@@ -360,8 +390,10 @@ def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
         '<option value="ratio">Connection Ratio</option>', "")
     text = text.replace("Synapse Count", label)
     if blocks:
-        text = text.replace("</body>", _type_axis_script(blocks, len(matrix))
-                            + "\n</body>")
+        row_blocks, col_blocks = blocks
+        text = text.replace(
+            "</body>", _type_axis_script(row_blocks, col_blocks, len(matrix))
+            + "\n</body>")
     path.write_text(text, encoding="utf-8")
     for node in matrix.index:
         if str(node) not in text:
@@ -390,8 +422,13 @@ def _type_heatmaps(order: list[str]) -> dict:
         matrix = matrix.reindex(index=order, columns=order)
         csv = out / f"{abbrev}_type_avg_jaccard.csv"
         matrix.to_csv(csv)
+        theme = p04.BRAIN_MESH_HEX[{"MCNS": "MCNS", "FAFB": "FAFB",
+                                     "BANCv888": "BANC"}[abbrev]]
+        scale = ((0.0, "#FFFFFF"),
+                 (1.0, _blend_linear(theme, JACCARD_RED, 0.2)))
         html = _heatmap(matrix, out, f"jaccard_21types_{abbrev}",
-                        "Jaccard (type-average bodyIds)")
+                        "Jaccard (type-average bodyIds)",
+                        color_scale=scale)
         results[dataset] = {"csv": csv, "html": html, "shape": matrix.shape}
     return results
 
@@ -424,6 +461,7 @@ def _bodyid_heatmaps(order: list[str]) -> dict:
     out = FIGS / "bodyid_jaccard_apdn3_cpdn3ae"
     out.mkdir(parents=True, exist_ok=True)
     results = {}
+    zero_rows = []
     for dataset, safe, abbrev in VOLUMES:
         path = (TYPE_RUN / "intra_dataset" / safe / "results"
                 / "bodyid_similarity_jaccard_overall.csv")
@@ -442,8 +480,6 @@ def _bodyid_heatmaps(order: list[str]) -> dict:
         labels = [i["settled"] for i in info]
         if set(labels) != set(COMBINED_LABELS):
             fail(f"{dataset}: profiling bodyId subset labels {set(labels)}")
-        present_types = [t for t in order
-                         if t in set(i["settled"] for i in info)]
         order_labels = _within_type_order(matrix, info, order)
         ordered = matrix.reindex(index=order_labels, columns=order_labels)
         csv = out / f"{abbrev}_bodyid_jaccard_ordered.csv"
@@ -456,21 +492,56 @@ def _bodyid_heatmaps(order: list[str]) -> dict:
              "native": by_axis[label]["native"]}
             for n, label in enumerate(order_labels, 1)
         ]).to_csv(order_csv, index=False)
-        blocks = []
-        pos = 0
-        axis_type = {i["axis"]: i["settled"] for i in info}
-        for typ in present_types:
-            n = sum(1 for label in order_labels if axis_type[label] == typ)
-            blocks.append((typ, pos, n))
-            pos += n
+        axis_a = [l for l in ordered.index
+                  if by_axis[l]["settled"] == "APDN3"]
+        axis_e = [l for l in ordered.index
+                  if by_axis[l]["settled"] != "APDN3"]
+
+        def zstats(block: pd.DataFrame, n_neurons: int,
+                   off_diagonal: bool) -> dict:
+            vals = block.to_numpy(float)
+            if off_diagonal:
+                vals = vals[~np.eye(len(vals), dtype=bool)]
+            return {"n_neurons": n_neurons, "n_pairs": int(vals.size),
+                    "zeros": int((vals == 0).sum()),
+                    "zero_fraction": float((vals == 0).mean()),
+                    "mean_jaccard": float(vals.mean())}
+
+        for block, frame, n_neurons, off_diagonal in (
+                ("APDN3_within", ordered.loc[axis_a, axis_a],
+                 len(axis_a), True),
+                ("A-E_within", ordered.loc[axis_e, axis_e],
+                 len(axis_e), True),
+                ("APDN3_x_A-E", ordered.loc[axis_a, axis_e],
+                 len(axis_a), False),
+                ("all", ordered, len(ordered), True)):
+            zero_rows.append({"dataset": abbrev, "block": block,
+                              **zstats(frame, n_neurons, off_diagonal)})
+        def blocks_for(labels):
+            axis_type = {i["axis"]: i["settled"] for i in info}
+            out_blocks = []
+            for pos, label in enumerate(labels):
+                typ = axis_type[label]
+                if out_blocks and out_blocks[-1][0] == typ:
+                    out_blocks[-1] = (typ, out_blocks[-1][1],
+                                      out_blocks[-1][2] + 1)
+                else:
+                    out_blocks.append((typ, pos, 1))
+            return out_blocks
+        col_blocks = blocks_for(order_labels)
+        render = ordered.iloc[::-1]
+        row_blocks = blocks_for(list(render.index))
         theme = p04.BRAIN_MESH_HEX[{"MCNS": "MCNS", "FAFB": "FAFB",
                                      "BANCv888": "BANC"}[abbrev]]
         top = _blend_linear(theme, JACCARD_RED, 0.2)
         scale = ((0.0, "#FFFFFF"), (1.0, top))
-        html = _heatmap(ordered, out, f"bodyid_jaccard_{abbrev}",
-                        "Jaccard (bodyId)", color_scale=scale, blocks=blocks)
+        html = _heatmap(render, out, f"bodyid_jaccard_{abbrev}",
+                        "Jaccard (bodyId)", color_scale=scale,
+                        blocks=(row_blocks, col_blocks))
         results[dataset] = {"csv": csv, "order_csv": order_csv,
                             "html": html, "shape": ordered.shape}
+    zero_csv = out / "zero_fractions.csv"
+    pd.DataFrame(zero_rows).to_csv(zero_csv, index=False)
     return results
 
 
@@ -499,11 +570,14 @@ def main():
                          f"{int(grp['draws'].iloc[0])} draws, expected "
                          f"{p71.N_DRAWS}")
     type_maps = _type_heatmaps(order)
+    body_maps = _bodyid_heatmaps(order)
+    zero_csv = FIGS / "bodyid_jaccard_apdn3_cpdn3ae" / "zero_fractions.csv"
+    if not zero_csv.is_file() or len(pd.read_csv(zero_csv)) != len(VOLUMES) * 4:
+        fail("bodyId zero audit is missing or incomplete")
     params_src = TYPE_RUN / "parameters.json"
     if params_src.is_file():
         shutil.copy2(params_src, FIGS / "bodyid_jaccard_apdn3_cpdn3ae"
                      / "profiling_parameters.json")
-    body_maps = _bodyid_heatmaps(order)
 
     lines = [
         "<!DOCTYPE html><html><head><meta charset='utf-8'>",
@@ -533,7 +607,8 @@ def main():
         "<img src='floor_scatter/floor_scatter.png' alt='floor scatter'>",
         "<h2>2. 21-type Jaccard (type average of bodyIds)</h2>",
         "<p class='note'>Rows and columns follow <code>docs/type_order.md</code>; "
-        "no clustering. Three per-dataset vispath heatmaps.</p>",
+        "no clustering. Three per-dataset vispath heatmaps, each on a white → "
+        "dataset-theme ramp (80% theme + 20% Jaccard red).</p>",
     ]
     for ds, _safe, abbrev in VOLUMES:
         info = type_maps[ds]
@@ -546,7 +621,9 @@ def main():
         "subset to APDN3 + s-CPDN3A-E; the axes are grouped by the six type "
         "names in the documented type order, and the bodyIds are clustered "
         "within each type (average linkage on 1 − Jaccard). No global "
-        "clustering.</p>",
+        "clustering. Columns run APDN3 → E left to right; rows are flipped so "
+        "APDN3 is at the top and the type blocks sit on the main diagonal. "
+        "The visible label button collapses the six type labels.</p>",
     ]
     for ds, _safe, abbrev in VOLUMES:
         info = body_maps[ds]
@@ -554,6 +631,8 @@ def main():
                      f"heatmap</a> · <a href='{info['csv'].relative_to(FIGS)}'>"
                      f"CSV</a> · <a href='{info['order_csv'].relative_to(FIGS)}'>"
                      f"axis order</a></p>")
+    lines.append("<p><a href='bodyid_jaccard_apdn3_cpdn3ae/"
+                 "zero_fractions.csv'>zero audit</a></p>")
     lines.append("</body></html>")
     (FIGS / "report.html").write_text("\n".join(lines), encoding="utf-8")
     readme = [
@@ -564,10 +643,12 @@ def main():
         "minimum group size of 2; filled rows are flagged.",
         "2. `jaccard_21types/` — per-dataset type-average bodyId Jaccard, "
         "rows/columns in `docs/type_order.md` order, no clustering, vispath "
-        "heatmaps.",
+        "heatmaps on a white → dataset-theme ramp (80% theme + 20% Jaccard red).",
         "3. `bodyid_jaccard_apdn3_cpdn3ae/` — the 21-type profiling run's "
         "bodyId Jaccard subset to APDN3 + s-CPDN3A-E, grouped by type name and "
-        "clustered within each type, vispath heatmaps.",
+        "clustered within each type. Columns run APDN3 → E; rows are flipped "
+        "so APDN3 is at the top. The visible label button toggles the six "
+        "type labels. `zero_fractions.csv` audits the zero pattern per block.",
         "",
         "Open `report.html` (or run `open_report_in_chrome.command`) for links "
         "to every heatmap and the floor figure.",
@@ -591,9 +672,10 @@ def main():
     manifest = {
         "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
         "method": "custom floor scatter (min-size-2 repair) from the 21-type "
-                  "profiling matrices, 21-type vispath heatmaps in plate order, "
-                  "bodyId heatmaps subset from the 21-type profiling matrix "
-                  "with within-type clustering",
+                  "profiling matrices, 21-type vispath heatmaps in plate order "
+                  "on dataset-theme ramps, bodyId heatmaps subset from the "
+                  "21-type profiling matrix with within-type clustering, rows "
+                  "flipped to put APDN3 at the top and a type-label toggle",
         "type_order": order,
         "floor_fill": fill_stats,
         "floor_rows": int(len(floor)),
@@ -617,6 +699,7 @@ def main():
             "every filled partition has all groups at least two neurons",
             "21-type matrices are 21x21 in docs/type_order.md order",
             "the bodyId matrices are the 21-type profiling matrix subset to all six labels",
+            "the bodyId zero audit covers the four blocks on all three volumes",
             "every heatmap HTML is above 200 KB and names every ordered node",
             "report and README present",
         ],
