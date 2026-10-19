@@ -78,13 +78,23 @@ grey) a tie among a type-edge's known calls.
 
 ## Hemisphere classes (`69`)
 
-The two all-three conserved **heatmaps** use one hue per hemisphere class,
-distinct from the dataset themes and the transmitter palette:
+The eight hemisphere **heatmaps** — per class the all-three conserved set plus
+each volume's own conserved set — use one hue per hemisphere class, distinct
+from the dataset themes and the transmitter palette, and one shared domain per
+class (ipsi 0–425, contra 0–200 synapses). Because the three volume pages of a
+class share that ramp, each page's row/column names carry the volume's theme
+hue instead (`04.BRAIN_MESH_HEX`, imported):
 
 | class | hex | name |
 | --- | --- | --- |
 | ipsilateral (L→L & R→R) | `#2F6C8E` | steel blue |
 | contralateral (L→R & R→L) | `#B4553D` | terracotta |
+
+| volume (axis names only) | hex |
+| --- | --- |
+| FAFB | `#FF7F0E` |
+| male-CNS | `#1F77B4` |
+| BANC | `#2CA02C` |
 
 The **42-node network** groups its edges by the four directions, each with its
 own hue and a footer legend:
