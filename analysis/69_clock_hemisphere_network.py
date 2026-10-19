@@ -48,9 +48,13 @@ Outputs
     `12_hemisphere_conserved_edges.csv` (the per-volume conserved sets),
     `13_hemisphere_conserved_all_datasets.csv` (pairs conserved in all three
     volumes, per class, with the per-volume minimum and the figure mean).
-    `data/clock-network/figures/clock_hemisphere_{ipsi,contra}_conserved_all_
-    heatmap.html` — plate order, clustering off; fill is the class hue ramp
-    over the mean conserved strength. `clock_hemisphere_conserved_all_42node_
+    `data/clock-network/figures/clock_hemisphere_{ipsi,contra}_conserved_
+    {all,FAFB,MCNS,BANC}_heatmap.html` — the heatmap family: per class, the
+    all-three consensus page plus one page per volume. Plate order, clustering
+    off; fill is the class hue ramp over that volume's own min(mirror sides)
+    (the consensus page over the mean of the three), on ONE shared synapse
+    domain per class; a volume's axis names carry its theme hue.
+    `clock_hemisphere_conserved_all_42node_
     network.html` — THREE networks with the page-1 type palette and
     weight + ratio + ratio_adj edges: the combined one has the 42 declared
     hemisphere nodes (`<type>[L]` / bare right side) grouped L-L / R-R /
@@ -68,6 +72,7 @@ Backend / versions
 """
 import argparse
 import colorsys
+import importlib.util
 import json
 import math
 import sys
@@ -141,6 +146,27 @@ LAYOUT_42NODE = be.USER_DATA / "clock_hemisphere_42node_layout.json"
 #: its colors/filters are not restored.
 LAYOUT_IPSI = be.USER_DATA / "clock_hemisphere_ipsi_layout.json"
 FIGURES = cs.DELIVERABLE / "figures"
+
+#: The three volumes as the family names them. Their theme hues are 04's
+#: brain-mesh colours — imported, not retyped — so a volume is the same
+#: colour here as in every skeleton figure, and the six per-volume heatmaps
+#: can be told apart by their axis names while keeping the class hue as the
+#: ramp (`66`'s per-volume pages set this rule, 2026-10-19).
+DS_LABEL = {"flywire_FAFB_v783": "FAFB", "male-cns:v1.0": "MCNS",
+            "banc_v888": "BANC"}
+_spec = importlib.util.spec_from_file_location(
+    "theme04", Path(__file__).with_name("04_export_clock_profiles.py"))
+_p04 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_p04)
+THEME_HEX = dict(_p04.BRAIN_MESH_HEX)
+#: Cell value per page: the volume's own min(mirror sides); the all-three
+#: page's mean of those three minima. Both live in synapse units, so ONE
+#: domain per class spans its four pages and a shade means the same mass
+#: wherever the reader is looking.
+MIRROR_COLS = {"ipsi": ("weight_L", "weight_R"),
+               "contra": ("weight_LR", "weight_RL")}
+MIRROR_DIRS = {"ipsi": (("L", "L"), ("R", "R")),
+               "contra": (("R", "L"), ("L", "R"))}
 
 
 #: Scales off the palette mean (user, 2026-10-19): the mean-level fills
@@ -469,10 +495,152 @@ def _all_dataset_conserved(log):
     return out
 
 
-def _draw_figures(unified, results, log):
-    """Two heatmaps + one combined 42-node network over the all-three sets.
+def _per_volume_conserved(cls, abbrev, ds_key, lookups, expect):
+    """One volume's own conserved mirror pairs, at that volume's strength.
 
-    The network is hemisphere-resolved: every conserved base pair becomes
+    The cell value is min(weight_a, weight_b) — the mass the WEAKER side
+    carries, the same rule the all-three page applies before it averages the
+    three volumes. `ratio`/`ratio_adj` are the mean of the two mirror
+    directions' own shares, exactly as on the collapsed class networks.
+    """
+    t = pd.read_csv(cs.TABLES / f"12_hemisphere_{cls}_{abbrev}.csv")
+    t = t[t["conserved"].astype(bool)]
+    if len(t) != expect:
+        cs.fail(f"{ds_key} {cls}: {len(t)} conserved pairs, expected {expect} "
+                f"(12_hemisphere_conserved_edges.csv)")
+    a, b = MIRROR_COLS[cls]
+    rows = []
+    for r in t.itertuples():
+        src, tgt = str(r.base_pre), str(r.base_post)
+        vals = [lookups[ds_key].get((f"{src}_{m0}", f"{tgt}_{m1}"))
+                for m0, m1 in MIRROR_DIRS[cls]]
+        if any(v is None for v in vals):
+            cs.fail(f"{DS_LABEL[ds_key]} {cls} {src}->{tgt}: mirror ratio "
+                    f"present in {sum(v is not None for v in vals)}/2 sides")
+        rows.append({"source": src, "target": tgt,
+                     "weight": float(min(getattr(r, a), getattr(r, b))),
+                     "ratio": sum(v[0] for v in vals) / len(vals),
+                     "ratio_adj": sum(v[1] for v in vals) / len(vals)})
+    out = pd.DataFrame(rows, columns=["source", "target", "weight", "ratio",
+                                      "ratio_adj"])
+    out = out.sort_values(["source", "target"]).reset_index(drop=True)
+    labels = set(out["source"]) | set(out["target"])
+    if labels - set(TYPE_ORDER):
+        cs.fail(f"{DS_LABEL[ds_key]} {cls}: labels outside the 21: "
+                f"{sorted(labels - set(TYPE_ORDER))[:5]}")
+    if float(out["weight"].min()) < 3.0:
+        cs.fail(f"{DS_LABEL[ds_key]} {cls}: value below the >=3 floor")
+    if not ((out[["ratio", "ratio_adj"]] >= 0.0)
+            & (out[["ratio", "ratio_adj"]] <= 1.0)).all().all():
+        cs.fail(f"{DS_LABEL[ds_key]} {cls}: ratio out of range")
+    return out
+
+
+def _apply_axis_theme(page, theme_hex, log):
+    """Colour a per-volume heatmap's row/column axis names in its theme hue.
+
+    The three volumes of one class share the class ramp and the domain, so
+    the axis names are what tells them apart on a folder of near-identical
+    pages (`66`'s rule for its per-volume pages).
+    """
+    html = page.read_text(encoding="utf-8")
+    needle = "titlefont: {size: currentFontSize + 2, color: '#333333'},"
+    if html.count(needle) != 2:
+        cs.fail(f"axis colour: titlefont anchor occurs {html.count(needle)} "
+                f"times in {page.name}")
+    page.write_text(html.replace(
+        needle, needle + f" tickfont: {{color: '{theme_hex}'}},"),
+        encoding="utf-8")
+    log(f"[69]   axis names: {page.name} in {theme_hex}")
+
+
+def _draw_heatmaps(unified, net_edges, lookups, log):
+    """Eight hemisphere heatmaps: the all-three consensus + each volume, per class.
+
+    Ipsi pages ramp white -> the ipsi hue, contra pages white -> the contra
+    hue, all at plate order with clustering off. One shared synapse domain
+    per class spans its four pages (the all-three consensus and the three
+    volumes), each page carries the three metrics, and a volume's axis names
+    take its theme hue.
+    """
+    figures, meta = {}, {}
+    conserved = pd.read_csv(cs.TABLES / "12_hemisphere_conserved_edges.csv")
+    expect = {k: int(v) for k, v in
+              conserved.groupby(["dataset", "class"]).size().items()}
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    frames = {}
+    for cls in ("ipsi", "contra"):
+        t = net_edges[net_edges["class"] == cls]
+        all3 = t.groupby(["base_pre", "base_post"], as_index=False).agg(
+            weight=("weight", "mean"), ratio=("ratio", "mean"),
+            ratio_adj=("ratio_adj", "mean")).rename(
+            columns={"base_pre": "source", "base_post": "target"})
+        frames[(cls, "all")] = all3.sort_values(
+            ["source", "target"]).reset_index(drop=True)
+        rec = unified[unified["class"] == cls][
+            ["base_pre", "base_post", "mean_weight"]].rename(
+            columns={"base_pre": "source", "base_post": "target",
+                     "mean_weight": "recorded"})
+        same = frames[(cls, "all")].merge(rec, on=["source", "target"])
+        if len(same) != len(rec) or (
+                (same["weight"] - same["recorded"]).abs().max() > 1e-9):
+            cs.fail(f"{cls}: the all-three page does not reproduce "
+                    f"13_hemisphere_conserved_all_datasets.csv")
+        for ds, (abbrev, _thr) in RUNS.items():
+            frames[(cls, DS_LABEL[ds])] = _per_volume_conserved(
+                cls, abbrev, ds, lookups, expect[(ds, cls)])
+    domains = {}
+    for cls in ("ipsi", "contra"):
+        peak = max(float(f["weight"].max())
+                   for (c, _l), f in frames.items() if c == cls)
+        domains[cls] = max(25.0, math.ceil(peak / 25.0) * 25.0)
+    for (cls, label), edges in frames.items():
+        hue = IPSI_HEX if cls == "ipsi" else CONTRA_HEX
+        name = f"clock_hemisphere_{cls}_conserved_{label}"
+        domain = domains[cls]
+        fill = {(a, b): cls for a in TYPE_ORDER for b in TYPE_ORDER}
+        basis = ("min of the two sides, mean of 3 volumes" if label == "all"
+                 else f"min of the two sides, {label}")
+        text = f"{cls} conserved strength ({basis})"
+        vp = VisualizePath(path_file=edges, output_folder=str(FIGURES),
+                           showfig=False, verbose=False)
+        vp.base_filename = name
+        vp.build_network()
+        heat = vp.create_heatmap(
+            cell_fill=fill, fill_scale={cls: ["#ffffff", hue]},
+            fill_label=text, fill_range=(0, domain),
+            custom_row_order=TYPE_ORDER, custom_col_order=TYPE_ORDER,
+            node_universe=TYPE_ORDER, init_clustered=False)
+        heat = Path(heat) if heat else None
+        if not (heat and heat.is_file() and heat.stat().st_size > 200_000):
+            cs.fail(f"{name}: heatmap not written / too small: {heat}")
+        html = heat.read_text(encoding="utf-8")
+        for needle in ("cellStyleFields", f'"{cls}"', text):
+            if needle not in html:
+                cs.fail(f"{name}: emitted page lacks {needle!r}")
+        if label != "all":
+            _apply_axis_theme(heat, THEME_HEX[label], log)
+            html = heat.read_text(encoding="utf-8")
+            if f"tickfont: {{color: '{THEME_HEX[label]}'}}" not in html:
+                cs.fail(f"{name}: axis theme colour not written")
+        figures[f"{cls}_heatmap_{label}"] = str(heat.relative_to(be.PROJECT))
+        meta[f"{name}_heatmap.html"] = {
+            "set": ("conserved in all three volumes" if label == "all"
+                    else f"{label}'s own both-sides-conserved set"),
+            "pairs": len(edges), "domain": [0.0, domain],
+            "hex": hue,
+            "axis_theme": None if label == "all" else THEME_HEX[label],
+            "metrics": ["weight", "ratio", "ratio_adj"],
+        }
+        log(f"[69]   heatmap: {cls} / {label}: {len(edges)} conserved pairs "
+            f"-> {heat.name} (0..{domain:g})")
+    return figures, domains, meta
+
+
+def _draw_figures(unified, results, log):
+    """Eight heatmaps and four networks over the conserved hemisphere sets.
+
+    The networks are hemisphere-resolved: every conserved base pair becomes
     its two ipsi edges (A_L->B_L, A_R->B_R) and its two contra edges
     (A_L->B_R, A_R->B_L), so each clock type contributes an _L and an _R
     node. A declared node universe keeps the types that carry no
@@ -482,39 +650,6 @@ def _draw_figures(unified, results, log):
 
     figures = {}
     FIGURES.mkdir(parents=True, exist_ok=True)
-    for cls, hue in (("ipsi", IPSI_HEX), ("contra", CONTRA_HEX)):
-        t = unified[unified["class"] == cls].copy()
-        if t.empty:
-            cs.fail(f"{cls}: no all-three conserved pairs to draw")
-        edges = t[["base_pre", "base_post", "mean_weight"]].rename(
-            columns={"base_pre": "source", "base_post": "target",
-                     "mean_weight": "weight"})
-        edges = edges.sort_values(["source", "target"]).reset_index(drop=True)
-        domain = max(25.0, math.ceil(float(edges["weight"].max()) / 25.0) * 25.0)
-        name = f"clock_hemisphere_{cls}_conserved_all"
-        fill = {(a, b): cls for a in TYPE_ORDER for b in TYPE_ORDER}
-        label = (f"{cls} conserved strength "
-                 f"(min of the two sides, mean of 3 volumes)")
-
-        vp = VisualizePath(path_file=edges, output_folder=str(FIGURES),
-                           showfig=False, verbose=False)
-        vp.base_filename = name
-        vp.build_network()
-        heat = vp.create_heatmap(
-            cell_fill=fill, fill_scale={cls: ["#ffffff", hue]},
-            fill_label=label, fill_range=(0, domain),
-            custom_row_order=TYPE_ORDER, custom_col_order=TYPE_ORDER,
-            node_universe=TYPE_ORDER, init_clustered=False)
-        heat = Path(heat) if heat else None
-        if not (heat and heat.is_file() and heat.stat().st_size > 200_000):
-            cs.fail(f"{name}: heatmap not written / too small: {heat}")
-        html = heat.read_text(encoding="utf-8")
-        for needle in ("cellStyleFields", f'"{cls}"', label):
-            if needle not in html:
-                cs.fail(f"{name}: emitted page lacks {needle!r}")
-        figures[f"{cls}_heatmap"] = str(heat.relative_to(be.PROJECT))
-        log(f"[69]   {cls}: {len(edges)} all-three conserved pairs -> "
-            f"{heat.name} (0..{domain:g})")
 
     # Per-dataset hemisphere edge metrics: each run's connection_type.csv
     # already carries the F9 connection_ratio and the threshold-conditioned
@@ -652,6 +787,9 @@ def _draw_figures(unified, results, log):
     if len(chk) != len(inter_edges) or not (
             (chk["weight"] - chk["weight_mirror_mean"]).abs() < 1e-9).all():
         cs.fail("inter weights are not the mirror-pair means")
+    heat_figures, domains, heat_meta = _draw_heatmaps(
+        unified, net_edges, lookups, log)
+    figures.update(heat_figures)
     def _render_network(name, edges, legend_groups, tag, expect_edges,
                         universe, colors, labels, hemi,
                         preserved_layout=None):
@@ -814,7 +952,7 @@ def _draw_figures(unified, results, log):
         "counts": bin_counts,
     }
     return (figures, avg_s, avg_l, target_s, target_l, layout_meta,
-            ipsi_layout_meta, bin_meta)
+            ipsi_layout_meta, bin_meta, domains, heat_meta)
 
 
 def main():
@@ -857,7 +995,8 @@ def main():
     conserved = _conserved_union(per_ds, log)
     unified = _all_dataset_conserved(log)
     (figures, avg_s, avg_l, target_s, target_l, layout_meta,
-     ipsi_layout_meta, bin_meta) = _draw_figures(unified, results, log)
+     ipsi_layout_meta, bin_meta, heat_domains, heat_meta) = _draw_figures(
+        unified, results, log)
 
     topic = f"{be.PRODUCER}-clock-hemisphere-network-{args.stamp}"
     manifest = {
@@ -892,6 +1031,24 @@ def main():
         "saved_layout": layout_meta,
         "ipsi_saved_layout": ipsi_layout_meta,
         "weight_bins": bin_meta,
+        "hemisphere_heatmaps": {
+            "shared_domain_rule": "ONE synapse domain per class over its four "
+                                  "pages (the all-three consensus and the "
+                                  "three volumes): ceil(max value / 25) * 25, "
+                                  "so a shade means the same mass on every "
+                                  "page of the class",
+            "domains": {k: [0.0, v] for k, v in heat_domains.items()},
+            "value_rule": {
+                "all": "mean over the 3 volumes of min(weight_a, weight_b)",
+                "per-volume": "that volume's own min(weight_a, weight_b) — "
+                              "the mass its weaker mirror side carries",
+                "ratio/ratio_adj": "mean of the two mirror directions' own "
+                                   "shares (per volume; per class-mean on "
+                                   "the all-three page)",
+            },
+            "axis_theme_colors": dict(THEME_HEX),
+            "pages": heat_meta,
+        },
         "edge_groups": {label: color for label, color in EDGE_GROUPS},
         "conserved_sets": {
             "rows": len(conserved),
@@ -920,6 +1077,12 @@ def main():
             "the class pages use one class hex with real alpha at "
             "20/40/75/100% and expose each band as a selectable edge group",
             "the four edge groups match 2x ipsi / 2x contra pair counts",
+            "each per-volume page embeds exactly its conserved count from "
+            "12_hemisphere_conserved_edges.csv, at or above the >=3 floor, "
+            "with both mirror ratios present",
+            "the all-three page reproduces 13_hemisphere_conserved_all_"
+            "datasets.csv; the 4 pages of a class share one pinned domain",
+            "a per-volume page carries its theme hue on the axis names",
             "heatmaps carry the class fill, label and style fields; "
             "networks are written",
         ],
@@ -929,6 +1092,12 @@ def main():
         f"{cls} " + "/".join(
             str(bin_meta["counts"][cls][label])
             for label, _upper, _alpha in WEIGHT_BINS)
+        for cls in ("ipsi", "contra"))
+    heat_txt = "; ".join(
+        f"`{cls}` " + " / ".join(
+            f"{html.split('_conserved_')[1].removesuffix('_heatmap.html')} "
+            f"{meta['pairs']} @0–{meta['domain'][1]:g}"
+            for html, meta in heat_meta.items() if f"_{cls}_conserved_" in html)
         for cls in ("ipsi", "contra"))
     record_md = [
         f"# 69 — hemisphere-aware intra-clock network  ({datetime.now():%Y-%m-%d})",
@@ -990,12 +1159,33 @@ def main():
                     for m in results) + ". FAFB and MCNS are fully sided; "
         "BANC's side-less neurons are the only exclusion.",
         "",
-        "**Figures.** Two heatmaps (plate order, clustering off) and THREE "
-        "networks over the all-three conserved sets — one combined (42 "
-        "hemisphere nodes), one ipsilateral and one contralateral (each "
-        "collapsed to 21 type-level nodes, no side suffix): "
-        f"`{figures['ipsi_heatmap']}`, `{figures['contra_heatmap']}`, "
-        f"`{figures['network_42node']}`, `{figures['ipsi_network']}`, "
+        "**Figures.** EIGHT heatmaps and FOUR networks. The heatmaps are the "
+        "hemisphere family: for each class, the all-three consensus page plus "
+        "one page per volume, so a reader can see which volume carries a pair "
+        f"the consensus shows (`{figures['ipsi_heatmap_all']}`, "
+        f"`{figures['ipsi_heatmap_FAFB']}`, "
+        f"`{figures['ipsi_heatmap_MCNS']}`, "
+        f"`{figures['ipsi_heatmap_BANC']}` and the same four for contra). All "
+        "are 21×21 plate order, clustering off, white at 0 to the class hue "
+        "at the top of a domain pinned ONCE per class over its four pages "
+        f"(ipsi 0–{heat_domains['ipsi']:g}, contra "
+        f"0–{heat_domains['contra']:g} synapses), so the same shade is the "
+        "same mass on every page of the class and the volumes compare cell by "
+        "cell. A per-volume cell value is that volume's own min(weight_a, "
+        "weight_b) — the mass its weaker mirror side carries — while the "
+        "consensus page takes the mean of those three minima: the two numbers "
+        "recorded in `12_hemisphere_conserved_edges.csv` and "
+        "`13_hemisphere_conserved_all_datasets.csv`. Every page carries the "
+        "three metrics (Synapse Count on the class domain, Connection Ratio "
+        "and Adj. Ratio on 0–1, each the mean of the pair's two mirror "
+        "directions), and a volume's row/column names are dyed its theme hue "
+        "(FAFB `#FF7F0E`, MCNS `#1F77B4`, BANC `#2CA02C`, imported from `04`) "
+        "because the ramp itself is shared by the class. The four networks "
+        "run over the all-three conserved sets — one combined (42 hemisphere "
+        "nodes), the inter-hemisphere view, and one ipsilateral and one "
+        "contralateral page (each collapsed to 21 type-level nodes, no side "
+        f"suffix): `{figures['network_42node']}`, "
+        f"`{figures['inter_network']}`, `{figures['ipsi_network']}`, "
         f"`{figures['contra_network']}`. The combined network has **42 "
         "nodes**, every clock type as `<type>[L]` and `type` (the right side "
         "carries no suffix), grouped **L-L, R-R, R-L, L-R** with one hue per "
@@ -1042,15 +1232,18 @@ def main():
         "Every edge also carries `ratio` and `ratio_adj` — the mean over the "
         "three volumes of that hemisphere edge's own F9 share and "
         "≥3-conditioned share — so the Connection Metric offers Synapse "
-        "Count / Connection Ratio / Adj. Ratio. Heatmaps are white at 0 to "
-        "the class hue at the pinned domain (ceil of the max mean to 25).",
+        "Count / Connection Ratio / Adj. Ratio. The six per-volume pages carry "
+        f"each volume's own conserved sets (pairs @domain: {heat_txt}); the "
+        "consensus page's 55 ipsi / 23 contra pairs are exactly the ones all "
+        "three of its class's volume pages fill.",
         "",
         "**Deliverables.** `12_hemisphere_ipsi_<ds>.csv` and "
         "`12_hemisphere_contra_<ds>.csv` (DROCAT mirror tables verbatim, "
         "presence flags as 1/0), `12_hemisphere_summary.csv` (per volume), "
         "`12_hemisphere_conserved_edges.csv` (the per-volume conserved sets), "
         "`13_hemisphere_conserved_all_datasets.csv` (the all-three sets and "
-        "the figure values), and the five figure pages.",
+        "the figure values), and the twelve figure pages (eight heatmaps + "
+        "four networks).",
         "**Run bulk.** `data/processed/clock_network/network_<abbrev>_<stamp>/` "
         "(ignored, regenerable).",
         "**Next.** Which volume carries the stronger side of an all-three pair "
