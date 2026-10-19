@@ -371,6 +371,11 @@ TX_PRESET_RAMPS = {
 TX_PRESET_CEIL = 0.3
 TX_PRESET_METRIC = "ratio_adj"
 TX_PRESET_SCALE = "sqrt"
+#: Display names for the per-volume transmitter pages (user, 2026-10-19).
+NT_ABBREV = {"acetylcholine": "ACh", "glutamate": "Glut",
+             "serotonin": "Ser", "dopamine": "DA", "gaba": "GABA"}
+TX_PRESET_RAMPS_DISPLAY = {
+    NT_ABBREV.get(k, k): v for k, v in TX_PRESET_RAMPS.items()}
 
 
 def _apply_transmitter_preset(page_rel, categories, log):
@@ -390,7 +395,7 @@ def _apply_transmitter_preset(page_rel, categories, log):
         "currentMetric": TX_PRESET_METRIC,
         "cellStyle": {
             "fillId": "__fill__", "colors": {},
-            "ramps": {"__fill__": dict(TX_PRESET_RAMPS)},
+            "ramps": {"__fill__": dict(TX_PRESET_RAMPS_DISPLAY)},
             "ranges": {"__fill__": ranges},
             "binCounts": {},
             "outlineId": "__caller__", "outlineColor": "#1A1A1A",
@@ -415,7 +420,7 @@ def _apply_transmitter_preset(page_rel, categories, log):
         + anchor)
     html = html.replace(anchor, block, 1)
     page.write_text(html, encoding="utf-8")
-    for cat, ramp in TX_PRESET_RAMPS.items():
+    for cat, ramp in TX_PRESET_RAMPS_DISPLAY.items():
         if cat in cats and ramp[1] not in html:
             cs.fail(f"preset: {cat} endpoint {ramp[1]} missing from {page.name}")
     log(f"[66]   preset: {page.name} (metric {TX_PRESET_METRIC}, scale "
@@ -535,6 +540,19 @@ def _transmitter_page(log):
     page.write_text(html, encoding="utf-8")
     return out, tally, len(outline)
 
+def _apply_dataset_tick_color(page_rel, theme_hex, log):
+    """Colour the heatmap's row/column tick labels in the volume's theme hue."""
+    page = Path(be.PROJECT) / page_rel
+    html = page.read_text(encoding="utf-8")
+    needle = "titlefont: {size: currentFontSize + 2, color: '#333333'},"
+    if html.count(needle) != 2:
+        cs.fail(f"axis colour: titlefont anchor occurs {html.count(needle)} times")
+    html = html.replace(
+        needle, needle + f" tickfont: {{color: '{theme_hex}'}},")
+    page.write_text(html, encoding="utf-8")
+    log(f"[66]   axis names: {page.name} in {theme_hex}")
+
+
 def _dataset_transmitter_page(ds, log):
     """One volume's own matrix, filled by its DOMINANT known transmitter.
 
@@ -569,8 +587,8 @@ def _dataset_transmitter_page(ds, log):
         else:
             nt_counts, consistent = row
             nt_name, state = _majority_nt(nt_counts)
-            cat = nt_name if state == "ok" else ("mixed" if state == "tie"
-                                                 else "unknown")
+            cat = (NT_ABBREV.get(nt_name, nt_name) if state == "ok"
+                   else ("mixed" if state == "tie" else "unknown"))
         combo[key] = cat
         cons[key] = consistent
         tally[cat] = tally.get(cat, 0) + 1
@@ -584,7 +602,8 @@ def _dataset_transmitter_page(ds, log):
         elif cat == "mixed":
             scale[cat] = ["#BFBFBF", "#BFBFBF"]
         else:
-            scale[cat] = TX_RAMPS.get(cat, ["#ffffff", NT_COLORS[cat]])
+            raw = {v: k for k, v in NT_ABBREV.items()}.get(cat, cat)
+            scale[cat] = TX_RAMPS.get(raw, ["#ffffff", NT_COLORS[raw]])
     scale["0 none"] = "#ffffff"
     fill = {(a_, b_): combo.get((a_, b_), "0 none")
             for a_ in cs.CLOCK_TYPES for b_ in cs.CLOCK_TYPES}
@@ -594,6 +613,7 @@ def _dataset_transmitter_page(ds, log):
                               "dotted = not 100% consistent within the pair; "
                               "grey = unknown / mixed)").replace("shade = synapses", "shade = active metric"),
                   fill_range=CLASS_RANGE)
+    _apply_dataset_tick_color(page, THEME_HEX[ds], log)
     _apply_transmitter_preset(page, sorted(set(combo.values())), log)
     return page, tally, len(outline)
 
@@ -611,9 +631,11 @@ def _dataset_page(ds, log):
                               d["connection_ratio_adj"],
                               errors="coerce").fillna(0)})
     fill = {(a, b): ds for a in cs.CLOCK_TYPES for b in cs.CLOCK_TYPES}
-    return render(edges, fill, {}, {ds: ["#ffffff", THEME_HEX[ds]]},
+    page = render(edges, fill, {}, {ds: ["#ffffff", THEME_HEX[ds]]},
                   f"clock_network_{ds}", log,
                   fill_label=f"{ds} synapses", fill_range=CLASS_RANGE)
+    _apply_dataset_tick_color(page, THEME_HEX[ds], log)
+    return page
 
 
 def main():
@@ -696,7 +718,9 @@ def main():
                         "colormap from white at 0 to the volume's theme colour at 800 - "
                         "FAFB #FF7F0E, MCNS #1F77B4, BANC #2CA02C, imported from "
                         "04.BRAIN_MESH_HEX (the brain-mesh hues)",
-            "dataset_transmitter": "each per-volume transmitter page fills with the "
+            "dataset_transmitter": "labels use the abbreviations ACh / Glut / Ser / "
+                        "DA / GABA; each page's row/column tick labels are drawn in "
+                        "its dataset theme colour; the page fills with the "
                         "DOMINANT known transmitter (bodyId majority after dropping "
                         "unknown/unclear); a dotted outline marks every pair whose calls "
                         "are not 100% one value (heterogeneous or tied), including an "
@@ -727,10 +751,13 @@ def main():
                    "transmitter_outlined": nt_outlined,
                    "dataset_transmitter_classes": ds_tx,
                    "dataset_transmitter_outlined": ds_tx_out,
+                   "dataset_tick_colors": dict(THEME_HEX),
+                   "transmitter_display": NT_ABBREV,
                    "dataset_transmitter_preset": {
                        "source": "Chrome localStorage BANC per-volume transmitter page #20261019144759",
                        "metric": TX_PRESET_METRIC, "scale": TX_PRESET_SCALE,
-                       "ceil": TX_PRESET_CEIL, "ramps": TX_PRESET_RAMPS,
+                       "ceil": TX_PRESET_CEIL,
+                       "ramps": TX_PRESET_RAMPS_DISPLAY,
                        "applied_to": ["FAFB", "MCNS", "BANC"]}},
         "gates": [
             "label map re-pivots (242/245/198, 685 unique)",
@@ -781,10 +808,12 @@ def main():
         + ", ".join(f"`{figures[f'dataset_{ds}_transmitter']}`" for ds in ("FAFB","MCNS","BANC"))
         + " — " + "; ".join(f"{ds}: " + ", ".join(f"{k} {v}" for k, v in sorted(ds_tx[ds].items()))
                             + f"; {ds_tx_out[ds]} dotted" for ds in ("FAFB","MCNS","BANC"))
-        + ". All three carry the custom BANC preset: white-based ramps for glutamate "
-          "(#ffffff→#32d262), acetylcholine (#ffffff→#ffbb00), unknown (#ffffff→#000000) "
-          "and mixed (#ffffff→#00eeff), metric Adj. Ratio, scale sqrt, and every "
-          "category ceiling at 30% (0.3).",
+        + ". Transmitter labels are abbreviated (ACh, Glut, Ser, DA, GABA); "
+          "the row/column names are drawn in each volume's theme colour. All three "
+          "carry the custom BANC preset: white-based ramps for Glut (#ffffff→#32d262), "
+          "ACh (#ffffff→#ffbb00), unknown (#ffffff→#000000) and mixed "
+          "(#ffffff→#00eeff), metric Adj. Ratio, scale sqrt, and every category "
+          "ceiling at 30% (0.3).",
         "",
         "**Per-volume pages** (same 0..800 domain, two-point white -> theme): "
         + ", ".join(f"`{figures[f'dataset_{ds}']}` ({THEME_HEX[ds]})"
