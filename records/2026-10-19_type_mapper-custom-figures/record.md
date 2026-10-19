@@ -2,7 +2,7 @@
 
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
-revision 01:09 → 01:13 · **Script**:
+revision 01:09 → 01:13; incremental modes 01:20 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `f0b6799b50b73eef58aaacb1337edf4d5a5c21e3` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -226,6 +226,22 @@ APDN3 (169 FAFB neurons) and opens on the type-block order with within-type
 clustering. The overlapping A-E values are identical (max |Δ| 0.0). The
 standalone report also initializes its own colour range. The extra zeros are
 the APDN3 × A-E block, not a data difference.
+
+## Run modes (2026-10-20 01:20)
+
+- **Default** runs `floor`, `types` and `bodyid`, then rebuilds the
+  report/manifest. Outputs are written in place; the figures folder is never
+  wiped, so untouched files keep their bytes.
+- **`--stages floor,types,bodyid`** selects only the named stages; skipped
+  stages are read from their existing files for the report links. The
+  report/manifest always rebuild.
+- **`--reuse-floor`** reads the stored filled floor tables and redraws only
+  the floor views; it does not run the fill and does not rewrite the four
+  floor CSVs.
+- Tested: `--stages types` left the floor tables/views and bodyId pages
+  untouched; `--stages floor --reuse-floor` left the floor CSVs and the
+  heatmaps untouched; `--stages bodyid` left the floor and type pages
+  untouched (mtime checks).
 
 ## Deliverables
 

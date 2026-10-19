@@ -1,7 +1,8 @@
 # 71 — hemisphere-balanced floor tests for APDN3 / s-CPDN3A-E
 
 **Date**: 2026-10-19 02:41 → 02:55; mean/CI revision 21:56 → 22:06;
-group-table revision 2026-10-20 00:28 → 00:48 ·
+group-table revision 2026-10-20 00:28 → 00:48; incremental modes
+2026-10-20 01:19 → 01:20 ·
 **Script**:
 `analysis/71_floor_separation_tests.py` ·
 **DROCAT**: `f0b6799b50b73eef58aaacb1337edf4d5a5c21e3` on `v4.5.0`,
@@ -130,6 +131,17 @@ So many groups cross the floor even though the weakest group does not. The
 bodyId heatmap values >0.5 are single pairs; a group's mean dilutes them with
 all the other pairs in that group.
 
+## Run modes (2026-10-20 01:19 → 01:20)
+
+- **Default** runs the full grid and writes every table/figure in place; the
+  folder is never wiped, so untouched files keep their bytes.
+- **`--reuse-grid`** reads the stored draw/group tables and the supplementary,
+  membership and balance tables, then rebuilds only `floor_tests.csv`,
+  `group_tests.csv`, the figure, report and manifest — no clustering, and no
+  rewrite of the input tables.
+- **`--figure-only`** redraws the scatter from the stored grid and refreshes
+  `figure_manifest.json`.
+
 ## Deliverables
 
 `data/profiling_and_comparison/standalone_type_comparisons/floor_separation_tests/`
@@ -157,8 +169,8 @@ all the other pairs in that group.
   transparent background);
 - `report.html` + `README.md` + `open_report_in_chrome.command`.
 
-The prior grid's manifest is preserved as
-`run_manifest-20261019_220601.json`.
+Prior manifests are preserved beside `run_manifest.json`; the latest
+incremental pass preserved `run_manifest-20261020_012040.json`.
 
 ## Figure refinement (13:29; alpha 13:35; marker size 13:41; ylim 13:47; mean/CI 22:10)
 

@@ -48,6 +48,14 @@ Outputs
         `report.html`, `README.md`, `open_report_in_chrome.command`
     `records/<date>_type_mapper-custom-figures/record.md`, manifest, provenance.
 
+Run modes
+    The default runs all three stages (`floor`, `types`, `bodyid`) and then
+    rebuilds the report/manifest. `--stages types` (or `bodyid`/`floor`)
+    regenerates only that stage; the report always rebuilds. `--reuse-floor`
+    reads the stored filled floor tables and redraws the floor views without
+    the fill or a table rewrite. Outputs are written in place — the folder is
+    never wiped, so untouched files keep their bytes.
+
 Gates — refuse rather than publish
     The filled floor table has ten draws and every method for every k; every
     group has at least two neurons; the filled group table covers every group
@@ -61,6 +69,7 @@ Gates — refuse rather than publish
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import importlib.util
 import json
@@ -845,9 +854,7 @@ def _edge_frame(matrix: pd.DataFrame, order: list[str]) -> pd.DataFrame:
         for i in order for j in order])
 
 
-def _type_heatmaps(order: list[str]) -> dict:
-    out = FIGS / "jaccard_21types"
-    out.mkdir(parents=True, exist_ok=True)
+def _type_display(order: list[str]) -> tuple[list[str], int]:
     display = list(order)
     a, b = display.index("APDN3"), display.index("l-CPDN3")
     display[a], display[b] = display[b], display[a]
@@ -855,6 +862,13 @@ def _type_heatmaps(order: list[str]) -> dict:
     start = min(positions)
     if sorted(positions) != list(range(start, start + len(COMBINED_LABELS))):
         fail("APDN3 + s-CPDN3A-E are not contiguous after the swap")
+    return display, start
+
+
+def _type_heatmaps(order: list[str]) -> dict:
+    out = FIGS / "jaccard_21types"
+    out.mkdir(parents=True, exist_ok=True)
+    display, start = _type_display(order)
     results = {}
     for dataset, safe, abbrev in VOLUMES:
         path = (TYPE_RUN / "intra_dataset" / safe / "results"
@@ -991,58 +1005,143 @@ def _bodyid_heatmaps(order: list[str]) -> dict:
     return results
 
 
-def main():
-    print(f"[73] custom figures — {datetime.now():%Y-%m-%d %H:%M:%S}")
-    if FIGS.exists():
-        shutil.rmtree(FIGS)
-    FIGS.mkdir(parents=True)
-    order = _type_order()
-    floor, filled_draws, group_draws, fill_stats = _fill_floor()
+def _existing_type_maps(order: list[str]) -> dict:
+    display, start = _type_display(order)
+    out = FIGS / "jaccard_21types"
+    results = {}
+    for dataset, _safe, abbrev in VOLUMES:
+        html = out / f"jaccard_21types_{abbrev}_heatmap.html"
+        csv = out / f"{abbrev}_type_avg_jaccard.csv"
+        if not html.is_file() or not csv.is_file():
+            fail(f"types stage skipped but {html.name} / {csv.name} missing")
+        matrix = pd.read_csv(csv, index_col=0)
+        results[dataset] = {
+            "html": html, "csv": csv, "shape": matrix.shape,
+            "display_order": display,
+            "frame": (start, len(COMBINED_LABELS))}
+    return results
+
+
+def _existing_body_maps() -> dict:
+    out = FIGS / "bodyid_jaccard_apdn3_cpdn3ae"
+    results = {}
+    for dataset, _safe, abbrev in VOLUMES:
+        html = out / f"bodyid_jaccard_{abbrev}_heatmap.html"
+        csv = out / f"{abbrev}_bodyid_jaccard_ordered.csv"
+        order_csv = out / f"{abbrev}_bodyid_order.csv"
+        if not (html.is_file() and csv.is_file() and order_csv.is_file()):
+            fail(f"bodyid stage skipped but {abbrev} outputs are missing")
+        matrix = pd.read_csv(csv, index_col=0)
+        results[dataset] = {
+            "html": html, "csv": csv, "order_csv": order_csv,
+            "shape": matrix.shape}
+    return results
+
+
+def _load_floor_tables():
     floor_dir = FIGS / "floor_scatter"
-    floor_dir.mkdir(parents=True)
-    floor.to_csv(floor_dir / "floor_tests_filled.csv", index=False)
-    filled_draws.to_csv(floor_dir / "draw_tests_filled.csv", index=False)
-    group_draws.to_csv(floor_dir / "group_tests_filled.csv", index=False)
+    names = ["floor_tests_filled.csv", "draw_tests_filled.csv",
+             "group_tests_filled.csv", "group_mean_tests_filled.csv"]
+    missing = [name for name in names
+               if not (floor_dir / name).is_file()]
+    if missing:
+        fail(f"floor stage skipped but stored tables are missing: {missing}")
+    floor = pd.read_csv(floor_dir / "floor_tests_filled.csv")
+    filled = pd.read_csv(floor_dir / "draw_tests_filled.csv")
+    groups = pd.read_csv(floor_dir / "group_tests_filled.csv")
+    group_mean = pd.read_csv(floor_dir / "group_mean_tests_filled.csv")
     floor_def = pd.read_csv(FLOOR / "tables" / "floor_definition.csv")
-    p71._plot(floor, floor_def,
-              floor_dir / "floor_scatter.png",
-              floor_dir / "floor_scatter.svg")
-    _plot_swarm(filled_draws, floor, floor_def,
-                floor_dir / "floor_scatter_swarm.png",
-                floor_dir / "floor_scatter_swarm.svg")
-    _plot_group_swarm(group_draws, floor, floor_def,
-                      floor_dir / "floor_scatter_group_swarm.png",
-                      floor_dir / "floor_scatter_group_swarm.svg")
-    group_mean = _group_mean_table(group_draws, floor_def)
-    group_mean.to_csv(floor_dir / "group_mean_tests_filled.csv", index=False)
-    _plot_group_mean(group_mean, floor_def,
-                     floor_dir / "floor_scatter_group_mean.png",
-                     floor_dir / "floor_scatter_group_mean.svg")
-    if (floor_dir / "floor_scatter_swarm.png").stat().st_size < 50_000:
-        fail("the swarm scatter PNG is too small — it did not draw")
-    if (floor_dir / "floor_scatter_group_swarm.png").stat().st_size < 50_000:
-        fail("the group swarm PNG is too small — it did not draw")
-    if (floor_dir / "floor_scatter_group_mean.png").stat().st_size < 50_000:
-        fail("the group mean PNG is too small — it did not draw")
-    for group in GROUPS:
-        for dataset, _safe, _abbrev in VOLUMES:
-            rows = floor[(floor.group == group) & (floor.dataset == dataset)]
-            if rows.empty:
-                fail(f"{group}/{dataset}: no filled floor rows")
-            for (method, k), grp in rows.groupby(["method", "k"]):
-                if int(grp["draws"].iloc[0]) != p71.N_DRAWS:
-                    fail(f"{group}/{dataset}/{method}/k={k}: "
-                         f"{int(grp['draws'].iloc[0])} draws, expected "
-                         f"{p71.N_DRAWS}")
-    type_maps = _type_heatmaps(order)
-    body_maps = _bodyid_heatmaps(order)
+    added = int(filled["filled"].sum())
+    fill_stats = {"added_draws": added,
+                  "original_draws": len(filled) - added,
+                  "filled_draws": len(filled),
+                  "group_rows": len(groups)}
+    return floor, filled, groups, group_mean, floor_def, fill_stats
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--stages", default="floor,types,bodyid",
+                    help="comma list of floor,types,bodyid (default all); "
+                         "the report/manifest always rebuild; use '' for "
+                         "a report-only pass")
+    ap.add_argument("--reuse-floor", action="store_true",
+                    help="read the stored filled floor tables and redraw the "
+                         "floor views; no fill and no table rewrite")
+    args = ap.parse_args()
+    stages = {s.strip() for s in args.stages.split(",") if s.strip()}
+    unknown = stages - {"floor", "types", "bodyid"}
+    if unknown:
+        fail(f"unknown stages {sorted(unknown)}")
+    print(f"[73] custom figures — {datetime.now():%Y-%m-%d %H:%M:%S}")
+    print(f"[73] stages: {sorted(stages) or ['report']}"
+          f"{' (reuse floor)' if args.reuse_floor else ''}")
+    FIGS.mkdir(parents=True, exist_ok=True)
+    order = _type_order()
+    floor_dir = FIGS / "floor_scatter"
+    floor_dir.mkdir(parents=True, exist_ok=True)
+    floor_def = pd.read_csv(FLOOR / "tables" / "floor_definition.csv")
+    if "floor" in stages:
+        if args.reuse_floor:
+            (floor, filled_draws, group_draws, group_mean,
+             floor_def, fill_stats) = _load_floor_tables()
+        else:
+            floor, filled_draws, group_draws, fill_stats = _fill_floor()
+            floor.to_csv(floor_dir / "floor_tests_filled.csv", index=False)
+            filled_draws.to_csv(floor_dir / "draw_tests_filled.csv",
+                                index=False)
+            group_draws.to_csv(floor_dir / "group_tests_filled.csv",
+                               index=False)
+            group_mean = _group_mean_table(group_draws, floor_def)
+            group_mean.to_csv(floor_dir / "group_mean_tests_filled.csv",
+                              index=False)
+        p71._plot(floor, floor_def,
+                  floor_dir / "floor_scatter.png",
+                  floor_dir / "floor_scatter.svg")
+        _plot_swarm(filled_draws, floor, floor_def,
+                    floor_dir / "floor_scatter_swarm.png",
+                    floor_dir / "floor_scatter_swarm.svg")
+        _plot_group_swarm(group_draws, floor, floor_def,
+                          floor_dir / "floor_scatter_group_swarm.png",
+                          floor_dir / "floor_scatter_group_swarm.svg")
+        _plot_group_mean(group_mean, floor_def,
+                         floor_dir / "floor_scatter_group_mean.png",
+                         floor_dir / "floor_scatter_group_mean.svg")
+        if (floor_dir / "floor_scatter_swarm.png").stat().st_size < 50_000:
+            fail("the swarm scatter PNG is too small — it did not draw")
+        if (floor_dir / "floor_scatter_group_swarm.png").stat().st_size \
+                < 50_000:
+            fail("the group swarm PNG is too small — it did not draw")
+        if (floor_dir / "floor_scatter_group_mean.png").stat().st_size \
+                < 50_000:
+            fail("the group mean PNG is too small — it did not draw")
+        for group in GROUPS:
+            for dataset, _safe, _abbrev in VOLUMES:
+                rows = floor[(floor.group == group)
+                             & (floor.dataset == dataset)]
+                if rows.empty:
+                    fail(f"{group}/{dataset}: no filled floor rows")
+                for (method, k), grp in rows.groupby(["method", "k"]):
+                    if int(grp["draws"].iloc[0]) != p71.N_DRAWS:
+                        fail(f"{group}/{dataset}/{method}/k={k}: "
+                             f"{int(grp['draws'].iloc[0])} draws, expected "
+                             f"{p71.N_DRAWS}")
+    else:
+        (floor, filled_draws, group_draws, group_mean,
+         floor_def, fill_stats) = _load_floor_tables()
+    type_maps = (_type_heatmaps(order) if "types" in stages
+                 else _existing_type_maps(order))
+    if "bodyid" in stages:
+        body_maps = _bodyid_heatmaps(order)
+        params_src = TYPE_RUN / "parameters.json"
+        if params_src.is_file():
+            shutil.copy2(params_src, FIGS / "bodyid_jaccard_apdn3_cpdn3ae"
+                         / "profiling_parameters.json")
+    else:
+        body_maps = _existing_body_maps()
     zero_csv = FIGS / "bodyid_jaccard_apdn3_cpdn3ae" / "zero_fractions.csv"
     if not zero_csv.is_file() or len(pd.read_csv(zero_csv)) != len(VOLUMES) * 4:
         fail("bodyId zero audit is missing or incomplete")
-    params_src = TYPE_RUN / "parameters.json"
-    if params_src.is_file():
-        shutil.copy2(params_src, FIGS / "bodyid_jaccard_apdn3_cpdn3ae"
-                     / "profiling_parameters.json")
 
     lines = [
         "<!DOCTYPE html><html><head><meta charset='utf-8'>",
@@ -1185,6 +1284,8 @@ def main():
     record = be.new_record("type_mapper-custom-figures")
     manifest = {
         "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
+        "stages": sorted(stages) or ["report"],
+        "reused_floor": bool(args.reuse_floor),
         "method": "custom floor scatter (min-size-2 repair) from the 21-type "
                   "profiling matrices plus raw-draw and group-mean swarm "
                   "copies, 21-type "

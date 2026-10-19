@@ -40,9 +40,12 @@ Outputs
         `record.md`, `run_manifest.json`, `provenance.json`
 
 Run modes
-    The default rebuilds the grid and the figures. `--figure-only` redraws
-    the PNG/SVG from the stored tables, updates the report's SVG link and
-    writes `figure_manifest.json`; use it when only the styling changes.
+    The default rebuilds the grid and the figures. `--reuse-grid` rebuilds the
+    aggregates, group table, report and figure from the stored draw grid
+    without clustering. `--figure-only` redraws the PNG/SVG from the stored
+    tables, updates the report's SVG link and writes `figure_manifest.json`;
+    use it when only the styling changes. Outputs are written in place: a run
+    never wipes the folder, so untouched files keep their bytes.
 
 Gates
     The census's non-DN3 minimum is DN2 in every volume; every group/volume
@@ -56,7 +59,6 @@ import argparse
 import hashlib
 import json
 import re
-import shutil
 import sys
 import warnings
 from datetime import datetime
@@ -292,8 +294,26 @@ def _balanced_indices(info: list[dict], rng) -> tuple[list[int], int, int, int]:
     return sorted(pick_l + pick_r), len(left), len(right), unknown
 
 
+def _group_rows_from_draws(draws: pd.DataFrame) -> pd.DataFrame:
+    group_rows = []
+    for row in draws.itertuples():
+        sizes = json.loads(row.sizes)
+        within = json.loads(row.group_within)
+        if len(sizes) != len(within):
+            fail(f"{row.group}/{row.dataset}/{row.method}/k={row.k}/"
+                 f"d={row.draw}: sizes and group means differ in length")
+        for group_index, (size, value) in enumerate(zip(sizes, within)):
+            group_rows.append({
+                "group": row.group, "dataset": row.dataset,
+                "method": row.method, "k": row.k, "draw": row.draw,
+                "group_index": group_index, "n": int(size),
+                "within_jaccard": float(value),
+                "is_min": bool(abs(float(value) - row.min_within) < 1e-12)})
+    return pd.DataFrame(group_rows)
+
+
 def _grid(store: dict, floors: dict) -> tuple[pd.DataFrame, pd.DataFrame,
-                                             pd.DataFrame, dict]:
+                                             pd.DataFrame, pd.DataFrame, dict]:
     draw_rows, balance = [], []
     for group in GROUPS:
         for dataset, _safe, _abbrev in VOLUMES:
@@ -338,21 +358,7 @@ def _grid(store: dict, floors: dict) -> tuple[pd.DataFrame, pd.DataFrame,
     draws = pd.DataFrame(draw_rows)
     if draws.empty:
         fail("no valid draw rows")
-    group_rows = []
-    for row in draws.itertuples():
-        sizes = json.loads(row.sizes)
-        within = json.loads(row.group_within)
-        if len(sizes) != len(within):
-            fail(f"{row.group}/{row.dataset}/{row.method}/k={row.k}/"
-                 f"d={row.draw}: sizes and group means differ in length")
-        for group_index, (size, value) in enumerate(zip(sizes, within)):
-            group_rows.append({
-                "group": row.group, "dataset": row.dataset,
-                "method": row.method, "k": row.k, "draw": row.draw,
-                "group_index": group_index, "n": int(size),
-                "within_jaccard": float(value),
-                "is_min": bool(abs(float(value) - row.min_within) < 1e-12)})
-    group_draws = pd.DataFrame(group_rows)
+    group_draws = _group_rows_from_draws(draws)
     agg = draws.groupby(["group", "dataset", "method", "k"], as_index=False) \
         .agg(draws=("draw", "nunique"),
              mean_min_within=("min_within", "mean"),
@@ -703,6 +709,9 @@ def main():
     ap.add_argument("--stamp", default="floor")
     ap.add_argument("--figure-only", action="store_true",
                     help="redraw PNG/SVG from the stored tables; no re-scoring")
+    ap.add_argument("--reuse-grid", action="store_true",
+                    help="rebuild aggregates, group table, report and figure "
+                         "from the stored draw grid; no clustering")
     args = ap.parse_args()
     print(f"[71] hemisphere-balanced floor tests — "
           f"{datetime.now():%Y-%m-%d %H:%M:%S}")
@@ -719,13 +728,40 @@ def main():
         return
     floor, non_dn3, floors = _floor_table()
     print("[71] floors:", {k: round(v, 4) for k, v in floors.items()})
-    maps = _side_maps()
-    stores = {group: _load_group(group, maps) for group in GROUPS}
-    grid, draws, group_draws, balance, _ = _grid(stores, floors)
-    settled = _settled_subtypes(stores, floors)
-    supplementary = pd.concat([settled, _pair_matching(stores, floors)],
-                              ignore_index=True)
-    members, summary = _recommended(stores, floors)
+    prior_inputs = None
+    if args.reuse_grid:
+        required = ["floor_tests.csv", "draw_tests.csv",
+                    "supplementary_tests.csv", "recommended_members.csv",
+                    "split_summary.csv", "sampling_balance.csv"]
+        missing = [name for name in required
+                   if not (OUT / "tables" / name).is_file()]
+        if missing:
+            fail(f"--reuse-grid needs stored tables; missing {missing}")
+        grid = pd.read_csv(OUT / "tables" / "floor_tests.csv")
+        draws = pd.read_csv(OUT / "tables" / "draw_tests.csv")
+        if "group_within" not in draws.columns:
+            fail("draw_tests.csv has no group_within column; run once "
+                 "without --reuse-grid")
+        group_draws = _group_rows_from_draws(draws)
+        balance = pd.read_csv(OUT / "tables" / "sampling_balance.csv")
+        supplementary = pd.read_csv(
+            OUT / "tables" / "supplementary_tests.csv")
+        members = pd.read_csv(OUT / "tables" / "recommended_members.csv")
+        summary = pd.read_csv(OUT / "tables" / "split_summary.csv")
+        for record_dir in sorted(be.RECORDS.glob(
+                "*_type_mapper-floor-separation-tests")):
+            manifest_path = record_dir / "run_manifest.json"
+            if manifest_path.is_file():
+                prior_inputs = json.loads(
+                    manifest_path.read_text(encoding="utf-8")).get("inputs")
+    else:
+        maps = _side_maps()
+        stores = {group: _load_group(group, maps) for group in GROUPS}
+        grid, draws, group_draws, balance, _ = _grid(stores, floors)
+        settled = _settled_subtypes(stores, floors)
+        supplementary = pd.concat([settled, _pair_matching(stores, floors)],
+                                  ignore_index=True)
+        members, summary = _recommended(stores, floors)
     for row in balance.itertuples():
         if row.n_left < 2 or row.n_right < 2:
             fail(f"{row.group}/{row.dataset}: fewer than two neurons on a side")
@@ -733,19 +769,23 @@ def main():
     if not apdn3["passes_floor"].all():
         fail("APDN3 jaccard 2-way does not pass the floor in every volume")
 
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    (OUT / "tables").mkdir(parents=True)
-    (OUT / "figures").mkdir(parents=True)
-    floor.to_csv(OUT / "tables" / "floor_definition.csv", index=False)
-    non_dn3.to_csv(OUT / "tables" / "non_dn3_within.csv", index=False)
-    balance.to_csv(OUT / "tables" / "sampling_balance.csv", index=False)
-    grid.to_csv(OUT / "tables" / "floor_tests.csv", index=False)
-    draws.to_csv(OUT / "tables" / "draw_tests.csv", index=False)
-    group_draws.to_csv(OUT / "tables" / "group_tests.csv", index=False)
-    supplementary.to_csv(OUT / "tables" / "supplementary_tests.csv", index=False)
-    members.to_csv(OUT / "tables" / "recommended_members.csv", index=False)
-    summary.to_csv(OUT / "tables" / "split_summary.csv", index=False)
+    (OUT / "tables").mkdir(parents=True, exist_ok=True)
+    (OUT / "figures").mkdir(parents=True, exist_ok=True)
+    if args.reuse_grid:
+        grid.to_csv(OUT / "tables" / "floor_tests.csv", index=False)
+        group_draws.to_csv(OUT / "tables" / "group_tests.csv", index=False)
+    else:
+        floor.to_csv(OUT / "tables" / "floor_definition.csv", index=False)
+        non_dn3.to_csv(OUT / "tables" / "non_dn3_within.csv", index=False)
+        balance.to_csv(OUT / "tables" / "sampling_balance.csv", index=False)
+        grid.to_csv(OUT / "tables" / "floor_tests.csv", index=False)
+        draws.to_csv(OUT / "tables" / "draw_tests.csv", index=False)
+        group_draws.to_csv(OUT / "tables" / "group_tests.csv", index=False)
+        supplementary.to_csv(OUT / "tables" / "supplementary_tests.csv",
+                             index=False)
+        members.to_csv(OUT / "tables" / "recommended_members.csv",
+                       index=False)
+        summary.to_csv(OUT / "tables" / "split_summary.csv", index=False)
     png = OUT / "figures" / "floor_scatter.png"
     svg = OUT / "figures" / "floor_scatter.svg"
     _plot(grid, floor, png, svg)
@@ -847,10 +887,11 @@ def main():
         "group_rows": int(len(group_draws)),
         "supplementary_rows": int(len(supplementary)),
         "recommended_rows": int(len(summary)),
-        "inputs": {g: {
-            "connectivity": str(stores[g]["c_run"].relative_to(be.PROJECT)),
-            "morphology": str(stores[g]["m_run"].relative_to(be.PROJECT))}
-            for g in GROUPS},
+        "inputs": (prior_inputs if args.reuse_grid else {
+            g: {"connectivity": str(stores[g]["c_run"].relative_to(be.PROJECT)),
+                "morphology": str(stores[g]["m_run"].relative_to(be.PROJECT))}
+            for g in GROUPS}),
+        "reused_grid": bool(args.reuse_grid),
         "gates": [
             "census non-DN3 minimum is DN2 in every volume",
             "every group/volume has at least two neurons on each side",

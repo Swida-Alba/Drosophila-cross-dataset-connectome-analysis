@@ -1,5 +1,9 @@
 {
-  "written_at": "2026-10-20T01:13:54",
+  "written_at": "2026-10-20T01:20:49",
+  "stages": [
+    "bodyid"
+  ],
+  "reused_floor": false,
   "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices plus raw-draw and group-mean swarm copies, 21-type vispath heatmaps on dataset-theme ramps with APDN3 and l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that embeds the bodyId expansion, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle",
   "type_order": [
     "l-LNv",
@@ -253,15 +257,15 @@
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_BANCv888_heatmap.html": {
       "bytes": 8778696,
-      "sha256": "8c93c2dae5286300d723e971a2622925c1f384e2281225d148611d4ef204e1ad"
+      "sha256": "2330267df0795433fdada162e265da09b21380ef2dd21da3ef3ccefce3f881fa"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_FAFB_heatmap.html": {
       "bytes": 11541255,
-      "sha256": "99879b46b67c5718ec15fae3a2ea38992905b23521c133c0bb9942f6d96ceafd"
+      "sha256": "c3da8bdd32fcc290515620be8ebd1393fccabb071eae0217a2a167ca4d20dcda"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_MCNS_heatmap.html": {
       "bytes": 11426219,
-      "sha256": "7be29452fdc9f89f16d344ab12eed006705437a429e4624bfe31dd7ed29bcc74"
+      "sha256": "bf9de988b1af09b6d405bb6ab6bc9b25a3985352fccda37f8e410634f1cbe730"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/profiling_parameters.json": {
       "bytes": 8794,
@@ -281,7 +285,7 @@
     },
     "floor_scatter/floor_scatter.svg": {
       "bytes": 321680,
-      "sha256": "884579633ce562ffb75a0dce76223784562a4479d85659bf75d8b687ce19604b"
+      "sha256": "c8989565acd3f67ff5679ff6d8e9dfe7f3804ece7dcac6c63fc7a4e67e3ce35f"
     },
     "floor_scatter/floor_scatter_group_mean.png": {
       "bytes": 419958,
@@ -289,7 +293,7 @@
     },
     "floor_scatter/floor_scatter_group_mean.svg": {
       "bytes": 321528,
-      "sha256": "1f1b723f2b4c17d3825c0aa7ce768ba0e22de597ccca9e7a589c33d71db0bcf6"
+      "sha256": "568b37b2faebe848e81858065b46c6e22543588dc98a1ce9f7be746a1804b667"
     },
     "floor_scatter/floor_scatter_group_swarm.png": {
       "bytes": 1457663,
@@ -297,7 +301,7 @@
     },
     "floor_scatter/floor_scatter_group_swarm.svg": {
       "bytes": 9500059,
-      "sha256": "933da6a38e17176565b06ac799b201f26979b63cd41ba6541bfd87a801f5e014"
+      "sha256": "3e4bde0de1e32a6d73d996b6db7435d67884edfc422e4e0e976ce123be0523cd"
     },
     "floor_scatter/floor_scatter_swarm.png": {
       "bytes": 569915,
@@ -305,7 +309,7 @@
     },
     "floor_scatter/floor_scatter_swarm.svg": {
       "bytes": 738512,
-      "sha256": "b4bc24895c49e592ff831dc61b2ac1742aa571a1c6c4497c1a6fc80142a421dd"
+      "sha256": "7223f748d20348299109a3329d2a329fbd477efb0732797b6773e3bd6c4043c9"
     },
     "floor_scatter/floor_tests_filled.csv": {
       "bytes": 107945,
@@ -333,15 +337,15 @@
     },
     "jaccard_21types/jaccard_21types_BANCv888_heatmap.html": {
       "bytes": 5142767,
-      "sha256": "5bdb77ae1b01d31bd2d8d77fe7930e75bf68ba2546decf47b02e560e0fac12a7"
+      "sha256": "f1143667b53f577fd94352d0e02941ea64463a19d94fe0e922c67614c7bce213"
     },
     "jaccard_21types/jaccard_21types_FAFB_heatmap.html": {
       "bytes": 5142689,
-      "sha256": "232bfdafb330b9f86ebfb08485b858c8a962871635e1a1cd0242f97e341d6859"
+      "sha256": "89ac09dc27525a25f18f669d4b58afee7fc33f5d9fe2134c7b218af78eef0568"
     },
     "jaccard_21types/jaccard_21types_MCNS_heatmap.html": {
       "bytes": 5142646,
-      "sha256": "b90ddfb813b6696f9e5f13de03cd027e35214a40de210dd22550b8ab58b6f41e"
+      "sha256": "76be7942a5c8c7eff0648cd47dd40cee12fc3ffaf0fe63d33a8b6ea36c3ab7d6"
     },
     "report.html": {
       "bytes": 5487,
@@ -349,10 +353,10 @@
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261020_010218.json",
-    "sha256": "a8d06640b29af4b14a6207f8021ecfdedf0d0328b990f3b9ed98fabd037e8250",
-    "bytes": 11093,
-    "mtime_s": 1792429338.8547108,
-    "stamp": "20261020_010218"
+    "preserved_as": "run_manifest-20261020_012021.json",
+    "sha256": "376aa20ac2474df6115a74396a81b7aa44c726e5d2b9e0f43b09a9e6a1d0569d",
+    "bytes": 11689,
+    "mtime_s": 1792430422.0227861,
+    "stamp": "20261020_012021"
   }
 }
