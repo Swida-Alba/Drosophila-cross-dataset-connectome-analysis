@@ -88,6 +88,15 @@ while `rank_corr`/`rank_corr_union` have almost no exact zeros because they are
 signed correlations. A zero in the custom Jaccard heatmap therefore does not
 mean a missing measurement.
 
+### Comparison with the standalone A-E heatmap
+
+The standalone `heatmap_intra_bodyid_overall_jaccard.html` is A-E only
+(157 FAFB neurons) and opens on the Ward-clustered order; the custom page adds
+APDN3 (169 FAFB neurons) and opens on the type-block order with within-type
+clustering. The overlapping A-E values are identical (max |Δ| 0.0). The
+standalone report also initializes its own colour range. The extra zeros are
+the APDN3 × A-E block, not a data difference.
+
 ## Deliverables
 
 `data/profiling_and_comparison/figures/` (92 MB on disk; 23 tracked files):
