@@ -93,7 +93,6 @@ import matplotlib as mpl  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.colors import to_rgba  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.patches import Patch  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import drocat_backend as be  # noqa: E402
@@ -831,7 +830,7 @@ def _non_dn3_stats() -> dict:
 
 
 def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
-                       floor: pd.DataFrame, png_path: Path, svg_path: Path):
+                       png_path: Path, svg_path: Path):
     """Violin of all group means (k per draw) per method and k."""
     mpl.rcParams.update({
         "svg.fonttype": "none",
@@ -843,20 +842,22 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
     })
     fig, axes = plt.subplots(2, 3, figsize=(14, 8.2))
     method_idx = {m: i for i, m in enumerate(p71.METHODS)}
+    theme_keys = {"MCNS": "MCNS", "FAFB": "FAFB", "BANCv888": "BANC"}
     for row, group in enumerate(GROUPS):
-        for col, (dataset, _safe, _abbrev) in enumerate(VOLUMES):
+        for col, (dataset, _safe, abbrev) in enumerate(VOLUMES):
             ax = axes[row, col]
             here = group_draws[(group_draws["group"] == group)
                                & (group_draws["dataset"] == dataset)]
-            floor_value = float(floor[floor.dataset == dataset]
-                                ["within_mean"].iloc[0])
+            if group == "s-CPDN3A-E":
+                here = here[here["k"] <= 20]
             cohort_mean = float(non_dn3_stats[dataset]["mean"])
             cohort_sd = float(non_dn3_stats[dataset]["sd"])
+            line_color = _blend_linear(
+                p04.BRAIN_MESH_HEX[theme_keys[abbrev]], JACCARD_RED, 0.2)
             ax.axhspan(cohort_mean - cohort_sd, cohort_mean + cohort_sd,
-                       color="#1f4e79", alpha=0.08, zorder=0)
-            ax.axhline(floor_value, color="#222222", ls="--", lw=1.0)
-            ax.axhline(cohort_mean, color="#1f4e79", ls=":", lw=1.1)
-            for method, (_key, color, _marker) in p71.METHODS.items():
+                       color=line_color, alpha=0.12, zorder=0)
+            ax.axhline(cohort_mean, color=line_color, ls=":", lw=1.2)
+            for method, (_key, color, marker) in p71.METHODS.items():
                 part = here[here["method"] == method]
                 offset = (method_idx[method] - 1.5) * 0.22
                 for k, cell in part.groupby("k"):
@@ -877,34 +878,37 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                             body.set_facecolor(to_rgba(color, 0.35))
                             body.set_edgecolor(color)
                             body.set_linewidth(0.5)
-                    ax.scatter([pos], [float(np.mean(values))], s=9.0,
-                               marker="o", facecolors=color,
-                               edgecolors="white", linewidths=0.3, zorder=5)
-            ax.set_title(f"{dataset} · floor {floor_value:.3f} · "
-                         f"non-DN3 {cohort_mean:.3f} ± {cohort_sd:.3f}",
-                         fontsize=9)
+                    ax.scatter([pos], [float(np.mean(values))], s=12.0,
+                               marker=marker, facecolors=color,
+                               edgecolors="white", linewidths=0.4, zorder=5)
+            ax.set_title(f"{dataset} · non-DN3 "
+                         f"{cohort_mean:.3f} ± {cohort_sd:.3f}", fontsize=9)
             ax.set_xlabel("number of groups k")
             if col == 0:
                 ax.set_ylabel("group jaccard "
                               "(all group means; violin = k per draw)")
-            ax.set_xlim(1.5, (6.5 if group == "APDN3" else 30.5))
-            ax.set_ylim((-0.05, 0.70) if group == "s-CPDN3A-E" else (-0.05, 0.80))
+            ax.set_xlim(1.5, (6.5 if group == "APDN3" else 20.5))
+            ax.set_xticks(range(2, 7) if group == "APDN3"
+                          else range(2, 21, 2))
+            ax.set_ylim((-0.05, 0.70) if group == "s-CPDN3A-E"
+                        else (-0.05, 0.80))
             ax.grid(False)
             ax.spines["top"].set_visible(False)
             ax.spines["right"].set_visible(False)
             ax.spines["bottom"].set_linewidth(0.8)
             ax.spines["left"].set_linewidth(0.8)
             ax.tick_params(width=0.8, length=3)
-    handles = [Patch(facecolor=to_rgba(c, 0.35), edgecolor=c, label=name)
-               for name, (_k, c, _m) in p71.METHODS.items()]
-    handles.append(Line2D([0], [0], color="#222222", ls="--",
-                          label="DN2 floor"))
-    handles.append(Line2D([0], [0], color="#1f4e79", ls=":",
-                          label="non-DN3 mean ± 1 SD (14 types)"))
-    fig.legend(handles=handles, loc="lower center", ncol=6,
+    handles = [Line2D([0], [0], color="none", marker=marker,
+                      markerfacecolor=to_rgba(color, 0.6),
+                      markeredgecolor=color, markersize=6, label=name)
+               for name, (_k, color, marker) in p71.METHODS.items()]
+    handles.append(Line2D([0], [0], color="#555555", ls=":",
+                          label="non-DN3 mean ± 1 SD (dataset theme)"))
+    fig.legend(handles=handles, loc="lower center", ncol=5,
                frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
-    fig.suptitle("APDN3 (top) and s-CPDN3A-E (bottom): group-mean "
-                 "distributions (all group means, violin)", fontsize=12)
+    fig.suptitle("APDN3 (top; k≤6) and s-CPDN3A-E (bottom; k≤20): "
+                 "group-mean distributions (all group means, violin)",
+                 fontsize=12)
     fig.tight_layout(rect=(0, 0.045, 1, 0.97))
     fig.savefig(png_path, format="png", dpi=300, transparent=True,
                 bbox_inches="tight", pad_inches=0.1)
@@ -1215,7 +1219,7 @@ def main():
         _plot_group_mean(group_mean, floor_def,
                          floor_dir / "floor_scatter_group_mean.png",
                          floor_dir / "floor_scatter_group_mean.svg")
-        _plot_group_violin(group_draws, non_dn3_stats, floor_def,
+        _plot_group_violin(group_draws, non_dn3_stats,
                            floor_dir / "floor_scatter_group_violin.png",
                            floor_dir / "floor_scatter_group_violin.svg")
         if (floor_dir / "floor_scatter_swarm.png").stat().st_size < 50_000:
@@ -1320,10 +1324,11 @@ def main():
         "<img src='floor_scatter/floor_scatter_group_mean.png' "
         "alt='group mean with 95% CI'>",
         "<p class='note'>Violin copy: one violin per method/k over all group "
-        "means (k per draw); dot = their mean. The dashed line is "
-        "the DN2 floor and the dotted line is the mean of the 14 non-DN3 "
-        "types, with a shaded ±1 SD band across those type means; the y-axis "
-        "lower bound is −0.05.</p>",
+        "means, up to k=20 for s-CPDN3A-E (APDN3 stops at k=6); the center is "
+        "the mean, drawn with that method's marker shape. The dotted line and "
+        "shaded ±1 SD band are the 14-type non-DN3 cohort, in the volume's "
+        "blended theme colour; the DN2 floor is not drawn. The y-axis lower "
+        "bound is −0.05.</p>",
         f"<p><a href='floor_scatter/floor_scatter_group_violin.svg'>violin "
         f"SVG</a> · <a href='floor_scatter/floor_scatter_group_violin.png'>"
         f"violin PNG</a> · "
@@ -1383,10 +1388,12 @@ def main():
         "means per draw and plots its mean with a 95% CI across draws; "
         "`group_mean_tests_filled.csv` stores that aggregate. "
         "`floor_scatter_group_violin.png/svg` replaces the errorbar with a "
-        "violin of all group means (k per draw) and adds the DN2 floor plus "
-        "the mean of the 14 non-DN3 types with a shaded ±1 SD band; the y "
-        "lower bound is −0.05. `group_mean_draws_filled.csv` "
-        "stores the per-draw averages used by the CI copy.",
+        "violin of all group means (up to k=20 for s-CPDN3A-E); the center is "
+        "the mean in each method's marker shape. The dotted line and ±1 SD "
+        "band are the 14 non-DN3 types in the volume's blended theme colour; "
+        "no DN2 floor. The y lower bound is −0.05. "
+        "`group_mean_draws_filled.csv` stores the per-draw averages used by "
+        "the CI copy.",
         "2. `jaccard_21types/` — per-dataset type-average bodyId Jaccard, "
         "rows/columns in `docs/type_order.md` order with **APDN3 and "
         "l-CPDN3 swapped** so the APDN3 + s-CPDN3A-E block is contiguous; a "
@@ -1448,6 +1455,9 @@ def main():
         "non_dn3_labels": sorted(pd.read_csv(
             FLOOR / "tables" / "non_dn3_within.csv")["settled_label"]
             .unique().tolist()),
+        "violin": {"k_max_cpdn3ae": 20, "dn2_floor": False,
+                   "center": "mean", "center_markers": "per method",
+                   "cohort_color": "dataset theme blend"},
         "type_heatmaps": {ds: {
             "html": str(v["html"].relative_to(FIGS)),
             "csv": str(v["csv"].relative_to(FIGS)),

@@ -3,7 +3,7 @@
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
-12:44 → 12:59 · **Script**:
+12:44 → 13:08 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `f0b6799b50b73eef58aaacb1337edf4d5a5c21e3` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -60,13 +60,15 @@ then plots the mean of those per-draw averages with a **95% CI across draws**;
 counterpart of the minimum scatter: the average group clears the floor in
 **186 of 408** A-E cells (182 at the CI lower bound), versus **0 of 348** for
 the minimum statistic. A fifth copy, `floor_scatter_group_violin.png/svg`,
-replaces the errorbar with a **violin of all group means (k per draw)** per
-method/k and adds two reference lines: the DN2 floor and the mean of the
-**14 non-DN3 types** (0.499 MCNS / 0.478 FAFB / 0.351 BANC), with a shaded
-**±1 SD band** across those type means; the violin y-axis lower bound is
-**−0.05**. The non-DN3 cohort excludes APDN3, **l-CPDN3** and s-CPDN3A-E;
-l-CPDN3's own within-type means are 0.514 / 0.625 / 0.690, so it is not in
-the line. The violin shows
+replaces the errorbar with a **violin of all group means (k per draw)** and
+omits the DN2 floor; s-CPDN3A-E stops at **k=20** (APDN3 at k=6). The dotted
+line and shaded **±1 SD band** are the **14 non-DN3 types** (0.499 MCNS /
+0.478 FAFB / 0.351 BANC), drawn in each volume's **blended theme colour**
+(`#536CA3` / `#F07310` / `#579128`). The center point is the **mean**, marked
+with the method's shape (○ jaccard, △ vector_v2, ◇ NBLAST, □ rank_union);
+the y-axis lower bound is **−0.05**. The non-DN3 cohort excludes APDN3,
+**l-CPDN3** and s-CPDN3A-E; l-CPDN3's own within-type means are
+0.514 / 0.625 / 0.690, so it is not in the line. The violin shows
 the group-level similarity distribution, including its long tails;
 `group_tests_filled.csv` holds the values. `group_mean_draws_filled.csv`
 remains the 4,080 per-draw averages used by the CI copy.
@@ -256,7 +258,7 @@ the APDN3 × A-E block, not a data difference.
 
 ## Deliverables
 
-`data/profiling_and_comparison/figures/` (69 MB on disk; 35 tracked files):
+`data/profiling_and_comparison/figures/` (68 MB on disk; 35 tracked files):
 
 - `floor_scatter/` — mean+CI PNG/SVG, raw-draw swarm PNG/SVG, group-mean
   swarm PNG/SVG, group-mean+95% CI PNG/SVG, group-mean violin PNG/SVG,
@@ -315,9 +317,10 @@ node; report and README present.
   rings each draw's weakest group and overlays the mean of those minima; the
   main scatter still reports the minimum statistic. The group-mean copy
   averages each draw's k group means, then plots the mean and its 95% CI
-  across draws; it is the average-group counterpart. The violin copy uses
-  all group means (k per draw) as the distribution and adds the **mean of
-  the 14 non-DN3 types** (the floor cohort) beside the DN2 floor line.
+  across draws; it is the average-group counterpart. The violin copy uses all
+  group means (k per draw; s-CPDN3A-E up to k=20), omits the DN2 floor, draws
+  the 14-type non-DN3 mean ± 1 SD band in the volume's blended theme colour,
+  and marks the mean with the method's marker shape.
 - The profiling run's own reports/profiles stay in their live run folder;
   the custom figure folder keeps only the sliced matrices, axis orders,
   `profiling_parameters.json` and the heatmaps.
