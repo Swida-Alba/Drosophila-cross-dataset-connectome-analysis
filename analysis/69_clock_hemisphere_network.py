@@ -60,8 +60,8 @@ Outputs
     hemisphere nodes (`<type>[L]` / bare right side) grouped L-L / R-R /
     R-L / L-R; `clock_hemisphere_ipsi_conserved_all_network.html` and
     `clock_hemisphere_contra_conserved_all_network.html` collapse the mirror
-    halves to 21 nodes (one per type, no suffix), 55 ipsi or 23 contra edges
-    in the class hue.
+    halves to 21 nodes (one per type, no suffix), the conserved ipsi / contra
+    edges in the class hue.
     Bulk runs: ignored `data/processed/clock_network/network_<abbrev>_<stamp>/`.
     Record: `records/<date>_type_mapper-clock-hemisphere-network-<stamp>/`.
 
@@ -358,11 +358,16 @@ def run_one(dataset_key: str, expected: int, stamp: str, log,
     if src is None or len(src) != expected or tgt is None or len(tgt) != expected:
         cs.fail(f"{dataset_key}: resolved source={len(src) if src is not None else 0} "
                 f"target={len(tgt) if tgt is not None else 0}, expected {expected}")
-    # Population side census, from the suffixed type labels the backend built.
-    pop = _suffix_counts(src, "type")
+    fc.FindNetwork()
+    # Population side census from the run's own suffixed neuron table: the
+    # backend suffixes at FindNetwork time, not on the pre-run frames.
+    nfile = saveas / "data_details" / "neurons.csv"
+    if not nfile.is_file():
+        cs.fail(f"{dataset_key}: no data_details/neurons.csv for the census")
+    nframe = pd.read_csv(nfile, dtype=str)
+    pop = _suffix_counts(nframe, "type")
     if sum(pop.values()) != expected:
         cs.fail(f"{dataset_key}: {pop} does not sum to {expected}")
-    fc.FindNetwork()
 
     sym = saveas / "hemisphere_symmetry"
     ipsi_p = sym / "symmetry_ipsi.csv"
@@ -429,9 +434,16 @@ def run_one(dataset_key: str, expected: int, stamp: str, log,
             cs.fail(f"{dataset_key} {name}: no conserved pairs")
         if not (frame.loc[frame["conserved"].astype(bool), a].min() >= min_syn):
             cs.fail(f"{dataset_key} {name}: conserved weight below floor")
-    if summary['neuron_types']['types_conserved'] != len(cs.CLOCK_TYPES):
-        cs.fail(f"{dataset_key}: {summary['neuron_types']['types_conserved']} "
-                f"types on both sides, expected {len(cs.CLOCK_TYPES)}")
+    # Population sides vs connection census: every type must have neurons on
+    # both sides (the population), but a type may carry no surviving CLOCK
+    # edge on one side once autapses are excluded (BANC L l-LNv), which
+    # DROCAT's connection-based types_L/R census then reports.
+    pop_side = nframe["type"].astype(str).str.rsplit("_", n=1, expand=True)
+    per_side = pop_side.groupby(1)[0].nunique().to_dict()
+    if (per_side.get("L") != len(cs.CLOCK_TYPES)
+            or per_side.get("R") != len(cs.CLOCK_TYPES)):
+        cs.fail(f"{dataset_key}: population types per side {per_side}, "
+                f"expected {len(cs.CLOCK_TYPES)} on both")
     if "connection_ratio_adj" not in conn.columns:
         cs.fail(f"{dataset_key}: connection_type.csv lacks connection_ratio_adj")
 
@@ -475,12 +487,27 @@ def run_one(dataset_key: str, expected: int, stamp: str, log,
         "types_L": summary['neuron_types']['types_L'],
         "types_R": summary['neuron_types']['types_R'],
         "types_conserved": summary['neuron_types']['types_conserved'],
+        "types_pop_L": int(per_side.get("L", 0)),
+        "types_pop_R": int(per_side.get("R", 0)),
         "run_folder": str(saveas.relative_to(be.PROJECT)),
     }
     if side_overrides and (metrics["neurons_U"] or metrics["hemi_u_edges"]):
         cs.fail(f"{dataset_key}: overrides supplied but the run still has "
                 f"{metrics['neurons_U']} U neurons / {metrics['hemi_u_edges']} "
                 f"U-touching edges")
+    # DROCAT excludes bodyId autapses by default (537bfc65) and records the
+    # census in all_attributes.json; the run must carry it.
+    import json as _json
+    attrs = saveas / "all_attributes.json"
+    if not attrs.is_file():
+        cs.fail(f"{dataset_key}: no all_attributes.json — DROCAT predates the "
+                f"autapse census (537bfc65)")
+    doc = _json.loads(attrs.read_text(encoding="utf-8"))
+    if "autapses_excluded" not in doc:
+        cs.fail(f"{dataset_key}: all_attributes.json has no autapses_excluded")
+    metrics["autapses_found"] = doc.get("autapses_found")
+    metrics["autapses_excluded"] = doc.get("autapses_excluded")
+    metrics["exclude_autapses"] = doc.get("exclude_autapses", True)
     log(f"[69]   OK ipsi {metrics['ipsi_conserved']}/{metrics['ipsi_union']} "
         f"conserved; contra {metrics['contra_conserved']}/"
         f"{metrics['contra_union']}; L/R/U "
@@ -1062,6 +1089,8 @@ def main():
     per_ds = dict(zip(summary["dataset"], summary.to_dict("records")))
     conserved = _conserved_union(per_ds, log)
     unified = _all_dataset_conserved(log)
+    n_ipsi = int((unified["class"] == "ipsi").sum())
+    n_contra = int((unified["class"] == "contra").sum())
     (figures, avg_s, avg_l, target_s, target_l, layout_meta,
      ipsi_layout_meta, bin_meta, heat_domains, heat_meta) = _draw_figures(
         unified, results, log)
@@ -1135,7 +1164,10 @@ def main():
             "symmetry table sizes == the summary's ipsi/contra union",
             "every base endpoint in the 21 clock labels",
             "present flags agree with weights; conserved weights >= the floor",
-            "types_conserved == 21 on every volume",
+            "the population has all 21 types on both sides in every volume "
+            "(the connection census types_L/R is reported separately; BANC "
+            "reads 20 on L because its three L l-LNv neurons have no clock "
+            "edge once autapses are excluded)",
             "BANC has no `_U` neuron left: the six curated sides are applied "
             "through soma_side_overrides, and the curated table agrees with "
             "banc_v888's own Soma side on the other 192",
@@ -1144,8 +1176,8 @@ def main():
             "no two rendered fills closer than 7 deg; no duplicate fills",
             "the 42-node page embeds all 42 saved positions",
             "the ipsi page embeds all 21 saved positions",
-            "the inter-hemisphere page has 55 R-R + 23 R-L edges, each the "
-            "mean of its mirror pair",
+            f"the inter-hemisphere page has {n_ipsi} R-R + {n_contra} R-L "
+            f"edges, each the mean of its mirror pair",
             "the class pages use one class hex with real alpha at "
             "20/40/75/100% and expose each band as a selectable edge group",
             "the four edge groups match 2x ipsi / 2x contra pair counts",
@@ -1175,25 +1207,19 @@ def main():
     side_md = []
     if banc:
         side_md = [
-            "**Soma sides (`75` applied here).** `banc_v888` leaves six "
-            "s-CPDN3 neurons without a `Soma side`, so the backend can only "
-            "place them after an explicit override: `soma_side_overrides` "
-            "(DROCAT `ce2f8cc`) carries the six curated sides from "
+            "**Soma sides and autapses (`75` + DROCAT `537bfc65`).** "
+            "`banc_v888` leaves six s-CPDN3 neurons without a Soma side; they "
+            "are placed through `soma_side_overrides` (DROCAT `ce2f8cc`) from "
             "`data/clock_validated_expanded/BANC_validated_198_somaSide.csv` "
-            "(`75`), and the run gates that the curated table agrees with the "
-            "release on the other 192 neurons. BANC now reads L/R/U "
-            f"{banc['neurons_L']}/{banc['neurons_R']}/{banc['neurons_U']} "
-            "instead of 99/93/6, and its 26 previously U-touching type-edges "
-            "(155 synapses) rejoin L-L / R-R / L-R / R-L. Measured effect on "
-            f"BANC: conserved ipsi 73 -> {banc['ipsi_conserved']} "
-            "(LPN->s-CPDN3A and s-CPDN3A->LPN gain the L-L side from "
-            "CB1770/CB1791), contra 27 -> "
-            f"{banc['contra_conserved']}; Jaccard 0.5448 -> "
-            f"{banc['ipsi_jaccard']:.4f} and 0.5000 -> "
-            f"{banc['contra_jaccard']:.4f}. The all-three set moves 55 -> "
-            f"{int((unified['class'] == 'ipsi').sum())} ipsi "
-            "(s-CPDN3A->LPN enters at 8.67 synapses) and stays "
-            f"{int((unified['class'] == 'contra').sum())} contra.",
+            "(`75`), gated to agree with the release on the other 192, so BANC "
+            f"reads L/R/U {banc['neurons_L']}/{banc['neurons_R']}/"
+            f"{banc['neurons_U']}. DROCAT then excludes bodyId autapses from "
+            "the network run by default (`537bfc65`) and records the census: "
+            f"BANC dropped {banc['autapses_excluded']['rows']} rows / "
+            f"{banc['autapses_excluded']['synapses']} synapses. BANC's "
+            f"conserved sets are therefore {banc['ipsi_conserved']} ipsi and "
+            f"{banc['contra_conserved']} contra, and the all-three set stands "
+            f"at {n_ipsi} ipsi / {n_contra} contra.",
             "",
         ]
     record_md = [
@@ -1294,8 +1320,8 @@ def main():
         "own colors and filter do not override the new fills. The two class "
         "networks collapse the mirror "
         "halves to **21 nodes — one per clock type, no suffix** — with the "
-        "ipsilateral edges (55 pairs) in the ipsi hue and the contralateral "
-        "edges (23 pairs) in the contra hue. **The two class pages group "
+        f"ipsilateral edges ({n_ipsi} pairs) in the ipsi hue and the "
+        f"contralateral edges ({n_contra} pairs) in the contra hue. **The two class pages group "
         "their edges by the among-dataset mean conserved weight** into "
         "**1–20 / 21–50 / 51–100 / >100 synapses** and paint each band in "
         "the **same class hex** (`#2F6C8E` ipsi, `#B4553D` contra) with "
@@ -1310,9 +1336,10 @@ def main():
         "layout; only positions are applied. A fourth "
         "page, the "
         "**inter-hemisphere view**, keeps only the right-sourced directions: "
-        "55 **R-R** edges, each the mean of its pair's L-L and R-R, and 23 "
-        "**R-L** edges, each the mean of L-R and R-L (78 edges over the same "
-        "42 nodes, fills, metrics and saved arrangement). Every node is "
+        f"{n_ipsi} **R-R** edges, each the mean of its pair's L-L and R-R, and "
+        f"{n_contra} **R-L** edges, each the mean of L-R and R-L "
+        f"({n_ipsi + n_contra} edges over the same 42 nodes, fills, metrics "
+        "and saved arrangement). Every node is "
         "filled with its "
         "**page-1 plate hue** (`user_data/clock_neuron_palette.csv`), with "
         "saturation and lightness set off the palette mean "
@@ -1332,8 +1359,8 @@ def main():
         "≥3-conditioned share — so the Connection Metric offers Synapse "
         "Count / Connection Ratio / Adj. Ratio. The six per-volume pages carry "
         f"each volume's own conserved sets (pairs @domain: {heat_txt}); the "
-        "consensus page's 55 ipsi / 23 contra pairs are exactly the ones all "
-        "three of its class's volume pages fill.",
+        f"consensus page's {n_ipsi} ipsi / {n_contra} contra pairs are "
+        "exactly the ones all three of its class's volume pages fill.",
         "",
         "**Deliverables.** `12_hemisphere_ipsi_<ds>.csv` and "
         "`12_hemisphere_contra_<ds>.csv` (DROCAT mirror tables verbatim, "

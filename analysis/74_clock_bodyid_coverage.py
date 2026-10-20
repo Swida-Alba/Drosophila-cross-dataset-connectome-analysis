@@ -31,10 +31,12 @@ How
     script gates on its presence, so a backend regression that drops it fails
     here instead of quietly reporting the plain share as the >=3 share.
 
-    Autapses (bodyId_pre == bodyId_post) are counted both ways, with and
-    without, because only BANC carries them: 174 of its 838 floor pairs,
-    against 0 in FAFB and male-CNS. One merged "connected" column would mean a
-    different thing in each volume.
+    DROCAT excludes bodyId autapses from the network query by default since
+    `537bfc65`, so these tables carry none: FAFB and male-CNS never had a clock
+    autapse, and BANC's 174 (2,360 synapses) are dropped by the backend and
+    counted in the run's `autapses_excluded` census. The `is_autapse` column
+    and the paired with/without coverage columns stay in the schema for older
+    generations and for `exclude_autapses=False` runs; here they are all zero.
 
 Inputs
     `data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json` and
@@ -158,6 +160,14 @@ def run_bodyid(dataset_key, expected, stamp, floor, log):
     if not cands:
         cs.fail(f"{dataset_key} floor {floor}: no connection_info_bodyId.csv "
                 f"under {saveas}")
+    attrs = saveas / "all_attributes.json"
+    census = {}
+    if attrs.is_file():
+        import json as _json
+        doc = _json.loads(attrs.read_text(encoding="utf-8"))
+        census = {"found": doc.get("autapses_found"),
+                  "excluded": doc.get("autapses_excluded"),
+                  "exclude_autapses": doc.get("exclude_autapses", True)}
     t = pd.read_csv(cands[0], dtype={"bodyId_pre": str, "bodyId_post": str})
     for col in ("weight", "connection_ratio", "connection_ratio_adj"):
         if col not in t.columns:
@@ -169,7 +179,7 @@ def run_bodyid(dataset_key, expected, stamp, floor, log):
     if int(t["weight"].min()) < floor:
         cs.fail(f"{dataset_key} floor {floor}: a bodyId pair weighs "
                 f"{int(t['weight'].min())} — the floor is not pair-level")
-    return t, cands[0], dropped
+    return t, cands[0], dropped, census
 
 
 def pair_frame(t, roster, dataset_key, floor, log):
@@ -487,14 +497,19 @@ def main():
     for ds in want:
         roster = per_ds[ds]
         for _name, floor in FLOORS.items():
-            t, path, dropped = run_bodyid(ds, counts[ds], args.stamp, floor, log)
+            t, path, dropped, census = run_bodyid(ds, counts[ds], args.stamp,
+                                                  floor, log)
             if dropped:
                 dropped_all[f"{DS_LABEL[ds]}_f{floor}"] = sorted(dropped)
             pairs = pair_frame(t, roster, ds, floor, log)
             cov = coverage_rows(pairs, roster, ds, floor)
             cov_rows += cov
             summaries.append(summarize(pairs, roster, ds, floor, cov))
+            if "excluded" not in census:
+                cs.fail(f"{ds} floor {floor}: the run has no autapse census "
+                        f"(DROCAT 537bfc65)")
             runs.append({"dataset": ds, "floor": floor, "pairs": len(pairs),
+                         "autapses_excluded": census.get("excluded"),
                          "run_folder": str(path.parent.parent
                                            .relative_to(be.PROJECT))})
             if floor == FLOORS["post"]:
@@ -630,8 +645,10 @@ def main():
         "whole incoming mass; `connection_ratio_adj` divides by the mass it "
         "receives at or above the floor — which is why BANC's two columns "
         "agree (its release is itself 3-floored) while FAFB and male-CNS "
-        "differ. Autapses are counted both with and without because only BANC "
-        "has them.",
+        "differ. DROCAT excludes bodyId autapses by default (`537bfc65`) and "
+        "records the census; this run's tables carry none (BANC's 174 rows / "
+        "2,360 synapses are dropped upstream), so the with/without columns "
+        "coincide.",
         "",
         "**Figures.** "
         "`clock_bodyid_coverage_by_type.{png,svg}` — 21 types x the 3 volumes "

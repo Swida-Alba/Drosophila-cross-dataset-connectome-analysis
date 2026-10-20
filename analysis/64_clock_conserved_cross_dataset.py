@@ -359,8 +359,12 @@ def main():
         "auto `threshold=3` query reproduces the standard census exactly.",
         "**Deliverables.** `02_`, `02b_`, `03_`, `04_`, `05_`, "
         "`06_cross_dataset_run_census.csv`, `conserved_<run>.csv`.",
-        "**Caveat.** BANC direct edges differ between the Network tab (63: 149) "
-        "and the Paths delegate (144 at >=3) — an aggregation difference, stated.",
+        "**Autapses (DROCAT `537bfc65`).** The Paths pipeline used to drop "
+        "bodyId self-edges implicitly while the Network tab kept them, so BANC "
+        "read 144 edges here and 149 there. Since `537bfc65` both tabs exclude "
+        "autapses by default (`exclude_autapses=True`), the census is recorded "
+        "in each run's all_attributes.json, and the two tabs now agree on the "
+        "edge set.",
     ]
     record = cs.write_record(topic, manifest, record_md_lines=record_md,
                              dropped_kwargs=dropped_all or None)

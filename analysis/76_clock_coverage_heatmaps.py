@@ -13,13 +13,13 @@ Question
     A cell exists only where a bodyId pair connects; an absent pair is white
     and (with Show Values on) unlabelled, never a zero. Coverage counts
     connections between DISTINCT neurons — an autapse (bodyId_pre ==
-    bodyId_post) is not coverage of a type-edge. The raw caches justify the
-    rule as a like-for-like basis (2026-10-20 audit): FAFB has **0** autapse
-    rows at any weight, male-CNS has 122 (none among the clock population),
-    BANC has 119,504 (174 among its clock pairs). Excluding them removes
-    exactly BANC's five autapse-only self-cells, so its pages show **144**
-    cells and the average's classes match the Paths-basis conservation page
-    on all 256 union cells (both gated).
+    bodyId_post) is not coverage of a type-edge. DROCAT excludes them from the
+    network query by default since `537bfc65` (FAFB's raw cache never had one,
+    male-CNS had none among the clock population, and BANC's 174 clock
+    autapses are dropped upstream), so 74's tables carry none and the pages
+    are the connection tables themselves. BANC therefore reads **144** cells
+    and the average's classes match the Paths-basis conservation page on all
+    256 union cells (gated).
 
 Inputs
     `data/clock-network/tables/15_bodyid_pair_edges_<ds>.csv` (74's >=3 floor
@@ -329,15 +329,13 @@ def main():
                        "three stay white/unlabelled",
             "absent": "no bodyId pair at the >=3 floor — white and unlabelled, "
                       "never a zero",
-            "autapses": "EXCLUDED — coverage counts connections between "
-                        "distinct neurons. Raw-cache audit (2026-10-20): FAFB "
-                        "0 autapse rows at any weight, male-CNS 122 (0 among "
-                        "the clock population), BANC 119,504 (174 among the "
-                        "clock pairs). Excluding them removes exactly BANC's "
-                        "five autapse-only self-cells (5th-LNv, DN1pA, DN1pE, "
-                        "l-LNv, s-CPDN3E); BANC then has 144 cells and the "
+            "autapses": "EXCLUDED upstream — DROCAT's network query drops "
+                        "bodyId self-edges by default (537bfc65; raw audit: "
+                        "FAFB 0, male-CNS 122 none among the clock neurons, "
+                        "BANC 119,504 with 174 among the clock pairs), so "
+                        "74's tables carry none; BANC has 144 cells and the "
                         "average's class matches 11_conservation_classes.csv "
-                        "on all 256 cells",
+                        "on all 256",
         },
         "colouring": {
             "per_volume": "white -> that volume's brain-mesh hue (`04`), "
