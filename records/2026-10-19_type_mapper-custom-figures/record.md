@@ -2,7 +2,8 @@
 
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
-revision 01:09 → 01:13; incremental modes 01:20 · **Script**:
+revision 01:09 → 01:13; incremental modes 01:20; violin revision
+12:44 → 12:45 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `f0b6799b50b73eef58aaacb1337edf4d5a5c21e3` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -58,7 +59,11 @@ then plots the mean of those per-draw averages with a **95% CI across draws**;
 `group_mean_tests_filled.csv` stores that aggregate. It is the average-group
 counterpart of the minimum scatter: the average group clears the floor in
 **186 of 408** A-E cells (182 at the CI lower bound), versus **0 of 348** for
-the minimum statistic.
+the minimum statistic. A fifth copy, `floor_scatter_group_violin.png/svg`,
+replaces the errorbar with a **violin of the ten per-draw group-mean
+averages** per method/k and adds two reference lines: the DN2 floor and the
+mean of the **14 non-DN3 types** (0.499 MCNS / 0.478 FAFB / 0.351 BANC).
+`group_mean_draws_filled.csv` stores the 4,080 per-draw values.
 
 ### Statistic audit: means and best pairs
 
@@ -245,13 +250,14 @@ the APDN3 × A-E block, not a data difference.
 
 ## Deliverables
 
-`data/profiling_and_comparison/figures/` (65 MB on disk; 32 tracked files):
+`data/profiling_and_comparison/figures/` (68 MB on disk; 35 tracked files):
 
 - `floor_scatter/` — mean+CI PNG/SVG, raw-draw swarm PNG/SVG, group-mean
-  swarm PNG/SVG, group-mean+95% CI PNG/SVG, `floor_tests_filled.csv`
-  (408 rows), `draw_tests_filled.csv` (4,080 draws), `group_tests_filled.csv`
-  (58,080 group rows; 20,814 from repaired draws) and
-  `group_mean_tests_filled.csv` (408 aggregate rows);
+  swarm PNG/SVG, group-mean+95% CI PNG/SVG, group-mean violin PNG/SVG,
+  `floor_tests_filled.csv` (408 rows), `draw_tests_filled.csv` (4,080 draws),
+  `group_tests_filled.csv` (58,080 group rows; 20,814 from repaired draws),
+  `group_mean_tests_filled.csv` (408 aggregate rows) and
+  `group_mean_draws_filled.csv` (4,080 per-draw averages);
 - `jaccard_21types/` — 3 HTML heatmaps (with the APDN3/l-CPDN3 swap, framed
   six-type block and embedded bodyId expansion) + 3 reordered 21 × 21 CSVs;
 - `bodyid_jaccard_apdn3_cpdn3ae/` — 3 HTML heatmaps (8.4–11 MB) + ordered
@@ -259,11 +265,11 @@ the APDN3 × A-E block, not a data difference.
   `profiling_parameters.json`;
 - `report.html`, `README.md`, `open_report_in_chrome.command`.
 
-## Gates — all green (11)
+## Gates — all green (12)
 
 Ten draws for every group/volume/method/k in the filled grid; every filled
 partition has all groups at least two neurons; the filled group table covers
-every group of every draw; the group-swarm and group-mean PNGs are above
+every group of every draw; the group, group-mean and violin PNGs are above
 50 KB; the 21-type
 matrices are 21 × 21 with APDN3 and l-CPDN3 swapped from the documented order
 and the frame spans the six APDN3 + s-CPDN3A-E types; the 21-type pages embed
@@ -303,7 +309,9 @@ node; report and README present.
   rings each draw's weakest group and overlays the mean of those minima; the
   main scatter still reports the minimum statistic. The group-mean copy
   averages each draw's k group means, then plots the mean and its 95% CI
-  across draws; it is the average-group counterpart.
+  across draws; it is the average-group counterpart. The violin copy keeps
+  the ten per-draw averages as distributions and adds the **mean of the 14
+  non-DN3 types** (the floor cohort) beside the DN2 floor line.
 - The profiling run's own reports/profiles stay in their live run folder;
   the custom figure folder keeps only the sliced matrices, axis orders,
   `profiling_parameters.json` and the heatmaps.

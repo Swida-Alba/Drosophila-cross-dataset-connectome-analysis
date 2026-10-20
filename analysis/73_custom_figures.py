@@ -38,8 +38,10 @@ Outputs
           floor_scatter_swarm.png,floor_scatter_swarm.svg,
           floor_scatter_group_swarm.png,floor_scatter_group_swarm.svg,
           floor_scatter_group_mean.png,floor_scatter_group_mean.svg,
+          floor_scatter_group_violin.png,floor_scatter_group_violin.svg,
           floor_tests_filled.csv,draw_tests_filled.csv,
-          group_tests_filled.csv,group_mean_tests_filled.csv}`
+          group_tests_filled.csv,group_mean_tests_filled.csv,
+          group_mean_draws_filled.csv}`
         `jaccard_21types/{jaccard_21types_<VOL>_heatmap.html,
           <VOL>_type_avg_jaccard.csv}`
         `bodyid_jaccard_apdn3_cpdn3ae/{bodyid_jaccard_<VOL>_heatmap.html,
@@ -59,7 +61,7 @@ Run modes
 Gates — refuse rather than publish
     The filled floor table has ten draws and every method for every k; every
     group has at least two neurons; the filled group table covers every group
-    of every draw; the group and group-mean swarm PNGs are above 50 KB; the
+    of every draw; the group, group-mean and violin PNGs are above 50 KB; the
     21-type matrices are 21x21 with APDN3/l-CPDN3 swapped
     from the documented order and a frame spanning the six
     APDN3 + s-CPDN3A-E types, with the bodyId expansion embedded; the bodyId
@@ -77,6 +79,7 @@ import re
 import shutil
 import sys
 import time
+import warnings
 from datetime import datetime
 from pathlib import Path
 
@@ -90,6 +93,7 @@ import matplotlib as mpl  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.colors import to_rgba  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import drocat_backend as be  # noqa: E402
@@ -711,12 +715,19 @@ def _plot_group_swarm(group_draws: pd.DataFrame, grid: pd.DataFrame,
     plt.close(fig)
 
 
+def _group_mean_draws(group_draws: pd.DataFrame) -> pd.DataFrame:
+    """Per-draw average of the k group means, with group count and fill flag."""
+    return group_draws.groupby(
+        ["group", "dataset", "method", "k", "draw"], as_index=False
+    ).agg(n_groups=("within_jaccard", "size"),
+          mean_group_mean=("within_jaccard", "mean"),
+          filled=("filled", "any"))
+
+
 def _group_mean_table(group_draws: pd.DataFrame,
                       floor: pd.DataFrame) -> pd.DataFrame:
     """Per-draw average of the k group means, then mean and 95% CI."""
-    per_draw = group_draws.groupby(
-        ["group", "dataset", "method", "k", "draw"], as_index=False
-    ).agg(mean_group_mean=("within_jaccard", "mean"))
+    per_draw = _group_mean_draws(group_draws)
     agg = per_draw.groupby(["group", "dataset", "method", "k"],
                            as_index=False).agg(
         draws=("draw", "nunique"),
@@ -801,6 +812,93 @@ def _plot_group_mean(agg: pd.DataFrame, floor: pd.DataFrame,
                frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("APDN3 (top) and s-CPDN3A-E (bottom): mean of group means "
                  "(95% CI across draws)", fontsize=12)
+    fig.tight_layout(rect=(0, 0.045, 1, 0.97))
+    fig.savefig(png_path, format="png", dpi=300, transparent=True,
+                bbox_inches="tight", pad_inches=0.1)
+    fig.savefig(svg_path, format="svg", transparent=True,
+                bbox_inches="tight", pad_inches=0.1)
+    plt.close(fig)
+
+
+def _non_dn3_means() -> dict:
+    table = pd.read_csv(FLOOR / "tables" / "non_dn3_within.csv")
+    expected = {v[0] for v in VOLUMES}
+    if set(table["dataset"]) != expected:
+        fail(f"non-DN3 table datasets {set(table['dataset'])} != {expected}")
+    return table.groupby("dataset")["within_mean"].mean().to_dict()
+
+
+def _plot_group_violin(per_draw: pd.DataFrame, non_dn3_means: dict,
+                       floor: pd.DataFrame, png_path: Path, svg_path: Path):
+    """Violin of the ten per-draw group-mean averages per method and k."""
+    mpl.rcParams.update({
+        "svg.fonttype": "none",
+        "pdf.fonttype": 42,
+        "font.family": "Arial",
+        "axes.linewidth": 0.8,
+        "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8,
+    })
+    fig, axes = plt.subplots(2, 3, figsize=(14, 8.2))
+    method_idx = {m: i for i, m in enumerate(p71.METHODS)}
+    for row, group in enumerate(GROUPS):
+        for col, (dataset, _safe, _abbrev) in enumerate(VOLUMES):
+            ax = axes[row, col]
+            here = per_draw[(per_draw["group"] == group)
+                            & (per_draw["dataset"] == dataset)]
+            floor_value = float(floor[floor.dataset == dataset]
+                                ["within_mean"].iloc[0])
+            cohort = float(non_dn3_means[dataset])
+            ax.axhline(floor_value, color="#222222", ls="--", lw=1.0)
+            ax.axhline(cohort, color="#1f4e79", ls=":", lw=1.1)
+            for method, (_key, color, _marker) in p71.METHODS.items():
+                part = here[here["method"] == method]
+                offset = (method_idx[method] - 1.5) * 0.22
+                for k, cell in part.groupby("k"):
+                    values = cell["mean_group_mean"].to_numpy(float)
+                    pos = float(k) + offset
+                    if np.ptp(values) < 1e-9:
+                        ax.plot([pos - 0.05, pos + 0.05],
+                                [values[0], values[0]],
+                                color=color, lw=1.2, zorder=3)
+                    else:
+                        with warnings.catch_warnings():
+                            warnings.simplefilter("ignore")
+                            parts = ax.violinplot(
+                                [values], positions=[pos], widths=0.20,
+                                showmeans=False, showextrema=False,
+                                showmedians=False, bw_method=0.5)
+                        for body in parts["bodies"]:
+                            body.set_facecolor(to_rgba(color, 0.35))
+                            body.set_edgecolor(color)
+                            body.set_linewidth(0.5)
+                    ax.scatter([pos], [float(np.mean(values))], s=9.0,
+                               marker="o", facecolors=color,
+                               edgecolors="white", linewidths=0.3, zorder=5)
+            ax.set_title(f"{dataset} · floor {floor_value:.3f} · "
+                         f"non-DN3 mean {cohort:.3f}", fontsize=9)
+            ax.set_xlabel("number of groups k")
+            if col == 0:
+                ax.set_ylabel("mean group jaccard "
+                              "(per-draw average; violin = 10 draws)")
+            ax.set_xlim(1.5, (6.5 if group == "APDN3" else 30.5))
+            ax.set_ylim((0.0, 0.60) if group == "s-CPDN3A-E" else (0.0, 0.80))
+            ax.grid(False)
+            ax.spines["top"].set_visible(False)
+            ax.spines["right"].set_visible(False)
+            ax.spines["bottom"].set_linewidth(0.8)
+            ax.spines["left"].set_linewidth(0.8)
+            ax.tick_params(width=0.8, length=3)
+    handles = [Patch(facecolor=to_rgba(c, 0.35), edgecolor=c, label=name)
+               for name, (_k, c, _m) in p71.METHODS.items()]
+    handles.append(Line2D([0], [0], color="#222222", ls="--",
+                          label="DN2 floor"))
+    handles.append(Line2D([0], [0], color="#1f4e79", ls=":",
+                          label="non-DN3 mean (14 types)"))
+    fig.legend(handles=handles, loc="lower center", ncol=6,
+               frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
+    fig.suptitle("APDN3 (top) and s-CPDN3A-E (bottom): group-mean "
+                 "distributions (violin, 10 draws)", fontsize=12)
     fig.tight_layout(rect=(0, 0.045, 1, 0.97))
     fig.savefig(png_path, format="png", dpi=300, transparent=True,
                 bbox_inches="tight", pad_inches=0.1)
@@ -1095,6 +1193,10 @@ def main():
             group_mean = _group_mean_table(group_draws, floor_def)
             group_mean.to_csv(floor_dir / "group_mean_tests_filled.csv",
                               index=False)
+        group_mean_draws = _group_mean_draws(group_draws)
+        group_mean_draws.to_csv(floor_dir / "group_mean_draws_filled.csv",
+                                index=False)
+        non_dn3_mean = _non_dn3_means()
         p71._plot(floor, floor_def,
                   floor_dir / "floor_scatter.png",
                   floor_dir / "floor_scatter.svg")
@@ -1107,6 +1209,9 @@ def main():
         _plot_group_mean(group_mean, floor_def,
                          floor_dir / "floor_scatter_group_mean.png",
                          floor_dir / "floor_scatter_group_mean.svg")
+        _plot_group_violin(group_mean_draws, non_dn3_mean, floor_def,
+                           floor_dir / "floor_scatter_group_violin.png",
+                           floor_dir / "floor_scatter_group_violin.svg")
         if (floor_dir / "floor_scatter_swarm.png").stat().st_size < 50_000:
             fail("the swarm scatter PNG is too small — it did not draw")
         if (floor_dir / "floor_scatter_group_swarm.png").stat().st_size \
@@ -1115,6 +1220,9 @@ def main():
         if (floor_dir / "floor_scatter_group_mean.png").stat().st_size \
                 < 50_000:
             fail("the group mean PNG is too small — it did not draw")
+        if (floor_dir / "floor_scatter_group_violin.png").stat().st_size \
+                < 50_000:
+            fail("the group violin PNG is too small — it did not draw")
         for group in GROUPS:
             for dataset, _safe, _abbrev in VOLUMES:
                 rows = floor[(floor.group == group)
@@ -1129,6 +1237,13 @@ def main():
     else:
         (floor, filled_draws, group_draws, group_mean,
          floor_def, fill_stats) = _load_floor_tables()
+        group_mean_draws = _group_mean_draws(group_draws)
+        non_dn3_mean = _non_dn3_means()
+        for name in ("group_mean_draws_filled.csv",
+                     "floor_scatter_group_violin.png"):
+            if not (floor_dir / name).is_file():
+                fail(f"floor stage skipped but {name} is missing; run "
+                     "--stages floor first")
     type_maps = (_type_heatmaps(order) if "types" in stages
                  else _existing_type_maps(order))
     if "bodyid" in stages:
@@ -1198,6 +1313,17 @@ def main():
         f"table</a></p>",
         "<img src='floor_scatter/floor_scatter_group_mean.png' "
         "alt='group mean with 95% CI'>",
+        "<p class='note'>Violin copy: one violin per method/k over the ten "
+        "per-draw group-mean averages; dot = their mean. The dashed line is "
+        "the DN2 floor and the dotted line is the mean of the 14 non-DN3 "
+        "types.</p>",
+        f"<p><a href='floor_scatter/floor_scatter_group_violin.svg'>violin "
+        f"SVG</a> · <a href='floor_scatter/floor_scatter_group_violin.png'>"
+        f"violin PNG</a> · "
+        f"<a href='floor_scatter/group_mean_draws_filled.csv'>per-draw group "
+        f"means</a></p>",
+        "<img src='floor_scatter/floor_scatter_group_violin.png' "
+        "alt='group mean violins'>",
         "<h2>2. 21-type Jaccard (type average of bodyIds)</h2>",
         "<p class='note'>Rows and columns follow <code>docs/type_order.md</code> "
         "with <b>APDN3 and l-CPDN3 swapped</b>, so the APDN3 + s-CPDN3A-E "
@@ -1248,7 +1374,11 @@ def main():
         "minima; `group_tests_filled.csv` stores one row per group per draw. "
         "`floor_scatter_group_mean.png/svg` takes the average of the k group "
         "means per draw and plots its mean with a 95% CI across draws; "
-        "`group_mean_tests_filled.csv` stores that aggregate.",
+        "`group_mean_tests_filled.csv` stores that aggregate. "
+        "`floor_scatter_group_violin.png/svg` replaces the errorbar with a "
+        "violin of the ten per-draw averages and adds the DN2 floor plus the "
+        "mean of the 14 non-DN3 types; `group_mean_draws_filled.csv` stores "
+        "the per-draw values.",
         "2. `jaccard_21types/` — per-dataset type-average bodyId Jaccard, "
         "rows/columns in `docs/type_order.md` order with **APDN3 and "
         "l-CPDN3 swapped** so the APDN3 + s-CPDN3A-E block is contiguous; a "
@@ -1303,6 +1433,8 @@ def main():
         "floor_rows": int(len(floor)),
         "floor_draws": int(len(filled_draws)),
         "group_rows": int(fill_stats["group_rows"]),
+        "non_dn3_mean": {k: round(float(v), 6)
+                        for k, v in non_dn3_mean.items()},
         "type_heatmaps": {ds: {
             "html": str(v["html"].relative_to(FIGS)),
             "csv": str(v["csv"].relative_to(FIGS)),
@@ -1325,6 +1457,7 @@ def main():
             "the filled group table covers every group of every draw",
             "the group swarm PNG is above 50 KB",
             "the group mean-with-CI PNG is above 50 KB",
+            "the group violin PNG is above 50 KB",
             "21-type matrices are 21x21 with APDN3 and l-CPDN3 swapped from "
             "the documented order; the frame spans the six "
             "APDN3+s-CPDN3A-E types",

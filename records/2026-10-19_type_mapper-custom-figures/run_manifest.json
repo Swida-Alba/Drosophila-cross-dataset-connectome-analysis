@@ -1,9 +1,9 @@
 {
-  "written_at": "2026-10-20T01:20:49",
+  "written_at": "2026-10-20T12:45:23",
   "stages": [
-    "bodyid"
+    "floor"
   ],
-  "reused_floor": false,
+  "reused_floor": true,
   "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices plus raw-draw and group-mean swarm copies, 21-type vispath heatmaps on dataset-theme ramps with APDN3 and l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that embeds the bodyId expansion, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle",
   "type_order": [
     "l-LNv",
@@ -61,6 +61,11 @@
   "floor_rows": 408,
   "floor_draws": 4080,
   "group_rows": 58080,
+  "non_dn3_mean": {
+    "banc_v888": 0.350944,
+    "flywire_FAFB_v783": 0.478095,
+    "male-cns:v1.0": 0.498789
+  },
   "type_heatmaps": {
     "male-cns:v1.0": {
       "html": "jaccard_21types/jaccard_21types_MCNS_heatmap.html",
@@ -219,6 +224,7 @@
     "the filled group table covers every group of every draw",
     "the group swarm PNG is above 50 KB",
     "the group mean-with-CI PNG is above 50 KB",
+    "the group violin PNG is above 50 KB",
     "21-type matrices are 21x21 with APDN3 and l-CPDN3 swapped from the documented order; the frame spans the six APDN3+s-CPDN3A-E types",
     "the 21-type pages embed the bodyId-level expansion",
     "the bodyId matrices are the 21-type profiling matrix subset to all six labels",
@@ -227,9 +233,13 @@
     "report and README present"
   ],
   "outputs": {
+    ".DS_Store": {
+      "bytes": 6148,
+      "sha256": "812ec34562f6b662fccec83a39c1db64793ae1539b2ae476caf588e035ee92a7"
+    },
     "README.md": {
-      "bytes": 1784,
-      "sha256": "2371bd2e394509dca8f20f9ef06aea61398a927fb1e88fef21e36ca3e9e984f2"
+      "bytes": 2006,
+      "sha256": "5a408653a1343346719f692599d3eeb796a9d35cf0ad034799b3c9805d663276"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_jaccard_ordered.csv": {
       "bytes": 206471,
@@ -285,7 +295,7 @@
     },
     "floor_scatter/floor_scatter.svg": {
       "bytes": 321680,
-      "sha256": "c8989565acd3f67ff5679ff6d8e9dfe7f3804ece7dcac6c63fc7a4e67e3ce35f"
+      "sha256": "ddcea0327e32077b4891bd17a08bfb3c3c930abb32652a767455cfb40eaf2a40"
     },
     "floor_scatter/floor_scatter_group_mean.png": {
       "bytes": 419958,
@@ -293,7 +303,7 @@
     },
     "floor_scatter/floor_scatter_group_mean.svg": {
       "bytes": 321528,
-      "sha256": "568b37b2faebe848e81858065b46c6e22543588dc98a1ce9f7be746a1804b667"
+      "sha256": "e786dfac67303813b2e47f5f0973420ca7e99f8eb4e9e80ad29ad547bf9ebc3f"
     },
     "floor_scatter/floor_scatter_group_swarm.png": {
       "bytes": 1457663,
@@ -301,7 +311,15 @@
     },
     "floor_scatter/floor_scatter_group_swarm.svg": {
       "bytes": 9500059,
-      "sha256": "3e4bde0de1e32a6d73d996b6db7435d67884edfc422e4e0e976ce123be0523cd"
+      "sha256": "9b94fc64062e1f93ecae08ad60a39d33bb19619c4edb4f4413000706b7b6fc93"
+    },
+    "floor_scatter/floor_scatter_group_violin.png": {
+      "bytes": 498885,
+      "sha256": "0e9e79923f4fa89ef4bf13d00258ed4fedadc95549c182f8cc716222ebf223f3"
+    },
+    "floor_scatter/floor_scatter_group_violin.svg": {
+      "bytes": 2084175,
+      "sha256": "fb8744e8957f87c3b862397bcc0e52866fcb753231cac530504f891335b79fa7"
     },
     "floor_scatter/floor_scatter_swarm.png": {
       "bytes": 569915,
@@ -309,11 +327,15 @@
     },
     "floor_scatter/floor_scatter_swarm.svg": {
       "bytes": 738512,
-      "sha256": "7223f748d20348299109a3329d2a329fbd477efb0732797b6773e3bd6c4043c9"
+      "sha256": "392a9d60a6c6957cbd3d46dda5a61c2bd4e6d8031f19c72849609655a72cdcaf"
     },
     "floor_scatter/floor_tests_filled.csv": {
       "bytes": 107945,
       "sha256": "20c9c8f22a8288f698628f1f3986ceaf5eed0ef95dab74d254716b23bc71812f"
+    },
+    "floor_scatter/group_mean_draws_filled.csv": {
+      "bytes": 268689,
+      "sha256": "270b7e80a0f2c40df5423a17c63e7fc69f616340f7ad7e10597f3bef3e1105a5"
     },
     "floor_scatter/group_mean_tests_filled.csv": {
       "bytes": 60698,
@@ -348,15 +370,15 @@
       "sha256": "76be7942a5c8c7eff0648cd47dd40cee12fc3ffaf0fe63d33a8b6ea36c3ab7d6"
     },
     "report.html": {
-      "bytes": 5487,
-      "sha256": "3c4ec60cc9decc5a0951365caf48e705d9a87aa595124a1971d4c310622072b8"
+      "bytes": 6007,
+      "sha256": "5f0ccef8a43e5dfe50be3893fd144b16b9339c9bcf23f1254a26336815082bf6"
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261020_012021.json",
-    "sha256": "376aa20ac2474df6115a74396a81b7aa44c726e5d2b9e0f43b09a9e6a1d0569d",
-    "bytes": 11689,
-    "mtime_s": 1792430422.0227861,
-    "stamp": "20261020_012021"
+    "preserved_as": "run_manifest-20261020_012049.json",
+    "sha256": "a0988e1f0542784c99cd8e7867b6628b53bc7b703b53463d81a82e82c4973896",
+    "bytes": 11692,
+    "mtime_s": 1792430449.5777338,
+    "stamp": "20261020_012049"
   }
 }
