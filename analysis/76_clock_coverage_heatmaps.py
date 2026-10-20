@@ -19,8 +19,8 @@ Inputs
     this is a read-only re-shape of published tables — no backend call.
 
 Outputs
-    `data/profiling_and_comparison/figures/coverage/` (git-ignored folder;
-    force-add the finals):
+    `data/clock-network/figures/coverage/` (tracked with the rest of the
+    clock-network deliverable):
       `clock_{presynaptic,postsynaptic}_coverage_{FAFB,MCNS,BANC}.{png,svg}` —
         one 21x21 heatmap per volume and coverage;
       `clock_{presynaptic,postsynaptic}_coverage_average.{png,svg}` — the mean
@@ -83,7 +83,7 @@ _p04 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_p04)
 THEME_HEX = dict(_p04.BRAIN_MESH_HEX)
 AVERAGE_HEX = "#3A3A3A"
-OUT = be.PROJECT / "data" / "profiling_and_comparison" / "figures" / "coverage"
+OUT = cs.DELIVERABLE / "figures" / "coverage"
 SPEC_PATH = ("/Users/apple/Desktop/Learning_Memory/Tmaze_LM_codes/"
              "SWARM_BAR_PLOT_SPEC.md")
 
@@ -343,8 +343,8 @@ def main():
         "editable SVG text (`svg.fonttype='none'`), transparent 300-dpi PNG, "
         f"per the lab's `{SPEC_PATH}`.",
         "",
-        "**Deliverables.** `data/profiling_and_comparison/figures/coverage/` "
-        "(git-ignored folder, force-added): eight PNG + eight SVG pages "
+        "**Deliverables.** `data/clock-network/figures/coverage/`: eight "
+        "PNG + eight SVG pages "
         "(`clock_{presynaptic,postsynaptic}_coverage_{FAFB,MCNS,BANC,average}`) "
         "and `coverage_manifest.json` with the input digests, the definitions "
         "and the per-page value ranges.",

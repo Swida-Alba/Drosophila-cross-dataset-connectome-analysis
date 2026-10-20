@@ -2,7 +2,7 @@
   "script": "analysis/76_clock_coverage_heatmaps.py",
   "operation": "76 \u2014 per-volume and three-volume-average presynaptic / postsynaptic bodyId coverage of the intra-clock type-edges, as presentation heatmaps",
   "stamp": "v1",
-  "rendered_at": "2026-10-20T16:28:42",
+  "rendered_at": "2026-10-20T16:31:46",
   "inputs": [
     {
       "path": "data/clock-network/tables/15_bodyid_pair_edges_fafb_v783.csv",
@@ -35,50 +35,50 @@
   },
   "figures": {
     "presynaptic_FAFB": {
-      "png": "data/profiling_and_comparison/figures/coverage/clock_presynaptic_coverage_FAFB.png",
-      "svg": "data/profiling_and_comparison/figures/coverage/clock_presynaptic_coverage_FAFB.svg",
+      "png": "data/clock-network/figures/coverage/clock_presynaptic_coverage_FAFB.png",
+      "svg": "data/clock-network/figures/coverage/clock_presynaptic_coverage_FAFB.svg",
       "png_bytes": 225798,
       "svg_bytes": 71505
     },
     "postsynaptic_FAFB": {
-      "png": "data/profiling_and_comparison/figures/coverage/clock_postsynaptic_coverage_FAFB.png",
-      "svg": "data/profiling_and_comparison/figures/coverage/clock_postsynaptic_coverage_FAFB.svg",
+      "png": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_FAFB.png",
+      "svg": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_FAFB.svg",
       "png_bytes": 286207,
       "svg_bytes": 71704
     },
     "presynaptic_MCNS": {
-      "png": "data/profiling_and_comparison/figures/coverage/clock_presynaptic_coverage_MCNS.png",
-      "svg": "data/profiling_and_comparison/figures/coverage/clock_presynaptic_coverage_MCNS.svg",
+      "png": "data/clock-network/figures/coverage/clock_presynaptic_coverage_MCNS.png",
+      "svg": "data/clock-network/figures/coverage/clock_presynaptic_coverage_MCNS.svg",
       "png_bytes": 232332,
       "svg_bytes": 71758
     },
     "postsynaptic_MCNS": {
-      "png": "data/profiling_and_comparison/figures/coverage/clock_postsynaptic_coverage_MCNS.png",
-      "svg": "data/profiling_and_comparison/figures/coverage/clock_postsynaptic_coverage_MCNS.svg",
+      "png": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_MCNS.png",
+      "svg": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_MCNS.svg",
       "png_bytes": 278666,
       "svg_bytes": 71960
     },
     "presynaptic_BANC": {
-      "png": "data/profiling_and_comparison/figures/coverage/clock_presynaptic_coverage_BANC.png",
-      "svg": "data/profiling_and_comparison/figures/coverage/clock_presynaptic_coverage_BANC.svg",
+      "png": "data/clock-network/figures/coverage/clock_presynaptic_coverage_BANC.png",
+      "svg": "data/clock-network/figures/coverage/clock_presynaptic_coverage_BANC.svg",
       "png_bytes": 202001,
       "svg_bytes": 59604
     },
     "postsynaptic_BANC": {
-      "png": "data/profiling_and_comparison/figures/coverage/clock_postsynaptic_coverage_BANC.png",
-      "svg": "data/profiling_and_comparison/figures/coverage/clock_postsynaptic_coverage_BANC.svg",
+      "png": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_BANC.png",
+      "svg": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_BANC.svg",
       "png_bytes": 246179,
       "svg_bytes": 59896
     },
     "presynaptic_average": {
-      "png": "data/profiling_and_comparison/figures/coverage/clock_presynaptic_coverage_average.png",
-      "svg": "data/profiling_and_comparison/figures/coverage/clock_presynaptic_coverage_average.svg",
+      "png": "data/clock-network/figures/coverage/clock_presynaptic_coverage_average.png",
+      "svg": "data/clock-network/figures/coverage/clock_presynaptic_coverage_average.svg",
       "png_bytes": 288224,
       "svg_bytes": 82040
     },
     "postsynaptic_average": {
-      "png": "data/profiling_and_comparison/figures/coverage/clock_postsynaptic_coverage_average.png",
-      "svg": "data/profiling_and_comparison/figures/coverage/clock_postsynaptic_coverage_average.svg",
+      "png": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_average.png",
+      "svg": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_average.svg",
       "png_bytes": 327499,
       "svg_bytes": 82224
     }
@@ -152,5 +152,12 @@
     "the average equals the elementwise three-volume mean",
     "both PNG and SVG written above 20 KB"
   ],
-  "written_at": "2026-10-20T16:28:42"
+  "written_at": "2026-10-20T16:31:46",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v1.json",
+    "sha256": "990d2e1cb2119764882e27d49b0e380b9273e77b1ec16823278b7892f0778744",
+    "bytes": 5634,
+    "mtime_s": 1792484922.3566644,
+    "stamp": "v1"
+  }
 }

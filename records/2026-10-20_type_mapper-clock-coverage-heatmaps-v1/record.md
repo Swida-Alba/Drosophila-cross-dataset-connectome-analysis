@@ -11,6 +11,6 @@
 
 **Colour.** Each volume ramps white → its brain-mesh hue (`04`), imported; the three-volume average ramps white → charcoal `#3A3A3A` so a summary page cannot be read as a volume. Arial, editable SVG text (`svg.fonttype='none'`), transparent 300-dpi PNG, per the lab's `/Users/apple/Desktop/Learning_Memory/Tmaze_LM_codes/SWARM_BAR_PLOT_SPEC.md`.
 
-**Deliverables.** `data/profiling_and_comparison/figures/coverage/` (git-ignored folder, force-added): eight PNG + eight SVG pages (`clock_{presynaptic,postsynaptic}_coverage_{FAFB,MCNS,BANC,average}`) and `coverage_manifest.json` with the input digests, the definitions and the per-page value ranges.
+**Deliverables.** `data/clock-network/figures/coverage/`: eight PNG + eight SVG pages (`clock_{presynaptic,postsynaptic}_coverage_{FAFB,MCNS,BANC,average}`) and `coverage_manifest.json` with the input digests, the definitions and the per-page value ranges.
 
 **Basis.** The coverage is Network-tab bodyId data (`74`). The conservation heatmap's cell weights are Paths-basis (`64`); the two agree cell for cell on FAFB and male-CNS but differ on 21 of the 256 union cells at BANC, so these pages stand on the Network basis and are not a decomposition of that page's shading.
