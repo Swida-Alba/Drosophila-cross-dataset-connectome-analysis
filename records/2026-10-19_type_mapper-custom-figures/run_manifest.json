@@ -1,5 +1,5 @@
 {
-  "written_at": "2026-10-20T16:36:15",
+  "written_at": "2026-10-20T16:45:15",
   "stages": [
     "bodyid"
   ],
@@ -369,15 +369,15 @@
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_BANCv888_heatmap.html": {
       "bytes": 8778699,
-      "sha256": "b86e0adfb42138ee2a8f55ee8639bc52e7f46001b3ec08ae1cde7604ac133589"
+      "sha256": "ce817eb78c9f910328680c94607ab847140362ac296533aab18d37f2d1782990"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_FAFB_heatmap.html": {
       "bytes": 11541258,
-      "sha256": "f0a6ccda9ee83a871158df02e8a32f6f4b9101564da9ffb4eac8cc7c24635a8e"
+      "sha256": "7f3cb1bf9ce985f9ce30efffb7395e7d2dc7f2610699aed49db98e34ad38efa7"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_MCNS_heatmap.html": {
       "bytes": 11426222,
-      "sha256": "4bdbc7037cd1460cc8d135c44582b4bb1f1920200d77a65f04472e44f2a5f24c"
+      "sha256": "6af1b9950be8bab6dbcc654df4bb703792762f44a07e2c43819f63b7938d20eb"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/profiling_parameters.json": {
       "bytes": 8794,
@@ -499,12 +499,5 @@
       "bytes": 7973,
       "sha256": "ffb5f6411928f2c2446ab193889201c0ff64b22f01b69b8020f1e23ab0f08cd8"
     }
-  },
-  "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261020_163252.json",
-    "sha256": "66917ab1540c748ebc06a305fb3b833dea922501e79ee197be05e8bfe17db909",
-    "bytes": 15587,
-    "mtime_s": 1792485172.467802,
-    "stamp": "20261020_163252"
   }
 }

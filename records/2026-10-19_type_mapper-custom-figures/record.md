@@ -3,9 +3,9 @@
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
-12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54; NBLAST-removal / k=30 / wider-axis / yellow-jaccard revision 14:13 → 14:24; hierarchical sensitivity view 14:39; bodyId canvas-margin fix 16:32 · **Script**:
+12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54; NBLAST-removal / k=30 / wider-axis / yellow-jaccard revision 14:13 → 14:24; hierarchical sensitivity view 14:39; bodyId canvas-margin fix 16:45 · **Script**:
 `analysis/73_custom_figures.py` ·
-**DROCAT**: `c868dd3f6c5a2fe388ae39f2626ab15524212571` on `v4.5.0`,
+**DROCAT**: `6e706d0eff55ee82b8c84c3c49d67a2a666b86ef` on `v4.5.0`,
 **`drocat_dirty: false`**.
 
 ## Question
@@ -228,14 +228,17 @@ and volume.
 
 At a fixed canvas size the three bodyId pages previously rendered different
 matrix boxes — 471 / 444 / 402 px for MCNS / FAFB / BANC at 800 × 880 —
-because vispath derives `dynamicLeftMargin` and `dynamicBottomMargin` from
-each volume's longest bodyId labels (215/235, 243/263, 285/305). The bodyId
-pages now share the largest margins (**left 285, bottom 305**), applied
-after rendering to all three HTMLs. Verified in Chrome: at **800 × 880**
-with square cells locked all three matrices are **402 × 402 px**; with
-square cells unlocked at **800 × 800** all three plot areas are
-**402 × 395 px**. No values, ordering or type frames changed; the manifest
-records `bodyid_heatmaps.*.canvas_margins`.
+because vispath derived the left/bottom margins from each volume's longest
+bodyId labels (215/235, 243/263, 285/305). DROCAT now exposes
+`heatmap_margins()` plus `margin_left` / `margin_bottom` on
+`VisConnMatInteractive` (DROCAT `6e706d0e`); 73 computes one margin pair from
+all three label sets and passes it to every page. The bodyId pages share
+**left 285, bottom 305** natively — no post-render rewrite. Verified in
+Chrome: at **800 × 880** with square cells locked all three matrices are
+**402 × 402 px**; with square cells unlocked at **800 × 800** all three plot
+areas are **402 × 395 px**. No values, ordering or type frames changed; the
+manifest records `bodyid_heatmaps.*.canvas_margins`. DROCAT's vispath suite:
+**240 passed, 3 skipped**, including the new pinned-margin test.
 
 ### Why the bodyId heatmaps show many zeros
 

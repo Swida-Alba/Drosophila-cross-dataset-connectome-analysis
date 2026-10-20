@@ -106,7 +106,8 @@ import drocat_backend as be  # noqa: E402
 
 be.use_drocat()
 sys.path.insert(0, str(be.VISPATH))
-from vispath_pkg.vispath import VisConnMatInteractive  # noqa: E402
+from vispath_pkg.vispath import (VisConnMatInteractive,  # noqa: E402
+                                 heatmap_margins)
 from comparison.report_kit import REPORT_POSITIVE_COLORSCALE  # noqa: E402
 from scipy.stats import t as t_dist  # noqa: E402
 from scipy.cluster.hierarchy import cut_tree, leaves_list, linkage  # noqa: E402
@@ -1056,7 +1057,8 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
 
 def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
              label: str, color_scale=None, blocks=None,
-             extra_html: str = "") -> Path:
+             extra_html: str = "", margin_left=None,
+             margin_bottom=None) -> Path:
     """Render with the report's Jaccard style; optional type-range axis."""
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{name}_heatmap.html"
@@ -1066,7 +1068,8 @@ def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
         init_clustered=False,
         color_scale=color_scale or REPORT_POSITIVE_COLORSCALE,
         zmin=0.0, zmax=1.0, metric_name=label, square_cells=True,
-        inline_plotly=True)
+        inline_plotly=True, margin_left=margin_left,
+        margin_bottom=margin_bottom)
     if not path.is_file() or path.stat().st_size < MIN_HTML_BYTES:
         fail(f"{name}: heatmap missing or under {MIN_HTML_BYTES:,} bytes")
     text = path.read_text(encoding="utf-8", errors="ignore")
@@ -1169,6 +1172,7 @@ def _bodyid_heatmaps(order: list[str]) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     results = {}
     zero_rows = []
+    prepared = []
     for dataset, safe, abbrev in VOLUMES:
         path = (TYPE_RUN / "intra_dataset" / safe / "results"
                 / "bodyid_similarity_jaccard_overall.csv")
@@ -1239,29 +1243,28 @@ def _bodyid_heatmaps(order: list[str]) -> dict:
         theme = p04.BRAIN_MESH_HEX[{"MCNS": "MCNS", "FAFB": "FAFB",
                                      "BANCv888": "BANC"}[abbrev]]
         top = _blend_linear(theme, JACCARD_RED, 0.2)
-        scale = ((0.0, "#FFFFFF"), (1.0, top))
-        html = _heatmap(ordered, out, f"bodyid_jaccard_{abbrev}",
-                        "Jaccard (bodyId)", color_scale=scale,
-                        blocks=(blocks, blocks))
-        results[dataset] = {"csv": csv, "order_csv": order_csv,
-                            "html": html, "shape": ordered.shape}
-    # Equalise the canvas margins across volumes: the vispath page derives
-    # left/bottom margins from that volume's longest labels, so the same
-    # width/height setting renders a smaller matrix where labels are longer.
-    left_re = re.compile(r"const dynamicLeftMargin = (\d+);")
-    bottom_re = re.compile(r"const dynamicBottomMargin = (\d+);")
-    pages = {info["html"]: info["html"].read_text(encoding="utf-8")
-             for info in results.values()}
-    left = max(int(left_re.search(text).group(1))
-               for text in pages.values())
-    bottom = max(int(bottom_re.search(text).group(1))
-                 for text in pages.values())
-    for path, text in pages.items():
-        text = left_re.sub(f"const dynamicLeftMargin = {left};", text)
-        text = bottom_re.sub(f"const dynamicBottomMargin = {bottom};", text)
-        path.write_text(text, encoding="utf-8")
-    for info in results.values():
-        info["canvas_margins"] = {"left": left, "bottom": bottom}
+        prepared.append({
+            "dataset": dataset, "abbrev": abbrev, "ordered": ordered,
+            "blocks": blocks, "scale": ((0.0, "#FFFFFF"), (1.0, top)),
+            "csv": csv, "order_csv": order_csv})
+    # One margin pair for the family: the default rule depends on each
+    # volume's longest labels, so equal-size canvases would otherwise get
+    # different matrix boxes.
+    left, bottom = heatmap_margins(
+        [str(label) for item in prepared
+         for label in item["ordered"].columns],
+        [str(label) for item in prepared
+         for label in item["ordered"].index])
+    for item in prepared:
+        html = _heatmap(item["ordered"], out,
+                        f"bodyid_jaccard_{item['abbrev']}",
+                        "Jaccard (bodyId)", color_scale=item["scale"],
+                        blocks=(item["blocks"], item["blocks"]),
+                        margin_left=left, margin_bottom=bottom)
+        results[item["dataset"]] = {
+            "csv": item["csv"], "order_csv": item["order_csv"],
+            "html": html, "shape": item["ordered"].shape,
+            "canvas_margins": {"left": left, "bottom": bottom}}
     zero_csv = out / "zero_fractions.csv"
     pd.DataFrame(zero_rows).to_csv(zero_csv, index=False)
     return results
