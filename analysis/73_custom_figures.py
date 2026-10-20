@@ -382,7 +382,7 @@ def _type_axis_script(row_blocks: list[tuple[str, int, int]],
   }}
   const xaxis = {{tickmode:'array', tickvals:xc, ticktext:xt, showticklabels:true,
                   autorange:true,
-                  tickangle:-35, ticks:'', ticklen:0, tickcolor:'#333',
+                  tickangle:-90, ticks:'', ticklen:0, tickcolor:'#333',
                   tickfont:{{size:11}},
                   minor:{{tickvals:xb, ticks:'outside', ticklen:8,
                           tickcolor:'#333', showgrid:false}}}};

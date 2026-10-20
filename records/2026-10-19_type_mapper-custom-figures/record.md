@@ -3,9 +3,9 @@
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
-12:44 → 13:19; method-colour revision 13:14 · **Script**:
+12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32 · **Script**:
 `analysis/73_custom_figures.py` ·
-**DROCAT**: `f0b6799b50b73eef58aaacb1337edf4d5a5c21e3` on `v4.5.0`,
+**DROCAT**: `ea6c52b7b343cb670801575cf02ada2aa239ead9` on `v4.5.0`,
 **`drocat_dirty: false`**.
 
 ## Question
@@ -248,6 +248,14 @@ APDN3 (169 FAFB neurons) and opens on the type-block order with within-type
 clustering. The overlapping A-E values are identical (max |Δ| 0.0). The
 standalone report also initializes its own colour range. The extra zeros are
 the APDN3 × A-E block, not a data difference.
+
+### Heatmap x labels
+
+DROCAT `d57b830d` changes the VisConnMatInteractive default x tickangle for
+multi-label heatmaps from −45° to **−90°**; `ea6c52b7` grows the dynamic
+bottom margin (7 px per character, min 160, cap 360) so the vertical labels
+are not clipped. The six heatmap pages were regenerated **rendering-only**
+(`--stages types,bodyid`); the matrix CSVs and all floor data are unchanged.
 
 ## Run modes (2026-10-20 01:20)
 
