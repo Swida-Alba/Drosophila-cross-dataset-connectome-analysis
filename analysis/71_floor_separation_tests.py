@@ -98,7 +98,7 @@ K_RANGE = {"APDN3": range(2, 7), "s-CPDN3A-E": range(2, 31)}
 # Order is left-to-right within a k on the violin plot. Colours are the
 # method hues at 70% of their HSL saturation (jaccard is already neutral).
 METHODS = {
-    "jaccard": ("jaccard", "#825C55", "o"),
+    "jaccard": ("jaccard", "#C9A227", "o"),
     "rank_union": ("rank_union", "#9374B0", "s"),
     "vector_v2": ("vector_v2", "#33A7B3", "^"),
     "NBLAST": ("nblast", "#825C55", "D"),

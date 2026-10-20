@@ -201,7 +201,7 @@ label button toggles the six type labels.
 
 The floor-plot **method colours** are outside the three dataset theme families,
 use no red, and sit at **70% of their HSL saturation**:
-jaccard `#825C55` (the muted brown formerly used by NBLAST), rank_union
+jaccard `#C9A227` (muted yellow-gold), rank_union
 `#9374B0` (muted purple), vector_v2 `#33A7B3` (muted cyan). NBLAST is still
 scored in the tables but is omitted from the plots, so it has no plotted slot.
 Their left-to-right order within a k is jaccard → rank_union → vector_v2;

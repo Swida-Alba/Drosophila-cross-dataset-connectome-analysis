@@ -2,7 +2,7 @@
 
 **Date**: 2026-10-19 02:41 → 02:55; mean/CI revision 21:56 → 22:06;
 group-table revision 2026-10-20 00:28 → 00:48; incremental modes
-2026-10-20 01:19 → 01:20; method-colour revision 13:14; clustering-basis revision 13:45; figure-only revision 14:13 → 14:18 ·
+2026-10-20 01:19 → 01:20; method-colour revision 13:14; clustering-basis revision 13:45; figure-only revision 14:13 → 14:24 ·
 **Script**:
 `analysis/71_floor_separation_tests.py` ·
 **DROCAT**: `c868dd3f6c5a2fe388ae39f2626ab15524212571` on `v4.5.0`,
@@ -218,17 +218,18 @@ edge. The SVG now has 1,018 `fill-opacity: 0.6` and 1,018
 area is **10** (`s=22` top, `s=10` bottom); the whiskers are now 95% CIs; the "no method clears" note moved to the upper left so it does not collide with the BANC values at 0.
 
 Method colours are now a non-theme, no-red palette at 70% HSL saturation,
-ordered jaccard → rank_union → vector_v2: `#825C55` (the muted brown NBLAST
-used), `#9374B0` (muted purple), `#33A7B3` (muted cyan). They replace the old
+ordered jaccard → rank_union → vector_v2: `#C9A227` (muted yellow-gold),
+`#9374B0` (muted purple), `#33A7B3` (muted cyan). They replace the old
 blue/green/orange that collided with the MCNS/BANC/FAFB theme colours and the
 earlier charcoal jaccard. The spec's export, font and spine requirements are
 applied.
 
-**14:13 → 14:18 revision.** NBLAST was removed from the figure (it stays in
-the tables), jaccard took its brown, and the 2×3 canvas widened from 14 in to
-**16.8 in**, so each axis is 20% wider; the APDN3 k=2 labels were staggered so
-`jaccard k=2` and `rank k=2` no longer overlap. The figure was redrawn twice
-from the stored grid (`--reuse-grid`), preserving the tables byte-for-byte.
+**14:13 → 14:24 revision.** NBLAST was removed from the figure (it stays in
+the tables), jaccard first took its brown and then a muted yellow-gold
+`#C9A227`, and the 2×3 canvas widened from 14 in to **16.8 in**, so each axis
+is 20% wider; the APDN3 k=2 labels were staggered so `jaccard k=2` and
+`rank k=2` no longer overlap. The figure was redrawn three times from the
+stored grid (`--reuse-grid`), preserving the tables byte-for-byte.
 
 ## Gates — all green (6)
 

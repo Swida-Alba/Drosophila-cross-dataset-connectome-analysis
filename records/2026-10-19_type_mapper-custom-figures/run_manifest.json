@@ -1,5 +1,5 @@
 {
-  "written_at": "2026-10-20T14:18:13",
+  "written_at": "2026-10-20T14:24:43",
   "stages": [
     "floor"
   ],
@@ -112,7 +112,7 @@
       "NBLAST"
     ],
     "method_colors": {
-      "jaccard": "#825C55",
+      "jaccard": "#C9A227",
       "rank_union": "#9374B0",
       "vector_v2": "#33A7B3",
       "NBLAST": "#825C55"
@@ -364,52 +364,52 @@
       "sha256": "e8838cded4b88d5b00063c99c87b939a8e5ce92abbe2252710aee5de0a97ccc1"
     },
     "floor_scatter/floor_scatter.png": {
-      "bytes": 390714,
-      "sha256": "030fec7add7881e6a0688e7d41145b3ccf0e8f14945c4874574811c6f2d5c54a"
+      "bytes": 391057,
+      "sha256": "14736fb5a432cd1ecc02e52144e19131c51419232cd9f194415e770a2450147c"
     },
     "floor_scatter/floor_scatter.svg": {
       "bytes": 253123,
-      "sha256": "1b221a1cfdb36b48781934dd05022536fd46713a6c7ee2d0d4bc71d1ae9b21cc"
+      "sha256": "282fab39638bc8ab49f4c4dbc180c9b8f0b3b3fc1b5516ca858252252d84874b"
     },
     "floor_scatter/floor_scatter_group_mean.png": {
-      "bytes": 379663,
-      "sha256": "bd4b7f6bd18b85372c2846c1966353a2bdfcfd3fe650278986afe3f80f98de5e"
+      "bytes": 379877,
+      "sha256": "4ab64331b8b8a80ede84cf15f45f11a0862f9bcee9c85feea094b4aa78605940"
     },
     "floor_scatter/floor_scatter_group_mean.svg": {
       "bytes": 253041,
-      "sha256": "cd46a94db1ca692c90f967052601246fb5bccb2ece08644049e5ea0f32bbff02"
+      "sha256": "7219700437d4285e141ce361d5c9fcb3c7de62e30d80e9912326cde81f42694c"
     },
     "floor_scatter/floor_scatter_group_swarm.png": {
-      "bytes": 1270070,
-      "sha256": "a47043f499da4b70f8d32141eb93539e1b6f3e2f4e06a65a6a773409c1f88188"
+      "bytes": 1275310,
+      "sha256": "cf8cc3884d016fa8b2046b1c8a697b9140435747ba54bc20135e92a9cb3d53d7"
     },
     "floor_scatter/floor_scatter_group_swarm.svg": {
       "bytes": 7150672,
-      "sha256": "3e83ace94b63354889f44ac4d6c870f0fe5eefd59f3378631fa30f686330c041"
+      "sha256": "9bdea7316a139129b77af50658d6b6192697326deab8847648fbfbbb29788675"
     },
     "floor_scatter/floor_scatter_group_violin.png": {
-      "bytes": 705742,
-      "sha256": "803e9ce262759be41822eaedf787b38751efa59fbe73b57068b54420b5f857a8"
+      "bytes": 710021,
+      "sha256": "ed21bdad68d54ae2b573b49495411c54d58bcc4b646855a36925baa2a0fb7947"
     },
     "floor_scatter/floor_scatter_group_violin.svg": {
       "bytes": 1891457,
-      "sha256": "69ef6454a1c1adb249103366e108f1ef42a69c1dfbc6e8482a3e5921f38ca3d2"
+      "sha256": "cfe3e516d40aee075e7141131c5cbdbc75655cd85c701574c53eea672a7bdee8"
     },
     "floor_scatter/floor_scatter_group_violin_nosample.png": {
-      "bytes": 882986,
-      "sha256": "56996f2dcc33dd1a2e010143e0dd9ec8558cb9617ec8354ca30c8dbf5663849c"
+      "bytes": 890737,
+      "sha256": "1304bee22fb23979814dfb804c713da91b7a0b280fb18d1d5962bec48165309a"
     },
     "floor_scatter/floor_scatter_group_violin_nosample.svg": {
       "bytes": 1890728,
-      "sha256": "dadd543bdd612737c9536376f6f7c9331fd9b6ddbfcc190859d4d5e89d3015f0"
+      "sha256": "b8ed0035a04cca2fcdddbea575c0b4d14aa9dbd11d73d972d252e6c9e27562e1"
     },
     "floor_scatter/floor_scatter_swarm.png": {
-      "bytes": 494664,
-      "sha256": "582cd80fdcc4eac135caae6e70bfe5abc5794c4c818c911c498542d18335d7af"
+      "bytes": 494622,
+      "sha256": "3b0c0af07aaa598b97feb4f3cdedf4c2d9bb17c2686604af07df9a7502fc2da2"
     },
     "floor_scatter/floor_scatter_swarm.svg": {
       "bytes": 566434,
-      "sha256": "33cf88258fb07c800d4ce32dcfb55c51a54aeca0e2407b1305f0b59433c7e48e"
+      "sha256": "fef204b912b3142209e25ce6d44d67fc005c8abb0c9ed38aa6a2d8b3f408bbf5"
     },
     "floor_scatter/floor_tests_filled.csv": {
       "bytes": 107945,
@@ -459,12 +459,5 @@
       "bytes": 7176,
       "sha256": "72f3fc360106b8f2891adeb44cf85fc099f596e7c5fd2b5d5e7fe0a8e8169ae4"
     }
-  },
-  "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261020_141751.json",
-    "sha256": "f26bc593c227f1a8d2a0c6734a81928efa15ad265497741c602ccbf295d73a34",
-    "bytes": 14528,
-    "mtime_s": 1792477071.2918851,
-    "stamp": "20261020_141751"
   }
 }

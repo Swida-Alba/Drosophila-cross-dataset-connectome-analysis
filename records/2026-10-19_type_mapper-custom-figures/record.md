@@ -3,7 +3,7 @@
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
-12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54; NBLAST-removal / k=30 / wider-axis revision 14:13 → 14:18 · **Script**:
+12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54; NBLAST-removal / k=30 / wider-axis / yellow-jaccard revision 14:13 → 14:24 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `c868dd3f6c5a2fe388ae39f2626ab15524212571` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -16,11 +16,11 @@ of APDN3 + s-CPDN3A-E.
 
 ## 1. Floor scatter — three plotted methods at every k
 
-**Revision 14:13 → 14:18 (2026-10-20).** NBLAST is removed from every
+**Revision 14:13 → 14:24 (2026-10-20).** NBLAST is removed from every
 plotted floor view; it remains scored in the stored tables (71 grid, filled
-draw/group tables, no-sampling table) for audit. Jaccard takes NBLAST's
-brown `#825C55`; the other hues are unchanged (`#9374B0` rank_union,
-`#33A7B3` vector_v2). The violin is restored to **k≤30** for s-CPDN3A-E,
+draw/group tables, no-sampling table) for audit. Jaccard first took NBLAST's
+brown at 14:18, then a muted yellow-gold `#C9A227` at 14:24; the other hues
+are unchanged (`#9374B0` rank_union, `#33A7B3` vector_v2). The violin is restored to **k≤30** for s-CPDN3A-E,
 and every 2×3 canvas is widened from 14 in to **16.8 in** (each axis 20%
 wider).
 
@@ -87,9 +87,9 @@ the group-level similarity distribution, including its long tails;
 `group_tests_filled.csv` holds the values. `group_mean_draws_filled.csv`
 remains the 4,080 per-draw averages used by the CI copy. Method colours avoid
 the theme bands and sit at 70% HSL saturation, ordered jaccard → rank_union →
-vector_v2: `#825C55`, `#9374B0`, `#33A7B3`; jaccard takes the brown NBLAST
-previously used, none is red, and the three replace the blue/green/orange
-that collided with MCNS/BANC/FAFB. The violin packs the three plotted methods
+vector_v2: `#C9A227`, `#9374B0`, `#33A7B3`; jaccard is a muted yellow-gold,
+none is red, and the three replace the blue/green/orange that collided with
+MCNS/BANC/FAFB. The violin packs the three plotted methods
 within ±0.17 of k, leaving more space between k values.
 
 ### Basis of regrouping (2026-10-20 13:45)
