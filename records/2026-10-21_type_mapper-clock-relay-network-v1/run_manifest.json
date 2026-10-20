@@ -1,6 +1,6 @@
 {
   "script": "analysis/79_clock_relay_network.py",
-  "operation": "79 \u2014 the clock pairs connected only through one NON-clock neuron with no direct synapse, conserved in all three datasets, as a 21-node vispath network with synapse count, connection ratio and adjusted ratio",
+  "operation": "79 \u2014 the clock pairs connected only through one NON-clock neuron with no direct synapse, conserved in all three datasets: the pair network (synapse count, connection ratio, adjusted ratio) plus the relay-resolved two-hop network with each volume's relay types drawn",
   "stamp": "v1",
   "inputs": [
     "data/clock-network/tables/16_one_interlayer_pairs_fafb_v783.csv",
@@ -17,6 +17,74 @@
       6.0,
       175.66666666666666
     ]
+  },
+  "relay_values": "each hop edge = that hop's own type-level >=3 edge (weight, plain ratio, >=3-conditioned ratio) from the volume's connections_edge.csv, NOT either pair's path subset; the hover carries the conserved pair(s) using the hop and each path's hop weight",
+  "figures_relays": {
+    "clock_types": 13,
+    "distinct_relay_types": 20,
+    "per_volume": {
+      "FAFB": {
+        "path": "data/clock-network/figures/clock_one_interlayer_relay_FAFB_network.html",
+        "nodes": 23,
+        "edges": 23,
+        "clock_types": 13,
+        "relay_types": 10,
+        "relay_names": [
+          "CB1984",
+          "CB2443",
+          "CB3709",
+          "SLP270",
+          "SLP364",
+          "SLP368",
+          "SMP168",
+          "SMP339",
+          "SMP346",
+          "cM08c"
+        ],
+        "edge_hex": "#FF7F0E"
+      },
+      "MCNS": {
+        "path": "data/clock-network/figures/clock_one_interlayer_relay_MCNS_network.html",
+        "nodes": 23,
+        "edges": 23,
+        "clock_types": 13,
+        "relay_types": 10,
+        "relay_names": [
+          "AVLP594",
+          "AstA1",
+          "CB1057",
+          "MeVC20",
+          "SLP316",
+          "SLP368",
+          "SMP082",
+          "SMP346",
+          "SMP582",
+          "aMe8"
+        ],
+        "edge_hex": "#1F77B4"
+      },
+      "BANC": {
+        "path": "data/clock-network/figures/clock_one_interlayer_relay_BANC_network.html",
+        "nodes": 23,
+        "edges": 24,
+        "clock_types": 13,
+        "relay_types": 10,
+        "relay_names": [
+          "AstA1",
+          "CB1344",
+          "CB1984",
+          "CB2443",
+          "CB3709",
+          "SLP270",
+          "SLP397",
+          "SMP346",
+          "SMP582",
+          "cM08c"
+        ],
+        "edge_hex": "#2CA02C"
+      }
+    },
+    "busiest_relay": "FAFB CB1984 (3 pairs), MCNS CB1057 (3 pairs), BANC CB2443 (2 pairs)"
   },
   "pairs": [
     {
@@ -181,14 +249,16 @@
     "each pair's strongest path exists in every volume",
     "each path hop weight equals 77's path table and never exceeds its type-edge weight",
     "hop ratios in [0, 1], adjusted >= plain",
-    "the page embeds 21 nodes / 13 edges and offers the three metrics"
+    "the pair page embeds 21 nodes / 13 edges and offers the three metrics",
+    "each relay page embeds the 13 clock types + that volume's 10 relay types and its 23-24 hop edges, every hop a type-level edge of the volume, in the volume hue, with the three metrics",
+    "the three relay pages name 20 distinct relay types"
   ],
-  "written_at": "2026-10-21T00:56:38",
+  "written_at": "2026-10-21T01:17:05",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v1.json",
-    "sha256": "2fcbd435b0f5aea13d8376501a384fb4fdab3607d50747046d855ba40bd58b7c",
-    "bytes": 6823,
-    "mtime_s": 1792515287.8257124,
+    "preserved_as": "run_manifest-v1-2.json",
+    "sha256": "107354598ad85ea273a95dce5879bfa58c453c330e4f7951ef42d6973b308898",
+    "bytes": 9267,
+    "mtime_s": 1792516602.587855,
     "stamp": "v1"
   }
 }
