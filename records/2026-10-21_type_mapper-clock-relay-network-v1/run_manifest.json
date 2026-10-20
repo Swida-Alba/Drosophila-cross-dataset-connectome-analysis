@@ -45,6 +45,12 @@
       187.33333333333334
     ]
   },
+  "figure_solid": {
+    "path": "data/clock-network/figures/clock_one_interlayer_conserved_solid_network.html",
+    "nodes": 21,
+    "edges": 13,
+    "line_style": "solid"
+  },
   "relay_values": "each hop edge = that hop's own type-level >=3 edge (weight, plain ratio, >=3-conditioned ratio) from the volume's connections_edge.csv, NOT either pair's path subset; the hover carries the conserved pair(s) using the hop and each path's hop weight",
   "figures_relays": {
     "clock_types": 13,
@@ -910,6 +916,58 @@
       }
     ]
   },
+  "figure_all_conserved_paths": {
+    "path": "data/clock-network/figures/clock_one_interlayer_all_conserved_paths_network.html",
+    "nodes": 72,
+    "edges": 166,
+    "routes_drawn": 131,
+    "relay_classes": 59,
+    "classes_by_volume_count": {
+      "3": 7,
+      "2": 17,
+      "1": 35
+    },
+    "alpha_bands": [
+      {
+        "label": "1\u201320",
+        "alpha": 0.2,
+        "edges": 113
+      },
+      {
+        "label": "21\u201350",
+        "alpha": 0.4,
+        "edges": 29
+      },
+      {
+        "label": "51\u2013100",
+        "alpha": 0.75,
+        "edges": 9
+      },
+      {
+        "label": ">100",
+        "alpha": 1.0,
+        "edges": 15
+      }
+    ],
+    "mapper": {
+      "requested": true,
+      "active": true,
+      "loaded": true,
+      "source": "male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
+      "source_path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/datasets/male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
+      "version": "1786874221366468492:46054064",
+      "load_error": null,
+      "policy_version": "1"
+    },
+    "resolution_statuses": {
+      "mapped": 160,
+      "unmapped": 13,
+      "conflict": 1,
+      "valid_split_evidence": 3,
+      "claimed": 2,
+      "bridged": 1
+    }
+  },
   "untyped_routes": [
     {
       "volume": "MCNS",
@@ -1205,12 +1263,12 @@
     "each relay page embeds the 13 clock types + the strongest route's relay per pair (10 per volume) and every hop edge, every hop a type-level edge of the volume, in the volume hue, with the three metrics",
     "the pages together name every relay type in the pair routes"
   ],
-  "written_at": "2026-10-21T02:32:20",
+  "written_at": "2026-10-21T02:41:13",
   "same_folder_previous_run": {
     "preserved_as": "run_manifest-v1-4.json",
-    "sha256": "984500a7ca7185d52128e89d788ef7e353b5a83bf781e70f2f4063951d51b754",
-    "bytes": 35220,
-    "mtime_s": 1792521082.674323,
+    "sha256": "8fa09c4369b09c625842fff5a21eddbd19132ed8e2292b8e818f69990f515e0f",
+    "bytes": 36504,
+    "mtime_s": 1792521660.768836,
     "stamp": "v1"
   }
 }
