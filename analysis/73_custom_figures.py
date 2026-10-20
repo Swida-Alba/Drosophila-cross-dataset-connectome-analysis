@@ -859,7 +859,7 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
             ax.axhline(cohort_mean, color=line_color, ls=":", lw=1.2)
             for method, (_key, color, marker) in p71.METHODS.items():
                 part = here[here["method"] == method]
-                offset = (method_idx[method] - 1.5) * 0.22
+                offset = (method_idx[method] - 1.5) * 0.17
                 for k, cell in part.groupby("k"):
                     values = cell["within_jaccard"].to_numpy(float)
                     pos = float(k) + offset
@@ -871,7 +871,7 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                         with warnings.catch_warnings():
                             warnings.simplefilter("ignore")
                             parts = ax.violinplot(
-                                [values], positions=[pos], widths=0.20,
+                                [values], positions=[pos], widths=0.17,
                                 showmeans=False, showextrema=False,
                                 showmedians=False, bw_method="scott")
                         for body in parts["bodies"]:
@@ -1457,7 +1457,10 @@ def main():
             .unique().tolist()),
         "violin": {"k_max_cpdn3ae": 20, "dn2_floor": False,
                    "center": "mean", "center_markers": "per method",
-                   "cohort_color": "dataset theme blend"},
+                   "cohort_color": "dataset theme blend",
+                   "method_order": list(p71.METHODS),
+                   "within_k_spacing": 0.17,
+                   "method_saturation": 0.7},
         "type_heatmaps": {ds: {
             "html": str(v["html"].relative_to(FIGS)),
             "csv": str(v["csv"].relative_to(FIGS)),

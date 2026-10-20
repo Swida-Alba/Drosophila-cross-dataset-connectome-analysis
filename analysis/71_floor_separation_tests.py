@@ -95,11 +95,13 @@ VOLUMES = [("male-cns:v1.0", "male-cns_v1_0", "MCNS"),
 DN3 = {"APDN3", "l-CPDN3", "s-CPDN3A", "s-CPDN3B", "s-CPDN3C",
        "s-CPDN3D", "s-CPDN3E"}
 K_RANGE = {"APDN3": range(2, 7), "s-CPDN3A-E": range(2, 31)}
+# Order is left-to-right within a k on the violin plot. Colours are the
+# method hues at 70% of their HSL saturation (jaccard is already neutral).
 METHODS = {
     "jaccard": ("jaccard", "#444444", "o"),
-    "vector_v2": ("vector_v2", "#17becf", "^"),
-    "NBLAST": ("nblast", "#8c564b", "D"),
-    "rank_union": ("rank_union", "#9467bd", "s"),
+    "rank_union": ("rank_union", "#9374B0", "s"),
+    "vector_v2": ("vector_v2", "#33A7B3", "^"),
+    "NBLAST": ("nblast", "#825C55", "D"),
 }
 SEED_BASE = 20261019
 N_DRAWS = 10

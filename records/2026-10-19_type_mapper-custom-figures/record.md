@@ -3,7 +3,7 @@
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
-12:44 → 13:08; method-colour revision 13:11 · **Script**:
+12:44 → 13:08; method-colour revision 13:14 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `f0b6799b50b73eef58aaacb1337edf4d5a5c21e3` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -65,16 +65,18 @@ omits the DN2 floor; s-CPDN3A-E stops at **k=20** (APDN3 at k=6). The dotted
 line and shaded **±1 SD band** are the **14 non-DN3 types** (0.499 MCNS /
 0.478 FAFB / 0.351 BANC), drawn in each volume's **blended theme colour**
 (`#536CA3` / `#F07310` / `#579128`). The center point is the **mean**, marked
-with the method's shape (○ jaccard, △ vector_v2, ◇ NBLAST, □ rank_union);
+with the method's shape (○ jaccard, □ rank_union, △ vector_v2, ◇ NBLAST);
 the y-axis lower bound is **−0.05**. The non-DN3 cohort excludes APDN3,
 **l-CPDN3** and s-CPDN3A-E; l-CPDN3's own within-type means are
 0.514 / 0.625 / 0.690, so it is not in the line. The violin shows
 the group-level similarity distribution, including its long tails;
 `group_tests_filled.csv` holds the values. `group_mean_draws_filled.csv`
 remains the 4,080 per-draw averages used by the CI copy. Method colours avoid
-the theme bands: jaccard `#444444`, vector_v2 `#17becf`, NBLAST `#8c564b`,
-rank_union `#9467bd`; the first three replace the blue/green/orange that
-collided with MCNS/BANC/FAFB; jaccard is charcoal, not red.
+the theme bands and sit at 70% HSL saturation, ordered jaccard → rank_union →
+vector_v2 → NBLAST: `#444444`, `#9374B0`, `#33A7B3`, `#825C55`; the first
+three replace the blue/green/orange that collided with MCNS/BANC/FAFB, and
+jaccard is charcoal, not red. The violin packs the four methods within 0.17
+of k, leaving more space between k values.
 
 ### Statistic audit: means and best pairs
 

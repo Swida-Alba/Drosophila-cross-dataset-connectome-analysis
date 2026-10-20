@@ -2,7 +2,7 @@
 
 **Date**: 2026-10-19 02:41 → 02:55; mean/CI revision 21:56 → 22:06;
 group-table revision 2026-10-20 00:28 → 00:48; incremental modes
-2026-10-20 01:19 → 01:20; method-colour revision 13:11 ·
+2026-10-20 01:19 → 01:20; method-colour revision 13:14 ·
 **Script**:
 `analysis/71_floor_separation_tests.py` ·
 **DROCAT**: `f0b6799b50b73eef58aaacb1337edf4d5a5c21e3` on `v4.5.0`,
@@ -203,10 +203,11 @@ edge. The SVG now has 1,018 `fill-opacity: 0.6` and 1,018
 `fill-opacity: 0.6` with an opaque 0.7 pt edge. The s-CPDN3A-E scatter
 area is **10** (`s=22` top, `s=10` bottom); the whiskers are now 95% CIs; the "no method clears" note moved to the upper left so it does not collide with the BANC values at 0.
 
-Method colours are now a non-theme, no-red palette: jaccard `#444444`
-(charcoal), vector_v2 `#17becf`, NBLAST `#8c564b`, rank_union `#9467bd`.
-The first three replace the old blue/green/orange that collided with the
-MCNS/BANC/FAFB theme colours. The spec's export,
+Method colours are now a non-theme, no-red palette at 70% HSL saturation,
+ordered jaccard → rank_union → vector_v2 → NBLAST: `#444444` (charcoal),
+`#9374B0` (muted purple), `#33A7B3` (muted cyan), `#825C55` (muted brown).
+They replace the old blue/green/orange that collided with the MCNS/BANC/FAFB
+theme colours. The spec's export,
 font and spine requirements are applied.
 
 ## Gates — all green (6)

@@ -199,12 +199,14 @@ or “Jaccard (bodyId)”. The bodyId pages show the matrix in canonical
 APDN3 → E order with a reversed y-axis (APDN3 at the top), and their visible
 label button toggles the six type labels.
 
-The floor-plot **method colours** are deliberately outside the three dataset
-theme families and use no red: jaccard `#444444` (charcoal), vector_v2
-`#17becf` (cyan), NBLAST `#8c564b` (brown) and rank_union `#9467bd` (purple,
-unchanged). The first three replace the old blue/green/orange, which collided
-with the MCNS / BANC / FAFB theme colours; definitions live in
-`analysis/71_floor_separation_tests.py` (`METHODS`) and are reused by 73.
+The floor-plot **method colours** are outside the three dataset theme families,
+use no red, and sit at **70% of their HSL saturation**:
+jaccard `#444444` (charcoal), rank_union `#9374B0` (muted purple), vector_v2
+`#33A7B3` (muted cyan), NBLAST `#825C55` (muted brown). Their left-to-right
+order within a k is jaccard → rank_union → vector_v2 → NBLAST; definitions
+live in `analysis/71_floor_separation_tests.py` (`METHODS`) and are reused by
+73. The violin packs the four methods within 0.17 of k, leaving the space
+between k values.
 
 ## Transmitter page custom ramps
 

@@ -1,11 +1,11 @@
 {
-  "written_at": "2026-10-20T13:11:34",
+  "written_at": "2026-10-20T13:14:27",
   "method": "hemisphere-balanced spectral floor tests; four scores",
   "scores": [
     "jaccard",
+    "rank_union",
     "vector_v2",
-    "NBLAST",
-    "rank_union"
+    "NBLAST"
   ],
   "sampling": {
     "draws": 10,
@@ -47,12 +47,12 @@
       "sha256": "0d392d6ecf0111d8fa84d6de53f1cdbba9a1afccdbfe6c8c497a7b70fecfaeef"
     },
     "figures/floor_scatter.png": {
-      "bytes": 400640,
-      "sha256": "036f3095065cd1ea0d098313f874935b04706343fb38fcda6beabc9daf8b6e73"
+      "bytes": 400208,
+      "sha256": "02068e834e30bbc9dd74d4c7918502b9324621b42502de0eecbcd7a3c7b680e4"
     },
     "figures/floor_scatter.svg": {
       "bytes": 272754,
-      "sha256": "1b2f968dc495b50b92e3d026748c8059ab3c23a4cb3184537e1b86e142bd1815"
+      "sha256": "bb421a5d5bce3e987d780f0f63e954e4031d2693ab6062f11a37cd9bb7e2da87"
     },
     "report.html": {
       "bytes": 18017,
@@ -96,10 +96,10 @@
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261020_130913.json",
-    "sha256": "ccbaad82202c61a6eaee64686002f498596796a970f206ae5f8ef19437b84ed3",
+    "preserved_as": "run_manifest-20261020_131134.json",
+    "sha256": "8358a9e2d915e0411a69efaf11ff5f158e25cc47fcfc6ecba8f303f0c58ef7ec",
     "bytes": 3912,
-    "mtime_s": 1792473015.9459422,
-    "stamp": "20261020_130913"
+    "mtime_s": 1792473126.0706136,
+    "stamp": "20261020_131134"
   }
 }

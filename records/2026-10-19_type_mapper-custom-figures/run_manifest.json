@@ -1,5 +1,5 @@
 {
-  "written_at": "2026-10-20T13:11:45",
+  "written_at": "2026-10-20T13:14:40",
   "stages": [
     "floor"
   ],
@@ -92,7 +92,15 @@
     "dn2_floor": false,
     "center": "mean",
     "center_markers": "per method",
-    "cohort_color": "dataset theme blend"
+    "cohort_color": "dataset theme blend",
+    "method_order": [
+      "jaccard",
+      "rank_union",
+      "vector_v2",
+      "NBLAST"
+    ],
+    "within_k_spacing": 0.17,
+    "method_saturation": 0.7
   },
   "type_heatmaps": {
     "male-cns:v1.0": {
@@ -318,44 +326,44 @@
       "sha256": "f65f28865ed1bc69d9173933b81241d4f89374296c308188f8b5f1fcc8da7932"
     },
     "floor_scatter/floor_scatter.png": {
-      "bytes": 433326,
-      "sha256": "657adc072baf707049b7f1f7d3b7fdaf99d5375ec5bb2d221e6263efb6694bdb"
+      "bytes": 432940,
+      "sha256": "b4f24096a3cab96e031deb046463b6a726333d527bda95b3e306252a1ba6d4cd"
     },
     "floor_scatter/floor_scatter.svg": {
       "bytes": 321680,
-      "sha256": "fdbb032b912ab67a4f63ed81e1c14d6612a815815cd30941d91ee4c450d0db28"
+      "sha256": "201b7e91e831fdd9a2f469c62d376e7ca180f1bd9528c94e4033cba1f598c2a9"
     },
     "floor_scatter/floor_scatter_group_mean.png": {
-      "bytes": 427688,
-      "sha256": "793b8027e0a4d25011648e4a1c1cea5c0792dd7d24097f46412ffae3954fb288"
+      "bytes": 426150,
+      "sha256": "cb73d78e48e1107187141e0bf8e4a7bd8aa5350a85b8b6b3dadbbf87038bb478"
     },
     "floor_scatter/floor_scatter_group_mean.svg": {
       "bytes": 321528,
-      "sha256": "fe3d1d79c1a2ebf80b809ec45359dcf0f131c8e78bfcbfbc12c00a8b9d513925"
+      "sha256": "c573deb1036a05c60b8912af2864718e9b795ba18e0d96a1c18f9fea588bda9a"
     },
     "floor_scatter/floor_scatter_group_swarm.png": {
-      "bytes": 1476860,
-      "sha256": "a36cade7d66e1113f2a6c2d80f652f692917e73445ba5efee690af3691150020"
+      "bytes": 1468874,
+      "sha256": "3a2b6711418806dc8837f4de3a4bffb12bfccfc664096a0a9ec9a3520bedf9d6"
     },
     "floor_scatter/floor_scatter_group_swarm.svg": {
-      "bytes": 9500059,
-      "sha256": "6f6326ba9ae7d4ae0130f7f9713eddcbf6ed54e0fc9da0b89470d7068bd86e9a"
+      "bytes": 9500081,
+      "sha256": "8eb6dc8668629e8e30f21f4421920b85cd7c1e87c406869301877b9344180324"
     },
     "floor_scatter/floor_scatter_group_violin.png": {
-      "bytes": 1043180,
-      "sha256": "a25d05383e6a554a8a11516459a342896213453252a9d94f342e3fdba24e9574"
+      "bytes": 984896,
+      "sha256": "5d46bbb5d0579c03609b42e4863cad75dbc93c5a0874bfc0002102f6ffdf8575"
     },
     "floor_scatter/floor_scatter_group_violin.svg": {
-      "bytes": 1718558,
-      "sha256": "a9a59df08edc8bcb800a69f1de2d35b198d48f0173c8efd1db6c4f73a4609900"
+      "bytes": 1718292,
+      "sha256": "4dda3a12246ab27fc19ddfa2632d9f12e658ac5c7bc42bf69029af698e218412"
     },
     "floor_scatter/floor_scatter_swarm.png": {
-      "bytes": 579008,
-      "sha256": "49b697df5cc993aa56555f6701e0957b63cef1e2f8beb09572c989e7560fd4c5"
+      "bytes": 577419,
+      "sha256": "b6e98143d9af7579d69aab341b8ca4b881d5426bab914363750efd2e063286e2"
     },
     "floor_scatter/floor_scatter_swarm.svg": {
       "bytes": 738512,
-      "sha256": "2598067d55fde37a0b9285ccc5fddf63428ecc7e2c4a8d4a0046cd9a7fc34d15"
+      "sha256": "5fc8c57e1ea86b71e364ed6c8d18511ff569ea94ece94bf713644a98ce461606"
     },
     "floor_scatter/floor_tests_filled.csv": {
       "bytes": 107945,
@@ -403,10 +411,10 @@
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261020_130928.json",
-    "sha256": "ebf02d7254c288eb12edefd32ad4c0af86953912da447dc8aa9e4313108c9049",
-    "bytes": 12982,
-    "mtime_s": 1792473015.947236,
-    "stamp": "20261020_130928"
+    "preserved_as": "run_manifest-20261020_131145.json",
+    "sha256": "218fa6a61585e08eb0e90f8e8caa8a4b67fb39587a42972f84fc18019db70264",
+    "bytes": 12981,
+    "mtime_s": 1792473126.0735285,
+    "stamp": "20261020_131145"
   }
 }
