@@ -828,9 +828,9 @@ def _non_dn3_means() -> dict:
     return table.groupby("dataset")["within_mean"].mean().to_dict()
 
 
-def _plot_group_violin(per_draw: pd.DataFrame, non_dn3_means: dict,
+def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_means: dict,
                        floor: pd.DataFrame, png_path: Path, svg_path: Path):
-    """Violin of the ten per-draw group-mean averages per method and k."""
+    """Violin of all group means (k per draw) per method and k."""
     mpl.rcParams.update({
         "svg.fonttype": "none",
         "pdf.fonttype": 42,
@@ -844,8 +844,8 @@ def _plot_group_violin(per_draw: pd.DataFrame, non_dn3_means: dict,
     for row, group in enumerate(GROUPS):
         for col, (dataset, _safe, _abbrev) in enumerate(VOLUMES):
             ax = axes[row, col]
-            here = per_draw[(per_draw["group"] == group)
-                            & (per_draw["dataset"] == dataset)]
+            here = group_draws[(group_draws["group"] == group)
+                               & (group_draws["dataset"] == dataset)]
             floor_value = float(floor[floor.dataset == dataset]
                                 ["within_mean"].iloc[0])
             cohort = float(non_dn3_means[dataset])
@@ -855,7 +855,7 @@ def _plot_group_violin(per_draw: pd.DataFrame, non_dn3_means: dict,
                 part = here[here["method"] == method]
                 offset = (method_idx[method] - 1.5) * 0.22
                 for k, cell in part.groupby("k"):
-                    values = cell["mean_group_mean"].to_numpy(float)
+                    values = cell["within_jaccard"].to_numpy(float)
                     pos = float(k) + offset
                     if np.ptp(values) < 1e-9:
                         ax.plot([pos - 0.05, pos + 0.05],
@@ -867,7 +867,7 @@ def _plot_group_violin(per_draw: pd.DataFrame, non_dn3_means: dict,
                             parts = ax.violinplot(
                                 [values], positions=[pos], widths=0.20,
                                 showmeans=False, showextrema=False,
-                                showmedians=False, bw_method=0.5)
+                                showmedians=False, bw_method="scott")
                         for body in parts["bodies"]:
                             body.set_facecolor(to_rgba(color, 0.35))
                             body.set_edgecolor(color)
@@ -879,10 +879,10 @@ def _plot_group_violin(per_draw: pd.DataFrame, non_dn3_means: dict,
                          f"non-DN3 mean {cohort:.3f}", fontsize=9)
             ax.set_xlabel("number of groups k")
             if col == 0:
-                ax.set_ylabel("mean group jaccard "
-                              "(per-draw average; violin = 10 draws)")
+                ax.set_ylabel("group jaccard "
+                              "(all group means; violin = k per draw)")
             ax.set_xlim(1.5, (6.5 if group == "APDN3" else 30.5))
-            ax.set_ylim((0.0, 0.60) if group == "s-CPDN3A-E" else (0.0, 0.80))
+            ax.set_ylim((0.0, 0.70) if group == "s-CPDN3A-E" else (0.0, 0.80))
             ax.grid(False)
             ax.spines["top"].set_visible(False)
             ax.spines["right"].set_visible(False)
@@ -898,7 +898,7 @@ def _plot_group_violin(per_draw: pd.DataFrame, non_dn3_means: dict,
     fig.legend(handles=handles, loc="lower center", ncol=6,
                frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("APDN3 (top) and s-CPDN3A-E (bottom): group-mean "
-                 "distributions (violin, 10 draws)", fontsize=12)
+                 "distributions (all group means, violin)", fontsize=12)
     fig.tight_layout(rect=(0, 0.045, 1, 0.97))
     fig.savefig(png_path, format="png", dpi=300, transparent=True,
                 bbox_inches="tight", pad_inches=0.1)
@@ -1209,7 +1209,7 @@ def main():
         _plot_group_mean(group_mean, floor_def,
                          floor_dir / "floor_scatter_group_mean.png",
                          floor_dir / "floor_scatter_group_mean.svg")
-        _plot_group_violin(group_mean_draws, non_dn3_mean, floor_def,
+        _plot_group_violin(group_draws, non_dn3_mean, floor_def,
                            floor_dir / "floor_scatter_group_violin.png",
                            floor_dir / "floor_scatter_group_violin.svg")
         if (floor_dir / "floor_scatter_swarm.png").stat().st_size < 50_000:
@@ -1313,8 +1313,8 @@ def main():
         f"table</a></p>",
         "<img src='floor_scatter/floor_scatter_group_mean.png' "
         "alt='group mean with 95% CI'>",
-        "<p class='note'>Violin copy: one violin per method/k over the ten "
-        "per-draw group-mean averages; dot = their mean. The dashed line is "
+        "<p class='note'>Violin copy: one violin per method/k over all group "
+        "means (k per draw); dot = their mean. The dashed line is "
         "the DN2 floor and the dotted line is the mean of the 14 non-DN3 "
         "types.</p>",
         f"<p><a href='floor_scatter/floor_scatter_group_violin.svg'>violin "
@@ -1376,9 +1376,9 @@ def main():
         "means per draw and plots its mean with a 95% CI across draws; "
         "`group_mean_tests_filled.csv` stores that aggregate. "
         "`floor_scatter_group_violin.png/svg` replaces the errorbar with a "
-        "violin of the ten per-draw averages and adds the DN2 floor plus the "
-        "mean of the 14 non-DN3 types; `group_mean_draws_filled.csv` stores "
-        "the per-draw values.",
+        "violin of all group means (k per draw) and adds the DN2 floor plus "
+        "the mean of the 14 non-DN3 types; `group_mean_draws_filled.csv` "
+        "stores the per-draw averages used by the CI copy.",
         "2. `jaccard_21types/` — per-dataset type-average bodyId Jaccard, "
         "rows/columns in `docs/type_order.md` order with **APDN3 and "
         "l-CPDN3 swapped** so the APDN3 + s-CPDN3A-E block is contiguous; a "
