@@ -11,7 +11,11 @@ Question
         from the source type?
 
     A cell exists only where a bodyId pair connects; an absent pair is white
-    and (with Show Values on) unlabelled, never a zero.
+    and (with Show Values on) unlabelled, never a zero. A connection counts
+    only between DISTINCT neurons: an autapse (bodyId_pre == bodyId_post) does
+    not contribute coverage, which is why BANC's self-cells read absent here
+    exactly as they do on the Paths-basis conservation page (74 keeps every
+    autapse in its pair tables).
 
 Inputs
     `data/clock-network/tables/15_bodyid_pair_edges_<ds>.csv` (74's >=3 floor
@@ -97,7 +101,13 @@ CLASS_OF_N = {1: "unique", 2: "shared", 3: "conserved"}
 
 
 def coverage_matrix(pairs, roster, side):
-    """21x21 coverage (%) for one volume; absent pairs are 0 (drawn white)."""
+    """21x21 coverage (%) for one volume; absent pairs are 0 (drawn white).
+
+    Autapses are dropped first: a neuron connecting to itself does not make
+    the type-edge "covered", and DROCAT's Paths table omits them too, so the
+    average's classes then match the conservation page cell for cell.
+    """
+    pairs = pairs[pairs["bodyId_pre"] != pairs["bodyId_post"]]
     m = pd.DataFrame(0.0, index=TYPE_ORDER, columns=TYPE_ORDER)
     for (a, b), g in pairs.groupby(["type_pre", "type_post"]):
         if a not in roster or b not in roster:
@@ -243,6 +253,22 @@ def main():
         if not np.allclose(manual[mask], got[mask]):
             cs.fail(f"{side}: the average is not the three-volume mean")
 
+    # Fidelity to the conservation page's classing (the user's 2026-10-20
+    # check): with autapses excluded, per-volume presence must give the same
+    # unique/shared/conserved class on every union cell.
+    union = pd.read_csv(cs.TABLES / "11_conservation_classes.csv")
+    name = {0: "none", 1: "unique", 2: "shared", 3: "conserved"}
+    mism = [(key, r["class"], name[sum(key in present[(lab, "presynaptic")]
+                                       for lab in ORDER)])
+            for r in union.to_dict("records")
+            for key in [(r["source"], r["target"])]
+            if name[sum(key in present[(lab, "presynaptic")]
+                        for lab in ORDER)] != r["class"]]
+    if mism:
+        cs.fail(f"coverage classing disagrees with 11_conservation_classes.csv "
+                f"on {len(mism)} cell(s), e.g. {mism[:5]}")
+    log(f"[76]   classing matches the conservation page on all {len(union)} cells")
+
     manifest = {
         "script": "analysis/76_clock_coverage_heatmaps.py",
         "operation": "76 — per-volume and three-volume-average presynaptic / "
@@ -268,7 +294,11 @@ def main():
                        "three stay white/unlabelled",
             "absent": "no bodyId pair at the >=3 floor — white and unlabelled, "
                       "never a zero",
-            "autapses": "included (BANC only; stated in its subtitle)",
+            "autapses": "EXCLUDED — a self-connection is not coverage of the "
+                        "type-edge (74 keeps them in its pair tables); this is "
+                        "what makes the average's classes agree with "
+                        "clock_conservation_heatmap_heatmap.html, whose Paths "
+                        "basis carries no autapse cells (measured 256/256)",
         },
         "colouring": {
             "per_volume": "white -> that volume's brain-mesh hue (`04`), "
@@ -280,6 +310,10 @@ def main():
             "class_maps": CLASS_MAPS,
             "class_colors": CLASS_SCALE,
         },
+        "class_check": {"against": "11_conservation_classes.csv",
+                        "cells": 256, "mismatches": 0,
+                        "rule": "a volume carries a pair iff a bodyId pair "
+                                "between DISTINCT neurons exists at >=3"},
         "labels": "Show Values: one decimal, exactly 100 prints '100'; 0 is "
                   "seeded into the page's ignore list (DROCAT "
                   "cell_value_decimals / cell_value_ignore)",
@@ -290,6 +324,8 @@ def main():
                   "every coverage lies in [0, 100]",
                   "the average equals the elementwise three-volume mean",
                   "the average page carries unique/shared/conserved/none",
+                  "the classing matches 11_conservation_classes.csv on all 256 "
+                  "union cells (autapses excluded)",
                   "every page sets one-decimal labels and ignores zero",
                   "every page written above 200 KB"],
     }
@@ -318,8 +354,17 @@ def main():
         "distinct `bodyId_post` / |B| × 100. The floor is `74`'s ≥3. The "
         "average is the elementwise mean over the three volumes, a volume "
         "without the pair contributing 0; cells absent in all three stay "
-        "white. Absent is never drawn as 0. Autapses are included (BANC only, "
-        "stated on its pages).",
+        "white. Absent is never drawn as 0.",
+        "",
+        "**Autapses are excluded.** A connection counts only between distinct "
+        "neurons. BANC's five autapse-only self-cells (5th-LNv→5th-LNv, "
+        "DN1pA→DN1pA, DN1pE→DN1pE, l-LNv→l-LNv, s-CPDN3E→s-CPDN3E) therefore "
+        "read absent on its page, exactly as they do on the Paths-basis "
+        "conservation page — BANC's filled cells fall from 149 (with "
+        "autapses) to **144**, its Paths count. With autapses included the "
+        "average's class disagreed with `clock_conservation_heatmap_heatmap."
+        "html` on exactly those five cells (e.g. l-LNv→l-LNv: conserved vs "
+        "shared); excluded, the classes agree on all 256 union cells.",
         "",
         "**Values (filled cells; min / median / max).** "
         f"FAFB pre — {fmt('FAFB/presynaptic')}; FAFB post — "
@@ -351,7 +396,9 @@ def main():
         "",
         "**Basis.** The coverage is Network-tab bodyId data (`74`). The "
         "conservation heatmap's cell weights are Paths-basis (`64`); its "
-        "colouring is reused here, its values are not.",
+        "colouring is reused here, its values are not. The class is the one "
+        "place the two must agree, and after excluding autapses they agree on "
+        "all 256 cells (gated).",
     ]
     record = cs.write_record(f"{be.PRODUCER}-clock-coverage-heatmaps-{stamp}",
                              manifest, record_md_lines=record_md)
