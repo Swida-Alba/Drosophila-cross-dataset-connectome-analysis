@@ -850,6 +850,10 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                                & (group_draws["dataset"] == dataset)]
             if group == "s-CPDN3A-E":
                 here = here[here["k"] <= 20]
+            # One value per group: its mean across the ten draws.
+            here = here.groupby(
+                ["method", "k", "group_index"], as_index=False
+            ).agg(group_mean=("within_jaccard", "mean"))
             cohort_mean = float(non_dn3_stats[dataset]["mean"])
             cohort_sd = float(non_dn3_stats[dataset]["sd"])
             line_color = _blend_linear(
@@ -861,7 +865,7 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                 part = here[here["method"] == method]
                 offset = (method_idx[method] - 1.5) * 0.17
                 for k, cell in part.groupby("k"):
-                    values = cell["within_jaccard"].to_numpy(float)
+                    values = cell["group_mean"].to_numpy(float)
                     pos = float(k) + offset
                     if np.ptp(values) < 1e-9:
                         ax.plot([pos - 0.05, pos + 0.05],
@@ -888,7 +892,7 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
             ax.set_xlabel("number of groups k")
             if col == 0:
                 ax.set_ylabel("group jaccard "
-                              "(all group means; violin = k per draw)")
+                              "(per-group mean across draws; violin = k values)")
             ax.set_xlim(1.5, (6.5 if group == "APDN3" else 20.5))
             ax.set_xticks(range(2, 7) if group == "APDN3"
                           else range(2, 21, 2))
@@ -910,7 +914,7 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
     fig.legend(handles=handles, loc="lower center", ncol=5,
                frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("APDN3 (top; k≤6) and s-CPDN3A-E (bottom; k≤20): "
-                 "group-mean distributions (all group means, violin)",
+                 "group-mean distributions (per-group mean, violin)",
                  fontsize=12)
     fig.tight_layout(rect=(0, 0.045, 1, 0.97))
     fig.savefig(png_path, format="png", dpi=300, transparent=True,
@@ -1326,9 +1330,10 @@ def main():
         f"table</a></p>",
         "<img src='floor_scatter/floor_scatter_group_mean.png' "
         "alt='group mean with 95% CI'>",
-        "<p class='note'>Violin copy: one violin per method/k over all group "
-        "means, up to k=20 for s-CPDN3A-E (APDN3 stops at k=6); the center is "
-        "the mean, drawn with that method's marker shape. The dotted line and "
+        "<p class='note'>Violin copy: one violin per method/k over each "
+        "group's mean across the ten draws (k values), up to k=20 for "
+        "s-CPDN3A-E (APDN3 stops at k=6); the center is "
+        "the mean of those group means, drawn with that method's marker shape. The dotted line and "
         "shaded ±1 SD band are the 14-type non-DN3 cohort, in the volume's "
         "blended theme colour; the DN2 floor is not drawn. The y-axis lower "
         "bound is −0.05.</p>",
@@ -1391,7 +1396,8 @@ def main():
         "means per draw and plots its mean with a 95% CI across draws; "
         "`group_mean_tests_filled.csv` stores that aggregate. "
         "`floor_scatter_group_violin.png/svg` replaces the errorbar with a "
-        "violin of all group means (up to k=20 for s-CPDN3A-E); the center is "
+        "violin of each group's mean across the ten draws (k values; up to "
+        "k=20 for s-CPDN3A-E); the center is "
         "the mean in each method's marker shape. The dotted line and ±1 SD "
         "band are the 14 non-DN3 types in the volume's blended theme colour; "
         "no DN2 floor. The y lower bound is −0.05. "
@@ -1462,6 +1468,7 @@ def main():
                    "center": "mean", "center_markers": "per method",
                    "cohort_color": "dataset theme blend",
                    "method_order": list(p71.METHODS),
+                   "distribution": "per-group mean across draws (k values)",
                    "within_k_spacing": 0.17,
                    "method_saturation": 0.7,
                    "edges": {"violin": True, "center": False},

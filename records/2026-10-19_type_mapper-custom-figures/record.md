@@ -3,7 +3,7 @@
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
-12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36 · **Script**:
+12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `ea6c52b7b343cb670801575cf02ada2aa239ead9` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -60,14 +60,15 @@ then plots the mean of those per-draw averages with a **95% CI across draws**;
 counterpart of the minimum scatter: the average group clears the floor in
 **186 of 408** A-E cells (182 at the CI lower bound), versus **0 of 348** for
 the minimum statistic. A fifth copy, `floor_scatter_group_violin.png/svg`,
-replaces the errorbar with a **violin of all group means (k per draw)** and
+replaces the errorbar with a **violin of each group's mean across the ten
+draws (k values)** and
 omits the DN2 floor; s-CPDN3A-E stops at **k=20** (APDN3 at k=6). The dotted
 line and shaded **±1 SD band** are the **14 non-DN3 types** (0.499 MCNS /
 0.478 FAFB / 0.351 BANC), drawn in each volume's **blended theme colour**
-(`#536CA3` / `#F07310` / `#579128`). The center point is the **mean**, marked
-with the method's shape (○ jaccard, □ rank_union, △ vector_v2, ◇ NBLAST);
-the y-axis lower bound is **−0.05**. Violins keep a thin method-coloured
-edge; center markers are **edge-free**. The violin fill alpha is **0.35**
+(`#536CA3` / `#F07310` / `#579128`). The center point is the **mean of those
+k group means**, marked with the method's shape (○ jaccard, □ rank_union,
+△ vector_v2, ◇ NBLAST); the y-axis lower bound is **−0.05**. Violins keep a
+thin method-coloured edge; center markers are **edge-free**. The violin fill alpha is **0.35**
 and the center alpha **0.6**, so overlapping distributions mix while the
 outlines still delimit each shape. The vector_v2 triangle marker is **1.5×**
 the others' area (`s=18` vs `s=12`). The non-DN3 cohort excludes APDN3,
@@ -336,7 +337,8 @@ node; report and README present.
   main scatter still reports the minimum statistic. The group-mean copy
   averages each draw's k group means, then plots the mean and its 95% CI
   across draws; it is the average-group counterpart. The violin copy uses all
-  group means (k per draw; s-CPDN3A-E up to k=20), omits the DN2 floor, draws
+  group means per group (each averaged over the 10 draws; s-CPDN3A-E up to
+  k=20), omits the DN2 floor, draws
   the 14-type non-DN3 mean ± 1 SD band in the volume's blended theme colour,
   and marks the mean with the method's marker shape.
 - The profiling run's own reports/profiles stay in their live run folder;
