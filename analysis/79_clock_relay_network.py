@@ -44,9 +44,10 @@ Gates
     13 pairs qualify in all three volumes; every pair's strongest path exists
     in each volume; each hop's weight equals the path's hop weight and each hop
     ratio is the path's ratio; ratios in [0, 1] and adjusted >= plain; the pair
-    page embeds 21 nodes / 13 edges; each relay page embeds the 13 clock types
-    + that volume's 10 relay types (23 nodes) and its 23-24 hop edges, in the
-    volume hue, with three metrics; the three pages name 20 distinct relays.
+    page embeds 21 nodes / 13 edges whose value is the mean of the per-volume
+    sums over PARALLEL relay routes; each relay page embeds the 13 clock types
+    + the strongest route's relay per pair (10 per volume) and its hop edges,
+    in the volume hue, with three metrics.
 """
 import argparse
 import ast
@@ -84,6 +85,13 @@ DEFAULT_RUN = "clock_net_one_interlayer_v1"
 
 
 def allpaths(run_root, ds):
+    """Every one-interlayer NON-clock type path of the 77 run.
+
+    One row per relay TYPE: the type sequence is unique in the table, its
+    `min_weight` is that route's realized bottleneck, and `weights`/`ratios`
+    are its hops. Parallel relays of the same pair are separate rows, which
+    is what the pair sum adds.
+    """
     import glob as _glob
     files = sorted(_glob.glob(str(run_root / "dataset_data" / ds / "minsyn_3"
                                  / "*_allpaths_type.csv")))
@@ -99,7 +107,17 @@ def allpaths(run_root, ds):
 
     t["weights"] = t["weights"].map(_parse)
     t["ratios"] = t["ratios"].map(_parse)
-    t = t[t["weights"].notna() & t["ratios"].notna()]
+    # A route's WEIGHT is always present; the ratio list can be missing on a
+    # route whose hops are untyped bodyIds (MCNS 58112 / 62312) — keep the
+    # route (its bottleneck counts) and derive its share from the type edge
+    # when that edge exists.
+    t = t[t["weights"].notna()]
+    t = t[t["length"] == 2].copy()
+    parts = t["path"].astype(str).str.split("->")
+    t["src"] = parts.str[0]
+    t["mid"] = parts.str[1]
+    t["tgt"] = parts.str[2]
+    t = t[~t["mid"].isin(TYPE_ORDER)]
     return t.set_index("path")
 
 
@@ -184,6 +202,9 @@ def main():
     ap.add_argument("--relay-layout", default="klay",
                     help="layout for the relay pages (klay's compact layered "
                          "flow fits the open view; dagre and fCoSE do not)")
+    ap.add_argument("--pair-layout", default="distributed",
+                    help="layout for the 13-pair page (dagre's clock->clock "
+                         "flow; klay spreads the 8 isolated types)")
     args = ap.parse_args()
     log = lambda *a: print(*a, flush=True)  # noqa: E731
     log(f"[79] relay conserved network — {datetime.now():%Y-%m-%d %H:%M:%S} "
@@ -206,48 +227,103 @@ def main():
     paths = {lab: allpaths(run_root, ds) for lab, ds in DATASETS.items()}
 
     rows, labels, cells = [], {}, []
+    untyped_routes = []
     for r in cons.to_dict("records"):
         key = (r["source"], r["target"])
-        vals, relays, detail = [], [], []
+        vals, relays, detail, route_counts = [], [], [], []
         for lab in DATASETS:
             if key not in pairs[lab].index:
                 cs.fail(f"{key}: missing from {lab}'s pair table")
             pr = pairs[lab].loc[key]
             mid = str(pr["intermediate"])
-            h1, h2 = (key[0], mid), (mid, key[1])
             pkey = f"{key[0]}->{mid}->{key[1]}"
             if pkey not in paths[lab].index:
                 cs.fail(f"{lab}: path {pkey} absent from the 77 allpaths table")
-            prow = paths[lab].loc[pkey]
             w1, w2 = int(pr["hop1"]), int(pr["hop2"])
-            if [w1, w2] != [int(x) for x in prow["weights"]]:
-                cs.fail(f"{lab} {key}: path weights differ from 77's table")
-            # The emitted path carries a SUBSET of each type-edge's mass, so
-            # scale the edge's plain/adjusted shares to the path's hop weight.
-            hops_lab = []
-            for (hop, w, p_ratio) in zip((h1, h2), (w1, w2), prow["ratios"]):
+            if [w1, w2] != [int(x) for x in paths[lab].loc[pkey]["weights"]]:
+                cs.fail(f"{lab} {key}: 77's strongest route differs from the "
+                        "allpaths table")
+            # Every one-interlayer route through a NON-clock relay is a
+            # PARALLEL way; each row is one relay type. Add their bottlenecks
+            # (the user: parallel ways are added, not averaged) instead of
+            # keeping only 77's strongest row.
+            g = paths[lab][(paths[lab]["src"] == key[0])
+                           & (paths[lab]["tgt"] == key[1])]
+            if g.empty:
+                cs.fail(f"{lab} {key}: no one-interlayer route")
+            if g.index.duplicated().any():
+                cs.fail(f"{lab} {key}: duplicated relay route")
+            if int(g["min_weight"].max()) != int(pr["best_min_weight"]):
+                cs.fail(f"{lab} {key}: best route "
+                        f"{int(g['min_weight'].max())} != 77's "
+                        f"{int(pr['best_min_weight'])}")
+            if int(pr["n_relays"]) != len(g):
+                cs.fail(f"{lab} {key}: 77 says {int(pr['n_relays'])} relays, "
+                        f"the allpaths table has {len(g)}")
+            wsum, known_w, wr, wa, route_detail, untyped = 0, 0, 0.0, 0.0, [], []
+            for name, row in g.iterrows():
+                wts = [int(x) for x in row["weights"]]
+                i = min(range(len(wts)), key=lambda j: wts[j])
+                w = wts[i]
+                if w != int(row["min_weight"]) or w < 3:
+                    cs.fail(f"{lab} {name}: bottleneck {w} inconsistent")
+                mid_r = str(row["mid"])
+                hop = ((key[0], mid_r) if i == 0 else (mid_r, key[1]))
+                wsum += w
                 if hop not in hops[lab].index:
-                    cs.fail(f"{lab}: hop {hop} absent from connections_edge.csv")
+                    # An untyped relay (a bodyId label) has no type-edge row;
+                    # its synapses still count in the pair sum, its share and
+                    # its node cannot be stated at this basis.
+                    untyped.append((w, mid_r))
+                    route_detail.append((w, mid_r, wts[0], wts[1], False))
+                    continue
                 e = hops[lab].loc[hop]
-                ew, er, ea = (float(e["weight"]), float(e["connection_ratio"]),
-                              float(e["connection_ratio_adj"]))
+                ew = float(e["weight"])
                 if w > ew + 1e-9:
-                    cs.fail(f"{lab}: hop {hop} path weight {w} > edge {ew}")
-                r = w * er / ew
-                a = w * ea / ew
-                if abs(r - float(p_ratio)) > 1e-9:
-                    cs.fail(f"{lab} {key}: derived hop ratio {r:.6f} != path "
-                            f"ratio {float(p_ratio):.6f}")
-                hops_lab.append((w, r, a))
-            weak = min(hops_lab, key=lambda x: x[0])
-            if not (0 <= weak[1] <= 1 and 0 <= weak[2] <= 1):
-                cs.fail(f"{lab} {key}: hop ratio outside [0, 1]")
-            if weak[2] < weak[1] - 1e-12:
-                cs.fail(f"{lab} {key}: adjusted hop share below plain")
-            vals.append(weak)
+                    cs.fail(f"{lab} {name}: hop {hop} path weight {w} > "
+                            f"edge {ew}")
+                r = w * float(e["connection_ratio"]) / ew
+                a = w * float(e["connection_ratio_adj"]) / ew
+                prow_ratios = row["ratios"]
+                if isinstance(prow_ratios, (list, tuple)) and i < len(prow_ratios):
+                    if abs(r - float(prow_ratios[i])) > 1e-9:
+                        cs.fail(f"{lab} {name}: derived ratio {r:.6f} != path "
+                                f"ratio {float(prow_ratios[i]):.6f}")
+                if not (0 <= r <= 1 and 0 <= a <= 1):
+                    cs.fail(f"{lab} {name}: route ratio outside [0, 1]")
+                if a < r - 1e-12:
+                    cs.fail(f"{lab} {name}: adjusted share below plain")
+                known_w += w
+                wr += w * r
+                wa += w * a
+                route_detail.append((w, mid_r, wts[0], wts[1], True))
+            if known_w == 0:
+                cs.fail(f"{lab} {key}: no route has a type-edge share")
+            route_detail.sort(reverse=True)
+            # Each route's weaker-hop share, capacity-weighted over the
+            # routes whose hop has a type edge (Σ w_i r_i / Σ w_i). Untyped
+            # routes count in the synapse sum but cannot enter this mean.
+            ratio = wr / known_w
+            adj = wa / known_w
+            vals.append((wsum, ratio, adj))
             relays.append(mid)
-            detail.append(f"{lab} {w1}+{w2}→{weak[0]}, {weak[1]:.4f}, "
-                          f"{weak[2]:.4f}")
+            route_counts.append(len(g))
+            for w, m in untyped:
+                untyped_routes.append({"volume": lab, "source": key[0],
+                                       "target": key[1], "relay": m,
+                                       "synapses": w})
+            detail.append(
+                f"{lab} Σ{wsum} over {len(g)} relay(s) "
+                f"({known_w} syn with a type edge): "
+                + ", ".join(
+                    f"{m} {w} ({h1}+{h2})"
+                    + ("" if known else " [no type edge]")
+                    for w, m, h1, h2, known in route_detail)
+                + f"; shared ratio {ratio:.4f}, adj {adj:.4f}")
+            # The relay page draws the STRONGEST route's interneuron per pair
+            # (the representative route); every parallel route lives in the
+            # pair hover and in the summed value. Drawing all of them made a
+            # 48-54-node hairball (50-64 routes per volume).
             cells.append({"volume": lab, "source": key[0], "target": key[1],
                           "relay": mid, "hop1": w1, "hop2": w2})
         rows.append({
@@ -255,6 +331,8 @@ def main():
             "weight": sum(v[0] for v in vals) / 3.0,
             "ratio": sum(v[1] for v in vals) / 3.0,
             "ratio_adj": sum(v[2] for v in vals) / 3.0,
+            "routes_fafb": route_counts[0], "routes_mcns": route_counts[1],
+            "routes_banc": route_counts[2],
             "relay_fafb": relays[0], "relay_mcns": relays[1],
             "relay_banc": relays[2],
             "per_volume": " | ".join(detail),
@@ -262,6 +340,18 @@ def main():
     edges = pd.DataFrame(rows)
     if edges[["source", "target"]].duplicated().any() or len(edges) != 13:
         cs.fail("edge table is not 13 unique pairs")
+    # An untyped relay is a bodyId label; a TYPED relay absent from the
+    # type-edge table is a label-mapping failure, not an untyped neuron.
+    typed_missing = [r for r in untyped_routes if not str(r["relay"]).isdigit()]
+    if typed_missing:
+        cs.fail("typed relays missing from connections_edge.csv: "
+                + ", ".join(f"{r['relay']} ({r['source']}->{r['target']})"
+                            for r in typed_missing[:5]))
+    if untyped_routes:
+        log("[79] untyped routes counted in the sums, not drawn: "
+            + "; ".join(f"{r['volume']} {r['relay']} "
+                        f"({r['source']}->{r['target']}) {r['synapses']}"
+                        for r in untyped_routes))
     # Synapse-level opacity bands from the contra network, one hue, plus the
     # dashed stroke that marks every edge as an indirect (one-interlayer)
     # connection. The band is also the edge's group, so the page offers
@@ -282,9 +372,11 @@ def main():
                               ascending=[False, True, True]).reset_index(drop=True)
     for r in edges.itertuples():
         labels[(r.source, r.target)] = {
-            "Relay (FAFB / MCNS / BANC)":
+            "Strongest relay (FAFB / MCNS / BANC)":
                 f"{r.relay_fafb} / {r.relay_mcns} / {r.relay_banc}",
-            "Per volume (hops→bottleneck, ratio, adj)": r.per_volume,
+            "Parallel relay routes (FAFB / MCNS / BANC)":
+                f"{r.routes_fafb} / {r.routes_mcns} / {r.routes_banc}",
+            "Per volume (Σ bottlenecks over parallel routes)": r.per_volume,
         }
     log("[79] edges: " + "; ".join(
         f"{r.source}->{r.target} {r.weight:.1f} syn" for r in edges.head(6).itertuples()))
@@ -296,7 +388,7 @@ def main():
     vp = VisualizePath(path_file=edges, output_folder=str(FIGURES),
                        showfig=False, verbose=False,
                        color_edges_by_nt=False,
-                       network_layout="distributed", edgeN_limit=500,
+                       network_layout=args.pair_layout, edgeN_limit=500,
                        separate_hemispheres=False,
                        hemisphere_desaturate_factor=0.0,
                        network_node_universe=TYPE_ORDER,
@@ -304,8 +396,11 @@ def main():
                        network_node_labels={},
                        network_role_legend=False,
                        edge_group_legend=bin_legend,
-                       metric_note="Dashed edges are INDIRECT: one non-clock "
-                                   "relay neuron between the clock types.",
+                       metric_option_label="Relayed Synapses (Σ routes)",
+                       metric_note="Dashed = INDIRECT (one non-clock relay). "
+                                   "Value = mean over FAFB/male-CNS/BANC of the "
+                                   "summed bottleneck over ALL parallel relay "
+                                   "routes of the pair.",
                        edge_labels=labels)
     vp.base_filename = "clock_one_interlayer_conserved"
     vp.build_network()
@@ -316,9 +411,11 @@ def main():
     html = page.read_text(encoding="utf-8")
     for needle in ('"ratio"', '"ratio_adj"', "metricSelect",
                    "Adj. Ratio (threshold-conditioned)",
-                   "Relay (FAFB / MCNS / BANC)",
+                   "Strongest relay (FAFB / MCNS / BANC)",
+                   "Parallel relay routes (FAFB / MCNS / BANC)",
                    'edge[line_style = "dashed"]',
-                   "Dashed edges are INDIRECT", "1–20 (20%)"):
+                   "Dashed = INDIRECT", "Relayed Synapses (Σ routes)",
+                   "1–20 (20%)"):
         if needle not in html:
             cs.fail(f"page lacks {needle!r}")
     nodes, net_edges = embedded_elements(page)
@@ -367,8 +464,11 @@ def main():
         if endpoints - set(relay_types) != set(clock_types):
             cs.fail(f"{lab}: relay page endpoints are not the 13 clock types "
                     "+ its relays")
-        if len(relay_types) != 10:
-            cs.fail(f"{lab}: {len(relay_types)} relay types, expected 10")
+        expected_relays = sorted({c["relay"] for c in cells
+                                  if c["volume"] == lab})
+        if relay_types != expected_relays:
+            cs.fail(f"{lab}: relay page nodes {relay_types} != the volume's "
+                    f"{expected_relays}")
         relay_type_all |= set(relay_types)
         vp2 = VisualizePath(path_file=rel_edges, output_folder=str(FIGURES),
                             showfig=False, verbose=False,
@@ -422,9 +522,10 @@ def main():
         log(f"[79]   {page2.name}: {len(ids2)} nodes ({len(clock_types)} clock "
             f"+ {len(relay_types)} relays) / {len(edges2)} hop edges, "
             f"{page2.stat().st_size:,} B")
-    if len(relay_type_all) != 20:
-        cs.fail(f"{len(relay_type_all)} distinct relay types across the three "
-                "volumes, expected 20")
+    all_relays = {c["relay"] for c in cells}
+    if relay_type_all != all_relays:
+        cs.fail(f"{len(relay_type_all)} relay types across the pages != "
+                f"{len(all_relays)} in the pair routes")
 
     cell_df = pd.DataFrame(cells)
     busiest = cell_df.groupby(["volume", "relay"]).size().reset_index(name="pairs")
@@ -473,23 +574,34 @@ def main():
                            "distinct_relay_types": len(relay_type_all),
                            "per_volume": relay_info,
                            "busiest_relay": busiest_txt},
+        "untyped_routes": untyped_routes,
+        "untyped_note": "routes through untyped (bodyId-labelled) relays "
+                        "count in the pair sums but have no hop type edge, so "
+                        "they are not drawn and do not enter the ratio means",
         "pairs": edges.to_dict("records"),
         "gates": [
             "13 pairs qualify in all three volumes",
-            "each pair's strongest path exists in every volume",
-            "each path hop weight equals 77's path table and never exceeds "
-            "its type-edge weight",
+            "each pair's every one-interlayer non-clock route exists in every "
+            "volume; 77's strongest route is the table's maximum",
+            "each route's hop weight never exceeds its type-edge weight and "
+            "its derived weaker-hop ratio equals the path table's",
             "hop ratios in [0, 1], adjusted >= plain",
-            "the pair page embeds 21 nodes / 13 edges and offers the three "
-            "metrics",
-            "each relay page embeds the 13 clock types + that volume's 10 "
-            "relay types and its 23-24 hop edges, every hop a type-level edge "
-            "of the volume, in the volume hue, with the three metrics",
-            "the three relay pages name 20 distinct relay types",
+            "the pair page embeds 21 nodes / 13 edges whose value is the "
+            "three-volume mean of the per-volume parallel-route sums",
+            "each relay page embeds the 13 clock types + the strongest route's "
+            "relay per pair (10 per volume) and every hop edge, every hop a "
+            "type-level edge of the volume, in the volume hue, with the "
+            "three metrics",
+            "the pages together name every relay type in the pair routes",
         ],
     }
     bin_txt = " / ".join(f"{label} {bin_counts[label]}"
                          for label, _upper, _alpha in m69.WEIGHT_BINS)
+    per_vol_relays = ", ".join(f"{lab} {relay_info[lab]['relay_types']}"
+                               for lab in DATASETS)
+    untyped_txt = "; ".join(
+        f"{r['relay']} {r['synapses']} syn ({r['source']}→{r['target']}, "
+        f"{r['volume']})" for r in untyped_routes) or "none"
     record_md = [
         f"# 79 — the relay network (one non-clock neuron, no direct synapse)  "
         f"({datetime.now():%Y-%m-%d})",
@@ -498,32 +610,38 @@ def main():
         "non-clock relay neuron — no direct synapse at any weight — in **all "
         "three datasets**, and how strong are those relayed connections?",
         "",
-        "**Method.** `77`'s per-volume pair tables give the strongest "
-        "one-interlayer path per pair (non-clock intermediate, no direct "
-        "synapse); a pair enters the network only if it qualifies in FAFB, "
-        "male-CNS AND BANC (13 pairs). Per volume the path's `min_weight` is "
-        "the synapse count, the weaker hop's plain ratio the connection ratio, "
-        "and the weaker hop's >=3-conditioned ratio the adjusted ratio; each "
-        "edge carries the mean of the three metrics over the volumes. Node "
-        "fills are the family's normalized plate-page-1 palette. Three more "
-        "pages resolve the same pairs into their two hops and draw each "
-        "volume's relay types.",
+        "**Method.** `77`'s per-volume tables give **every** one-interlayer "
+        "path through a non-clock relay for each pair (one row per relay "
+        "type); a pair enters only if `77` qualifies it in FAFB, male-CNS AND "
+        "BANC (13 pairs). Per volume the pair's strength is the **sum over its "
+        "parallel relay routes** of each route's bottleneck `min(hop1, hop2)` "
+        "— parallel ways add, they are not averaged (user, 2026-10-21). Its "
+        "plain/adjusted ratios are the capacity-weighted mean of the routes' "
+        "weaker-hop shares (`Σ wᵢrᵢ / Σ wᵢ`). Each edge carries the mean of "
+        "those per-volume values over the three volumes. Node fills are the "
+        "family's normalized plate-page-1 palette. Three more pages resolve "
+        "the same pairs into their two hops and draw the strongest route's "
+        "relay per pair (every parallel route is in the pair hover).",
         "",
         f"**Figure 1 (pairs).** `{page.relative_to(be.PROJECT)}` — 21 nodes / "
-        f"13 edges, all in `{EDGE_HEX}` with the contra network's "
-        "synapse-level opacity bands (1–20 20% / 21–50 40% / 51–100 75% / "
-        f">100 100%; edges per band: {bin_txt}) and **DASHED**, because every "
-        "edge is an indirect one-interlayer connection. The Connection Metric "
-        "offers **Synapse Count / Connection Ratio / Adj. Ratio**, and the "
-        "hover names the three relay neurons.",
+        f"13 edges; the value is the three-volume mean of the per-volume SUM "
+        f"over all parallel relay routes. All edges are `{EDGE_HEX}` with the "
+        "contra network's synapse-level opacity bands (1–20 20% / 21–50 40% / "
+        f"51–100 75% / >100 100%; edges per band: {bin_txt}) and **DASHED**, "
+        "because every edge is an indirect one-interlayer connection. The "
+        "Connection Metric offers **Relayed Synapses (Σ routes) / Connection "
+        "Ratio / Adj. Ratio**, and the hover lists each volume's relay routes.",
         "",
         "**Figures 2-4 (relays, one per volume).** "
         + ", ".join(f"`{p.relative_to(be.PROJECT)}` ({info['nodes']} nodes / "
                     f"{info['edges']} edges)" for p, info in
                     ((relay_pages[l], relay_info[l]) for l in DATASETS))
-        + f" — {len(clock_types)} clock types + that volume's **10 relay "
-        f"types** (20 distinct relay types across the three pages), edges in "
-        "the volume hue (FAFB `#FF7F0E` / male-CNS `#1F77B4` / BANC "
+        + f" — {len(clock_types)} clock types + the **strongest route's relay "
+        f"per pair** ({per_vol_relays}; {len(relay_type_all)} distinct relay "
+        "types across the pages), the representative interneuron of each "
+        "pair; every parallel route is named in the pair hover and counted "
+        "in its summed value. Edges in the "
+        "volume hue (FAFB `#FF7F0E` / male-CNS `#1F77B4` / BANC "
         "`#2CA02C`), klay's layered flow so the open view frames the whole "
         "graph. A hop edge carries the hop's own type-level >=3 weight "
         "and both ratios, and its hover names the conserved pair(s) routed "
@@ -531,15 +649,19 @@ def main():
         f"count: {busiest_txt}.",
         "",
         "**The 13 pairs.** " + "; ".join(
-            f"`{r.source}→{r.target}` ({r.weight:.1f} syn, via "
-            f"{r.relay_fafb}/{r.relay_mcns}/{r.relay_banc})"
+            f"`{r.source}→{r.target}` (Σ {r.weight:.1f} syn over "
+            f"{r.routes_fafb}/{r.routes_mcns}/{r.routes_banc} routes; strongest "
+            f"via {r.relay_fafb}/{r.relay_mcns}/{r.relay_banc})"
             for r in edges.itertuples()) + ".",
         "",
-        "**Basis.** The pair-level hop ratios come from the canonical 77 run's "
-        f"`{run_root.name}` per-dataset `connections_edge.csv`; the paths "
-        "themselves are `77`'s tracked tables. The relay pages' hop edges are "
-        "that same type-level table, so a hop shared by two pairs is one "
-        "biological connection with one value.",
+        "**Basis.** A route's hop weights are the realized bodyId-path mass; "
+        "its weaker-hop plain/adjusted shares are that hop's type-edge shares "
+        "scaled by `w_path / w_edge` (77 gates the equality). Routes through "
+        "untyped bodyId-labelled relays — "
+        f"{untyped_txt} — count in the pair sums but are not drawn and do not "
+        "enter the ratio means, because their hops have no type-edge row. The "
+        "relay pages' hop edges use that same type-level table, so a hop "
+        "shared by two pairs is one biological connection with one value.",
     ]
     record = cs.write_record(f"{be.PRODUCER}-clock-relay-network-{args.stamp}",
                              manifest, record_md_lines=record_md)
