@@ -3,7 +3,7 @@
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
-12:44 → 12:52 · **Script**:
+12:44 → 12:59 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `f0b6799b50b73eef58aaacb1337edf4d5a5c21e3` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -62,7 +62,11 @@ counterpart of the minimum scatter: the average group clears the floor in
 the minimum statistic. A fifth copy, `floor_scatter_group_violin.png/svg`,
 replaces the errorbar with a **violin of all group means (k per draw)** per
 method/k and adds two reference lines: the DN2 floor and the mean of the
-**14 non-DN3 types** (0.499 MCNS / 0.478 FAFB / 0.351 BANC). The violin shows
+**14 non-DN3 types** (0.499 MCNS / 0.478 FAFB / 0.351 BANC), with a shaded
+**±1 SD band** across those type means; the violin y-axis lower bound is
+**−0.05**. The non-DN3 cohort excludes APDN3, **l-CPDN3** and s-CPDN3A-E;
+l-CPDN3's own within-type means are 0.514 / 0.625 / 0.690, so it is not in
+the line. The violin shows
 the group-level similarity distribution, including its long tails;
 `group_tests_filled.csv` holds the values. `group_mean_draws_filled.csv`
 remains the 4,080 per-draw averages used by the CI copy.

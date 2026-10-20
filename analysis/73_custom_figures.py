@@ -820,15 +820,17 @@ def _plot_group_mean(agg: pd.DataFrame, floor: pd.DataFrame,
     plt.close(fig)
 
 
-def _non_dn3_means() -> dict:
+def _non_dn3_stats() -> dict:
     table = pd.read_csv(FLOOR / "tables" / "non_dn3_within.csv")
     expected = {v[0] for v in VOLUMES}
     if set(table["dataset"]) != expected:
         fail(f"non-DN3 table datasets {set(table['dataset'])} != {expected}")
-    return table.groupby("dataset")["within_mean"].mean().to_dict()
+    stats = table.groupby("dataset")["within_mean"].agg(["mean", "std"])
+    return {ds: {"mean": float(row["mean"]), "sd": float(row["std"])}
+            for ds, row in stats.iterrows()}
 
 
-def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_means: dict,
+def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                        floor: pd.DataFrame, png_path: Path, svg_path: Path):
     """Violin of all group means (k per draw) per method and k."""
     mpl.rcParams.update({
@@ -848,9 +850,12 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_means: dict,
                                & (group_draws["dataset"] == dataset)]
             floor_value = float(floor[floor.dataset == dataset]
                                 ["within_mean"].iloc[0])
-            cohort = float(non_dn3_means[dataset])
+            cohort_mean = float(non_dn3_stats[dataset]["mean"])
+            cohort_sd = float(non_dn3_stats[dataset]["sd"])
+            ax.axhspan(cohort_mean - cohort_sd, cohort_mean + cohort_sd,
+                       color="#1f4e79", alpha=0.08, zorder=0)
             ax.axhline(floor_value, color="#222222", ls="--", lw=1.0)
-            ax.axhline(cohort, color="#1f4e79", ls=":", lw=1.1)
+            ax.axhline(cohort_mean, color="#1f4e79", ls=":", lw=1.1)
             for method, (_key, color, _marker) in p71.METHODS.items():
                 part = here[here["method"] == method]
                 offset = (method_idx[method] - 1.5) * 0.22
@@ -876,13 +881,14 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_means: dict,
                                marker="o", facecolors=color,
                                edgecolors="white", linewidths=0.3, zorder=5)
             ax.set_title(f"{dataset} · floor {floor_value:.3f} · "
-                         f"non-DN3 mean {cohort:.3f}", fontsize=9)
+                         f"non-DN3 {cohort_mean:.3f} ± {cohort_sd:.3f}",
+                         fontsize=9)
             ax.set_xlabel("number of groups k")
             if col == 0:
                 ax.set_ylabel("group jaccard "
                               "(all group means; violin = k per draw)")
             ax.set_xlim(1.5, (6.5 if group == "APDN3" else 30.5))
-            ax.set_ylim((0.0, 0.70) if group == "s-CPDN3A-E" else (0.0, 0.80))
+            ax.set_ylim((-0.05, 0.70) if group == "s-CPDN3A-E" else (-0.05, 0.80))
             ax.grid(False)
             ax.spines["top"].set_visible(False)
             ax.spines["right"].set_visible(False)
@@ -894,7 +900,7 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_means: dict,
     handles.append(Line2D([0], [0], color="#222222", ls="--",
                           label="DN2 floor"))
     handles.append(Line2D([0], [0], color="#1f4e79", ls=":",
-                          label="non-DN3 mean (14 types)"))
+                          label="non-DN3 mean ± 1 SD (14 types)"))
     fig.legend(handles=handles, loc="lower center", ncol=6,
                frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("APDN3 (top) and s-CPDN3A-E (bottom): group-mean "
@@ -1196,7 +1202,7 @@ def main():
         group_mean_draws = _group_mean_draws(group_draws)
         group_mean_draws.to_csv(floor_dir / "group_mean_draws_filled.csv",
                                 index=False)
-        non_dn3_mean = _non_dn3_means()
+        non_dn3_stats = _non_dn3_stats()
         p71._plot(floor, floor_def,
                   floor_dir / "floor_scatter.png",
                   floor_dir / "floor_scatter.svg")
@@ -1209,7 +1215,7 @@ def main():
         _plot_group_mean(group_mean, floor_def,
                          floor_dir / "floor_scatter_group_mean.png",
                          floor_dir / "floor_scatter_group_mean.svg")
-        _plot_group_violin(group_draws, non_dn3_mean, floor_def,
+        _plot_group_violin(group_draws, non_dn3_stats, floor_def,
                            floor_dir / "floor_scatter_group_violin.png",
                            floor_dir / "floor_scatter_group_violin.svg")
         if (floor_dir / "floor_scatter_swarm.png").stat().st_size < 50_000:
@@ -1238,7 +1244,7 @@ def main():
         (floor, filled_draws, group_draws, group_mean,
          floor_def, fill_stats) = _load_floor_tables()
         group_mean_draws = _group_mean_draws(group_draws)
-        non_dn3_mean = _non_dn3_means()
+        non_dn3_stats = _non_dn3_stats()
         for name in ("group_mean_draws_filled.csv",
                      "floor_scatter_group_violin.png"):
             if not (floor_dir / name).is_file():
@@ -1316,7 +1322,8 @@ def main():
         "<p class='note'>Violin copy: one violin per method/k over all group "
         "means (k per draw); dot = their mean. The dashed line is "
         "the DN2 floor and the dotted line is the mean of the 14 non-DN3 "
-        "types.</p>",
+        "types, with a shaded ±1 SD band across those type means; the y-axis "
+        "lower bound is −0.05.</p>",
         f"<p><a href='floor_scatter/floor_scatter_group_violin.svg'>violin "
         f"SVG</a> · <a href='floor_scatter/floor_scatter_group_violin.png'>"
         f"violin PNG</a> · "
@@ -1377,7 +1384,8 @@ def main():
         "`group_mean_tests_filled.csv` stores that aggregate. "
         "`floor_scatter_group_violin.png/svg` replaces the errorbar with a "
         "violin of all group means (k per draw) and adds the DN2 floor plus "
-        "the mean of the 14 non-DN3 types; `group_mean_draws_filled.csv` "
+        "the mean of the 14 non-DN3 types with a shaded ±1 SD band; the y "
+        "lower bound is −0.05. `group_mean_draws_filled.csv` "
         "stores the per-draw averages used by the CI copy.",
         "2. `jaccard_21types/` — per-dataset type-average bodyId Jaccard, "
         "rows/columns in `docs/type_order.md` order with **APDN3 and "
@@ -1433,8 +1441,13 @@ def main():
         "floor_rows": int(len(floor)),
         "floor_draws": int(len(filled_draws)),
         "group_rows": int(fill_stats["group_rows"]),
-        "non_dn3_mean": {k: round(float(v), 6)
-                        for k, v in non_dn3_mean.items()},
+        "non_dn3_mean": {k: round(float(v["mean"]), 6)
+                        for k, v in non_dn3_stats.items()},
+        "non_dn3_sd": {k: round(float(v["sd"]), 6)
+                      for k, v in non_dn3_stats.items()},
+        "non_dn3_labels": sorted(pd.read_csv(
+            FLOOR / "tables" / "non_dn3_within.csv")["settled_label"]
+            .unique().tolist()),
         "type_heatmaps": {ds: {
             "html": str(v["html"].relative_to(FIGS)),
             "csv": str(v["csv"].relative_to(FIGS)),
