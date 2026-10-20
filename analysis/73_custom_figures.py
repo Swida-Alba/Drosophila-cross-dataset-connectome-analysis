@@ -52,12 +52,17 @@ Outputs
         `bodyid_jaccard_apdn3_cpdn3ae/{bodyid_jaccard_<VOL>_heatmap.html,
           <VOL>_bodyid_jaccard_ordered.csv,<VOL>_bodyid_order.csv,
           zero_fractions.csv,profiling_parameters.json}`
+        `bodyid_vector_v2_apdn3_cpdn3ae/{
+          bodyid_vector_v2_<VOL>_heatmap.html,
+          <VOL>_bodyid_vector_v2_ordered.csv,<VOL>_bodyid_order.csv,
+          morphology_parameters.json}`
         `report.html`, `README.md`, `open_report_in_chrome.command`
     `records/<date>_type_mapper-custom-figures/record.md`, manifest, provenance.
 
 Run modes
-    The default runs all three stages (`floor`, `types`, `bodyid`) and then
-    rebuilds the report/manifest. `--stages types` (or `bodyid`/`floor`)
+    The default runs all four stages (`floor`, `types`, `bodyid`, `vector`)
+    and then rebuilds the report/manifest. `--stages types` (or
+    `bodyid`/`floor`/`vector`)
     regenerates only that stage; the report always rebuilds. `--reuse-floor`
     reads the stored filled floor tables and redraws the floor views without
     the fill or a table rewrite. Outputs are written in place — the folder is
@@ -1058,16 +1063,18 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
 def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
              label: str, color_scale=None, blocks=None,
              extra_html: str = "", margin_left=None,
-             margin_bottom=None) -> Path:
+             margin_bottom=None, zmin=0.0, zmax=1.0,
+             title: str | None = None) -> Path:
     """Render with the report's Jaccard style; optional type-range axis."""
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{name}_heatmap.html"
     VisConnMatInteractive(
-        cmat=matrix, filename=str(path), title=f"Jaccard Matrix - {name}",
+        cmat=matrix, filename=str(path),
+        title=title or f"Jaccard Matrix - {name}",
         matrices_dict=None, showfig=False, verbose=False,
         init_clustered=False,
         color_scale=color_scale or REPORT_POSITIVE_COLORSCALE,
-        zmin=0.0, zmax=1.0, metric_name=label, square_cells=True,
+        zmin=zmin, zmax=zmax, metric_name=label, square_cells=True,
         inline_plotly=True, margin_left=margin_left,
         margin_bottom=margin_bottom)
     if not path.is_file() or path.stat().st_size < MIN_HTML_BYTES:
@@ -1270,6 +1277,96 @@ def _bodyid_heatmaps(order: list[str]) -> dict:
     return results
 
 
+def _bodyid_vector_heatmaps() -> dict:
+    """vector_v2 bodyId pages on the Jaccard bodyId axis order."""
+    out = FIGS / "bodyid_vector_v2_apdn3_cpdn3ae"
+    out.mkdir(parents=True, exist_ok=True)
+    jac = FIGS / "bodyid_jaccard_apdn3_cpdn3ae"
+    prepared = []
+    for dataset, _safe, abbrev in VOLUMES:
+        path = (MORPH_RUN / "intra_dataset" / abbrev / "bodyid_level"
+                / "bodyid_similarity_vector_v2.csv")
+        order_src = jac / f"{abbrev}_bodyid_order.csv"
+        if not path.is_file():
+            fail(f"{dataset}: vector_v2 bodyId matrix is missing")
+        if not order_src.is_file():
+            fail(f"{dataset}: run the bodyid stage first (axis order missing)")
+        matrix = pd.read_csv(path, index_col=0)
+        matrix.index = matrix.index.map(str)
+        matrix.columns = matrix.columns.map(str)
+        order_df = pd.read_csv(order_src)
+        labels = [str(x) for x in order_df["axis_label"]]
+        missing = [label for label in labels if label not in set(matrix.index)]
+        if missing:
+            fail(f"{dataset}: {len(missing)} Jaccard bodyIds absent from the "
+                 f"vector_v2 matrix, e.g. {missing[:2]}")
+        ordered = matrix.reindex(index=labels, columns=labels)
+        if ordered.isna().any().any():
+            fail(f"{dataset}: vector_v2 subset contains missing pairs")
+        if not np.allclose(ordered, ordered.T, atol=1e-9):
+            fail(f"{dataset}: vector_v2 subset is not symmetric")
+        if not np.allclose(np.diag(ordered), 1.0):
+            fail(f"{dataset}: vector_v2 diagonal is not 1")
+        types = list(order_df["settled_label"])
+        if set(types) != set(COMBINED_LABELS):
+            fail(f"{dataset}: vector_v2 order misses a combined label")
+        blocks = []
+        for pos, typ in enumerate(types):
+            if blocks and blocks[-1][0] == typ:
+                blocks[-1] = (typ, blocks[-1][1], blocks[-1][2] + 1)
+            else:
+                blocks.append((typ, pos, 1))
+        csv = out / f"{abbrev}_bodyid_vector_v2_ordered.csv"
+        ordered.to_csv(csv)
+        order_csv = out / f"{abbrev}_bodyid_order.csv"
+        order_df.to_csv(order_csv, index=False)
+        theme = p04.BRAIN_MESH_HEX[{"MCNS": "MCNS", "FAFB": "FAFB",
+                                     "BANCv888": "BANC"}[abbrev]]
+        top = _blend_linear(theme, JACCARD_RED, 0.2)
+        prepared.append({
+            "dataset": dataset, "abbrev": abbrev, "ordered": ordered,
+            "blocks": blocks, "csv": csv, "order_csv": order_csv,
+            "scale": ((0.0, "#5B6B7F"), (0.5, "#FFFFFF"), (1.0, top))})
+    left, bottom = heatmap_margins(
+        [str(label) for item in prepared
+         for label in item["ordered"].columns],
+        [str(label) for item in prepared
+         for label in item["ordered"].index])
+    results = {}
+    for item in prepared:
+        html = _heatmap(
+            item["ordered"], out, f"bodyid_vector_v2_{item['abbrev']}",
+            "vector_v2 (bodyId)", color_scale=item["scale"],
+            blocks=(item["blocks"], item["blocks"]),
+            margin_left=left, margin_bottom=bottom, zmin=-1.0, zmax=1.0,
+            title=f"vector_v2 Matrix - bodyid_vector_v2_{item['abbrev']}")
+        values = item["ordered"].to_numpy(float)
+        results[item["dataset"]] = {
+            "csv": item["csv"], "order_csv": item["order_csv"],
+            "html": html, "shape": item["ordered"].shape,
+            "value_range": [float(values.min()), float(values.max())],
+            "canvas_margins": {"left": left, "bottom": bottom}}
+    return results
+
+
+def _existing_vector_maps() -> dict:
+    out = FIGS / "bodyid_vector_v2_apdn3_cpdn3ae"
+    results = {}
+    for dataset, _safe, abbrev in VOLUMES:
+        html = out / f"bodyid_vector_v2_{abbrev}_heatmap.html"
+        csv = out / f"{abbrev}_bodyid_vector_v2_ordered.csv"
+        order_csv = out / f"{abbrev}_bodyid_order.csv"
+        if not (html.is_file() and csv.is_file() and order_csv.is_file()):
+            fail(f"vector stage skipped but {abbrev} outputs are missing")
+        matrix = pd.read_csv(csv, index_col=0)
+        values = matrix.to_numpy(float)
+        results[dataset] = {
+            "html": html, "csv": csv, "order_csv": order_csv,
+            "shape": matrix.shape,
+            "value_range": [float(values.min()), float(values.max())]}
+    return results
+
+
 def _existing_type_maps(order: list[str]) -> dict:
     display, start = _type_display(order)
     out = FIGS / "jaccard_21types"
@@ -1326,16 +1423,16 @@ def _load_floor_tables():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--stages", default="floor,types,bodyid",
-                    help="comma list of floor,types,bodyid (default all); "
-                         "the report/manifest always rebuild; use '' for "
-                         "a report-only pass")
+    ap.add_argument("--stages", default="floor,types,bodyid,vector",
+                    help="comma list of floor,types,bodyid,vector "
+                         "(default all); the report/manifest always rebuild; "
+                         "use '' for a report-only pass")
     ap.add_argument("--reuse-floor", action="store_true",
                     help="read the stored filled floor tables and redraw the "
                          "floor views; no fill and no table rewrite")
     args = ap.parse_args()
     stages = {s.strip() for s in args.stages.split(",") if s.strip()}
-    unknown = stages - {"floor", "types", "bodyid"}
+    unknown = stages - {"floor", "types", "bodyid", "vector"}
     if unknown:
         fail(f"unknown stages {sorted(unknown)}")
     print(f"[73] custom figures — {datetime.now():%Y-%m-%d %H:%M:%S}")
@@ -1472,6 +1569,14 @@ def main():
                          / "profiling_parameters.json")
     else:
         body_maps = _existing_body_maps()
+    if "vector" in stages:
+        vector_maps = _bodyid_vector_heatmaps()
+        params_src = MORPH_RUN / "parameters.json"
+        if params_src.is_file():
+            shutil.copy2(params_src, FIGS / "bodyid_vector_v2_apdn3_cpdn3ae"
+                         / "morphology_parameters.json")
+    else:
+        vector_maps = _existing_vector_maps()
     zero_csv = FIGS / "bodyid_jaccard_apdn3_cpdn3ae" / "zero_fractions.csv"
     if not zero_csv.is_file() or len(pd.read_csv(zero_csv)) != len(VOLUMES) * 4:
         fail("bodyId zero audit is missing or incomplete")
@@ -1610,6 +1715,24 @@ def main():
                      f"axis order</a></p>")
     lines.append("<p><a href='bodyid_jaccard_apdn3_cpdn3ae/"
                  "zero_fractions.csv'>zero audit</a></p>")
+    lines += [
+        "<h2>4. APDN3 + s-CPDN3A-E bodyId vector_v2</h2>",
+        "<p class='note'>The 21-type morphology suite's bodyId vector_v2 "
+        "cosine, subset to the same six labels and placed on the <b>same "
+        "bodyId axis order</b> as section 3, so cell (i, j) is the same "
+        "bodyId pair in both metrics. The order was clustered on Jaccard, "
+        "not re-clustered on vector_v2. The colorbar spans −1 … 1 on a "
+        "diverging ramp: muted slate at −1, white at 0, the dataset theme at "
+        "+1; negative (anti-similar) pairs are not clipped. The six type "
+        "blocks, dotted frames, reversed y-axis and label button match the "
+        "Jaccard pages.</p>",
+    ]
+    for ds, _safe, abbrev in VOLUMES:
+        info = vector_maps[ds]
+        lines.append(f"<p><b>{ds}</b> — <a href='{info['html'].relative_to(FIGS)}'>"
+                     f"heatmap</a> · <a href='{info['csv'].relative_to(FIGS)}'>"
+                     f"CSV</a> · <a href='{info['order_csv'].relative_to(FIGS)}'>"
+                     f"axis order</a></p>")
     lines.append("</body></html>")
     (FIGS / "report.html").write_text("\n".join(lines), encoding="utf-8")
     readme = [
@@ -1660,6 +1783,13 @@ def main():
         "order. The visible label button toggles the six "
         "type labels, and a dashed frame encloses each type's diagonal "
         "sub-matrix. `zero_fractions.csv` audits the zero pattern per block.",
+        "4. `bodyid_vector_v2_apdn3_cpdn3ae/` — the 21-type morphology "
+        "suite's bodyId vector_v2 cosine subset to APDN3 + s-CPDN3A-E, on "
+        "the **same bodyId axis order** as the Jaccard bodyId pages so every "
+        "cell is the same pair. The ramp is diverging (−1 slate, 0 white, +1 "
+        "dataset theme) on a fixed −1…1 domain, so negative cosine values are "
+        "shown rather than clipped; the type frames and label toggle match "
+        "the Jaccard pages.",
         "",
         "Open `report.html` (or run `open_report_in_chrome.command`) for links "
         "to every heatmap and the floor figure.",
@@ -1694,7 +1824,8 @@ def main():
                   "embeds the bodyId expansion, bodyId heatmaps subset from "
                   "the 21-type profiling matrix with within-type clustering, "
                   "the reversed y-axis putting APDN3 at the top and a "
-                  "type-label toggle",
+                  "type-label toggle, plus bodyId vector_v2 pages on the "
+                  "same axis order with a diverging -1..1 scale",
         "type_order": order,
         "display_order": type_maps[VOLUMES[0][0]]["display_order"],
         "display_order_note": "docs/type_order.md with APDN3 and l-CPDN3 "
@@ -1756,11 +1887,22 @@ def main():
             "shape": list(v["shape"]),
             "canvas_margins": v.get("canvas_margins", {})}
             for ds, v in body_maps.items()},
+        "vector_heatmaps": {ds: {
+            "html": str(v["html"].relative_to(FIGS)),
+            "csv": str(v["csv"].relative_to(FIGS)),
+            "order_csv": str(v["order_csv"].relative_to(FIGS)),
+            "shape": list(v["shape"]),
+            "value_range": v.get("value_range", []),
+            "canvas_margins": v.get("canvas_margins", {})}
+            for ds, v in vector_maps.items()},
         "profiling_run": str(TYPE_RUN.relative_to(be.PROJECT)),
         "morphology_run": str(MORPH_RUN.relative_to(be.PROJECT)),
         "bodyid_matrices": {ds: {
             "path": str(v["csv"].relative_to(be.PROJECT)),
             "sha256": sha256(v["csv"])} for ds, v in body_maps.items()},
+        "vector_matrices": {ds: {
+            "path": str(v["csv"].relative_to(be.PROJECT)),
+            "sha256": sha256(v["csv"])} for ds, v in vector_maps.items()},
         "gates": [
             "ten draws for every group/volume/method/k in the filled floor grid",
             "every filled partition has all groups at least two neurons",
@@ -1778,6 +1920,8 @@ def main():
             "the 21-type pages embed the bodyId-level expansion",
             "the bodyId matrices are the 21-type profiling matrix subset to all six labels",
             "the bodyId zero audit covers the four blocks on all three volumes",
+            "the vector_v2 bodyId pages reuse the Jaccard bodyId order and "
+            "share one margin pair",
             "every heatmap HTML is above 200 KB and names every ordered node",
             "report and README present",
         ],

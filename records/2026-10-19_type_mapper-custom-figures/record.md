@@ -1,9 +1,9 @@
-# 73 — custom figures: filled floor scatter, 21-type heatmaps, APDN3 + s-CPDN3A-E bodyId heatmaps
+# 73 — custom figures: filled floor scatter, 21-type heatmaps, APDN3 + s-CPDN3A-E bodyId Jaccard and vector_v2 heatmaps
 
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
-12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54; NBLAST-removal / k=30 / wider-axis / yellow-jaccard revision 14:13 → 14:24; hierarchical sensitivity view 14:39; bodyId canvas-margin fix 16:45 · **Script**:
+12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54; NBLAST-removal / k=30 / wider-axis / yellow-jaccard revision 14:13 → 14:24; hierarchical sensitivity view 14:39; bodyId canvas-margin fix 16:45; bodyId vector_v2 pages 19:19 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `6e706d0eff55ee82b8c84c3c49d67a2a666b86ef` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -350,14 +350,42 @@ are not clipped. The six heatmap pages were regenerated **rendering-only**
 (`--stages types,bodyid`); the matrix CSVs and all floor data are unchanged.
 Their colorbar ticks use one decimal (`.1f`), e.g. 0.0, 0.2 … 1.0.
 
+## 4. APDN3 + s-CPDN3A-E bodyId vector_v2 (2026-10-20 19:19)
+
+Three new pages mirror section 3 with the **bodyId vector_v2 cosine** from
+the 21-type morphology suite
+(`morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_..._20261018_170756`),
+subset to the same six labels (171 / 169 / 126 bodyIds). The axis order is
+**reused from the Jaccard bodyId pages**, so cell (i, j) is the same bodyId
+pair in both metrics; the order itself was clustered on Jaccard, not
+re-clustered on vector_v2. The matrices have 0 missing pairs, are symmetric,
+and carry diagonal 1.
+
+The cosine range is not 0–1, so the ramp is a fixed **−1 … 1** diverging
+scale: muted slate `#5B6B7F` at −1, white at 0, the dataset's blended theme
+at +1 (`#536CA3` / `#F07310` / `#579128`). Negative values are kept:
+21.8% / 6.5% / 13.6% of off-diagonal pairs are negative (min −0.344 / −0.226
+/ −0.311; medians 0.196 / 0.323 / 0.297). Colorbar label **“vector_v2
+(bodyId)”**, one-decimal ticks; the six type blocks, dotted frames, reversed
+y-axis, label toggle and shared 285/305 margins match the Jaccard pages.
+Verified in Chrome: 800 × 880 locked gives a **402 × 402** matrix, and the
+colorbar shows −1 … 1.
+
+New deliverables: three
+`bodyid_vector_v2_<VOL>_heatmap.html`, three ordered CSVs, three axis-order
+CSVs, and `morphology_parameters.json` under
+`bodyid_vector_v2_apdn3_cpdn3ae/`. No values were re-scored and no Jaccard
+page changed. New stage: `vector`; if it is skipped, the report reads the
+stored pages and fails if one is missing.
+
 ## Run modes (2026-10-20 01:20)
 
-- **Default** runs `floor`, `types` and `bodyid`, then rebuilds the
+- **Default** runs `floor`, `types`, `bodyid` and `vector`, then rebuilds the
   report/manifest. Outputs are written in place; the figures folder is never
   wiped, so untouched files keep their bytes.
-- **`--stages floor,types,bodyid`** selects only the named stages; skipped
-  stages are read from their existing files for the report links. The
-  report/manifest always rebuild.
+- **`--stages floor,types,bodyid,vector`** selects only the named stages;
+  skipped stages are read from their existing files for the report links.
+  The report/manifest always rebuild.
 - **`--reuse-floor`** reads the stored filled floor tables and redraws only
   the floor views; it does not run the fill and does not rewrite the four
   floor CSVs.
@@ -368,7 +396,7 @@ Their colorbar ticks use one decimal (`.1f`), e.g. 0.0, 0.2 … 1.0.
 
 ## Deliverables
 
-`data/profiling_and_comparison/figures/` (74 MB on disk; 41 tracked files):
+`data/profiling_and_comparison/figures/` (106 MB on disk; 51 tracked files):
 
 - `floor_scatter/` — mean+CI PNG/SVG, raw-draw swarm PNG/SVG, group-mean
   swarm PNG/SVG, group-mean+95% CI PNG/SVG, group-mean violin PNG/SVG,
@@ -385,9 +413,12 @@ Their colorbar ticks use one decimal (`.1f`), e.g. 0.0, 0.2 … 1.0.
 - `bodyid_jaccard_apdn3_cpdn3ae/` — 3 HTML heatmaps (8.4–11 MB) + ordered
   matrices, axis orders, `zero_fractions.csv` and
   `profiling_parameters.json`;
+- `bodyid_vector_v2_apdn3_cpdn3ae/` — 3 HTML heatmaps (8.5–11 MB) + ordered
+  vector_v2 matrices, the Jaccard-reused axis orders and
+  `morphology_parameters.json`;
 - `report.html`, `README.md`, `open_report_in_chrome.command`.
 
-## Gates — all green (16)
+## Gates — all green (17)
 
 Ten draws for every group/volume/method/k in the filled grid; every filled
 partition has all groups at least two neurons; the filled group table covers
@@ -398,8 +429,9 @@ matrices are 21 × 21 with APDN3 and l-CPDN3 swapped from the documented order
 and the frame spans the six APDN3 + s-CPDN3A-E types; the 21-type pages embed
 the bodyId-level expansion; the bodyId matrices are the profiling subset and
 carry all six labels; the bodyId zero audit covers the four blocks on all
-three volumes; every heatmap HTML is above 200 KB and names every ordered
-node; report and README present.
+three volumes; the vector_v2 bodyId pages reuse the Jaccard bodyId order and
+share one margin pair; every heatmap HTML is above 200 KB and names every
+ordered node; report and README present.
 
 ## Decisions
 
