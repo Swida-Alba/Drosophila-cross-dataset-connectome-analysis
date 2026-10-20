@@ -3,10 +3,13 @@
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
-12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54; NBLAST-removal / k=30 / wider-axis / yellow-jaccard revision 14:13 → 14:24; hierarchical sensitivity view 14:39; bodyId canvas-margin fix 16:45; bodyId vector_v2 pages 19:19; per-type vector_v2 order 19:34 · **Script**:
+12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54; NBLAST-removal / k=30 / wider-axis / yellow-jaccard revision 14:13 → 14:24; hierarchical sensitivity view 14:39; bodyId canvas-margin fix 16:45; bodyId vector_v2 pages 19:19; per-type vector_v2 order 19:34; side-midline
+cache/vector-page rerun 20:48 · **Script**:
 `analysis/73_custom_figures.py` ·
-**DROCAT**: `6e706d0eff55ee82b8c84c3c49d67a2a666b86ef` on `v4.5.0`,
-**`drocat_dirty: false`**.
+**DROCAT**: `bc5646c161ca61acbebbf6c4c8fab564b768b66c` for the 20:48 vector
+pages; earlier floor/heatmap runs used `6e706d0e`. **`drocat_dirty: true`** —
+a parallel session has unrelated edits; `src/morphology.py` is committed at
+`bc5646c1`.
 
 ## Question
 
@@ -373,12 +376,23 @@ y-axis, label toggle and shared 285/305 margins match the Jaccard pages.
 Verified in Chrome: 800 × 880 locked gives a **402 × 402** matrix, and the
 colorbar shows −1 … 1.
 
+**Side-midline rerun (20:48).** The pages now use the FAFB cache rebuilt with
+DROCAT `bc5646c1` (side midpoint 523,665; reflect right) and the
+`..._20261020_200714` morphology suite. Six-label L/R means, old → new:
+MCNS 0.569 → 0.614, FAFB **0.283 → 0.842**, BANC 0.543 → 0.600. FAFB's
+six-label values are now 0.252…1.0 (the old matrix reached −0.226). The new
+BANC run stamps the curated soma side into its axis labels; 73 maps by
+bodyId back to the Jaccard page's canonical `bodyId_label(native)` labels.
+MCNS/BANC also include a cache population/whitener refresh, not only the
+midline; see the midline-fix record. The floor/group vector_v2 series were
+**not** rerun and remain on the 2026-10-18 matrices.
+
 New deliverables: three
 `bodyid_vector_v2_<VOL>_heatmap.html`, three ordered CSVs, three axis-order
 CSVs, and `morphology_parameters.json` under
-`bodyid_vector_v2_apdn3_cpdn3ae/`. No values were re-scored and no Jaccard
-page changed. New stage: `vector`; if it is skipped, the report reads the
-stored pages and fails if one is missing.
+`bodyid_vector_v2_apdn3_cpdn3ae/`. The 20:48 pages were re-scored from the
+new morphology suite; no Jaccard page changed. New stage: `vector`; if it is
+skipped, the report reads the stored pages and fails if one is missing.
 
 ## Run modes (2026-10-20 01:20)
 

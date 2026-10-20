@@ -122,8 +122,11 @@ BASE = be.PROJECT / "data" / "profiling_and_comparison"
 FIGS = BASE / "figures"
 FLOOR = BASE / "standalone_type_comparisons" / "floor_separation_tests"
 TYPE_RUN = next(BASE.glob("profiling_MCNS_FAFB_BANC_5th-LNv_etc_*"))
-MORPH_RUN = next(BASE.glob(
-    "morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_*"))
+MORPH_RUN = max(
+    (p for p in BASE.glob("morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_*")
+     if (p / "intra_dataset" / "MCNS" / "bodyid_level"
+         / "bodyid_similarity_vector_v2.csv").is_file()),
+    key=lambda p: p.stat().st_mtime)
 LABEL_MAP = (be.PROJECT / "data" / "clock_validated_expanded"
              / "LabelMapper_clock_FAFB-MCNS-BANC.json")
 GROUPS = ["APDN3", "s-CPDN3A-E"]
@@ -1296,11 +1299,22 @@ def _bodyid_vector_heatmaps(order: list[str]) -> dict:
         matrix.columns = matrix.columns.map(str)
         membership = pd.read_csv(order_src)
         labels = [str(x) for x in membership["axis_label"]]
-        missing = [label for label in labels if label not in set(matrix.index)]
+        # The BANC run now stamps the curated soma side into axis labels;
+        # map by bodyId and keep the Jaccard page's canonical labels.
+        by_body = {}
+        for label in matrix.index:
+            body = str(label).split("_")[0]
+            if body in by_body:
+                fail(f"{dataset}: duplicate bodyId {body} in vector matrix")
+            by_body[body] = str(label)
+        mapped = [by_body.get(str(label).split("_")[0]) for label in labels]
+        missing = [label for label, hit in zip(labels, mapped) if hit is None]
         if missing:
             fail(f"{dataset}: {len(missing)} six-label bodyIds absent from the "
                  f"vector_v2 matrix, e.g. {missing[:2]}")
-        subset = matrix.loc[labels, labels]
+        subset = matrix.loc[mapped, mapped].copy()
+        subset.index = labels
+        subset.columns = labels
         info = []
         for label in labels:
             item = p71._axis_info(label)

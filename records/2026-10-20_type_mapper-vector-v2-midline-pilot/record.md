@@ -149,6 +149,16 @@ Until that rebuild, the current pages can remain as the "current-cache"
 state with this caveat recorded; no figure or cache was changed by this
 pilot.
 
+## Follow-up (2026-10-20 20:48)
+
+Implemented in DROCAT `bc5646c1`: side-based midline with a 2% bbox
+agreement guard, side-based reflection, persisted midline metadata and cache
+schema v7. The FAFB skeleton V2 cache was archived and rebuilt; the
+morphology suite was rerun (`midline_v7`). Six-label FAFB L/R rose from
+0.283 to **0.842**; MCNS/BANC also shifted from the cache population/
+whitener refresh. See
+`2026-10-20_type_mapper-vector-v2-midline-fix/`.
+
 ## Deliverables
 
 - `midline_summary.csv` — per-volume midlines, side counts, mismatches,
