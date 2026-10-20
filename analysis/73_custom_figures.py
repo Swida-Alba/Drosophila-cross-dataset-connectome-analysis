@@ -939,7 +939,7 @@ def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
     # Similarity values are 0-1; the weight channel's integer tick format
     # would print only 0 and 1 on the colorbar.
     text = text.replace("tickformat: ratioMetric ? '.1%' : '.0f'",
-                        "tickformat: ratioMetric ? '.1%' : '.2f'")
+                        "tickformat: ratioMetric ? '.1%' : '.1f'")
     text = text.replace('<option value="weight">Synapse Count</option>',
                         f'<option value="weight">{label}</option>')
     text = text.replace(

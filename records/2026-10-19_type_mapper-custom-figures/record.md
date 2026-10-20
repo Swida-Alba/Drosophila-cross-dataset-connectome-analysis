@@ -3,7 +3,7 @@
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
-12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32 · **Script**:
+12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `ea6c52b7b343cb670801575cf02ada2aa239ead9` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -236,7 +236,7 @@ integer tick formatting. The standalone Jaccard card uses
 That is why equal A-E values looked sparse/green in the custom pages and
 dense/red in the standalone card. The custom heatmaps are now rendered with
 `VisConnMatInteractive` directly, using `REPORT_POSITIVE_COLORSCALE`,
-zmin=0, zmax=1, `metric_name` = the Jaccard label, and `.2f` colorbar ticks.
+zmin=0, zmax=1, `metric_name` = the Jaccard label, and `.1f` colorbar ticks.
 The standalone card still uses integer ticks (the backend weight-channel
 format); its values and color style are otherwise the same.
 
@@ -256,6 +256,7 @@ multi-label heatmaps from −45° to **−90°**; `ea6c52b7` grows the dynamic
 bottom margin (7 px per character, min 160, cap 360) so the vertical labels
 are not clipped. The six heatmap pages were regenerated **rendering-only**
 (`--stages types,bodyid`); the matrix CSVs and all floor data are unchanged.
+Their colorbar ticks use one decimal (`.1f`), e.g. 0.0, 0.2 … 1.0.
 
 ## Run modes (2026-10-20 01:20)
 

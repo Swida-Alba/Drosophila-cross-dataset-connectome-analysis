@@ -1,5 +1,5 @@
 {
-  "written_at": "2026-10-20T13:32:40",
+  "written_at": "2026-10-20T13:36:59",
   "stages": [
     "bodyid",
     "types"
@@ -316,15 +316,15 @@
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_BANCv888_heatmap.html": {
       "bytes": 8778691,
-      "sha256": "280deaabed74e0154e21266c195bda8edb026e30442193b7f5b2b8cc68e570d3"
+      "sha256": "116d748e6bbb07e10d8100164d711d3dfeaca7d38f9bc741198267ce17559c27"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_FAFB_heatmap.html": {
       "bytes": 11541250,
-      "sha256": "27560942d760a92d54a0ee18c96150998e5670a944721ffccea155b1c52c5790"
+      "sha256": "6e5fa3cb31fd83c462c2c18c25738bb916dcc4de03cc19f2ee60879ce976f273"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_MCNS_heatmap.html": {
       "bytes": 11426214,
-      "sha256": "bebbc6ad019e1f6f4d5b91d6f772c1c465b4355a739c1efd5e6adf0dc210e826"
+      "sha256": "2306f73ea6a949547969ce7ec419961ed64cf2c5dbbc20950a619d3b51a5af5e"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/profiling_parameters.json": {
       "bytes": 8794,
@@ -408,15 +408,15 @@
     },
     "jaccard_21types/jaccard_21types_BANCv888_heatmap.html": {
       "bytes": 5142762,
-      "sha256": "8475bcfd08f383b33c1ed109baa6c144c23e6830b3d26a77f2421eee2af4015b"
+      "sha256": "d9c9186d8bcfe2d907d4d2321953bcdaf6fe05bf7b9fa137ee7d0d3c2b13bb71"
     },
     "jaccard_21types/jaccard_21types_FAFB_heatmap.html": {
       "bytes": 5142684,
-      "sha256": "e38ea3f2a3b2713086db1f60c091681146565356949e35809a2e1593041a5b3d"
+      "sha256": "278051afcaab7f1bb1130007ff0a2b144acac3526d6292fbe3b03afd6a0d1001"
     },
     "jaccard_21types/jaccard_21types_MCNS_heatmap.html": {
       "bytes": 5142641,
-      "sha256": "a492574d7cb1d469e0d0f983291c6dc55d5c0486e6b9620f9822a520d53e3ee0"
+      "sha256": "bc2df5433dd1296f79c4cc9ad7deb0e04fd3d7f80d811bd9856d0db4aa75333b"
     },
     "report.html": {
       "bytes": 6161,
@@ -424,10 +424,10 @@
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261020_131949.json",
-    "sha256": "a37e0fe4a77209bd6bd754863656b4a89eb3c9c7a75d9288516f35279e1f53d1",
-    "bytes": 13343,
-    "mtime_s": 1792473604.1814446,
-    "stamp": "20261020_131949"
+    "preserved_as": "run_manifest-20261020_133240.json",
+    "sha256": "1b4cef43bdbb107959283f291f9312a8f874f1c3e82fbda33b0b5f8d73de7360",
+    "bytes": 13358,
+    "mtime_s": 1792474395.0508885,
+    "stamp": "20261020_133240"
   }
 }

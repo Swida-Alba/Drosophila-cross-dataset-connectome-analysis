@@ -194,7 +194,7 @@ imported rather than retyped; the theme hexes are imported from
 `BRAIN_MESH_HEX` (04).
 
 The ramp is **white at 0 → the blended top at 1**, on a fixed 0–1 domain with
-`.2f` colorbar ticks; the colorbar label is “Jaccard (type-average bodyIds)”
+`.1f` colorbar ticks; the colorbar label is “Jaccard (type-average bodyIds)”
 or “Jaccard (bodyId)”. The bodyId pages show the matrix in canonical
 APDN3 → E order with a reversed y-axis (APDN3 at the top), and their visible
 label button toggles the six type labels.
