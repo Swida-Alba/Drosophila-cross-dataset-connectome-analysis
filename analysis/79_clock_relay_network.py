@@ -70,7 +70,11 @@ m69 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(m69)
 TYPE_ORDER = m69.TYPE_ORDER
 FIGURES = cs.DELIVERABLE / "figures"
-EDGE_HEX = "#7f2704"   # the conservation class's Oranges stop (as in 66)
+#: The pair page's single hue; its synapse-level alphas and their 1–20 /
+#: 21–50 / 51–100 / >100 bands are the contra network's (`69.WEIGHT_BINS`),
+#: so the same band means the same opacity across the family (user,
+#: 2026-10-21). Every pair edge is indirect — dashed (DROCAT `5f3305de`).
+EDGE_HEX = "#008048"
 RELAY_HEX = "#6b7280"  # neutral fill for a non-clock relay type
 THEME_HEX = dict(m69.THEME_HEX)   # FAFB #FF7F0E / MCNS #1F77B4 / BANC #2CA02C
 DATASETS = {"FAFB": "flywire_FAFB_v783", "MCNS": "male-cns_v1_0",
@@ -258,7 +262,22 @@ def main():
     edges = pd.DataFrame(rows)
     if edges[["source", "target"]].duplicated().any() or len(edges) != 13:
         cs.fail("edge table is not 13 unique pairs")
+    # Synapse-level opacity bands from the contra network, one hue, plus the
+    # dashed stroke that marks every edge as an indirect (one-interlayer)
+    # connection. The band is also the edge's group, so the page offers
+    # filter chips per band exactly like the contra page.
+    edges["weight_bin"] = [m69._weight_bin(w)[0] for w in edges["weight"]]
+    bin_alpha = {label: alpha for label, _upper, alpha in m69.WEIGHT_BINS}
+    edges["edge_alpha"] = edges["weight_bin"].map(bin_alpha)
+    edges["edge_group"] = edges["weight_bin"]
     edges["color"] = EDGE_HEX
+    edges["arrow_color"] = EDGE_HEX
+    edges["line_style"] = "dashed"
+    bin_counts = {label: int((edges["weight_bin"] == label).sum())
+                  for label, _upper, _alpha in m69.WEIGHT_BINS}
+    bin_legend = [{"label": f"{label} ({int(round(alpha * 100))}%)",
+                   "color": m69._rgba_hex(EDGE_HEX, alpha)}
+                  for label, _upper, alpha in m69.WEIGHT_BINS]
     edges = edges.sort_values(["weight", "source", "target"],
                               ascending=[False, True, True]).reset_index(drop=True)
     for r in edges.itertuples():
@@ -284,6 +303,9 @@ def main():
                        network_node_colors={t: type_color[t] for t in TYPE_ORDER},
                        network_node_labels={},
                        network_role_legend=False,
+                       edge_group_legend=bin_legend,
+                       metric_note="Dashed edges are INDIRECT: one non-clock "
+                                   "relay neuron between the clock types.",
                        edge_labels=labels)
     vp.base_filename = "clock_one_interlayer_conserved"
     vp.build_network()
@@ -293,7 +315,10 @@ def main():
         cs.fail(f"network not written / too small: {page}")
     html = page.read_text(encoding="utf-8")
     for needle in ('"ratio"', '"ratio_adj"', "metricSelect",
-                   "Adj. Ratio (threshold-conditioned)", "Relay (FAFB / MCNS / BANC)"):
+                   "Adj. Ratio (threshold-conditioned)",
+                   "Relay (FAFB / MCNS / BANC)",
+                   'edge[line_style = "dashed"]',
+                   "Dashed edges are INDIRECT", "1–20 (20%)"):
         if needle not in html:
             cs.fail(f"page lacks {needle!r}")
     nodes, net_edges = embedded_elements(page)
@@ -302,6 +327,26 @@ def main():
         cs.fail(f"{len(ids)} nodes, expected the 21 types")
     if len(net_edges) != 13:
         cs.fail(f"{len(net_edges)} edges, expected 13")
+    look = edges.set_index(["source", "target"])
+    for e in net_edges:
+        d = e["data"]
+        row = look.loc[(d["source"], d["target"])]
+        if d.get("line_style") != "dashed":
+            cs.fail(f"{d['source']}->{d['target']}: edge not dashed")
+        if d.get("color") != EDGE_HEX:
+            cs.fail(f"{d['source']}->{d['target']}: edge colour "
+                    f"{d.get('color')} != {EDGE_HEX}")
+        if abs(float(d.get("edge_alpha")) - float(row["edge_alpha"])) > 1e-9:
+            cs.fail(f"{d['source']}->{d['target']}: edge alpha "
+                    f"{d.get('edge_alpha')} != its band "
+                    f"{row['edge_alpha']}")
+        if d.get("direction") != row["weight_bin"]:
+            cs.fail(f"{d['source']}->{d['target']}: band "
+                    f"{d.get('direction')} != {row['weight_bin']}")
+    if sum(bin_counts.values()) != len(edges):
+        cs.fail(f"bin counts {bin_counts} do not sum to {len(edges)}")
+    log("[79] pair-edge bands: " + ", ".join(
+        f"{k} {v}" for k, v in bin_counts.items()))
     log(f"[79]   {page.name}: {len(ids)} nodes / {len(net_edges)} edges, "
         f"three metrics offered ({page.stat().st_size:,} B)")
 
@@ -411,6 +456,12 @@ def main():
         "figure": {"path": str(page.relative_to(be.PROJECT)),
                    "nodes": len(ids), "edges": len(net_edges),
                    "edge_hex": EDGE_HEX,
+                   "line_style": "dashed",
+                   "alpha_bands": [
+                       {"label": label,
+                        "upper": (None if upper == float("inf") else upper),
+                        "alpha": alpha, "edges": bin_counts[label]}
+                       for label, upper, alpha in m69.WEIGHT_BINS],
                    "edge_weights": [float(edges["weight"].min()),
                                     float(edges["weight"].max())]},
         "relay_values": "each hop edge = that hop's own type-level >=3 edge "
@@ -437,6 +488,8 @@ def main():
             "the three relay pages name 20 distinct relay types",
         ],
     }
+    bin_txt = " / ".join(f"{label} {bin_counts[label]}"
+                         for label, _upper, _alpha in m69.WEIGHT_BINS)
     record_md = [
         f"# 79 — the relay network (one non-clock neuron, no direct synapse)  "
         f"({datetime.now():%Y-%m-%d})",
@@ -457,8 +510,12 @@ def main():
         "volume's relay types.",
         "",
         f"**Figure 1 (pairs).** `{page.relative_to(be.PROJECT)}` — 21 nodes / "
-        "13 edges; the Connection Metric offers **Synapse Count / Connection "
-        "Ratio / Adj. Ratio**, and the hover names the three relay neurons.",
+        f"13 edges, all in `{EDGE_HEX}` with the contra network's "
+        "synapse-level opacity bands (1–20 20% / 21–50 40% / 51–100 75% / "
+        f">100 100%; edges per band: {bin_txt}) and **DASHED**, because every "
+        "edge is an indirect one-interlayer connection. The Connection Metric "
+        "offers **Synapse Count / Connection Ratio / Adj. Ratio**, and the "
+        "hover names the three relay neurons.",
         "",
         "**Figures 2-4 (relays, one per volume).** "
         + ", ".join(f"`{p.relative_to(be.PROJECT)}` ({info['nodes']} nodes / "

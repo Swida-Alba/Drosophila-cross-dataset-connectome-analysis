@@ -12,7 +12,34 @@
     "path": "data/clock-network/figures/clock_one_interlayer_conserved_network.html",
     "nodes": 21,
     "edges": 13,
-    "edge_hex": "#7f2704",
+    "edge_hex": "#008048",
+    "line_style": "dashed",
+    "alpha_bands": [
+      {
+        "label": "1\u201320",
+        "upper": 20.0,
+        "alpha": 0.2,
+        "edges": 9
+      },
+      {
+        "label": "21\u201350",
+        "upper": 50.0,
+        "alpha": 0.4,
+        "edges": 2
+      },
+      {
+        "label": "51\u2013100",
+        "upper": 100.0,
+        "alpha": 0.75,
+        "edges": 0
+      },
+      {
+        "label": ">100",
+        "upper": null,
+        "alpha": 1.0,
+        "edges": 2
+      }
+    ],
     "edge_weights": [
       6.0,
       175.66666666666666
@@ -97,7 +124,12 @@
       "relay_mcns": "MeVC20",
       "relay_banc": "cM08c",
       "per_volume": "FAFB 88+201\u219288, 0.0078, 0.0104 | MCNS 335+1184\u2192335, 0.0231, 0.0271 | BANC 104+110\u2192104, 0.0243, 0.0243",
-      "color": "#7f2704"
+      "weight_bin": ">100",
+      "edge_alpha": 1.0,
+      "edge_group": ">100",
+      "color": "#008048",
+      "arrow_color": "#008048",
+      "line_style": "dashed"
     },
     {
       "source": "s-LNv",
@@ -109,7 +141,12 @@
       "relay_mcns": "SLP316",
       "relay_banc": "CB2443",
       "per_volume": "FAFB 538+118\u2192118, 0.0488, 0.0774 | MCNS 403+256\u2192256, 0.0740, 0.0967 | BANC 153+61\u219261, 0.1002, 0.1002",
-      "color": "#7f2704"
+      "weight_bin": ">100",
+      "edge_alpha": 1.0,
+      "edge_group": ">100",
+      "color": "#008048",
+      "arrow_color": "#008048",
+      "line_style": "dashed"
     },
     {
       "source": "DN1a",
@@ -121,7 +158,12 @@
       "relay_mcns": "SLP368",
       "relay_banc": "SLP270",
       "per_volume": "FAFB 44+66\u219244, 0.0328, 0.0573 | MCNS 52+110\u219252, 0.0348, 0.0546 | BANC 12+3\u21923, 0.0032, 0.0032",
-      "color": "#7f2704"
+      "weight_bin": "21\u201350",
+      "edge_alpha": 0.4,
+      "edge_group": "21\u201350",
+      "color": "#008048",
+      "arrow_color": "#008048",
+      "line_style": "dashed"
     },
     {
       "source": "LNd_CRY-",
@@ -133,7 +175,12 @@
       "relay_mcns": "SMP346",
       "relay_banc": "SMP346",
       "per_volume": "FAFB 89+45\u219245, 0.0186, 0.0232 | MCNS 36+10\u219210, 0.0036, 0.0042 | BANC 6+6\u21926, 0.0044, 0.0044",
-      "color": "#7f2704"
+      "weight_bin": "21\u201350",
+      "edge_alpha": 0.4,
+      "edge_group": "21\u201350",
+      "color": "#008048",
+      "arrow_color": "#008048",
+      "line_style": "dashed"
     },
     {
       "source": "s-LNv",
@@ -145,7 +192,12 @@
       "relay_mcns": "CB1057",
       "relay_banc": "CB1984",
       "per_volume": "FAFB 31+55\u219231, 0.0221, 0.0345 | MCNS 20+30\u219220, 0.0138, 0.0179 | BANC 5+4\u21924, 0.0079, 0.0079",
-      "color": "#7f2704"
+      "weight_bin": "1\u201320",
+      "edge_alpha": 0.2,
+      "edge_group": "1\u201320",
+      "color": "#008048",
+      "arrow_color": "#008048",
+      "line_style": "dashed"
     },
     {
       "source": "LNd_CRY+",
@@ -157,7 +209,12 @@
       "relay_mcns": "SMP346",
       "relay_banc": "AstA1",
       "per_volume": "FAFB 41+45\u219241, 0.0088, 0.0116 | MCNS 29+10\u219210, 0.0036, 0.0042 | BANC 3+5\u21923, 0.0003, 0.0003",
-      "color": "#7f2704"
+      "weight_bin": "1\u201320",
+      "edge_alpha": 0.2,
+      "edge_group": "1\u201320",
+      "color": "#008048",
+      "arrow_color": "#008048",
+      "line_style": "dashed"
     },
     {
       "source": "DN2",
@@ -169,7 +226,12 @@
       "relay_mcns": "CB1057",
       "relay_banc": "SLP397",
       "per_volume": "FAFB 26+59\u219226, 0.0185, 0.0289 | MCNS 24+46\u219224, 0.0166, 0.0214 | BANC 3+6\u21923, 0.0102, 0.0102",
-      "color": "#7f2704"
+      "weight_bin": "1\u201320",
+      "edge_alpha": 0.2,
+      "edge_group": "1\u201320",
+      "color": "#008048",
+      "arrow_color": "#008048",
+      "line_style": "dashed"
     },
     {
       "source": "DN2",
@@ -181,7 +243,12 @@
       "relay_mcns": "CB1057",
       "relay_banc": "CB1344",
       "per_volume": "FAFB 26+26\u219226, 0.0185, 0.0289 | MCNS 24+15\u219215, 0.0024, 0.0030 | BANC 3+5\u21923, 0.0065, 0.0065",
-      "color": "#7f2704"
+      "weight_bin": "1\u201320",
+      "edge_alpha": 0.2,
+      "edge_group": "1\u201320",
+      "color": "#008048",
+      "arrow_color": "#008048",
+      "line_style": "dashed"
     },
     {
       "source": "DN1a",
@@ -193,7 +260,12 @@
       "relay_mcns": "aMe8",
       "relay_banc": "SLP270",
       "per_volume": "FAFB 12+83\u219212, 0.0036, 0.0048 | MCNS 16+27\u219216, 0.0027, 0.0032 | BANC 18+15\u219215, 0.0246, 0.0246",
-      "color": "#7f2704"
+      "weight_bin": "1\u201320",
+      "edge_alpha": 0.2,
+      "edge_group": "1\u201320",
+      "color": "#008048",
+      "arrow_color": "#008048",
+      "line_style": "dashed"
     },
     {
       "source": "DN1pE",
@@ -205,7 +277,12 @@
       "relay_mcns": "AVLP594",
       "relay_banc": "CB3709",
       "per_volume": "FAFB 11+65\u219211, 0.0022, 0.0027 | MCNS 28+23\u219223, 0.0015, 0.0018 | BANC 4+4\u21924, 0.0175, 0.0175",
-      "color": "#7f2704"
+      "weight_bin": "1\u201320",
+      "edge_alpha": 0.2,
+      "edge_group": "1\u201320",
+      "color": "#008048",
+      "arrow_color": "#008048",
+      "line_style": "dashed"
     },
     {
       "source": "s-CPDN3C",
@@ -217,7 +294,12 @@
       "relay_mcns": "SMP582",
       "relay_banc": "SMP582",
       "per_volume": "FAFB 11+12\u219211, 0.0068, 0.0103 | MCNS 106+11\u219211, 0.0039, 0.0046 | BANC 6+4\u21924, 0.0031, 0.0031",
-      "color": "#7f2704"
+      "weight_bin": "1\u201320",
+      "edge_alpha": 0.2,
+      "edge_group": "1\u201320",
+      "color": "#008048",
+      "arrow_color": "#008048",
+      "line_style": "dashed"
     },
     {
       "source": "l-CPDN3",
@@ -229,7 +311,12 @@
       "relay_mcns": "AstA1",
       "relay_banc": "CB2443",
       "per_volume": "FAFB 15+11\u219211, 0.0118, 0.0179 | MCNS 3+13\u21923, 0.0001, 0.0001 | BANC 5+16\u21925, 0.0077, 0.0077",
-      "color": "#7f2704"
+      "weight_bin": "1\u201320",
+      "edge_alpha": 0.2,
+      "edge_group": "1\u201320",
+      "color": "#008048",
+      "arrow_color": "#008048",
+      "line_style": "dashed"
     },
     {
       "source": "DN1pE",
@@ -241,7 +328,12 @@
       "relay_mcns": "SMP082",
       "relay_banc": "CB3709",
       "per_volume": "FAFB 5+9\u21925, 0.0065, 0.0122 | MCNS 16+9\u21929, 0.0026, 0.0029 | BANC 4+5\u21924, 0.0175, 0.0175",
-      "color": "#7f2704"
+      "weight_bin": "1\u201320",
+      "edge_alpha": 0.2,
+      "edge_group": "1\u201320",
+      "color": "#008048",
+      "arrow_color": "#008048",
+      "line_style": "dashed"
     }
   ],
   "gates": [
@@ -253,12 +345,12 @@
     "each relay page embeds the 13 clock types + that volume's 10 relay types and its 23-24 hop edges, every hop a type-level edge of the volume, in the volume hue, with the three metrics",
     "the three relay pages name 20 distinct relay types"
   ],
-  "written_at": "2026-10-21T01:17:05",
+  "written_at": "2026-10-21T01:52:37",
   "same_folder_previous_run": {
     "preserved_as": "run_manifest-v1-2.json",
-    "sha256": "107354598ad85ea273a95dce5879bfa58c453c330e4f7951ef42d6973b308898",
-    "bytes": 9267,
-    "mtime_s": 1792516602.587855,
+    "sha256": "70d50f1871a49ec962bc6317bb6b3320ac16dbd31ad8b2ec3c7933cc0bc21f42",
+    "bytes": 9265,
+    "mtime_s": 1792516625.411368,
     "stamp": "v1"
   }
 }
