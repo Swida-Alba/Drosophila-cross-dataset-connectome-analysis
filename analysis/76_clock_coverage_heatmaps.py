@@ -142,7 +142,8 @@ def _edges(m):
 
 
 def _render(stem, edges, cell_fill, fill_scale, fill_label, metric_name,
-            log, fill_value=None, fill_range=(0.0, 100.0)):
+            log, fill_value=None, fill_range=(0.0, 100.0),
+            integer_bare=False):
     vp = VisualizePath(path_file=edges, output_folder=str(OUT),
                        showfig=False, verbose=False)
     vp.base_filename = stem
@@ -151,6 +152,7 @@ def _render(stem, edges, cell_fill, fill_scale, fill_label, metric_name,
         cell_fill=cell_fill, fill_scale=fill_scale, fill_label=fill_label,
         fill_range=fill_range, fill_value=fill_value, metric_name=metric_name,
         cell_value_decimals=1, cell_value_ignore="0",
+        cell_value_integers_bare=integer_bare,
         custom_row_order=TYPE_ORDER, custom_col_order=TYPE_ORDER,
         node_universe=TYPE_ORDER, init_clustered=False)
     page = Path(page) if page else None
@@ -162,6 +164,8 @@ def _render(stem, edges, cell_fill, fill_scale, fill_label, metric_name,
             cs.fail(f"{stem}: emitted page lacks {needle!r}")
     if "const CELL_VALUE_DECIMALS = 1;" not in html:
         cs.fail(f"{stem}: Show-Values decimals not set to 1")
+    if "const CELL_VALUE_INTEGERS_BARE = true;" in html and not integer_bare:
+        cs.fail(f"{stem}: unexpected integer-bare mode")
     if 'id="ignoreValuesInput" value="0"' not in html:
         cs.fail(f"{stem}: zero is not seeded into the ignore list")
     log(f"[76]   {page.name}  ({page.stat().st_size:,} B, "
@@ -354,19 +358,19 @@ def main():
     metric_specs = (
         ("connection", "Connection coverage (%)",
          "sqrt(presynaptic × postsynaptic coverage)", (0.0, 100.0),
-         "clock_connection_coverage_{lab}"),
+         "clock_connection_coverage_{lab}", False),
         ("strength", "Mean synapses per bodyId pair",
          "the volume's summed synapses / its connected bodyId pairs",
-         (0.0, strength_domain), "clock_bodyid_pair_strength_{lab}"),
+         (0.0, strength_domain), "clock_bodyid_pair_strength_{lab}", True),
     )
-    for key, label, desc, rng, name_fmt in metric_specs:
+    for key, label, desc, rng, name_fmt, bare in metric_specs:
         for lab in ORDER:
             fill = {(a, b): key for a in TYPE_ORDER for b in TYPE_ORDER}
             figures[f"{key}_{lab}"] = _render(
                 name_fmt.format(lab=lab), _edges(matrices[(lab, key)]), fill,
                 {key: ["#ffffff", THEME_HEX[lab]]},
                 f"{label} — {lab} volume; {desc}", label, log,
-                fill_range=rng)
+                fill_range=rng, integer_bare=bare)
         m = matrices[("average", key)]
         n_carry = np.zeros(m.shape, dtype=int)
         for lab in ORDER:
@@ -384,7 +388,7 @@ def main():
             stem, _edges(m), fill, CLASS_SCALE,
             f"{label} — mean over the volumes carrying the pair; class = "
             f"volumes carrying", label, log, fill_value=values,
-            fill_range=rng)
+            fill_range=rng, integer_bare=bare)
         html = (be.PROJECT / page["html"]).read_text(encoding="utf-8")
         for cls in ("unique", "shared", "conserved", "none"):
             if f'"{cls}"' not in html:

@@ -1,8 +1,8 @@
 {
   "script": "analysis/76_clock_coverage_heatmaps.py",
   "operation": "76 \u2014 per-volume and three-volume-average presynaptic / postsynaptic bodyId coverage, connection coverage sqrt(pre \u00d7 post) and mean bodyId-pair strength of the intra-clock type-edges, as vispath heatmap pages",
-  "stamp": "v8",
-  "rendered_at": "2026-10-21T00:08:34",
+  "stamp": "v9",
+  "rendered_at": "2026-10-21T00:21:03",
   "inputs": [
     {
       "path": "data/clock-network/tables/15_bodyid_pair_edges_fafb_v783.csv",
@@ -117,82 +117,82 @@
   "figures": {
     "presynaptic_FAFB": {
       "html": "data/clock-network/figures/coverage/clock_presynaptic_coverage_FAFB_heatmap.html",
-      "bytes": 5192506,
+      "bytes": 5192732,
       "filled_cells": 208
     },
     "postsynaptic_FAFB": {
       "html": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_FAFB_heatmap.html",
-      "bytes": 5193128,
+      "bytes": 5193354,
       "filled_cells": 208
     },
     "presynaptic_MCNS": {
       "html": "data/clock-network/figures/coverage/clock_presynaptic_coverage_MCNS_heatmap.html",
-      "bytes": 5193089,
+      "bytes": 5193315,
       "filled_cells": 207
     },
     "postsynaptic_MCNS": {
       "html": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_MCNS_heatmap.html",
-      "bytes": 5193534,
+      "bytes": 5193760,
       "filled_cells": 207
     },
     "presynaptic_BANC": {
       "html": "data/clock-network/figures/coverage/clock_presynaptic_coverage_BANC_heatmap.html",
-      "bytes": 5192364,
+      "bytes": 5192590,
       "filled_cells": 144
     },
     "postsynaptic_BANC": {
       "html": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_BANC_heatmap.html",
-      "bytes": 5192962,
+      "bytes": 5193188,
       "filled_cells": 144
     },
     "presynaptic_average": {
       "html": "data/clock-network/figures/coverage/clock_presynaptic_coverage_average_heatmap.html",
-      "bytes": 5207949,
+      "bytes": 5208175,
       "filled_cells": 256
     },
     "postsynaptic_average": {
       "html": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_average_heatmap.html",
-      "bytes": 5208758,
+      "bytes": 5208984,
       "filled_cells": 256
     },
     "connection_FAFB": {
       "html": "data/clock-network/figures/coverage/clock_connection_coverage_FAFB_heatmap.html",
-      "bytes": 5194521,
+      "bytes": 5194747,
       "filled_cells": 208
     },
     "connection_MCNS": {
       "html": "data/clock-network/figures/coverage/clock_connection_coverage_MCNS_heatmap.html",
-      "bytes": 5194859,
+      "bytes": 5195085,
       "filled_cells": 207
     },
     "connection_BANC": {
       "html": "data/clock-network/figures/coverage/clock_connection_coverage_BANC_heatmap.html",
-      "bytes": 5193692,
+      "bytes": 5193918,
       "filled_cells": 144
     },
     "connection_average": {
       "html": "data/clock-network/figures/coverage/clock_connection_coverage_average_heatmap.html",
-      "bytes": 5208674,
+      "bytes": 5208900,
       "filled_cells": 256
     },
     "strength_FAFB": {
       "html": "data/clock-network/figures/coverage/clock_bodyid_pair_strength_FAFB_heatmap.html",
-      "bytes": 5194715,
+      "bytes": 5194940,
       "filled_cells": 208
     },
     "strength_MCNS": {
       "html": "data/clock-network/figures/coverage/clock_bodyid_pair_strength_MCNS_heatmap.html",
-      "bytes": 5194865,
+      "bytes": 5195090,
       "filled_cells": 207
     },
     "strength_BANC": {
       "html": "data/clock-network/figures/coverage/clock_bodyid_pair_strength_BANC_heatmap.html",
-      "bytes": 5193915,
+      "bytes": 5194140,
       "filled_cells": 144
     },
     "strength_average": {
       "html": "data/clock-network/figures/coverage/clock_bodyid_pair_strength_average_heatmap.html",
-      "bytes": 5207844,
+      "bytes": 5208069,
       "filled_cells": 256
     }
   },
@@ -307,5 +307,5 @@
     "the connection average is the mean of the per-dataset sqrt(pre \u00d7 post) values (absent -> 0), not sqrt(mean pre \u00d7 mean post); the strength average is the mean over the volumes carrying the pair",
     "every page written above 200 KB"
   ],
-  "written_at": "2026-10-21T00:08:34"
+  "written_at": "2026-10-21T00:21:03"
 }
