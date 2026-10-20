@@ -3,7 +3,7 @@
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
-12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54; NBLAST-removal / k=30 / wider-axis / yellow-jaccard revision 14:13 → 14:24; hierarchical sensitivity view 14:39; bodyId canvas-margin fix 16:45; bodyId vector_v2 pages 19:19 · **Script**:
+12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54; NBLAST-removal / k=30 / wider-axis / yellow-jaccard revision 14:13 → 14:24; hierarchical sensitivity view 14:39; bodyId canvas-margin fix 16:45; bodyId vector_v2 pages 19:19; per-type vector_v2 order 19:34 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `6e706d0eff55ee82b8c84c3c49d67a2a666b86ef` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -355,11 +355,13 @@ Their colorbar ticks use one decimal (`.1f`), e.g. 0.0, 0.2 … 1.0.
 Three new pages mirror section 3 with the **bodyId vector_v2 cosine** from
 the 21-type morphology suite
 (`morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_..._20261018_170756`),
-subset to the same six labels (171 / 169 / 126 bodyIds). The axis order is
-**reused from the Jaccard bodyId pages**, so cell (i, j) is the same bodyId
-pair in both metrics; the order itself was clustered on Jaccard, not
-re-clustered on vector_v2. The matrices have 0 missing pairs, are symmetric,
-and carry diagonal 1.
+subset to the same six labels (171 / 169 / 126 bodyIds). Like the Jaccard
+bodyId pages, the bodyIds are **clustered within each type** — here on
+vector_v2 (average linkage on 1 − vector_v2). The resulting order is
+metric-specific and differs from the Jaccard order (only 8 / 171, 9 / 169 and
+4 / 126 bodyIds keep the same position), while the six type blocks stay
+contiguous. The matrices have 0 missing pairs, are symmetric, and carry
+diagonal 1.
 
 The cosine range is not 0–1, so the ramp is a fixed **−1 … 1** diverging
 scale: muted slate `#5B6B7F` at −1, white at 0, the dataset's blended theme

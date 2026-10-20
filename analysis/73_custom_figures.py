@@ -1277,8 +1277,8 @@ def _bodyid_heatmaps(order: list[str]) -> dict:
     return results
 
 
-def _bodyid_vector_heatmaps() -> dict:
-    """vector_v2 bodyId pages on the Jaccard bodyId axis order."""
+def _bodyid_vector_heatmaps(order: list[str]) -> dict:
+    """vector_v2 bodyId pages, clustered within each type on vector_v2."""
     out = FIGS / "bodyid_vector_v2_apdn3_cpdn3ae"
     out.mkdir(parents=True, exist_ok=True)
     jac = FIGS / "bodyid_jaccard_apdn3_cpdn3ae"
@@ -1294,22 +1294,35 @@ def _bodyid_vector_heatmaps() -> dict:
         matrix = pd.read_csv(path, index_col=0)
         matrix.index = matrix.index.map(str)
         matrix.columns = matrix.columns.map(str)
-        order_df = pd.read_csv(order_src)
-        labels = [str(x) for x in order_df["axis_label"]]
+        membership = pd.read_csv(order_src)
+        labels = [str(x) for x in membership["axis_label"]]
         missing = [label for label in labels if label not in set(matrix.index)]
         if missing:
-            fail(f"{dataset}: {len(missing)} Jaccard bodyIds absent from the "
+            fail(f"{dataset}: {len(missing)} six-label bodyIds absent from the "
                  f"vector_v2 matrix, e.g. {missing[:2]}")
-        ordered = matrix.reindex(index=labels, columns=labels)
+        subset = matrix.loc[labels, labels]
+        info = []
+        for label in labels:
+            item = p71._axis_info(label)
+            item["axis"] = label
+            info.append(item)
+        if {item["settled"] for item in info} != set(COMBINED_LABELS):
+            fail(f"{dataset}: vector_v2 subset misses a combined label")
+        order_labels = _within_type_order(subset, info, order)
+        ordered = subset.reindex(index=order_labels, columns=order_labels)
         if ordered.isna().any().any():
             fail(f"{dataset}: vector_v2 subset contains missing pairs")
         if not np.allclose(ordered, ordered.T, atol=1e-9):
             fail(f"{dataset}: vector_v2 subset is not symmetric")
         if not np.allclose(np.diag(ordered), 1.0):
             fail(f"{dataset}: vector_v2 diagonal is not 1")
-        types = list(order_df["settled_label"])
-        if set(types) != set(COMBINED_LABELS):
-            fail(f"{dataset}: vector_v2 order misses a combined label")
+        by_axis = {item["axis"]: item for item in info}
+        order_out = pd.DataFrame([
+            {"order": n, "axis_label": label,
+             "settled_label": by_axis[label]["settled"],
+             "native": by_axis[label]["native"]}
+            for n, label in enumerate(order_labels, 1)])
+        types = list(order_out["settled_label"])
         blocks = []
         for pos, typ in enumerate(types):
             if blocks and blocks[-1][0] == typ:
@@ -1319,7 +1332,7 @@ def _bodyid_vector_heatmaps() -> dict:
         csv = out / f"{abbrev}_bodyid_vector_v2_ordered.csv"
         ordered.to_csv(csv)
         order_csv = out / f"{abbrev}_bodyid_order.csv"
-        order_df.to_csv(order_csv, index=False)
+        order_out.to_csv(order_csv, index=False)
         theme = p04.BRAIN_MESH_HEX[{"MCNS": "MCNS", "FAFB": "FAFB",
                                      "BANCv888": "BANC"}[abbrev]]
         top = _blend_linear(theme, JACCARD_RED, 0.2)
@@ -1570,7 +1583,7 @@ def main():
     else:
         body_maps = _existing_body_maps()
     if "vector" in stages:
-        vector_maps = _bodyid_vector_heatmaps()
+        vector_maps = _bodyid_vector_heatmaps(order)
         params_src = MORPH_RUN / "parameters.json"
         if params_src.is_file():
             shutil.copy2(params_src, FIGS / "bodyid_vector_v2_apdn3_cpdn3ae"
@@ -1718,10 +1731,10 @@ def main():
     lines += [
         "<h2>4. APDN3 + s-CPDN3A-E bodyId vector_v2</h2>",
         "<p class='note'>The 21-type morphology suite's bodyId vector_v2 "
-        "cosine, subset to the same six labels and placed on the <b>same "
-        "bodyId axis order</b> as section 3, so cell (i, j) is the same "
-        "bodyId pair in both metrics. The order was clustered on Jaccard, "
-        "not re-clustered on vector_v2. The colorbar spans −1 … 1 on a "
+        "cosine, subset to the same six labels; the bodyIds are clustered "
+        "<b>within each type on vector_v2</b> (average linkage on 1 − "
+        "vector_v2), so this axis order is metric-specific and is not "
+        "cell-aligned with section 3. The colorbar spans −1 … 1 on a "
         "diverging ramp: muted slate at −1, white at 0, the dataset theme at "
         "+1; negative (anti-similar) pairs are not clipped. The six type "
         "blocks, dotted frames, reversed y-axis and label button match the "
@@ -1784,9 +1797,10 @@ def main():
         "type labels, and a dashed frame encloses each type's diagonal "
         "sub-matrix. `zero_fractions.csv` audits the zero pattern per block.",
         "4. `bodyid_vector_v2_apdn3_cpdn3ae/` — the 21-type morphology "
-        "suite's bodyId vector_v2 cosine subset to APDN3 + s-CPDN3A-E, on "
-        "the **same bodyId axis order** as the Jaccard bodyId pages so every "
-        "cell is the same pair. The ramp is diverging (−1 slate, 0 white, +1 "
+        "suite's bodyId vector_v2 cosine subset to APDN3 + s-CPDN3A-E, with "
+        "bodyIds clustered **within each type on vector_v2** (average linkage "
+        "on 1 − vector_v2); the axis order is therefore metric-specific, not "
+        "the Jaccard order. The ramp is diverging (−1 slate, 0 white, +1 "
         "dataset theme) on a fixed −1…1 domain, so negative cosine values are "
         "shown rather than clipped; the type frames and label toggle match "
         "the Jaccard pages.",
@@ -1824,8 +1838,8 @@ def main():
                   "embeds the bodyId expansion, bodyId heatmaps subset from "
                   "the 21-type profiling matrix with within-type clustering, "
                   "the reversed y-axis putting APDN3 at the top and a "
-                  "type-label toggle, plus bodyId vector_v2 pages on the "
-                  "same axis order with a diverging -1..1 scale",
+                  "type-label toggle, plus bodyId vector_v2 pages clustered "
+                  "within type on vector_v2 with a diverging -1..1 scale",
         "type_order": order,
         "display_order": type_maps[VOLUMES[0][0]]["display_order"],
         "display_order_note": "docs/type_order.md with APDN3 and l-CPDN3 "
@@ -1920,8 +1934,8 @@ def main():
             "the 21-type pages embed the bodyId-level expansion",
             "the bodyId matrices are the 21-type profiling matrix subset to all six labels",
             "the bodyId zero audit covers the four blocks on all three volumes",
-            "the vector_v2 bodyId pages reuse the Jaccard bodyId order and "
-            "share one margin pair",
+            "the vector_v2 bodyId pages cluster within type on "
+            "1 − vector_v2 and share one margin pair",
             "every heatmap HTML is above 200 KB and names every ordered node",
             "report and README present",
         ],
