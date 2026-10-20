@@ -4,12 +4,13 @@
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
 12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54; NBLAST-removal / k=30 / wider-axis / yellow-jaccard revision 14:13 → 14:24; hierarchical sensitivity view 14:39; bodyId canvas-margin fix 16:45; bodyId vector_v2 pages 19:19; per-type vector_v2 order 19:34; side-midline
-cache/vector-page rerun 20:48; color-panel seeding 20:57; row-normalized vector pages 21:06 · **Script**:
+cache/vector-page rerun 20:48; color-panel seeding 20:57; row-normalized vector pages 21:06; FAFB zero-spatial correction 21:37 · **Script**:
 `analysis/73_custom_figures.py` ·
-**DROCAT**: `74519e9094bdc0de13638bfb15fa98259b04ebb2` for the 20:57
-heatmaps; the 20:48 vector pages used `bc5646c1`, earlier floor/heatmap runs
-used `6e706d0e`. **`drocat_dirty: true`** — a parallel session has unrelated
-edits; the vispath/morphology files are committed at `74519e9`/`bc5646c1`.
+**DROCAT**: `98baf293` for the 21:37 corrected vector pages; the 20:57
+heatmaps used `74519e9`, the 20:48 vector pages `bc5646c1`, earlier floor/
+heatmap runs `6e706d0e`. **`drocat_dirty: true`** — a parallel session has
+unrelated edits; the morphology/vispath files are committed at
+`98baf29`/`74519e9`/`bc5646c1`.
 
 ## Question
 
@@ -394,35 +395,41 @@ CSVs, and `morphology_parameters.json` under
 new morphology suite; no Jaccard page changed. New stage: `vector`; if it is
 skipped, the report reads the stored pages and fails if one is missing.
 
-### FAFB inflation diagnosis and row-normalized pages (21:06)
+### FAFB zero-spatial correction and row-normalized pages (21:37)
 
-The raw FAFB matrix jumped from mean off-diagonal **0.293** (2026-10-18)
-to **0.655** (2026-10-20). Diagnosis on the same 242 bodyIds:
+The 20:48 FAFB matrix was inflated by a **cache build-order bug**, not by the
+side midline. FAFB has no local skeleton files, so `spatial_bounds()` returned
+None while `build()` vectorized the 242 fetched clock trees; their 96-bin
+histograms and 8+8 radial/midline profiles were persisted as **all zeros**.
+After standardization those zero columns became a constant non-zero vector
+for every clock neuron, so histogram/radial/midline cosine was **1.0** for
+every pair; only the 12 ellipsoid dims varied. On the same 242 bodyIds:
 
-- **Shape block unchanged:** standardized off-diagonal mean 0.424 in both
-  caches.
-- **Spatial block is the source:** standardized mean 0.456 → **0.904**
-  (old/new). Raw spatial features standardized with the old population std:
-  0.719 → 0.936. The population **bounds are identical**; the change is the
-  side-midline reflection, which collapses the two lateral position modes
-  into one and leaves a strong common component across all pairs.
-- The new whitener is more ill-conditioned (cond 52 vs 10) and the cache
-  population is smaller (1,742 vs 2,623), but the unwhitened spatial block
-  already moves 0.719 → 0.936; the whitener amplifies, it is not the root
-  cause.
+| check | old cache | zero-spatial cache |
+|---|---:|---:|
+| shape block standardized mean | 0.424 | 0.424 |
+| spatial block standardized mean | 0.456 | 0.904 |
+| histogram sub-block cosine | 0.499 | 1.000 |
+| radial / midline profile cosine | 0.172 / 0.744 | 1.000 / 1.000 |
+| clock rows with all-zero `sh/rp/md` | 0 | 242 |
 
-A row-normalized copy removes that common mode. For each neuron, all
-similarities are z-scored against that neuron's similarities to all other
-neurons (mean/SD), then symmetrized. This makes the volumes comparable:
-within-type / cross-type mean z = **1.15 / −0.23** (MCNS), **1.15 / −0.29**
-(FAFB), **0.99 / −0.23** (BANC). The raw FAFB mean was 0.655; the normalized
-FAFB page shows the same within-type blocks without the inflated background.
+DROCAT `98baf29` establishes bundle bounds before fetched rows are vectorized,
+refuses to persist a row without bounds, and adds a regression test; the
+zero-spatial FAFB cache was archived and rebuilt (1,500 rows, whitener cond
+9.94). Corrected six-label raw values:
 
-New deliverables: three `bodyid_vector_v2_rowz_<VOL>_heatmap.html`, three
-row-z CSVs and three axis-order CSVs under
-`bodyid_vector_v2_rowz_apdn3_cpdn3ae/`. Same bodyId order, type frames and
-margins as section 4; fixed z domain **−4…4**; colorbar “vector_v2 row
-z-score (bodyId)”. The normalized pages are additive; the raw pages remain.
+| volume | raw mean | L/R mean | row-z within/cross |
+|---|---:|---:|---:|
+| MCNS | 0.290 | 0.614 | 1.15 / −0.23 |
+| FAFB | **0.237** | **0.423** | 1.19 / −0.26 |
+| BANC | 0.351 | 0.600 | 0.99 / −0.23 |
+
+FAFB is now below MCNS/BANC, not above. The row-normalized pages were
+regenerated from this corrected matrix: per-neuron z-score against all other
+neurons, then symmetrized; same axis order, type frames, margins, fixed −4…4
+domain. The raw and row-z pages are both current; the 20:48/21:06 FAFB pages
+(0.842) are superseded. Full root cause:
+`2026-10-20_type_mapper-vector-v2-zero-spatial-fix/`.
 
 ## 5. Color panel seeding (2026-10-20 20:57)
 
@@ -434,7 +441,7 @@ Scale** and show slate / white / blended theme with values −1 / 0 / 1. The
 seed is read from `customColorScale` and the provided `zmin`/`zmax`; saved
 settings still override it on reload. DROCAT `74519e9` adds
 `seedCustomColorPanel()`; two CDP tests cover the two- and three-stop paths
-(2 passed). Heatmap values/orders are unchanged from 20:48.
+(2 passed). The color-panel change does not alter values or orders.
 
 ## Run modes (2026-10-20 01:20)
 

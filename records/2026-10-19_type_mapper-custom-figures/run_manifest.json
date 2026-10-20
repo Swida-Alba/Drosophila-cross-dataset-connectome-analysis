@@ -1,6 +1,7 @@
 {
-  "written_at": "2026-10-20T21:06:52",
+  "written_at": "2026-10-20T21:37:16",
   "stages": [
+    "vector",
     "vectorz"
   ],
   "reused_floor": false,
@@ -304,7 +305,10 @@
         -0.3486686520893518,
         1.0
       ],
-      "canvas_margins": {}
+      "canvas_margins": {
+        "left": 285,
+        "bottom": 305
+      }
     },
     "flywire_FAFB_v783": {
       "html": "bodyid_vector_v2_apdn3_cpdn3ae/bodyid_vector_v2_FAFB_heatmap.html",
@@ -315,10 +319,13 @@
         169
       ],
       "value_range": [
-        0.2520551366729031,
+        -0.3459696003393885,
         1.0
       ],
-      "canvas_margins": {}
+      "canvas_margins": {
+        "left": 285,
+        "bottom": 305
+      }
     },
     "banc_v888": {
       "html": "bodyid_vector_v2_apdn3_cpdn3ae/bodyid_vector_v2_BANCv888_heatmap.html",
@@ -332,7 +339,10 @@
         -0.3724148091884083,
         1.0
       ],
-      "canvas_margins": {}
+      "canvas_margins": {
+        "left": 285,
+        "bottom": 305
+      }
     }
   },
   "vector_z_heatmaps": {
@@ -362,8 +372,8 @@
         169
       ],
       "value_range": [
-        -2.60529911352382,
-        5.048916777556918
+        -2.3491224527958567,
+        7.631655559260952
       ],
       "canvas_margins": {
         "left": 285,
@@ -398,7 +408,7 @@
     "order": "same as the raw vector pages"
   },
   "profiling_run": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625",
-  "morphology_run": "data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261020_200714",
+  "morphology_run": "data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261020_212314",
   "bodyid_matrices": {
     "male-cns:v1.0": {
       "path": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_jaccard_ordered.csv",
@@ -420,7 +430,7 @@
     },
     "flywire_FAFB_v783": {
       "path": "data/profiling_and_comparison/figures/bodyid_vector_v2_apdn3_cpdn3ae/FAFB_bodyid_vector_v2_ordered.csv",
-      "sha256": "4093c32aed9f0c7e94259f7d5ba65d38ee73241177ff11a48866d0d7b2ca628e"
+      "sha256": "c29314808343afee0931db960a2f7cecac8c9b8342b31d31196396a8a515e39b"
     },
     "banc_v888": {
       "path": "data/profiling_and_comparison/figures/bodyid_vector_v2_apdn3_cpdn3ae/BANCv888_bodyid_vector_v2_ordered.csv",
@@ -434,7 +444,7 @@
     },
     "flywire_FAFB_v783": {
       "path": "data/profiling_and_comparison/figures/bodyid_vector_v2_rowz_apdn3_cpdn3ae/FAFB_bodyid_vector_v2_rowz.csv",
-      "sha256": "dc1afefd4f3b71f6b7c8486401880dd075892fcbd50e7412aa99cd1105a9c03e"
+      "sha256": "7e4b7d5a61319606a4992a729f2cfd18deff3da8fbbb27c3ee4ff8d1dd284343"
     },
     "banc_v888": {
       "path": "data/profiling_and_comparison/figures/bodyid_vector_v2_rowz_apdn3_cpdn3ae/BANCv888_bodyid_vector_v2_rowz.csv",
@@ -524,11 +534,11 @@
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/FAFB_bodyid_order.csv": {
       "bytes": 8948,
-      "sha256": "e4b4c7ea80dd78230f1bc0f44b832fce07cc0eaadb1422070a6ff24b35007292"
+      "sha256": "3aeac0c210a8754373a4977957f5a3e0fe4a79daf985ee7ac38533c4d723d0ee"
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/FAFB_bodyid_vector_v2_ordered.csv": {
-      "bytes": 546571,
-      "sha256": "4093c32aed9f0c7e94259f7d5ba65d38ee73241177ff11a48866d0d7b2ca628e"
+      "bytes": 552059,
+      "sha256": "c29314808343afee0931db960a2f7cecac8c9b8342b31d31196396a8a515e39b"
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/MCNS_bodyid_order.csv": {
       "bytes": 7941,
@@ -540,19 +550,19 @@
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/bodyid_vector_v2_BANCv888_heatmap.html": {
       "bytes": 8935128,
-      "sha256": "d3dd16e11b2606728eb11e76d01e83c12b99b6652532ae3869978700331abf27"
+      "sha256": "5f2ce96a550e4d08292dd6689676b4f97e055809ae168d3161bb31c6fb70dc9d"
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/bodyid_vector_v2_FAFB_heatmap.html": {
-      "bytes": 11693235,
-      "sha256": "c8a67981ee9f7a31ffe3fdb2f2ca7abb6233179ff0102c32e3e8b0e2866ceace"
+      "bytes": 11703767,
+      "sha256": "2c2f92d02b70c117fb3d650e18473a7be35657dafd3a78ea06a2e7d9d249aa1c"
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/bodyid_vector_v2_MCNS_heatmap.html": {
       "bytes": 11583449,
-      "sha256": "d219db7d10c830c2a7e66b8ce33663724713edf858877ffea080b21b584e8ec9"
+      "sha256": "6e1eb5bba31dbe44cbf6d4651c11bd72f65d0bea642dbd2e6b36883606c85d30"
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/morphology_parameters.json": {
       "bytes": 36493,
-      "sha256": "d369d344d1b0d2cb0cae1dfd21cd15f03bdb7e6acc63c810cafd09fa756c8189"
+      "sha256": "98382fce1342a78c9a96adbe8dc93ff6cbb732ef6fe248d0bfbf59c2dd13afe8"
     },
     "bodyid_vector_v2_rowz_apdn3_cpdn3ae/BANCv888_bodyid_order.csv": {
       "bytes": 6849,
@@ -564,11 +574,11 @@
     },
     "bodyid_vector_v2_rowz_apdn3_cpdn3ae/FAFB_bodyid_order.csv": {
       "bytes": 8948,
-      "sha256": "e4b4c7ea80dd78230f1bc0f44b832fce07cc0eaadb1422070a6ff24b35007292"
+      "sha256": "3aeac0c210a8754373a4977957f5a3e0fe4a79daf985ee7ac38533c4d723d0ee"
     },
     "bodyid_vector_v2_rowz_apdn3_cpdn3ae/FAFB_bodyid_vector_v2_rowz.csv": {
-      "bytes": 571022,
-      "sha256": "dc1afefd4f3b71f6b7c8486401880dd075892fcbd50e7412aa99cd1105a9c03e"
+      "bytes": 570872,
+      "sha256": "7e4b7d5a61319606a4992a729f2cfd18deff3da8fbbb27c3ee4ff8d1dd284343"
     },
     "bodyid_vector_v2_rowz_apdn3_cpdn3ae/MCNS_bodyid_order.csv": {
       "bytes": 7941,
@@ -580,15 +590,15 @@
     },
     "bodyid_vector_v2_rowz_apdn3_cpdn3ae/bodyid_vector_v2_rowz_BANCv888_heatmap.html": {
       "bytes": 9142379,
-      "sha256": "c3e4885e38c9df202829cf5c1700ef7379d9d9c9371fcf68370d07de85186697"
+      "sha256": "6ea097e832fba97379a12f55cd1d12ca46c8dddeae66cdaa8613d294b8270422"
     },
     "bodyid_vector_v2_rowz_apdn3_cpdn3ae/bodyid_vector_v2_rowz_FAFB_heatmap.html": {
-      "bytes": 12074437,
-      "sha256": "6274d193f59d4e32832a6212ddee834fa6e51133cf19c0ff9ef2a186c66a9502"
+      "bytes": 12076245,
+      "sha256": "1f115cebc35bb9b437dc50327018fe78f265be14fc1bfda6822eae1a2ced4d99"
     },
     "bodyid_vector_v2_rowz_apdn3_cpdn3ae/bodyid_vector_v2_rowz_MCNS_heatmap.html": {
       "bytes": 11965205,
-      "sha256": "54a87c1c65f2364fe347303bbfca572b8ace89a16ef5c3ecaae519337bb54b27"
+      "sha256": "78882385334f836bc1c1cae3aae8c893a1f6d30aa3f4efaeba3a9ccbcfd57593"
     },
     "floor_scatter/draw_tests_filled.csv": {
       "bytes": 1758580,
@@ -702,12 +712,5 @@
       "bytes": 10884,
       "sha256": "d505845060be911d78c8515e66a9ec0e19a011ff6a985cac10fde5aa40f88e74"
     }
-  },
-  "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261020_210643.json",
-    "sha256": "311178558158732b36a4275b01c1af71a79533d46eda2ceab6d9a9e2138fc7ba",
-    "bytes": 23511,
-    "mtime_s": 1792501603.396052,
-    "stamp": "20261020_210643"
   }
 }

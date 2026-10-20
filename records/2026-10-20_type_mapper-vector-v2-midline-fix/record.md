@@ -71,7 +71,7 @@ bodyId and native-subtype L/R pairs:
 | volume | L/R mean old → new | mean abs matrix Δ | note |
 |---|---:|---:|---|
 | MCNS | 0.569 → 0.614 | 0.064 | midline unchanged; cache population/whitener refresh |
-| FAFB | **0.283 → 0.842** | 0.371 | side midline + side reflection + refreshed cache |
+| FAFB | 0.283 → 0.842 *(invalid; see correction)* | 0.371 | zero-spatial fetched rows, not the midline |
 | BANC | 0.543 → 0.600 | 0.102 | side midline (473,443) + refreshed cache |
 
 The new BANC axes stamp the curated soma side into labels
@@ -80,17 +80,24 @@ canonical `bodyId_label(native)` labels by bodyId.
 
 The controlled pilot remains the clean comparison of the midline itself
 (same old cache/whitener): FAFB 0.286 → 0.766, MCNS unchanged, BANC +0.009.
-The larger FAFB move here (0.842) includes the cache refresh.
+**Correction (2026-10-20 21:37).** The FAFB 0.842 was produced by a
+cache build-order bug: fetched FAFB rows were vectorized before bounds existed
+and stored zero histograms/profiles, which became a constant standardized
+block (cosine 1.0) for every pair. DROCAT `98baf29` fixes the bounds order and
+the cache was rebuilt. Corrected six-label FAFB: raw mean **0.237**, L/R
+**0.423** (old 0.293); it is now below MCNS/BANC. The controlled pilot
+(0.286 → 0.766 on the old cache/whitener) remains the midline-only evidence.
+See `2026-10-20_type_mapper-vector-v2-zero-spatial-fix/`.
 
 ## BodyId vector pages
 
-`73 --stages vector` regenerated the three
-`bodyid_vector_v2_apdn3_cpdn3ae/` pages from the new run; all 17 gates
-green. Each type remains contiguous, the axis order is the new per-type
-vector_v2 order, the BANC labels are canonicalized, the −1…1 diverging ramp
-and 285/305 margins are unchanged. FAFB's six-label values are now all
-positive (0.252…1.0; the old matrix reached −0.226), and the page renders
-as a coherent orange block structure.
+`73 --stages vector,vectorz` regenerated the three
+`bodyid_vector_v2_apdn3_cpdn3ae/` raw pages and the three row-normalized
+pages from the corrected `midline_v7c` run; all 18 gates green. Each type
+remains contiguous, the axis orders are metric-specific, the BANC labels are
+canonicalized, the ramps and 285/305 margins are unchanged. FAFB's corrected
+six-label range is −0.346…0.969 (raw mean 0.237), and the raw page renders
+without the inflated background. The row-normalized pages are additive.
 
 ## Caveats / next
 
