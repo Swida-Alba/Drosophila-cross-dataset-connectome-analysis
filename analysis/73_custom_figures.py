@@ -39,11 +39,14 @@ Outputs
           floor_scatter_group_swarm.png,floor_scatter_group_swarm.svg,
           floor_scatter_group_mean.png,floor_scatter_group_mean.svg,
           floor_scatter_group_violin.png,floor_scatter_group_violin.svg,
+          floor_scatter_group_violin_hierarchical.png,
+          floor_scatter_group_violin_hierarchical.svg,
           floor_scatter_group_violin_nosample.png,
           floor_scatter_group_violin_nosample.svg,
           floor_tests_filled.csv,draw_tests_filled.csv,
           group_tests_filled.csv,group_mean_tests_filled.csv,
-          group_mean_draws_filled.csv,group_tests_nosample.csv}`
+          group_mean_draws_filled.csv,group_tests_hierarchical.csv,
+          group_tests_nosample.csv}`
         `jaccard_21types/{jaccard_21types_<VOL>_heatmap.html,
           <VOL>_type_avg_jaccard.csv}`
         `bodyid_jaccard_apdn3_cpdn3ae/{bodyid_jaccard_<VOL>_heatmap.html,
@@ -63,7 +66,9 @@ Run modes
 Gates — refuse rather than publish
     The filled floor table has ten draws and every method for every k; every
     group has at least two neurons; the filled group table covers every group
-    of every draw; the group, group-mean and violin PNGs are above 50 KB; the
+    of every draw; the group, group-mean, spectral, hierarchical and
+    no-sampling violin PNGs are above 50 KB; the hierarchical and no-sampling
+    tables have one row per group; the
     21-type matrices are 21x21 with APDN3/l-CPDN3 swapped
     from the documented order and a frame spanning the six
     APDN3 + s-CPDN3A-E types, with the bodyId expansion embedded; the bodyId
@@ -104,7 +109,7 @@ sys.path.insert(0, str(be.VISPATH))
 from vispath_pkg.vispath import VisConnMatInteractive  # noqa: E402
 from comparison.report_kit import REPORT_POSITIVE_COLORSCALE  # noqa: E402
 from scipy.stats import t as t_dist  # noqa: E402
-from scipy.cluster.hierarchy import leaves_list, linkage  # noqa: E402
+from scipy.cluster.hierarchy import cut_tree, leaves_list, linkage  # noqa: E402
 from scipy.spatial.distance import squareform  # noqa: E402
 
 BASE = be.PROJECT / "data" / "profiling_and_comparison"
@@ -285,6 +290,62 @@ def _nosample_groups() -> pd.DataFrame:
                             "is_min": bool(abs(float(value)
                                                - stats["min_within"]) < 1e-12),
                             "nb_contra_excluded": method == "NBLAST"})
+    return pd.DataFrame(rows)
+
+
+def _hierarchical_groups() -> pd.DataFrame:
+    """Average-linkage cuts on 1 - affinity, one per draw and k.
+
+    Sensitivity view for the classification-side reading of the groups.
+    Repair follows the spectral draws so the violins are comparable.
+    """
+    maps = p71._side_maps()
+    stores = {g: _profiling_store(g, maps) for g in GROUPS}
+    rows = []
+    for group in GROUPS:
+        for dataset, _safe, _abbrev in VOLUMES:
+            data = stores[group]["data"][dataset]
+            info, mats = data["info"], data["mats"]
+            affinities = p71._affinities(mats)
+            for d in range(p71.N_DRAWS):
+                rng = np.random.default_rng(np.random.SeedSequence(
+                    [p71.SEED_BASE, d, p71.GROUPS.index(group),
+                     [v[0] for v in p71.VOLUMES].index(dataset)]))
+                idx, _l, _r, _u = p71._balanced_indices(info, rng)
+                J = mats["jaccard"][np.ix_(idx, idx)]
+                for method in p71.PLOT_METHODS:
+                    key = p71.METHODS[method][0]
+                    A = affinities[key][np.ix_(idx, idx)]
+                    A = np.clip((A + A.T) / 2.0, 0.0, 1.0)
+                    np.fill_diagonal(A, 1.0)
+                    D = 1.0 - A
+                    np.fill_diagonal(D, 0.0)
+                    Z = linkage(squareform(D, checks=False), method="average")
+                    for k in p71.K_RANGE[group]:
+                        ann = cut_tree(Z, n_clusters=k).ravel().astype(int)
+                        if len(np.unique(ann)) != k:
+                            fail(f"hierarchical {group}/{dataset}/{method}/"
+                                 f"k={k}/d={d}: cut returned "
+                                 f"{len(np.unique(ann))} groups")
+                        raw_min = int(np.bincount(ann).min())
+                        ann = _repair(ann, J, k)
+                        stats = p71._partition_stats(J, ann)
+                        if stats["min_size"] < 2:
+                            fail(f"hierarchical {group}/{dataset}/{method}/"
+                                 f"k={k}/d={d}: repair left a group under "
+                                 "two neurons")
+                        sizes = json.loads(stats["sizes"])
+                        for group_index, (size, value) in enumerate(
+                                zip(sizes, stats["within"])):
+                            rows.append({
+                                "group": group, "dataset": dataset,
+                                "method": method, "k": k, "draw": d,
+                                "group_index": group_index, "n": int(size),
+                                "within_jaccard": float(value),
+                                "is_min": bool(abs(float(value)
+                                                   - stats["min_within"])
+                                               < 1e-12),
+                                "repaired": raw_min < 2})
     return pd.DataFrame(rows)
 
 
@@ -1298,6 +1359,26 @@ def main():
         _plot_group_violin(group_draws, non_dn3_stats,
                            floor_dir / "floor_scatter_group_violin.png",
                            floor_dir / "floor_scatter_group_violin.svg")
+        hier_csv = floor_dir / "group_tests_hierarchical.csv"
+        if args.reuse_floor and hier_csv.is_file():
+            hier = pd.read_csv(hier_csv)
+        else:
+            hier = _hierarchical_groups()
+            hier.to_csv(hier_csv, index=False)
+        hier_rows = hier.groupby(
+            ["group", "dataset", "method", "draw", "k"]).size()
+        hier_k = hier.groupby(
+            ["group", "dataset", "method", "draw", "k"])["k"].first()
+        if not (hier_rows == hier_k).all():
+            fail("hierarchical table does not have one row per group")
+        _plot_group_violin(
+            hier, non_dn3_stats,
+            floor_dir / "floor_scatter_group_violin_hierarchical.png",
+            floor_dir / "floor_scatter_group_violin_hierarchical.svg",
+            subtitle="average-linkage hierarchical cuts on 1 − affinity "
+                     "(sensitivity view); each violin = one group's mean "
+                     "over 10 hemisphere-balanced draws",
+            ylabel="group Jaccard\n(per-group mean)")
         nosample_csv = floor_dir / "group_tests_nosample.csv"
         if args.reuse_floor and nosample_csv.is_file():
             nosample = pd.read_csv(nosample_csv)
@@ -1328,6 +1409,9 @@ def main():
         if (floor_dir / "floor_scatter_group_violin.png").stat().st_size \
                 < 50_000:
             fail("the group violin PNG is too small — it did not draw")
+        if (floor_dir / "floor_scatter_group_violin_hierarchical.png") \
+                .stat().st_size < 50_000:
+            fail("the hierarchical violin PNG is too small — it did not draw")
         if (floor_dir / "floor_scatter_group_violin_nosample.png").stat() \
                 .st_size < 50_000:
             fail("the no-sampling violin PNG is too small — it did not draw")
@@ -1349,11 +1433,14 @@ def main():
         non_dn3_stats = _non_dn3_stats()
         for name in ("group_mean_draws_filled.csv",
                      "floor_scatter_group_violin.png",
+                     "group_tests_hierarchical.csv",
+                     "floor_scatter_group_violin_hierarchical.png",
                      "group_tests_nosample.csv",
                      "floor_scatter_group_violin_nosample.png"):
             if not (floor_dir / name).is_file():
                 fail(f"floor stage skipped but {name} is missing; run "
                      "--stages floor first")
+        hier = pd.read_csv(floor_dir / "group_tests_hierarchical.csv")
         nosample = pd.read_csv(floor_dir / "group_tests_nosample.csv")
     type_maps = (_type_heatmaps(order) if "types" in stages
                  else _existing_type_maps(order))
@@ -1442,6 +1529,21 @@ def main():
         f"means</a></p>",
         "<img src='floor_scatter/floor_scatter_group_violin.png' "
         "alt='group mean violins'>",
+        "<p class='note'>Hierarchical sensitivity copy: average linkage on "
+        "1 − affinity, cut to k groups on each of the same ten draws. It is "
+        "the nested, classification-side reading; the floor scatter and the "
+        "violin above remain spectral. On the stored draws it preserves the "
+        "APDN3 k=2 pass and still leaves s-CPDN3A-E below the floor, but its "
+        "minimum is generally lower at high k (singleton cuts are repaired)."
+        "</p>",
+        f"<p><a href='floor_scatter/floor_scatter_group_violin_hierarchical"
+        f".svg'>hierarchical violin SVG</a> · "
+        f"<a href='floor_scatter/floor_scatter_group_violin_hierarchical.png'>"
+        f"hierarchical PNG</a> · "
+        f"<a href='floor_scatter/group_tests_hierarchical.csv'>hierarchical "
+        f"group table</a></p>",
+        "<img src='floor_scatter/floor_scatter_group_violin_hierarchical"
+        ".png' alt='hierarchical group mean violins'>",
         "<p class='note'>No-sampling copy: one spectral clustering on all "
         "neurons per method/k (no hemisphere-balanced draws). Each violin "
         "is the k group Jaccard means; the center is their mean. NBLAST "
@@ -1516,7 +1618,11 @@ def main():
         "band are the 14 non-DN3 types in the volume's blended theme colour; "
         "no DN2 floor. The y lower bound is −0.05. "
         "`group_mean_draws_filled.csv` stores the per-draw averages used by "
-        "the CI copy. `floor_scatter_group_violin_nosample.png/svg` repeats "
+        "the CI copy. `floor_scatter_group_violin_hierarchical.png/svg` "
+        "repeats the violin for average-linkage cuts on 1 − affinity (the "
+        "nested sensitivity view, same ten draws and k≤30); "
+        "`group_tests_hierarchical.csv` stores its per-draw group means. "
+        "`floor_scatter_group_violin_nosample.png/svg` repeats "
         "the violin with one clustering on the full group per k (no "
         "sampling); `group_tests_nosample.csv` stores the k group means "
         "for every method, including NBLAST (contralateral affinities "
@@ -1560,7 +1666,8 @@ def main():
         "reused_floor": bool(args.reuse_floor),
         "method": "custom floor scatter (min-size-2 repair) from the 21-type "
                   "profiling matrices plus raw-draw and group-mean swarm "
-                  "copies (jaccard, rank_union and vector_v2 plotted; NBLAST "
+                  "copies and an average-linkage hierarchical sensitivity "
+                  "violin (jaccard, rank_union and vector_v2 plotted; NBLAST "
                   "scored in the tables but not drawn), 21-type "
                   "vispath heatmaps on dataset-theme ramps with APDN3 and "
                   "l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that "
@@ -1583,6 +1690,16 @@ def main():
         "non_dn3_labels": sorted(pd.read_csv(
             FLOOR / "tables" / "non_dn3_within.csv")["settled_label"]
             .unique().tolist()),
+        "hierarchical_rows": int(len(hier)),
+        "hierarchical": {
+            "linkage": "average", "metric": "1 - affinity",
+            "sampling": "same 10 hemisphere-balanced draws",
+            "methods": list(p71.PLOT_METHODS),
+            "repaired_partitions": int(hier.groupby(
+                ["group", "dataset", "method", "draw", "k"])["repaired"]
+                .first().sum()),
+            "k_max_cpdn3ae": 30,
+            "role": "sensitivity view; the floor test remains spectral"},
         "nosample_rows": int(len(nosample)),
         "nosample": {"sampling": False,
                      "clustering": "SpectralClustering(precomputed, kmeans, n_init=50, random_state=0)",
@@ -1629,6 +1746,8 @@ def main():
             "the group swarm PNG is above 50 KB",
             "the group mean-with-CI PNG is above 50 KB",
             "the group violin PNG is above 50 KB",
+            "the hierarchical table has one row per group per draw",
+            "the hierarchical violin PNG is above 50 KB",
             "the no-sampling table has one row per group",
             "the no-sampling violin PNG is above 50 KB",
             "21-type matrices are 21x21 with APDN3 and l-CPDN3 swapped from "

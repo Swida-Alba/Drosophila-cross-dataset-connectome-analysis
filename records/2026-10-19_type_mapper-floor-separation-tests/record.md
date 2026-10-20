@@ -57,7 +57,9 @@ benchmark is a wide interval, not a tight constant. It is kept as declared.
   arbors score at chance. The sampled tests cluster on the raw bodyId matrix;
   the 73 no-sampling view zeroes cross-side NBLAST affinities before
   clustering. NBLAST is scored and tabulated but omitted from the figures
-  (revision 14:18).
+  (revision 14:18). The 73 custom figures add an average-linkage hierarchical
+  sensitivity violin on the same draws; this floor grid and its verdicts stay
+  spectral (revised 14:39).
 
 Side balance and sample size:
 
