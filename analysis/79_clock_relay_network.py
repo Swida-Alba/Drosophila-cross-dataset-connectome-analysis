@@ -36,8 +36,10 @@ How
 
 Outputs
     `data/clock-network/figures/clock_one_interlayer_conserved_network.html`
-    (pair level) and `clock_one_interlayer_relay_network_{FAFB,MCNS,BANC}.html`
-    (relay-resolved, one per volume).
+    (pair level), `clock_one_interlayer_relay_network_{FAFB,MCNS,BANC}.html`
+    (one per volume, strongest route's relay) and
+    `clock_one_interlayer_resolved_relay_network.html` (the relay types
+    resolved across volumes through DROCAT's type mapper).
     Record: `records/<date>_type_mapper-clock-relay-network-<stamp>/`.
 
 Gates
@@ -47,13 +49,15 @@ Gates
     page embeds 21 nodes / 13 edges whose value is the mean of the per-volume
     sums over PARALLEL relay routes; each relay page embeds the 13 clock types
     + the strongest route's relay per pair (10 per volume) and its hop edges,
-    in the volume hue, with three metrics.
+    in the volume hue; the resolved page collapses those relays into 18
+    type-mapper classes (3 / 6 / 9 by volume count), 31 nodes / 47 edges.
 """
 import argparse
 import ast
 import importlib.util
 import json
 import sys
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
@@ -64,6 +68,8 @@ import drocat_backend as be  # noqa: E402
 be.use_drocat()
 import pandas as pd  # noqa: E402
 from vispath_pkg import VisualizePath  # noqa: E402
+from comparison.type_resolver import (  # noqa: E402
+    get_mapper_snapshot, resolve_valid_targets)
 
 _spec = importlib.util.spec_from_file_location(
     "m69", Path(__file__).with_name("69_clock_hemisphere_network.py"))
@@ -181,6 +187,224 @@ def relay_edges(cells, hops, lab):
                     "Relayed pair(s)": "; ".join(parts)}
               for key, parts in notes.items()}
     return rel, labels
+
+
+#: Relay fill on the resolved page: how many volumes use the class.
+CLASS_HEX = {3: "#111827", 2: "#6b7280", 1: "#d1d5db"}
+
+
+def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
+                        output_folder, layout, log):
+    """One all-three network whose intermediates are type-mapper classes.
+
+    Each strongest route's relay is resolved to every other dataset through
+    DROCAT's validity-aware resolver; unique `mapped`/`bridged` targets and
+    `valid_split_evidence` targets join one class (transitively). A class is
+    labelled with its members' names in FAFB -> MCNS -> BANC order and filled
+    by how many volumes use it. A hop edge carries its own type-level edge per
+    volume; an edge shared by several volumes shows the mean and every
+    volume's value in the hover.
+    """
+    all_nodes = sorted({(c["volume"], c["relay"]) for c in cells})
+    parent = {n: n for n in all_nodes}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    evidence = []
+    for lab, typ in all_nodes:
+        for tgt in DATASETS:
+            if tgt == lab:
+                continue
+            res = resolve_valid_targets(snapshot.mapper, typ, DATASETS[lab],
+                                        DATASETS[tgt], snapshot=snapshot)
+            if res.status in ("mapped", "bridged", "valid_split_evidence"):
+                for t in (res.target_types or []):
+                    if (tgt, t) in parent:
+                        union((lab, typ), (tgt, t))
+            evidence.append({"source": f"{lab}:{typ}", "target": tgt,
+                             "status": res.status,
+                             "targets": list(res.target_types or [])})
+    groups = {}
+    for n in all_nodes:
+        groups.setdefault(find(n), []).append(n)
+    classes, class_of = {}, {}
+    for members in groups.values():
+        names = []
+        for lab in DATASETS:
+            for lab2, typ in members:
+                if lab2 == lab and typ not in names:
+                    names.append(typ)
+        label = " / ".join(names)
+        while label in classes:
+            label += " +"
+        vols = [lab for lab in DATASETS
+                if any(m[0] == lab for m in members)]
+        pairs = sorted({(c["source"], c["target"]) for c in cells
+                        if (c["volume"], c["relay"]) in members})
+        classes[label] = {"members": members, "volumes": vols, "pairs": pairs,
+                          "evidence": []}
+        for m in members:
+            class_of[m] = label
+    for ev in evidence:
+        lab, typ = ev["source"].split(":", 1)
+        classes[class_of[(lab, typ)]]["evidence"].append(ev)
+
+    def node_group(node):
+        if node in TYPE_ORDER:
+            return "clock"
+        return f"relay{len(classes[node]['volumes'])}"
+
+    edge_slots = {}
+    for c in cells:
+        cls = class_of[(c["volume"], c["relay"])]
+        for u, v, typ_u, typ_v in (
+                (c["source"], cls, c["source"], c["relay"]),
+                (cls, c["target"], c["relay"], c["target"])):
+            e = hops[c["volume"]].loc[(typ_u, typ_v)]
+            rec = (float(e["weight"]), float(e["connection_ratio"]),
+                   float(e["connection_ratio_adj"]))
+            slot = edge_slots.setdefault((u, v), {})
+            if c["volume"] in slot:
+                prev = slot[c["volume"]]
+                if any(abs(prev["hop"][i] - rec[i]) > 1e-9
+                       for i in range(3)):
+                    cs.fail(f"{c['volume']} {u}->{v}: hop values differ "
+                            "between the pairs sharing the edge")
+                prev["pairs"].add((c["source"], c["target"]))
+            else:
+                slot[c["volume"]] = {
+                    "hop": rec, "relay": c["relay"],
+                    "pairs": {(c["source"], c["target"])}}
+    rows, labels = [], {}
+    for (u, v), slot in edge_slots.items():
+        recs = [x["hop"] for x in slot.values()]
+        n = len(recs)
+        rows.append({
+            "source": u, "target": v,
+            "weight": sum(r[0] for r in recs) / n,
+            "ratio": sum(r[1] for r in recs) / n,
+            "ratio_adj": sum(r[2] for r in recs) / n,
+            "color": EDGE_HEX,
+            "source_group": node_group(u),
+            "target_group": node_group(v),
+        })
+        pairs = sorted({p for x in slot.values() for p in x["pairs"]})
+        labels[(u, v)] = {
+            "Volumes": ", ".join(slot),
+            "Per volume (relay: hop synapses, ratio, adj)":
+                "; ".join(f"{lab} {slot[lab]['relay']} "
+                          f"{slot[lab]['hop'][0]:g}, "
+                          f"{slot[lab]['hop'][1]:.4f}, "
+                          f"{slot[lab]['hop'][2]:.4f}" for lab in slot),
+            "Pairs": ", ".join(f"{a}→{b}" for a, b in pairs),
+        }
+    rel = pd.DataFrame(rows)
+
+    node_colors = {t: type_color[t] for t in clock_types}
+    node_info = {}
+    for cls, info in classes.items():
+        node_colors[cls] = CLASS_HEX[len(info["volumes"])]
+        node_info[cls] = {lab: typ for lab, typ in info["members"]}
+        node_info[cls]["Used in"] = f"{len(info['volumes'])} volumes"
+    vp = VisualizePath(path_file=rel, output_folder=str(output_folder),
+                       showfig=False, verbose=False,
+                       color_edges_by_nt=False,
+                       network_layout=layout, edgeN_limit=500,
+                       separate_hemispheres=False,
+                       hemisphere_desaturate_factor=0.0,
+                       network_node_universe=clock_types + list(classes),
+                       network_node_colors=node_colors,
+                       network_node_labels={},
+                       node_groups=[
+                           {"name": "clock", "label": "Clock types",
+                            "color": "#333333"},
+                           {"name": "relay3",
+                            "label": "Relay in 3 volumes",
+                            "color": CLASS_HEX[3]},
+                           {"name": "relay2",
+                            "label": "Relay in 2 volumes",
+                            "color": CLASS_HEX[2]},
+                           {"name": "relay1",
+                            "label": "Relay in 1 volume",
+                            "color": CLASS_HEX[1]}],
+                       node_dataset_info=node_info,
+                       network_role_legend=False,
+                       metric_option_label="Hop Synapses (3-volume mean)",
+                       metric_note="Intermediates resolved through DROCAT's "
+                                   "type mapper; relay fill = the number of "
+                                   "volumes using the class. Hop edges are "
+                                   "solid; the indirect pair edges are on the "
+                                   "pair page.",
+                       edge_labels=labels)
+    vp.base_filename = "clock_one_interlayer_resolved_relay"
+    vp.build_network()
+    page = vp.create_network()
+    page = Path(page) if page else None
+    if not (page and page.is_file() and page.stat().st_size > 100_000):
+        cs.fail(f"resolved relay network not written / too small: {page}")
+    html = page.read_text(encoding="utf-8")
+    for needle in ('"ratio"', '"ratio_adj"', "metricSelect",
+                   "Adj. Ratio (threshold-conditioned)",
+                   "Relay in 3 volumes", "Intermediates resolved"):
+        if needle not in html:
+            cs.fail(f"resolved relay page lacks {needle!r}")
+    nodes, net_edges = embedded_elements(page)
+    ids = {n["data"]["id"] for n in nodes}
+    if ids != set(clock_types) | set(classes):
+        cs.fail(f"resolved relay page: {len(ids)} nodes, expected "
+                f"{len(clock_types) + len(classes)}")
+    if len(net_edges) != len(rel):
+        cs.fail(f"resolved relay page: {len(net_edges)} edges, expected "
+                f"{len(rel)}")
+    if {e["data"].get("color") for e in net_edges} != {EDGE_HEX}:
+        cs.fail("resolved relay page: edge colours are not the single hue")
+    by_vol = {k: sum(1 for v in classes.values() if len(v["volumes"]) == k)
+              for k in (3, 2, 1)}
+    if len(classes) != 18 or by_vol != {3: 3, 2: 6, 1: 9}:
+        cs.fail(f"resolved relay classes: {len(classes)} / {by_vol}, "
+                "expected 18 with 3/6/9 by volume count")
+    pair_class_vols = {}
+    for c in cells:
+        key = (c["source"], c["target"],
+               class_of[(c["volume"], c["relay"])])
+        pair_class_vols.setdefault(key, set()).add(c["volume"])
+    three_pairs = sorted({(s, t) for (s, t, _cls), vols
+                          in pair_class_vols.items() if len(vols) == 3})
+    if len(three_pairs) != 3:
+        cs.fail(f"{len(three_pairs)} pairs share a relay in all three "
+                "volumes, expected 3")
+    statuses = Counter(ev["status"] for ev in evidence)
+    log(f"[79] resolved relays: {len(classes)} classes "
+        f"({by_vol[3]}/{by_vol[2]}/{by_vol[1]} by volume count), "
+        f"{len(ids)} nodes / {len(net_edges)} edges; statuses "
+        f"{dict(statuses)}")
+    block = {
+        "path": str(page.relative_to(be.PROJECT)),
+        "nodes": len(ids), "edges": len(net_edges),
+        "relay_classes": len(classes),
+        "classes_by_volume_count": {str(k): v for k, v in by_vol.items()},
+        "three_volume_classes": [cls for cls, v in classes.items()
+                                 if len(v["volumes"]) == 3],
+        "three_volume_pairs": [f"{a}→{b}" for a, b in three_pairs],
+        "mapper": snapshot.metadata(),
+        "resolution_statuses": dict(statuses),
+        "classes": [{"label": cls,
+                     "members": [f"{lab}:{typ}" for lab, typ in info["members"]],
+                     "volumes": info["volumes"],
+                     "pairs": [f"{a}→{b}" for a, b in info["pairs"]],
+                     "evidence": info["evidence"]}
+                    for cls, info in classes.items()],
+    }
+    return page, block
 
 
 def embedded_elements(page):
@@ -527,6 +751,16 @@ def main():
         cs.fail(f"{len(relay_type_all)} relay types across the pages != "
                 f"{len(all_relays)} in the pair routes")
 
+    # ---- the resolved-intermediate network: one all-three page whose relay
+    # nodes are the type mapper's classes (the same relay type used in
+    # different volumes becomes ONE node).
+    snapshot = get_mapper_snapshot()
+    if not snapshot.loaded:
+        cs.fail(f"type mapper unavailable: {snapshot.load_error}")
+    res_page, resolved_block = resolved_relay_page(
+        cells, hops, type_color, clock_types, snapshot, FIGURES,
+        args.relay_layout, log)
+
     cell_df = pd.DataFrame(cells)
     busiest = cell_df.groupby(["volume", "relay"]).size().reset_index(name="pairs")
     busiest["vol_order"] = busiest["volume"].map(
@@ -574,6 +808,7 @@ def main():
                            "distinct_relay_types": len(relay_type_all),
                            "per_volume": relay_info,
                            "busiest_relay": busiest_txt},
+        "figure_resolved_relays": resolved_block,
         "untyped_routes": untyped_routes,
         "untyped_note": "routes through untyped (bodyId-labelled) relays "
                         "count in the pair sums but have no hop type edge, so "
@@ -619,9 +854,11 @@ def main():
         "plain/adjusted ratios are the capacity-weighted mean of the routes' "
         "weaker-hop shares (`Σ wᵢrᵢ / Σ wᵢ`). Each edge carries the mean of "
         "those per-volume values over the three volumes. Node fills are the "
-        "family's normalized plate-page-1 palette. Three more pages resolve "
-        "the same pairs into their two hops and draw the strongest route's "
-        "relay per pair (every parallel route is in the pair hover).",
+        "family's normalized plate-page-1 palette. Four more pages resolve "
+        "the same pairs: three draw the strongest route's relay per pair "
+        "(one per volume; every parallel route is in the pair hover), and "
+        "one resolves those relays across volumes through DROCAT's type "
+        "mapper into 18 classes.",
         "",
         f"**Figure 1 (pairs).** `{page.relative_to(be.PROJECT)}` — 21 nodes / "
         f"13 edges; the value is the three-volume mean of the per-volume SUM "
@@ -647,6 +884,28 @@ def main():
         "and both ratios, and its hover names the conserved pair(s) routed "
         "through it with the path's hop weight. The busiest relays by pair "
         f"count: {busiest_txt}.",
+        "",
+        "**Figure 5 (resolved intermediates).** "
+        f"`{resolved_block['path']}` — {resolved_block['nodes']} nodes "
+        f"({len(clock_types)} clock types + {resolved_block['relay_classes']} "
+        f"type-mapper classes) / {resolved_block['edges']} hop edges. Each "
+        "strongest-route relay is resolved to the other two volumes through "
+        "DROCAT's type resolver; a class is labelled with its members' names "
+        "in FAFB → MCNS → BANC order and filled by the number of volumes "
+        "using the class (3 dark / 2 mid / 1 light grey; 3 / 6 / 9 classes). "
+        f"Only {len(resolved_block['three_volume_pairs'])} pairs use ONE class "
+        "in all three volumes: "
+        + ", ".join(f"`{p}`" for p in resolved_block["three_volume_pairs"])
+        + ". The class hover lists the per-dataset names; the edge hover lists "
+        "each volume's relay and hop values. `cM08c / MeVC20` resolves through "
+        "a valid split (MeVC20/MeVC24) and a BANC↔MCNS conflict — disclosed.",
+        "",
+        "**Mapper.** "
+        f"`{resolved_block['mapper'].get('source')}` "
+        f"(version `{resolved_block['mapper'].get('version')}`); resolution "
+        "statuses over the 60 directed lookups: "
+        + ", ".join(f"{k} {v}" for k, v in
+                    resolved_block["resolution_statuses"].items()) + ".",
         "",
         "**The 13 pairs.** " + "; ".join(
             f"`{r.source}→{r.target}` (Σ {r.weight:.1f} syn over "

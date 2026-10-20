@@ -113,6 +113,803 @@
     },
     "busiest_relay": "FAFB CB1984 (3 pairs), MCNS CB1057 (3 pairs), BANC CB2443 (2 pairs)"
   },
+  "figure_resolved_relays": {
+    "path": "data/clock-network/figures/clock_one_interlayer_resolved_relay_network.html",
+    "nodes": 31,
+    "edges": 47,
+    "relay_classes": 18,
+    "classes_by_volume_count": {
+      "3": 3,
+      "2": 6,
+      "1": 9
+    },
+    "three_volume_classes": [
+      "CB2443 / SLP316",
+      "SMP346",
+      "cM08c / MeVC20"
+    ],
+    "three_volume_pairs": [
+      "LNd_CRY-\u2192l-CPDN3",
+      "l-CPDN3\u2192l-LNv",
+      "s-LNv\u2192DN1pA"
+    ],
+    "mapper": {
+      "requested": true,
+      "active": true,
+      "loaded": true,
+      "source": "male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
+      "source_path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/datasets/male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
+      "version": "1786874221366468492:46054064",
+      "load_error": null,
+      "policy_version": "1"
+    },
+    "resolution_statuses": {
+      "mapped": 55,
+      "unmapped": 3,
+      "conflict": 1,
+      "valid_split_evidence": 1
+    },
+    "classes": [
+      {
+        "label": "AstA1",
+        "members": [
+          "BANC:AstA1",
+          "MCNS:AstA1"
+        ],
+        "volumes": [
+          "MCNS",
+          "BANC"
+        ],
+        "pairs": [
+          "LNd_CRY+\u2192l-CPDN3",
+          "l-CPDN3\u2192DN2"
+        ],
+        "evidence": [
+          {
+            "source": "BANC:AstA1",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "AstA1"
+            ]
+          },
+          {
+            "source": "BANC:AstA1",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "AstA1"
+            ]
+          },
+          {
+            "source": "MCNS:AstA1",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "AstA1"
+            ]
+          },
+          {
+            "source": "MCNS:AstA1",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "AstA1"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "CB1344",
+        "members": [
+          "BANC:CB1344"
+        ],
+        "volumes": [
+          "BANC"
+        ],
+        "pairs": [
+          "DN2\u2192LPN"
+        ],
+        "evidence": [
+          {
+            "source": "BANC:CB1344",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "CB1344"
+            ]
+          },
+          {
+            "source": "BANC:CB1344",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "PRW025"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "CB1984",
+        "members": [
+          "BANC:CB1984",
+          "FAFB:CB1984"
+        ],
+        "volumes": [
+          "FAFB",
+          "BANC"
+        ],
+        "pairs": [
+          "DN2\u2192DN1pE",
+          "DN2\u2192LPN",
+          "s-LNv\u2192DN1pE"
+        ],
+        "evidence": [
+          {
+            "source": "BANC:CB1984",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "CB1984"
+            ]
+          },
+          {
+            "source": "BANC:CB1984",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "CB1984"
+            ]
+          },
+          {
+            "source": "FAFB:CB1984",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "CB1984"
+            ]
+          },
+          {
+            "source": "FAFB:CB1984",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "CB1984"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "CB2443 / SLP316",
+        "members": [
+          "BANC:CB2443",
+          "FAFB:CB2443",
+          "MCNS:SLP316"
+        ],
+        "volumes": [
+          "FAFB",
+          "MCNS",
+          "BANC"
+        ],
+        "pairs": [
+          "l-CPDN3\u2192DN2",
+          "s-LNv\u2192DN1pA"
+        ],
+        "evidence": [
+          {
+            "source": "BANC:CB2443",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "CB2443"
+            ]
+          },
+          {
+            "source": "BANC:CB2443",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "SLP316"
+            ]
+          },
+          {
+            "source": "FAFB:CB2443",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "SLP316"
+            ]
+          },
+          {
+            "source": "FAFB:CB2443",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "CB2443"
+            ]
+          },
+          {
+            "source": "MCNS:SLP316",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "CB2443"
+            ]
+          },
+          {
+            "source": "MCNS:SLP316",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "CB2443"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "CB3709",
+        "members": [
+          "BANC:CB3709",
+          "FAFB:CB3709"
+        ],
+        "volumes": [
+          "FAFB",
+          "BANC"
+        ],
+        "pairs": [
+          "DN1pE\u2192APDN3",
+          "DN1pE\u2192LNd_CRY+_ITP+"
+        ],
+        "evidence": [
+          {
+            "source": "BANC:CB3709",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "CB3709"
+            ]
+          },
+          {
+            "source": "BANC:CB3709",
+            "target": "MCNS",
+            "status": "unmapped",
+            "targets": []
+          },
+          {
+            "source": "FAFB:CB3709",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "SLP460"
+            ]
+          },
+          {
+            "source": "FAFB:CB3709",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "CB3709"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "SLP270",
+        "members": [
+          "BANC:SLP270",
+          "FAFB:SLP270"
+        ],
+        "volumes": [
+          "FAFB",
+          "BANC"
+        ],
+        "pairs": [
+          "DN1a\u2192DN1pA",
+          "DN1a\u2192LNd_CRY-"
+        ],
+        "evidence": [
+          {
+            "source": "BANC:SLP270",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "SLP270"
+            ]
+          },
+          {
+            "source": "BANC:SLP270",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "SLP270"
+            ]
+          },
+          {
+            "source": "FAFB:SLP270",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "SLP270"
+            ]
+          },
+          {
+            "source": "FAFB:SLP270",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "SLP270"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "SLP397",
+        "members": [
+          "BANC:SLP397"
+        ],
+        "volumes": [
+          "BANC"
+        ],
+        "pairs": [
+          "DN2\u2192DN1pE"
+        ],
+        "evidence": [
+          {
+            "source": "BANC:SLP397",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "SLP397"
+            ]
+          },
+          {
+            "source": "BANC:SLP397",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "SLP397"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "SMP346",
+        "members": [
+          "BANC:SMP346",
+          "FAFB:SMP346",
+          "MCNS:SMP346"
+        ],
+        "volumes": [
+          "FAFB",
+          "MCNS",
+          "BANC"
+        ],
+        "pairs": [
+          "LNd_CRY+\u2192l-CPDN3",
+          "LNd_CRY-\u2192l-CPDN3"
+        ],
+        "evidence": [
+          {
+            "source": "BANC:SMP346",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "SMP346"
+            ]
+          },
+          {
+            "source": "BANC:SMP346",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "SMP346"
+            ]
+          },
+          {
+            "source": "FAFB:SMP346",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "SMP346"
+            ]
+          },
+          {
+            "source": "FAFB:SMP346",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "SMP346"
+            ]
+          },
+          {
+            "source": "MCNS:SMP346",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "SMP346"
+            ]
+          },
+          {
+            "source": "MCNS:SMP346",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "SMP346"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "SMP582",
+        "members": [
+          "BANC:SMP582",
+          "MCNS:SMP582"
+        ],
+        "volumes": [
+          "MCNS",
+          "BANC"
+        ],
+        "pairs": [
+          "s-CPDN3C\u2192l-CPDN3"
+        ],
+        "evidence": [
+          {
+            "source": "BANC:SMP582",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "SMP582"
+            ]
+          },
+          {
+            "source": "BANC:SMP582",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "SMP582"
+            ]
+          },
+          {
+            "source": "MCNS:SMP582",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "SMP582"
+            ]
+          },
+          {
+            "source": "MCNS:SMP582",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "SMP582"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "cM08c / MeVC20",
+        "members": [
+          "BANC:cM08c",
+          "FAFB:cM08c",
+          "MCNS:MeVC20"
+        ],
+        "volumes": [
+          "FAFB",
+          "MCNS",
+          "BANC"
+        ],
+        "pairs": [
+          "l-CPDN3\u2192l-LNv"
+        ],
+        "evidence": [
+          {
+            "source": "BANC:cM08c",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "cM08c"
+            ]
+          },
+          {
+            "source": "BANC:cM08c",
+            "target": "MCNS",
+            "status": "conflict",
+            "targets": []
+          },
+          {
+            "source": "FAFB:cM08c",
+            "target": "MCNS",
+            "status": "valid_split_evidence",
+            "targets": [
+              "MeVC20",
+              "MeVC24"
+            ]
+          },
+          {
+            "source": "FAFB:cM08c",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "cM08c"
+            ]
+          },
+          {
+            "source": "MCNS:MeVC20",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "cM08c"
+            ]
+          },
+          {
+            "source": "MCNS:MeVC20",
+            "target": "BANC",
+            "status": "unmapped",
+            "targets": []
+          }
+        ]
+      },
+      {
+        "label": "SLP364",
+        "members": [
+          "FAFB:SLP364"
+        ],
+        "volumes": [
+          "FAFB"
+        ],
+        "pairs": [
+          "l-CPDN3\u2192DN2"
+        ],
+        "evidence": [
+          {
+            "source": "FAFB:SLP364",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "SLP364"
+            ]
+          },
+          {
+            "source": "FAFB:SLP364",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "SLP364"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "SLP368",
+        "members": [
+          "FAFB:SLP368",
+          "MCNS:SLP368"
+        ],
+        "volumes": [
+          "FAFB",
+          "MCNS"
+        ],
+        "pairs": [
+          "DN1a\u2192LNd_CRY-"
+        ],
+        "evidence": [
+          {
+            "source": "FAFB:SLP368",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "SLP368"
+            ]
+          },
+          {
+            "source": "FAFB:SLP368",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "SLP368"
+            ]
+          },
+          {
+            "source": "MCNS:SLP368",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "SLP368"
+            ]
+          },
+          {
+            "source": "MCNS:SLP368",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "SLP368"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "SMP168",
+        "members": [
+          "FAFB:SMP168"
+        ],
+        "volumes": [
+          "FAFB"
+        ],
+        "pairs": [
+          "s-CPDN3C\u2192l-CPDN3"
+        ],
+        "evidence": [
+          {
+            "source": "FAFB:SMP168",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "SMP168"
+            ]
+          },
+          {
+            "source": "FAFB:SMP168",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "SMP168"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "SMP339",
+        "members": [
+          "FAFB:SMP339"
+        ],
+        "volumes": [
+          "FAFB"
+        ],
+        "pairs": [
+          "DN1pE\u2192APDN3"
+        ],
+        "evidence": [
+          {
+            "source": "FAFB:SMP339",
+            "target": "MCNS",
+            "status": "mapped",
+            "targets": [
+              "SMP339"
+            ]
+          },
+          {
+            "source": "FAFB:SMP339",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "SMP339"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "AVLP594",
+        "members": [
+          "MCNS:AVLP594"
+        ],
+        "volumes": [
+          "MCNS"
+        ],
+        "pairs": [
+          "DN1pE\u2192APDN3"
+        ],
+        "evidence": [
+          {
+            "source": "MCNS:AVLP594",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "AVLP594"
+            ]
+          },
+          {
+            "source": "MCNS:AVLP594",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "AVLP594"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "CB1057",
+        "members": [
+          "MCNS:CB1057"
+        ],
+        "volumes": [
+          "MCNS"
+        ],
+        "pairs": [
+          "DN2\u2192DN1pE",
+          "DN2\u2192LPN",
+          "s-LNv\u2192DN1pE"
+        ],
+        "evidence": [
+          {
+            "source": "MCNS:CB1057",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "CB1057"
+            ]
+          },
+          {
+            "source": "MCNS:CB1057",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "CB1057"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "SMP082",
+        "members": [
+          "MCNS:SMP082"
+        ],
+        "volumes": [
+          "MCNS"
+        ],
+        "pairs": [
+          "DN1pE\u2192LNd_CRY+_ITP+"
+        ],
+        "evidence": [
+          {
+            "source": "MCNS:SMP082",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "CB0710"
+            ]
+          },
+          {
+            "source": "MCNS:SMP082",
+            "target": "BANC",
+            "status": "unmapped",
+            "targets": []
+          }
+        ]
+      },
+      {
+        "label": "aMe8",
+        "members": [
+          "MCNS:aMe8"
+        ],
+        "volumes": [
+          "MCNS"
+        ],
+        "pairs": [
+          "DN1a\u2192DN1pA"
+        ],
+        "evidence": [
+          {
+            "source": "MCNS:aMe8",
+            "target": "FAFB",
+            "status": "mapped",
+            "targets": [
+              "aMe8"
+            ]
+          },
+          {
+            "source": "MCNS:aMe8",
+            "target": "BANC",
+            "status": "mapped",
+            "targets": [
+              "aMe8"
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "untyped_routes": [
     {
       "volume": "MCNS",
@@ -408,12 +1205,12 @@
     "each relay page embeds the 13 clock types + the strongest route's relay per pair (10 per volume) and every hop edge, every hop a type-level edge of the volume, in the volume hue, with the three metrics",
     "the pages together name every relay type in the pair routes"
   ],
-  "written_at": "2026-10-21T02:02:42",
+  "written_at": "2026-10-21T02:32:20",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v1-5.json",
-    "sha256": "033c2855353a0278c6e2280595c8d367152fe432aff8837287e74f7d11bb027f",
-    "bytes": 17985,
-    "mtime_s": 1792519345.1738927,
+    "preserved_as": "run_manifest-v1-4.json",
+    "sha256": "984500a7ca7185d52128e89d788ef7e353b5a83bf781e70f2f4063951d51b754",
+    "bytes": 35220,
+    "mtime_s": 1792521082.674323,
     "stamp": "v1"
   }
 }
