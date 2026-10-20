@@ -902,7 +902,7 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                       markerfacecolor=to_rgba(color, 0.6),
                       markeredgecolor=color, markersize=6, label=name)
                for name, (_k, color, marker) in p71.METHODS.items()]
-    handles.append(Line2D([0], [0], color="#555555", ls=":",
+    handles.append(Line2D([0], [0], color="#777777", ls=":",
                           label="non-DN3 mean ± 1 SD (dataset theme)"))
     fig.legend(handles=handles, loc="lower center", ncol=5,
                frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))

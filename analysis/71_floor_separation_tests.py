@@ -96,7 +96,7 @@ DN3 = {"APDN3", "l-CPDN3", "s-CPDN3A", "s-CPDN3B", "s-CPDN3C",
        "s-CPDN3D", "s-CPDN3E"}
 K_RANGE = {"APDN3": range(2, 7), "s-CPDN3A-E": range(2, 31)}
 METHODS = {
-    "jaccard": ("jaccard", "#d62728", "o"),
+    "jaccard": ("jaccard", "#444444", "o"),
     "vector_v2": ("vector_v2", "#17becf", "^"),
     "NBLAST": ("nblast", "#8c564b", "D"),
     "rank_union": ("rank_union", "#9467bd", "s"),

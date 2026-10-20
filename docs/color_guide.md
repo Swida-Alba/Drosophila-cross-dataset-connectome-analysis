@@ -200,11 +200,11 @@ APDN3 → E order with a reversed y-axis (APDN3 at the top), and their visible
 label button toggles the six type labels.
 
 The floor-plot **method colours** are deliberately outside the three dataset
-theme families: jaccard `#d62728` (red), vector_v2 `#17becf` (cyan), NBLAST
-`#8c564b` (brown) and rank_union `#9467bd` (purple, unchanged). The first
-three replace the old blue/green/orange, which collided with the MCNS / BANC /
-FAFB theme colours; definitions live in `analysis/71_floor_separation_tests.py`
-(`METHODS`) and are reused by 73.
+theme families and use no red: jaccard `#444444` (charcoal), vector_v2
+`#17becf` (cyan), NBLAST `#8c564b` (brown) and rank_union `#9467bd` (purple,
+unchanged). The first three replace the old blue/green/orange, which collided
+with the MCNS / BANC / FAFB theme colours; definitions live in
+`analysis/71_floor_separation_tests.py` (`METHODS`) and are reused by 73.
 
 ## Transmitter page custom ramps
 
