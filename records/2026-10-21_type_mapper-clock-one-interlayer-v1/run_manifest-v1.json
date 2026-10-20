@@ -1,0 +1,110 @@
+{
+  "script": "analysis/77_clock_one_interlayer.py",
+  "operation": "77 \u2014 clock-to-clock connections through one NON-clock neuron, no direct synapse at any weight, complete pathfinding at >=3, source = target = the 21 settled clock types",
+  "stamp": "v1",
+  "run_folder": "data/processed/clock_network/clock_net_one_interlayer_v1",
+  "backend": "comparison.ComparisonAnalyzer, comparison_mode='path', path_mode='all', pathfinding='StrongestFirst', max_interlayer=1, threshold_mode='standard', thresholds=[3], skip_bodyId=True, source=target=685 clock bodyIds",
+  "label_map": {
+    "path": "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json",
+    "sha256": "f075745f2ab849cc2c07ead1a96604b6d0e7835e8aa0658e5005ac7488f2419e",
+    "population": {
+      "male-cns:v1.0": 245,
+      "flywire_FAFB_v783": 242,
+      "banc_v888": 198
+    }
+  },
+  "definitions": {
+    "one_interlayer": "exactly one intermediate and it is NOT one of the 21 clock types",
+    "no_direct_synapse": "the (source type, target type) pair has no direct clock->clock bodyId connection at ANY weight >= 1 (raw cache scan); the >=3 pairs only below the floor are disclosed by direct_synapse_pairs_dropped",
+    "strength": "min_weight, the weaker of the two hops (synapses), with hop1/hop2 and hop coverage alongside"
+  },
+  "datasets": {
+    "FAFB": {
+      "direct_pairs_any": 356,
+      "direct_pairs_ge3": 208
+    },
+    "MCNS": {
+      "direct_pairs_any": 344,
+      "direct_pairs_ge3": 207
+    },
+    "BANC": {
+      "direct_pairs_any": 149,
+      "direct_pairs_ge3": 149
+    }
+  },
+  "summaries": [
+    {
+      "dataset": "flywire_FAFB_v783",
+      "one_interlayer_paths": 5123,
+      "clock_relay_paths_dropped": 1624,
+      "direct_synapse_paths_dropped": 3344,
+      "direct_synapse_pairs_dropped": 339,
+      "kept_paths": 155,
+      "kept_pairs": 55,
+      "relays": 78,
+      "strongest_pair": "APDN3->DN1pE",
+      "strongest_min_weight": 124,
+      "median_pair_bottleneck": 6.0
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "one_interlayer_paths": 6600,
+      "clock_relay_paths_dropped": 1742,
+      "direct_synapse_paths_dropped": 4605,
+      "direct_synapse_pairs_dropped": 334,
+      "kept_paths": 253,
+      "kept_pairs": 62,
+      "relays": 115,
+      "strongest_pair": "l-CPDN3->l-LNv",
+      "strongest_min_weight": 335,
+      "median_pair_bottleneck": 10.0
+    },
+    {
+      "dataset": "banc_v888",
+      "one_interlayer_paths": 2072,
+      "clock_relay_paths_dropped": 621,
+      "direct_synapse_paths_dropped": 934,
+      "direct_synapse_pairs_dropped": 132,
+      "kept_paths": 517,
+      "kept_pairs": 171,
+      "relays": 145,
+      "strongest_pair": "DN1a->l-LNv",
+      "strongest_min_weight": 110,
+      "median_pair_bottleneck": 5.0
+    }
+  ],
+  "gates": [
+    "label map re-pivots (242/245/198, 685 unique)",
+    "the run resolves the 685 bodyIds",
+    "each dataset has exactly one type-level path table",
+    "the run's length-1 pairs equal 63's direct >=3 set",
+    "the cache scan's >=3 subset equals the same set",
+    "every kept path has exactly one intermediate and it is non-clock",
+    "every kept pair has NO direct synapse at >=1",
+    "best min_weight equals min(per-hop weights) on every path"
+  ],
+  "top5": {
+    "FAFB": [
+      "APDN3->DN1pE via SMP202 (124+154, bottleneck 124)",
+      "s-LNv->DN1pA via CB2443 (538+118, bottleneck 118)",
+      "DN1a->l-LNv via cM08c (111+190, bottleneck 111)",
+      "APDN3->DN1pD via SMP202 (124+96, bottleneck 96)",
+      "l-CPDN3->l-LNv via cM08c (88+201, bottleneck 88)"
+    ],
+    "MCNS": [
+      "l-CPDN3->l-LNv via MeVC20 (335+1184, bottleneck 335)",
+      "l-CPDN3->s-LNv via MeVC20 (335+687, bottleneck 335)",
+      "s-LNv->DN1pA via SLP316 (403+256, bottleneck 256)",
+      "LNd_CRY+_ITP+->s-LNv via MeVC20 (111+687, bottleneck 111)",
+      "DN1pE->DN1pC via SLP411 (109+130, bottleneck 109)"
+    ],
+    "BANC": [
+      "DN1a->l-LNv via cM08c (119+110, bottleneck 110)",
+      "l-CPDN3->l-LNv via cM08c (104+110, bottleneck 104)",
+      "l-CPDN3->s-LNv via cM08c (89+157, bottleneck 89)",
+      "DN1a->s-LNv via cM08c (88+157, bottleneck 88)",
+      "s-CPDN3A->LNd_CRY+ via SMP161 (115+75, bottleneck 75)"
+    ]
+  },
+  "written_at": "2026-10-21T00:01:42"
+}
