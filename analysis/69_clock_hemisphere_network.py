@@ -68,7 +68,9 @@ Outputs
 Backend / versions
     `coana.FindNeuronConnection` (Connection > Network tab) with
     `separate_hemispheres`, `symmetry_analysis`; dataset versions pinned in
-    `RUNS`. `drocat_backend.write_provenance` carries the DROCAT sha.
+    `RUNS`. BANC's six side-less neurons take `75`'s curated sides through
+    `soma_side_overrides` (DROCAT `ce2f8cc`). `drocat_backend.write_provenance`
+    carries the DROCAT sha.
 """
 import argparse
 import colorsys
@@ -260,7 +262,59 @@ def _suffix_counts(frame, col):
     return codes.value_counts().to_dict()
 
 
-def run_one(dataset_key: str, expected: int, stamp: str, log):
+#: `75`'s curated soma sides for BANC. The release leaves six s-CPDN3 neurons
+#: blank, and the backend can only place them once it is told: the override
+#: below feeds just those six (the dataset's own column stays authoritative
+#: for the other 192, and a disagreement fails the run).
+BANC_SIDES = cs.VALIDATED / "BANC_validated_198_somaSide.csv"
+BANC_INDEX = be.NEURON_INDEXES / "banc_v888" / "neuron_index.parquet"
+
+
+def _banc_side_overrides(log):
+    """The curated sides for the six BANC neurons the release leaves blank."""
+    idx = pd.read_parquet(BANC_INDEX, columns=["bodyId", "Soma side"])
+    raw = idx["Soma side"].astype(str).str.strip().str.lower().replace(
+        {"nan": "", "none": ""})
+    raw_side = dict(zip(idx["bodyId"].astype(str), raw))
+    sides = pd.read_csv(BANC_SIDES, dtype=str, keep_default_na=False)
+    cur = dict(zip(sides["bodyId"].str.strip(),
+                   sides["soma_side"].str.strip().str.lower()))
+    if len(sides) != 198 or len(cur) != 198:
+        cs.fail(f"{BANC_SIDES.name}: {len(sides)} rows / {len(cur)} unique ids")
+    if not set(cur.values()) <= {"left", "right"}:
+        cs.fail(f"{BANC_SIDES.name}: sides outside left/right")
+    missing = [b for b in cur if b not in raw_side]
+    if missing:
+        cs.fail(f"{BANC_SIDES.name}: {len(missing)} id(s) absent from the BANC "
+                f"index, e.g. {missing[:3]}")
+    conflict = [b for b, s in cur.items()
+                if raw_side[b] in ("left", "right") and raw_side[b] != s]
+    if conflict:
+        cs.fail(f"{BANC_SIDES.name} disagrees with banc_v888's own Soma side "
+                f"on {len(conflict)} neuron(s), e.g. {conflict[:3]}")
+    blank = [b for b in cur if raw_side[b] == ""]
+    if not set(blank) <= set(cur):
+        cs.fail("a blank-side neuron has no curated side")
+    over = {b: ("L" if cur[b] == "left" else "R") for b in blank}
+    if len(over) != 6:
+        cs.fail(f"expected 6 blank-side BANC neurons, found {len(over)}")
+    log(f"[69]   BANC soma-side overrides: {len(over)} blank-side neurons "
+        f"({sum(v == 'L' for v in over.values())} L / "
+        f"{sum(v == 'R' for v in over.values())} R) from {BANC_SIDES.name}; "
+        f"the other 192 keep banc_v888's own side")
+    meta = {
+        "path": str(BANC_SIDES.relative_to(be.PROJECT)),
+        "sha256": cs.sha256(BANC_SIDES),
+        "index": str(BANC_INDEX),
+        "rule": "the dataset's own Soma side wins for the 192 neurons it "
+                "classifies (gated equal); only the 6 blanks are overridden",
+        "overrides": {b: over[b] for b in sorted(over)},
+    }
+    return over, meta
+
+
+def run_one(dataset_key: str, expected: int, stamp: str, log,
+            side_overrides=None):
     abbrev, min_syn = RUNS[dataset_key]
     saveas = cs.PROCESSED_RUNS / f"network_{abbrev}_{stamp}"
     params = {
@@ -289,7 +343,12 @@ def run_one(dataset_key: str, expected: int, stamp: str, log):
         "hemisphere_filter": "both",
         "showfig": False,
     }
+    if side_overrides:
+        params["soma_side_overrides"] = side_overrides
     kept, dropped = cs.filter_kwargs(coana.FindNeuronConnection, params, log=log)
+    if side_overrides and "soma_side_overrides" in dropped:
+        cs.fail(f"{dataset_key}: this DROCAT head has no soma_side_overrides "
+                f"(needs ce2f8cc); the curated sides would be silently ignored")
     log(f"[69] {dataset_key} -> {saveas.name}  (min_synapse={min_syn}, "
         f"{expected} bodyIds, separate_hemispheres=True)")
     fc = coana.FindNeuronConnection(**kept)
@@ -418,6 +477,10 @@ def run_one(dataset_key: str, expected: int, stamp: str, log):
         "types_conserved": summary['neuron_types']['types_conserved'],
         "run_folder": str(saveas.relative_to(be.PROJECT)),
     }
+    if side_overrides and (metrics["neurons_U"] or metrics["hemi_u_edges"]):
+        cs.fail(f"{dataset_key}: overrides supplied but the run still has "
+                f"{metrics['neurons_U']} U neurons / {metrics['hemi_u_edges']} "
+                f"U-touching edges")
     log(f"[69]   OK ipsi {metrics['ipsi_conserved']}/{metrics['ipsi_union']} "
         f"conserved; contra {metrics['contra_conserved']}/"
         f"{metrics['contra_union']}; L/R/U "
@@ -972,10 +1035,15 @@ def main():
     cs.ensure_dirs()
 
     results, all_dropped = [], {}
+    overrides, override_meta = None, None
+    if "banc_v888" in want:
+        overrides, override_meta = _banc_side_overrides(log)
     for ds in want:
         if ds not in RUNS:
             cs.fail(f"unknown dataset {ds}")
-        metrics, dropped = run_one(ds, counts[ds], args.stamp, log)
+        metrics, dropped = run_one(
+            ds, counts[ds], args.stamp, log,
+            side_overrides=(overrides if ds == "banc_v888" else None))
         results.append(metrics)
         if dropped:
             all_dropped[ds] = sorted(dropped)
@@ -1012,6 +1080,7 @@ def main():
         "stamp": args.stamp,
         "label_map": {"path": str(cs.LABEL_MAP.relative_to(be.PROJECT)),
                       "sha256": cs.sha256(cs.LABEL_MAP), "population": counts},
+        "soma_side_overrides": override_meta,
         "runs": results,
         "palette": {"path": str(PALETTE.relative_to(be.PROJECT)),
                     "sha256": cs.sha256(PALETTE),
@@ -1067,6 +1136,9 @@ def main():
             "every base endpoint in the 21 clock labels",
             "present flags agree with weights; conserved weights >= the floor",
             "types_conserved == 21 on every volume",
+            "BANC has no `_U` neuron left: the six curated sides are applied "
+            "through soma_side_overrides, and the curated table agrees with "
+            "banc_v888's own Soma side on the other 192",
             "each class has at least one pair conserved in all three volumes",
             "the palette covers all 21 clock types",
             "no two rendered fills closer than 7 deg; no duplicate fills",
@@ -1099,6 +1171,31 @@ def main():
             f"{meta['pairs']} @0–{meta['domain'][1]:g}"
             for html, meta in heat_meta.items() if f"_{cls}_conserved_" in html)
         for cls in ("ipsi", "contra"))
+    banc = next((m for m in results if m["dataset"] == "banc_v888"), None)
+    side_md = []
+    if banc:
+        side_md = [
+            "**Soma sides (`75` applied here).** `banc_v888` leaves six "
+            "s-CPDN3 neurons without a `Soma side`, so the backend can only "
+            "place them after an explicit override: `soma_side_overrides` "
+            "(DROCAT `ce2f8cc`) carries the six curated sides from "
+            "`data/clock_validated_expanded/BANC_validated_198_somaSide.csv` "
+            "(`75`), and the run gates that the curated table agrees with the "
+            "release on the other 192 neurons. BANC now reads L/R/U "
+            f"{banc['neurons_L']}/{banc['neurons_R']}/{banc['neurons_U']} "
+            "instead of 99/93/6, and its 26 previously U-touching type-edges "
+            "(155 synapses) rejoin L-L / R-R / L-R / R-L. Measured effect on "
+            f"BANC: conserved ipsi 73 -> {banc['ipsi_conserved']} "
+            "(LPN->s-CPDN3A and s-CPDN3A->LPN gain the L-L side from "
+            "CB1770/CB1791), contra 27 -> "
+            f"{banc['contra_conserved']}; Jaccard 0.5448 -> "
+            f"{banc['ipsi_jaccard']:.4f} and 0.5000 -> "
+            f"{banc['contra_jaccard']:.4f}. The all-three set moves 55 -> "
+            f"{int((unified['class'] == 'ipsi').sum())} ipsi "
+            "(s-CPDN3A->LPN enters at 8.67 synapses) and stays "
+            f"{int((unified['class'] == 'contra').sum())} contra.",
+            "",
+        ]
     record_md = [
         f"# 69 — hemisphere-aware intra-clock network  ({datetime.now():%Y-%m-%d})",
         "",
@@ -1152,12 +1249,13 @@ def main():
         "DROCAT's presence flag; its `ratio` is min(weight_a, weight_b) / "
         "max(weight_a, weight_b) over the mirror pair.",
         "",
+        *side_md,
         "**Side-less neurons.** The backend keeps `_U` neurons, but a "
         "U-touching edge belongs to neither class. Excluded U-touching rows: "
         + "; ".join(f"{m['dataset']} {m['hemi_u_edges']} edges / "
                     f"{m['hemi_u_synapses']} synapses"
-                    for m in results) + ". FAFB and MCNS are fully sided; "
-        "BANC's side-less neurons are the only exclusion.",
+                    for m in results) + ". FAFB and MCNS are fully sided; after "
+        "the overrides BANC has no `_U` row left.",
         "",
         "**Figures.** EIGHT heatmaps and FOUR networks. The heatmaps are the "
         "hemisphere family: for each class, the all-three consensus page plus "
