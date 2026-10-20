@@ -1,0 +1,194 @@
+{
+  "script": "analysis/79_clock_relay_network.py",
+  "operation": "79 \u2014 the clock pairs connected only through one NON-clock neuron with no direct synapse, conserved in all three datasets, as a 21-node vispath network with synapse count, connection ratio and adjusted ratio",
+  "stamp": "v1",
+  "inputs": [
+    "data/clock-network/tables/16_one_interlayer_pairs_fafb_v783.csv",
+    "data/clock-network/tables/16_one_interlayer_shared.csv",
+    "data/processed/clock_network/clock_net_one_interlayer_v1 (per-dataset connections_edge.csv for the hop ratios)"
+  ],
+  "edge_values": "per volume, the strongest one-interlayer path's bottleneck: min hop weight (synapses), the weaker hop's plain ratio and >=3-conditioned ratio; edge = mean over the three volumes",
+  "figure": {
+    "path": "data/clock-network/figures/clock_one_interlayer_conserved_network.html",
+    "nodes": 21,
+    "edges": 13,
+    "edge_hex": "#7f2704",
+    "edge_weights": [
+      6.0,
+      175.66666666666666
+    ]
+  },
+  "pairs": [
+    {
+      "source": "l-CPDN3",
+      "target": "l-LNv",
+      "weight": 175.66666666666666,
+      "ratio": 0.018409564877580702,
+      "ratio_adj": 0.02058828394298427,
+      "relay_fafb": "cM08c",
+      "relay_mcns": "MeVC20",
+      "relay_banc": "cM08c",
+      "per_volume": "FAFB 88+201\u219288, 0.0078, 0.0104 | MCNS 335+1184\u2192335, 0.0231, 0.0271 | BANC 104+110\u2192104, 0.0243, 0.0243",
+      "color": "#7f2704"
+    },
+    {
+      "source": "s-LNv",
+      "target": "DN1pA",
+      "weight": 145.0,
+      "ratio": 0.07431737248387366,
+      "ratio_adj": 0.09142292076496998,
+      "relay_fafb": "CB2443",
+      "relay_mcns": "SLP316",
+      "relay_banc": "CB2443",
+      "per_volume": "FAFB 538+118\u2192118, 0.0488, 0.0774 | MCNS 403+256\u2192256, 0.0740, 0.0967 | BANC 153+61\u219261, 0.1002, 0.1002",
+      "color": "#7f2704"
+    },
+    {
+      "source": "DN1a",
+      "target": "LNd_CRY-",
+      "weight": 33.0,
+      "ratio": 0.023601774273555334,
+      "ratio_adj": 0.03834809916283776,
+      "relay_fafb": "SLP368",
+      "relay_mcns": "SLP368",
+      "relay_banc": "SLP270",
+      "per_volume": "FAFB 44+66\u219244, 0.0328, 0.0573 | MCNS 52+110\u219252, 0.0348, 0.0546 | BANC 12+3\u21923, 0.0032, 0.0032",
+      "color": "#7f2704"
+    },
+    {
+      "source": "LNd_CRY-",
+      "target": "l-CPDN3",
+      "weight": 20.333333333333332,
+      "ratio": 0.00887898027650638,
+      "ratio_adj": 0.010614114964812982,
+      "relay_fafb": "SMP346",
+      "relay_mcns": "SMP346",
+      "relay_banc": "SMP346",
+      "per_volume": "FAFB 89+45\u219245, 0.0186, 0.0232 | MCNS 36+10\u219210, 0.0036, 0.0042 | BANC 6+6\u21926, 0.0044, 0.0044",
+      "color": "#7f2704"
+    },
+    {
+      "source": "s-LNv",
+      "target": "DN1pE",
+      "weight": 18.333333333333332,
+      "ratio": 0.014597917136811583,
+      "ratio_adj": 0.020081679939251116,
+      "relay_fafb": "CB1984",
+      "relay_mcns": "CB1057",
+      "relay_banc": "CB1984",
+      "per_volume": "FAFB 31+55\u219231, 0.0221, 0.0345 | MCNS 20+30\u219220, 0.0138, 0.0179 | BANC 5+4\u21924, 0.0079, 0.0079",
+      "color": "#7f2704"
+    },
+    {
+      "source": "LNd_CRY+",
+      "target": "l-CPDN3",
+      "weight": 18.0,
+      "ratio": 0.004214451968579333,
+      "ratio_adj": 0.0053526125997553665,
+      "relay_fafb": "SMP346",
+      "relay_mcns": "SMP346",
+      "relay_banc": "AstA1",
+      "per_volume": "FAFB 41+45\u219241, 0.0088, 0.0116 | MCNS 29+10\u219210, 0.0036, 0.0042 | BANC 3+5\u21923, 0.0003, 0.0003",
+      "color": "#7f2704"
+    },
+    {
+      "source": "DN2",
+      "target": "DN1pE",
+      "weight": 17.666666666666668,
+      "ratio": 0.0151074499118146,
+      "ratio_adj": 0.020196167545896232,
+      "relay_fafb": "CB1984",
+      "relay_mcns": "CB1057",
+      "relay_banc": "SLP397",
+      "per_volume": "FAFB 26+59\u219226, 0.0185, 0.0289 | MCNS 24+46\u219224, 0.0166, 0.0214 | BANC 3+6\u21923, 0.0102, 0.0102",
+      "color": "#7f2704"
+    },
+    {
+      "source": "DN2",
+      "target": "LPN",
+      "weight": 14.666666666666666,
+      "ratio": 0.009138733931384832,
+      "ratio_adj": 0.012787335164779994,
+      "relay_fafb": "CB1984",
+      "relay_mcns": "CB1057",
+      "relay_banc": "CB1344",
+      "per_volume": "FAFB 26+26\u219226, 0.0185, 0.0289 | MCNS 24+15\u219215, 0.0024, 0.0030 | BANC 3+5\u21923, 0.0065, 0.0065",
+      "color": "#7f2704"
+    },
+    {
+      "source": "DN1a",
+      "target": "DN1pA",
+      "weight": 14.333333333333334,
+      "ratio": 0.0103365372029745,
+      "ratio_adj": 0.010882006945612532,
+      "relay_fafb": "SLP270",
+      "relay_mcns": "aMe8",
+      "relay_banc": "SLP270",
+      "per_volume": "FAFB 12+83\u219212, 0.0036, 0.0048 | MCNS 16+27\u219216, 0.0027, 0.0032 | BANC 18+15\u219215, 0.0246, 0.0246",
+      "color": "#7f2704"
+    },
+    {
+      "source": "DN1pE",
+      "target": "APDN3",
+      "weight": 12.666666666666666,
+      "ratio": 0.0070711039643418004,
+      "ratio_adj": 0.0073376857415126005,
+      "relay_fafb": "SMP339",
+      "relay_mcns": "AVLP594",
+      "relay_banc": "CB3709",
+      "per_volume": "FAFB 11+65\u219211, 0.0022, 0.0027 | MCNS 28+23\u219223, 0.0015, 0.0018 | BANC 4+4\u21924, 0.0175, 0.0175",
+      "color": "#7f2704"
+    },
+    {
+      "source": "s-CPDN3C",
+      "target": "l-CPDN3",
+      "weight": 8.666666666666666,
+      "ratio": 0.0046424742162571005,
+      "ratio_adj": 0.0060197501651481,
+      "relay_fafb": "SMP168",
+      "relay_mcns": "SMP582",
+      "relay_banc": "SMP582",
+      "per_volume": "FAFB 11+12\u219211, 0.0068, 0.0103 | MCNS 106+11\u219211, 0.0039, 0.0046 | BANC 6+4\u21924, 0.0031, 0.0031",
+      "color": "#7f2704"
+    },
+    {
+      "source": "l-CPDN3",
+      "target": "DN2",
+      "weight": 6.333333333333333,
+      "ratio": 0.006526494056602367,
+      "ratio_adj": 0.0085767822433842,
+      "relay_fafb": "SLP364",
+      "relay_mcns": "AstA1",
+      "relay_banc": "CB2443",
+      "per_volume": "FAFB 15+11\u219211, 0.0118, 0.0179 | MCNS 3+13\u21923, 0.0001, 0.0001 | BANC 5+16\u21925, 0.0077, 0.0077",
+      "color": "#7f2704"
+    },
+    {
+      "source": "DN1pE",
+      "target": "LNd_CRY+_ITP+",
+      "weight": 6.0,
+      "ratio": 0.008849598210141868,
+      "ratio_adj": 0.010840745799692601,
+      "relay_fafb": "CB3709",
+      "relay_mcns": "SMP082",
+      "relay_banc": "CB3709",
+      "per_volume": "FAFB 5+9\u21925, 0.0065, 0.0122 | MCNS 16+9\u21929, 0.0026, 0.0029 | BANC 4+5\u21924, 0.0175, 0.0175",
+      "color": "#7f2704"
+    }
+  ],
+  "gates": [
+    "13 pairs qualify in all three volumes",
+    "each pair's strongest path exists in every volume",
+    "each path hop weight equals 77's path table and never exceeds its type-edge weight",
+    "hop ratios in [0, 1], adjusted >= plain",
+    "the page embeds 21 nodes / 13 edges and offers the three metrics"
+  ],
+  "written_at": "2026-10-21T00:56:38",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v1.json",
+    "sha256": "2fcbd435b0f5aea13d8376501a384fb4fdab3607d50747046d855ba40bd58b7c",
+    "bytes": 6823,
+    "mtime_s": 1792515287.8257124,
+    "stamp": "v1"
+  }
+}
