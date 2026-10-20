@@ -36,6 +36,12 @@ Outputs
         `clock_conservation_heatmap_heatmap.html`: the fill class is how many
         volumes carry the pair (Greys 1 / Greens 2 / Oranges 3, white none),
         and the shade inside the class is the average coverage;
+      `clock_connection_coverage_{FAFB,MCNS,BANC,average}_heatmap.html` — the
+        connection coverage sqrt(presynaptic × postsynaptic) per type-edge, and
+        its three-volume mean;
+      `clock_bodyid_pair_strength_{FAFB,MCNS,BANC,average}_heatmap.html` — mean
+        synapses per connected bodyId pair per type-edge, and the mean over the
+        volumes carrying the pair, on one shared synapse domain;
       `coverage_manifest.json` — the values, the ramps and the provenance.
 
     Cell labels (Show Values): one decimal, except exactly 100 which prints
@@ -56,6 +62,7 @@ Gates
 import argparse
 import importlib.util
 import json
+import math
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -135,14 +142,14 @@ def _edges(m):
 
 
 def _render(stem, edges, cell_fill, fill_scale, fill_label, metric_name,
-            log, fill_value=None):
+            log, fill_value=None, fill_range=(0.0, 100.0)):
     vp = VisualizePath(path_file=edges, output_folder=str(OUT),
                        showfig=False, verbose=False)
     vp.base_filename = stem
     vp.build_network()
     page = vp.create_heatmap(
         cell_fill=cell_fill, fill_scale=fill_scale, fill_label=fill_label,
-        fill_range=(0.0, 100.0), fill_value=fill_value, metric_name=metric_name,
+        fill_range=fill_range, fill_value=fill_value, metric_name=metric_name,
         cell_value_decimals=1, cell_value_ignore="0",
         custom_row_order=TYPE_ORDER, custom_col_order=TYPE_ORDER,
         node_universe=TYPE_ORDER, init_clustered=False)
@@ -176,11 +183,13 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
 
     matrices, present, figures, summary = {}, {}, {}, {}
+    pair_tables = {}
     for lab in ORDER:
         p = cs.TABLES / f"15_bodyid_pair_edges_{DATASETS[lab]}.csv"
         if not p.is_file():
             cs.fail(f"{p.name} missing — run 74 first")
         pairs = pd.read_csv(p, dtype={"bodyId_pre": str, "bodyId_post": str})
+        pair_tables[lab] = pairs
         for side in ("presynaptic", "postsynaptic"):
             m = coverage_matrix(pairs, per_ds[DS_KEY[lab]], side)
             matrices[(lab, side)] = m
@@ -212,6 +221,79 @@ def main():
             "min": round(float(vals.min()), 3),
             "median": round(float(np.median(vals)), 3),
             "max": round(float(vals.max()), 3)}
+
+    # ---- connection coverage = sqrt(presynaptic x postsynaptic) -------------
+    for lab in ORDER:
+        m = np.sqrt(matrices[(lab, "presynaptic")]
+                    * matrices[(lab, "postsynaptic")])
+        matrices[(lab, "connection")] = m
+        present[(lab, "connection")] = {
+            (a, b) for a in TYPE_ORDER for b in TYPE_ORDER if m.loc[a, b] > 0}
+        vals = m.to_numpy()[m.to_numpy() > 0]
+        summary[f"{lab}/connection"] = {
+            "filled_cells": int(len(vals)),
+            "min": round(float(vals.min()), 3),
+            "median": round(float(np.median(vals)), 3),
+            "max": round(float(vals.max()), 3)}
+    stack = np.stack([matrices[(lab, "connection")].to_numpy()
+                      for lab in ORDER])
+    conn_avg = stack.mean(axis=0)
+    conn_any = np.zeros_like(conn_avg, dtype=bool)
+    for lab in ORDER:
+        conn_any |= matrices[(lab, "connection")].to_numpy() > 0
+    conn_avg = np.where(conn_any, conn_avg, 0.0)
+    matrices[("average", "connection")] = pd.DataFrame(
+        conn_avg, index=TYPE_ORDER, columns=TYPE_ORDER)
+    present[("average", "connection")] = {
+        (a, b) for a in TYPE_ORDER for b in TYPE_ORDER
+        if conn_any[TYPE_ORDER.index(a), TYPE_ORDER.index(b)]}
+    vals = conn_avg[conn_any]
+    summary["average/connection"] = {
+        "filled_cells": int(len(vals)),
+        "min": round(float(vals.min()), 3),
+        "median": round(float(np.median(vals)), 3),
+        "max": round(float(vals.max()), 3)}
+
+    # ---- mean bodyId pair weight per type-edge ------------------------------
+    for lab in ORDER:
+        g = pair_tables[lab].groupby(["type_pre", "type_post"]).agg(
+            pairs=("weight", "size"), total=("weight", "sum"))
+        m = pd.DataFrame(0.0, index=TYPE_ORDER, columns=TYPE_ORDER)
+        for (a, b), r in g.iterrows():
+            m.loc[a, b] = float(r["total"]) / float(r["pairs"])
+        matrices[(lab, "strength")] = m
+        present[(lab, "strength")] = set(g.index)
+        if set(g.index) != present[(lab, "presynaptic")]:
+            cs.fail(f"{lab}: strength cells != coverage cells")
+        vals = np.array([m.loc[a, b] for a, b in g.index])
+        summary[f"{lab}/strength"] = {
+            "filled_cells": int(len(vals)),
+            "min": round(float(vals.min()), 3),
+            "median": round(float(np.median(vals)), 3),
+            "max": round(float(vals.max()), 3)}
+    strength_peak = max(
+        float(matrices[(lab, "strength")].to_numpy().max()) for lab in ORDER)
+    strength_domain = max(25.0, math.ceil(strength_peak / 25.0) * 25.0)
+    avg = np.zeros((len(TYPE_ORDER), len(TYPE_ORDER)))
+    any_present = np.zeros_like(avg, dtype=bool)
+    for i, a in enumerate(TYPE_ORDER):
+        for j, b in enumerate(TYPE_ORDER):
+            vals = [float(matrices[(lab, "strength")].loc[a, b])
+                    for lab in ORDER if (a, b) in present[(lab, "strength")]]
+            if vals:
+                avg[i, j] = sum(vals) / len(vals)
+                any_present[i, j] = True
+    matrices[("average", "strength")] = pd.DataFrame(
+        avg, index=TYPE_ORDER, columns=TYPE_ORDER)
+    present[("average", "strength")] = {
+        (a, b) for a in TYPE_ORDER for b in TYPE_ORDER
+        if any_present[TYPE_ORDER.index(a), TYPE_ORDER.index(b)]}
+    vals = avg[any_present]
+    summary["average/strength"] = {
+        "filled_cells": int(len(vals)),
+        "min": round(float(vals.min()), 3),
+        "median": round(float(np.median(vals)), 3),
+        "max": round(float(vals.max()), 3)}
 
     side_word = {"presynaptic": "Presynaptic", "postsynaptic": "Postsynaptic"}
     for lab in ORDER:
@@ -248,6 +330,49 @@ def main():
                 cs.fail(f"average page lacks class {cls!r}")
         figures[f"{side}_average"] = page
 
+    # New metrics: per-volume pages ramp white -> the volume's hue; the
+    # average pages use the conservation classes (how many volumes carry the
+    # pair) with the shade = the mean over those volumes.
+    metric_specs = (
+        ("connection", "Connection coverage (%)",
+         "sqrt(presynaptic × postsynaptic coverage)", (0.0, 100.0),
+         "clock_connection_coverage_{lab}"),
+        ("strength", "Mean synapses per bodyId pair",
+         "the volume's summed synapses / its connected bodyId pairs",
+         (0.0, strength_domain), "clock_bodyid_pair_strength_{lab}"),
+    )
+    for key, label, desc, rng, name_fmt in metric_specs:
+        for lab in ORDER:
+            fill = {(a, b): key for a in TYPE_ORDER for b in TYPE_ORDER}
+            figures[f"{key}_{lab}"] = _render(
+                name_fmt.format(lab=lab), _edges(matrices[(lab, key)]), fill,
+                {key: ["#ffffff", THEME_HEX[lab]]},
+                f"{label} — {lab} volume; {desc}", label, log,
+                fill_range=rng)
+        m = matrices[("average", key)]
+        n_carry = np.zeros(m.shape, dtype=int)
+        for lab in ORDER:
+            n_carry += np.array([[1 if (a, b) in present[(lab, key)] else 0
+                                  for b in TYPE_ORDER] for a in TYPE_ORDER])
+        fill, values = {}, {}
+        for a in TYPE_ORDER:
+            for b in TYPE_ORDER:
+                n = int(n_carry[TYPE_ORDER.index(a), TYPE_ORDER.index(b)])
+                fill[(a, b)] = CLASS_OF_N[n] if n else "none"
+                values[(a, b)] = float(m.loc[a, b])
+        stem = ("clock_connection_coverage_average" if key == "connection"
+                else "clock_bodyid_pair_strength_average")
+        page = _render(
+            stem, _edges(m), fill, CLASS_SCALE,
+            f"{label} — mean over the volumes carrying the pair; class = "
+            f"volumes carrying", label, log, fill_value=values,
+            fill_range=rng)
+        html = (be.PROJECT / page["html"]).read_text(encoding="utf-8")
+        for cls in ("unique", "shared", "conserved", "none"):
+            if f'"{cls}"' not in html:
+                cs.fail(f"{stem}: average page lacks class {cls!r}")
+        figures[f"{key}_average"] = page
+
     # The average is the elementwise three-volume mean (absent volumes -> 0).
     for side in ("presynaptic", "postsynaptic"):
         manual = sum(matrices[(lab, side)].to_numpy() for lab in ORDER) / 3.0
@@ -256,6 +381,34 @@ def main():
                           for b in TYPE_ORDER] for a in TYPE_ORDER])
         if not np.allclose(manual[mask], got[mask]):
             cs.fail(f"{side}: the average is not the three-volume mean")
+
+    # New-metric gates: sqrt definition, strength definition, both averages.
+    for lab in ORDER:
+        pre = matrices[(lab, "presynaptic")].to_numpy()
+        post = matrices[(lab, "postsynaptic")].to_numpy()
+        if not np.allclose(np.sqrt(pre * post),
+                           matrices[(lab, "connection")].to_numpy()):
+            cs.fail(f"{lab}: connection coverage is not sqrt(pre*post)")
+        g = pair_tables[lab].groupby(["type_pre", "type_post"]).agg(
+            pairs=("weight", "size"), total=("weight", "sum"))
+        for (a, b), r in g.iterrows():
+            want = float(r["total"]) / float(r["pairs"])
+            if abs(float(matrices[(lab, "strength")].loc[a, b]) - want) > 1e-9:
+                cs.fail(f"{lab}: pair strength is not total/pairs at {a}->{b}")
+    for key in ("connection", "strength"):
+        stack = np.stack([matrices[(lab, key)].to_numpy() for lab in ORDER])
+        if key == "connection":
+            expect_avg = stack.mean(axis=0)
+        else:
+            expect_avg = np.zeros_like(stack[0])
+            for i in range(stack.shape[1]):
+                for j in range(stack.shape[2]):
+                    v = [stack[k, i, j] for k in range(len(ORDER))
+                         if stack[k, i, j] > 0]
+                    if v:
+                        expect_avg[i, j] = sum(v) / len(v)
+        if not np.allclose(expect_avg, matrices[("average", key)].to_numpy()):
+            cs.fail(f"{key}: the average does not match its definition")
 
     # Fidelity (the user's 2026-10-20 requirement): each volume's connection
     # table must be the coverage cells PLUS exactly its autapse-only cells.
@@ -307,8 +460,9 @@ def main():
     manifest = {
         "script": "analysis/76_clock_coverage_heatmaps.py",
         "operation": "76 — per-volume and three-volume-average presynaptic / "
-                     "postsynaptic bodyId coverage of the intra-clock "
-                     "type-edges, as vispath heatmap pages",
+                     "postsynaptic bodyId coverage, connection coverage "
+                     "sqrt(pre × post) and mean bodyId-pair strength of the "
+                     "intra-clock type-edges, as vispath heatmap pages",
         "stamp": stamp,
         "rendered_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
         "inputs": [{"path": str((cs.TABLES / f'15_bodyid_pair_edges_{ab}.csv')
@@ -329,6 +483,14 @@ def main():
                        "three stay white/unlabelled",
             "absent": "no bodyId pair at the >=3 floor — white and unlabelled, "
                       "never a zero",
+            "connection": "sqrt(presynaptic × postsynaptic coverage) per "
+                          "type-edge; the average is the elementwise mean "
+                          "over the three volumes (absent -> 0), classed by "
+                          "how many volumes carry the pair",
+            "strength": "the volume's summed synapses / its connected bodyId "
+                        "pairs per type-edge; the average is the mean over "
+                        "the volumes carrying the pair (never zero-diluted), "
+                        f"pinned 0-{strength_domain:g} across its four pages",
             "autapses": "EXCLUDED upstream — DROCAT's network query drops "
                         "bodyId self-edges by default (537bfc65; raw audit: "
                         "FAFB 0, male-CNS 122 none among the clock neurons, "
@@ -346,6 +508,15 @@ def main():
                        "0, shade inside the class = average coverage",
             "class_maps": CLASS_MAPS,
             "class_colors": CLASS_SCALE,
+            "new_metrics": {"connection": "white -> the volume's brain-mesh "
+                                         "hue per volume, 0-100 %; average "
+                                         "in the conservation classes",
+                            "strength": "white -> the volume's hue per "
+                                        f"volume, 0-{strength_domain:g} "
+                                        "synapses; average in the conservation "
+                                        "classes (shade = mean over the "
+                                        "carrying volumes)"},
+            "strength_domain": [0.0, strength_domain],
         },
         "class_check": {"against": "11_conservation_classes.csv",
                         "cells": 256, "mismatches": 0,
@@ -371,6 +542,11 @@ def main():
                   "the classing matches 11_conservation_classes.csv on all 256 "
                   "union cells",
                   "every page sets one-decimal labels and ignores zero",
+                  "connection coverage == sqrt(presynaptic × postsynaptic) on "
+                  "every cell; pair strength == summed synapses / pairs",
+                  "the connection average is the three-volume mean (absent "
+                  "-> 0); the strength average is the mean over the volumes "
+                  "carrying the pair",
                   "every page written above 200 KB"],
     }
     (OUT / "coverage_manifest.json").write_text(
@@ -419,7 +595,11 @@ def main():
         f"MCNS post — {fmt('MCNS/postsynaptic')}; BANC pre — "
         f"{fmt('BANC/presynaptic')}; BANC post — {fmt('BANC/postsynaptic')}; "
         f"average pre — {fmt('average/presynaptic')}; average post — "
-        f"{fmt('average/postsynaptic')}.",
+        f"{fmt('average/postsynaptic')}; connection FAFB / MCNS / BANC / "
+        f"average — {fmt('FAFB/connection')}; {fmt('MCNS/connection')}; "
+        f"{fmt('BANC/connection')}; {fmt('average/connection')}; mean pair "
+        f"strength — {fmt('FAFB/strength')}; {fmt('MCNS/strength')}; "
+        f"{fmt('BANC/strength')}; {fmt('average/strength')}.",
         "",
         "**Colouring.** Each volume page ramps white → that volume's "
         "brain-mesh hue (`04`, imported), pinned 0–100 % so shades compare "
@@ -434,12 +614,29 @@ def main():
         "list, so absent cells stay unlabelled (DROCAT `cell_value_decimals` / "
         "`cell_value_ignore`). Plate order on both axes, clustering off.",
         "",
-        "**Deliverables.** `data/clock-network/figures/coverage/`: eight "
-        "vispath HTML pages "
-        "(`clock_{presynaptic,postsynaptic}_coverage_{FAFB,MCNS,BANC,average}"
-        "` + `_heatmap.html`) and `coverage_manifest.json` with the input "
-        "digests, the definitions, the class ramps and the per-page values. "
-        "The matplotlib PNG/SVG of v1 are retired.",
+        "**Two derived metrics (user, 2026-10-20).** "
+        "**Connection coverage** = `sqrt(presynaptic × postsynaptic coverage)` "
+        "per type-edge — high only when BOTH sides of the type pair are "
+        "engaged. Per volume it ramps white → the volume's hue on 0–100 %; its "
+        "average is the elementwise three-volume mean (a volume without the "
+        "pair contributes 0) in the conservation classes. **Mean bodyId-pair "
+        "strength** = the volume's summed synapses / its connected bodyId "
+        "pairs, a neuron-pair's average mass (not the type-edge total). Per "
+        f"volume it ramps white → the volume's hue on a shared 0–"
+        f"{strength_domain:g} synapse domain; its average is the mean over the "
+        "volumes that carry the pair — a missing volume is not a 0-synapse "
+        "pair, so it is never zero-diluted — classed by how many volumes carry "
+        "it.",
+        "",
+        "**Deliverables.** `data/clock-network/figures/coverage/`: sixteen "
+        "vispath HTML pages — presynaptic, postsynaptic, connection coverage "
+        "and mean bodyId-pair strength, each for FAFB/male-CNS/BANC plus the "
+        "three-volume average "
+        "(`clock_{presynaptic,postsynaptic,connection}_coverage_*` and "
+        "`clock_bodyid_pair_strength_*`, all `_heatmap.html`) — and "
+        "`coverage_manifest.json` with the input digests, the definitions, the "
+        "class ramps and the per-page values. The matplotlib PNG/SVG of v1 are "
+        "retired.",
         "",
         "**Basis.** The coverage is Network-tab bodyId data (`74`). The "
         "conservation heatmap's cell weights are Paths-basis (`64`); its "

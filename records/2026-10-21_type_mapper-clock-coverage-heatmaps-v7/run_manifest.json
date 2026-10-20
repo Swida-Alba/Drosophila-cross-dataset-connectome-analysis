@@ -1,8 +1,8 @@
 {
   "script": "analysis/76_clock_coverage_heatmaps.py",
-  "operation": "76 \u2014 per-volume and three-volume-average presynaptic / postsynaptic bodyId coverage of the intra-clock type-edges, as vispath heatmap pages",
-  "stamp": "v6",
-  "rendered_at": "2026-10-20T22:42:05",
+  "operation": "76 \u2014 per-volume and three-volume-average presynaptic / postsynaptic bodyId coverage, connection coverage sqrt(pre \u00d7 post) and mean bodyId-pair strength of the intra-clock type-edges, as vispath heatmap pages",
+  "stamp": "v7",
+  "rendered_at": "2026-10-21T00:02:02",
   "inputs": [
     {
       "path": "data/clock-network/tables/15_bodyid_pair_edges_fafb_v783.csv",
@@ -31,6 +31,8 @@
     "postsynaptic": "distinct bodyId_post / the target type's roster size, per volume, x100",
     "average": "elementwise mean over the three volumes; a volume without the pair contributes 0; cells absent in all three stay white/unlabelled",
     "absent": "no bodyId pair at the >=3 floor \u2014 white and unlabelled, never a zero",
+    "connection": "sqrt(presynaptic \u00d7 postsynaptic coverage) per type-edge; the average is the elementwise mean over the three volumes (absent -> 0), classed by how many volumes carry the pair",
+    "strength": "the volume's summed synapses / its connected bodyId pairs per type-edge; the average is the mean over the volumes carrying the pair (never zero-diluted), pinned 0-75 across its four pages",
     "autapses": "EXCLUDED upstream \u2014 DROCAT's network query drops bodyId self-edges by default (537bfc65; raw audit: FAFB 0, male-CNS 122 none among the clock neurons, BANC 119,504 with 174 among the clock pairs), so 74's tables carry none; BANC has 144 cells and the average's class matches 11_conservation_classes.csv on all 256"
   },
   "colouring": {
@@ -67,7 +69,15 @@
         "rgb(127, 39, 4)"
       ],
       "none": "#ffffff"
-    }
+    },
+    "new_metrics": {
+      "connection": "white -> the volume's brain-mesh hue per volume, 0-100 %; average in the conservation classes",
+      "strength": "white -> the volume's hue per volume, 0-75 synapses; average in the conservation classes (shade = mean over the carrying volumes)"
+    },
+    "strength_domain": [
+      0.0,
+      75.0
+    ]
   },
   "class_check": {
     "against": "11_conservation_classes.csv",
@@ -139,6 +149,46 @@
       "html": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_average_heatmap.html",
       "bytes": 5208758,
       "filled_cells": 256
+    },
+    "connection_FAFB": {
+      "html": "data/clock-network/figures/coverage/clock_connection_coverage_FAFB_heatmap.html",
+      "bytes": 5194521,
+      "filled_cells": 208
+    },
+    "connection_MCNS": {
+      "html": "data/clock-network/figures/coverage/clock_connection_coverage_MCNS_heatmap.html",
+      "bytes": 5194859,
+      "filled_cells": 207
+    },
+    "connection_BANC": {
+      "html": "data/clock-network/figures/coverage/clock_connection_coverage_BANC_heatmap.html",
+      "bytes": 5193692,
+      "filled_cells": 144
+    },
+    "connection_average": {
+      "html": "data/clock-network/figures/coverage/clock_connection_coverage_average_heatmap.html",
+      "bytes": 5208674,
+      "filled_cells": 256
+    },
+    "strength_FAFB": {
+      "html": "data/clock-network/figures/coverage/clock_bodyid_pair_strength_FAFB_heatmap.html",
+      "bytes": 5194715,
+      "filled_cells": 208
+    },
+    "strength_MCNS": {
+      "html": "data/clock-network/figures/coverage/clock_bodyid_pair_strength_MCNS_heatmap.html",
+      "bytes": 5194865,
+      "filled_cells": 207
+    },
+    "strength_BANC": {
+      "html": "data/clock-network/figures/coverage/clock_bodyid_pair_strength_BANC_heatmap.html",
+      "bytes": 5193915,
+      "filled_cells": 144
+    },
+    "strength_average": {
+      "html": "data/clock-network/figures/coverage/clock_bodyid_pair_strength_average_heatmap.html",
+      "bytes": 5207844,
+      "filled_cells": 256
     }
   },
   "values": {
@@ -189,6 +239,54 @@
       "min": 0.901,
       "median": 23.236,
       "max": 100.0
+    },
+    "FAFB/connection": {
+      "filled_cells": 208,
+      "min": 2.868,
+      "median": 38.514,
+      "max": 100.0
+    },
+    "MCNS/connection": {
+      "filled_cells": 207,
+      "min": 5.812,
+      "median": 40.825,
+      "max": 100.0
+    },
+    "BANC/connection": {
+      "filled_cells": 144,
+      "min": 4.226,
+      "median": 26.243,
+      "max": 100.0
+    },
+    "average/connection": {
+      "filled_cells": 256,
+      "min": 1.728,
+      "median": 23.649,
+      "max": 100.0
+    },
+    "FAFB/strength": {
+      "filled_cells": 208,
+      "min": 3.0,
+      "median": 4.25,
+      "max": 67.75
+    },
+    "MCNS/strength": {
+      "filled_cells": 207,
+      "min": 3.0,
+      "median": 4.591,
+      "max": 66.5
+    },
+    "BANC/strength": {
+      "filled_cells": 144,
+      "min": 3.0,
+      "median": 4.0,
+      "max": 27.5
+    },
+    "average/strength": {
+      "filled_cells": 256,
+      "min": 3.0,
+      "median": 4.194,
+      "max": 53.917
     }
   },
   "gates": [
@@ -200,7 +298,9 @@
     "each volume's connection table = its coverage cells + exactly its autapse-only cells (208/207/149 = page + 0/0/5)",
     "the classing matches 11_conservation_classes.csv on all 256 union cells",
     "every page sets one-decimal labels and ignores zero",
+    "connection coverage == sqrt(presynaptic \u00d7 postsynaptic) on every cell; pair strength == summed synapses / pairs",
+    "the connection average is the three-volume mean (absent -> 0); the strength average is the mean over the volumes carrying the pair",
     "every page written above 200 KB"
   ],
-  "written_at": "2026-10-20T22:42:05"
+  "written_at": "2026-10-21T00:02:02"
 }
