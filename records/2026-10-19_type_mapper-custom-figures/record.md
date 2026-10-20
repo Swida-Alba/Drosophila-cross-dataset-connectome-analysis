@@ -3,7 +3,7 @@
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
-12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54 · **Script**:
+12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54; NBLAST-removal / k=30 / wider-axis revision 14:13 → 14:18 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `c868dd3f6c5a2fe388ae39f2626ab15524212571` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -14,7 +14,15 @@ Create `data/profiling_and_comparison/figures/` with custom versions of the
 floor scatter, the 21-type Jaccard heatmaps, and the bodyId Jaccard heatmaps
 of APDN3 + s-CPDN3A-E.
 
-## 1. Floor scatter — all methods at every k
+## 1. Floor scatter — three plotted methods at every k
+
+**Revision 14:13 → 14:18 (2026-10-20).** NBLAST is removed from every
+plotted floor view; it remains scored in the stored tables (71 grid, filled
+draw/group tables, no-sampling table) for audit. Jaccard takes NBLAST's
+brown `#825C55`; the other hues are unchanged (`#9374B0` rank_union,
+`#33A7B3` vector_v2). The violin is restored to **k≤30** for s-CPDN3A-E,
+and every 2×3 canvas is widened from 14 in to **16.8 in** (each axis 20%
+wider).
 
 The floor tests are the existing APDN3 / s-CPDN3A-E comparison matrices in
 `standalone_type_comparisons/connectivity`. Their 21-type profiling subsets
@@ -62,12 +70,13 @@ counterpart of the minimum scatter: the average group clears the floor in
 the minimum statistic. A fifth copy, `floor_scatter_group_violin.png/svg`,
 replaces the errorbar with a **violin of each group's mean across the ten
 draws (k values)** and
-omits the DN2 floor; s-CPDN3A-E stops at **k=20** (APDN3 at k=6). The dotted
+omits the DN2 floor; s-CPDN3A-E runs to **k=30** (APDN3 at k=6). The dotted
 line and shaded **±1 SD band** are the **14 non-DN3 types** (0.499 MCNS /
 0.478 FAFB / 0.351 BANC), drawn in each volume's **blended theme colour**
 (`#536CA3` / `#F07310` / `#579128`). The center point is the **mean of those
 k group means**, marked with the method's shape (○ jaccard, □ rank_union,
-△ vector_v2, ◇ NBLAST); the y-axis lower bound is **−0.05**. Violins keep a
+△ vector_v2); NBLAST is retained in the tables but omitted from the figure.
+The y-axis lower bound is **−0.05**. Violins keep a
 thin method-coloured edge; center markers are **edge-free**. The violin fill alpha is **0.35**
 and the center alpha **0.6**, so overlapping distributions mix while the
 outlines still delimit each shape. The vector_v2 triangle marker is **1.5×**
@@ -78,10 +87,10 @@ the group-level similarity distribution, including its long tails;
 `group_tests_filled.csv` holds the values. `group_mean_draws_filled.csv`
 remains the 4,080 per-draw averages used by the CI copy. Method colours avoid
 the theme bands and sit at 70% HSL saturation, ordered jaccard → rank_union →
-vector_v2 → NBLAST: `#444444`, `#9374B0`, `#33A7B3`, `#825C55`; the first
-three replace the blue/green/orange that collided with MCNS/BANC/FAFB, and
-jaccard is charcoal, not red. The violin packs the four methods within 0.17
-of k, leaving more space between k values.
+vector_v2: `#825C55`, `#9374B0`, `#33A7B3`; jaccard takes the brown NBLAST
+previously used, none is red, and the three replace the blue/green/orange
+that collided with MCNS/BANC/FAFB. The violin packs the three plotted methods
+within ±0.17 of k, leaving more space between k values.
 
 ### Basis of regrouping (2026-10-20 13:45)
 
@@ -97,10 +106,10 @@ draws are **hemisphere-balanced subsamples**. For each method, k and draw:
 
 A group's value is the mean off-diagonal Jaccard of its members. The violin
 uses each group's mean over the ten draws (k values), and the center is the
-mean of those k group means. APDN3 uses k=2–6; s-CPDN3A-E uses k=2–20 on the
-violin (up to 30 in the floor tables).
+mean of those k group means. APDN3 uses k=2–6; s-CPDN3A-E uses k=2–30 on the
+violin and in the floor tables.
 
-### No-sampling view and NBLAST hemispheres (2026-10-20 13:54)
+### No-sampling view and NBLAST hemispheres (2026-10-20 13:54; revised 14:18)
 
 NBLAST is **symmetry-variant**: it scores raw-skeleton dotprops without
 mirroring and averages both query orientations. The backend therefore
@@ -114,8 +123,11 @@ The no-sampling copy (`floor_scatter_group_violin_nosample.png/svg`,
 the full group** (no draws). For NBLAST, cross-side affinities are set to 0
 before clustering; the reported group value remains **Jaccard**. Each violin
 is the k group means and the center is their mean; **k is the group count**,
-not a draw count. The sampled violin remains for comparison; its NBLAST
-clustering uses the raw bodyId matrix, cross-side chance scores included.
+not a draw count, and s-CPDN3A-E now runs to k=30 (5,808 table rows, 1,452
+per method). NBLAST rows remain in the table but are **not plotted**; the
+sampled tables likewise keep NBLAST even though the sampled violin no longer
+draws it. The sampled violin's NBLAST clustering used the raw bodyId matrix,
+cross-side chance scores included.
 
 ### Statistic audit: means and best pairs
 
@@ -311,7 +323,7 @@ Their colorbar ticks use one decimal (`.1f`), e.g. 0.0, 0.2 … 1.0.
 
 ## Deliverables
 
-`data/profiling_and_comparison/figures/` (71 MB on disk; 38 tracked files):
+`data/profiling_and_comparison/figures/` (68 MB on disk; 38 tracked files):
 
 - `floor_scatter/` — mean+CI PNG/SVG, raw-draw swarm PNG/SVG, group-mean
   swarm PNG/SVG, group-mean+95% CI PNG/SVG, group-mean violin PNG/SVG,
@@ -319,8 +331,8 @@ Their colorbar ticks use one decimal (`.1f`), e.g. 0.0, 0.2 … 1.0.
   `group_tests_filled.csv` (58,080 group rows; 20,814 from repaired draws),
   `group_mean_tests_filled.csv` (408 aggregate rows),
   `group_mean_draws_filled.csv` (4,080 per-draw averages),
-  `group_tests_nosample.csv` (2,748 group rows) and the no-sampling violin
-  PNG/SVG;
+  `group_tests_nosample.csv` (5,808 group rows; k≤30) and the no-sampling
+  violin PNG/SVG;
 - `jaccard_21types/` — 3 HTML heatmaps (with the APDN3/l-CPDN3 swap, framed
   six-type block and embedded bodyId expansion) + 3 reordered 21 × 21 CSVs;
 - `bodyid_jaccard_apdn3_cpdn3ae/` — 3 HTML heatmaps (8.4–11 MB) + ordered
@@ -374,7 +386,7 @@ node; report and README present.
   averages each draw's k group means, then plots the mean and its 95% CI
   across draws; it is the average-group counterpart. The violin copy uses all
   group means per group (each averaged over the 10 draws; s-CPDN3A-E up to
-  k=20), omits the DN2 floor, draws
+  k=30), omits the DN2 floor, draws
   the 14-type non-DN3 mean ± 1 SD band in the volume's blended theme colour,
   and marks the mean with the method's marker shape.
 - The profiling run's own reports/profiles stay in their live run folder;

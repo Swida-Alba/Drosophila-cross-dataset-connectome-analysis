@@ -249,7 +249,7 @@ def _nosample_groups() -> pd.DataFrame:
     stores = {g: _profiling_store(g, maps) for g in GROUPS}
     rows = []
     for group in GROUPS:
-        ks = range(2, 7) if group == "APDN3" else range(2, 21)
+        ks = range(2, 7) if group == "APDN3" else range(2, 31)
         for dataset, _safe, _abbrev in VOLUMES:
             data = stores[group]["data"][dataset]
             info, mats = data["info"], data["mats"]
@@ -514,10 +514,10 @@ def _plot_swarm(draws: pd.DataFrame, grid: pd.DataFrame, floor: pd.DataFrame,
         "xtick.major.width": 0.8,
         "ytick.major.width": 0.8,
     })
-    fig, axes = plt.subplots(2, 3, figsize=(14, 8.2))
+    fig, axes = plt.subplots(2, 3, figsize=(16.8, 8.2))
     group_idx = {g: i for i, g in enumerate(GROUPS)}
     dataset_idx = {v[0]: i for i, v in enumerate(VOLUMES)}
-    method_idx = {m: i for i, m in enumerate(p71.METHODS)}
+    method_idx = {m: i for i, m in enumerate(p71.PLOT_METHODS)}
     for row, group in enumerate(GROUPS):
         for col, (dataset, _safe, _abbrev) in enumerate(VOLUMES):
             ax = axes[row, col]
@@ -529,7 +529,8 @@ def _plot_swarm(draws: pd.DataFrame, grid: pd.DataFrame, floor: pd.DataFrame,
                                 ["within_mean"].iloc[0])
             ax.axhspan(floor_value, 1.0, color="#2ca02c", alpha=0.05)
             ax.axhline(floor_value, color="#222222", ls="--", lw=1.0)
-            for method, (_key, color, marker) in p71.METHODS.items():
+            for method in p71.PLOT_METHODS:
+                _key, color, marker = p71.METHODS[method]
                 part = here_draws[here_draws["method"] == method]
                 face = to_rgba(color, 0.6)
                 for k, cell in part.groupby("k"):
@@ -564,32 +565,34 @@ def _plot_swarm(draws: pd.DataFrame, grid: pd.DataFrame, floor: pd.DataFrame,
             ax.spines["left"].set_linewidth(0.8)
             ax.tick_params(width=0.8, length=3)
             if group == "APDN3":
-                for k, method, text in ((2, "jaccard", "jaccard k=2"),
-                                        (2, "rank_union", "rank k=2")):
+                for k, method, text, offset in (
+                        (2, "jaccard", "jaccard k=2", (6, 8)),
+                        (2, "rank_union", "rank k=2", (6, -14))):
                     hit = here_grid[(here_grid.method == method)
                                     & (here_grid.k == k)]
                     if not hit.empty:
                         ax.annotate(
                             text,
                             (k, float(hit["mean_min_within"].iloc[0])),
-                            textcoords="offset points", xytext=(6, 8),
+                            textcoords="offset points", xytext=offset,
                             fontsize=7, color=p71.METHODS[method][1])
             else:
                 ax.text(0.02, 0.96,
                         "no method's mean clears the floor at k≤30",
                         transform=ax.transAxes, ha="left", va="top",
                         fontsize=7, color="#444444")
-    handles = [Line2D([0], [0], color=c, marker=m, ls=" ",
-                      markerfacecolor=to_rgba(c, 0.6), markeredgecolor=c,
-                      label=name)
-               for name, (_k, c, m) in p71.METHODS.items()]
+    handles = [Line2D([0], [0], color=p71.METHODS[name][1],
+                      marker=p71.METHODS[name][2], ls=" ",
+                      markerfacecolor=to_rgba(p71.METHODS[name][1], 0.6),
+                      markeredgecolor=p71.METHODS[name][1], label=name)
+               for name in p71.PLOT_METHODS]
     handles.append(Line2D([0], [0], marker="o", color="none",
                           markerfacecolor="#555555",
                           markeredgecolor="#555555", markersize=3,
                           label="10 draws (s=2)"))
     handles.append(Line2D([0], [0], color="#222222", ls="--",
                           label="DN2 floor"))
-    fig.legend(handles=handles, loc="lower center", ncol=6,
+    fig.legend(handles=handles, loc="lower center", ncol=5,
                frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("APDN3 (top) and s-CPDN3A-E (bottom): raw draws (s=2) and "
                  "mean minimum within-group jaccard", fontsize=12)
@@ -681,10 +684,10 @@ def _plot_group_swarm(group_draws: pd.DataFrame, grid: pd.DataFrame,
         "xtick.major.width": 0.8,
         "ytick.major.width": 0.8,
     })
-    fig, axes = plt.subplots(2, 3, figsize=(14, 8.2))
+    fig, axes = plt.subplots(2, 3, figsize=(16.8, 8.2))
     group_idx = {g: i for i, g in enumerate(GROUPS)}
     dataset_idx = {v[0]: i for i, v in enumerate(VOLUMES)}
-    method_idx = {m: i for i, m in enumerate(p71.METHODS)}
+    method_idx = {m: i for i, m in enumerate(p71.PLOT_METHODS)}
     for row, group in enumerate(GROUPS):
         for col, (dataset, _safe, _abbrev) in enumerate(VOLUMES):
             ax = axes[row, col]
@@ -696,10 +699,12 @@ def _plot_group_swarm(group_draws: pd.DataFrame, grid: pd.DataFrame,
                                 ["within_mean"].iloc[0])
             ax.axhspan(floor_value, 1.0, color="#2ca02c", alpha=0.05)
             ax.axhline(floor_value, color="#222222", ls="--", lw=1.0)
-            for method, (_key, color, marker) in p71.METHODS.items():
+            for method in p71.PLOT_METHODS:
+                _key, color, marker = p71.METHODS[method]
                 part = here_groups[here_groups["method"] == method]
                 face = to_rgba(color, 0.6)
-                base = (method_idx[method] - 1.5) * 0.08
+                base = (method_idx[method]
+                        - (len(p71.PLOT_METHODS) - 1) / 2) * 0.08
                 for k, cell in part.groupby("k"):
                     values = cell["within_jaccard"].to_numpy(float)
                     n = len(values)
@@ -743,10 +748,11 @@ def _plot_group_swarm(group_draws: pd.DataFrame, grid: pd.DataFrame,
                         "large = their mean",
                         transform=ax.transAxes, ha="left", va="top",
                         fontsize=6.5, color="#444444")
-    handles = [Line2D([0], [0], color=c, marker=m, ls=" ",
-                      markerfacecolor=to_rgba(c, 0.6), markeredgecolor=c,
-                      label=name)
-               for name, (_k, c, m) in p71.METHODS.items()]
+    handles = [Line2D([0], [0], color=p71.METHODS[name][1],
+                      marker=p71.METHODS[name][2], ls=" ",
+                      markerfacecolor=to_rgba(p71.METHODS[name][1], 0.6),
+                      markeredgecolor=p71.METHODS[name][1], label=name)
+               for name in p71.PLOT_METHODS]
     handles.append(Line2D([0], [0], marker="o", color="none",
                           markerfacecolor="none", markeredgecolor="#222222",
                           markersize=5, label="per-draw minimum"))
@@ -755,7 +761,7 @@ def _plot_group_swarm(group_draws: pd.DataFrame, grid: pd.DataFrame,
                           markersize=6, label="mean of minima"))
     handles.append(Line2D([0], [0], color="#222222", ls="--",
                           label="DN2 floor"))
-    fig.legend(handles=handles, loc="lower center", ncol=7,
+    fig.legend(handles=handles, loc="lower center", ncol=6,
                frameon=False, fontsize=7.5, bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("APDN3 (top) and s-CPDN3A-E (bottom): all group means "
                  "(s=2) and the per-draw minimum mean", fontsize=12)
@@ -809,7 +815,7 @@ def _plot_group_mean(agg: pd.DataFrame, floor: pd.DataFrame,
         "xtick.major.width": 0.8,
         "ytick.major.width": 0.8,
     })
-    fig, axes = plt.subplots(2, 3, figsize=(14, 8.2))
+    fig, axes = plt.subplots(2, 3, figsize=(16.8, 8.2))
     for row, group in enumerate(GROUPS):
         for col, (dataset, _safe, _abbrev) in enumerate(VOLUMES):
             ax = axes[row, col]
@@ -819,7 +825,8 @@ def _plot_group_mean(agg: pd.DataFrame, floor: pd.DataFrame,
                                 ["within_mean"].iloc[0])
             ax.axhspan(floor_value, 1.0, color="#2ca02c", alpha=0.05)
             ax.axhline(floor_value, color="#222222", ls="--", lw=1.0)
-            for method, (_key, color, marker) in p71.METHODS.items():
+            for method in p71.PLOT_METHODS:
+                _key, color, marker = p71.METHODS[method]
                 part = here[here["method"] == method].sort_values("k")
                 if part.empty:
                     continue
@@ -854,13 +861,14 @@ def _plot_group_mean(agg: pd.DataFrame, floor: pd.DataFrame,
                         "whiskers = 95% CI across draws",
                         transform=ax.transAxes, ha="left", va="top",
                         fontsize=7, color="#444444")
-    handles = [Line2D([0], [0], color=c, marker=m, ls=" ",
-                      markerfacecolor=to_rgba(c, 0.6), markeredgecolor=c,
-                      label=name)
-               for name, (_k, c, m) in p71.METHODS.items()]
+    handles = [Line2D([0], [0], color=p71.METHODS[name][1],
+                      marker=p71.METHODS[name][2], ls=" ",
+                      markerfacecolor=to_rgba(p71.METHODS[name][1], 0.6),
+                      markeredgecolor=p71.METHODS[name][1], label=name)
+               for name in p71.PLOT_METHODS]
     handles.append(Line2D([0], [0], color="#222222", ls="--",
                           label="DN2 floor"))
-    fig.legend(handles=handles, loc="lower center", ncol=5,
+    fig.legend(handles=handles, loc="lower center", ncol=4,
                frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("APDN3 (top) and s-CPDN3A-E (bottom): mean of group means "
                  "(95% CI across draws)", fontsize=12)
@@ -895,16 +903,14 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
         "xtick.major.width": 0.8,
         "ytick.major.width": 0.8,
     })
-    fig, axes = plt.subplots(2, 3, figsize=(14, 8.2))
-    method_idx = {m: i for i, m in enumerate(p71.METHODS)}
+    fig, axes = plt.subplots(2, 3, figsize=(16.8, 8.2))
+    method_idx = {m: i for i, m in enumerate(p71.PLOT_METHODS)}
     theme_keys = {"MCNS": "MCNS", "FAFB": "FAFB", "BANCv888": "BANC"}
     for row, group in enumerate(GROUPS):
         for col, (dataset, _safe, abbrev) in enumerate(VOLUMES):
             ax = axes[row, col]
             here = group_draws[(group_draws["group"] == group)
                                & (group_draws["dataset"] == dataset)]
-            if group == "s-CPDN3A-E":
-                here = here[here["k"] <= 20]
             # One value per group: its mean across the ten draws.
             here = here.groupby(
                 ["method", "k", "group_index"], as_index=False
@@ -916,9 +922,11 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
             ax.axhspan(cohort_mean - cohort_sd, cohort_mean + cohort_sd,
                        color=line_color, alpha=0.12, zorder=0)
             ax.axhline(cohort_mean, color=line_color, ls=":", lw=1.2)
-            for method, (_key, color, marker) in p71.METHODS.items():
+            for method in p71.PLOT_METHODS:
+                _key, color, marker = p71.METHODS[method]
                 part = here[here["method"] == method]
-                offset = (method_idx[method] - 1.5) * 0.17
+                offset = (method_idx[method]
+                          - (len(p71.PLOT_METHODS) - 1) / 2) * 0.17
                 for k, cell in part.groupby("k"):
                     values = cell["group_mean"].to_numpy(float)
                     pos = float(k) + offset
@@ -947,9 +955,9 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
             ax.set_xlabel("number of groups k")
             if col == 0:
                 ax.set_ylabel(ylabel)
-            ax.set_xlim(1.5, (6.5 if group == "APDN3" else 20.5))
+            ax.set_xlim(1.5, (6.5 if group == "APDN3" else 30.5))
             ax.set_xticks(range(2, 7) if group == "APDN3"
-                          else range(2, 21, 2))
+                          else range(2, 31, 2))
             ax.set_ylim((-0.05, 0.70) if group == "s-CPDN3A-E"
                         else (-0.05, 0.80))
             ax.grid(False)
@@ -958,16 +966,18 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
             ax.spines["bottom"].set_linewidth(0.8)
             ax.spines["left"].set_linewidth(0.8)
             ax.tick_params(width=0.8, length=3)
-    handles = [Line2D([0], [0], color="none", marker=marker,
-                      markerfacecolor=to_rgba(color, 0.6),
+    handles = [Line2D([0], [0], color="none",
+                      marker=p71.METHODS[name][2],
+                      markerfacecolor=to_rgba(p71.METHODS[name][1], 0.6),
                       markeredgecolor="none",
-                      markersize=7.35 if marker == "^" else 6, label=name)
-               for name, (_k, color, marker) in p71.METHODS.items()]
+                      markersize=7.35 if p71.METHODS[name][2] == "^" else 6,
+                      label=name)
+               for name in p71.PLOT_METHODS]
     handles.append(Line2D([0], [0], color="#777777", ls=":",
                           label="non-DN3 mean ± 1 SD (dataset theme)"))
-    fig.legend(handles=handles, loc="lower center", ncol=5,
+    fig.legend(handles=handles, loc="lower center", ncol=4,
                frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
-    fig.suptitle("APDN3 (top; k≤6) and s-CPDN3A-E (bottom; k≤20): "
+    fig.suptitle("APDN3 (top; k≤6) and s-CPDN3A-E (bottom; k≤30): "
                  "group-mean distributions (per-group mean, violin)",
                  fontsize=12, y=0.985)
     fig.text(0.5, 0.956,
@@ -1372,8 +1382,10 @@ def main():
         "#d8dee8;border-radius:6px;margin:8px 0}a{color:#1a5fb4}</style>"
         "</head><body>",
         "<h1>Custom figures</h1>",
-        "<h2>1. Floor scatter — all methods at every k</h2>",
-        "<p class='note'>The gaps in the earlier scatter were high-k draws "
+        "<h2>1. Floor scatter — three plotted methods at every k</h2>",
+        "<p class='note'>The figures plot jaccard, rank_union and vector_v2; "
+        "NBLAST is still scored in every stored table but is omitted from "
+        "the plots. The gaps in the earlier scatter were high-k draws "
         "where spectral clustering produced a group with fewer than two "
         "neurons; a singleton has no within-group pair, so the minimum was "
         "undefined. In this custom version every failing partition is repaired "
@@ -1415,7 +1427,7 @@ def main():
         "<img src='floor_scatter/floor_scatter_group_mean.png' "
         "alt='group mean with 95% CI'>",
         "<p class='note'>Violin copy: one violin per method/k over each "
-        "group's mean across the ten draws (k values), up to k=20 for "
+        "group's mean across the ten draws (k values), up to k=30 for "
         "s-CPDN3A-E (APDN3 stops at k=6); k is the number of spectral-cluster "
         "groups, not draws, and each violin is one group's mean over the ten "
         "hemisphere-balanced draws. The center is "
@@ -1431,11 +1443,10 @@ def main():
         "<img src='floor_scatter/floor_scatter_group_violin.png' "
         "alt='group mean violins'>",
         "<p class='note'>No-sampling copy: one spectral clustering on all "
-        "neurons per method/k (no hemisphere-balanced draws). For NBLAST, "
-        "contralateral affinities are zeroed before clustering because "
-        "NBLAST matches raw skeletons without mirroring and mirrored arbors "
-        "score at chance; vector_v2 keeps them. Each violin is the k group "
-        "Jaccard means; the center is their mean.</p>",
+        "neurons per method/k (no hemisphere-balanced draws). Each violin "
+        "is the k group Jaccard means; the center is their mean. NBLAST "
+        "rows stay in the table (its contralateral affinities are zeroed "
+        "before clustering) but are not plotted; vector_v2 keeps them.</p>",
         f"<p><a href='floor_scatter/floor_scatter_group_violin_nosample.svg'>"
         f"no-sampling violin SVG</a> · "
         f"<a href='floor_scatter/floor_scatter_group_violin_nosample.png'>"
@@ -1482,8 +1493,10 @@ def main():
     readme = [
         "# Custom figures",
         "",
-        "1. `floor_scatter/` — the hemisphere-balanced floor scatter with every "
-        "method present at every k. Points are draw **means** and whiskers are "
+        "1. `floor_scatter/` — the hemisphere-balanced floor scatter with the "
+        "three plotted methods at every k (jaccard, rank_union, vector_v2); "
+        "NBLAST stays in the tables but is omitted from the figures. Points "
+        "are draw **means** and whiskers are "
         "their 95% confidence intervals (t, n=10); the median and 5–95 "
         "percentiles are retained in the grid. Missing high-k draws were "
         "repaired to a minimum group size of 2; filled rows are flagged. "
@@ -1497,7 +1510,7 @@ def main():
         "`group_mean_tests_filled.csv` stores that aggregate. "
         "`floor_scatter_group_violin.png/svg` replaces the errorbar with a "
         "violin of each group's mean across the ten draws (k values; up to "
-        "k=20 for s-CPDN3A-E; k is the group count and the ten draws are "
+        "k=30 for s-CPDN3A-E; k is the group count and the ten draws are "
         "hemisphere-balanced subsamples); the center is "
         "the mean in each method's marker shape. The dotted line and ±1 SD "
         "band are the 14 non-DN3 types in the volume's blended theme colour; "
@@ -1505,9 +1518,9 @@ def main():
         "`group_mean_draws_filled.csv` stores the per-draw averages used by "
         "the CI copy. `floor_scatter_group_violin_nosample.png/svg` repeats "
         "the violin with one clustering on the full group per k (no "
-        "sampling); NBLAST contralateral affinities are zeroed before "
-        "clustering, and `group_tests_nosample.csv` stores the k group "
-        "means. ",
+        "sampling); `group_tests_nosample.csv` stores the k group means "
+        "for every method, including NBLAST (contralateral affinities "
+        "zeroed) though only the three plotted methods are drawn. ",
         "2. `jaccard_21types/` — per-dataset type-average bodyId Jaccard, "
         "rows/columns in `docs/type_order.md` order with **APDN3 and "
         "l-CPDN3 swapped** so the APDN3 + s-CPDN3A-E block is contiguous; a "
@@ -1547,7 +1560,8 @@ def main():
         "reused_floor": bool(args.reuse_floor),
         "method": "custom floor scatter (min-size-2 repair) from the 21-type "
                   "profiling matrices plus raw-draw and group-mean swarm "
-                  "copies, 21-type "
+                  "copies (jaccard, rank_union and vector_v2 plotted; NBLAST "
+                  "scored in the tables but not drawn), 21-type "
                   "vispath heatmaps on dataset-theme ramps with APDN3 and "
                   "l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that "
                   "embeds the bodyId expansion, bodyId heatmaps subset from "
@@ -1573,11 +1587,16 @@ def main():
         "nosample": {"sampling": False,
                      "clustering": "SpectralClustering(precomputed, kmeans, n_init=50, random_state=0)",
                      "nb_contra_excluded": True,
-                     "k_max_cpdn3ae": 20},
-        "violin": {"k_max_cpdn3ae": 20, "dn2_floor": False,
+                     "k_max_cpdn3ae": 30},
+        "violin": {"k_max_cpdn3ae": 30, "dn2_floor": False,
                    "center": "mean", "center_markers": "per method",
                    "cohort_color": "dataset theme blend",
-                   "method_order": list(p71.METHODS),
+                   "method_order": list(p71.PLOT_METHODS),
+                   "scores_all": list(p71.METHODS),
+                   "method_colors": {m: p71.METHODS[m][1]
+                                     for m in p71.METHODS},
+                   "figure_width_in": 16.8,
+                   "axis_width_increase": 1.2,
                    "distribution": "per-group mean across draws (k values)",
                    "clustering": "SpectralClustering(precomputed, kmeans, n_init=50, random_state=0)",
                    "k_semantics": "number of groups",

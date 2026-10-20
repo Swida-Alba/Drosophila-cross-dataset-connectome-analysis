@@ -1,11 +1,16 @@
 {
-  "written_at": "2026-10-20T13:44:24",
-  "method": "hemisphere-balanced spectral floor tests; four scores",
+  "written_at": "2026-10-20T14:18:02",
+  "method": "hemisphere-balanced spectral floor tests; four scores, three plotted",
   "scores": [
     "jaccard",
     "rank_union",
     "vector_v2",
     "NBLAST"
+  ],
+  "plot_scores": [
+    "jaccard",
+    "rank_union",
+    "vector_v2"
   ],
   "sampling": {
     "draws": 10,
@@ -52,20 +57,20 @@
   ],
   "outputs": {
     "README.md": {
-      "bytes": 1464,
-      "sha256": "0d392d6ecf0111d8fa84d6de53f1cdbba9a1afccdbfe6c8c497a7b70fecfaeef"
+      "bytes": 1576,
+      "sha256": "02833ba7a1a07b4b0ddbf0bfcb9c48fd8a1491a31a34167abc07a30172cd86a2"
     },
     "figures/floor_scatter.png": {
-      "bytes": 400208,
-      "sha256": "02068e834e30bbc9dd74d4c7918502b9324621b42502de0eecbcd7a3c7b680e4"
+      "bytes": 370593,
+      "sha256": "ee6f4f36a471247916943fadf4add6d927ef06340c9e03145cdc3ccfe9b9453e"
     },
     "figures/floor_scatter.svg": {
-      "bytes": 272754,
-      "sha256": "77c9baade73ae9e426fbf340582330bdcad5777b4a9b2a386d0e812c575f994d"
+      "bytes": 221799,
+      "sha256": "83408b3697f0f427f83e97b0fff8a94539858b5ce7d9918257b5b355689ed15d"
     },
     "report.html": {
-      "bytes": 18017,
-      "sha256": "0413bee5911a90f26c06e2e16ad010b4f154db646dae29df0c16a13684647634"
+      "bytes": 18095,
+      "sha256": "856fd0a392b27da0eb622446d8955155495b7fdd516284025aba66012bfc1ebc"
     },
     "tables/draw_tests.csv": {
       "bytes": 1178635,
@@ -105,10 +110,10 @@
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261020_131427.json",
-    "sha256": "29ad5f6e2ddd639c46e50069fe9d89daf07843a5fd27d72e0a9deb03761146c7",
-    "bytes": 3912,
-    "mtime_s": 1792473294.0047731,
-    "stamp": "20261020_131427"
+    "preserved_as": "run_manifest-20261020_141339.json",
+    "sha256": "7e399e902b64107216c2068bb01568d693b5b0aa9d87a273c8f92a213af06932",
+    "bytes": 3994,
+    "mtime_s": 1792476819.6333275,
+    "stamp": "20261020_141339"
   }
 }

@@ -201,12 +201,13 @@ label button toggles the six type labels.
 
 The floor-plot **method colours** are outside the three dataset theme families,
 use no red, and sit at **70% of their HSL saturation**:
-jaccard `#444444` (charcoal), rank_union `#9374B0` (muted purple), vector_v2
-`#33A7B3` (muted cyan), NBLAST `#825C55` (muted brown). Their left-to-right
-order within a k is jaccard → rank_union → vector_v2 → NBLAST; definitions
-live in `analysis/71_floor_separation_tests.py` (`METHODS`) and are reused by
-73. The violin packs the four methods within 0.17 of k, leaving the space
-between k values.
+jaccard `#825C55` (the muted brown formerly used by NBLAST), rank_union
+`#9374B0` (muted purple), vector_v2 `#33A7B3` (muted cyan). NBLAST is still
+scored in the tables but is omitted from the plots, so it has no plotted slot.
+Their left-to-right order within a k is jaccard → rank_union → vector_v2;
+definitions live in `analysis/71_floor_separation_tests.py` (`METHODS` and
+`PLOT_METHODS`) and are reused by 73. The violin packs the three plotted
+methods within ±0.17 of k, leaving the space between k values.
 
 ## Transmitter page custom ramps
 

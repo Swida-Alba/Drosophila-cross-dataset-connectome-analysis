@@ -51,7 +51,7 @@ Gates
     The census's non-DN3 minimum is DN2 in every volume; every group/volume
     has both sides and at least two balanced neurons per side; every tested
     partition has no group under two neurons; the grid and draw tables cover
-    every method/k; the scatter is non-trivial and the report embeds it.
+    every scored method/k; the scatter is non-trivial and the report embeds it.
 """
 from __future__ import annotations
 
@@ -98,11 +98,13 @@ K_RANGE = {"APDN3": range(2, 7), "s-CPDN3A-E": range(2, 31)}
 # Order is left-to-right within a k on the violin plot. Colours are the
 # method hues at 70% of their HSL saturation (jaccard is already neutral).
 METHODS = {
-    "jaccard": ("jaccard", "#444444", "o"),
+    "jaccard": ("jaccard", "#825C55", "o"),
     "rank_union": ("rank_union", "#9374B0", "s"),
     "vector_v2": ("vector_v2", "#33A7B3", "^"),
     "NBLAST": ("nblast", "#825C55", "D"),
 }
+# NBLAST is scored and stored in the tables but omitted from the figures.
+PLOT_METHODS = ("jaccard", "rank_union", "vector_v2")
 SEED_BASE = 20261019
 N_DRAWS = 10
 SEED = 0
@@ -560,7 +562,7 @@ def _plot(grid: pd.DataFrame, floor: pd.DataFrame, png_path: Path,
         "xtick.major.width": 0.8,
         "ytick.major.width": 0.8,
     })
-    fig, axes = plt.subplots(2, 3, figsize=(14, 8.2))
+    fig, axes = plt.subplots(2, 3, figsize=(16.8, 8.2))
     for row, group in enumerate(GROUPS):
         for col, (dataset, _safe, abbrev) in enumerate(VOLUMES):
             ax = axes[row, col]
@@ -570,7 +572,8 @@ def _plot(grid: pd.DataFrame, floor: pd.DataFrame, png_path: Path,
                                 ["within_mean"].iloc[0])
             ax.axhspan(floor_value, 1.0, color="#2ca02c", alpha=0.05)
             ax.axhline(floor_value, color="#222222", ls="--", lw=1.0)
-            for method, (_key, color, marker) in METHODS.items():
+            for method in PLOT_METHODS:
+                _key, color, marker = METHODS[method]
                 part = here[here["method"] == method].sort_values("k")
                 if part.empty:
                     continue
@@ -603,26 +606,28 @@ def _plot(grid: pd.DataFrame, floor: pd.DataFrame, png_path: Path,
             ax.spines["left"].set_linewidth(0.8)
             ax.tick_params(width=0.8, length=3)
             if group == "APDN3":
-                for k, method, text in ((2, "jaccard", "jaccard k=2"),
-                                        (2, "rank_union", "rank k=2")):
+                for k, method, text, offset in (
+                        (2, "jaccard", "jaccard k=2", (6, 8)),
+                        (2, "rank_union", "rank k=2", (6, -14))):
                     hit = here[(here.method == method) & (here.k == k)]
                     if not hit.empty:
                         ax.annotate(text,
                                     (k, float(hit["mean_min_within"].iloc[0])),
-                                    textcoords="offset points", xytext=(6, 8),
+                                    textcoords="offset points", xytext=offset,
                                     fontsize=7,
                                     color=METHODS[method][1])
             else:
                 ax.text(0.02, 0.96, "no method clears the floor at k≤30",
                         transform=ax.transAxes, ha="left", va="top",
                         fontsize=7, color="#444444")
-    handles = [Line2D([0], [0], color=c, marker=m, ls=" ",
-                      markerfacecolor=to_rgba(c, 0.6), markeredgecolor=c,
-                      label=name)
-               for name, (_k, c, m) in METHODS.items()]
+    handles = [Line2D([0], [0], color=METHODS[name][1],
+                      marker=METHODS[name][2], ls=" ",
+                      markerfacecolor=to_rgba(METHODS[name][1], 0.6),
+                      markeredgecolor=METHODS[name][1], label=name)
+               for name in PLOT_METHODS]
     handles.append(Line2D([0], [0], color="#222222", ls="--",
                           label="DN2 floor"))
-    fig.legend(handles=handles, loc="lower center", ncol=5,
+    fig.legend(handles=handles, loc="lower center", ncol=4,
                frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("APDN3 (top) and s-CPDN3A-E (bottom): hemisphere-balanced "
                  "minimum within-group jaccard vs number of groups",
@@ -817,7 +822,8 @@ def main():
         "right counts for ten seeded draws; the point is the mean minimum "
         "within-group jaccard and the whiskers are its 95% confidence "
         "interval (t, n=10). Median and 5th–95th percentiles remain in the "
-        "grid for audit. "
+        "grid for audit. The scatter plots the three non-NBLAST scores; "
+        "NBLAST remains in every table. "
         "The dashed line is the non-DN3 floor (DN2 in every volume). A-E is "
         "swept to k=30; APDN3 has 12 neurons, so its sweep stops at k=6.</p>",
         f"<img src='figures/floor_scatter.png' alt='floor scatter'>",
@@ -844,6 +850,8 @@ def main():
         "",
         "Derived from the direct APDN3 and s-CPDN3A-E runs. Scores: jaccard",
         "overall, vector_v2, NBLAST and rank_union; no weighted mixtures.",
+        "The scatter shows jaccard, rank_union and vector_v2; NBLAST stays",
+        "in the tables but is omitted from the figure.",
         "Every group/volume is subsampled to equal left/right counts for ten",
         "seeded draws; the grid reports the mean minimum within-group",
         "jaccard and its 95% confidence interval (t, n=10); the median and",
@@ -878,8 +886,10 @@ def main():
     record = be.new_record("type_mapper-floor-separation-tests")
     manifest = {
         "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
-        "method": "hemisphere-balanced spectral floor tests; four scores",
+        "method": "hemisphere-balanced spectral floor tests; four scores, "
+                  "three plotted",
         "scores": list(METHODS),
+        "plot_scores": list(PLOT_METHODS),
         "sampling": {"draws": N_DRAWS, "seed_base": SEED_BASE,
                      "rule": "2*min(n_L,n_R); equal draws from each side; "
                              "unknown-side neurons excluded"},

@@ -1,10 +1,10 @@
 {
-  "written_at": "2026-10-20T13:54:51",
+  "written_at": "2026-10-20T14:18:13",
   "stages": [
     "floor"
   ],
   "reused_floor": true,
-  "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices plus raw-draw and group-mean swarm copies, 21-type vispath heatmaps on dataset-theme ramps with APDN3 and l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that embeds the bodyId expansion, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle",
+  "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices plus raw-draw and group-mean swarm copies (jaccard, rank_union and vector_v2 plotted; NBLAST scored in the tables but not drawn), 21-type vispath heatmaps on dataset-theme ramps with APDN3 and l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that embeds the bodyId expansion, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle",
   "type_order": [
     "l-LNv",
     "s-LNv",
@@ -87,15 +87,15 @@
     "l-LNv",
     "s-LNv"
   ],
-  "nosample_rows": 2748,
+  "nosample_rows": 5808,
   "nosample": {
     "sampling": false,
     "clustering": "SpectralClustering(precomputed, kmeans, n_init=50, random_state=0)",
     "nb_contra_excluded": true,
-    "k_max_cpdn3ae": 20
+    "k_max_cpdn3ae": 30
   },
   "violin": {
-    "k_max_cpdn3ae": 20,
+    "k_max_cpdn3ae": 30,
     "dn2_floor": false,
     "center": "mean",
     "center_markers": "per method",
@@ -103,9 +103,22 @@
     "method_order": [
       "jaccard",
       "rank_union",
+      "vector_v2"
+    ],
+    "scores_all": [
+      "jaccard",
+      "rank_union",
       "vector_v2",
       "NBLAST"
     ],
+    "method_colors": {
+      "jaccard": "#825C55",
+      "rank_union": "#9374B0",
+      "vector_v2": "#33A7B3",
+      "NBLAST": "#825C55"
+    },
+    "figure_width_in": 16.8,
+    "axis_width_increase": 1.2,
     "distribution": "per-group mean across draws (k values)",
     "clustering": "SpectralClustering(precomputed, kmeans, n_init=50, random_state=0)",
     "k_semantics": "number of groups",
@@ -296,11 +309,11 @@
   "outputs": {
     ".DS_Store": {
       "bytes": 6148,
-      "sha256": "c91ff46136d4e2ba290fe0d23146fc116e0a64036998f5a152cf2d89bd02acf7"
+      "sha256": "03f0e652e954e84d7edb19a6c0c96a78a1c8a8e4de8c91b197d37cbb36152e31"
     },
     "README.md": {
-      "bytes": 2530,
-      "sha256": "ba9ba2883528f7e8ffbcbde36be4e9dec95dab24256dd4b1b2248c7e74299e3d"
+      "bytes": 2679,
+      "sha256": "236a7a0297f328b9e6925a114cb01fb5727663261edabc451f8347a9f48cf908"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_jaccard_ordered.csv": {
       "bytes": 206471,
@@ -348,55 +361,55 @@
     },
     "floor_scatter/draw_tests_filled.csv": {
       "bytes": 1758580,
-      "sha256": "f65f28865ed1bc69d9173933b81241d4f89374296c308188f8b5f1fcc8da7932"
+      "sha256": "e8838cded4b88d5b00063c99c87b939a8e5ce92abbe2252710aee5de0a97ccc1"
     },
     "floor_scatter/floor_scatter.png": {
-      "bytes": 432940,
-      "sha256": "b4f24096a3cab96e031deb046463b6a726333d527bda95b3e306252a1ba6d4cd"
+      "bytes": 390714,
+      "sha256": "030fec7add7881e6a0688e7d41145b3ccf0e8f14945c4874574811c6f2d5c54a"
     },
     "floor_scatter/floor_scatter.svg": {
-      "bytes": 321680,
-      "sha256": "6e02c01c9fa115158b9221986cd3fa0dc4b8784d6262a64703ba31a6659c873d"
+      "bytes": 253123,
+      "sha256": "1b221a1cfdb36b48781934dd05022536fd46713a6c7ee2d0d4bc71d1ae9b21cc"
     },
     "floor_scatter/floor_scatter_group_mean.png": {
-      "bytes": 426150,
-      "sha256": "cb73d78e48e1107187141e0bf8e4a7bd8aa5350a85b8b6b3dadbbf87038bb478"
+      "bytes": 379663,
+      "sha256": "bd4b7f6bd18b85372c2846c1966353a2bdfcfd3fe650278986afe3f80f98de5e"
     },
     "floor_scatter/floor_scatter_group_mean.svg": {
-      "bytes": 321528,
-      "sha256": "f9f5cb6547a103dc90076423efe0ad350d55d352a188720bc454d20a067780ed"
+      "bytes": 253041,
+      "sha256": "cd46a94db1ca692c90f967052601246fb5bccb2ece08644049e5ea0f32bbff02"
     },
     "floor_scatter/floor_scatter_group_swarm.png": {
-      "bytes": 1468874,
-      "sha256": "3a2b6711418806dc8837f4de3a4bffb12bfccfc664096a0a9ec9a3520bedf9d6"
+      "bytes": 1270070,
+      "sha256": "a47043f499da4b70f8d32141eb93539e1b6f3e2f4e06a65a6a773409c1f88188"
     },
     "floor_scatter/floor_scatter_group_swarm.svg": {
-      "bytes": 9500081,
-      "sha256": "cda88f22cd780baa8765102c89d9f40fded0b0f782d188e863fb2bc89d50a58a"
+      "bytes": 7150672,
+      "sha256": "3e83ace94b63354889f44ac4d6c870f0fe5eefd59f3378631fa30f686330c041"
     },
     "floor_scatter/floor_scatter_group_violin.png": {
-      "bytes": 680237,
-      "sha256": "d2bbda31884cf6046e2447522d1cbd5d91383d84b455cf58ad048de90832acc4"
+      "bytes": 705742,
+      "sha256": "803e9ce262759be41822eaedf787b38751efa59fbe73b57068b54420b5f857a8"
     },
     "floor_scatter/floor_scatter_group_violin.svg": {
-      "bytes": 1756095,
-      "sha256": "12905447bf0acd6a2ae4d95e04f993afcd1be58238c0a6315fc70535c5f7fbe2"
+      "bytes": 1891457,
+      "sha256": "69ef6454a1c1adb249103366e108f1ef42a69c1dfbc6e8482a3e5921f38ca3d2"
     },
     "floor_scatter/floor_scatter_group_violin_nosample.png": {
-      "bytes": 805663,
-      "sha256": "21cac625394400440d10b8e1f25b4b49d2f06d51f3b6fc82e0c6f786b355862e"
+      "bytes": 882986,
+      "sha256": "56996f2dcc33dd1a2e010143e0dd9ec8558cb9617ec8354ca30c8dbf5663849c"
     },
     "floor_scatter/floor_scatter_group_violin_nosample.svg": {
-      "bytes": 1755531,
-      "sha256": "4a78075e7d291701a500496f1ab84402fc3bbccace7c92507dbab3b35bf2c81b"
+      "bytes": 1890728,
+      "sha256": "dadd543bdd612737c9536376f6f7c9331fd9b6ddbfcc190859d4d5e89d3015f0"
     },
     "floor_scatter/floor_scatter_swarm.png": {
-      "bytes": 577419,
-      "sha256": "b6e98143d9af7579d69aab341b8ca4b881d5426bab914363750efd2e063286e2"
+      "bytes": 494664,
+      "sha256": "582cd80fdcc4eac135caae6e70bfe5abc5794c4c818c911c498542d18335d7af"
     },
     "floor_scatter/floor_scatter_swarm.svg": {
-      "bytes": 738512,
-      "sha256": "cb0de5ec339ad9cf848694e664a8b6abcee64d27201a4819fe78ec35e139c740"
+      "bytes": 566434,
+      "sha256": "33cf88258fb07c800d4ce32dcfb55c51a54aeca0e2407b1305f0b59433c7e48e"
     },
     "floor_scatter/floor_tests_filled.csv": {
       "bytes": 107945,
@@ -412,11 +425,11 @@
     },
     "floor_scatter/group_tests_filled.csv": {
       "bytes": 4300133,
-      "sha256": "04ce2a1d7a083c29c2d298e6f4851307a1ef766bf05fd9dd5c3f39737cca3a7f"
+      "sha256": "9da9a243727d0fc110b1cbe092b2ab84056674bb39e6f57a540dc602987fc906"
     },
     "floor_scatter/group_tests_nosample.csv": {
-      "bytes": 198096,
-      "sha256": "dd3a94b1f0439e0ff194913c939f7da7d86412c86263e0c1e72e964934d91dca"
+      "bytes": 419809,
+      "sha256": "27c34e18d925894844586a795fc8e90e600d287247793c0beb5901c716639359"
     },
     "jaccard_21types/BANCv888_type_avg_jaccard.csv": {
       "bytes": 8451,
@@ -443,15 +456,15 @@
       "sha256": "bc2df5433dd1296f79c4cc9ad7deb0e04fd3d7f80d811bd9856d0db4aa75333b"
     },
     "report.html": {
-      "bytes": 7085,
-      "sha256": "bcd444ad2161d7722108cc762e6a37cdc725120943ca8f327f52bdcee3fedf47"
+      "bytes": 7176,
+      "sha256": "72f3fc360106b8f2891adeb44cf85fc099f596e7c5fd2b5d5e7fe0a8e8169ae4"
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261020_134459.json",
-    "sha256": "6507239d276da30bf285edf0edc423a85956c48643311e57f4789452008b23b9",
-    "bytes": 13587,
-    "mtime_s": 1792475114.4344249,
-    "stamp": "20261020_134459"
+    "preserved_as": "run_manifest-20261020_141751.json",
+    "sha256": "f26bc593c227f1a8d2a0c6734a81928efa15ad265497741c602ccbf295d73a34",
+    "bytes": 14528,
+    "mtime_s": 1792477071.2918851,
+    "stamp": "20261020_141751"
   }
 }
