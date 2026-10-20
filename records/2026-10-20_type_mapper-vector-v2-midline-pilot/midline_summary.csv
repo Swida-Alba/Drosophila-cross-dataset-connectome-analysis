@@ -1,0 +1,4 @@
+volume,n,L,R,unlabeled,bbox_mid,side_mid,delta_pct_span,high_x_side,reflect_current,side_mismatch,near_midline_5pct,near_midline_pct
+MCNS,171,86,85,0,48263.0,48263.642,0.001,L,86,0,4,2.34
+FAFB,169,84,85,0,490937.68,531645.132,5.04,R,87,2,30,17.75
+BANCv888,120,63,57,6,493187.094,483681.589,-1.115,L,63,0,0,0.0
