@@ -91,13 +91,13 @@ See `2026-10-20_type_mapper-vector-v2-zero-spatial-fix/`.
 
 ## BodyId vector pages
 
-`73 --stages vector,vectorz` regenerated the three
-`bodyid_vector_v2_apdn3_cpdn3ae/` raw pages and the three row-normalized
-pages from the corrected `midline_v7c` run; all 18 gates green. Each type
+`73 --stages vector` regenerated the three
+`bodyid_vector_v2_apdn3_cpdn3ae/` raw pages from the corrected `midline_v7c`
+run; all 17 gates green. Each type
 remains contiguous, the axis orders are metric-specific, the BANC labels are
 canonicalized, the ramps and 285/305 margins are unchanged. FAFB's corrected
 six-label range is −0.346…0.969 (raw mean 0.237), and the raw page renders
-without the inflated background. The row-normalized pages are additive.
+without the inflated background.
 
 ## Caveats / next
 

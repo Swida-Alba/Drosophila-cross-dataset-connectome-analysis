@@ -55,11 +55,11 @@ condition 9.94). All clock rows now have non-zero hist/profiles.
 Morphology suite `midline_v7c` (run `..._20261020_212314`, 204 MB) is
 all-green. Six-label raw vector_v2 values on the corrected cache:
 
-| volume | raw mean | raw range | L/R mean | row-z within/cross |
-|---|---:|---:|---:|---:|
-| MCNS | 0.290 | −0.349…0.968 | 0.614 | 1.15 / −0.23 |
-| FAFB | **0.237** | −0.346…0.969 | **0.423** | 1.19 / −0.26 |
-| BANC | 0.351 | −0.372…0.954 | 0.600 | 0.99 / −0.23 |
+| volume | raw mean | raw range | L/R mean |
+|---|---:|---:|---:|
+| MCNS | 0.290 | −0.349…0.968 | 0.614 |
+| FAFB | **0.237** | −0.346…0.969 | **0.423** |
+| BANC | 0.351 | −0.372…0.954 | 0.600 |
 
 FAFB is now **lower** than MCNS and BANC, not higher. Its L/R mean improved
 from 0.293 on the old cache to 0.423; the old-cache controlled pilot
@@ -69,10 +69,10 @@ and refit whitener differ.
 
 ## Superseded
 
-The FAFB raw pages and the first row-normalized pages generated at 20:48 /
-21:06 (FAFB L/R 0.842) came from the zero-spatial cache and are superseded
-by the 21:37 pages. The raw pages and the row-normalized pages were
-regenerated from `midline_v7c`; values/orders in both are current.
+The FAFB raw pages generated at 20:48 came from the zero-spatial cache and
+are superseded by the 21:41 pages from `midline_v7c`. The row-normalized
+pages were a temporary workaround and were removed at the user's request
+once the root cause was fixed; they are not deliverables.
 
 ## Caveats
 
@@ -88,5 +88,4 @@ regenerated from `midline_v7c`; values/orders in both are current.
 - DROCAT: `src/morphology.py`, `tests/core/test_morphology_v2.py` at `98baf29`.
 - Cache archive: `cache/flywire_FAFB_v783/find_similar/morphology/archive_20261020_v7_zero_spatial/`.
 - Current suite: `data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_..._20261020_212314/`.
-- Pages: `figures/bodyid_vector_v2_apdn3_cpdn3ae/` and
-  `figures/bodyid_vector_v2_rowz_apdn3_cpdn3ae/`.
+- Pages: `figures/bodyid_vector_v2_apdn3_cpdn3ae/` (raw only).

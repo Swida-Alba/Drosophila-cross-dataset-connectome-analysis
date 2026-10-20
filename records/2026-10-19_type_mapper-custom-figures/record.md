@@ -4,7 +4,7 @@
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
 12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54; NBLAST-removal / k=30 / wider-axis / yellow-jaccard revision 14:13 → 14:24; hierarchical sensitivity view 14:39; bodyId canvas-margin fix 16:45; bodyId vector_v2 pages 19:19; per-type vector_v2 order 19:34; side-midline
-cache/vector-page rerun 20:48; color-panel seeding 20:57; row-normalized vector pages 21:06; FAFB zero-spatial correction 21:37 · **Script**:
+cache/vector-page rerun 20:48; color-panel seeding 20:57; FAFB zero-spatial correction 21:37 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `98baf293` for the 21:37 corrected vector pages; the 20:57
 heatmaps used `74519e9`, the 20:48 vector pages `bc5646c1`, earlier floor/
@@ -395,7 +395,7 @@ CSVs, and `morphology_parameters.json` under
 new morphology suite; no Jaccard page changed. New stage: `vector`; if it is
 skipped, the report reads the stored pages and fails if one is missing.
 
-### FAFB zero-spatial correction and row-normalized pages (21:37)
+### FAFB zero-spatial correction (21:37)
 
 The 20:48 FAFB matrix was inflated by a **cache build-order bug**, not by the
 side midline. FAFB has no local skeleton files, so `spatial_bounds()` returned
@@ -424,11 +424,8 @@ zero-spatial FAFB cache was archived and rebuilt (1,500 rows, whitener cond
 | FAFB | **0.237** | **0.423** | 1.19 / −0.26 |
 | BANC | 0.351 | 0.600 | 0.99 / −0.23 |
 
-FAFB is now below MCNS/BANC, not above. The row-normalized pages were
-regenerated from this corrected matrix: per-neuron z-score against all other
-neurons, then symmetrized; same axis order, type frames, margins, fixed −4…4
-domain. The raw and row-z pages are both current; the 20:48/21:06 FAFB pages
-(0.842) are superseded. Full root cause:
+FAFB is now below MCNS/BANC, not above. The 20:48 FAFB pages (0.842) are
+superseded by this corrected raw matrix. Full root cause:
 `2026-10-20_type_mapper-vector-v2-zero-spatial-fix/`.
 
 ## 5. Color panel seeding (2026-10-20 20:57)
@@ -461,7 +458,7 @@ settings still override it on reload. DROCAT `74519e9` adds
 
 ## Deliverables
 
-`data/profiling_and_comparison/figures/` (139 MB on disk; 60 tracked files):
+`data/profiling_and_comparison/figures/` (106 MB on disk; 51 tracked files):
 
 - `floor_scatter/` — mean+CI PNG/SVG, raw-draw swarm PNG/SVG, group-mean
   swarm PNG/SVG, group-mean+95% CI PNG/SVG, group-mean violin PNG/SVG,
@@ -481,11 +478,9 @@ settings still override it on reload. DROCAT `74519e9` adds
 - `bodyid_vector_v2_apdn3_cpdn3ae/` — 3 HTML heatmaps (8.5–11 MB) + ordered
   vector_v2 matrices, the per-type axis orders and
   `morphology_parameters.json`;
-- `bodyid_vector_v2_rowz_apdn3_cpdn3ae/` — 3 row-normalized HTML heatmaps +
-  row-z matrices and axis orders;
 - `report.html`, `README.md`, `open_report_in_chrome.command`.
 
-## Gates — all green (18)
+## Gates — all green (17)
 
 Ten draws for every group/volume/method/k in the filled grid; every filled
 partition has all groups at least two neurons; the filled group table covers
@@ -496,7 +491,7 @@ matrices are 21 × 21 with APDN3 and l-CPDN3 swapped from the documented order
 and the frame spans the six APDN3 + s-CPDN3A-E types; the 21-type pages embed
 the bodyId-level expansion; the bodyId matrices are the profiling subset and
 carry all six labels; the bodyId zero audit covers the four blocks on all
-three volumes; the vector_v2 bodyId pages reuse the Jaccard bodyId order and
+three volumes; the vector_v2 bodyId pages cluster within type on 1 − vector_v2 and
 share one margin pair; every heatmap HTML is above 200 KB and names every
 ordered node; report and README present.
 

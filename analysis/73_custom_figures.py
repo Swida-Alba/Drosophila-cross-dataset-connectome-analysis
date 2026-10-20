@@ -56,16 +56,13 @@ Outputs
           bodyid_vector_v2_<VOL>_heatmap.html,
           <VOL>_bodyid_vector_v2_ordered.csv,<VOL>_bodyid_order.csv,
           morphology_parameters.json}`
-        `bodyid_vector_v2_rowz_apdn3_cpdn3ae/{
-          bodyid_vector_v2_rowz_<VOL>_heatmap.html,
-          <VOL>_bodyid_vector_v2_rowz.csv,<VOL>_bodyid_order.csv}`
         `report.html`, `README.md`, `open_report_in_chrome.command`
     `records/<date>_type_mapper-custom-figures/record.md`, manifest, provenance.
 
 Run modes
-    The default runs all five stages (`floor`, `types`, `bodyid`, `vector`,
-    `vectorz`) and then rebuilds the report/manifest. `--stages types` (or
-    `bodyid`/`floor`/`vector`/`vectorz`)
+    The default runs all four stages (`floor`, `types`, `bodyid`, `vector`)
+    and then rebuilds the report/manifest. `--stages types` (or
+    `bodyid`/`floor`/`vector`)
     regenerates only that stage; the report always rebuilds. `--reuse-floor`
     reads the stored filled floor tables and redraws the floor views without
     the fill or a table rewrite. Outputs are written in place — the folder is
@@ -1397,86 +1394,6 @@ def _existing_vector_maps() -> dict:
     return results
 
 
-def _bodyid_vector_z_heatmaps() -> dict:
-    """Row-normalized vector_v2 pages on the raw vector pages' order."""
-    src = FIGS / "bodyid_vector_v2_apdn3_cpdn3ae"
-    out = FIGS / "bodyid_vector_v2_rowz_apdn3_cpdn3ae"
-    out.mkdir(parents=True, exist_ok=True)
-    prepared = []
-    for dataset, _safe, abbrev in VOLUMES:
-        matrix_csv = src / f"{abbrev}_bodyid_vector_v2_ordered.csv"
-        src_order_csv = src / f"{abbrev}_bodyid_order.csv"
-        if not matrix_csv.is_file() or not src_order_csv.is_file():
-            fail(f"{dataset}: run the vector stage first (raw pages missing)")
-        matrix = pd.read_csv(matrix_csv, index_col=0)
-        order_df = pd.read_csv(src_order_csv)
-        S = matrix.to_numpy(float)
-        if not np.allclose(S, S.T, atol=1e-9):
-            fail(f"{dataset}: raw vector matrix is not symmetric")
-        Z = np.zeros_like(S)
-        for i in range(len(S)):
-            vals = np.delete(S[i], i)
-            sd = float(vals.std(ddof=1))
-            Z[i] = (S[i] - float(vals.mean())) / (sd if sd > 0 else 1.0)
-        Z = (Z + Z.T) / 2.0
-        zdf = pd.DataFrame(Z, index=matrix.index, columns=matrix.columns)
-        csv = out / f"{abbrev}_bodyid_vector_v2_rowz.csv"
-        zdf.to_csv(csv)
-        order_csv = out / f"{abbrev}_bodyid_order.csv"
-        order_df.to_csv(order_csv, index=False)
-        types = [str(x) for x in order_df["settled_label"]]
-        blocks = []
-        for pos, typ in enumerate(types):
-            if blocks and blocks[-1][0] == typ:
-                blocks[-1] = (typ, blocks[-1][1], blocks[-1][2] + 1)
-            else:
-                blocks.append((typ, pos, 1))
-        theme = p04.BRAIN_MESH_HEX[{"MCNS": "MCNS", "FAFB": "FAFB",
-                                     "BANCv888": "BANC"}[abbrev]]
-        top = _blend_linear(theme, JACCARD_RED, 0.2)
-        prepared.append({
-            "dataset": dataset, "abbrev": abbrev, "z": zdf,
-            "blocks": blocks, "csv": csv, "order_csv": order_csv,
-            "scale": ((0.0, "#5B6B7F"), (0.5, "#FFFFFF"), (1.0, top))})
-    left, bottom = heatmap_margins(
-        [str(label) for item in prepared for label in item["z"].columns],
-        [str(label) for item in prepared for label in item["z"].index])
-    results = {}
-    for item in prepared:
-        html = _heatmap(
-            item["z"], out, f"bodyid_vector_v2_rowz_{item['abbrev']}",
-            "vector_v2 row z-score (bodyId)", color_scale=item["scale"],
-            blocks=(item["blocks"], item["blocks"]),
-            margin_left=left, margin_bottom=bottom, zmin=-4.0, zmax=4.0,
-            title=f"vector_v2 row z-score Matrix - "
-                  f"bodyid_vector_v2_rowz_{item['abbrev']}")
-        vals = item["z"].to_numpy(float)
-        results[item["dataset"]] = {
-            "csv": item["csv"], "order_csv": item["order_csv"],
-            "html": html, "shape": item["z"].shape,
-            "value_range": [float(vals.min()), float(vals.max())],
-            "canvas_margins": {"left": left, "bottom": bottom}}
-    return results
-
-
-def _existing_vector_z_maps() -> dict:
-    out = FIGS / "bodyid_vector_v2_rowz_apdn3_cpdn3ae"
-    results = {}
-    for dataset, _safe, abbrev in VOLUMES:
-        html = out / f"bodyid_vector_v2_rowz_{abbrev}_heatmap.html"
-        csv = out / f"{abbrev}_bodyid_vector_v2_rowz.csv"
-        order_csv = out / f"{abbrev}_bodyid_order.csv"
-        if not (html.is_file() and csv.is_file() and order_csv.is_file()):
-            fail(f"vectorz stage skipped but {abbrev} outputs are missing")
-        matrix = pd.read_csv(csv, index_col=0)
-        values = matrix.to_numpy(float)
-        results[dataset] = {
-            "html": html, "csv": csv, "order_csv": order_csv,
-            "shape": matrix.shape,
-            "value_range": [float(values.min()), float(values.max())]}
-    return results
-
-
 def _existing_type_maps(order: list[str]) -> dict:
     display, start = _type_display(order)
     out = FIGS / "jaccard_21types"
@@ -1533,8 +1450,8 @@ def _load_floor_tables():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--stages", default="floor,types,bodyid,vector,vectorz",
-                    help="comma list of floor,types,bodyid,vector,vectorz "
+    ap.add_argument("--stages", default="floor,types,bodyid,vector",
+                    help="comma list of floor,types,bodyid,vector "
                          "(default all); the report/manifest always rebuild; "
                          "use '' for a report-only pass")
     ap.add_argument("--reuse-floor", action="store_true",
@@ -1542,7 +1459,7 @@ def main():
                          "floor views; no fill and no table rewrite")
     args = ap.parse_args()
     stages = {s.strip() for s in args.stages.split(",") if s.strip()}
-    unknown = stages - {"floor", "types", "bodyid", "vector", "vectorz"}
+    unknown = stages - {"floor", "types", "bodyid", "vector"}
     if unknown:
         fail(f"unknown stages {sorted(unknown)}")
     print(f"[73] custom figures — {datetime.now():%Y-%m-%d %H:%M:%S}")
@@ -1687,10 +1604,6 @@ def main():
                          / "morphology_parameters.json")
     else:
         vector_maps = _existing_vector_maps()
-    if "vectorz" in stages:
-        vector_z_maps = _bodyid_vector_z_heatmaps()
-    else:
-        vector_z_maps = _existing_vector_z_maps()
     zero_csv = FIGS / "bodyid_jaccard_apdn3_cpdn3ae" / "zero_fractions.csv"
     if not zero_csv.is_file() or len(pd.read_csv(zero_csv)) != len(VOLUMES) * 4:
         fail("bodyId zero audit is missing or incomplete")
@@ -1847,23 +1760,6 @@ def main():
                      f"heatmap</a> · <a href='{info['csv'].relative_to(FIGS)}'>"
                      f"CSV</a> · <a href='{info['order_csv'].relative_to(FIGS)}'>"
                      f"axis order</a></p>")
-    lines += [
-        "<h2>5. vector_v2 row-normalized (bodyId)</h2>",
-        "<p class='note'>Per-neuron row z-score of the matrix in section 4: "
-        "each value is standardized against that neuron's similarities to "
-        "all other neurons (mean and SD), then symmetrized. This removes the "
-        "dataset-wide common mode that inflated the raw FAFB values after "
-        "the side-midline cache; 0 = that neuron's average, positive = more "
-        "similar than its average. The bodyId order, type frames and margins "
-        "match section 4; the color domain is fixed at −4 … 4 for all three "
-        "volumes.</p>",
-    ]
-    for ds, _safe, abbrev in VOLUMES:
-        info = vector_z_maps[ds]
-        lines.append(f"<p><b>{ds}</b> — <a href='{info['html'].relative_to(FIGS)}'>"
-                     f"heatmap</a> · <a href='{info['csv'].relative_to(FIGS)}'>"
-                     f"CSV</a> · <a href='{info['order_csv'].relative_to(FIGS)}'>"
-                     f"axis order</a></p>")
     lines.append("</body></html>")
     (FIGS / "report.html").write_text("\n".join(lines), encoding="utf-8")
     readme = [
@@ -1922,12 +1818,6 @@ def main():
         "dataset theme) on a fixed −1…1 domain, so negative cosine values are "
         "shown rather than clipped; the type frames and label toggle match "
         "the Jaccard pages.",
-        "5. `bodyid_vector_v2_rowz_apdn3_cpdn3ae/` — a row-normalized copy "
-        "of section 4: each neuron's similarities are z-scored against its "
-        "own similarities to all other neurons, then symmetrized. This "
-        "removes the common mode that inflates the raw FAFB matrix; 0 is "
-        "that neuron's average. Same axis order, type frames and margins; "
-        "fixed z range −4…4.",
         "",
         "Open `report.html` (or run `open_report_in_chrome.command`) for links "
         "to every heatmap and the floor figure.",
@@ -2033,19 +1923,6 @@ def main():
             "value_range": v.get("value_range", []),
             "canvas_margins": v.get("canvas_margins", {})}
             for ds, v in vector_maps.items()},
-        "vector_z_heatmaps": {ds: {
-            "html": str(v["html"].relative_to(FIGS)),
-            "csv": str(v["csv"].relative_to(FIGS)),
-            "order_csv": str(v["order_csv"].relative_to(FIGS)),
-            "shape": list(v["shape"]),
-            "value_range": v.get("value_range", []),
-            "canvas_margins": v.get("canvas_margins", {})}
-            for ds, v in vector_z_maps.items()},
-        "vector_z": {"transform": "per-neuron row z-score, then symmetrized",
-                     "center": "mean of that neuron's similarities to all "
-                               "other neurons",
-                     "z_range": [-4.0, 4.0],
-                     "order": "same as the raw vector pages"},
         "profiling_run": str(TYPE_RUN.relative_to(be.PROJECT)),
         "morphology_run": str(MORPH_RUN.relative_to(be.PROJECT)),
         "bodyid_matrices": {ds: {
@@ -2054,9 +1931,6 @@ def main():
         "vector_matrices": {ds: {
             "path": str(v["csv"].relative_to(be.PROJECT)),
             "sha256": sha256(v["csv"])} for ds, v in vector_maps.items()},
-        "vector_z_matrices": {ds: {
-            "path": str(v["csv"].relative_to(be.PROJECT)),
-            "sha256": sha256(v["csv"])} for ds, v in vector_z_maps.items()},
         "gates": [
             "ten draws for every group/volume/method/k in the filled floor grid",
             "every filled partition has all groups at least two neurons",
@@ -2076,8 +1950,6 @@ def main():
             "the bodyId zero audit covers the four blocks on all three volumes",
             "the vector_v2 bodyId pages cluster within type on "
             "1 − vector_v2 and share one margin pair",
-            "the row-normalized vector pages use the raw order and a "
-            "shared −4…4 z range",
             "every heatmap HTML is above 200 KB and names every ordered node",
             "report and README present",
         ],
