@@ -422,18 +422,32 @@ def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
 
 def all_paths_page(cells, hops, type_color, clock_types, snapshot,
                    output_folder, layout, log):
-    """Every drawable parallel relay route of the 13 conserved pairs.
+    """Only the routes whose resolved relay class is conserved in all three.
 
-    The relays are resolved into type-mapper classes like the resolved page,
-    but every route is drawn, not only the strongest. Edges follow the pair
-    page's colour/alpha rules — one `#008048` hue, opacity from the
-    synapse-level bands, group chips per band — and are SOLID (the paths are
-    the conserved two-hop routes; the pair page's dashed edge is the
-    indirect summary).
+    A route is kept when its pair uses the SAME resolved relay class in FAFB,
+    male-CNS and BANC; volume-specific relays and routes missing from a volume
+    are excluded. Edges follow the pair page's colour/alpha rules — one
+    `#008048` hue, opacity from the synapse-level bands, group chips per band —
+    and are SOLID (the paths are the conserved two-hop routes; the pair page's
+    dashed edge is the indirect summary).
     """
+    all_nodes = sorted({(c["volume"], c["relay"]) for c in cells})
+    classes_all, class_of_all, _ = resolve_relay_classes(
+        all_nodes, cells, snapshot)
+    pair_class_vols = {}
+    for c in cells:
+        key = (c["source"], c["target"],
+               class_of_all[(c["volume"], c["relay"])])
+        pair_class_vols.setdefault(key, set()).add(c["volume"])
+    keep = {k for k, vols in pair_class_vols.items() if len(vols) == 3}
+    cells = [c for c in cells
+             if (c["source"], c["target"],
+                 class_of_all[(c["volume"], c["relay"])]) in keep]
     all_nodes = sorted({(c["volume"], c["relay"]) for c in cells})
     classes, class_of, evidence = resolve_relay_classes(
         all_nodes, cells, snapshot)
+    clock_types = sorted({c["source"] for c in cells}
+                         | {c["target"] for c in cells})
 
     def node_group(node):
         if node in TYPE_ORDER:
@@ -510,21 +524,15 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
                             "color": "#333333"},
                            {"name": "relay3",
                             "label": "Relay in 3 volumes",
-                            "color": CLASS_HEX[3]},
-                           {"name": "relay2",
-                            "label": "Relay in 2 volumes",
-                            "color": CLASS_HEX[2]},
-                           {"name": "relay1",
-                            "label": "Relay in 1 volume",
-                            "color": CLASS_HEX[1]}],
+                            "color": CLASS_HEX[3]}],
                        node_dataset_info=node_info,
                        network_role_legend=False,
                        edge_group_legend=bin_legend,
                        metric_option_label="Hop Synapses (3-volume mean)",
-                       metric_note="ALL parallel relay routes of the 13 "
-                                   "conserved pairs; SOLID edges, opacity = "
-                                   "the pair page's synapse band; relay fill = "
-                                   "the number of volumes using the class.",
+                       metric_note="CONSERVED routes only: the pair's "
+                                   "resolved relay class is used in all three "
+                                   "volumes. SOLID edges, opacity = the pair "
+                                   "page's synapse band.",
                        edge_labels=labels)
     vp.base_filename = "clock_one_interlayer_all_conserved_paths"
     vp.build_network()
@@ -535,7 +543,7 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
     html = page.read_text(encoding="utf-8")
     for needle in ('"ratio"', '"ratio_adj"', "metricSelect",
                    "Adj. Ratio (threshold-conditioned)",
-                   "Hop Synapses (3-volume mean)", "ALL parallel relay routes"):
+                   "Hop Synapses (3-volume mean)", "CONSERVED routes only"):
         if needle not in html:
             cs.fail(f"all-paths page lacks {needle!r}")
     if 'edge[line_style' in html:
@@ -556,17 +564,17 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
                     f"{d['edge_alpha']} != band {want}")
     if sum(bin_counts.values()) != len(rel):
         cs.fail(f"all-paths bins {bin_counts} do not sum to {len(rel)}")
-    if len(classes) != 59 or len(ids) != 72 or len(rel) != 166:
+    if len(classes) != 6 or len(ids) != 14 or len(rel) != 14:
         cs.fail(f"all-paths shape {len(classes)} classes / {len(ids)} nodes "
-                f"/ {len(rel)} edges, expected 59 / 72 / 166")
+                f"/ {len(rel)} edges, expected 6 / 14 / 14")
     statuses = Counter(ev["status"] for ev in evidence)
-    log(f"[79] all conserved paths: {len(cells)} routes, {len(classes)} "
-        f"classes, {len(ids)} nodes / {len(net_edges)} edges; bands "
-        f"{bin_counts}; statuses {dict(statuses)}")
+    log(f"[79] conserved routes: {len(keep)} pair-class routes, "
+        f"{len(classes)} classes, {len(ids)} nodes / {len(net_edges)} edges; "
+        f"bands {bin_counts}; statuses {dict(statuses)}")
     block = {
         "path": str(page.relative_to(be.PROJECT)),
         "nodes": len(ids), "edges": len(net_edges),
-        "routes_drawn": len(cells),
+        "routes_drawn": len(keep),
         "relay_classes": len(classes),
         "classes_by_volume_count": {
             str(k): sum(1 for v in classes.values()
@@ -851,53 +859,6 @@ def main():
     log(f"[79]   {page.name}: {len(ids)} nodes / {len(net_edges)} edges, "
         f"three metrics offered ({page.stat().st_size:,} B)")
 
-    # ---- the same 13 conserved edges rendered SOLID (user, 2026-10-21):
-    # identical colour/alpha bands, no dashed rule.
-    solid_edges = edges.copy()
-    solid_edges["line_style"] = "solid"
-    vps = VisualizePath(path_file=solid_edges, output_folder=str(FIGURES),
-                        showfig=False, verbose=False,
-                        color_edges_by_nt=False,
-                        network_layout=args.pair_layout, edgeN_limit=500,
-                        separate_hemispheres=False,
-                        hemisphere_desaturate_factor=0.0,
-                        network_node_universe=TYPE_ORDER,
-                        network_node_colors={t: type_color[t] for t in TYPE_ORDER},
-                        network_node_labels={},
-                        network_role_legend=False,
-                        edge_group_legend=bin_legend,
-                        metric_option_label="Relayed Synapses (Σ routes)",
-                        metric_note="SOLID version of the 13 conserved "
-                                    "one-interlayer connections; colour and "
-                                    "opacity bands are identical to the "
-                                    "dashed pair page.",
-                        edge_labels=labels)
-    vps.base_filename = "clock_one_interlayer_conserved_solid"
-    vps.build_network()
-    solid_page = vps.create_network()
-    solid_page = Path(solid_page) if solid_page else None
-    if not (solid_page and solid_page.is_file()
-            and solid_page.stat().st_size > 100_000):
-        cs.fail(f"solid pair page not written / too small: {solid_page}")
-    solid_html = solid_page.read_text(encoding="utf-8")
-    if 'edge[line_style' in solid_html:
-        cs.fail("solid pair page carries a line-style rule")
-    solid_nodes, solid_edges_el = embedded_elements(solid_page)
-    solid_ids = {n["data"]["id"] for n in solid_nodes}
-    if solid_ids != set(TYPE_ORDER) or len(solid_edges_el) != 13:
-        cs.fail("solid pair page is not the 21-node / 13-edge graph")
-    for e in solid_edges_el:
-        d = e["data"]
-        row = look.loc[(d["source"], d["target"])]
-        if d.get("line_style") != "solid":
-            cs.fail(f"solid page: {d['source']}->{d['target']} is not solid")
-        if d.get("color") != EDGE_HEX:
-            cs.fail(f"solid page: {d['source']}->{d['target']} colour differs")
-        if abs(float(d.get("edge_alpha")) - float(row["edge_alpha"])) > 1e-9:
-            cs.fail(f"solid page: {d['source']}->{d['target']} alpha differs")
-    log(f"[79]   {solid_page.name}: {len(solid_ids)} nodes / "
-        f"{len(solid_edges_el)} solid edges ({solid_page.stat().st_size:,} B)")
-
     # ---- the relay-resolved networks: clock type -> relay type -> clock type
     # The relay TYPE differs between volumes, so each volume has its own page;
     # one combined page would need 30 volume-tagged relay copies and its
@@ -989,7 +950,7 @@ def main():
         args.relay_layout, log)
     all_page, all_block = all_paths_page(
         all_cells, hops, type_color, clock_types, snapshot, FIGURES,
-        args.relay_layout, log)
+        args.pair_layout, log)
 
     cell_df = pd.DataFrame(cells)
     busiest = cell_df.groupby(["volume", "relay"]).size().reset_index(name="pairs")
@@ -1029,10 +990,6 @@ def main():
                        for label, upper, alpha in m69.WEIGHT_BINS],
                    "edge_weights": [float(edges["weight"].min()),
                                     float(edges["weight"].max())]},
-        "figure_solid": {"path": str(solid_page.relative_to(be.PROJECT)),
-                         "nodes": len(solid_ids),
-                         "edges": len(solid_edges_el),
-                         "line_style": "solid"},
         "relay_values": "each hop edge = that hop's own type-level >=3 edge "
                         "(weight, plain ratio, >=3-conditioned ratio) from the "
                         "volume's connections_edge.csv, NOT either pair's path "
@@ -1092,8 +1049,8 @@ def main():
         "family's normalized plate-page-1 palette. Five more pages: three draw "
         "the strongest route's relay per pair (one per volume), one resolves "
         "those relays across volumes through DROCAT's type mapper into 18 "
-        "classes, and one draws EVERY drawable parallel route (solid, with "
-        "the pair page's synapse bands).",
+        "classes, and one draws only the routes whose relay class is used in "
+        "all three volumes (solid, with the pair page's synapse bands).",
         "",
         f"**Figure 1 (pairs).** `{page.relative_to(be.PROJECT)}` — 21 nodes / "
         f"13 edges; the value is the three-volume mean of the per-volume SUM "
@@ -1102,10 +1059,7 @@ def main():
         f"51–100 75% / >100 100%; edges per band: {bin_txt}) and **DASHED**, "
         "because every edge is an indirect one-interlayer connection. The "
         "Connection Metric offers **Relayed Synapses (Σ routes) / Connection "
-        "Ratio / Adj. Ratio**, and the hover lists each volume's relay routes. "
-        "A SOLID rendering of the same 13 edges, with identical "
-        "colour/alpha bands, is "
-        f"`{solid_page.relative_to(be.PROJECT)}`.",
+        "Ratio / Adj. Ratio**, and the hover lists each volume's relay routes.",
         "",
         "**Figures 2-4 (relays, one per volume).** "
         + ", ".join(f"`{p.relative_to(be.PROJECT)}` ({info['nodes']} nodes / "
@@ -1139,10 +1093,10 @@ def main():
         "a valid split (MeVC20/MeVC24) and a BANC↔MCNS conflict — disclosed.",
         "",
         "**Figure 6 (all conserved paths).** "
-        f"`{all_block['path']}` — every drawable parallel relay route of "
-        f"the 13 pairs ({all_block['routes_drawn']} routes; the three "
-        "untyped MCNS routes have no hop type edge and are not drawn), "
-        f"resolved into {all_block['relay_classes']} type-mapper classes: "
+        f"`{all_block['path']}` — ONLY the routes whose resolved relay class "
+        "is used by the SAME pair in all three volumes: "
+        f"{all_block['routes_drawn']} pair-class routes over "
+        f"{all_block['relay_classes']} type-mapper classes / "
         f"{all_block['nodes']} nodes / {all_block['edges']} hop edges. "
         f"Edges are SOLID `{EDGE_HEX}` with the pair page's synapse bands "
         "(1–20 20% / 21–50 40% / 51–100 75% / >100 100%; counts "
