@@ -1,0 +1,213 @@
+{
+  "script": "analysis/74_clock_bodyid_coverage.py",
+  "support": "analysis/_clock_network_support.py + analysis/_symmetry_swarm.py",
+  "backend": "coana.FindNeuronConnection + InitializeNeuronInfo + FindNetwork at skip_bodyId=False, source=target=the 21 settled clock labels via 53's LabelMapper, run per volume at min_synapse_num 1 (pre) and 3 (floor)",
+  "operation": "74 \u2014 per-type bodyId coverage at both floors, and the bodyId-pair synapse count with the plain and floor-conditioned connection ratio",
+  "stamp": "v2",
+  "floors": {
+    "pre": 1,
+    "post": 3
+  },
+  "label_map": {
+    "path": "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json",
+    "sha256": "f075745f2ab849cc2c07ead1a96604b6d0e7835e8aa0658e5005ac7488f2419e",
+    "population": {
+      "male-cns:v1.0": 245,
+      "flywire_FAFB_v783": 242,
+      "banc_v888": 198
+    }
+  },
+  "backend_requirement": "connection_ratio_adj on data_details/connection_info_bodyId.csv \u2014 DROCAT c868dd3 (FindNetwork attached it only to the type table before)",
+  "runs": [
+    {
+      "dataset": "flywire_FAFB_v783",
+      "floor": 1,
+      "pairs": 6823,
+      "run_folder": "data/processed/clock_network/coverage_fafb_v783_v2_f1"
+    },
+    {
+      "dataset": "flywire_FAFB_v783",
+      "floor": 3,
+      "pairs": 2004,
+      "run_folder": "data/processed/clock_network/coverage_fafb_v783_v2_f3"
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "floor": 1,
+      "pairs": 6359,
+      "run_folder": "data/processed/clock_network/coverage_mcns_v1_0_v2_f1"
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "floor": 3,
+      "pairs": 2446,
+      "run_folder": "data/processed/clock_network/coverage_mcns_v1_0_v2_f3"
+    },
+    {
+      "dataset": "banc_v888",
+      "floor": 1,
+      "pairs": 838,
+      "run_folder": "data/processed/clock_network/coverage_banc_v888_v2_f1"
+    },
+    {
+      "dataset": "banc_v888",
+      "floor": 3,
+      "pairs": 838,
+      "run_folder": "data/processed/clock_network/coverage_banc_v888_v2_f3"
+    }
+  ],
+  "coverage": {
+    "per_type_rows": 126,
+    "by_dataset_floor": {
+      "FAFB f1": {
+        "neurons": 242,
+        "neurons_involved": 242,
+        "coverage": 1.0,
+        "neurons_involved_excl_autapse": 242,
+        "pairs": 6823,
+        "autapses": 0,
+        "mean_pair_weight": 2.96,
+        "mean_pair_weight_ci95": 0.113,
+        "mean_connection_ratio_adj": 0.008991,
+        "types_not_fully_covered": 0,
+        "types_without_any_involved_neuron": 0
+      },
+      "FAFB f3": {
+        "neurons": 242,
+        "neurons_involved": 239,
+        "coverage": 0.9876,
+        "neurons_involved_excl_autapse": 239,
+        "pairs": 2004,
+        "autapses": 0,
+        "mean_pair_weight": 7.08,
+        "mean_pair_weight_ci95": 0.32,
+        "mean_connection_ratio_adj": 0.033394,
+        "types_not_fully_covered": 2,
+        "types_without_any_involved_neuron": 0
+      },
+      "MCNS f1": {
+        "neurons": 245,
+        "neurons_involved": 245,
+        "coverage": 1.0,
+        "neurons_involved_excl_autapse": 245,
+        "pairs": 6359,
+        "autapses": 0,
+        "mean_pair_weight": 3.929,
+        "mean_pair_weight_ci95": 0.154,
+        "mean_connection_ratio_adj": 0.008087,
+        "types_not_fully_covered": 0,
+        "types_without_any_involved_neuron": 0
+      },
+      "MCNS f3": {
+        "neurons": 245,
+        "neurons_involved": 240,
+        "coverage": 0.9796,
+        "neurons_involved_excl_autapse": 240,
+        "pairs": 2446,
+        "autapses": 0,
+        "mean_pair_weight": 8.081,
+        "mean_pair_weight_ci95": 0.34,
+        "mean_connection_ratio_adj": 0.021092,
+        "types_not_fully_covered": 2,
+        "types_without_any_involved_neuron": 0
+      },
+      "BANC f1": {
+        "neurons": 198,
+        "neurons_involved": 192,
+        "coverage": 0.9697,
+        "neurons_involved_excl_autapse": 172,
+        "pairs": 838,
+        "autapses": 174,
+        "mean_pair_weight": 7.783,
+        "mean_pair_weight_ci95": 0.515,
+        "mean_connection_ratio_adj": 0.060563,
+        "types_not_fully_covered": 4,
+        "types_without_any_involved_neuron": 0
+      },
+      "BANC f3": {
+        "neurons": 198,
+        "neurons_involved": 192,
+        "coverage": 0.9697,
+        "neurons_involved_excl_autapse": 172,
+        "pairs": 838,
+        "autapses": 174,
+        "mean_pair_weight": 7.783,
+        "mean_pair_weight_ci95": 0.515,
+        "mean_connection_ratio_adj": 0.060563,
+        "types_not_fully_covered": 4,
+        "types_without_any_involved_neuron": 0
+      }
+    }
+  },
+  "figures": {
+    "coverage": {
+      "png": "data/clock-network/figures/clock_bodyid_coverage_by_type.png",
+      "svg": "data/clock-network/figures/clock_bodyid_coverage_by_type.svg",
+      "png_bytes": 146227,
+      "svg_bytes": 51349
+    },
+    "strength": {
+      "png": "data/clock-network/figures/clock_bodyid_pair_strength.png",
+      "svg": "data/clock-network/figures/clock_bodyid_pair_strength.svg",
+      "png_bytes": 217651,
+      "svg_bytes": 176819,
+      "census": {
+        "FAFB weight": {
+          "mean": 7.07984,
+          "ci95": 0.320055,
+          "type_pairs": 208
+        },
+        "MCNS weight": {
+          "mean": 8.080948,
+          "ci95": 0.33957,
+          "type_pairs": 207
+        },
+        "BANC weight": {
+          "mean": 7.782816,
+          "ci95": 0.515423,
+          "type_pairs": 149
+        },
+        "FAFB connection_ratio_adj": {
+          "mean": 0.033394,
+          "ci95": 0.001596,
+          "type_pairs": 208
+        },
+        "MCNS connection_ratio_adj": {
+          "mean": 0.021092,
+          "ci95": 0.000843,
+          "type_pairs": 207
+        },
+        "BANC connection_ratio_adj": {
+          "mean": 0.060563,
+          "ci95": 0.004422,
+          "type_pairs": 149
+        }
+      }
+    }
+  },
+  "figure_style": {
+    "spec": "/Users/apple/Desktop/Learning_Memory/Tmaze_LM_codes/SWARM_BAR_PLOT_SPEC.md",
+    "font": "Arial",
+    "svg_text": "editable (svg.fonttype='none')",
+    "spines": "top/right hidden, no grid",
+    "sizing": "axes-area, per the spec",
+    "series_colours": {
+      "FAFB": "#FF7F0E",
+      "MCNS": "#1F77B4",
+      "BANC": "#2CA02C"
+    },
+    "centre_statistic": "arithmetic mean over pairs, 95% t interval",
+    "swarm_unit": "mean per type-pair inside the volume"
+  },
+  "gates": [
+    "label map re-pivots to its 3 sources (242/245/198, 685 unique)",
+    "per run: resolved source == the volume's population",
+    "the bodyId export carries weight + connection_ratio + connection_ratio_adj (needs DROCAT c868dd3)",
+    "every row of a run weighs >= its floor, so the floor threshold is pair-level and the pre-floor pair set is a superset",
+    "every endpoint bodyId is in the roster; every label is one of 21",
+    "conditioned >= plain row-wise, and a post's conditioned shares sum to <= 1",
+    "coverage <= roster per type, and floor coverage <= pre-floor coverage per type",
+    "both figures written as PNG and SVG above 20 KB"
+  ],
+  "written_at": "2026-10-20T14:03:59"
+}
