@@ -1,8 +1,8 @@
 {
   "script": "analysis/76_clock_coverage_heatmaps.py",
   "operation": "76 \u2014 per-volume and three-volume-average presynaptic / postsynaptic bodyId coverage of the intra-clock type-edges, as vispath heatmap pages",
-  "stamp": "v5",
-  "rendered_at": "2026-10-20T19:00:21",
+  "stamp": "v6",
+  "rendered_at": "2026-10-20T22:42:05",
   "inputs": [
     {
       "path": "data/clock-network/tables/15_bodyid_pair_edges_fafb_v783.csv",
@@ -14,7 +14,7 @@
     },
     {
       "path": "data/clock-network/tables/15_bodyid_pair_edges_banc_v888.csv",
-      "sha256": "578db4b264771c94741e9be669c13b555e30d7fcd9664884e4906572f051c7b5"
+      "sha256": "dd136959f078d0c388c169c94ca2f8b6878be02f457c69de0012d5bc295fb0f4"
     }
   ],
   "label_map": {
@@ -31,7 +31,7 @@
     "postsynaptic": "distinct bodyId_post / the target type's roster size, per volume, x100",
     "average": "elementwise mean over the three volumes; a volume without the pair contributes 0; cells absent in all three stay white/unlabelled",
     "absent": "no bodyId pair at the >=3 floor \u2014 white and unlabelled, never a zero",
-    "autapses": "EXCLUDED \u2014 coverage counts connections between distinct neurons. Raw-cache audit (2026-10-20): FAFB 0 autapse rows at any weight, male-CNS 122 (0 among the clock population), BANC 119,504 (174 among the clock pairs). Excluding them removes exactly BANC's five autapse-only self-cells (5th-LNv, DN1pA, DN1pE, l-LNv, s-CPDN3E); BANC then has 144 cells and the average's class matches 11_conservation_classes.csv on all 256 cells"
+    "autapses": "EXCLUDED upstream \u2014 DROCAT's network query drops bodyId self-edges by default (537bfc65; raw audit: FAFB 0, male-CNS 122 none among the clock neurons, BANC 119,504 with 174 among the clock pairs), so 74's tables carry none; BANC has 144 cells and the average's class matches 11_conservation_classes.csv on all 256"
   },
   "colouring": {
     "per_volume": "white -> that volume's brain-mesh hue (`04`), pinned 0-100 %",
@@ -87,9 +87,9 @@
       "autapse_only": 0
     },
     "BANC": {
-      "table": 149,
+      "table": 144,
       "page": 144,
-      "autapse_only": 5
+      "autapse_only": 0
     }
   },
   "raw_autapse_audit": {
@@ -102,42 +102,42 @@
   "figures": {
     "presynaptic_FAFB": {
       "html": "data/clock-network/figures/coverage/clock_presynaptic_coverage_FAFB_heatmap.html",
-      "bytes": 5189272,
+      "bytes": 5192506,
       "filled_cells": 208
     },
     "postsynaptic_FAFB": {
       "html": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_FAFB_heatmap.html",
-      "bytes": 5189894,
+      "bytes": 5193128,
       "filled_cells": 208
     },
     "presynaptic_MCNS": {
       "html": "data/clock-network/figures/coverage/clock_presynaptic_coverage_MCNS_heatmap.html",
-      "bytes": 5189855,
+      "bytes": 5193089,
       "filled_cells": 207
     },
     "postsynaptic_MCNS": {
       "html": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_MCNS_heatmap.html",
-      "bytes": 5190300,
+      "bytes": 5193534,
       "filled_cells": 207
     },
     "presynaptic_BANC": {
       "html": "data/clock-network/figures/coverage/clock_presynaptic_coverage_BANC_heatmap.html",
-      "bytes": 5189130,
+      "bytes": 5192364,
       "filled_cells": 144
     },
     "postsynaptic_BANC": {
       "html": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_BANC_heatmap.html",
-      "bytes": 5189728,
+      "bytes": 5192962,
       "filled_cells": 144
     },
     "presynaptic_average": {
       "html": "data/clock-network/figures/coverage/clock_presynaptic_coverage_average_heatmap.html",
-      "bytes": 5204715,
+      "bytes": 5207949,
       "filled_cells": 256
     },
     "postsynaptic_average": {
       "html": "data/clock-network/figures/coverage/clock_postsynaptic_coverage_average_heatmap.html",
-      "bytes": 5205524,
+      "bytes": 5208758,
       "filled_cells": 256
     }
   },
@@ -202,5 +202,5 @@
     "every page sets one-decimal labels and ignores zero",
     "every page written above 200 KB"
   ],
-  "written_at": "2026-10-20T19:00:21"
+  "written_at": "2026-10-20T22:42:05"
 }

@@ -3,7 +3,7 @@
   "support": "analysis/_clock_network_support.py",
   "backend": "coana.FindNeuronConnection + FindNetwork at skip_bodyId=False (UI > Connection > Network, bodyId pass)",
   "operation": "65 \u2014 bodyId-level transmitter consistency + FAFB\u2227MCNS conservation (100% rule)",
-  "stamp": "v3",
+  "stamp": "v4",
   "min_synapse_for_nt": 3,
   "conserved_set": "02_conserved_fafb_mcns.csv",
   "nt_normalization": "live ComparisonAnalyzer._NT_NORMALIZATION_MAP",
@@ -17,7 +17,7 @@
     }
   },
   "counts": {
-    "intra_type_inconsistencies": 66,
+    "intra_type_inconsistencies": 61,
     "conserved_edges_scored": 174,
     "status": {
       "agreeing": 114,
@@ -26,9 +26,9 @@
     },
     "banc_status": {
       "absent": 57,
-      "disagreeing": 53,
-      "agreeing": 41,
-      "heterogeneous": 23
+      "disagreeing": 55,
+      "agreeing": 42,
+      "heterogeneous": 20
     }
   },
   "gates": [
@@ -37,5 +37,5 @@
     "consistency uses the live canonicaliser; 100% rule (any disagreement -> inconsistent)",
     "every conserved edge looked up (missing count reported, not dropped)"
   ],
-  "written_at": "2026-10-18T02:21:44"
+  "written_at": "2026-10-20T22:30:12"
 }

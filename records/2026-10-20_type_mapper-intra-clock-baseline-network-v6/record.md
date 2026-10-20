@@ -1,4 +1,4 @@
-# 63 — intra-clock baseline network  (2026-10-18)
+# 63 — intra-clock baseline network  (2026-10-20)
 
 **Question.** Within each volume's own clock population, which of the 21 settled clock types connect directly and how strongly.
 
@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | flywire_FAFB_v783 | 242 | 208 | 3.0 | 21 |
 | male-cns:v1.0 | 245 | 207 | 3.0 | 21 |
-| banc_v888 | 198 | 149 | 3.0 | 21 |
+| banc_v888 | 198 | 144 | 3.0 | 21 |
 
 **Deliverables.** `data/clock-network/tables/01_baseline_network_<ds>_type_edges.csv` (`...connection_ratio,nt_type,connection_ratio_adj`) + `01_baseline_network_summary.csv`.
 **Run bulk.** backends' folders under ignored `data/processed/clock_network/` (regenerable).

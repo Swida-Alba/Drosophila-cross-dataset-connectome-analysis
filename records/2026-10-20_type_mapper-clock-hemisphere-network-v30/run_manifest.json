@@ -3,7 +3,7 @@
   "support": "analysis/_clock_network_support.py",
   "backend": "coana.FindNeuronConnection + InitializeNeuronInfo + FindNetwork with separate_hemispheres=True, symmetry_analysis=True, keep_only_hemisphere_conserved_connections=False",
   "operation": "69 \u2014 hemisphere-aware intra-clock direct network: ipsi (L-L & R-R) vs contra (L-R & R-L), conserved pairs; all-three conserved heatmaps + networks",
-  "stamp": "v29",
+  "stamp": "v30",
   "label_map": {
     "path": "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json",
     "sha256": "f075745f2ab849cc2c07ead1a96604b6d0e7835e8aa0658e5005ac7488f2419e",
@@ -16,7 +16,7 @@
   "soma_side_overrides": {
     "path": "data/clock_validated_expanded/BANC_validated_198_somaSide.csv",
     "sha256": "a15ec89c0d1434747f7b2fed0f5fe516443e0d5ccdfd3ac240a95dbc50aa6175",
-    "index": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/neuron_indexes/banc_v888/neuron_index.parquet",
+    "index": "/private/tmp/drocat_autapse/neuron_indexes/banc_v888/neuron_index.parquet",
     "rule": "the dataset's own Soma side wins for the 192 neurons it classifies (gated equal); only the 6 blanks are overridden",
     "overrides": {
       "720575941432053423": "R",
@@ -47,8 +47,8 @@
       "ipsi_union": 192,
       "ipsi_conserved": 134,
       "ipsi_jaccard": 0.6979166666666666,
-      "ipsi_mean_ratio": 0.4599078595188872,
-      "ipsi_pearson": 0.9274277163783805,
+      "ipsi_mean_ratio": 0.45990785951888724,
+      "ipsi_pearson": 0.9274277163783804,
       "ipsi_spearman": 0.8252858267171814,
       "ipsi_cosine": 0.9554632846373019,
       "contra_pairs_LR": 58,
@@ -63,7 +63,18 @@
       "types_L": 21,
       "types_R": 21,
       "types_conserved": 21,
-      "run_folder": "data/processed/clock_network/network_fafb_v783_v29"
+      "types_pop_L": 21,
+      "types_pop_R": 21,
+      "run_folder": "data/processed/clock_network/network_fafb_v783_v30",
+      "autapses_found": {
+        "rows": 0,
+        "synapses": 0
+      },
+      "autapses_excluded": {
+        "rows": 0,
+        "synapses": 0
+      },
+      "exclude_autapses": true
     },
     {
       "dataset": "male-cns:v1.0",
@@ -85,7 +96,7 @@
       "ipsi_conserved": 136,
       "ipsi_jaccard": 0.7157894736842105,
       "ipsi_mean_ratio": 0.46930291307688654,
-      "ipsi_pearson": 0.9449614518901642,
+      "ipsi_pearson": 0.9449614518901648,
       "ipsi_spearman": 0.851230351747165,
       "ipsi_cosine": 0.9641244456845721,
       "contra_pairs_LR": 85,
@@ -93,14 +104,25 @@
       "contra_union": 103,
       "contra_conserved": 56,
       "contra_jaccard": 0.5436893203883495,
-      "contra_mean_ratio": 0.38440098354390817,
-      "contra_pearson": 0.9482248945298619,
+      "contra_mean_ratio": 0.3844009835439081,
+      "contra_pearson": 0.9482248945298624,
       "contra_spearman": 0.8890641490032156,
       "contra_cosine": 0.9667583179328569,
       "types_L": 21,
       "types_R": 21,
       "types_conserved": 21,
-      "run_folder": "data/processed/clock_network/network_mcns_v1_0_v29"
+      "types_pop_L": 21,
+      "types_pop_R": 21,
+      "run_folder": "data/processed/clock_network/network_mcns_v1_0_v30",
+      "autapses_found": {
+        "rows": 0,
+        "synapses": 0
+      },
+      "autapses_excluded": {
+        "rows": 0,
+        "synapses": 0
+      },
+      "exclude_autapses": true
     },
     {
       "dataset": "banc_v888",
@@ -109,35 +131,46 @@
       "neurons_L": 101,
       "neurons_R": 97,
       "neurons_U": 0,
-      "hemi_type_edges": 292,
-      "hemi_edges_LL": 113,
-      "hemi_edges_RR": 97,
+      "hemi_type_edges": 268,
+      "hemi_edges_LL": 99,
+      "hemi_edges_RR": 87,
       "hemi_edges_LR": 40,
       "hemi_edges_RL": 42,
       "hemi_u_edges": 0,
       "hemi_u_synapses": 0,
-      "ipsi_pairs_L": 113,
-      "ipsi_pairs_R": 97,
-      "ipsi_union": 135,
-      "ipsi_conserved": 75,
-      "ipsi_jaccard": 0.5555555555555556,
-      "ipsi_mean_ratio": 0.35284353044207273,
-      "ipsi_pearson": 0.7284733940848986,
-      "ipsi_spearman": 0.7895712406964821,
-      "ipsi_cosine": 0.8531769151748918,
+      "ipsi_pairs_L": 99,
+      "ipsi_pairs_R": 87,
+      "ipsi_union": 127,
+      "ipsi_conserved": 59,
+      "ipsi_jaccard": 0.4645669291338583,
+      "ipsi_mean_ratio": 0.2859194646269695,
+      "ipsi_pearson": 0.7235739664276817,
+      "ipsi_spearman": 0.6819568879965229,
+      "ipsi_cosine": 0.8487613865438314,
       "contra_pairs_LR": 40,
       "contra_pairs_RL": 42,
       "contra_union": 55,
       "contra_conserved": 27,
       "contra_jaccard": 0.4909090909090909,
-      "contra_mean_ratio": 0.299350782231941,
-      "contra_pearson": 0.7903186987708268,
+      "contra_mean_ratio": 0.29935078223194106,
+      "contra_pearson": 0.7903186987708265,
       "contra_spearman": 0.671981706612877,
       "contra_cosine": 0.8899332446798977,
-      "types_L": 21,
+      "types_L": 20,
       "types_R": 21,
-      "types_conserved": 21,
-      "run_folder": "data/processed/clock_network/network_banc_v888_v29"
+      "types_conserved": 20,
+      "types_pop_L": 21,
+      "types_pop_R": 21,
+      "run_folder": "data/processed/clock_network/network_banc_v888_v30",
+      "autapses_found": {
+        "rows": 174,
+        "synapses": 2360
+      },
+      "autapses_excluded": {
+        "rows": 174,
+        "synapses": 2360
+      },
+      "exclude_autapses": true
     }
   ],
   "palette": {
@@ -237,9 +270,9 @@
     ],
     "counts": {
       "ipsi": {
-        "1\u201320": 13,
-        "21\u201350": 17,
-        "51\u2013100": 19,
+        "1\u201320": 12,
+        "21\u201350": 15,
+        "51\u2013100": 16,
         ">100": 7
       },
       "contra": {
@@ -275,7 +308,7 @@
     "pages": {
       "clock_hemisphere_ipsi_conserved_all_heatmap.html": {
         "set": "conserved in all three volumes",
-        "pairs": 56,
+        "pairs": 50,
         "domain": [
           0.0,
           425.0
@@ -320,7 +353,7 @@
       },
       "clock_hemisphere_ipsi_conserved_BANC_heatmap.html": {
         "set": "BANC's own both-sides-conserved set",
-        "pairs": 75,
+        "pairs": 59,
         "domain": [
           0.0,
           425.0
@@ -402,10 +435,10 @@
     "L-R": "#E8A07F"
   },
   "conserved_sets": {
-    "rows": 470,
+    "rows": 454,
     "per_class": {
       "banc_v888/contra": 27,
-      "banc_v888/ipsi": 75,
+      "banc_v888/ipsi": 59,
       "flywire_FAFB_v783/contra": 42,
       "flywire_FAFB_v783/ipsi": 134,
       "male-cns:v1.0/contra": 56,
@@ -413,7 +446,7 @@
     },
     "all_three": {
       "contra": 23,
-      "ipsi": 56
+      "ipsi": 50
     }
   },
   "figures": {
@@ -438,14 +471,14 @@
     "symmetry table sizes == the summary's ipsi/contra union",
     "every base endpoint in the 21 clock labels",
     "present flags agree with weights; conserved weights >= the floor",
-    "types_conserved == 21 on every volume",
+    "the population has all 21 types on both sides in every volume (the connection census types_L/R is reported separately; BANC reads 20 on L because its three L l-LNv neurons have no clock edge once autapses are excluded)",
     "BANC has no `_U` neuron left: the six curated sides are applied through soma_side_overrides, and the curated table agrees with banc_v888's own Soma side on the other 192",
     "each class has at least one pair conserved in all three volumes",
     "the palette covers all 21 clock types",
     "no two rendered fills closer than 7 deg; no duplicate fills",
     "the 42-node page embeds all 42 saved positions",
     "the ipsi page embeds all 21 saved positions",
-    "the inter-hemisphere page has 55 R-R + 23 R-L edges, each the mean of its mirror pair",
+    "the inter-hemisphere page has 50 R-R + 23 R-L edges, each the mean of its mirror pair",
     "the class pages use one class hex with real alpha at 20/40/75/100% and expose each band as a selectable edge group",
     "the four edge groups match 2x ipsi / 2x contra pair counts",
     "each per-volume page embeds exactly its conserved count from 12_hemisphere_conserved_edges.csv, at or above the >=3 floor, with both mirror ratios present",
@@ -453,5 +486,12 @@
     "a per-volume page carries its theme hue on the axis names",
     "heatmaps carry the class fill, label and style fields; networks are written"
   ],
-  "written_at": "2026-10-20T16:46:35"
+  "written_at": "2026-10-20T22:49:00",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v30.json",
+    "sha256": "64f1d3cf626ab826fc4281d33dfe434d0b943ab8bacbdfc760596dde5abb59a7",
+    "bytes": 16554,
+    "mtime_s": 1792507095.1469848,
+    "stamp": "v30"
+  }
 }

@@ -3,7 +3,7 @@
   "support": "analysis/_clock_network_support.py",
   "backend": "comparison.ComparisonParameters + ComparisonAnalyzer.run_comparison()/export_results() (UI > Cross-dataset > Paths)",
   "operation": "64 \u2014 FAFB\u2227MCNS conserved clock connections, BANC agreement, density-aligned tiers, non-clock 1-interlayer",
-  "stamp": "v3",
+  "stamp": "v4",
   "reuse_existing": false,
   "label_map": {
     "path": "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json",
@@ -19,7 +19,7 @@
       "run": "a3_std_t3_d0",
       "mode": "standard",
       "interlayer": 0,
-      "run_root": "data/processed/clock_network/clock_net_a3_std_t3_d0_v3",
+      "run_root": "data/processed/clock_network/clock_net_a3_std_t3_d0_v4",
       "union_edges": 256,
       "conserved_fafb_mcns": 174,
       "banc_agrees": 117,
@@ -31,7 +31,7 @@
       "run": "fm_std_t3_d0",
       "mode": "standard",
       "interlayer": 0,
-      "run_root": "data/processed/clock_network/clock_net_fm_std_t3_d0_v3",
+      "run_root": "data/processed/clock_network/clock_net_fm_std_t3_d0_v4",
       "union_edges": 241,
       "conserved_fafb_mcns": 174,
       "banc_agrees": null,
@@ -43,26 +43,26 @@
       "run": "a3_auto_d0",
       "mode": "auto",
       "interlayer": 0,
-      "run_root": "data/processed/clock_network/clock_net_a3_auto_d0_v3",
+      "run_root": "data/processed/clock_network/clock_net_a3_auto_d0_v4",
       "union_edges": 256,
       "conserved_fafb_mcns": 174,
       "banc_agrees": 117,
       "nonclock_kept": null,
       "nonclock_dropped": null,
       "auto_per_query": {
-        "aligned_density=0.05208": {
-          "union_edges": 9,
-          "conserved_fafb_mcns": 4
+        "aligned_density=0.005814": {
+          "union_edges": 2,
+          "conserved_fafb_mcns": 1
         },
-        "aligned_density=1.49": {
-          "union_edges": 77,
-          "conserved_fafb_mcns": 43
+        "aligned_density=1.291": {
+          "union_edges": 84,
+          "conserved_fafb_mcns": 42
         },
-        "aligned_density=2.927": {
+        "aligned_density=2.576": {
           "union_edges": 136,
-          "conserved_fafb_mcns": 67
+          "conserved_fafb_mcns": 59
         },
-        "aligned_density=4.365": {
+        "aligned_density=3.86": {
           "union_edges": 184,
           "conserved_fafb_mcns": 82
         },
@@ -100,23 +100,23 @@
       "run": "a3_auto_d1",
       "mode": "auto",
       "interlayer": 1,
-      "run_root": "data/processed/clock_network/clock_net_a3_auto_d1_v3",
+      "run_root": "data/processed/clock_network/clock_net_a3_auto_d1_v4",
       "union_edges": 3585,
       "conserved_fafb_mcns": 1401,
       "banc_agrees": 644,
-      "nonclock_kept": 4351,
-      "nonclock_dropped": 2659,
+      "nonclock_kept": 4359,
+      "nonclock_dropped": 2648,
       "auto_per_query": {
-        "aligned_density=0.05893": {
-          "union_edges": 17,
+        "aligned_density=0.04286": {
+          "union_edges": 13,
           "conserved_fafb_mcns": 2
         },
-        "aligned_density=1.259": {
+        "aligned_density=1.248": {
           "union_edges": 718,
           "conserved_fafb_mcns": 305
         },
-        "aligned_density=2.459": {
-          "union_edges": 1264,
+        "aligned_density=2.453": {
+          "union_edges": 1293,
           "conserved_fafb_mcns": 568
         },
         "aligned_density=3.659": {
@@ -157,7 +157,7 @@
       "run": "fm_auto_d0",
       "mode": "auto",
       "interlayer": 0,
-      "run_root": "data/processed/clock_network/clock_net_fm_auto_d0_v3",
+      "run_root": "data/processed/clock_network/clock_net_fm_auto_d0_v4",
       "union_edges": 241,
       "conserved_fafb_mcns": 174,
       "banc_agrees": null,
@@ -214,7 +214,7 @@
       "run": "fm_auto_d1",
       "mode": "auto",
       "interlayer": 1,
-      "run_root": "data/processed/clock_network/clock_net_fm_auto_d1_v3",
+      "run_root": "data/processed/clock_network/clock_net_fm_auto_d1_v4",
       "union_edges": 3473,
       "conserved_fafb_mcns": 1403,
       "banc_agrees": null,
@@ -276,5 +276,5 @@
     "every conserved endpoint is a settled clock label",
     "non-clock 1-interlayer kept/dropped counts disclosed per query"
   ],
-  "written_at": "2026-10-18T02:19:35"
+  "written_at": "2026-10-20T22:27:55"
 }

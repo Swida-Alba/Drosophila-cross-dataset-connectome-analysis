@@ -3,7 +3,7 @@
   "support": "analysis/_clock_network_support.py",
   "backend": "coana.FindNeuronConnection + InitializeNeuronInfo + FindNetwork (UI > Connection > Network, custom grouping)",
   "operation": "63 \u2014 per-dataset intra-clock direct network at the unified 3-synapse baseline (all volumes synapse>=3)",
-  "stamp": "v5",
+  "stamp": "v6",
   "label_map": {
     "path": "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json",
     "sha256": "f075745f2ab849cc2c07ead1a96604b6d0e7835e8aa0658e5005ac7488f2419e",
@@ -21,7 +21,7 @@
       "type_edges": 208,
       "min_weight": 3.0,
       "labels_seen": 21,
-      "run_folder": "data/processed/clock_network/network_fafb_v783_v5",
+      "run_folder": "data/processed/clock_network/network_fafb_v783_v6",
       "deliverable": "data/clock-network/tables/01_baseline_network_flywire_FAFB_v783_type_edges.csv"
     },
     {
@@ -31,17 +31,17 @@
       "type_edges": 207,
       "min_weight": 3.0,
       "labels_seen": 21,
-      "run_folder": "data/processed/clock_network/network_mcns_v1_0_v5",
+      "run_folder": "data/processed/clock_network/network_mcns_v1_0_v6",
       "deliverable": "data/clock-network/tables/01_baseline_network_male-cns_v1_0_type_edges.csv"
     },
     {
       "dataset": "banc_v888",
       "min_synapse": 3,
       "neurons": 198,
-      "type_edges": 149,
+      "type_edges": 144,
       "min_weight": 3.0,
       "labels_seen": 21,
-      "run_folder": "data/processed/clock_network/network_banc_v888_v5",
+      "run_folder": "data/processed/clock_network/network_banc_v888_v6",
       "deliverable": "data/clock-network/tables/01_baseline_network_banc_v888_type_edges.csv"
     }
   ],
@@ -51,5 +51,5 @@
     "every connection_type.csv endpoint in the 21 clock labels",
     "every weight >= 3"
   ],
-  "written_at": "2026-10-18T20:18:22"
+  "written_at": "2026-10-20T21:24:33"
 }

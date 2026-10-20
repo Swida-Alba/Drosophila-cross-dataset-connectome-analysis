@@ -1,0 +1,490 @@
+{
+  "script": "analysis/69_clock_hemisphere_network.py",
+  "support": "analysis/_clock_network_support.py",
+  "backend": "coana.FindNeuronConnection + InitializeNeuronInfo + FindNetwork with separate_hemispheres=True, symmetry_analysis=True, keep_only_hemisphere_conserved_connections=False",
+  "operation": "69 \u2014 hemisphere-aware intra-clock direct network: ipsi (L-L & R-R) vs contra (L-R & R-L), conserved pairs; all-three conserved heatmaps + networks",
+  "stamp": "v30",
+  "label_map": {
+    "path": "data/clock_validated_expanded/LabelMapper_clock_FAFB-MCNS-BANC.json",
+    "sha256": "f075745f2ab849cc2c07ead1a96604b6d0e7835e8aa0658e5005ac7488f2419e",
+    "population": {
+      "male-cns:v1.0": 245,
+      "flywire_FAFB_v783": 242,
+      "banc_v888": 198
+    }
+  },
+  "soma_side_overrides": {
+    "path": "data/clock_validated_expanded/BANC_validated_198_somaSide.csv",
+    "sha256": "a15ec89c0d1434747f7b2fed0f5fe516443e0d5ccdfd3ac240a95dbc50aa6175",
+    "index": "/private/tmp/drocat_autapse/neuron_indexes/banc_v888/neuron_index.parquet",
+    "rule": "the dataset's own Soma side wins for the 192 neurons it classifies (gated equal); only the 6 blanks are overridden",
+    "overrides": {
+      "720575941432053423": "R",
+      "720575941501939851": "R",
+      "720575941551308916": "R",
+      "720575941599744192": "L",
+      "720575941613396582": "L",
+      "720575941658994768": "R"
+    }
+  },
+  "runs": [
+    {
+      "dataset": "flywire_FAFB_v783",
+      "min_synapse": 3,
+      "neurons": 242,
+      "neurons_L": 0,
+      "neurons_R": 0,
+      "neurons_U": 0,
+      "hemi_type_edges": 449,
+      "hemi_edges_LL": 161,
+      "hemi_edges_RR": 165,
+      "hemi_edges_LR": 58,
+      "hemi_edges_RL": 65,
+      "hemi_u_edges": 0,
+      "hemi_u_synapses": 0,
+      "ipsi_pairs_L": 161,
+      "ipsi_pairs_R": 165,
+      "ipsi_union": 192,
+      "ipsi_conserved": 134,
+      "ipsi_jaccard": 0.6979166666666666,
+      "ipsi_mean_ratio": 0.4599078595188872,
+      "ipsi_pearson": 0.9274277163783805,
+      "ipsi_spearman": 0.8252858267171814,
+      "ipsi_cosine": 0.9554632846373019,
+      "contra_pairs_LR": 58,
+      "contra_pairs_RL": 65,
+      "contra_union": 81,
+      "contra_conserved": 42,
+      "contra_jaccard": 0.5185185185185185,
+      "contra_mean_ratio": 0.342750998518406,
+      "contra_pearson": 0.9485524191491022,
+      "contra_spearman": 0.8200693570389153,
+      "contra_cosine": 0.9690777110178023,
+      "types_L": 21,
+      "types_R": 21,
+      "types_conserved": 21,
+      "types_pop_L": 21,
+      "types_pop_R": 21,
+      "run_folder": "data/processed/clock_network/network_fafb_v783_v30",
+      "autapses_found": {
+        "rows": 0,
+        "synapses": 0
+      },
+      "autapses_excluded": {
+        "rows": 0,
+        "synapses": 0
+      },
+      "exclude_autapses": true
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "min_synapse": 3,
+      "neurons": 245,
+      "neurons_L": 0,
+      "neurons_R": 0,
+      "neurons_U": 0,
+      "hemi_type_edges": 485,
+      "hemi_edges_LL": 158,
+      "hemi_edges_RR": 168,
+      "hemi_edges_LR": 85,
+      "hemi_edges_RL": 74,
+      "hemi_u_edges": 0,
+      "hemi_u_synapses": 0,
+      "ipsi_pairs_L": 158,
+      "ipsi_pairs_R": 168,
+      "ipsi_union": 190,
+      "ipsi_conserved": 136,
+      "ipsi_jaccard": 0.7157894736842105,
+      "ipsi_mean_ratio": 0.46930291307688654,
+      "ipsi_pearson": 0.9449614518901648,
+      "ipsi_spearman": 0.851230351747165,
+      "ipsi_cosine": 0.9641244456845721,
+      "contra_pairs_LR": 85,
+      "contra_pairs_RL": 74,
+      "contra_union": 103,
+      "contra_conserved": 56,
+      "contra_jaccard": 0.5436893203883495,
+      "contra_mean_ratio": 0.38440098354390817,
+      "contra_pearson": 0.9482248945298623,
+      "contra_spearman": 0.8890641490032156,
+      "contra_cosine": 0.9667583179328569,
+      "types_L": 21,
+      "types_R": 21,
+      "types_conserved": 21,
+      "types_pop_L": 21,
+      "types_pop_R": 21,
+      "run_folder": "data/processed/clock_network/network_mcns_v1_0_v30",
+      "autapses_found": {
+        "rows": 0,
+        "synapses": 0
+      },
+      "autapses_excluded": {
+        "rows": 0,
+        "synapses": 0
+      },
+      "exclude_autapses": true
+    },
+    {
+      "dataset": "banc_v888",
+      "min_synapse": 3,
+      "neurons": 198,
+      "neurons_L": 0,
+      "neurons_R": 0,
+      "neurons_U": 0,
+      "hemi_type_edges": 268,
+      "hemi_edges_LL": 99,
+      "hemi_edges_RR": 87,
+      "hemi_edges_LR": 40,
+      "hemi_edges_RL": 42,
+      "hemi_u_edges": 0,
+      "hemi_u_synapses": 0,
+      "ipsi_pairs_L": 99,
+      "ipsi_pairs_R": 87,
+      "ipsi_union": 127,
+      "ipsi_conserved": 59,
+      "ipsi_jaccard": 0.4645669291338583,
+      "ipsi_mean_ratio": 0.2859194646269695,
+      "ipsi_pearson": 0.7235739664276818,
+      "ipsi_spearman": 0.6819568879965229,
+      "ipsi_cosine": 0.8487613865438314,
+      "contra_pairs_LR": 40,
+      "contra_pairs_RL": 42,
+      "contra_union": 55,
+      "contra_conserved": 27,
+      "contra_jaccard": 0.4909090909090909,
+      "contra_mean_ratio": 0.299350782231941,
+      "contra_pearson": 0.7903186987708268,
+      "contra_spearman": 0.671981706612877,
+      "contra_cosine": 0.8899332446798977,
+      "types_L": 20,
+      "types_R": 21,
+      "types_conserved": 20,
+      "types_pop_L": 21,
+      "types_pop_R": 21,
+      "run_folder": "data/processed/clock_network/network_banc_v888_v30",
+      "autapses_found": {
+        "rows": 174,
+        "synapses": 2360
+      },
+      "autapses_excluded": {
+        "rows": 174,
+        "synapses": 2360
+      },
+      "exclude_autapses": true
+    }
+  ],
+  "palette": {
+    "path": "user_data/clock_neuron_palette.csv",
+    "sha256": "ec5d6135115487e8c278a8bcec3c7bbf849206c98ef2fa86dd0577820c5f5318",
+    "sha1": "952debb9a62a41aa4b92c893b094df33aae866e6",
+    "normalization": "S = 0.80 x the 21-colour mean, L = 1.21 x the mean (1.10 at v18 plus a further +10%)",
+    "avg_saturation": 0.581016,
+    "avg_lightness": 0.59057,
+    "saturation_factor": 0.8,
+    "lightness_factor": 1.21,
+    "target_saturation": 0.464813,
+    "target_lightness": 0.714589,
+    "close_hue_min_separation_deg": 7.0,
+    "hue_adjustments_deg": {
+      "LNd_CRY-": 351.0,
+      "DN1pE": 359.0,
+      "LNd_CRY+": 7.0,
+      "DN1pD": 15.0,
+      "DN1pC": 23.0,
+      "LNd_CRY+_ITP+": 31.0,
+      "5th-LNv": 39.0,
+      "s-CPDN3D": 54.0,
+      "s-CPDN3E": 63.0,
+      "LPN": 267.0,
+      "DN1a": 276.0,
+      "APDN3": 194.0
+    }
+  },
+  "saved_layout": {
+    "path": "user_data/clock_hemisphere_42node_layout.json",
+    "sha256": "c8fd133d0d5f627de316d19006b0cd91425b2fa5064a3130d5ea9a8c3a1507bb",
+    "source": "Chrome localStorage cytoscape_layout_clock_hemisphere_conserved_all_42node_network#20261018222738",
+    "saved_at": "2026-10-18T15:07:26.684Z",
+    "node_count": 42,
+    "applied_to": "clock_hemisphere_conserved_all_42node_network.html",
+    "applied": "positions only; the saved colors/filters are not restored"
+  },
+  "ipsi_saved_layout": {
+    "path": "user_data/clock_hemisphere_ipsi_layout.json",
+    "sha256": "62f746e140f148e6b658334357524edc1d91ac8986dc3f4a31a784e1c70f5a1c",
+    "source": "/Users/apple/Downloads/network_layout_2026-10-18.json (network-state v2.0)",
+    "saved_at": "2026-10-18T17:27:37.264Z",
+    "node_count": 21,
+    "applied_to": "clock_hemisphere_ipsi_conserved_all_network.html",
+    "applied": "positions only; the saved colors/filters are not restored"
+  },
+  "weight_bins": {
+    "metric": "among-dataset mean conserved weight (min of the mirror sides, mean of the 3 volumes), synapses",
+    "color_rule": "one class hex for both the line and the arrowhead; each edge's line opacity is its band alpha",
+    "selectable_groups": true,
+    "bins": [
+      {
+        "label": "1\u201320",
+        "max": 20.0,
+        "alpha": 0.2,
+        "ipsi_hex": "#2F6C8E",
+        "contra_hex": "#B4553D",
+        "ipsi_color": "rgba(47,108,142,0.2)",
+        "contra_color": "rgba(180,85,61,0.2)",
+        "ipsi_arrow": "#2F6C8E",
+        "contra_arrow": "#B4553D"
+      },
+      {
+        "label": "21\u201350",
+        "max": 50.0,
+        "alpha": 0.4,
+        "ipsi_hex": "#2F6C8E",
+        "contra_hex": "#B4553D",
+        "ipsi_color": "rgba(47,108,142,0.4)",
+        "contra_color": "rgba(180,85,61,0.4)",
+        "ipsi_arrow": "#2F6C8E",
+        "contra_arrow": "#B4553D"
+      },
+      {
+        "label": "51\u2013100",
+        "max": 100.0,
+        "alpha": 0.75,
+        "ipsi_hex": "#2F6C8E",
+        "contra_hex": "#B4553D",
+        "ipsi_color": "rgba(47,108,142,0.75)",
+        "contra_color": "rgba(180,85,61,0.75)",
+        "ipsi_arrow": "#2F6C8E",
+        "contra_arrow": "#B4553D"
+      },
+      {
+        "label": ">100",
+        "max": null,
+        "alpha": 1.0,
+        "ipsi_hex": "#2F6C8E",
+        "contra_hex": "#B4553D",
+        "ipsi_color": "rgba(47,108,142,1)",
+        "contra_color": "rgba(180,85,61,1)",
+        "ipsi_arrow": "#2F6C8E",
+        "contra_arrow": "#B4553D"
+      }
+    ],
+    "counts": {
+      "ipsi": {
+        "1\u201320": 12,
+        "21\u201350": 15,
+        "51\u2013100": 16,
+        ">100": 7
+      },
+      "contra": {
+        "1\u201320": 9,
+        "21\u201350": 6,
+        "51\u2013100": 6,
+        ">100": 2
+      }
+    }
+  },
+  "hemisphere_heatmaps": {
+    "shared_domain_rule": "ONE synapse domain per class over its four pages (the all-three consensus and the three volumes): ceil(max value / 25) * 25, so a shade means the same mass on every page of the class",
+    "domains": {
+      "ipsi": [
+        0.0,
+        425.0
+      ],
+      "contra": [
+        0.0,
+        200.0
+      ]
+    },
+    "value_rule": {
+      "all": "mean over the 3 volumes of min(weight_a, weight_b)",
+      "per-volume": "that volume's own min(weight_a, weight_b) \u2014 the mass its weaker mirror side carries",
+      "ratio/ratio_adj": "mean of the two mirror directions' own shares (per volume; per class-mean on the all-three page)"
+    },
+    "axis_theme_colors": {
+      "FAFB": "#FF7F0E",
+      "MCNS": "#1F77B4",
+      "BANC": "#2CA02C"
+    },
+    "pages": {
+      "clock_hemisphere_ipsi_conserved_all_heatmap.html": {
+        "set": "conserved in all three volumes",
+        "pairs": 50,
+        "domain": [
+          0.0,
+          425.0
+        ],
+        "hex": "#2F6C8E",
+        "axis_theme": null,
+        "metrics": [
+          "weight",
+          "ratio",
+          "ratio_adj"
+        ]
+      },
+      "clock_hemisphere_ipsi_conserved_FAFB_heatmap.html": {
+        "set": "FAFB's own both-sides-conserved set",
+        "pairs": 134,
+        "domain": [
+          0.0,
+          425.0
+        ],
+        "hex": "#2F6C8E",
+        "axis_theme": "#FF7F0E",
+        "metrics": [
+          "weight",
+          "ratio",
+          "ratio_adj"
+        ]
+      },
+      "clock_hemisphere_ipsi_conserved_MCNS_heatmap.html": {
+        "set": "MCNS's own both-sides-conserved set",
+        "pairs": 136,
+        "domain": [
+          0.0,
+          425.0
+        ],
+        "hex": "#2F6C8E",
+        "axis_theme": "#1F77B4",
+        "metrics": [
+          "weight",
+          "ratio",
+          "ratio_adj"
+        ]
+      },
+      "clock_hemisphere_ipsi_conserved_BANC_heatmap.html": {
+        "set": "BANC's own both-sides-conserved set",
+        "pairs": 59,
+        "domain": [
+          0.0,
+          425.0
+        ],
+        "hex": "#2F6C8E",
+        "axis_theme": "#2CA02C",
+        "metrics": [
+          "weight",
+          "ratio",
+          "ratio_adj"
+        ]
+      },
+      "clock_hemisphere_contra_conserved_all_heatmap.html": {
+        "set": "conserved in all three volumes",
+        "pairs": 23,
+        "domain": [
+          0.0,
+          200.0
+        ],
+        "hex": "#B4553D",
+        "axis_theme": null,
+        "metrics": [
+          "weight",
+          "ratio",
+          "ratio_adj"
+        ]
+      },
+      "clock_hemisphere_contra_conserved_FAFB_heatmap.html": {
+        "set": "FAFB's own both-sides-conserved set",
+        "pairs": 42,
+        "domain": [
+          0.0,
+          200.0
+        ],
+        "hex": "#B4553D",
+        "axis_theme": "#FF7F0E",
+        "metrics": [
+          "weight",
+          "ratio",
+          "ratio_adj"
+        ]
+      },
+      "clock_hemisphere_contra_conserved_MCNS_heatmap.html": {
+        "set": "MCNS's own both-sides-conserved set",
+        "pairs": 56,
+        "domain": [
+          0.0,
+          200.0
+        ],
+        "hex": "#B4553D",
+        "axis_theme": "#1F77B4",
+        "metrics": [
+          "weight",
+          "ratio",
+          "ratio_adj"
+        ]
+      },
+      "clock_hemisphere_contra_conserved_BANC_heatmap.html": {
+        "set": "BANC's own both-sides-conserved set",
+        "pairs": 27,
+        "domain": [
+          0.0,
+          200.0
+        ],
+        "hex": "#B4553D",
+        "axis_theme": "#2CA02C",
+        "metrics": [
+          "weight",
+          "ratio",
+          "ratio_adj"
+        ]
+      }
+    }
+  },
+  "edge_groups": {
+    "L-L": "#2F6C8E",
+    "R-R": "#7FB3D5",
+    "R-L": "#B4553D",
+    "L-R": "#E8A07F"
+  },
+  "conserved_sets": {
+    "rows": 454,
+    "per_class": {
+      "banc_v888/contra": 27,
+      "banc_v888/ipsi": 59,
+      "flywire_FAFB_v783/contra": 42,
+      "flywire_FAFB_v783/ipsi": 134,
+      "male-cns:v1.0/contra": 56,
+      "male-cns:v1.0/ipsi": 136
+    },
+    "all_three": {
+      "contra": 23,
+      "ipsi": 50
+    }
+  },
+  "figures": {
+    "ipsi_heatmap_all": "data/clock-network/figures/clock_hemisphere_ipsi_conserved_all_heatmap.html",
+    "ipsi_heatmap_FAFB": "data/clock-network/figures/clock_hemisphere_ipsi_conserved_FAFB_heatmap.html",
+    "ipsi_heatmap_MCNS": "data/clock-network/figures/clock_hemisphere_ipsi_conserved_MCNS_heatmap.html",
+    "ipsi_heatmap_BANC": "data/clock-network/figures/clock_hemisphere_ipsi_conserved_BANC_heatmap.html",
+    "contra_heatmap_all": "data/clock-network/figures/clock_hemisphere_contra_conserved_all_heatmap.html",
+    "contra_heatmap_FAFB": "data/clock-network/figures/clock_hemisphere_contra_conserved_FAFB_heatmap.html",
+    "contra_heatmap_MCNS": "data/clock-network/figures/clock_hemisphere_contra_conserved_MCNS_heatmap.html",
+    "contra_heatmap_BANC": "data/clock-network/figures/clock_hemisphere_contra_conserved_BANC_heatmap.html",
+    "network_42node": "data/clock-network/figures/clock_hemisphere_conserved_all_42node_network.html",
+    "inter_network": "data/clock-network/figures/clock_hemisphere_inter_conserved_all_42node_network.html",
+    "ipsi_network": "data/clock-network/figures/clock_hemisphere_ipsi_conserved_all_network.html",
+    "contra_network": "data/clock-network/figures/clock_hemisphere_contra_conserved_all_network.html"
+  },
+  "gates": [
+    "label map re-pivots to its 3 sources (242/245/198, 685 unique)",
+    "per run: resolved neurons == 242/245/198",
+    "every connection_type endpoint carries an L/R/U suffix",
+    "suffix-pair row counts == symmetry_summary edges_L/R/LR/RL",
+    "symmetry table sizes == the summary's ipsi/contra union",
+    "every base endpoint in the 21 clock labels",
+    "present flags agree with weights; conserved weights >= the floor",
+    "the population has all 21 types on both sides in every volume (the connection census types_L/R is reported separately; BANC reads 20 on L because its three L l-LNv neurons have no clock edge once autapses are excluded)",
+    "BANC has no `_U` neuron left: the six curated sides are applied through soma_side_overrides, and the curated table agrees with banc_v888's own Soma side on the other 192",
+    "each class has at least one pair conserved in all three volumes",
+    "the palette covers all 21 clock types",
+    "no two rendered fills closer than 7 deg; no duplicate fills",
+    "the 42-node page embeds all 42 saved positions",
+    "the ipsi page embeds all 21 saved positions",
+    "the inter-hemisphere page has 50 R-R + 23 R-L edges, each the mean of its mirror pair",
+    "the class pages use one class hex with real alpha at 20/40/75/100% and expose each band as a selectable edge group",
+    "the four edge groups match 2x ipsi / 2x contra pair counts",
+    "each per-volume page embeds exactly its conserved count from 12_hemisphere_conserved_edges.csv, at or above the >=3 floor, with both mirror ratios present",
+    "the all-three page reproduces 13_hemisphere_conserved_all_datasets.csv; the 4 pages of a class share one pinned domain",
+    "a per-volume page carries its theme hue on the axis names",
+    "heatmaps carry the class fill, label and style fields; networks are written"
+  ],
+  "written_at": "2026-10-20T22:38:15"
+}
