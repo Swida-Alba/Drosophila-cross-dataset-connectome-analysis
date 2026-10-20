@@ -1,0 +1,425 @@
+{
+  "written_at": "2026-10-20T13:17:33",
+  "stages": [
+    "floor"
+  ],
+  "reused_floor": true,
+  "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices plus raw-draw and group-mean swarm copies, 21-type vispath heatmaps on dataset-theme ramps with APDN3 and l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that embeds the bodyId expansion, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle",
+  "type_order": [
+    "l-LNv",
+    "s-LNv",
+    "5th-LNv",
+    "LNd_CRY+_ITP+",
+    "LNd_CRY+",
+    "LNd_CRY-",
+    "LPN",
+    "DN1a",
+    "DN1pA",
+    "DN1pB",
+    "DN1pC",
+    "DN1pD",
+    "DN1pE",
+    "DN2",
+    "APDN3",
+    "l-CPDN3",
+    "s-CPDN3A",
+    "s-CPDN3B",
+    "s-CPDN3C",
+    "s-CPDN3D",
+    "s-CPDN3E"
+  ],
+  "display_order": [
+    "l-LNv",
+    "s-LNv",
+    "5th-LNv",
+    "LNd_CRY+_ITP+",
+    "LNd_CRY+",
+    "LNd_CRY-",
+    "LPN",
+    "DN1a",
+    "DN1pA",
+    "DN1pB",
+    "DN1pC",
+    "DN1pD",
+    "DN1pE",
+    "DN2",
+    "l-CPDN3",
+    "APDN3",
+    "s-CPDN3A",
+    "s-CPDN3B",
+    "s-CPDN3C",
+    "s-CPDN3D",
+    "s-CPDN3E"
+  ],
+  "display_order_note": "docs/type_order.md with APDN3 and l-CPDN3 swapped so APDN3 + s-CPDN3A-E is contiguous",
+  "floor_fill": {
+    "added_draws": 990,
+    "original_draws": 3090,
+    "filled_draws": 4080,
+    "group_rows": 58080
+  },
+  "floor_rows": 408,
+  "floor_draws": 4080,
+  "group_rows": 58080,
+  "non_dn3_mean": {
+    "banc_v888": 0.350944,
+    "flywire_FAFB_v783": 0.478095,
+    "male-cns:v1.0": 0.498789
+  },
+  "non_dn3_sd": {
+    "banc_v888": 0.142982,
+    "flywire_FAFB_v783": 0.117545,
+    "male-cns:v1.0": 0.123372
+  },
+  "non_dn3_labels": [
+    "5th-LNv",
+    "DN1a",
+    "DN1pA",
+    "DN1pB",
+    "DN1pC",
+    "DN1pD",
+    "DN1pE",
+    "DN2",
+    "LNd_CRY+",
+    "LNd_CRY+_ITP+",
+    "LNd_CRY-",
+    "LPN",
+    "l-LNv",
+    "s-LNv"
+  ],
+  "violin": {
+    "k_max_cpdn3ae": 20,
+    "dn2_floor": false,
+    "center": "mean",
+    "center_markers": "per method",
+    "cohort_color": "dataset theme blend",
+    "method_order": [
+      "jaccard",
+      "rank_union",
+      "vector_v2",
+      "NBLAST"
+    ],
+    "within_k_spacing": 0.17,
+    "method_saturation": 0.7,
+    "edges": false,
+    "alpha": {
+      "violin": 0.35,
+      "center": 0.6
+    }
+  },
+  "type_heatmaps": {
+    "male-cns:v1.0": {
+      "html": "jaccard_21types/jaccard_21types_MCNS_heatmap.html",
+      "csv": "jaccard_21types/MCNS_type_avg_jaccard.csv",
+      "shape": [
+        21,
+        21
+      ],
+      "display_order": [
+        "l-LNv",
+        "s-LNv",
+        "5th-LNv",
+        "LNd_CRY+_ITP+",
+        "LNd_CRY+",
+        "LNd_CRY-",
+        "LPN",
+        "DN1a",
+        "DN1pA",
+        "DN1pB",
+        "DN1pC",
+        "DN1pD",
+        "DN1pE",
+        "DN2",
+        "l-CPDN3",
+        "APDN3",
+        "s-CPDN3A",
+        "s-CPDN3B",
+        "s-CPDN3C",
+        "s-CPDN3D",
+        "s-CPDN3E"
+      ],
+      "frame": [
+        15,
+        6
+      ]
+    },
+    "flywire_FAFB_v783": {
+      "html": "jaccard_21types/jaccard_21types_FAFB_heatmap.html",
+      "csv": "jaccard_21types/FAFB_type_avg_jaccard.csv",
+      "shape": [
+        21,
+        21
+      ],
+      "display_order": [
+        "l-LNv",
+        "s-LNv",
+        "5th-LNv",
+        "LNd_CRY+_ITP+",
+        "LNd_CRY+",
+        "LNd_CRY-",
+        "LPN",
+        "DN1a",
+        "DN1pA",
+        "DN1pB",
+        "DN1pC",
+        "DN1pD",
+        "DN1pE",
+        "DN2",
+        "l-CPDN3",
+        "APDN3",
+        "s-CPDN3A",
+        "s-CPDN3B",
+        "s-CPDN3C",
+        "s-CPDN3D",
+        "s-CPDN3E"
+      ],
+      "frame": [
+        15,
+        6
+      ]
+    },
+    "banc_v888": {
+      "html": "jaccard_21types/jaccard_21types_BANCv888_heatmap.html",
+      "csv": "jaccard_21types/BANCv888_type_avg_jaccard.csv",
+      "shape": [
+        21,
+        21
+      ],
+      "display_order": [
+        "l-LNv",
+        "s-LNv",
+        "5th-LNv",
+        "LNd_CRY+_ITP+",
+        "LNd_CRY+",
+        "LNd_CRY-",
+        "LPN",
+        "DN1a",
+        "DN1pA",
+        "DN1pB",
+        "DN1pC",
+        "DN1pD",
+        "DN1pE",
+        "DN2",
+        "l-CPDN3",
+        "APDN3",
+        "s-CPDN3A",
+        "s-CPDN3B",
+        "s-CPDN3C",
+        "s-CPDN3D",
+        "s-CPDN3E"
+      ],
+      "frame": [
+        15,
+        6
+      ]
+    }
+  },
+  "bodyid_heatmaps": {
+    "male-cns:v1.0": {
+      "html": "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_MCNS_heatmap.html",
+      "csv": "bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_jaccard_ordered.csv",
+      "order_csv": "bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_order.csv",
+      "shape": [
+        171,
+        171
+      ]
+    },
+    "flywire_FAFB_v783": {
+      "html": "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_FAFB_heatmap.html",
+      "csv": "bodyid_jaccard_apdn3_cpdn3ae/FAFB_bodyid_jaccard_ordered.csv",
+      "order_csv": "bodyid_jaccard_apdn3_cpdn3ae/FAFB_bodyid_order.csv",
+      "shape": [
+        169,
+        169
+      ]
+    },
+    "banc_v888": {
+      "html": "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_BANCv888_heatmap.html",
+      "csv": "bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_jaccard_ordered.csv",
+      "order_csv": "bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_order.csv",
+      "shape": [
+        126,
+        126
+      ]
+    }
+  },
+  "profiling_run": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625",
+  "morphology_run": "data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261018_170756",
+  "bodyid_matrices": {
+    "male-cns:v1.0": {
+      "path": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_jaccard_ordered.csv",
+      "sha256": "52e2bd8557d166bd7c4b4acab99c9f137bf353d222c313c4443fbe62a3425d90"
+    },
+    "flywire_FAFB_v783": {
+      "path": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/FAFB_bodyid_jaccard_ordered.csv",
+      "sha256": "2a1567e22cde04f7debc03c055a30b7f88272ba5d02b043853f718f1155b9ee0"
+    },
+    "banc_v888": {
+      "path": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_jaccard_ordered.csv",
+      "sha256": "2babdc365ca95613b097fb7aab617cec611d76fc518a4c7ac226d17a64bf8c9c"
+    }
+  },
+  "gates": [
+    "ten draws for every group/volume/method/k in the filled floor grid",
+    "every filled partition has all groups at least two neurons",
+    "the filled group table covers every group of every draw",
+    "the group swarm PNG is above 50 KB",
+    "the group mean-with-CI PNG is above 50 KB",
+    "the group violin PNG is above 50 KB",
+    "21-type matrices are 21x21 with APDN3 and l-CPDN3 swapped from the documented order; the frame spans the six APDN3+s-CPDN3A-E types",
+    "the 21-type pages embed the bodyId-level expansion",
+    "the bodyId matrices are the 21-type profiling matrix subset to all six labels",
+    "the bodyId zero audit covers the four blocks on all three volumes",
+    "every heatmap HTML is above 200 KB and names every ordered node",
+    "report and README present"
+  ],
+  "outputs": {
+    ".DS_Store": {
+      "bytes": 6148,
+      "sha256": "d19a4bcedc6c8e49576bc119c2bb1bae7e3491ce8180dc116e5cc57553abe4e4"
+    },
+    "README.md": {
+      "bytes": 2178,
+      "sha256": "ce509cd14a9d779dee346885d96e3f050cd3eea5bddaabf683d2ef54945760bd"
+    },
+    "bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_jaccard_ordered.csv": {
+      "bytes": 206471,
+      "sha256": "2babdc365ca95613b097fb7aab617cec611d76fc518a4c7ac226d17a64bf8c9c"
+    },
+    "bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_order.csv": {
+      "bytes": 6849,
+      "sha256": "326803a4981db526158be930095f2967873bdd4706bba792118d3d20205cadcf"
+    },
+    "bodyid_jaccard_apdn3_cpdn3ae/FAFB_bodyid_jaccard_ordered.csv": {
+      "bytes": 464289,
+      "sha256": "2a1567e22cde04f7debc03c055a30b7f88272ba5d02b043853f718f1155b9ee0"
+    },
+    "bodyid_jaccard_apdn3_cpdn3ae/FAFB_bodyid_order.csv": {
+      "bytes": 8948,
+      "sha256": "9f5767a8ff7ff7a4ab5a131f91f482baff3918e9cb44f88a7485316f73447f48"
+    },
+    "bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_jaccard_ordered.csv": {
+      "bytes": 481537,
+      "sha256": "52e2bd8557d166bd7c4b4acab99c9f137bf353d222c313c4443fbe62a3425d90"
+    },
+    "bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_order.csv": {
+      "bytes": 7941,
+      "sha256": "99bba0bee44302c6dd7d4d2e81b22671dfcea958256fd9c0e68ddfc730465690"
+    },
+    "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_BANCv888_heatmap.html": {
+      "bytes": 8778696,
+      "sha256": "2330267df0795433fdada162e265da09b21380ef2dd21da3ef3ccefce3f881fa"
+    },
+    "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_FAFB_heatmap.html": {
+      "bytes": 11541255,
+      "sha256": "c3da8bdd32fcc290515620be8ebd1393fccabb071eae0217a2a167ca4d20dcda"
+    },
+    "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_MCNS_heatmap.html": {
+      "bytes": 11426219,
+      "sha256": "bf9de988b1af09b6d405bb6ab6bc9b25a3985352fccda37f8e410634f1cbe730"
+    },
+    "bodyid_jaccard_apdn3_cpdn3ae/profiling_parameters.json": {
+      "bytes": 8794,
+      "sha256": "ea0e0bad2b050b5bb5773d998d6bbb0a30810e6fdcd5265660c764235ecd23b0"
+    },
+    "bodyid_jaccard_apdn3_cpdn3ae/zero_fractions.csv": {
+      "bytes": 844,
+      "sha256": "130f82d2ffa79249282560149724dca670233a87493b802675b2fb3f27700fb4"
+    },
+    "floor_scatter/draw_tests_filled.csv": {
+      "bytes": 1758580,
+      "sha256": "f65f28865ed1bc69d9173933b81241d4f89374296c308188f8b5f1fcc8da7932"
+    },
+    "floor_scatter/floor_scatter.png": {
+      "bytes": 432940,
+      "sha256": "b4f24096a3cab96e031deb046463b6a726333d527bda95b3e306252a1ba6d4cd"
+    },
+    "floor_scatter/floor_scatter.svg": {
+      "bytes": 321680,
+      "sha256": "82a4362a67767a59609bf88b3097687dc9033cc51777600a759e79911a2e295f"
+    },
+    "floor_scatter/floor_scatter_group_mean.png": {
+      "bytes": 426150,
+      "sha256": "cb73d78e48e1107187141e0bf8e4a7bd8aa5350a85b8b6b3dadbbf87038bb478"
+    },
+    "floor_scatter/floor_scatter_group_mean.svg": {
+      "bytes": 321528,
+      "sha256": "b62e2c3374bcce39833ec5a98d22a2523db022b43f01634582f62bfb9a3627cb"
+    },
+    "floor_scatter/floor_scatter_group_swarm.png": {
+      "bytes": 1468874,
+      "sha256": "3a2b6711418806dc8837f4de3a4bffb12bfccfc664096a0a9ec9a3520bedf9d6"
+    },
+    "floor_scatter/floor_scatter_group_swarm.svg": {
+      "bytes": 9500081,
+      "sha256": "6edf61aa660546919e2a129294f971b0e9100fdad904885ceb04bc665a1d2ab9"
+    },
+    "floor_scatter/floor_scatter_group_violin.png": {
+      "bytes": 685113,
+      "sha256": "2312e147f7a9debed8df7390dc48e0bd660c103d87b76b4913d57538f56f920c"
+    },
+    "floor_scatter/floor_scatter_group_violin.svg": {
+      "bytes": 1628002,
+      "sha256": "48efd5bc39ab05edaece914cdc90d53e3668882b9dc53cc0719b74ec3c25ea83"
+    },
+    "floor_scatter/floor_scatter_swarm.png": {
+      "bytes": 577419,
+      "sha256": "b6e98143d9af7579d69aab341b8ca4b881d5426bab914363750efd2e063286e2"
+    },
+    "floor_scatter/floor_scatter_swarm.svg": {
+      "bytes": 738512,
+      "sha256": "d1b7f2841e6c5d72087476a82bb8220228dcfa9094fbf8c55170f869f5dba4f0"
+    },
+    "floor_scatter/floor_tests_filled.csv": {
+      "bytes": 107945,
+      "sha256": "20c9c8f22a8288f698628f1f3986ceaf5eed0ef95dab74d254716b23bc71812f"
+    },
+    "floor_scatter/group_mean_draws_filled.csv": {
+      "bytes": 268689,
+      "sha256": "270b7e80a0f2c40df5423a17c63e7fc69f616340f7ad7e10597f3bef3e1105a5"
+    },
+    "floor_scatter/group_mean_tests_filled.csv": {
+      "bytes": 60698,
+      "sha256": "7c24b5b6f5902d4766f09427fa01576ca840f3ee3c61a848d6438739ef44df79"
+    },
+    "floor_scatter/group_tests_filled.csv": {
+      "bytes": 4300133,
+      "sha256": "04ce2a1d7a083c29c2d298e6f4851307a1ef766bf05fd9dd5c3f39737cca3a7f"
+    },
+    "jaccard_21types/BANCv888_type_avg_jaccard.csv": {
+      "bytes": 8451,
+      "sha256": "3c14bfb078cbd725ef2915028c036a053e91006d40099aa659cbe6af825f2f62"
+    },
+    "jaccard_21types/FAFB_type_avg_jaccard.csv": {
+      "bytes": 8419,
+      "sha256": "43ed2ccca4a53d2d3065c42af4cc6a479140940dfd325cda044483817acb2525"
+    },
+    "jaccard_21types/MCNS_type_avg_jaccard.csv": {
+      "bytes": 8384,
+      "sha256": "dc8129960cf83c1aa420182328e16f06875c6c0c6b79321d982a620ee7261118"
+    },
+    "jaccard_21types/jaccard_21types_BANCv888_heatmap.html": {
+      "bytes": 5142767,
+      "sha256": "f1143667b53f577fd94352d0e02941ea64463a19d94fe0e922c67614c7bce213"
+    },
+    "jaccard_21types/jaccard_21types_FAFB_heatmap.html": {
+      "bytes": 5142689,
+      "sha256": "89ac09dc27525a25f18f669d4b58afee7fc33f5d9fe2134c7b218af78eef0568"
+    },
+    "jaccard_21types/jaccard_21types_MCNS_heatmap.html": {
+      "bytes": 5142646,
+      "sha256": "76be7942a5c8c7eff0648cd47dd40cee12fc3ffaf0fe63d33a8b6ea36c3ab7d6"
+    },
+    "report.html": {
+      "bytes": 6161,
+      "sha256": "dcec08883e9f47ae18d33e0523e1fcd3435378211dee8f2ce6a6fdc15b118e2e"
+    }
+  },
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261020_131440.json",
+    "sha256": "d0ea94d43b416fa8c5c23d59783ccef9c604bcacb045cd64ef0085454110bda3",
+    "bytes": 13141,
+    "mtime_s": 1792473294.0059142,
+    "stamp": "20261020_131440"
+  }
+}

@@ -875,14 +875,14 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                                 showmeans=False, showextrema=False,
                                 showmedians=False, bw_method="scott")
                         for body in parts["bodies"]:
-                            body.set_facecolor(color)
-                            body.set_edgecolor("none")
-                            body.set_linewidth(0.0)
-                            body.set_alpha(0.35)
-                    ax.scatter([pos], [float(np.mean(values))], s=12.0,
-                               marker=marker, facecolors=color,
-                               edgecolors="none", linewidths=0.0,
-                               alpha=0.6, zorder=5)
+                            body.set_facecolor(to_rgba(color, 0.35))
+                            body.set_edgecolor(color)
+                            body.set_linewidth(0.5)
+                    marker_size = 18.0 if marker == "^" else 12.0
+                    ax.scatter([pos], [float(np.mean(values))],
+                               s=marker_size, marker=marker,
+                               facecolors=color, edgecolors="none",
+                               linewidths=0.0, alpha=0.6, zorder=5)
             ax.set_title(f"{dataset} · non-DN3 "
                          f"{cohort_mean:.3f} ± {cohort_sd:.3f}", fontsize=9)
             ax.set_xlabel("number of groups k")
@@ -902,7 +902,8 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
             ax.tick_params(width=0.8, length=3)
     handles = [Line2D([0], [0], color="none", marker=marker,
                       markerfacecolor=to_rgba(color, 0.6),
-                      markeredgecolor="none", markersize=6, label=name)
+                      markeredgecolor="none",
+                      markersize=7.35 if marker == "^" else 6, label=name)
                for name, (_k, color, marker) in p71.METHODS.items()]
     handles.append(Line2D([0], [0], color="#777777", ls=":",
                           label="non-DN3 mean ± 1 SD (dataset theme)"))
@@ -1463,8 +1464,9 @@ def main():
                    "method_order": list(p71.METHODS),
                    "within_k_spacing": 0.17,
                    "method_saturation": 0.7,
-                   "edges": False,
-                   "alpha": {"violin": 0.35, "center": 0.6}},
+                   "edges": {"violin": True, "center": False},
+                   "alpha": {"violin": 0.35, "center": 0.6},
+                   "marker_sizes": {"default": 12, "vector_v2": 18}},
         "type_heatmaps": {ds: {
             "html": str(v["html"].relative_to(FIGS)),
             "csv": str(v["csv"].relative_to(FIGS)),

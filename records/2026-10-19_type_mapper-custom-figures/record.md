@@ -3,7 +3,7 @@
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
-12:44 → 13:17; method-colour revision 13:14 · **Script**:
+12:44 → 13:19; method-colour revision 13:14 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `f0b6799b50b73eef58aaacb1337edf4d5a5c21e3` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -66,9 +66,11 @@ line and shaded **±1 SD band** are the **14 non-DN3 types** (0.499 MCNS /
 0.478 FAFB / 0.351 BANC), drawn in each volume's **blended theme colour**
 (`#536CA3` / `#F07310` / `#579128`). The center point is the **mean**, marked
 with the method's shape (○ jaccard, □ rank_union, △ vector_v2, ◇ NBLAST);
-the y-axis lower bound is **−0.05**. Violins and center markers have **no
-edges**; the violin fill alpha is **0.35** and the center alpha **0.6**, so
-overlapping distributions mix instead of stacking opaque outlines. The non-DN3 cohort excludes APDN3,
+the y-axis lower bound is **−0.05**. Violins keep a thin method-coloured
+edge; center markers are **edge-free**. The violin fill alpha is **0.35**
+and the center alpha **0.6**, so overlapping distributions mix while the
+outlines still delimit each shape. The vector_v2 triangle marker is **1.5×**
+the others' area (`s=18` vs `s=12`). The non-DN3 cohort excludes APDN3,
 **l-CPDN3** and s-CPDN3A-E; l-CPDN3's own within-type means are
 0.514 / 0.625 / 0.690, so it is not in the line. The violin shows
 the group-level similarity distribution, including its long tails;
