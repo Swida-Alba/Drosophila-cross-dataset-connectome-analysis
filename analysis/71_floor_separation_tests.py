@@ -883,6 +883,12 @@ def main():
         "sampling": {"draws": N_DRAWS, "seed_base": SEED_BASE,
                      "rule": "2*min(n_L,n_R); equal draws from each side; "
                              "unknown-side neurons excluded"},
+        "clustering": {"method": "SpectralClustering",
+                       "affinity": "precomputed",
+                       "assign_labels": "kmeans", "n_init": 50,
+                       "random_state": 0,
+                       "k_semantics": "number of groups",
+                       "draw_semantics": "hemisphere-balanced subsample"},
         "floor": floors,
         "grid_rows": int(len(grid)),
         "draw_rows": int(len(draws)),

@@ -3,7 +3,7 @@
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
-12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41 · **Script**:
+12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `ea6c52b7b343cb670801575cf02ada2aa239ead9` on `v4.5.0`,
 **`drocat_dirty: false`**.
@@ -82,6 +82,23 @@ vector_v2 → NBLAST: `#444444`, `#9374B0`, `#33A7B3`, `#825C55`; the first
 three replace the blue/green/orange that collided with MCNS/BANC/FAFB, and
 jaccard is charcoal, not red. The violin packs the four methods within 0.17
 of k, leaving more space between k values.
+
+### Basis of regrouping (2026-10-20 13:45)
+
+`k` is the number of **spectral-cluster groups**, not a draw count; the ten
+draws are **hemisphere-balanced subsamples**. For each method, k and draw:
+
+- affinity: jaccard raw; rank_union / vector_v2 / NBLAST `(s + 1) / 2`;
+- symmetrize `A = (A + Aᵀ) / 2`, set the diagonal to 1, clip to 0–1;
+- `SpectralClustering(n_clusters=k, affinity='precomputed',
+  assign_labels='kmeans', random_state=0, n_init=50)` (`_spectral`);
+- groups under two neurons are repaired in the custom fill by moving the most
+  similar donor neuron; the source grid skips those draws.
+
+A group's value is the mean off-diagonal Jaccard of its members. The violin
+uses each group's mean over the ten draws (k values), and the center is the
+mean of those k group means. APDN3 uses k=2–6; s-CPDN3A-E uses k=2–20 on the
+violin (up to 30 in the floor tables).
 
 ### Statistic audit: means and best pairs
 

@@ -2,7 +2,7 @@
 
 **Date**: 2026-10-19 02:41 → 02:55; mean/CI revision 21:56 → 22:06;
 group-table revision 2026-10-20 00:28 → 00:48; incremental modes
-2026-10-20 01:19 → 01:20; method-colour revision 13:14 ·
+2026-10-20 01:19 → 01:20; method-colour revision 13:14; clustering-basis revision 13:45 ·
 **Script**:
 `analysis/71_floor_separation_tests.py` ·
 **DROCAT**: `f0b6799b50b73eef58aaacb1337edf4d5a5c21e3` on `v4.5.0`,
@@ -39,7 +39,11 @@ benchmark is a wide interval, not a tight constant. It is kept as declared.
   suffix or `somaSide`; BANC from `Soma side`.
 - Each group/volume is subsampled to `2·min(n_L, n_R)` neurons, drawing the
   same number from each side, for **10 seeded draws**
-  (`SeedSequence(20261019, draw, group, volume)`). The partition and its
+  (`SeedSequence(20261019, draw, group, volume)`). **k is the number of
+  groups, not the draw count.**
+- Clustering: `SpectralClustering(n_clusters=k, affinity='precomputed',
+  assign_labels='kmeans', random_state=0, n_init=50)` on the symmetrized
+  (diagonal 1, clipped 0–1) method affinity. The partition and its
   `jaccard overall` minimum are recomputed per draw; the grid stores the
   **mean** minimum and its 95% confidence interval (t, n=10), with the median
   and 5th/95th percentiles retained for audit. A separation passes only when

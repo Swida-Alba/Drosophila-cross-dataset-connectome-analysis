@@ -1,5 +1,5 @@
 {
-  "written_at": "2026-10-20T13:14:30",
+  "written_at": "2026-10-20T13:44:26",
   "spec": "/Users/apple/Desktop/Learning_Memory/Tmaze_LM_codes/SWARM_BAR_PLOT_SPEC.md",
   "rcparams": {
     "svg.fonttype": "none",
@@ -31,10 +31,10 @@
   "svg": {
     "path": "data/profiling_and_comparison/standalone_type_comparisons/floor_separation_tests/figures/floor_scatter.svg",
     "bytes": 272754,
-    "sha256": "7397964a4eaf4e7a8ac105a44271916c1280fced783c7063ae853d4c0734111d"
+    "sha256": "dc17ddd90e8ad3e6cb5b01b16fd142710d0a6e06ab6212388e37e16ce5f5b24e"
   },
   "source_manifest": {
     "path": "records/2026-10-20_type_mapper-floor-separation-tests/run_manifest.json",
-    "sha256": "0ed91187eb61f4ee65ef6740414a771d1a9ab0bda8bed4da8f1318be2c1e2387"
+    "sha256": "51e93b93f1e9c0142537bf78d2fba5701dbb675329607b08434f376b2c9fe385"
   }
 }

@@ -891,8 +891,7 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                          f"{cohort_mean:.3f} ± {cohort_sd:.3f}", fontsize=9)
             ax.set_xlabel("number of groups k")
             if col == 0:
-                ax.set_ylabel("group jaccard "
-                              "(per-group mean across draws; violin = k values)")
+                ax.set_ylabel("group Jaccard\n(per-group mean)")
             ax.set_xlim(1.5, (6.5 if group == "APDN3" else 20.5))
             ax.set_xticks(range(2, 7) if group == "APDN3"
                           else range(2, 21, 2))
@@ -915,8 +914,12 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("APDN3 (top; k≤6) and s-CPDN3A-E (bottom; k≤20): "
                  "group-mean distributions (per-group mean, violin)",
-                 fontsize=12)
-    fig.tight_layout(rect=(0, 0.045, 1, 0.97))
+                 fontsize=12, y=0.985)
+    fig.text(0.5, 0.956,
+             "k = number of spectral-cluster groups (not draws); each "
+             "violin = one group's mean over 10 hemisphere-balanced draws",
+             ha="center", va="top", fontsize=8.5, color="#444444")
+    fig.tight_layout(rect=(0, 0.045, 1, 0.94))
     fig.savefig(png_path, format="png", dpi=300, transparent=True,
                 bbox_inches="tight", pad_inches=0.1)
     fig.savefig(svg_path, format="svg", transparent=True,
@@ -1332,7 +1335,9 @@ def main():
         "alt='group mean with 95% CI'>",
         "<p class='note'>Violin copy: one violin per method/k over each "
         "group's mean across the ten draws (k values), up to k=20 for "
-        "s-CPDN3A-E (APDN3 stops at k=6); the center is "
+        "s-CPDN3A-E (APDN3 stops at k=6); k is the number of spectral-cluster "
+        "groups, not draws, and each violin is one group's mean over the ten "
+        "hemisphere-balanced draws. The center is "
         "the mean of those group means, drawn with that method's marker shape. The dotted line and "
         "shaded ±1 SD band are the 14-type non-DN3 cohort, in the volume's "
         "blended theme colour; the DN2 floor is not drawn. The y-axis lower "
@@ -1397,7 +1402,8 @@ def main():
         "`group_mean_tests_filled.csv` stores that aggregate. "
         "`floor_scatter_group_violin.png/svg` replaces the errorbar with a "
         "violin of each group's mean across the ten draws (k values; up to "
-        "k=20 for s-CPDN3A-E); the center is "
+        "k=20 for s-CPDN3A-E; k is the group count and the ten draws are "
+        "hemisphere-balanced subsamples); the center is "
         "the mean in each method's marker shape. The dotted line and ±1 SD "
         "band are the 14 non-DN3 types in the volume's blended theme colour; "
         "no DN2 floor. The y lower bound is −0.05. "
@@ -1469,6 +1475,9 @@ def main():
                    "cohort_color": "dataset theme blend",
                    "method_order": list(p71.METHODS),
                    "distribution": "per-group mean across draws (k values)",
+                   "clustering": "SpectralClustering(precomputed, kmeans, n_init=50, random_state=0)",
+                   "k_semantics": "number of groups",
+                   "draw_semantics": "hemisphere-balanced subsample",
                    "within_k_spacing": 0.17,
                    "method_saturation": 0.7,
                    "edges": {"violin": True, "center": False},
