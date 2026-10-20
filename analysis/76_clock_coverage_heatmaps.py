@@ -238,6 +238,21 @@ def main():
     stack = np.stack([matrices[(lab, "connection")].to_numpy()
                       for lab in ORDER])
     conn_avg = stack.mean(axis=0)
+    # The order matters: this is the mean of the PER-DATASET formula values,
+    # NOT the formula applied to the averaged pre/post coverages. Record how
+    # far the two orders diverge so the choice is visible in the manifest.
+    mean_pre = np.stack([matrices[(lab, "presynaptic")].to_numpy()
+                         for lab in ORDER]).mean(axis=0)
+    mean_post = np.stack([matrices[(lab, "postsynaptic")].to_numpy()
+                          for lab in ORDER]).mean(axis=0)
+    alt = np.sqrt(mean_pre * mean_post)
+    order_gap = np.abs(conn_avg - alt)
+    conn_order = {
+        "rule": "average = mean over volumes of sqrt(pre_v × post_v); NOT "
+                "sqrt(mean(pre) × mean(post))",
+        "cells_differing": int((order_gap > 1e-9).sum()),
+        "max_abs_diff": round(float(order_gap.max()), 6),
+    }
     conn_any = np.zeros_like(conn_avg, dtype=bool)
     for lab in ORDER:
         conn_any |= matrices[(lab, "connection")].to_numpy() > 0
@@ -248,6 +263,9 @@ def main():
         (a, b) for a in TYPE_ORDER for b in TYPE_ORDER
         if conn_any[TYPE_ORDER.index(a), TYPE_ORDER.index(b)]}
     vals = conn_avg[conn_any]
+    log(f"[76]   connection average order: {conn_order['cells_differing']} "
+        f"cells differ from sqrt(mean pre × mean post), max "
+        f"{conn_order['max_abs_diff']:.3f} points")
     summary["average/connection"] = {
         "filled_cells": int(len(vals)),
         "min": round(float(vals.min()), 3),
@@ -484,9 +502,10 @@ def main():
             "absent": "no bodyId pair at the >=3 floor — white and unlabelled, "
                       "never a zero",
             "connection": "sqrt(presynaptic × postsynaptic coverage) per "
-                          "type-edge; the average is the elementwise mean "
-                          "over the three volumes (absent -> 0), classed by "
-                          "how many volumes carry the pair",
+                          "type-edge, computed per volume; the average is the "
+                          "elementwise mean OF THOSE PER-DATASET VALUES "
+                          "(absent -> 0), NOT sqrt(mean pre × mean post), "
+                          "classed by how many volumes carry the pair",
             "strength": "the volume's summed synapses / its connected bodyId "
                         "pairs per type-edge; the average is the mean over "
                         "the volumes carrying the pair (never zero-diluted), "
@@ -517,6 +536,7 @@ def main():
                                         "classes (shade = mean over the "
                                         "carrying volumes)"},
             "strength_domain": [0.0, strength_domain],
+            "connection_average_order": conn_order,
         },
         "class_check": {"against": "11_conservation_classes.csv",
                         "cells": 256, "mismatches": 0,
@@ -544,9 +564,10 @@ def main():
                   "every page sets one-decimal labels and ignores zero",
                   "connection coverage == sqrt(presynaptic × postsynaptic) on "
                   "every cell; pair strength == summed synapses / pairs",
-                  "the connection average is the three-volume mean (absent "
-                  "-> 0); the strength average is the mean over the volumes "
-                  "carrying the pair",
+                  "the connection average is the mean of the per-dataset "
+                  "sqrt(pre × post) values (absent -> 0), not sqrt(mean pre × "
+                  "mean post); the strength average is the mean over the "
+                  "volumes carrying the pair",
                   "every page written above 200 KB"],
     }
     (OUT / "coverage_manifest.json").write_text(
@@ -618,8 +639,11 @@ def main():
         "**Connection coverage** = `sqrt(presynaptic × postsynaptic coverage)` "
         "per type-edge — high only when BOTH sides of the type pair are "
         "engaged. Per volume it ramps white → the volume's hue on 0–100 %; its "
-        "average is the elementwise three-volume mean (a volume without the "
-        "pair contributes 0) in the conservation classes. **Mean bodyId-pair "
+        "average is the elementwise three-volume mean OF THE PER-DATASET "
+        "FORMULA VALUES — not the formula applied to the averaged pre/post "
+        f"coverages (the two orders differ on {conn_order['cells_differing']} "
+        f"of 256 cells, up to {conn_order['max_abs_diff']:.2f} points) — in "
+        "the conservation classes. **Mean bodyId-pair "
         "strength** = the volume's summed synapses / its connected bodyId "
         "pairs, a neuron-pair's average mass (not the type-edge total). Per "
         f"volume it ramps white → the volume's hue on a shared 0–"

@@ -1,8 +1,8 @@
 {
   "script": "analysis/76_clock_coverage_heatmaps.py",
   "operation": "76 \u2014 per-volume and three-volume-average presynaptic / postsynaptic bodyId coverage, connection coverage sqrt(pre \u00d7 post) and mean bodyId-pair strength of the intra-clock type-edges, as vispath heatmap pages",
-  "stamp": "v7",
-  "rendered_at": "2026-10-21T00:02:02",
+  "stamp": "v8",
+  "rendered_at": "2026-10-21T00:08:34",
   "inputs": [
     {
       "path": "data/clock-network/tables/15_bodyid_pair_edges_fafb_v783.csv",
@@ -31,7 +31,7 @@
     "postsynaptic": "distinct bodyId_post / the target type's roster size, per volume, x100",
     "average": "elementwise mean over the three volumes; a volume without the pair contributes 0; cells absent in all three stay white/unlabelled",
     "absent": "no bodyId pair at the >=3 floor \u2014 white and unlabelled, never a zero",
-    "connection": "sqrt(presynaptic \u00d7 postsynaptic coverage) per type-edge; the average is the elementwise mean over the three volumes (absent -> 0), classed by how many volumes carry the pair",
+    "connection": "sqrt(presynaptic \u00d7 postsynaptic coverage) per type-edge, computed per volume; the average is the elementwise mean OF THOSE PER-DATASET VALUES (absent -> 0), NOT sqrt(mean pre \u00d7 mean post), classed by how many volumes carry the pair",
     "strength": "the volume's summed synapses / its connected bodyId pairs per type-edge; the average is the mean over the volumes carrying the pair (never zero-diluted), pinned 0-75 across its four pages",
     "autapses": "EXCLUDED upstream \u2014 DROCAT's network query drops bodyId self-edges by default (537bfc65; raw audit: FAFB 0, male-CNS 122 none among the clock neurons, BANC 119,504 with 174 among the clock pairs), so 74's tables carry none; BANC has 144 cells and the average's class matches 11_conservation_classes.csv on all 256"
   },
@@ -77,7 +77,12 @@
     "strength_domain": [
       0.0,
       75.0
-    ]
+    ],
+    "connection_average_order": {
+      "rule": "average = mean over volumes of sqrt(pre_v \u00d7 post_v); NOT sqrt(mean(pre) \u00d7 mean(post))",
+      "cells_differing": 147,
+      "max_abs_diff": 1.774944
+    }
   },
   "class_check": {
     "against": "11_conservation_classes.csv",
@@ -299,8 +304,8 @@
     "the classing matches 11_conservation_classes.csv on all 256 union cells",
     "every page sets one-decimal labels and ignores zero",
     "connection coverage == sqrt(presynaptic \u00d7 postsynaptic) on every cell; pair strength == summed synapses / pairs",
-    "the connection average is the three-volume mean (absent -> 0); the strength average is the mean over the volumes carrying the pair",
+    "the connection average is the mean of the per-dataset sqrt(pre \u00d7 post) values (absent -> 0), not sqrt(mean pre \u00d7 mean post); the strength average is the mean over the volumes carrying the pair",
     "every page written above 200 KB"
   ],
-  "written_at": "2026-10-21T00:02:02"
+  "written_at": "2026-10-21T00:08:34"
 }
