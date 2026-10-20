@@ -1245,6 +1245,23 @@ def _bodyid_heatmaps(order: list[str]) -> dict:
                         blocks=(blocks, blocks))
         results[dataset] = {"csv": csv, "order_csv": order_csv,
                             "html": html, "shape": ordered.shape}
+    # Equalise the canvas margins across volumes: the vispath page derives
+    # left/bottom margins from that volume's longest labels, so the same
+    # width/height setting renders a smaller matrix where labels are longer.
+    left_re = re.compile(r"const dynamicLeftMargin = (\d+);")
+    bottom_re = re.compile(r"const dynamicBottomMargin = (\d+);")
+    pages = {info["html"]: info["html"].read_text(encoding="utf-8")
+             for info in results.values()}
+    left = max(int(left_re.search(text).group(1))
+               for text in pages.values())
+    bottom = max(int(bottom_re.search(text).group(1))
+                 for text in pages.values())
+    for path, text in pages.items():
+        text = left_re.sub(f"const dynamicLeftMargin = {left};", text)
+        text = bottom_re.sub(f"const dynamicBottomMargin = {bottom};", text)
+        path.write_text(text, encoding="utf-8")
+    for info in results.values():
+        info["canvas_margins"] = {"left": left, "bottom": bottom}
     zero_csv = out / "zero_fractions.csv"
     pd.DataFrame(zero_rows).to_csv(zero_csv, index=False)
     return results
@@ -1733,7 +1750,9 @@ def main():
             "html": str(v["html"].relative_to(FIGS)),
             "csv": str(v["csv"].relative_to(FIGS)),
             "order_csv": str(v["order_csv"].relative_to(FIGS)),
-            "shape": list(v["shape"])} for ds, v in body_maps.items()},
+            "shape": list(v["shape"]),
+            "canvas_margins": v.get("canvas_margins", {})}
+            for ds, v in body_maps.items()},
         "profiling_run": str(TYPE_RUN.relative_to(be.PROJECT)),
         "morphology_run": str(MORPH_RUN.relative_to(be.PROJECT)),
         "bodyid_matrices": {ds: {
