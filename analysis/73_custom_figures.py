@@ -39,9 +39,11 @@ Outputs
           floor_scatter_group_swarm.png,floor_scatter_group_swarm.svg,
           floor_scatter_group_mean.png,floor_scatter_group_mean.svg,
           floor_scatter_group_violin.png,floor_scatter_group_violin.svg,
+          floor_scatter_group_violin_nosample.png,
+          floor_scatter_group_violin_nosample.svg,
           floor_tests_filled.csv,draw_tests_filled.csv,
           group_tests_filled.csv,group_mean_tests_filled.csv,
-          group_mean_draws_filled.csv}`
+          group_mean_draws_filled.csv,group_tests_nosample.csv}`
         `jaccard_21types/{jaccard_21types_<VOL>_heatmap.html,
           <VOL>_type_avg_jaccard.csv}`
         `bodyid_jaccard_apdn3_cpdn3ae/{bodyid_jaccard_<VOL>_heatmap.html,
@@ -233,6 +235,57 @@ def _profiling_store(group: str, maps: dict) -> dict:
             item["side"] = p71._side_of(dataset, item, maps)
         out[dataset] = {"info": info, "mats": mats}
     return {"data": out}
+
+
+def _nosample_groups() -> pd.DataFrame:
+    """One spectral clustering per method/k on the full group (no draws).
+
+    For NBLAST, affinities between known opposite sides are zeroed before
+    clustering: NBLAST matches raw skeletons without mirroring, so mirrored
+    arbors score at chance and the backend excludes contralateral pairs from
+    its type means. The reported group value remains Jaccard.
+    """
+    maps = p71._side_maps()
+    stores = {g: _profiling_store(g, maps) for g in GROUPS}
+    rows = []
+    for group in GROUPS:
+        ks = range(2, 7) if group == "APDN3" else range(2, 21)
+        for dataset, _safe, _abbrev in VOLUMES:
+            data = stores[group]["data"][dataset]
+            info, mats = data["info"], data["mats"]
+            sides = [item["side"] for item in info]
+            J = mats["jaccard"]
+            affinities = p71._affinities(mats)
+            for method, (key, _color, _marker) in p71.METHODS.items():
+                aff = affinities[key].copy()
+                if method == "NBLAST":
+                    n = len(sides)
+                    for i in range(n):
+                        if sides[i] not in ("L", "R"):
+                            continue
+                        for j in range(i + 1, n):
+                            if (sides[j] in ("L", "R")
+                                    and sides[i] != sides[j]):
+                                aff[i, j] = aff[j, i] = 0.0
+                for k in ks:
+                    ann = p71._spectral(aff, k)
+                    ann = _repair(ann, J, k)
+                    stats = p71._partition_stats(J, ann)
+                    if stats["min_size"] < 2:
+                        fail(f"nosample {group}/{dataset}/{method}/k={k}: "
+                             "repair left a group under two neurons")
+                    sizes = json.loads(stats["sizes"])
+                    for group_index, (size, value) in enumerate(
+                            zip(sizes, stats["within"])):
+                        rows.append({
+                            "group": group, "dataset": dataset,
+                            "method": method, "k": k,
+                            "group_index": group_index, "n": int(size),
+                            "within_jaccard": float(value),
+                            "is_min": bool(abs(float(value)
+                                               - stats["min_within"]) < 1e-12),
+                            "nb_contra_excluded": method == "NBLAST"})
+    return pd.DataFrame(rows)
 
 
 def _fill_floor() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
@@ -830,7 +883,9 @@ def _non_dn3_stats() -> dict:
 
 
 def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
-                       png_path: Path, svg_path: Path):
+                       png_path: Path, svg_path: Path,
+                       subtitle: str | None = None,
+                       ylabel: str = "group Jaccard\n(per-group mean)"):
     """Violin of all group means (k per draw) per method and k."""
     mpl.rcParams.update({
         "svg.fonttype": "none",
@@ -891,7 +946,7 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                          f"{cohort_mean:.3f} ± {cohort_sd:.3f}", fontsize=9)
             ax.set_xlabel("number of groups k")
             if col == 0:
-                ax.set_ylabel("group Jaccard\n(per-group mean)")
+                ax.set_ylabel(ylabel)
             ax.set_xlim(1.5, (6.5 if group == "APDN3" else 20.5))
             ax.set_xticks(range(2, 7) if group == "APDN3"
                           else range(2, 21, 2))
@@ -916,8 +971,9 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                  "group-mean distributions (per-group mean, violin)",
                  fontsize=12, y=0.985)
     fig.text(0.5, 0.956,
-             "k = number of spectral-cluster groups (not draws); each "
-             "violin = one group's mean over 10 hemisphere-balanced draws",
+             subtitle or ("k = number of spectral-cluster groups (not draws); "
+                          "each violin = one group's mean over 10 "
+                          "hemisphere-balanced draws"),
              ha="center", va="top", fontsize=8.5, color="#444444")
     fig.tight_layout(rect=(0, 0.045, 1, 0.94))
     fig.savefig(png_path, format="png", dpi=300, transparent=True,
@@ -1232,6 +1288,25 @@ def main():
         _plot_group_violin(group_draws, non_dn3_stats,
                            floor_dir / "floor_scatter_group_violin.png",
                            floor_dir / "floor_scatter_group_violin.svg")
+        nosample_csv = floor_dir / "group_tests_nosample.csv"
+        if args.reuse_floor and nosample_csv.is_file():
+            nosample = pd.read_csv(nosample_csv)
+        else:
+            nosample = _nosample_groups()
+            nosample.to_csv(nosample_csv, index=False)
+        cell_rows = nosample.groupby(
+            ["group", "dataset", "method", "k"]).size()
+        cell_k = nosample.groupby(
+            ["group", "dataset", "method", "k"])["k"].first()
+        if not (cell_rows == cell_k).all():
+            fail("no-sampling table does not have one row per group")
+        _plot_group_violin(
+            nosample, non_dn3_stats,
+            floor_dir / "floor_scatter_group_violin_nosample.png",
+            floor_dir / "floor_scatter_group_violin_nosample.svg",
+            subtitle="single spectral clustering on all neurons (no sampling); "
+                     "k = number of groups; each violin = k group means",
+            ylabel="group Jaccard\n(group mean)")
         if (floor_dir / "floor_scatter_swarm.png").stat().st_size < 50_000:
             fail("the swarm scatter PNG is too small — it did not draw")
         if (floor_dir / "floor_scatter_group_swarm.png").stat().st_size \
@@ -1243,6 +1318,9 @@ def main():
         if (floor_dir / "floor_scatter_group_violin.png").stat().st_size \
                 < 50_000:
             fail("the group violin PNG is too small — it did not draw")
+        if (floor_dir / "floor_scatter_group_violin_nosample.png").stat() \
+                .st_size < 50_000:
+            fail("the no-sampling violin PNG is too small — it did not draw")
         for group in GROUPS:
             for dataset, _safe, _abbrev in VOLUMES:
                 rows = floor[(floor.group == group)
@@ -1260,10 +1338,13 @@ def main():
         group_mean_draws = _group_mean_draws(group_draws)
         non_dn3_stats = _non_dn3_stats()
         for name in ("group_mean_draws_filled.csv",
-                     "floor_scatter_group_violin.png"):
+                     "floor_scatter_group_violin.png",
+                     "group_tests_nosample.csv",
+                     "floor_scatter_group_violin_nosample.png"):
             if not (floor_dir / name).is_file():
                 fail(f"floor stage skipped but {name} is missing; run "
                      "--stages floor first")
+        nosample = pd.read_csv(floor_dir / "group_tests_nosample.csv")
     type_maps = (_type_heatmaps(order) if "types" in stages
                  else _existing_type_maps(order))
     if "bodyid" in stages:
@@ -1349,6 +1430,20 @@ def main():
         f"means</a></p>",
         "<img src='floor_scatter/floor_scatter_group_violin.png' "
         "alt='group mean violins'>",
+        "<p class='note'>No-sampling copy: one spectral clustering on all "
+        "neurons per method/k (no hemisphere-balanced draws). For NBLAST, "
+        "contralateral affinities are zeroed before clustering because "
+        "NBLAST matches raw skeletons without mirroring and mirrored arbors "
+        "score at chance; vector_v2 keeps them. Each violin is the k group "
+        "Jaccard means; the center is their mean.</p>",
+        f"<p><a href='floor_scatter/floor_scatter_group_violin_nosample.svg'>"
+        f"no-sampling violin SVG</a> · "
+        f"<a href='floor_scatter/floor_scatter_group_violin_nosample.png'>"
+        f"no-sampling PNG</a> · "
+        f"<a href='floor_scatter/group_tests_nosample.csv'>no-sampling group "
+        f"table</a></p>",
+        "<img src='floor_scatter/floor_scatter_group_violin_nosample.png' "
+        "alt='no-sampling group mean violins'>",
         "<h2>2. 21-type Jaccard (type average of bodyIds)</h2>",
         "<p class='note'>Rows and columns follow <code>docs/type_order.md</code> "
         "with <b>APDN3 and l-CPDN3 swapped</b>, so the APDN3 + s-CPDN3A-E "
@@ -1408,7 +1503,11 @@ def main():
         "band are the 14 non-DN3 types in the volume's blended theme colour; "
         "no DN2 floor. The y lower bound is −0.05. "
         "`group_mean_draws_filled.csv` stores the per-draw averages used by "
-        "the CI copy.",
+        "the CI copy. `floor_scatter_group_violin_nosample.png/svg` repeats "
+        "the violin with one clustering on the full group per k (no "
+        "sampling); NBLAST contralateral affinities are zeroed before "
+        "clustering, and `group_tests_nosample.csv` stores the k group "
+        "means. ",
         "2. `jaccard_21types/` — per-dataset type-average bodyId Jaccard, "
         "rows/columns in `docs/type_order.md` order with **APDN3 and "
         "l-CPDN3 swapped** so the APDN3 + s-CPDN3A-E block is contiguous; a "
@@ -1470,6 +1569,11 @@ def main():
         "non_dn3_labels": sorted(pd.read_csv(
             FLOOR / "tables" / "non_dn3_within.csv")["settled_label"]
             .unique().tolist()),
+        "nosample_rows": int(len(nosample)),
+        "nosample": {"sampling": False,
+                     "clustering": "SpectralClustering(precomputed, kmeans, n_init=50, random_state=0)",
+                     "nb_contra_excluded": True,
+                     "k_max_cpdn3ae": 20},
         "violin": {"k_max_cpdn3ae": 20, "dn2_floor": False,
                    "center": "mean", "center_markers": "per method",
                    "cohort_color": "dataset theme blend",
@@ -1506,6 +1610,8 @@ def main():
             "the group swarm PNG is above 50 KB",
             "the group mean-with-CI PNG is above 50 KB",
             "the group violin PNG is above 50 KB",
+            "the no-sampling table has one row per group",
+            "the no-sampling violin PNG is above 50 KB",
             "21-type matrices are 21x21 with APDN3 and l-CPDN3 swapped from "
             "the documented order; the frame spans the six "
             "APDN3+s-CPDN3A-E types",

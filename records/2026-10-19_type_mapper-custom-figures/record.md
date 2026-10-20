@@ -3,9 +3,9 @@
 **Date**: 2026-10-19, initial pass 17:34 → 17:50; final figure passes
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
-12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45 · **Script**:
+12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54 · **Script**:
 `analysis/73_custom_figures.py` ·
-**DROCAT**: `ea6c52b7b343cb670801575cf02ada2aa239ead9` on `v4.5.0`,
+**DROCAT**: `c868dd3f6c5a2fe388ae39f2626ab15524212571` on `v4.5.0`,
 **`drocat_dirty: false`**.
 
 ## Question
@@ -99,6 +99,23 @@ A group's value is the mean off-diagonal Jaccard of its members. The violin
 uses each group's mean over the ten draws (k values), and the center is the
 mean of those k group means. APDN3 uses k=2–6; s-CPDN3A-E uses k=2–20 on the
 violin (up to 30 in the floor tables).
+
+### No-sampling view and NBLAST hemispheres (2026-10-20 13:54)
+
+NBLAST is **symmetry-variant**: it scores raw-skeleton dotprops without
+mirroring and averages both query orientations. The backend therefore
+excludes contralateral (L↔R) pairs from NBLAST **type means** — mirrored
+arbors score at chance (median −0.03 vs 0.89 ipsilateral) — while vector_v2
+is lateral-normalized and keeps them. The bodyId NBLAST matrix itself still
+contains cross-side scores.
+
+The no-sampling copy (`floor_scatter_group_violin_nosample.png/svg`,
+`group_tests_nosample.csv`) runs **one spectral clustering per method/k on
+the full group** (no draws). For NBLAST, cross-side affinities are set to 0
+before clustering; the reported group value remains **Jaccard**. Each violin
+is the k group means and the center is their mean; **k is the group count**,
+not a draw count. The sampled violin remains for comparison; its NBLAST
+clustering uses the raw bodyId matrix, cross-side chance scores included.
 
 ### Statistic audit: means and best pairs
 
@@ -294,14 +311,16 @@ Their colorbar ticks use one decimal (`.1f`), e.g. 0.0, 0.2 … 1.0.
 
 ## Deliverables
 
-`data/profiling_and_comparison/figures/` (68 MB on disk; 35 tracked files):
+`data/profiling_and_comparison/figures/` (71 MB on disk; 38 tracked files):
 
 - `floor_scatter/` — mean+CI PNG/SVG, raw-draw swarm PNG/SVG, group-mean
   swarm PNG/SVG, group-mean+95% CI PNG/SVG, group-mean violin PNG/SVG,
   `floor_tests_filled.csv` (408 rows), `draw_tests_filled.csv` (4,080 draws),
   `group_tests_filled.csv` (58,080 group rows; 20,814 from repaired draws),
-  `group_mean_tests_filled.csv` (408 aggregate rows) and
-  `group_mean_draws_filled.csv` (4,080 per-draw averages);
+  `group_mean_tests_filled.csv` (408 aggregate rows),
+  `group_mean_draws_filled.csv` (4,080 per-draw averages),
+  `group_tests_nosample.csv` (2,748 group rows) and the no-sampling violin
+  PNG/SVG;
 - `jaccard_21types/` — 3 HTML heatmaps (with the APDN3/l-CPDN3 swap, framed
   six-type block and embedded bodyId expansion) + 3 reordered 21 × 21 CSVs;
 - `bodyid_jaccard_apdn3_cpdn3ae/` — 3 HTML heatmaps (8.4–11 MB) + ordered
@@ -309,12 +328,12 @@ Their colorbar ticks use one decimal (`.1f`), e.g. 0.0, 0.2 … 1.0.
   `profiling_parameters.json`;
 - `report.html`, `README.md`, `open_report_in_chrome.command`.
 
-## Gates — all green (12)
+## Gates — all green (14)
 
 Ten draws for every group/volume/method/k in the filled grid; every filled
 partition has all groups at least two neurons; the filled group table covers
-every group of every draw; the group, group-mean and violin PNGs are above
-50 KB; the 21-type
+every group of every draw; the no-sampling table has one row per group;
+the group, group-mean and both violin PNGs are above 50 KB; the 21-type
 matrices are 21 × 21 with APDN3 and l-CPDN3 swapped from the documented order
 and the frame spans the six APDN3 + s-CPDN3A-E types; the 21-type pages embed
 the bodyId-level expansion; the bodyId matrices are the profiling subset and

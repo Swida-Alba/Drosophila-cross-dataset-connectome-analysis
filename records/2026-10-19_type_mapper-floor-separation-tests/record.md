@@ -5,7 +5,7 @@ group-table revision 2026-10-20 00:28 → 00:48; incremental modes
 2026-10-20 01:19 → 01:20; method-colour revision 13:14; clustering-basis revision 13:45 ·
 **Script**:
 `analysis/71_floor_separation_tests.py` ·
-**DROCAT**: `f0b6799b50b73eef58aaacb1337edf4d5a5c21e3` on `v4.5.0`,
+**DROCAT**: `c868dd3f6c5a2fe388ae39f2626ab15524212571` on `v4.5.0`,
 **`drocat_dirty: false`** (no DROCAT module is on the analysis path) ·
 **Grade**: **quotable** (deterministic draws and grid; inputs hash-pinned).
 
@@ -48,6 +48,13 @@ benchmark is a wide interval, not a tight constant. It is kept as declared.
   **mean** minimum and its 95% confidence interval (t, n=10), with the median
   and 5th/95th percentiles retained for audit. A separation passes only when
   the **mean minimum** clears the floor.
+
+- **NBLAST is symmetry-variant.** It scores raw dotprops without mirroring
+  and averages both orientations. Its bodyId matrix includes contralateral
+  pairs, which the backend excludes from NBLAST type means because mirrored
+  arbors score at chance. The sampled tests cluster on the raw bodyId matrix;
+  the 73 no-sampling view zeroes cross-side NBLAST affinities before
+  clustering.
 
 Side balance and sample size:
 

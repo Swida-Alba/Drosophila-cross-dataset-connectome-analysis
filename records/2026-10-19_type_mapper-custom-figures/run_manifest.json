@@ -1,5 +1,5 @@
 {
-  "written_at": "2026-10-20T13:44:59",
+  "written_at": "2026-10-20T13:54:51",
   "stages": [
     "floor"
   ],
@@ -87,6 +87,13 @@
     "l-LNv",
     "s-LNv"
   ],
+  "nosample_rows": 2748,
+  "nosample": {
+    "sampling": false,
+    "clustering": "SpectralClustering(precomputed, kmeans, n_init=50, random_state=0)",
+    "nb_contra_excluded": true,
+    "k_max_cpdn3ae": 20
+  },
   "violin": {
     "k_max_cpdn3ae": 20,
     "dn2_floor": false,
@@ -277,6 +284,8 @@
     "the group swarm PNG is above 50 KB",
     "the group mean-with-CI PNG is above 50 KB",
     "the group violin PNG is above 50 KB",
+    "the no-sampling table has one row per group",
+    "the no-sampling violin PNG is above 50 KB",
     "21-type matrices are 21x21 with APDN3 and l-CPDN3 swapped from the documented order; the frame spans the six APDN3+s-CPDN3A-E types",
     "the 21-type pages embed the bodyId-level expansion",
     "the bodyId matrices are the 21-type profiling matrix subset to all six labels",
@@ -290,8 +299,8 @@
       "sha256": "c91ff46136d4e2ba290fe0d23146fc116e0a64036998f5a152cf2d89bd02acf7"
     },
     "README.md": {
-      "bytes": 2286,
-      "sha256": "410c55b72a0f2428a557b5b41070e8fddb70ae135a6f67e15eb5e1a8be2f16c4"
+      "bytes": 2530,
+      "sha256": "ba9ba2883528f7e8ffbcbde36be4e9dec95dab24256dd4b1b2248c7e74299e3d"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_jaccard_ordered.csv": {
       "bytes": 206471,
@@ -347,7 +356,7 @@
     },
     "floor_scatter/floor_scatter.svg": {
       "bytes": 321680,
-      "sha256": "633ab1e91ef5f47dc0b12a3f848a4ac3486eb6d1d849ff1b1082460ba11e8459"
+      "sha256": "6e02c01c9fa115158b9221986cd3fa0dc4b8784d6262a64703ba31a6659c873d"
     },
     "floor_scatter/floor_scatter_group_mean.png": {
       "bytes": 426150,
@@ -355,7 +364,7 @@
     },
     "floor_scatter/floor_scatter_group_mean.svg": {
       "bytes": 321528,
-      "sha256": "9614e113daed0296b810875cd4715d64e248ac30f8eb2ff006dbe0beda98ec61"
+      "sha256": "f9f5cb6547a103dc90076423efe0ad350d55d352a188720bc454d20a067780ed"
     },
     "floor_scatter/floor_scatter_group_swarm.png": {
       "bytes": 1468874,
@@ -363,7 +372,7 @@
     },
     "floor_scatter/floor_scatter_group_swarm.svg": {
       "bytes": 9500081,
-      "sha256": "d7e5ed86bd25655679260243ef040e69dce341efa08b52a7e54997629416e94b"
+      "sha256": "cda88f22cd780baa8765102c89d9f40fded0b0f782d188e863fb2bc89d50a58a"
     },
     "floor_scatter/floor_scatter_group_violin.png": {
       "bytes": 680237,
@@ -371,7 +380,15 @@
     },
     "floor_scatter/floor_scatter_group_violin.svg": {
       "bytes": 1756095,
-      "sha256": "e9f919766a7a691aa439d43aa555e2d5eaeeb8fa91b042f781d2f7f6e35a4bd2"
+      "sha256": "12905447bf0acd6a2ae4d95e04f993afcd1be58238c0a6315fc70535c5f7fbe2"
+    },
+    "floor_scatter/floor_scatter_group_violin_nosample.png": {
+      "bytes": 805663,
+      "sha256": "21cac625394400440d10b8e1f25b4b49d2f06d51f3b6fc82e0c6f786b355862e"
+    },
+    "floor_scatter/floor_scatter_group_violin_nosample.svg": {
+      "bytes": 1755531,
+      "sha256": "4a78075e7d291701a500496f1ab84402fc3bbccace7c92507dbab3b35bf2c81b"
     },
     "floor_scatter/floor_scatter_swarm.png": {
       "bytes": 577419,
@@ -379,7 +396,7 @@
     },
     "floor_scatter/floor_scatter_swarm.svg": {
       "bytes": 738512,
-      "sha256": "cccd277c206c774c7d6b893e78364943d5c7e6f16f78d3e87b3c909b4851ba54"
+      "sha256": "cb0de5ec339ad9cf848694e664a8b6abcee64d27201a4819fe78ec35e139c740"
     },
     "floor_scatter/floor_tests_filled.csv": {
       "bytes": 107945,
@@ -396,6 +413,10 @@
     "floor_scatter/group_tests_filled.csv": {
       "bytes": 4300133,
       "sha256": "04ce2a1d7a083c29c2d298e6f4851307a1ef766bf05fd9dd5c3f39737cca3a7f"
+    },
+    "floor_scatter/group_tests_nosample.csv": {
+      "bytes": 198096,
+      "sha256": "dd3a94b1f0439e0ff194913c939f7da7d86412c86263e0c1e72e964934d91dca"
     },
     "jaccard_21types/BANCv888_type_avg_jaccard.csv": {
       "bytes": 8451,
@@ -422,15 +443,15 @@
       "sha256": "bc2df5433dd1296f79c4cc9ad7deb0e04fd3d7f80d811bd9856d0db4aa75333b"
     },
     "report.html": {
-      "bytes": 6347,
-      "sha256": "50f5a722295e20f549645f0f79992256dd8821b61e6175b334584fc8c6ab4d9f"
+      "bytes": 7085,
+      "sha256": "bcd444ad2161d7722108cc762e6a37cdc725120943ca8f327f52bdcee3fedf47"
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261020_134212.json",
-    "sha256": "fb6fce2a5d7e7fdf5c14c2cf431b4ed699a7e2cf9023fc76114e8b28ba950ec1",
-    "bytes": 13404,
-    "mtime_s": 1792474950.7086167,
-    "stamp": "20261020_134212"
+    "preserved_as": "run_manifest-20261020_134459.json",
+    "sha256": "6507239d276da30bf285edf0edc423a85956c48643311e57f4789452008b23b9",
+    "bytes": 13587,
+    "mtime_s": 1792475114.4344249,
+    "stamp": "20261020_134459"
   }
 }
