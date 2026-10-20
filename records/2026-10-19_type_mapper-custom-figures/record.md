@@ -4,12 +4,12 @@
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
 12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54; NBLAST-removal / k=30 / wider-axis / yellow-jaccard revision 14:13 → 14:24; hierarchical sensitivity view 14:39; bodyId canvas-margin fix 16:45; bodyId vector_v2 pages 19:19; per-type vector_v2 order 19:34; side-midline
-cache/vector-page rerun 20:48 · **Script**:
+cache/vector-page rerun 20:48; color-panel seeding 20:57 · **Script**:
 `analysis/73_custom_figures.py` ·
-**DROCAT**: `bc5646c161ca61acbebbf6c4c8fab564b768b66c` for the 20:48 vector
-pages; earlier floor/heatmap runs used `6e706d0e`. **`drocat_dirty: true`** —
-a parallel session has unrelated edits; `src/morphology.py` is committed at
-`bc5646c1`.
+**DROCAT**: `74519e9094bdc0de13638bfb15fa98259b04ebb2` for the 20:57
+heatmaps; the 20:48 vector pages used `bc5646c1`, earlier floor/heatmap runs
+used `6e706d0e`. **`drocat_dirty: true`** — a parallel session has unrelated
+edits; the vispath/morphology files are committed at `74519e9`/`bc5646c1`.
 
 ## Question
 
@@ -393,6 +393,18 @@ CSVs, and `morphology_parameters.json` under
 `bodyid_vector_v2_apdn3_cpdn3ae/`. The 20:48 pages were re-scored from the
 new morphology suite; no Jaccard page changed. New stage: `vector`; if it is
 skipped, the report reads the stored pages and fails if one is missing.
+
+## 5. Color panel seeding (2026-10-20 20:57)
+
+All nine custom heatmap pages (3 × 21-type, 3 × bodyId Jaccard, 3 × bodyId
+vector_v2) now open the **COLOR** panel on the ramp actually drawn instead of
+the legacy purple two-point defaults. Two-stop pages show white + the
+dataset's blended theme and values 0/1; the vector pages check **3-Point
+Scale** and show slate / white / blended theme with values −1 / 0 / 1. The
+seed is read from `customColorScale` and the provided `zmin`/`zmax`; saved
+settings still override it on reload. DROCAT `74519e9` adds
+`seedCustomColorPanel()`; two CDP tests cover the two- and three-stop paths
+(2 passed). Heatmap values/orders are unchanged from 20:48.
 
 ## Run modes (2026-10-20 01:20)
 

@@ -1,6 +1,8 @@
 {
-  "written_at": "2026-10-20T20:48:07",
+  "written_at": "2026-10-20T20:57:35",
   "stages": [
+    "bodyid",
+    "types",
     "vector"
   ],
   "reused_floor": false,
@@ -268,7 +270,10 @@
         171,
         171
       ],
-      "canvas_margins": {}
+      "canvas_margins": {
+        "left": 285,
+        "bottom": 305
+      }
     },
     "flywire_FAFB_v783": {
       "html": "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_FAFB_heatmap.html",
@@ -278,7 +283,10 @@
         169,
         169
       ],
-      "canvas_margins": {}
+      "canvas_margins": {
+        "left": 285,
+        "bottom": 305
+      }
     },
     "banc_v888": {
       "html": "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_BANCv888_heatmap.html",
@@ -288,7 +296,10 @@
         126,
         126
       ],
-      "canvas_margins": {}
+      "canvas_margins": {
+        "left": 285,
+        "bottom": 305
+      }
     }
   },
   "vector_heatmaps": {
@@ -427,16 +438,16 @@
       "sha256": "99bba0bee44302c6dd7d4d2e81b22671dfcea958256fd9c0e68ddfc730465690"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_BANCv888_heatmap.html": {
-      "bytes": 8778699,
-      "sha256": "ce817eb78c9f910328680c94607ab847140362ac296533aab18d37f2d1782990"
+      "bytes": 8782571,
+      "sha256": "439794cee5830b7135f62e3eca36affdc79f27ef79dfb0863240bd35acc1e381"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_FAFB_heatmap.html": {
-      "bytes": 11541258,
-      "sha256": "7f3cb1bf9ce985f9ce30efffb7395e7d2dc7f2610699aed49db98e34ad38efa7"
+      "bytes": 11545130,
+      "sha256": "145dd3c5f1e9f252a14377fa815f1b51562fff569544d309bb5abd3769690b87"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_MCNS_heatmap.html": {
-      "bytes": 11426222,
-      "sha256": "6af1b9950be8bab6dbcc654df4bb703792762f44a07e2c43819f63b7938d20eb"
+      "bytes": 11430094,
+      "sha256": "feb111fd914d816d95dbb6f0833f503826c0d382e871b3c222b6c5ff9129d89e"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/profiling_parameters.json": {
       "bytes": 8794,
@@ -471,16 +482,16 @@
       "sha256": "cfc87465a04e161841e8fef5862e78931313d9ef9198d556b8ccf531331a90df"
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/bodyid_vector_v2_BANCv888_heatmap.html": {
-      "bytes": 8931894,
-      "sha256": "8664b23092706972d9bfdaaf73c116f2ef6cceb758ba558ae2500a8e9bc86ab6"
+      "bytes": 8935128,
+      "sha256": "d3dd16e11b2606728eb11e76d01e83c12b99b6652532ae3869978700331abf27"
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/bodyid_vector_v2_FAFB_heatmap.html": {
-      "bytes": 11690001,
-      "sha256": "7e6b09bf41aacd2dedd95a65798c4077418765c0a18de0a946219f9c8de88688"
+      "bytes": 11693235,
+      "sha256": "c8a67981ee9f7a31ffe3fdb2f2ca7abb6233179ff0102c32e3e8b0e2866ceace"
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/bodyid_vector_v2_MCNS_heatmap.html": {
-      "bytes": 11580215,
-      "sha256": "746a2c107ffda15e968c709d0eeb69794c0f0684ac3c601aa9bc69f68d103ad7"
+      "bytes": 11583449,
+      "sha256": "d219db7d10c830c2a7e66b8ce33663724713edf858877ffea080b21b584e8ec9"
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/morphology_parameters.json": {
       "bytes": 36493,
@@ -583,16 +594,16 @@
       "sha256": "dc8129960cf83c1aa420182328e16f06875c6c0c6b79321d982a620ee7261118"
     },
     "jaccard_21types/jaccard_21types_BANCv888_heatmap.html": {
-      "bytes": 5142762,
-      "sha256": "d9c9186d8bcfe2d907d4d2321953bcdaf6fe05bf7b9fa137ee7d0d3c2b13bb71"
+      "bytes": 5146656,
+      "sha256": "fe36e5c67ab26c37173a1596d0247111bad4c158c35fb92d1381ed89d4e2fb74"
     },
     "jaccard_21types/jaccard_21types_FAFB_heatmap.html": {
-      "bytes": 5142684,
-      "sha256": "278051afcaab7f1bb1130007ff0a2b144acac3526d6292fbe3b03afd6a0d1001"
+      "bytes": 5146578,
+      "sha256": "c4a83b3df7c6f5f5201234f253fb7ae77c62f227b2460e2b785eafdaacdee6af"
     },
     "jaccard_21types/jaccard_21types_MCNS_heatmap.html": {
-      "bytes": 5142641,
-      "sha256": "bc2df5433dd1296f79c4cc9ad7deb0e04fd3d7f80d811bd9856d0db4aa75333b"
+      "bytes": 5146535,
+      "sha256": "9959ed841262b74e3cefdfe8232c5ae9da7bb5091c85a4dd4f082fd2c356411d"
     },
     "report.html": {
       "bytes": 9430,
