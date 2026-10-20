@@ -4,7 +4,7 @@
 21:03 → 23:29; group-view revision 2026-10-20 00:52 → 01:02; group-mean
 revision 01:09 → 01:13; incremental modes 01:20; violin revision
 12:44 → 13:19; method-colour revision 13:14; x-label revision 13:29 → 13:32; colorbar-decimals revision 13:36; violin-means revision 13:41; clustering-basis revision 13:45; no-sampling view 13:54; NBLAST-removal / k=30 / wider-axis / yellow-jaccard revision 14:13 → 14:24; hierarchical sensitivity view 14:39; bodyId canvas-margin fix 16:45; bodyId vector_v2 pages 19:19; per-type vector_v2 order 19:34; side-midline
-cache/vector-page rerun 20:48; color-panel seeding 20:57 · **Script**:
+cache/vector-page rerun 20:48; color-panel seeding 20:57; row-normalized vector pages 21:06 · **Script**:
 `analysis/73_custom_figures.py` ·
 **DROCAT**: `74519e9094bdc0de13638bfb15fa98259b04ebb2` for the 20:57
 heatmaps; the 20:48 vector pages used `bc5646c1`, earlier floor/heatmap runs
@@ -394,6 +394,36 @@ CSVs, and `morphology_parameters.json` under
 new morphology suite; no Jaccard page changed. New stage: `vector`; if it is
 skipped, the report reads the stored pages and fails if one is missing.
 
+### FAFB inflation diagnosis and row-normalized pages (21:06)
+
+The raw FAFB matrix jumped from mean off-diagonal **0.293** (2026-10-18)
+to **0.655** (2026-10-20). Diagnosis on the same 242 bodyIds:
+
+- **Shape block unchanged:** standardized off-diagonal mean 0.424 in both
+  caches.
+- **Spatial block is the source:** standardized mean 0.456 → **0.904**
+  (old/new). Raw spatial features standardized with the old population std:
+  0.719 → 0.936. The population **bounds are identical**; the change is the
+  side-midline reflection, which collapses the two lateral position modes
+  into one and leaves a strong common component across all pairs.
+- The new whitener is more ill-conditioned (cond 52 vs 10) and the cache
+  population is smaller (1,742 vs 2,623), but the unwhitened spatial block
+  already moves 0.719 → 0.936; the whitener amplifies, it is not the root
+  cause.
+
+A row-normalized copy removes that common mode. For each neuron, all
+similarities are z-scored against that neuron's similarities to all other
+neurons (mean/SD), then symmetrized. This makes the volumes comparable:
+within-type / cross-type mean z = **1.15 / −0.23** (MCNS), **1.15 / −0.29**
+(FAFB), **0.99 / −0.23** (BANC). The raw FAFB mean was 0.655; the normalized
+FAFB page shows the same within-type blocks without the inflated background.
+
+New deliverables: three `bodyid_vector_v2_rowz_<VOL>_heatmap.html`, three
+row-z CSVs and three axis-order CSVs under
+`bodyid_vector_v2_rowz_apdn3_cpdn3ae/`. Same bodyId order, type frames and
+margins as section 4; fixed z domain **−4…4**; colorbar “vector_v2 row
+z-score (bodyId)”. The normalized pages are additive; the raw pages remain.
+
 ## 5. Color panel seeding (2026-10-20 20:57)
 
 All nine custom heatmap pages (3 × 21-type, 3 × bodyId Jaccard, 3 × bodyId
@@ -424,7 +454,7 @@ settings still override it on reload. DROCAT `74519e9` adds
 
 ## Deliverables
 
-`data/profiling_and_comparison/figures/` (106 MB on disk; 51 tracked files):
+`data/profiling_and_comparison/figures/` (139 MB on disk; 60 tracked files):
 
 - `floor_scatter/` — mean+CI PNG/SVG, raw-draw swarm PNG/SVG, group-mean
   swarm PNG/SVG, group-mean+95% CI PNG/SVG, group-mean violin PNG/SVG,
@@ -442,11 +472,13 @@ settings still override it on reload. DROCAT `74519e9` adds
   matrices, axis orders, `zero_fractions.csv` and
   `profiling_parameters.json`;
 - `bodyid_vector_v2_apdn3_cpdn3ae/` — 3 HTML heatmaps (8.5–11 MB) + ordered
-  vector_v2 matrices, the Jaccard-reused axis orders and
+  vector_v2 matrices, the per-type axis orders and
   `morphology_parameters.json`;
+- `bodyid_vector_v2_rowz_apdn3_cpdn3ae/` — 3 row-normalized HTML heatmaps +
+  row-z matrices and axis orders;
 - `report.html`, `README.md`, `open_report_in_chrome.command`.
 
-## Gates — all green (17)
+## Gates — all green (18)
 
 Ten draws for every group/volume/method/k in the filled grid; every filled
 partition has all groups at least two neurons; the filled group table covers

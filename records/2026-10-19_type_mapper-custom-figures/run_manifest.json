@@ -1,9 +1,7 @@
 {
-  "written_at": "2026-10-20T20:57:35",
+  "written_at": "2026-10-20T21:06:52",
   "stages": [
-    "bodyid",
-    "types",
-    "vector"
+    "vectorz"
   ],
   "reused_floor": false,
   "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices plus raw-draw and group-mean swarm copies and an average-linkage hierarchical sensitivity violin (jaccard, rank_union and vector_v2 plotted; NBLAST scored in the tables but not drawn), 21-type vispath heatmaps on dataset-theme ramps with APDN3 and l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that embeds the bodyId expansion, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle, plus bodyId vector_v2 pages clustered within type on vector_v2 with a diverging -1..1 scale",
@@ -270,10 +268,7 @@
         171,
         171
       ],
-      "canvas_margins": {
-        "left": 285,
-        "bottom": 305
-      }
+      "canvas_margins": {}
     },
     "flywire_FAFB_v783": {
       "html": "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_FAFB_heatmap.html",
@@ -283,10 +278,7 @@
         169,
         169
       ],
-      "canvas_margins": {
-        "left": 285,
-        "bottom": 305
-      }
+      "canvas_margins": {}
     },
     "banc_v888": {
       "html": "bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_BANCv888_heatmap.html",
@@ -296,10 +288,7 @@
         126,
         126
       ],
-      "canvas_margins": {
-        "left": 285,
-        "bottom": 305
-      }
+      "canvas_margins": {}
     }
   },
   "vector_heatmaps": {
@@ -315,10 +304,7 @@
         -0.3486686520893518,
         1.0
       ],
-      "canvas_margins": {
-        "left": 285,
-        "bottom": 305
-      }
+      "canvas_margins": {}
     },
     "flywire_FAFB_v783": {
       "html": "bodyid_vector_v2_apdn3_cpdn3ae/bodyid_vector_v2_FAFB_heatmap.html",
@@ -332,10 +318,7 @@
         0.2520551366729031,
         1.0
       ],
-      "canvas_margins": {
-        "left": 285,
-        "bottom": 305
-      }
+      "canvas_margins": {}
     },
     "banc_v888": {
       "html": "bodyid_vector_v2_apdn3_cpdn3ae/bodyid_vector_v2_BANCv888_heatmap.html",
@@ -349,11 +332,70 @@
         -0.3724148091884083,
         1.0
       ],
+      "canvas_margins": {}
+    }
+  },
+  "vector_z_heatmaps": {
+    "male-cns:v1.0": {
+      "html": "bodyid_vector_v2_rowz_apdn3_cpdn3ae/bodyid_vector_v2_rowz_MCNS_heatmap.html",
+      "csv": "bodyid_vector_v2_rowz_apdn3_cpdn3ae/MCNS_bodyid_vector_v2_rowz.csv",
+      "order_csv": "bodyid_vector_v2_rowz_apdn3_cpdn3ae/MCNS_bodyid_order.csv",
+      "shape": [
+        171,
+        171
+      ],
+      "value_range": [
+        -2.2786427126875473,
+        5.890750656908085
+      ],
+      "canvas_margins": {
+        "left": 285,
+        "bottom": 305
+      }
+    },
+    "flywire_FAFB_v783": {
+      "html": "bodyid_vector_v2_rowz_apdn3_cpdn3ae/bodyid_vector_v2_rowz_FAFB_heatmap.html",
+      "csv": "bodyid_vector_v2_rowz_apdn3_cpdn3ae/FAFB_bodyid_vector_v2_rowz.csv",
+      "order_csv": "bodyid_vector_v2_rowz_apdn3_cpdn3ae/FAFB_bodyid_order.csv",
+      "shape": [
+        169,
+        169
+      ],
+      "value_range": [
+        -2.60529911352382,
+        5.048916777556918
+      ],
+      "canvas_margins": {
+        "left": 285,
+        "bottom": 305
+      }
+    },
+    "banc_v888": {
+      "html": "bodyid_vector_v2_rowz_apdn3_cpdn3ae/bodyid_vector_v2_rowz_BANCv888_heatmap.html",
+      "csv": "bodyid_vector_v2_rowz_apdn3_cpdn3ae/BANCv888_bodyid_vector_v2_rowz.csv",
+      "order_csv": "bodyid_vector_v2_rowz_apdn3_cpdn3ae/BANCv888_bodyid_order.csv",
+      "shape": [
+        126,
+        126
+      ],
+      "value_range": [
+        -2.15151575680326,
+        6.090071783882697
+      ],
       "canvas_margins": {
         "left": 285,
         "bottom": 305
       }
     }
+  },
+  "vector_z": {
+    "transform": "per-neuron row z-score, then symmetrized",
+    "center": "mean of that neuron's similarities to all other neurons",
+    "z_range": [
+      -4.0,
+      4.0
+    ],
+    "order": "same as the raw vector pages"
   },
   "profiling_run": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625",
   "morphology_run": "data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261020_200714",
@@ -385,6 +427,20 @@
       "sha256": "07a7c1125477f9635b6aee7d6d7bebd8f0677f20636504dcb49de559bf33a9f9"
     }
   },
+  "vector_z_matrices": {
+    "male-cns:v1.0": {
+      "path": "data/profiling_and_comparison/figures/bodyid_vector_v2_rowz_apdn3_cpdn3ae/MCNS_bodyid_vector_v2_rowz.csv",
+      "sha256": "0c9ed54036ff474ca4214ee427c61d95709a60edf68a516f659a59ccd3d75c06"
+    },
+    "flywire_FAFB_v783": {
+      "path": "data/profiling_and_comparison/figures/bodyid_vector_v2_rowz_apdn3_cpdn3ae/FAFB_bodyid_vector_v2_rowz.csv",
+      "sha256": "dc1afefd4f3b71f6b7c8486401880dd075892fcbd50e7412aa99cd1105a9c03e"
+    },
+    "banc_v888": {
+      "path": "data/profiling_and_comparison/figures/bodyid_vector_v2_rowz_apdn3_cpdn3ae/BANCv888_bodyid_vector_v2_rowz.csv",
+      "sha256": "3bbc46069aa80cc4c88adc769cdeb304474101498534bd107923bd070b95177d"
+    }
+  },
   "gates": [
     "ten draws for every group/volume/method/k in the filled floor grid",
     "every filled partition has all groups at least two neurons",
@@ -401,6 +457,7 @@
     "the bodyId matrices are the 21-type profiling matrix subset to all six labels",
     "the bodyId zero audit covers the four blocks on all three volumes",
     "the vector_v2 bodyId pages cluster within type on 1 \u2212 vector_v2 and share one margin pair",
+    "the row-normalized vector pages use the raw order and a shared \u22124\u20264 z range",
     "every heatmap HTML is above 200 KB and names every ordered node",
     "report and README present"
   ],
@@ -410,8 +467,8 @@
       "sha256": "54b39fb8fd2ca7e1ad8c2aac5195db25e1dd4bc90c43548a9e19494029780b18"
     },
     "README.md": {
-      "bytes": 3407,
-      "sha256": "c4c0e55eaf4a0c0eb357e4a97ce0b6b08d9c715b6e325263ab9c89c5bdb0a61b"
+      "bytes": 3756,
+      "sha256": "ba8b27df68e1fb057cfe5d3e57c73b9de55e666631a2248f24b5c3a151bef618"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_jaccard_ordered.csv": {
       "bytes": 206471,
@@ -496,6 +553,42 @@
     "bodyid_vector_v2_apdn3_cpdn3ae/morphology_parameters.json": {
       "bytes": 36493,
       "sha256": "d369d344d1b0d2cb0cae1dfd21cd15f03bdb7e6acc63c810cafd09fa756c8189"
+    },
+    "bodyid_vector_v2_rowz_apdn3_cpdn3ae/BANCv888_bodyid_order.csv": {
+      "bytes": 6849,
+      "sha256": "0026e0e602c07d4c15d7e85e799efd3647aca89de6a3fae22ee86c6bf1b49c82"
+    },
+    "bodyid_vector_v2_rowz_apdn3_cpdn3ae/BANCv888_bodyid_vector_v2_rowz.csv": {
+      "bytes": 319814,
+      "sha256": "3bbc46069aa80cc4c88adc769cdeb304474101498534bd107923bd070b95177d"
+    },
+    "bodyid_vector_v2_rowz_apdn3_cpdn3ae/FAFB_bodyid_order.csv": {
+      "bytes": 8948,
+      "sha256": "e4b4c7ea80dd78230f1bc0f44b832fce07cc0eaadb1422070a6ff24b35007292"
+    },
+    "bodyid_vector_v2_rowz_apdn3_cpdn3ae/FAFB_bodyid_vector_v2_rowz.csv": {
+      "bytes": 571022,
+      "sha256": "dc1afefd4f3b71f6b7c8486401880dd075892fcbd50e7412aa99cd1105a9c03e"
+    },
+    "bodyid_vector_v2_rowz_apdn3_cpdn3ae/MCNS_bodyid_order.csv": {
+      "bytes": 7941,
+      "sha256": "713543429c4373c0e1f63277657551791080d4622d50552ceeb4b40f68431e28"
+    },
+    "bodyid_vector_v2_rowz_apdn3_cpdn3ae/MCNS_bodyid_vector_v2_rowz.csv": {
+      "bytes": 582154,
+      "sha256": "0c9ed54036ff474ca4214ee427c61d95709a60edf68a516f659a59ccd3d75c06"
+    },
+    "bodyid_vector_v2_rowz_apdn3_cpdn3ae/bodyid_vector_v2_rowz_BANCv888_heatmap.html": {
+      "bytes": 9142379,
+      "sha256": "c3e4885e38c9df202829cf5c1700ef7379d9d9c9371fcf68370d07de85186697"
+    },
+    "bodyid_vector_v2_rowz_apdn3_cpdn3ae/bodyid_vector_v2_rowz_FAFB_heatmap.html": {
+      "bytes": 12074437,
+      "sha256": "6274d193f59d4e32832a6212ddee834fa6e51133cf19c0ff9ef2a186c66a9502"
+    },
+    "bodyid_vector_v2_rowz_apdn3_cpdn3ae/bodyid_vector_v2_rowz_MCNS_heatmap.html": {
+      "bytes": 11965205,
+      "sha256": "54a87c1c65f2364fe347303bbfca572b8ace89a16ef5c3ecaae519337bb54b27"
     },
     "floor_scatter/draw_tests_filled.csv": {
       "bytes": 1758580,
@@ -606,8 +699,15 @@
       "sha256": "9959ed841262b74e3cefdfe8232c5ae9da7bb5091c85a4dd4f082fd2c356411d"
     },
     "report.html": {
-      "bytes": 9430,
-      "sha256": "12b068b1da4598286015bd82ead2fc00b88b74997a23502070b5544496966196"
+      "bytes": 10884,
+      "sha256": "d505845060be911d78c8515e66a9ec0e19a011ff6a985cac10fde5aa40f88e74"
     }
+  },
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261020_210643.json",
+    "sha256": "311178558158732b36a4275b01c1af71a79533d46eda2ceab6d9a9e2138fc7ba",
+    "bytes": 23511,
+    "mtime_s": 1792501603.396052,
+    "stamp": "20261020_210643"
   }
 }
