@@ -44,6 +44,24 @@ vector_v2 mean is **0.804**. FAFB/BANC do not recover the connectivity-assigned 
    partition from the spectral clustering that recovers the four subtypes: hierarchical mean
    Jaccard 0.353 (min 0.138) versus spectral 0.590 (min 0.460).
 
+### The long tails are the 2-neuron groups
+
+The tails are not KDE smoothing or a vector_v2 artifact; they are the small groups the
+average-linkage cut creates. Measured over every method and k:
+
+| Panel | 2-neuron share | Their mean range |
+|---|---|---|
+| APDN3 MCNS / FAFB / BANC | 63% / 58% / 60% | 0.04–0.73 / 0.05–0.74 / 0.06–0.51 |
+| s-CPDN3A-E MCNS / FAFB / BANC | 16% / 17% / 55% | 0.03–0.67 / 0.04–0.42 / 0.00–0.33 |
+
+Each panel now prints the share and the range at the bottom centre. Filtering the 2-neuron groups
+would remove the tails but hide the weakest partitions the sensitivity view exists to expose, so
+the violin is retained and annotated instead.
+
+The final pass was a `--stages hier` redraw of the hierarchical violin and report with that note;
+the current `run_manifest.json` is the hier redraw, and the floor-stage manifest is preserved as
+`run_manifest-20261021_164034.json`.
+
 The reference lines are unchanged by this rebuild: APDN3 0.195 / 0.202 / 0.146 (one group);
 s-CPDN3A-E 0.176 / 0.178 / 0.099 (mean of five subtypes, ranges 0.152–0.206 / 0.148–0.235 /
 0.082–0.119).

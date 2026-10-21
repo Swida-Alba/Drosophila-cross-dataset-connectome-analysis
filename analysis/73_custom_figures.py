@@ -1120,6 +1120,18 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                                s=marker_size, marker=marker,
                                facecolors=color, edgecolors="none",
                                linewidths=0.0, alpha=0.6, zorder=5)
+            raw = group_draws[(group_draws["group"] == group)
+                              & (group_draws["dataset"] == dataset)]
+            n2 = raw.loc[raw["n"] == 2, "within_jaccard"]
+            if len(n2):
+                ax.text(0.5, 0.025,
+                        f"2-neuron groups {len(n2) / len(raw):.0%} "
+                        f"(means {n2.min():.2f}–{n2.max():.2f})",
+                        transform=ax.transAxes, ha="center", va="bottom",
+                        fontsize=6.5, color="#555555",
+                        bbox=dict(boxstyle="round,pad=0.18",
+                                  facecolor="white", edgecolor="none",
+                                  alpha=0.86), zorder=7)
             ax.set_title(f"{dataset} · non-DN3 "
                          f"{cohort_mean:.3f} ± {cohort_sd:.3f}", fontsize=9)
             ax.set_xlabel("number of groups k")
@@ -1815,7 +1827,9 @@ def main():
         "similarity before its split (all 12 neurons pooled) and the mean of "
         "the five current s-CPDN3 subtype means. For APDN3 the gap to the "
         "k-group violins is the regrouping gain; for s-CPDN3 the line is the "
-        "current five-group state."
+        "current five-group state. Each panel also prints the share of "
+        "2-neuron groups and their mean range: those small average-linkage "
+        "cuts are the long tails."
         "</p>",
         f"<p><a href='floor_scatter/floor_scatter_group_violin_hierarchical"
         f".svg'>hierarchical violin SVG</a> · "
