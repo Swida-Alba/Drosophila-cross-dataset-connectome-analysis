@@ -1410,7 +1410,8 @@ def _plot_group_violin_seaborn(group_rows: pd.DataFrame, non_dn3_stats: dict,
     less smooth than Scott, and ``density_norm='width'`` keeps every body
     legible. The fill carries a real alpha of 0.35, quartiles are solid
     method-coloured Q1–Q3/median marks, and the method marker shows the
-    group mean.
+    group mean. APDN3 uses half the per-metric spacing and body width of
+    s-CPDN3A-E, matching the manual hierarchical violin.
     """
     mpl.rcParams.update({
         "svg.fonttype": "none",
@@ -1460,10 +1461,11 @@ def _plot_group_violin_seaborn(group_rows: pd.DataFrame, non_dn3_stats: dict,
                                       facecolor="white", edgecolor="none",
                                       alpha=0.86), zorder=7)
             order = sorted(int(k) for k in here["k"].unique())
+            body_width = 0.325 if group == "APDN3" else 0.65
             sns.violinplot(
                 data=here, x="k", y="within_jaccard", hue="method",
                 order=order, hue_order=list(p71.PLOT_METHODS),
-                palette=palette, dodge=True, gap=0.05, width=0.65,
+                palette=palette, dodge=True, gap=0.05, width=body_width,
                 bw_adjust=0.6, cut=0, density_norm="width",
                 inner=None, linewidth=0.0, saturation=1.0,
                 legend=False, ax=ax)
@@ -1484,12 +1486,13 @@ def _plot_group_violin_seaborn(group_rows: pd.DataFrame, non_dn3_stats: dict,
                     coll.set_edgecolor(color)
                     coll.set_linewidth(0.5)
                     coll.set_zorder(3)
-                    ax.plot([center, center], [q1, q3], color=color, lw=1.1,
+                    ax.plot([center, center], [q1, q3], color=color, lw=0.55,
                             solid_capstyle="round", zorder=6)
                     ax.plot([center - 0.025, center + 0.025], [med, med],
-                            color=color, lw=1.1, zorder=7)
+                            color=color, lw=0.55, zorder=7)
                     ax.scatter([center], [np.mean(vals)], s=20.0,
-                               marker=marker, facecolors=color,
+                               marker=marker,
+                               facecolors=to_rgba(color, 0.6),
                                edgecolors="none", linewidths=0.0, zorder=8)
             ax.set_xlim(-0.6, len(order) - 0.4)
             ax.set_xticks([i for i, k in enumerate(order) if k % 2 == 0])
@@ -1514,10 +1517,11 @@ def _plot_group_violin_seaborn(group_rows: pd.DataFrame, non_dn3_stats: dict,
                       markersize=7.35 if p71.METHODS[name][2] == "^" else 6,
                       label=name)
                for name in p71.PLOT_METHODS]
-    handles.append(Line2D([0], [0], color="#555555", lw=1.1,
+    handles.append(Line2D([0], [0], color="#555555", lw=0.55,
                           label="quartile Q1–Q3 / median"))
     handles.append(Line2D([0], [0], color="none", marker="o",
-                          markerfacecolor="#555555", markeredgecolor="none",
+                          markerfacecolor=to_rgba("#555555", 0.6),
+                          markeredgecolor="none",
                           markersize=5.5,
                           label="group mean (marker shape = method)"))
     handles.append(Line2D([0], [0], color="#777777", ls=":",

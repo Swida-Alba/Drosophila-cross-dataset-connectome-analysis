@@ -126,3 +126,11 @@ method-coloured Q1–Q3 and median marks, and the method marker at the group
 mean. Both the spectral and hierarchical copies were redrawn from their
 stored no-sampling tables; the direct per-group point/mean figures remain
 primary.
+
+## 2026-10-21 20:40 — Seaborn APDN3 spacing and mark weights
+
+The mean marker is drawn at alpha 0.6, and the quartile/median lines are
+halved to 0.55 (the legend handles match). The APDN3 row uses half the
+per-metric spacing and body width (0.325 vs 0.65), matching the manual
+hierarchical violin; the s-CPDN3A-E row is unchanged. Both Seaborn copies
+were redrawn.
