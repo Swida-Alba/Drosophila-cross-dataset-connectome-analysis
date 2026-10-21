@@ -86,6 +86,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib.util
+import itertools
 import json
 import re
 import shutil
@@ -132,6 +133,7 @@ LABEL_MAP = (be.PROJECT / "data" / "clock_validated_expanded"
 GROUPS = ["APDN3", "s-CPDN3A-E"]
 COMBINED_LABELS = ["APDN3", "s-CPDN3A", "s-CPDN3B", "s-CPDN3C",
                    "s-CPDN3D", "s-CPDN3E"]
+APDN3_SUBTYPES = ["CL125", "PLP080", "SLP249", "SLP250"]
 VOLUMES = [("male-cns:v1.0", "male-cns_v1_0", "MCNS"),
            ("flywire_FAFB_v783", "flywire_FAFB_v783", "FAFB"),
            ("banc_v888", "banc_v888", "BANCv888")]
@@ -960,11 +962,82 @@ def _non_dn3_stats() -> dict:
             for ds, row in stats.iterrows()}
 
 
+def _current_grouping_values() -> dict:
+    """The settled grouping's own within-group Jaccard, from the bodyId matrix.
+
+    APDN3 is one current group (the mapped type); s-CPDN3A-E is the five
+    settled subtypes. The line is the mean of the current group means, the
+    same statistic the violin plots for each k-group partition, so the two
+    are directly comparable. The matrix and order are the ones 73 already
+    uses for the bodyId pages; no new scoring.
+    """
+    base = FIGS / "bodyid_jaccard_apdn3_cpdn3ae"
+    apdn3_table = (be.PROJECT / "figures/apdn3_subtype_crops"
+                   / "apdn3_subtype_similarity_wide.csv")
+    if not apdn3_table.is_file():
+        fail(f"{apdn3_table} is missing — run analysis/82 first; the APDN3 "
+             "current grouping is its four subtypes")
+    apdn3 = pd.read_csv(apdn3_table)
+    apdn3 = apdn3[apdn3["subtype"] != "APDN3 (all)"]
+    out = {g: {} for g in GROUPS}
+    for dataset, _safe, abbrev in VOLUMES:
+        short = {"male-cns:v1.0": "MCNS", "flywire_FAFB_v783": "FAFB",
+                 "banc_v888": "BANC"}[dataset]
+        part = apdn3[apdn3["dataset"] == short]
+        if len(part) != 4 or set(part["subtype"]) != set(APDN3_SUBTYPES):
+            fail(f"{dataset}: the APDN3 current grouping is {len(part)} "
+                 f"subtypes {sorted(part['subtype'])}, not the four "
+                 "CL125/PLP080/SLP249/SLP250")
+        vals = part["jaccard_mean"].astype(float).tolist()
+        n_pairs = part["pairs"].astype(int).tolist()
+        out["APDN3"][dataset] = {
+            "mean": float(np.mean(vals)), "min": float(min(vals)),
+            "max": float(max(vals)), "n_groups": 4,
+            "pairs": int(sum(n_pairs)),
+            "per_group": dict(zip(part["subtype"], vals))}
+        order = pd.read_csv(base / f"{abbrev}_bodyid_order.csv")
+        matrix = pd.read_csv(base / f"{abbrev}_bodyid_jaccard_ordered.csv",
+                             index_col=0)
+        groups = {}
+        for r in order.itertuples():
+            groups.setdefault(r.settled_label, []).append(r.axis_label)
+        def within(ids):
+            vals = [float(matrix.loc[a, b])
+                    for a, b in itertools.combinations(ids, 2)]
+            if not vals:
+                fail(f"{dataset}: group {ids} has no within pair")
+            return float(np.mean(vals)), len(vals)
+        subs = {name: within(ids) for name, ids in groups.items()
+                if name.startswith("s-CPDN3")}
+        if sorted(subs) != COMBINED_LABELS[1:]:
+            fail(f"{dataset}: current s-CPDN3 subtypes {sorted(subs)} != "
+                 f"{COMBINED_LABELS[1:]}")
+        vals = [v[0] for v in subs.values()]
+        out["s-CPDN3A-E"][dataset] = {
+            "mean": float(np.mean(vals)), "min": float(min(vals)),
+            "max": float(max(vals)), "n_groups": len(vals),
+            "pairs": sum(v[1] for v in subs.values()),
+            "per_group": {name: v[0] for name, v in subs.items()}}
+        if not all(0.0 <= v <= 1.0 for v in vals):
+            fail(f"{dataset}: a current s-CPDN3 subtype mean is outside [0,1]")
+    return out
+
+
+CURRENT_LINE_COLOR = "#2b2b2b"
+
+
 def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                        png_path: Path, svg_path: Path,
                        subtitle: str | None = None,
-                       ylabel: str = "group Jaccard\n(per-group mean)"):
-    """Violin of all group means (k per draw) per method and k."""
+                       ylabel: str = "group Jaccard\n(per-group mean)",
+                       current: dict | None = None):
+    """Violin of all group means (k per draw) per method and k.
+
+    ``current`` adds the settled grouping's own mean as a dashed line: one
+    APDN3 type, or the mean of the five s-CPDN3 subtypes. Its text sits at
+    the panel's bottom-left, where the k=2 violins never reach, so it does
+    not mask a distribution.
+    """
     mpl.rcParams.update({
         "svg.fonttype": "none",
         "pdf.fonttype": 42,
@@ -992,6 +1065,30 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
             ax.axhspan(cohort_mean - cohort_sd, cohort_mean + cohort_sd,
                        color=line_color, alpha=0.12, zorder=0)
             ax.axhline(cohort_mean, color=line_color, ls=":", lw=1.2)
+            if current is not None:
+                cur = current[group][dataset]
+                ax.axhline(cur["mean"], color=CURRENT_LINE_COLOR,
+                           ls=(0, (5.5, 2.5)), lw=1.5, zorder=6)
+                if group == "APDN3":
+                    label = (f"current 4 APDN3 subtypes (dashed)\n"
+                             f"mean {cur['mean']:.3f} "
+                             f"({cur['min']:.3f}–{cur['max']:.3f})")
+                    ax.text(0.02, 0.97, label, transform=ax.transAxes,
+                            ha="left", va="top", fontsize=7,
+                            color=CURRENT_LINE_COLOR, linespacing=1.05,
+                            bbox=dict(boxstyle="round,pad=0.22",
+                                      facecolor="white", edgecolor="none",
+                                      alpha=0.86), zorder=7)
+                else:
+                    label = (f"current {cur['n_groups']} s-CPDN3 subtypes\n"
+                             f"mean {cur['mean']:.3f} "
+                             f"({cur['min']:.3f}–{cur['max']:.3f})")
+                    ax.text(0.02, 0.025, label, transform=ax.transAxes,
+                            ha="left", va="bottom", fontsize=7,
+                            color=CURRENT_LINE_COLOR, linespacing=1.05,
+                            bbox=dict(boxstyle="round,pad=0.22",
+                                      facecolor="white", edgecolor="none",
+                                      alpha=0.86), zorder=7)
             for method in p71.PLOT_METHODS:
                 _key, color, marker = p71.METHODS[method]
                 part = here[here["method"] == method]
@@ -1045,7 +1142,12 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                for name in p71.PLOT_METHODS]
     handles.append(Line2D([0], [0], color="#777777", ls=":",
                           label="non-DN3 mean ± 1 SD (dataset theme)"))
-    fig.legend(handles=handles, loc="lower center", ncol=4,
+    if current is not None:
+        handles.append(Line2D([0], [0], color=CURRENT_LINE_COLOR,
+                              ls=(0, (5.5, 2.5)), lw=1.5,
+                              label="current grouping mean"))
+    fig.legend(handles=handles, loc="lower center",
+               ncol=len(handles),
                frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("APDN3 (top; k≤6) and s-CPDN3A-E (bottom; k≤30): "
                  "group-mean distributions (per-group mean, violin)",
@@ -1451,15 +1553,16 @@ def _load_floor_tables():
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--stages", default="floor,types,bodyid,vector",
-                    help="comma list of floor,types,bodyid,vector "
-                         "(default all); the report/manifest always rebuild; "
-                         "use '' for a report-only pass")
+                    help="comma list of floor,types,bodyid,vector,hier "
+                         "(default all); hier redraws only the hierarchical "
+                         "violin from the stored table; the report/manifest "
+                         "always rebuild; use '' for a report-only pass")
     ap.add_argument("--reuse-floor", action="store_true",
                     help="read the stored filled floor tables and redraw the "
                          "floor views; no fill and no table rewrite")
     args = ap.parse_args()
     stages = {s.strip() for s in args.stages.split(",") if s.strip()}
-    unknown = stages - {"floor", "types", "bodyid", "vector"}
+    unknown = stages - {"floor", "types", "bodyid", "vector", "hier"}
     if unknown:
         fail(f"unknown stages {sorted(unknown)}")
     print(f"[73] custom figures — {datetime.now():%Y-%m-%d %H:%M:%S}")
@@ -1521,8 +1624,10 @@ def main():
             floor_dir / "floor_scatter_group_violin_hierarchical.svg",
             subtitle="average-linkage hierarchical cuts on 1 − affinity "
                      "(sensitivity view); each violin = one group's mean "
-                     "over 10 hemisphere-balanced draws",
-            ylabel="group Jaccard\n(per-group mean)")
+                     "over 10 hemisphere-balanced draws; dashed line = the "
+                     "current four APDN3 / five s-CPDN3 subtype mean",
+            ylabel="group Jaccard\n(per-group mean)",
+            current=_current_grouping_values())
         nosample_csv = floor_dir / "group_tests_nosample.csv"
         if args.reuse_floor and nosample_csv.is_file():
             nosample = pd.read_csv(nosample_csv)
@@ -1586,6 +1691,22 @@ def main():
                      "--stages floor first")
         hier = pd.read_csv(floor_dir / "group_tests_hierarchical.csv")
         nosample = pd.read_csv(floor_dir / "group_tests_nosample.csv")
+    if "hier" in stages and "floor" not in stages:
+        _plot_group_violin(
+            hier, non_dn3_stats,
+            floor_dir / "floor_scatter_group_violin_hierarchical.png",
+            floor_dir / "floor_scatter_group_violin_hierarchical.svg",
+            subtitle="average-linkage hierarchical cuts on 1 − affinity "
+                     "(sensitivity view); each violin = one group's mean "
+                     "over 10 hemisphere-balanced draws; dashed line = the "
+                     "current four APDN3 / five s-CPDN3 subtype mean",
+            ylabel="group Jaccard\n(per-group mean)",
+            current=_current_grouping_values())
+        if (floor_dir / "floor_scatter_group_violin_hierarchical.png") \
+                .stat().st_size < 50_000:
+            fail("the hierarchical violin PNG is too small — it did not draw")
+        print("[73] redrew the hierarchical violin with the current-grouping "
+              "dashed line")
     type_maps = (_type_heatmaps(order) if "types" in stages
                  else _existing_type_maps(order))
     if "bodyid" in stages:
@@ -1686,7 +1807,10 @@ def main():
         "the nested, classification-side reading; the floor scatter and the "
         "violin above remain spectral. On the stored draws it preserves the "
         "APDN3 k=2 pass and still leaves s-CPDN3A-E below the floor, but its "
-        "minimum is generally lower at high k (singleton cuts are repaired)."
+        "minimum is generally lower at high k (singleton cuts are repaired). "
+        "The dashed line is the current grouping's own mean — the four "
+        "MCNS-defined APDN3 subtypes, and the five settled s-CPDN3 subtypes "
+        "— computed from the same bodyId Jaccard matrix."
         "</p>",
         f"<p><a href='floor_scatter/floor_scatter_group_violin_hierarchical"
         f".svg'>hierarchical violin SVG</a> · "
@@ -1841,7 +1965,10 @@ def main():
     manifest = {
         "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
         "stages": sorted(stages) or ["report"],
-        "reused_floor": bool(args.reuse_floor),
+        "run_kind": ("hierarchical violin redraw from the stored floor "
+                     "tables; no re-scoring" if stages == {"hier"}
+                     else "custom figures generation"),
+        "reused_floor": bool(args.reuse_floor or "floor" not in stages),
         "method": "custom floor scatter (min-size-2 repair) from the 21-type "
                   "profiling matrices plus raw-draw and group-mean swarm "
                   "copies and an average-linkage hierarchical sensitivity "
@@ -1853,7 +1980,9 @@ def main():
                   "the 21-type profiling matrix with within-type clustering, "
                   "the reversed y-axis putting APDN3 at the top and a "
                   "type-label toggle, plus bodyId vector_v2 pages clustered "
-                  "within type on vector_v2 with a diverging -1..1 scale",
+                  "within type on vector_v2 with a diverging -1..1 scale; the "
+                  "hierarchical violin carries the current four-APDN3 / "
+                  "five-s-CPDN3-subtype mean as a dashed reference",
         "type_order": order,
         "display_order": type_maps[VOLUMES[0][0]]["display_order"],
         "display_order_note": "docs/type_order.md with APDN3 and l-CPDN3 "
@@ -1901,7 +2030,12 @@ def main():
                    "method_saturation": 0.7,
                    "edges": {"violin": True, "center": False},
                    "alpha": {"violin": 0.35, "center": 0.6},
-                   "marker_sizes": {"default": 12, "vector_v2": 18}},
+                   "marker_sizes": {"default": 12, "vector_v2": 18},
+                   "current_grouping_line": {
+                       "style": "dashed #2b2b2b",
+                       "groups": "APDN3 = four MCNS-defined subtypes; "
+                                 "s-CPDN3A-E = five settled subtypes",
+                       "values": _current_grouping_values()}},
         "type_heatmaps": {ds: {
             "html": str(v["html"].relative_to(FIGS)),
             "csv": str(v["csv"].relative_to(FIGS)),
