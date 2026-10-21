@@ -1399,6 +1399,112 @@ def _plot_group_values(group_rows: pd.DataFrame, non_dn3_stats: dict,
     plt.close(fig)
 
 
+def _regroup_svg_ticks_with_axis(svg_path: Path):
+    """Move each tick mark into a group that holds its axis line.
+
+    Matplotlib puts every tick mark inside the same group as its tick label,
+    so an editor selects the labels when picking the axis. This rewrites
+    each axes so ``x_axis_N``/``y_axis_N`` hold the spine plus its tick
+    marks, leaving ``xtick_*``/``ytick_*`` with text only. All coordinates
+    are absolute, so the drawing is unchanged.
+    """
+    lines = svg_path.read_text(encoding="utf-8").splitlines(keepends=True)
+
+    def group_children(start, end, indent):
+        pattern = re.compile(
+            r"^" + " " * indent + r'<g id="([^"]+)"[^>]*>\s*$')
+        found = []
+        i = start
+        while i < end:
+            match = pattern.match(lines[i])
+            if not match:
+                i += 1
+                continue
+            depth = 0
+            for j in range(i, end):
+                depth += lines[j].count("<g") - lines[j].count("</g>")
+                if depth == 0:
+                    found.append((match.group(1), i, j + 1))
+                    i = j + 1
+                    break
+            else:
+                raise RuntimeError(f"unclosed group in {svg_path.name}")
+        return found
+
+    def path_extent(block):
+        match = re.search(r'<path d="(.*?)"', block, re.S)
+        if not match:
+            return None
+        numbers = [float(v) for v in re.findall(
+            r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?", match.group(1))]
+        points = list(zip(numbers[0::2], numbers[1::2]))
+        if len(points) != 2:
+            return None
+        return abs(points[1][0] - points[0][0]), abs(
+            points[1][1] - points[0][1])
+
+    replacements = {}
+    for ax_id, a0, a1 in group_children(0, len(lines), 2):
+        if not ax_id.startswith("axes_"):
+            continue
+        ax_num = ax_id.split("_", 1)[1]
+        x_ticks, y_ticks = [], []
+        spine_h = spine_v = None
+        for kid, k0, k1 in group_children(a0, a1, 3):
+            if kid.startswith("matplotlib.axis_"):
+                for tid, t0, t1 in group_children(k0, k1, 4):
+                    if not tid.startswith(("xtick_", "ytick_")):
+                        continue
+                    for iid, i0, i1 in group_children(t0, t1, 5):
+                        if not iid.startswith("line2d_"):
+                            continue
+                        block = lines[i0:i1]
+                        (x_ticks if tid.startswith("xtick_")
+                         else y_ticks).append(block)
+                        replacements[i0] = (i1, [])
+                        break
+            elif kid.startswith("patch_"):
+                block = "".join(lines[k0:k1])
+                if "stroke: #000000" not in block:
+                    continue
+                extent = path_extent(block)
+                if extent is None:
+                    continue
+                dx, dy = extent
+                if dx > dy and (spine_h is None or dx > spine_h[0]):
+                    spine_h = (dx, k0, k1)
+                elif dy > dx and (spine_v is None or dy > spine_v[0]):
+                    spine_v = (dy, k0, k1)
+        if spine_h is None or spine_v is None:
+            continue
+
+        def axis_group(gid, spine, ticks):
+            body = [f'   <g id="{gid}">\n']
+            body.extend(" " + line for line in lines[spine[1]:spine[2]])
+            body.extend(line[1:] if line.startswith(" ") else line
+                        for block in ticks for line in block)
+            body.append("   </g>\n")
+            return body
+
+        replacements[spine_v[1]] = (
+            spine_v[2],
+            axis_group(f"y_axis_{ax_num}", spine_v, y_ticks))
+        replacements[spine_h[1]] = (
+            spine_h[2],
+            axis_group(f"x_axis_{ax_num}", spine_h, x_ticks))
+
+    out, i = [], 0
+    while i < len(lines):
+        if i in replacements:
+            end, inserted = replacements[i]
+            out.extend(inserted)
+            i = end
+        else:
+            out.append(lines[i])
+            i += 1
+    svg_path.write_text("".join(out), encoding="utf-8")
+
+
 def _plot_group_violin_seaborn(group_rows: pd.DataFrame, non_dn3_stats: dict,
                                 png_path: Path, svg_path: Path,
                                 subtitle: str | None = None,
@@ -1440,26 +1546,6 @@ def _plot_group_violin_seaborn(group_rows: pd.DataFrame, non_dn3_stats: dict,
                 cur = current[group][dataset]
                 ax.axhline(cur["mean"], color=CURRENT_LINE_COLOR,
                            ls=(0, (5.5, 2.5)), lw=1.5, zorder=2)
-                if group == "APDN3":
-                    label = (f"before regrouping: one APDN3 group\n"
-                             f"mean {cur['mean']:.3f} "
-                             f"({cur['pairs']} pairs)")
-                    ax.text(0.02, 0.97, label, transform=ax.transAxes,
-                            ha="left", va="top", fontsize=7,
-                            color=CURRENT_LINE_COLOR, linespacing=1.05,
-                            bbox=dict(boxstyle="round,pad=0.22",
-                                      facecolor="white", edgecolor="none",
-                                      alpha=0.86), zorder=7)
-                else:
-                    label = (f"current 5 s-CPDN3 groups\n"
-                             f"mean {cur['mean']:.3f} "
-                             f"({cur['min']:.3f}–{cur['max']:.3f})")
-                    ax.text(0.02, 0.025, label, transform=ax.transAxes,
-                            ha="left", va="bottom", fontsize=7,
-                            color=CURRENT_LINE_COLOR, linespacing=1.05,
-                            bbox=dict(boxstyle="round,pad=0.22",
-                                      facecolor="white", edgecolor="none",
-                                      alpha=0.86), zorder=7)
             order = sorted(int(k) for k in here["k"].unique())
             body_width = 0.325 if group == "APDN3" else 0.65
             sns.violinplot(
@@ -1545,6 +1631,7 @@ def _plot_group_violin_seaborn(group_rows: pd.DataFrame, non_dn3_stats: dict,
                 bbox_inches="tight", pad_inches=0.1)
     fig.savefig(svg_path, format="svg", transparent=True,
                 bbox_inches="tight", pad_inches=0.1)
+    _regroup_svg_ticks_with_axis(svg_path)
     plt.close(fig)
 
 

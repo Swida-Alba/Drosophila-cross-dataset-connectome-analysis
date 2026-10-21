@@ -134,3 +134,12 @@ halved to 0.55 (the legend handles match). The APDN3 row uses half the
 per-metric spacing and body width (0.325 vs 0.65), matching the manual
 hierarchical violin; the s-CPDN3A-E row is unchanged. Both Seaborn copies
 were redrawn.
+
+## 2026-10-21 20:52 — Seaborn annotations removed; SVG ticks grouped with axes
+
+The two in-axes reference labels (APDN3 before regrouping / s-CPDN3
+five-group mean) are removed; the dashed reference line and its legend entry
+remain, so the legends are the only text inside the plot. Both SVGs are
+post-processed so each axes carries `x_axis_N`/`y_axis_N` groups holding the
+spine plus its tick marks, while `xtick_*`/`ytick_*` keep only the labels.
+A before/after render of the regroup is pixel-identical.
