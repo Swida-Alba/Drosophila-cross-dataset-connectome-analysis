@@ -386,6 +386,66 @@ def _hierarchical_groups() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def _hierarchical_nosample_groups() -> pd.DataFrame:
+    """One hierarchical cut per method/k on the full group (no draws).
+
+    Complete linkage for jaccard/rank_union, Ward for vector_v2. The
+    reported value is the group's within-group Jaccard, so the direct
+    per-group values need no resampling or draw averaging.
+    """
+    maps = p71._side_maps()
+    stores = {g: _profiling_store(g, maps) for g in GROUPS}
+    rows = []
+    for group in GROUPS:
+        for dataset, _safe, _abbrev in VOLUMES:
+            data = stores[group]["data"][dataset]
+            info, mats = data["info"], data["mats"]
+            J = mats["jaccard"]
+            affinities = p71._affinities(mats)
+            for method in p71.PLOT_METHODS:
+                key = p71.METHODS[method][0]
+                A = affinities[key]
+                A = np.clip((A + A.T) / 2.0, 0.0, 1.0)
+                np.fill_diagonal(A, 1.0)
+                D = 1.0 - A
+                np.fill_diagonal(D, 0.0)
+                Z = linkage(squareform(D, checks=False),
+                            method=LINKAGE_BY_METHOD[method])
+                for k in p71.K_RANGE[group]:
+                    ann = cut_tree(Z, n_clusters=k).ravel().astype(int)
+                    if len(np.unique(ann)) != k:
+                        fail(f"hierarchical-nosample {group}/{dataset}/"
+                             f"{method}/k={k}: cut returned "
+                             f"{len(np.unique(ann))} groups")
+                    raw_min = int(np.bincount(ann).min())
+                    ann = _repair(ann, J, k)
+                    stats = p71._partition_stats(J, ann)
+                    if stats["min_size"] < 2:
+                        fail(f"hierarchical-nosample {group}/{dataset}/"
+                             f"{method}/k={k}: repair left a group under two")
+                    sizes = json.loads(stats["sizes"])
+                    for group_index, (size, value) in enumerate(
+                            zip(sizes, stats["within"])):
+                        rows.append({
+                            "group": group, "dataset": dataset,
+                            "method": method, "k": k,
+                            "group_index": group_index, "n": int(size),
+                            "within_jaccard": float(value),
+                            "is_min": bool(abs(float(value)
+                                               - stats["min_within"]) < 1e-12),
+                            "repaired": raw_min < 2})
+    return pd.DataFrame(rows)
+
+
+def _hier_nosample_table(floor_dir: Path, reuse: bool) -> pd.DataFrame:
+    path = floor_dir / "group_tests_hierarchical_nosample.csv"
+    if reuse and path.is_file():
+        return pd.read_csv(path)
+    frame = _hierarchical_nosample_groups()
+    frame.to_csv(path, index=False)
+    return frame
+
+
 def _fill_floor() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
     floor = pd.read_csv(FLOOR / "tables" / "floor_definition.csv")
     draws = pd.read_csv(FLOOR / "tables" / "draw_tests.csv")
@@ -1178,8 +1238,151 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                  fontsize=12, y=0.985)
     fig.text(0.5, 0.956,
              subtitle or ("k = number of spectral-cluster groups (not draws); "
-                          "each violin = one group's mean over 10 "
+                          "each violin = KDE of the k group means at that k; "
+                          "each group's value is its mean over 10 "
                           "hemisphere-balanced draws"),
+             ha="center", va="top", fontsize=8.5, color="#444444")
+    fig.tight_layout(rect=(0, 0.045, 1, 0.94))
+    fig.savefig(png_path, format="png", dpi=300, transparent=True,
+                bbox_inches="tight", pad_inches=0.1)
+    fig.savefig(svg_path, format="svg", transparent=True,
+                bbox_inches="tight", pad_inches=0.1)
+    plt.close(fig)
+
+
+def _plot_group_values(group_rows: pd.DataFrame, non_dn3_stats: dict,
+                       png_path: Path, svg_path: Path,
+                       subtitle: str | None = None,
+                       current: dict | None = None):
+    """Direct per-group Jaccard values at each method/k, plus the mean.
+
+    Unlike ``_plot_group_violin``, this makes no KDE and averages no draws:
+    every point is one group's within-group Jaccard from the one clustering
+    (or one hierarchical cut) at that k. A short bar marks the mean and a
+    thin vertical line marks ±1 SD.
+    """
+    mpl.rcParams.update({
+        "svg.fonttype": "none",
+        "pdf.fonttype": 42,
+        "font.family": "Arial",
+        "axes.linewidth": 0.8,
+        "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8,
+    })
+    fig, axes = plt.subplots(2, 3, figsize=(16.8, 8.2))
+    method_idx = {m: i for i, m in enumerate(p71.PLOT_METHODS)}
+    theme_keys = {"MCNS": "MCNS", "FAFB": "FAFB", "BANCv888": "BANC"}
+    for row, group in enumerate(GROUPS):
+        for col, (dataset, _safe, abbrev) in enumerate(VOLUMES):
+            ax = axes[row, col]
+            here = group_rows[(group_rows["group"] == group)
+                              & (group_rows["dataset"] == dataset)]
+            cohort_mean = float(non_dn3_stats[dataset]["mean"])
+            cohort_sd = float(non_dn3_stats[dataset]["sd"])
+            line_color = _blend_linear(
+                p04.BRAIN_MESH_HEX[theme_keys[abbrev]], JACCARD_RED, 0.2)
+            ax.axhspan(cohort_mean - cohort_sd, cohort_mean + cohort_sd,
+                       color=line_color, alpha=0.12, zorder=0)
+            ax.axhline(cohort_mean, color=line_color, ls=":", lw=1.2)
+            if current is not None:
+                cur = current[group][dataset]
+                ax.axhline(cur["mean"], color=CURRENT_LINE_COLOR,
+                           ls=(0, (5.5, 2.5)), lw=1.5, zorder=2)
+                if group == "APDN3":
+                    label = (f"before regrouping: one APDN3 group\n"
+                             f"mean {cur['mean']:.3f} "
+                             f"({cur['pairs']} pairs)")
+                    ax.text(0.02, 0.97, label, transform=ax.transAxes,
+                            ha="left", va="top", fontsize=7,
+                            color=CURRENT_LINE_COLOR, linespacing=1.05,
+                            bbox=dict(boxstyle="round,pad=0.22",
+                                      facecolor="white", edgecolor="none",
+                                      alpha=0.86), zorder=7)
+                else:
+                    label = (f"current 5 s-CPDN3 groups\n"
+                             f"mean {cur['mean']:.3f} "
+                             f"({cur['min']:.3f}–{cur['max']:.3f})")
+                    ax.text(0.02, 0.025, label, transform=ax.transAxes,
+                            ha="left", va="bottom", fontsize=7,
+                            color=CURRENT_LINE_COLOR, linespacing=1.05,
+                            bbox=dict(boxstyle="round,pad=0.22",
+                                      facecolor="white", edgecolor="none",
+                                      alpha=0.86), zorder=7)
+            for method in p71.PLOT_METHODS:
+                _key, color, marker = p71.METHODS[method]
+                part = here[here["method"] == method]
+                offset = (method_idx[method]
+                          - (len(p71.PLOT_METHODS) - 1) / 2) * 0.17
+                for k, cell in part.groupby("k"):
+                    values = cell["within_jaccard"].to_numpy(float)
+                    pos = float(k) + offset
+                    jitter = (np.linspace(-0.04, 0.04, len(values))
+                              if len(values) > 1 else np.array([0.0]))
+                    ax.scatter(pos + jitter, values, s=7.0, marker=marker,
+                               facecolors=to_rgba(color, 0.55),
+                               edgecolors="none", linewidths=0.0, zorder=4)
+                    mean = float(np.mean(values))
+                    ax.plot([pos - 0.06, pos + 0.06], [mean, mean],
+                            color=color, lw=1.7, solid_capstyle="round",
+                            zorder=6)
+                    ax.scatter([pos], [mean], s=16.0, marker=marker,
+                               facecolors=color, edgecolors="none",
+                               linewidths=0.0, zorder=7)
+                    if len(values) > 1:
+                        sd = float(np.std(values, ddof=1))
+                        ax.plot([pos, pos], [mean - sd, mean + sd],
+                                color=color, lw=0.8, alpha=0.65, zorder=3)
+            raw = here
+            n2 = raw.loc[raw["n"] == 2, "within_jaccard"]
+            if len(n2):
+                ax.text(0.5, 0.025,
+                        f"2-neuron groups {len(n2) / len(raw):.0%} "
+                        f"(values {n2.min():.2f}–{n2.max():.2f})",
+                        transform=ax.transAxes, ha="center", va="bottom",
+                        fontsize=6.5, color="#555555",
+                        bbox=dict(boxstyle="round,pad=0.18",
+                                  facecolor="white", edgecolor="none",
+                                  alpha=0.86), zorder=8)
+            ax.set_title(f"{dataset} · non-DN3 "
+                         f"{cohort_mean:.3f} ± {cohort_sd:.3f}", fontsize=9)
+            ax.set_xlabel("number of groups k")
+            if col == 0:
+                ax.set_ylabel("per-group Jaccard")
+            ax.set_xlim(1.5, (6.5 if group == "APDN3" else 30.5))
+            ax.set_xticks(range(2, 7) if group == "APDN3"
+                          else range(2, 31, 2))
+            ax.set_ylim((-0.05, 0.70) if group == "s-CPDN3A-E"
+                        else (-0.05, 0.80))
+            ax.grid(False)
+            ax.spines["top"].set_visible(False)
+            ax.spines["right"].set_visible(False)
+            ax.spines["bottom"].set_linewidth(0.8)
+            ax.spines["left"].set_linewidth(0.8)
+            ax.tick_params(width=0.8, length=3)
+    handles = [Line2D([0], [0], color="none",
+                      marker=p71.METHODS[name][2],
+                      markerfacecolor=to_rgba(p71.METHODS[name][1], 0.6),
+                      markeredgecolor="none",
+                      markersize=7.35 if p71.METHODS[name][2] == "^" else 6,
+                      label=name)
+               for name in p71.PLOT_METHODS]
+    handles.append(Line2D([0], [0], color="#555555", lw=1.7,
+                          label="mean"))
+    handles.append(Line2D([0], [0], color="#777777", ls=":",
+                          label="non-DN3 mean ± 1 SD (dataset theme)"))
+    if current is not None:
+        handles.append(Line2D([0], [0], color=CURRENT_LINE_COLOR,
+                              ls=(0, (5.5, 2.5)), lw=1.5,
+                              label="APDN3 before / s-CPDN3 5-group mean"))
+    fig.legend(handles=handles, loc="lower center",
+               ncol=len(handles), frameon=False, fontsize=8,
+               bbox_to_anchor=(0.5, -0.01))
+    fig.suptitle("APDN3 (top; k≤6) and s-CPDN3A-E (bottom; k≤30): "
+                 "per-group Jaccard values (no resampling)",
+                 fontsize=12, y=0.985)
+    fig.text(0.5, 0.956,
+             subtitle or ("points = one group's Jaccard at that k; "
+                          "bar = mean; thin line = ±1 SD"),
              ha="center", va="top", fontsize=8.5, color="#444444")
     fig.tight_layout(rect=(0, 0.045, 1, 0.94))
     fig.savefig(png_path, format="png", dpi=300, transparent=True,
@@ -1653,10 +1856,20 @@ def main():
             floor_dir / "floor_scatter_group_violin_hierarchical.png",
             floor_dir / "floor_scatter_group_violin_hierarchical.svg",
             subtitle="hierarchical cuts on 1 − affinity (complete: jaccard/rank_union; Ward: vector_v2) "
-                     "(sensitivity view); each violin = one group's mean "
-                     "over 10 hemisphere-balanced draws; dashed line = the "
-                     "APDN3 one-group before its split / s-CPDN3 five-group mean",
+                     "(sensitivity view); each violin = KDE of the k group "
+                     "means at that k; each group's value is its mean over 10 "
+                     "draws; dashed line = the APDN3 one-group before its split "
+                     "/ s-CPDN3 five-group mean",
             ylabel="group Jaccard\n(groups from each method)",
+            current=_reference_line_values())
+        hier_ns = _hier_nosample_table(floor_dir, args.reuse_floor)
+        _plot_group_values(
+            hier_ns, non_dn3_stats,
+            floor_dir / "floor_scatter_group_values_hierarchical.png",
+            floor_dir / "floor_scatter_group_values_hierarchical.svg",
+            subtitle="one hierarchical cut per method/k on the full group "
+                     "(complete: jaccard/rank_union; Ward: vector_v2); "
+                     "points = per-group Jaccard; bar = mean; thin line = ±1 SD",
             current=_reference_line_values())
         nosample_csv = floor_dir / "group_tests_nosample.csv"
         if args.reuse_floor and nosample_csv.is_file():
@@ -1677,6 +1890,14 @@ def main():
             subtitle="single spectral clustering on all neurons (no sampling); "
                      "k = number of groups; each violin = k group means",
             ylabel="group Jaccard\n(groups from each method)")
+        _plot_group_values(
+            nosample, non_dn3_stats,
+            floor_dir / "floor_scatter_group_values_nosample.png",
+            floor_dir / "floor_scatter_group_values_nosample.svg",
+            subtitle="single spectral clustering per method/k on the full "
+                     "group (no sampling); points = per-group Jaccard; "
+                     "bar = mean; thin line = ±1 SD",
+            current=_reference_line_values())
         if (floor_dir / "floor_scatter_swarm.png").stat().st_size < 50_000:
             fail("the swarm scatter PNG is too small — it did not draw")
         if (floor_dir / "floor_scatter_group_swarm.png").stat().st_size \
@@ -1691,9 +1912,16 @@ def main():
         if (floor_dir / "floor_scatter_group_violin_hierarchical.png") \
                 .stat().st_size < 50_000:
             fail("the hierarchical violin PNG is too small — it did not draw")
+        if (floor_dir / "floor_scatter_group_values_hierarchical.png") \
+                .stat().st_size < 50_000:
+            fail("the hierarchical direct-values PNG is too small")
         if (floor_dir / "floor_scatter_group_violin_nosample.png").stat() \
                 .st_size < 50_000:
             fail("the no-sampling violin PNG is too small — it did not draw")
+        for name in ("floor_scatter_group_values_nosample.png",
+                     "floor_scatter_group_values_hierarchical.png"):
+            if (floor_dir / name).stat().st_size < 50_000:
+                fail(f"{name} is too small — it did not draw")
         for group in GROUPS:
             for dataset, _safe, _abbrev in VOLUMES:
                 rows = floor[(floor.group == group)
@@ -1739,14 +1967,27 @@ def main():
             floor_dir / "floor_scatter_group_violin_hierarchical.png",
             floor_dir / "floor_scatter_group_violin_hierarchical.svg",
             subtitle="hierarchical cuts on 1 − affinity (complete: jaccard/rank_union; Ward: vector_v2) "
-                     "(sensitivity view); each violin = one group's mean "
-                     "over 10 hemisphere-balanced draws; dashed line = the "
-                     "APDN3 one-group before its split / s-CPDN3 five-group mean",
+                     "(sensitivity view); each violin = KDE of the k group "
+                     "means at that k; each group's value is its mean over 10 "
+                     "draws; dashed line = the APDN3 one-group before its split "
+                     "/ s-CPDN3 five-group mean",
             ylabel="group Jaccard\n(groups from each method)",
+            current=_reference_line_values())
+        hier_ns = _hier_nosample_table(floor_dir, args.reuse_hier)
+        _plot_group_values(
+            hier_ns, non_dn3_stats,
+            floor_dir / "floor_scatter_group_values_hierarchical.png",
+            floor_dir / "floor_scatter_group_values_hierarchical.svg",
+            subtitle="one hierarchical cut per method/k on the full group "
+                     "(complete: jaccard/rank_union; Ward: vector_v2); "
+                     "points = per-group Jaccard; bar = mean; thin line = ±1 SD",
             current=_reference_line_values())
         if (floor_dir / "floor_scatter_group_violin_hierarchical.png") \
                 .stat().st_size < 50_000:
             fail("the hierarchical violin PNG is too small — it did not draw")
+        if (floor_dir / "floor_scatter_group_values_hierarchical.png") \
+                .stat().st_size < 50_000:
+            fail("the hierarchical direct-values PNG is too small")
         print("[73] redrew the hierarchical violin with the reference "
               "lines")
     type_maps = (_type_heatmaps(order) if "types" in stages
@@ -1828,12 +2069,12 @@ def main():
         f"table</a></p>",
         "<img src='floor_scatter/floor_scatter_group_mean.png' "
         "alt='group mean with 95% CI'>",
-        "<p class='note'>Violin copy: one violin per method/k over each "
-        "group's mean across the ten draws (k values), up to k=30 for "
-        "s-CPDN3A-E (APDN3 stops at k=6); k is the number of spectral-cluster "
-        "groups, not draws, and each violin is one group's mean over the ten "
-        "hemisphere-balanced draws. The center is "
-        "the mean of those group means, drawn with that method's marker shape. The dotted line and "
+        "<p class='note'>Violin copy (KDE sensitivity only; the direct per-group values are the primary view below): one KDE per method/k over the k group "
+        "means at that k, up to k=30 for s-CPDN3A-E (APDN3 stops at k=6); k "
+        "is the number of spectral-cluster groups, not draws, and each "
+        "group's value is its mean over the ten hemisphere-balanced draws. "
+        "The center is the mean of those group means, drawn with that "
+        "method's marker shape. The dotted line and "
         "shaded ±1 SD band are the 14-type non-DN3 cohort, in the volume's "
         "blended theme colour; the DN2 floor is not drawn. The y-axis lower "
         "bound is −0.05.</p>",
@@ -1844,7 +2085,7 @@ def main():
         f"means</a></p>",
         "<img src='floor_scatter/floor_scatter_group_violin.png' "
         "alt='group mean violins'>",
-        "<p class='note'>Hierarchical sensitivity copy: per-metric linkage on "
+        "<p class='note'>Hierarchical KDE sensitivity copy (the direct per-group hierarchical values are below): per-metric linkage on "
         "1 − affinity (complete for jaccard/rank_union; Ward for vector_v2), "
         "cut to k groups on each of the same ten draws. It is "
         "the nested, classification-side reading; the floor scatter and the "
@@ -1867,7 +2108,7 @@ def main():
         f"group table</a></p>",
         "<img src='floor_scatter/floor_scatter_group_violin_hierarchical"
         ".png' alt='hierarchical group mean violins'>",
-        "<p class='note'>No-sampling copy: one spectral clustering on all "
+        "<p class='note'>No-sampling KDE sensitivity copy (the direct per-group values are below): one spectral clustering on all "
         "neurons per method/k (no hemisphere-balanced draws). Each violin "
         "is the k group Jaccard means; the center is their mean. NBLAST "
         "rows stay in the table (its contralateral affinities are zeroed "
@@ -1880,6 +2121,25 @@ def main():
         f"table</a></p>",
         "<img src='floor_scatter/floor_scatter_group_violin_nosample.png' "
         "alt='no-sampling group mean violins'>",
+        "<p class='note'>Direct per-group values (no resampling): one "
+        "clustering or one hierarchical cut per method/k on the full group; "
+        "every group is one point at its within-group Jaccard, the short bar "
+        "is the mean, and the thin vertical line is ±1 SD. The spectral copy "
+        "uses the same full-group clustering as the no-sampling table; the "
+        "hierarchical copy uses complete linkage for jaccard/rank_union and "
+        "Ward for vector_v2. No draws, no KDE.</p>",
+        f"<p><a href='floor_scatter/floor_scatter_group_values_nosample.svg'>"
+        f"direct values (spectral) SVG</a> · "
+        f"<a href='floor_scatter/floor_scatter_group_values_nosample.png'>"
+        f"direct values (spectral) PNG</a> · "
+        f"<a href='floor_scatter/floor_scatter_group_values_hierarchical.svg'>"
+        f"direct values (hierarchical) SVG</a> · "
+        f"<a href='floor_scatter/floor_scatter_group_values_hierarchical.png'>"
+        f"direct values (hierarchical) PNG</a> · "
+        f"<a href='floor_scatter/group_tests_hierarchical_nosample.csv'>"
+        f"hierarchical no-sampling table</a></p>",
+        "<img src='floor_scatter/floor_scatter_group_values_nosample.png' "
+        "alt='direct per-group Jaccard values'>",
         "<h2>2. 21-type Jaccard (type average of bodyIds)</h2>",
         "<p class='note'>Rows and columns follow <code>docs/type_order.md</code> "
         "with <b>APDN3 and l-CPDN3 swapped</b>, so the APDN3 + s-CPDN3A-E "

@@ -83,3 +83,20 @@ rather than filtering them out.
 NBLAST remains the 2026-10-18 matrix (not plotted). FAFB/BANC vector_v2 clusters do not reproduce
 the connectivity-assigned APDN3 subtypes; their lower values are a real disagreement, not the
 refined midline failing.
+
+## 2026-10-21 19:45 — direct per-group Jaccard values, no resampling
+
+The KDE violins were being read as data density when they are a Gaussian KDE of
+the **k group means at each k** — two values at k=2, six at k=6 — and the
+subtitle said "each violin = one group's mean over 10 draws", which was wrong.
+Added direct per-group views: one spectral clustering (or one hierarchical cut:
+complete for jaccard/rank_union, Ward for vector_v2) per method/k on the full
+group; each group is one point at its within-group Jaccard, the short bar is the
+mean, and the thin line is ±1 SD. No draws, no KDE.
+
+Files: `floor_scatter_group_values_nosample.png/svg` (spectral) and
+`floor_scatter_group_values_hierarchical.png/svg` (hierarchical), with
+`group_tests_hierarchical_nosample.csv` storing one row per group. The KDE
+violins remain as sensitivity copies and are now labelled as such. The
+sampled-violin subtitle was corrected to state that each violin is a KDE of the
+k group means, not one group's draw distribution.
