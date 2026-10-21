@@ -51,10 +51,10 @@ Assignment counts: FAFB {'SLP249': 4, 'CL125': 4, 'PLP080': 2, 'SLP250': 2}; BAN
 
 - `figures/type_mapper-apdn3-subtype-crops.pptx` — 6 A4-portrait pages: a summary table and chart, one page per volume (4 subtype rows × 4 crop columns), a per-bodyId averages page, and an assignment-evidence page. 48 crop pictures plus the summary chart.
 - Previews `figures/type_mapper-apdn3-subtype-crops/{1..6}.png`; tracked tables and the summary chart under `figures/apdn3_subtype_crops/`.
-- Render: `data/processed/type_mapper-apdn3-subtype-deck-20261021_150355` scenes; DROCAT skeleton backend, viewport 1600x900, scale 2, tube mode, neuron alpha 0.8, APDN3 hue `#9edae5`; native mesh for the three context columns, mesh-free for the skeleton twin.
+- Render: `data/processed/type_mapper-apdn3-subtype-deck-20261021_152430` scenes; DROCAT skeleton backend, viewport 1600x900, scale 2, tube mode, neuron alpha 0.8, APDN3 hue `#9edae5`, native brain mesh.
 - Each subtype is one scene with its members as layers sharing one legend name, so the exporter collapses them into one profile while every neuron keeps its colour.
-- Mesh, population and block are crops of the meshed scene; skeleton is a mesh-free twin of the same neurons and camera, so the arbor reads at full contrast instead of against BANC's 0.03 green mesh.
-- The mesh, population and block frames use `midline_measurement.json`; APDN3 is in `block-wide`.
+- All four columns are crops of that same rendered scene. `mesh` is `05.content_bbox`; `population` and `block-wide` are the measured volume fractions; `skeleton` is the image's own skeleton ink plus 2% of the source image, with the mesh kept.
+- The population and block-wide frames use `midline_measurement.json`; APDN3 is in `block-wide`.
 
 ## Gates — all green
 
@@ -62,7 +62,7 @@ Assignment counts: FAFB {'SLP249': 4, 'CL125': 4, 'PLP080': 2, 'SLP250': 2}; BAN
 2. One argmax per target, no tie; leave-one-out stable 24/24.
 3. Both within-subtype matrices carry exactly the 12 assigned bodyIds per volume.
 4. Every scene certifies its own `render_params.json` (dataset, layer count, alpha 0.8) and exports one front profile; midline drift is inside the 6 px floor.
-5. Core and mesh-subtracted arbor boxes sit inside the population and block crops after clamping; every crop is at least 50×50 px.
+5. Core and mesh-subtracted arbor boxes sit inside the population and block crops after clamping; every crop is at least 50×50 px; skeleton ink stays under 10% of the template mask (guide §1).
 6. The four subtypes of a volume have distinct crops in every scheme and share one mesh anchor.
 7. The saved deck has 6 pages, every volume page has 16 pictures, `05.check_geometry` is clean, and every preview is above 50 KB.
 
@@ -72,6 +72,4 @@ Assignment counts: FAFB {'SLP249': 4, 'CL125': 4, 'PLP080': 2, 'SLP250': 2}; BAN
 - The within-subtype values are conditional on that assignment. A morphology-primary partition gives FAFB Jaccard CL125 0.308 / PLP080 0.259 / SLP249 0.644 / SLP250 0.097 and BANC CL125 0.244 / PLP080 0.103 / SLP249 0.256 / SLP250 a singleton — lower coherence and no 2-member BANC SLP250.
 - FAFB's population and block-wide frames are nearly coextensive (the left edge differs by ~1 px), so those two columns show almost the same crop by construction.
 - FAFB SLP249 is bimodal in vector_v2 (see above); the subtype mean is not a shape claim.
-- The skeleton column is a mesh-free twin of the same neurons and camera, not a crop of the meshed scene; the other three columns are crops of the meshed scene.
 - The J values come from the 2026-10-18 APDN3 standalone run; V2 from the corrected 2026-10-20 morphology suite. The floor tests' vector series were not rebuilt.
-- This deck and its tables ran on clean DROCAT `5f3305de`, but the V2 input suite was produced while the shared DROCAT tree was dirty (its own record carries `drocat_dirty: true`). The vector values inherit that grade; the J values do not depend on that tree.

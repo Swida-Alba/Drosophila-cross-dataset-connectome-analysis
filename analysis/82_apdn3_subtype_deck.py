@@ -47,10 +47,13 @@ The deck
     brain mesh, neuron alpha 0.8, in the APDN3 palette hue (#9edae5). Each
     subtype is one scene whose members are layers sharing one legend name, so
     the exporter collapses them into one profile while every neuron keeps its
-    colour. The crop frames come from `records/2026-10-09_type_mapper-
-    cropping-midline-test/midline_measurement.json` (all three volumes,
-    `block-wide` for APDN3); the mesh-subtraction consensus is rebuilt at the
-    same mesh alpha, as `52` established.
+    colour. All four columns are crops of that same scene: `mesh` is
+    `05.content_bbox`, `skeleton` is the image's own skeleton ink + 2% of the
+    source image with the mesh kept, and `population` / `block-wide` are the
+    measured fractions in `records/2026-10-09_type_mapper-cropping-midline-
+    test/midline_measurement.json` (all three volumes; `block-wide` for APDN3).
+    The mesh-subtraction consensus is rebuilt at the same mesh alpha, as `52`
+    established.
 
 Inputs
     data/profiling_and_comparison/standalone_type_comparisons/connectivity/
@@ -114,7 +117,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 from datetime import datetime
 from pathlib import Path
 
@@ -171,10 +173,15 @@ HEAD_TOP, HEAD_H, HEADER_ROW_H = 3.0, 21.0, 4.5
 ROWS_TOP = HEAD_TOP + HEAD_H + HEADER_ROW_H + 1.0
 GAP = 1.6
 LABEL_W = 31.0
-# The skeleton view is the only column that shows the arbor at native detail,
-# so it gets the room the three context frames do not need.
-COL_W = {"mesh": 30.0, "population": 30.0, "skeleton": 60.0, "block": 30.0}
-ROW_H = ((PAGE_H - BOTTOM) - ROWS_TOP - (len(SUBTYPES) - 1) * GAP) / len(SUBTYPES)
+# Equal columns, the reference deck's four-scheme grid: all four crops come
+# from the same rendered scene, so the column is a frame, not a different view.
+COL_W = {c: 37.55 for c in SCHEMES}
+COL_HEAD = {"mesh": "mesh (whole brain)", "population": "population", "skeleton": "skeleton",
+            "block": "block-wide"}
+# Four 55 mm rows leave a 30 mm rule legend under the grid; the reference
+# deck's 31 mm rows carry eight groups, ours carries four, so the cells can
+# be taller without shrinking the 37.55 mm crop width.
+ROW_H = 55.0
 PX_PER_MM = 8
 NEURON_ALPHA = 0.8
 VIEWPORT, SCALE = "1600x900", 2
@@ -452,75 +459,6 @@ def load_measurement() -> dict:
     return per_vol
 
 
-def render_scene(vol: str, bids: list, subtype: str, out_dir: Path, tag: str,
-                 brain_mesh: str = "native") -> Path:
-    """One scene, meshed (context columns) or mesh-free (the skeleton column).
-
-    `52.render_scene` is the meshed path and stays the authority for the
-    three context frames. The mesh-free twin exists because the APDN3 arbors
-    are thin against BANC's 0.03 green mesh: at page scale the skeleton
-    column would otherwise show the brain rather than the neurons. It keeps
-    the same viewport, scale, tube mode, alpha and hue; only the mesh is
-    hidden, so the exporter crops to the arbors and the column reads at full
-    contrast. The page note names the difference.
-    """
-    be.use_drocat()
-    from visualize_skeleton import VisualizeSkeleton, export_individuals_from_html
-
-    out_dir.mkdir(parents=True, exist_ok=True)
-    before = {s.name for s in out_dir.glob("plot-3d_*")}
-    hue = M04.load_palette(["APDN3"])["APDN3"]
-    hexv = M04.BRAIN_MESH_HEX[vol].lstrip("#")
-    mesh_color = ((int(hexv[0:2], 16), int(hexv[2:4], 16), int(hexv[4:6], 16),
-                   M04.mesh_alpha(vol)) if brain_mesh != "none" else (0, 0, 0, 0))
-    vs = VisualizeSkeleton(
-        dataset=DS[vol]["dataset"], token="", output_dir=str(out_dir),
-        neuron_layers=[[int(b)] for b in bids], custom_layer_names=[f"APDN3_{subtype}"] * len(bids),
-        neuron_colors=[hue] * len(bids), legend_mode="layer", skip_synapse=True,
-        neuron_alpha=NEURON_ALPHA, skeleton_mode="tube", synapse_mode="cone",
-        brain_mesh=brain_mesh, brain_mesh_color=mesh_color,
-        vnc_mesh=False, mesh_roi=[], cache_neurons=True, cache_synapses=True,
-        export_views=False, show_fig=False, verbose="simple",
-        export_method="webdriver", export_scale=SCALE)
-    started = time.time()
-    vs.plot_neurons()
-    fresh = sorted({s.name for s in out_dir.glob("plot-3d_*")} - before)
-    if not fresh:
-        raise SystemExit(f"[82] {tag}: plot_neurons() wrote no new scene folder in {out_dir}")
-    scene = out_dir / fresh[-1]
-    pages = sorted(scene.glob("*.html"))
-    if not pages:
-        raise SystemExit(f"[82] {tag}: {scene.name} holds no page HTML")
-    w, h = (int(v) for v in VIEWPORT.lower().split("x"))
-    export_individuals_from_html(str(pages[0]), output_dir=str(scene / "individual_profiles"),
-                                 granularity="legend", views=["front"], scale=SCALE,
-                                 width=w, height=h, auto_crop=True, background_color=None,
-                                 verbose=True)
-    (scene / "render_params.json").write_text(json.dumps(
-        {"column": vol, "tag": tag, "layers": len(bids), "granularity": "legend",
-         "dataset": DS[vol]["dataset"], "neuron_alpha": NEURON_ALPHA,
-         "mesh_alpha": M04.mesh_alpha(vol) if brain_mesh != "none" else 0.0,
-         "brain_mesh": brain_mesh, "palette_file": M04.PALETTE_FILE,
-         "viewport": VIEWPORT, "scale": SCALE, "seconds": round(time.time() - started, 1),
-         "rendered_at": time.strftime("%F %T")}, indent=2) + "\n", encoding="utf-8")
-    print(f"   scene {tag:<46s} {scene.name} | {len(bids)} layers | "
-          f"{round(time.time() - started, 1)} s")
-    return scene
-
-
-def certify_scene(scene: Path, vol: str, layers: int, brain_mesh: str) -> dict:
-    f = scene / "render_params.json"
-    if not f.is_file():
-        raise SystemExit(f"[82] {scene.name}: no render_params.json — an uncertified render")
-    p = json.loads(f.read_text(encoding="utf-8"))
-    for key, want in (("neuron_alpha", NEURON_ALPHA), ("column", vol), ("layers", layers),
-                      ("dataset", DS[vol]["dataset"]), ("brain_mesh", brain_mesh)):
-        if p.get(key) != want:
-            raise SystemExit(f"[82] {scene.name}: render_params {key}={p.get(key)!r}, "
-                             f"expected {want!r}")
-    return p
-
-
 def render_all(per_vol: dict, membership: dict, root: Path, only: str | None) -> list:
     crops_dir = root / "crops"
     crops_dir.mkdir(parents=True, exist_ok=True)
@@ -538,8 +476,10 @@ def render_all(per_vol: dict, membership: dict, root: Path, only: str | None) ->
             bids = groups[s]
             if len(bids) < 2:
                 raise SystemExit(f"[82] {tag}: {len(bids)} member(s); a subtype row needs >= 2")
-            scene = render_scene(key, bids, s, root / "rendered" / key, tag, "native")
-            params = certify_scene(scene, key, len(bids), "native")
+            scene = M52.render_scene(
+                key, [[int(b)] for b in bids], [f"APDN3_{s}"] * len(bids), [hue] * len(bids),
+                root / "rendered" / key, tag)
+            params = M52.certify(scene, key, len(bids))
             hits = sorted((scene / "individual_profiles").glob(f"front_*APDN3_{s}*.png"))
             if len(hits) != 1:
                 raise SystemExit(f"[82] {tag}: {len(hits)} exported front profiles — one subtype, "
@@ -560,38 +500,28 @@ def render_all(per_vol: dict, membership: dict, root: Path, only: str | None) ->
                         raise SystemExit(
                             f"[82] {tag}: the {box_name} {box} is outside the {crop} crop {cbox} "
                             "after clamping — the frame does not hold the neurons it names")
+            # §1's ink split: the skeleton core must stay a minority of the
+            # template mask, or the split is leaking and every crop is wrong.
+            _, dev, _, _ = M50.ink_masks(src)
+            skel_px = int((dev > M50.DEV_CUT).sum())
+            tpl_px = int(((dev >= 3) & (dev <= M50.DEV_CUT)).sum())
+            if tpl_px == 0 or skel_px > 0.10 * tpl_px:
+                raise SystemExit(f"[82] {tag}: skeleton ink is {skel_px} px against {tpl_px} px "
+                                 "of template — above the guide's 10% leak floor")
             crops = {}
-            for c in ("mesh", "population", "block"):
+            for c in SCHEMES:
                 out = crops_dir / f"{key}__{s}__{c}.png"
                 M50.save_crop(got["im"], got["boxes"][c], out)
                 crops[c] = out
-            # the skeleton column is a mesh-free twin of the same scene
-            sk_scene = render_scene(key, bids, s, root / "rendered" / key, tag + " skeleton",
-                                    "none")
-            sk_params = certify_scene(sk_scene, key, len(bids), "none")
-            sk_hits = sorted((sk_scene / "individual_profiles").glob(f"front_*APDN3_{s}*.png"))
-            if len(sk_hits) != 1:
-                raise SystemExit(f"[82] {tag}: {len(sk_hits)} mesh-free front profiles")
-            sk_src = sk_hits[0]
-            sk_im, sk_dev, _, sk_skel = M50.ink_masks(sk_src)
-            sk_box, sk_clamps, _ = M50.pad_box(M50.bbox(sk_skel), sk_im.size)
-            out = crops_dir / f"{key}__{s}__skeleton.png"
-            M50.save_crop(sk_im, sk_box, out)
-            crops["skeleton"] = out
             for c, p in crops.items():
                 if p.stat().st_size < 2000:
                     raise SystemExit(f"[82] {tag}: {c} crop is only {p.stat().st_size} bytes")
                 with Image.open(p) as probe:
                     if probe.width < 50 or probe.height < 50:
                         raise SystemExit(f"[82] {tag}: {c} crop is {probe.size}, below 50x50")
-            got["boxes"]["skeleton"] = list(sk_box)
-            got["clamps"]["skeleton"] = sk_clamps
-            got["aspects"]["skeleton"] = (sk_box[2] - sk_box[0] + 1) / (sk_box[3] - sk_box[1] + 1)
             scenes.append({
                 "dataset": key, "subtype": s, "members": bids, "n": len(bids),
                 "scene": rel(scene), "source_png": rel(src), "render_params": params,
-                "skeleton_scene": rel(sk_scene), "skeleton_source_png": rel(sk_src),
-                "skeleton_render_params": sk_params,
                 "image_size": list(got["size"]), "anchor": got["anchor"],
                 "core_box": got["core_box"], "arbor_box": got.get("arbor_box"),
                 "boxes": got["boxes"], "clamps": got["clamps"],
@@ -615,10 +545,8 @@ def gate_scenes(scenes: list, membership: dict) -> None:
             if sorted(by[(key, s)]["members"]) != sorted(
                     b for b in membership[key] if membership[key][b] == s):
                 raise SystemExit(f"[82] {key} {s}: the scene's members are not the assignment")
-            if by[(key, s)]["render_params"].get("brain_mesh") != "native":
-                raise SystemExit(f"[82] {key} {s}: the context scene is not the meshed render")
-            if by[(key, s)]["skeleton_render_params"].get("brain_mesh") != "none":
-                raise SystemExit(f"[82] {key} {s}: the skeleton column is not the mesh-free render")
+            if by[(key, s)]["render_params"].get("dataset") != DS[key]["dataset"]:
+                raise SystemExit(f"[82] {key} {s}: the scene is not this volume's render")
         for c in SCHEMES:
             digests = [by[(key, s)]["crop_shas"][c] for s in SUBTYPES]
             if len(set(digests)) != len(SUBTYPES):
@@ -846,15 +774,14 @@ def dataset_slide(prs, key: str, wide: pd.DataFrame, assignment: pd.DataFrame,
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_head(slide, f"{TITLE_PREFIX} — {DS[key]['display']}, 4 subtypes × 4 crop schemes",
              "Rows are the four MCNS-defined subtypes (FAFB/BANC members assigned by "
-             "cross-dataset connectivity); columns are mesh, population, skeleton and APDN3's "
-             "block-wide frame. J / V2 are within-subtype bodyId Jaccard / vector_v2 morphology, "
-             "mean ± SD over pairs. Mesh, population and block are crops of the meshed scene; "
-             "skeleton is a mesh-free twin of the same neurons and camera, at neuron alpha 0.8 "
-             "and the APDN3 palette hue.")
+             "cross-dataset connectivity); columns are the four crop schemes of the same rendered "
+             "scene: mesh (whole brain), population, skeleton (own ink + 2% of the image) and "
+             "APDN3's block-wide frame. J / V2 are within-subtype bodyId Jaccard / vector_v2 "
+             "morphology, mean ± SD over pairs. Neuron alpha 0.8, APDN3 palette hue.")
     x = MARGIN_X + LABEL_W
     for c in SCHEMES:
         add_text(slide, x, HEAD_TOP + HEAD_H, COL_W[c], HEADER_ROW_H,
-                 [{"text": c, "size": 7, "bold": True, "color": (60, 60, 60),
+                 [{"text": COL_HEAD[c], "size": 7, "bold": True, "color": (60, 60, 60),
                    "align": PP_ALIGN.CENTER}])
         x += COL_W[c] + GAP
     by = {(x["dataset"], x["subtype"]): x for x in scenes}
@@ -862,7 +789,7 @@ def dataset_slide(prs, key: str, wide: pd.DataFrame, assignment: pd.DataFrame,
         y = ROWS_TOP + i * (ROW_H + GAP)
         row = wide[(wide.dataset == key) & (wide.subtype == s)].iloc[0]
         members = [b for b in sorted(membership[key]) if membership[key][b] == s]
-        body_lines = [{"text": str(b), "size": 5.5, "color": (80, 80, 80), "font": "Menlo"}
+        body_lines = [{"text": str(b), "size": 6.0, "color": (80, 80, 80), "font": "Menlo"}
                       for b in members]
         add_text(slide, MARGIN_X, y, LABEL_W, ROW_H, [
             {"text": s, "size": 11, "bold": True},
@@ -872,7 +799,7 @@ def dataset_slide(prs, key: str, wide: pd.DataFrame, assignment: pd.DataFrame,
              "size": 7.5, "bold": True, "space_before": 3},
             {"text": f"V2 {fmt_pm(row.vector_mean, row.vector_sd, int(row.pairs))}",
              "size": 7.5, "space_before": 1},
-            {"text": native_line(key, s, assignment, membership), "size": 6.5,
+            {"text": native_line(key, s, assignment, membership), "size": 6.8,
              "color": (70, 70, 70), "space_before": 3},
         ] + body_lines)
         x = MARGIN_X + LABEL_W
@@ -884,6 +811,18 @@ def dataset_slide(prs, key: str, wide: pd.DataFrame, assignment: pd.DataFrame,
             slide.shapes.add_picture(str(path), Mm(x + (COL_W[c] - w) / 2),
                                      Mm(y + (ROW_H - h) / 2), width=Mm(w), height=Mm(h))
             x += COL_W[c] + GAP
+    add_text(slide, MARGIN_X, 258, PAGE_W - 2 * MARGIN_X, 24, [
+        {"text": "Crop rules (docs/crop_guide.md)", "size": 7, "bold": True,
+         "space_after": 1},
+        {"text": "mesh — the whole rendered brain; this is 05.content_bbox, the baseline frame.",
+         "size": 6.3},
+        {"text": "population — the volume's validated clock population except l-LNv, plus 2% of "
+                 "the source image; the frame is a volume constant.", "size": 6.3},
+        {"text": "skeleton — this image's own skeleton ink plus 2% of the source image on each "
+                 "margin; the brain mesh stays in the crop.", "size": 6.3},
+        {"text": "block-wide — the 9-layer lateral/ventral plate block (APDN3's block), made "
+                 "symmetric about the midline and padded by 2%.", "size": 6.3},
+    ])
     add_text(slide, MARGIN_X, 290.5, PAGE_W - 2 * MARGIN_X, 4,
              [{"text": "Source: profiling_MCNS_FAFB_BANC_APDN3_20261018_215259 (J); "
                        "morphology_comparison_…_20261020_212314 (V2); "
@@ -1129,14 +1068,13 @@ def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, 
         "- Previews `figures/type_mapper-apdn3-subtype-crops/{1..6}.png`; tracked tables and "
         "the summary chart under `figures/apdn3_subtype_crops/`.",
         f"- Render: `{rel(stage_dir)}` scenes; DROCAT skeleton backend, viewport 1600x900, scale "
-        "2, tube mode, neuron alpha 0.8, APDN3 hue `#9edae5`; native mesh for the three context "
-        "columns, mesh-free for the skeleton twin.",
+        "2, tube mode, neuron alpha 0.8, APDN3 hue `#9edae5`, native brain mesh.",
         "- Each subtype is one scene with its members as layers sharing one legend name, so the "
         "exporter collapses them into one profile while every neuron keeps its colour.",
-        "- Mesh, population and block are crops of the meshed scene; skeleton is a mesh-free "
-        "twin of the same neurons and camera, so the arbor reads at full contrast instead of "
-        "against BANC's 0.03 green mesh.",
-        "- The mesh, population and block frames use `midline_measurement.json`; APDN3 is in "
+        "- All four columns are crops of that same rendered scene. `mesh` is `05.content_bbox`; "
+        "`population` and `block-wide` are the measured volume fractions; `skeleton` is the "
+        "image's own skeleton ink plus 2% of the source image, with the mesh kept.",
+        "- The population and block-wide frames use `midline_measurement.json`; APDN3 is in "
         "`block-wide`.",
         "",
         "## Gates — all green",
@@ -1147,7 +1085,8 @@ def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, 
         "4. Every scene certifies its own `render_params.json` (dataset, layer count, alpha 0.8) "
         "and exports one front profile; midline drift is inside the 6 px floor.",
         "5. Core and mesh-subtracted arbor boxes sit inside the population and block crops after "
-        "clamping; every crop is at least 50×50 px.",
+        "clamping; every crop is at least 50×50 px; skeleton ink stays under 10% of the template "
+        "mask (guide §1).",
         "6. The four subtypes of a volume have distinct crops in every scheme and share one mesh "
         "anchor.",
         "7. The saved deck has 6 pages, every volume page has 16 pictures, `05.check_geometry` is "
@@ -1164,8 +1103,6 @@ def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, 
         "- FAFB's population and block-wide frames are nearly coextensive (the left edge differs "
         "by ~1 px), so those two columns show almost the same crop by construction.",
         "- FAFB SLP249 is bimodal in vector_v2 (see above); the subtype mean is not a shape claim.",
-        "- The skeleton column is a mesh-free twin of the same neurons and camera, not a crop of "
-        "the meshed scene; the other three columns are crops of the meshed scene.",
         "- The J values come from the 2026-10-18 APDN3 standalone run; V2 from the corrected "
         "2026-10-20 morphology suite. The floor tests' vector series were not rebuilt.",
         "",
@@ -1352,8 +1289,6 @@ def main() -> int:
                 "apart), so those two columns show almost the same crop by construction.",
                 "FAFB SLP249 is bimodal in vector_v2 (two pairs 0.911/0.969, four cross-pairs "
                 "0.097–0.147) while its Jaccard is uniformly 0.57–0.74.",
-                "The skeleton column is a mesh-free twin of the same neurons and camera, not a "
-                "crop of the meshed scene; the other three columns are crops of the meshed scene.",
                 "BANC's native LMTe01/LTe71 labels are independent of the assignment; all four "
                 "LMTe01 fall in CL125 and the one LTe71 falls in SLP250.",
                 "The within-subtype values are conditional on the connectivity assignment. A "
