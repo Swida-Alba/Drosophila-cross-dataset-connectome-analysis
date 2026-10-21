@@ -100,3 +100,13 @@ Files: `floor_scatter_group_values_nosample.png/svg` (spectral) and
 violins remain as sensitivity copies and are now labelled as such. The
 sampled-violin subtitle was corrected to state that each violin is a KDE of the
 k group means, not one group's draw distribution.
+
+## 2026-10-21 19:55 — Seaborn violin trial
+
+Tried Seaborn's violin on the no-resampling per-group tables (spectral and
+hierarchical), with `bw_adjust=0.6`, `cut=0`, `density_norm='width'` and
+quartiles inside. `density_norm='area'` was tested first and made the high-k
+bodies collapse into spikes; width normalisation is legible but still a KDE of
+the k group values. The direct per-group point/mean figures remain the primary
+view. Files: `floor_scatter_group_violin_seaborn.png/svg` and
+`floor_scatter_group_violin_hierarchical_seaborn.png/svg`.

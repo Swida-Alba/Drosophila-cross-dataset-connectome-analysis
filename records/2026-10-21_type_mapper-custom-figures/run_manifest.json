@@ -1,5 +1,5 @@
 {
-  "written_at": "2026-10-21T19:46:47",
+  "written_at": "2026-10-21T19:55:57",
   "stages": [
     "floor"
   ],
@@ -564,7 +564,7 @@
     },
     "floor_scatter/floor_scatter.svg": {
       "bytes": 253123,
-      "sha256": "9b1ac0d25054c0ef2ff3d9fc73baa4a60104d7ae8b2c61fa01743f1385b3e6fa"
+      "sha256": "0ab7331e50b84d7ed41e3a5d50c723aa8362a26ace20e46f609d92022603cf42"
     },
     "floor_scatter/floor_scatter_group_mean.png": {
       "bytes": 378142,
@@ -572,7 +572,7 @@
     },
     "floor_scatter/floor_scatter_group_mean.svg": {
       "bytes": 253025,
-      "sha256": "9627e01ef408a5006c1b74d5a7bf0432c97803bee74d08a166e91b824b4b6949"
+      "sha256": "c78c6d788d0febc05f8d5bb9dd7b793a5d51f76898290660907d0109cbe73cb4"
     },
     "floor_scatter/floor_scatter_group_swarm.png": {
       "bytes": 1300582,
@@ -580,7 +580,7 @@
     },
     "floor_scatter/floor_scatter_group_swarm.svg": {
       "bytes": 7145299,
-      "sha256": "2865e81b8e6d4d4e5a2b93081df9ba7051415e91eac1e56ae68c99df33b0195b"
+      "sha256": "d71db2e67621b1ae6ce204af1f0c14b3d1dee2f70dc0b2dbccc46bb89e5cdf83"
     },
     "floor_scatter/floor_scatter_group_values_hierarchical.png": {
       "bytes": 871916,
@@ -588,7 +588,7 @@
     },
     "floor_scatter/floor_scatter_group_values_hierarchical.svg": {
       "bytes": 1103615,
-      "sha256": "628b07be9069bac79e4cb8fbcef33f6c4e40e964f34b8144b350c8053d803ad2"
+      "sha256": "3c8c437b656ae4ca9044eb160b5bf30204340ef858f58380a2aec52bdfb80988"
     },
     "floor_scatter/floor_scatter_group_values_nosample.png": {
       "bytes": 913527,
@@ -596,7 +596,7 @@
     },
     "floor_scatter/floor_scatter_group_values_nosample.svg": {
       "bytes": 1103815,
-      "sha256": "08663b2fc840d62e7a485cad52be241cceaa98e7fcd531f1edfd519625c25c0d"
+      "sha256": "764619456eec2ac5ca898392a9d1dbf33d5c4a1484ca70b3132bce32f2242512"
     },
     "floor_scatter/floor_scatter_group_violin.png": {
       "bytes": 765797,
@@ -604,7 +604,7 @@
     },
     "floor_scatter/floor_scatter_group_violin.svg": {
       "bytes": 1895443,
-      "sha256": "2a5281259a968431413c462c442045326d33f880a60a049819541db17bf6cfd9"
+      "sha256": "928028e48906e007a84597647c24a2474dcfe19f2a4b96f1b513a47e6f93c340"
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical.png": {
       "bytes": 1022242,
@@ -612,7 +612,15 @@
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical.svg": {
       "bytes": 1901310,
-      "sha256": "cef8bd9fbf1645cde52e3186e03ff305e86f32bb47a394b4ee82f02f886410a3"
+      "sha256": "d5ee4f85897464dccb911b1bca6ee9c54e00621857968058a9281a9c30ee9f81"
+    },
+    "floor_scatter/floor_scatter_group_violin_hierarchical_seaborn.png": {
+      "bytes": 1163694,
+      "sha256": "cfad14b0d7e02e27a8508faabf211ca10cd81999dc1a4806dc1b4135a91306a9"
+    },
+    "floor_scatter/floor_scatter_group_violin_hierarchical_seaborn.svg": {
+      "bytes": 1973431,
+      "sha256": "81b04c0f00e2bff4cd62e9c8eac570ab05cbbda30a56a47896dd4faacc4452d1"
     },
     "floor_scatter/floor_scatter_group_violin_nosample.png": {
       "bytes": 944105,
@@ -620,7 +628,15 @@
     },
     "floor_scatter/floor_scatter_group_violin_nosample.svg": {
       "bytes": 1894467,
-      "sha256": "5276e23ee2f997ac735b009dfb57fabb97bde4ab493c76bcc0e77da629205127"
+      "sha256": "7d5faefd921357bd4f51f43d4c783d14dc46c95433af1bf714e85c6ad0aa9ec7"
+    },
+    "floor_scatter/floor_scatter_group_violin_seaborn.png": {
+      "bytes": 1145250,
+      "sha256": "f7f5bd07fa4d8ad7a8aaf09562966a711b7368df489028e2e1536450616c9240"
+    },
+    "floor_scatter/floor_scatter_group_violin_seaborn.svg": {
+      "bytes": 1974693,
+      "sha256": "46f9dd4f84776c57d7f58e76d3de2161bd714a5b07d862d45e1f26a79c4c1623"
     },
     "floor_scatter/floor_scatter_swarm.png": {
       "bytes": 499344,
@@ -628,7 +644,7 @@
     },
     "floor_scatter/floor_scatter_swarm.svg": {
       "bytes": 566429,
-      "sha256": "f5a2f7f4c10e4db4a0c45536a4f7ce1784bf20e3bd29557e2d334f8b7bf3ee98"
+      "sha256": "39acae9b81e743fdd9159d51ad7c7eb3a9aae02cf9407b763c2d263fec3d9fbc"
     },
     "floor_scatter/floor_tests_filled.csv": {
       "bytes": 108720,
@@ -747,15 +763,15 @@
       "sha256": "9959ed841262b74e3cefdfe8232c5ae9da7bb5091c85a4dd4f082fd2c356411d"
     },
     "report.html": {
-      "bytes": 11129,
-      "sha256": "4f1eb3275d90fd82531aee5f2d1bb33ac40a64f6a22b369e633ac75d8a0b6fc2"
+      "bytes": 11966,
+      "sha256": "8258f0c9cbdddb229fc1de9c433282651cdc2e4feb6fcc9a43c19eea43306fc8"
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261021_194558.json",
-    "sha256": "cf3fca139705271c39dd25a7a4475b6223b41f1c12803b557f3b2f7c774b15b4",
-    "bytes": 26479,
-    "mtime_s": 1792583158.198112,
-    "stamp": "20261021_194558"
+    "preserved_as": "run_manifest-20261021_195456.json",
+    "sha256": "a53a58595bed60924a0e599e493409065b789ed04a682101ffe14517c666cbcf",
+    "bytes": 27207,
+    "mtime_s": 1792583697.101909,
+    "stamp": "20261021_195456"
   }
 }
