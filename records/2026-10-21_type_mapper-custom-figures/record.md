@@ -29,6 +29,17 @@ the five s-CPDN3 subtype means** (not one pooled s-CPDN3 group).
 - `--stages floor` regenerated the filled grid, all floor figures, the hierarchical and
   no-sampling violins, the report and the README.
 
+### Linkage choice
+
+**Average linkage is used for all three metrics** (jaccard, rank_union, vector_v2) and for the
+within-type heatmap ordering. The theoretical comparison: Ward is the natural fit for vector_v2,
+because its ZCA-whitened cosine is proportional to squared Euclidean distance, but it is not
+justified for Jaccard or rank-union, whose distances are non-Euclidean. Complete linkage is the
+compact-cluster, metric-agnostic alternative. Average is the common non-Euclidean compromise and
+keeps the three method series comparable; Ward and complete were evaluated as alternatives and
+are not used here. The current `group_tests_hierarchical.csv` and violin are average-linkage
+outputs.
+
 ## Results
 
 The refined matrix moves the spectral APDN3 MCNS vector_v2 k=4 group mean from **0.379**

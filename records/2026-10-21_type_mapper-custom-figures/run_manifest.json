@@ -1,10 +1,10 @@
 {
-  "written_at": "2026-10-21T16:54:56",
+  "written_at": "2026-10-21T17:11:29",
   "stages": [
-    "floor"
+    "hier"
   ],
-  "run_kind": "custom figures generation",
-  "reused_floor": false,
+  "run_kind": "hierarchical violin redraw from the stored floor tables; no re-scoring",
+  "reused_floor": true,
   "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices plus raw-draw and group-mean swarm copies and an average-linkage hierarchical sensitivity violin (jaccard, rank_union and vector_v2 plotted; NBLAST scored in the tables but not drawn), 21-type vispath heatmaps on dataset-theme ramps with APDN3 and l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that embeds the bodyId expansion, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle, plus bodyId vector_v2 pages clustered within type on vector_v2 with a diverging -1..1 scale; the hierarchical violin carries the APDN3 one-group-before and s-CPDN3 five-group mean as dashed references",
   "type_order": [
     "l-LNv",
@@ -92,6 +92,7 @@
   "hierarchical": {
     "linkage": "average",
     "metric": "1 - affinity",
+    "linkage_rationale": "average for all three metrics: Jaccard and rank-union are non-Euclidean, so Ward's variance criterion is not justified; Ward fits only vector_v2's whitened cosine, and complete is the compact-cluster alternative",
     "sampling": "same 10 hemisphere-balanced draws",
     "methods": [
       "jaccard",
@@ -590,7 +591,7 @@
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical.svg": {
       "bytes": 1900033,
-      "sha256": "fcef122e261a0d986fa5c60d0d6da990c31fa622c24fbd64e0b0764cc7f98d4a"
+      "sha256": "5f6f75e1e5b2b24edd779dd494d45857258f23475910dbdeac702ca4c16a353e"
     },
     "floor_scatter/floor_scatter_group_violin_nosample.png": {
       "bytes": 944105,
@@ -662,10 +663,10 @@
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261021_164210.json",
-    "sha256": "21f0087470a85c18ae559afedee78c3fcfe39eb683c850cd110f5ddfacd130c0",
-    "bytes": 22428,
-    "mtime_s": 1792572130.2643633,
-    "stamp": "20261021_164210"
+    "preserved_as": "run_manifest-20261021_165456.json",
+    "sha256": "0f65122f948b6a23bcd90eddb9b53cebd59b80f29dcdc273c59ae2fb265cb004",
+    "bytes": 22386,
+    "mtime_s": 1792572896.6075585,
+    "stamp": "20261021_165456"
   }
 }

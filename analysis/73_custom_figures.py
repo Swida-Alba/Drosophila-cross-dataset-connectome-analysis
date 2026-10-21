@@ -145,6 +145,12 @@ LABEL_MAP = (be.PROJECT / "data" / "clock_validated_expanded"
 GROUPS = ["APDN3", "s-CPDN3A-E"]
 COMBINED_LABELS = ["APDN3", "s-CPDN3A", "s-CPDN3B", "s-CPDN3C",
                    "s-CPDN3D", "s-CPDN3E"]
+# One linkage for all three metrics. Jaccard and rank-union distances are not
+# Euclidean, so Ward's variance criterion is not justified for them; Ward is
+# the natural fit only for vector_v2's whitened cosine. Average linkage is the
+# common non-Euclidean compromise, with complete as the compact-cluster
+# alternative. The same choice orders the within-type heatmap pages.
+HIERARCHICAL_LINKAGE = "average"
 VOLUMES = [("male-cns:v1.0", "male-cns_v1_0", "MCNS"),
            ("flywire_FAFB_v783", "flywire_FAFB_v783", "FAFB"),
            ("banc_v888", "banc_v888", "BANCv888")]
@@ -348,7 +354,8 @@ def _hierarchical_groups() -> pd.DataFrame:
                     np.fill_diagonal(A, 1.0)
                     D = 1.0 - A
                     np.fill_diagonal(D, 0.0)
-                    Z = linkage(squareform(D, checks=False), method="average")
+                    Z = linkage(squareform(D, checks=False),
+                                method=HIERARCHICAL_LINKAGE)
                     for k in p71.K_RANGE[group]:
                         ann = cut_tree(Z, n_clusters=k).ravel().astype(int)
                         if len(np.unique(ann)) != k:
@@ -1287,7 +1294,8 @@ def _within_type_order(matrix: pd.DataFrame, info: list[dict],
         sub = matrix.iloc[idx, idx].to_numpy(float)
         D = 1.0 - sub
         np.fill_diagonal(D, 0.0)
-        Z = linkage(squareform(D, checks=False), method="average")
+        Z = linkage(squareform(D, checks=False),
+                    method=HIERARCHICAL_LINKAGE)
         leaves = leaves_list(Z)
         ordered += [idx[i] for i in leaves]
     return [labels[i] for i in ordered]
@@ -2019,7 +2027,12 @@ def main():
             .unique().tolist()),
         "hierarchical_rows": int(len(hier)),
         "hierarchical": {
-            "linkage": "average", "metric": "1 - affinity",
+            "linkage": HIERARCHICAL_LINKAGE, "metric": "1 - affinity",
+            "linkage_rationale": "average for all three metrics: Jaccard and "
+                                 "rank-union are non-Euclidean, so Ward's "
+                                 "variance criterion is not justified; Ward "
+                                 "fits only vector_v2's whitened cosine, and "
+                                 "complete is the compact-cluster alternative",
             "sampling": "same 10 hemisphere-balanced draws",
             "methods": list(p71.PLOT_METHODS),
             "repaired_partitions": int(hier.groupby(
