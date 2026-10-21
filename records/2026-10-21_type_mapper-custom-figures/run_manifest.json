@@ -1,11 +1,11 @@
 {
-  "written_at": "2026-10-21T17:11:29",
+  "written_at": "2026-10-21T17:18:59",
   "stages": [
     "hier"
   ],
-  "run_kind": "hierarchical violin redraw from the stored floor tables; no re-scoring",
+  "run_kind": "hierarchical table recomputed with the per-metric linkage; floor grid reused",
   "reused_floor": true,
-  "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices plus raw-draw and group-mean swarm copies and an average-linkage hierarchical sensitivity violin (jaccard, rank_union and vector_v2 plotted; NBLAST scored in the tables but not drawn), 21-type vispath heatmaps on dataset-theme ramps with APDN3 and l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that embeds the bodyId expansion, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle, plus bodyId vector_v2 pages clustered within type on vector_v2 with a diverging -1..1 scale; the hierarchical violin carries the APDN3 one-group-before and s-CPDN3 five-group mean as dashed references",
+  "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices plus raw-draw and group-mean swarm copies and a per-metric hierarchical sensitivity violin (jaccard, rank_union and vector_v2 plotted; NBLAST scored in the tables but not drawn), 21-type vispath heatmaps on dataset-theme ramps with APDN3 and l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that embeds the bodyId expansion, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle, plus bodyId vector_v2 pages clustered within type on vector_v2 with a diverging -1..1 scale; the hierarchical violin carries the APDN3 one-group-before and s-CPDN3 five-group mean as dashed references",
   "type_order": [
     "l-LNv",
     "s-LNv",
@@ -90,16 +90,21 @@
   ],
   "hierarchical_rows": 43560,
   "hierarchical": {
-    "linkage": "average",
+    "linkage_by_method": {
+      "jaccard": "complete",
+      "rank_union": "complete",
+      "vector_v2": "ward"
+    },
+    "linkage": "per-metric: complete for jaccard/rank_union; ward for vector_v2",
     "metric": "1 - affinity",
-    "linkage_rationale": "average for all three metrics: Jaccard and rank-union are non-Euclidean, so Ward's variance criterion is not justified; Ward fits only vector_v2's whitened cosine, and complete is the compact-cluster alternative",
+    "linkage_rationale": "metric-specific: complete for the non-Euclidean Jaccard and rank-union distances; Ward for vector_v2 because its whitened cosine is proportional to squared Euclidean distance",
     "sampling": "same 10 hemisphere-balanced draws",
     "methods": [
       "jaccard",
       "rank_union",
       "vector_v2"
     ],
-    "repaired_partitions": 1856,
+    "repaired_partitions": 1004,
     "k_max_cpdn3ae": 30,
     "role": "sensitivity view; the floor test remains spectral"
   },
@@ -459,11 +464,11 @@
   "outputs": {
     ".DS_Store": {
       "bytes": 6148,
-      "sha256": "ddeb46b7152d5aa662ce1e2abad86d43770d4d3dc127bac9184935d260aeb926"
+      "sha256": "fc5b37be78b49647687ef4ba8950b9c35abdabad656ff640072c6a076796417b"
     },
     "README.md": {
-      "bytes": 3407,
-      "sha256": "c4c0e55eaf4a0c0eb357e4a97ce0b6b08d9c715b6e325263ab9c89c5bdb0a61b"
+      "bytes": 3403,
+      "sha256": "be6d6c3599f9c75d5cf2973e8498f331a6649a526aff824b3527c81170917e89"
     },
     "bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_jaccard_ordered.csv": {
       "bytes": 206471,
@@ -586,12 +591,12 @@
       "sha256": "f0571a6046b02b541888f4a4795710979ce4146ed22b451dbf472bfddd99607a"
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical.png": {
-      "bytes": 1038337,
-      "sha256": "86beb97476bc315f3d70188ea0c84f4ee841e08a6b44696cc20b09b0f30719f4"
+      "bytes": 1020670,
+      "sha256": "e495710c3fdd4a19032031622d28e8d4142379399680000493b342f2e4104252"
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical.svg": {
-      "bytes": 1900033,
-      "sha256": "5f6f75e1e5b2b24edd779dd494d45857258f23475910dbdeac702ca4c16a353e"
+      "bytes": 1901280,
+      "sha256": "f4808a2000f3f072c2cf0e67ecaf2568ceb04b1d9fc605b34a109fd69e97ac4a"
     },
     "floor_scatter/floor_scatter_group_violin_nosample.png": {
       "bytes": 944105,
@@ -626,8 +631,8 @@
       "sha256": "e356612ce6f769dbfa57dbfcb7f516db4c02451d91affcf9d4ceed510c4d6144"
     },
     "floor_scatter/group_tests_hierarchical.csv": {
-      "bytes": 3195692,
-      "sha256": "52d59190fb38b4ea696a1a0fd0b8dde0de4c28388b23195a97e35887430fb1a5"
+      "bytes": 3235388,
+      "sha256": "aa276e239ce6e29006b21facaede8eccf9b660dc3a310cab3a090a66d0f000cf"
     },
     "floor_scatter/group_tests_nosample.csv": {
       "bytes": 419802,
@@ -658,15 +663,15 @@
       "sha256": "9959ed841262b74e3cefdfe8232c5ae9da7bb5091c85a4dd4f082fd2c356411d"
     },
     "report.html": {
-      "bytes": 9845,
-      "sha256": "f5055476dafd592199393c58421e3733252cc62eb214b7eaf9adfb3829f94985"
+      "bytes": 9899,
+      "sha256": "364d7f053d805ca5e56a2a0bacbabe8f0049ec61c1002c5fd1a263ce99fecda8"
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261021_165456.json",
-    "sha256": "0f65122f948b6a23bcd90eddb9b53cebd59b80f29dcdc273c59ae2fb265cb004",
-    "bytes": 22386,
-    "mtime_s": 1792572896.6075585,
-    "stamp": "20261021_165456"
+    "preserved_as": "run_manifest-20261021_171710.json",
+    "sha256": "b133abe18ab4665a6c2ebfb9066e5847eb1b6cdadfc446283ac48bbf199ef75d",
+    "bytes": 22803,
+    "mtime_s": 1792574230.4675703,
+    "stamp": "20261021_171710"
   }
 }

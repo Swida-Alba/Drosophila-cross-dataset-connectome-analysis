@@ -145,12 +145,14 @@ LABEL_MAP = (be.PROJECT / "data" / "clock_validated_expanded"
 GROUPS = ["APDN3", "s-CPDN3A-E"]
 COMBINED_LABELS = ["APDN3", "s-CPDN3A", "s-CPDN3B", "s-CPDN3C",
                    "s-CPDN3D", "s-CPDN3E"]
-# One linkage for all three metrics. Jaccard and rank-union distances are not
-# Euclidean, so Ward's variance criterion is not justified for them; Ward is
-# the natural fit only for vector_v2's whitened cosine. Average linkage is the
-# common non-Euclidean compromise, with complete as the compact-cluster
-# alternative. The same choice orders the within-type heatmap pages.
-HIERARCHICAL_LINKAGE = "average"
+# The floor hierarchical sensitivity uses a metric-specific linkage: complete
+# linkage for the non-Euclidean Jaccard and rank-union distances, Ward for
+# vector_v2's whitened cosine (1 − cosine is proportional to squared Euclidean).
+# The within-type heatmap row order is a display rule and stays average; it is
+# not the floor sensitivity clustering.
+LINKAGE_BY_METHOD = {"jaccard": "complete", "rank_union": "complete",
+                     "vector_v2": "ward"}
+HEATMAP_ORDER_LINKAGE = "average"
 VOLUMES = [("male-cns:v1.0", "male-cns_v1_0", "MCNS"),
            ("flywire_FAFB_v783", "flywire_FAFB_v783", "FAFB"),
            ("banc_v888", "banc_v888", "BANCv888")]
@@ -355,7 +357,7 @@ def _hierarchical_groups() -> pd.DataFrame:
                     D = 1.0 - A
                     np.fill_diagonal(D, 0.0)
                     Z = linkage(squareform(D, checks=False),
-                                method=HIERARCHICAL_LINKAGE)
+                                method=LINKAGE_BY_METHOD[method])
                     for k in p71.K_RANGE[group]:
                         ann = cut_tree(Z, n_clusters=k).ravel().astype(int)
                         if len(np.unique(ann)) != k:
@@ -1295,7 +1297,7 @@ def _within_type_order(matrix: pd.DataFrame, info: list[dict],
         D = 1.0 - sub
         np.fill_diagonal(D, 0.0)
         Z = linkage(squareform(D, checks=False),
-                    method=HIERARCHICAL_LINKAGE)
+                    method=HEATMAP_ORDER_LINKAGE)
         leaves = leaves_list(Z)
         ordered += [idx[i] for i in leaves]
     return [labels[i] for i in ordered]
@@ -1577,12 +1579,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--stages", default="floor,types,bodyid,vector",
                     help="comma list of floor,types,bodyid,vector,hier "
-                         "(default all); hier redraws only the hierarchical "
-                         "violin from the stored table; the report/manifest "
-                         "always rebuild; use '' for a report-only pass")
+                         "(default all); hier recomputes the hierarchical "
+                         "sensitivity table with the per-metric linkage and "
+                         "redraws it; --reuse-hier redraws the stored table; "
+                         "the report/manifest always rebuild; use '' for a "
+                         "report-only pass")
     ap.add_argument("--reuse-floor", action="store_true",
                     help="read the stored filled floor tables and redraw the "
                          "floor views; no fill and no table rewrite")
+    ap.add_argument("--reuse-hier", action="store_true",
+                    help="with --stages hier, redraw the stored hierarchical "
+                         "table instead of recomputing it")
     args = ap.parse_args()
     stages = {s.strip() for s in args.stages.split(",") if s.strip()}
     unknown = stages - {"floor", "types", "bodyid", "vector", "hier"}
@@ -1645,7 +1652,7 @@ def main():
             hier, non_dn3_stats,
             floor_dir / "floor_scatter_group_violin_hierarchical.png",
             floor_dir / "floor_scatter_group_violin_hierarchical.svg",
-            subtitle="average-linkage hierarchical cuts on 1 − affinity "
+            subtitle="hierarchical cuts on 1 − affinity (complete: jaccard/rank_union; Ward: vector_v2) "
                      "(sensitivity view); each violin = one group's mean "
                      "over 10 hemisphere-balanced draws; dashed line = the "
                      "APDN3 one-group before its split / s-CPDN3 five-group mean",
@@ -1715,11 +1722,23 @@ def main():
         hier = pd.read_csv(floor_dir / "group_tests_hierarchical.csv")
         nosample = pd.read_csv(floor_dir / "group_tests_nosample.csv")
     if "hier" in stages and "floor" not in stages:
+        if not args.reuse_hier:
+            hier = _hierarchical_groups()
+            hier.to_csv(floor_dir / "group_tests_hierarchical.csv",
+                        index=False)
+            rows = hier.groupby(
+                ["group", "dataset", "method", "draw", "k"]).size()
+            ks = hier.groupby(
+                ["group", "dataset", "method", "draw", "k"])["k"].first()
+            if not (rows == ks).all():
+                fail("hierarchical table does not have one row per group")
+            print("[73] recomputed group_tests_hierarchical.csv with "
+                  f"{LINKAGE_BY_METHOD}")
         _plot_group_violin(
             hier, non_dn3_stats,
             floor_dir / "floor_scatter_group_violin_hierarchical.png",
             floor_dir / "floor_scatter_group_violin_hierarchical.svg",
-            subtitle="average-linkage hierarchical cuts on 1 − affinity "
+            subtitle="hierarchical cuts on 1 − affinity (complete: jaccard/rank_union; Ward: vector_v2) "
                      "(sensitivity view); each violin = one group's mean "
                      "over 10 hemisphere-balanced draws; dashed line = the "
                      "APDN3 one-group before its split / s-CPDN3 five-group mean",
@@ -1825,8 +1844,9 @@ def main():
         f"means</a></p>",
         "<img src='floor_scatter/floor_scatter_group_violin.png' "
         "alt='group mean violins'>",
-        "<p class='note'>Hierarchical sensitivity copy: average linkage on "
-        "1 − affinity, cut to k groups on each of the same ten draws. It is "
+        "<p class='note'>Hierarchical sensitivity copy: per-metric linkage on "
+        "1 − affinity (complete for jaccard/rank_union; Ward for vector_v2), "
+        "cut to k groups on each of the same ten draws. It is "
         "the nested, classification-side reading; the floor scatter and the "
         "violin above remain spectral. On the stored draws it preserves the "
         "APDN3 k=2 pass and still leaves s-CPDN3A-E below the floor, but its "
@@ -1836,7 +1856,7 @@ def main():
         "the five current s-CPDN3 subtype means. For APDN3 the gap to the "
         "k-group violins is the regrouping gain; for s-CPDN3 the line is the "
         "current five-group state. Each panel also prints the share of "
-        "2-neuron groups and their mean range: those small average-linkage "
+        "2-neuron groups and their mean range: those small hierarchical "
         "cuts are the long tails."
         "</p>",
         f"<p><a href='floor_scatter/floor_scatter_group_violin_hierarchical"
@@ -1940,7 +1960,7 @@ def main():
         "no DN2 floor. The y lower bound is −0.05. "
         "`group_mean_draws_filled.csv` stores the per-draw averages used by "
         "the CI copy. `floor_scatter_group_violin_hierarchical.png/svg` "
-        "repeats the violin for average-linkage cuts on 1 − affinity (the "
+        "repeats the violin for per-metric hierarchical cuts (complete: "
         "nested sensitivity view, same ten draws and k≤30); "
         "`group_tests_hierarchical.csv` stores its per-draw group means. "
         "`floor_scatter_group_violin_nosample.png/svg` repeats "
@@ -1992,13 +2012,15 @@ def main():
     manifest = {
         "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
         "stages": sorted(stages) or ["report"],
-        "run_kind": ("hierarchical violin redraw from the stored floor "
-                     "tables; no re-scoring" if stages == {"hier"}
-                     else "custom figures generation"),
+        "run_kind": (
+            "hierarchical table recomputed with the per-metric linkage; "
+            "floor grid reused" if stages == {"hier"} and not args.reuse_hier
+            else "hierarchical violin redraw from the stored table"
+            if stages == {"hier"} else "custom figures generation"),
         "reused_floor": bool(args.reuse_floor or "floor" not in stages),
         "method": "custom floor scatter (min-size-2 repair) from the 21-type "
                   "profiling matrices plus raw-draw and group-mean swarm "
-                  "copies and an average-linkage hierarchical sensitivity "
+                  "copies and a per-metric hierarchical sensitivity "
                   "violin (jaccard, rank_union and vector_v2 plotted; NBLAST "
                   "scored in the tables but not drawn), 21-type "
                   "vispath heatmaps on dataset-theme ramps with APDN3 and "
@@ -2027,12 +2049,13 @@ def main():
             .unique().tolist()),
         "hierarchical_rows": int(len(hier)),
         "hierarchical": {
-            "linkage": HIERARCHICAL_LINKAGE, "metric": "1 - affinity",
-            "linkage_rationale": "average for all three metrics: Jaccard and "
-                                 "rank-union are non-Euclidean, so Ward's "
-                                 "variance criterion is not justified; Ward "
-                                 "fits only vector_v2's whitened cosine, and "
-                                 "complete is the compact-cluster alternative",
+            "linkage_by_method": LINKAGE_BY_METHOD,
+            "linkage": "per-metric: complete for jaccard/rank_union; ward for vector_v2", "metric": "1 - affinity",
+            "linkage_rationale": "metric-specific: complete for the "
+                                 "non-Euclidean Jaccard and rank-union "
+                                 "distances; Ward for vector_v2 because its "
+                                 "whitened cosine is proportional to squared "
+                                 "Euclidean distance",
             "sampling": "same 10 hemisphere-balanced draws",
             "methods": list(p71.PLOT_METHODS),
             "repaired_partitions": int(hier.groupby(
