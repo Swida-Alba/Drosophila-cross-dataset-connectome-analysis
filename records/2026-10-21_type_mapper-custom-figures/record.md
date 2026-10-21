@@ -97,8 +97,8 @@ The FAFB vector_v2 cache was rebuilt on the clock-population gap midline **531,8
 `17483281`; suite `clock_midline_v8_v2`), replacing the 523,665 nm whole-brain side estimate.
 `--stages vector` regenerated the APDN3 + s-CPDN3A-E bodyId vector pages: the FAFB order and matrix
 changed (within-subtype APDN3 V2 now 0.804 / 0.618 / 0.723 / 0.756, whole 0.591; earlier 0.598 /
-0.331 / 0.397 / 0.357, whole 0.373), while MCNS/BANC values are unchanged. The floor stage in this
-folder was **not** rerun on the new matrix; it remains the 16:27 rebuild on the previous cache
-(manifest preserved as `run_manifest-20261021_162733.json`). The caveat above about morphology
-clusters not reproducing the APDN3 subtypes was measured on that older matrix and is not carried
-forward.
+0.331 / 0.397 / 0.357, whole 0.373), while MCNS/BANC values are unchanged. The floor stage was then
+rerun at 16:51 on the same clock-midline matrix (`71` at 16:42), so the floor tables and figures now
+carry the new vector_v2 series as well. The 16:27 rebuild's manifest is preserved as
+`run_manifest-20261021_162733.json`; the caveat above about morphology clusters not reproducing the
+APDN3 subtypes was measured on the older plane and is not carried forward.

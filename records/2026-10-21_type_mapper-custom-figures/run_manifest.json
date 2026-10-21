@@ -1,10 +1,10 @@
 {
-  "written_at": "2026-10-21T16:42:10",
+  "written_at": "2026-10-21T16:54:56",
   "stages": [
-    "hier"
+    "floor"
   ],
-  "run_kind": "hierarchical violin redraw from the stored floor tables; no re-scoring",
-  "reused_floor": true,
+  "run_kind": "custom figures generation",
+  "reused_floor": false,
   "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices plus raw-draw and group-mean swarm copies and an average-linkage hierarchical sensitivity violin (jaccard, rank_union and vector_v2 plotted; NBLAST scored in the tables but not drawn), 21-type vispath heatmaps on dataset-theme ramps with APDN3 and l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that embeds the bodyId expansion, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle, plus bodyId vector_v2 pages clustered within type on vector_v2 with a diverging -1..1 scale; the hierarchical violin carries the APDN3 one-group-before and s-CPDN3 five-group mean as dashed references",
   "type_order": [
     "l-LNv",
@@ -54,8 +54,8 @@
   ],
   "display_order_note": "docs/type_order.md with APDN3 and l-CPDN3 swapped so APDN3 + s-CPDN3A-E is contiguous",
   "floor_fill": {
-    "added_draws": 960,
-    "original_draws": 3120,
+    "added_draws": 973,
+    "original_draws": 3107,
     "filled_draws": 4080,
     "group_rows": 58080
   },
@@ -98,7 +98,7 @@
       "rank_union",
       "vector_v2"
     ],
-    "repaired_partitions": 1863,
+    "repaired_partitions": 1856,
     "k_max_cpdn3ae": 30,
     "role": "sensitivity view; the floor test remains spectral"
   },
@@ -458,7 +458,7 @@
   "outputs": {
     ".DS_Store": {
       "bytes": 6148,
-      "sha256": "fc5b37be78b49647687ef4ba8950b9c35abdabad656ff640072c6a076796417b"
+      "sha256": "ddeb46b7152d5aa662ce1e2abad86d43770d4d3dc127bac9184935d260aeb926"
     },
     "README.md": {
       "bytes": 3407,
@@ -549,88 +549,88 @@
       "sha256": "bc71f8f89e97a487360260691141112f161e112f45a852bd199e7a0aa1a8824a"
     },
     "floor_scatter/draw_tests_filled.csv": {
-      "bytes": 1760524,
-      "sha256": "9a2015dec8ae1ec4e50a723cfde032f96089086ce76bc91280969b0848135f58"
+      "bytes": 1759899,
+      "sha256": "e1aea4a02513627072721cb6a98137f879726cb0499cb143dde331207e51e9cd"
     },
     "floor_scatter/floor_scatter.png": {
-      "bytes": 392769,
-      "sha256": "fa764b6e07bad65139298ab6c248c6241e45c25ffa08f826daec3676a63765fc"
+      "bytes": 395175,
+      "sha256": "00e75fa0635ac6ec5e33ec005d7a5f058bd63df45ecf3206fe1d33c0f3a126a7"
     },
     "floor_scatter/floor_scatter.svg": {
-      "bytes": 253115,
-      "sha256": "bd6d6e37725c3885544f504a272e6a4ba258a390e3db81b10242e2c78eea0467"
+      "bytes": 253123,
+      "sha256": "f0185b159410d9d7ca87a41804ae196b78c8b2f75dc27935f28a5e27a3d3ba96"
     },
     "floor_scatter/floor_scatter_group_mean.png": {
-      "bytes": 378380,
-      "sha256": "805be3fa8c4a2f70bba07c96f4d3ae05f31d7ba249a0abdb934056d987f22e5e"
+      "bytes": 378142,
+      "sha256": "a1226533438fad5b350df9f68ba9eb762a5c1f80f58048e9c05705891b316590"
     },
     "floor_scatter/floor_scatter_group_mean.svg": {
-      "bytes": 253031,
-      "sha256": "8e7cecee4125b49bc12d353df163aadd90630d319912f3ede3aa4a0108788308"
+      "bytes": 253025,
+      "sha256": "3e827a4c98d07721ceecb947ca0bf8d4880c82ed342fd6b7b7b981cfe5eaa4a0"
     },
     "floor_scatter/floor_scatter_group_swarm.png": {
-      "bytes": 1302449,
-      "sha256": "95e3a6e2151c0455278b4c6c5d5d65800441e3895d87a25d4c6486aefd40f9c2"
+      "bytes": 1300582,
+      "sha256": "078c4de29a2cb117e06d24ab161aeb1b2bf14c874c691dbb1359205f02f72f4c"
     },
     "floor_scatter/floor_scatter_group_swarm.svg": {
-      "bytes": 7145326,
-      "sha256": "a391cc9fce16a66221b95c4b14a93d02ad5e06c6cbdfa33cb9e64659b2108559"
+      "bytes": 7145299,
+      "sha256": "c2e3d28fc05ed9f7b07d9cde4db4825838dabce4736ec61e6f920f4e174c540c"
     },
     "floor_scatter/floor_scatter_group_violin.png": {
-      "bytes": 710116,
-      "sha256": "82f05b390087c65a767a3c7387b733060e8168f2973ce5f3eabef44fadb13d2f"
+      "bytes": 760248,
+      "sha256": "bc4677d1db0b35b5fc4eaeed572f66575bdefc8bb0396c0600500e20fcfad42c"
     },
     "floor_scatter/floor_scatter_group_violin.svg": {
-      "bytes": 1891446,
-      "sha256": "41ac858aad1180e0d3fc7e96515a519a5855963e2909489a924b0e1eaf8b24c6"
+      "bytes": 1895393,
+      "sha256": "f0571a6046b02b541888f4a4795710979ce4146ed22b451dbf472bfddd99607a"
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical.png": {
-      "bytes": 1018234,
-      "sha256": "bfb698f919a656622d932924ebbb9b0964575b5144c1f1a90e286b7ea64ddfc4"
+      "bytes": 1038337,
+      "sha256": "86beb97476bc315f3d70188ea0c84f4ee841e08a6b44696cc20b09b0f30719f4"
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical.svg": {
-      "bytes": 1900125,
-      "sha256": "7d8c4250c08883f45f7e20f342c11d24a553347e2858a7b85be16484504910d1"
+      "bytes": 1900033,
+      "sha256": "fcef122e261a0d986fa5c60d0d6da990c31fa622c24fbd64e0b0764cc7f98d4a"
     },
     "floor_scatter/floor_scatter_group_violin_nosample.png": {
-      "bytes": 895795,
-      "sha256": "5525f7f454dd5aeed39d1acc6b0035c7819f9918dd99bac46601a91a13941dcd"
+      "bytes": 944105,
+      "sha256": "0f7982499428e64dae75f7694633943a15c7c89ee9debd3ba21fd0d447bd17b1"
     },
     "floor_scatter/floor_scatter_group_violin_nosample.svg": {
-      "bytes": 1890623,
-      "sha256": "e2a0beddc3ca8e7efcb00d21c25bb5230f749897c611098bfcf5ed679fb04f31"
+      "bytes": 1894467,
+      "sha256": "065946d7875af3d13d39f8f79b380c5f002670e29c501bd24bfd506c0152f611"
     },
     "floor_scatter/floor_scatter_swarm.png": {
-      "bytes": 498737,
-      "sha256": "e94fddced9d98d653265d6d1e66e77f05962fba23a4af4d4af057daee5f0a8b4"
+      "bytes": 499344,
+      "sha256": "5924ad0a1902623db8bfe91482bbd2856dc55ad88b94b40a9db1d00d059cfbf0"
     },
     "floor_scatter/floor_scatter_swarm.svg": {
-      "bytes": 566439,
-      "sha256": "a5fa711be52115ac0892ded0d31b90bb988b095f9469d09d0ff5dc5a2e1623c5"
+      "bytes": 566429,
+      "sha256": "ce8de729514f2028f65e3649bb4101ac78535677d0d4a5311a200bec31a09b64"
     },
     "floor_scatter/floor_tests_filled.csv": {
-      "bytes": 108755,
-      "sha256": "583431e4926c0129cc3c8c115a20e0ad7c4c0f33ca5aba8a1d8ca294cd3089c4"
+      "bytes": 108720,
+      "sha256": "5dc4e1c67068f51c323564f39857ecec21009aecc217187db55224f75d653f39"
     },
     "floor_scatter/group_mean_draws_filled.csv": {
-      "bytes": 268681,
-      "sha256": "857d18e49b34143177a675f53b213080fbf2eb975a6c8a018bc6d7b906c332b6"
+      "bytes": 268651,
+      "sha256": "31169c580cd9e84318365e4c771aec0f464defb4cd4217c5bd63938ed81d7522"
     },
     "floor_scatter/group_mean_tests_filled.csv": {
-      "bytes": 60723,
-      "sha256": "773c10cee13a97648a4759ab7b3c557b24208fa7d832e53304174116c5f94a44"
+      "bytes": 60709,
+      "sha256": "1ce438e7aa6df3477d3e841a27e5cf1c1818c4ae86ba02963ce5729c0631991a"
     },
     "floor_scatter/group_tests_filled.csv": {
-      "bytes": 4301800,
-      "sha256": "386c807cc21f8dc2966da73a07186023e55c6693f8534df7cde4b8267917dd22"
+      "bytes": 4300766,
+      "sha256": "e356612ce6f769dbfa57dbfcb7f516db4c02451d91affcf9d4ceed510c4d6144"
     },
     "floor_scatter/group_tests_hierarchical.csv": {
-      "bytes": 3201154,
-      "sha256": "f26d03d9b81c182ebe8b57d8b3d93be6d06570cf5c1133cafbb239e203c46beb"
+      "bytes": 3195692,
+      "sha256": "52d59190fb38b4ea696a1a0fd0b8dde0de4c28388b23195a97e35887430fb1a5"
     },
     "floor_scatter/group_tests_nosample.csv": {
-      "bytes": 419884,
-      "sha256": "fe5d4aab20be5c2313056e39bff0d43f566c98c4dc272ee407e79d1554ee5488"
+      "bytes": 419802,
+      "sha256": "d05131818e46b3a4b813e9a896f2ebaecb013d598e4b921b95e6542e952fd4f8"
     },
     "jaccard_21types/BANCv888_type_avg_jaccard.csv": {
       "bytes": 8451,
@@ -658,14 +658,14 @@
     },
     "report.html": {
       "bytes": 9845,
-      "sha256": "8da7dd594978b1f38de33d39d38202f639c84472c0169d4e4c8024214bb6b89f"
+      "sha256": "f5055476dafd592199393c58421e3733252cc62eb214b7eaf9adfb3829f94985"
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261021_164130.json",
-    "sha256": "23e896b0b5cce0dfd4efd054dc61621cd8ee5b9ab441e36ca713fd479ae6ccd7",
-    "bytes": 22429,
-    "mtime_s": 1792572090.991271,
-    "stamp": "20261021_164130"
+    "preserved_as": "run_manifest-20261021_164210.json",
+    "sha256": "21f0087470a85c18ae559afedee78c3fcfe39eb683c850cd110f5ddfacd130c0",
+    "bytes": 22428,
+    "mtime_s": 1792572130.2643633,
+    "stamp": "20261021_164210"
   }
 }

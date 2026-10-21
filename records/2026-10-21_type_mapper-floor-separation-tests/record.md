@@ -75,3 +75,14 @@ Two separate reasons, both measured:
 NBLAST is still the 2026-10-18 matrix; it is not plotted. The FAFB/BANC vector_v2 clusters do not
 reproduce the connectivity-assigned APDN3 subtypes, so their k=4 values are lower than MCNS's
 and should not be read as a failure of the refined midline itself.
+
+## 2026-10-21 16:42 — rebuilt on the FAFB clock-population midline
+
+The 16:16 rebuild used the FAFB cache's **523,665 nm** whole-brain side estimate. That cache was then
+rebuilt on the clock-population gap midline **531,828 nm** (DROCAT `17483281`; suite
+`clock_midline_v8_v2`), and `71` was rerun at 16:42. The Jaccard floor series are unchanged; the
+vector_v2 series in this folder's tables and figures now use the clock-midline matrix. FAFB APDN3
+within-subtype V2 is **0.804 / 0.618 / 0.723 / 0.756** (whole 0.591), not the 0.598 / 0.331 / 0.397 /
+0.357 of the 523,665 nm cache. The narrative above about FAFB/BANC morphology clusters was measured
+on the earlier plane; re-read the current tables and figures rather than carrying that conclusion
+forward.
