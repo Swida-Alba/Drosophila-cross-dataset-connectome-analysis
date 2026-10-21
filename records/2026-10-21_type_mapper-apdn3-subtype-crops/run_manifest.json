@@ -1,6 +1,6 @@
 {
   "script": "analysis/82_apdn3_subtype_deck.py",
-  "stamp": "20261021_152619",
+  "stamp": "20261021_152745",
   "question": "Within-subtype Jaccard and vector_v2 for the four MCNS APDN3 subtypes, and a standalone four-crop deck per volume.",
   "inputs": {
     "profiling_run": "data/profiling_and_comparison/standalone_type_comparisons/connectivity/APDN3/profiling_MCNS_FAFB_BANC_APDN3_20261018_215259",
@@ -767,16 +767,7 @@
     "pages": 6,
     "crop_pictures": 48,
     "summary_pictures": 1,
-    "total_pictures": 49,
-    "superseded": null,
-    "previews": [
-      "figures/type_mapper-apdn3-subtype-crops/1.png",
-      "figures/type_mapper-apdn3-subtype-crops/2.png",
-      "figures/type_mapper-apdn3-subtype-crops/3.png",
-      "figures/type_mapper-apdn3-subtype-crops/4.png",
-      "figures/type_mapper-apdn3-subtype-crops/5.png",
-      "figures/type_mapper-apdn3-subtype-crops/6.png"
-    ]
+    "total_pictures": 49
   },
   "tables": {
     "apdn3_subtype_similarity.csv": "figures/apdn3_subtype_crops/apdn3_subtype_similarity.csv",
@@ -792,13 +783,14 @@
     "FAFB SLP249 is bimodal in vector_v2 (two pairs 0.911/0.969, four cross-pairs 0.097\u20130.147) while its Jaccard is uniformly 0.57\u20130.74.",
     "BANC's native LMTe01/LTe71 labels are independent of the assignment; all four LMTe01 fall in CL125 and the one LTe71 falls in SLP250.",
     "The within-subtype values are conditional on the connectivity assignment. A morphology-primary partition (each body to its highest mean vector_v2 subtype) gives FAFB Jaccard CL125 0.308 / PLP080 0.259 / SLP249 0.644 / SLP250 0.097 and BANC CL125 0.244 / PLP080 0.103 / SLP249 0.256 / SLP250 a singleton \u2014 lower within-subtype coherence and no 2-member BANC SLP250.",
-    "J comes from the 2026-10-18 APDN3 standalone run; V2 from the corrected 2026-10-20 morphology suite. The floor tests' vector series were not rebuilt."
+    "J comes from the 2026-10-18 APDN3 standalone run; V2 from the corrected 2026-10-20 morphology suite. The floor tests' vector series were not rebuilt.",
+    "This deck and its tables ran on clean DROCAT 5f3305de, but the V2 input suite was produced while the shared DROCAT tree was dirty (its own record carries drocat_dirty: true); the vector values inherit that grade."
   ],
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261021_152529.json",
-    "sha256": "db30a1eef281eac65b9c0f8f4c12a734e31abe822d3a1250fc049961320fbdb0",
+    "preserved_as": "run_manifest-20261021_152619.json",
+    "sha256": "6896b635e1935a98137a67e6c0a9fc66f77b69865832d886d0edc1f06e21876c",
     "bytes": 27016,
-    "mtime_s": 1792567534.0018964,
-    "stamp": "20261021_152529"
+    "mtime_s": 1792567583.51548,
+    "stamp": "20261021_152619"
   }
 }

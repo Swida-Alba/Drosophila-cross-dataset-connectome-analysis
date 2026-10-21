@@ -1105,6 +1105,10 @@ def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, 
         "- FAFB SLP249 is bimodal in vector_v2 (see above); the subtype mean is not a shape claim.",
         "- The J values come from the 2026-10-18 APDN3 standalone run; V2 from the corrected "
         "2026-10-20 morphology suite. The floor tests' vector series were not rebuilt.",
+        "- This deck and its tables ran on clean DROCAT `5f3305de`, but the V2 input suite was "
+        "produced while the shared DROCAT tree was dirty (its own record carries "
+        "`drocat_dirty: true`). The vector values inherit that grade; the J values do not depend "
+        "on that tree.",
         "",
     ]
     (record / "record.md").write_text("\n".join(lines), encoding="utf-8")
@@ -1298,6 +1302,9 @@ def main() -> int:
                 "within-subtype coherence and no 2-member BANC SLP250.",
                 "J comes from the 2026-10-18 APDN3 standalone run; V2 from the corrected "
                 "2026-10-20 morphology suite. The floor tests' vector series were not rebuilt.",
+                "This deck and its tables ran on clean DROCAT 5f3305de, but the V2 input suite was "
+                "produced while the shared DROCAT tree was dirty (its own record carries "
+                "drocat_dirty: true); the vector values inherit that grade.",
             ],
         }
         prior = be.preserve_prior_manifest(record, "run_manifest.json")

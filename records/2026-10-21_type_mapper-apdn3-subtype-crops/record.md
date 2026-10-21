@@ -73,3 +73,4 @@ Assignment counts: FAFB {'SLP249': 4, 'CL125': 4, 'PLP080': 2, 'SLP250': 2}; BAN
 - FAFB's population and block-wide frames are nearly coextensive (the left edge differs by ~1 px), so those two columns show almost the same crop by construction.
 - FAFB SLP249 is bimodal in vector_v2 (see above); the subtype mean is not a shape claim.
 - The J values come from the 2026-10-18 APDN3 standalone run; V2 from the corrected 2026-10-20 morphology suite. The floor tests' vector series were not rebuilt.
+- This deck and its tables ran on clean DROCAT `5f3305de`, but the V2 input suite was produced while the shared DROCAT tree was dirty (its own record carries `drocat_dirty: true`). The vector values inherit that grade; the J values do not depend on that tree.
