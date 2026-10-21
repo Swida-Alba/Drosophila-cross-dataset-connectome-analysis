@@ -110,3 +110,9 @@ bodies collapse into spikes; width normalisation is legible but still a KDE of
 the k group values. The direct per-group point/mean figures remain the primary
 view. Files: `floor_scatter_group_violin_seaborn.png/svg` and
 `floor_scatter_group_violin_hierarchical_seaborn.png/svg`.
+
+## 2026-10-21 20:00 — APDN3 hierarchical violin spacing halved
+
+In the sampled hierarchical violin only, the APDN3 row's inter-metric offset
+and violin width are halved (0.17 → 0.085). The s-CPDN3A-E row, the spectral
+and no-sampling violins, and the direct-value figures are unchanged.

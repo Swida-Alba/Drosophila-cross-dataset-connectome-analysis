@@ -1,9 +1,9 @@
 {
-  "written_at": "2026-10-21T19:55:57",
+  "written_at": "2026-10-21T20:00:29",
   "stages": [
-    "floor"
+    "hier"
   ],
-  "run_kind": "custom figures generation",
+  "run_kind": "hierarchical violin redraw from the stored table",
   "reused_floor": true,
   "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices plus raw-draw and group-mean swarm copies and a per-metric hierarchical sensitivity violin (jaccard, rank_union and vector_v2 plotted; NBLAST scored in the tables but not drawn), 21-type vispath heatmaps on dataset-theme ramps with APDN3 and l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that embeds the bodyId expansion, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle, plus bodyId vector_v2 pages clustered within type on vector_v2 with a diverging -1..1 scale; the hierarchical violin carries the APDN3 one-group-before and s-CPDN3 five-group mean as dashed references",
   "type_order": [
@@ -588,7 +588,7 @@
     },
     "floor_scatter/floor_scatter_group_values_hierarchical.svg": {
       "bytes": 1103615,
-      "sha256": "3c8c437b656ae4ca9044eb160b5bf30204340ef858f58380a2aec52bdfb80988"
+      "sha256": "946f2886f422b52c1ecec3ea472067e1811e4ab96124e5971b354a780b1ae5eb"
     },
     "floor_scatter/floor_scatter_group_values_nosample.png": {
       "bytes": 913527,
@@ -607,12 +607,12 @@
       "sha256": "928028e48906e007a84597647c24a2474dcfe19f2a4b96f1b513a47e6f93c340"
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical.png": {
-      "bytes": 1022242,
-      "sha256": "7c1096d538d3c7b1fb45840bcf854259e1a23fab08a58c6d9dc00ad90e7a9c7a"
+      "bytes": 980075,
+      "sha256": "3b7977febf727f9e1e4cf8644bc68cf0e5c5d687ff26e33403f0da18e6905e16"
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical.svg": {
-      "bytes": 1901310,
-      "sha256": "d5ee4f85897464dccb911b1bca6ee9c54e00621857968058a9281a9c30ee9f81"
+      "bytes": 1901301,
+      "sha256": "bcd9664a406bdfbf73602720163f69c1c4b0789f7900d0d2f6fb9a89c715a4a4"
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical_seaborn.png": {
       "bytes": 1163694,
@@ -620,7 +620,7 @@
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical_seaborn.svg": {
       "bytes": 1973431,
-      "sha256": "81b04c0f00e2bff4cd62e9c8eac570ab05cbbda30a56a47896dd4faacc4452d1"
+      "sha256": "7f133f4d8a5891cbc3eedef7c4f32c6d75867687256ad5b5d7f6fa983001fcea"
     },
     "floor_scatter/floor_scatter_group_violin_nosample.png": {
       "bytes": 944105,
@@ -768,10 +768,10 @@
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261021_195456.json",
-    "sha256": "a53a58595bed60924a0e599e493409065b789ed04a682101ffe14517c666cbcf",
-    "bytes": 27207,
-    "mtime_s": 1792583697.101909,
-    "stamp": "20261021_195456"
+    "preserved_as": "run_manifest-20261021_195557.json",
+    "sha256": "9c93f2d9fd46ad907ffbb1e226778e0c8e1eb167c963a27e75603c1d77ddda99",
+    "bytes": 27208,
+    "mtime_s": 1792583757.797904,
+    "stamp": "20261021_195557"
   }
 }

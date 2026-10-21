@@ -1103,7 +1103,8 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                        png_path: Path, svg_path: Path,
                        subtitle: str | None = None,
                        ylabel: str = "group Jaccard\n(groups from each method)",
-                       current: dict | None = None):
+                       current: dict | None = None,
+                       narrow_apdn3: bool = False):
     """Violin of all group means (k per draw) per method and k.
 
     ``current`` adds the two reference lines: APDN3's one-group similarity
@@ -1162,23 +1163,28 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                             bbox=dict(boxstyle="round,pad=0.22",
                                       facecolor="white", edgecolor="none",
                                       alpha=0.86), zorder=7)
+            gap = 0.17
+            width = 0.17
+            if narrow_apdn3 and group == "APDN3":
+                gap = 0.085
+                width = 0.085
             for method in p71.PLOT_METHODS:
                 _key, color, marker = p71.METHODS[method]
                 part = here[here["method"] == method]
                 offset = (method_idx[method]
-                          - (len(p71.PLOT_METHODS) - 1) / 2) * 0.17
+                          - (len(p71.PLOT_METHODS) - 1) / 2) * gap
                 for k, cell in part.groupby("k"):
                     values = cell["group_mean"].to_numpy(float)
                     pos = float(k) + offset
                     if np.ptp(values) < 1e-9:
-                        ax.plot([pos - 0.05, pos + 0.05],
+                        ax.plot([pos - width * 0.3, pos + width * 0.3],
                                 [values[0], values[0]],
                                 color=color, lw=1.2, zorder=3)
                     else:
                         with warnings.catch_warnings():
                             warnings.simplefilter("ignore")
                             parts = ax.violinplot(
-                                [values], positions=[pos], widths=0.17,
+                                [values], positions=[pos], widths=width,
                                 showmeans=False, showextrema=False,
                                 showmedians=False, bw_method="scott")
                         for body in parts["bodies"]:
@@ -1976,7 +1982,7 @@ def main():
                      "draws; dashed line = the APDN3 one-group before its split "
                      "/ s-CPDN3 five-group mean",
             ylabel="group Jaccard\n(groups from each method)",
-            current=_reference_line_values())
+            current=_reference_line_values(), narrow_apdn3=True)
         hier_ns = _hier_nosample_table(floor_dir, args.reuse_floor)
         _plot_group_values(
             hier_ns, non_dn3_stats,
@@ -2108,7 +2114,7 @@ def main():
                      "draws; dashed line = the APDN3 one-group before its split "
                      "/ s-CPDN3 five-group mean",
             ylabel="group Jaccard\n(groups from each method)",
-            current=_reference_line_values())
+            current=_reference_line_values(), narrow_apdn3=True)
         hier_ns = _hier_nosample_table(floor_dir, args.reuse_hier)
         _plot_group_values(
             hier_ns, non_dn3_stats,
