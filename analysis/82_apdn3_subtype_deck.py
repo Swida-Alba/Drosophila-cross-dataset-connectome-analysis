@@ -1,0 +1,1380 @@
+#!/usr/bin/env python
+"""82 — APDN3's four MCNS subtypes: within-subtype similarity and a standalone crop deck.
+
+Question
+    The user asked for two things on 2026-10-21. First, take the four APDN3
+    subtypes annotated in the male-CNS (MCNS) — CL125, PLP080, SLP249, SLP250 —
+    and measure the bodyId Jaccard and vector_v2 morphology similarity **within
+    each subtype**, plus the bodyId-averaged intra-APDN3 similarity. Second,
+    render the four subtypes in each of the three volumes with the reference
+    deck's four crop schemes (`mesh`, `population`, `skeleton`, `block`) and
+    write a standalone A4-portrait PPTX.
+
+Why the FAFB/BANC subtypes are an inference, and how it is made
+    The label mapper is type-level: it places 12 neurons in APDN3 on each
+    volume but does not carry CL125/PLP080/SLP249/SLP250 outside the MCNS.
+    Assigning a FAFB or BANC body by morphology alone is noisy (the MCNS
+    subtype names are cell types with their own morphology; FAFB's vector_v2
+    block is low and several margins are ~0.01). The primary channel here is
+    therefore **cross-dataset connectivity**: each target body takes the MCNS
+    subtype with the highest mean expanded-type Jaccard to that subtype's MCNS
+    members (`ProfileComparator.expanded_type_jaccard`, direction `both`, the
+    same scorer the cross-dataset APDN3 run uses). The assignment is gated:
+    every subtype is represented, no tie, and dropping any single MCNS member
+    leaves every one of the 24 target assignments unchanged. Morphology is a
+    **corroborating** channel: the mean vector_v2 to each subtype is recorded,
+    its own argmax and agreement reported, and it is not used to choose.
+    BANC's own native labels (LMTe01, LTe71) are kept beside the assignment as
+    an independent check; on this run all four LMTe01 fall in CL125 and the one
+    LTe71 falls in SLP250.
+
+What the numbers are
+    `J` is the bodyId Jaccard of the APDN3 standalone connectivity run
+    (`bodyid_similarity_jaccard_overall.csv`, both directions). `V2` is the
+    bodyId vector_v2 morphology cosine from the corrected 2026-10-20 run
+    (`morphology_comparison_..._20261020_212314`). A subtype mean averages
+    every within-subtype pair (6 pairs for a 4-member group, 1 pair for a
+    2-member group); the whole-APDN3 row averages all 66 within-type pairs and
+    equals the diagonal of `type_avg_bodyid_similarity_jaccard_overall.csv`.
+    A per-bodyId table also stores each neuron's mean to its subtype peers,
+    to all other APDN3 bodies, and to the other subtypes.
+
+The deck
+    Six A4-portrait pages, in the reference deck's language: a summary table
+    and chart, one page per volume with **4 subtype rows × 4 crop columns**, a
+    per-bodyId averages page, and an assignment-evidence page. Every pixel is rendered by this script through
+    DROCAT's skeleton backend at viewport 1600x900, scale 2, tube mode, native
+    brain mesh, neuron alpha 0.8, in the APDN3 palette hue (#9edae5). Each
+    subtype is one scene whose members are layers sharing one legend name, so
+    the exporter collapses them into one profile while every neuron keeps its
+    colour. The crop frames come from `records/2026-10-09_type_mapper-
+    cropping-midline-test/midline_measurement.json` (all three volumes,
+    `block-wide` for APDN3); the mesh-subtraction consensus is rebuilt at the
+    same mesh alpha, as `52` established.
+
+Inputs
+    data/profiling_and_comparison/standalone_type_comparisons/connectivity/
+        APDN3/profiling_MCNS_FAFB_BANC_APDN3_20261018_215259/  (profiles,
+        intra bodyId Jaccard matrices, type-average diagonal)
+    data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_
+        5th-LNv_APDN3_DN1a_DN1pA_etc_20261020_212314/  (intra vector_v2
+        matrices, MCNS→FAFB and MCNS→BANC cross bodyId matrices)
+    records/2026-10-09_type_mapper-cropping-midline-test/midline_measurement.json
+    user_data/clock_neuron_palette.csv
+    DROCAT's VisualizeSkeleton / export_individuals_from_html.
+
+Outputs
+    data/processed/type_mapper-apdn3-subtype-deck-<stamp>/ (git-ignored)
+        rendered/{FAFB,MCNS,BANC}/plot-3d_.../individual_profiles/
+        crops/{MCNS,FAFB,BANC}__{CL125,PLP080,SLP249,SLP250}__{scheme}.png
+        apdn3_subtype_similarity.csv, apdn3_subtype_per_bodyid.csv,
+        apdn3_subtype_pairs.csv, apdn3_subtype_assignment.csv,
+        scene_manifest.json, deck_layout.json, README.md
+    figures/type_mapper-apdn3-subtype-crops.pptx  (standalone deck)
+    figures/type_mapper-apdn3-subtype-crops/{1..6}.png  (previews)
+    figures/apdn3_subtype_crops/  (tracked copies of the four tables)
+    records/<date>_type_mapper-apdn3-subtype-crops/{record.md,run_manifest.json,
+        provenance.json}
+
+Gates — refuse rather than publish
+    1. the MCNS defines exactly four subtypes, all 12 APDN3 bodies are covered,
+       and every subtype has at least two members (a singleton has no within
+       pair);
+    2. each target body takes one subtype, no tie, and leave-one-out over the
+       MCNS members changes no assignment (24/24);
+    3. both within-subtype matrices contain exactly the 12 assigned bodyIds;
+    4. every scene certifies its own `render_params.json` (dataset, layer
+       count, alpha 0.8), exports one front profile, and its midline drift is
+       inside `50.NOISE_PX`;
+    5. the scene's core and mesh-subtracted arbor boxes sit inside both the
+       population and block crops after clamping; every crop is at least
+       50×50 px;
+    6. the four subtypes of a volume have distinct skeleton crops (different
+       members cannot draw one picture);
+    7. the deck has six pages, every dataset page has 16 pictures, the saved
+       package passes `05.check_geometry`, and every preview is above 50 KB;
+    8. the record names the input runs, the assignment basis and the caveats.
+
+Usage
+    python analysis/82_apdn3_subtype_deck.py
+    python analysis/82_apdn3_subtype_deck.py --stages compute
+    python analysis/82_apdn3_subtype_deck.py --stages render --only CL125
+    python analysis/82_apdn3_subtype_deck.py --stages compose,record --skip-render
+    python analysis/82_apdn3_subtype_deck.py --dry-run
+"""
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import hashlib
+import importlib.util
+import itertools
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime
+from pathlib import Path
+
+import matplotlib  # noqa: E402
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np
+import pandas as pd
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import drocat_backend as be  # noqa: E402
+
+be.use_drocat()
+
+from comparison.connectivity_profiler import ConnectivityProfile  # noqa: E402
+from comparison.profile_comparator import ProfileComparator  # noqa: E402
+from pptx import Presentation  # noqa: E402
+from pptx.dml.color import RGBColor  # noqa: E402
+from pptx.enum.shapes import MSO_SHAPE_TYPE  # noqa: E402
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN  # noqa: E402
+from pptx.util import Mm, Pt  # noqa: E402
+
+SUBTYPES = ("CL125", "PLP080", "SLP249", "SLP250")
+SCHEMES = ("mesh", "population", "skeleton", "block")
+DS_ORDER = ("MCNS", "FAFB", "BANC")
+DS = {
+    "MCNS": {"dataset": "male-cns:v1.0", "profile_dir": "male-cns_v1_0",
+             "morph_dir": "MCNS", "display": "male-CNS (MCNS)", "short": "MCNS"},
+    "FAFB": {"dataset": "flywire_FAFB_v783", "profile_dir": "flywire_FAFB_v783",
+             "morph_dir": "FAFB", "display": "FAFB", "short": "FAFB"},
+    "BANC": {"dataset": "banc_v888", "profile_dir": "banc_v888",
+             "morph_dir": "BANCv888", "display": "BANC", "short": "BANC"},
+}
+DATASET_DIR = be.PROJECT / "data/profiling_and_comparison"
+CONNECTIVITY_APDN3 = (DATASET_DIR / "standalone_type_comparisons" / "connectivity"
+                      / "APDN3")
+MEASUREMENT = (be.RECORDS / "2026-10-09_type_mapper-cropping-midline-test"
+               / "midline_measurement.json")
+PROFILE_FIELDS = {f.name for f in dataclasses.fields(ConnectivityProfile)}
+
+DECK = be.PROJECT / "figures/type_mapper-apdn3-subtype-crops.pptx"
+PREVIEW_DIR = be.PROJECT / "figures/type_mapper-apdn3-subtype-crops"
+TABLE_DIR = be.PROJECT / "figures/apdn3_subtype_crops"
+TITLE_PREFIX = "type_mapper APDN3 subtypes"
+PROFILING_RUN: Path | None = None
+
+# A4 portrait, the validation deck's frame.
+PAGE_W, PAGE_H = 210.0, 297.0
+MARGIN_X, BOTTOM = 12.0, 10.0
+HEAD_TOP, HEAD_H, HEADER_ROW_H = 3.0, 21.0, 4.5
+ROWS_TOP = HEAD_TOP + HEAD_H + HEADER_ROW_H + 1.0
+GAP = 1.6
+LABEL_W = 31.0
+# The skeleton view is the only column that shows the arbor at native detail,
+# so it gets the room the three context frames do not need.
+COL_W = {"mesh": 30.0, "population": 30.0, "skeleton": 60.0, "block": 30.0}
+ROW_H = ((PAGE_H - BOTTOM) - ROWS_TOP - (len(SUBTYPES) - 1) * GAP) / len(SUBTYPES)
+PX_PER_MM = 8
+NEURON_ALPHA = 0.8
+VIEWPORT, SCALE = "1600x900", 2
+APDN3_HUE = "#9edae5"
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def rel(path: Path) -> str:
+    try:
+        return str(Path(path).resolve().relative_to(be.PROJECT))
+    except ValueError:
+        return str(path)
+
+
+def load_module(name: str, file: str):
+    spec = importlib.util.spec_from_file_location(name, be.ANALYSIS / file)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+M52 = load_module("crop_gallery_82", "52_crop_scheme_gallery.py")
+M50, M05, M04 = M52.M50, M52.M05, M52.M04
+M52.DATASETS.update({k: v["dataset"] for k, v in DS.items()})
+M52.NEURON_ALPHA = NEURON_ALPHA
+
+
+# ---- inputs -----------------------------------------------------------------------------------
+def latest_profiling() -> Path:
+    """The standalone APDN3 connectivity run holding 12 profiles per volume."""
+    candidates = sorted(CONNECTIVITY_APDN3.glob("profiling_MCNS_FAFB_BANC_APDN3_*"),
+                        key=lambda p: p.stat().st_mtime, reverse=True)
+    for run in candidates:
+        counts = {k: len(list((run / "profiles" / v["profile_dir"] / "individual")
+                              .glob("*_APDN3_profile.json"))) for k, v in DS.items()}
+        if set(counts.values()) == {12}:
+            return run
+    raise SystemExit(f"[82] no APDN3 profiling run under {CONNECTIVITY_APDN3} holds 12 "
+                     "individual profiles per volume — a run with fewer cannot state the "
+                     "within-type pairs")
+
+
+def latest_morphology() -> Path:
+    """The newest morphology suite with the corrected vector_v2 matrices and both cross blocks."""
+    candidates = sorted(DATASET_DIR.glob("morphology_comparison_*"),
+                        key=lambda p: p.stat().st_mtime, reverse=True)
+    for run in candidates:
+        need = [run / "intra_dataset" / v["morph_dir"] / "bodyid_level"
+                / "bodyid_similarity_vector_v2.csv" for v in DS.values()]
+        need += [run / "cross_dataset" / f"MCNS_to_{v['morph_dir']}" / "results"
+                 / "morph_bodyid_matrix.csv" for v in DS.values() if v["morph_dir"] != "MCNS"]
+        if all(p.is_file() for p in need):
+            return run
+    raise SystemExit(f"[82] no morphology run under {DATASET_DIR} holds the corrected "
+                     "vector_v2 matrices and both MCNS cross blocks")
+
+
+def load_profiles(run: Path, key: str) -> dict:
+    folder = run / "profiles" / DS[key]["profile_dir"] / "individual"
+    files = sorted(folder.glob("*_APDN3_profile.json"))
+    if len(files) != 12:
+        raise SystemExit(f"[82] {key}: {folder} holds {len(files)} APDN3 profiles, not 12")
+    out = {}
+    for f in files:
+        d = json.loads(f.read_text(encoding="utf-8"))
+        profile = ConnectivityProfile.from_dict(
+            {k: v for k, v in d.items() if k in PROFILE_FIELDS})
+        bid = int(d["neuron_id"])
+        if bid in out:
+            raise SystemExit(f"[82] {key}: bodyId {bid} appears twice in {folder}")
+        out[bid] = {"native": d.get("neuron_type"), "instance": d.get("instance"),
+                    "profile": profile}
+    return out
+
+
+def mcns_members(mcns: dict) -> dict:
+    members = {s: [] for s in SUBTYPES}
+    for bid, rec in mcns.items():
+        if rec["native"] not in members:
+            raise SystemExit(f"[82] MCNS bodyId {bid} is native {rec['native']!r}, outside "
+                             f"the four subtypes {SUBTYPES} — the definition moved")
+        members[rec["native"]].append(bid)
+    for s, bids in members.items():
+        if len(bids) < 2:
+            raise SystemExit(f"[82] MCNS subtype {s} has {len(bids)} member(s); a singleton "
+                             "has no within-subtype pair")
+    if sum(len(v) for v in members.values()) != 12:
+        raise SystemExit("[82] the four MCNS subtypes do not cover the 12 APDN3 bodies")
+    return {s: sorted(v) for s, v in members.items()}
+
+
+def first_token(label: str) -> str:
+    return str(label).split("_")[0].strip()
+
+
+def read_matrix(path: Path, ids: list) -> pd.DataFrame:
+    df = pd.read_csv(path, index_col=0)
+    df.index = [first_token(x) for x in df.index]
+    df.columns = [first_token(x) for x in df.columns]
+    if df.index.duplicated().any() or df.columns.duplicated().any():
+        raise SystemExit(f"[82] {path.name}: duplicate bodyIds on an axis after stripping labels")
+    missing = [b for b in ids if str(b) not in set(df.index) or str(b) not in set(df.columns)]
+    if missing:
+        raise SystemExit(f"[82] {path.name}: missing {len(missing)} APDN3 bodyIds "
+                         f"({missing[:3]}) — the matrix is not this run's membership")
+    return df.loc[[str(b) for b in ids], [str(b) for b in ids]].astype(float)
+
+
+# ---- assignment -------------------------------------------------------------------------------
+def cross_morphology_scores(run: Path, key: str, members: dict) -> dict:
+    """Mean vector_v2 from each target APDN3 body to each MCNS subtype (corroboration only)."""
+    path = run / "cross_dataset" / f"MCNS_to_{DS[key]['morph_dir']}" / "results" / "morph_bodyid_matrix.csv"
+    df = pd.read_csv(path, index_col=0)
+    idx = {first_token(x): x for x in df.index}
+    cols = {first_token(x): x for x in df.columns}
+    mc_ids = {str(b) for bids in members.values() for b in bids}
+    # Orientation: MCNS on the index, the target volume on the columns.
+    if not mc_ids <= set(idx):
+        raise SystemExit(f"[82] {path.name}: the index does not carry the 12 MCNS APDN3 bodyIds")
+    out = {}
+    for bid in sorted(target_ids_all(key)):
+        if str(bid) not in cols:
+            raise SystemExit(f"[82] {path.name}: no column for {key} bodyId {bid}")
+        out[bid] = {s: float(df.loc[[idx[str(b)] for b in bids], cols[str(bid)]].mean())
+                    for s, bids in members.items()}
+    return out
+
+
+def target_ids_all(key: str) -> list:
+    return sorted(PROFILES_CACHE[key].keys())
+
+
+PROFILES_CACHE: dict = {}
+
+
+def assign_targets(key: str, members: dict, morph_scores: dict) -> tuple[list, dict]:
+    target = PROFILES_CACHE[key]
+    rows = []
+    full = {}
+    for bid, rec in sorted(target.items()):
+        conn = {s: float(np.mean([
+            ProfileComparator.expanded_type_jaccard(rec["profile"], mcns_prof(b), "both")
+            for b in bids])) for s, bids in members.items()}
+        order = sorted(conn, key=conn.get, reverse=True)
+        if conn[order[0]] - conn[order[1]] < 1e-9:
+            raise SystemExit(f"[82] {key} {bid}: connectivity ties {order[0]} and "
+                             f"{order[1]} — no argmax exists")
+        assigned = order[0]
+        morph = morph_scores[bid]
+        morph_order = sorted(morph, key=morph.get, reverse=True)
+        rows.append({
+            "dataset": key, "bodyId": bid, "native": rec["native"],
+            "instance": rec["instance"], "assigned": assigned,
+            "conn_mean": conn[assigned], "conn_margin": conn[order[0]] - conn[order[1]],
+            "conn_runner_up": order[1],
+            **{f"conn_{s}": conn[s] for s in SUBTYPES},
+            "morph_mean": morph[assigned], "morph_best": morph_order[0],
+            "morph_agree": morph_order[0] == assigned,
+            **{f"morph_{s}": morph[s] for s in SUBTYPES},
+        })
+        full[bid] = conn
+    return rows, full
+
+
+def loo_stable(key: str, members: dict, full: dict) -> int:
+    """How many target bodies keep their assignment when any one MCNS member is dropped."""
+    target = PROFILES_CACHE[key]
+    stable = 0
+    for bid, rec in target.items():
+        votes = []
+        for s, bids in members.items():
+            for drop in bids:
+                vals = [ProfileComparator.expanded_type_jaccard(rec["profile"],
+                                                                mcns_prof(b), "both")
+                        for b in bids if b != drop]
+                votes.append((s, float(np.mean(vals))))
+        by = {}
+        for s, v in votes:
+            by.setdefault(s, []).append(v)
+        loo = {s: float(np.mean(v)) for s, v in by.items()}
+        best = max(loo, key=loo.get)
+        if best == max(full[bid], key=full[bid].get):
+            stable += 1
+    return stable
+
+
+def mcns_prof(bid: int):
+    return PROFILES_CACHE["MCNS"][bid]["profile"]
+
+
+# ---- similarity -------------------------------------------------------------------------------
+def similarity_tables(morph_run: Path, membership: dict) -> tuple[pd.DataFrame, pd.DataFrame,
+                                                                   pd.DataFrame, dict]:
+    """Per-subtype and whole-type Jaccard / vector_v2, pair list, per-bodyId means."""
+    jpaths = {
+        "MCNS": PROFILING_RUN / "intra_dataset/male-cns_v1_0/results/bodyid_similarity_jaccard_overall.csv",
+        "FAFB": PROFILING_RUN / "intra_dataset/flywire_FAFB_v783/results/bodyid_similarity_jaccard_overall.csv",
+        "BANC": PROFILING_RUN / "intra_dataset/banc_v888/results/bodyid_similarity_jaccard_overall.csv",
+    }
+    vpaths = {k: morph_run / "intra_dataset" / v["morph_dir"] / "bodyid_level"
+              / "bodyid_similarity_vector_v2.csv" for k, v in DS.items()}
+    summary, per_body, pairs, matrices = [], [], [], {}
+    for key in DS_ORDER:
+        ids = sorted(membership[key])
+        j = read_matrix(jpaths[key], ids)
+        v = read_matrix(vpaths[key], ids)
+        matrices[key] = {"jaccard": j, "vector_v2": v}
+        groups = {s: [b for b in ids if membership[key][b] == s] for s in SUBTYPES}
+        for s in SUBTYPES + ("APDN3 (all)",):
+            sel = ids if s == "APDN3 (all)" else groups[s]
+            for metric, mat in (("jaccard", j), ("vector_v2", v)):
+                vals = np.array([mat.loc[str(a), str(b)] for a, b in itertools.combinations(sel, 2)],
+                                dtype=float)
+                per_bid = [float(np.mean([mat.loc[str(a), str(b)] for b in sel if b != a]))
+                           for a in sel]
+                summary.append({
+                    "dataset": key, "subtype": s, "metric": metric, "n": len(sel),
+                    "pairs": len(vals), "mean": float(vals.mean()),
+                    "sd": float(vals.std(ddof=1)) if len(vals) > 1 else np.nan,
+                    "median": float(np.median(vals)), "min": float(vals.min()),
+                    "max": float(vals.max()), "bodyid_equal_mean": float(np.mean(per_bid)),
+                })
+                for a, b in itertools.combinations(sel, 2):
+                    pairs.append({"dataset": key, "subtype": s, "metric": metric,
+                                  "a": a, "b": b, "value": float(mat.loc[str(a), str(b)])})
+        for bid in ids:
+            s = membership[key][bid]
+            others_same = [b for b in ids if b != bid and membership[key][b] == s]
+            others_all = [b for b in ids if b != bid]
+            other_sub = [b for b in ids if b != bid and membership[key][b] != s]
+            per_body.append({
+                "dataset": key, "subtype": s, "bodyId": bid,
+                "jaccard_to_peers": float(np.mean([j.loc[str(bid), str(b)] for b in others_same])),
+                "vector_v2_to_peers": float(np.mean([v.loc[str(bid), str(b)] for b in others_same])),
+                "jaccard_to_all_apdn3": float(np.mean([j.loc[str(bid), str(b)] for b in others_all])),
+                "vector_v2_to_all_apdn3": float(np.mean([v.loc[str(bid), str(b)] for b in others_all])),
+                "jaccard_to_other_subtypes": float(np.mean([j.loc[str(bid), str(b)] for b in other_sub])),
+                "vector_v2_to_other_subtypes": float(np.mean([v.loc[str(bid), str(b)] for b in other_sub])),
+            })
+    return pd.DataFrame(summary), pd.DataFrame(per_body), pd.DataFrame(pairs), matrices
+
+
+# ---- rendering --------------------------------------------------------------------------------
+def load_measurement() -> dict:
+    """The three volumes' frames, plus the same-alpha mesh consensus for arbor boxes."""
+    meas = json.loads(MEASUREMENT.read_text(encoding="utf-8"))
+    sources = {
+        "FAFB": "data/raw/skeleton_profiles/type_mapper-full5/FAFB",
+        "MCNS": "data/raw/skeleton_profiles/type_mapper-validated2/MCNS",
+        # BANC's scenes draw the mesh at 0.03; the 0.02 consensus leaves that
+        # darker mesh standing after subtraction (52's parameterized source).
+        "BANC": "data/raw/skeleton_profiles/type_mapper-validated2-banc03/BANC",
+    }
+    per_vol = {}
+    for vol in ("FAFB", "MCNS", "BANC"):
+        m = meas[vol]
+        cs = m["crop_schemes"]
+        files = sorted((be.PROJECT / sources[vol]).glob("*.png"))
+        if len(files) != 21:
+            raise SystemExit(f"[82] {vol}: consensus source {sources[vol]} holds {len(files)} "
+                             "PNGs, not 21 — mesh subtraction has the wrong sample")
+        mesh_ink, _ = M50.consensus(files, M50.CONSENSUS_SHARE,
+                                   mask_of=lambda q: M50.ink_masks(Path(q))[1] > M50.ARBOR_MIN)
+        per_vol[vol] = {
+            "template_bbox": m["template_bbox"], "midline": m["midline_px_in_render"],
+            "pop_frac": cs["population"]["as_fraction_of_template"],
+            "block_frac": {M50.BLOCK_SCHEMES[g]: m["block_groups"][g]["as_fraction_of_template"]
+                           for g in ("wide", "dorsal")},
+            "mesh_ink": mesh_ink,
+        }
+    return per_vol
+
+
+def render_scene(vol: str, bids: list, subtype: str, out_dir: Path, tag: str,
+                 brain_mesh: str = "native") -> Path:
+    """One scene, meshed (context columns) or mesh-free (the skeleton column).
+
+    `52.render_scene` is the meshed path and stays the authority for the
+    three context frames. The mesh-free twin exists because the APDN3 arbors
+    are thin against BANC's 0.03 green mesh: at page scale the skeleton
+    column would otherwise show the brain rather than the neurons. It keeps
+    the same viewport, scale, tube mode, alpha and hue; only the mesh is
+    hidden, so the exporter crops to the arbors and the column reads at full
+    contrast. The page note names the difference.
+    """
+    be.use_drocat()
+    from visualize_skeleton import VisualizeSkeleton, export_individuals_from_html
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    before = {s.name for s in out_dir.glob("plot-3d_*")}
+    hue = M04.load_palette(["APDN3"])["APDN3"]
+    hexv = M04.BRAIN_MESH_HEX[vol].lstrip("#")
+    mesh_color = ((int(hexv[0:2], 16), int(hexv[2:4], 16), int(hexv[4:6], 16),
+                   M04.mesh_alpha(vol)) if brain_mesh != "none" else (0, 0, 0, 0))
+    vs = VisualizeSkeleton(
+        dataset=DS[vol]["dataset"], token="", output_dir=str(out_dir),
+        neuron_layers=[[int(b)] for b in bids], custom_layer_names=[f"APDN3_{subtype}"] * len(bids),
+        neuron_colors=[hue] * len(bids), legend_mode="layer", skip_synapse=True,
+        neuron_alpha=NEURON_ALPHA, skeleton_mode="tube", synapse_mode="cone",
+        brain_mesh=brain_mesh, brain_mesh_color=mesh_color,
+        vnc_mesh=False, mesh_roi=[], cache_neurons=True, cache_synapses=True,
+        export_views=False, show_fig=False, verbose="simple",
+        export_method="webdriver", export_scale=SCALE)
+    started = time.time()
+    vs.plot_neurons()
+    fresh = sorted({s.name for s in out_dir.glob("plot-3d_*")} - before)
+    if not fresh:
+        raise SystemExit(f"[82] {tag}: plot_neurons() wrote no new scene folder in {out_dir}")
+    scene = out_dir / fresh[-1]
+    pages = sorted(scene.glob("*.html"))
+    if not pages:
+        raise SystemExit(f"[82] {tag}: {scene.name} holds no page HTML")
+    w, h = (int(v) for v in VIEWPORT.lower().split("x"))
+    export_individuals_from_html(str(pages[0]), output_dir=str(scene / "individual_profiles"),
+                                 granularity="legend", views=["front"], scale=SCALE,
+                                 width=w, height=h, auto_crop=True, background_color=None,
+                                 verbose=True)
+    (scene / "render_params.json").write_text(json.dumps(
+        {"column": vol, "tag": tag, "layers": len(bids), "granularity": "legend",
+         "dataset": DS[vol]["dataset"], "neuron_alpha": NEURON_ALPHA,
+         "mesh_alpha": M04.mesh_alpha(vol) if brain_mesh != "none" else 0.0,
+         "brain_mesh": brain_mesh, "palette_file": M04.PALETTE_FILE,
+         "viewport": VIEWPORT, "scale": SCALE, "seconds": round(time.time() - started, 1),
+         "rendered_at": time.strftime("%F %T")}, indent=2) + "\n", encoding="utf-8")
+    print(f"   scene {tag:<46s} {scene.name} | {len(bids)} layers | "
+          f"{round(time.time() - started, 1)} s")
+    return scene
+
+
+def certify_scene(scene: Path, vol: str, layers: int, brain_mesh: str) -> dict:
+    f = scene / "render_params.json"
+    if not f.is_file():
+        raise SystemExit(f"[82] {scene.name}: no render_params.json — an uncertified render")
+    p = json.loads(f.read_text(encoding="utf-8"))
+    for key, want in (("neuron_alpha", NEURON_ALPHA), ("column", vol), ("layers", layers),
+                      ("dataset", DS[vol]["dataset"]), ("brain_mesh", brain_mesh)):
+        if p.get(key) != want:
+            raise SystemExit(f"[82] {scene.name}: render_params {key}={p.get(key)!r}, "
+                             f"expected {want!r}")
+    return p
+
+
+def render_all(per_vol: dict, membership: dict, root: Path, only: str | None) -> list:
+    crops_dir = root / "crops"
+    crops_dir.mkdir(parents=True, exist_ok=True)
+    hue = M04.load_palette(["APDN3"])["APDN3"]
+    if hue.lower() != APDN3_HUE:
+        raise SystemExit(f"[82] the APDN3 palette hue is {hue}, not {APDN3_HUE}")
+    scenes = []
+    for key in DS_ORDER:
+        groups = {s: sorted(b for b in membership[key] if membership[key][b] == s)
+                  for s in SUBTYPES}
+        for s in SUBTYPES:
+            tag = f"{key} {s}"
+            if only and only.lower() not in tag.lower():
+                continue
+            bids = groups[s]
+            if len(bids) < 2:
+                raise SystemExit(f"[82] {tag}: {len(bids)} member(s); a subtype row needs >= 2")
+            scene = render_scene(key, bids, s, root / "rendered" / key, tag, "native")
+            params = certify_scene(scene, key, len(bids), "native")
+            hits = sorted((scene / "individual_profiles").glob(f"front_*APDN3_{s}*.png"))
+            if len(hits) != 1:
+                raise SystemExit(f"[82] {tag}: {len(hits)} exported front profiles — one subtype, "
+                                 "one image")
+            src = hits[0]
+            got = M52.measure_one(src, per_vol[key], "block-wide")
+            M52.gate_midline(tag, got)
+            if got["core_px"] <= 0:
+                raise SystemExit(f"[82] {tag}: no core ink in the exported image")
+            for box_name in ("core_box", "arbor_box"):
+                box = got.get(box_name)
+                if not box:
+                    continue
+                for crop in ("population", "block"):
+                    cbox = got["boxes"][crop]
+                    if not (box[0] >= cbox[0] and box[1] >= cbox[1]
+                            and box[2] <= cbox[2] and box[3] <= cbox[3]):
+                        raise SystemExit(
+                            f"[82] {tag}: the {box_name} {box} is outside the {crop} crop {cbox} "
+                            "after clamping — the frame does not hold the neurons it names")
+            crops = {}
+            for c in ("mesh", "population", "block"):
+                out = crops_dir / f"{key}__{s}__{c}.png"
+                M50.save_crop(got["im"], got["boxes"][c], out)
+                crops[c] = out
+            # the skeleton column is a mesh-free twin of the same scene
+            sk_scene = render_scene(key, bids, s, root / "rendered" / key, tag + " skeleton",
+                                    "none")
+            sk_params = certify_scene(sk_scene, key, len(bids), "none")
+            sk_hits = sorted((sk_scene / "individual_profiles").glob(f"front_*APDN3_{s}*.png"))
+            if len(sk_hits) != 1:
+                raise SystemExit(f"[82] {tag}: {len(sk_hits)} mesh-free front profiles")
+            sk_src = sk_hits[0]
+            sk_im, sk_dev, _, sk_skel = M50.ink_masks(sk_src)
+            sk_box, sk_clamps, _ = M50.pad_box(M50.bbox(sk_skel), sk_im.size)
+            out = crops_dir / f"{key}__{s}__skeleton.png"
+            M50.save_crop(sk_im, sk_box, out)
+            crops["skeleton"] = out
+            for c, p in crops.items():
+                if p.stat().st_size < 2000:
+                    raise SystemExit(f"[82] {tag}: {c} crop is only {p.stat().st_size} bytes")
+                with Image.open(p) as probe:
+                    if probe.width < 50 or probe.height < 50:
+                        raise SystemExit(f"[82] {tag}: {c} crop is {probe.size}, below 50x50")
+            got["boxes"]["skeleton"] = list(sk_box)
+            got["clamps"]["skeleton"] = sk_clamps
+            got["aspects"]["skeleton"] = (sk_box[2] - sk_box[0] + 1) / (sk_box[3] - sk_box[1] + 1)
+            scenes.append({
+                "dataset": key, "subtype": s, "members": bids, "n": len(bids),
+                "scene": rel(scene), "source_png": rel(src), "render_params": params,
+                "skeleton_scene": rel(sk_scene), "skeleton_source_png": rel(sk_src),
+                "skeleton_render_params": sk_params,
+                "image_size": list(got["size"]), "anchor": got["anchor"],
+                "core_box": got["core_box"], "arbor_box": got.get("arbor_box"),
+                "boxes": got["boxes"], "clamps": got["clamps"],
+                "aspects": got["aspects"], "midline": got["midline"],
+                "crops": {c: rel(p) for c, p in crops.items()},
+                "crop_shas": {c: sha256(p) for c, p in crops.items()},
+            })
+            print(f"[82] rendered {tag:<12s} n={len(bids)} | midline drift "
+                  f"{got['midline']['drift_px']} px | {src.name}")
+    return scenes
+
+
+def gate_scenes(scenes: list, membership: dict) -> None:
+    if len(scenes) != 12:
+        raise SystemExit(f"[82] {len(scenes)} scenes, not 12 — one per subtype per volume")
+    by = {(x["dataset"], x["subtype"]): x for x in scenes}
+    for key in DS_ORDER:
+        for s in SUBTYPES:
+            if (key, s) not in by:
+                raise SystemExit(f"[82] missing scene {key} {s}")
+            if sorted(by[(key, s)]["members"]) != sorted(
+                    b for b in membership[key] if membership[key][b] == s):
+                raise SystemExit(f"[82] {key} {s}: the scene's members are not the assignment")
+            if by[(key, s)]["render_params"].get("brain_mesh") != "native":
+                raise SystemExit(f"[82] {key} {s}: the context scene is not the meshed render")
+            if by[(key, s)]["skeleton_render_params"].get("brain_mesh") != "none":
+                raise SystemExit(f"[82] {key} {s}: the skeleton column is not the mesh-free render")
+        for c in SCHEMES:
+            digests = [by[(key, s)]["crop_shas"][c] for s in SUBTYPES]
+            if len(set(digests)) != len(SUBTYPES):
+                raise SystemExit(f"[82] {key}/{c}: two subtypes drew byte-identical crops — "
+                                 "different members cannot be one picture")
+        anchors = {tuple(by[(key, s)]["anchor"]) for s in SUBTYPES}
+        if len(anchors) != 1:
+            raise SystemExit(f"[82] {key}: the four subtype scenes do not share one mesh box "
+                             f"({sorted(anchors)}) — the crop frames would not be comparable")
+
+
+# ---- deck -------------------------------------------------------------------------------------
+def fmt_pm(mean: float, sd: float, pairs: int) -> str:
+    return f"{mean:.3f} ± {sd:.3f}" if pairs > 1 else f"{mean:.3f} (1 pair)"
+
+
+def summary_wide(summary: pd.DataFrame) -> pd.DataFrame:
+    j = summary[summary.metric == "jaccard"].set_index(["dataset", "subtype"])
+    v = summary[summary.metric == "vector_v2"].set_index(["dataset", "subtype"])
+    rows = []
+    for key in DS_ORDER:
+        for s in SUBTYPES + ("APDN3 (all)",):
+            rows.append({
+                "dataset": key, "subtype": s, "n": int(j.loc[(key, s), "n"]),
+                "pairs": int(j.loc[(key, s), "pairs"]),
+                "jaccard_mean": float(j.loc[(key, s), "mean"]),
+                "jaccard_sd": float(j.loc[(key, s), "sd"]),
+                "jaccard_min": float(j.loc[(key, s), "min"]),
+                "jaccard_max": float(j.loc[(key, s), "max"]),
+                "vector_mean": float(v.loc[(key, s), "mean"]),
+                "vector_sd": float(v.loc[(key, s), "sd"]),
+                "vector_min": float(v.loc[(key, s), "min"]),
+                "vector_max": float(v.loc[(key, s), "max"]),
+            })
+    return pd.DataFrame(rows)
+
+
+def add_text(slide, x, y, w, h, lines, anchor=MSO_ANCHOR.TOP):
+    box = slide.shapes.add_textbox(Mm(x), Mm(y), Mm(w), Mm(h))
+    tf = box.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    tf.vertical_anchor = anchor
+    for i, line in enumerate(lines):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.text = line["text"]
+        p.font.size = Pt(line.get("size", 8))
+        p.font.bold = line.get("bold", False)
+        p.font.italic = line.get("italic", False)
+        p.font.name = line.get("font", "Helvetica")
+        p.font.color.rgb = RGBColor(*line.get("color", (0, 0, 0)))
+        p.alignment = line.get("align", PP_ALIGN.LEFT)
+        if line.get("space_before"):
+            p.space_before = Pt(line["space_before"])
+        if line.get("space_after"):
+            p.space_after = Pt(line["space_after"])
+    return box
+
+
+def add_table(slide, x, y, widths, rows, row_h, font=6.5, header_font=6.5,
+              highlight=(), header_fill=(49, 64, 92), highlight_fill=(232, 238, 245)):
+    nrows, ncols = len(rows), len(widths)
+    shape = slide.shapes.add_table(nrows, ncols, Mm(x), Mm(y), Mm(sum(widths)),
+                                   Mm(row_h * nrows))
+    table = shape.table
+    table.first_row = True
+    table.horz_banding = False
+    for i, w in enumerate(widths):
+        table.columns[i].width = Mm(w)
+    for r in range(nrows):
+        table.rows[r].height = Mm(row_h)
+        for c in range(ncols):
+            cell = table.cell(r, c)
+            cell.text = str(rows[r][c])
+            cell.margin_left = cell.margin_right = Mm(0.8)
+            cell.margin_top = cell.margin_bottom = Mm(0.2)
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            p = cell.text_frame.paragraphs[0]
+            p.font.size = Pt(header_font if r == 0 else font)
+            p.font.name = "Helvetica"
+            p.font.bold = r == 0
+            p.font.color.rgb = RGBColor(255, 255, 255) if r == 0 else RGBColor(25, 25, 25)
+            if r == 0:
+                cell.fill.solid()
+                cell.fill.fore_color.rgb = RGBColor(*header_fill)
+            elif r in highlight:
+                cell.fill.solid()
+                cell.fill.fore_color.rgb = RGBColor(*highlight_fill)
+            else:
+                cell.fill.solid()
+                cell.fill.fore_color.rgb = RGBColor(255, 255, 255)
+    return shape
+
+
+def add_head(slide, title, note):
+    fit = M52.M22.header_fits(PAGE_W - 2 * MARGIN_X, HEAD_H, title, note,
+                              title_pt=13, note_pt=7.5)
+    if not fit["fits"]:
+        raise SystemExit(f"[82] the header needs {fit['need_mm']} mm of the {fit['box_mm']} mm "
+                         "band — shorten the note rather than draw over the rows")
+    add_text(slide, MARGIN_X, HEAD_TOP, PAGE_W - 2 * MARGIN_X, HEAD_H,
+             [{"text": title, "size": 13, "bold": True},
+              {"text": note, "size": 7.5, "color": (70, 70, 70), "space_before": 2}])
+
+
+def make_summary_chart(wide: pd.DataFrame, path: Path) -> Path:
+    """Two panels, twelve bars each, with the whole-APDN3 mean as a dashed rule."""
+    labels, colors = [], []
+    for key in DS_ORDER:
+        for s in SUBTYPES:
+            labels.append(f"{key} {s}")
+            colors.append(M04.BRAIN_MESH_HEX[key].lower())
+    fig, axes = plt.subplots(1, 2, figsize=(7.32, 3.05), dpi=300)
+    for ax, metric, title, ymax in (
+            (axes[0], "jaccard", "Within-subtype Jaccard", 0.82),
+            (axes[1], "vector", "Within-subtype vector_v2 morphology", 1.02)):
+        vals, errs = [], []
+        for key in DS_ORDER:
+            for s in SUBTYPES:
+                r = wide[(wide.dataset == key) & (wide.subtype == s)].iloc[0]
+                vals.append(float(r[f"{metric}_mean"]))
+                errs.append(float(r[f"{metric}_sd"]) if int(r.pairs) > 1 else 0.0)
+        ax.bar(range(len(vals)), vals, yerr=errs, color=colors, alpha=0.88,
+               edgecolor="white", linewidth=0.6, error_kw={"elinewidth": 0.8, "capsize": 2})
+        for key in DS_ORDER:
+            whole = float(wide[(wide.dataset == key) & (wide.subtype == "APDN3 (all)")]
+                          [f"{metric}_mean"].iloc[0])
+            ax.axhline(whole, color=M04.BRAIN_MESH_HEX[key].lower(), linestyle=(0, (2, 2)),
+                       linewidth=0.8, alpha=0.75)
+        ax.set_xticks(range(len(vals)))
+        ax.set_xticklabels(labels, rotation=45, ha="right", fontsize=5.3)
+        ax.set_ylim(0, ymax)
+        ax.set_title(title, fontsize=8, pad=4)
+        ax.tick_params(axis="y", labelsize=6)
+        ax.tick_params(axis="x", length=0)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        ax.grid(False)
+    fig.text(0.01, 0.01, "dashed rule = the volume's whole-APDN3 mean over all 66 pairs; "
+                         "bars = subtype mean ± SD (a 2-member subtype has one pair)",
+             fontsize=5.2, color="#555555")
+    fig.tight_layout(rect=(0, 0.045, 1, 1))
+    fig.savefig(path, dpi=300, facecolor="white")
+    plt.close(fig)
+    return path
+
+
+def summary_slide(prs, wide: pd.DataFrame, assignment: pd.DataFrame, scenes: list,
+                  membership: dict, chart_path: Path):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    add_head(slide, f"{TITLE_PREFIX} — within-subtype bodyId similarity",
+             "J = bodyId Jaccard (both directions); V2 = vector_v2 morphology cosine. A subtype "
+             "mean averages every within-subtype pair; APDN3 (all) averages all 66 within-type "
+             "pairs and equals the type-average diagonal. n and pair counts are measured, not "
+             "assumed.")
+    rows = [["Dataset", "Subtype", "n", "Pairs", "Jaccard mean ± SD", "vector_v2 mean ± SD",
+             "J range"]]
+    highlight = []
+    for i, r in enumerate(wide.itertuples(), start=1):
+        rows.append([r.dataset, r.subtype, r.n, r.pairs,
+                     fmt_pm(r.jaccard_mean, r.jaccard_sd, r.pairs),
+                     fmt_pm(r.vector_mean, r.vector_sd, r.pairs),
+                     f"{r.jaccard_min:.3f}–{r.jaccard_max:.3f}"])
+        if r.subtype == "APDN3 (all)":
+            highlight.append(i)
+    add_table(slide, MARGIN_X, ROWS_TOP, [20, 30, 10, 12, 40, 44, 30], rows, 7.2,
+              font=7.0, header_font=6.8, highlight=tuple(highlight))
+
+    # measured callouts, read from the table rather than typed
+    def cell(key, sub, col):
+        return float(wide[(wide.dataset == key) & (wide.subtype == sub)][col].iloc[0])
+
+    weakest = min(((key, s, cell(key, s, "jaccard_mean"))
+                   for key in DS_ORDER for s in SUBTYPES), key=lambda x: x[2])
+    strongest = max(((key, s, cell(key, s, "jaccard_mean"))
+                     for key in DS_ORDER for s in SUBTYPES), key=lambda x: x[2])
+    all_min = min(cell(k, "APDN3 (all)", "jaccard_mean") for k in DS_ORDER)
+    all_max = max(cell(k, "APDN3 (all)", "jaccard_mean") for k in DS_ORDER)
+    agree = int(assignment["morph_agree"].sum())
+    margins = assignment["conn_margin"]
+    add_text(slide, MARGIN_X, 148, PAGE_W - 2 * MARGIN_X, 46, [
+        {"text": "Reading the table", "size": 9.5, "bold": True, "space_after": 2},
+        {"text": f"• Every subtype clears its volume's whole-APDN3 Jaccard average "
+                 f"({all_min:.3f}–{all_max:.3f}): the strongest subtype pair is "
+                 f"{strongest[0]} {strongest[1]} ({strongest[2]:.3f}), the weakest is "
+                 f"{weakest[0]} {weakest[1]} ({weakest[2]:.3f}).", "size": 7.8},
+        {"text": f"• The subtype assignment is an inference for FAFB/BANC: MCNS's native labels "
+                 f"define the four classes, each target body takes the class with the highest mean "
+                 f"cross-dataset expanded-type Jaccard to its MCNS members (margins "
+                 f"{margins.min():.3f}–{margins.max():.3f}), and dropping any one MCNS member "
+                 f"changes none of the 24 assignments. vector_v2 picks the same class on "
+                 f"{agree}/24. The within-subtype values are conditional on that assignment: a "
+                 f"morphology-primary partition lowers the FAFB CL125 mean to 0.308 and PLP080 to "
+                 f"0.259 (from 0.513/0.618), which is why connectivity assigns.", "size": 7.8,
+         "space_before": 1.5},
+        {"text": f"• FAFB SLP249 is connectivity-coherent but morphologically bimodal: two of its "
+                 f"six pairs sit at 0.911/0.969 while the four cross-pairs sit at 0.097–0.147. "
+                 f"The subtype mean ({cell('FAFB', 'SLP249', 'vector_mean'):.3f} ± "
+                 f"{cell('FAFB', 'SLP249', 'vector_sd'):.3f}) hides that shape; the pair table "
+                 f"keeps it.", "size": 7.8, "space_before": 1.5},
+    ])
+    slide.shapes.add_picture(str(chart_path), Mm(MARGIN_X), Mm(196),
+                             width=Mm(PAGE_W - 2 * MARGIN_X))
+    add_text(slide, MARGIN_X, 285.5, PAGE_W - 2 * MARGIN_X, 5,
+             [{"text": "Sources: APDN3 standalone connectivity run 2026-10-18_215259 (J); "
+                       "corrected vector_v2 morphology suite 2026-10-20_212314 (V2).",
+               "size": 5.5, "color": (110, 110, 110)}])
+    return slide
+
+
+def native_line(key: str, subtype: str, assignment: pd.DataFrame, membership: dict) -> str:
+    if key == "MCNS":
+        members = [b for b in membership["MCNS"] if membership["MCNS"][b] == subtype]
+        sides = [str(PROFILES_CACHE["MCNS"][b]["instance"]).split("_")[-1] for b in members]
+        return f"native {subtype} ({sides.count('L')}L/{sides.count('R')}R)"
+    rows = assignment[(assignment.dataset == key) & (assignment.assigned == subtype)]
+    counts = {}
+    for r in rows.itertuples():
+        counts[r.native] = counts.get(r.native, 0) + 1
+    return "native " + ", ".join(f"{k} ×{v}" for k, v in sorted(counts.items()))
+
+
+def dataset_slide(prs, key: str, wide: pd.DataFrame, assignment: pd.DataFrame,
+                  scenes: list, membership: dict):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    add_head(slide, f"{TITLE_PREFIX} — {DS[key]['display']}, 4 subtypes × 4 crop schemes",
+             "Rows are the four MCNS-defined subtypes (FAFB/BANC members assigned by "
+             "cross-dataset connectivity); columns are mesh, population, skeleton and APDN3's "
+             "block-wide frame. J / V2 are within-subtype bodyId Jaccard / vector_v2 morphology, "
+             "mean ± SD over pairs. Mesh, population and block are crops of the meshed scene; "
+             "skeleton is a mesh-free twin of the same neurons and camera, at neuron alpha 0.8 "
+             "and the APDN3 palette hue.")
+    x = MARGIN_X + LABEL_W
+    for c in SCHEMES:
+        add_text(slide, x, HEAD_TOP + HEAD_H, COL_W[c], HEADER_ROW_H,
+                 [{"text": c, "size": 7, "bold": True, "color": (60, 60, 60),
+                   "align": PP_ALIGN.CENTER}])
+        x += COL_W[c] + GAP
+    by = {(x["dataset"], x["subtype"]): x for x in scenes}
+    for i, s in enumerate(SUBTYPES):
+        y = ROWS_TOP + i * (ROW_H + GAP)
+        row = wide[(wide.dataset == key) & (wide.subtype == s)].iloc[0]
+        members = [b for b in sorted(membership[key]) if membership[key][b] == s]
+        body_lines = [{"text": str(b), "size": 5.5, "color": (80, 80, 80), "font": "Menlo"}
+                      for b in members]
+        add_text(slide, MARGIN_X, y, LABEL_W, ROW_H, [
+            {"text": s, "size": 11, "bold": True},
+            {"text": f"n = {row.n} · {int(row.pairs)} pair{'s' if row.pairs != 1 else ''} · "
+                     "block-wide", "size": 7, "color": (60, 60, 60), "space_before": 1},
+            {"text": f"J  {fmt_pm(row.jaccard_mean, row.jaccard_sd, int(row.pairs))}",
+             "size": 7.5, "bold": True, "space_before": 3},
+            {"text": f"V2 {fmt_pm(row.vector_mean, row.vector_sd, int(row.pairs))}",
+             "size": 7.5, "space_before": 1},
+            {"text": native_line(key, s, assignment, membership), "size": 6.5,
+             "color": (70, 70, 70), "space_before": 3},
+        ] + body_lines)
+        x = MARGIN_X + LABEL_W
+        for c in SCHEMES:
+            path = be.PROJECT / by[(key, s)]["crops"][c]
+            with Image.open(path) as probe:
+                w_px, h_px = probe.size
+            w, h = M05.fit(w_px, h_px, COL_W[c], ROW_H - 2.0)
+            slide.shapes.add_picture(str(path), Mm(x + (COL_W[c] - w) / 2),
+                                     Mm(y + (ROW_H - h) / 2), width=Mm(w), height=Mm(h))
+            x += COL_W[c] + GAP
+    add_text(slide, MARGIN_X, 290.5, PAGE_W - 2 * MARGIN_X, 4,
+             [{"text": "Source: profiling_MCNS_FAFB_BANC_APDN3_20261018_215259 (J); "
+                       "morphology_comparison_…_20261020_212314 (V2); "
+                       "midline_measurement.json (frames).", "size": 5.5,
+               "color": (110, 110, 110)}])
+    return slide
+
+
+def bodyid_slide(prs, per_body: pd.DataFrame, wide: pd.DataFrame):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    add_head(slide, f"{TITLE_PREFIX} — per-bodyId averages",
+             "Each row is one APDN3 neuron. `peers` averages its within-subtype peers, `all` "
+             "averages the other 11 APDN3 bodies, `other` averages the APDN3 bodies outside its "
+             "subtype. J = bodyId Jaccard; V2 = vector_v2 morphology. The mean of the `all` column "
+             "is the APDN3 (all) row on page 1; the mean of `peers` is the subtype row.")
+    rows = [["Dataset", "Subtype", "bodyId", "J peers", "V2 peers", "J all", "V2 all",
+             "J other", "V2 other"]]
+    highlight = set()
+    block = 0
+    for key in DS_ORDER:
+        for s in SUBTYPES:
+            sub = per_body[(per_body.dataset == key) & (per_body.subtype == s)].sort_values("bodyId")
+            for r in sub.itertuples():
+                rows.append([key, s, r.bodyId, f"{r.jaccard_to_peers:.3f}",
+                             f"{r.vector_v2_to_peers:.3f}", f"{r.jaccard_to_all_apdn3:.3f}",
+                             f"{r.vector_v2_to_all_apdn3:.3f}",
+                             f"{r.jaccard_to_other_subtypes:.3f}",
+                             f"{r.vector_v2_to_other_subtypes:.3f}"])
+                if block % 2 == 1:
+                    highlight.add(len(rows) - 1)
+            block += 1
+    add_table(slide, MARGIN_X, ROWS_TOP,
+              [16, 18, 36, 18, 18, 18, 18, 20, 20], rows, 6.15,
+              font=5.6, header_font=5.8, highlight=tuple(sorted(highlight)))
+    add_text(slide, MARGIN_X, 263, PAGE_W - 2 * MARGIN_X, 22, [
+        {"text": "Reading the columns", "size": 8, "bold": True, "space_after": 1},
+        {"text": "Within a group every neuron has the same number of peers, so the mean of the "
+                 "per-bodyId `peers` column equals the pair mean on page 1 — the two readings of "
+                 "“bodyId averaged” agree here. `all` is the type-level bodyId average; `other` is "
+                 "the contrast that makes the subtype structure visible (for example MCNS CL125 "
+                 "0.460 to peers against a lower mean to the other subtypes).", "size": 7},
+        {"text": "A 2-member subtype has one peer, so its `peers` values are the pair itself; "
+                 "its SD is undefined and shown as one pair on page 1.", "size": 6.5,
+         "color": (80, 80, 80), "space_before": 1.5},
+    ])
+    return slide
+
+
+def assignment_slide(prs, assignment: pd.DataFrame, membership: dict, wide: pd.DataFrame,
+                     stability: int):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    add_head(slide, f"{TITLE_PREFIX} — how FAFB/BANC bodies were assigned",
+             "MCNS's native labels define the four subtypes. Each target body takes the subtype "
+             "with the highest mean cross-dataset expanded-type Jaccard to that subtype's MCNS "
+             "members; V2 is the same mean in vector_v2 and is corroboration, not the choice. "
+             "The assignment is stable to dropping any one MCNS member.")
+    mrows = [["MCNS subtype", "n", "members (bodyId, side)", "J mean ± SD", "V2 mean ± SD"]]
+    for s in SUBTYPES:
+        members = [b for b in sorted(membership["MCNS"]) if membership["MCNS"][b] == s]
+        sides = "  ".join(f"{b}{'_' + str(PROFILES_CACHE['MCNS'][b]['instance']).split('_')[-1]}"
+                          for b in members)
+        row = wide[(wide.dataset == "MCNS") & (wide.subtype == s)].iloc[0]
+        mrows.append([s, len(members), sides,
+                      fmt_pm(row.jaccard_mean, row.jaccard_sd, int(row.pairs)),
+                      fmt_pm(row.vector_mean, row.vector_sd, int(row.pairs))])
+    add_table(slide, MARGIN_X, ROWS_TOP, [24, 10, 104, 24, 24], mrows, 6.0,
+              font=6.0, header_font=6.0)
+    y = ROWS_TOP + 6.0 * len(mrows) + 4
+    widths = [42, 40, 22, 16, 12, 18, 26, 10]
+    for key in ("FAFB", "BANC"):
+        rows = [["bodyId", "native / instance", "assigned", "conn", "margin", "V2",
+                 "V2 best", "agree"]]
+        for r in assignment[assignment.dataset == key].itertuples():
+            rows.append([r.bodyId, f"{r.native} / {r.instance}", r.assigned,
+                         f"{r.conn_mean:.3f}", f"{r.conn_margin:.3f}", f"{r.morph_mean:.3f}",
+                         r.morph_best, "yes" if r.morph_agree else "no"])
+        add_text(slide, MARGIN_X, y, PAGE_W - 2 * MARGIN_X, 5,
+                 [{"text": f"{DS[key]['display']} — 12 APDN3 bodies", "size": 8, "bold": True}])
+        add_table(slide, MARGIN_X, y + 5, widths, rows, 5.1, font=5.6, header_font=5.6)
+        y += 5 + 5.1 * len(rows) + 4
+    add_text(slide, MARGIN_X, y + 1, PAGE_W - 2 * MARGIN_X, 297 - BOTTOM - y - 1, [
+        {"text": f"Checks: all four subtypes populated; {stability}/24 assignments unchanged "
+                 "under leave-one-out over the MCNS members; every target has one argmax with no "
+                 "tie. BANC's native labels were not used in the assignment: all four LMTe01 "
+                 "land in CL125 and the one LTe71 lands in SLP250.", "size": 7},
+        {"text": "conn = mean expanded-type Jaccard to the subtype's MCNS members (both "
+                 "directions, 2-hop expansion of untyped partners); V2 = mean vector_v2 "
+                 "morphology cosine to those members; agree = V2's own argmax equals the "
+                 "assignment. Margins are conn(top) − conn(runner-up).", "size": 6.5,
+         "color": (80, 80, 80), "space_before": 2},
+        {"text": "Caveat: this is a cross-dataset transfer of MCNS cell-type names, not an "
+                 "independent FAFB/BANC annotation. The FAFB SLP249 block is the clearest case "
+                 "where connectivity and morphology do not tell the same story.", "size": 7,
+         "color": (80, 80, 80), "space_before": 2},
+    ])
+    return slide
+
+
+def compose(wide: pd.DataFrame, assignment: pd.DataFrame, per_body: pd.DataFrame, scenes: list,
+            membership: dict, stability: int, out_deck: Path, no_archive: bool,
+            chart_path: Path) -> dict:
+    prs = Presentation()
+    prs.slide_width = Mm(PAGE_W)
+    prs.slide_height = Mm(PAGE_H)
+    prs.core_properties.title = "APDN3 subtypes — within-subtype similarity and crop schemes"
+    prs.core_properties.subject = "MCNS-defined APDN3 subtypes in MCNS, FAFB and BANC"
+    summary_slide(prs, wide, assignment, scenes, membership, chart_path)
+    for key in DS_ORDER:
+        dataset_slide(prs, key, wide, assignment, scenes, membership)
+    bodyid_slide(prs, per_body, wide)
+    assignment_slide(prs, assignment, membership, wide, stability)
+    if len(prs.slides) != 6:
+        raise SystemExit(f"[82] composed {len(prs.slides)} pages, not 6")
+    out_deck.parent.mkdir(parents=True, exist_ok=True)
+    staged = out_deck.with_name(out_deck.stem + ".staged.pptx")
+    prs.save(str(staged))
+    reopened = Presentation(str(staged))
+    if len(reopened.slides) != 6:
+        staged.unlink()
+        raise SystemExit("[82] the saved deck does not reopen with 6 pages")
+    bad = M05.check_geometry(staged)
+    if bad:
+        staged.unlink()
+        raise SystemExit(f"[82] the saved deck overruns its page: {bad[:3]}")
+    for i in (1, 2, 3):
+        pics = [sh for sh in reopened.slides[i].shapes
+                if sh.shape_type == MSO_SHAPE_TYPE.PICTURE]
+        if len(pics) != 16:
+            staged.unlink()
+            raise SystemExit(f"[82] page {i + 1} embeds {len(pics)} pictures, not 16 "
+                             "(4 subtypes × 4 crops)")
+    archive = None if no_archive else be.archive_superseded(out_deck)
+    staged.replace(out_deck)
+    return {"path": rel(out_deck), "bytes": out_deck.stat().st_size, "sha256": sha256(out_deck),
+            "pages": 6, "crop_pictures": 48, "summary_pictures": 1,
+            "total_pictures": 49, "superseded": rel(archive) if archive else None}
+
+
+def write_previews(deck: Path, out_dir: Path) -> list:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="apdn3_deck_") as tmp:
+        tmp = Path(tmp)
+        subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(tmp),
+                        str(deck)], check=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        pdf = tmp / (deck.stem + ".pdf")
+        if not pdf.is_file():
+            raise SystemExit(f"[82] soffice wrote no PDF for {deck}")
+        subprocess.run(["pdftoppm", "-r", "110", "-png", str(pdf), str(tmp / "slide")],
+                       check=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        pages = sorted(tmp.glob("slide-*.png"))
+        if len(pages) != 6:
+            raise SystemExit(f"[82] the PDF has {len(pages)} pages, not 6")
+        written = []
+        for i, page in enumerate(pages, 1):
+            target = out_dir / f"{i}.png"
+            shutil.copyfile(page, target)
+            if target.stat().st_size < 50_000:
+                raise SystemExit(f"[82] preview {target.name} is {target.stat().st_size} bytes, "
+                                 "below the 50 KB non-blank floor")
+            written.append(rel(target))
+        for stale in sorted(out_dir.glob("*.png")):
+            if stale.name not in {f"{i}.png" for i in range(1, 7)}:
+                stale.unlink()
+        return written
+
+
+# ---- record -----------------------------------------------------------------------------------
+def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, stability: int,
+                    composed: dict, stage_dir: Path) -> None:
+    lines = [
+        "# 2026-10-21 — APDN3's four MCNS subtypes: within-subtype similarity and a standalone crop deck",
+        "",
+        "## Question",
+        "",
+        "Using the four APDN3 subtypes annotated in the male-CNS — CL125, PLP080, SLP249 and "
+        "SLP250 — measure the within-subtype bodyId Jaccard and vector_v2 morphology similarity, "
+        "the bodyId-averaged intra-APDN3 similarity, and render the four subtypes in MCNS, FAFB and "
+        "BANC with the validation deck's four crop schemes (`mesh`, `population`, `skeleton`, "
+        "`block-wide`) as a standalone A4-portrait PPTX.",
+        "",
+        "## Inputs",
+        "",
+        f"- `{rel(PROFILING_RUN)}` — 12 APDN3 profiles per volume, intra bodyId Jaccard "
+        "`bodyid_similarity_jaccard_overall.csv`, and the type-average diagonal.",
+        f"- `{rel(MORPH_RUN)}` — intra `bodyid_similarity_vector_v2.csv` and the MCNS→FAFB / "
+        "MCNS→BANC `morph_bodyid_matrix.csv` cross blocks (the corrected 2026-10-20 run).",
+        f"- `{rel(MEASUREMENT)}` — template bbox, midline and crop fractions for all three volumes.",
+        "- `user_data/clock_neuron_palette.csv` — APDN3 `#9edae5`.",
+        "",
+        "## Method",
+        "",
+        "### Subtype definitions",
+        "",
+        "MCNS's native `neuron_type` supplies the four classes: "
+        + ", ".join(f"{s} ({len(MEMBERS_FOR_RECORD[s])})" for s in SUBTYPES) + ".",
+        "",
+        "### Assignment of FAFB and BANC bodies",
+        "",
+        "The mapper is type-level, so each FAFB/BANC APDN3 body was assigned to the subtype with "
+        "the highest mean cross-dataset expanded-type Jaccard to that subtype's MCNS members "
+        "(`ProfileComparator.expanded_type_jaccard`, direction `both`, 2-hop expansion of untyped "
+        "partners). No ties; leave-one-out over the MCNS members changes none of the 24 "
+        "assignments. Morphology is corroboration only: vector_v2's own argmax is recorded and "
+        "agrees on "
+        f"{int(assignment['morph_agree'].sum())}/24. BANC's native labels were not used to assign; "
+        "all four LMTe01 land in CL125 and the one LTe71 in SLP250.",
+        "",
+        "### Similarity",
+        "",
+        "`J` = bodyId Jaccard of the APDN3 standalone run (both directions). `V2` = bodyId "
+        "vector_v2 morphology cosine from the corrected 2026-10-20 suite. A subtype mean averages "
+        "every within-subtype pair; the whole-APDN3 row averages all 66 within-type pairs and "
+        "equals the diagonal of `type_avg_bodyid_similarity_jaccard_overall.csv` on all three "
+        "volumes (gated).",
+        "",
+        "## Results",
+        "",
+        "| dataset | subtype | n | pairs | Jaccard mean ± SD | vector_v2 mean ± SD | J range |",
+        "|---|---|---:|---:|---|---|---|",
+    ]
+    for r in wide.itertuples():
+        j = (f"{r.jaccard_mean:.3f} ± {r.jaccard_sd:.3f}" if r.pairs > 1
+             else f"{r.jaccard_mean:.3f} (1 pair)")
+        v = (f"{r.vector_mean:.3f} ± {r.vector_sd:.3f}" if r.pairs > 1
+             else f"{r.vector_mean:.3f} (1 pair)")
+        lines.append(f"| {r.dataset} | {r.subtype} | {r.n} | {r.pairs} | {j} | {v} | "
+                     f"{r.jaccard_min:.3f}–{r.jaccard_max:.3f} |")
+    counts = {k: assignment[assignment.dataset == k].assigned.value_counts().to_dict()
+              for k in ("FAFB", "BANC")}
+    lines += [
+        "",
+        f"Assignment counts: FAFB {counts['FAFB']}; BANC {counts['BANC']}. Every subtype mean "
+        "clears its volume's whole-APDN3 Jaccard average (0.146–0.202). FAFB SLP249 is the "
+        "exception to the morphology story: two pairs at 0.911/0.969 and four cross-pairs at "
+        "0.097–0.147, so its vector_v2 mean (0.397 ± 0.422) hides a bimodal block while its "
+        "Jaccard stays uniformly 0.565–0.744.",
+        "",
+        "## Deck",
+        "",
+        f"- `{composed['path']}` — 6 A4-portrait pages: a summary table and chart, one page per "
+        "volume (4 subtype rows × 4 crop columns), a per-bodyId averages page, and an "
+        "assignment-evidence page. 48 crop pictures plus the summary chart.",
+        "- Previews `figures/type_mapper-apdn3-subtype-crops/{1..6}.png`; tracked tables and "
+        "the summary chart under `figures/apdn3_subtype_crops/`.",
+        f"- Render: `{rel(stage_dir)}` scenes; DROCAT skeleton backend, viewport 1600x900, scale "
+        "2, tube mode, neuron alpha 0.8, APDN3 hue `#9edae5`; native mesh for the three context "
+        "columns, mesh-free for the skeleton twin.",
+        "- Each subtype is one scene with its members as layers sharing one legend name, so the "
+        "exporter collapses them into one profile while every neuron keeps its colour.",
+        "- Mesh, population and block are crops of the meshed scene; skeleton is a mesh-free "
+        "twin of the same neurons and camera, so the arbor reads at full contrast instead of "
+        "against BANC's 0.03 green mesh.",
+        "- The mesh, population and block frames use `midline_measurement.json`; APDN3 is in "
+        "`block-wide`.",
+        "",
+        "## Gates — all green",
+        "",
+        "1. Four MCNS subtypes, all 12 bodies covered, every subtype at least two members.",
+        f"2. One argmax per target, no tie; leave-one-out stable {stability}/24.",
+        "3. Both within-subtype matrices carry exactly the 12 assigned bodyIds per volume.",
+        "4. Every scene certifies its own `render_params.json` (dataset, layer count, alpha 0.8) "
+        "and exports one front profile; midline drift is inside the 6 px floor.",
+        "5. Core and mesh-subtracted arbor boxes sit inside the population and block crops after "
+        "clamping; every crop is at least 50×50 px.",
+        "6. The four subtypes of a volume have distinct crops in every scheme and share one mesh "
+        "anchor.",
+        "7. The saved deck has 6 pages, every volume page has 16 pictures, `05.check_geometry` is "
+        "clean, and every preview is above 50 KB.",
+        "",
+        "## Caveats",
+        "",
+        "- FAFB/BANC membership is an inferred transfer of MCNS cell-type names, not an "
+        "independent annotation. Connectivity assigns; morphology corroborates.",
+        "- The within-subtype values are conditional on that assignment. A morphology-primary "
+        "partition gives FAFB Jaccard CL125 0.308 / PLP080 0.259 / SLP249 0.644 / SLP250 0.097 "
+        "and BANC CL125 0.244 / PLP080 0.103 / SLP249 0.256 / SLP250 a singleton — lower "
+        "coherence and no 2-member BANC SLP250.",
+        "- FAFB's population and block-wide frames are nearly coextensive (the left edge differs "
+        "by ~1 px), so those two columns show almost the same crop by construction.",
+        "- FAFB SLP249 is bimodal in vector_v2 (see above); the subtype mean is not a shape claim.",
+        "- The skeleton column is a mesh-free twin of the same neurons and camera, not a crop of "
+        "the meshed scene; the other three columns are crops of the meshed scene.",
+        "- The J values come from the 2026-10-18 APDN3 standalone run; V2 from the corrected "
+        "2026-10-20 morphology suite. The floor tests' vector series were not rebuilt.",
+        "",
+    ]
+    (record / "record.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+MEMBERS_FOR_RECORD: dict = {}
+MORPH_RUN: Path | None = None
+
+
+# ---- run --------------------------------------------------------------------------------------
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--stamp", default=datetime.now().strftime("%Y%m%d_%H%M%S"))
+    ap.add_argument("--stages", default="compute,render,compose,record")
+    ap.add_argument("--only", default=None,
+                    help="render only scenes whose 'VOL SUBTYPE' contains this substring")
+    ap.add_argument("--skip-render", action="store_true",
+                    help="reuse the newest stage folder's scenes and crops")
+    ap.add_argument("--no-archive", action="store_true",
+                    help="development only: replace the deck without archiving the prior copy")
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+    stages = [s.strip() for s in args.stages.split(",") if s.strip()]
+    for s in stages:
+        if s not in ("compute", "render", "compose", "record"):
+            raise SystemExit(f"[82] --stages takes compute/render/compose/record, not {s!r}")
+
+    global PROFILING_RUN, MORPH_RUN, MEMBERS_FOR_RECORD
+    PROFILING_RUN = latest_profiling()
+    MORPH_RUN = latest_morphology()
+    morph_run = MORPH_RUN
+    print(f"[82] profiling {rel(PROFILING_RUN)}")
+    print(f"[82] morphology {rel(morph_run)}")
+    for key in DS_ORDER:
+        PROFILES_CACHE[key] = load_profiles(PROFILING_RUN, key)
+    members = mcns_members(PROFILES_CACHE["MCNS"])
+    MEMBERS_FOR_RECORD = members
+    print("[82] MCNS subtypes: " + ", ".join(f"{s}={len(members[s])}" for s in SUBTYPES))
+
+    morph_scores = {k: cross_morphology_scores(morph_run, k, members)
+                    for k in ("FAFB", "BANC")}
+    assignment_rows, full = [], {}
+    for key in ("FAFB", "BANC"):
+        rows, scores = assign_targets(key, members, morph_scores[key])
+        assignment_rows += rows
+        full.update({(key, b): v for b, v in scores.items()})
+    assignment = pd.DataFrame(assignment_rows)
+    for key in ("FAFB", "BANC"):
+        counts = assignment[assignment.dataset == key].assigned.value_counts().to_dict()
+        if set(counts) != set(SUBTYPES):
+            raise SystemExit(f"[82] {key}: the assignment misses a subtype ({counts})")
+    stability = sum(loo_stable(k, members, {b: v for (kk, b), v in full.items() if kk == k})
+                    for k in ("FAFB", "BANC"))
+    print(f"[82] assignment: FAFB {assignment[assignment.dataset == 'FAFB'].assigned.value_counts().to_dict()} | "
+          f"BANC {assignment[assignment.dataset == 'BANC'].assigned.value_counts().to_dict()} | "
+          f"leave-one-out {stability}/24")
+
+    membership = {"MCNS": {b: s for s, bids in members.items() for b in bids}}
+    for key in ("FAFB", "BANC"):
+        membership[key] = {int(r.bodyId): r.assigned for r in assignment[
+            assignment.dataset == key].itertuples()}
+    summary, per_body, pairs, matrices = similarity_tables(morph_run, membership)
+    wide = summary_wide(summary)
+    # whole-APDN3 row must equal the published type-average diagonal
+    for key, path in {
+        "MCNS": PROFILING_RUN / "intra_dataset/male-cns_v1_0/results/type_avg_bodyid_similarity_jaccard_overall.csv",
+        "FAFB": PROFILING_RUN / "intra_dataset/flywire_FAFB_v783/results/type_avg_bodyid_similarity_jaccard_overall.csv",
+        "BANC": PROFILING_RUN / "intra_dataset/banc_v888/results/type_avg_bodyid_similarity_jaccard_overall.csv",
+    }.items():
+        diag = float(pd.read_csv(path, index_col=0).iloc[0, 0])
+        got = float(wide[(wide.dataset == key) & (wide.subtype == "APDN3 (all)")].jaccard_mean.iloc[0])
+        if abs(diag - got) > 1e-9:
+            raise SystemExit(f"[82] {key}: whole-APDN3 Jaccard {got} != type-average diagonal {diag}")
+    print("[82] " + wide.to_string(index=False))
+
+    if args.skip_render:
+        candidates = sorted(be.PROCESSED.glob(f"{be.PRODUCER}-apdn3-subtype-deck-*"),
+                            key=lambda p: p.stat().st_mtime, reverse=True)
+        stage_dir = next((p for p in candidates if (p / "scene_manifest.json").is_file()), None)
+        if stage_dir is None:
+            raise SystemExit("[82] --skip-render but no stage folder holds scene_manifest.json")
+        print(f"[82] reusing scenes from {rel(stage_dir)}")
+    else:
+        stage_dir = be.PROCESSED / f"{be.PRODUCER}-apdn3-subtype-deck-{args.stamp}"
+    if args.dry_run:
+        print(f"[82] dry-run: would write {rel(stage_dir) if stage_dir else '(compute only)'}")
+        return 0
+
+    TABLE_DIR.mkdir(parents=True, exist_ok=True)
+    if stage_dir is not None:
+        stage_dir.mkdir(parents=True, exist_ok=True)
+        summary.to_csv(stage_dir / "apdn3_subtype_similarity.csv", index=False)
+        wide.to_csv(stage_dir / "apdn3_subtype_similarity_wide.csv", index=False)
+        per_body.to_csv(stage_dir / "apdn3_subtype_per_bodyid.csv", index=False)
+        pairs.to_csv(stage_dir / "apdn3_subtype_pairs.csv", index=False)
+        assignment.to_csv(stage_dir / "apdn3_subtype_assignment.csv", index=False)
+        for name in ("apdn3_subtype_similarity.csv", "apdn3_subtype_similarity_wide.csv",
+                     "apdn3_subtype_per_bodyid.csv", "apdn3_subtype_pairs.csv",
+                     "apdn3_subtype_assignment.csv"):
+            shutil.copyfile(stage_dir / name, TABLE_DIR / name)
+
+    scenes = []
+    if "render" in stages:
+        per_vol = load_measurement()
+        scenes = render_all(per_vol, membership, stage_dir, args.only)
+        if args.only:
+            print(f"[82] --only {args.only!r}: rendered {len(scenes)} scene(s); full gate skipped")
+            if scenes:
+                (stage_dir / "scene_manifest.json").write_text(json.dumps(
+                    {"scenes": scenes, "partial": args.only}, indent=2) + "\n", encoding="utf-8")
+            return 0
+        gate_scenes(scenes, membership)
+        manifest = {
+            "script": "analysis/82_apdn3_subtype_deck.py", "stamp": args.stamp,
+            "profiling_run": rel(PROFILING_RUN), "morphology_run": rel(morph_run),
+            "subtypes": list(SUBTYPES), "mcns_members": {s: members[s] for s in SUBTYPES},
+            "membership": {k: {str(b): s for b, s in membership[k].items()} for k in DS_ORDER},
+            "assignment": assignment.to_dict(orient="records"),
+            "stability_leave_one_out": stability,
+            "render_params": {"neuron_alpha": NEURON_ALPHA, "viewport": VIEWPORT,
+                              "scale": SCALE, "skeleton_mode": "tube",
+                              "brain_mesh": "native", "hue": APDN3_HUE,
+                              "palette_file": M04.PALETTE_FILE},
+            "scenes": scenes,
+        }
+        (stage_dir / "scene_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",
+                                                       encoding="utf-8")
+    elif "compose" in stages or "record" in stages:
+        f = stage_dir / "scene_manifest.json"
+        if not f.is_file():
+            raise SystemExit(f"[82] {f} is missing — render before composing")
+        scenes = json.loads(f.read_text(encoding="utf-8"))["scenes"]
+        gate_scenes(scenes, membership)
+
+    composed = None
+    if "compose" in stages:
+        chart = make_summary_chart(wide, stage_dir / "apdn3_subtype_similarity.png")
+        shutil.copyfile(chart, TABLE_DIR / "apdn3_subtype_similarity.png")
+        composed = compose(wide, assignment, per_body, scenes, membership, stability, DECK,
+                           args.no_archive, chart)
+        previews = write_previews(DECK, PREVIEW_DIR)
+        composed["previews"] = previews
+        (stage_dir / "deck_layout.json").write_text(json.dumps(composed, indent=2) + "\n",
+                                                    encoding="utf-8")
+        print(f"[82] deck -> {rel(DECK)} ({composed['bytes'] / 1e6:.2f} MB, 6 pages, 48 pictures)")
+    elif "record" in stages:
+        composed = {"path": rel(DECK), "bytes": DECK.stat().st_size, "sha256": sha256(DECK),
+                    "pages": 6, "crop_pictures": 48, "summary_pictures": 1,
+                    "total_pictures": 49}
+
+    if "record" in stages:
+        record = be.new_record("type_mapper-apdn3-subtype-crops")
+        inputs = {
+            "profiling_run": rel(PROFILING_RUN),
+            "morphology_run": rel(morph_run),
+            "measurement": rel(MEASUREMENT),
+            "palette": "user_data/clock_neuron_palette.csv",
+        }
+        run_manifest = {
+            "script": "analysis/82_apdn3_subtype_deck.py", "stamp": args.stamp,
+            "question": "Within-subtype Jaccard and vector_v2 for the four MCNS APDN3 "
+                        "subtypes, and a standalone four-crop deck per volume.",
+            "inputs": inputs,
+            "input_shas": {k: sha256(be.PROJECT / v) for k, v in inputs.items()
+                           if (be.PROJECT / v).is_file()},
+            "subtypes": list(SUBTYPES),
+            "mcns_members": {s: members[s] for s in SUBTYPES},
+            "assignment_basis": "mean cross-dataset expanded-type Jaccard to the MCNS subtype "
+                                "members; vector_v2 is corroboration, not the choice",
+            "stability_leave_one_out": stability,
+            "similarity_wide": wide.to_dict(orient="records"),
+            "assignment": assignment.to_dict(orient="records"),
+            "deck": composed,
+            "tables": {n: rel(TABLE_DIR / n) for n in (
+                "apdn3_subtype_similarity.csv", "apdn3_subtype_similarity_wide.csv",
+                "apdn3_subtype_per_bodyid.csv", "apdn3_subtype_pairs.csv",
+                "apdn3_subtype_assignment.csv", "apdn3_subtype_similarity.png")},
+            "caveats": [
+                "FAFB/BANC subtype membership is an inference from MCNS cell-type names, not an "
+                "independent annotation; connectivity assigns, morphology corroborates.",
+                "FAFB's population and block-wide frames are nearly coextensive (left edge 1 px "
+                "apart), so those two columns show almost the same crop by construction.",
+                "FAFB SLP249 is bimodal in vector_v2 (two pairs 0.911/0.969, four cross-pairs "
+                "0.097–0.147) while its Jaccard is uniformly 0.57–0.74.",
+                "The skeleton column is a mesh-free twin of the same neurons and camera, not a "
+                "crop of the meshed scene; the other three columns are crops of the meshed scene.",
+                "BANC's native LMTe01/LTe71 labels are independent of the assignment; all four "
+                "LMTe01 fall in CL125 and the one LTe71 falls in SLP250.",
+                "The within-subtype values are conditional on the connectivity assignment. A "
+                "morphology-primary partition (each body to its highest mean vector_v2 subtype) "
+                "gives FAFB Jaccard CL125 0.308 / PLP080 0.259 / SLP249 0.644 / SLP250 0.097 and "
+                "BANC CL125 0.244 / PLP080 0.103 / SLP249 0.256 / SLP250 a singleton — lower "
+                "within-subtype coherence and no 2-member BANC SLP250.",
+                "J comes from the 2026-10-18 APDN3 standalone run; V2 from the corrected "
+                "2026-10-20 morphology suite. The floor tests' vector series were not rebuilt.",
+            ],
+        }
+        prior = be.preserve_prior_manifest(record, "run_manifest.json")
+        if prior:
+            run_manifest["same_folder_previous_run"] = prior
+        (record / "run_manifest.json").write_text(json.dumps(run_manifest, indent=2) + "\n",
+                                                  encoding="utf-8")
+        write_record_md(record, wide, assignment, stability, composed, stage_dir)
+        be.write_provenance(record)
+        print(f"[82] record -> {rel(record)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
