@@ -1,9 +1,9 @@
 {
-  "written_at": "2026-10-21T20:05:31",
+  "written_at": "2026-10-21T20:29:59",
   "stages": [
-    "hier"
+    "floor"
   ],
-  "run_kind": "hierarchical violin redraw from the stored table",
+  "run_kind": "custom figures generation",
   "reused_floor": true,
   "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices plus raw-draw and group-mean swarm copies and a per-metric hierarchical sensitivity violin (jaccard, rank_union and vector_v2 plotted; NBLAST scored in the tables but not drawn), 21-type vispath heatmaps on dataset-theme ramps with APDN3 and l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that embeds the bodyId expansion, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle, plus bodyId vector_v2 pages clustered within type on vector_v2 with a diverging -1..1 scale; the hierarchical violin carries the APDN3 one-group-before and s-CPDN3 five-group mean as dashed references",
   "type_order": [
@@ -464,7 +464,7 @@
   "outputs": {
     ".DS_Store": {
       "bytes": 6148,
-      "sha256": "9f6b7a2ded4e5f7c9c85fe3649b9dde0c1a16b49557b57358d0cd095f7f492ff"
+      "sha256": "8941029334c6121c318361f0fdcd793f3112b683fdb56004d99b6331425e516b"
     },
     "README.md": {
       "bytes": 3403,
@@ -564,23 +564,7 @@
     },
     "floor_scatter/floor_scatter.svg": {
       "bytes": 253123,
-      "sha256": "0ab7331e50b84d7ed41e3a5d50c723aa8362a26ace20e46f609d92022603cf42"
-    },
-    "floor_scatter/floor_scatter_group_ecdf_hierarchical_apdn3.png": {
-      "bytes": 244181,
-      "sha256": "8a5c71a5b12794733db782107dba3f22cb0e4e711eedb8a038b5d44c59c14c23"
-    },
-    "floor_scatter/floor_scatter_group_ecdf_hierarchical_apdn3.svg": {
-      "bytes": 140088,
-      "sha256": "a8de82d1bd16944c1e7b460b4636a3324c86e356c1d5c1abda855a30bdb3f640"
-    },
-    "floor_scatter/floor_scatter_group_ecdf_hierarchical_scpdn3ae.png": {
-      "bytes": 358334,
-      "sha256": "a1c51cdd51c326e28b448dfa9b990df34a52699d10ca57777ea519d9b474e9c8"
-    },
-    "floor_scatter/floor_scatter_group_ecdf_hierarchical_scpdn3ae.svg": {
-      "bytes": 277098,
-      "sha256": "15865b3dd501febc5bdb155b1dcf70a43c6b0fa75592ab81790bd95cf820c0f9"
+      "sha256": "3c07f44526ec2bc64a191b712ee5784c6be4b8921e6b63b2df12881f04428aa1"
     },
     "floor_scatter/floor_scatter_group_mean.png": {
       "bytes": 378142,
@@ -588,7 +572,7 @@
     },
     "floor_scatter/floor_scatter_group_mean.svg": {
       "bytes": 253025,
-      "sha256": "c78c6d788d0febc05f8d5bb9dd7b793a5d51f76898290660907d0109cbe73cb4"
+      "sha256": "cb7c32a202da417f311a6077f2209821bfb67a44b1c5efba0908a2e727b25463"
     },
     "floor_scatter/floor_scatter_group_swarm.png": {
       "bytes": 1300582,
@@ -596,7 +580,7 @@
     },
     "floor_scatter/floor_scatter_group_swarm.svg": {
       "bytes": 7145299,
-      "sha256": "d71db2e67621b1ae6ce204af1f0c14b3d1dee2f70dc0b2dbccc46bb89e5cdf83"
+      "sha256": "e521c35b5d35154cefd3de491cf53c7f5c81ae38c9d2347fa3c0bac4190762e0"
     },
     "floor_scatter/floor_scatter_group_values_hierarchical.png": {
       "bytes": 871916,
@@ -604,7 +588,7 @@
     },
     "floor_scatter/floor_scatter_group_values_hierarchical.svg": {
       "bytes": 1103615,
-      "sha256": "a58778de9451551d06a0116dd95c29b9a7757eb3eac9dbb548af21f0b765904f"
+      "sha256": "011552183ea3d3a6c81f89045baef07f900120ad5152d8c22293f3b348ee4585"
     },
     "floor_scatter/floor_scatter_group_values_nosample.png": {
       "bytes": 913527,
@@ -612,7 +596,7 @@
     },
     "floor_scatter/floor_scatter_group_values_nosample.svg": {
       "bytes": 1103815,
-      "sha256": "764619456eec2ac5ca898392a9d1dbf33d5c4a1484ca70b3132bce32f2242512"
+      "sha256": "5a7306b86aa4901a9e9bd2a15692f92fea86d046d57f61c586f8812ec32782b9"
     },
     "floor_scatter/floor_scatter_group_violin.png": {
       "bytes": 765797,
@@ -620,7 +604,7 @@
     },
     "floor_scatter/floor_scatter_group_violin.svg": {
       "bytes": 1895443,
-      "sha256": "928028e48906e007a84597647c24a2474dcfe19f2a4b96f1b513a47e6f93c340"
+      "sha256": "bfcb22635e1f4d13b4855ea0fd29461498fe271bf910958413fe64615595c24c"
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical.png": {
       "bytes": 980075,
@@ -628,15 +612,15 @@
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical.svg": {
       "bytes": 1901301,
-      "sha256": "9b96caf61d0bb490535db198537da80b737f01c2cee562b1e2700f3aedd05119"
+      "sha256": "4def5e7003162b3bda968a765459f2320ca4526f13d2fa4b60859e70c9002dd8"
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical_seaborn.png": {
-      "bytes": 1163694,
-      "sha256": "cfad14b0d7e02e27a8508faabf211ca10cd81999dc1a4806dc1b4135a91306a9"
+      "bytes": 1112388,
+      "sha256": "6596a1bca2da71b33c90dff9ade4fe321d8200ca8c78ba58bfb0fade5466adb1"
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical_seaborn.svg": {
-      "bytes": 1973431,
-      "sha256": "8470d2f3182f8ef54825dd1e7a07fa948d474299dfca71c13e3f8ce65797d6fb"
+      "bytes": 2001755,
+      "sha256": "190f7ca95736e076f4c08f734647dc97afda31b4e20a65c93d4587929fc6459a"
     },
     "floor_scatter/floor_scatter_group_violin_nosample.png": {
       "bytes": 944105,
@@ -644,15 +628,15 @@
     },
     "floor_scatter/floor_scatter_group_violin_nosample.svg": {
       "bytes": 1894467,
-      "sha256": "7d5faefd921357bd4f51f43d4c783d14dc46c95433af1bf714e85c6ad0aa9ec7"
+      "sha256": "90d9cf073f33b647cc12686f72d80b5284a2075a8c359e25b499cf3ec97e66fc"
     },
     "floor_scatter/floor_scatter_group_violin_seaborn.png": {
-      "bytes": 1145250,
-      "sha256": "f7f5bd07fa4d8ad7a8aaf09562966a711b7368df489028e2e1536450616c9240"
+      "bytes": 1088442,
+      "sha256": "1d249fd50e97c815a85af09fbe7e543ff39f9fd14eede126918c7827c2ebbab7"
     },
     "floor_scatter/floor_scatter_group_violin_seaborn.svg": {
-      "bytes": 1974693,
-      "sha256": "46f9dd4f84776c57d7f58e76d3de2161bd714a5b07d862d45e1f26a79c4c1623"
+      "bytes": 2003009,
+      "sha256": "00572734d0e16227d8aabc96818fc4d402a796a9eba689d67b34d557cc194c51"
     },
     "floor_scatter/floor_scatter_swarm.png": {
       "bytes": 499344,
@@ -660,7 +644,7 @@
     },
     "floor_scatter/floor_scatter_swarm.svg": {
       "bytes": 566429,
-      "sha256": "39acae9b81e743fdd9159d51ad7c7eb3a9aae02cf9407b763c2d263fec3d9fbc"
+      "sha256": "519f4657cb140b61788729e10ae5e18134a1ec3a905cd1e6ab6f4dcec6b68aa8"
     },
     "floor_scatter/floor_tests_filled.csv": {
       "bytes": 108720,
@@ -779,8 +763,8 @@
       "sha256": "9959ed841262b74e3cefdfe8232c5ae9da7bb5091c85a4dd4f082fd2c356411d"
     },
     "report.html": {
-      "bytes": 12647,
-      "sha256": "c50e723a409f13e921a520b48faf79ec47fa912c07f7e727bfe4551057169690"
+      "bytes": 11943,
+      "sha256": "6b06612a9c0a81a5fab4187b4a4b56cd8ab7957aeaff19cbe793595db55e90b1"
     }
   },
   "same_folder_previous_run": {
