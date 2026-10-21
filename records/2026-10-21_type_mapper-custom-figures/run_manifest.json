@@ -1,10 +1,10 @@
 {
-  "written_at": "2026-10-21T16:27:33",
+  "written_at": "2026-10-21T16:41:30",
   "stages": [
-    "floor"
+    "hier"
   ],
-  "run_kind": "custom figures generation",
-  "reused_floor": false,
+  "run_kind": "hierarchical violin redraw from the stored floor tables; no re-scoring",
+  "reused_floor": true,
   "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices plus raw-draw and group-mean swarm copies and an average-linkage hierarchical sensitivity violin (jaccard, rank_union and vector_v2 plotted; NBLAST scored in the tables but not drawn), 21-type vispath heatmaps on dataset-theme ramps with APDN3 and l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that embeds the bodyId expansion, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle, plus bodyId vector_v2 pages clustered within type on vector_v2 with a diverging -1..1 scale; the hierarchical violin carries the APDN3 one-group-before and s-CPDN3 five-group mean as dashed references",
   "type_order": [
     "l-LNv",
@@ -386,7 +386,7 @@
         169
       ],
       "value_range": [
-        -0.3459696003393885,
+        -0.1928388326720778,
         1.0
       ],
       "canvas_margins": {}
@@ -407,7 +407,7 @@
     }
   },
   "profiling_run": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625",
-  "morphology_run": "data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261020_212314",
+  "morphology_run": "data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261021_161936",
   "bodyid_matrices": {
     "male-cns:v1.0": {
       "path": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_jaccard_ordered.csv",
@@ -429,7 +429,7 @@
     },
     "flywire_FAFB_v783": {
       "path": "data/profiling_and_comparison/figures/bodyid_vector_v2_apdn3_cpdn3ae/FAFB_bodyid_vector_v2_ordered.csv",
-      "sha256": "c29314808343afee0931db960a2f7cecac8c9b8342b31d31196396a8a515e39b"
+      "sha256": "8fcaf48b009ad2499cf76d3bafdd0e67288a488c0c1ab091893d336168a831d9"
     },
     "banc_v888": {
       "path": "data/profiling_and_comparison/figures/bodyid_vector_v2_apdn3_cpdn3ae/BANCv888_bodyid_vector_v2_ordered.csv",
@@ -458,7 +458,7 @@
   "outputs": {
     ".DS_Store": {
       "bytes": 6148,
-      "sha256": "0b1943aa34db8dab91ebdb7dec49fd83fdf484c749cf66a4c8b0d6799e10f5dc"
+      "sha256": "fc5b37be78b49647687ef4ba8950b9c35abdabad656ff640072c6a076796417b"
     },
     "README.md": {
       "bytes": 3407,
@@ -518,11 +518,11 @@
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/FAFB_bodyid_order.csv": {
       "bytes": 8948,
-      "sha256": "3aeac0c210a8754373a4977957f5a3e0fe4a79daf985ee7ac38533c4d723d0ee"
+      "sha256": "ab733a641b8840a7c2c582980a4fc69fdada6cdc6afff499f73fc7c5732c4435"
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/FAFB_bodyid_vector_v2_ordered.csv": {
-      "bytes": 552059,
-      "sha256": "c29314808343afee0931db960a2f7cecac8c9b8342b31d31196396a8a515e39b"
+      "bytes": 548181,
+      "sha256": "8fcaf48b009ad2499cf76d3bafdd0e67288a488c0c1ab091893d336168a831d9"
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/MCNS_bodyid_order.csv": {
       "bytes": 7941,
@@ -533,20 +533,20 @@
       "sha256": "cfc87465a04e161841e8fef5862e78931313d9ef9198d556b8ccf531331a90df"
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/bodyid_vector_v2_BANCv888_heatmap.html": {
-      "bytes": 8935128,
-      "sha256": "87dec5aef673879b22a943114bbb9295cb1a8c5cd6ac22631ab8c2c930dc20c7"
+      "bytes": 8935354,
+      "sha256": "c98c9d06baf4949a58c71802e8dbf9b1aa85245de3b12fd759bce863da42c685"
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/bodyid_vector_v2_FAFB_heatmap.html": {
-      "bytes": 11703767,
-      "sha256": "fd682181e2b217234ea9f97e7764cc6d2aa20f6e7854220cecd2dc3154445500"
+      "bytes": 11696209,
+      "sha256": "94ea51f5657dca455bf3cc0ab4646a29f546b8ba65988eccad3786ffb1042b40"
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/bodyid_vector_v2_MCNS_heatmap.html": {
-      "bytes": 11583449,
-      "sha256": "e2e82d82e2aa98a36da70681e0c49be7bd686bfced5f9351f4871a5e0f22ed4f"
+      "bytes": 11583675,
+      "sha256": "d345116a22cc635da2566cb425233b90fe07bb22e9794db2b3eab62923336c34"
     },
     "bodyid_vector_v2_apdn3_cpdn3ae/morphology_parameters.json": {
       "bytes": 36493,
-      "sha256": "98382fce1342a78c9a96adbe8dc93ff6cbb732ef6fe248d0bfbf59c2dd13afe8"
+      "sha256": "bc71f8f89e97a487360260691141112f161e112f45a852bd199e7a0aa1a8824a"
     },
     "floor_scatter/draw_tests_filled.csv": {
       "bytes": 1760524,
@@ -585,12 +585,12 @@
       "sha256": "41ac858aad1180e0d3fc7e96515a519a5855963e2909489a924b0e1eaf8b24c6"
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical.png": {
-      "bytes": 977186,
-      "sha256": "7b8c90108aa8801649ab0342edb03e02f1eadfbea32c7d084820ad7b243724a3"
+      "bytes": 1018234,
+      "sha256": "bfb698f919a656622d932924ebbb9b0964575b5144c1f1a90e286b7ea64ddfc4"
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical.svg": {
-      "bytes": 1896253,
-      "sha256": "c6b36b25a3c8e80be07650f72e42ad2f78001a80605362918a062ac7c6dc1b3d"
+      "bytes": 1900125,
+      "sha256": "371fa85525adea5f041c7d469029099724b644418ad91cfdde1d324e183a336b"
     },
     "floor_scatter/floor_scatter_group_violin_nosample.png": {
       "bytes": 895795,
@@ -662,10 +662,10 @@
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261021_154837.json",
-    "sha256": "61593939d5e89ff70b3645500501e453eb75372a508c8b64365170b07b74ed51",
-    "bytes": 21423,
-    "mtime_s": 1792568918.0918229,
-    "stamp": "20261021_154837"
+    "preserved_as": "run_manifest-20261021_164034.json",
+    "sha256": "f9ad7ef09eca7f73f38f4f34411642be52a9b0f628efd9086ca86c1fca52399d",
+    "bytes": 22535,
+    "mtime_s": 1792572034.1570294,
+    "stamp": "20261021_164034"
   }
 }

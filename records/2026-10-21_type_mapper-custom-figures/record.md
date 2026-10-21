@@ -72,3 +72,15 @@ s-CPDN3A-E 0.176 / 0.178 / 0.099 (mean of five subtypes, ranges 0.152–0.206 / 
 NBLAST remains the 2026-10-18 matrix (not plotted). FAFB/BANC vector_v2 clusters do not reproduce
 the connectivity-assigned APDN3 subtypes; their lower k=4 values are a real
 morphology/connectivity disagreement, not the refined midline failing.
+
+## 2026-10-21 16:33 — vector pages rerun on the clock-population midline
+
+The FAFB vector_v2 cache was rebuilt on the clock-population gap midline **531,828 nm** (DROCAT
+`17483281`; suite `clock_midline_v8_v2`), replacing the 523,665 nm whole-brain side estimate.
+`--stages vector` regenerated the APDN3 + s-CPDN3A-E bodyId vector pages: the FAFB order and matrix
+changed (within-subtype APDN3 V2 now 0.804 / 0.618 / 0.723 / 0.756, whole 0.591; earlier 0.598 /
+0.331 / 0.397 / 0.357, whole 0.373), while MCNS/BANC values are unchanged. The floor stage in this
+folder was **not** rerun on the new matrix; it remains the 16:27 rebuild on the previous cache
+(manifest preserved as `run_manifest-20261021_162733.json`). The caveat above about morphology
+clusters not reproducing the APDN3 subtypes was measured on that older matrix and is not carried
+forward.
