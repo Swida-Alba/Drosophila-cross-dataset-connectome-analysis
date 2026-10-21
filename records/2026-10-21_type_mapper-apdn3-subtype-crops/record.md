@@ -49,8 +49,8 @@ Assignment counts: FAFB {'SLP249': 4, 'CL125': 4, 'PLP080': 2, 'SLP250': 2}; BAN
 
 ## Deck
 
-- `figures/type_mapper-apdn3-subtype-crops.pptx` — 6 A4-portrait pages: a summary table and chart, one page per volume (4 subtype rows × 4 crop columns), a per-bodyId averages page, and an assignment-evidence page. 48 crop pictures plus the summary chart.
-- Previews `figures/type_mapper-apdn3-subtype-crops/{1..6}.png`; tracked tables and the summary chart under `figures/apdn3_subtype_crops/`.
+- `figures/type_mapper-apdn3-subtype-crops.pptx` — 7 A4-portrait pages: a summary table and chart, one page per volume (4 subtype rows × 4 crop columns), a compact 3 × 4 block-wide contact sheet, a per-bodyId averages page, and an assignment-evidence page. 48 volume-row crops, 12 repeated block crops on the contact sheet, and the summary chart.
+- Previews `figures/type_mapper-apdn3-subtype-crops/{1..7}.png`; tracked tables and the summary chart under `figures/apdn3_subtype_crops/`.
 - Render: `data/processed/type_mapper-apdn3-subtype-deck-20261021_152430` scenes; DROCAT skeleton backend, viewport 1600x900, scale 2, tube mode, neuron alpha 0.8, APDN3 hue `#9edae5`, native brain mesh.
 - Each subtype is one scene with its members as layers sharing one legend name, so the exporter collapses them into one profile while every neuron keeps its colour.
 - All four columns are crops of that same rendered scene. `mesh` is `05.content_bbox`; `population` and `block-wide` are the measured volume fractions; `skeleton` is the image's own skeleton ink plus 2% of the source image, with the mesh kept.
@@ -64,7 +64,7 @@ Assignment counts: FAFB {'SLP249': 4, 'CL125': 4, 'PLP080': 2, 'SLP250': 2}; BAN
 4. Every scene certifies its own `render_params.json` (dataset, layer count, alpha 0.8) and exports one front profile; midline drift is inside the 6 px floor.
 5. Core and mesh-subtracted arbor boxes sit inside the population and block crops after clamping; every crop is at least 50×50 px; skeleton ink stays under 10% of the template mask (guide §1).
 6. The four subtypes of a volume have distinct crops in every scheme and share one mesh anchor.
-7. The saved deck has 6 pages, every volume page has 16 pictures, `05.check_geometry` is clean, and every preview is above 50 KB.
+7. The saved deck has 7 pages, every volume page has 16 pictures, the block matrix has 12, `05.check_geometry` is clean, and every preview is above 50 KB.
 
 ## Caveats
 

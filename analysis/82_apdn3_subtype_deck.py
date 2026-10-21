@@ -40,9 +40,10 @@ What the numbers are
     to all other APDN3 bodies, and to the other subtypes.
 
 The deck
-    Six A4-portrait pages, in the reference deck's language: a summary table
-    and chart, one page per volume with **4 subtype rows × 4 crop columns**, a
-    per-bodyId averages page, and an assignment-evidence page. Every pixel is rendered by this script through
+    Seven A4-portrait pages, in the reference deck's language: a summary
+    table and chart, one page per volume with **4 subtype rows × 4 crop
+    columns**, a compact **3 volumes × 4 subtypes block-wide contact sheet**,
+    a per-bodyId averages page, and an assignment-evidence page. Every pixel is rendered by this script through
     DROCAT's skeleton backend at viewport 1600x900, scale 2, tube mode, native
     brain mesh, neuron alpha 0.8, in the APDN3 palette hue (#9edae5). Each
     subtype is one scene whose members are layers sharing one legend name, so
@@ -74,7 +75,7 @@ Outputs
         apdn3_subtype_pairs.csv, apdn3_subtype_assignment.csv,
         scene_manifest.json, deck_layout.json, README.md
     figures/type_mapper-apdn3-subtype-crops.pptx  (standalone deck)
-    figures/type_mapper-apdn3-subtype-crops/{1..6}.png  (previews)
+    figures/type_mapper-apdn3-subtype-crops/{1..7}.png  (previews)
     figures/apdn3_subtype_crops/  (tracked copies of the four tables)
     records/<date>_type_mapper-apdn3-subtype-crops/{record.md,run_manifest.json,
         provenance.json}
@@ -94,7 +95,8 @@ Gates — refuse rather than publish
        50×50 px;
     6. the four subtypes of a volume have distinct skeleton crops (different
        members cannot draw one picture);
-    7. the deck has six pages, every dataset page has 16 pictures, the saved
+    7. the deck has seven pages, every dataset page has 16 pictures, the block
+       matrix has 12, the saved
        package passes `05.check_geometry`, and every preview is above 50 KB;
     8. the record names the input runs, the assignment basis and the caveats.
 
@@ -831,6 +833,65 @@ def dataset_slide(prs, key: str, wide: pd.DataFrame, assignment: pd.DataFrame,
     return slide
 
 
+def block_matrix_slide(prs, scenes: list, wide: pd.DataFrame):
+    """One compact contact sheet: 3 volumes × 4 subtypes, block-wide crops only."""
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    add_head(slide, f"{TITLE_PREFIX} — block-wide view, 3 volumes × 4 subtypes",
+             "One block-wide crop per subtype per volume, the same scene and frame as the volume "
+             "pages. Rows are volumes; columns are the MCNS-defined subtypes; each cell prints n "
+             "and the within-subtype Jaccard / vector_v2 means.")
+    margin, label_w, gap = 8.0, 22.0, 1.2
+    col_w = (PAGE_W - 2 * margin - label_w - 3 * gap) / 4
+    head_y, rows_top, row_h, img_h = 24.0, 31.0, 33.5, 28.0
+    x = margin + label_w
+    for s in SUBTYPES:
+        add_text(slide, x, head_y, col_w, 5,
+                 [{"text": s, "size": 9, "bold": True, "align": PP_ALIGN.CENTER,
+                   "color": (40, 40, 40)}])
+        x += col_w + gap
+    by = {(x["dataset"], x["subtype"]): x for x in scenes}
+    for ri, key in enumerate(DS_ORDER):
+        y = rows_top + ri * row_h
+        whole = wide[(wide.dataset == key) & (wide.subtype == "APDN3 (all)")].iloc[0]
+        add_text(slide, margin, y + 1, label_w, row_h - 2, [
+            {"text": DS[key]["display"], "size": 9, "bold": True},
+            {"text": f"n = {int(whole.n)}", "size": 6.5, "color": (60, 60, 60), "space_before": 1},
+            {"text": f"J  {whole.jaccard_mean:.3f}", "size": 6.5, "space_before": 2},
+            {"text": f"V2 {whole.vector_mean:.3f}", "size": 6.5},
+        ])
+        x = margin + label_w
+        for s in SUBTYPES:
+            row = wide[(wide.dataset == key) & (wide.subtype == s)].iloc[0]
+            path = be.PROJECT / by[(key, s)]["crops"]["block"]
+            with Image.open(path) as probe:
+                w_px, h_px = probe.size
+            w, h = M05.fit(w_px, h_px, col_w, img_h)
+            slide.shapes.add_picture(str(path), Mm(x + (col_w - w) / 2), Mm(y + 1),
+                                     width=Mm(w), height=Mm(h))
+            cap = (f"n={int(row.n)} · J {row.jaccard_mean:.3f}"
+                   + (f" ± {row.jaccard_sd:.3f}" if int(row.pairs) > 1 else "")
+                   + f" · V2 {row.vector_mean:.3f}")
+            add_text(slide, x, y + 1 + h + 0.5, col_w, 4.5,
+                     [{"text": cap, "size": 5.8, "align": PP_ALIGN.CENTER,
+                       "color": (55, 55, 55)}])
+            x += col_w + gap
+    add_text(slide, margin, rows_top + 3 * row_h + 2, PAGE_W - 2 * margin, 20, [
+        {"text": "The block-wide frame", "size": 7, "bold": True, "space_after": 1},
+        {"text": "APDN3's block is the 9-layer lateral/ventral plate block (5th-LNv, LNd_*, "
+                 "s-LNv, DN1a, APDN3, l-CPDN3, s-CPDN3A), made symmetric about the midline and "
+                 "padded by 2% of the source image. The crop is the same measured volume "
+                 "fraction on every volume page.", "size": 6.3, "color": (70, 70, 70)},
+        {"text": "Cells are ordered by the MCNS-defined subtypes; the n under a subtype is that "
+                 "subtype's member count in the row's volume. J = bodyId Jaccard; V2 = vector_v2 "
+                 "morphology (mean ± SD over within-subtype pairs).", "size": 6.3,
+         "color": (70, 70, 70), "space_before": 1.5},
+    ])
+    add_text(slide, margin, 286, PAGE_W - 2 * margin, 4,
+             [{"text": "Source: same scenes and crops as pages 2-4; block-wide frame from "
+                       "midline_measurement.json.", "size": 5.5, "color": (110, 110, 110)}])
+    return slide
+
+
 def bodyid_slide(prs, per_body: pd.DataFrame, wide: pd.DataFrame):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_head(slide, f"{TITLE_PREFIX} — per-bodyId averages",
@@ -932,17 +993,18 @@ def compose(wide: pd.DataFrame, assignment: pd.DataFrame, per_body: pd.DataFrame
     summary_slide(prs, wide, assignment, scenes, membership, chart_path)
     for key in DS_ORDER:
         dataset_slide(prs, key, wide, assignment, scenes, membership)
+    block_matrix_slide(prs, scenes, wide)
     bodyid_slide(prs, per_body, wide)
     assignment_slide(prs, assignment, membership, wide, stability)
-    if len(prs.slides) != 6:
-        raise SystemExit(f"[82] composed {len(prs.slides)} pages, not 6")
+    if len(prs.slides) != 7:
+        raise SystemExit(f"[82] composed {len(prs.slides)} pages, not 7")
     out_deck.parent.mkdir(parents=True, exist_ok=True)
     staged = out_deck.with_name(out_deck.stem + ".staged.pptx")
     prs.save(str(staged))
     reopened = Presentation(str(staged))
-    if len(reopened.slides) != 6:
+    if len(reopened.slides) != 7:
         staged.unlink()
-        raise SystemExit("[82] the saved deck does not reopen with 6 pages")
+        raise SystemExit("[82] the saved deck does not reopen with 7 pages")
     bad = M05.check_geometry(staged)
     if bad:
         staged.unlink()
@@ -954,11 +1016,18 @@ def compose(wide: pd.DataFrame, assignment: pd.DataFrame, per_body: pd.DataFrame
             staged.unlink()
             raise SystemExit(f"[82] page {i + 1} embeds {len(pics)} pictures, not 16 "
                              "(4 subtypes × 4 crops)")
+    block_pics = [sh for sh in reopened.slides[4].shapes
+                  if sh.shape_type == MSO_SHAPE_TYPE.PICTURE]
+    if len(block_pics) != 12:
+        staged.unlink()
+        raise SystemExit(f"[82] the block matrix embeds {len(block_pics)} pictures, not 12 "
+                         "(3 volumes × 4 subtypes)")
     archive = None if no_archive else be.archive_superseded(out_deck)
     staged.replace(out_deck)
     return {"path": rel(out_deck), "bytes": out_deck.stat().st_size, "sha256": sha256(out_deck),
-            "pages": 6, "crop_pictures": 48, "summary_pictures": 1,
-            "total_pictures": 49, "superseded": rel(archive) if archive else None}
+            "pages": 7, "crop_pictures": 48, "block_matrix_pictures": 12,
+            "summary_pictures": 1, "total_pictures": 61,
+            "superseded": rel(archive) if archive else None}
 
 
 def write_previews(deck: Path, out_dir: Path) -> list:
@@ -973,8 +1042,8 @@ def write_previews(deck: Path, out_dir: Path) -> list:
         subprocess.run(["pdftoppm", "-r", "110", "-png", str(pdf), str(tmp / "slide")],
                        check=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         pages = sorted(tmp.glob("slide-*.png"))
-        if len(pages) != 6:
-            raise SystemExit(f"[82] the PDF has {len(pages)} pages, not 6")
+        if len(pages) != 7:
+            raise SystemExit(f"[82] the PDF has {len(pages)} pages, not 7")
         written = []
         for i, page in enumerate(pages, 1):
             target = out_dir / f"{i}.png"
@@ -984,7 +1053,7 @@ def write_previews(deck: Path, out_dir: Path) -> list:
                                  "below the 50 KB non-blank floor")
             written.append(rel(target))
         for stale in sorted(out_dir.glob("*.png")):
-            if stale.name not in {f"{i}.png" for i in range(1, 7)}:
+            if stale.name not in {f"{i}.png" for i in range(1, 8)}:
                 stale.unlink()
         return written
 
@@ -1062,10 +1131,11 @@ def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, 
         "",
         "## Deck",
         "",
-        f"- `{composed['path']}` — 6 A4-portrait pages: a summary table and chart, one page per "
-        "volume (4 subtype rows × 4 crop columns), a per-bodyId averages page, and an "
-        "assignment-evidence page. 48 crop pictures plus the summary chart.",
-        "- Previews `figures/type_mapper-apdn3-subtype-crops/{1..6}.png`; tracked tables and "
+        f"- `{composed['path']}` — 7 A4-portrait pages: a summary table and chart, one page per "
+        "volume (4 subtype rows × 4 crop columns), a compact 3 × 4 block-wide contact sheet, a "
+        "per-bodyId averages page, and an assignment-evidence page. 48 volume-row crops, 12 "
+        "repeated block crops on the contact sheet, and the summary chart.",
+        "- Previews `figures/type_mapper-apdn3-subtype-crops/{1..7}.png`; tracked tables and "
         "the summary chart under `figures/apdn3_subtype_crops/`.",
         f"- Render: `{rel(stage_dir)}` scenes; DROCAT skeleton backend, viewport 1600x900, scale "
         "2, tube mode, neuron alpha 0.8, APDN3 hue `#9edae5`, native brain mesh.",
@@ -1089,7 +1159,8 @@ def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, 
         "mask (guide §1).",
         "6. The four subtypes of a volume have distinct crops in every scheme and share one mesh "
         "anchor.",
-        "7. The saved deck has 6 pages, every volume page has 16 pictures, `05.check_geometry` is "
+        "7. The saved deck has 7 pages, every volume page has 16 pictures, the block matrix has "
+        "12, `05.check_geometry` is "
         "clean, and every preview is above 50 KB.",
         "",
         "## Caveats",
@@ -1253,11 +1324,11 @@ def main() -> int:
         composed["previews"] = previews
         (stage_dir / "deck_layout.json").write_text(json.dumps(composed, indent=2) + "\n",
                                                     encoding="utf-8")
-        print(f"[82] deck -> {rel(DECK)} ({composed['bytes'] / 1e6:.2f} MB, 6 pages, 48 pictures)")
+        print(f"[82] deck -> {rel(DECK)} ({composed['bytes'] / 1e6:.2f} MB, 7 pages, 61 pictures)")
     elif "record" in stages:
         composed = {"path": rel(DECK), "bytes": DECK.stat().st_size, "sha256": sha256(DECK),
-                    "pages": 6, "crop_pictures": 48, "summary_pictures": 1,
-                    "total_pictures": 49}
+                    "pages": 7, "crop_pictures": 48, "block_matrix_pictures": 12,
+                    "summary_pictures": 1, "total_pictures": 61}
 
     if "record" in stages:
         record = be.new_record("type_mapper-apdn3-subtype-crops")
