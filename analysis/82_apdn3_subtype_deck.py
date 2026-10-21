@@ -854,7 +854,7 @@ def block_matrix_slide(prs, scenes: list, wide: pd.DataFrame):
         y = rows_top + ri * row_h
         whole = wide[(wide.dataset == key) & (wide.subtype == "APDN3 (all)")].iloc[0]
         add_text(slide, margin, y + 1, label_w, row_h - 2, [
-            {"text": DS[key]["display"], "size": 9, "bold": True},
+            {"text": DS[key]["short"], "size": 10, "bold": True},
             {"text": f"n = {int(whole.n)}", "size": 6.5, "color": (60, 60, 60), "space_before": 1},
             {"text": f"J  {whole.jaccard_mean:.3f}", "size": 6.5, "space_before": 2},
             {"text": f"V2 {whole.vector_mean:.3f}", "size": 6.5},
