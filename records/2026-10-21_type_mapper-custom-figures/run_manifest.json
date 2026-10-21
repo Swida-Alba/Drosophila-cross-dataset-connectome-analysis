@@ -1,5 +1,5 @@
 {
-  "written_at": "2026-10-21T20:00:29",
+  "written_at": "2026-10-21T20:05:31",
   "stages": [
     "hier"
   ],
@@ -566,6 +566,22 @@
       "bytes": 253123,
       "sha256": "0ab7331e50b84d7ed41e3a5d50c723aa8362a26ace20e46f609d92022603cf42"
     },
+    "floor_scatter/floor_scatter_group_ecdf_hierarchical_apdn3.png": {
+      "bytes": 244181,
+      "sha256": "8a5c71a5b12794733db782107dba3f22cb0e4e711eedb8a038b5d44c59c14c23"
+    },
+    "floor_scatter/floor_scatter_group_ecdf_hierarchical_apdn3.svg": {
+      "bytes": 140088,
+      "sha256": "a8de82d1bd16944c1e7b460b4636a3324c86e356c1d5c1abda855a30bdb3f640"
+    },
+    "floor_scatter/floor_scatter_group_ecdf_hierarchical_scpdn3ae.png": {
+      "bytes": 358334,
+      "sha256": "a1c51cdd51c326e28b448dfa9b990df34a52699d10ca57777ea519d9b474e9c8"
+    },
+    "floor_scatter/floor_scatter_group_ecdf_hierarchical_scpdn3ae.svg": {
+      "bytes": 277098,
+      "sha256": "15865b3dd501febc5bdb155b1dcf70a43c6b0fa75592ab81790bd95cf820c0f9"
+    },
     "floor_scatter/floor_scatter_group_mean.png": {
       "bytes": 378142,
       "sha256": "a1226533438fad5b350df9f68ba9eb762a5c1f80f58048e9c05705891b316590"
@@ -588,7 +604,7 @@
     },
     "floor_scatter/floor_scatter_group_values_hierarchical.svg": {
       "bytes": 1103615,
-      "sha256": "946f2886f422b52c1ecec3ea472067e1811e4ab96124e5971b354a780b1ae5eb"
+      "sha256": "a58778de9451551d06a0116dd95c29b9a7757eb3eac9dbb548af21f0b765904f"
     },
     "floor_scatter/floor_scatter_group_values_nosample.png": {
       "bytes": 913527,
@@ -612,7 +628,7 @@
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical.svg": {
       "bytes": 1901301,
-      "sha256": "bcd9664a406bdfbf73602720163f69c1c4b0789f7900d0d2f6fb9a89c715a4a4"
+      "sha256": "9b96caf61d0bb490535db198537da80b737f01c2cee562b1e2700f3aedd05119"
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical_seaborn.png": {
       "bytes": 1163694,
@@ -620,7 +636,7 @@
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical_seaborn.svg": {
       "bytes": 1973431,
-      "sha256": "7f133f4d8a5891cbc3eedef7c4f32c6d75867687256ad5b5d7f6fa983001fcea"
+      "sha256": "8470d2f3182f8ef54825dd1e7a07fa948d474299dfca71c13e3f8ce65797d6fb"
     },
     "floor_scatter/floor_scatter_group_violin_nosample.png": {
       "bytes": 944105,
@@ -763,15 +779,15 @@
       "sha256": "9959ed841262b74e3cefdfe8232c5ae9da7bb5091c85a4dd4f082fd2c356411d"
     },
     "report.html": {
-      "bytes": 11966,
-      "sha256": "8258f0c9cbdddb229fc1de9c433282651cdc2e4feb6fcc9a43c19eea43306fc8"
+      "bytes": 12647,
+      "sha256": "c50e723a409f13e921a520b48faf79ec47fa912c07f7e727bfe4551057169690"
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261021_195557.json",
-    "sha256": "9c93f2d9fd46ad907ffbb1e226778e0c8e1eb167c963a27e75603c1d77ddda99",
-    "bytes": 27208,
-    "mtime_s": 1792583757.797904,
-    "stamp": "20261021_195557"
+    "preserved_as": "run_manifest-20261021_200029.json",
+    "sha256": "785e8cfdd2c9e1da513a12b8c9100b56f51da0df05df5b4299f7f3292d476e64",
+    "bytes": 27229,
+    "mtime_s": 1792584029.2620175,
+    "stamp": "20261021_200029"
   }
 }

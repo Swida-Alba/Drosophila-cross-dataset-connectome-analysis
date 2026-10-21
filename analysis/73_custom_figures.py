@@ -1513,6 +1513,93 @@ def _plot_group_violin_seaborn(group_rows: pd.DataFrame, non_dn3_stats: dict,
     plt.close(fig)
 
 
+def _plot_group_ecdf(group_rows: pd.DataFrame, floor_def: pd.DataFrame,
+                     non_dn3_stats: dict, out_dir: Path, current: dict | None = None):
+    """Exact ECDFs of per-group Jaccard, small-multiple panels by dataset/k.
+
+    One hierarchical cut per method/k on the full group; each step is one
+    group. No KDE and no draws. The non-DN3 floor is dashed and the current
+    reference (APDN3 before / s-CPDN3 five-group mean) dotted.
+    """
+    mpl.rcParams.update({
+        "svg.fonttype": "none",
+        "pdf.fonttype": 42,
+        "font.family": "Arial",
+        "axes.linewidth": 0.8,
+        "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8,
+    })
+    specs = (("APDN3", (2, 3, 4, 5, 6)), ("s-CPDN3A-E", (2, 5, 10, 15, 20, 30)))
+    for group, ks in specs:
+        fig, axes = plt.subplots(len(VOLUMES), len(ks), figsize=(16.8, 8.2),
+                                 sharey=True)
+        for row, (dataset, _safe, _abbrev) in enumerate(VOLUMES):
+            floor = float(floor_def[floor_def.dataset == dataset]
+                          ["within_mean"].iloc[0])
+            for col, k in enumerate(ks):
+                ax = axes[row, col]
+                here = group_rows[(group_rows["group"] == group)
+                                  & (group_rows["dataset"] == dataset)
+                                  & (group_rows["k"] == k)]
+                for method in p71.PLOT_METHODS:
+                    _key, color, marker = p71.METHODS[method]
+                    vals = np.sort(here[here["method"] == method]
+                                   ["within_jaccard"].to_numpy(float))
+                    if not len(vals):
+                        continue
+                    y = np.arange(1, len(vals) + 1) / len(vals)
+                    ax.step(vals, y, where="post", color=color, lw=1.4,
+                            zorder=4)
+                    ax.scatter(vals, y, s=9.0, marker=marker, color=color,
+                               alpha=0.6, edgecolors="none", zorder=5)
+                ax.axvline(floor, color="#333333", ls=(0, (3, 2)), lw=1.2,
+                           zorder=2)
+                if current is not None:
+                    ax.axvline(current[group][dataset]["mean"],
+                               color=CURRENT_LINE_COLOR,
+                               ls=(0, (5.5, 2.5)), lw=1.2, zorder=2)
+                ax.set_xlim(-0.02, 1.0)
+                ax.set_ylim(0, 1.02)
+                ax.set_title(f"{dataset} · k={k}", fontsize=8)
+                if row == len(VOLUMES) - 1:
+                    ax.set_xlabel("per-group Jaccard")
+                if col == 0:
+                    ax.set_ylabel("fraction of groups ≤ J")
+                ax.grid(False)
+                ax.spines["top"].set_visible(False)
+                ax.spines["right"].set_visible(False)
+                ax.spines["bottom"].set_linewidth(0.8)
+                ax.spines["left"].set_linewidth(0.8)
+                ax.tick_params(width=0.8, length=3, labelsize=6.5)
+        handles = [Line2D([0], [0], color=p71.METHODS[name][1], lw=1.4,
+                          marker=p71.METHODS[name][2], markersize=5,
+                          label=name) for name in p71.PLOT_METHODS]
+        handles.append(Line2D([0], [0], color="#333333", ls=(0, (3, 2)),
+                              lw=1.2, label="non-DN3 floor"))
+        if current is not None:
+            handles.append(Line2D([0], [0], color=CURRENT_LINE_COLOR,
+                                  ls=(0, (5.5, 2.5)), lw=1.2,
+                                  label="current reference"))
+        fig.legend(handles=handles, loc="lower center",
+                   ncol=len(handles), frameon=False, fontsize=8,
+                   bbox_to_anchor=(0.5, -0.01))
+        fig.suptitle(f"{group}: per-group Jaccard ECDF (hierarchical, "
+                     "no resampling)", fontsize=12, y=0.985)
+        fig.text(0.5, 0.956,
+                 "one hierarchical cut per method/k on the full group; each "
+                 "step is one group; no KDE, no draws",
+                 ha="center", va="top", fontsize=8.5, color="#444444")
+        fig.tight_layout(rect=(0, 0.045, 1, 0.94))
+        stem = ("floor_scatter_group_ecdf_hierarchical_apdn3"
+                if group == "APDN3"
+                else "floor_scatter_group_ecdf_hierarchical_scpdn3ae")
+        fig.savefig(out_dir / f"{stem}.png", format="png", dpi=300,
+                    transparent=True, bbox_inches="tight", pad_inches=0.1)
+        fig.savefig(out_dir / f"{stem}.svg", format="svg", transparent=True,
+                    bbox_inches="tight", pad_inches=0.1)
+        plt.close(fig)
+
+
 def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
              label: str, color_scale=None, blocks=None,
              extra_html: str = "", margin_left=None,
@@ -2000,6 +2087,8 @@ def main():
                      "Seaborn KDE, bw_adjust 0.6, cut 0, width normalisation; "
                      "quartiles inside",
             current=_reference_line_values())
+        _plot_group_ecdf(hier_ns, floor_def, non_dn3_stats, floor_dir,
+                         _reference_line_values())
         nosample_csv = floor_dir / "group_tests_nosample.csv"
         if args.reuse_floor and nosample_csv.is_file():
             nosample = pd.read_csv(nosample_csv)
@@ -2061,7 +2150,9 @@ def main():
         for name in ("floor_scatter_group_values_nosample.png",
                      "floor_scatter_group_values_hierarchical.png",
                      "floor_scatter_group_violin_seaborn.png",
-                     "floor_scatter_group_violin_hierarchical_seaborn.png"):
+                     "floor_scatter_group_violin_hierarchical_seaborn.png",
+                     "floor_scatter_group_ecdf_hierarchical_apdn3.png",
+                     "floor_scatter_group_ecdf_hierarchical_scpdn3ae.png"):
             if (floor_dir / name).stat().st_size < 50_000:
                 fail(f"{name} is too small — it did not draw")
         for group in GROUPS:
@@ -2132,6 +2223,8 @@ def main():
                      "Seaborn KDE, bw_adjust 0.6, cut 0, width normalisation; "
                      "quartiles inside",
             current=_reference_line_values())
+        _plot_group_ecdf(hier_ns, floor_def, non_dn3_stats, floor_dir,
+                         _reference_line_values())
         if (floor_dir / "floor_scatter_group_violin_hierarchical.png") \
                 .stat().st_size < 50_000:
             fail("the hierarchical violin PNG is too small — it did not draw")
@@ -2309,6 +2402,19 @@ def main():
         f"seaborn hierarchical PNG</a></p>",
         "<img src='floor_scatter/floor_scatter_group_violin_seaborn.png' "
         "alt='seaborn per-group Jaccard violins'>",
+        "<p class='note'>ECDF trial: one hierarchical cut per method/k on the "
+        "full group; each step is one group. Dashed = non-DN3 floor; dotted = "
+        "current reference. No KDE.</p>",
+        f"<p><a href='floor_scatter/floor_scatter_group_ecdf_hierarchical_apdn3.svg'>"
+        f"APDN3 ECDF SVG</a> · "
+        f"<a href='floor_scatter/floor_scatter_group_ecdf_hierarchical_apdn3.png'>"
+        f"APDN3 ECDF PNG</a> · "
+        f"<a href='floor_scatter/floor_scatter_group_ecdf_hierarchical_scpdn3ae.svg'>"
+        f"s-CPDN3A-E ECDF SVG</a> · "
+        f"<a href='floor_scatter/floor_scatter_group_ecdf_hierarchical_scpdn3ae.png'>"
+        f"s-CPDN3A-E ECDF PNG</a></p>",
+        "<img src='floor_scatter/floor_scatter_group_ecdf_hierarchical_apdn3.png' "
+        "alt='hierarchical per-group Jaccard ECDF'>",
         "<h2>2. 21-type Jaccard (type average of bodyIds)</h2>",
         "<p class='note'>Rows and columns follow <code>docs/type_order.md</code> "
         "with <b>APDN3 and l-CPDN3 swapped</b>, so the APDN3 + s-CPDN3A-E "

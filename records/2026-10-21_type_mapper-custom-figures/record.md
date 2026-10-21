@@ -116,3 +116,12 @@ view. Files: `floor_scatter_group_violin_seaborn.png/svg` and
 In the sampled hierarchical violin only, the APDN3 row's inter-metric offset
 and violin width are halved (0.17 → 0.085). The s-CPDN3A-E row, the spectral
 and no-sampling violins, and the direct-value figures are unchanged.
+
+## 2026-10-21 20:05 — ECDF trial
+
+Added exact ECDFs of the hierarchical no-resampling per-group Jaccard values:
+one panel per dataset and selected k (APDN3 2–6; s-CPDN3A-E 2, 5, 10, 15,
+20, 30), one step function per method, with the non-DN3 floor dashed and the
+current reference dotted. No KDE and no draws; at k=2 the ECDF has exactly two
+steps. Files: `floor_scatter_group_ecdf_hierarchical_apdn3.png/svg` and
+`floor_scatter_group_ecdf_hierarchical_scpdn3ae.png/svg`.
