@@ -31,8 +31,8 @@ Why the FAFB/BANC subtypes are an inference, and how it is made
 What the numbers are
     `J` is the bodyId Jaccard of the APDN3 standalone connectivity run
     (`bodyid_similarity_jaccard_overall.csv`, both directions). `V2` is the
-    bodyId vector_v2 morphology cosine from the corrected 2026-10-20 run
-    (`morphology_comparison_..._20261020_212314`). A subtype mean averages
+    bodyId vector_v2 morphology cosine from the 2026-10-21 clock-midline suite
+    (`morphology_comparison_..._20261021_161936`). A subtype mean averages
     every within-subtype pair (6 pairs for a 4-member group, 1 pair for a
     2-member group); the whole-APDN3 row averages all 66 within-type pairs and
     equals the diagonal of `type_avg_bodyid_similarity_jaccard_overall.csv`.
@@ -61,7 +61,7 @@ Inputs
         APDN3/profiling_MCNS_FAFB_BANC_APDN3_20261018_215259/  (profiles,
         intra bodyId Jaccard matrices, type-average diagonal)
     data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_
-        5th-LNv_APDN3_DN1a_DN1pA_etc_20261020_212314/  (intra vector_v2
+        5th-LNv_APDN3_DN1a_DN1pA_etc_20261021_161936/  (intra vector_v2
         matrices, MCNS→FAFB and MCNS→BANC cross bodyId matrices)
     records/2026-10-09_type_mapper-cropping-midline-test/midline_measurement.json
     user_data/clock_neuron_palette.csv
@@ -696,8 +696,25 @@ def make_summary_chart(wide: pd.DataFrame, path: Path) -> Path:
     return path
 
 
+def _widest_spread_sentence(pairs: pd.DataFrame) -> str:
+    """The measured subtype-level vector_v2 spread, not a hardcoded pair list."""
+    v2 = pairs[(pairs.metric == "vector_v2") & (pairs.subtype != "APDN3 (all)")]
+    stats = v2.groupby(["dataset", "subtype"]).value.agg(["min", "max", "mean"])
+    key = (stats["max"] - stats["min"]).idxmax()
+    row = stats.loc[key]
+    j = pairs[(pairs.dataset == key[0]) & (pairs.subtype == key[1])
+              & (pairs.metric == "jaccard")].value
+    slp = v2[(v2.dataset == "FAFB") & (v2.subtype == "SLP249")].value
+    sj = pairs[(pairs.dataset == "FAFB") & (pairs.subtype == "SLP249")
+               & (pairs.metric == "jaccard")].value
+    return (f"• The widest subtype vector_v2 spread is {key[0]} {key[1]} "
+            f"({row['min']:.3f}–{row['max']:.3f}, mean {row['mean']:.3f}); FAFB SLP249 spans "
+            f"{slp.min():.3f}–{slp.max():.3f} (mean {slp.mean():.3f}), and its Jaccard pairs "
+            f"stay {sj.min():.3f}–{sj.max():.3f}.")
+
+
 def summary_slide(prs, wide: pd.DataFrame, assignment: pd.DataFrame, scenes: list,
-                  membership: dict, chart_path: Path):
+                  membership: dict, chart_path: Path, pairs: pd.DataFrame):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_head(slide, f"{TITLE_PREFIX} — within-subtype bodyId similarity",
              "J = bodyId Jaccard (both directions); V2 = vector_v2 morphology cosine. A subtype "
@@ -744,17 +761,13 @@ def summary_slide(prs, wide: pd.DataFrame, assignment: pd.DataFrame, scenes: lis
                  f"morphology-primary partition lowers the FAFB CL125 mean to 0.308 and PLP080 to "
                  f"0.259 (from 0.513/0.618), which is why connectivity assigns.", "size": 7.8,
          "space_before": 1.5},
-        {"text": f"• FAFB SLP249 is connectivity-coherent but morphologically bimodal: two of its "
-                 f"six pairs sit at 0.911/0.969 while the four cross-pairs sit at 0.097–0.147. "
-                 f"The subtype mean ({cell('FAFB', 'SLP249', 'vector_mean'):.3f} ± "
-                 f"{cell('FAFB', 'SLP249', 'vector_sd'):.3f}) hides that shape; the pair table "
-                 f"keeps it.", "size": 7.8, "space_before": 1.5},
+        {"text": _widest_spread_sentence(pairs), "size": 7.8, "space_before": 1.5},
     ])
     slide.shapes.add_picture(str(chart_path), Mm(MARGIN_X), Mm(196),
                              width=Mm(PAGE_W - 2 * MARGIN_X))
     add_text(slide, MARGIN_X, 285.5, PAGE_W - 2 * MARGIN_X, 5,
              [{"text": "Sources: APDN3 standalone connectivity run 2026-10-18_215259 (J); "
-                       "corrected vector_v2 morphology suite 2026-10-20_212314 (V2).",
+                       "2026-10-21 clock-midline morphology suite (V2; FAFB midline 531,828 nm).",
                "size": 5.5, "color": (110, 110, 110)}])
     return slide
 
@@ -827,7 +840,7 @@ def dataset_slide(prs, key: str, wide: pd.DataFrame, assignment: pd.DataFrame,
     ])
     add_text(slide, MARGIN_X, 290.5, PAGE_W - 2 * MARGIN_X, 4,
              [{"text": "Source: profiling_MCNS_FAFB_BANC_APDN3_20261018_215259 (J); "
-                       "morphology_comparison_…_20261020_212314 (V2); "
+                       "clock-midline morphology suite 2026-10-21 (V2); "
                        "midline_measurement.json (frames).", "size": 5.5,
                "color": (110, 110, 110)}])
     return slide
@@ -984,13 +997,13 @@ def assignment_slide(prs, assignment: pd.DataFrame, membership: dict, wide: pd.D
 
 def compose(wide: pd.DataFrame, assignment: pd.DataFrame, per_body: pd.DataFrame, scenes: list,
             membership: dict, stability: int, out_deck: Path, no_archive: bool,
-            chart_path: Path) -> dict:
+            chart_path: Path, pairs: pd.DataFrame) -> dict:
     prs = Presentation()
     prs.slide_width = Mm(PAGE_W)
     prs.slide_height = Mm(PAGE_H)
     prs.core_properties.title = "APDN3 subtypes — within-subtype similarity and crop schemes"
     prs.core_properties.subject = "MCNS-defined APDN3 subtypes in MCNS, FAFB and BANC"
-    summary_slide(prs, wide, assignment, scenes, membership, chart_path)
+    summary_slide(prs, wide, assignment, scenes, membership, chart_path, pairs)
     for key in DS_ORDER:
         dataset_slide(prs, key, wide, assignment, scenes, membership)
     block_matrix_slide(prs, scenes, wide)
@@ -1060,7 +1073,7 @@ def write_previews(deck: Path, out_dir: Path) -> list:
 
 # ---- record -----------------------------------------------------------------------------------
 def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, stability: int,
-                    composed: dict, stage_dir: Path) -> None:
+                    composed: dict, stage_dir: Path, pairs: pd.DataFrame) -> None:
     lines = [
         "# 2026-10-21 — APDN3's four MCNS subtypes: within-subtype similarity and a standalone crop deck",
         "",
@@ -1077,8 +1090,11 @@ def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, 
         f"- `{rel(PROFILING_RUN)}` — 12 APDN3 profiles per volume, intra bodyId Jaccard "
         "`bodyid_similarity_jaccard_overall.csv`, and the type-average diagonal.",
         f"- `{rel(MORPH_RUN)}` — intra `bodyid_similarity_vector_v2.csv` and the MCNS→FAFB / "
-        "MCNS→BANC `morph_bodyid_matrix.csv` cross blocks (the corrected 2026-10-20 run).",
+        "MCNS→BANC `morph_bodyid_matrix.csv` cross blocks (the 2026-10-21 clock-midline run).",
         f"- `{rel(MEASUREMENT)}` — template bbox, midline and crop fractions for all three volumes.",
+        "- FAFB vector_v2 cache rebuilt with the clock-population gap midline **531,828 nm** "
+        "(DROCAT `17483281`, meta source `override`); the previous 523,665 nm cache is archived "
+        "under `cache/flywire_FAFB_v783/find_similar/morphology/archive_20261021_v7_midline523665/`.",
         "- `user_data/clock_neuron_palette.csv` — APDN3 `#9edae5`.",
         "",
         "## Method",
@@ -1102,7 +1118,7 @@ def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, 
         "### Similarity",
         "",
         "`J` = bodyId Jaccard of the APDN3 standalone run (both directions). `V2` = bodyId "
-        "vector_v2 morphology cosine from the corrected 2026-10-20 suite. A subtype mean averages "
+        "vector_v2 morphology cosine from the 2026-10-21 clock-midline suite. A subtype mean averages "
         "every within-subtype pair; the whole-APDN3 row averages all 66 within-type pairs and "
         "equals the diagonal of `type_avg_bodyid_similarity_jaccard_overall.csv` on all three "
         "volumes (gated).",
@@ -1124,10 +1140,8 @@ def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, 
     lines += [
         "",
         f"Assignment counts: FAFB {counts['FAFB']}; BANC {counts['BANC']}. Every subtype mean "
-        "clears its volume's whole-APDN3 Jaccard average (0.146–0.202). FAFB SLP249 is the "
-        "exception to the morphology story: two pairs at 0.911/0.969 and four cross-pairs at "
-        "0.097–0.147, so its vector_v2 mean (0.397 ± 0.422) hides a bimodal block while its "
-        "Jaccard stays uniformly 0.565–0.744.",
+        "clears its volume's whole-APDN3 Jaccard average (0.146–0.202). "
+        + _widest_spread_sentence(pairs).lstrip("• "),
         "",
         "## Deck",
         "",
@@ -1173,13 +1187,16 @@ def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, 
         "coherence and no 2-member BANC SLP250.",
         "- FAFB's population and block-wide frames are nearly coextensive (the left edge differs "
         "by ~1 px), so those two columns show almost the same crop by construction.",
-        "- FAFB SLP249 is bimodal in vector_v2 (see above); the subtype mean is not a shape claim.",
-        "- The J values come from the 2026-10-18 APDN3 standalone run; V2 from the corrected "
-        "2026-10-20 morphology suite. The floor tests' vector series were not rebuilt.",
-        "- This deck and its tables ran on clean DROCAT `5f3305de`, but the V2 input suite was "
-        "produced while the shared DROCAT tree was dirty (its own record carries "
-        "`drocat_dirty: true`). The vector values inherit that grade; the J values do not depend "
-        "on that tree.",
+        "- FAFB's vector_v2 cache now uses the clock-population gap midline 531,828 nm; the "
+        "previous 523,665 nm side estimate is archived. The rebuilt cache raises FAFB "
+        "whole-APDN3 V2 from 0.373 to the value in the table above.",
+        "- The J values come from the 2026-10-18 APDN3 standalone run; V2 from the "
+        "2026-10-21 clock-midline suite. The floor tests' vector series were not rebuilt.",
+        "- The V2 suite is vector_v2-only; NBLAST was not rerun. The previous both-method suite "
+        "remains the NBLAST source.",
+        "- This deck and its tables ran on clean DROCAT `17483281`; the V2 suite was rerun on the "
+        "same clean tree after the FAFB clock-midline cache rebuild. The J values come from the "
+        "2026-10-18 APDN3 standalone run and do not depend on the vector cache.",
         "",
     ]
     (record / "record.md").write_text("\n".join(lines), encoding="utf-8")
@@ -1319,7 +1336,7 @@ def main() -> int:
         chart = make_summary_chart(wide, stage_dir / "apdn3_subtype_similarity.png")
         shutil.copyfile(chart, TABLE_DIR / "apdn3_subtype_similarity.png")
         composed = compose(wide, assignment, per_body, scenes, membership, stability, DECK,
-                           args.no_archive, chart)
+                           args.no_archive, chart, pairs)
         previews = write_previews(DECK, PREVIEW_DIR)
         composed["previews"] = previews
         (stage_dir / "deck_layout.json").write_text(json.dumps(composed, indent=2) + "\n",
@@ -1349,6 +1366,22 @@ def main() -> int:
             "mcns_members": {s: members[s] for s in SUBTYPES},
             "assignment_basis": "mean cross-dataset expanded-type Jaccard to the MCNS subtype "
                                 "members; vector_v2 is corroboration, not the choice",
+            "morphology_input_shas": {
+                "MCNS_vector_v2": sha256(morph_run / "intra_dataset/MCNS/bodyid_level/bodyid_similarity_vector_v2.csv"),
+                "FAFB_vector_v2": sha256(morph_run / "intra_dataset/FAFB/bodyid_level/bodyid_similarity_vector_v2.csv"),
+                "BANC_vector_v2": sha256(morph_run / "intra_dataset/BANCv888/bodyid_level/bodyid_similarity_vector_v2.csv"),
+                "MCNS_to_FAFB": sha256(morph_run / "cross_dataset/MCNS_to_FAFB/results/morph_bodyid_matrix.csv"),
+                "MCNS_to_BANC": sha256(morph_run / "cross_dataset/MCNS_to_BANCv888/results/morph_bodyid_matrix.csv"),
+            },
+            "fafb_vector_v2_cache": {
+                "path": "cache/flywire_FAFB_v783/find_similar/morphology",
+                "midline_nm": 531828.0,
+                "midline_source": "override (clock-population gap midline, 36_symmetry_per_type)",
+                "reflect_side": "right",
+                "drocat_commit": "17483281",
+                "previous_cache": "cache/flywire_FAFB_v783/find_similar/morphology/"
+                                  "archive_20261021_v7_midline523665",
+            },
             "stability_leave_one_out": stability,
             "similarity_wide": wide.to_dict(orient="records"),
             "assignment": assignment.to_dict(orient="records"),
@@ -1362,8 +1395,9 @@ def main() -> int:
                 "independent annotation; connectivity assigns, morphology corroborates.",
                 "FAFB's population and block-wide frames are nearly coextensive (left edge 1 px "
                 "apart), so those two columns show almost the same crop by construction.",
-                "FAFB SLP249 is bimodal in vector_v2 (two pairs 0.911/0.969, four cross-pairs "
-                "0.097–0.147) while its Jaccard is uniformly 0.57–0.74.",
+                "FAFB vector_v2 uses the clock-population gap midline 531,828 nm (cache meta "
+                "source override); the previous 523,665 nm cache is archived. FAFB whole-APDN3 "
+                "V2 rises from 0.373 to the rebuilt value in the table.",
                 "BANC's native LMTe01/LTe71 labels are independent of the assignment; all four "
                 "LMTe01 fall in CL125 and the one LTe71 falls in SLP250.",
                 "The within-subtype values are conditional on the connectivity assignment. A "
@@ -1371,11 +1405,12 @@ def main() -> int:
                 "gives FAFB Jaccard CL125 0.308 / PLP080 0.259 / SLP249 0.644 / SLP250 0.097 and "
                 "BANC CL125 0.244 / PLP080 0.103 / SLP249 0.256 / SLP250 a singleton — lower "
                 "within-subtype coherence and no 2-member BANC SLP250.",
-                "J comes from the 2026-10-18 APDN3 standalone run; V2 from the corrected "
-                "2026-10-20 morphology suite. The floor tests' vector series were not rebuilt.",
-                "This deck and its tables ran on clean DROCAT 5f3305de, but the V2 input suite was "
-                "produced while the shared DROCAT tree was dirty (its own record carries "
-                "drocat_dirty: true); the vector values inherit that grade.",
+                "J comes from the 2026-10-18 APDN3 standalone run; V2 from the 2026-10-21 "
+                "clock-midline suite. The floor tests' vector series were not rebuilt.",
+                "The V2 suite is vector_v2-only; NBLAST was not rerun. The previous both-method "
+                "suite remains the NBLAST source.",
+                "This deck and its tables ran on clean DROCAT 17483281; the V2 suite was rerun on "
+                "the same clean tree after the FAFB clock-midline cache rebuild.",
             ],
         }
         prior = be.preserve_prior_manifest(record, "run_manifest.json")
@@ -1383,7 +1418,7 @@ def main() -> int:
             run_manifest["same_folder_previous_run"] = prior
         (record / "run_manifest.json").write_text(json.dumps(run_manifest, indent=2) + "\n",
                                                   encoding="utf-8")
-        write_record_md(record, wide, assignment, stability, composed, stage_dir)
+        write_record_md(record, wide, assignment, stability, composed, stage_dir, pairs)
         be.write_provenance(record)
         print(f"[82] record -> {rel(record)}")
     return 0

@@ -1,10 +1,10 @@
 {
   "script": "analysis/82_apdn3_subtype_deck.py",
-  "stamp": "20261021_154124",
+  "stamp": "20261021_163856",
   "question": "Within-subtype Jaccard and vector_v2 for the four MCNS APDN3 subtypes, and a standalone four-crop deck per volume.",
   "inputs": {
     "profiling_run": "data/profiling_and_comparison/standalone_type_comparisons/connectivity/APDN3/profiling_MCNS_FAFB_BANC_APDN3_20261018_215259",
-    "morphology_run": "data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261020_212314",
+    "morphology_run": "data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261021_161936",
     "measurement": "records/2026-10-09_type_mapper-cropping-midline-test/midline_measurement.json",
     "palette": "user_data/clock_neuron_palette.csv"
   },
@@ -41,6 +41,21 @@
     ]
   },
   "assignment_basis": "mean cross-dataset expanded-type Jaccard to the MCNS subtype members; vector_v2 is corroboration, not the choice",
+  "morphology_input_shas": {
+    "MCNS_vector_v2": "94b720c66a9868f4ba29d3a9cf4f34a1560e244c8e7517254c3ac97e3273dec0",
+    "FAFB_vector_v2": "349747dffbe15e3e5705e579abb81fcbea85bd88786d890b9d83815979d65b66",
+    "BANC_vector_v2": "011d58d1d15508d9b1ac38f1571bb41f4b2f00af78709064868171f02919bfc0",
+    "MCNS_to_FAFB": "d277f148d5e1ae50dcdbf0ec84cd5f7dcd3d803f27e63c2a131e5b1e994650c0",
+    "MCNS_to_BANC": "66deea27e7d647160dfe4939d0e912dcc1475fb04d6ad9e3b7b3f23b79360501"
+  },
+  "fafb_vector_v2_cache": {
+    "path": "cache/flywire_FAFB_v783/find_similar/morphology",
+    "midline_nm": 531828.0,
+    "midline_source": "override (clock-population gap midline, 36_symmetry_per_type)",
+    "reflect_side": "right",
+    "drocat_commit": "17483281",
+    "previous_cache": "cache/flywire_FAFB_v783/find_similar/morphology/archive_20261021_v7_midline523665"
+  },
   "stability_leave_one_out": 24,
   "similarity_wide": [
     {
@@ -122,10 +137,10 @@
       "jaccard_sd": 0.09233575655358792,
       "jaccard_min": 0.3846153846153846,
       "jaccard_max": 0.6097560975609756,
-      "vector_mean": 0.597793133946125,
-      "vector_sd": 0.20199937972535914,
-      "vector_min": 0.4019104760039727,
-      "vector_max": 0.9112289823830504
+      "vector_mean": 0.804276127950919,
+      "vector_sd": 0.08259163547449562,
+      "vector_min": 0.7304272724037493,
+      "vector_max": 0.93114170491194
     },
     {
       "dataset": "FAFB",
@@ -136,10 +151,10 @@
       "jaccard_sd": NaN,
       "jaccard_min": 0.6176470588235294,
       "jaccard_max": 0.6176470588235294,
-      "vector_mean": 0.3309504302374485,
+      "vector_mean": 0.6184943915670473,
       "vector_sd": NaN,
-      "vector_min": 0.3309504302374485,
-      "vector_max": 0.3309504302374485
+      "vector_min": 0.6184943915670473,
+      "vector_max": 0.6184943915670473
     },
     {
       "dataset": "FAFB",
@@ -150,10 +165,10 @@
       "jaccard_sd": 0.08146228267758006,
       "jaccard_min": 0.5652173913043478,
       "jaccard_max": 0.7441860465116279,
-      "vector_mean": 0.39695174356790086,
-      "vector_sd": 0.4216603403281959,
-      "vector_min": 0.0965863640921306,
-      "vector_max": 0.9693482219380342
+      "vector_mean": 0.7234543440506768,
+      "vector_sd": 0.15749950873648472,
+      "vector_min": 0.5534110019905423,
+      "vector_max": 0.977939546114161
     },
     {
       "dataset": "FAFB",
@@ -164,10 +179,10 @@
       "jaccard_sd": NaN,
       "jaccard_min": 0.5652173913043478,
       "jaccard_max": 0.5652173913043478,
-      "vector_mean": 0.3572769920929012,
+      "vector_mean": 0.7558848287373381,
       "vector_sd": NaN,
-      "vector_min": 0.3572769920929012,
-      "vector_max": 0.3572769920929012
+      "vector_min": 0.7558848287373381,
+      "vector_max": 0.7558848287373381
     },
     {
       "dataset": "FAFB",
@@ -178,10 +193,10 @@
       "jaccard_sd": 0.2015114351807666,
       "jaccard_min": 0.046875,
       "jaccard_max": 0.7441860465116279,
-      "vector_mean": 0.37343523754496055,
-      "vector_sd": 0.2500713797509199,
-      "vector_min": -0.00171895821808,
-      "vector_max": 0.9693482219380342
+      "vector_mean": 0.5910968737369315,
+      "vector_sd": 0.1411556776688365,
+      "vector_min": 0.1893468205589753,
+      "vector_max": 0.977939546114161
     },
     {
       "dataset": "BANC",
@@ -268,13 +283,13 @@
       "conn_PLP080": 0.028577260665441927,
       "conn_SLP249": 0.20190513673937877,
       "conn_SLP250": 0.0859375,
-      "morph_mean": 0.3097666916153088,
+      "morph_mean": 0.3013359395510964,
       "morph_best": "SLP249",
       "morph_agree": true,
-      "morph_CL125": 0.17099788820741071,
-      "morph_PLP080": 0.23816234778107195,
-      "morph_SLP249": 0.3097666916153088,
-      "morph_SLP250": 0.21936371715268324
+      "morph_CL125": 0.21378036599797273,
+      "morph_PLP080": 0.2252216388306287,
+      "morph_SLP249": 0.3013359395510964,
+      "morph_SLP250": 0.21616110134168803
     },
     {
       "dataset": "FAFB",
@@ -289,13 +304,13 @@
       "conn_PLP080": 0.030309988518943745,
       "conn_SLP249": 0.04924242424242424,
       "conn_SLP250": 0.06504494976203068,
-      "morph_mean": 0.36259783707897303,
+      "morph_mean": 0.4080009038765642,
       "morph_best": "CL125",
       "morph_agree": true,
-      "morph_CL125": 0.36259783707897303,
-      "morph_PLP080": 0.2756119482773306,
-      "morph_SLP249": 0.23688318462688854,
-      "morph_SLP250": 0.31300689687521954
+      "morph_CL125": 0.4080009038765642,
+      "morph_PLP080": 0.32673354621893347,
+      "morph_SLP249": 0.3065902264699999,
+      "morph_SLP250": 0.359956990182318
     },
     {
       "dataset": "FAFB",
@@ -310,13 +325,13 @@
       "conn_PLP080": 0.030309988518943745,
       "conn_SLP249": 0.22031641604010027,
       "conn_SLP250": 0.11016949152542374,
-      "morph_mean": 0.07666521031832246,
-      "morph_best": "PLP080",
+      "morph_mean": 0.3530479506547032,
+      "morph_best": "CL125",
       "morph_agree": false,
-      "morph_CL125": 0.061442581740086516,
-      "morph_PLP080": 0.0841131852933758,
-      "morph_SLP249": 0.07666521031832246,
-      "morph_SLP250": 0.0833209710212485
+      "morph_CL125": 0.37789038606237724,
+      "morph_PLP080": 0.32667636991577914,
+      "morph_SLP249": 0.3530479506547032,
+      "morph_SLP250": 0.2966609182165937
     },
     {
       "dataset": "FAFB",
@@ -331,13 +346,13 @@
       "conn_PLP080": 0.16987179487179488,
       "conn_SLP249": 0.041188524590163936,
       "conn_SLP250": 0.07207792207792207,
-      "morph_mean": 0.04973920327854335,
+      "morph_mean": 0.30679183772471064,
       "morph_best": "PLP080",
       "morph_agree": true,
-      "morph_CL125": -0.018557947785975627,
-      "morph_PLP080": 0.04973920327854335,
-      "morph_SLP249": -0.011446364412795399,
-      "morph_SLP250": -0.01766458656611935
+      "morph_CL125": 0.1893198791889806,
+      "morph_PLP080": 0.30679183772471064,
+      "morph_SLP249": 0.20522971063261966,
+      "morph_SLP250": 0.2135198856342941
     },
     {
       "dataset": "FAFB",
@@ -352,13 +367,13 @@
       "conn_PLP080": 0.03125763125763126,
       "conn_SLP249": 0.05078125,
       "conn_SLP250": 0.0672316384180791,
-      "morph_mean": 0.2980625761528134,
+      "morph_mean": 0.35338106227100535,
       "morph_best": "CL125",
       "morph_agree": true,
-      "morph_CL125": 0.2980625761528134,
-      "morph_PLP080": 0.1929497111342214,
-      "morph_SLP249": 0.2032396636533916,
-      "morph_SLP250": 0.22914061004292915
+      "morph_CL125": 0.35338106227100535,
+      "morph_PLP080": 0.26690625169795906,
+      "morph_SLP249": 0.2560181236011753,
+      "morph_SLP250": 0.30714308438764437
     },
     {
       "dataset": "FAFB",
@@ -373,13 +388,13 @@
       "conn_PLP080": 0.06061997703788749,
       "conn_SLP249": 0.09628314393939394,
       "conn_SLP250": 0.33666666666666667,
-      "morph_mean": 0.30122814929669905,
+      "morph_mean": 0.3209998067845033,
       "morph_best": "SLP250",
       "morph_agree": true,
-      "morph_CL125": 0.28468571541436694,
-      "morph_PLP080": 0.25754023289818273,
-      "morph_SLP249": 0.23881275314387373,
-      "morph_SLP250": 0.30122814929669905
+      "morph_CL125": 0.2778902342412269,
+      "morph_PLP080": 0.2520959682360324,
+      "morph_SLP249": 0.23368997707010078,
+      "morph_SLP250": 0.3209998067845033
     },
     {
       "dataset": "FAFB",
@@ -394,13 +409,13 @@
       "conn_PLP080": 0.027783137179239824,
       "conn_SLP249": 0.041523972602739725,
       "conn_SLP250": 0.059262510974539065,
-      "morph_mean": 0.29827539781398016,
+      "morph_mean": 0.34152571234180695,
       "morph_best": "CL125",
       "morph_agree": true,
-      "morph_CL125": 0.29827539781398016,
-      "morph_PLP080": 0.17555309420413895,
-      "morph_SLP249": 0.16925230397690164,
-      "morph_SLP250": 0.23792042593329166
+      "morph_CL125": 0.34152571234180695,
+      "morph_PLP080": 0.2359579630475623,
+      "morph_SLP249": 0.24284760254614163,
+      "morph_SLP250": 0.2855002761261914
     },
     {
       "dataset": "FAFB",
@@ -415,13 +430,13 @@
       "conn_PLP080": 0.029857397504456328,
       "conn_SLP249": 0.23264519056261343,
       "conn_SLP250": 0.0901639344262295,
-      "morph_mean": 0.009321727266205225,
+      "morph_mean": 0.32407815379295335,
       "morph_best": "SLP249",
       "morph_agree": true,
-      "morph_CL125": -0.01280260612059935,
-      "morph_PLP080": 0.006032149244232049,
-      "morph_SLP249": 0.009321727266205225,
-      "morph_SLP250": 0.00197647180670805
+      "morph_CL125": 0.24608442258287286,
+      "morph_PLP080": 0.2408159998646642,
+      "morph_SLP249": 0.32407815379295335,
+      "morph_SLP250": 0.23979852220179634
     },
     {
       "dataset": "FAFB",
@@ -436,13 +451,13 @@
       "conn_PLP080": 0.12967409948542025,
       "conn_SLP249": 0.04187853107344633,
       "conn_SLP250": 0.054058441558441556,
-      "morph_mean": 0.23586328441822346,
+      "morph_mean": 0.28454136044165396,
       "morph_best": "PLP080",
       "morph_agree": true,
-      "morph_CL125": 0.06576722019218575,
-      "morph_PLP080": 0.23586328441822346,
-      "morph_SLP249": 0.09926367783097663,
-      "morph_SLP250": 0.1258621498450847
+      "morph_CL125": 0.16123589875732247,
+      "morph_PLP080": 0.28454136044165396,
+      "morph_SLP249": 0.18044880094826984,
+      "morph_SLP250": 0.17808980255193047
     },
     {
       "dataset": "FAFB",
@@ -457,13 +472,13 @@
       "conn_PLP080": 0.06864801864801864,
       "conn_SLP249": 0.10901442307692308,
       "conn_SLP250": 0.40625,
-      "morph_mean": 0.023549874509678548,
-      "morph_best": "CL125",
-      "morph_agree": false,
-      "morph_CL125": 0.05529216887509673,
-      "morph_PLP080": 0.0268135900339559,
-      "morph_SLP249": 0.026558447243120474,
-      "morph_SLP250": 0.023549874509678548
+      "morph_mean": 0.2885512652244596,
+      "morph_best": "SLP250",
+      "morph_agree": true,
+      "morph_CL125": 0.2793941336674683,
+      "morph_PLP080": 0.26624089813285456,
+      "morph_SLP249": 0.22978783465057495,
+      "morph_SLP250": 0.2885512652244596
     },
     {
       "dataset": "FAFB",
@@ -478,13 +493,13 @@
       "conn_PLP080": 0.03125763125763126,
       "conn_SLP249": 0.04669471153846154,
       "conn_SLP250": 0.08547632963179427,
-      "morph_mean": 0.14781432594735144,
-      "morph_best": "SLP250",
-      "morph_agree": false,
-      "morph_CL125": 0.14781432594735144,
-      "morph_PLP080": 0.12936518741816805,
-      "morph_SLP249": 0.08681600550585652,
-      "morph_SLP250": 0.18182535532273403
+      "morph_mean": 0.33345433512293293,
+      "morph_best": "CL125",
+      "morph_agree": true,
+      "morph_CL125": 0.33345433512293293,
+      "morph_PLP080": 0.24228952494005795,
+      "morph_SLP249": 0.22429307975305987,
+      "morph_SLP250": 0.30284438484206977
     },
     {
       "dataset": "FAFB",
@@ -499,13 +514,13 @@
       "conn_PLP080": 0.028991596638655463,
       "conn_SLP249": 0.19465596028765456,
       "conn_SLP250": 0.0873015873015873,
-      "morph_mean": 0.30954965636831805,
+      "morph_mean": 0.29661369579360847,
       "morph_best": "SLP249",
       "morph_agree": true,
-      "morph_CL125": 0.1803107371748028,
-      "morph_PLP080": 0.23762933495487581,
-      "morph_SLP249": 0.30954965636831805,
-      "morph_SLP250": 0.21649290708636065
+      "morph_CL125": 0.21318274261201245,
+      "morph_PLP080": 0.22166736253989033,
+      "morph_SLP249": 0.29661369579360847,
+      "morph_SLP250": 0.209695191127145
     },
     {
       "dataset": "BANC",
@@ -520,13 +535,13 @@
       "conn_PLP080": 0.05420673076923077,
       "conn_SLP249": 0.1353979375991539,
       "conn_SLP250": 0.056451612903225805,
-      "morph_mean": 0.4354721716836287,
+      "morph_mean": 0.4354721716836286,
       "morph_best": "PLP080",
       "morph_agree": false,
-      "morph_CL125": 0.42309561719229016,
+      "morph_CL125": 0.4230956171922901,
       "morph_PLP080": 0.4409880966770116,
-      "morph_SLP249": 0.4354721716836287,
-      "morph_SLP250": 0.4103347712071125
+      "morph_SLP249": 0.4354721716836286,
+      "morph_SLP250": 0.41033477120711265
     },
     {
       "dataset": "BANC",
@@ -541,13 +556,13 @@
       "conn_PLP080": 0.05173951828724353,
       "conn_SLP249": 0.13192340067340066,
       "conn_SLP250": 0.06363636363636363,
-      "morph_mean": 0.29613623422780644,
+      "morph_mean": 0.2961362342278062,
       "morph_best": "SLP249",
       "morph_agree": true,
-      "morph_CL125": 0.16966755490528407,
-      "morph_PLP080": 0.22796583512666815,
-      "morph_SLP249": 0.29613623422780644,
-      "morph_SLP250": 0.26093758322596494
+      "morph_CL125": 0.169667554905284,
+      "morph_PLP080": 0.22796583512666824,
+      "morph_SLP249": 0.2961362342278062,
+      "morph_SLP250": 0.2609375832259651
     },
     {
       "dataset": "BANC",
@@ -562,13 +577,13 @@
       "conn_PLP080": 0.05001389274798555,
       "conn_SLP249": 0.06639344262295081,
       "conn_SLP250": 0.06140350877192982,
-      "morph_mean": 0.3738066756265863,
+      "morph_mean": 0.3738066756265864,
       "morph_best": "CL125",
       "morph_agree": true,
-      "morph_CL125": 0.3738066756265863,
+      "morph_CL125": 0.3738066756265864,
       "morph_PLP080": 0.12829759780646036,
-      "morph_SLP249": 0.2585940471293539,
-      "morph_SLP250": 0.3036521399524992
+      "morph_SLP249": 0.25859404712935397,
+      "morph_SLP250": 0.30365213995249907
     },
     {
       "dataset": "BANC",
@@ -583,13 +598,13 @@
       "conn_PLP080": 0.09429824561403508,
       "conn_SLP249": 0.039874551971326166,
       "conn_SLP250": 0.05128579777907656,
-      "morph_mean": 0.4590879963339046,
+      "morph_mean": 0.4590879963339045,
       "morph_best": "PLP080",
       "morph_agree": true,
       "morph_CL125": 0.3837898865776064,
-      "morph_PLP080": 0.4590879963339046,
-      "morph_SLP249": 0.4102339396044977,
-      "morph_SLP250": 0.40509225076116784
+      "morph_PLP080": 0.4590879963339045,
+      "morph_SLP249": 0.41023393960449756,
+      "morph_SLP250": 0.4050922507611679
     },
     {
       "dataset": "BANC",
@@ -604,13 +619,13 @@
       "conn_PLP080": 0.07938508064516128,
       "conn_SLP249": 0.18885154880187027,
       "conn_SLP250": 0.14912280701754385,
-      "morph_mean": 0.4723329017248482,
+      "morph_mean": 0.4723329017248481,
       "morph_best": "SLP249",
       "morph_agree": true,
-      "morph_CL125": 0.3764349094740876,
-      "morph_PLP080": 0.33728774540629863,
-      "morph_SLP249": 0.4723329017248482,
-      "morph_SLP250": 0.37866988851132805
+      "morph_CL125": 0.37643490947408753,
+      "morph_PLP080": 0.3372877454062986,
+      "morph_SLP249": 0.4723329017248481,
+      "morph_SLP250": 0.3786698885113282
     },
     {
       "dataset": "BANC",
@@ -625,13 +640,13 @@
       "conn_PLP080": 0.15476190476190477,
       "conn_SLP249": 0.0625612347469812,
       "conn_SLP250": 0.0873015873015873,
-      "morph_mean": 0.2841545336936029,
+      "morph_mean": 0.2841545336936028,
       "morph_best": "CL125",
       "morph_agree": false,
-      "morph_CL125": 0.36768791635597015,
-      "morph_PLP080": 0.2841545336936029,
-      "morph_SLP249": 0.33890497962018046,
-      "morph_SLP250": 0.31040125384837575
+      "morph_CL125": 0.3676879163559702,
+      "morph_PLP080": 0.2841545336936028,
+      "morph_SLP249": 0.3389049796201804,
+      "morph_SLP250": 0.3104012538483758
     },
     {
       "dataset": "BANC",
@@ -651,7 +666,7 @@
       "morph_agree": true,
       "morph_CL125": 0.5540829872246776,
       "morph_PLP080": 0.4434103480292798,
-      "morph_SLP249": 0.4843385431451537,
+      "morph_SLP249": 0.48433854314515357,
       "morph_SLP250": 0.5395749295762464
     },
     {
@@ -667,13 +682,13 @@
       "conn_PLP080": 0.05875706214689266,
       "conn_SLP249": 0.11743799153055051,
       "conn_SLP250": 0.18627450980392157,
-      "morph_mean": 0.5441391042289654,
+      "morph_mean": 0.5441391042289656,
       "morph_best": "SLP250",
       "morph_agree": true,
-      "morph_CL125": 0.49023220897953784,
-      "morph_PLP080": 0.4775209063378695,
-      "morph_SLP249": 0.4718472533376115,
-      "morph_SLP250": 0.5441391042289654
+      "morph_CL125": 0.4902322089795379,
+      "morph_PLP080": 0.47752090633786937,
+      "morph_SLP249": 0.4718472533376113,
+      "morph_SLP250": 0.5441391042289656
     },
     {
       "dataset": "BANC",
@@ -688,13 +703,13 @@
       "conn_PLP080": 0.018187830687830687,
       "conn_SLP249": 0.0553030303030303,
       "conn_SLP250": 0.05941176470588235,
-      "morph_mean": 0.5143663392156649,
+      "morph_mean": 0.514366339215665,
       "morph_best": "CL125",
       "morph_agree": true,
-      "morph_CL125": 0.5143663392156649,
+      "morph_CL125": 0.514366339215665,
       "morph_PLP080": 0.41702452054747813,
-      "morph_SLP249": 0.4196368841738123,
-      "morph_SLP250": 0.48594332668161644
+      "morph_SLP249": 0.4196368841738121,
+      "morph_SLP250": 0.48594332668161666
     },
     {
       "dataset": "BANC",
@@ -709,13 +724,13 @@
       "conn_PLP080": 0.05179982440737489,
       "conn_SLP249": 0.17032770097286226,
       "conn_SLP250": 0.10483870967741934,
-      "morph_mean": 0.35623253625954265,
+      "morph_mean": 0.3562325362595425,
       "morph_best": "SLP249",
       "morph_agree": true,
       "morph_CL125": 0.2532851865725548,
       "morph_PLP080": 0.27691549377823155,
-      "morph_SLP249": 0.35623253625954265,
-      "morph_SLP250": 0.2888361888516989
+      "morph_SLP249": 0.3562325362595425,
+      "morph_SLP250": 0.28883618885169926
     },
     {
       "dataset": "BANC",
@@ -730,13 +745,13 @@
       "conn_PLP080": 0.0967741935483871,
       "conn_SLP249": 0.11693548387096775,
       "conn_SLP250": 0.31,
-      "morph_mean": 0.4977806760896055,
+      "morph_mean": 0.49778067608960574,
       "morph_best": "SLP249",
       "morph_agree": false,
       "morph_CL125": 0.4351942055357859,
-      "morph_PLP080": 0.4308508825830716,
-      "morph_SLP249": 0.5117843209780246,
-      "morph_SLP250": 0.4977806760896055
+      "morph_PLP080": 0.4308508825830717,
+      "morph_SLP249": 0.5117843209780244,
+      "morph_SLP250": 0.49778067608960574
     },
     {
       "dataset": "BANC",
@@ -755,30 +770,20 @@
       "morph_best": "CL125",
       "morph_agree": true,
       "morph_CL125": 0.47374846146220806,
-      "morph_PLP080": 0.35480099087847183,
-      "morph_SLP249": 0.4091468427514954,
-      "morph_SLP250": 0.43064274297567984
+      "morph_PLP080": 0.3548009908784717,
+      "morph_SLP249": 0.4091468427514952,
+      "morph_SLP250": 0.43064274297567995
     }
   ],
   "deck": {
     "path": "figures/type_mapper-apdn3-subtype-crops.pptx",
-    "bytes": 7843375,
-    "sha256": "5f5f1f536697dc8da6a704038a33eb1545682ac055971d4febafd3b361ca12b1",
+    "bytes": 7843832,
+    "sha256": "e9f5b392092e77912165093d55bf72958b6b3a2db7f02d6b2ffee37ffd625c35",
     "pages": 7,
     "crop_pictures": 48,
     "block_matrix_pictures": 12,
     "summary_pictures": 1,
-    "total_pictures": 61,
-    "superseded": null,
-    "previews": [
-      "figures/type_mapper-apdn3-subtype-crops/1.png",
-      "figures/type_mapper-apdn3-subtype-crops/2.png",
-      "figures/type_mapper-apdn3-subtype-crops/3.png",
-      "figures/type_mapper-apdn3-subtype-crops/4.png",
-      "figures/type_mapper-apdn3-subtype-crops/5.png",
-      "figures/type_mapper-apdn3-subtype-crops/6.png",
-      "figures/type_mapper-apdn3-subtype-crops/7.png"
-    ]
+    "total_pictures": 61
   },
   "tables": {
     "apdn3_subtype_similarity.csv": "figures/apdn3_subtype_crops/apdn3_subtype_similarity.csv",
@@ -791,17 +796,18 @@
   "caveats": [
     "FAFB/BANC subtype membership is an inference from MCNS cell-type names, not an independent annotation; connectivity assigns, morphology corroborates.",
     "FAFB's population and block-wide frames are nearly coextensive (left edge 1 px apart), so those two columns show almost the same crop by construction.",
-    "FAFB SLP249 is bimodal in vector_v2 (two pairs 0.911/0.969, four cross-pairs 0.097\u20130.147) while its Jaccard is uniformly 0.57\u20130.74.",
+    "FAFB vector_v2 uses the clock-population gap midline 531,828 nm (cache meta source override); the previous 523,665 nm cache is archived. FAFB whole-APDN3 V2 rises from 0.373 to the rebuilt value in the table.",
     "BANC's native LMTe01/LTe71 labels are independent of the assignment; all four LMTe01 fall in CL125 and the one LTe71 falls in SLP250.",
     "The within-subtype values are conditional on the connectivity assignment. A morphology-primary partition (each body to its highest mean vector_v2 subtype) gives FAFB Jaccard CL125 0.308 / PLP080 0.259 / SLP249 0.644 / SLP250 0.097 and BANC CL125 0.244 / PLP080 0.103 / SLP249 0.256 / SLP250 a singleton \u2014 lower within-subtype coherence and no 2-member BANC SLP250.",
-    "J comes from the 2026-10-18 APDN3 standalone run; V2 from the corrected 2026-10-20 morphology suite. The floor tests' vector series were not rebuilt.",
-    "This deck and its tables ran on clean DROCAT 5f3305de, but the V2 input suite was produced while the shared DROCAT tree was dirty (its own record carries drocat_dirty: true); the vector values inherit that grade."
+    "J comes from the 2026-10-18 APDN3 standalone run; V2 from the 2026-10-21 clock-midline suite. The floor tests' vector series were not rebuilt.",
+    "The V2 suite is vector_v2-only; NBLAST was not rerun. The previous both-method suite remains the NBLAST source.",
+    "This deck and its tables ran on clean DROCAT 17483281; the V2 suite was rerun on the same clean tree after the FAFB clock-midline cache rebuild."
   ],
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261021_154018.json",
-    "sha256": "efdce0647cde59c0de9817acbfff5c8b615a84936d920743ea3640e25d0e6516",
-    "bytes": 27323,
-    "mtime_s": 1792568423.9212945,
-    "stamp": "20261021_154018"
+    "preserved_as": "run_manifest-20261021_163738.json",
+    "sha256": "14b27517d099d16bb0f67f78001d51d4dfc1d89cd01611c5b94519412e5336cf",
+    "bytes": 27653,
+    "mtime_s": 1792571863.8940957,
+    "stamp": "20261021_163738"
   }
 }

@@ -7,8 +7,9 @@ Using the four APDN3 subtypes annotated in the male-CNS — CL125, PLP080, SLP24
 ## Inputs
 
 - `data/profiling_and_comparison/standalone_type_comparisons/connectivity/APDN3/profiling_MCNS_FAFB_BANC_APDN3_20261018_215259` — 12 APDN3 profiles per volume, intra bodyId Jaccard `bodyid_similarity_jaccard_overall.csv`, and the type-average diagonal.
-- `data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261020_212314` — intra `bodyid_similarity_vector_v2.csv` and the MCNS→FAFB / MCNS→BANC `morph_bodyid_matrix.csv` cross blocks (the corrected 2026-10-20 run).
+- `data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261021_161936` — intra `bodyid_similarity_vector_v2.csv` and the MCNS→FAFB / MCNS→BANC `morph_bodyid_matrix.csv` cross blocks (the 2026-10-21 clock-midline run).
 - `records/2026-10-09_type_mapper-cropping-midline-test/midline_measurement.json` — template bbox, midline and crop fractions for all three volumes.
+- FAFB vector_v2 cache rebuilt with the clock-population gap midline **531,828 nm** (DROCAT `17483281`, meta source `override`); the previous 523,665 nm cache is archived under `cache/flywire_FAFB_v783/find_similar/morphology/archive_20261021_v7_midline523665/`.
 - `user_data/clock_neuron_palette.csv` — APDN3 `#9edae5`.
 
 ## Method
@@ -19,11 +20,11 @@ MCNS's native `neuron_type` supplies the four classes: CL125 (4), PLP080 (2), SL
 
 ### Assignment of FAFB and BANC bodies
 
-The mapper is type-level, so each FAFB/BANC APDN3 body was assigned to the subtype with the highest mean cross-dataset expanded-type Jaccard to that subtype's MCNS members (`ProfileComparator.expanded_type_jaccard`, direction `both`, 2-hop expansion of untyped partners). No ties; leave-one-out over the MCNS members changes none of the 24 assignments. Morphology is corroboration only: vector_v2's own argmax is recorded and agrees on 18/24. BANC's native labels were not used to assign; all four LMTe01 land in CL125 and the one LTe71 in SLP250.
+The mapper is type-level, so each FAFB/BANC APDN3 body was assigned to the subtype with the highest mean cross-dataset expanded-type Jaccard to that subtype's MCNS members (`ProfileComparator.expanded_type_jaccard`, direction `both`, 2-hop expansion of untyped partners). No ties; leave-one-out over the MCNS members changes none of the 24 assignments. Morphology is corroboration only: vector_v2's own argmax is recorded and agrees on 20/24. BANC's native labels were not used to assign; all four LMTe01 land in CL125 and the one LTe71 in SLP250.
 
 ### Similarity
 
-`J` = bodyId Jaccard of the APDN3 standalone run (both directions). `V2` = bodyId vector_v2 morphology cosine from the corrected 2026-10-20 suite. A subtype mean averages every within-subtype pair; the whole-APDN3 row averages all 66 within-type pairs and equals the diagonal of `type_avg_bodyid_similarity_jaccard_overall.csv` on all three volumes (gated).
+`J` = bodyId Jaccard of the APDN3 standalone run (both directions). `V2` = bodyId vector_v2 morphology cosine from the 2026-10-21 clock-midline suite. A subtype mean averages every within-subtype pair; the whole-APDN3 row averages all 66 within-type pairs and equals the diagonal of `type_avg_bodyid_similarity_jaccard_overall.csv` on all three volumes (gated).
 
 ## Results
 
@@ -34,18 +35,18 @@ The mapper is type-level, so each FAFB/BANC APDN3 body was assigned to the subty
 | MCNS | SLP249 | 4 | 6 | 0.653 ± 0.047 | 0.805 ± 0.070 | 0.614–0.732 |
 | MCNS | SLP250 | 2 | 1 | 0.703 (1 pair) | 0.872 (1 pair) | 0.703–0.703 |
 | MCNS | APDN3 (all) | 12 | 66 | 0.195 ± 0.205 | 0.588 ± 0.159 | 0.030–0.732 |
-| FAFB | CL125 | 4 | 6 | 0.513 ± 0.092 | 0.598 ± 0.202 | 0.385–0.610 |
-| FAFB | PLP080 | 2 | 1 | 0.618 (1 pair) | 0.331 (1 pair) | 0.618–0.618 |
-| FAFB | SLP249 | 4 | 6 | 0.633 ± 0.081 | 0.397 ± 0.422 | 0.565–0.744 |
-| FAFB | SLP250 | 2 | 1 | 0.565 (1 pair) | 0.357 (1 pair) | 0.565–0.565 |
-| FAFB | APDN3 (all) | 12 | 66 | 0.202 ± 0.202 | 0.373 ± 0.250 | 0.047–0.744 |
+| FAFB | CL125 | 4 | 6 | 0.513 ± 0.092 | 0.804 ± 0.083 | 0.385–0.610 |
+| FAFB | PLP080 | 2 | 1 | 0.618 (1 pair) | 0.618 (1 pair) | 0.618–0.618 |
+| FAFB | SLP249 | 4 | 6 | 0.633 ± 0.081 | 0.723 ± 0.157 | 0.565–0.744 |
+| FAFB | SLP250 | 2 | 1 | 0.565 (1 pair) | 0.756 (1 pair) | 0.565–0.565 |
+| FAFB | APDN3 (all) | 12 | 66 | 0.202 ± 0.202 | 0.591 ± 0.141 | 0.047–0.744 |
 | BANC | CL125 | 4 | 6 | 0.383 ± 0.057 | 0.604 ± 0.259 | 0.333–0.485 |
 | BANC | PLP080 | 2 | 1 | 0.340 (1 pair) | 0.821 (1 pair) | 0.340–0.340 |
 | BANC | SLP249 | 4 | 6 | 0.330 ± 0.103 | 0.674 ± 0.147 | 0.224–0.511 |
 | BANC | SLP250 | 2 | 1 | 0.312 (1 pair) | 0.825 (1 pair) | 0.312–0.312 |
 | BANC | APDN3 (all) | 12 | 66 | 0.146 ± 0.120 | 0.570 ± 0.195 | 0.017–0.511 |
 
-Assignment counts: FAFB {'SLP249': 4, 'CL125': 4, 'PLP080': 2, 'SLP250': 2}; BANC {'SLP249': 4, 'CL125': 4, 'PLP080': 2, 'SLP250': 2}. Every subtype mean clears its volume's whole-APDN3 Jaccard average (0.146–0.202). FAFB SLP249 is the exception to the morphology story: two pairs at 0.911/0.969 and four cross-pairs at 0.097–0.147, so its vector_v2 mean (0.397 ± 0.422) hides a bimodal block while its Jaccard stays uniformly 0.565–0.744.
+Assignment counts: FAFB {'SLP249': 4, 'CL125': 4, 'PLP080': 2, 'SLP250': 2}; BANC {'SLP249': 4, 'CL125': 4, 'PLP080': 2, 'SLP250': 2}. Every subtype mean clears its volume's whole-APDN3 Jaccard average (0.146–0.202). The widest subtype vector_v2 spread is BANC CL125 (0.285–0.857, mean 0.604); FAFB SLP249 spans 0.553–0.978 (mean 0.723), and its Jaccard pairs stay 0.565–0.744.
 
 ## Deck
 
@@ -71,6 +72,7 @@ Assignment counts: FAFB {'SLP249': 4, 'CL125': 4, 'PLP080': 2, 'SLP250': 2}; BAN
 - FAFB/BANC membership is an inferred transfer of MCNS cell-type names, not an independent annotation. Connectivity assigns; morphology corroborates.
 - The within-subtype values are conditional on that assignment. A morphology-primary partition gives FAFB Jaccard CL125 0.308 / PLP080 0.259 / SLP249 0.644 / SLP250 0.097 and BANC CL125 0.244 / PLP080 0.103 / SLP249 0.256 / SLP250 a singleton — lower coherence and no 2-member BANC SLP250.
 - FAFB's population and block-wide frames are nearly coextensive (the left edge differs by ~1 px), so those two columns show almost the same crop by construction.
-- FAFB SLP249 is bimodal in vector_v2 (see above); the subtype mean is not a shape claim.
-- The J values come from the 2026-10-18 APDN3 standalone run; V2 from the corrected 2026-10-20 morphology suite. The floor tests' vector series were not rebuilt.
-- This deck and its tables ran on clean DROCAT `5f3305de`, but the V2 input suite was produced while the shared DROCAT tree was dirty (its own record carries `drocat_dirty: true`). The vector values inherit that grade; the J values do not depend on that tree.
+- FAFB's vector_v2 cache now uses the clock-population gap midline 531,828 nm; the previous 523,665 nm side estimate is archived. The rebuilt cache raises FAFB whole-APDN3 V2 from 0.373 to the value in the table above.
+- The J values come from the 2026-10-18 APDN3 standalone run; V2 from the 2026-10-21 clock-midline suite. The floor tests' vector series were not rebuilt.
+- The V2 suite is vector_v2-only; NBLAST was not rerun. The previous both-method suite remains the NBLAST source.
+- This deck and its tables ran on clean DROCAT `17483281`; the V2 suite was rerun on the same clean tree after the FAFB clock-midline cache rebuild. The J values come from the 2026-10-18 APDN3 standalone run and do not depend on the vector cache.
