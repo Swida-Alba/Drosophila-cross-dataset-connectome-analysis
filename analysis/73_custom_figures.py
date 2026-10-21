@@ -133,7 +133,6 @@ LABEL_MAP = (be.PROJECT / "data" / "clock_validated_expanded"
 GROUPS = ["APDN3", "s-CPDN3A-E"]
 COMBINED_LABELS = ["APDN3", "s-CPDN3A", "s-CPDN3B", "s-CPDN3C",
                    "s-CPDN3D", "s-CPDN3E"]
-APDN3_SUBTYPES = ["CL125", "PLP080", "SLP249", "SLP250"]
 VOLUMES = [("male-cns:v1.0", "male-cns_v1_0", "MCNS"),
            ("flywire_FAFB_v783", "flywire_FAFB_v783", "FAFB"),
            ("banc_v888", "banc_v888", "BANCv888")]
@@ -962,39 +961,17 @@ def _non_dn3_stats() -> dict:
             for ds, row in stats.iterrows()}
 
 
-def _current_grouping_values() -> dict:
-    """The settled grouping's own within-group Jaccard, from the bodyId matrix.
+def _pre_regrouping_values() -> dict:
+    """One-group similarity before the subtypes: APDN3, and s-CPDN3A-E.
 
-    APDN3 is one current group (the mapped type); s-CPDN3A-E is the five
-    settled subtypes. The line is the mean of the current group means, the
-    same statistic the violin plots for each k-group partition, so the two
-    are directly comparable. The matrix and order are the ones 73 already
-    uses for the bodyId pages; no new scoring.
+    Both rows are pooled into one group and scored on every within pair
+    from the bodyId Jaccard matrix. This is the baseline the k-group violins
+    are compared against: the gap is the regrouping gain, not a second
+    grouping's mean.
     """
     base = FIGS / "bodyid_jaccard_apdn3_cpdn3ae"
-    apdn3_table = (be.PROJECT / "figures/apdn3_subtype_crops"
-                   / "apdn3_subtype_similarity_wide.csv")
-    if not apdn3_table.is_file():
-        fail(f"{apdn3_table} is missing — run analysis/82 first; the APDN3 "
-             "current grouping is its four subtypes")
-    apdn3 = pd.read_csv(apdn3_table)
-    apdn3 = apdn3[apdn3["subtype"] != "APDN3 (all)"]
     out = {g: {} for g in GROUPS}
     for dataset, _safe, abbrev in VOLUMES:
-        short = {"male-cns:v1.0": "MCNS", "flywire_FAFB_v783": "FAFB",
-                 "banc_v888": "BANC"}[dataset]
-        part = apdn3[apdn3["dataset"] == short]
-        if len(part) != 4 or set(part["subtype"]) != set(APDN3_SUBTYPES):
-            fail(f"{dataset}: the APDN3 current grouping is {len(part)} "
-                 f"subtypes {sorted(part['subtype'])}, not the four "
-                 "CL125/PLP080/SLP249/SLP250")
-        vals = part["jaccard_mean"].astype(float).tolist()
-        n_pairs = part["pairs"].astype(int).tolist()
-        out["APDN3"][dataset] = {
-            "mean": float(np.mean(vals)), "min": float(min(vals)),
-            "max": float(max(vals)), "n_groups": 4,
-            "pairs": int(sum(n_pairs)),
-            "per_group": dict(zip(part["subtype"], vals))}
         order = pd.read_csv(base / f"{abbrev}_bodyid_order.csv")
         matrix = pd.read_csv(base / f"{abbrev}_bodyid_jaccard_ordered.csv",
                              index_col=0)
@@ -1007,19 +984,20 @@ def _current_grouping_values() -> dict:
             if not vals:
                 fail(f"{dataset}: group {ids} has no within pair")
             return float(np.mean(vals)), len(vals)
-        subs = {name: within(ids) for name, ids in groups.items()
-                if name.startswith("s-CPDN3")}
-        if sorted(subs) != COMBINED_LABELS[1:]:
-            fail(f"{dataset}: current s-CPDN3 subtypes {sorted(subs)} != "
-                 f"{COMBINED_LABELS[1:]}")
-        vals = [v[0] for v in subs.values()]
+        ap_mean, ap_pairs = within(groups["APDN3"])
+        ae_ids = [i for name, ids in groups.items()
+                  if name.startswith("s-CPDN3") for i in ids]
+        if len(ae_ids) != sum(len(groups[n]) for n in COMBINED_LABELS[1:]):
+            fail(f"{dataset}: the s-CPDN3 one-group pool is incomplete")
+        ae_mean, ae_pairs = within(ae_ids)
+        out["APDN3"][dataset] = {
+            "mean": ap_mean, "pairs": ap_pairs, "n_neurons": len(groups["APDN3"]),
+            "n_groups": 1}
         out["s-CPDN3A-E"][dataset] = {
-            "mean": float(np.mean(vals)), "min": float(min(vals)),
-            "max": float(max(vals)), "n_groups": len(vals),
-            "pairs": sum(v[1] for v in subs.values()),
-            "per_group": {name: v[0] for name, v in subs.items()}}
-        if not all(0.0 <= v <= 1.0 for v in vals):
-            fail(f"{dataset}: a current s-CPDN3 subtype mean is outside [0,1]")
+            "mean": ae_mean, "pairs": ae_pairs, "n_neurons": len(ae_ids),
+            "n_groups": 1}
+        if not 0.0 <= ap_mean <= 1.0 or not 0.0 <= ae_mean <= 1.0:
+            fail(f"{dataset}: a pre-regrouping mean is outside [0,1]")
     return out
 
 
@@ -1033,10 +1011,9 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                        current: dict | None = None):
     """Violin of all group means (k per draw) per method and k.
 
-    ``current`` adds the settled grouping's own mean as a dashed line: one
-    APDN3 type, or the mean of the five s-CPDN3 subtypes. Its text sits at
-    the panel's bottom-left, where the k=2 violins never reach, so it does
-    not mask a distribution.
+    ``current`` adds the one-group similarity before regrouping as a dashed
+    line: all APDN3 neurons, or all s-CPDN3A-E neurons, pooled. Its text sits
+    where the k=2 violins leave room, so it does not mask a distribution.
     """
     mpl.rcParams.update({
         "svg.fonttype": "none",
@@ -1070,9 +1047,9 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                 ax.axhline(cur["mean"], color=CURRENT_LINE_COLOR,
                            ls=(0, (5.5, 2.5)), lw=1.5, zorder=6)
                 if group == "APDN3":
-                    label = (f"current 4 APDN3 subtypes (dashed)\n"
+                    label = (f"before regrouping: one APDN3 group\n"
                              f"mean {cur['mean']:.3f} "
-                             f"({cur['min']:.3f}–{cur['max']:.3f})")
+                             f"({cur['pairs']} pairs)")
                     ax.text(0.02, 0.97, label, transform=ax.transAxes,
                             ha="left", va="top", fontsize=7,
                             color=CURRENT_LINE_COLOR, linespacing=1.05,
@@ -1080,9 +1057,9 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                                       facecolor="white", edgecolor="none",
                                       alpha=0.86), zorder=7)
                 else:
-                    label = (f"current {cur['n_groups']} s-CPDN3 subtypes\n"
+                    label = (f"before regrouping: one s-CPDN3A-E group\n"
                              f"mean {cur['mean']:.3f} "
-                             f"({cur['min']:.3f}–{cur['max']:.3f})")
+                             f"({cur['pairs']:,} pairs)")
                     ax.text(0.02, 0.025, label, transform=ax.transAxes,
                             ha="left", va="bottom", fontsize=7,
                             color=CURRENT_LINE_COLOR, linespacing=1.05,
@@ -1145,7 +1122,7 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
     if current is not None:
         handles.append(Line2D([0], [0], color=CURRENT_LINE_COLOR,
                               ls=(0, (5.5, 2.5)), lw=1.5,
-                              label="current grouping mean"))
+                              label="before regrouping (one group)"))
     fig.legend(handles=handles, loc="lower center",
                ncol=len(handles),
                frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
@@ -1625,9 +1602,9 @@ def main():
             subtitle="average-linkage hierarchical cuts on 1 − affinity "
                      "(sensitivity view); each violin = one group's mean "
                      "over 10 hemisphere-balanced draws; dashed line = the "
-                     "current four APDN3 / five s-CPDN3 subtype mean",
+                     "one-group similarity before regrouping",
             ylabel="group Jaccard\n(per-group mean)",
-            current=_current_grouping_values())
+            current=_pre_regrouping_values())
         nosample_csv = floor_dir / "group_tests_nosample.csv"
         if args.reuse_floor and nosample_csv.is_file():
             nosample = pd.read_csv(nosample_csv)
@@ -1699,13 +1676,13 @@ def main():
             subtitle="average-linkage hierarchical cuts on 1 − affinity "
                      "(sensitivity view); each violin = one group's mean "
                      "over 10 hemisphere-balanced draws; dashed line = the "
-                     "current four APDN3 / five s-CPDN3 subtype mean",
+                     "one-group similarity before regrouping",
             ylabel="group Jaccard\n(per-group mean)",
-            current=_current_grouping_values())
+            current=_pre_regrouping_values())
         if (floor_dir / "floor_scatter_group_violin_hierarchical.png") \
                 .stat().st_size < 50_000:
             fail("the hierarchical violin PNG is too small — it did not draw")
-        print("[73] redrew the hierarchical violin with the current-grouping "
+        print("[73] redrew the hierarchical violin with the pre-regrouping "
               "dashed line")
     type_maps = (_type_heatmaps(order) if "types" in stages
                  else _existing_type_maps(order))
@@ -1808,9 +1785,9 @@ def main():
         "violin above remain spectral. On the stored draws it preserves the "
         "APDN3 k=2 pass and still leaves s-CPDN3A-E below the floor, but its "
         "minimum is generally lower at high k (singleton cuts are repaired). "
-        "The dashed line is the current grouping's own mean — the four "
-        "MCNS-defined APDN3 subtypes, and the five settled s-CPDN3 subtypes "
-        "— computed from the same bodyId Jaccard matrix."
+        "The dashed line is the one-group similarity before regrouping — all "
+        "APDN3 neurons, and all s-CPDN3A-E neurons, each pooled as one "
+        "group; the gap to the k-group violins is the regrouping gain."
         "</p>",
         f"<p><a href='floor_scatter/floor_scatter_group_violin_hierarchical"
         f".svg'>hierarchical violin SVG</a> · "
@@ -1981,8 +1958,8 @@ def main():
                   "the reversed y-axis putting APDN3 at the top and a "
                   "type-label toggle, plus bodyId vector_v2 pages clustered "
                   "within type on vector_v2 with a diverging -1..1 scale; the "
-                  "hierarchical violin carries the current four-APDN3 / "
-                  "five-s-CPDN3-subtype mean as a dashed reference",
+                  "hierarchical violin carries the one-group similarity "
+                  "before regrouping as a dashed reference",
         "type_order": order,
         "display_order": type_maps[VOLUMES[0][0]]["display_order"],
         "display_order_note": "docs/type_order.md with APDN3 and l-CPDN3 "
@@ -2031,11 +2008,11 @@ def main():
                    "edges": {"violin": True, "center": False},
                    "alpha": {"violin": 0.35, "center": 0.6},
                    "marker_sizes": {"default": 12, "vector_v2": 18},
-                   "current_grouping_line": {
+                   "pre_regrouping_line": {
                        "style": "dashed #2b2b2b",
-                       "groups": "APDN3 = four MCNS-defined subtypes; "
-                                 "s-CPDN3A-E = five settled subtypes",
-                       "values": _current_grouping_values()}},
+                       "groups": "APDN3 = all 12 neurons as one group; "
+                                 "s-CPDN3A-E = all A-E neurons as one group",
+                       "values": _pre_regrouping_values()}},
         "type_heatmaps": {ds: {
             "html": str(v["html"].relative_to(FIGS)),
             "csv": str(v["csv"].relative_to(FIGS)),

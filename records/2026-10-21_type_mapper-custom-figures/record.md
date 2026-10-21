@@ -1,11 +1,11 @@
-# 2026-10-21 — hierarchical violin: the current grouping as a dashed reference
+# 2026-10-21 — hierarchical violin: the one-group similarity before regrouping
 
 ## Question
 
-Add the similarity of the **current** grouping — the four MCNS-defined APDN3 subtypes and the
-five settled s-CPDN3 subtypes — to the hierarchical sensitivity violin, so the k-group
-distributions can be read against the grouping the analysis actually uses. This is the figure
-named `data/profiling_and_comparison/figures/floor_scatter/floor_scatter_group_violin_hierarchical.svg`;
+Mark the **similarity before regrouping** on the hierarchical sensitivity violin, so the gap
+between the one-group baseline and the k-group distributions denotes the regrouping gain. This
+is the figure named
+`data/profiling_and_comparison/figures/floor_scatter/floor_scatter_group_violin_hierarchical.svg`;
 the PNG is redrawn with it.
 
 ## Inputs
@@ -14,27 +14,25 @@ the PNG is redrawn with it.
   stored 43,560-row hierarchical table; no re-scoring.
 - `data/profiling_and_comparison/figures/floor_scatter/` — the stored floor tables and the
   non-DN3 cohort statistics.
-- `figures/apdn3_subtype_crops/apdn3_subtype_similarity_wide.csv` — the four APDN3 subtype
-  Jaccard means from `82` (2026-10-21).
-- `data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/` — the ordered
-  bodyId Jaccard matrices and label order behind the five s-CPDN3 subtype means.
+- `data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/` — the ordered bodyId
+  Jaccard matrices and label order behind both one-group baselines.
 
 ## Change
 
 `analysis/73_custom_figures.py` gains a `--stages hier` redraw path and
-`_current_grouping_values()`. The reference is the **mean of the current group means**, the
-same statistic the violin plots for each k-group partition:
+`_pre_regrouping_values()`. Each row is pooled into **one group** before the subtypes and scored
+on every within pair of the same bodyId Jaccard matrix:
 
-| Row | Current grouping | MCNS | FAFB | BANC |
+| Row | One group before regrouping | MCNS | FAFB | BANC |
 |---|---|---|---|---|
-| APDN3 | 4 MCNS-defined subtypes (CL125, PLP080, SLP249, SLP250) | **0.590** (0.460–0.703) | **0.582** (0.513–0.633) | **0.341** (0.312–0.383) |
-| s-CPDN3A-E | 5 settled subtypes (A–E) | **0.176** (0.152–0.206) | **0.178** (0.148–0.235) | **0.099** (0.082–0.119) |
+| APDN3 | all 12 neurons | **0.195** (66 pairs) | **0.202** (66 pairs) | **0.146** (66 pairs) |
+| s-CPDN3A-E | all A–E neurons | **0.091** (12,561 pairs) | **0.096** (12,246 pairs) | **0.059** (6,441 pairs) |
 
-The APDN3 line sits above the k-group distributions in MCNS and FAFB and inside the upper range
-in BANC; the s-CPDN3 line sits inside the violins and below the non-DN3 cohort. The line is
-Jaccard-only and therefore method-independent: it is the current grouping's own within-group
-similarity, not a score of the method that produced the k groups. The spectral and no-sampling
-violins are unchanged.
+The dashed line is Jaccard-only and method-independent: it is the one-group similarity, not a
+score of the method that produced the k groups. Every k-group violin sits above it, and the
+regrouped subtypes reported on 2026-10-21 are higher still (APDN3 four-subtype means 0.590 /
+0.582 / 0.341; s-CPDN3 five-subtype means 0.176 / 0.178 / 0.099), so the vertical gap is the
+regrouping gain. The spectral and no-sampling violins are unchanged.
 
 ## Outputs
 
@@ -44,21 +42,21 @@ violins are unchanged.
 - `data/profiling_and_comparison/figures/report.html` — the hierarchical note now names the line.
 - `records/2026-10-21_type_mapper-custom-figures/run_manifest.json` — `stages: ["hier"]`,
   `run_kind: hierarchical violin redraw ...`, `reused_floor: true`, and the full
-  `violin.current_grouping_line` values per dataset and per group.
+  `violin.pre_regrouping_line` values per dataset.
 
 ## Gates — all green
 
 1. The hierarchical table has one row per group per draw (loaded, not rebuilt).
-2. Four APDN3 subtypes and five s-CPDN3 subtypes are present in every volume; every value is
-   in [0, 1].
-3. The APDN3 values match `figures/apdn3_subtype_crops/apdn3_subtype_similarity_wide.csv`
-   (four subtype rows, no whole-type row).
+2. The APDN3 pool is all 12 neurons and the s-CPDN3A-E pool is all A–E neurons in every volume;
+   every one-group mean is in [0, 1].
+3. The pair counts are the complete within-group pairs (66 and 12,561 / 12,246 / 6,441).
 4. The hierarchical violin PNG is above 50 KB; the report and README rebuild; DROCAT
    `5f3305de`, clean.
 
 ## Caveat
 
-The APDN3 four-subtype means are conditional on `82`'s cross-dataset assignment of FAFB/BANC
-neurons to the MCNS subtype names; that record carries the sensitivity to a morphology-primary
-partition. The s-CPDN3 values are direct within-subtype means from the same Jaccard matrix used
-by the floor figure.
+The one-group baseline is pooled over all within pairs, so the s-CPDN3A-E value is lower than
+the average of its five subtype means — that is the point: it is the similarity before the
+subtypes exist. The APDN3 four-subtype means used for the "after" contrast are conditional on
+`82`'s cross-dataset assignment of FAFB/BANC neurons to the MCNS subtype names; the dashed line
+itself does not depend on that assignment.

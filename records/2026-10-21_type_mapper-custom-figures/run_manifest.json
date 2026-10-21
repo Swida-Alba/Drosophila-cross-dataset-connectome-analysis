@@ -1,11 +1,11 @@
 {
-  "written_at": "2026-10-21T15:46:17",
+  "written_at": "2026-10-21T15:48:37",
   "stages": [
     "hier"
   ],
   "run_kind": "hierarchical violin redraw from the stored floor tables; no re-scoring",
   "reused_floor": true,
-  "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices plus raw-draw and group-mean swarm copies and an average-linkage hierarchical sensitivity violin (jaccard, rank_union and vector_v2 plotted; NBLAST scored in the tables but not drawn), 21-type vispath heatmaps on dataset-theme ramps with APDN3 and l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that embeds the bodyId expansion, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle, plus bodyId vector_v2 pages clustered within type on vector_v2 with a diverging -1..1 scale; the hierarchical violin carries the current four-APDN3 / five-s-CPDN3-subtype mean as a dashed reference",
+  "method": "custom floor scatter (min-size-2 repair) from the 21-type profiling matrices plus raw-draw and group-mean swarm copies and an average-linkage hierarchical sensitivity violin (jaccard, rank_union and vector_v2 plotted; NBLAST scored in the tables but not drawn), 21-type vispath heatmaps on dataset-theme ramps with APDN3 and l-CPDN3 swapped and a framed APDN3+s-CPDN3A-E block that embeds the bodyId expansion, bodyId heatmaps subset from the 21-type profiling matrix with within-type clustering, the reversed y-axis putting APDN3 at the top and a type-label toggle, plus bodyId vector_v2 pages clustered within type on vector_v2 with a diverging -1..1 scale; the hierarchical violin carries the one-group similarity before regrouping as a dashed reference",
   "type_order": [
     "l-LNv",
     "s-LNv",
@@ -152,93 +152,48 @@
       "default": 12,
       "vector_v2": 18
     },
-    "current_grouping_line": {
+    "pre_regrouping_line": {
       "style": "dashed #2b2b2b",
-      "groups": "APDN3 = four MCNS-defined subtypes; s-CPDN3A-E = five settled subtypes",
+      "groups": "APDN3 = all 12 neurons as one group; s-CPDN3A-E = all A-E neurons as one group",
       "values": {
         "APDN3": {
           "male-cns:v1.0": {
-            "mean": 0.5904362773996376,
-            "min": 0.4603310612049214,
-            "max": 0.7027027027027027,
-            "n_groups": 4,
-            "pairs": 14,
-            "per_group": {
-              "CL125": 0.4603310612049214,
-              "PLP080": 0.5454545454545454,
-              "SLP249": 0.6532568002363806,
-              "SLP250": 0.7027027027027027
-            }
+            "mean": 0.19523017771383655,
+            "pairs": 66,
+            "n_neurons": 12,
+            "n_groups": 1
           },
           "flywire_FAFB_v783": {
-            "mean": 0.5823756069082349,
-            "min": 0.5133678393183415,
-            "max": 0.6332701381867206,
-            "n_groups": 4,
-            "pairs": 14,
-            "per_group": {
-              "CL125": 0.5133678393183415,
-              "PLP080": 0.6176470588235294,
-              "SLP249": 0.6332701381867206,
-              "SLP250": 0.5652173913043478
-            }
+            "mean": 0.2021046900983701,
+            "pairs": 66,
+            "n_neurons": 12,
+            "n_groups": 1
           },
           "banc_v888": {
-            "mean": 0.3413501076136495,
-            "min": 0.3125,
-            "max": 0.3825619181845112,
-            "n_groups": 4,
-            "pairs": 14,
-            "per_group": {
-              "CL125": 0.3825619181845112,
-              "PLP080": 0.34,
-              "SLP249": 0.3303385122700866,
-              "SLP250": 0.3125
-            }
+            "mean": 0.14610991490377087,
+            "pairs": 66,
+            "n_neurons": 12,
+            "n_groups": 1
           }
         },
         "s-CPDN3A-E": {
           "male-cns:v1.0": {
-            "mean": 0.17592916278207776,
-            "min": 0.15160362053073323,
-            "max": 0.20637667627169115,
-            "n_groups": 5,
-            "pairs": 2566,
-            "per_group": {
-              "s-CPDN3A": 0.1666985342779021,
-              "s-CPDN3B": 0.19171765630449303,
-              "s-CPDN3C": 0.1632493265255693,
-              "s-CPDN3D": 0.15160362053073323,
-              "s-CPDN3E": 0.20637667627169115
-            }
+            "mean": 0.09098752727763937,
+            "pairs": 12561,
+            "n_neurons": 159,
+            "n_groups": 1
           },
           "flywire_FAFB_v783": {
-            "mean": 0.1782857640708114,
-            "min": 0.14764572578250204,
-            "max": 0.23542763311775233,
-            "n_groups": 5,
-            "pairs": 2465,
-            "per_group": {
-              "s-CPDN3A": 0.14764572578250204,
-              "s-CPDN3B": 0.15364383043301472,
-              "s-CPDN3C": 0.1850178664161019,
-              "s-CPDN3D": 0.16969376460468594,
-              "s-CPDN3E": 0.23542763311775233
-            }
+            "mean": 0.09550299785290424,
+            "pairs": 12246,
+            "n_neurons": 157,
+            "n_groups": 1
           },
           "banc_v888": {
-            "mean": 0.09890483737294227,
-            "min": 0.08239472017874798,
-            "max": 0.11871618598790448,
-            "n_groups": 5,
-            "pairs": 1424,
-            "per_group": {
-              "s-CPDN3A": 0.11871618598790448,
-              "s-CPDN3B": 0.08748756488479996,
-              "s-CPDN3C": 0.11050906042030856,
-              "s-CPDN3D": 0.09541665539295036,
-              "s-CPDN3E": 0.08239472017874798
-            }
+            "mean": 0.058926068559330885,
+            "pairs": 6441,
+            "n_neurons": 114,
+            "n_groups": 1
           }
         }
       }
@@ -606,12 +561,12 @@
       "sha256": "cfe3e516d40aee075e7141131c5cbdbc75655cd85c701574c53eea672a7bdee8"
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical.png": {
-      "bytes": 983058,
-      "sha256": "5833ad0e41b4046386cb12de639057a2e6877b9a9f448bc7078f49e4ef494ce7"
+      "bytes": 973292,
+      "sha256": "33c8fcb6d78eb022a450a78855b6236ca8d1876555a8c7f45fb04c3053f9ea25"
     },
     "floor_scatter/floor_scatter_group_violin_hierarchical.svg": {
-      "bytes": 1896310,
-      "sha256": "851a52038e11574113cd6cd44a4d75d0779c90ebfd976eb427d5a5cdb5291966"
+      "bytes": 1896331,
+      "sha256": "de1e162767484506a95a4c94456d96c778b7ee31adcc9c87be4d5ba219284bbb"
     },
     "floor_scatter/floor_scatter_group_violin_nosample.png": {
       "bytes": 890737,
@@ -678,15 +633,15 @@
       "sha256": "9959ed841262b74e3cefdfe8232c5ae9da7bb5091c85a4dd4f082fd2c356411d"
     },
     "report.html": {
-      "bytes": 9611,
-      "sha256": "49e87ee91126b8e0632e0658f6a6d8c54f64e1661fc0c5e6670debc26f31b927"
+      "bytes": 9624,
+      "sha256": "80b70b5418392582ce1715d472965f98ea6a1577559ffebe396bd330f8143aea"
     }
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261021_154536.json",
-    "sha256": "f7063f1c5533fcf4ef9c748acf0cac72c97bc79c310b4c9f24ba2a270eeb0ecc",
-    "bytes": 22958,
-    "mtime_s": 1792568736.963912,
-    "stamp": "20261021_154536"
+    "preserved_as": "run_manifest-20261021_154617.json",
+    "sha256": "6a2cb7957be63560e9cfe50774ee9902c6f5b2eb9f32f5cd837f97a3f6d8fec1",
+    "bytes": 23151,
+    "mtime_s": 1792568777.570234,
+    "stamp": "20261021_154617"
   }
 }
