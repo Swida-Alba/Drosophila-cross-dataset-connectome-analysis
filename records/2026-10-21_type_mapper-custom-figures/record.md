@@ -1,62 +1,74 @@
-# 2026-10-21 — hierarchical violin: the one-group similarity before regrouping
+# 2026-10-21 — floor figures on the refined vector_v2, with two reference lines
 
 ## Question
 
-Mark the **similarity before regrouping** on the hierarchical sensitivity violin, so the gap
-between the one-group baseline and the k-group distributions denotes the regrouping gain. This
-is the figure named
-`data/profiling_and_comparison/figures/floor_scatter/floor_scatter_group_violin_hierarchical.svg`;
-the PNG is redrawn with it.
+Two corrections to the regrouping floor figures. First, the vector_v2 series must use the
+corrected 2026-10-20 matrix (side-based midline + FAFB bundle bounds), not the 2026-10-18
+standalone matrix the floor grid had been carrying. Second, the dashed reference should reflect
+the current analysis state: **APDN3's one-group similarity before its split**, and **the mean of
+the five s-CPDN3 subtype means** (not one pooled s-CPDN3 group).
 
 ## Inputs
 
-- `data/profiling_and_comparison/figures/floor_scatter/group_tests_hierarchical.csv` — the
-  stored 43,560-row hierarchical table; no re-scoring.
-- `data/profiling_and_comparison/figures/floor_scatter/` — the stored floor tables and the
-  non-DN3 cohort statistics.
-- `data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/` — the ordered bodyId
-  Jaccard matrices and label order behind both one-group baselines.
+- `standalone_type_comparisons/floor_separation_tests/tables/` — the rebuilt grid from `71`
+  (refined vector_v2; 339 rows / 3,120 draws).
+- `morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_…_20261020_212314` — vector_v2, all three
+  volumes.
+- `morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_…_20261018_170756` — NBLAST, table-only.
+- `figures/bodyid_jaccard_apdn3_cpdn3ae/` — the ordered bodyId Jaccard matrices behind the
+  reference lines.
 
-## Change
+## Changes
 
-`analysis/73_custom_figures.py` gains a `--stages hier` redraw path and
-`_pre_regrouping_values()`. Each row is pooled into **one group** before the subtypes and scored
-on every within pair of the same bodyId Jaccard matrix:
+- `analysis/73_custom_figures.py` `_profiling_store()` now reads vector_v2 from the refined suite
+  and NBLAST from the last run that emits it, aligning both by bodyId. A morphology run is
+  accepted only when all three volumes carry the matrix.
+- `_reference_line_values()` returns the hybrid reference: APDN3 all 12 neurons as one group
+  (0.195 / 0.202 / 0.146), and s-CPDN3A-E as the **mean of its five current subtype means**
+  (0.176 / 0.178 / 0.099).
+- `--stages floor` regenerated the filled grid, all floor figures, the hierarchical and
+  no-sampling violins, the report and the README.
 
-| Row | One group before regrouping | MCNS | FAFB | BANC |
-|---|---|---|---|---|
-| APDN3 | all 12 neurons | **0.195** (66 pairs) | **0.202** (66 pairs) | **0.146** (66 pairs) |
-| s-CPDN3A-E | all A–E neurons | **0.091** (12,561 pairs) | **0.096** (12,246 pairs) | **0.059** (6,441 pairs) |
+## Results
 
-The dashed line is Jaccard-only and method-independent: it is the one-group similarity, not a
-score of the method that produced the k groups. Every k-group violin sits above it, and the
-regrouped subtypes reported on 2026-10-21 are higher still (APDN3 four-subtype means 0.590 /
-0.582 / 0.341; s-CPDN3 five-subtype means 0.176 / 0.178 / 0.099), so the vertical gap is the
-regrouping gain. The spectral and no-sampling violins are unchanged.
+The refined matrix moves the spectral APDN3 MCNS vector_v2 k=4 group mean from **0.379**
+(min 0.045) to **0.590** (min 0.460), exactly the four-subtype Jaccard; the four subtypes' own
+vector_v2 mean is **0.804**. FAFB/BANC do not recover the connectivity-assigned subtypes at k=4
+(ARI 0.161 / 0.337), so their vector_v2 values remain lower.
+
+### Why the vector_v2 marker looked low
+
+1. The violin's y-axis is **Jaccard** for every method; vector_v2 is the clustering input. The
+   four subtypes are 0.804 in vector_v2 but 0.590 in Jaccard, and the heatmap shows the former.
+2. The screenshot is the **hierarchical sensitivity view**. Average-linkage k=4 gives a different
+   partition from the spectral clustering that recovers the four subtypes: hierarchical mean
+   Jaccard 0.353 (min 0.138) versus spectral 0.590 (min 0.460).
+
+The reference lines are unchanged by this rebuild: APDN3 0.195 / 0.202 / 0.146 (one group);
+s-CPDN3A-E 0.176 / 0.178 / 0.099 (mean of five subtypes, ranges 0.152–0.206 / 0.148–0.235 /
+0.082–0.119).
 
 ## Outputs
 
-- `data/profiling_and_comparison/figures/floor_scatter/floor_scatter_group_violin_hierarchical.png`
-- `data/profiling_and_comparison/figures/floor_scatter/floor_scatter_group_violin_hierarchical.svg`
-  (PPT-safe editable SVG, `svg.fonttype: none`)
-- `data/profiling_and_comparison/figures/report.html` — the hierarchical note now names the line.
-- `records/2026-10-21_type_mapper-custom-figures/run_manifest.json` — `stages: ["hier"]`,
-  `run_kind: hierarchical violin redraw ...`, `reused_floor: true`, and the full
-  `violin.pre_regrouping_line` values per dataset.
+- `data/profiling_and_comparison/figures/floor_scatter/` — `floor_scatter.{png,svg}`,
+  `floor_scatter_swarm.{png,svg}`, `floor_scatter_group_swarm.{png,svg}`,
+  `floor_scatter_group_mean.{png,svg}`, `floor_scatter_group_violin.{png,svg}`,
+  `floor_scatter_group_violin_hierarchical.{png,svg}`,
+  `floor_scatter_group_violin_nosample.{png,svg}`, and the seven filled tables.
+- `data/profiling_and_comparison/figures/report.html` — rebuilt floor notes.
+- `records/2026-10-21_type_mapper-custom-figures/run_manifest.json` — `stages: ["floor"]`,
+  `violin.reference_line` with every per-dataset value.
 
 ## Gates — all green
 
-1. The hierarchical table has one row per group per draw (loaded, not rebuilt).
-2. The APDN3 pool is all 12 neurons and the s-CPDN3A-E pool is all A–E neurons in every volume;
-   every one-group mean is in [0, 1].
-3. The pair counts are the complete within-group pairs (66 and 12,561 / 12,246 / 6,441).
-4. The hierarchical violin PNG is above 50 KB; the report and README rebuild; DROCAT
-   `5f3305de`, clean.
+- Every group/dataset/method/k has ten draws; every filled partition has all groups at least two
+  neurons; the hierarchical and no-sampling tables have one row per group.
+- The APDN3 reference is the one-group Jaccard from the same matrix; the s-CPDN3 reference is the
+  mean of the five current subtype means; both are in [0, 1].
+- Every floor figure is above 50 KB; the report and README rebuild; DROCAT `5f3305de`, clean.
 
 ## Caveat
 
-The one-group baseline is pooled over all within pairs, so the s-CPDN3A-E value is lower than
-the average of its five subtype means — that is the point: it is the similarity before the
-subtypes exist. The APDN3 four-subtype means used for the "after" contrast are conditional on
-`82`'s cross-dataset assignment of FAFB/BANC neurons to the MCNS subtype names; the dashed line
-itself does not depend on that assignment.
+NBLAST remains the 2026-10-18 matrix (not plotted). FAFB/BANC vector_v2 clusters do not reproduce
+the connectivity-assigned APDN3 subtypes; their lower k=4 values are a real
+morphology/connectivity disagreement, not the refined midline failing.

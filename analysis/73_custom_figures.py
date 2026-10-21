@@ -123,11 +123,23 @@ BASE = be.PROJECT / "data" / "profiling_and_comparison"
 FIGS = BASE / "figures"
 FLOOR = BASE / "standalone_type_comparisons" / "floor_separation_tests"
 TYPE_RUN = next(BASE.glob("profiling_MCNS_FAFB_BANC_5th-LNv_etc_*"))
-MORPH_RUN = max(
-    (p for p in BASE.glob("morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_*")
-     if (p / "intra_dataset" / "MCNS" / "bodyid_level"
-         / "bodyid_similarity_vector_v2.csv").is_file()),
-    key=lambda p: p.stat().st_mtime)
+def _complete_morph_run(filename: str):
+    """Newest morphology run carrying the file for all three volumes."""
+    runs = []
+    for p in BASE.glob("morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_*"):
+        if all((p / "intra_dataset" / v / "bodyid_level" / filename).is_file()
+               for v in ("MCNS", "FAFB", "BANCv888")):
+            runs.append(p)
+    if not runs:
+        raise SystemExit(f"[73] no morphology run carries {filename} for all "
+                         "three volumes")
+    return max(runs, key=lambda p: p.stat().st_mtime)
+
+
+MORPH_RUN = _complete_morph_run("bodyid_similarity_vector_v2.csv")
+# The corrected suite does not re-emit NBLAST; the last run that does keeps
+# the table-only series while vector_v2 comes from the refined matrix.
+MORPH_NBLAST_RUN = _complete_morph_run("bodyid_similarity_nblast.csv")
 LABEL_MAP = (be.PROJECT / "data" / "clock_validated_expanded"
              / "LabelMapper_clock_FAFB-MCNS-BANC.json")
 GROUPS = ["APDN3", "s-CPDN3A-E"]
@@ -210,8 +222,9 @@ def _repair(ann: np.ndarray, J: np.ndarray, k: int) -> np.ndarray:
 def _profiling_store(group: str, maps: dict) -> dict:
     """BodyId matrices subset from the live 21-type profiling results.
 
-    Connectivity comes from the 21-type profiling run; vector_v2/NBLAST from
-    the 21-type morphology suite. No standalone group run is read.
+    Connectivity comes from the 21-type profiling run; vector_v2 from the
+    corrected 2026-10-20 morphology suite and NBLAST from the last run that
+    emits it (table-only). No standalone group run is read for vector_v2.
     """
     out = {}
     for dataset, safe, abbrev in VOLUMES:
@@ -222,8 +235,9 @@ def _profiling_store(group: str, maps: dict) -> dict:
                         index_col=0)
         m = pd.read_csv(MORPH_RUN / "intra_dataset" / abbrev / "bodyid_level"
                         / "bodyid_similarity_vector_v2.csv", index_col=0)
-        n = pd.read_csv(MORPH_RUN / "intra_dataset" / abbrev / "bodyid_level"
-                        / "bodyid_similarity_nblast.csv", index_col=0)
+        n = pd.read_csv(MORPH_NBLAST_RUN / "intra_dataset" / abbrev
+                        / "bodyid_level" / "bodyid_similarity_nblast.csv",
+                        index_col=0)
         info_all = {str(i): p71._axis_info(i) for i in j.index}
         if group == "APDN3":
             want = [i for i in j.index if info_all[str(i)]["settled"] == "APDN3"]
@@ -231,14 +245,18 @@ def _profiling_store(group: str, maps: dict) -> dict:
             want = [i for i in j.index if info_all[str(i)]["settled"]
                     in {"s-CPDN3A", "s-CPDN3B", "s-CPDN3C", "s-CPDN3D",
                         "s-CPDN3E"}]
-        morph_by_id = {p71._body_id(i): i for i in m.index}
-        common = [i for i in want if p71._body_id(i) in morph_by_id]
-        morph_axes = [morph_by_id[p71._body_id(i)] for i in common]
+        v2_by_id = {p71._body_id(i): i for i in m.index}
+        nb_by_id = {p71._body_id(i): i for i in n.index}
+        common = [i for i in want if p71._body_id(i) in v2_by_id]
+        v2_axes = [v2_by_id[p71._body_id(i)] for i in common]
+        nb_axes = [nb_by_id.get(p71._body_id(i)) for i in common]
+        if any(a is None for a in nb_axes):
+            fail(f"{group}/{dataset}: bodyIds absent from the NBLAST matrix")
         mats = {
             "jaccard": j.loc[common, common].to_numpy(float),
             "rank_union": r.loc[common, common].to_numpy(float),
-            "vector_v2": m.loc[morph_axes, morph_axes].to_numpy(float),
-            "nblast": n.loc[morph_axes, morph_axes].to_numpy(float),
+            "vector_v2": m.loc[v2_axes, v2_axes].to_numpy(float),
+            "nblast": n.loc[nb_axes, nb_axes].to_numpy(float),
         }
         for key, mat in mats.items():
             if not np.isfinite(mat).all():
@@ -961,13 +979,15 @@ def _non_dn3_stats() -> dict:
             for ds, row in stats.iterrows()}
 
 
-def _pre_regrouping_values() -> dict:
-    """One-group similarity before the subtypes: APDN3, and s-CPDN3A-E.
+def _reference_line_values() -> dict:
+    """The two reference lines, each matching the grouping it describes.
 
-    Both rows are pooled into one group and scored on every within pair
-    from the bodyId Jaccard matrix. This is the baseline the k-group violins
-    are compared against: the gap is the regrouping gain, not a second
-    grouping's mean.
+    APDN3 is the one-group similarity **before** its new split (all 12
+    neurons pooled), so the gap to the k-group violins and to the four
+    subtypes is the regrouping gain. s-CPDN3A-E is the mean of its five
+    established subtype means — the current grouping, not a pooled family —
+    so that row's line is comparable with the five group means the paper
+    already uses.
     """
     base = FIGS / "bodyid_jaccard_apdn3_cpdn3ae"
     out = {g: {} for g in GROUPS}
@@ -985,19 +1005,24 @@ def _pre_regrouping_values() -> dict:
                 fail(f"{dataset}: group {ids} has no within pair")
             return float(np.mean(vals)), len(vals)
         ap_mean, ap_pairs = within(groups["APDN3"])
-        ae_ids = [i for name, ids in groups.items()
-                  if name.startswith("s-CPDN3") for i in ids]
-        if len(ae_ids) != sum(len(groups[n]) for n in COMBINED_LABELS[1:]):
-            fail(f"{dataset}: the s-CPDN3 one-group pool is incomplete")
-        ae_mean, ae_pairs = within(ae_ids)
+        subs = {name: within(ids) for name, ids in groups.items()
+                if name.startswith("s-CPDN3")}
+        if sorted(subs) != COMBINED_LABELS[1:]:
+            fail(f"{dataset}: current s-CPDN3 subtypes {sorted(subs)} != "
+                 f"{COMBINED_LABELS[1:]}")
+        vals = [v[0] for v in subs.values()]
         out["APDN3"][dataset] = {
             "mean": ap_mean, "pairs": ap_pairs, "n_neurons": len(groups["APDN3"]),
             "n_groups": 1}
         out["s-CPDN3A-E"][dataset] = {
-            "mean": ae_mean, "pairs": ae_pairs, "n_neurons": len(ae_ids),
-            "n_groups": 1}
-        if not 0.0 <= ap_mean <= 1.0 or not 0.0 <= ae_mean <= 1.0:
-            fail(f"{dataset}: a pre-regrouping mean is outside [0,1]")
+            "mean": float(np.mean(vals)), "min": float(min(vals)),
+            "max": float(max(vals)), "n_groups": len(vals),
+            "pairs": sum(v[1] for v in subs.values()),
+            "per_group": {name: v[0] for name, v in subs.items()}}
+        if not 0.0 <= ap_mean <= 1.0:
+            fail(f"{dataset}: the APDN3 one-group mean is outside [0,1]")
+        if not all(0.0 <= v <= 1.0 for v in vals):
+            fail(f"{dataset}: a current s-CPDN3 subtype mean is outside [0,1]")
     return out
 
 
@@ -1007,13 +1032,14 @@ CURRENT_LINE_COLOR = "#2b2b2b"
 def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                        png_path: Path, svg_path: Path,
                        subtitle: str | None = None,
-                       ylabel: str = "group Jaccard\n(per-group mean)",
+                       ylabel: str = "group Jaccard\n(groups from each method)",
                        current: dict | None = None):
     """Violin of all group means (k per draw) per method and k.
 
-    ``current`` adds the one-group similarity before regrouping as a dashed
-    line: all APDN3 neurons, or all s-CPDN3A-E neurons, pooled. Its text sits
-    where the k=2 violins leave room, so it does not mask a distribution.
+    ``current`` adds the two reference lines: APDN3's one-group similarity
+    before its split, and the mean of the five current s-CPDN3 subtype
+    means. Their text sits where the k=2 violins leave room, so it does not
+    mask a distribution.
     """
     mpl.rcParams.update({
         "svg.fonttype": "none",
@@ -1057,9 +1083,9 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
                                       facecolor="white", edgecolor="none",
                                       alpha=0.86), zorder=7)
                 else:
-                    label = (f"before regrouping: one s-CPDN3A-E group\n"
+                    label = (f"current 5 s-CPDN3 groups\n"
                              f"mean {cur['mean']:.3f} "
-                             f"({cur['pairs']:,} pairs)")
+                             f"({cur['min']:.3f}–{cur['max']:.3f})")
                     ax.text(0.02, 0.025, label, transform=ax.transAxes,
                             ha="left", va="bottom", fontsize=7,
                             color=CURRENT_LINE_COLOR, linespacing=1.05,
@@ -1122,7 +1148,7 @@ def _plot_group_violin(group_draws: pd.DataFrame, non_dn3_stats: dict,
     if current is not None:
         handles.append(Line2D([0], [0], color=CURRENT_LINE_COLOR,
                               ls=(0, (5.5, 2.5)), lw=1.5,
-                              label="before regrouping (one group)"))
+                              label="APDN3 before / s-CPDN3 5-group mean"))
     fig.legend(handles=handles, loc="lower center",
                ncol=len(handles),
                frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
@@ -1602,9 +1628,9 @@ def main():
             subtitle="average-linkage hierarchical cuts on 1 − affinity "
                      "(sensitivity view); each violin = one group's mean "
                      "over 10 hemisphere-balanced draws; dashed line = the "
-                     "one-group similarity before regrouping",
-            ylabel="group Jaccard\n(per-group mean)",
-            current=_pre_regrouping_values())
+                     "APDN3 one-group before its split / s-CPDN3 five-group mean",
+            ylabel="group Jaccard\n(groups from each method)",
+            current=_reference_line_values())
         nosample_csv = floor_dir / "group_tests_nosample.csv"
         if args.reuse_floor and nosample_csv.is_file():
             nosample = pd.read_csv(nosample_csv)
@@ -1623,7 +1649,7 @@ def main():
             floor_dir / "floor_scatter_group_violin_nosample.svg",
             subtitle="single spectral clustering on all neurons (no sampling); "
                      "k = number of groups; each violin = k group means",
-            ylabel="group Jaccard\n(group mean)")
+            ylabel="group Jaccard\n(groups from each method)")
         if (floor_dir / "floor_scatter_swarm.png").stat().st_size < 50_000:
             fail("the swarm scatter PNG is too small — it did not draw")
         if (floor_dir / "floor_scatter_group_swarm.png").stat().st_size \
@@ -1676,14 +1702,14 @@ def main():
             subtitle="average-linkage hierarchical cuts on 1 − affinity "
                      "(sensitivity view); each violin = one group's mean "
                      "over 10 hemisphere-balanced draws; dashed line = the "
-                     "one-group similarity before regrouping",
-            ylabel="group Jaccard\n(per-group mean)",
-            current=_pre_regrouping_values())
+                     "APDN3 one-group before its split / s-CPDN3 five-group mean",
+            ylabel="group Jaccard\n(groups from each method)",
+            current=_reference_line_values())
         if (floor_dir / "floor_scatter_group_violin_hierarchical.png") \
                 .stat().st_size < 50_000:
             fail("the hierarchical violin PNG is too small — it did not draw")
-        print("[73] redrew the hierarchical violin with the pre-regrouping "
-              "dashed line")
+        print("[73] redrew the hierarchical violin with the reference "
+              "lines")
     type_maps = (_type_heatmaps(order) if "types" in stages
                  else _existing_type_maps(order))
     if "bodyid" in stages:
@@ -1785,9 +1811,11 @@ def main():
         "violin above remain spectral. On the stored draws it preserves the "
         "APDN3 k=2 pass and still leaves s-CPDN3A-E below the floor, but its "
         "minimum is generally lower at high k (singleton cuts are repaired). "
-        "The dashed line is the one-group similarity before regrouping — all "
-        "APDN3 neurons, and all s-CPDN3A-E neurons, each pooled as one "
-        "group; the gap to the k-group violins is the regrouping gain."
+        "The dashed line has one reference per row: APDN3's one-group "
+        "similarity before its split (all 12 neurons pooled) and the mean of "
+        "the five current s-CPDN3 subtype means. For APDN3 the gap to the "
+        "k-group violins is the regrouping gain; for s-CPDN3 the line is the "
+        "current five-group state."
         "</p>",
         f"<p><a href='floor_scatter/floor_scatter_group_violin_hierarchical"
         f".svg'>hierarchical violin SVG</a> · "
@@ -1958,8 +1986,8 @@ def main():
                   "the reversed y-axis putting APDN3 at the top and a "
                   "type-label toggle, plus bodyId vector_v2 pages clustered "
                   "within type on vector_v2 with a diverging -1..1 scale; the "
-                  "hierarchical violin carries the one-group similarity "
-                  "before regrouping as a dashed reference",
+                  "hierarchical violin carries the APDN3 one-group-before "
+                  "and s-CPDN3 five-group mean as dashed references",
         "type_order": order,
         "display_order": type_maps[VOLUMES[0][0]]["display_order"],
         "display_order_note": "docs/type_order.md with APDN3 and l-CPDN3 "
@@ -2008,11 +2036,11 @@ def main():
                    "edges": {"violin": True, "center": False},
                    "alpha": {"violin": 0.35, "center": 0.6},
                    "marker_sizes": {"default": 12, "vector_v2": 18},
-                   "pre_regrouping_line": {
+                   "reference_line": {
                        "style": "dashed #2b2b2b",
-                       "groups": "APDN3 = all 12 neurons as one group; "
-                                 "s-CPDN3A-E = all A-E neurons as one group",
-                       "values": _pre_regrouping_values()}},
+                       "groups": "APDN3 = all 12 neurons as one group before its split; "
+                                 "s-CPDN3A-E = mean of the five current subtype means",
+                       "values": _reference_line_values()}},
         "type_heatmaps": {ds: {
             "html": str(v["html"].relative_to(FIGS)),
             "csv": str(v["csv"].relative_to(FIGS)),

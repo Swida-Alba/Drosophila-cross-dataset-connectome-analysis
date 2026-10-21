@@ -1,0 +1,116 @@
+{
+  "written_at": "2026-10-21T16:16:31",
+  "method": "hemisphere-balanced spectral floor tests; four scores, three plotted; vector_v2 from the corrected 2026-10-20 morphology suite (side midline + FAFB bundle bounds)",
+  "scores": [
+    "jaccard",
+    "rank_union",
+    "vector_v2",
+    "NBLAST"
+  ],
+  "vector_v2_source": "data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261020_212314",
+  "plot_scores": [
+    "jaccard",
+    "rank_union",
+    "vector_v2"
+  ],
+  "sampling": {
+    "draws": 10,
+    "seed_base": 20261019,
+    "rule": "2*min(n_L,n_R); equal draws from each side; unknown-side neurons excluded"
+  },
+  "clustering": {
+    "method": "SpectralClustering",
+    "affinity": "precomputed",
+    "assign_labels": "kmeans",
+    "n_init": 50,
+    "random_state": 0,
+    "k_semantics": "number of groups",
+    "draw_semantics": "hemisphere-balanced subsample"
+  },
+  "floor": {
+    "male-cns:v1.0": 0.2655472325838504,
+    "flywire_FAFB_v783": 0.2586244504849155,
+    "banc_v888": 0.1356415231627455
+  },
+  "grid_rows": 339,
+  "draw_rows": 3120,
+  "group_rows": 37777,
+  "supplementary_rows": 9,
+  "recommended_rows": 27,
+  "inputs": {
+    "APDN3": {
+      "connectivity": "data/profiling_and_comparison/standalone_type_comparisons/connectivity/APDN3/profiling_MCNS_FAFB_BANC_APDN3_20261018_215259",
+      "morphology_nblast": "data/profiling_and_comparison/standalone_type_comparisons/morphology/APDN3/morphology_comparison_MCNS_FAFB_BANCv888_APDN3_20261018_215302",
+      "morphology_vector_v2": "data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261020_212314"
+    },
+    "s-CPDN3A-E": {
+      "connectivity": "data/profiling_and_comparison/standalone_type_comparisons/connectivity/s-CPDN3A-E/profiling_MCNS_FAFB_BANC_s-CPDN3A_etc_20261018_220326",
+      "morphology_nblast": "data/profiling_and_comparison/standalone_type_comparisons/morphology/s-CPDN3A-E/morphology_comparison_MCNS_FAFB_BANCv888_s-CPDN3A_s-CPDN3B_s-CPDN3C_s-CPDN3D_etc_20261018_220340",
+      "morphology_vector_v2": "data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261020_212314"
+    }
+  },
+  "reused_grid": false,
+  "gates": [
+    "census non-DN3 minimum is DN2 in every volume",
+    "every group/volume has at least two neurons on each side",
+    "vector_v2 uses the corrected side-midline / bundle-bounds matrix; NBLAST remains table-only from the standalone run",
+    "every tested partition has no group under two neurons",
+    "APDN3 jaccard 2-way passes the floor in every volume",
+    "grid, raw draws, group means, supplementary and membership tables present",
+    "scatter PNG above 50 KB and report embeds it"
+  ],
+  "outputs": {
+    "README.md": {
+      "bytes": 1576,
+      "sha256": "02833ba7a1a07b4b0ddbf0bfcb9c48fd8a1491a31a34167abc07a30172cd86a2"
+    },
+    "figures/floor_scatter.png": {
+      "bytes": 370146,
+      "sha256": "fd4d05b44b9cefa0fd276569b7c6bc29b39856b6fbb369e4aa66de321a5ca064"
+    },
+    "figures/floor_scatter.svg": {
+      "bytes": 222438,
+      "sha256": "17401425181f14e59f2ab30df5ef6f35c9651ddd76dda29b787c7cac404778d0"
+    },
+    "report.html": {
+      "bytes": 18095,
+      "sha256": "63d60fa10da6576b0bad9df4b7423f38ccfbe96f21926bbe60f9e82a1f7a8fad"
+    },
+    "tables/draw_tests.csv": {
+      "bytes": 1194227,
+      "sha256": "7d2b3e526e51820d5fc0535d11ed5d35c505551150986cdf6b1a45818aa77cce"
+    },
+    "tables/floor_definition.csv": {
+      "bytes": 280,
+      "sha256": "a71791bd4381013684d44fa96159e733ead06e315ddeee9bb1905d7f7ba965de"
+    },
+    "tables/floor_tests.csv": {
+      "bytes": 88373,
+      "sha256": "2f6d107619ed80a63ae240202ccc820d796acc0b83948fa57acb157c9a10a10f"
+    },
+    "tables/group_tests.csv": {
+      "bytes": 2642734,
+      "sha256": "e3332d71ebb1a3c78b1c9612720a79408c0dbfb90b1d3d2c393788337f3cb47d"
+    },
+    "tables/non_dn3_within.csv": {
+      "bytes": 1880,
+      "sha256": "e2e684f4d0bf6cf94a091cb18eb3a466b6765f6a9aeaca84fc01c92520345356"
+    },
+    "tables/recommended_members.csv": {
+      "bytes": 51701,
+      "sha256": "327c6b0135d65c29504814d53367a8a902a3d995f5fef7b08b3b2bf24ae717eb"
+    },
+    "tables/sampling_balance.csv": {
+      "bytes": 306,
+      "sha256": "6020bd4a4cf561de5baf691bb4dfef6b5b363ab3a3dc7e63edd93c2ad87c2199"
+    },
+    "tables/split_summary.csv": {
+      "bytes": 2527,
+      "sha256": "10c729b1f12b358e50cd6452a184cd5322ef6b7b12e3486ed84edfe31ada594b"
+    },
+    "tables/supplementary_tests.csv": {
+      "bytes": 2946,
+      "sha256": "bdc737110a7b1a9ff6270d8d44d548e7513a457732e15acd1dde1e2b11ca8800"
+    }
+  }
+}

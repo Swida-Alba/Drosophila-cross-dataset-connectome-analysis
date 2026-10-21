@@ -9,7 +9,9 @@ Question
 
 Scores
     connectivity `jaccard overall` and `rank_union overall`; morphology
-    `vector_v2` and `NBLAST`. No weighted mixtures.
+    `vector_v2` from the corrected 2026-10-20 suite (side-based midline +
+    FAFB bundle bounds) and `NBLAST` from the standalone run (table-only;
+    the corrected suite does not re-emit NBLAST). No weighted mixtures.
 
 Sampling
     Every neuron is assigned a side (FAFB axis suffix; MCNS native suffix or
@@ -87,6 +89,25 @@ BASE = (be.PROJECT / "data" / "profiling_and_comparison"
 CENSUS = (be.PROJECT / "data" / "profiling_and_comparison"
           / "similarity_statistics" / "tables"
           / "similarity_per_cell_per_type.csv")
+# vector_v2 must be the corrected 2026-10-20 morphology suite: side-based
+# midline and the FAFB bundle-bounds fallback. The standalone APDN3 run it
+# replaces was scored before both fixes; NBLAST stays on that older run
+# because the corrected suite does not re-emit it (NBLAST is table-only).
+def _complete_morph_run(filename: str):
+    """Newest morphology run carrying the file for all three volumes."""
+    runs = []
+    for p in (be.PROJECT / "data" / "profiling_and_comparison").glob(
+            "morphology_comparison_*"):
+        if all((p / "intra_dataset" / v / "bodyid_level" / filename).is_file()
+               for v in ("MCNS", "FAFB", "BANCv888")):
+            runs.append(p)
+    if not runs:
+        raise SystemExit(f"[71] no morphology run carries {filename} for all "
+                         "three volumes")
+    return max(runs, key=lambda p: p.stat().st_mtime)
+
+
+MORPH_REFINED = _complete_morph_run("bodyid_similarity_vector_v2.csv")
 OUT = BASE / "floor_separation_tests"
 GROUPS = ["APDN3", "s-CPDN3A-E"]
 VOLUMES = [("male-cns:v1.0", "male-cns_v1_0", "MCNS"),
@@ -211,8 +232,8 @@ def _load_group(group: str, maps: dict) -> dict:
                         / "bodyid_similarity_jaccard_overall.csv"),
             "rank_union": (c_run / "intra_dataset" / safe / "results"
                            / "bodyid_similarity_rank_corr_union_overall.csv"),
-            "vector_v2": (m_run / "intra_dataset" / abbrev / "bodyid_level"
-                          / "bodyid_similarity_vector_v2.csv"),
+            "vector_v2": (MORPH_REFINED / "intra_dataset" / abbrev
+                          / "bodyid_level" / "bodyid_similarity_vector_v2.csv"),
             "nblast": (m_run / "intra_dataset" / abbrev / "bodyid_level"
                        / "bodyid_similarity_nblast.csv"),
         }
@@ -221,17 +242,23 @@ def _load_group(group: str, maps: dict) -> dict:
                 fail(f"{group}/{dataset}: missing {name} matrix ({path})")
         frames = {k: pd.read_csv(p, index_col=0)
                   for k, p in paths.items()}
-        morph_by_id = {_body_id(i): i for i in frames["vector_v2"].index}
+        v2_by_id = {_body_id(i): i for i in frames["vector_v2"].index}
+        nb_by_id = {_body_id(i): i for i in frames["nblast"].index}
         common = [i for i in frames["jaccard"].index
-                  if _body_id(i) in morph_by_id]
+                  if _body_id(i) in v2_by_id]
         if not common:
             fail(f"{group}/{dataset}: no common bodyId")
-        morph_axes = [morph_by_id[_body_id(i)] for i in common]
+        v2_axes = [v2_by_id[_body_id(i)] for i in common]
+        nb_axes = [nb_by_id.get(_body_id(i)) for i in common]
+        if any(a is None for a in nb_axes):
+            missing = [i for i, a in zip(common, nb_axes) if a is None]
+            fail(f"{group}/{dataset}: {len(missing)} bodyIds absent from the "
+                 f"NBLAST matrix ({missing[:3]})")
         mats = {}
         for key in ("jaccard", "rank_union"):
             mats[key] = frames[key].loc[common, common].to_numpy(float)
-        for key in ("vector_v2", "nblast"):
-            mats[key] = frames[key].loc[morph_axes, morph_axes].to_numpy(float)
+        mats["vector_v2"] = frames["vector_v2"].loc[v2_axes, v2_axes].to_numpy(float)
+        mats["nblast"] = frames["nblast"].loc[nb_axes, nb_axes].to_numpy(float)
         for key, mat in mats.items():
             if not np.isfinite(mat).all():
                 fail(f"{group}/{dataset}/{key}: non-finite value")
@@ -242,7 +269,8 @@ def _load_group(group: str, maps: dict) -> dict:
             item["side"] = _side_of(dataset, item, maps)
         out[dataset] = {"safe": safe, "abbrev": abbrev,
                         "info": info, "mats": mats}
-    return {"c_run": c_run, "m_run": m_run, "data": out}
+    return {"c_run": c_run, "m_run": m_run, "vector_run": MORPH_REFINED,
+            "data": out}
 
 
 def _affinities(mats: dict) -> dict:
@@ -887,8 +915,10 @@ def main():
     manifest = {
         "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
         "method": "hemisphere-balanced spectral floor tests; four scores, "
-                  "three plotted",
+                  "three plotted; vector_v2 from the corrected 2026-10-20 "
+                  "morphology suite (side midline + FAFB bundle bounds)",
         "scores": list(METHODS),
+        "vector_v2_source": str(MORPH_REFINED.relative_to(be.PROJECT)),
         "plot_scores": list(PLOT_METHODS),
         "sampling": {"draws": N_DRAWS, "seed_base": SEED_BASE,
                      "rule": "2*min(n_L,n_R); equal draws from each side; "
@@ -907,12 +937,16 @@ def main():
         "recommended_rows": int(len(summary)),
         "inputs": (prior_inputs if args.reuse_grid else {
             g: {"connectivity": str(stores[g]["c_run"].relative_to(be.PROJECT)),
-                "morphology": str(stores[g]["m_run"].relative_to(be.PROJECT))}
+                "morphology_nblast": str(stores[g]["m_run"].relative_to(be.PROJECT)),
+                "morphology_vector_v2": str(
+                    stores[g]["vector_run"].relative_to(be.PROJECT))}
             for g in GROUPS}),
         "reused_grid": bool(args.reuse_grid),
         "gates": [
             "census non-DN3 minimum is DN2 in every volume",
             "every group/volume has at least two neurons on each side",
+            "vector_v2 uses the corrected side-midline / bundle-bounds matrix; "
+            "NBLAST remains table-only from the standalone run",
             "every tested partition has no group under two neurons",
             "APDN3 jaccard 2-way passes the floor in every volume",
             "grid, raw draws, group means, supplementary and membership "
