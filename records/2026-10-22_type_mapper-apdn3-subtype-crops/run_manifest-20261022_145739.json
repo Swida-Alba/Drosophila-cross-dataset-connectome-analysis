@@ -1,6 +1,6 @@
 {
   "script": "analysis/82_apdn3_subtype_deck.py",
-  "stamp": "20261022_145614",
+  "stamp": "20261022_145739",
   "question": "Within-subtype Jaccard and vector_v2 for the four MCNS APDN3 subtypes, and a standalone four-crop deck per volume.",
   "inputs": {
     "profiling_run": "data/profiling_and_comparison/standalone_type_comparisons/connectivity/APDN3/profiling_MCNS_FAFB_BANC_APDN3_20261018_215259",
@@ -783,23 +783,13 @@
   ],
   "deck": {
     "path": "figures/type_mapper-apdn3-subtype-crops.pptx",
-    "bytes": 7844719,
-    "sha256": "94919144086e9643c49dc55bd39f0d7e87a88bd45813c6637e20b0bf3ce125d9",
+    "bytes": 7844689,
+    "sha256": "0c9b165cdc2bf5ba49e8a6017fb7835e43e8189701cd47f99ea20ae9c07e4bc4",
     "pages": 7,
     "crop_pictures": 48,
     "block_matrix_pictures": 12,
     "summary_pictures": 1,
-    "total_pictures": 61,
-    "superseded": "archive/2026-10-22_superseded/145615/figures/type_mapper-apdn3-subtype-crops.pptx",
-    "previews": [
-      "figures/type_mapper-apdn3-subtype-crops/1.png",
-      "figures/type_mapper-apdn3-subtype-crops/2.png",
-      "figures/type_mapper-apdn3-subtype-crops/3.png",
-      "figures/type_mapper-apdn3-subtype-crops/4.png",
-      "figures/type_mapper-apdn3-subtype-crops/5.png",
-      "figures/type_mapper-apdn3-subtype-crops/6.png",
-      "figures/type_mapper-apdn3-subtype-crops/7.png"
-    ]
+    "total_pictures": 61
   },
   "tables": {
     "apdn3_subtype_similarity.csv": "figures/apdn3_subtype_crops/apdn3_subtype_similarity.csv",
@@ -817,5 +807,12 @@
     "J comes from the 2026-10-18 APDN3 standalone run; V2 from the 2026-10-21 clock-midline suite. The floor tests' vector series were not rebuilt.",
     "The V2 suite is vector_v2-only; NBLAST was not rerun. The previous both-method suite remains the NBLAST source.",
     "This deck and its tables ran on clean DROCAT 17483281; the V2 suite was rerun on the same clean tree after the FAFB clock-midline cache rebuild."
-  ]
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261022_145614.json",
+    "sha256": "b1ea118bd2e879acfb44a1143eeb94ed2b1ae426c1cb0b747e5cb19c56231855",
+    "bytes": 28411,
+    "mtime_s": 1792652180.7970898,
+    "stamp": "20261022_145614"
+  }
 }

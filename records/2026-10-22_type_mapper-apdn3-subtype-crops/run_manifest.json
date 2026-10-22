@@ -1,6 +1,6 @@
 {
   "script": "analysis/82_apdn3_subtype_deck.py",
-  "stamp": "20261022_145739",
+  "stamp": "20261022_150819",
   "question": "Within-subtype Jaccard and vector_v2 for the four MCNS APDN3 subtypes, and a standalone four-crop deck per volume.",
   "inputs": {
     "profiling_run": "data/profiling_and_comparison/standalone_type_comparisons/connectivity/APDN3/profiling_MCNS_FAFB_BANC_APDN3_20261018_215259",
@@ -783,8 +783,8 @@
   ],
   "deck": {
     "path": "figures/type_mapper-apdn3-subtype-crops.pptx",
-    "bytes": 7844689,
-    "sha256": "0c9b165cdc2bf5ba49e8a6017fb7835e43e8189701cd47f99ea20ae9c07e4bc4",
+    "bytes": 7844732,
+    "sha256": "62af47cd3bb9d67a5b60f79ef17dfe4541d4fe35fd6bb3122956adbbbd62c849",
     "pages": 7,
     "crop_pictures": 48,
     "block_matrix_pictures": 12,
@@ -809,10 +809,10 @@
     "This deck and its tables ran on clean DROCAT 17483281; the V2 suite was rerun on the same clean tree after the FAFB clock-midline cache rebuild."
   ],
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261022_145614.json",
-    "sha256": "b1ea118bd2e879acfb44a1143eeb94ed2b1ae426c1cb0b747e5cb19c56231855",
-    "bytes": 28411,
-    "mtime_s": 1792652180.7970898,
-    "stamp": "20261022_145614"
+    "preserved_as": "run_manifest-20261022_145739.json",
+    "sha256": "833e3676baadc9818088693fc64ac732345e9fe4c2f3877d64efeee49b4fb953",
+    "bytes": 28161,
+    "mtime_s": 1792652464.1870663,
+    "stamp": "20261022_145739"
   }
 }

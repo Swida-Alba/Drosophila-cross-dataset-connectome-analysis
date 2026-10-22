@@ -730,12 +730,12 @@ def summary_slide(prs, wide: pd.DataFrame, assignment: pd.DataFrame, scenes: lis
                   membership: dict, chart_path: Path, pairs: pd.DataFrame):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_head(slide, f"{TITLE_PREFIX} — within-subtype bodyId similarity",
-             "J = bodyId Jaccard (both directions); V2 = vector_v2 morphology cosine. A subtype "
+             "Jaccard / Morph = bodyId Jaccard / vector_v2 morphology cosine. A subtype "
              "mean averages every within-subtype pair; APDN3 (all) averages all 66 within-type "
              "pairs and equals the type-average diagonal. n and pair counts are measured, not "
              "assumed.")
-    rows = [["Dataset", "Subtype", "n", "Pairs", "Jaccard mean ± SD", "vector_v2 mean ± SD",
-             "J range"]]
+    rows = [["Dataset", "Subtype", "n", "Pairs", "Jaccard mean ± SD", "Morph mean ± SD",
+             "Jaccard range"]]
     highlight = []
     for i, r in enumerate(wide.itertuples(), start=1):
         rows.append([r.dataset, r.subtype, r.n, r.pairs,
@@ -784,7 +784,7 @@ def summary_slide(prs, wide: pd.DataFrame, assignment: pd.DataFrame, scenes: lis
                              width=Mm(PAGE_W - 2 * MARGIN_X))
     add_text(slide, MARGIN_X, 285.5, PAGE_W - 2 * MARGIN_X, 5,
              [{"text": "Sources: APDN3 standalone connectivity run 2026-10-18_215259 (J); "
-                       "2026-10-21 clock-midline morphology suite (V2; FAFB midline 531,828 nm).",
+                       "2026-10-21 clock-midline morphology suite (Morph; FAFB midline 531,828 nm).",
                "size": 5.5, "color": (110, 110, 110)}])
     return slide
 
@@ -819,7 +819,7 @@ def dataset_slide(prs, key: str, wide: pd.DataFrame, assignment: pd.DataFrame,
              "cross-dataset connectivity; the native line is FAFB's additional_type(s) or "
              "BANC's own label); columns are the four crop schemes of the same rendered "
              "scene: mesh (whole brain), population, skeleton (own ink + 2% of the image) and "
-             "APDN3's block-wide frame. J / V2 are within-subtype bodyId Jaccard / vector_v2 "
+             "APDN3's block-wide frame. Jaccard / Morph are within-subtype bodyId Jaccard / vector_v2 "
              "morphology, mean ± SD over pairs. Neuron alpha 0.8, APDN3 palette hue.")
     x = MARGIN_X + LABEL_W
     for c in SCHEMES:
@@ -838,9 +838,9 @@ def dataset_slide(prs, key: str, wide: pd.DataFrame, assignment: pd.DataFrame,
             {"text": s, "size": 11, "bold": True},
             {"text": f"n = {row.n} · {int(row.pairs)} pair{'s' if row.pairs != 1 else ''} · "
                      "block-wide", "size": 7, "color": (60, 60, 60), "space_before": 1},
-            {"text": f"J  {fmt_pm(row.jaccard_mean, row.jaccard_sd, int(row.pairs))}",
+            {"text": f"Jaccard {fmt_pm(row.jaccard_mean, row.jaccard_sd, int(row.pairs))}",
              "size": 7.5, "bold": True, "space_before": 3},
-            {"text": f"V2 {fmt_pm(row.vector_mean, row.vector_sd, int(row.pairs))}",
+            {"text": f"Morph {fmt_pm(row.vector_mean, row.vector_sd, int(row.pairs))}",
              "size": 7.5, "space_before": 1},
             {"text": native_line(key, s, assignment, membership), "size": 6.8,
              "color": (70, 70, 70), "space_before": 3},
@@ -868,7 +868,7 @@ def dataset_slide(prs, key: str, wide: pd.DataFrame, assignment: pd.DataFrame,
     ])
     add_text(slide, MARGIN_X, 290.5, PAGE_W - 2 * MARGIN_X, 4,
              [{"text": "Source: profiling_MCNS_FAFB_BANC_APDN3_20261018_215259 (J); "
-                       "clock-midline morphology suite 2026-10-21 (V2); "
+                       "clock-midline morphology suite 2026-10-21 (Morph); "
                        "midline_measurement.json (frames).", "size": 5.5,
                "color": (110, 110, 110)}])
     return slide
@@ -884,7 +884,7 @@ def block_matrix_slide(prs, scenes: list, wide: pd.DataFrame,
              "the within-subtype Jaccard / vector_v2 means, and bodyId (native type).")
     margin, label_w, gap = 8.0, 22.0, 1.2
     col_w = (PAGE_W - 2 * margin - label_w - 3 * gap) / 4
-    head_y, rows_top, row_h, img_h = 24.0, 31.0, 38.5, 24.0
+    head_y, rows_top, row_h, img_h = 24.0, 31.0, 41.0, 24.0
     x = margin + label_w
     for s in SUBTYPES:
         add_text(slide, x, head_y, col_w, 5,
@@ -898,8 +898,8 @@ def block_matrix_slide(prs, scenes: list, wide: pd.DataFrame,
         add_text(slide, margin, y + 1, label_w, row_h - 2, [
             {"text": DS[key]["short"], "size": 10, "bold": True},
             {"text": f"n = {int(whole.n)}", "size": 6.5, "color": (60, 60, 60), "space_before": 1},
-            {"text": f"J  {whole.jaccard_mean:.3f}", "size": 6.5, "space_before": 2},
-            {"text": f"V2 {whole.vector_mean:.3f}", "size": 6.5},
+            {"text": f"Jaccard {whole.jaccard_mean:.3f}", "size": 6.5, "space_before": 2},
+            {"text": f"Morph {whole.vector_mean:.3f}", "size": 6.5},
         ])
         x = margin + label_w
         for s in SUBTYPES:
@@ -911,15 +911,17 @@ def block_matrix_slide(prs, scenes: list, wide: pd.DataFrame,
             w, h = M05.fit(w_px, h_px, col_w, img_h)
             slide.shapes.add_picture(str(path), Mm(x + (col_w - w) / 2), Mm(y + 1),
                                      width=Mm(w), height=Mm(h))
-            cap = (f"n={int(row.n)} · J {row.jaccard_mean:.3f}"
-                   + (f" ± {row.jaccard_sd:.3f}" if int(row.pairs) > 1 else "")
-                   + f" · V2 {row.vector_mean:.3f}")
+            cap = (f"n={int(row.n)} · Jaccard {row.jaccard_mean:.3f}"
+                   + (f" ± {row.jaccard_sd:.3f}" if int(row.pairs) > 1 else ""))
+            morph_cap = f"Morph {row.vector_mean:.3f}"
             body_lines = [
                 {"text": f"{b} ({body_native_type(key, b, assignment, membership)})",
                  "size": 5.0, "align": PP_ALIGN.CENTER, "color": (65, 65, 65),
                  "space_before": 0.8} for b in members]
             add_text(slide, x, y + 1 + h + 0.4, col_w, row_h - (h + 1.4),
                      [{"text": cap, "size": 5.6, "align": PP_ALIGN.CENTER,
+                       "color": (55, 55, 55)},
+                      {"text": morph_cap, "size": 5.6, "align": PP_ALIGN.CENTER,
                        "color": (55, 55, 55)}] + body_lines)
             x += col_w + gap
     add_text(slide, margin, rows_top + 3 * row_h + 2, PAGE_W - 2 * margin, 22, [
@@ -928,7 +930,7 @@ def block_matrix_slide(prs, scenes: list, wide: pd.DataFrame,
                  "s-LNv, DN1a, APDN3, l-CPDN3, s-CPDN3A), made symmetric about the midline and "
                  "padded by 2% of the source image. The crop is the same measured volume "
                  "fraction on every volume page.", "size": 6.3, "color": (70, 70, 70)},
-        {"text": "Cells are ordered by the MCNS-defined subtypes; J = bodyId Jaccard; V2 = "
+        {"text": "Cells are ordered by the MCNS-defined subtypes; Jaccard / Morph = bodyId Jaccard / "
                  "vector_v2 morphology (mean ± SD over within-subtype pairs). Native type: "
                  "MCNS's subtype; FAFB's additional_type(s) from the neuron index (for example "
                  "LMTe01, CL125); BANC's own label (APDN3, LMTe01 or LTe71).", "size": 6.3,
@@ -945,10 +947,10 @@ def bodyid_slide(prs, per_body: pd.DataFrame, wide: pd.DataFrame):
     add_head(slide, f"{TITLE_PREFIX} — per-bodyId averages",
              "Each row is one APDN3 neuron. `peers` averages its within-subtype peers, `all` "
              "averages the other 11 APDN3 bodies, `other` averages the APDN3 bodies outside its "
-             "subtype. J = bodyId Jaccard; V2 = vector_v2 morphology. The mean of the `all` column "
+             "subtype. Jaccard / Morph = bodyId Jaccard / vector_v2 morphology. The mean of the `all` column "
              "is the APDN3 (all) row on page 1; the mean of `peers` is the subtype row.")
-    rows = [["Dataset", "Subtype", "bodyId", "J peers", "V2 peers", "J all", "V2 all",
-             "J other", "V2 other"]]
+    rows = [["Dataset", "Subtype", "bodyId", "Jaccard peers", "Morph peers", "Jaccard all",
+             "Morph all", "Jaccard other", "Morph other"]]
     highlight = set()
     block = 0
     for key in DS_ORDER:
@@ -986,10 +988,10 @@ def assignment_slide(prs, assignment: pd.DataFrame, membership: dict, wide: pd.D
     add_head(slide, f"{TITLE_PREFIX} — how FAFB/BANC bodies were assigned",
              "MCNS's native labels define the four subtypes. Each target body takes the subtype "
              "with the highest mean cross-dataset expanded-type Jaccard to that subtype's MCNS "
-             "members; V2 is the same mean in vector_v2 and is corroboration, not the choice. "
+             "members; Morph is the same mean in vector_v2 and is corroboration, not the choice. "
              "The assignment is stable to dropping any one MCNS member. FAFB's printed native "
              "labels are the index's additional_type(s); BANC's are its own labels.")
-    mrows = [["MCNS subtype", "n", "members (bodyId, side)", "J mean ± SD", "V2 mean ± SD"]]
+    mrows = [["MCNS subtype", "n", "members (bodyId, side)", "Jaccard mean ± SD", "Morph mean ± SD"]]
     for s in SUBTYPES:
         members = [b for b in sorted(membership["MCNS"]) if membership["MCNS"][b] == s]
         sides = "  ".join(f"{b}{'_' + str(PROFILES_CACHE['MCNS'][b]['instance']).split('_')[-1]}"
@@ -1003,8 +1005,8 @@ def assignment_slide(prs, assignment: pd.DataFrame, membership: dict, wide: pd.D
     y = ROWS_TOP + 6.0 * len(mrows) + 4
     widths = [42, 40, 22, 16, 12, 18, 26, 10]
     for key in ("FAFB", "BANC"):
-        rows = [["bodyId", "native / instance", "assigned", "conn", "margin", "V2",
-                 "V2 best", "agree"]]
+        rows = [["bodyId", "native / instance", "assigned", "conn", "margin", "Morph",
+                 "Morph best", "agree"]]
         for r in assignment[assignment.dataset == key].itertuples():
             rows.append([r.bodyId, f"{r.native} / {r.instance}", r.assigned,
                          f"{r.conn_mean:.3f}", f"{r.conn_margin:.3f}", f"{r.morph_mean:.3f}",
@@ -1023,8 +1025,8 @@ def assignment_slide(prs, assignment: pd.DataFrame, membership: dict, wide: pd.D
                  f"name the assigned subtype for {fafb_native_agrees}/12 bodies; BANC's own "
                  "labels put all four LMTe01 in CL125 and the one LTe71 in SLP250.", "size": 7},
         {"text": "conn = mean expanded-type Jaccard to the subtype's MCNS members (both "
-                 "directions, 2-hop expansion of untyped partners); V2 = mean vector_v2 "
-                 "morphology cosine to those members; agree = V2's own argmax equals the "
+                 "directions, 2-hop expansion of untyped partners); Morph = mean vector_v2 "
+                 "morphology cosine to those members; agree = Morph's own argmax equals the "
                  "assignment. Margins are conn(top) − conn(runner-up).", "size": 6.5,
          "color": (80, 80, 80), "space_before": 2},
         {"text": "Caveat: the assignment is a cross-dataset transfer of MCNS cell-type names. "
