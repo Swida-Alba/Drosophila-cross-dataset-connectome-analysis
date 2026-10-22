@@ -1,0 +1,7 @@
+{
+  "drocat_sha": "786362ef5de09b8466f08d881e71447503df15b4",
+  "drocat_branch": "HEAD",
+  "drocat_dirty": false,
+  "data_root": "/private/tmp/drocat_relay",
+  "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+}

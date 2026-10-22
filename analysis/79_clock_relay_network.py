@@ -167,13 +167,18 @@ def relay_edges(cells, hops, lab):
             if a < r - 1e-12:
                 cs.fail(f"{lab} {typ_u}->{typ_v}: adjusted hop share below plain")
             key = (u, v)
+            nt = canonical_nt(e.get("nt_type"))
+            band, alpha = m69._weight_bin(w)
             row = {"source": u, "target": v, "weight": w, "ratio": r,
-                   "ratio_adj": a, "color": THEME_HEX[lab]}
+                   "ratio_adj": a, "color": THEME_HEX[lab],
+                   "nt_type": nt, "edge_alpha": alpha, "edge_group": band}
             if key in rows:
                 old = rows[key]
                 if any(abs(old[k] - row[k]) > 1e-9
                        for k in ("weight", "ratio", "ratio_adj")):
                     cs.fail(f"{key}: shared hop edge carries different values")
+                if old["nt_type"] != nt:
+                    cs.fail(f"{key}: shared hop edge carries two NTs")
             rows[key] = row
             notes.setdefault(key, []).append(
                 f"{c['source']}→{c['target']}: path hop {path_w} of {w:g} syn")
@@ -183,7 +188,9 @@ def relay_edges(cells, hops, lab):
                            for s in rel["source"]]
     rel["target_group"] = ["clock" if s in TYPE_ORDER else "relay"
                            for s in rel["target"]]
+    nt_by_key = {key: row["nt_type"] for key, row in rows.items()}
     labels = {key: {"Volume": lab, "Hop": meta[key],
+                    "Neurotransmitter": nt_by_key[key],
                     "Relayed pair(s)": "; ".join(parts)}
               for key, parts in notes.items()}
     return rel, labels
@@ -191,6 +198,35 @@ def relay_edges(cells, hops, lab):
 
 #: Relay fill on the resolved page: how many volumes use the class.
 CLASS_HEX = {3: "#111827", 2: "#6b7280", 1: "#d1d5db"}
+
+
+NT_ALIASES = {
+    "glut": "glutamate", "glutamate": "glutamate",
+    "ach": "acetylcholine", "acetylcholine": "acetylcholine",
+    "gaba": "gaba",
+    "da": "dopamine", "dopamine": "dopamine",
+    "ser": "serotonin", "serotonin": "serotonin", "5-ht": "serotonin",
+    "oct": "octopamine", "octopamine": "octopamine",
+    "unclear": "unclear", "unknown": "unclear", "none": "unclear", "": "unclear",
+}
+
+
+def canonical_nt(value):
+    """One NT label in the family vocabulary (FAFB's `glut`/`ach`/`ser`
+    abbreviations and MCNS/BANC's full names are the SAME transmitter)."""
+    return NT_ALIASES.get(str(value or "").strip().lower(),
+                          str(value or "").strip().lower())
+
+
+def nt_consensus(values):
+    """One NT label for an edge aggregated over volumes: a single known NT
+    wins; two known NTs that disagree become `mixed`; all unknown -> unclear."""
+    vals = [str(v).strip().lower() for v in values if str(v).strip()]
+    known = [v for v in vals
+             if v not in ("unclear", "unknown", "none", "nan", "")]
+    if not known:
+        return "unclear"
+    return known[0] if len(set(known)) == 1 else "mixed"
 
 
 def resolve_relay_classes(all_nodes, cells, snapshot):
@@ -463,6 +499,7 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
             e = hops[c["volume"]].loc[(typ_u, typ_v)]
             rec = (float(e["weight"]), float(e["connection_ratio"]),
                    float(e["connection_ratio_adj"]))
+            nt = canonical_nt(e.get("nt_type"))
             slot = edge_slots.setdefault((u, v), {})
             if c["volume"] in slot:
                 prev = slot[c["volume"]]
@@ -470,9 +507,12 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
                        for i in range(3)):
                     cs.fail(f"{c['volume']} {u}->{v}: hop values differ "
                             "between the routes sharing the edge")
+                if prev["nt"] != nt:
+                    cs.fail(f"{c['volume']} {u}->{v}: two NTs on one hop")
                 prev["pairs"].add((c["source"], c["target"]))
             else:
                 slot[c["volume"]] = {"hop": rec, "relay": c["relay"],
+                                     "nt": nt,
                                      "pairs": {(c["source"], c["target"])}}
     rows, labels = [], {}
     bin_counts = {label: 0 for label, _u, _a in m69.WEIGHT_BINS}
@@ -488,21 +528,24 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
             "source": u, "target": v, "weight": w, "ratio": r,
             "ratio_adj": a, "color": EDGE_HEX, "arrow_color": EDGE_HEX,
             "edge_alpha": alpha, "edge_group": bin_label,
+            "nt_type": nt_consensus([x["nt"] for x in slot.values()]),
             "source_group": node_group(u), "target_group": node_group(v),
         })
         pairs = sorted({p for x in slot.values() for p in x["pairs"]})
         labels[(u, v)] = {
             "Volumes": ", ".join(slot),
-            "Per volume (relay: hop synapses, ratio, adj)":
+            "Per volume (relay: hop synapses, ratio, adj, NT)":
                 "; ".join(f"{lab} {slot[lab]['relay']} "
                           f"{slot[lab]['hop'][0]:g}, "
                           f"{slot[lab]['hop'][1]:.4f}, "
-                          f"{slot[lab]['hop'][2]:.4f}" for lab in slot),
+                          f"{slot[lab]['hop'][2]:.4f}, {slot[lab]['nt']}"
+                          for lab in slot),
             "Pairs": ", ".join(f"{x}→{y}" for x, y in pairs),
         }
     rel = pd.DataFrame(rows)
+    # NT colours carry the hue; the band chip shows OPACITY only.
     bin_legend = [{"label": f"{label} ({int(round(alpha * 100))}%)",
-                   "color": m69._rgba_hex(EDGE_HEX, alpha)}
+                   "color": m69._rgba_hex("#6b7280", alpha)}
                   for label, _u, alpha in m69.WEIGHT_BINS]
     node_colors = {t: type_color[t] for t in clock_types}
     node_info = {}
@@ -512,7 +555,7 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
         node_info[cls]["Used in"] = f"{len(info['volumes'])} volumes"
     vp = VisualizePath(path_file=rel, output_folder=str(output_folder),
                        showfig=False, verbose=False,
-                       color_edges_by_nt=False,
+                       color_edges_by_nt=True,
                        network_layout=layout, edgeN_limit=500,
                        separate_hemispheres=False,
                        hemisphere_desaturate_factor=0.0,
@@ -529,9 +572,11 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
                        network_role_legend=False,
                        edge_group_legend=bin_legend,
                        metric_option_label="Hop Synapses (3-volume mean)",
-                       metric_note="CONSERVED routes only: the pair's "
+                       metric_note="CONSERVED routes only (the pair's "
                                    "resolved relay class is used in all three "
-                                   "volumes. SOLID edges, opacity = the pair "
+                                   "volumes). Edge colour = presynaptic "
+                                   "neurotransmitter (consensus; mixed = "
+                                   "volumes disagree); opacity = the pair "
                                    "page's synapse band.",
                        edge_labels=labels)
     vp.base_filename = "clock_one_interlayer_all_conserved_paths"
@@ -543,7 +588,9 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
     html = page.read_text(encoding="utf-8")
     for needle in ('"ratio"', '"ratio_adj"', "metricSelect",
                    "Adj. Ratio (threshold-conditioned)",
-                   "Hop Synapses (3-volume mean)", "CONSERVED routes only"):
+                   "Hop Synapses (3-volume mean)", "CONSERVED routes only",
+                   'edge[nt_type =', "glutamate", "acetylcholine",
+                   "presynaptic neurotransmitter"):
         if needle not in html:
             cs.fail(f"all-paths page lacks {needle!r}")
     if 'edge[line_style' in html:
@@ -562,6 +609,13 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
         if abs(float(d["edge_alpha"]) - want) > 1e-9:
             cs.fail(f"all-paths edge {d['source']}->{d['target']}: alpha "
                     f"{d['edge_alpha']} != band {want}")
+    nt_counts = Counter(d.get("nt_type") for e in net_edges
+                        for d in [e["data"]])
+    allowed_nt = {"glutamate", "acetylcholine", "gaba", "dopamine",
+                  "serotonin", "octopamine", "unclear", "mixed"}
+    if set(nt_counts) - allowed_nt:
+        cs.fail(f"all-paths page: unexpected NT labels "
+                f"{sorted(set(nt_counts) - allowed_nt)}")
     if sum(bin_counts.values()) != len(rel):
         cs.fail(f"all-paths bins {bin_counts} do not sum to {len(rel)}")
     if len(classes) != 6 or len(ids) != 14 or len(rel) != 14:
@@ -570,7 +624,8 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
     statuses = Counter(ev["status"] for ev in evidence)
     log(f"[79] conserved routes: {len(keep)} pair-class routes, "
         f"{len(classes)} classes, {len(ids)} nodes / {len(net_edges)} edges; "
-        f"bands {bin_counts}; statuses {dict(statuses)}")
+        f"bands {bin_counts}; NTs {dict(nt_counts)}; "
+        f"statuses {dict(statuses)}")
     block = {
         "path": str(page.relative_to(be.PROJECT)),
         "nodes": len(ids), "edges": len(net_edges),
@@ -582,6 +637,7 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
         "alpha_bands": [
             {"label": label, "alpha": alpha, "edges": bin_counts[label]}
             for label, _u, alpha in m69.WEIGHT_BINS],
+        "nt_consensus": dict(nt_counts),
         "mapper": snapshot.metadata(),
         "resolution_statuses": dict(statuses),
     }
@@ -780,6 +836,11 @@ def main():
     bin_legend = [{"label": f"{label} ({int(round(alpha * 100))}%)",
                    "color": m69._rgba_hex(EDGE_HEX, alpha)}
                   for label, _upper, alpha in m69.WEIGHT_BINS]
+    # On NT-coloured pages the band chip shows OPACITY only: a neutral grey
+    # swatch at the band alpha, so it does not read as an NT colour.
+    band_legend_nt = [{"label": f"{label} ({int(round(alpha * 100))}%)",
+                       "color": m69._rgba_hex("#6b7280", alpha)}
+                      for label, _upper, alpha in m69.WEIGHT_BINS]
     edges = edges.sort_values(["weight", "source", "target"],
                               ascending=[False, True, True]).reset_index(drop=True)
     for r in edges.itertuples():
@@ -884,7 +945,7 @@ def main():
         relay_type_all |= set(relay_types)
         vp2 = VisualizePath(path_file=rel_edges, output_folder=str(FIGURES),
                             showfig=False, verbose=False,
-                            color_edges_by_nt=False,
+                            color_edges_by_nt=True,
                             network_layout=args.relay_layout, edgeN_limit=500,
                             separate_hemispheres=False,
                             hemisphere_desaturate_factor=0.0,
@@ -899,6 +960,10 @@ def main():
                                 {"name": "relay", "label": "Relay neurons",
                                  "color": RELAY_HEX}],
                             network_role_legend=False,
+                            edge_group_legend=band_legend_nt,
+                            metric_note="Edge colour = presynaptic "
+                                        "neurotransmitter; opacity = the "
+                                        "synapse band (20/40/75/100%).",
                             edge_labels=rel_labels)
         vp2.base_filename = f"clock_one_interlayer_relay_{lab}"
         vp2.build_network()
@@ -909,7 +974,9 @@ def main():
         html2 = page2.read_text(encoding="utf-8")
         for needle in ('"ratio"', '"ratio_adj"', "metricSelect",
                        "Adj. Ratio (threshold-conditioned)", "Relay neurons",
-                       "Relayed pair(s)"):
+                       "Relayed pair(s)", 'edge[nt_type =',
+                       "glutamate", "acetylcholine",
+                       "presynaptic neurotransmitter"):
             if needle not in html2:
                 cs.fail(f"{lab}: relay page lacks {needle!r}")
         nodes2, edges2 = embedded_elements(page2)
@@ -930,10 +997,13 @@ def main():
                            "clock_types": len(clock_types),
                            "relay_types": len(relay_types),
                            "relay_names": relay_types,
-                           "edge_hex": THEME_HEX[lab]}
+                           "edge_color": "presynaptic neurotransmitter",
+                           "nt_types": {str(k): int(v) for k, v in
+                                        rel_edges["nt_type"]
+                                        .value_counts().items()}}
         log(f"[79]   {page2.name}: {len(ids2)} nodes ({len(clock_types)} clock "
             f"+ {len(relay_types)} relays) / {len(edges2)} hop edges, "
-            f"{page2.stat().st_size:,} B")
+            f"NTs {relay_info[lab]['nt_types']} ({page2.stat().st_size:,} B)")
     all_relays = {c["relay"] for c in cells}
     if relay_type_all != all_relays:
         cs.fail(f"{len(relay_type_all)} relay types across the pages != "
@@ -1029,6 +1099,12 @@ def main():
     untyped_txt = "; ".join(
         f"{r['relay']} {r['synapses']} syn ({r['source']}→{r['target']}, "
         f"{r['volume']})" for r in untyped_routes) or "none"
+    relay_nt_txt = "; ".join(
+        f"{lab} " + ", ".join(f"{k} {v}" for k, v in
+                              relay_info[lab]["nt_types"].items())
+        for lab in DATASETS)
+    cons_nt_txt = ", ".join(f"{k} {v}"
+                            for k, v in all_block["nt_consensus"].items())
     record_md = [
         f"# 79 — the relay network (one non-clock neuron, no direct synapse)  "
         f"({datetime.now():%Y-%m-%d})",
@@ -1069,13 +1145,14 @@ def main():
         f"per pair** ({per_vol_relays}; {len(relay_type_all)} distinct relay "
         "types across the pages), the representative interneuron of each "
         "pair; every parallel route is named in the pair hover and counted "
-        "in its summed value. Edges in the "
-        "volume hue (FAFB `#FF7F0E` / male-CNS `#1F77B4` / BANC "
-        "`#2CA02C`), klay's layered flow so the open view frames the whole "
-        "graph. A hop edge carries the hop's own type-level >=3 weight "
-        "and both ratios, and its hover names the conserved pair(s) routed "
-        "through it with the path's hop weight. The busiest relays by pair "
-        f"count: {busiest_txt}.",
+        "in its summed value. Edge colour = the presynaptic "
+        "neurotransmitter (ACh orange / Glut green / GABA blue / Ser yellow / "
+        "DA red / octopamine purple / unclear grey); opacity = the synapse "
+        "band (1–20 20% / 21–50 40% / 51–100 75% / >100 100%). NT counts: "
+        f"{relay_nt_txt}. Klay's layered flow frames the whole graph. A hop "
+        "edge carries the hop's own type-level >=3 weight and both ratios, "
+        "and its hover names the conserved pair(s) routed through it with the "
+        f"path's hop weight. The busiest relays by pair count: {busiest_txt}.",
         "",
         "**Figure 5 (resolved intermediates).** "
         f"`{resolved_block['path']}` — {resolved_block['nodes']} nodes "
@@ -1098,13 +1175,15 @@ def main():
         f"{all_block['routes_drawn']} pair-class routes over "
         f"{all_block['relay_classes']} type-mapper classes / "
         f"{all_block['nodes']} nodes / {all_block['edges']} hop edges. "
-        f"Edges are SOLID `{EDGE_HEX}` with the pair page's synapse bands "
-        "(1–20 20% / 21–50 40% / 51–100 75% / >100 100%; counts "
+        "Edges are SOLID and coloured by the presynaptic neurotransmitter "
+        f"(consensus; counts: {cons_nt_txt}); opacity follows the pair page's "
+        "synapse bands (1–20 20% / 21–50 40% / 51–100 75% / >100 100%; counts "
         + " / ".join(f"{b['label']} {b['edges']}"
                     for b in all_block["alpha_bands"])
-        + ") exposed as edge-group chips; relay fill = the number of "
-        "volumes using the class. The hover lists the volumes, per-volume "
-        "relay and hop values, and the pairs.",
+        + ") with band chips. `mixed` = the volumes' presynaptic NTs disagree "
+        "(mostly BANC's dopamine/glutamate labels on relays FAFB and MCNS "
+        "call cholinergic/glutamatergic); the hover lists each volume's NT. "
+        "Relay fill = the number of volumes using the class.",
         "",
         "**Mapper.** "
         f"`{resolved_block['mapper'].get('source')}` "
