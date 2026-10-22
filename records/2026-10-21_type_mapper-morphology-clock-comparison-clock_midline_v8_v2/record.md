@@ -34,3 +34,11 @@ FAFB APDN3 cross-side similarity rises from 0.235 to **0.562** (same-side 0.625)
 - The suite is **vector_v2 only**; NBLAST was not rerun. The previous both-method suite (`..._20261020_212314`) remains the NBLAST source.
 - The floor tests and the 21-type vector pages were **not** rebuilt; their vector series still carry the old cache. The APDN3 deck and its tracked tables are the regenerated deliverables.
 - The 531,828 nm plane is the clock population's gap midline, not a whole-brain plane; it is the right frame for clock morphology comparisons, which is the population this suite scores.
+
+## Update — 2026-10-22
+
+The APDN3 deck now takes FAFB's native labels from the index's `additional_type(s)`.
+For these 12 bodies they read SLP249, PLP080, `LMTe01, CL125` or `LTe71, SLP250`,
+and they name the deck's connectivity-assigned subtype for **12/12**. No value in
+this suite changed: the subtype rows above keep the same assignment and the same
+V2 matrices. Deck record: `records/2026-10-22_type_mapper-apdn3-subtype-crops/`.
