@@ -575,9 +575,10 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
                        metric_note="CONSERVED routes only (the pair's "
                                    "resolved relay class is used in all three "
                                    "volumes). Edge colour = presynaptic "
-                                   "neurotransmitter (consensus; mixed = "
-                                   "volumes disagree); opacity = the pair "
-                                   "page's synapse band.",
+                                   "neurotransmitter (ACh orange, Glut green, "
+                                   "GABA blue, Ser yellow, DA red; mixed/"
+                                   "unclear grey); opacity = the pair page's "
+                                   "synapse band.",
                        edge_labels=labels)
     vp.base_filename = "clock_one_interlayer_all_conserved_paths"
     vp.build_network()
@@ -962,8 +963,11 @@ def main():
                             network_role_legend=False,
                             edge_group_legend=band_legend_nt,
                             metric_note="Edge colour = presynaptic "
-                                        "neurotransmitter; opacity = the "
-                                        "synapse band (20/40/75/100%).",
+                                        "neurotransmitter (ACh orange, Glut "
+                                        "green, GABA blue, Ser yellow, DA "
+                                        "red, octopamine purple, unclear "
+                                        "grey); opacity = the synapse band "
+                                        "(20/40/75/100%).",
                             edge_labels=rel_labels)
         vp2.base_filename = f"clock_one_interlayer_relay_{lab}"
         vp2.build_network()
