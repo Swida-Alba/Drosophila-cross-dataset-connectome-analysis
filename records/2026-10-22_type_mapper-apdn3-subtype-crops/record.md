@@ -1,4 +1,4 @@
-# 2026-10-21 — APDN3's four MCNS subtypes: within-subtype similarity and a standalone crop deck
+# 2026-10-22 — APDN3's four MCNS subtypes: within-subtype similarity and a standalone crop deck
 
 ## Question
 
@@ -9,6 +9,7 @@ Using the four APDN3 subtypes annotated in the male-CNS — CL125, PLP080, SLP24
 - `data/profiling_and_comparison/standalone_type_comparisons/connectivity/APDN3/profiling_MCNS_FAFB_BANC_APDN3_20261018_215259` — 12 APDN3 profiles per volume, intra bodyId Jaccard `bodyid_similarity_jaccard_overall.csv`, and the type-average diagonal.
 - `data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261021_161936` — intra `bodyid_similarity_vector_v2.csv` and the MCNS→FAFB / MCNS→BANC `morph_bodyid_matrix.csv` cross blocks (the 2026-10-21 clock-midline run).
 - `records/2026-10-09_type_mapper-cropping-midline-test/midline_measurement.json` — template bbox, midline and crop fractions for all three volumes.
+- `neuron_indexes/flywire_FAFB_v783/neuron_index.parquet` — FAFB's own native labels from `additional_type(s)`; the 12 APDN3 bodies carry SLP249, PLP080, `LMTe01, CL125` or `LTe71, SLP250`.
 - FAFB vector_v2 cache rebuilt with the clock-population gap midline **531,828 nm** (DROCAT `17483281`, meta source `override`); the previous 523,665 nm cache is archived under `cache/flywire_FAFB_v783/find_similar/morphology/archive_20261021_v7_midline523665/`.
 - `user_data/clock_neuron_palette.csv` — APDN3 `#9edae5`.
 
@@ -20,7 +21,7 @@ MCNS's native `neuron_type` supplies the four classes: CL125 (4), PLP080 (2), SL
 
 ### Assignment of FAFB and BANC bodies
 
-The mapper is type-level, so each FAFB/BANC APDN3 body was assigned to the subtype with the highest mean cross-dataset expanded-type Jaccard to that subtype's MCNS members (`ProfileComparator.expanded_type_jaccard`, direction `both`, 2-hop expansion of untyped partners). No ties; leave-one-out over the MCNS members changes none of the 24 assignments. Morphology is corroboration only: vector_v2's own argmax is recorded and agrees on 20/24. BANC's native labels were not used to assign; all four LMTe01 land in CL125 and the one LTe71 in SLP250.
+The mapper is type-level, so each FAFB/BANC APDN3 body was assigned to the subtype with the highest mean cross-dataset expanded-type Jaccard to that subtype's MCNS members (`ProfileComparator.expanded_type_jaccard`, direction `both`, 2-hop expansion of untyped partners). No ties; leave-one-out over the MCNS members changes none of the 24 assignments. Morphology is corroboration only: vector_v2's own argmax is recorded and agrees on 20/24. FAFB's native labels are the index's `additional_type(s)`, and they name the assigned subtype for 12/12 bodies. BANC's native labels were not used to assign; all four LMTe01 land in CL125 and the one LTe71 in SLP250.
 
 ### Similarity
 
@@ -50,7 +51,7 @@ Assignment counts: FAFB {'SLP249': 4, 'CL125': 4, 'PLP080': 2, 'SLP250': 2}; BAN
 
 ## Deck
 
-- `figures/type_mapper-apdn3-subtype-crops.pptx` — 7 A4-portrait pages: a summary table and chart, one page per volume (4 subtype rows × 4 crop columns), a compact 3 × 4 block-wide contact sheet, a per-bodyId averages page, and an assignment-evidence page. 48 volume-row crops, 12 repeated block crops on the contact sheet, and the summary chart.
+- `figures/type_mapper-apdn3-subtype-crops.pptx` — 7 A4-portrait pages: a summary table and chart, one page per volume (4 subtype rows × 4 crop columns), a compact 3 × 4 block-wide contact sheet whose cells list `bodyId (native type)`, a per-bodyId averages page, and an assignment-evidence page. 48 volume-row crops, 12 repeated block crops on the contact sheet, and the summary chart.
 - Previews `figures/type_mapper-apdn3-subtype-crops/{1..7}.png`; tracked tables and the summary chart under `figures/apdn3_subtype_crops/`.
 - Render: `data/processed/type_mapper-apdn3-subtype-deck-20261021_152430` scenes; DROCAT skeleton backend, viewport 1600x900, scale 2, tube mode, neuron alpha 0.8, APDN3 hue `#9edae5`, native brain mesh.
 - Each subtype is one scene with its members as layers sharing one legend name, so the exporter collapses them into one profile while every neuron keeps its colour.

@@ -26,7 +26,10 @@ Why the FAFB/BANC subtypes are an inference, and how it is made
     its own argmax and agreement reported, and it is not used to choose.
     BANC's own native labels (LMTe01, LTe71) are kept beside the assignment as
     an independent check; on this run all four LMTe01 fall in CL125 and the one
-    LTe71 falls in SLP250.
+    LTe71 falls in SLP250. FAFB's native labels come from the index's
+    `additional_type(s)` column, not from the generic APDN3 cell type, so the
+    labels printed beside each group are the volume's own annotation wherever
+    one exists.
 
 What the numbers are
     `J` is the bodyId Jaccard of the APDN3 standalone connectivity run
@@ -261,6 +264,16 @@ def load_profiles(run: Path, key: str) -> dict:
         out[bid] = {"native": d.get("neuron_type"), "instance": d.get("instance"),
                     "profile": profile}
     return out
+
+
+def fafb_native_types() -> dict[str, str]:
+    """FAFB's own APDN3 labels, from the index's ``additional_type(s)`` column."""
+    path = be.NEURON_INDEXES / "flywire_FAFB_v783" / "neuron_index.parquet"
+    d = pd.read_parquet(path, columns=["bodyId", "additional_type(s)"])
+    d["bodyId"] = d.bodyId.astype(str)
+    d = d.rename(columns={"additional_type(s)": "additional"})
+    return {r.bodyId: ("" if pd.isna(r.additional) else str(r.additional).strip())
+            for r in d.itertuples()}
 
 
 def mcns_members(mcns: dict) -> dict:
@@ -745,6 +758,9 @@ def summary_slide(prs, wide: pd.DataFrame, assignment: pd.DataFrame, scenes: lis
     all_min = min(cell(k, "APDN3 (all)", "jaccard_mean") for k in DS_ORDER)
     all_max = max(cell(k, "APDN3 (all)", "jaccard_mean") for k in DS_ORDER)
     agree = int(assignment["morph_agree"].sum())
+    fafb_native_agrees = sum(
+        str(r.assigned) in str(r.native)
+        for r in assignment[assignment.dataset == "FAFB"].itertuples())
     margins = assignment["conn_margin"]
     add_text(slide, MARGIN_X, 148, PAGE_W - 2 * MARGIN_X, 46, [
         {"text": "Reading the table", "size": 9.5, "bold": True, "space_after": 2},
@@ -757,10 +773,11 @@ def summary_slide(prs, wide: pd.DataFrame, assignment: pd.DataFrame, scenes: lis
                  f"cross-dataset expanded-type Jaccard to its MCNS members (margins "
                  f"{margins.min():.3f}–{margins.max():.3f}), and dropping any one MCNS member "
                  f"changes none of the 24 assignments. vector_v2 picks the same class on "
-                 f"{agree}/24. The within-subtype values are conditional on that assignment: a "
-                 f"morphology-primary partition lowers the FAFB CL125 mean to 0.308 and PLP080 to "
-                 f"0.259 (from 0.513/0.618), which is why connectivity assigns.", "size": 7.8,
-         "space_before": 1.5},
+                 f"{agree}/24, and FAFB's additional_type(s) name the assigned subtype for "
+                 f"{fafb_native_agrees}/12. The within-subtype values are conditional on that "
+                 f"assignment: a morphology-primary partition lowers the FAFB CL125 mean to 0.308 "
+                 f"and PLP080 to 0.259 (from 0.513/0.618), which is why connectivity assigns.",
+         "size": 7.8, "space_before": 1.5},
         {"text": _widest_spread_sentence(pairs), "size": 7.8, "space_before": 1.5},
     ])
     slide.shapes.add_picture(str(chart_path), Mm(MARGIN_X), Mm(196),
@@ -781,7 +798,17 @@ def native_line(key: str, subtype: str, assignment: pd.DataFrame, membership: di
     counts = {}
     for r in rows.itertuples():
         counts[r.native] = counts.get(r.native, 0) + 1
-    return "native " + ", ".join(f"{k} ×{v}" for k, v in sorted(counts.items()))
+    return "native " + "; ".join(f"{k} ×{v}" for k, v in sorted(counts.items()))
+
+
+def body_native_type(key: str, bid: int, assignment: pd.DataFrame,
+                     membership: dict) -> str:
+    if key == "MCNS":
+        return membership["MCNS"][bid]
+    rows = assignment[(assignment.dataset == key) & (assignment.bodyId == bid)]
+    if len(rows) != 1:
+        raise SystemExit(f"[82] {key} {bid}: {len(rows)} assignment rows, expected 1")
+    return str(rows.iloc[0].native)
 
 
 def dataset_slide(prs, key: str, wide: pd.DataFrame, assignment: pd.DataFrame,
@@ -789,7 +816,8 @@ def dataset_slide(prs, key: str, wide: pd.DataFrame, assignment: pd.DataFrame,
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_head(slide, f"{TITLE_PREFIX} — {DS[key]['display']}, 4 subtypes × 4 crop schemes",
              "Rows are the four MCNS-defined subtypes (FAFB/BANC members assigned by "
-             "cross-dataset connectivity); columns are the four crop schemes of the same rendered "
+             "cross-dataset connectivity; the native line is FAFB's additional_type(s) or "
+             "BANC's own label); columns are the four crop schemes of the same rendered "
              "scene: mesh (whole brain), population, skeleton (own ink + 2% of the image) and "
              "APDN3's block-wide frame. J / V2 are within-subtype bodyId Jaccard / vector_v2 "
              "morphology, mean ± SD over pairs. Neuron alpha 0.8, APDN3 palette hue.")
@@ -846,16 +874,17 @@ def dataset_slide(prs, key: str, wide: pd.DataFrame, assignment: pd.DataFrame,
     return slide
 
 
-def block_matrix_slide(prs, scenes: list, wide: pd.DataFrame):
+def block_matrix_slide(prs, scenes: list, wide: pd.DataFrame,
+                       assignment: pd.DataFrame, membership: dict):
     """One compact contact sheet: 3 volumes × 4 subtypes, block-wide crops only."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_head(slide, f"{TITLE_PREFIX} — block-wide view, 3 volumes × 4 subtypes",
              "One block-wide crop per subtype per volume, the same scene and frame as the volume "
-             "pages. Rows are volumes; columns are the MCNS-defined subtypes; each cell prints n "
-             "and the within-subtype Jaccard / vector_v2 means.")
+             "pages. Rows are volumes; columns are the MCNS-defined subtypes; each cell prints n, "
+             "the within-subtype Jaccard / vector_v2 means, and bodyId (native type).")
     margin, label_w, gap = 8.0, 22.0, 1.2
     col_w = (PAGE_W - 2 * margin - label_w - 3 * gap) / 4
-    head_y, rows_top, row_h, img_h = 24.0, 31.0, 33.5, 28.0
+    head_y, rows_top, row_h, img_h = 24.0, 31.0, 38.5, 24.0
     x = margin + label_w
     for s in SUBTYPES:
         add_text(slide, x, head_y, col_w, 5,
@@ -875,6 +904,7 @@ def block_matrix_slide(prs, scenes: list, wide: pd.DataFrame):
         x = margin + label_w
         for s in SUBTYPES:
             row = wide[(wide.dataset == key) & (wide.subtype == s)].iloc[0]
+            members = [b for b in sorted(membership[key]) if membership[key][b] == s]
             path = be.PROJECT / by[(key, s)]["crops"]["block"]
             with Image.open(path) as probe:
                 w_px, h_px = probe.size
@@ -884,19 +914,24 @@ def block_matrix_slide(prs, scenes: list, wide: pd.DataFrame):
             cap = (f"n={int(row.n)} · J {row.jaccard_mean:.3f}"
                    + (f" ± {row.jaccard_sd:.3f}" if int(row.pairs) > 1 else "")
                    + f" · V2 {row.vector_mean:.3f}")
-            add_text(slide, x, y + 1 + h + 0.5, col_w, 4.5,
-                     [{"text": cap, "size": 5.8, "align": PP_ALIGN.CENTER,
-                       "color": (55, 55, 55)}])
+            body_lines = [
+                {"text": f"{b} ({body_native_type(key, b, assignment, membership)})",
+                 "size": 5.0, "align": PP_ALIGN.CENTER, "color": (65, 65, 65),
+                 "space_before": 0.8} for b in members]
+            add_text(slide, x, y + 1 + h + 0.4, col_w, row_h - (h + 1.4),
+                     [{"text": cap, "size": 5.6, "align": PP_ALIGN.CENTER,
+                       "color": (55, 55, 55)}] + body_lines)
             x += col_w + gap
-    add_text(slide, margin, rows_top + 3 * row_h + 2, PAGE_W - 2 * margin, 20, [
+    add_text(slide, margin, rows_top + 3 * row_h + 2, PAGE_W - 2 * margin, 22, [
         {"text": "The block-wide frame", "size": 7, "bold": True, "space_after": 1},
         {"text": "APDN3's block is the 9-layer lateral/ventral plate block (5th-LNv, LNd_*, "
                  "s-LNv, DN1a, APDN3, l-CPDN3, s-CPDN3A), made symmetric about the midline and "
                  "padded by 2% of the source image. The crop is the same measured volume "
                  "fraction on every volume page.", "size": 6.3, "color": (70, 70, 70)},
-        {"text": "Cells are ordered by the MCNS-defined subtypes; the n under a subtype is that "
-                 "subtype's member count in the row's volume. J = bodyId Jaccard; V2 = vector_v2 "
-                 "morphology (mean ± SD over within-subtype pairs).", "size": 6.3,
+        {"text": "Cells are ordered by the MCNS-defined subtypes; J = bodyId Jaccard; V2 = "
+                 "vector_v2 morphology (mean ± SD over within-subtype pairs). Native type: "
+                 "MCNS's subtype; FAFB's additional_type(s) from the neuron index (for example "
+                 "LMTe01, CL125); BANC's own label (APDN3, LMTe01 or LTe71).", "size": 6.3,
          "color": (70, 70, 70), "space_before": 1.5},
     ])
     add_text(slide, margin, 286, PAGE_W - 2 * margin, 4,
@@ -952,7 +987,8 @@ def assignment_slide(prs, assignment: pd.DataFrame, membership: dict, wide: pd.D
              "MCNS's native labels define the four subtypes. Each target body takes the subtype "
              "with the highest mean cross-dataset expanded-type Jaccard to that subtype's MCNS "
              "members; V2 is the same mean in vector_v2 and is corroboration, not the choice. "
-             "The assignment is stable to dropping any one MCNS member.")
+             "The assignment is stable to dropping any one MCNS member. FAFB's printed native "
+             "labels are the index's additional_type(s); BANC's are its own labels.")
     mrows = [["MCNS subtype", "n", "members (bodyId, side)", "J mean ± SD", "V2 mean ± SD"]]
     for s in SUBTYPES:
         members = [b for b in sorted(membership["MCNS"]) if membership["MCNS"][b] == s]
@@ -977,19 +1013,25 @@ def assignment_slide(prs, assignment: pd.DataFrame, membership: dict, wide: pd.D
                  [{"text": f"{DS[key]['display']} — 12 APDN3 bodies", "size": 8, "bold": True}])
         add_table(slide, MARGIN_X, y + 5, widths, rows, 5.1, font=5.6, header_font=5.6)
         y += 5 + 5.1 * len(rows) + 4
+    fafb_native_agrees = sum(
+        str(r.assigned) in str(r.native)
+        for r in assignment[assignment.dataset == "FAFB"].itertuples())
     add_text(slide, MARGIN_X, y + 1, PAGE_W - 2 * MARGIN_X, 297 - BOTTOM - y - 1, [
         {"text": f"Checks: all four subtypes populated; {stability}/24 assignments unchanged "
                  "under leave-one-out over the MCNS members; every target has one argmax with no "
-                 "tie. BANC's native labels were not used in the assignment: all four LMTe01 "
-                 "land in CL125 and the one LTe71 lands in SLP250.", "size": 7},
+                 "tie. Native labels were not used in the assignment: FAFB's additional_type(s) "
+                 f"name the assigned subtype for {fafb_native_agrees}/12 bodies; BANC's own "
+                 "labels put all four LMTe01 in CL125 and the one LTe71 in SLP250.", "size": 7},
         {"text": "conn = mean expanded-type Jaccard to the subtype's MCNS members (both "
                  "directions, 2-hop expansion of untyped partners); V2 = mean vector_v2 "
                  "morphology cosine to those members; agree = V2's own argmax equals the "
                  "assignment. Margins are conn(top) − conn(runner-up).", "size": 6.5,
          "color": (80, 80, 80), "space_before": 2},
-        {"text": "Caveat: this is a cross-dataset transfer of MCNS cell-type names, not an "
-                 "independent FAFB/BANC annotation. The FAFB SLP249 block is the clearest case "
-                 "where connectivity and morphology do not tell the same story.", "size": 7,
+        {"text": "Caveat: the assignment is a cross-dataset transfer of MCNS cell-type names. "
+                 "FAFB's additional_type(s) independently agree for all 12 bodies; BANC's labels "
+                 "cover only five (four LMTe01 → CL125, one LTe71 → SLP250), so its other seven "
+                 "remain transfer-only. The FAFB SLP249 block is the clearest case where "
+                 "connectivity and morphology do not tell the same story.", "size": 7,
          "color": (80, 80, 80), "space_before": 2},
     ])
     return slide
@@ -1006,7 +1048,7 @@ def compose(wide: pd.DataFrame, assignment: pd.DataFrame, per_body: pd.DataFrame
     summary_slide(prs, wide, assignment, scenes, membership, chart_path, pairs)
     for key in DS_ORDER:
         dataset_slide(prs, key, wide, assignment, scenes, membership)
-    block_matrix_slide(prs, scenes, wide)
+    block_matrix_slide(prs, scenes, wide, assignment, membership)
     bodyid_slide(prs, per_body, wide)
     assignment_slide(prs, assignment, membership, wide, stability)
     if len(prs.slides) != 7:
@@ -1074,8 +1116,12 @@ def write_previews(deck: Path, out_dir: Path) -> list:
 # ---- record -----------------------------------------------------------------------------------
 def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, stability: int,
                     composed: dict, stage_dir: Path, pairs: pd.DataFrame) -> None:
+    fafb_native_agrees = sum(
+        str(r.assigned) in str(r.native)
+        for r in assignment[assignment.dataset == "FAFB"].itertuples())
     lines = [
-        "# 2026-10-21 — APDN3's four MCNS subtypes: within-subtype similarity and a standalone crop deck",
+        f"# {datetime.now():%Y-%m-%d} — APDN3's four MCNS subtypes: within-subtype similarity "
+        "and a standalone crop deck",
         "",
         "## Question",
         "",
@@ -1092,6 +1138,9 @@ def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, 
         f"- `{rel(MORPH_RUN)}` — intra `bodyid_similarity_vector_v2.csv` and the MCNS→FAFB / "
         "MCNS→BANC `morph_bodyid_matrix.csv` cross blocks (the 2026-10-21 clock-midline run).",
         f"- `{rel(MEASUREMENT)}` — template bbox, midline and crop fractions for all three volumes.",
+        "- `neuron_indexes/flywire_FAFB_v783/neuron_index.parquet` — FAFB's own native labels "
+        "from `additional_type(s)`; the 12 APDN3 bodies carry SLP249, PLP080, "
+        "`LMTe01, CL125` or `LTe71, SLP250`.",
         "- FAFB vector_v2 cache rebuilt with the clock-population gap midline **531,828 nm** "
         "(DROCAT `17483281`, meta source `override`); the previous 523,665 nm cache is archived "
         "under `cache/flywire_FAFB_v783/find_similar/morphology/archive_20261021_v7_midline523665/`.",
@@ -1112,8 +1161,10 @@ def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, 
         "partners). No ties; leave-one-out over the MCNS members changes none of the 24 "
         "assignments. Morphology is corroboration only: vector_v2's own argmax is recorded and "
         "agrees on "
-        f"{int(assignment['morph_agree'].sum())}/24. BANC's native labels were not used to assign; "
-        "all four LMTe01 land in CL125 and the one LTe71 in SLP250.",
+        f"{int(assignment['morph_agree'].sum())}/24. FAFB's native labels are the index's "
+        f"`additional_type(s)`, and they name the assigned subtype for {fafb_native_agrees}/12 "
+        "bodies. BANC's native labels were not used to assign; all four LMTe01 land in CL125 and "
+        "the one LTe71 in SLP250.",
         "",
         "### Similarity",
         "",
@@ -1146,9 +1197,10 @@ def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, 
         "## Deck",
         "",
         f"- `{composed['path']}` — 7 A4-portrait pages: a summary table and chart, one page per "
-        "volume (4 subtype rows × 4 crop columns), a compact 3 × 4 block-wide contact sheet, a "
-        "per-bodyId averages page, and an assignment-evidence page. 48 volume-row crops, 12 "
-        "repeated block crops on the contact sheet, and the summary chart.",
+        "volume (4 subtype rows × 4 crop columns), a compact 3 × 4 block-wide contact sheet whose "
+        "cells list `bodyId (native type)`, a per-bodyId averages page, and an "
+        "assignment-evidence page. 48 volume-row crops, 12 repeated block crops on the contact "
+        "sheet, and the summary chart.",
         "- Previews `figures/type_mapper-apdn3-subtype-crops/{1..7}.png`; tracked tables and "
         "the summary chart under `figures/apdn3_subtype_crops/`.",
         f"- Render: `{rel(stage_dir)}` scenes; DROCAT skeleton backend, viewport 1600x900, scale "
@@ -1232,6 +1284,14 @@ def main() -> int:
     print(f"[82] morphology {rel(morph_run)}")
     for key in DS_ORDER:
         PROFILES_CACHE[key] = load_profiles(PROFILING_RUN, key)
+    fafb_native = fafb_native_types()
+    missing_native = [b for b in PROFILES_CACHE["FAFB"]
+                      if not fafb_native.get(str(b))]
+    if missing_native:
+        raise SystemExit(f"[82] FAFB index has no additional_type(s) for {missing_native}; "
+                         "the native labels would fall back to the generic APDN3")
+    for bid, rec in PROFILES_CACHE["FAFB"].items():
+        rec["native"] = fafb_native[str(bid)]
     members = mcns_members(PROFILES_CACHE["MCNS"])
     MEMBERS_FOR_RECORD = members
     print("[82] MCNS subtypes: " + ", ".join(f"{s}={len(members[s])}" for s in SUBTYPES))
@@ -1253,6 +1313,11 @@ def main() -> int:
     print(f"[82] assignment: FAFB {assignment[assignment.dataset == 'FAFB'].assigned.value_counts().to_dict()} | "
           f"BANC {assignment[assignment.dataset == 'BANC'].assigned.value_counts().to_dict()} | "
           f"leave-one-out {stability}/24")
+    fafb_assigned = assignment[assignment.dataset == "FAFB"]
+    fafb_native_agrees = int(sum(str(r.assigned) in str(r.native)
+                                 for r in fafb_assigned.itertuples()))
+    print(f"[82] FAFB additional_type(s) name the assigned subtype for "
+          f"{fafb_native_agrees}/{len(fafb_assigned)} bodies")
 
     membership = {"MCNS": {b: s for s, bids in members.items() for b in bids}}
     for key in ("FAFB", "BANC"):
@@ -1382,6 +1447,13 @@ def main() -> int:
                 "previous_cache": "cache/flywire_FAFB_v783/find_similar/morphology/"
                                   "archive_20261021_v7_midline523665",
             },
+            "fafb_native_source": {
+                "path": "neuron_indexes/flywire_FAFB_v783/neuron_index.parquet",
+                "column": "additional_type(s)",
+                "sha256": sha256(be.NEURON_INDEXES / "flywire_FAFB_v783"
+                                 / "neuron_index.parquet"),
+                "assigned_subtype_in_label": f"{fafb_native_agrees}/12",
+            },
             "stability_leave_one_out": stability,
             "similarity_wide": wide.to_dict(orient="records"),
             "assignment": assignment.to_dict(orient="records"),
@@ -1391,15 +1463,16 @@ def main() -> int:
                 "apdn3_subtype_per_bodyid.csv", "apdn3_subtype_pairs.csv",
                 "apdn3_subtype_assignment.csv", "apdn3_subtype_similarity.png")},
             "caveats": [
-                "FAFB/BANC subtype membership is an inference from MCNS cell-type names, not an "
-                "independent annotation; connectivity assigns, morphology corroborates.",
+                "FAFB/BANC subtype membership is assigned from MCNS cell-type names by "
+                "connectivity, not by the native labels themselves. FAFB's additional_type(s) "
+                f"independently name the assigned subtype for {fafb_native_agrees}/12 bodies; "
+                "BANC's labels cover five (four LMTe01 → CL125, one LTe71 → SLP250), so its "
+                "other seven are transfer-only.",
                 "FAFB's population and block-wide frames are nearly coextensive (left edge 1 px "
                 "apart), so those two columns show almost the same crop by construction.",
                 "FAFB vector_v2 uses the clock-population gap midline 531,828 nm (cache meta "
                 "source override); the previous 523,665 nm cache is archived. FAFB whole-APDN3 "
                 "V2 rises from 0.373 to the rebuilt value in the table.",
-                "BANC's native LMTe01/LTe71 labels are independent of the assignment; all four "
-                "LMTe01 fall in CL125 and the one LTe71 falls in SLP250.",
                 "The within-subtype values are conditional on the connectivity assignment. A "
                 "morphology-primary partition (each body to its highest mean vector_v2 subtype) "
                 "gives FAFB Jaccard CL125 0.308 / PLP080 0.259 / SLP249 0.644 / SLP250 0.097 and "
