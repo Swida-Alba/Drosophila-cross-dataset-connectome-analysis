@@ -293,6 +293,16 @@ def resolve_relay_classes(all_nodes, cells, snapshot):
     return classes, class_of, evidence
 
 
+def paren_label(label):
+    """`A / B / C` -> `A(B,C)` with NO whitespace, so Cytoscape's wrap has no
+    break point and a long class label stays on ONE line (node ids keep the
+    `/` form)."""
+    parts = [p.strip() for p in label.split(" / ") if p.strip()]
+    if len(parts) == 1:
+        return parts[0]
+    return f"{parts[0]}({','.join(parts[1:])})"
+
+
 def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
                         output_folder, layout, log):
     """One all-three network whose intermediates are type-mapper classes.
@@ -543,6 +553,7 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
                    "color": m69._rgba_hex("#6b7280", alpha)}
                   for label, _u, alpha in m69.WEIGHT_BINS]
     node_colors = {t: type_color[t] for t in clock_types}
+    node_labels = {cls: paren_label(cls) for cls in classes}
     node_info = {}
     for cls, info in classes.items():
         node_colors[cls] = RELAY_HEX
@@ -556,7 +567,7 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
                        hemisphere_desaturate_factor=0.0,
                        network_node_universe=clock_types + list(classes),
                        network_node_colors=node_colors,
-                       network_node_labels={},
+                       network_node_labels=node_labels,
                        node_groups=[
                            {"name": "clock", "label": "Clock types",
                             "color": "#333333"},
@@ -595,6 +606,15 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
     if ids != set(clock_types) | set(classes):
         cs.fail(f"all-paths page: {len(ids)} nodes, expected "
                 f"{len(clock_types) + len(classes)}")
+    shown = {n["data"]["id"]: n["data"].get("label") for n in nodes}
+    for cls in classes:
+        want = paren_label(cls)
+        if shown.get(cls) != want:
+            cs.fail(f"class {cls}: label {shown.get(cls)!r} != {want!r}")
+        if " / " in (shown.get(cls) or "") or "\n" in (shown.get(cls) or ""):
+            cs.fail(f"class {cls}: label is not the one-line paren form")
+        if any(ch.isspace() for ch in (shown.get(cls) or "")):
+            cs.fail(f"class {cls}: label carries whitespace and can wrap")
     if len(net_edges) != len(rel):
         cs.fail(f"all-paths page: {len(net_edges)} edges, expected "
                 f"{len(rel)}")
@@ -1185,7 +1205,10 @@ def main():
         "one volume is annotated) and is drawn grey — mostly BANC's "
         "dopamine/glutamate labels on relays FAFB and MCNS call "
         "cholinergic/glutamatergic. The hover lists each volume's NT. Relay "
-        "nodes are light gray (#E6E6E6, the flattened #000000 at alpha 0.1).",
+        "nodes are light gray (#E6E6E6, the flattened #000000 at alpha 0.1) "
+        "and display their alternative names in parentheses on ONE line "
+        "(e.g. CB2443(SLP316), cM08c(MeVC20)); the node ids keep the "
+        "slash form.",
         "",
         "**Mapper.** "
         f"`{resolved_block['mapper'].get('source')}` "
