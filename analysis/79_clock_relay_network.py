@@ -82,7 +82,9 @@ FIGURES = cs.DELIVERABLE / "figures"
 #: so the same band means the same opacity across the family (user,
 #: 2026-10-21). Every pair edge is indirect — dashed (DROCAT `5f3305de`).
 EDGE_HEX = "#008048"
-RELAY_HEX = "#6b7280"  # neutral fill for a non-clock relay type
+#: Intermediate (relay) fill: black at alpha 0.1 over the white canvas,
+#: flattened to hex because vispath's node colours drop rgba alpha (#E6E6E6).
+RELAY_HEX = "#E6E6E6"
 THEME_HEX = dict(m69.THEME_HEX)   # FAFB #FF7F0E / MCNS #1F77B4 / BANC #2CA02C
 DATASETS = {"FAFB": "flywire_FAFB_v783", "MCNS": "male-cns_v1_0",
             "BANC": "banc_v888"}
@@ -196,10 +198,6 @@ def relay_edges(cells, hops, lab):
     return rel, labels
 
 
-#: Relay fill on the resolved page: how many volumes use the class.
-CLASS_HEX = {3: "#111827", 2: "#6b7280", 1: "#d1d5db"}
-
-
 NT_ALIASES = {
     "glut": "glutamate", "glutamate": "glutamate",
     "ach": "acetylcholine", "acetylcholine": "acetylcholine",
@@ -219,14 +217,18 @@ def canonical_nt(value):
 
 
 def nt_consensus(values):
-    """One NT label for an edge aggregated over volumes: a single known NT
-    wins; two known NTs that disagree become `mixed`; all unknown -> unclear."""
-    vals = [str(v).strip().lower() for v in values if str(v).strip()]
-    known = [v for v in vals
-             if v not in ("unclear", "unknown", "none", "nan", "")]
+    """One NT label for an edge aggregated over volumes.
+
+    The user's rule (2026-10-22): colour the edge when at least TWO datasets
+    agree on a known transmitter; a 1-1-1 or 1-known-2-unknown edge is
+    `mixed` (grey); all unknown is `unclear`.
+    """
+    vals = [canonical_nt(v) for v in values if str(v).strip()]
+    known = [v for v in vals if v != "unclear"]
     if not known:
         return "unclear"
-    return known[0] if len(set(known)) == 1 else "mixed"
+    top, n = Counter(known).most_common(1)[0]
+    return top if n >= 2 else "mixed"
 
 
 def resolve_relay_classes(all_nodes, cells, snapshot):
@@ -310,7 +312,7 @@ def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
     def node_group(node):
         if node in TYPE_ORDER:
             return "clock"
-        return f"relay{len(classes[node]['volumes'])}"
+        return "relay"
 
     edge_slots = {}
     for c in cells:
@@ -361,7 +363,7 @@ def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
     node_colors = {t: type_color[t] for t in clock_types}
     node_info = {}
     for cls, info in classes.items():
-        node_colors[cls] = CLASS_HEX[len(info["volumes"])]
+        node_colors[cls] = RELAY_HEX
         node_info[cls] = {lab: typ for lab, typ in info["members"]}
         node_info[cls]["Used in"] = f"{len(info['volumes'])} volumes"
     vp = VisualizePath(path_file=rel, output_folder=str(output_folder),
@@ -376,15 +378,8 @@ def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
                        node_groups=[
                            {"name": "clock", "label": "Clock types",
                             "color": "#333333"},
-                           {"name": "relay3",
-                            "label": "Relay in 3 volumes",
-                            "color": CLASS_HEX[3]},
-                           {"name": "relay2",
-                            "label": "Relay in 2 volumes",
-                            "color": CLASS_HEX[2]},
-                           {"name": "relay1",
-                            "label": "Relay in 1 volume",
-                            "color": CLASS_HEX[1]}],
+                           {"name": "relay", "label": "Relay neurons",
+                            "color": RELAY_HEX}],
                        node_dataset_info=node_info,
                        network_role_legend=False,
                        metric_option_label="Hop Synapses (3-volume mean)",
@@ -403,7 +398,7 @@ def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
     html = page.read_text(encoding="utf-8")
     for needle in ('"ratio"', '"ratio_adj"', "metricSelect",
                    "Adj. Ratio (threshold-conditioned)",
-                   "Relay in 3 volumes", "Intermediates resolved"):
+                   "Relay neurons", "Intermediates resolved"):
         if needle not in html:
             cs.fail(f"resolved relay page lacks {needle!r}")
     nodes, net_edges = embedded_elements(page)
@@ -488,7 +483,7 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
     def node_group(node):
         if node in TYPE_ORDER:
             return "clock"
-        return f"relay{len(classes[node]['volumes'])}"
+        return "relay"
 
     edge_slots = {}
     for c in cells:
@@ -526,7 +521,7 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
         bin_counts[bin_label] += 1
         rows.append({
             "source": u, "target": v, "weight": w, "ratio": r,
-            "ratio_adj": a, "color": EDGE_HEX, "arrow_color": EDGE_HEX,
+            "ratio_adj": a, "color": EDGE_HEX,
             "edge_alpha": alpha, "edge_group": bin_label,
             "nt_type": nt_consensus([x["nt"] for x in slot.values()]),
             "source_group": node_group(u), "target_group": node_group(v),
@@ -550,7 +545,7 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
     node_colors = {t: type_color[t] for t in clock_types}
     node_info = {}
     for cls, info in classes.items():
-        node_colors[cls] = CLASS_HEX[len(info["volumes"])]
+        node_colors[cls] = RELAY_HEX
         node_info[cls] = {lab: typ for lab, typ in info["members"]}
         node_info[cls]["Used in"] = f"{len(info['volumes'])} volumes"
     vp = VisualizePath(path_file=rel, output_folder=str(output_folder),
@@ -565,9 +560,8 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
                        node_groups=[
                            {"name": "clock", "label": "Clock types",
                             "color": "#333333"},
-                           {"name": "relay3",
-                            "label": "Relay in 3 volumes",
-                            "color": CLASS_HEX[3]}],
+                           {"name": "relay", "label": "Relay neurons",
+                            "color": RELAY_HEX}],
                        node_dataset_info=node_info,
                        network_role_legend=False,
                        edge_group_legend=bin_legend,
@@ -1149,7 +1143,8 @@ def main():
         f"per pair** ({per_vol_relays}; {len(relay_type_all)} distinct relay "
         "types across the pages), the representative interneuron of each "
         "pair; every parallel route is named in the pair hover and counted "
-        "in its summed value. Edge colour = the presynaptic "
+        "in its summed value. Relay nodes are light gray (#E6E6E6, the "
+        "flattened #000000 at alpha 0.1). Edge colour = the presynaptic "
         "neurotransmitter (ACh orange / Glut green / GABA blue / Ser yellow / "
         "DA red / octopamine purple / unclear grey); opacity = the synapse "
         "band (1–20 20% / 21–50 40% / 51–100 75% / >100 100%). NT counts: "
@@ -1164,8 +1159,9 @@ def main():
         f"type-mapper classes) / {resolved_block['edges']} hop edges. Each "
         "strongest-route relay is resolved to the other two volumes through "
         "DROCAT's type resolver; a class is labelled with its members' names "
-        "in FAFB → MCNS → BANC order and filled by the number of volumes "
-        "using the class (3 dark / 2 mid / 1 light grey; 3 / 6 / 9 classes). "
+        "in FAFB → MCNS → BANC order and all relay nodes are light gray "
+        "(the hover still states the number of volumes using the class; "
+        "3 / 6 / 9 classes). "
         f"Only {len(resolved_block['three_volume_pairs'])} pairs use ONE class "
         "in all three volumes: "
         + ", ".join(f"`{p}`" for p in resolved_block["three_volume_pairs"])
@@ -1184,10 +1180,12 @@ def main():
         "synapse bands (1–20 20% / 21–50 40% / 51–100 75% / >100 100%; counts "
         + " / ".join(f"{b['label']} {b['edges']}"
                     for b in all_block["alpha_bands"])
-        + ") with band chips. `mixed` = the volumes' presynaptic NTs disagree "
-        "(mostly BANC's dopamine/glutamate labels on relays FAFB and MCNS "
-        "call cholinergic/glutamatergic); the hover lists each volume's NT. "
-        "Relay fill = the number of volumes using the class.",
+        + ") with band chips. The colour is applied when at least TWO "
+        "datasets agree on a known NT; `mixed` means no two agree (or only "
+        "one volume is annotated) and is drawn grey — mostly BANC's "
+        "dopamine/glutamate labels on relays FAFB and MCNS call "
+        "cholinergic/glutamatergic. The hover lists each volume's NT. Relay "
+        "nodes are light gray (#E6E6E6, the flattened #000000 at alpha 0.1).",
         "",
         "**Mapper.** "
         f"`{resolved_block['mapper'].get('source')}` "
