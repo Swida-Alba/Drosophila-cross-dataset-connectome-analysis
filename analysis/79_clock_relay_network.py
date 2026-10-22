@@ -216,6 +216,44 @@ def canonical_nt(value):
                           str(value or "").strip().lower())
 
 
+NT_DISPLAY = {
+    "acetylcholine": ("ACh", "#FFA500"),
+    "glutamate": ("Glut", "#008000"),
+    "gaba": ("GABA", "#0000FF"),
+    "serotonin": ("Ser", "#FFD700"),
+    "dopamine": ("DA", "#FF0000"),
+    "octopamine": ("Octopamine", "#800080"),
+    "unclear": ("unclear", "#95A5A6"),
+    "mixed": ("mixed", "#95A5A6"),
+}
+NT_ORDER = ["acetylcholine", "glutamate", "gaba", "serotonin",
+            "dopamine", "octopamine", "unclear", "mixed"]
+
+
+def _strength_legend(color):
+    return [{"label": f"{label} ({int(round(alpha * 100))}%)",
+             "color": color, "opacity": alpha}
+            for label, _upper, alpha in m69.WEIGHT_BINS]
+
+
+def edge_legend_spec(nts=None, strength_color="#6b7280", edge_item=None,
+                     strength=True):
+    """The caller-supplied arrow legend: optional edge kind, NT colours and
+    the synapse-strength bands (the page's two edge channels)."""
+    groups = []
+    if edge_item:
+        groups.append({"title": "Edge", "items": [edge_item]})
+    present = set(nts or [])
+    items = [{"label": NT_DISPLAY[n][0], "color": NT_DISPLAY[n][1],
+              "opacity": 1.0} for n in NT_ORDER if n in present]
+    if items:
+        groups.append({"title": "Neurotransmitter", "items": items})
+    if strength:
+        groups.append({"title": "Synapse strength",
+                       "items": _strength_legend(strength_color)})
+    return groups
+
+
 def nt_consensus(values):
     """One NT label for an edge aggregated over volumes.
 
@@ -376,6 +414,9 @@ def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
         node_colors[cls] = RELAY_HEX
         node_info[cls] = {lab: typ for lab, typ in info["members"]}
         node_info[cls]["Used in"] = f"{len(info['volumes'])} volumes"
+    legend_res = edge_legend_spec(
+        edge_item={"label": "Resolved relay hop", "color": EDGE_HEX,
+                   "opacity": 1.0}, strength=False)
     vp = VisualizePath(path_file=rel, output_folder=str(output_folder),
                        showfig=False, verbose=False,
                        color_edges_by_nt=False,
@@ -392,6 +433,7 @@ def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
                             "color": RELAY_HEX}],
                        node_dataset_info=node_info,
                        network_role_legend=False,
+                       network_edge_legend=legend_res,
                        metric_option_label="Hop Synapses (3-volume mean)",
                        metric_note="Intermediates resolved through DROCAT's "
                                    "type mapper; relay fill = the number of "
@@ -408,7 +450,8 @@ def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
     html = page.read_text(encoding="utf-8")
     for needle in ('"ratio"', '"ratio_adj"', "metricSelect",
                    "Adj. Ratio (threshold-conditioned)",
-                   "Relay neurons", "Intermediates resolved"):
+                   "Relay neurons", "Intermediates resolved",
+                   "vpEdgeLegendHost", "Resolved relay hop", "Legend SVG"):
         if needle not in html:
             cs.fail(f"resolved relay page lacks {needle!r}")
     nodes, net_edges = embedded_elements(page)
@@ -449,6 +492,7 @@ def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
         "three_volume_classes": [cls for cls, v in classes.items()
                                  if len(v["volumes"]) == 3],
         "three_volume_pairs": [f"{a}→{b}" for a, b in three_pairs],
+        "legend": legend_res,
         "mapper": snapshot.metadata(),
         "resolution_statuses": dict(statuses),
         "classes": [{"label": cls,
@@ -559,6 +603,7 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
         node_colors[cls] = RELAY_HEX
         node_info[cls] = {lab: typ for lab, typ in info["members"]}
         node_info[cls]["Used in"] = f"{len(info['volumes'])} volumes"
+    legend_cons = edge_legend_spec(nts=sorted(set(rel["nt_type"])))
     vp = VisualizePath(path_file=rel, output_folder=str(output_folder),
                        showfig=False, verbose=False,
                        color_edges_by_nt=True,
@@ -576,6 +621,7 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
                        node_dataset_info=node_info,
                        network_role_legend=False,
                        edge_group_legend=bin_legend,
+                       network_edge_legend=legend_cons,
                        metric_option_label="Hop Synapses (3-volume mean)",
                        metric_note="CONSERVED routes only (the pair's "
                                    "resolved relay class is used in all three "
@@ -596,7 +642,8 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
                    "Adj. Ratio (threshold-conditioned)",
                    "Hop Synapses (3-volume mean)", "CONSERVED routes only",
                    'edge[nt_type =', "glutamate", "acetylcholine",
-                   "presynaptic neurotransmitter"):
+                   "presynaptic neurotransmitter", "vpEdgeLegendHost",
+                   "Neurotransmitter", "Synapse strength", "Legend SVG"):
         if needle not in html:
             cs.fail(f"all-paths page lacks {needle!r}")
     if 'edge[line_style' in html:
@@ -653,6 +700,7 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
             {"label": label, "alpha": alpha, "edges": bin_counts[label]}
             for label, _u, alpha in m69.WEIGHT_BINS],
         "nt_consensus": dict(nt_counts),
+        "legend": legend_cons,
         "mapper": snapshot.metadata(),
         "resolution_statuses": dict(statuses),
     }
@@ -873,6 +921,10 @@ def main():
     type_color, avg_s, avg_l, target_s, target_l = m69._normalized_palette(
         palette)
     FIGURES.mkdir(parents=True, exist_ok=True)
+    legend_pair = edge_legend_spec(
+        edge_item={"label": "Indirect (one interlayer)", "color": EDGE_HEX,
+                   "opacity": 1.0, "line_style": "dashed"},
+        strength_color=EDGE_HEX)
     vp = VisualizePath(path_file=edges, output_folder=str(FIGURES),
                        showfig=False, verbose=False,
                        color_edges_by_nt=False,
@@ -884,6 +936,7 @@ def main():
                        network_node_labels={},
                        network_role_legend=False,
                        edge_group_legend=bin_legend,
+                       network_edge_legend=legend_pair,
                        metric_option_label="Relayed Synapses (Σ routes)",
                        metric_note="Dashed = INDIRECT (one non-clock relay). "
                                    "Value = mean over FAFB/male-CNS/BANC of the "
@@ -903,7 +956,8 @@ def main():
                    "Parallel relay routes (FAFB / MCNS / BANC)",
                    'edge[line_style = "dashed"]',
                    "Dashed = INDIRECT", "Relayed Synapses (Σ routes)",
-                   "1–20 (20%)"):
+                   "1–20 (20%)", "vpEdgeLegendHost", "Legend SVG",
+                   "Indirect (one interlayer)", "exportSVGWithLegend"):
         if needle not in html:
             cs.fail(f"page lacks {needle!r}")
     nodes, net_edges = embedded_elements(page)
@@ -958,6 +1012,8 @@ def main():
             cs.fail(f"{lab}: relay page nodes {relay_types} != the volume's "
                     f"{expected_relays}")
         relay_type_all |= set(relay_types)
+        legend_relay = edge_legend_spec(
+            nts=sorted(set(rel_edges["nt_type"])))
         vp2 = VisualizePath(path_file=rel_edges, output_folder=str(FIGURES),
                             showfig=False, verbose=False,
                             color_edges_by_nt=True,
@@ -976,6 +1032,7 @@ def main():
                                  "color": RELAY_HEX}],
                             network_role_legend=False,
                             edge_group_legend=band_legend_nt,
+                            network_edge_legend=legend_relay,
                             metric_note="Edge colour = presynaptic "
                                         "neurotransmitter (ACh orange, Glut "
                                         "green, GABA blue, Ser yellow, DA "
@@ -994,7 +1051,8 @@ def main():
                        "Adj. Ratio (threshold-conditioned)", "Relay neurons",
                        "Relayed pair(s)", 'edge[nt_type =',
                        "glutamate", "acetylcholine",
-                       "presynaptic neurotransmitter"):
+                       "presynaptic neurotransmitter", "vpEdgeLegendHost",
+                       "Neurotransmitter", "Synapse strength", "Legend SVG"):
             if needle not in html2:
                 cs.fail(f"{lab}: relay page lacks {needle!r}")
         nodes2, edges2 = embedded_elements(page2)
@@ -1016,6 +1074,7 @@ def main():
                            "relay_types": len(relay_types),
                            "relay_names": relay_types,
                            "edge_color": "presynaptic neurotransmitter",
+                           "legend": legend_relay,
                            "nt_types": {str(k): int(v) for k, v in
                                         rel_edges["nt_type"]
                                         .value_counts().items()}}
@@ -1077,7 +1136,8 @@ def main():
                         "alpha": alpha, "edges": bin_counts[label]}
                        for label, upper, alpha in m69.WEIGHT_BINS],
                    "edge_weights": [float(edges["weight"].min()),
-                                    float(edges["weight"].max())]},
+                                    float(edges["weight"].max())],
+                   "legend": legend_pair},
         "relay_values": "each hop edge = that hop's own type-level >=3 edge "
                         "(weight, plain ratio, >=3-conditioned ratio) from the "
                         "volume's connections_edge.csv, NOT either pair's path "
@@ -1153,7 +1213,11 @@ def main():
         f"51–100 75% / >100 100%; edges per band: {bin_txt}) and **DASHED**, "
         "because every edge is an indirect one-interlayer connection. The "
         "Connection Metric offers **Relayed Synapses (Σ routes) / Connection "
-        "Ratio / Adj. Ratio**, and the hover lists each volume's relay routes.",
+        "Ratio / Adj. Ratio**, and the hover lists each volume's relay routes. "
+        "The page carries an **edge-arrow legend** (dashed Indirect + the four "
+        "strength bands); the SVG button exports the network WITH the legend "
+        "and a Legend SVG button downloads it alone — PPT-safe vector arrows "
+        "and Arial text, no raster.",
         "",
         "**Figures 2-4 (relays, one per volume).** "
         + ", ".join(f"`{p.relative_to(be.PROJECT)}` ({info['nodes']} nodes / "
@@ -1171,7 +1235,10 @@ def main():
         f"{relay_nt_txt}. Klay's layered flow frames the whole graph. A hop "
         "edge carries the hop's own type-level >=3 weight and both ratios, "
         "and its hover names the conserved pair(s) routed through it with the "
-        f"path's hop weight. The busiest relays by pair count: {busiest_txt}.",
+        f"path's hop weight. The busiest relays by pair count: {busiest_txt}. "
+        "The page's edge-arrow legend shows this volume's NT colours and the "
+        "strength bands; the SVG export carries it and a Legend SVG button "
+        "downloads it alone.",
         "",
         "**Figure 5 (resolved intermediates).** "
         f"`{resolved_block['path']}` — {resolved_block['nodes']} nodes "
@@ -1187,7 +1254,9 @@ def main():
         + ", ".join(f"`{p}`" for p in resolved_block["three_volume_pairs"])
         + ". The class hover lists the per-dataset names; the edge hover lists "
         "each volume's relay and hop values. `cM08c / MeVC20` resolves through "
-        "a valid split (MeVC20/MeVC24) and a BANC↔MCNS conflict — disclosed.",
+        "a valid split (MeVC20/MeVC24) and a BANC↔MCNS conflict — disclosed. "
+        "The edge-arrow legend has one solid Resolved relay hop sample; the "
+        "SVG export carries it and a Legend SVG button downloads it alone.",
         "",
         "**Figure 6 (all conserved paths).** "
         f"`{all_block['path']}` — ONLY the routes whose resolved relay class "
@@ -1208,7 +1277,9 @@ def main():
         "nodes are light gray (#E6E6E6, the flattened #000000 at alpha 0.1) "
         "and display their alternative names in parentheses on ONE line "
         "(e.g. CB2443(SLP316), cM08c(MeVC20)); the node ids keep the "
-        "slash form.",
+        "slash form. The edge-arrow legend shows the NT consensus colours "
+        "(ACh/Glut/mixed) and the strength bands; the SVG export carries it "
+        "and a Legend SVG button downloads it alone.",
         "",
         "**Mapper.** "
         f"`{resolved_block['mapper'].get('source')}` "

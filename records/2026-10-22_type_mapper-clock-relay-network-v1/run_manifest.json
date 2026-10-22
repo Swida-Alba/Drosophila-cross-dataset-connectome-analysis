@@ -43,6 +43,44 @@
     "edge_weights": [
       7.0,
       187.33333333333334
+    ],
+    "legend": [
+      {
+        "title": "Edge",
+        "items": [
+          {
+            "label": "Indirect (one interlayer)",
+            "color": "#008048",
+            "opacity": 1.0,
+            "line_style": "dashed"
+          }
+        ]
+      },
+      {
+        "title": "Synapse strength",
+        "items": [
+          {
+            "label": "1\u201320 (20%)",
+            "color": "#008048",
+            "opacity": 0.2
+          },
+          {
+            "label": "21\u201350 (40%)",
+            "color": "#008048",
+            "opacity": 0.4
+          },
+          {
+            "label": "51\u2013100 (75%)",
+            "color": "#008048",
+            "opacity": 0.75
+          },
+          {
+            "label": ">100 (100%)",
+            "color": "#008048",
+            "opacity": 1.0
+          }
+        ]
+      }
     ]
   },
   "relay_values": "each hop edge = that hop's own type-level >=3 edge (weight, plain ratio, >=3-conditioned ratio) from the volume's connections_edge.csv, NOT either pair's path subset; the hover carries the conserved pair(s) using the hop and each path's hop weight",
@@ -69,6 +107,53 @@
           "cM08c"
         ],
         "edge_color": "presynaptic neurotransmitter",
+        "legend": [
+          {
+            "title": "Neurotransmitter",
+            "items": [
+              {
+                "label": "ACh",
+                "color": "#FFA500",
+                "opacity": 1.0
+              },
+              {
+                "label": "Glut",
+                "color": "#008000",
+                "opacity": 1.0
+              },
+              {
+                "label": "Ser",
+                "color": "#FFD700",
+                "opacity": 1.0
+              }
+            ]
+          },
+          {
+            "title": "Synapse strength",
+            "items": [
+              {
+                "label": "1\u201320 (20%)",
+                "color": "#6b7280",
+                "opacity": 0.2
+              },
+              {
+                "label": "21\u201350 (40%)",
+                "color": "#6b7280",
+                "opacity": 0.4
+              },
+              {
+                "label": "51\u2013100 (75%)",
+                "color": "#6b7280",
+                "opacity": 0.75
+              },
+              {
+                "label": ">100 (100%)",
+                "color": "#6b7280",
+                "opacity": 1.0
+              }
+            ]
+          }
+        ],
         "nt_types": {
           "glutamate": 12,
           "acetylcholine": 10,
@@ -94,6 +179,58 @@
           "aMe8"
         ],
         "edge_color": "presynaptic neurotransmitter",
+        "legend": [
+          {
+            "title": "Neurotransmitter",
+            "items": [
+              {
+                "label": "ACh",
+                "color": "#FFA500",
+                "opacity": 1.0
+              },
+              {
+                "label": "Glut",
+                "color": "#008000",
+                "opacity": 1.0
+              },
+              {
+                "label": "GABA",
+                "color": "#0000FF",
+                "opacity": 1.0
+              },
+              {
+                "label": "unclear",
+                "color": "#95A5A6",
+                "opacity": 1.0
+              }
+            ]
+          },
+          {
+            "title": "Synapse strength",
+            "items": [
+              {
+                "label": "1\u201320 (20%)",
+                "color": "#6b7280",
+                "opacity": 0.2
+              },
+              {
+                "label": "21\u201350 (40%)",
+                "color": "#6b7280",
+                "opacity": 0.4
+              },
+              {
+                "label": "51\u2013100 (75%)",
+                "color": "#6b7280",
+                "opacity": 0.75
+              },
+              {
+                "label": ">100 (100%)",
+                "color": "#6b7280",
+                "opacity": 1.0
+              }
+            ]
+          }
+        ],
         "nt_types": {
           "glutamate": 11,
           "acetylcholine": 8,
@@ -120,6 +257,58 @@
           "cM08c"
         ],
         "edge_color": "presynaptic neurotransmitter",
+        "legend": [
+          {
+            "title": "Neurotransmitter",
+            "items": [
+              {
+                "label": "ACh",
+                "color": "#FFA500",
+                "opacity": 1.0
+              },
+              {
+                "label": "Glut",
+                "color": "#008000",
+                "opacity": 1.0
+              },
+              {
+                "label": "GABA",
+                "color": "#0000FF",
+                "opacity": 1.0
+              },
+              {
+                "label": "DA",
+                "color": "#FF0000",
+                "opacity": 1.0
+              }
+            ]
+          },
+          {
+            "title": "Synapse strength",
+            "items": [
+              {
+                "label": "1\u201320 (20%)",
+                "color": "#6b7280",
+                "opacity": 0.2
+              },
+              {
+                "label": "21\u201350 (40%)",
+                "color": "#6b7280",
+                "opacity": 0.4
+              },
+              {
+                "label": "51\u2013100 (75%)",
+                "color": "#6b7280",
+                "opacity": 0.75
+              },
+              {
+                "label": ">100 (100%)",
+                "color": "#6b7280",
+                "opacity": 1.0
+              }
+            ]
+          }
+        ],
         "nt_types": {
           "glutamate": 12,
           "dopamine": 9,
@@ -150,12 +339,24 @@
       "l-CPDN3\u2192l-LNv",
       "s-LNv\u2192DN1pA"
     ],
+    "legend": [
+      {
+        "title": "Edge",
+        "items": [
+          {
+            "label": "Resolved relay hop",
+            "color": "#008048",
+            "opacity": 1.0
+          }
+        ]
+      }
+    ],
     "mapper": {
       "requested": true,
       "active": true,
       "loaded": true,
       "source": "male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
-      "source_path": "/private/tmp/drocat_relay/datasets/male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
+      "source_path": "/private/tmp/drocat_legend/datasets/male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
       "version": "1786874221366468492:46054064",
       "load_error": null,
       "policy_version": "1"
@@ -965,12 +1166,59 @@
       "mixed": 1,
       "acetylcholine": 5
     },
+    "legend": [
+      {
+        "title": "Neurotransmitter",
+        "items": [
+          {
+            "label": "ACh",
+            "color": "#FFA500",
+            "opacity": 1.0
+          },
+          {
+            "label": "Glut",
+            "color": "#008000",
+            "opacity": 1.0
+          },
+          {
+            "label": "mixed",
+            "color": "#95A5A6",
+            "opacity": 1.0
+          }
+        ]
+      },
+      {
+        "title": "Synapse strength",
+        "items": [
+          {
+            "label": "1\u201320 (20%)",
+            "color": "#6b7280",
+            "opacity": 0.2
+          },
+          {
+            "label": "21\u201350 (40%)",
+            "color": "#6b7280",
+            "opacity": 0.4
+          },
+          {
+            "label": "51\u2013100 (75%)",
+            "color": "#6b7280",
+            "opacity": 0.75
+          },
+          {
+            "label": ">100 (100%)",
+            "color": "#6b7280",
+            "opacity": 1.0
+          }
+        ]
+      }
+    ],
     "mapper": {
       "requested": true,
       "active": true,
       "loaded": true,
       "source": "male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
-      "source_path": "/private/tmp/drocat_relay/datasets/male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
+      "source_path": "/private/tmp/drocat_legend/datasets/male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
       "version": "1786874221366468492:46054064",
       "load_error": null,
       "policy_version": "1"
@@ -1277,12 +1525,12 @@
     "each relay page embeds the 13 clock types + the strongest route's relay per pair (10 per volume) and every hop edge, every hop a type-level edge of the volume, in the volume hue, with the three metrics",
     "the pages together name every relay type in the pair routes"
   ],
-  "written_at": "2026-10-22T16:29:43",
+  "written_at": "2026-10-22T17:37:03",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v1-3.json",
-    "sha256": "aaaae989ee01c9a5cedbebe8a105dd518cf02857a4aa3b01be3c033cd08dc815",
+    "preserved_as": "run_manifest-v1.json",
+    "sha256": "556ca4535179b2b5a642855a53e8fc287dd805cb33695c6a19f7ecb704b146f9",
     "bytes": 36901,
-    "mtime_s": 1792657764.9111753,
+    "mtime_s": 1792657783.5854785,
     "stamp": "v1"
   }
 }
