@@ -183,6 +183,17 @@ def _load(name: str, rel: str):
 p71 = _load("p71_for73", "71_floor_separation_tests.py")
 p04 = _load("p04_for73", "04_export_clock_profiles.py")
 JACCARD_RED = REPORT_POSITIVE_COLORSCALE[-1][1]
+# The source inter-dataset heatmap's white -> red Jaccard ramp; the new page
+# keeps it and only changes the range to 0-0.6.
+INTER_DATASET_SCALE = ((0.0, "#ffffff"), (0.1, "#fff5f0"),
+                       (0.25, "#fee0d2"), (0.4, "#fcbba1"),
+                       (0.55, "#fc9272"), (0.7, "#fb6a4a"),
+                       (0.85, "#de2d26"), (1.0, "#a50f15"))
+INTER_DATASET_PAIRS = (
+    ("MCNS vs FAFB", "male-cns:v1.0 vs flywire_FAFB_v783"),
+    ("MCNS vs BANC", "male-cns:v1.0 vs banc_v888"),
+    ("FAFB vs BANC", "flywire_FAFB_v783 vs banc_v888"),
+)
 
 
 def _blend_linear(hex_a: str, hex_b: str, w: float) -> str:
@@ -1639,7 +1650,8 @@ def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
              label: str, color_scale=None, blocks=None,
              extra_html: str = "", margin_left=None,
              margin_bottom=None, zmin=0.0, zmax=1.0,
-             title: str | None = None) -> Path:
+             title: str | None = None, init_width=None,
+             init_height=None) -> Path:
     """Render with the report's Jaccard style; optional type-range axis."""
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{name}_heatmap.html"
@@ -1651,7 +1663,8 @@ def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
         color_scale=color_scale or REPORT_POSITIVE_COLORSCALE,
         zmin=zmin, zmax=zmax, metric_name=label, square_cells=True,
         inline_plotly=True, margin_left=margin_left,
-        margin_bottom=margin_bottom)
+        margin_bottom=margin_bottom, init_width=init_width,
+        init_height=init_height)
     if not path.is_file() or path.stat().st_size < MIN_HTML_BYTES:
         fail(f"{name}: heatmap missing or under {MIN_HTML_BYTES:,} bytes")
     text = path.read_text(encoding="utf-8", errors="ignore")
@@ -1722,6 +1735,7 @@ def _type_heatmaps(order: list[str]) -> dict:
         results[dataset] = {"csv": csv, "html": html, "shape": matrix.shape,
                             "display_order": display,
                             "frame": (start, len(COMBINED_LABELS))}
+    results["inter_dataset"] = _inter_type_heatmap(order)
     return results
 
 
@@ -1967,6 +1981,51 @@ def _existing_vector_maps() -> dict:
     return results
 
 
+def _inter_type_heatmap(order: list[str]) -> dict:
+    """The inter-dataset 21-type Jaccard page, transposed to 3 rows x 21 cols.
+
+    The source run stores types as rows and the three cross-dataset pairs as
+    columns. This version puts the pairs on rows (MCNS vs FAFB, MCNS vs BANC,
+    FAFB vs BANC), the types on columns in the destination pages' order
+    (docs/type_order.md with APDN3/l-CPDN3 swapped), and fixes the colorbar
+    to 0-0.6. Values are the run's `similarity_overall_jaccard.csv`.
+    """
+    out = FIGS / "jaccard_21types"
+    out.mkdir(parents=True, exist_ok=True)
+    src = (TYPE_RUN / "cross_dataset" / "all_types" / "results"
+           / "similarity_overall_jaccard.csv")
+    if not src.is_file():
+        fail(f"inter-dataset Jaccard source missing: {src}")
+    raw = pd.read_csv(src)
+    if set(raw["neuron_type"]) != set(order) or len(raw) != 21:
+        fail("inter-dataset source does not carry the documented 21 types")
+    display, _start = _type_display(order)
+    data = {}
+    for label, column in INTER_DATASET_PAIRS:
+        if column not in raw.columns:
+            fail(f"inter-dataset source has no column {column!r}")
+        values = raw.set_index("neuron_type")[column].reindex(display)
+        if values.isna().any():
+            fail(f"inter-dataset source misses types under {column!r}")
+        data[label] = values.astype(float)
+    matrix = pd.DataFrame(data).T
+    matrix.index.name = "dataset_pair"
+    csv = out / "inter_dataset_21types_jaccard.csv"
+    matrix.to_csv(csv)
+    html = _heatmap(
+        matrix, out, "inter_dataset_21types",
+        "Jaccard (inter-dataset type average)",
+        color_scale=INTER_DATASET_SCALE, zmin=0.0, zmax=0.6,
+        title="Inter-dataset Jaccard - 21 clock types",
+        init_width=1600, init_height=400)
+    text = html.read_text(encoding="utf-8", errors="ignore")
+    missing = [t for t in display if t not in text]
+    if missing:
+        fail(f"inter-dataset page misses type columns {missing}")
+    return {"csv": csv, "html": html, "shape": matrix.shape,
+            "display_order": display, "frame": []}
+
+
 def _existing_type_maps(order: list[str]) -> dict:
     display, start = _type_display(order)
     out = FIGS / "jaccard_21types"
@@ -1981,6 +2040,13 @@ def _existing_type_maps(order: list[str]) -> dict:
             "html": html, "csv": csv, "shape": matrix.shape,
             "display_order": display,
             "frame": (start, len(COMBINED_LABELS))}
+    inter_csv = out / "inter_dataset_21types_jaccard.csv"
+    inter_html = out / "inter_dataset_21types_heatmap.html"
+    if inter_csv.is_file() and inter_html.is_file():
+        results["inter_dataset"] = {
+            "csv": inter_csv, "html": inter_html,
+            "shape": pd.read_csv(inter_csv, index_col=0).shape,
+            "display_order": display, "frame": []}
     return results
 
 
@@ -2444,6 +2510,13 @@ def main():
         lines.append(f"<p><b>{ds}</b> — <a href='{info['html'].relative_to(FIGS)}'>"
                      f"heatmap</a> · <a href='{info['csv'].relative_to(FIGS)}'>"
                      f"CSV</a></p>")
+    inter = type_maps.get("inter_dataset")
+    if inter:
+        lines.append(
+            "<p><b>Inter-dataset (3 dataset pairs × 21 types)</b> — "
+            f"<a href='{inter['html'].relative_to(FIGS)}'>heatmap</a> · "
+            f"<a href='{inter['csv'].relative_to(FIGS)}'>CSV</a> "
+            "(types as columns, colorbar 0–0.6)</p>")
     lines += [
         "<h2>3. APDN3 + s-CPDN3A-E bodyId Jaccard</h2>",
         "<p class='note'>The 21-type profiling run's bodyId Jaccard matrix, "
@@ -2519,7 +2592,8 @@ def main():
         "sampling); `group_tests_nosample.csv` stores the k group means "
         "for every method, including NBLAST (contralateral affinities "
         "zeroed) though only the three plotted methods are drawn. ",
-        "2. `jaccard_21types/` — per-dataset type-average bodyId Jaccard, "
+        "2. `jaccard_21types/` — per-dataset type-average bodyId Jaccard "
+        "plus the inter-dataset 3 dataset-pair × 21 type page, "
         "rows/columns in `docs/type_order.md` order with **APDN3 and "
         "l-CPDN3 swapped** so the APDN3 + s-CPDN3A-E block is contiguous; a "
         "solid frame marks that block and each page embeds the bodyId-level "
