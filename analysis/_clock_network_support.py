@@ -73,6 +73,14 @@ CLOCK_TYPE_SET = frozenset(CLOCK_TYPES)
 #: The tracked deliverable folder (a sibling of `clock_validated_expanded/`).
 DELIVERABLE = be.PROJECT / "data" / "clock-network"
 TABLES = DELIVERABLE / "tables"
+#: Path-to-clock deliverables (the R7/R8 lane now; R1-6 and other source
+#: populations later). The bulk runs stay under PROCESSED_RUNS.
+CLOCK_PATHS = be.PROJECT / "data" / "clock-paths"
+#: One source→target lane per subfolder. The R7/R8→clock lane is the first.
+PATH_LANE = CLOCK_PATHS / "R7_R8-to-clock"
+PATH_TABLES = PATH_LANE / "tables"
+PATH_FIGURES = PATH_LANE / "figures"
+PATH_REPORTS = PATH_LANE / "reports"
 #: The backends' own bulk run folders: regenerable, under the ignored `data/processed/*`
 #: prefix (AGENTS.md §3), never committed — only the small finals reach TABLES.
 PROCESSED_RUNS = be.PROCESSED / "clock_network"
@@ -212,6 +220,14 @@ def write_deliverable(name: str, frame: pd.DataFrame) -> Path:
     """Put one small final table into the tracked deliverable folder."""
     ensure_dirs()
     out = TABLES / name
+    frame.to_csv(out, index=False)
+    return out
+
+
+def write_path_table(name: str, frame: pd.DataFrame) -> Path:
+    """Put one small path-lane final into the lane's `tables/`."""
+    PATH_TABLES.mkdir(parents=True, exist_ok=True)
+    out = PATH_TABLES / name
     frame.to_csv(out, index=False)
     return out
 

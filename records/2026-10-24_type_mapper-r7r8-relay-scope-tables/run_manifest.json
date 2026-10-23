@@ -1,0 +1,43 @@
+{
+  "script": "analysis/98_build_relay_scope_tables.py",
+  "operation": "assemble relay-inclusive common max Lt/Lt+1 scope",
+  "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+  "inputs": "data/processed/clock_network/clock_net_r7r8_relay_lt1_v1/discover",
+  "outputs": {
+    "FAFB": "data/processed/clock_network/clock_net_r7r8_relay_lt1_v1/external/scope_max_flywire_FAFB_v783.csv",
+    "MCNS": "data/processed/clock_network/clock_net_r7r8_relay_lt1_v1/external/scope_max_male-cns_v1_0.csv",
+    "BANC": "data/processed/clock_network/clock_net_r7r8_relay_lt1_v1/external/scope_max_banc_v888.csv"
+  },
+  "counts": {
+    "pairs": 42,
+    "Lt": {
+      "2": 3,
+      "3": 15,
+      "4": 19,
+      "5": 5
+    },
+    "bounds": {
+      "3": 3,
+      "4": 15,
+      "5": 19,
+      "6": 5
+    },
+    "status": {
+      "exhausted": 42
+    },
+    "type_map_sha": {
+      "FAFB": "bf4908dff149",
+      "MCNS": "d997b9e7056c",
+      "BANC": "2a8bfacc7765"
+    }
+  },
+  "rule": {
+    "clock_relay_mode": "all",
+    "revisit_policy": "simple",
+    "scope_pad": 1,
+    "hard_cap": 0,
+    "asked": 3,
+    "threshold": 0.01
+  },
+  "written_at": "2026-10-24T01:37:29"
+}
