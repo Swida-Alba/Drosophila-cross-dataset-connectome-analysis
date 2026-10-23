@@ -183,12 +183,9 @@ def _load(name: str, rel: str):
 p71 = _load("p71_for73", "71_floor_separation_tests.py")
 p04 = _load("p04_for73", "04_export_clock_profiles.py")
 JACCARD_RED = REPORT_POSITIVE_COLORSCALE[-1][1]
-# The source inter-dataset heatmap's white -> red Jaccard ramp; the new page
-# keeps it and only changes the range to 0-0.6.
-INTER_DATASET_SCALE = ((0.0, "#ffffff"), (0.1, "#fff5f0"),
-                       (0.25, "#fee0d2"), (0.4, "#fcbba1"),
-                       (0.55, "#fc9272"), (0.7, "#fb6a4a"),
-                       (0.85, "#de2d26"), (1.0, "#a50f15"))
+# Two-point white -> Jaccard red; the inter-dataset page keeps the metric's
+# red endpoint but drops the source page's intermediate stops.
+INTER_DATASET_SCALE = ((0.0, "#FFFFFF"), (1.0, JACCARD_RED))
 INTER_DATASET_PAIRS = (
     ("MCNS vs FAFB", "male-cns:v1.0 vs flywire_FAFB_v783"),
     ("MCNS vs BANC", "male-cns:v1.0 vs banc_v888"),
@@ -1981,6 +1978,54 @@ def _existing_vector_maps() -> dict:
     return results
 
 
+def _inter_dataset_label_script() -> str:
+    """Colour the dataset tokens in the three row labels.
+
+    The 4-character names take the colour guide's 73 blended tops (80% of the
+    dataset theme + 20% Jaccard red, linear RGB): MCNS #536CA3, FAFB #F07310,
+    BANC #579128. "vs" stays neutral. The page is a Plotly SVG, so the tick
+    text is rewritten into one <tspan> per token after every redraw.
+    """
+    colors = {name: _blend_linear(p04.BRAIN_MESH_HEX[name], JACCARD_RED, 0.2)
+              for name in ("MCNS", "FAFB", "BANC")}
+    script = """<script>
+(function(){
+  const COLORS = __COLORS__;
+  const NS = 'http://www.w3.org/2000/svg';
+  function colorTicks(){
+    const gd = document.getElementById('heatmap');
+    if (!gd) return;
+    gd.querySelectorAll('.ytick text').forEach(function(el){
+      const raw = (el.textContent || '').trim();
+      const parts = raw.split(/\s+vs\s+/);
+      if (parts.length !== 2) return;
+      while (el.firstChild) el.removeChild(el.firstChild);
+      function add(txt, fill){
+        const t = document.createElementNS(NS, 'tspan');
+        t.textContent = txt;
+        t.setAttribute('fill', fill);
+        el.appendChild(t);
+      }
+      add(parts[0], COLORS[parts[0]] || '#333333');
+      add(' vs ', '#444444');
+      add(parts[1], COLORS[parts[1]] || '#333333');
+    });
+  }
+  function hook(){
+    const gd = document.getElementById('heatmap');
+    if (!gd || !gd.on) { setTimeout(hook, 200); return; }
+    gd.on('plotly_afterplot', colorTicks);
+    colorTicks();
+    setTimeout(colorTicks, 300);
+    setTimeout(colorTicks, 1200);
+  }
+  if (document.readyState === 'complete') hook();
+  else window.addEventListener('load', hook);
+})();
+</script>"""
+    return script.replace("__COLORS__", json.dumps(colors))
+
+
 def _inter_type_heatmap(order: list[str]) -> dict:
     """The inter-dataset 21-type Jaccard page, transposed to 3 rows x 21 cols.
 
@@ -2017,7 +2062,8 @@ def _inter_type_heatmap(order: list[str]) -> dict:
         "Jaccard (inter-dataset type average)",
         color_scale=INTER_DATASET_SCALE, zmin=0.0, zmax=0.6,
         title="Inter-dataset Jaccard - 21 clock types",
-        init_width=1600, init_height=400)
+        init_width=1600, init_height=400,
+        extra_html=_inter_dataset_label_script())
     text = html.read_text(encoding="utf-8", errors="ignore")
     missing = [t for t in display if t not in text]
     if missing:
