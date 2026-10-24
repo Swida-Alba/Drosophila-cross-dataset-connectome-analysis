@@ -37,9 +37,15 @@ How
 Outputs
     `data/clock-network/figures/clock_one_interlayer_conserved_network.html`
     (pair level), `clock_one_interlayer_relay_network_{FAFB,MCNS,BANC}.html`
-    (one per volume, strongest route's relay) and
+    (one per volume, strongest route's relay),
     `clock_one_interlayer_resolved_relay_network.html` (the relay types
-    resolved across volumes through DROCAT's type mapper).
+    resolved across volumes through DROCAT's type mapper) and
+    `clock_one_interlayer_all_conserved_paths_network.html` (every conserved
+    route). Resolved relay classes show the male-CNS name with FAFB/BANC
+    alternatives as `MCNS(FAFB/BANC)`; clock types stay verbatim.
+    `--relabel-only` rewrites just those labels in the existing all-paths
+    page, keeping the file and its `LAYOUT_STORAGE_KEY` so an arranged
+    layout still loads.
     Record: `records/<date>_type_mapper-clock-relay-network-<stamp>/`.
 
 Gates
@@ -66,6 +72,7 @@ import _clock_network_support as cs  # noqa: E402
 import drocat_backend as be  # noqa: E402
 
 be.use_drocat()
+sys.path.insert(0, str(be.VISPATH))
 import pandas as pd  # noqa: E402
 from vispath_pkg import VisualizePath  # noqa: E402
 from comparison.type_resolver import (  # noqa: E402
@@ -331,14 +338,30 @@ def resolve_relay_classes(all_nodes, cells, snapshot):
     return classes, class_of, evidence
 
 
-def paren_label(label):
-    """`A / B / C` -> `A(B,C)` with NO whitespace, so Cytoscape's wrap has no
-    break point and a long class label stays on ONE line (node ids keep the
-    `/` form)."""
-    parts = [p.strip() for p in label.split(" / ") if p.strip()]
-    if len(parts) == 1:
-        return parts[0]
-    return f"{parts[0]}({','.join(parts[1:])})"
+def paren_label(label, members=()):
+    """MCNS-main display label for one resolved relay class.
+
+    The class keeps its ``FAFB / MCNS / BANC`` id (and therefore every edge
+    and saved layout); the canvas shows the male-CNS name with the other
+    datasets' differing spellings in parentheses — ``MCNS(FAFB/BANC)``,
+    ``/``-joined with NO whitespace so Cytoscape's wrap has no break point
+    and the label stays on one line.  A class without a male-CNS member
+    falls back to FAFB, then BANC.  Plain names stay plain.
+    """
+    names = {}
+    for lab, typ in members:
+        names.setdefault(lab, typ)
+    if not names:
+        parts = [p.strip() for p in label.split(" / ") if p.strip()]
+        names = dict(zip(DATASETS, parts))
+    main_lab = next((lab for lab in ("MCNS", "FAFB", "BANC")
+                     if names.get(lab)), None)
+    if main_lab is None:
+        return label
+    main = names[main_lab]
+    alts = sorted({typ for lab, typ in names.items()
+                   if lab != main_lab and typ and typ != main})
+    return f"{main}({'/'.join(alts)})" if alts else main
 
 
 def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
@@ -597,7 +620,8 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
                    "color": m69._rgba_hex("#6b7280", alpha)}
                   for label, _u, alpha in m69.WEIGHT_BINS]
     node_colors = {t: type_color[t] for t in clock_types}
-    node_labels = {cls: paren_label(cls) for cls in classes}
+    node_labels = {cls: paren_label(cls, classes[cls]["members"])
+                   for cls in classes}
     node_info = {}
     for cls, info in classes.items():
         node_colors[cls] = RELAY_HEX
@@ -655,7 +679,7 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
                 f"{len(clock_types) + len(classes)}")
     shown = {n["data"]["id"]: n["data"].get("label") for n in nodes}
     for cls in classes:
-        want = paren_label(cls)
+        want = paren_label(cls, classes[cls]["members"])
         if shown.get(cls) != want:
             cs.fail(f"class {cls}: label {shown.get(cls)!r} != {want!r}")
         if " / " in (shown.get(cls) or "") or "\n" in (shown.get(cls) or ""):
@@ -718,6 +742,84 @@ def embedded_elements(page):
     return json.loads(m.group(1)), json.loads(m.group(2))
 
 
+def relabel_page_in_place(page, log=print):
+    """Re-apply the display labels to an existing page, nothing else.
+
+    Used for an already-arranged page: rerendering would mint a new
+    ``LAYOUT_STORAGE_KEY`` (the saved layout is keyed by the page stem and
+    render stamp), so only the ``label`` values inside the embedded node
+    payload are rewritten.  Ids, positions, styles, edges and the storage key
+    are gate-checked to be byte-identical afterwards.
+    """
+    import re
+    html = page.read_text(encoding="utf-8")
+    nodes, edges = embedded_elements(page)
+    changes = []
+    for node in nodes:
+        data = node["data"]
+        old = str(data.get("label", ""))
+        if data.get("node_type") != "relay":
+            new = str(data["id"])
+        else:
+            info = data.get("dataset_info") or {}
+            names = {lab: str(info[lab]).strip()
+                     for lab in ("FAFB", "MCNS", "BANC")
+                     if str(info.get(lab, "")).strip()}
+            main_lab = next((lab for lab in ("MCNS", "FAFB", "BANC")
+                             if lab in names), None)
+            if main_lab is None:
+                new = old
+            else:
+                main = names[main_lab]
+                alts = sorted({v for lab, v in names.items()
+                               if lab != main_lab and v != main})
+                new = f"{main}({'/'.join(alts)})" if alts else main
+        if new != old:
+            changes.append((str(data["id"]), old, new))
+    if not changes:
+        log(f"[79] relabel-only: {page.name} already current")
+        return changes
+
+    patched = html
+    for node_id, old, new in changes:
+        id_json = json.dumps(node_id, ensure_ascii=False)[1:-1]
+        old_json = json.dumps(old, ensure_ascii=False)[1:-1]
+        new_json = json.dumps(new, ensure_ascii=False)[1:-1]
+        pattern = re.compile(
+            r'("id":\s*"' + re.escape(id_json) + r'",\s*"label":\s*")'
+            + re.escape(old_json) + r'(")')
+        patched, n = pattern.subn(
+            lambda m: m.group(1) + new_json + m.group(2), patched, count=1)
+        if n != 1:
+            cs.fail(f"{page.name}: label for {node_id!r} not replaced "
+                    f"exactly once")
+    tmp = page.with_suffix(".relabel.tmp")
+    tmp.write_text(patched, encoding="utf-8")
+    try:
+        new_nodes, new_edges = embedded_elements(tmp)
+        if new_edges != edges:
+            cs.fail(f"{page.name}: relabel changed the edge payload")
+        def without_labels(items):
+            out = []
+            for item in items:
+                data = dict(item["data"])
+                data["label"] = None
+                out.append({**item, "data": data})
+            return out
+        if without_labels(new_nodes) != without_labels(nodes):
+            cs.fail(f"{page.name}: relabel changed a non-label node field")
+        keys = [re.search(r"LAYOUT_STORAGE_KEY = '([^']+)'", text)
+                for text in (html, patched)]
+        if not all(keys) or keys[0].group(1) != keys[1].group(1):
+            cs.fail(f"{page.name}: LAYOUT_STORAGE_KEY changed; a saved "
+                    "layout would no longer load")
+        tmp.replace(page)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+    return changes
+
+
 def main():
     ap = argparse.ArgumentParser(description="79 relay conserved network")
     ap.add_argument("--stamp", default="v1")
@@ -729,8 +831,23 @@ def main():
     ap.add_argument("--pair-layout", default="distributed",
                     help="layout for the 13-pair page (dagre's clock->clock "
                          "flow; klay spreads the 8 isolated types)")
+    ap.add_argument("--relabel-only", action="store_true",
+                    help="rewrite only the display labels of the existing "
+                         "all-conserved-paths page in place; recomputes "
+                         "nothing and keeps the LAYOUT_STORAGE_KEY, so a "
+                         "saved layout still loads")
     args = ap.parse_args()
     log = lambda *a: print(*a, flush=True)  # noqa: E731
+    if args.relabel_only:
+        page = FIGURES / "clock_one_interlayer_all_conserved_paths_network.html"
+        if not page.is_file():
+            cs.fail(f"--relabel-only: page missing: {page}")
+        changes = relabel_page_in_place(page, log)
+        log(f"[79] relabel-only: {len(changes)} label(s) updated in "
+            f"{page.name}; layout key preserved")
+        for node_id, old, new in changes:
+            log(f"  {node_id}: {old} -> {new}")
+        return
     log(f"[79] relay conserved network — {datetime.now():%Y-%m-%d %H:%M:%S} "
         f"stamp={args.stamp}")
     cs.gate_label_map(log=log)
