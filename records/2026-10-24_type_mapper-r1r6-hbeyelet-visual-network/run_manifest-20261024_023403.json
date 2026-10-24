@@ -1,0 +1,79 @@
+{
+  "script": "analysis/100_visual_combined_network.py",
+  "operation": "R1-6/HBeyelet -> clock with BANC layer-2 bootstrap",
+  "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+  "inputs": "data/processed/clock_network/clock_net_r1r6_hbeyelet_to_clock_v1",
+  "counts": {
+    "fafb_paths": 5943,
+    "mcns_paths": 4378,
+    "banc_paths": 5475,
+    "shared_fafb_mcns": 1535,
+    "conserved": 117,
+    "networks": [
+      [
+        "native_FAFB",
+        157,
+        181,
+        97
+      ],
+      [
+        "native_MCNS",
+        158,
+        174,
+        91
+      ],
+      [
+        "native_BANC",
+        141,
+        136,
+        67
+      ],
+      [
+        "combined_top3",
+        161,
+        188,
+        99
+      ],
+      [
+        "combined_all",
+        13954,
+        4265,
+        1122
+      ],
+      [
+        "conserved",
+        117,
+        112,
+        56
+      ]
+    ],
+    "coverage_rows": 18
+  },
+  "banc_bootstrap": {
+    "rule": "BANC starts at the second-layer types present in BANC",
+    "sources": [
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "MTe40",
+      "T1",
+      "aMe1",
+      "aMe10",
+      "aMe3",
+      "aMe6a",
+      "cM09"
+    ],
+    "excluded_layer2": {
+      "Lai": "no BANC type",
+      "aMe6b": "no BANC type",
+      "aMe6c": "no BANC type",
+      "aMe_unclear": "no BANC type",
+      "optic": "aggregate label",
+      "optic_lobes": "aggregate label"
+    },
+    "source_map": "data/clock-paths/R1_R6_HBeyelet-to-clock/tables/30_visual_source_map.csv"
+  },
+  "outputs": "data/clock-paths/R1_R6_HBeyelet-to-clock",
+  "written_at": "2026-10-24T02:34:03"
+}

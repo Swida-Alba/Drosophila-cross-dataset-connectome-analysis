@@ -1,0 +1,96 @@
+{
+  "script": "analysis/101_photo_to_clock.py",
+  "operation": "merged R7/R8 + R1-6/HBeyelet -> clock networks",
+  "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+  "inputs": "data/processed/clock_network/clock_net_photo_to_clock_v1",
+  "counts": {
+    "fafb_paths": 26660,
+    "mcns_paths": 22265,
+    "banc_paths": 6524,
+    "shared": 8239,
+    "conserved": 168,
+    "missing_conserved_targets": {},
+    "networks": [
+      {
+        "view": "native_FAFB",
+        "version": "top3",
+        "paths": 247,
+        "edges": 256,
+        "nodes": 125
+      },
+      {
+        "view": "native_FAFB",
+        "version": "all",
+        "paths": 26660,
+        "edges": 3965,
+        "nodes": 882
+      },
+      {
+        "view": "native_MCNS",
+        "version": "top3",
+        "paths": 250,
+        "edges": 273,
+        "nodes": 127
+      },
+      {
+        "view": "native_MCNS",
+        "version": "all",
+        "paths": 22265,
+        "edges": 3703,
+        "nodes": 886
+      },
+      {
+        "view": "native_BANC",
+        "version": "top3",
+        "paths": 252,
+        "edges": 239,
+        "nodes": 111
+      },
+      {
+        "view": "native_BANC",
+        "version": "all",
+        "paths": 6524,
+        "edges": 2187,
+        "nodes": 744
+      },
+      {
+        "view": "shared_FAFB_MCNS_BANC",
+        "version": "top3",
+        "paths": 247,
+        "edges": 260,
+        "nodes": 127
+      },
+      {
+        "view": "shared_FAFB_MCNS_BANC",
+        "version": "all",
+        "paths": 8239,
+        "edges": 1722,
+        "nodes": 454
+      },
+      {
+        "view": "conserved",
+        "version": "top3",
+        "paths": 122,
+        "edges": 121,
+        "nodes": 59
+      },
+      {
+        "view": "conserved",
+        "version": "all",
+        "paths": 168,
+        "edges": 144,
+        "nodes": 65
+      }
+    ]
+  },
+  "verification": "photo_path_equality.csv",
+  "outputs": "data/clock-paths/photo-to-clock",
+  "written_at": "2026-10-24T17:37:20",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261024_173510.json",
+    "sha256": "5cc94583d38800638ad7f484a2b0afce45cea635f4d3c8d3741ea35f3c3acca0",
+    "bytes": 2254,
+    "mtime_s": 1792834510.2894313,
+    "stamp": "20261024_173510"
+  }
+}

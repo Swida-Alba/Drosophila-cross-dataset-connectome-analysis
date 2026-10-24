@@ -1,0 +1,64 @@
+{
+  "script": "analysis/100_visual_combined_network.py",
+  "operation": "R1-6/HBeyelet -> clock, five-page visual lane",
+  "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+  "inputs": "data/processed/clock_network/clock_net_r1r6_hbeyelet_to_clock_v1",
+  "counts": {
+    "fafb_paths": 5943,
+    "mcns_paths": 4378,
+    "banc_downstream_paths": 5475,
+    "shared_fafb_mcns": 1535,
+    "conserved": 117,
+    "missing_conserved_targets": [
+      "DN1a"
+    ],
+    "supported_shared_paths": 117,
+    "networks": [
+      [
+        "native_FAFB",
+        121,
+        162,
+        94
+      ],
+      [
+        "native_MCNS",
+        124,
+        178,
+        95
+      ],
+      [
+        "native_BANC",
+        126,
+        119,
+        73
+      ],
+      [
+        "shared_FAFB_MCNS_BANC",
+        121,
+        170,
+        97
+      ],
+      [
+        "conserved",
+        117,
+        112,
+        56
+      ]
+    ]
+  },
+  "rule": {
+    "top3": "per (source group, target) pair",
+    "conserved": "all accepted top-1000; downstream suffix",
+    "banc_page": "native downstream layer-2 sources",
+    "shared_support": "path-level downstream; first layer dashed"
+  },
+  "outputs": "data/clock-paths/R1_R6_HBeyelet-to-clock",
+  "written_at": "2026-10-24T15:06:16",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261024_150300.json",
+    "sha256": "58afa0161ff52201475dfa4334edde46eb1eb5a2f2ee8899c0ace3b63746b753",
+    "bytes": 1525,
+    "mtime_s": 1792825380.3402739,
+    "stamp": "20261024_150300"
+  }
+}

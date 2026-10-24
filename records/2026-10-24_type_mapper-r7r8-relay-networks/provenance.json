@@ -3,5 +3,5 @@
   "drocat_branch": "HEAD",
   "drocat_dirty": false,
   "data_root": "/private/tmp/drocat-review",
-  "python": "/Users/apple/anaconda3/bin/python"
+  "python": "/Users/apple/anaconda3/bin/python3"
 }

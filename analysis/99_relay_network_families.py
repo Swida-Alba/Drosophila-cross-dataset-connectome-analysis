@@ -27,9 +27,11 @@ Rule
     Per-dataset all-accepted = every accepted mapped path. Shared = exact
     mapped paths present in FAFB and MCNS (complete paths, never an edge
     intersection). Conserved = exact mapped paths in all three. Top-3 =
-    top-3 per clock target type by realized adjusted ratio, then minimum
-    weight, then support, plus all conserved paths for the native/shared
-    views; the conserved top-3 is top-3 within conserved. Coverage is
+    top-3 per (source type, target type) pair by realized adjusted ratio,
+    then minimum weight, then support; the conserved top-3 is top-3 within
+    conserved. No all-conserved padding is added to the top-3 pages.
+    Shared BANC support is path-level: a path is supported only when the
+    complete shared path is in BANC. Coverage is
     against each volume's native all-accepted mapped network.
 
     Paths whose mapped form re-enters the grouped R7/R8 source after
@@ -38,6 +40,7 @@ Rule
     Both effects are disclosed in `29_mapping_drops.csv`.
 """
 import importlib.util
+import json
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -66,10 +69,17 @@ LABELS = ["FAFB", "MCNS", "BANC"]
 SAFES = {"FAFB": "flywire_FAFB_v783", "MCNS": "male-cns_v1_0",
          "BANC": "banc_v888"}
 INTRA = "Intra-clock relay"
+VISUAL_INPUT = "Visual input (FAFB/MCNS only)"
+VISUAL_SOURCES = {"R1-6", "HBeyelet"}
+PHOTO_SOURCES = {"R7", "R8", "R1-6", "HBeyelet"}
+# BANC's visual bootstrap groups (R1-6/HBeyelet have no BANC first layer).
+# They are grouping labels, not auto-resolved types, so they stay verbatim.
+BANC_GROUP_SOURCES = {"L1", "L2", "L3", "L4", "T1", "aMe1", "aMe3",
+                      "aMe6a", "aMe10", "MTe40", "cM09"}
 CONS_GROUP = m86.CONSERVED_GROUP
 DATASET_GROUP = "Non-conserved path"
-SUPPORTED_GROUP = "BANC supported"
-ABSENT_GROUP = "BANC absent"
+SUPPORTED_GROUP = "BANC-supported shared path"
+ABSENT_GROUP = "Shared path (BANC absent)"
 VIEW_HOLDERS = {
     "native_FAFB": ["FAFB"],
     "native_MCNS": ["MCNS"],
@@ -83,11 +93,21 @@ GROUP_COLORS = {
     SUPPORTED_GROUP: "#374151",
     ABSENT_GROUP: "#6B7280",
     INTRA: "#7C3AED",
+    VISUAL_INPUT: "#D97706",
 }
 
 
 def log(*a):
     print(*a, flush=True)
+
+
+def display_names(nodes, by_path):
+    """MCNS-main labels + per-dataset native names for cross-dataset views."""
+    snap = m89.get_mapper_snapshot()
+    if not snap.loaded:
+        cs.fail(f"type mapper unavailable: {snap.metadata()}")
+    return m89.display_node_names(
+        nodes, by_path, snap.mapper, verbatim=BANC_GROUP_SOURCES)
 
 
 def load_frames():
@@ -167,11 +187,11 @@ def select_top3(base, rank):
     for p in sorted(base, key=lambda p: (-rank[p]["ratio_adj"],
                                           -rank[p]["min_weight"],
                                           -rank[p]["support"], p)):
-        tgt = p.split("->")[-1]
-        if n[tgt] >= 3:
+        pair = (p.split("->")[0], p.split("->")[-1])
+        if n[pair] >= 3:
             continue
         chosen.add(p)
-        n[tgt] += 1
+        n[pair] += 1
     return chosen
 
 
@@ -186,13 +206,15 @@ def path_hops(path, holders, by_path):
 
 def network(selected, view, version, by_path, path_sets, edge_sets,
             banc_edge_stats, rank, src_nt):
-    holders = VIEW_HOLDERS[view]
+    holders = (["FAFB", "MCNS", "BANC"]
+               if view == "shared_FAFB_MCNS_BANC" else VIEW_HOLDERS[view])
     presence = {p: frozenset(lab for lab in LABELS
                              if p in path_sets[lab]) for p in selected}
     all3 = {p for p in selected if len(presence[p]) == 3}
     edge_lab = defaultdict(lambda: defaultdict(lambda: {
         "n": 0, "w": 0.0, "r": 0.0, "adj": 0.0, "nt": Counter()}))
     edge_paths = defaultdict(set)
+    edge_path_support = defaultdict(lambda: [0, 0])
     for lab in holders:
         d = by_path[lab]
         for p in selected:
@@ -205,6 +227,14 @@ def network(selected, view, version, by_path, path_sets, edge_sets,
             for i in range(len(toks) - 1):
                 e = (toks[i], toks[i + 1])
                 edge_paths[e].add(p)
+                if view == "shared_FAFB_MCNS_BANC":
+                    if p in path_sets["BANC"]:
+                        edge_path_support[e][0] += 1
+                    else:
+                        edge_path_support[e][1] += 1
+                if (lab == "BANC" and i == 0 and e[0] in VISUAL_SOURCES
+                        and view in ("shared_FAFB_MCNS_BANC", "conserved")):
+                    continue
                 rec = edge_lab[e][lab]
                 rec["n"] += 1
                 rec["w"] += float(r.weights[i])
@@ -224,13 +254,10 @@ def network(selected, view, version, by_path, path_sets, edge_sets,
         adjs = [vals[lab]["adj"] / vals[lab]["n"] for lab in held]
         votes = {lab: (vals[lab]["nt"].most_common(1)[0][0]
                        if vals[lab]["nt"] else None) for lab in held}
-        support = e in edge_sets["BANC"]
-        if view == "shared_FAFB_MCNS_BANC" and support:
-            bs = banc_edge_stats.get(e)
-            if bs is None:
-                cs.fail(f"BANC edge support lost its native stats: {e}")
-            votes["BANC"] = (bs["nt"].most_common(1)[0][0]
-                             if bs["nt"] else None)
+        is_visual_first = a in VISUAL_SOURCES
+        support = (("BANC" in held) and not is_visual_first
+                   if view == "shared_FAFB_MCNS_BANC" else False)
+        n_sup, n_unsup = edge_path_support[e]
         if view in ("native_FAFB", "native_MCNS", "native_BANC"):
             # A one-volume page cannot have a cross-volume consensus; its
             # single native call is shown as 1/1 and named in the note.
@@ -245,18 +272,20 @@ def network(selected, view, version, by_path, path_sets, edge_sets,
         cons = any(p in all3 for p in ps)
         is_intra = a in m89.CLOCK and b in m89.CLOCK
         if view == "shared_FAFB_MCNS_BANC":
-            group = INTRA if is_intra else (
-                SUPPORTED_GROUP if support else ABSENT_GROUP)
+            group = (INTRA if is_intra else VISUAL_INPUT if is_visual_first
+                     else SUPPORTED_GROUP if support else ABSENT_GROUP)
             style = "solid" if support else "dashed"
         elif is_intra:
             group = INTRA
             style = "solid" if cons else "dashed"
         elif view in ("native_FAFB", "native_MCNS", "native_BANC"):
-            group = CONS_GROUP if cons else DATASET_GROUP
-            style = "solid" if cons else "dashed"
+            group = (INTRA if is_intra else VISUAL_INPUT if is_visual_first
+                     else CONS_GROUP if cons else DATASET_GROUP)
+            style = "solid" if cons and not is_visual_first else "dashed"
         else:
-            group = CONS_GROUP
-            style = "solid"
+            group = (INTRA if is_intra else VISUAL_INPUT if is_visual_first
+                     else CONS_GROUP)
+            style = "solid" if not is_visual_first else "dashed"
         rep = max(ps, key=lambda q: (rank[q]["ratio_adj"],
                                       rank[q]["min_weight"], q))
         seq = clock_tokens(rep)
@@ -282,6 +311,8 @@ def network(selected, view, version, by_path, path_sets, edge_sets,
             "clock_relay": bool(len(seq) > 1 or any(
                 path_hops(p, holders, by_path) > 0 for p in ps)),
             "banc_supported": bool(support),
+            "banc_supported_paths_using_edge": int(n_sup),
+            "unsupported_paths_using_edge": int(n_unsup),
             "n_clock_targets": len(targets),
             "clock_targets": ",".join(targets),
             "clock_sequence": ",".join(seq),
@@ -301,17 +332,25 @@ def network(selected, view, version, by_path, path_sets, edge_sets,
             row[f"adj_{lab}"] = (
                 vals[lab]["adj"] / vals[lab]["n"] if lab in vals else None)
             row[f"nt_{lab}"] = votes.get(lab, "")
+            sm = src_nt.get(lab, {}).get(a) if a in PHOTO_SOURCES else None
+            row[f"source_nt_agreement_{lab}"] = (
+                sm["nt_agreement"] if sm else None)
+            row[f"source_nt_n_{lab}"] = sm["nt_n"] if sm else None
         if view == "shared_FAFB_MCNS_BANC" and support:
-            row["weight_BANC"] = bs["w"] / bs["n"]
-            row["ratio_BANC"] = bs["r"] / bs["n"]
-            row["adj_BANC"] = bs["adj"] / bs["n"]
+            row["weight_BANC"] = vals["BANC"]["w"] / vals["BANC"]["n"]
+            row["ratio_BANC"] = vals["BANC"]["r"] / vals["BANC"]["n"]
+            row["adj_BANC"] = vals["BANC"]["adj"] / vals["BANC"]["n"]
             row["nt_BANC"] = votes.get("BANC") or ""
         rows.append(row)
         custom = {
             "Conservation": ("Conserved path (3 volumes)" if cons else
                              f"Path support: {ps_support} volume(s)"),
             "Intra-clock edge": "yes" if is_intra else "no",
-            "BANC edge support": "yes" if support else "no",
+            "BANC path support": ("no (visual first layer)"
+                                  if is_visual_first else
+                                  "yes" if support else "no"),
+            "BANC-supported paths using edge": n_sup,
+            "Unsupported paths using edge": n_unsup,
             "NT votes": row["nt_votes"],
             "Clock sequence": row["clock_sequence"],
             "Intra-clock hops (max)": row["intra_clock_hops"],
@@ -321,9 +360,9 @@ def network(selected, view, version, by_path, path_sets, edge_sets,
             custom[f"{lab} wt"] = f"{vals[lab]['w'] / vals[lab]['n']:g}"
             custom[f"{lab} adj"] = f"{vals[lab]['adj'] / vals[lab]['n']:.5g}"
         if view == "shared_FAFB_MCNS_BANC" and support:
-            custom["BANC edge wt"] = f"{bs['w'] / bs['n']:g}"
-            custom["BANC edge adj"] = f"{bs['adj'] / bs['n']:.5g}"
-        if a in ("R7", "R8"):
+            custom["BANC path wt"] = f"{vals['BANC']['w'] / vals['BANC']['n']:g}"
+            custom["BANC path adj"] = f"{vals['BANC']['adj'] / vals['BANC']['n']:.5g}"
+        if a in PHOTO_SOURCES:
             parts = []
             for lab in LABELS:
                 m = src_nt.get(lab, {}).get(a)
@@ -343,13 +382,21 @@ def network(selected, view, version, by_path, path_sets, edge_sets,
     colors = m86.clock_color_map()
     node_rows = []
     for n in sorted(nodes):
-        role = ("source" if n in ("R7", "R8")
+        role = ("source" if n in PHOTO_SOURCES
                 else "target" if n in m89.CLOCK else "relay")
         color = (m89.SOURCE_COLOR if role == "source"
                  else colors[n] if role == "target" else m86.RELAY_COLOR)
         node_rows.append({"node": n, "role": role, "color": color,
                           "figure": True})
     nodes_df = pd.DataFrame(node_rows)
+    if view in ("shared_FAFB_MCNS_BANC", "conserved"):
+        node_labels, node_info = display_names(nodes, by_path)
+    else:
+        node_labels, node_info = {}, {}
+    nodes_df["label"] = [node_labels.get(n, n) for n in nodes_df.node]
+    nodes_df["dataset_info"] = [
+        json.dumps(node_info[n], ensure_ascii=False, sort_keys=True)
+        if n in node_info else "" for n in nodes_df.node]
 
     path_rows = []
     for p in sorted(selected):
@@ -400,7 +447,9 @@ def network(selected, view, version, by_path, path_sets, edge_sets,
         "the `Intra-clock relay` group is standalone and hideable, no path "
         "or edge is cut. "
         + ("Solid = BANC carries the mapped edge; dashed = BANC absent "
-           "(edge-level support, not complete-path support). "
+           "(path-level support: a path is supported only when the complete "
+           "shared path is in BANC; an edge is solid if at least one "
+           "selected supported path uses it). "
            if view == "shared_FAFB_MCNS_BANC" else
            "Solid = conserved path; dashed = not conserved. "
            if view in ("native_FAFB", "native_MCNS", "native_BANC") else "")
@@ -451,6 +500,7 @@ def coverage_rows(view, version, selected, edges, path_sets, edge_sets):
 
 
 def main():
+    m86.apply_nt_palette()
     log(f"[99] relay networks — {datetime.now():%Y-%m-%d %H:%M:%S}")
     frames, src_nt, drops = load_frames()
     for lab, d in frames.items():
@@ -481,8 +531,6 @@ def main():
                 selected = set(base)
             else:
                 selected = select_top3(base, rank)
-                if view != "conserved":
-                    selected |= all3
             if not selected:
                 cs.fail(f"{view}/{version} selected no paths")
             missing = selected - path_sets[VIEW_HOLDERS[view][0]]
@@ -492,6 +540,8 @@ def main():
             edges, nodes, labels, sel, paths_df, note = network(
                 selected, view, version, by_path, path_sets, edge_sets,
                 banc_edge_stats, rank, src_nt)
+            edges = m86.add_adj_alpha(edges)
+            note = note + " " + m86.ADJ_ALPHA_NOTE
             base_name = f"clock_r7r8_to_clock_{view}_{version}"
             fig = cs.PATH_FIGURES / f"{base_name}_network.html"
             m86.render_network(
@@ -523,8 +573,17 @@ def main():
                                     ("missing_clock_types", ",".join(sorted(
                                         m89.CLOCK
                                         - set(edges.target)))),
-                                    ("banc_supported_edges",
-                                     int(edges.banc_supported.sum())),
+                                    ("banc_path_supported_edges",
+                                     int(edges.banc_supported.sum())
+                                     if view == "shared_FAFB_MCNS_BANC"
+                                     else len(edges)
+                                     if view == "conserved" else 0),
+                                    ("banc_supported_paths",
+                                     len(set(selected)
+                                         & path_sets["BANC"])
+                                     if view in (
+                                         "shared_FAFB_MCNS_BANC",
+                                         "conserved") else 0),
                                     ("drocat_head",
                                      be.provenance()["drocat_sha"]),
                                 ], columns=["metric", "value"]))
@@ -563,8 +622,9 @@ def main():
                 "ranking": ("mean realized min_ratio_adj, then mean "
                             "min_weight, then support, over path-holding "
                             "volumes"),
-                "top3_per": "final clock target type",
-                "top3_plus_all_conserved": True,
+                "top3_per": "(source type, target type) pair",
+                "top3_plus_all_conserved": False,
+                "shared_banc_support": "path-level complete shared path",
                 "budget": "top-1000 per source-target pair (certified)",
             },
             "mapping_drops": drops.to_dict(orient="records"),
@@ -599,11 +659,12 @@ def main():
             "",
             f"**Result.** Conserved **{len(all3)}**, shared FAFB+MCNS "
             f"**{len(shared_p):,}**. Ten pages: per-dataset (3 volumes), "
-            "shared with BANC edge support, conserved; each top-3 and "
-            "all-accepted. The top-3 page keeps top-3 per final clock "
-            "target (mean realized adjusted ratio, then weight, then "
-            "support) plus all conserved paths; the conserved top-3 ranks "
-            "within the conserved set. Intra-clock edges are the standalone "
+            "shared with BANC path support, conserved; each top-3 and "
+            "all-accepted. The top-3 page keeps top-3 per (source type, "
+            "target type) pair (mean realized adjusted ratio, then weight, "
+            "then support); no all-conserved padding. Shared BANC support "
+            "is path-level on the complete shared path; the conserved top-3 "
+            "ranks within the conserved set. Intra-clock edges are the standalone "
             "`Intra-clock relay` group; hiding it is the first-clock view.",
             "",
             f"**Shared all-accepted coverage.** "
@@ -616,14 +677,17 @@ def main():
             f"BANC {cov_shared.loc['BANC', 'paths_used']:,}/"
             f"{cov_shared.loc['BANC', 'native_paths']:,} "
             f"({cov_shared.loc['BANC', 'path_coverage']:.1%}); "
-            f"BANC supports {shared_all['banc_supported_edges']:,}/"
-            f"{shared_all['edges']:,} shared-topology edges "
-            f"({shared_all['banc_supported_edges'] / shared_all['edges']:.1%}) "
-            "at edge level, but only "
-            f"{int(cov_shared.loc['BANC', 'banc_supported_paths']):,}/"
-            f"{shared_all['paths']:,} shared paths are complete in BANC "
-            f"({cov_shared.loc['BANC', 'banc_supported_path_share']:.1%}); "
-            "edge support is not path support.",
+            f"BANC supports {int(cov_shared.loc['BANC', 'banc_supported_paths']):,}/"
+            f"{shared_all['paths']:,} shared paths "
+            f"({cov_shared.loc['BANC', 'banc_supported_path_share']:.1%}) "
+            "at path level; "
+            f"{shared_all['banc_supported_edges']:,}/"
+            f"{shared_all['edges']:,} shared-topology edges lie on at least "
+            f"one supported path ({shared_all['banc_supported_edges'] / shared_all['edges']:.1%}), "
+            f"while {int(cov_shared.loc['BANC', 'banc_supported_edges']):,}/"
+            f"{shared_all['edges']:,} edges are present somewhere in BANC "
+            f"({cov_shared.loc['BANC', 'banc_supported_edge_share']:.1%}, "
+            "edge-level diagnostic only).",
             "",
             f"**Conserved network.** {cons_all['paths']} paths, "
             f"{cons_all['edges']} edges, {cons_all['nodes']} nodes, "
