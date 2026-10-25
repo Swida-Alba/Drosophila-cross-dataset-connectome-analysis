@@ -1,6 +1,6 @@
 {
   "script": "analysis/119_cpdn3_tail_regrouping.py",
-  "stamp": "20261026_021742",
+  "stamp": "20261026_023049",
   "tail_fraction": 0.2,
   "k_report": [
     21,
@@ -204,6 +204,7 @@
     "tail allocations sum to k with min group size >=2",
     "delta equals tail minus full",
     "curve covers k=5..30 for every scenario/dataset/method",
+    "every tail mean lies inside its group-bootstrap 95% CI",
     "curve PNG above 50 KB and SVG above 10 KB"
   ],
   "caveats": [
@@ -213,10 +214,10 @@
     "Full-set first pass; no hemisphere-balanced resampling."
   ],
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261026_020341.json",
-    "sha256": "82bf8240ada4b20e4e2b347ba27d7f5e74929785d2d4ab37ea241920f3414c98",
-    "bytes": 5815,
-    "mtime_s": 1792951421.7292058,
-    "stamp": "20261026_020341"
+    "preserved_as": "run_manifest-20261026_021742.json",
+    "sha256": "31c11338f18aa7f4696562e177497b4332e391eed0da64fe2482bd1f3ec57770",
+    "bytes": 6199,
+    "mtime_s": 1792952262.5640404,
+    "stamp": "20261026_021742"
   }
 }

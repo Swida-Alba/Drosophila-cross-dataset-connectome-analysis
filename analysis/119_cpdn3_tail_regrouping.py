@@ -63,7 +63,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import drocat_backend as be  # noqa: E402
@@ -208,18 +207,18 @@ def make_curve_figure(curves: pd.DataFrame, removal: pd.DataFrame,
     here = curves[curves["scenario"] == "total_types"]
     rem = removal[removal["scenario"] == "total_types"].set_index("dataset")
     non_dn3 = M101.M73._non_dn3_stats()
-    fig, axes = plt.subplots(1, 3, figsize=(16.8, 5.6), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(16.8, 5.8), sharey=True)
     for ax, dataset in zip(axes, ("MCNS", "FAFB", "BANC")):
         floor = floors[dataset]
         cohort = non_dn3[DS_KEY[dataset]]
-        ax.axhspan(floor, Y_MAX, color="#2ca02c", alpha=0.05, zorder=0)
+        line_color = M101.M73._blend_linear(
+            M101.M73.p04.BRAIN_MESH_HEX[dataset], M101.M73.JACCARD_RED, 0.2)
         ax.axhspan(cohort["mean"] - cohort["sd"],
-                   cohort["mean"] + cohort["sd"], color="#777777",
-                   alpha=0.10, zorder=0)
-        ax.axhline(cohort["mean"], color="#666666",
-                   ls=(0, (5, 2, 1, 2)), lw=1.0, zorder=1)
-        ax.axhline(floor, color="#222222", ls=(0, (1.2, 1.8)),
-                   lw=1.0, zorder=1)
+                   cohort["mean"] + cohort["sd"], color=line_color,
+                   alpha=0.12, zorder=0)
+        ax.axhline(cohort["mean"], color=line_color, ls=":", lw=1.2,
+                   zorder=1)
+        ax.axhline(floor, color="#222222", ls="--", lw=1.0, zorder=1)
         for method in M101.METHODS:
             part = here[(here["dataset"] == dataset)
                         & (here["method"] == method)].sort_values("k")
@@ -230,23 +229,24 @@ def make_curve_figure(curves: pd.DataFrame, removal: pd.DataFrame,
                 part["k"], part["tail_mean"],
                 yerr=[part["tail_mean"] - part["tail_ci95_low"],
                       part["tail_ci95_high"] - part["tail_mean"]],
-                fmt="none", ecolor=color, elinewidth=0.8, capsize=1.8,
+                fmt="none", ecolor=color, elinewidth=0.8, capsize=2.0,
                 capthick=0.8, alpha=0.8, zorder=2)
             ax.plot(part["k"], part["tail_mean"], color=color, lw=1.4,
-                    marker=marker, markersize=3.2, zorder=3,
+                    marker=marker, markersize=3.4, zorder=3,
                     label=method)
         ax.set_xlim(5, 30)
         ax.set_xticks(range(5, 31, 5))
         ax.set_ylim(0.0, Y_MAX)
-        ax.set_xlabel("number of groups k (trimmed cohort)")
+        ax.set_xlabel("number of groups k")
         if ax is axes[0]:
             ax.set_ylabel("size-weighted Jaccard\n(DP objective)")
         ax.set_title(
-            f"{dataset} · floor {floor:.3f} · non-DN3 "
-            f"{cohort['mean']:.2f}±{cohort['sd']:.2f}\n"
+            f"{DS_KEY[dataset]} · non-DN3 "
+            f"{cohort['mean']:.3f} ± {cohort['sd']:.3f}\n"
             f"{int(rem.loc[dataset, 'n_removed'])}/"
-            f"{int(rem.loc[dataset, 'n_full'])} neurons removed",
-            fontsize=9.2)
+            f"{int(rem.loc[dataset, 'n_full'])} removed · "
+            f"floor {floor:.3f}",
+            fontsize=9.5)
         ax.grid(False)
         for side in ("top", "right"):
             ax.spines[side].set_visible(False)
@@ -262,24 +262,25 @@ def make_curve_figure(curves: pd.DataFrame, removal: pd.DataFrame,
                label="trimmed (20% removed)"),
         Line2D([0], [0], color="#444444", lw=0.9, ls=(0, (4, 3)),
                label="full set"),
-        Line2D([0], [0], color="#222222", lw=1.0, ls=(0, (1.2, 1.8)),
+        Line2D([0], [0], color="#222222", lw=1.0, ls="--",
                label="DN2 floor"),
-        Patch(facecolor="#777777", alpha=0.15, edgecolor="#666666",
-              linewidth=0.8, label="non-DN3 mean ± 1 SD"),
+        Line2D([0], [0], color="#777777", ls=":", lw=1.2,
+               label="non-DN3 mean ± 1 SD (dataset theme)"),
     ]
     fig.legend(handles=method_handles + style_handles, loc="lower center",
-               ncol=7, frameon=False, fontsize=7.8,
+               ncol=7, frameon=False, fontsize=8,
                bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("s-CPDN3A-E within-subtype regrouping: 20% partner-count "
                  "tail removed", fontsize=12, y=0.985)
-    fig.text(0.5, 0.945,
+    fig.text(0.5, 0.952,
              "Lowest 20% of neurons by total profile partner types removed "
              "per dataset; solid = trimmed, dashed = full set; whiskers = "
-             "95% bootstrap CI across the selected groups.\nShaded = above "
-             "DN2 floor; gray band = 14-type non-DN3 mean ± 1 SD. At fixed k "
-             "the trimmed groups are smaller (README).",
-             ha="center", va="top", fontsize=8.0, color="#444444")
-    fig.tight_layout(rect=(0, 0.045, 1, 0.915))
+             "95% bootstrap CI across the selected groups.\nDotted "
+             "dataset-coloured line/band = 14-type non-DN3 mean ± 1 SD; "
+             "black dashed = DN2 floor. At fixed k the trimmed groups are "
+             "smaller (README).",
+             ha="center", va="top", fontsize=8.5, color="#444444")
+    fig.tight_layout(rect=(0, 0.045, 1, 0.935))
     fig.savefig(png, format="png", dpi=300, transparent=True,
                 bbox_inches="tight", pad_inches=0.1)
     fig.savefig(svg, format="svg", transparent=True,
@@ -520,11 +521,11 @@ def main() -> int:
         "## k=5–30 curve\n\n"
         "![20% tail-removed regrouping curves](tail_removal_curve.png)\n\n"
         "Solid lines are the trimmed cohorts, dashed lines the full set, all "
-        "three clustering inputs per dataset; the black dotted line is the "
+        "three clustering inputs per dataset; the black dashed line is the "
         "DN2 floor. Whiskers are a 95% percentile bootstrap over the k "
         f"selected groups ({N_BOOT} resamples), a descriptive interval for "
-        "group heterogeneity rather than a cohort-resampling CI. The gray "
-        "band is the 14-type non-DN3 mean ± 1 SD: " + non_dn3_text + ". "
+        "group heterogeneity rather than a cohort-resampling CI. The "
+        "dataset-coloured band is the 14-type non-DN3 mean ± 1 SD: " + non_dn3_text + ". "
         "The trimmed curves sit above the full-set curves over most of the "
         "range, but the same-neurons/group check above shows that the fixed-k "
         "elevation is mostly smaller groups in MCNS and FAFB.\n\n"

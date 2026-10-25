@@ -99,8 +99,8 @@ raw-bodyId tail behaves like the total-types tail, with a larger MCNS gain.
 
 `tail_removal_curve.png/.svg` — one axis per dataset, k=5–30, the three clustering inputs
 overlaid. Solid lines are the 20%-trimmed cohorts; dashed lines are the full-set curves in the
-same method colours; the black dotted horizontal line is the DN2 floor and the light green area
-is above it. The gray band is the 14-type non-DN3 mean ± 1 SD (MCNS .499±.123, FAFB .478±.118,
+same method colours; the black dashed horizontal line is the DN2 floor. The dataset-coloured band
+is the 14-type non-DN3 mean ± 1 SD (MCNS .499±.123, FAFB .478±.118,
 BANC .351±.143). Whiskers are a 95% percentile bootstrap over the k selected groups (2000
 resamples); this is a descriptive interval for group heterogeneity, not a cohort-resampling CI.
 The curve is the fixed-k view and carries the same-neurons/group caveat: the trimmed groups are
@@ -120,9 +120,8 @@ partition-quality gain.
 - `tail_removal_counts.csv` — removed n, cutoff and tie counts.
 - `README.md` — headline, curve, same-size check, sensitivities, caveats.
 
-Earlier passes are preserved as `run_manifest-20261026_015044.json` (same-size check) and
-`run_manifest-20261026_020341.json` (k=5–30 curve). This pass adds the non-DN3 band and
-group-bootstrap CIs and does not change the bodyId counts.
+Earlier passes are preserved as `run_manifest-*.json` in this folder; this pass adds the
+non-DN3 band and group-bootstrap CIs and does not change the bodyId counts.
 
 ## Gates — all green
 
