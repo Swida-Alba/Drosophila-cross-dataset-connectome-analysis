@@ -1,0 +1,61 @@
+{
+  "script": "analysis/118_cpdn3_rare_partners.py",
+  "stamp": "20261026_010238",
+  "profile_run": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625",
+  "profile_parameters": {
+    "top_k": 25,
+    "top_m": 5,
+    "min_synapse_threshold": 3,
+    "direction": "both",
+    "aggregation_level": "custom",
+    "group_partners_by_mapping": true
+  },
+  "definitions": {
+    "primary": "len(upstream_partners) <= 3 OR len(downstream_partners) <= 3 (partner types)",
+    "profile_bodyids": "retained typed+untyped partner bodyIds <= 3",
+    "raw_bodyids": "distinct cache partner bodyIds at >=3 synapses <= 3 (no top-k/typing)"
+  },
+  "counts": {
+    "MCNS": {
+      "n_neurons": 159,
+      "n_rare_types": 0,
+      "n_rare_bodyids_profile": 0,
+      "n_rare_bodyids_raw": 0,
+      "n_status_rare": 0
+    },
+    "FAFB": {
+      "n_neurons": 157,
+      "n_rare_types": 3,
+      "n_rare_bodyids_profile": 2,
+      "n_rare_bodyids_raw": 2,
+      "n_status_rare": 8
+    },
+    "BANC": {
+      "n_neurons": 114,
+      "n_rare_types": 26,
+      "n_rare_bodyids_profile": 26,
+      "n_rare_bodyids_raw": 18,
+      "n_status_rare": 38
+    }
+  },
+  "outputs": {
+    "cpdn3_rare_partner_profiles.csv": "data/profiling_and_comparison/figures/s_cpdn3_rare_partners/cpdn3_rare_partner_profiles.csv",
+    "cpdn3_rare_partner_flagged_types.csv": "data/profiling_and_comparison/figures/s_cpdn3_rare_partners/cpdn3_rare_partner_flagged_types.csv",
+    "cpdn3_rare_partner_flagged_raw.csv": "data/profiling_and_comparison/figures/s_cpdn3_rare_partners/cpdn3_rare_partner_flagged_raw.csv",
+    "cpdn3_rare_partner_summary.csv": "data/profiling_and_comparison/figures/s_cpdn3_rare_partners/cpdn3_rare_partner_summary.csv",
+    "README.md": "data/profiling_and_comparison/figures/s_cpdn3_rare_partners/README.md"
+  },
+  "gates": [
+    "every Jaccard-axis s-CPDN3 bodyId has exactly one profile",
+    "profile type counts equal unique_types_* and actual_*_count",
+    "typed and untyped partner bodyId sets are disjoint",
+    "raw-bodyId flags are a subset of partner-type flags",
+    "every flagged row has at least one direction <=3"
+  ],
+  "caveats": [
+    "Partner types exclude untyped partners and are top-k limited.",
+    "The raw bodyId diagnostic does not apply typing or top-k.",
+    "The profile run reports incomplete for most s-CPDN3 neurons.",
+    "Full-set first pass; no hemisphere-balanced draws."
+  ]
+}
