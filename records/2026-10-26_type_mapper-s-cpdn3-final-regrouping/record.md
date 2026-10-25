@@ -88,9 +88,10 @@ in BANC. Native purity is .859/.811/.680.
 | BANC | full 3–5 (same k) | 0 | 19 | .1703 | .684 | .213 | .658 |
 | BANC | **final tail 15%** | 17 | 19 | **.1980** | .842 | .226 | .680 |
 
-- The final tail-15% scheme beats native types, 100 and 101 k=26 on the size-weighted Jaccard
-  in all three datasets. MCNS improves only +.005 over 101 k=26 and has slightly lower floor
-  coverage; FAFB and BANC improve more.
+- The final tail-15% scheme beats native types and 100 on the size-weighted Jaccard in all
+  three datasets, and edges 101 k=26 in all three. The gains over 101 are small in MCNS
+  (+.0048) and BANC (+.0023) but larger in FAFB (+.0186). BANC's clearer gain is floor
+  coverage (.769→.842); MCNS floor coverage is slightly lower (.962→.957).
 - At the **same k allocation**, removing the 15% tail raises the weighted mean from
   .3486→.3776 (MCNS), .3356→.3746 (FAFB), .1703→.1980 (BANC). Some of that is smaller groups;
   at matched average neurons/group the tail gains are **+.0102 (MCNS), +.0168 (FAFB),
