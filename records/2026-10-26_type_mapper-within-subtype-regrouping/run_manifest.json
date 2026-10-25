@@ -1,0 +1,72 @@
+{
+  "script": "analysis/101_s_cpdn3_within_regrouping.py",
+  "stamp": "20261026_000407",
+  "method": "within-broad candidates (consensus + size-weighted Jaccard local search); DP over A-E for total k=5..30; objective = sum_g n_g mean_g / sum_g n_g",
+  "k_total": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "broad_subtypes": [
+    "s-CPDN3A",
+    "s-CPDN3B",
+    "s-CPDN3C",
+    "s-CPDN3D",
+    "s-CPDN3E"
+  ],
+  "floors": {
+    "MCNS": 0.2655472325838504,
+    "FAFB": 0.2586244504849155,
+    "BANC": 0.1356415231627455
+  },
+  "outputs": {
+    "group_tests_within_subtype.csv": "data/profiling_and_comparison/figures/within_subtype_regrouping/group_tests_within_subtype.csv",
+    "allocation.csv": "data/profiling_and_comparison/figures/within_subtype_regrouping/allocation.csv",
+    "groups_members.csv": "data/profiling_and_comparison/figures/within_subtype_regrouping/groups_members.csv",
+    "within_subtype_group_violin_seaborn.png": "data/profiling_and_comparison/figures/within_subtype_regrouping/within_subtype_group_violin_seaborn.png",
+    "within_subtype_group_violin_seaborn.svg": "data/profiling_and_comparison/figures/within_subtype_regrouping/within_subtype_group_violin_seaborn.svg",
+    "README.md": "data/profiling_and_comparison/figures/within_subtype_regrouping/README.md"
+  },
+  "gates": [
+    "every method/dataset/k has an allocation; group count = k",
+    "every group at least two neurons and belongs to one broad subtype",
+    "all five broad subtypes represented at every k",
+    "size-weighted line equals the group-table weighted mean",
+    "figure above 50 KB"
+  ],
+  "caveats": [
+    "Candidates are a heuristic (consensus + local search), not a proven global optimum of the within-broad partition.",
+    "k is total groups; at k>5 the DP may leave some broad subtypes unsplit if splitting lowers the weighted mean.",
+    "Jaccard is the objective for all methods; method affinity only changes the candidate partition."
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261026_000309.json",
+    "sha256": "0fdc21f3c16e772343df7378bba605d3558675e14c462d7f438d50e7338e2599",
+    "bytes": 2124,
+    "mtime_s": 1792944189.7362173,
+    "stamp": "20261026_000309"
+  }
+}
