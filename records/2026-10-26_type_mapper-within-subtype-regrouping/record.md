@@ -59,7 +59,8 @@ inputs, columns the three volumes. Within each panel:
 
 - violins = the chosen groups' Jaccard at each k;
 - line = the size-weighted Jaccard (the DP objective);
-- dashed = the size-weighted 5-group baseline;
+- black dotted = the per-volume **DN2 floor**;
+- dash-dot = the size-weighted 5-group baseline;
 - dotted + shaded = the non-DN3 cohort mean ± 1 SD.
 
 The method-specific violins are no longer overlaid; each row shows one regrouping.

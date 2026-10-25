@@ -297,6 +297,8 @@ def make_figure(groups: pd.DataFrame, allocations: pd.DataFrame,
                        alpha=0.12, zorder=0)
             ax.axhline(cohort["mean"], color=line_color, ls=":", lw=1.1,
                        zorder=1)
+            ax.axhline(floors[ds], color="#333333", ls=(0, (1.2, 1.8)),
+                       lw=1.1, zorder=2)
             sns.violinplot(
                 data=here, x="k", y="within_jaccard", order=K_TOTAL,
                 width=0.85, bw_adjust=0.6, cut=0, density_norm="width",
@@ -352,19 +354,22 @@ def make_figure(groups: pd.DataFrame, allocations: pd.DataFrame,
                markersize=5, label="group mean"),
         Line2D([0], [0], color="#777777", ls=":",
                label="non-DN3 mean ± 1 SD (dataset theme)"),
+        Line2D([0], [0], color="#333333", ls=(0, (1.2, 1.8)), lw=1.1,
+               label="DN2 floor"),
         Line2D([0], [0], color=M73.CURRENT_LINE_COLOR,
                ls=(0, (5.5, 2.5)), lw=1.2,
                label="size-weighted 5-group baseline"),
     ]
-    fig.legend(handles=handles, loc="lower center", ncol=6, frameon=False,
+    fig.legend(handles=handles, loc="lower center", ncol=7, frameon=False,
                fontsize=8, bbox_to_anchor=(0.5, -0.005))
     fig.suptitle("s-CPDN3A-E within-subtype regrouping by clustering input "
                  "(k≥5; groups never cross A–E); DP maximizes Jaccard "
                  "connectivity", fontsize=12, y=0.985)
     fig.text(0.5, 0.952,
              "Rows = clustering input; violins = the chosen groups' Jaccard; "
-             "line = size-weighted Jaccard (the DP objective); dashed = "
-             "size-weighted 5-group baseline; dotted/shaded = non-DN3 cohort.",
+             "line = size-weighted Jaccard (the DP objective); black dotted = "
+             "DN2 floor; dark dashed = 5-group baseline; colored dotted/shaded "
+             "= non-DN3 cohort.",
              ha="center", va="top", fontsize=8.2, color="#444444")
     fig.tight_layout(rect=(0, 0.035, 1, 0.935))
     fig.savefig(png, format="png", dpi=300, transparent=True,
@@ -575,7 +580,8 @@ def main() -> int:
         "Files: `group_tests_within_subtype.csv` (one row per chosen group), "
         "`allocation.csv` (one row per method/k), `groups_members.csv` "
         "(one row per neuron), `within_subtype_group_violin_seaborn.png/.svg` "
-        "(3x3 method-row violins), and "
+        "(3x3 method-row violins, non-DN3 mean ± SD band, DN2 floor line), "
+        "and "
         "`within_subtype_weighted_jaccard_by_dataset.png/.svg` (one axis per "
         "dataset, methods overlaid, DN2 floor line and pass shading).\n",
         encoding="utf-8")
