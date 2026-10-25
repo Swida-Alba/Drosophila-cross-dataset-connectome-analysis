@@ -1,6 +1,6 @@
 {
   "script": "analysis/118_cpdn3_rare_partners.py",
-  "stamp": "20261026_010238",
+  "stamp": "20261026_012830",
   "profile_run": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625",
   "profile_parameters": {
     "top_k": 25,
@@ -43,6 +43,9 @@
     "cpdn3_rare_partner_flagged_types.csv": "data/profiling_and_comparison/figures/s_cpdn3_rare_partners/cpdn3_rare_partner_flagged_types.csv",
     "cpdn3_rare_partner_flagged_raw.csv": "data/profiling_and_comparison/figures/s_cpdn3_rare_partners/cpdn3_rare_partner_flagged_raw.csv",
     "cpdn3_rare_partner_summary.csv": "data/profiling_and_comparison/figures/s_cpdn3_rare_partners/cpdn3_rare_partner_summary.csv",
+    "cpdn3_partner_count_histograms.png": "data/profiling_and_comparison/figures/s_cpdn3_rare_partners/cpdn3_partner_count_histograms.png",
+    "cpdn3_partner_count_histograms.svg": "data/profiling_and_comparison/figures/s_cpdn3_rare_partners/cpdn3_partner_count_histograms.svg",
+    "cpdn3_partner_count_histogram_bins.csv": "data/profiling_and_comparison/figures/s_cpdn3_rare_partners/cpdn3_partner_count_histogram_bins.csv",
     "README.md": "data/profiling_and_comparison/figures/s_cpdn3_rare_partners/README.md"
   },
   "gates": [
@@ -50,12 +53,21 @@
     "profile type counts equal unique_types_* and actual_*_count",
     "typed and untyped partner bodyId sets are disjoint",
     "raw-bodyId flags are a subset of partner-type flags",
-    "every flagged row has at least one direction <=3"
+    "every flagged row has at least one direction <=3",
+    "histogram bin counts sum to the panel neuron count",
+    "histogram PNG above 50 KB and SVG above 10 KB"
   ],
   "caveats": [
     "Partner types exclude untyped partners and are top-k limited.",
     "The raw bodyId diagnostic does not apply typing or top-k.",
     "The profile run reports incomplete for most s-CPDN3 neurons.",
     "Full-set first pass; no hemisphere-balanced draws."
-  ]
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261026_010238.json",
+    "sha256": "93375b035447725ed5450e8cb06a73014014e8b4c643f67ae9a77bcce0838c8e",
+    "bytes": 2426,
+    "mtime_s": 1792947758.2797863,
+    "stamp": "20261026_010238"
+  }
 }

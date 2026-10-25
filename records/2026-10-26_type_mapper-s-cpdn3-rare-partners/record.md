@@ -90,7 +90,12 @@ BANC 38 rare plus 4 unidirectional. The ≤3 list is a strict subset of that sta
 
 ## Figure
 
-No figure. The answer is a bodyId lookup; the tables carry the counts.
+`cpdn3_partner_count_histograms.png/.svg` — a 3×2 grid: columns are MCNS, FAFB, BANC;
+top row input/upstream, bottom row output/downstream. Bars count s-CPDN3 neurons by
+profile partner-type count; axes are shared across all six panels; the gray band and dotted
+edge mark the ≤3 threshold. Each title carries n, median and the ≤3 count. Medians:
+MCNS 17 in / 17 out, FAFB 15 in / 11 out, BANC 10 in / 7 out. Exact bin counts are in
+`cpdn3_partner_count_histogram_bins.csv`.
 
 ## Outputs
 
@@ -100,7 +105,13 @@ No figure. The answer is a bodyId lookup; the tables carry the counts.
 - `cpdn3_rare_partner_flagged_types.csv` — the 29 primary bodyIds.
 - `cpdn3_rare_partner_flagged_raw.csv` — the 20 raw-bodyId bodyIds.
 - `cpdn3_rare_partner_summary.csv` — dataset/subtype denominators and counts.
-- `README.md` — definition, headline, full primary table, caveats.
+- `cpdn3_partner_count_histograms.png/.svg` — dataset × direction partner-count histograms.
+- `cpdn3_partner_count_histogram_bins.csv` — one row per dataset/direction/bin.
+- `README.md` — definition, headline, histogram, full primary table, caveats.
+
+The first pass (`run_manifest-20261026_010238.json`) produced the tables only; the
+histogram pass reran the same inputs and preserved that manifest beside the new
+`run_manifest.json`. The bodyId counts are unchanged.
 
 ## Gates — all green
 
@@ -110,6 +121,8 @@ No figure. The answer is a bodyId lookup; the tables carry the counts.
 - Typed and untyped partner bodyId sets are disjoint.
 - Raw-bodyId flags are a subset of partner-type flags.
 - Every flagged row has at least one direction ≤3.
+- Histogram bin counts sum to each panel's neuron count (159/157/114).
+- Histogram PNG above 50 KB and SVG above 10 KB.
 
 ## Caveats
 
