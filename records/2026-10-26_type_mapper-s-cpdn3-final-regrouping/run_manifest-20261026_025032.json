@@ -1,0 +1,74 @@
+{
+  "script": "analysis/121_s_cpdn3_final_regrouping.py",
+  "stamp": "20261026_025032",
+  "tail_fraction": 0.15,
+  "min_group": 4,
+  "k_range": [
+    3,
+    4,
+    5
+  ],
+  "floor_target": 0.95,
+  "final": {
+    "MCNS": {
+      "n_removed": 24,
+      "n_retained": 135,
+      "k": 23,
+      "k_by_broad": "5/4/4/5/5",
+      "weighted_mean": 0.3776460549366753,
+      "floor_coverage": 0.9565217391304348,
+      "native_ari": 0.6050028327982458,
+      "native_purity": 0.8592592592592593,
+      "seed_ari": 1.0
+    },
+    "FAFB": {
+      "n_removed": 25,
+      "n_retained": 132,
+      "k": 23,
+      "k_by_broad": "5/4/5/5/4",
+      "weighted_mean": 0.3745691330043594,
+      "floor_coverage": 1.0,
+      "native_ari": 0.5378382542755498,
+      "native_purity": 0.8106060606060606,
+      "seed_ari": 1.0
+    },
+    "BANC": {
+      "n_removed": 17,
+      "n_retained": 97,
+      "k": 19,
+      "k_by_broad": "5/3/3/5/3",
+      "weighted_mean": 0.19799594203891144,
+      "floor_coverage": 0.8421052631578947,
+      "native_ari": 0.22591604674075508,
+      "native_purity": 0.6804123711340206,
+      "seed_ari": 1.0
+    }
+  },
+  "outputs": {
+    "native_type_audit.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/native_type_audit.csv",
+    "regrouping_members.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/regrouping_members.csv",
+    "regrouping_groups.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/regrouping_groups.csv",
+    "regrouping_by_broad.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/regrouping_by_broad.csv",
+    "regrouping_overall.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/regrouping_overall.csv",
+    "removed_tail.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/removed_tail.csv",
+    "approach_comparison.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/approach_comparison.csv",
+    "regrouping_comparison.png": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/regrouping_comparison.png",
+    "regrouping_comparison.svg": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/regrouping_comparison.svg",
+    "README.md": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/README.md"
+  },
+  "gates": [
+    "retained neurons are unique and disjoint from the tail",
+    "retained + removed equals the s-CPDN3 population",
+    "every final subtype has at least four neurons",
+    "each broad has 3-5 subtypes and the allocation sums to k",
+    "native/100/101 comparison rows cover all 430 neurons",
+    "ten spectral seeds reproduce the labels (ARI >= 0.99)",
+    "comparison figure above 50 KB"
+  ],
+  "caveats": [
+    "Dataset-local subtypes; no cross-dataset homology claim.",
+    "15% connectivity tail is a cohort sensitivity, not a label audit.",
+    "BANC cannot reach 95% floor coverage under 3-5/min-4.",
+    "Full-set first pass; no hemisphere-balanced resampling."
+  ]
+}
