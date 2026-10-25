@@ -1,0 +1,290 @@
+{
+  "script": "analysis/100_s_cpdn3_subgroups.py",
+  "stamp": "20261025_170533",
+  "broad_subtypes": [
+    "s-CPDN3A",
+    "s-CPDN3B",
+    "s-CPDN3C",
+    "s-CPDN3D",
+    "s-CPDN3E"
+  ],
+  "k": {
+    "s-CPDN3A": 4,
+    "s-CPDN3B": 5,
+    "s-CPDN3C": 7,
+    "s-CPDN3D": 8,
+    "s-CPDN3E": 2
+  },
+  "method": "consensus spectral+average+complete+ward on Jaccard; co-association cut by average linkage; min size 2",
+  "floors": {
+    "MCNS": 0.2655472325838504,
+    "FAFB": 0.2586244504849155,
+    "BANC": 0.1356415231627455
+  },
+  "inputs": {
+    "jaccard": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae",
+    "vector_v2": "data/profiling_and_comparison/figures/bodyid_vector_v2_apdn3_cpdn3ae",
+    "floor": "data/profiling_and_comparison/figures/floor_scatter/floor_tests_filled.csv",
+    "fafb_index": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/datasets/flywire_FAFB_v783/flywire_FAFB_v783_allneurons_neuron_df.parquet"
+  },
+  "overall": [
+    {
+      "dataset": "MCNS",
+      "n": 159,
+      "n_subgroups": 26,
+      "mean_group_mean": 0.3822360784200039,
+      "size_weighted_mean": 0.3627415169795874,
+      "pair_weighted_mean": 0.33414735045639693,
+      "min_group_mean": 0.22835565320394052,
+      "n_above_floor": 25,
+      "sizes": "[4, 6, 9, 18, 7, 4, 5, 4, 3, 4, 4, 4, 6, 7, 8, 3, 6, 4, 2, 6, 4, 4, 8, 5, 12, 12]"
+    },
+    {
+      "dataset": "FAFB",
+      "n": 157,
+      "n_subgroups": 26,
+      "mean_group_mean": 0.3697437911628349,
+      "size_weighted_mean": 0.3497185442896914,
+      "pair_weighted_mean": 0.32291534839000274,
+      "min_group_mean": 0.22157207565061524,
+      "n_above_floor": 21,
+      "sizes": "[9, 10, 13, 6, 5, 7, 4, 4, 5, 3, 4, 7, 4, 8, 4, 2, 6, 2, 4, 4, 7, 4, 4, 6, 10, 15]"
+    },
+    {
+      "dataset": "BANC",
+      "n": 114,
+      "n_subgroups": 26,
+      "mean_group_mean": 0.16201095125951362,
+      "size_weighted_mean": 0.16816820142733996,
+      "pair_weighted_mean": 0.16776487276626134,
+      "min_group_mean": 0.0,
+      "n_above_floor": 17,
+      "sizes": "[8, 2, 17, 4, 3, 7, 2, 2, 2, 2, 2, 5, 3, 2, 2, 2, 6, 5, 3, 4, 8, 3, 2, 4, 9, 5]"
+    }
+  ],
+  "by_broad": [
+    {
+      "dataset": "MCNS",
+      "broad_subtype": "s-CPDN3A",
+      "n": 37,
+      "k": 4,
+      "mean_group_mean": 0.3275735920029459,
+      "size_weighted_mean": 0.3141103456720377,
+      "pair_weighted_mean": 0.30166535147185725,
+      "min_group_mean": 0.28951358966981683,
+      "n_above_floor": 4,
+      "sizes": "[9, 4, 6, 18]",
+      "native_ari_fafb": NaN
+    },
+    {
+      "dataset": "MCNS",
+      "broad_subtype": "s-CPDN3B",
+      "n": 23,
+      "k": 5,
+      "mean_group_mean": 0.3936784451527442,
+      "size_weighted_mean": 0.3963656426324738,
+      "pair_weighted_mean": 0.3993603175782538,
+      "min_group_mean": 0.3740297713981924,
+      "n_above_floor": 5,
+      "sizes": "[4, 3, 4, 7, 5]",
+      "native_ari_fafb": NaN
+    },
+    {
+      "dataset": "MCNS",
+      "broad_subtype": "s-CPDN3C",
+      "n": 36,
+      "k": 7,
+      "mean_group_mean": 0.39453048407357744,
+      "size_weighted_mean": 0.39122569185534556,
+      "pair_weighted_mean": 0.384795032943403,
+      "min_group_mean": 0.32281977780630067,
+      "n_above_floor": 7,
+      "sizes": "[7, 4, 3, 8, 4, 4, 6]",
+      "native_ari_fafb": NaN
+    },
+    {
+      "dataset": "MCNS",
+      "broad_subtype": "s-CPDN3D",
+      "n": 39,
+      "k": 8,
+      "mean_group_mean": 0.41617157176854214,
+      "size_weighted_mean": 0.41109994699423297,
+      "pair_weighted_mean": 0.4043967608499212,
+      "min_group_mean": 0.30446259627899475,
+      "n_above_floor": 8,
+      "sizes": "[8, 4, 2, 4, 4, 5, 6, 6]",
+      "native_ari_fafb": NaN
+    },
+    {
+      "dataset": "MCNS",
+      "broad_subtype": "s-CPDN3E",
+      "n": 24,
+      "k": 2,
+      "mean_group_mean": 0.28418274124060733,
+      "size_weighted_mean": 0.28418274124060733,
+      "pair_weighted_mean": 0.28418274124060733,
+      "min_group_mean": 0.22835565320394052,
+      "n_above_floor": 1,
+      "sizes": "[12, 12]",
+      "native_ari_fafb": NaN
+    },
+    {
+      "dataset": "FAFB",
+      "broad_subtype": "s-CPDN3A",
+      "n": 38,
+      "k": 4,
+      "mean_group_mean": 0.28401489001001984,
+      "size_weighted_mean": 0.2818581554129983,
+      "pair_weighted_mean": 0.2756001607889638,
+      "min_group_mean": 0.22157207565061524,
+      "n_above_floor": 1,
+      "sizes": "[10, 13, 9, 6]",
+      "native_ari_fafb": 0.4904956839458781
+    },
+    {
+      "dataset": "FAFB",
+      "broad_subtype": "s-CPDN3B",
+      "n": 25,
+      "k": 5,
+      "mean_group_mean": 0.31658399956378497,
+      "size_weighted_mean": 0.3169941401917617,
+      "pair_weighted_mean": 0.31811929458277366,
+      "min_group_mean": 0.25347544367986663,
+      "n_above_floor": 4,
+      "sizes": "[5, 4, 4, 7, 5]",
+      "native_ari_fafb": 0.5141459545214172
+    },
+    {
+      "dataset": "FAFB",
+      "broad_subtype": "s-CPDN3C",
+      "n": 32,
+      "k": 7,
+      "mean_group_mean": 0.3914743387676992,
+      "size_weighted_mean": 0.3931216696052667,
+      "pair_weighted_mean": 0.3891191070732582,
+      "min_group_mean": 0.2608695652173913,
+      "n_above_floor": 7,
+      "sizes": "[3, 7, 4, 8, 4, 4, 2]",
+      "native_ari_fafb": 0.63231418028466
+    },
+    {
+      "dataset": "FAFB",
+      "broad_subtype": "s-CPDN3D",
+      "n": 37,
+      "k": 8,
+      "mean_group_mean": 0.43750520532411497,
+      "size_weighted_mean": 0.42964182784199095,
+      "pair_weighted_mean": 0.4248779791964265,
+      "min_group_mean": 0.3356325263805191,
+      "n_above_floor": 8,
+      "sizes": "[7, 4, 6, 4, 6, 4, 2, 4]",
+      "native_ari_fafb": 0.8174782398982702
+    },
+    {
+      "dataset": "FAFB",
+      "broad_subtype": "s-CPDN3E",
+      "n": 25,
+      "k": 2,
+      "mean_group_mean": 0.3269984992039442,
+      "size_weighted_mean": 0.3117482794188553,
+      "pair_weighted_mean": 0.2964980596337665,
+      "min_group_mean": 0.2507474002785,
+      "n_above_floor": 1,
+      "sizes": "[10, 15]",
+      "native_ari_fafb": 0.6933333333333334
+    },
+    {
+      "dataset": "BANC",
+      "broad_subtype": "s-CPDN3A",
+      "n": 31,
+      "k": 4,
+      "mean_group_mean": 0.15832247308357422,
+      "size_weighted_mean": 0.16120763456604112,
+      "pair_weighted_mean": 0.16261966290234395,
+      "min_group_mean": 0.10463910748644323,
+      "n_above_floor": 3,
+      "sizes": "[4, 2, 17, 8]",
+      "native_ari_fafb": NaN
+    },
+    {
+      "dataset": "BANC",
+      "broad_subtype": "s-CPDN3B",
+      "n": 16,
+      "k": 5,
+      "mean_group_mean": 0.1581465336082253,
+      "size_weighted_mean": 0.1684988059977272,
+      "pair_weighted_mean": 0.1739965883737555,
+      "min_group_mean": 0.1,
+      "n_above_floor": 3,
+      "sizes": "[2, 3, 7, 2, 2]",
+      "native_ari_fafb": NaN
+    },
+    {
+      "dataset": "BANC",
+      "broad_subtype": "s-CPDN3C",
+      "n": 18,
+      "k": 7,
+      "mean_group_mean": 0.14185521263240639,
+      "size_weighted_mean": 0.15145406318657195,
+      "pair_weighted_mean": 0.1695915119583838,
+      "min_group_mean": 0.0,
+      "n_above_floor": 4,
+      "sizes": "[2, 3, 2, 2, 5, 2, 2]",
+      "native_ari_fafb": NaN
+    },
+    {
+      "dataset": "BANC",
+      "broad_subtype": "s-CPDN3D",
+      "n": 35,
+      "k": 8,
+      "mean_group_mean": 0.1949754275653986,
+      "size_weighted_mean": 0.20249977383435672,
+      "pair_weighted_mean": 0.20772884506372122,
+      "min_group_mean": 0.13208980561921738,
+      "n_above_floor": 7,
+      "sizes": "[2, 4, 8, 5, 3, 4, 6, 3]",
+      "native_ari_fafb": NaN
+    },
+    {
+      "dataset": "BANC",
+      "broad_subtype": "s-CPDN3E",
+      "n": 14,
+      "k": 2,
+      "mean_group_mean": 0.11773613171094816,
+      "size_weighted_mean": 0.11886372668893297,
+      "pair_weighted_mean": 0.11996680873261377,
+      "min_group_mean": 0.11378954928800127,
+      "n_above_floor": 0,
+      "sizes": "[9, 5]",
+      "native_ari_fafb": NaN
+    }
+  ],
+  "gates": [
+    "all five broad subtypes in every volume",
+    "k groups per broad subtype; every group at least two neurons",
+    "every neuron in exactly one subgroup; 26 subgroups per volume",
+    "vector_v2 and Jaccard matrices cover the same bodyIds",
+    "figure above 50 KB"
+  ],
+  "outputs": {
+    "subgroups_members.csv": "data/profiling_and_comparison/figures/s_cpdn3_subgroups/subgroups_members.csv",
+    "subgroups_summary.csv": "data/profiling_and_comparison/figures/s_cpdn3_subgroups/subgroups_summary.csv",
+    "subgroups_by_broad.csv": "data/profiling_and_comparison/figures/s_cpdn3_subgroups/subgroups_by_broad.csv",
+    "subgroups_overall.csv": "data/profiling_and_comparison/figures/s_cpdn3_subgroups/subgroups_overall.csv",
+    "subgroups_means.png": "data/profiling_and_comparison/figures/s_cpdn3_subgroups/subgroups_means.png",
+    "subgroups_means.svg": "data/profiling_and_comparison/figures/s_cpdn3_subgroups/subgroups_means.svg",
+    "README.md": "data/profiling_and_comparison/figures/s_cpdn3_subgroups/README.md"
+  },
+  "caveats": [
+    "Subgroups are connectivity-driven; they partially align with the FAFB native 26 cell types (ARI 0.49-0.82 per broad subtype), not a re-annotation.",
+    "BANC s-CPDN3 connectivity is weak: 17/26 subgroups clear its lower 0.1356 floor, but the minimum is 0.000 and the size-weighted mean is 0.168.",
+    "k is anchored to the FAFB native counts; MCNS/BANC use the same k for comparability, not because those volumes have the same native cell types."
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261025_170459.json",
+    "sha256": "306ae65ed2fb145c1730ed98ae3b0cc3dd8ccaec1c172698a208a339f06cb355",
+    "bytes": 9368,
+    "mtime_s": 1792919099.47514,
+    "stamp": "20261025_170459"
+  }
+}
