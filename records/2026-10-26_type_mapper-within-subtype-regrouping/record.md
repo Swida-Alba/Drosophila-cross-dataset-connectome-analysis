@@ -64,6 +64,13 @@ inputs, columns the three volumes. Within each panel:
 
 The method-specific violins are no longer overlaid; each row shows one regrouping.
 
+`within_subtype_weighted_jaccard_by_dataset.png/.svg` is the compact one-axis-per-dataset
+version, following the previous floor scatter: the three method lines are overlaid in each
+dataset's axis, the **DN2 floor** is a dashed horizontal line, the area above the floor is
+shaded, and `k=5` is annotated as the five broad subtypes. This is the plot to read when the
+question is where the regrouping crosses the floor; the 3×3 grid is the per-group distribution
+view.
+
 ## Outputs
 
 `data/profiling_and_comparison/figures/within_subtype_regrouping/`:
@@ -72,7 +79,9 @@ The method-specific violins are no longer overlaid; each row shows one regroupin
   subtype, n, Jaccard, weighted contribution).
 - `allocation.csv` — one row per dataset/method/k; k_A..k_E, size-weighted mean, floor coverage.
 - `groups_members.csv` — one row per neuron per dataset/method/k.
-- `within_subtype_group_violin_seaborn.png/.svg`.
+- `within_subtype_group_violin_seaborn.png/.svg` — 3×3 method-row violin grid.
+- `within_subtype_weighted_jaccard_by_dataset.png/.svg` — one axis per dataset, method lines,
+  DN2 floor and pass shading.
 - `README.md`.
 
 ## Gates — all green
@@ -82,7 +91,7 @@ The method-specific violins are no longer overlaid; each row shows one regroupin
 - Every neuron is covered exactly once per dataset/method/k; all five broad subtypes are
   represented at every k.
 - The size-weighted line equals the group-table weighted mean for every cell.
-- The figure is above 50 KB.
+- Both figures are above 50 KB.
 
 ## Caveats
 

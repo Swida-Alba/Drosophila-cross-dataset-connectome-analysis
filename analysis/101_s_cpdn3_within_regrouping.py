@@ -375,6 +375,61 @@ def make_figure(groups: pd.DataFrame, allocations: pd.DataFrame,
     plt.close(fig)
 
 
+def make_by_dataset_figure(allocations: pd.DataFrame, floors: dict,
+                           png: Path, svg: Path):
+    """One axis per dataset, methods overlaid, like the floor scatter."""
+    mpl.rcParams.update({
+        "svg.fonttype": "none", "pdf.fonttype": 42, "font.family": "Arial",
+        "axes.linewidth": 0.8, "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8})
+    fig, axes = plt.subplots(1, 3, figsize=(16.8, 5.2), sharey=True)
+    palette = {m: p71.METHODS[m][1] for m in METHODS}
+    for ax, ds in zip(axes, ("MCNS", "FAFB", "BANC")):
+        here = allocations[allocations.dataset == ds]
+        floor = floors[ds]
+        ax.axhspan(floor, 0.45, color="#2ca02c", alpha=0.05, zorder=0)
+        ax.axhline(floor, color="#222222", ls="--", lw=1.0, zorder=1)
+        for method in METHODS:
+            part = here[here.method == method].sort_values("k")
+            ax.plot(part.k, part.size_weighted_mean,
+                    color=palette[method], lw=1.1,
+                    marker=p71.METHODS[method][2], markersize=3.4,
+                    label=method)
+        ax.set_xlim(5, 30)
+        ax.set_xticks(range(5, 31, 5))
+        ax.set_ylim(0.0, 0.45)
+        ax.set_xlabel("number of groups k")
+        if ax is axes[0]:
+            ax.set_ylabel("size-weighted Jaccard\n(DP objective)")
+        ax.set_title(f"{ds} · floor {floor:.3f}", fontsize=10)
+        ax.grid(False)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        ax.tick_params(width=0.8, length=3)
+        ax.text(0.02, 0.04, "k=5 = five broad subtypes",
+                transform=ax.transAxes, fontsize=7, color="#555555")
+    handles = [Line2D([0], [0], color=palette[m],
+                      marker=p71.METHODS[m][2], markersize=5, lw=1.1,
+                      label=m) for m in METHODS]
+    handles.append(Line2D([0], [0], color="#222222", ls="--",
+                          label="DN2 floor"))
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False,
+               fontsize=8, bbox_to_anchor=(0.5, -0.01))
+    fig.suptitle("s-CPDN3A-E within-subtype regrouping: size-weighted "
+                 "Jaccard vs number of groups", fontsize=12, y=0.985)
+    fig.text(0.5, 0.935,
+             "One axis per dataset; groups never cross A–E; lines = "
+             "clustering input; dashed = DN2 floor; shaded = above floor.",
+             ha="center", va="top", fontsize=8.5, color="#444444")
+    fig.tight_layout(rect=(0, 0.045, 1, 0.925))
+    fig.savefig(png, format="png", dpi=300, transparent=True,
+                bbox_inches="tight", pad_inches=0.1)
+    fig.savefig(svg, format="svg", transparent=True,
+                bbox_inches="tight", pad_inches=0.1)
+    M73._regroup_svg_ticks_with_axis(svg)
+    plt.close(fig)
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     floors = pd.read_csv(FLOOR_CSV)
@@ -496,22 +551,34 @@ def main() -> int:
     png = OUT / "within_subtype_group_violin_seaborn.png"
     svg = OUT / "within_subtype_group_violin_seaborn.svg"
     make_figure(groups, alloc, floors, non_dn3, png, svg)
-    if png.stat().st_size < 50_000:
-        fail("figure is under 50 KB")
+    one_png = OUT / "within_subtype_weighted_jaccard_by_dataset.png"
+    one_svg = OUT / "within_subtype_weighted_jaccard_by_dataset.svg"
+    make_by_dataset_figure(alloc, floors, one_png, one_svg)
+    if png.stat().st_size < 50_000 or one_png.stat().st_size < 50_000:
+        fail("a figure is under 50 KB")
     (OUT / "README.md").write_text(
-        "# s-CPDN3A-E within-subtype regrouping\n\n"
-        "Groups never cross the five broad subtypes. For every total "
-        "k=5..30, the DP chooses k_A..k_E summing to k and maximising the "
-        "size-weighted Jaccard mean. Each broad subtype contributes "
-        "candidate partitions from a consensus of spectral/average/complete/"
-        "Ward on the method affinity, then a local search that maximises the "
-        "size-weighted Jaccard of that broad subtype. Methods are clustering "
-        "inputs; Jaccard is the score for all.\n\n"
+        "# s-CPDN3A-E within-subtype regrouping by clustering input\n\n"
+        "Groups never cross the five broad subtypes. At total k=5 the groups "
+        "are exactly A-E; for k=5..30 a multiple-choice DP chooses "
+        "`k_A..k_E` summing to k and maximising the Jaccard size-weighted "
+        "connectivity mean. Each clustering input (jaccard, rank_union, "
+        "vector_v2) builds its own within-subtype candidates with a "
+        "consensus of spectral/average/complete/Ward on that method affinity "
+        "and a local search on the same affinity; the DP selection and "
+        "plotted objective are always Jaccard.\n\n"
+        "At k=26 the size-weighted Jaccard is: MCNS .373 / .369 / .287, "
+        "FAFB .356 / .355 / .262, BANC .196 / .186 / .130 "
+        "(jaccard / rank_union / vector_v2); at k=5 all methods share the "
+        "five broad groups (.172 / .175 / .101). Jaccard clustering is the "
+        "best connectivity input; rank_union is close; vector_v2 is lower, "
+        "especially at high k.\n\n"
         "Files: `group_tests_within_subtype.csv` (one row per chosen group), "
-        "`allocation.csv` (one row per method/k), "
-        "`groups_members.csv` (one row per neuron), and the seaborn violin. "
-        "At k=5 the five groups are exactly A-E; above k=5 only within-broad "
-        "splits are allowed.\n", encoding="utf-8")
+        "`allocation.csv` (one row per method/k), `groups_members.csv` "
+        "(one row per neuron), `within_subtype_group_violin_seaborn.png/.svg` "
+        "(3x3 method-row violins), and "
+        "`within_subtype_weighted_jaccard_by_dataset.png/.svg` (one axis per "
+        "dataset, methods overlaid, DN2 floor line and pass shading).\n",
+        encoding="utf-8")
     record = be.new_record("type_mapper-within-subtype-regrouping")
     manifest = {
         "script": "analysis/101_s_cpdn3_within_regrouping.py",
@@ -524,7 +591,9 @@ def main() -> int:
         "outputs": {n: str((OUT / n).relative_to(be.PROJECT)) for n in (
             "group_tests_within_subtype.csv", "allocation.csv",
             "groups_members.csv", "within_subtype_group_violin_seaborn.png",
-            "within_subtype_group_violin_seaborn.svg", "README.md")},
+            "within_subtype_group_violin_seaborn.svg",
+            "within_subtype_weighted_jaccard_by_dataset.png",
+            "within_subtype_weighted_jaccard_by_dataset.svg", "README.md")},
         "gates": [
             "every method/dataset/k has an allocation; group count = k",
             "every group at least two neurons and belongs to one broad subtype",

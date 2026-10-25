@@ -1,6 +1,6 @@
 {
   "script": "analysis/101_s_cpdn3_within_regrouping.py",
-  "stamp": "20261026_001017",
+  "stamp": "20261026_001529",
   "method": "within-broad candidates: consensus + local search on each method affinity; DP over A-E for total k=5..30; selection objective = Jaccard sum_g n_g mean_g / sum_g n_g",
   "k_total": [
     5,
@@ -48,6 +48,8 @@
     "groups_members.csv": "data/profiling_and_comparison/figures/within_subtype_regrouping/groups_members.csv",
     "within_subtype_group_violin_seaborn.png": "data/profiling_and_comparison/figures/within_subtype_regrouping/within_subtype_group_violin_seaborn.png",
     "within_subtype_group_violin_seaborn.svg": "data/profiling_and_comparison/figures/within_subtype_regrouping/within_subtype_group_violin_seaborn.svg",
+    "within_subtype_weighted_jaccard_by_dataset.png": "data/profiling_and_comparison/figures/within_subtype_regrouping/within_subtype_weighted_jaccard_by_dataset.png",
+    "within_subtype_weighted_jaccard_by_dataset.svg": "data/profiling_and_comparison/figures/within_subtype_regrouping/within_subtype_weighted_jaccard_by_dataset.svg",
     "README.md": "data/profiling_and_comparison/figures/within_subtype_regrouping/README.md"
   },
   "gates": [
@@ -63,10 +65,10 @@
     "Jaccard is the selection objective for all methods; the method affinity only changes the candidate partition. Jaccard clustering is the best connectivity input; rank-union is close and vector_v2 is lower, especially at high k."
   ],
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261026_000935.json",
-    "sha256": "1647c5d560cab2bb1305fcd41f3b692f4c281b63ba2ca075fdb2828f032b9451",
-    "bytes": 2384,
-    "mtime_s": 1792944575.9251118,
-    "stamp": "20261026_000935"
+    "preserved_as": "run_manifest-20261026_001017.json",
+    "sha256": "a8b014f094d9dc9f73d639da1963422da398974ae6b7c41c09cbae6650a54c61",
+    "bytes": 2535,
+    "mtime_s": 1792944617.1584644,
+    "stamp": "20261026_001017"
   }
 }
