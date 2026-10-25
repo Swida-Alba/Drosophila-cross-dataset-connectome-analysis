@@ -95,22 +95,38 @@ raw-bodyId tail behaves like the total-types tail, with a larger MCNS gain.
 - The improvement is smaller for vector_v2 and depends on the tail definition; the
   weaker-direction tail can be flat.
 
+## Figure
+
+`tail_removal_curve.png/.svg` — one axis per dataset, k=5–30, the three clustering inputs
+overlaid. Solid lines are the 20%-trimmed cohorts; dashed lines are the full-set curves in the
+same method colours; the black dotted horizontal line is the DN2 floor and the light green area
+is above it. The curve is the fixed-k view and carries the same-neurons/group caveat: the
+trimmed groups are smaller at the same k, so the separation from the dashed full-set curves is
+not a pure partition-quality gain.
+
 ## Outputs
 
 `data/profiling_and_comparison/figures/s_cpdn3_tail_regrouping/`:
 
 - `tail_removal_sensitivity.csv` — all 3 scenarios × 3 datasets × 3 methods × k=21/26/30,
   with full/tail means, deltas, floor coverage, min group, group sizes and allocations.
+- `tail_removal_curves.csv` — the same metrics for every k=5..30.
+- `tail_removal_curve.png/.svg` — one axis per dataset, trimmed solid vs full-set dashed.
 - `tail_removal_counts.csv` — removed n, cutoff and tie counts.
-- `README.md` — headline, same-size check, sensitivities, caveats.
+- `README.md` — headline, curve, same-size check, sensitivities, caveats.
+
+The earlier same-size run is preserved as `run_manifest-20261026_015044.json`; this pass adds
+the k=5–30 curve and does not change the k=21/26/30 bodyId counts.
 
 ## Gates — all green
 
 - Exactly round(20%) of each dataset's s-CPDN3 neurons are removed.
 - All five broad subtypes retain at least two neurons.
-- The full-set rerun reproduces `101`'s allocation at k=21/26/30 within 1e-9.
+- The full-set rerun reproduces `101`'s allocation at k=5..30 within 1e-9.
 - Every tail allocation sums to k with groups of at least two neurons.
 - The reported delta equals tail minus full.
+- The curve covers k=5..30 for every scenario/dataset/method.
+- The curve PNG is above 50 KB and the SVG above 10 KB.
 
 ## Caveats
 

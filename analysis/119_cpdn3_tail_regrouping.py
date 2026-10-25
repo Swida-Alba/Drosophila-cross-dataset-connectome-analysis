@@ -36,7 +36,10 @@ Inputs
 
 Outputs
     data/profiling_and_comparison/figures/s_cpdn3_tail_regrouping/
-        tail_removal_sensitivity.csv, README.md
+        tail_removal_sensitivity.csv (k=21/26/30 summary)
+        tail_removal_curves.csv (all k=5..30)
+        tail_removal_curve.png/.svg (one axis per dataset, full vs trimmed)
+        README.md
     records/<date>_type_mapper-cpdn3-tail-regrouping/
 
 Gates
@@ -53,8 +56,14 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib as mpl
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import drocat_backend as be  # noqa: E402
@@ -66,6 +75,7 @@ BASE_ALLOC = WITHIN / "allocation.csv"
 FLOOR_CSV = FIGS / "floor_scatter/floor_tests_filled.csv"
 OUT = FIGS / "s_cpdn3_tail_regrouping"
 TAIL_FRACTION = 0.20
+K_ALL = tuple(range(5, 31))
 K_REPORT = (21, 26, 30)
 DS_KEY = {"MCNS": "male-cns:v1.0", "FAFB": "flywire_FAFB_v783",
           "BANC": "banc_v888"}
@@ -170,6 +180,77 @@ def measure(states: dict, cands: dict, n_keep: int, k: int,
     }
 
 
+def make_curve_figure(curves: pd.DataFrame, removal: pd.DataFrame,
+                      floors: dict, png: Path, svg: Path):
+    mpl.rcParams.update({
+        "svg.fonttype": "none", "pdf.fonttype": 42, "font.family": "Arial",
+        "axes.linewidth": 0.8, "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8})
+    here = curves[curves["scenario"] == "total_types"]
+    rem = removal[removal["scenario"] == "total_types"].set_index("dataset")
+    fig, axes = plt.subplots(1, 3, figsize=(16.8, 5.4), sharey=True)
+    for ax, dataset in zip(axes, ("MCNS", "FAFB", "BANC")):
+        floor = floors[dataset]
+        ax.axhspan(floor, 0.45, color="#2ca02c", alpha=0.05, zorder=0)
+        ax.axhline(floor, color="#222222", ls=(0, (1.2, 1.8)),
+                   lw=1.0, zorder=1)
+        for method in M101.METHODS:
+            part = here[(here["dataset"] == dataset)
+                        & (here["method"] == method)].sort_values("k")
+            _key, color, marker = M101.M73.p71.METHODS[method]
+            ax.plot(part["k"], part["base_mean"], color=color, lw=0.9,
+                    ls=(0, (4, 3)), alpha=0.65, zorder=2)
+            ax.plot(part["k"], part["tail_mean"], color=color, lw=1.4,
+                    marker=marker, markersize=3.2, zorder=3,
+                    label=method)
+        ax.set_xlim(5, 30)
+        ax.set_xticks(range(5, 31, 5))
+        ax.set_ylim(0.0, 0.45)
+        ax.set_xlabel("number of groups k (trimmed cohort)")
+        if ax is axes[0]:
+            ax.set_ylabel("size-weighted Jaccard\n(DP objective)")
+        ax.set_title(
+            f"{dataset} · floor {floor:.3f}\n"
+            f"{int(rem.loc[dataset, 'n_removed'])}/"
+            f"{int(rem.loc[dataset, 'n_full'])} neurons removed",
+            fontsize=9.5)
+        ax.grid(False)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        ax.tick_params(width=0.8, length=3)
+        ax.text(0.02, 0.04, "k=5 = five broad subtypes",
+                transform=ax.transAxes, fontsize=7, color="#555555")
+    method_handles = [
+        Line2D([0], [0], color=M101.M73.p71.METHODS[m][1],
+               marker=M101.M73.p71.METHODS[m][2], markersize=4.5, lw=1.4,
+               label=m) for m in M101.METHODS]
+    style_handles = [
+        Line2D([0], [0], color="#444444", lw=1.4,
+               label="trimmed (20% removed)"),
+        Line2D([0], [0], color="#444444", lw=0.9, ls=(0, (4, 3)),
+               label="full set"),
+        Line2D([0], [0], color="#222222", lw=1.0, ls=(0, (1.2, 1.8)),
+               label="DN2 floor"),
+    ]
+    fig.legend(handles=method_handles + style_handles, loc="lower center",
+               ncol=6, frameon=False, fontsize=8,
+               bbox_to_anchor=(0.5, -0.01))
+    fig.suptitle("s-CPDN3A-E within-subtype regrouping: 20% partner-count "
+                 "tail removed", fontsize=12, y=0.985)
+    fig.text(0.5, 0.945,
+             "Lowest 20% of neurons by total profile partner types removed "
+             "per dataset; solid = trimmed, dashed = full set; shaded = above "
+             "DN2 floor.\nAt fixed k the trimmed groups are smaller; the "
+             "same-neurons/group check is in the README.",
+             ha="center", va="top", fontsize=8.2, color="#444444")
+    fig.tight_layout(rect=(0, 0.045, 1, 0.915))
+    fig.savefig(png, format="png", dpi=300, transparent=True,
+                bbox_inches="tight", pad_inches=0.1)
+    fig.savefig(svg, format="svg", transparent=True,
+                bbox_inches="tight", pad_inches=0.1)
+    plt.close(fig)
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     profiles = pd.read_csv(PROFILE_CSV, dtype={"bodyId": str})
@@ -188,7 +269,7 @@ def main() -> int:
         for method in M101.METHODS:
             states, cands = candidate_state(data[dataset], method, set())
             n_full = len(data[dataset]["order"])
-            for k in K_REPORT:
+            for k in K_ALL:
                 measured = measure(states, cands, n_full, k, floors[dataset])
                 row = base_alloc[
                     (base_alloc["dataset"] == dataset)
@@ -236,7 +317,7 @@ def main() -> int:
             for method in M101.METHODS:
                 states, cands = candidate_state(data[dataset], method, removed)
                 n_tail = n_full - n_remove
-                for k in K_REPORT:
+                for k in K_ALL:
                     tail = measure(states, cands, n_tail, k, floors[dataset])
                     base = baseline[(dataset, method, k)]
                     delta = tail["weighted_mean"] - base["weighted_mean"]
@@ -266,10 +347,28 @@ def main() -> int:
                     })
         print(f"[119] {scenario}: tail scenarios complete")
 
-    result = pd.DataFrame(rows)
+    curves = pd.DataFrame(rows)
+    for scenario, _label, _fn in TAILS:
+        for dataset, _suffix, _safe in M101.DATASETS:
+            for method in M101.METHODS:
+                part = curves[(curves["scenario"] == scenario)
+                              & (curves["dataset"] == dataset)
+                              & (curves["method"] == method)]
+                if tuple(sorted(part["k"].tolist())) != K_ALL:
+                    fail(f"{scenario}/{dataset}/{method}: curve does not "
+                         "cover k=5..30")
+    result = curves[curves["k"].isin(K_REPORT)].copy()
     removal = pd.DataFrame(removal_rows)
+    curves.to_csv(OUT / "tail_removal_curves.csv", index=False)
     result.to_csv(OUT / "tail_removal_sensitivity.csv", index=False)
     removal.to_csv(OUT / "tail_removal_counts.csv", index=False)
+    curve_png = OUT / "tail_removal_curve.png"
+    curve_svg = OUT / "tail_removal_curve.svg"
+    make_curve_figure(curves, removal, floors, curve_png, curve_svg)
+    if curve_png.stat().st_size < 50_000:
+        fail("tail-regrouping curve PNG is under 50 KB")
+    if curve_svg.stat().st_size < 10_000:
+        fail("tail-regrouping curve SVG is under 10 KB")
 
     primary = result[(result["scenario"] == "total_types")
                      & (result["method"] == "jaccard")]
@@ -366,9 +465,19 @@ def main() -> int:
         "`min_types` ranks by the weaker of the two profile directions. The "
         "gain is smallest and least consistent under `min_types`; vector_v2 "
         "in MCNS is flat.\n\n"
+        "## k=5–30 curve\n\n"
+        "![20% tail-removed regrouping curves](tail_removal_curve.png)\n\n"
+        "Solid lines are the trimmed cohorts, dashed lines the full set, all "
+        "three clustering inputs per dataset; the black dotted line is the "
+        "DN2 floor. The trimmed curves sit above the full-set curves over "
+        "most of the range, but the same-neurons/group check above shows that "
+        "the fixed-k elevation is mostly smaller groups in MCNS and FAFB.\n\n"
         "## Files\n\n"
         "- `tail_removal_sensitivity.csv` — all scenarios × datasets × "
         "methods × k=21/26/30, including floor coverage and min group.\n"
+        "- `tail_removal_curves.csv` — the same metrics for every k=5..30.\n"
+        "- `tail_removal_curve.png/.svg` — one axis per dataset, trimmed "
+        "solid vs full-set dashed.\n"
         "- `tail_removal_counts.csv` — removed n, cutoff and tie counts.\n\n"
         "## Caveats\n\n"
         "- The tail is neuron-level partner-count richness, not a trim of "
@@ -397,13 +506,18 @@ def main() -> int:
         "same_neurons_per_group": size_matched,
         "outputs": {name: str((OUT / name).relative_to(be.PROJECT))
                     for name in ("tail_removal_sensitivity.csv",
+                                 "tail_removal_curves.csv",
+                                 "tail_removal_curve.png",
+                                 "tail_removal_curve.svg",
                                  "tail_removal_counts.csv", "README.md")},
         "gates": [
             "exactly round(20%) removed per dataset",
             "all five broad subtypes retain at least two neurons",
-            "full-set rerun reproduces 101 allocation at k=21/26/30",
+            "full-set rerun reproduces 101 allocation at k=5..30",
             "tail allocations sum to k with min group size >=2",
             "delta equals tail minus full",
+            "curve covers k=5..30 for every scenario/dataset/method",
+            "curve PNG above 50 KB and SVG above 10 KB",
         ],
         "caveats": [
             "Neuron-level partner-count tail, not a per-profile partner trim.",

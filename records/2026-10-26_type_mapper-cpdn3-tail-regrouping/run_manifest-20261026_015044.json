@@ -1,0 +1,195 @@
+{
+  "script": "analysis/119_cpdn3_tail_regrouping.py",
+  "stamp": "20261026_015044",
+  "tail_fraction": 0.2,
+  "k_report": [
+    21,
+    26,
+    30
+  ],
+  "tail_scenarios": [
+    "total_types",
+    "min_types",
+    "total_raw"
+  ],
+  "removal": [
+    {
+      "scenario": "total_types",
+      "dataset": "MCNS",
+      "n_full": 159,
+      "n_removed": 32,
+      "pct_removed": 20.13,
+      "cutoff_score": 29.0,
+      "n_at_cutoff": 8,
+      "n_removed_at_cutoff": 2
+    },
+    {
+      "scenario": "total_types",
+      "dataset": "FAFB",
+      "n_full": 157,
+      "n_removed": 31,
+      "pct_removed": 19.75,
+      "cutoff_score": 22.0,
+      "n_at_cutoff": 6,
+      "n_removed_at_cutoff": 2
+    },
+    {
+      "scenario": "total_types",
+      "dataset": "BANC",
+      "n_full": 114,
+      "n_removed": 23,
+      "pct_removed": 20.18,
+      "cutoff_score": 10.0,
+      "n_at_cutoff": 3,
+      "n_removed_at_cutoff": 2
+    },
+    {
+      "scenario": "min_types",
+      "dataset": "MCNS",
+      "n_full": 159,
+      "n_removed": 32,
+      "pct_removed": 20.13,
+      "cutoff_score": 13.0,
+      "n_at_cutoff": 18,
+      "n_removed_at_cutoff": 2
+    },
+    {
+      "scenario": "min_types",
+      "dataset": "FAFB",
+      "n_full": 157,
+      "n_removed": 31,
+      "pct_removed": 19.75,
+      "cutoff_score": 8.0,
+      "n_at_cutoff": 10,
+      "n_removed_at_cutoff": 6
+    },
+    {
+      "scenario": "min_types",
+      "dataset": "BANC",
+      "n_full": 114,
+      "n_removed": 23,
+      "pct_removed": 20.18,
+      "cutoff_score": 2.0,
+      "n_at_cutoff": 11,
+      "n_removed_at_cutoff": 11
+    },
+    {
+      "scenario": "total_raw",
+      "dataset": "MCNS",
+      "n_full": 159,
+      "n_removed": 32,
+      "pct_removed": 20.13,
+      "cutoff_score": 54.0,
+      "n_at_cutoff": 4,
+      "n_removed_at_cutoff": 4
+    },
+    {
+      "scenario": "total_raw",
+      "dataset": "FAFB",
+      "n_full": 157,
+      "n_removed": 31,
+      "pct_removed": 19.75,
+      "cutoff_score": 30.0,
+      "n_at_cutoff": 4,
+      "n_removed_at_cutoff": 1
+    },
+    {
+      "scenario": "total_raw",
+      "dataset": "BANC",
+      "n_full": 114,
+      "n_removed": 23,
+      "pct_removed": 20.18,
+      "cutoff_score": 17.0,
+      "n_at_cutoff": 1,
+      "n_removed_at_cutoff": 1
+    }
+  ],
+  "primary_k26": [
+    {
+      "dataset": "MCNS",
+      "n_full": 159,
+      "n_removed": 32,
+      "cutoff_score": 29.0,
+      "base_mean": 0.3728432811054625,
+      "tail_mean": 0.3850346071224312,
+      "delta": 0.012191326016968707,
+      "rel_delta_pct": 3.269825858420194,
+      "base_above_floor": 25,
+      "tail_above_floor": 25
+    },
+    {
+      "dataset": "FAFB",
+      "n_full": 157,
+      "n_removed": 31,
+      "cutoff_score": 22.0,
+      "base_mean": 0.355987577824615,
+      "tail_mean": 0.38063857182805205,
+      "delta": 0.024650994003437066,
+      "rel_delta_pct": 6.92467814581494,
+      "base_above_floor": 22,
+      "tail_above_floor": 25
+    },
+    {
+      "dataset": "BANC",
+      "n_full": 114,
+      "n_removed": 23,
+      "cutoff_score": 10.0,
+      "base_mean": 0.19567473343694577,
+      "tail_mean": 0.22647591966038635,
+      "delta": 0.03080118622344058,
+      "rel_delta_pct": 15.741013508709315,
+      "base_above_floor": 20,
+      "tail_above_floor": 23
+    }
+  ],
+  "same_neurons_per_group": [
+    {
+      "dataset": "MCNS",
+      "full_k": 26,
+      "tail_k": 21,
+      "full_mean": 0.3728432811054625,
+      "tail_mean": 0.3591993045394249,
+      "delta": -0.013643976566037608,
+      "rel_delta_pct": -3.659440107270773,
+      "tail_mean_group_size": 6.0476190476190474
+    },
+    {
+      "dataset": "FAFB",
+      "full_k": 26,
+      "tail_k": 21,
+      "full_mean": 0.355987577824615,
+      "tail_mean": 0.3557804599459666,
+      "delta": -0.0002071178786484107,
+      "rel_delta_pct": -0.05818120955626486,
+      "tail_mean_group_size": 6.0
+    },
+    {
+      "dataset": "BANC",
+      "full_k": 26,
+      "tail_k": 21,
+      "full_mean": 0.19567473343694577,
+      "tail_mean": 0.21358030019896473,
+      "delta": 0.01790556676201896,
+      "rel_delta_pct": 9.150679010782374,
+      "tail_mean_group_size": 4.333333333333333
+    }
+  ],
+  "outputs": {
+    "tail_removal_sensitivity.csv": "data/profiling_and_comparison/figures/s_cpdn3_tail_regrouping/tail_removal_sensitivity.csv",
+    "tail_removal_counts.csv": "data/profiling_and_comparison/figures/s_cpdn3_tail_regrouping/tail_removal_counts.csv",
+    "README.md": "data/profiling_and_comparison/figures/s_cpdn3_tail_regrouping/README.md"
+  },
+  "gates": [
+    "exactly round(20%) removed per dataset",
+    "all five broad subtypes retain at least two neurons",
+    "full-set rerun reproduces 101 allocation at k=21/26/30",
+    "tail allocations sum to k with min group size >=2",
+    "delta equals tail minus full"
+  ],
+  "caveats": [
+    "Neuron-level partner-count tail, not a per-profile partner trim.",
+    "Cutoff ties are split by bodyId.",
+    "Fixed-k groups shrink; the same-neurons/group check at k=21 removes most of the MCNS/FAFB gain.",
+    "Full-set first pass; no hemisphere-balanced resampling."
+  ]
+}

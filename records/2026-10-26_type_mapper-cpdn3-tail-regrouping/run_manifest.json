@@ -1,6 +1,6 @@
 {
   "script": "analysis/119_cpdn3_tail_regrouping.py",
-  "stamp": "20261026_015044",
+  "stamp": "20261026_020341",
   "tail_fraction": 0.2,
   "k_report": [
     21,
@@ -176,20 +176,32 @@
   ],
   "outputs": {
     "tail_removal_sensitivity.csv": "data/profiling_and_comparison/figures/s_cpdn3_tail_regrouping/tail_removal_sensitivity.csv",
+    "tail_removal_curves.csv": "data/profiling_and_comparison/figures/s_cpdn3_tail_regrouping/tail_removal_curves.csv",
+    "tail_removal_curve.png": "data/profiling_and_comparison/figures/s_cpdn3_tail_regrouping/tail_removal_curve.png",
+    "tail_removal_curve.svg": "data/profiling_and_comparison/figures/s_cpdn3_tail_regrouping/tail_removal_curve.svg",
     "tail_removal_counts.csv": "data/profiling_and_comparison/figures/s_cpdn3_tail_regrouping/tail_removal_counts.csv",
     "README.md": "data/profiling_and_comparison/figures/s_cpdn3_tail_regrouping/README.md"
   },
   "gates": [
     "exactly round(20%) removed per dataset",
     "all five broad subtypes retain at least two neurons",
-    "full-set rerun reproduces 101 allocation at k=21/26/30",
+    "full-set rerun reproduces 101 allocation at k=5..30",
     "tail allocations sum to k with min group size >=2",
-    "delta equals tail minus full"
+    "delta equals tail minus full",
+    "curve covers k=5..30 for every scenario/dataset/method",
+    "curve PNG above 50 KB and SVG above 10 KB"
   ],
   "caveats": [
     "Neuron-level partner-count tail, not a per-profile partner trim.",
     "Cutoff ties are split by bodyId.",
     "Fixed-k groups shrink; the same-neurons/group check at k=21 removes most of the MCNS/FAFB gain.",
     "Full-set first pass; no hemisphere-balanced resampling."
-  ]
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261026_015044.json",
+    "sha256": "a10a8d9256395e151e44fd4c7eac466a874ca1cf8ae9646b3d75e22c1a6c0ac5",
+    "bytes": 5090,
+    "mtime_s": 1792950644.9001176,
+    "stamp": "20261026_015044"
+  }
 }
