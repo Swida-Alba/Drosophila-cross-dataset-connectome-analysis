@@ -77,6 +77,9 @@ OUT = FIGS / "s_cpdn3_tail_regrouping"
 TAIL_FRACTION = 0.20
 K_ALL = tuple(range(5, 31))
 K_REPORT = (21, 26, 30)
+CI_SEED = 20261026
+N_BOOT = 2000
+Y_MAX = 0.66
 DS_KEY = {"MCNS": "male-cns:v1.0", "FAFB": "flywire_FAFB_v783",
           "BANC": "banc_v888"}
 
@@ -153,6 +156,20 @@ def candidate_state(data: dict, method: str, removed: set[str]) -> tuple:
     return M101.allocate(cands, kmaxs), cands
 
 
+def bootstrap_ci(means: list[float], sizes: list[int],
+                 seed: int = CI_SEED) -> tuple[float, float]:
+    """95% percentile bootstrap over the k chosen groups (size-weighted)."""
+    means_arr = np.asarray(means, dtype=float)
+    sizes_arr = np.asarray(sizes, dtype=float)
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(means_arr), size=(N_BOOT, len(means_arr)))
+    weights = sizes_arr[idx]
+    weights = weights / weights.sum(axis=1, keepdims=True)
+    values = (weights * means_arr[idx]).sum(axis=1)
+    lo, hi = np.percentile(values, [2.5, 97.5])
+    return float(lo), float(hi)
+
+
 def measure(states: dict, cands: dict, n_keep: int, k: int,
             floor: float) -> dict:
     if k not in states:
@@ -177,6 +194,8 @@ def measure(states: dict, cands: dict, n_keep: int, k: int,
         "min_group": float(min(means)),
         "mean_group_size": float(n_keep / k),
         "allocation": "/".join(str(v) for v in alloc),
+        "group_means": [float(m) for m in means],
+        "group_sizes": [int(n) for n in sizes],
     }
 
 
@@ -188,10 +207,17 @@ def make_curve_figure(curves: pd.DataFrame, removal: pd.DataFrame,
         "ytick.major.width": 0.8})
     here = curves[curves["scenario"] == "total_types"]
     rem = removal[removal["scenario"] == "total_types"].set_index("dataset")
-    fig, axes = plt.subplots(1, 3, figsize=(16.8, 5.4), sharey=True)
+    non_dn3 = M101.M73._non_dn3_stats()
+    fig, axes = plt.subplots(1, 3, figsize=(16.8, 5.6), sharey=True)
     for ax, dataset in zip(axes, ("MCNS", "FAFB", "BANC")):
         floor = floors[dataset]
-        ax.axhspan(floor, 0.45, color="#2ca02c", alpha=0.05, zorder=0)
+        cohort = non_dn3[DS_KEY[dataset]]
+        ax.axhspan(floor, Y_MAX, color="#2ca02c", alpha=0.05, zorder=0)
+        ax.axhspan(cohort["mean"] - cohort["sd"],
+                   cohort["mean"] + cohort["sd"], color="#777777",
+                   alpha=0.10, zorder=0)
+        ax.axhline(cohort["mean"], color="#666666",
+                   ls=(0, (5, 2, 1, 2)), lw=1.0, zorder=1)
         ax.axhline(floor, color="#222222", ls=(0, (1.2, 1.8)),
                    lw=1.0, zorder=1)
         for method in M101.METHODS:
@@ -200,20 +226,27 @@ def make_curve_figure(curves: pd.DataFrame, removal: pd.DataFrame,
             _key, color, marker = M101.M73.p71.METHODS[method]
             ax.plot(part["k"], part["base_mean"], color=color, lw=0.9,
                     ls=(0, (4, 3)), alpha=0.65, zorder=2)
+            ax.errorbar(
+                part["k"], part["tail_mean"],
+                yerr=[part["tail_mean"] - part["tail_ci95_low"],
+                      part["tail_ci95_high"] - part["tail_mean"]],
+                fmt="none", ecolor=color, elinewidth=0.8, capsize=1.8,
+                capthick=0.8, alpha=0.8, zorder=2)
             ax.plot(part["k"], part["tail_mean"], color=color, lw=1.4,
                     marker=marker, markersize=3.2, zorder=3,
                     label=method)
         ax.set_xlim(5, 30)
         ax.set_xticks(range(5, 31, 5))
-        ax.set_ylim(0.0, 0.45)
+        ax.set_ylim(0.0, Y_MAX)
         ax.set_xlabel("number of groups k (trimmed cohort)")
         if ax is axes[0]:
             ax.set_ylabel("size-weighted Jaccard\n(DP objective)")
         ax.set_title(
-            f"{dataset} · floor {floor:.3f}\n"
+            f"{dataset} · floor {floor:.3f} · non-DN3 "
+            f"{cohort['mean']:.2f}±{cohort['sd']:.2f}\n"
             f"{int(rem.loc[dataset, 'n_removed'])}/"
             f"{int(rem.loc[dataset, 'n_full'])} neurons removed",
-            fontsize=9.5)
+            fontsize=9.2)
         ax.grid(False)
         for side in ("top", "right"):
             ax.spines[side].set_visible(False)
@@ -231,18 +264,21 @@ def make_curve_figure(curves: pd.DataFrame, removal: pd.DataFrame,
                label="full set"),
         Line2D([0], [0], color="#222222", lw=1.0, ls=(0, (1.2, 1.8)),
                label="DN2 floor"),
+        Patch(facecolor="#777777", alpha=0.15, edgecolor="#666666",
+              linewidth=0.8, label="non-DN3 mean ± 1 SD"),
     ]
     fig.legend(handles=method_handles + style_handles, loc="lower center",
-               ncol=6, frameon=False, fontsize=8,
+               ncol=7, frameon=False, fontsize=7.8,
                bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("s-CPDN3A-E within-subtype regrouping: 20% partner-count "
                  "tail removed", fontsize=12, y=0.985)
     fig.text(0.5, 0.945,
              "Lowest 20% of neurons by total profile partner types removed "
-             "per dataset; solid = trimmed, dashed = full set; shaded = above "
-             "DN2 floor.\nAt fixed k the trimmed groups are smaller; the "
-             "same-neurons/group check is in the README.",
-             ha="center", va="top", fontsize=8.2, color="#444444")
+             "per dataset; solid = trimmed, dashed = full set; whiskers = "
+             "95% bootstrap CI across the selected groups.\nShaded = above "
+             "DN2 floor; gray band = 14-type non-DN3 mean ± 1 SD. At fixed k "
+             "the trimmed groups are smaller (README).",
+             ha="center", va="top", fontsize=8.0, color="#444444")
     fig.tight_layout(rect=(0, 0.045, 1, 0.915))
     fig.savefig(png, format="png", dpi=300, transparent=True,
                 bbox_inches="tight", pad_inches=0.1)
@@ -260,6 +296,11 @@ def main() -> int:
             (floors_raw["group"] == "s-CPDN3A-E")
             & (floors_raw["dataset"] == DS_KEY[dataset])]["floor"].iloc[0])
         for dataset, _suffix, _safe in M101.DATASETS}
+    non_dn3 = M101.M73._non_dn3_stats()
+    non_dn3_text = "; ".join(
+        f"{dataset} {non_dn3[DS_KEY[dataset]]['mean']:.3f}"
+        f"±{non_dn3[DS_KEY[dataset]]['sd']:.3f}"
+        for dataset, _suffix, _safe in M101.DATASETS)
     base_alloc = pd.read_csv(BASE_ALLOC)
 
     data = {dataset: load_dataset(dataset, suffix, safe)
@@ -321,6 +362,10 @@ def main() -> int:
                     tail = measure(states, cands, n_tail, k, floors[dataset])
                     base = baseline[(dataset, method, k)]
                     delta = tail["weighted_mean"] - base["weighted_mean"]
+                    base_ci = bootstrap_ci(
+                        base["group_means"], base["group_sizes"])
+                    tail_ci = bootstrap_ci(
+                        tail["group_means"], tail["group_sizes"])
                     rows.append({
                         "scenario": scenario,
                         "scenario_label": scenario_label,
@@ -333,6 +378,10 @@ def main() -> int:
                         "n_removed_at_cutoff": tie_removed,
                         "base_mean": base["weighted_mean"],
                         "tail_mean": tail["weighted_mean"],
+                        "base_ci95_low": base_ci[0],
+                        "base_ci95_high": base_ci[1],
+                        "tail_ci95_low": tail_ci[0],
+                        "tail_ci95_high": tail_ci[1],
                         "delta": delta,
                         "rel_delta_pct": (100.0 * delta
                                           / base["weighted_mean"]),
@@ -357,6 +406,9 @@ def main() -> int:
                 if tuple(sorted(part["k"].tolist())) != K_ALL:
                     fail(f"{scenario}/{dataset}/{method}: curve does not "
                          "cover k=5..30")
+    if not ((curves["tail_ci95_low"] <= curves["tail_mean"])
+            & (curves["tail_mean"] <= curves["tail_ci95_high"])).all():
+        fail("a tail mean lies outside its group-bootstrap 95% CI")
     result = curves[curves["k"].isin(K_REPORT)].copy()
     removal = pd.DataFrame(removal_rows)
     curves.to_csv(OUT / "tail_removal_curves.csv", index=False)
@@ -469,9 +521,13 @@ def main() -> int:
         "![20% tail-removed regrouping curves](tail_removal_curve.png)\n\n"
         "Solid lines are the trimmed cohorts, dashed lines the full set, all "
         "three clustering inputs per dataset; the black dotted line is the "
-        "DN2 floor. The trimmed curves sit above the full-set curves over "
-        "most of the range, but the same-neurons/group check above shows that "
-        "the fixed-k elevation is mostly smaller groups in MCNS and FAFB.\n\n"
+        "DN2 floor. Whiskers are a 95% percentile bootstrap over the k "
+        f"selected groups ({N_BOOT} resamples), a descriptive interval for "
+        "group heterogeneity rather than a cohort-resampling CI. The gray "
+        "band is the 14-type non-DN3 mean ± 1 SD: " + non_dn3_text + ". "
+        "The trimmed curves sit above the full-set curves over most of the "
+        "range, but the same-neurons/group check above shows that the fixed-k "
+        "elevation is mostly smaller groups in MCNS and FAFB.\n\n"
         "## Files\n\n"
         "- `tail_removal_sensitivity.csv` — all scenarios × datasets × "
         "methods × k=21/26/30, including floor coverage and min group.\n"
@@ -498,6 +554,11 @@ def main() -> int:
         "tail_fraction": TAIL_FRACTION,
         "k_report": list(K_REPORT),
         "tail_scenarios": [t[0] for t in TAILS],
+        "non_dn3_baseline": {
+            dataset: non_dn3[DS_KEY[dataset]]
+            for dataset, _suffix, _safe in M101.DATASETS},
+        "errorbar": "95% percentile bootstrap over the k selected groups, "
+                    f"{N_BOOT} resamples per point",
         "removal": removal.to_dict(orient="records"),
         "primary_k26": primary_26.reset_index()[
             ["dataset", "n_full", "n_removed", "cutoff_score",
@@ -517,6 +578,7 @@ def main() -> int:
             "tail allocations sum to k with min group size >=2",
             "delta equals tail minus full",
             "curve covers k=5..30 for every scenario/dataset/method",
+            "every tail mean lies inside its group-bootstrap 95% CI",
             "curve PNG above 50 KB and SVG above 10 KB",
         ],
         "caveats": [

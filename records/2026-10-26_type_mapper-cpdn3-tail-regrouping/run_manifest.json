@@ -1,6 +1,6 @@
 {
   "script": "analysis/119_cpdn3_tail_regrouping.py",
-  "stamp": "20261026_020341",
+  "stamp": "20261026_021742",
   "tail_fraction": 0.2,
   "k_report": [
     21,
@@ -12,6 +12,21 @@
     "min_types",
     "total_raw"
   ],
+  "non_dn3_baseline": {
+    "MCNS": {
+      "mean": 0.4987889591684582,
+      "sd": 0.12337203095985601
+    },
+    "FAFB": {
+      "mean": 0.47809481373242335,
+      "sd": 0.1175446657730108
+    },
+    "BANC": {
+      "mean": 0.3509436708125725,
+      "sd": 0.14298154021699538
+    }
+  },
+  "errorbar": "95% percentile bootstrap over the k selected groups, 2000 resamples per point",
   "removal": [
     {
       "scenario": "total_types",
@@ -198,10 +213,10 @@
     "Full-set first pass; no hemisphere-balanced resampling."
   ],
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261026_015044.json",
-    "sha256": "a10a8d9256395e151e44fd4c7eac466a874ca1cf8ae9646b3d75e22c1a6c0ac5",
-    "bytes": 5090,
-    "mtime_s": 1792950644.9001176,
-    "stamp": "20261026_015044"
+    "preserved_as": "run_manifest-20261026_020341.json",
+    "sha256": "82bf8240ada4b20e4e2b347ba27d7f5e74929785d2d4ab37ea241920f3414c98",
+    "bytes": 5815,
+    "mtime_s": 1792951421.7292058,
+    "stamp": "20261026_020341"
   }
 }
