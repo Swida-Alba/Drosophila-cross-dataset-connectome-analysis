@@ -1,7 +1,7 @@
 {
   "script": "analysis/101_s_cpdn3_within_regrouping.py",
-  "stamp": "20261026_000407",
-  "method": "within-broad candidates (consensus + size-weighted Jaccard local search); DP over A-E for total k=5..30; objective = sum_g n_g mean_g / sum_g n_g",
+  "stamp": "20261026_001017",
+  "method": "within-broad candidates: consensus + local search on each method affinity; DP over A-E for total k=5..30; selection objective = Jaccard sum_g n_g mean_g / sum_g n_g",
   "k_total": [
     5,
     6,
@@ -60,13 +60,13 @@
   "caveats": [
     "Candidates are a heuristic (consensus + local search), not a proven global optimum of the within-broad partition.",
     "k is total groups; at k>5 the DP may leave some broad subtypes unsplit if splitting lowers the weighted mean.",
-    "Jaccard is the objective for all methods; method affinity only changes the candidate partition."
+    "Jaccard is the selection objective for all methods; the method affinity only changes the candidate partition. Jaccard clustering is the best connectivity input; rank-union is close and vector_v2 is lower, especially at high k."
   ],
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261026_000309.json",
-    "sha256": "0fdc21f3c16e772343df7378bba605d3558675e14c462d7f438d50e7338e2599",
-    "bytes": 2124,
-    "mtime_s": 1792944189.7362173,
-    "stamp": "20261026_000309"
+    "preserved_as": "run_manifest-20261026_000935.json",
+    "sha256": "1647c5d560cab2bb1305fcd41f3b692f4c281b63ba2ca075fdb2828f032b9451",
+    "bytes": 2384,
+    "mtime_s": 1792944575.9251118,
+    "stamp": "20261026_000935"
   }
 }

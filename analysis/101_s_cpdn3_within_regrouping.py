@@ -13,14 +13,15 @@ Method
     For each broad subtype and each candidate number of groups k_b, build a
     consensus of spectral, average, complete and Ward partitions on the
     method affinity (Jaccard / rank-union / vector_v2), repair groups below two
-    neurons, then run a local search that directly maximizes the size-weighted
-    Jaccard of that broad subtype. A multiple-choice DP over the five broad
-    subtypes picks k_A..k_E with sum k_b = k and maximum total
-    `sum_b W_b`, where W_b = sum_g n_g mean_g. The groups never cross broad
-    boundaries by construction, and every group has at least two neurons.
+    neurons, then run a local search that maximizes the size-weighted similarity
+    of that **method affinity** inside the broad subtype. A multiple-choice DP
+    over the five broad subtypes picks k_A..k_E with sum k_b = k and maximum
+    total `sum_b W_b`, where W_b = sum_g n_g mean_g is always the **Jaccard**
+    connectivity. The groups never cross broad boundaries by construction, and
+    every group has at least two neurons.
 
-    The three method series are clustering inputs; the score/objective is
-    Jaccard for all of them. The size-weighted mean line is the DP objective,
+    The three method series are clustering inputs; the DP selection and the
+    plotted objective line are Jaccard connectivity for all of them. The size-weighted mean line is the DP objective,
     not an unweighted average of group means. The figure's violins show every
     chosen group's Jaccard, and the line shows the size-weighted mean.
 
@@ -178,7 +179,7 @@ def group_stats(J: np.ndarray, labels: np.ndarray) -> dict:
             "mean": float(np.sum(sizes * means) / sizes.sum())}
 
 
-def local_search(J: np.ndarray, labels: np.ndarray,
+def local_search(M: np.ndarray, labels: np.ndarray,
                  min_size: int = 2, max_iter: int = 200) -> np.ndarray:
     """Maximise sum_g n_g * mean_g inside one broad subtype."""
     labels = labels.copy().astype(int)
@@ -191,7 +192,7 @@ def local_search(J: np.ndarray, labels: np.ndarray,
         groups = {g: [] for g in range(k)}
         for i, g in enumerate(labels):
             groups[g].append(i)
-        S = {g: sum(J[i, j] for i, j in itertools.combinations(idx, 2))
+        S = {g: sum(M[i, j] for i, j in itertools.combinations(idx, 2))
              for g, idx in groups.items()}
         sizes = {g: len(idx) for g, idx in groups.items()}
         return groups, S, sizes
@@ -211,9 +212,9 @@ def local_search(J: np.ndarray, labels: np.ndarray,
             for b in range(k):
                 if b == a:
                     continue
-                sa = S[a] - sum(J[i, j] for j in groups[a] if j != i)
+                sa = S[a] - sum(M[i, j] for j in groups[a] if j != i)
                 na = sizes[a] - 1
-                sb = S[b] + sum(J[i, j] for j in groups[b])
+                sb = S[b] + sum(M[i, j] for j in groups[b])
                 nb = sizes[b] + 1
                 old = sizes[a] * mean_g(a) + sizes[b] * mean_g(b)
                 new = na * (sa / (na * (na - 1) / 2) if na >= 2 else -1e9) \
@@ -227,23 +228,26 @@ def local_search(J: np.ndarray, labels: np.ndarray,
         groups[a].remove(i)
         groups[b].append(i)
         labels[i] = b
-        S[a] -= sum(J[i, j] for j in groups[a])
+        S[a] -= sum(M[i, j] for j in groups[a])
         sizes[a] -= 1
-        S[b] += sum(J[i, j] for j in groups[b] if j != i)
+        S[b] += sum(M[i, j] for j in groups[b] if j != i)
         sizes[b] += 1
     return labels
 
 
 def candidates(J: np.ndarray, A: np.ndarray, kmax: int) -> dict:
-    """Best within-broad partition at each k_b, sized-weighted Jaccard."""
+    """Best within-broad partition at each k_b on the method affinity.
+
+    The local search maximises the method's own affinity; the returned stats
+    are scored on Jaccard, which is the connectivity objective for the DP.
+    """
     out = {}
-    idx_all = list(range(len(J)))
     out[1] = group_stats(J, np.zeros(len(J), dtype=int))
     for k in range(2, kmax + 1):
         labels = consensus(A, k)
         if len(set(labels.tolist())) != k:
             fail(f"consensus returned {len(set(labels.tolist()))} groups, not {k}")
-        labels = local_search(J, labels)
+        labels = local_search(A, labels)
         stats = group_stats(J, labels)
         if len(stats["sizes"]) != k or stats["sizes"].min() < 2:
             fail(f"candidate k={k}: {len(stats['sizes'])} groups / "
@@ -275,78 +279,73 @@ def make_figure(groups: pd.DataFrame, allocations: pd.DataFrame,
         "svg.fonttype": "none", "pdf.fonttype": 42, "font.family": "Arial",
         "axes.linewidth": 0.8, "xtick.major.width": 0.8,
         "ytick.major.width": 0.8})
-    fig, axes = plt.subplots(1, 3, figsize=(16.8, 5.9))
+    fig, axes = plt.subplots(3, 3, figsize=(16.8, 10.8), sharex=True,
+                             sharey=True)
     theme_keys = {"MCNS": "MCNS", "FAFB": "FAFB", "BANC": "BANC"}
     palette = {m: p71.METHODS[m][1] for m in METHODS}
-    for ax, ds in zip(axes, ("MCNS", "FAFB", "BANC")):
-        here = groups[groups.dataset == ds].copy()
-        here["k"] = here["k"].astype(int)
-        order = K_TOTAL
-        cohort = non_dn3[DS_KEY[ds]]
-        line_color = M73._blend_linear(
-            p04.BRAIN_MESH_HEX[theme_keys[ds]], JACCARD_RED, 0.2)
-        ax.axhspan(cohort["mean"] - cohort["sd"],
-                   cohort["mean"] + cohort["sd"], color=line_color,
-                   alpha=0.12, zorder=0)
-        ax.axhline(cohort["mean"], color=line_color, ls=":", lw=1.2,
-                   zorder=1)
-        # One violin per total k: the jaccard regrouping groups. The three
-        # method series are the size-weighted objective lines below; drawing
-        # three nearly identical violins at each k only hid the shapes.
-        jhere = here[here.method == "jaccard"]
-        sns.violinplot(
-            data=jhere, x="k", y="within_jaccard", order=order,
-            width=0.85, bw_adjust=0.6, cut=0, density_norm="width",
-            inner=None, linewidth=0.0, color=palette["jaccard"],
-            saturation=1.0, legend=False, ax=ax)
-        for ci, k in enumerate(order):
-            coll = ax.collections[ci]
-            verts = coll.get_paths()[0].vertices
-            center = (verts[:, 0].min() + verts[:, 0].max()) / 2
-            vals = jhere[jhere.k == k]["within_jaccard"].to_numpy(float)
-            if not len(vals):
-                continue
-            coll.set_facecolor(to_rgba(palette["jaccard"], 0.35))
-            coll.set_edgecolor(palette["jaccard"])
-            coll.set_linewidth(0.5)
-            coll.set_zorder(3)
-            ax.scatter([center], [np.mean(vals)], s=11.0, marker="o",
-                       facecolors="#333333", edgecolors="none",
-                       linewidths=0.0, zorder=8)
-        # size-weighted mean line, the DP objective
-        for mi, method in enumerate(METHODS):
+    for row, method in enumerate(METHODS):
+        for col, ds in enumerate(("MCNS", "FAFB", "BANC")):
+            ax = axes[row, col]
+            here = groups[(groups.dataset == ds)
+                          & (groups.method == method)].copy()
+            here["k"] = here["k"].astype(int)
+            cohort = non_dn3[DS_KEY[ds]]
+            line_color = M73._blend_linear(
+                p04.BRAIN_MESH_HEX[theme_keys[ds]], JACCARD_RED, 0.2)
+            ax.axhspan(cohort["mean"] - cohort["sd"],
+                       cohort["mean"] + cohort["sd"], color=line_color,
+                       alpha=0.12, zorder=0)
+            ax.axhline(cohort["mean"], color=line_color, ls=":", lw=1.1,
+                       zorder=1)
+            sns.violinplot(
+                data=here, x="k", y="within_jaccard", order=K_TOTAL,
+                width=0.85, bw_adjust=0.6, cut=0, density_norm="width",
+                inner=None, linewidth=0.0, color=palette[method],
+                saturation=1.0, legend=False, ax=ax)
+            for ci, k in enumerate(K_TOTAL):
+                coll = ax.collections[ci]
+                verts = coll.get_paths()[0].vertices
+                center = (verts[:, 0].min() + verts[:, 0].max()) / 2
+                vals = here[here.k == k]["within_jaccard"].to_numpy(float)
+                if not len(vals):
+                    continue
+                coll.set_facecolor(to_rgba(palette[method], 0.35))
+                coll.set_edgecolor(palette[method])
+                coll.set_linewidth(0.5)
+                coll.set_zorder(3)
+                ax.scatter([center], [np.mean(vals)], s=10.0, marker="o",
+                           facecolors="#333333", edgecolors="none",
+                           linewidths=0.0, zorder=8)
             part = allocations[(allocations.dataset == ds)
                                & (allocations.method == method)]
-            vals = part.set_index("k")["size_weighted_mean"].reindex(order)
-            xs = [i + (mi - 1) * 0.17 for i in range(len(order))]
-            ax.plot(xs, vals.to_numpy(float), color=palette[method], lw=1.1,
-                    marker=p71.METHODS[method][2], markersize=3.2,
-                    zorder=9)
-        baseline = float(allocations[(allocations.dataset == ds)
-                                     & (allocations.method == "jaccard")
-                                     & (allocations.k == 5)]
-                         ["size_weighted_mean"].iloc[0])
-        ax.axhline(baseline, color=M73.CURRENT_LINE_COLOR,
-                   ls=(0, (5.5, 2.5)), lw=1.3, zorder=2)
-        ticks = [i for i, k in enumerate(order) if k % 2 == 1 or k == 30]
-        ax.set_xticks(ticks)
-        ax.set_xticklabels([str(order[i]) for i in ticks], fontsize=6)
-        ax.set_xlim(-0.6, len(order) - 0.4)
-        ax.set_ylim(-0.05, 0.70)
-        ax.set_xlabel("total number of groups k (within A–E; k ≥ 5)")
-        ax.set_ylabel("per-group Jaccard" if ax is axes[0] else "")
-        ax.set_title(f"{ds} · non-DN3 {cohort['mean']:.3f} ± "
-                     f"{cohort['sd']:.3f}", fontsize=9)
-        ax.grid(False)
-        for side in ("top", "right"):
-            ax.spines[side].set_visible(False)
-        ax.tick_params(width=0.8, length=3)
-    handles = [Patch(facecolor=to_rgba(palette["jaccard"], 0.35),
-                     edgecolor=palette["jaccard"],
-                     label="jaccard regrouping groups")]
-    handles += [Line2D([0], [0], color=palette[m],
-                       marker=p71.METHODS[m][2], markersize=3.2, lw=1.1,
-                       label=f"{m} size-weighted mean") for m in METHODS]
+            vals = part.set_index("k")["size_weighted_mean"].reindex(K_TOTAL)
+            ax.plot(range(len(K_TOTAL)), vals.to_numpy(float),
+                    color=palette[method], lw=1.1,
+                    marker=p71.METHODS[method][2], markersize=3.0, zorder=9)
+            baseline = float(part[part.k == 5]["size_weighted_mean"].iloc[0])
+            ax.axhline(baseline, color=M73.CURRENT_LINE_COLOR,
+                       ls=(0, (5.5, 2.5)), lw=1.2, zorder=2)
+            ax.set_ylim(-0.05, 0.70)
+            ax.set_xlim(-0.6, len(K_TOTAL) - 0.4)
+            ticks = [i for i, k in enumerate(K_TOTAL)
+                     if k % 2 == 1 or k == 30]
+            ax.set_xticks(ticks)
+            ax.set_xticklabels([str(K_TOTAL[i]) for i in ticks], fontsize=5.8)
+            ax.set_title(f"{ds} · {method}", fontsize=8.5)
+            if row == 2:
+                ax.set_xlabel("total number of groups k (within A–E; k ≥ 5)")
+            else:
+                ax.set_xlabel("")
+            if col == 0:
+                ax.set_ylabel("per-group Jaccard")
+            ax.grid(False)
+            for side in ("top", "right"):
+                ax.spines[side].set_visible(False)
+            ax.tick_params(width=0.8, length=3)
+    handles = [Line2D([0], [0], color=palette[m],
+                      marker=p71.METHODS[m][2], markersize=3.0, lw=1.1,
+                      label=f"{m} regrouping + weighted mean")
+               for m in METHODS]
     handles += [
         Line2D([0], [0], color="none", marker="o",
                markerfacecolor="#333333", markeredgecolor="none",
@@ -354,20 +353,20 @@ def make_figure(groups: pd.DataFrame, allocations: pd.DataFrame,
         Line2D([0], [0], color="#777777", ls=":",
                label="non-DN3 mean ± 1 SD (dataset theme)"),
         Line2D([0], [0], color=M73.CURRENT_LINE_COLOR,
-               ls=(0, (5.5, 2.5)), lw=1.3,
+               ls=(0, (5.5, 2.5)), lw=1.2,
                label="size-weighted 5-group baseline"),
     ]
-    fig.legend(handles=handles, loc="lower center", ncol=7, frameon=False,
-               fontsize=8, bbox_to_anchor=(0.5, -0.01))
-    fig.suptitle("s-CPDN3A-E within-subtype regrouping (k≥5; groups never "
-                 "cross A–E): size-weighted Jaccard maximised", fontsize=12,
-                 y=0.985)
-    fig.text(0.5, 0.95,
-             "Seaborn KDE, cut 0, bw 0.6, width normalisation; violins = "
-             "the Jaccard regrouping's groups; lines = the size-weighted "
-             "mean (DP objective) for each clustering input.",
+    fig.legend(handles=handles, loc="lower center", ncol=6, frameon=False,
+               fontsize=8, bbox_to_anchor=(0.5, -0.005))
+    fig.suptitle("s-CPDN3A-E within-subtype regrouping by clustering input "
+                 "(k≥5; groups never cross A–E); DP maximizes Jaccard "
+                 "connectivity", fontsize=12, y=0.985)
+    fig.text(0.5, 0.952,
+             "Rows = clustering input; violins = the chosen groups' Jaccard; "
+             "line = size-weighted Jaccard (the DP objective); dashed = "
+             "size-weighted 5-group baseline; dotted/shaded = non-DN3 cohort.",
              ha="center", va="top", fontsize=8.2, color="#444444")
-    fig.tight_layout(rect=(0, 0.045, 1, 0.935))
+    fig.tight_layout(rect=(0, 0.035, 1, 0.935))
     fig.savefig(png, format="png", dpi=300, transparent=True,
                 bbox_inches="tight", pad_inches=0.1)
     fig.savefig(svg, format="svg", transparent=True,
@@ -517,9 +516,9 @@ def main() -> int:
     manifest = {
         "script": "analysis/101_s_cpdn3_within_regrouping.py",
         "stamp": datetime.now().strftime("%Y%m%d_%H%M%S"),
-        "method": "within-broad candidates (consensus + size-weighted Jaccard "
-                  "local search); DP over A-E for total k=5..30; objective = "
-                  "sum_g n_g mean_g / sum_g n_g",
+        "method": "within-broad candidates: consensus + local search on each "
+                  "method affinity; DP over A-E for total k=5..30; selection "
+                  "objective = Jaccard sum_g n_g mean_g / sum_g n_g",
         "k_total": K_TOTAL, "broad_subtypes": list(BROAD),
         "floors": floors,
         "outputs": {n: str((OUT / n).relative_to(be.PROJECT)) for n in (
@@ -538,8 +537,10 @@ def main() -> int:
             "proven global optimum of the within-broad partition.",
             "k is total groups; at k>5 the DP may leave some broad subtypes "
             "unsplit if splitting lowers the weighted mean.",
-            "Jaccard is the objective for all methods; method affinity only "
-            "changes the candidate partition.",
+            "Jaccard is the selection objective for all methods; the method "
+            "affinity only changes the candidate partition. Jaccard clustering "
+            "is the best connectivity input; rank-union is close and vector_v2 "
+            "is lower, especially at high k.",
         ],
     }
     prior = be.preserve_prior_manifest(record, "run_manifest.json")
