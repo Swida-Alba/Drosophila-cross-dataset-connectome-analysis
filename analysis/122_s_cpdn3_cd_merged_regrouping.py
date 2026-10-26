@@ -107,6 +107,7 @@ K_RANGE = (3, 4, 5)
 N_SEEDS = 10
 FLOOR_TARGET = 0.95
 THEME_HEX = {"MCNS": "#1F77B4", "FAFB": "#FF7F0E", "BANC": "#2CA02C"}
+SAFE = {"MCNS": "male-cns_v1_0", "FAFB": "flywire_FAFB_v783", "BANC": "banc_v888"}
 
 
 def fail(msg: str):
@@ -260,6 +261,14 @@ def affinity(dataset: str, ids: list[str], method: str) -> np.ndarray:
         rl = [data["r_by"][int(str(lab).split("_")[0])] for lab in labels]
         r = data["R"].loc[rl, rl].to_numpy(float)
         A = np.clip((1.0 + (r + r.T) / 2.0) / 2.0, 0.0, 1.0)
+    elif method == "cosine":
+        C = pd.read_csv(M101.TYPE_RUN / "intra_dataset" / SAFE[dataset]
+                        / "results" / "bodyid_similarity_cosine_overall.csv",
+                        index_col=0)
+        c_by = {int(str(i).split("_")[0]): i for i in C.index}
+        cl = [c_by[int(str(lab).split("_")[0])] for lab in labels]
+        c = C.loc[cl, cl].to_numpy(float)
+        A = np.clip((c + c.T) / 2.0, 0.0, 1.0)
     elif method == "vector_v2":
         vl = [data["v_by"][int(str(lab).split("_")[0])] for lab in labels]
         v = data["V"].loc[vl, vl].to_numpy(float)
