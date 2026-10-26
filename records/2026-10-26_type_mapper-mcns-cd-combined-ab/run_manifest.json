@@ -1,0 +1,55 @@
+{
+  "script": "analysis/129_mcns_cd_combined_ab_heatmap.py",
+  "stamp": "20261026_152831",
+  "reference_order": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_order.csv",
+  "raw_run": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625",
+  "formula": "S = (Jaccard + (rank_union + 1) / 2 + cosine) / 3",
+  "blocks": [
+    {
+      "group": "APDN3",
+      "start": 0,
+      "count": 12
+    },
+    {
+      "group": "s-CPDN3A+B",
+      "start": 12,
+      "count": 60
+    },
+    {
+      "group": "s-CPDN3C+D",
+      "start": 72,
+      "count": 75
+    },
+    {
+      "group": "s-CPDN3E",
+      "start": 147,
+      "count": 24
+    }
+  ],
+  "ab_block": {
+    "size": 60,
+    "A": 37,
+    "B": 23,
+    "runs": 4,
+    "ab_adjacent_transitions": 3
+  },
+  "clustering": "average linkage on 1 - S within each block",
+  "outputs": {
+    "bodyid_combined_MCNS_AB_CD_E_heatmap.html": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/bodyid_combined_MCNS_AB_CD_E_heatmap.html",
+    "MCNS_bodyid_combined_AB_CD_E_ordered.csv": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_combined_AB_CD_E_ordered.csv",
+    "MCNS_bodyid_order_combined_AB_CD_E.csv": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_order_combined_AB_CD_E.csv",
+    "CD_combined_README.md": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/CD_combined_README.md"
+  },
+  "gates": [
+    "blocks APDN3 12 / A+B 60 / C+D 75 / E 24",
+    "ordered values equal the 127 combined matrix after reindexing",
+    "APDN3, C+D and E orders match 127",
+    "A+B block contains both labels and at least one A/B adjacency",
+    "HTML above reference minimum and all block labels present"
+  ],
+  "caveats": [
+    "A/B is a display grouping; source A and B labels remain separate.",
+    "C+D is a display grouping; source C and D labels remain separate.",
+    "APDN3 is retained as a separate leading block."
+  ]
+}
