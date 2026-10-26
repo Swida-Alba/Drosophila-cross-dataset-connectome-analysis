@@ -1,0 +1,111 @@
+{
+  "script": "analysis/127_mcns_cd_combined_joint_heatmap.py",
+  "stamp": "20261026_150753",
+  "reference_order": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_order.csv",
+  "raw_run": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625",
+  "formula": "S = (Jaccard + (rank_union + 1) / 2 + cosine) / 3",
+  "components": {
+    "jaccard": {
+      "raw": "bodyid_similarity_jaccard_overall.csv",
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    "rank_union": {
+      "raw": "bodyid_similarity_rank_corr_union_overall.csv",
+      "range": [
+        -0.8664917104914748,
+        1.0
+      ]
+    },
+    "cosine": {
+      "raw": "bodyid_similarity_cosine_overall.csv",
+      "range": [
+        0.0,
+        1.0
+      ]
+    }
+  },
+  "combined_range": [
+    0.022251381584754204,
+    1.0
+  ],
+  "raw_untransformed_mean": {
+    "range": [
+      -0.2888305701638249,
+      1.0
+    ],
+    "negative_offdiag": 25702,
+    "offdiag_median": -0.1947705471049421
+  },
+  "component_correlation": {
+    "jaccard": {
+      "combined_pearson": 0.9532927991925586,
+      "combined_spearman": 0.9310911330267377
+    },
+    "rank_union_0_1": {
+      "combined_pearson": 0.9856230290646332,
+      "combined_spearman": 0.9832156626335853
+    },
+    "cosine": {
+      "combined_pearson": 0.9743472605659,
+      "combined_spearman": 0.9792676413696713
+    }
+  },
+  "blocks": [
+    {
+      "group": "APDN3",
+      "start": 0,
+      "count": 12
+    },
+    {
+      "group": "s-CPDN3A",
+      "start": 12,
+      "count": 37
+    },
+    {
+      "group": "s-CPDN3B",
+      "start": 49,
+      "count": 23
+    },
+    {
+      "group": "s-CPDN3C+D",
+      "start": 72,
+      "count": 75
+    },
+    {
+      "group": "s-CPDN3E",
+      "start": 147,
+      "count": 24
+    }
+  ],
+  "clustering": "average linkage on 1 - combined within each block",
+  "outputs": {
+    "bodyid_combined_MCNS_CD_combined_heatmap.html": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/bodyid_combined_MCNS_CD_combined_heatmap.html",
+    "MCNS_bodyid_combined_ordered_CD_combined.csv": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_combined_ordered_CD_combined.csv",
+    "MCNS_bodyid_order_combined_CD_combined.csv": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_order_combined_CD_combined.csv",
+    "combined_metric_summary.csv": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/combined_metric_summary.csv",
+    "CD_combined_README.md": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/CD_combined_README.md"
+  },
+  "gates": [
+    "three components each cover 171 axes, symmetric, unit diagonal",
+    "raw Jaccard reproduces the 125 combined page exactly",
+    "combined matrix symmetric, unit diagonal, inside [0,1]",
+    "blocks APDN3 12 / A 37 / B 23 / C+D 75 / E 24",
+    "HTML above reference minimum and all block labels present"
+  ],
+  "caveats": [
+    "Equal metric weights after rank-union is mapped from [-1,1] to [0,1]; the raw untransformed mean is only a sensitivity row.",
+    "C+D is a display grouping; source C/D labels remain separate.",
+    "Display order is average linkage on 1 - combined similarity.",
+    "APDN3 is retained as a separate leading block."
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261026_150704.json",
+    "sha256": "bb0304a552bd05272c09baa11e89f88f702f0a4480e6b402736a69980e95f615",
+    "bytes": 3327,
+    "mtime_s": 1792998424.034966,
+    "stamp": "20261026_150704"
+  }
+}
