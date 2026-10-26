@@ -1,0 +1,62 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/138_fafb_split6_heatmap.py",
+  "stamp": "20261026_194433",
+  "input": "workspaces/mcns_combined_isolate_20261026/manual_groups/data/FAFB_annotations_before_cd1.csv",
+  "reference": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/FAFB_bodyid_combined_ordered.csv",
+  "groups": {
+    "a1": 22,
+    "b1": 17,
+    "c101": 14,
+    "e2": 13,
+    "e1": 12,
+    "d2": 12,
+    "cd203": 10,
+    "a2": 10,
+    "ab1": 10,
+    "cd201": 10,
+    "c103": 8,
+    "d1": 7,
+    "c102": 6,
+    "cd202": 6,
+    "APDN3c": 4,
+    "APDN3a": 4,
+    "APDN3b": 2,
+    "APDN3d": 2
+  },
+  "within_block_mean": {
+    "APDN3a": 0.7512413430754207,
+    "APDN3b": 0.8028852889491586,
+    "APDN3c": 0.7980229590215299,
+    "APDN3d": 0.7699759785156596,
+    "a1": 0.3229765928952399,
+    "a2": 0.37258816685386864,
+    "ab1": 0.4006012340958186,
+    "b1": 0.33547704333934714,
+    "c101": 0.4405821732072443,
+    "c102": 0.46081064133545585,
+    "c103": 0.42167175899376297,
+    "cd201": 0.47477270157499757,
+    "cd202": 0.7905938148075964,
+    "cd203": 0.5717539751518886,
+    "d1": 0.5622654429684923,
+    "d2": 0.4227538030596579,
+    "e1": 0.5023793824454438,
+    "e2": 0.3647402296110644
+  },
+  "html": "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/bodyid_combined_manual_assigned_FAFB_split6_heatmap.html",
+  "prior_pages": [
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/bodyid_combined_manual_assigned_FAFB_heatmap.html",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/bodyid_combined_manual_assigned_FAFB_with_cd1_heatmap.html"
+  ],
+  "gates": [
+    "169 annotation rows match the FAFB reference axes",
+    "no cd1 in the input annotation",
+    "all six split groups (c101-c103, cd201-cd203) present",
+    "all cells assigned and blocks ordered on 1 - S",
+    "HTML above minimum and displayed labels present"
+  ],
+  "caveats": [
+    "Display of the current annotation, not a new assignment.",
+    "The pre-split and with-cd1 pages are kept as historical variants."
+  ]
+}
