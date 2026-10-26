@@ -1,0 +1,50 @@
+{
+  "script": "analysis/125_mcns_cd_combined_heatmap.py",
+  "stamp": "20261026_145617",
+  "reference": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_jaccard_ordered.csv",
+  "blocks": [
+    {
+      "group": "APDN3",
+      "start": 0,
+      "count": 12
+    },
+    {
+      "group": "s-CPDN3A",
+      "start": 12,
+      "count": 37
+    },
+    {
+      "group": "s-CPDN3B",
+      "start": 49,
+      "count": 23
+    },
+    {
+      "group": "s-CPDN3C+D",
+      "start": 72,
+      "count": 75
+    },
+    {
+      "group": "s-CPDN3E",
+      "start": 147,
+      "count": 24
+    }
+  ],
+  "clustering": "average linkage on 1 - Jaccard within each block",
+  "outputs": {
+    "bodyid_jaccard_MCNS_heatmap_CD_combined_heatmap.html": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/bodyid_jaccard_MCNS_heatmap_CD_combined_heatmap.html",
+    "MCNS_bodyid_jaccard_ordered_CD_combined.csv": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_jaccard_ordered_CD_combined.csv",
+    "MCNS_bodyid_order_CD_combined.csv": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_order_CD_combined.csv",
+    "CD_combined_README.md": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/CD_combined_README.md"
+  },
+  "gates": [
+    "four s-CPDN3 blocks A37/B23/C+D75/E24 plus APDN3 12",
+    "ordered matrix 171x171",
+    "every block internally clustered",
+    "HTML above reference minimum size; all block labels present"
+  ],
+  "caveats": [
+    "Display-order clustering is average linkage on 1 - Jaccard.",
+    "APDN3 is retained as a separate leading block, not merged.",
+    "The C+D block merges the two broad labels for display only."
+  ]
+}
