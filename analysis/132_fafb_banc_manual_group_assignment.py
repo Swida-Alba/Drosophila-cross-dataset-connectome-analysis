@@ -294,10 +294,11 @@ def main() -> int:
         pd.DataFrame(fafb_fill_rows),
         pd.DataFrame(banc_fill_rows),
     ], ignore_index=True) if (fafb_fill_rows or banc_fill_rows) else pd.DataFrame()
-    original = base[["dataset", "axis_label", "bodyId"]].copy()
+    original = base[base["status"] == "mapped"][
+        ["dataset", "axis_label", "bodyId"]].copy()
     original["manual_group"] = [
-        fafb_assigned.get(a) or banc_assigned.get(a)
-        for a in original["axis_label"]]
+        fafb_assigned.get(a) if ds == "FAFB" else banc_assigned.get(a)
+        for ds, a in zip(original["dataset"], original["axis_label"])]
     original["assignment_status"] = "original fine/manual mapping"
     original["evidence"] = "131 manual_group_assignment.csv"
     original["mean_best"] = np.nan
