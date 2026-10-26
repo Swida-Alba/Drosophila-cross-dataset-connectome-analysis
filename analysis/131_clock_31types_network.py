@@ -254,7 +254,8 @@ itself is documented in
 
 This folder mirrors the **intra-clock direct network** part of the 21-type
 folder file-for-file (`01_baseline_network_*`), as produced by
-`analysis/131_clock_31types_network.py`. It does **not** re-run the
+`analysis/131_clock_31types_network.py`, plus the per-volume pages of
+`analysis/132_clock_31types_figures.py`. It does **not** re-run the
 cross-dataset conservation, hemisphere, coverage, relay or similarity analyses;
 those remain on the 21-type grouping in `../clock-network/` until separately
 commissioned.
@@ -285,18 +286,39 @@ the **direct** intra-clock edge list.
 | `tables/01_baseline_network_male-cns_v1_0_type_edges.csv` | direct type-level edges, male-CNS |
 | `tables/01_baseline_network_banc_v888_type_edges.csv` | direct type-level edges, BANC |
 | `tables/01_baseline_network_summary.csv` | per-dataset census |
+| `tables/07_nt_per_type_edge_<ds>.csv` | per-type-pair transmitter census, bodyId-grounded (`65` rule), FAFB/MCNS/BANC |
+| `figures/` | the six per-volume pages (network + transmitter), see [`figures/README.md`](figures/README.md) |
 
 Edge columns: `dataset, type_pre, type_post, weight, connection_ratio, nt_type,
 connection_ratio_adj` — the exact 21-type schema. The threshold-free F9 share
 is `connection_ratio`; `connection_ratio_adj` is the ≥3-conditioned share.
-The transmitter is the backend's type-level `nt_type`; the bodyId-grounded
-transmitter rule (`65`) has not been re-run on the 31-type split.
+The transmitter in these tables is the backend's type-level `nt_type`; the
+bodyId-grounded `65` rule is re-run by `132` into
+`tables/07_nt_per_type_edge_<ds>.csv`.
 
 ## Results
 
 | dataset | floor | neurons | type-edges | labels seen | min weight |
 |---|---:|---:|---:|---:|---:|
 {res}
+
+## Figures
+
+Six per-volume pages in [`figures/`](figures/README.md), from
+`analysis/132_clock_31types_figures.py` and mirroring the 21-type per-volume
+pages:
+
+| volume | network page | transmitter page |
+|---|---|---|
+| FAFB | 31 × 31, white → `#FF7F0E`, 0–800 | 5 NT categories, 51 dotted edges |
+| male-CNS | 31 × 31, white → `#1F77B4`, 0–800 | 3 NT categories, 0 dotted edges |
+| BANC | 31 × 31, white → `#2CA02C`, 0–800 | 6 NT categories, 18 dotted edges |
+
+The transmitter pages use the `65` bodyId pass re-labelled to the 31 types
+(the derived per-edge tables are `tables/07_nt_per_type_edge_<ds>.csv`), the
+majority known presynaptic NT (unknown/unclear dropped; known-tie = `mixed`,
+no known call = `unknown`), and the 100% rule: a dotted outline marks a pair
+whose bodyIds disagree even when a majority names a transmitter.
 
 ## Per-type counts
 
@@ -316,6 +338,16 @@ The run regenerates the 31-type LabelMapper from
 `../clock_validated_31types/combined_31types_per-dataset.csv`, gates the
 re-pivot, and writes the three tables plus this README. Bulk run folders land
 under the ignored `data/processed/clock_network_31types/`.
+
+Then the figures (re-run after any `131` refresh):
+
+```bash
+... analysis/132_clock_31types_figures.py --stamp v1
+```
+
+`132` reads the 31-type `01` tables and the `65` bodyId run, writes the three
+`07_nt_per_type_edge_<ds>.csv` tables and the six pages, and gates the page
+counts against the tables.
 """
     (DELIVERABLE / "README.md").write_text(text, encoding="utf-8")
 
