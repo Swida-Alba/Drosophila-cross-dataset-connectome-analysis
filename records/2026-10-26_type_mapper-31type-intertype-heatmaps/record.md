@@ -1,3 +1,5 @@
+> Per-cell dashed outlines removed by `2026-10-26_type_mapper-31type-intertype-no-cell-frames/`.
+
 # 2026-10-26 — 31-type inter-type similarity heatmaps
 
 ## Question

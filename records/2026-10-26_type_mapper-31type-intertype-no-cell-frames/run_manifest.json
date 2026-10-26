@@ -1,0 +1,31 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/155_31type_no_cell_frames.py",
+  "change": "31 \u00d7 31 pages rendered with blocks=None; per-cell dashed outlines removed; both axes type labels retained",
+  "datasets": {
+    "MCNS": {
+      "bytes": 5246905,
+      "sha256": "ca97329fc679b2ae875a70902c40652914f62a6900aedf1206c9415a2b718e95",
+      "html": "data/clock_validated_31types/figures/MCNS_31type_intertype_heatmap.html"
+    },
+    "FAFB": {
+      "bytes": 5246902,
+      "sha256": "8b216561ff82775311cc30891ca6d302a746696187eaac210b8e50aeec226c36",
+      "html": "data/clock_validated_31types/figures/FAFB_31type_intertype_heatmap.html"
+    },
+    "BANC": {
+      "bytes": 5239196,
+      "sha256": "52b36c2572dbdb0fe8881b94c26a6debd11d11043745457f33a0e84ef8fb3ef9",
+      "html": "data/clock_validated_31types/figures/BANC_31type_intertype_heatmap.html"
+    }
+  },
+  "gates": [
+    "no dash-dot per-cell shapes",
+    "all 31 type labels present",
+    "three pages >1 MB"
+  ],
+  "caveats": [
+    "no category frames remain either",
+    "type order unchanged",
+    "matrices unchanged"
+  ]
+}
