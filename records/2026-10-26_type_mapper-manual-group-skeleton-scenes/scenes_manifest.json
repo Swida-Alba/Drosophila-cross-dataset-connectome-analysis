@@ -1,0 +1,87 @@
+{
+  "stamp": "20261026_183552",
+  "backend": "visualize_skeleton.VisualizeSkeleton",
+  "legend_mode": "tree",
+  "neuron_alpha": 0.45,
+  "skeleton_mode": "tube",
+  "skip_synapse": true,
+  "datasets": {
+    "MCNS": {
+      "dataset": "male-cns:v1.0",
+      "neurons": 171,
+      "groups": {
+        "APDN3a": 4,
+        "APDN3b": 2,
+        "APDN3c": 4,
+        "APDN3d": 2,
+        "a1": 22,
+        "a3": 9,
+        "ab1": 10,
+        "b1": 16,
+        "c1": 22,
+        "cd1": 20,
+        "cd2": 18,
+        "d1": 8,
+        "d2": 10,
+        "e1": 10,
+        "e2": 14
+      },
+      "html": "data/profiling_and_comparison/figures/manual_group_scenes/manual_groups_MCNS.html",
+      "sha256": "800116581cf372ca46f407509f2d344a33bbbf33c90b7c55f330147e29dd09fc",
+      "bytes": 15115878,
+      "seconds": 31.6,
+      "legend_mode": "tree",
+      "work_dir": "data/raw/skeleton_profiles/manual-group-scenes-20261026_183552/MCNS"
+    },
+    "FAFB": {
+      "dataset": "flywire_FAFB_v783",
+      "neurons": 169,
+      "groups": {
+        "APDN3a": 4,
+        "APDN3b": 2,
+        "APDN3c": 4,
+        "APDN3d": 2,
+        "a1": 22,
+        "a3": 10,
+        "ab1": 13,
+        "b1": 18,
+        "c1": 25,
+        "cd2": 25,
+        "d1": 7,
+        "d2": 12,
+        "e1": 12,
+        "e2": 13
+      },
+      "html": "data/profiling_and_comparison/figures/manual_group_scenes/manual_groups_FAFB.html",
+      "sha256": "e6b186a8cbd15206d2bc7e179a492b81bbcbae1e9bbeb171aaa83246d31b4300",
+      "bytes": 13999928,
+      "seconds": 68.0,
+      "legend_mode": "tree",
+      "work_dir": "data/raw/skeleton_profiles/manual-group-scenes-20261026_183552/FAFB"
+    },
+    "BANC": {
+      "dataset": "banc_v888",
+      "neurons": 126,
+      "groups": {
+        "APDN3a": 4,
+        "APDN3d": 8,
+        "a1": 28,
+        "a3": 3,
+        "ab1": 4,
+        "b1": 13,
+        "c1": 9,
+        "cd2": 33,
+        "d1": 1,
+        "d2": 8,
+        "e1": 7,
+        "e2": 8
+      },
+      "html": "data/profiling_and_comparison/figures/manual_group_scenes/manual_groups_BANC.html",
+      "sha256": "a14aa054ad232be5f02d2b72665c24dee3c7e2748d45f473c7fe53a16ce5e6df",
+      "bytes": 25393907,
+      "seconds": 83.4,
+      "legend_mode": "tree",
+      "work_dir": "data/raw/skeleton_profiles/manual-group-scenes-20261026_183552/BANC"
+    }
+  }
+}

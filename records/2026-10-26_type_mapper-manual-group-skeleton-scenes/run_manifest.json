@@ -1,0 +1,22 @@
+{
+  "script": "analysis/133_manual_group_skeleton_scenes.py",
+  "stamp": "20261026_183552",
+  "backend": "VisualizeSkeleton",
+  "legend_mode": "tree",
+  "outputs": {
+    "MCNS": "data/profiling_and_comparison/figures/manual_group_scenes/manual_groups_MCNS.html",
+    "FAFB": "data/profiling_and_comparison/figures/manual_group_scenes/manual_groups_FAFB.html",
+    "BANC": "data/profiling_and_comparison/figures/manual_group_scenes/manual_groups_BANC.html"
+  },
+  "gates": [
+    "expected neuron counts per dataset",
+    "one scene HTML above 1 MB per dataset",
+    "all active group labels present in each scene",
+    "visualization manifest legend_mode tree when present"
+  ],
+  "caveats": [
+    "Scene HTMLs are untracked large renders; sha256 and bytes are in scenes_manifest.json.",
+    "FAFB/BANC groups use the filled 132 assignment.",
+    "The tree panel is client-side; headless WebDriver hides it by design, but it is present in the permanent HTML."
+  ]
+}
