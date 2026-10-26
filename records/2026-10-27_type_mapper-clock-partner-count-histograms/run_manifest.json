@@ -1,12 +1,15 @@
 {
   "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/161_clock_partner_count_histograms.py",
+  "source": "profiles select the clock cells and threshold; raw dataset cache supplies distinct partner bodyIds",
   "profiles": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625/profiles/{male-cns_v1_0,flywire_FAFB_v783,banc_v888}/individual/*_profile.json",
-  "annotations": "data/clock_validated_31types/{MCNS_validated_245,FAFB_validated_242,BANC_validated_198}_31types.csv",
-  "count_definition": "len(upstream_partners) and len(downstream_partners); profile set = top-25 bodyIds per direction mapped to types at >=3 synapses",
+  "caches": "cache/{male-cns_v1_0,flywire_FAFB_v783,banc_v888}/connections.parquet",
+  "count_definition": "unique partner bodyIds at >=3 synapses per direction; not top-k profile bodyIds and not mapped types",
+  "threshold_synapses": 3,
+  "bin_width": 5,
   "metrics": {
-    "average": "(input + output) / 2, 0.5-wide bins, x 0..25",
-    "min": "min(input, output), 1-wide bins, x 0..25",
-    "sum": "input + output, 1-wide bins, x 0..50"
+    "average": "(input + output) / 2",
+    "min": "min(input, output)",
+    "sum": "input + output"
   },
   "scopes": {
     "pan": {
@@ -24,74 +27,12 @@
     "pan": {
       "MCNS": {
         "mean_input_output": [
-          16.4,
-          15.42
+          51.74,
+          48.05
         ],
-        "mean_average": 15.91,
-        "mean_min": 14.36,
-        "mean_sum": 31.83,
-        "le5_input_output": [
-          0,
-          3
-        ],
-        "le5_average": 0,
-        "le5_min": 3,
-        "le5_sum": 0,
-        "max_input_output": [
-          23,
-          24
-        ]
-      },
-      "FAFB": {
-        "mean_input_output": [
-          14.88,
-          12.85
-        ],
-        "mean_average": 13.87,
-        "mean_min": 11.64,
-        "mean_sum": 27.74,
-        "le5_input_output": [
-          8,
-          10
-        ],
-        "le5_average": 0,
-        "le5_min": 18,
-        "le5_sum": 0,
-        "max_input_output": [
-          22,
-          25
-        ]
-      },
-      "BANC": {
-        "mean_input_output": [
-          11.57,
-          10.98
-        ],
-        "mean_average": 11.28,
-        "mean_min": 9.11,
-        "mean_sum": 22.55,
-        "le5_input_output": [
-          34,
-          51
-        ],
-        "le5_average": 29,
-        "le5_min": 66,
-        "le5_sum": 8,
-        "max_input_output": [
-          23,
-          24
-        ]
-      }
-    },
-    "s-CPDN3": {
-      "MCNS": {
-        "mean_input_output": [
-          16.91,
-          16.24
-        ],
-        "mean_average": 16.57,
-        "mean_min": 15.1,
-        "mean_sum": 33.14,
+        "mean_average": 49.9,
+        "mean_min": 40.09,
+        "mean_sum": 99.8,
         "le5_input_output": [
           0,
           0
@@ -100,48 +41,110 @@
         "le5_min": 0,
         "le5_sum": 0,
         "max_input_output": [
-          23,
-          23
+          175,
+          229
         ]
       },
       "FAFB": {
         "mean_input_output": [
-          14.54,
-          11.97
+          35.3,
+          38.05
         ],
-        "mean_average": 13.26,
-        "mean_min": 10.77,
-        "mean_sum": 26.52,
+        "mean_average": 36.68,
+        "mean_min": 27.4,
+        "mean_sum": 73.35,
         "le5_input_output": [
-          6,
-          8
+          3,
+          3
         ],
         "le5_average": 0,
-        "le5_min": 14,
+        "le5_min": 6,
         "le5_sum": 0,
         "max_input_output": [
-          22,
-          25
+          116,
+          280
         ]
       },
       "BANC": {
         "mean_input_output": [
-          9.98,
-          7.76
+          22.53,
+          50.24
         ],
-        "mean_average": 8.87,
-        "mean_min": 6.56,
-        "mean_sum": 17.75,
+        "mean_average": 36.39,
+        "mean_min": 21.32,
+        "mean_sum": 72.77,
         "le5_input_output": [
-          26,
-          42
+          20,
+          11
         ],
-        "le5_average": 24,
-        "le5_min": 54,
-        "le5_sum": 8,
+        "le5_average": 6,
+        "le5_min": 26,
+        "le5_sum": 3,
         "max_input_output": [
-          22,
-          22
+          79,
+          270
+        ]
+      }
+    },
+    "s-CPDN3": {
+      "MCNS": {
+        "mean_input_output": [
+          39.33,
+          31.06
+        ],
+        "mean_average": 35.2,
+        "mean_min": 27.51,
+        "mean_sum": 70.4,
+        "le5_input_output": [
+          0,
+          0
+        ],
+        "le5_average": 0,
+        "le5_min": 0,
+        "le5_sum": 0,
+        "max_input_output": [
+          80,
+          71
+        ]
+      },
+      "FAFB": {
+        "mean_input_output": [
+          24.82,
+          17.2
+        ],
+        "mean_average": 21.01,
+        "mean_min": 15.96,
+        "mean_sum": 42.02,
+        "le5_input_output": [
+          3,
+          3
+        ],
+        "le5_average": 0,
+        "le5_min": 6,
+        "le5_sum": 0,
+        "max_input_output": [
+          61,
+          38
+        ]
+      },
+      "BANC": {
+        "mean_input_output": [
+          14.48,
+          21.15
+        ],
+        "mean_average": 17.82,
+        "mean_min": 12.6,
+        "mean_sum": 35.63,
+        "le5_input_output": [
+          19,
+          11
+        ],
+        "le5_average": 6,
+        "le5_min": 25,
+        "le5_sum": 3,
+        "max_input_output": [
+          40,
+          81
         ]
       }
     }
@@ -153,107 +156,108 @@
     "BANC": "#579128",
     "bar_alpha": 0.6,
     "bar_edge": "black",
-    "bar_width": "1.0 for direction/min/sum, 0.5 for average",
+    "bar_width": 5,
+    "bins": "[0,5), [5,10), ...",
     "grid": false,
     "median": "not drawn or annotated",
     "mean_line": "not drawn; mean is reported in each panel title",
-    "threshold_line": "dotted black at <=5 partner types"
+    "threshold_line": "dotted black at 5 partner bodyIds"
   },
   "output_dir": "data/clock_validated_31types/figures/partner_count_histograms/",
   "outputs": {
     "pan_clock_partner_count_histograms.png": {
-      "bytes": 229694,
-      "sha256": "778276fa258402b02dfb45d2c6ad8165f8aba6be69d517ce67776f2a381113a6"
+      "bytes": 236814,
+      "sha256": "c3dd2b1f2b42a37609ddabe79c5d80492e710148d26573ec41dcfe96491705fc"
     },
     "pan_clock_partner_count_histograms.svg": {
-      "bytes": 84072,
-      "sha256": "209e303871f31ff34affe0e82389685a9a165252b271fca6023d004af0b33415"
+      "bytes": 130107,
+      "sha256": "d19bee166c1c93640a9d27c395d7172da457c24336e014787c315f22d98d72a5"
     },
     "sCPDN3_partner_count_histograms.png": {
-      "bytes": 228117,
-      "sha256": "6b55acdb85ca5423f3accbfc51ff1ee278f0762209b77df552465424f9e6a3a6"
+      "bytes": 235202,
+      "sha256": "6319888b46d48fac4bcc279c05839f8c3564a86c5fa403ddfc66ecec2de47b5d"
     },
     "sCPDN3_partner_count_histograms.svg": {
-      "bytes": 81152,
-      "sha256": "78943d9def9941694a96cebd9f97fa77c42833ecc3d39ddf4a796a238c3b5866"
+      "bytes": 75316,
+      "sha256": "bfbb58b61c977d5f7763b39f42e2cf568f40ac3281f2c6587d2fb1b04d1f6421"
     },
     "pan_clock_average_partner_count_histograms.png": {
-      "bytes": 155211,
-      "sha256": "be1cb63bafeab8c6d5ae1ffac93d932e31d95336ac0757b56cd07b47acbb14f4"
+      "bytes": 163076,
+      "sha256": "a9b9e5bb0bdf59962c939635b5ea698fc2a7d1a66920b5b00ab37806806c1ae0"
     },
     "pan_clock_average_partner_count_histograms.svg": {
-      "bytes": 64624,
-      "sha256": "8d70c10a3ab34102794e03e067f3b476a4b1f92f0d77b3784cba0dd8696d345a"
+      "bytes": 62412,
+      "sha256": "93cd033b947c42029dd3128b2c519f53f48b968f96781549758e6a50937824c2"
     },
     "sCPDN3_average_partner_count_histograms.png": {
-      "bytes": 167780,
-      "sha256": "be9795b14573356e964b320c0a73aae22c3317e5c9baf47f33863ee28318a067"
+      "bytes": 160776,
+      "sha256": "0132bac0d7af15a86759dd0c91e16b8d8958d637bbea18db44ecb7b7871aa8d1"
     },
     "sCPDN3_average_partner_count_histograms.svg": {
-      "bytes": 67335,
-      "sha256": "70e05d5b05b1fecc369c7557f777df27151c01d6d68dbbfa2237aa03d2a1fec0"
+      "bytes": 39106,
+      "sha256": "2e87aeac558a8e2784966b04adcd14d7b652d0c3f40c9c5eacd6f7f9a18e83cb"
     },
     "pan_clock_min_partner_count_histograms.png": {
-      "bytes": 155834,
-      "sha256": "2c2516d9f1e1004e8608851c2de5c071280219d2c8ae1696151fac7470b694b9"
+      "bytes": 162837,
+      "sha256": "687fdf19548573381fcd43794e600394aea08742006b22e5179c7659c8e3a79a"
     },
     "pan_clock_min_partner_count_histograms.svg": {
-      "bytes": 48327,
-      "sha256": "6f4d335110ce6f2cafc053bb50a7f836525c8a4966f9a2a6100d0f20fa8a7c0a"
+      "bytes": 61949,
+      "sha256": "b07bfb6a50eb0f6907e318a5c95316306952774c71e60db646f3c81525c29d8a"
     },
     "sCPDN3_min_partner_count_histograms.png": {
-      "bytes": 155136,
-      "sha256": "afd99a6dde853b1416fcd9c1046501ef7177e65c569d6babb1dd152f9088a36b"
+      "bytes": 156363,
+      "sha256": "fb9512a9ac82895f766ea55411f93d6316e7572f26815653d2a1ddfbc0923681"
     },
     "sCPDN3_min_partner_count_histograms.svg": {
-      "bytes": 45476,
-      "sha256": "c97072321e8bc40fdf78e6ef37294db0b824ad506ff42fcb75c8e06813c98afb"
+      "bytes": 36830,
+      "sha256": "bfbb3e2fd8c66a5ad7b9c7e3d765e7ffb54345c3c3eef9fcbe95110576d1528c"
     },
     "pan_clock_sum_partner_count_histograms.png": {
-      "bytes": 149115,
-      "sha256": "d3d0e2073dd1bbb75ef4fa1bf97f33d59f47304fcaf2c619656086f6dcd8657f"
+      "bytes": 154882,
+      "sha256": "e649ab35db22e565a40fbc3364cee2bf2d23429c67efe767bb4878891ac01cec"
     },
     "pan_clock_sum_partner_count_histograms.svg": {
-      "bytes": 64613,
-      "sha256": "db35ca10b89a63cf6b9cf876b88218aa360e21b78195987e1b6f35ee165394f9"
+      "bytes": 95412,
+      "sha256": "cb0def60b549f2cac3ac5c8726f17d3de863404c1b20dfdf261d13959110055f"
     },
     "sCPDN3_sum_partner_count_histograms.png": {
-      "bytes": 158968,
-      "sha256": "78cc7365f9b12a1388c925ee4b16a25bcb2848a22b7511fbb81397e24efb426e"
+      "bytes": 155360,
+      "sha256": "446bc4707763cbecbdb87343465d3669c9e19c474359cb845d19846826240187"
     },
     "sCPDN3_sum_partner_count_histograms.svg": {
-      "bytes": 67384,
-      "sha256": "8250cdf3f6105af7f847c7e391e5df1dd05d9d487c6a2d221e675cdd55193d3c"
+      "bytes": 51270,
+      "sha256": "0460f6f0c5ea775cf939fec24b87b25661248a64ca6147e4216ebeedbdc04f3d"
     },
     "pan_clock_partner_count_bins.csv": {
-      "bytes": 2620,
-      "sha256": "62cdf63b563cf059129d905be53c981d241b9138d7babec2fa7fbc3634a01152"
+      "bytes": 8390,
+      "sha256": "034bac06db83716f9c6e76577e188622142352558992082a98cc2875dc8544d8"
     },
     "sCPDN3_partner_count_bins.csv": {
-      "bytes": 2594,
-      "sha256": "f945a4f6208d38e6a3d334697c7bbab999ea4553c88e05b0852986a93722ce05"
+      "bytes": 2409,
+      "sha256": "1649c1ad663dd0bf9ddc2dc8800adf5bd02117a98d83f88982812f7bbc7399cc"
     },
     "pan_clock_metric_partner_count_bins.csv": {
-      "bytes": 6755,
-      "sha256": "a9e927db34f0db9d68cace09accb914f5cfa2fd93c1ca529f819cb021eca31f5"
+      "bytes": 9224,
+      "sha256": "ede34e1ff5b5f41726af5fa3eb839ae8975846d56395945a065a9e140ecc6a65"
     },
     "sCPDN3_metric_partner_count_bins.csv": {
-      "bytes": 6717,
-      "sha256": "6138e94ef327f868aaab8da4bccfb2499dfe09248c29eec6f60be0d491bd6739"
+      "bytes": 3038,
+      "sha256": "65ac7fd9c20d500fc5a7577d200e5419bf5fc98c54beb9f80042bcd554c66142"
     }
   },
   "gates": [
-    "bin sums equal n in all panels, including average/min/sum",
-    "dict length equals unique_types_upstream/downstream for every profile",
-    "bin-weighted means and <=5 bin sums equal the observed values for input, output, average, minimum and sum",
-    "all counts within the metric ranges (0..25; sum 0..50)",
+    "bin sums equal n in all panels",
+    "every selected cell has a profile and profile type counts agree with unique_types_*",
+    "no raw count outside its figure bins",
+    "raw connection caches exist for all three datasets",
     "PNG files > 100 KB"
   ],
   "caveats": [
-    "top-25 bodyId profile cap makes 25 a hard per-direction ceiling and 50 for the sum",
+    "raw cache filtered at >=3 synapses, not all-synapse counts",
+    "profiles with connectivity_status=incomplete may be undercounted by the raw cache",
     "BANC CB3767 has no profile, so pan BANC is 197 of 198 annotated cells",
     "s-CPDN3 is a subset of pan-clock",
-    "for the sum figure the <=5 line means <=5 total across both directions, not <=5 per direction",
-    "average uses 0.5-wide bins because (input+output)/2 is a half-integer; minimum, sum and direction use 1-wide bins"
+    "bins are [0,5), [5,10), ...; the dotted line at 5 is the low-count boundary"
   ]
 }
