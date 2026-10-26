@@ -1,4 +1,7 @@
-# 2026-10-26 — SMP227/CB4091 B/C/D loop-and-tail review
+# 2026-10-26 — SMP227/CB4091 B/C/D loop-and-tail review (withdrawn)
+
+> **WITHDRAWN after the FAFB C/D reference review (`124`).** FAFB C/D morphology does not recover the paper labels (vector-v2 spectral ARI .456; shape clustering ≈0), so the cell-level C16/D4 call is not defensible. The final MCNS grouping remains the pre-correction scheme (SMP227 B3/D3, CB4091 C14/D6; .3776, 22/23).
+
 
 ## Question
 

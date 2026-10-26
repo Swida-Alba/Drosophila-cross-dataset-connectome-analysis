@@ -1,6 +1,7 @@
 # 2026-10-26 — s-CPDN3A-E final connectivity regrouping
 
-> **Follow-up (2026-10-26):** the cell-level B/C/D loop/tail review assigns SMP227 B3/D3 and CB4091 C16/D4. The corrected MCNS scheme is 23 groups, .3772, 22/23 above floor; the earlier whole-type group correction is superseded. See `records/2026-10-26_type_mapper-smp227-cb4091-loop-tail-review/`. The MCNS row in this record is pre-correction; FAFB/BANC are unchanged.
+> **Follow-up (2026-10-26):** FAFB C/D reference review (`124`) shows the paper C/D labels are not recoverable from vector-v2 or skeleton-shape clustering (spectral ARI .456; shape features ≈0). No morphology-only CB4091 reassignment is defensible; SMP227's B3/D3 split is robust. The MCNS row in this record remains the pre-correction scheme (.3776, 22/23); both morphology corrections are withdrawn. See `records/2026-10-26_type_mapper-fafb-cd-morphology-review/`.
+
 
 
 ## Question

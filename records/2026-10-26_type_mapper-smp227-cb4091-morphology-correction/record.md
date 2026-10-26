@@ -1,6 +1,6 @@
 # 2026-10-26 — SMP227 and CB4091 morphology-only correction (superseded)
 
-> **Superseded (2026-10-26):** the whole-type group correction SMP227→D / CB4091→C was rejected after the B/C/D loop/tail review. The current correction is cell-level B3/D3 and C16/D4 in `records/2026-10-26_type_mapper-smp227-cb4091-loop-tail-review/`.
+> **WITHDRAWN (2026-10-26):** the whole-type group correction SMP227→D / CB4091→C was rejected, and the later C16/D4 loop/tail call was withdrawn after the FAFB C/D reference review (`records/2026-10-26_type_mapper-fafb-cd-morphology-review/`). The final MCNS grouping remains the pre-correction scheme.
 
 ## Question
 

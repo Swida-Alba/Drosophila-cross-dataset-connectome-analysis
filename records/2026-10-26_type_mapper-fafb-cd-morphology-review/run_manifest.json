@@ -1,0 +1,57 @@
+{
+  "script": "analysis/124_fafb_cd_morphology_review.py",
+  "stamp": "20261026_143111",
+  "counts": {
+    "s-CPDN3C": 32,
+    "s-CPDN3D": 37
+  },
+  "fine_types": {
+    "s-CPDN3C": 7,
+    "s-CPDN3D": 8
+  },
+  "medians": {
+    "C": {
+      "z_centroid": -28734.5625,
+      "z_max": 16534.390625,
+      "z_range": 87077.8046875,
+      "max_terminal": 31080.2911356747,
+      "max_terminal_zfrac": 0.21313404507461275
+    },
+    "D": {
+      "z_centroid": -19881.671875,
+      "z_max": 29358.4375,
+      "z_range": 93890.625,
+      "max_terminal": 18670.992292934403,
+      "max_terminal_zfrac": 0.27209969064191236
+    }
+  },
+  "decision": {
+    "SMP227": "keep B3/D3",
+    "CB4091": "do not reassign by morphology; keep C14/D6",
+    "group_only_correction": "withdrawn",
+    "loop_tail_correction": "withdrawn",
+    "final_mcns": "pre-correction scheme, .3776, 22/23 floor"
+  },
+  "outputs": {
+    "fafb_cd_metrics.csv": "data/profiling_and_comparison/figures/s_cpdn3_fafb_cd_morphology/fafb_cd_metrics.csv",
+    "fafb_C_gallery.png": "data/profiling_and_comparison/figures/s_cpdn3_fafb_cd_morphology/fafb_C_gallery.png",
+    "fafb_D_gallery.png": "data/profiling_and_comparison/figures/s_cpdn3_fafb_cd_morphology/fafb_D_gallery.png",
+    "fafb_cd_feature_summary.png": "data/profiling_and_comparison/figures/s_cpdn3_fafb_cd_morphology/fafb_cd_feature_summary.png",
+    "fafb_cd_cluster_comparison.csv": "data/profiling_and_comparison/figures/s_cpdn3_fafb_cd_morphology/fafb_cd_cluster_comparison.csv",
+    "fafb_cd_recategorization.png": "data/profiling_and_comparison/figures/s_cpdn3_fafb_cd_morphology/fafb_cd_recategorization.png",
+    "README.md": "data/profiling_and_comparison/figures/s_cpdn3_fafb_cd_morphology/README.md"
+  },
+  "gates": [
+    "32 C and 37 D neurons measured",
+    "every fine type represented",
+    "all metric values finite",
+    "figures above 50 KB",
+    "seven recategorization methods reported; no C/D recovery"
+  ],
+  "caveats": [
+    "Class-level morphology; no discrete cell-level C/D tail threshold.",
+    "C/D paper labels are not recovered by vector-v2 or shape clustering.",
+    "SMP227 B/D is robust; CB4091 C/D is not resolved by morphology.",
+    "The connectivity C14/D6 split is retained as the working label."
+  ]
+}
