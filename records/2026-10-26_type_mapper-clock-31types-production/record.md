@@ -1,3 +1,5 @@
+> Superseded for d1/d2 labels and the s-CPDN3 name format by `2026-10-26_type_mapper-d1d2-swap-cpdn3-labels/`.
+
 # 2026-10-26 — 31-type clock production and the two new plate pages
 
 ## Question

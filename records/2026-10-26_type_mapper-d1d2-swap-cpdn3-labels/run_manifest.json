@@ -1,0 +1,739 @@
+{
+  "scripts": [
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/148_swap_d1_d2.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/144_clock_31types_annotations.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/145_clock_31types_dn3_similarity.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/146_clock_31types_scenes.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/147_clock_31types_plate_pages.py"
+  ],
+  "swap": "d1 <-> d2",
+  "type_label_format": "s-CPDN3a1 (no hyphen)",
+  "source_counts_after_swap": {
+    "MCNS": {
+      "d1": 10,
+      "d2": 8
+    },
+    "FAFB": {
+      "d1": 12,
+      "d2": 7
+    },
+    "BANC": {
+      "d1": 8,
+      "d2": 1
+    }
+  },
+  "banc_31type": {
+    "s-CPDN3d1": 9,
+    "s-CPDN3d2": 1,
+    "note": "CB3767 cell 720575941487532610 follows FAFB d1; no profile, so matrix d1=8"
+  },
+  "dn3_similarity": {
+    "MCNS": {
+      "cells": 173,
+      "skipped_no_profile": [],
+      "reference_cells": 171,
+      "reference_max_abs_diff": 2.220446049250313e-16,
+      "counts": {
+        "APDN3a": 4,
+        "APDN3b": 2,
+        "APDN3c": 4,
+        "APDN3d": 2,
+        "s-CPDN3a1": 22,
+        "s-CPDN3a2": 9,
+        "s-CPDN3ab1": 10,
+        "s-CPDN3b1": 16,
+        "s-CPDN3bd1": 6,
+        "s-CPDN3c1": 16,
+        "s-CPDN3cd1": 20,
+        "s-CPDN3cd2": 18,
+        "s-CPDN3d1": 10,
+        "s-CPDN3d2": 8,
+        "s-CPDN3e1": 10,
+        "s-CPDN3e2": 14,
+        "l-CPDN3": 2
+      },
+      "bodyid_html": "data/clock_validated_31types/figures/MCNS_DN3_bodyid_heatmap.html",
+      "type_mean_html": "data/clock_validated_31types/figures/MCNS_DN3_type_mean_heatmap.html"
+    },
+    "FAFB": {
+      "cells": 171,
+      "skipped_no_profile": [],
+      "reference_cells": 169,
+      "reference_max_abs_diff": 2.220446049250313e-16,
+      "counts": {
+        "APDN3a": 4,
+        "APDN3b": 2,
+        "APDN3c": 4,
+        "APDN3d": 2,
+        "s-CPDN3a1": 22,
+        "s-CPDN3a2": 10,
+        "s-CPDN3ab1": 10,
+        "s-CPDN3b1": 17,
+        "s-CPDN3bd1": 8,
+        "s-CPDN3c1": 14,
+        "s-CPDN3cd1": 16,
+        "s-CPDN3cd2": 16,
+        "s-CPDN3d1": 12,
+        "s-CPDN3d2": 7,
+        "s-CPDN3e1": 12,
+        "s-CPDN3e2": 13,
+        "l-CPDN3": 2
+      },
+      "bodyid_html": "data/clock_validated_31types/figures/FAFB_DN3_bodyid_heatmap.html",
+      "type_mean_html": "data/clock_validated_31types/figures/FAFB_DN3_type_mean_heatmap.html"
+    },
+    "BANC": {
+      "cells": 128,
+      "skipped_no_profile": [
+        "720575941487532610"
+      ],
+      "reference_cells": 126,
+      "reference_max_abs_diff": 2.220446049250313e-16,
+      "counts": {
+        "APDN3a": 4,
+        "APDN3b": 2,
+        "APDN3c": 4,
+        "APDN3d": 2,
+        "s-CPDN3a1": 28,
+        "s-CPDN3a2": 3,
+        "s-CPDN3ab1": 3,
+        "s-CPDN3b1": 13,
+        "s-CPDN3bd1": 3,
+        "s-CPDN3c1": 8,
+        "s-CPDN3cd1": 11,
+        "s-CPDN3cd2": 21,
+        "s-CPDN3d1": 8,
+        "s-CPDN3d2": 1,
+        "s-CPDN3e1": 7,
+        "s-CPDN3e2": 8,
+        "l-CPDN3": 2
+      },
+      "bodyid_html": "data/clock_validated_31types/figures/BANC_DN3_bodyid_heatmap.html",
+      "type_mean_html": "data/clock_validated_31types/figures/BANC_DN3_type_mean_heatmap.html"
+    }
+  },
+  "scenes": {
+    "MCNS": {
+      "dataset": "male-cns:v1.0",
+      "neurons": 245,
+      "groups": {
+        "l-LNv": 8,
+        "s-LNv": 8,
+        "5th-LNv": 2,
+        "LNd_CRY+_ITP+": 2,
+        "LNd_CRY+": 4,
+        "LNd_CRY-": 6,
+        "LPN": 6,
+        "DN1a": 4,
+        "DN1pA": 8,
+        "DN1pB": 4,
+        "DN1pC": 4,
+        "DN1pD": 8,
+        "DN1pE": 4,
+        "DN2": 4,
+        "APDN3a": 4,
+        "APDN3b": 2,
+        "APDN3c": 4,
+        "APDN3d": 2,
+        "s-CPDN3a1": 22,
+        "s-CPDN3a2": 9,
+        "s-CPDN3ab1": 10,
+        "s-CPDN3b1": 16,
+        "s-CPDN3bd1": 6,
+        "s-CPDN3c1": 16,
+        "s-CPDN3cd1": 20,
+        "s-CPDN3cd2": 18,
+        "s-CPDN3d1": 10,
+        "s-CPDN3d2": 8,
+        "s-CPDN3e1": 10,
+        "s-CPDN3e2": 14,
+        "l-CPDN3": 2
+      },
+      "scene": "data/clock_validated_31types/scenes/clock_31types_MCNS.html",
+      "scene_bytes": 21332065,
+      "scene_sha256": "ffb476cac251233eb5c41e3e6c55ba24ffa6a5eee0f2cffe4292ba468e691256",
+      "seconds": 97.4,
+      "profiles": {
+        "l-LNv": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_l-LNv.png",
+          "bytes": 466125,
+          "sha256": "f609632aacf55431"
+        },
+        "s-LNv": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_s-LNv.png",
+          "bytes": 244307,
+          "sha256": "63d506b2831e8a8f"
+        },
+        "5th-LNv": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_5th-LNv.png",
+          "bytes": 266762,
+          "sha256": "f3386e8cfb6b769a"
+        },
+        "LNd_CRY+_ITP+": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_LNd_CRY+_ITP+.png",
+          "bytes": 273845,
+          "sha256": "695dbd5297d35cf4"
+        },
+        "LNd_CRY+": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_LNd_CRY+.png",
+          "bytes": 287072,
+          "sha256": "64ef0e42a30c7c7e"
+        },
+        "LNd_CRY-": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_LNd_CRY-.png",
+          "bytes": 276039,
+          "sha256": "2449fc29ca8e5201"
+        },
+        "LPN": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_LPN.png",
+          "bytes": 287827,
+          "sha256": "e51fb8da40df1d93"
+        },
+        "DN1a": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_DN1a.png",
+          "bytes": 258939,
+          "sha256": "0254836daa0057f6"
+        },
+        "DN1pA": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_DN1pA.png",
+          "bytes": 250906,
+          "sha256": "755961f182b94572"
+        },
+        "DN1pB": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_DN1pB.png",
+          "bytes": 284265,
+          "sha256": "f68332d34df77cfb"
+        },
+        "DN1pC": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_DN1pC.png",
+          "bytes": 273370,
+          "sha256": "9ce61c403f9e3be1"
+        },
+        "DN1pD": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_DN1pD.png",
+          "bytes": 258453,
+          "sha256": "7cd4c00e339e990a"
+        },
+        "DN1pE": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_DN1pE.png",
+          "bytes": 261643,
+          "sha256": "0a804b9ee1ba3207"
+        },
+        "DN2": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_DN2.png",
+          "bytes": 237845,
+          "sha256": "8ff21cee4f258ccd"
+        },
+        "APDN3a": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_APDN3a.png",
+          "bytes": 267713,
+          "sha256": "fa1136ddc1b8f27f"
+        },
+        "APDN3b": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_APDN3b.png",
+          "bytes": 265681,
+          "sha256": "46de5105f241b5d5"
+        },
+        "APDN3c": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_APDN3c.png",
+          "bytes": 286293,
+          "sha256": "bb82b0a1c8ecb97d"
+        },
+        "APDN3d": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_APDN3d.png",
+          "bytes": 286617,
+          "sha256": "514ca95d97ad4b7c"
+        },
+        "s-CPDN3a1": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_s-CPDN3a1.png",
+          "bytes": 298127,
+          "sha256": "e9782d94e39295f7"
+        },
+        "s-CPDN3a2": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_s-CPDN3a2.png",
+          "bytes": 245508,
+          "sha256": "f6a7dec0d27dd456"
+        },
+        "s-CPDN3ab1": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_s-CPDN3ab1.png",
+          "bytes": 261552,
+          "sha256": "9c438c6373b296c1"
+        },
+        "s-CPDN3b1": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_s-CPDN3b1.png",
+          "bytes": 280337,
+          "sha256": "6a36e3af1540a078"
+        },
+        "s-CPDN3bd1": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_s-CPDN3bd1.png",
+          "bytes": 243783,
+          "sha256": "74556d50f6132e78"
+        },
+        "s-CPDN3c1": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_s-CPDN3c1.png",
+          "bytes": 260324,
+          "sha256": "d2dd0d9ca389ac92"
+        },
+        "s-CPDN3cd1": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_s-CPDN3cd1.png",
+          "bytes": 296250,
+          "sha256": "4ff1455d041cb01a"
+        },
+        "s-CPDN3cd2": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_s-CPDN3cd2.png",
+          "bytes": 282560,
+          "sha256": "beb0795537b024fa"
+        },
+        "s-CPDN3d1": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_s-CPDN3d1.png",
+          "bytes": 270294,
+          "sha256": "721127919d42daaa"
+        },
+        "s-CPDN3d2": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_s-CPDN3d2.png",
+          "bytes": 246848,
+          "sha256": "54cc682dc36acc09"
+        },
+        "s-CPDN3e1": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_s-CPDN3e1.png",
+          "bytes": 260818,
+          "sha256": "cbc7b330ea1228a0"
+        },
+        "s-CPDN3e2": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_s-CPDN3e2.png",
+          "bytes": 265686,
+          "sha256": "32af56edaad198ab"
+        },
+        "l-CPDN3": {
+          "path": "data/processed/clock-31types-scenes-20261026_212601/MCNS/front_profiles/front_l-CPDN3.png",
+          "bytes": 270989,
+          "sha256": "d0bd7211f87b8bf9"
+        }
+      }
+    },
+    "FAFB": {
+      "dataset": "flywire_FAFB_v783",
+      "neurons": 242,
+      "groups": {
+        "l-LNv": 8,
+        "s-LNv": 8,
+        "5th-LNv": 2,
+        "LNd_CRY+_ITP+": 2,
+        "LNd_CRY+": 4,
+        "LNd_CRY-": 6,
+        "LPN": 6,
+        "DN1a": 4,
+        "DN1pA": 8,
+        "DN1pB": 4,
+        "DN1pC": 4,
+        "DN1pD": 8,
+        "DN1pE": 4,
+        "DN2": 3,
+        "APDN3a": 4,
+        "APDN3b": 2,
+        "APDN3c": 4,
+        "APDN3d": 2,
+        "s-CPDN3a1": 22,
+        "s-CPDN3a2": 10,
+        "s-CPDN3ab1": 10,
+        "s-CPDN3b1": 17,
+        "s-CPDN3bd1": 8,
+        "s-CPDN3c1": 14,
+        "s-CPDN3cd1": 16,
+        "s-CPDN3cd2": 16,
+        "s-CPDN3d1": 12,
+        "s-CPDN3d2": 7,
+        "s-CPDN3e1": 12,
+        "s-CPDN3e2": 13,
+        "l-CPDN3": 2
+      },
+      "scene": "data/clock_validated_31types/scenes/clock_31types_FAFB.html",
+      "scene_bytes": 21318828,
+      "scene_sha256": "65c1b8e1f9933ca0e312f6d2be1dbfed82813d7180cccd5420bfa5660ee1a71d",
+      "seconds": 168.4,
+      "profiles": {
+        "l-LNv": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_l-LNv.png",
+          "bytes": 346760,
+          "sha256": "4cd598ec9f4981a3"
+        },
+        "s-LNv": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_s-LNv.png",
+          "bytes": 168457,
+          "sha256": "87a75486dbec1251"
+        },
+        "5th-LNv": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_5th-LNv.png",
+          "bytes": 187471,
+          "sha256": "f42dce9906820050"
+        },
+        "LNd_CRY+_ITP+": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_LNd_CRY+_ITP+.png",
+          "bytes": 196893,
+          "sha256": "f0ae5b8417a9e573"
+        },
+        "LNd_CRY+": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_LNd_CRY+.png",
+          "bytes": 204823,
+          "sha256": "2f3887c5091acb0b"
+        },
+        "LNd_CRY-": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_LNd_CRY-.png",
+          "bytes": 198022,
+          "sha256": "d21614d68ddf8ea1"
+        },
+        "LPN": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_LPN.png",
+          "bytes": 219393,
+          "sha256": "deabb76ccb2af3e5"
+        },
+        "DN1a": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_DN1a.png",
+          "bytes": 189688,
+          "sha256": "aa8a3262c76476e1"
+        },
+        "DN1pA": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_DN1pA.png",
+          "bytes": 182676,
+          "sha256": "337bb6b1e0ec608e"
+        },
+        "DN1pB": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_DN1pB.png",
+          "bytes": 208776,
+          "sha256": "634716eead9f267f"
+        },
+        "DN1pC": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_DN1pC.png",
+          "bytes": 200561,
+          "sha256": "5f5762f6382145c3"
+        },
+        "DN1pD": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_DN1pD.png",
+          "bytes": 195105,
+          "sha256": "750cfe38bd249a25"
+        },
+        "DN1pE": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_DN1pE.png",
+          "bytes": 185176,
+          "sha256": "1b5b68b0a3322296"
+        },
+        "DN2": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_DN2.png",
+          "bytes": 162276,
+          "sha256": "f3b96e3bdd56c3fb"
+        },
+        "APDN3a": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_APDN3a.png",
+          "bytes": 191926,
+          "sha256": "30fe02cdc1ed8f60"
+        },
+        "APDN3b": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_APDN3b.png",
+          "bytes": 189782,
+          "sha256": "69c10a734d4ae2bf"
+        },
+        "APDN3c": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_APDN3c.png",
+          "bytes": 212097,
+          "sha256": "ff6a1f43b238668e"
+        },
+        "APDN3d": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_APDN3d.png",
+          "bytes": 206617,
+          "sha256": "83408759e891a7cd"
+        },
+        "s-CPDN3a1": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_s-CPDN3a1.png",
+          "bytes": 221526,
+          "sha256": "868251c932acb976"
+        },
+        "s-CPDN3a2": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_s-CPDN3a2.png",
+          "bytes": 175767,
+          "sha256": "ee4ff41eaa93a51e"
+        },
+        "s-CPDN3ab1": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_s-CPDN3ab1.png",
+          "bytes": 183489,
+          "sha256": "b38adc62f2eb2a08"
+        },
+        "s-CPDN3b1": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_s-CPDN3b1.png",
+          "bytes": 202046,
+          "sha256": "7daf3b3571331395"
+        },
+        "s-CPDN3bd1": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_s-CPDN3bd1.png",
+          "bytes": 177098,
+          "sha256": "ab6e65d5c7fbf08e"
+        },
+        "s-CPDN3c1": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_s-CPDN3c1.png",
+          "bytes": 188506,
+          "sha256": "2cd57a633518b1df"
+        },
+        "s-CPDN3cd1": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_s-CPDN3cd1.png",
+          "bytes": 198127,
+          "sha256": "57deb9c1dcad83b1"
+        },
+        "s-CPDN3cd2": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_s-CPDN3cd2.png",
+          "bytes": 207059,
+          "sha256": "d6a9f1740ad28c85"
+        },
+        "s-CPDN3d1": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_s-CPDN3d1.png",
+          "bytes": 202451,
+          "sha256": "b32330469eb539f7"
+        },
+        "s-CPDN3d2": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_s-CPDN3d2.png",
+          "bytes": 171718,
+          "sha256": "5e30fba10ba3f93a"
+        },
+        "s-CPDN3e1": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_s-CPDN3e1.png",
+          "bytes": 188967,
+          "sha256": "8f57a7f721e35a4c"
+        },
+        "s-CPDN3e2": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_s-CPDN3e2.png",
+          "bytes": 181852,
+          "sha256": "8e77eabb199c28d7"
+        },
+        "l-CPDN3": {
+          "path": "data/processed/clock-31types-scenes-20261026_212747/FAFB/front_profiles/front_l-CPDN3.png",
+          "bytes": 191327,
+          "sha256": "60f6e5b878f0a4e1"
+        }
+      }
+    },
+    "BANC": {
+      "dataset": "banc_v888",
+      "neurons": 198,
+      "groups": {
+        "l-LNv": 6,
+        "s-LNv": 8,
+        "5th-LNv": 2,
+        "LNd_CRY+_ITP+": 2,
+        "LNd_CRY+": 4,
+        "LNd_CRY-": 6,
+        "LPN": 6,
+        "DN1a": 4,
+        "DN1pA": 8,
+        "DN1pB": 4,
+        "DN1pC": 4,
+        "DN1pD": 8,
+        "DN1pE": 4,
+        "DN2": 3,
+        "APDN3a": 4,
+        "APDN3b": 2,
+        "APDN3c": 4,
+        "APDN3d": 2,
+        "s-CPDN3a1": 28,
+        "s-CPDN3a2": 3,
+        "s-CPDN3ab1": 3,
+        "s-CPDN3b1": 13,
+        "s-CPDN3bd1": 3,
+        "s-CPDN3c1": 8,
+        "s-CPDN3cd1": 11,
+        "s-CPDN3cd2": 21,
+        "s-CPDN3d1": 9,
+        "s-CPDN3d2": 1,
+        "s-CPDN3e1": 7,
+        "s-CPDN3e2": 8,
+        "l-CPDN3": 2
+      },
+      "scene": "data/clock_validated_31types/scenes/clock_31types_BANC.html",
+      "scene_bytes": 42190705,
+      "scene_sha256": "3c6df006e3549eb1f7781bc8958d782f00828108ac5362e34b2ebbf771d3297d",
+      "seconds": 244.9,
+      "profiles": {
+        "l-LNv": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_l-LNv.png",
+          "bytes": 324840,
+          "sha256": "bd34976f36915654"
+        },
+        "s-LNv": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_s-LNv.png",
+          "bytes": 171107,
+          "sha256": "c8f30460a8318e57"
+        },
+        "5th-LNv": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_5th-LNv.png",
+          "bytes": 182266,
+          "sha256": "c61c07bbb1222bfb"
+        },
+        "LNd_CRY+_ITP+": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_LNd_CRY+_ITP+.png",
+          "bytes": 181446,
+          "sha256": "dac0b83317f2e4b2"
+        },
+        "LNd_CRY+": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_LNd_CRY+.png",
+          "bytes": 191756,
+          "sha256": "58b2daf2fb6856a4"
+        },
+        "LNd_CRY-": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_LNd_CRY-.png",
+          "bytes": 187941,
+          "sha256": "7365a08e7af14fbe"
+        },
+        "LPN": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_LPN.png",
+          "bytes": 195144,
+          "sha256": "5a2938beba6b2bda"
+        },
+        "DN1a": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_DN1a.png",
+          "bytes": 181028,
+          "sha256": "78dcc503bd557a05"
+        },
+        "DN1pA": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_DN1pA.png",
+          "bytes": 175718,
+          "sha256": "e267c0987e625019"
+        },
+        "DN1pB": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_DN1pB.png",
+          "bytes": 192466,
+          "sha256": "f6f4bcc25f0feac9"
+        },
+        "DN1pC": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_DN1pC.png",
+          "bytes": 176683,
+          "sha256": "5a3c9c75fb68e511"
+        },
+        "DN1pD": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_DN1pD.png",
+          "bytes": 176518,
+          "sha256": "54b1c2d63fcfcc3a"
+        },
+        "DN1pE": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_DN1pE.png",
+          "bytes": 167224,
+          "sha256": "712dee3f32fb122c"
+        },
+        "DN2": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_DN2.png",
+          "bytes": 164938,
+          "sha256": "701e383f1cbadf27"
+        },
+        "APDN3a": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_APDN3a.png",
+          "bytes": 181078,
+          "sha256": "7e3b1e4bdb6fcdf7"
+        },
+        "APDN3b": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_APDN3b.png",
+          "bytes": 174477,
+          "sha256": "79c4950378319063"
+        },
+        "APDN3c": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_APDN3c.png",
+          "bytes": 192353,
+          "sha256": "a007dfd7edb7fad5"
+        },
+        "APDN3d": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_APDN3d.png",
+          "bytes": 187285,
+          "sha256": "c510e10d33fe7262"
+        },
+        "s-CPDN3a1": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_s-CPDN3a1.png",
+          "bytes": 225872,
+          "sha256": "51795853097ead50"
+        },
+        "s-CPDN3a2": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_s-CPDN3a2.png",
+          "bytes": 161444,
+          "sha256": "74e5bf9076bd5d1e"
+        },
+        "s-CPDN3ab1": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_s-CPDN3ab1.png",
+          "bytes": 155287,
+          "sha256": "ba0b50f93c8596d4"
+        },
+        "s-CPDN3b1": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_s-CPDN3b1.png",
+          "bytes": 182163,
+          "sha256": "871a552b21cb2727"
+        },
+        "s-CPDN3bd1": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_s-CPDN3bd1.png",
+          "bytes": 155303,
+          "sha256": "bb32602c0e7d708e"
+        },
+        "s-CPDN3c1": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_s-CPDN3c1.png",
+          "bytes": 172975,
+          "sha256": "8e899c938ace1457"
+        },
+        "s-CPDN3cd1": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_s-CPDN3cd1.png",
+          "bytes": 185521,
+          "sha256": "1aa1d17567d362a4"
+        },
+        "s-CPDN3cd2": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_s-CPDN3cd2.png",
+          "bytes": 197426,
+          "sha256": "d63c96bcdedbd656"
+        },
+        "s-CPDN3d1": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_s-CPDN3d1.png",
+          "bytes": 182955,
+          "sha256": "f391795173c15a6f"
+        },
+        "s-CPDN3d2": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_s-CPDN3d2.png",
+          "bytes": 148488,
+          "sha256": "19c7dafbeac3c4ef"
+        },
+        "s-CPDN3e1": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_s-CPDN3e1.png",
+          "bytes": 176246,
+          "sha256": "db0369f4b87678f2"
+        },
+        "s-CPDN3e2": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_s-CPDN3e2.png",
+          "bytes": 172185,
+          "sha256": "5450d23f9270f55f"
+        },
+        "l-CPDN3": {
+          "path": "data/processed/clock-31types-scenes-20261026_213042/BANC/front_profiles/front_l-CPDN3.png",
+          "bytes": 181493,
+          "sha256": "18e5d4d5a4e4079e"
+        }
+      }
+    }
+  },
+  "deck": {
+    "path": "figures/type_mapper-clock_profile_plate_banc03.pptx",
+    "bytes": 87245896,
+    "sha256": "c8ee63ca1ddb595458ae4da0ffd79533abbadf52531c3c5f3e56ff7b8ad1a2a5",
+    "pages": 14,
+    "new_pages": {
+      "Non-DN3 clock neurons plated on 14 types": {
+        "rows": 14,
+        "pictures": 42
+      },
+      "DN3 clock neurons plated on 17 types": {
+        "rows": 17,
+        "pictures": 51
+      }
+    }
+  },
+  "gates": [
+    "source annotation bodyIds/fields preserved; d1/d2 counts swap",
+    "31-type annotations 245/242/198; labels contain no s-CPDN3- hyphen form",
+    "DN3 matrices 173/171/128; references 171/169/126 match to 2.2e-16",
+    "six DN3 heatmaps and three 31-label tree scenes regenerated",
+    "deck 14 pages; page 6 shows s-CPDN3d1 10/12/9 and s-CPDN3d2 8/7/1"
+  ],
+  "caveats": [
+    "BANC CB3767 has no profile: 9 annotated d1 cells, 8 scored",
+    "The old 16-group manual scenes keep their pre-swap d1/d2 labels",
+    "Scene HTMLs are untracked large renders; hashes are in scenes_manifest_combined.json"
+  ]
+}
