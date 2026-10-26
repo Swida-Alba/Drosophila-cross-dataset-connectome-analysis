@@ -1,0 +1,33 @@
+{
+  "script": "analysis/124_hierarchical_violin_cosine.py",
+  "stamp": "20261026_213248",
+  "figure": "data/profiling_and_comparison/figures/floor_scatter/floor_scatter_group_violin_hierarchical_seaborn_cosine.png",
+  "table": "data/profiling_and_comparison/figures/floor_scatter/group_tests_hierarchical_nosample_cosine.csv",
+  "linkage": {
+    "jaccard": "complete",
+    "rank_union": "complete",
+    "cosine": "ward (1 - cosine)"
+  },
+  "methods": [
+    "jaccard",
+    "rank_union",
+    "cosine"
+  ],
+  "source": "group_tests_hierarchical_nosample.csv plus the 21-type profiling cosine matrix; group values are Jaccard",
+  "gates": [
+    "jaccard and rank_union rows unchanged from the reference table",
+    "cosine covers every group/dataset/k",
+    "every cosine group has at least two neurons",
+    "figure above 50 KB"
+  ],
+  "caveats": [
+    "Figure-only variant; no new similarity score.",
+    "Cosine is hierarchical-cut with Ward on 1 - cosine; changing the linkage would change the violins.",
+    "The per-group y value remains within-group Jaccard."
+  ],
+  "outputs": {
+    "floor_scatter_group_violin_hierarchical_seaborn_cosine.png": "data/profiling_and_comparison/figures/floor_scatter/floor_scatter_group_violin_hierarchical_seaborn_cosine.png",
+    "floor_scatter_group_violin_hierarchical_seaborn_cosine.svg": "data/profiling_and_comparison/figures/floor_scatter/floor_scatter_group_violin_hierarchical_seaborn_cosine.svg",
+    "group_tests_hierarchical_nosample_cosine.csv": "data/profiling_and_comparison/figures/floor_scatter/group_tests_hierarchical_nosample_cosine.csv"
+  }
+}
