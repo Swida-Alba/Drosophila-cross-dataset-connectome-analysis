@@ -1,0 +1,97 @@
+{
+  "script": "analysis/126_mcns_cd_combined_rank_cosine_heatmaps.py",
+  "stamp": "20261026_150035",
+  "reference_order": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_order.csv",
+  "raw_run": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625",
+  "metrics": {
+    "rank_union": {
+      "raw": "bodyid_similarity_rank_corr_union_overall.csv",
+      "range": [
+        -0.8664917104914748,
+        1.0
+      ],
+      "blocks": [
+        {
+          "group": "APDN3",
+          "start": 0,
+          "count": 12
+        },
+        {
+          "group": "s-CPDN3A",
+          "start": 12,
+          "count": 37
+        },
+        {
+          "group": "s-CPDN3B",
+          "start": 49,
+          "count": 23
+        },
+        {
+          "group": "s-CPDN3C+D",
+          "start": 72,
+          "count": 75
+        },
+        {
+          "group": "s-CPDN3E",
+          "start": 147,
+          "count": 24
+        }
+      ]
+    },
+    "cosine": {
+      "raw": "bodyid_similarity_cosine_overall.csv",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "blocks": [
+        {
+          "group": "APDN3",
+          "start": 0,
+          "count": 12
+        },
+        {
+          "group": "s-CPDN3A",
+          "start": 12,
+          "count": 37
+        },
+        {
+          "group": "s-CPDN3B",
+          "start": 49,
+          "count": 23
+        },
+        {
+          "group": "s-CPDN3C+D",
+          "start": 72,
+          "count": 75
+        },
+        {
+          "group": "s-CPDN3E",
+          "start": 147,
+          "count": 24
+        }
+      ]
+    }
+  },
+  "clustering": "average linkage on 1 - metric within each block",
+  "outputs": {
+    "bodyid_rank_union_MCNS_CD_combined_heatmap.html": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/bodyid_rank_union_MCNS_CD_combined_heatmap.html",
+    "bodyid_cosine_MCNS_CD_combined_heatmap.html": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/bodyid_cosine_MCNS_CD_combined_heatmap.html",
+    "MCNS_bodyid_rank_union_ordered_CD_combined.csv": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_rank_union_ordered_CD_combined.csv",
+    "MCNS_bodyid_cosine_ordered_CD_combined.csv": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_cosine_ordered_CD_combined.csv",
+    "MCNS_bodyid_order_rank_union_CD_combined.csv": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_order_rank_union_CD_combined.csv",
+    "MCNS_bodyid_order_cosine_CD_combined.csv": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/MCNS_bodyid_order_cosine_CD_combined.csv",
+    "CD_combined_README.md": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/CD_combined_README.md"
+  },
+  "gates": [
+    "each metric covers 171 axes with A37/B23/C+D75/E24 + APDN3 12",
+    "each matrix symmetric with unit diagonal",
+    "each block internally clustered",
+    "HTML above reference minimum and all block labels present"
+  ],
+  "caveats": [
+    "C+D is a display grouping; source C/D labels remain separate.",
+    "Display order is average linkage on 1 - metric.",
+    "APDN3 is retained as a separate leading block."
+  ]
+}
