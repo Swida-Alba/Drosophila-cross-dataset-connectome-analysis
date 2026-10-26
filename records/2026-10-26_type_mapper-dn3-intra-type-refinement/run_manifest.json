@@ -1,0 +1,55 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/153_refine_intra_type_clustering.py",
+  "algorithm": "average-linkage on 1-S -> optimal leaf ordering -> open-path 2-opt maximizing adjacent S; best of current/OLO starts",
+  "objective": "mean adjacent combined S within each type block",
+  "blocks": 48,
+  "changed_blocks": 39,
+  "adjacent_before": 0.5322063558234588,
+  "adjacent_after": 0.5683097097289543,
+  "files": {
+    "BANC_APDN3_bodyid_heatmap.html": {
+      "bytes": 5090690,
+      "sha256": "7290812e481f6dac8fa6daa1b4f45d11f2744337311a0444bc0a19096561f322"
+    },
+    "BANC_sCPDN3_bodyid_heatmap.html": {
+      "bytes": 7961357,
+      "sha256": "166847b66453e4f3bc281907dc66cc7f5d2a104e3b7c524c05a0b63303117df5"
+    },
+    "FAFB_APDN3_bodyid_heatmap.html": {
+      "bytes": 5093178,
+      "sha256": "34adcece8f203bcef5e924a6dd2146599f685054151843a8c71715bc5973a372"
+    },
+    "FAFB_sCPDN3_bodyid_heatmap.html": {
+      "bytes": 11095102,
+      "sha256": "f83686fb1ad6ffaf25d2ab2505141d0fb38808dd1d3d7604e1e03d38716302ff"
+    },
+    "MCNS_APDN3_bodyid_heatmap.html": {
+      "bytes": 5091546,
+      "sha256": "18d1f7016555674f74c15afc65cfb9d5547197674c603cd372d41c22ec729be7"
+    },
+    "MCNS_sCPDN3_bodyid_heatmap.html": {
+      "bytes": 11011752,
+      "sha256": "70f5e90361c966156fe14e61ac5eb939ddbcf7212412f70b1866b0f75d3c9b85"
+    }
+  },
+  "order_csvs": [
+    "data/clock_validated_31types/figures/BANC_APDN3_bodyid_order.csv",
+    "data/clock_validated_31types/figures/BANC_sCPDN3_bodyid_order.csv",
+    "data/clock_validated_31types/figures/FAFB_APDN3_bodyid_order.csv",
+    "data/clock_validated_31types/figures/FAFB_sCPDN3_bodyid_order.csv",
+    "data/clock_validated_31types/figures/MCNS_APDN3_bodyid_order.csv",
+    "data/clock_validated_31types/figures/MCNS_sCPDN3_bodyid_order.csv"
+  ],
+  "per_block": "data/clock_validated_31types/figures/intra_type_refinement.csv",
+  "gates": [
+    "membership unchanged in every block",
+    "no block decreased",
+    "six pages >1 MB; no l-CPDN3",
+    "refined order tables written"
+  ],
+  "caveats": [
+    "2-opt is a local optimum",
+    "only order changed; S values and type membership unchanged",
+    "two-cell blocks are unchanged"
+  ]
+}

@@ -1,3 +1,5 @@
+> Intra-type order refined by `2026-10-26_type_mapper-dn3-intra-type-refinement/` (membership unchanged).
+
 # 2026-10-26 — vispath bodyId heatmaps for APDN3 and s-CPDN3
 
 ## Question
