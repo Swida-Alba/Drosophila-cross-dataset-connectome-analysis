@@ -1,0 +1,39 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/153_refine_intra_type_clustering.py",
+  "change": "column type labels enabled on the six DN3 bodyId heatmaps; row labels unchanged; no data/order change",
+  "files": {
+    "BANC_APDN3_bodyid_heatmap.html": {
+      "bytes": 5090714,
+      "sha256": "0d7a7d55376418cd6c8a549a6152fc5aee8e16a3583bfb80f947c070b4e998b6"
+    },
+    "BANC_sCPDN3_bodyid_heatmap.html": {
+      "bytes": 7961469,
+      "sha256": "4223f2eaa8bcc4250e3b45c11e3149aa2e7b40c455b6e70394a3bd43fe5359d7"
+    },
+    "FAFB_APDN3_bodyid_heatmap.html": {
+      "bytes": 5093202,
+      "sha256": "d4b6e680b0b5cb416d0ee5ff35dd52810083fc0fea19649043714a15d7dd7ba9"
+    },
+    "FAFB_sCPDN3_bodyid_heatmap.html": {
+      "bytes": 11095214,
+      "sha256": "0dd55c03c6e0940254721d88c28b227806a932dc57d4e4600da9fa6f7579dc9e"
+    },
+    "MCNS_APDN3_bodyid_heatmap.html": {
+      "bytes": 5091570,
+      "sha256": "ec2251483cdc7fb4dfe3e8899d156ec2ca6577f0ba7ddc21e5eacffeddaab1f3"
+    },
+    "MCNS_sCPDN3_bodyid_heatmap.html": {
+      "bytes": 11011864,
+      "sha256": "49466ee4214b5b857bcd674dddb56619bf4a20baad2d07df0458cc026e3b95ff"
+    }
+  },
+  "gates": [
+    "both row and col type labels on all six pages",
+    "no membership/value change",
+    "refined order unchanged"
+  ],
+  "caveats": [
+    "column labels are type-block labels, not individual bodyIds",
+    "l-CPDN3 remains excluded"
+  ]
+}

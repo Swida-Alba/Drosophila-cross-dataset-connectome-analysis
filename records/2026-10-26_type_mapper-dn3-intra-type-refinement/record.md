@@ -1,3 +1,5 @@
+> Both row and column labels added by `2026-10-27_type_mapper-dn3-both-axis-labels/`.
+
 # 2026-10-26 — intra-type order refinement of the DN3 heatmaps
 
 ## Question
