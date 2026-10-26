@@ -1,5 +1,7 @@
 # 2026-10-26 — FAFB cd1 from the MCNS CB4091 homolog finding
 
+> **Manual-group work relocated 2026-10-26 to `workspaces/mcns_combined_isolate_20261026/manual_groups/`; paths below are historical.**
+
 ## Question
 
 The type mapper cannot resolve MCNS CB4091 in FAFB, leaving cd1 empty there.

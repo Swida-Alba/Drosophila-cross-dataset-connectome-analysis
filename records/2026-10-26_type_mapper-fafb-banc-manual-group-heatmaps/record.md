@@ -1,5 +1,7 @@
 # 2026-10-26 — FAFB and BANC combined heatmaps by manual MCNS-group mapping
 
+> **Manual-group work relocated 2026-10-26 to `workspaces/mcns_combined_isolate_20261026/manual_groups/`; paths below are historical.**
+
 > **Superseded 2026-10-26 by `134`:** the `a3` group was renamed `a2`; eight FAFB low-margin cells were reassigned and the BANC mapper transfer was rerun. Current labels, counts and scene hashes are in `records/2026-10-26_type_mapper-manual-group-a2-margin-repair/`.
 
 ## Question

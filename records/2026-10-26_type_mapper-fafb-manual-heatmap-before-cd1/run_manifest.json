@@ -1,0 +1,34 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/136_fafb_heatmap_before_cd1.py",
+  "stamp": "20261026_192308",
+  "input": "workspaces/mcns_combined_isolate_20261026/manual_groups/data/FAFB_annotations_before_cd1.csv",
+  "reference": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/FAFB_bodyid_combined_ordered.csv",
+  "groups": {
+    "c1": 28,
+    "cd2": 26,
+    "a1": 22,
+    "b1": 17,
+    "e2": 13,
+    "d2": 12,
+    "e1": 12,
+    "a2": 10,
+    "ab1": 10,
+    "d1": 7,
+    "APDN3a": 4,
+    "APDN3c": 4,
+    "APDN3b": 2,
+    "APDN3d": 2
+  },
+  "html": "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/bodyid_combined_manual_assigned_FAFB_heatmap.html",
+  "with_cd1_variant": "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/bodyid_combined_manual_assigned_FAFB_with_cd1_heatmap.html",
+  "gates": [
+    "169 pre-cd1 rows match the FAFB reference axes",
+    "no cd1 in the input annotation",
+    "all cells assigned and blocks ordered on 1 - S",
+    "HTML above minimum and displayed labels present"
+  ],
+  "caveats": [
+    "Pre-cd1 display; the current filled assignment table keeps the cd1 homolog extraction.",
+    "The with-cd1 heatmap is a separate variant."
+  ]
+}
