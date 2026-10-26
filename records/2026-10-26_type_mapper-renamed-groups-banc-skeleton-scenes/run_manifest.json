@@ -1,0 +1,335 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/142_renamed_groups_banc_skeleton_scenes.py",
+  "stamp": "20261026_202316",
+  "backend": "VisualizeSkeleton",
+  "legend_mode": "tree",
+  "rename": {
+    "c11": "bd1",
+    "cd1+cd11": "cd1",
+    "cd2+cd21": "cd2"
+  },
+  "banc_cb_map": [
+    {
+      "banc_native": "CB2438",
+      "banc_old_group": "c1",
+      "new_group": "c1",
+      "n_banc": 5,
+      "fafb_votes": "c1 4"
+    },
+    {
+      "banc_native": "CB1449",
+      "banc_old_group": "c1",
+      "new_group": "bd1",
+      "n_banc": 3,
+      "fafb_votes": "bd1 2"
+    },
+    {
+      "banc_native": "CB1709",
+      "banc_old_group": "c1",
+      "new_group": "c1",
+      "n_banc": 2,
+      "fafb_votes": "c1 6"
+    },
+    {
+      "banc_native": "CB2568",
+      "banc_old_group": "c1",
+      "new_group": "c1",
+      "n_banc": 1,
+      "fafb_votes": "c1 4"
+    },
+    {
+      "banc_native": "CB3095",
+      "banc_old_group": "c1",
+      "new_group": "cd1",
+      "n_banc": 1,
+      "fafb_votes": "cd1 8"
+    },
+    {
+      "banc_native": "CB3508",
+      "banc_old_group": "cd2",
+      "new_group": "cd2",
+      "n_banc": 14,
+      "fafb_votes": "cd1 1;cd2 6"
+    },
+    {
+      "banc_native": "CB3192",
+      "banc_old_group": "cd2",
+      "new_group": "cd1",
+      "n_banc": 7,
+      "fafb_votes": "cd1 4"
+    },
+    {
+      "banc_native": "CB3626",
+      "banc_old_group": "cd2",
+      "new_group": "cd2",
+      "n_banc": 5,
+      "fafb_votes": "cd2 6"
+    },
+    {
+      "banc_native": "CB3764",
+      "banc_old_group": "cd2",
+      "new_group": "cd1",
+      "n_banc": 3,
+      "fafb_votes": "cd1 3"
+    },
+    {
+      "banc_native": "CB3612",
+      "banc_old_group": "cd2",
+      "new_group": "cd2",
+      "n_banc": 2,
+      "fafb_votes": "cd2 4"
+    }
+  ],
+  "group_counts": [
+    {
+      "dataset": "MCNS",
+      "group": "APDN3a",
+      "n": 4
+    },
+    {
+      "dataset": "MCNS",
+      "group": "APDN3b",
+      "n": 2
+    },
+    {
+      "dataset": "MCNS",
+      "group": "APDN3c",
+      "n": 4
+    },
+    {
+      "dataset": "MCNS",
+      "group": "APDN3d",
+      "n": 2
+    },
+    {
+      "dataset": "MCNS",
+      "group": "a1",
+      "n": 22
+    },
+    {
+      "dataset": "MCNS",
+      "group": "a2",
+      "n": 9
+    },
+    {
+      "dataset": "MCNS",
+      "group": "ab1",
+      "n": 10
+    },
+    {
+      "dataset": "MCNS",
+      "group": "b1",
+      "n": 16
+    },
+    {
+      "dataset": "MCNS",
+      "group": "c1",
+      "n": 16
+    },
+    {
+      "dataset": "MCNS",
+      "group": "bd1",
+      "n": 6
+    },
+    {
+      "dataset": "MCNS",
+      "group": "cd1",
+      "n": 20
+    },
+    {
+      "dataset": "MCNS",
+      "group": "cd2",
+      "n": 18
+    },
+    {
+      "dataset": "MCNS",
+      "group": "d1",
+      "n": 8
+    },
+    {
+      "dataset": "MCNS",
+      "group": "d2",
+      "n": 10
+    },
+    {
+      "dataset": "MCNS",
+      "group": "e1",
+      "n": 10
+    },
+    {
+      "dataset": "MCNS",
+      "group": "e2",
+      "n": 14
+    },
+    {
+      "dataset": "FAFB",
+      "group": "APDN3a",
+      "n": 4
+    },
+    {
+      "dataset": "FAFB",
+      "group": "APDN3b",
+      "n": 2
+    },
+    {
+      "dataset": "FAFB",
+      "group": "APDN3c",
+      "n": 4
+    },
+    {
+      "dataset": "FAFB",
+      "group": "APDN3d",
+      "n": 2
+    },
+    {
+      "dataset": "FAFB",
+      "group": "a1",
+      "n": 22
+    },
+    {
+      "dataset": "FAFB",
+      "group": "a2",
+      "n": 10
+    },
+    {
+      "dataset": "FAFB",
+      "group": "ab1",
+      "n": 10
+    },
+    {
+      "dataset": "FAFB",
+      "group": "b1",
+      "n": 17
+    },
+    {
+      "dataset": "FAFB",
+      "group": "c1",
+      "n": 14
+    },
+    {
+      "dataset": "FAFB",
+      "group": "bd1",
+      "n": 8
+    },
+    {
+      "dataset": "FAFB",
+      "group": "cd1",
+      "n": 16
+    },
+    {
+      "dataset": "FAFB",
+      "group": "cd2",
+      "n": 16
+    },
+    {
+      "dataset": "FAFB",
+      "group": "d1",
+      "n": 7
+    },
+    {
+      "dataset": "FAFB",
+      "group": "d2",
+      "n": 12
+    },
+    {
+      "dataset": "FAFB",
+      "group": "e1",
+      "n": 12
+    },
+    {
+      "dataset": "FAFB",
+      "group": "e2",
+      "n": 13
+    },
+    {
+      "dataset": "BANC",
+      "group": "APDN3a",
+      "n": 4
+    },
+    {
+      "dataset": "BANC",
+      "group": "APDN3d",
+      "n": 8
+    },
+    {
+      "dataset": "BANC",
+      "group": "a1",
+      "n": 28
+    },
+    {
+      "dataset": "BANC",
+      "group": "a2",
+      "n": 3
+    },
+    {
+      "dataset": "BANC",
+      "group": "ab1",
+      "n": 3
+    },
+    {
+      "dataset": "BANC",
+      "group": "b1",
+      "n": 13
+    },
+    {
+      "dataset": "BANC",
+      "group": "c1",
+      "n": 8
+    },
+    {
+      "dataset": "BANC",
+      "group": "bd1",
+      "n": 3
+    },
+    {
+      "dataset": "BANC",
+      "group": "cd1",
+      "n": 11
+    },
+    {
+      "dataset": "BANC",
+      "group": "cd2",
+      "n": 21
+    },
+    {
+      "dataset": "BANC",
+      "group": "d1",
+      "n": 1
+    },
+    {
+      "dataset": "BANC",
+      "group": "d2",
+      "n": 8
+    },
+    {
+      "dataset": "BANC",
+      "group": "e1",
+      "n": 7
+    },
+    {
+      "dataset": "BANC",
+      "group": "e2",
+      "n": 8
+    }
+  ],
+  "outputs": {
+    "MCNS": "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/manual_groups_renamed_MCNS.html",
+    "FAFB": "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/manual_groups_renamed_FAFB.html",
+    "BANC": "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/manual_groups_renamed_BANC.html"
+  },
+  "gates": [
+    "MCNS/FAFB group sizes 16/6/20/18 and 14/8/16/16",
+    "BANC C/D sizes 8/3/11/21; 126 cells assigned",
+    "every BANC C/D cell has a native CB type present in FAFB",
+    "one scene HTML above 1 MB per dataset",
+    "all active group labels present in each scene",
+    "visualization manifest legend_mode tree when present",
+    "annotations and the MCNS grouped matrix carry the final names"
+  ],
+  "caveats": [
+    "Scene HTMLs are untracked large renders; sha256 and bytes are in scenes_manifest.json.",
+    "CB3508 is majority-mapped to cd2 (FAFB cd1 1 / cd2 6).",
+    "The old with-cd1 and coarse BANC scenes/tables are historical; the new BANC table is the current C/D mapping.",
+    "The tree panel is client-side; webdriver browsers hide it by design, but it is present in the HTML."
+  ]
+}

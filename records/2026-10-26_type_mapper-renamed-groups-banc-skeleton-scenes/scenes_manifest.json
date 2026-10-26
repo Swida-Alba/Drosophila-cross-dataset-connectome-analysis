@@ -1,0 +1,169 @@
+{
+  "stamp": "20261026_202316",
+  "backend": "visualize_skeleton.VisualizeSkeleton",
+  "legend_mode": "tree",
+  "neuron_alpha": 0.45,
+  "skeleton_mode": "tube",
+  "skip_synapse": true,
+  "rename": {
+    "c11": "bd1",
+    "cd1+cd11": "cd1",
+    "cd2+cd21": "cd2"
+  },
+  "banc_cb_map": [
+    {
+      "banc_native": "CB2438",
+      "banc_old_group": "c1",
+      "new_group": "c1",
+      "n_banc": 5,
+      "fafb_votes": "c1 4"
+    },
+    {
+      "banc_native": "CB1449",
+      "banc_old_group": "c1",
+      "new_group": "bd1",
+      "n_banc": 3,
+      "fafb_votes": "bd1 2"
+    },
+    {
+      "banc_native": "CB1709",
+      "banc_old_group": "c1",
+      "new_group": "c1",
+      "n_banc": 2,
+      "fafb_votes": "c1 6"
+    },
+    {
+      "banc_native": "CB2568",
+      "banc_old_group": "c1",
+      "new_group": "c1",
+      "n_banc": 1,
+      "fafb_votes": "c1 4"
+    },
+    {
+      "banc_native": "CB3095",
+      "banc_old_group": "c1",
+      "new_group": "cd1",
+      "n_banc": 1,
+      "fafb_votes": "cd1 8"
+    },
+    {
+      "banc_native": "CB3508",
+      "banc_old_group": "cd2",
+      "new_group": "cd2",
+      "n_banc": 14,
+      "fafb_votes": "cd1 1;cd2 6"
+    },
+    {
+      "banc_native": "CB3192",
+      "banc_old_group": "cd2",
+      "new_group": "cd1",
+      "n_banc": 7,
+      "fafb_votes": "cd1 4"
+    },
+    {
+      "banc_native": "CB3626",
+      "banc_old_group": "cd2",
+      "new_group": "cd2",
+      "n_banc": 5,
+      "fafb_votes": "cd2 6"
+    },
+    {
+      "banc_native": "CB3764",
+      "banc_old_group": "cd2",
+      "new_group": "cd1",
+      "n_banc": 3,
+      "fafb_votes": "cd1 3"
+    },
+    {
+      "banc_native": "CB3612",
+      "banc_old_group": "cd2",
+      "new_group": "cd2",
+      "n_banc": 2,
+      "fafb_votes": "cd2 4"
+    }
+  ],
+  "datasets": {
+    "MCNS": {
+      "dataset": "male-cns:v1.0",
+      "neurons": 171,
+      "groups": {
+        "APDN3a": 4,
+        "APDN3b": 2,
+        "APDN3c": 4,
+        "APDN3d": 2,
+        "a1": 22,
+        "a2": 9,
+        "ab1": 10,
+        "b1": 16,
+        "c1": 16,
+        "bd1": 6,
+        "cd1": 20,
+        "cd2": 18,
+        "d1": 8,
+        "d2": 10,
+        "e1": 10,
+        "e2": 14
+      },
+      "html": "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/manual_groups_renamed_MCNS.html",
+      "sha256": "af1cf792d92d3431d02b05799a7ed3c56e4fe200076d1186daef8fa1b794091b",
+      "bytes": 15115903,
+      "seconds": 32.0,
+      "legend_mode": "tree",
+      "work_dir": "data/raw/skeleton_profiles/renamed-group-scenes-20261026_202316/MCNS"
+    },
+    "FAFB": {
+      "dataset": "flywire_FAFB_v783",
+      "neurons": 169,
+      "groups": {
+        "APDN3a": 4,
+        "APDN3b": 2,
+        "APDN3c": 4,
+        "APDN3d": 2,
+        "a1": 22,
+        "a2": 10,
+        "ab1": 10,
+        "b1": 17,
+        "c1": 14,
+        "bd1": 8,
+        "cd1": 16,
+        "cd2": 16,
+        "d1": 7,
+        "d2": 12,
+        "e1": 12,
+        "e2": 13
+      },
+      "html": "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/manual_groups_renamed_FAFB.html",
+      "sha256": "5ee6f097ec8fdc1b00de13a7b6aa7c049dda3cb04a46de61cc5299290c0440cc",
+      "bytes": 14000009,
+      "seconds": 68.3,
+      "legend_mode": "tree",
+      "work_dir": "data/raw/skeleton_profiles/renamed-group-scenes-20261026_202316/FAFB"
+    },
+    "BANC": {
+      "dataset": "banc_v888",
+      "neurons": 126,
+      "groups": {
+        "APDN3a": 4,
+        "APDN3d": 8,
+        "a1": 28,
+        "a2": 3,
+        "ab1": 3,
+        "b1": 13,
+        "c1": 8,
+        "bd1": 3,
+        "cd1": 11,
+        "cd2": 21,
+        "d1": 1,
+        "d2": 8,
+        "e1": 7,
+        "e2": 8
+      },
+      "html": "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/manual_groups_renamed_BANC.html",
+      "sha256": "68a7da9114d00e2368f2204da30c5b1695d98a80c81f20a2d4f1fe412f49fae1",
+      "bytes": 25393754,
+      "seconds": 85.7,
+      "legend_mode": "tree",
+      "work_dir": "data/raw/skeleton_profiles/renamed-group-scenes-20261026_202316/BANC"
+    }
+  }
+}
