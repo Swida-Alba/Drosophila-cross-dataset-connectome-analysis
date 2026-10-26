@@ -1,0 +1,27 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/149_cpdn3_block_breakdown.py + 150_cpdn3_skeleton_population_pages.py",
+  "layout": {
+    "row_h_mm": 21.6,
+    "row_gap_mm": 0.3,
+    "top_mm": 24.0,
+    "rows": 12,
+    "columns": 3
+  },
+  "deck": "figures/type_mapper-cpdn3-subtype-crops.pptx",
+  "deck_bytes": 14350745,
+  "deck_sha256": "d6938cc39e1a776951eba71cf9e6a61cd1fa3d257b63f31836311867753f5739",
+  "previews": {
+    "1.png": 1141734,
+    "2.png": 945576,
+    "3.png": 1147054
+  },
+  "gates": [
+    "3 pages, 36 pictures/page, all type labels",
+    "no bodyId/count/similarity text",
+    "row gap 0.3 mm"
+  ],
+  "caveats": [
+    "population frame nearly coincides with block-wide",
+    "crop images unchanged"
+  ]
+}
