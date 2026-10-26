@@ -1,0 +1,218 @@
+{
+  "script": "analysis/131_fafb_banc_manual_group_heatmaps.py",
+  "stamp": "20261026_182717",
+  "formula": "S = (Jaccard + (rank_union + 1) / 2 + cosine) / 3",
+  "assignment_source": "workspaces/mcns_combined_isolate_20261026/outputs/03_cross_dataset_groups",
+  "datasets": {
+    "FAFB": {
+      "mapped": 138,
+      "unmapped": 31,
+      "active_groups": [
+        "APDN3a",
+        "APDN3b",
+        "APDN3c",
+        "APDN3d",
+        "a1",
+        "a3",
+        "ab1",
+        "b1",
+        "c1",
+        "cd2",
+        "d1",
+        "d2",
+        "e1",
+        "e2"
+      ],
+      "blocks": [
+        {
+          "group": "APDN3a",
+          "start": 0,
+          "count": 4
+        },
+        {
+          "group": "APDN3b",
+          "start": 4,
+          "count": 2
+        },
+        {
+          "group": "APDN3c",
+          "start": 6,
+          "count": 4
+        },
+        {
+          "group": "APDN3d",
+          "start": 10,
+          "count": 2
+        },
+        {
+          "group": "a1",
+          "start": 12,
+          "count": 22
+        },
+        {
+          "group": "a3",
+          "start": 34,
+          "count": 10
+        },
+        {
+          "group": "ab1",
+          "start": 44,
+          "count": 10
+        },
+        {
+          "group": "b1",
+          "start": 54,
+          "count": 17
+        },
+        {
+          "group": "c1",
+          "start": 71,
+          "count": 14
+        },
+        {
+          "group": "cd2",
+          "start": 85,
+          "count": 17
+        },
+        {
+          "group": "d1",
+          "start": 102,
+          "count": 7
+        },
+        {
+          "group": "d2",
+          "start": 109,
+          "count": 4
+        },
+        {
+          "group": "e1",
+          "start": 113,
+          "count": 12
+        },
+        {
+          "group": "e2",
+          "start": 125,
+          "count": 13
+        },
+        {
+          "group": "unmapped",
+          "start": 138,
+          "count": 31
+        }
+      ],
+      "outputs": {
+        "html": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/bodyid_combined_manual_FAFB_heatmap.html",
+        "matrix": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/FAFB_bodyid_combined_manual_ordered.csv",
+        "order": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/FAFB_bodyid_combined_manual_order.csv"
+      }
+    },
+    "BANCv888": {
+      "mapped": 91,
+      "unmapped": 35,
+      "active_groups": [
+        "APDN3a",
+        "APDN3d",
+        "a1",
+        "a3",
+        "ab1",
+        "b1",
+        "c1",
+        "cd2",
+        "d1",
+        "e1",
+        "e2"
+      ],
+      "blocks": [
+        {
+          "group": "APDN3a",
+          "start": 0,
+          "count": 4
+        },
+        {
+          "group": "APDN3d",
+          "start": 4,
+          "count": 1
+        },
+        {
+          "group": "a1",
+          "start": 5,
+          "count": 28
+        },
+        {
+          "group": "a3",
+          "start": 33,
+          "count": 3
+        },
+        {
+          "group": "ab1",
+          "start": 36,
+          "count": 3
+        },
+        {
+          "group": "b1",
+          "start": 39,
+          "count": 13
+        },
+        {
+          "group": "c1",
+          "start": 52,
+          "count": 3
+        },
+        {
+          "group": "cd2",
+          "start": 55,
+          "count": 20
+        },
+        {
+          "group": "d1",
+          "start": 75,
+          "count": 1
+        },
+        {
+          "group": "e1",
+          "start": 76,
+          "count": 7
+        },
+        {
+          "group": "e2",
+          "start": 83,
+          "count": 8
+        },
+        {
+          "group": "unmapped",
+          "start": 91,
+          "count": 35
+        }
+      ],
+      "outputs": {
+        "html": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/bodyid_combined_manual_BANCv888_heatmap.html",
+        "matrix": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_combined_manual_ordered.csv",
+        "order": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_combined_manual_order.csv"
+      }
+    }
+  },
+  "outputs": {
+    "assignment": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/manual_group_assignment.csv",
+    "readme": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/combined_manual_mapping_README.md"
+  },
+  "clustering": "average linkage on 1 - S within each manual block",
+  "gates": [
+    "03 group membership available",
+    "every reference bodyId is assigned once or unmapped",
+    "no bodyId assigned to two manual groups",
+    "ordered matrices match the 130 combined matrices",
+    "HTML above reference minimum; all displayed labels (blocks >=4 cells) and unmapped present"
+  ],
+  "caveats": [
+    "Assignment uses fine/manual counterparts only; broad and homolog-only bodyIds stay unmapped.",
+    "Manual groups are type-level; FAFB/BANC group sizes differ from the MCNS group sizes.",
+    "Empty blocks are omitted: cd1 in both datasets; APDN3b/APDN3c, cd1 and d2 in BANC."
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261026_182630.json",
+    "sha256": "b730a517521db72674c4d7de2a3670521f683e9ecae95961bc28ab4f2e274ce9",
+    "bytes": 5131,
+    "mtime_s": 1793010390.176359,
+    "stamp": "20261026_182630"
+  }
+}
