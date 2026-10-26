@@ -1,3 +1,5 @@
+> Extended by `2026-10-26_type_mapper-cpdn3-skeleton-population-pages/` with skeleton and population pages.
+
 # 2026-10-26 — s-CPDN3 block-wide breakdown sheet
 
 ## Question

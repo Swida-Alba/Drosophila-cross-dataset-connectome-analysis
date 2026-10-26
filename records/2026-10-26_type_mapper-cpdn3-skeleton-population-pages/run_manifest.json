@@ -1,0 +1,279 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/150_cpdn3_skeleton_population_pages.py",
+  "pages": [
+    "block-wide (from 149)",
+    "skeleton (left-right symmetric)",
+    "population"
+  ],
+  "deck": "figures/type_mapper-cpdn3-subtype-crops.pptx",
+  "deck_bytes": 14350688,
+  "deck_sha256": "7c0fdeaac0534aee22903fae9ad9a2ae235a1fa4470ffecc8219b4547ce39e26",
+  "previews": [
+    "figures/type_mapper-cpdn3-subtype-crops/2.png",
+    "figures/type_mapper-cpdn3-subtype-crops/3.png"
+  ],
+  "boxes": {
+    "MCNS": {
+      "population": [
+        1052,
+        488,
+        2088,
+        1178
+      ],
+      "skeleton": {
+        "s-CPDN3a1": [
+          1143,
+          505,
+          2069,
+          1020
+        ],
+        "s-CPDN3a2": [
+          1169,
+          526,
+          2043,
+          864
+        ],
+        "s-CPDN3ab1": [
+          1148,
+          510,
+          2064,
+          900
+        ],
+        "s-CPDN3b1": [
+          1142,
+          511,
+          2070,
+          804
+        ],
+        "s-CPDN3bd1": [
+          1151,
+          515,
+          2061,
+          731
+        ],
+        "s-CPDN3c1": [
+          1160,
+          517,
+          2052,
+          748
+        ],
+        "s-CPDN3cd1": [
+          1157,
+          496,
+          2055,
+          899
+        ],
+        "s-CPDN3cd2": [
+          1152,
+          512,
+          2060,
+          822
+        ],
+        "s-CPDN3d1": [
+          1159,
+          509,
+          2053,
+          783
+        ],
+        "s-CPDN3d2": [
+          1144,
+          543,
+          2068,
+          843
+        ],
+        "s-CPDN3e1": [
+          1145,
+          549,
+          2067,
+          906
+        ],
+        "s-CPDN3e2": [
+          1149,
+          516,
+          2063,
+          847
+        ]
+      }
+    },
+    "FAFB": {
+      "population": [
+        1077,
+        523,
+        2152,
+        1125
+      ],
+      "skeleton": {
+        "s-CPDN3a1": [
+          1094,
+          536,
+          2136,
+          1035
+        ],
+        "s-CPDN3a2": [
+          1185,
+          565,
+          2045,
+          890
+        ],
+        "s-CPDN3ab1": [
+          1142,
+          541,
+          2088,
+          876
+        ],
+        "s-CPDN3b1": [
+          1101,
+          537,
+          2129,
+          824
+        ],
+        "s-CPDN3bd1": [
+          1145,
+          550,
+          2085,
+          812
+        ],
+        "s-CPDN3c1": [
+          1130,
+          544,
+          2100,
+          735
+        ],
+        "s-CPDN3cd1": [
+          1133,
+          529,
+          2097,
+          832
+        ],
+        "s-CPDN3cd2": [
+          1143,
+          545,
+          2087,
+          854
+        ],
+        "s-CPDN3d1": [
+          1159,
+          555,
+          2071,
+          825
+        ],
+        "s-CPDN3d2": [
+          1130,
+          567,
+          2100,
+          863
+        ],
+        "s-CPDN3e1": [
+          1124,
+          598,
+          2106,
+          952
+        ],
+        "s-CPDN3e2": [
+          1118,
+          551,
+          2112,
+          829
+        ]
+      }
+    },
+    "BANC": {
+      "population": [
+        954,
+        589,
+        2088,
+        1074
+      ],
+      "skeleton": {
+        "s-CPDN3a1": [
+          1006,
+          605,
+          2054,
+          1020
+        ],
+        "s-CPDN3a2": [
+          1081,
+          620,
+          1979,
+          925
+        ],
+        "s-CPDN3ab1": [
+          1025,
+          618,
+          2035,
+          794
+        ],
+        "s-CPDN3b1": [
+          1005,
+          613,
+          2055,
+          841
+        ],
+        "s-CPDN3bd1": [
+          1016,
+          619,
+          2044,
+          796
+        ],
+        "s-CPDN3c1": [
+          1012,
+          622,
+          2048,
+          804
+        ],
+        "s-CPDN3cd1": [
+          1004,
+          614,
+          2056,
+          889
+        ],
+        "s-CPDN3cd2": [
+          1004,
+          611,
+          2056,
+          864
+        ],
+        "s-CPDN3d1": [
+          1011,
+          595,
+          2049,
+          846
+        ],
+        "s-CPDN3d2": [
+          1017,
+          629,
+          2043,
+          841
+        ],
+        "s-CPDN3e1": [
+          1006,
+          625,
+          2054,
+          971
+        ],
+        "s-CPDN3e2": [
+          1005,
+          621,
+          2055,
+          872
+        ]
+      }
+    }
+  },
+  "crop_manifests": {
+    "block": "figures/cpdn3_subtype_crops/block_crops_manifest.csv",
+    "skeleton": "figures/cpdn3_subtype_crops/skeleton_crops_manifest.csv",
+    "population": "figures/cpdn3_subtype_crops/population_crops_manifest.csv"
+  },
+  "gates": [
+    "3 pages; 36 pictures each; block page image set unchanged",
+    "skeleton boxes symmetric about the volume midline; ink inside",
+    "population box shared per volume",
+    "no bodyId/count/similarity text"
+  ],
+  "caveats": [
+    "population and block-wide frames nearly coincide (population box is the block silhouette)",
+    "skeleton crops are per-type, so scale varies by subtype",
+    "crop PNGs are untracked under data/processed; manifests carry hashes"
+  ]
+}
