@@ -48,9 +48,9 @@ The pre-update BANC scene is preserved as
 | APDN3c | SLP249 | 4 | 4 | 4 |
 | APDN3d | SLP250 | 2 | 2 | 2 |
 
-BANC is now 16 groups / 126 neurons in the scene. Eight BANC rows changed
-(2 b, 4 c, 2 d only in label); `APDN3_subtype_map.csv` records all 36
-bodyIds and flags them `changed=true`. The BANC table keeps the old a/d name
+BANC is now 16 groups / 126 neurons in the scene. Six BANC rows changed
+group (2 b, 4 c); the 2 SLP250 cells stayed APDN3d. `APDN3_subtype_map.csv`
+records all 36 bodyIds and flags the six regrouped rows `changed=true`. The BANC table keeps the old a/d name
 in `previous_group` and the deck evidence in `evidence`.
 
 Scene: `manual_groups/scenes/manual_groups_renamed_BANC.html` — 25,394,267
