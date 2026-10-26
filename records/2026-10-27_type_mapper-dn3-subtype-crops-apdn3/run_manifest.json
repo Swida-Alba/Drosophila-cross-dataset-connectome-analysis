@@ -1,0 +1,58 @@
+{
+  "script": [
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/149_cpdn3_block_breakdown.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/150_cpdn3_skeleton_population_pages.py"
+  ],
+  "types": [
+    "APDN3a",
+    "APDN3b",
+    "APDN3c",
+    "APDN3d",
+    "s-CPDN3a1",
+    "s-CPDN3a2",
+    "s-CPDN3ab1",
+    "s-CPDN3b1",
+    "s-CPDN3bd1",
+    "s-CPDN3c1",
+    "s-CPDN3cd1",
+    "s-CPDN3cd2",
+    "s-CPDN3d1",
+    "s-CPDN3d2",
+    "s-CPDN3e1",
+    "s-CPDN3e2"
+  ],
+  "volumes": [
+    "MCNS",
+    "FAFB",
+    "BANC"
+  ],
+  "layout": "3 A4 portrait pages; each 16 type rows x 3 volume columns; APDN3a-d then 12 s-CPDN3",
+  "deck": "figures/type_mapper-cpdn3-subtype-crops.pptx",
+  "deck_bytes": 19883850,
+  "deck_sha256": "df28ee7f72c224b2e9f21729c149c06439775a3f57bd4f6e2604b14353113dff",
+  "previews": {
+    "1.png": 974049,
+    "2.png": 1373542,
+    "3.png": 923758
+  },
+  "pictures_per_page": 48,
+  "manifests": {
+    "block": "figures/cpdn3_subtype_crops/block_crops_manifest.csv",
+    "skeleton": "figures/cpdn3_subtype_crops/skeleton_crops_manifest.csv",
+    "population": "figures/cpdn3_subtype_crops/population_crops_manifest.csv"
+  },
+  "gates": [
+    "3 pages",
+    "48 pictures/page",
+    "all 16 type labels",
+    "3 volume headers",
+    "no data text",
+    "APDN3 rows populated in all volumes"
+  ],
+  "caveats": [
+    "16 rows compress images ~25% versus the 12-row sheet",
+    "APDN3 labels are APDN3a-d, not native CL125/PLP080/SLP249/SLP250",
+    "deck filename unchanged",
+    "deck was open in PowerPoint during render"
+  ]
+}
