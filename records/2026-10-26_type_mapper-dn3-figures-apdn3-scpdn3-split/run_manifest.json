@@ -1,0 +1,55 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/151_split_dn3_figures.py",
+  "split": {
+    "MCNS": {
+      "APDN3": 12,
+      "s-CPDN3": 159
+    },
+    "FAFB": {
+      "APDN3": 12,
+      "s-CPDN3": 157
+    },
+    "BANC": {
+      "APDN3": 12,
+      "s-CPDN3": 114
+    }
+  },
+  "excluded": "l-CPDN3",
+  "files": {
+    "BANC_APDN3_heatmap.html": {
+      "bytes": 4859093,
+      "sha256": "62cddfada58e8c3598ebb58e6c25a2bf5d057bed98f6364ad1714305e82f06ef"
+    },
+    "BANC_sCPDN3_heatmap.html": {
+      "bytes": 5919702,
+      "sha256": "4ff7dc6e990d4dc43880d01932f667c6b75f2159b21fa6088a7e651782f564ba"
+    },
+    "FAFB_APDN3_heatmap.html": {
+      "bytes": 4861332,
+      "sha256": "5ae2414dd6754cfb5ed8971d840cc751e524ad489d2f4b04fa01eee2e25164a0"
+    },
+    "FAFB_sCPDN3_heatmap.html": {
+      "bytes": 7419610,
+      "sha256": "ecabfc32f864a66bec1609baab797bfe2dc1ae63fd1cdde6d3ff78d81385caf2"
+    },
+    "MCNS_APDN3_heatmap.html": {
+      "bytes": 4859920,
+      "sha256": "73db188f8e0bd3ce6b458808a959b8f1fb90a0d8c433f5ee251dad4d97422b06"
+    },
+    "MCNS_sCPDN3_heatmap.html": {
+      "bytes": 7251281,
+      "sha256": "4c4786d8b75887019feaafa2bd4d17b73875839f778c0ebe004015407515d45c"
+    }
+  },
+  "archive": "data/clock_validated_31types/figures/archive_pre_split/",
+  "gates": [
+    "six files, 2 per dataset, each with bodyId + type-mean panels",
+    "no l-CPDN3 label in any current figure",
+    "all APDN3/s-CPDN3 type labels present; >1 MB each"
+  ],
+  "caveats": [
+    "underlying similarity matrices still include l-CPDN3",
+    "APDN3 figures have only 12 cells; type mean is 4\u00d74",
+    "old 17-type pages archived, not current"
+  ]
+}
