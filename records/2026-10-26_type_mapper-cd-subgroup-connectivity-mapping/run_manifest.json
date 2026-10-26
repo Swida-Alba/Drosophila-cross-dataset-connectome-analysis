@@ -1,0 +1,45 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/137_cd_subgroup_mapping.py",
+  "stamp": "20261026_193812",
+  "mcns_groups": {
+    "c1": 16,
+    "c11": 6,
+    "cd1": 15,
+    "cd11": 5,
+    "cd2": 10,
+    "cd21": 8
+  },
+  "fafb_groups": {
+    "c101": 14,
+    "c102": 6,
+    "c103": 8,
+    "cd201": 10,
+    "cd202": 6,
+    "cd203": 10
+  },
+  "metric": "S = (jaccard + (rank_union + 1)/2 + cosine)/3",
+  "assignment": {
+    "c1": "c101",
+    "c11": "c103",
+    "cd1": "cd201",
+    "cd11": "c102",
+    "cd2": "cd202",
+    "cd21": "cd203"
+  },
+  "all_metrics_agree": true,
+  "bootstrap": {
+    "n": 1000,
+    "seed": 0,
+    "mode": "resample cells within groups"
+  },
+  "outputs": {
+    "mapping": "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd_subgroup_mapping/cd_group_mapping.csv",
+    "figure": "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd_subgroup_mapping.png"
+  },
+  "gates": [
+    "six non-empty MCNS and six non-empty FAFB groups",
+    "all selected cells have original profiles",
+    "one-to-one Hungarian assignment; combined + components agree",
+    "bootstrap frequencies recorded"
+  ]
+}
