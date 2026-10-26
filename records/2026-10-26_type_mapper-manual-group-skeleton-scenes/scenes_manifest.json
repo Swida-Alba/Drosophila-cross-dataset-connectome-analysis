@@ -1,5 +1,5 @@
 {
-  "stamp": "20261026_184908",
+  "stamp": "20261026_191045",
   "backend": "visualize_skeleton.VisualizeSkeleton",
   "legend_mode": "tree",
   "neuron_alpha": 0.45,
@@ -27,11 +27,11 @@
         "e2": 14
       },
       "html": "data/profiling_and_comparison/figures/manual_group_scenes/manual_groups_MCNS.html",
-      "sha256": "0c20e1309af71b537edbddbc7279a6e4e70a4113de4e49fcaf0fcc21b2d2028b",
+      "sha256": "a014830b40fa5aec468f80df6d2dcf65651dda183b6e4ce94202bc340f6de58c",
       "bytes": 15115878,
-      "seconds": 29.1,
+      "seconds": 28.2,
       "legend_mode": "tree",
-      "work_dir": "data/raw/skeleton_profiles/manual-group-scenes-20261026_184908/MCNS"
+      "work_dir": "data/raw/skeleton_profiles/manual-group-scenes-20261026_191045/MCNS"
     },
     "FAFB": {
       "dataset": "flywire_FAFB_v783",
@@ -45,19 +45,20 @@
         "a2": 10,
         "ab1": 10,
         "b1": 17,
-        "c1": 28,
-        "cd2": 26,
+        "c1": 21,
+        "cd1": 20,
+        "cd2": 13,
         "d1": 7,
         "d2": 12,
         "e1": 12,
         "e2": 13
       },
       "html": "data/profiling_and_comparison/figures/manual_group_scenes/manual_groups_FAFB.html",
-      "sha256": "c7d8d7580b625eb4154b92f9f0c1d0e11065292f64a6e4c75aba96990f984a55",
-      "bytes": 13999217,
-      "seconds": 64.8,
+      "sha256": "66996968074b62268bbe86b36ecb892ddb3bc9df36fb18374482b19dc5070645",
+      "bytes": 13999515,
+      "seconds": 64.2,
       "legend_mode": "tree",
-      "work_dir": "data/raw/skeleton_profiles/manual-group-scenes-20261026_184908/FAFB"
+      "work_dir": "data/raw/skeleton_profiles/manual-group-scenes-20261026_191045/FAFB"
     },
     "BANC": {
       "dataset": "banc_v888",
@@ -77,11 +78,11 @@
         "e2": 8
       },
       "html": "data/profiling_and_comparison/figures/manual_group_scenes/manual_groups_BANC.html",
-      "sha256": "4b3922cd53873aaba76700b45d7b06cb44d15b223f729a576eeb986d1f811f72",
+      "sha256": "d1fc978bcc9ebd6aba7ef3cb8b3085a02d13ca9f919247a0adef2a71e15423b8",
       "bytes": 25393678,
-      "seconds": 81.1,
+      "seconds": 80.9,
       "legend_mode": "tree",
-      "work_dir": "data/raw/skeleton_profiles/manual-group-scenes-20261026_184908/BANC"
+      "work_dir": "data/raw/skeleton_profiles/manual-group-scenes-20261026_191045/BANC"
     }
   }
 }

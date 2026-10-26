@@ -1,5 +1,7 @@
 # 2026-10-26 — manual-group skeleton scenes (MCNS, FAFB, BANC), tree legend
 
+> > **FAFB scene superseded 2026-10-26 by `135`:** FAFB now has cd1 20 (15 groups). MCNS/BANC scene content is unchanged; current hashes are in the 133 scenes_manifest.
+
 > **Superseded 2026-10-26 by `134`:** the `a3` group was renamed `a2`; eight FAFB low-margin cells were reassigned and the BANC mapper transfer was rerun. Current labels, counts and scene hashes are in `records/2026-10-26_type_mapper-manual-group-a2-margin-repair/`.
 
 ## Question

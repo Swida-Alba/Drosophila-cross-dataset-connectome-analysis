@@ -1,5 +1,7 @@
 # 2026-10-26 — rename a3→a2 and repair FAFB margin assignments
 
+> > **FAFB cd1 superseded 2026-10-26 by `135`:** 20 CB4091 homolog targets from c1/cd2 now form FAFB cd1 (c1 21, cd2 13). The a2 rename, margin moves, BANC counts and MCNS counts here remain current.
+
 ## Question
 
 Rename the manual group `a3` to `a2`, and re-assign the FAFB bodyIds that sit

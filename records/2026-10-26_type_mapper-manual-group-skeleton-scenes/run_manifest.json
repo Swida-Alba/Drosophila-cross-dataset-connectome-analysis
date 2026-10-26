@@ -1,6 +1,6 @@
 {
   "script": "analysis/133_manual_group_skeleton_scenes.py",
-  "stamp": "20261026_184908",
+  "stamp": "20261026_191045",
   "backend": "VisualizeSkeleton",
   "legend_mode": "tree",
   "outputs": {

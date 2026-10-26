@@ -1,5 +1,7 @@
 # 2026-10-26 — Fill the unmapped manual-group neurons and redraw
 
+> > **FAFB cd1 superseded 2026-10-26 by `135`:** 20 CB4091 homolog targets from c1/cd2 now form FAFB cd1. BANC rows and the other group counts remain as recorded here.
+
 > **Superseded 2026-10-26 by `134`:** the `a3` group was renamed `a2`; eight FAFB low-margin cells were reassigned and the BANC mapper transfer was rerun. Current labels, counts and scene hashes are in `records/2026-10-26_type_mapper-manual-group-a2-margin-repair/`.
 
 ## Question
