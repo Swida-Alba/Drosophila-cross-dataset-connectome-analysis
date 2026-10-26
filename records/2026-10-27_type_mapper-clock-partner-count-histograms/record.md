@@ -31,12 +31,15 @@ Scopes:
 - **s-CPDN3** — bodyIds whose `type31` starts with `s-CPDN3` (the 12 subtypes):
   n = 159 / 157 / 114.
 
-Five figures per scope, all with columns MCNS / FAFB / BANC and 5-count bins:
+Five figures per scope, with MCNS / FAFB / BANC stacked as rows:
 
-- **direction** — 2 × 3 grid, rows input (upstream) / output (downstream);
-- **average** — 1 × 3, `(input + output) / 2`;
-- **minimum** — 1 × 3, `min(input, output)`;
-- **sum** — 1 × 3, `input + output`.
+- **direction** — 3 × 2 grid, rows MCNS / FAFB / BANC and columns input
+  (upstream) / output (downstream);
+- **average** — 3 × 1, `(input + output) / 2`;
+- **minimum** — 3 × 1, `min(input, output)`;
+- **sum** — 3 × 1, `input + output`.
+
+All bodyId counts use 5-count bins.
 
 Bars use the connectivity-heatmap blended dataset hues (80% dataset theme +
 20% Jaccard red, linear RGB): MCNS `#536CA3`, FAFB `#F07310`, BANC `#579128`.

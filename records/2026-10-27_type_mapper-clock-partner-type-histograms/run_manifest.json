@@ -163,68 +163,68 @@
   "output_dir": "data/clock_validated_31types/figures/partner_count_histograms/",
   "outputs": {
     "pan_clock_partner_count_histograms.png": {
-      "bytes": 228910,
-      "sha256": "c7cf92ef3029d97a585ad2e43797abd84fdaaf10eb4a35b9c6ad1ad1fdc20bba"
+      "bytes": 255244,
+      "sha256": "097e6e319c3c2a2ba567b1ba75945200e8b8e9fa1a0178070ea8d040ef167299"
     },
     "pan_clock_partner_count_histograms.svg": {
-      "bytes": 84852,
-      "sha256": "37282b12653415486e0e9b8bf294dc63d855c5f3f765ca6104817856a8081191"
+      "bytes": 88045,
+      "sha256": "d74ef70f856f5886162eecd1446c0b261f16dfed76d7c5b9db28f3ca85d9dca0"
     },
     "sCPDN3_partner_count_histograms.png": {
-      "bytes": 227357,
-      "sha256": "9c4153562bb17daac5247baa221fdeb391e5cbe9e7d9257fbeb2ab61c9577c01"
+      "bytes": 255375,
+      "sha256": "cbc9326167139112439c312f8ca6a33d2a73012decc89f1f0d21d7e087338242"
     },
     "sCPDN3_partner_count_histograms.svg": {
-      "bytes": 81932,
-      "sha256": "e976d1c268d6678c9e05ba7898edd1c2706088b5064ea7cd02c83f4c7cef4384"
+      "bytes": 87961,
+      "sha256": "769cd82b2436eca86a1c8ff3b3e7ea19be6d00c445bdd8559a6fb07294130914"
     },
     "pan_clock_average_partner_count_histograms.png": {
-      "bytes": 154778,
-      "sha256": "1541bd6137770149ab303bba0432e506cd0ca646662653008c023f88f188dccd"
+      "bytes": 219714,
+      "sha256": "5417bc9da69c9165e1e17123f4b94a711852ce9c4a29f421ef2210682d14ed83"
     },
     "pan_clock_average_partner_count_histograms.svg": {
-      "bytes": 65389,
-      "sha256": "3351e77937650ffc26acf06de06736a2d3a2527d9d40ceea0887fe4dca01c216"
+      "bytes": 69726,
+      "sha256": "d79b4f890afb29e4f3c04513da5f30ef58f2330cf5722e182923eb863662fcec"
     },
     "sCPDN3_average_partner_count_histograms.png": {
-      "bytes": 167312,
-      "sha256": "2610914088f14a8ff76a7376f5f72fe526b1afedea0872889b9b329bd12772d7"
+      "bytes": 232445,
+      "sha256": "0010dfccbc784e485a1e34648b226e3f97bc6cacf8eb48dfab87ef1ac173e154"
     },
     "sCPDN3_average_partner_count_histograms.svg": {
-      "bytes": 68100,
-      "sha256": "929fed860beca0f0adf04ab936f814de5b203bd1b325ee9e5b3693306cb91385"
+      "bytes": 70787,
+      "sha256": "9d5b7cc6ca67cb63acee112dba518a1dcaa54e2aae007185f4203e4654f1bee4"
     },
     "pan_clock_min_partner_count_histograms.png": {
-      "bytes": 155412,
-      "sha256": "458fa373eb8bbd41b47a52d3b34ce75463d18d0d297db6ac44762c1e46c795eb"
+      "bytes": 221579,
+      "sha256": "1a4c7179a5e7ebc58234535bb1faf324137d32f2c07bd52eab09c9be015f6343"
     },
     "pan_clock_min_partner_count_histograms.svg": {
-      "bytes": 48717,
-      "sha256": "abeca8b519b253045552f33470d9fdbdf93ea043c37c188b485d07814e4bd994"
+      "bytes": 52212,
+      "sha256": "1cd35df78837d621c87e1eb0f8641242e1a4b1748203206f922e6216c7ec880a"
     },
     "sCPDN3_min_partner_count_histograms.png": {
-      "bytes": 154768,
-      "sha256": "3073122aa838c422237f0bebb52dcae72aeb04d95e688ebd6ecf57c4a66db24c"
+      "bytes": 229020,
+      "sha256": "3f65b1dac463d20f1ab2de341fcf07d0994870eda47e7777ddd88045cc5aee48"
     },
     "sCPDN3_min_partner_count_histograms.svg": {
-      "bytes": 45866,
-      "sha256": "855dd0c26c74c7e6a8464f7d50cce5a928c4b5c351e61c4a5264fc2dddd11c6f"
+      "bytes": 52199,
+      "sha256": "92dc43318151b6842891b764f84cee1168b233dc001f18b8e4adad9a0c19841a"
     },
     "pan_clock_sum_partner_count_histograms.png": {
-      "bytes": 148569,
-      "sha256": "543e0dbb41c6fea247a5f1c80758c127b5ab9f901765b9eee667412ffb88c191"
+      "bytes": 208862,
+      "sha256": "56c0c9d618bc279fbc654c466ed9f6161b5c5cb2f7b917841d31dd9f63319da4"
     },
     "pan_clock_sum_partner_count_histograms.svg": {
-      "bytes": 65378,
-      "sha256": "526ecb5178edab5212b1dcf23386ec4cec7afe01f03dc39503f382fc8ac2b53b"
+      "bytes": 69694,
+      "sha256": "86f41ac333733948739a376b168214f3b2bfe530296a8c11f1d85c71725d4f3e"
     },
     "sCPDN3_sum_partner_count_histograms.png": {
-      "bytes": 158455,
-      "sha256": "6042d040d870df33d40db79ab1f93c5f9be201bffe891849b58d96ead15a79de"
+      "bytes": 219247,
+      "sha256": "812e00889898cc8c47a61b7439ef722c3d3bda6c1e18d5bc75d16e12a2fec070"
     },
     "sCPDN3_sum_partner_count_histograms.svg": {
-      "bytes": 68149,
-      "sha256": "20c1db6f57a8bdf39a5019fb1508f6f934fac916c4f72bd25325a8731f0d2769"
+      "bytes": 70762,
+      "sha256": "2c1274cbe3a63d2a98b6398108322ddd22901b5c668d403f18eec5288b385b52"
     },
     "pan_clock_partner_count_bins.csv": {
       "bytes": 2620,
@@ -255,5 +255,7 @@
     "BANC CB3767 has no profile, so pan BANC is 197 of 198 annotated cells",
     "s-CPDN3 is a subset of pan-clock",
     "raw-bodyId variant is stored under bodyid/"
-  ]
+  ],
+  "layout": "datasets (MCNS/FAFB/BANC) as rows; direction columns input/output; metric figures stack the three datasets",
+  "y_ticks": "integer"
 }
