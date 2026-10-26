@@ -26,37 +26,45 @@ Scopes:
   n = 159 / 157 / 114.
 
 Each figure is a 2 × 3 grid: rows input (upstream) / output (downstream),
-columns MCNS / FAFB / BANC. Bars use the heatmap dataset hues — MCNS
-`#1F77B4`, FAFB `#FF7F0E`, BANC `#2CA02C` — with white edges, shared y per
-row, bins 0–25 (the profile cap), and a gray band marking ≤3 partner types.
-PNG is 240 dpi; SVG keeps editable text (`svg.fonttype="none"`).
+columns MCNS / FAFB / BANC. Bars use the connectivity-heatmap blended dataset
+hues (80% dataset theme + 20% Jaccard red, linear RGB): MCNS `#536CA3`, FAFB
+`#F07310`, BANC `#579128`; alpha 0.6, black edges, width 1.0 so bars touch.
+The background is grid-free. A dashed dark-red line marks the mean and a
+dotted black line marks ≤5 partner types; shared y per row, bins 0–25 (the
+profile cap). PNG is 240 dpi; SVG keeps editable text (`svg.fonttype="none"`).
+
+Revised the same day on request: added the input/output mean and ≤5 lines,
+removed the grid, switched from the raw theme hues to the blended heatmap
+hues, and moved everything into `figures/partner_count_histograms/`.
 
 ## Result
 
-Medians (input / output), with the ≤3 counts:
+Mean / median (input / output), with ≤5 counts:
 
 | scope | MCNS | FAFB | BANC |
 |---|---|---|---|
-| pan-clock | 17 / 16 (≤3: 0 / 0) | 15.5 / 12 (2 / 1) | 11 / 10 (13 / 26) |
-| s-CPDN3 | 17 / 17 (0 / 0) | 15 / 11 (2 / 1) | 10 / 7 (12 / 20) |
+| pan-clock | 16.4 / 17 · 15.4 / 16 (≤5: 0 / 3) | 14.9 / 15.5 · 12.9 / 12 (8 / 10) | 11.6 / 11 · 11.0 / 10 (34 / 51) |
+| s-CPDN3 | 16.9 / 17 · 16.2 / 17 (0 / 0) | 14.5 / 15 · 12.0 / 11 (6 / 8) | 10.0 / 10 · 7.8 / 7 (26 / 42) |
 
 Observed maxima: pan MCNS 23/24, FAFB 22/25, BANC 23/24; s-CPDN3 MCNS
 23/23, FAFB 22/25, BANC 22/22. MCNS and FAFB are unimodal and near the
 profile cap; BANC is broader and flatter with a visible low tail. In FAFB and
 BANC the output distribution is shifted left relative to the input.
 
-Files:
+Files under `data/clock_validated_31types/figures/partner_count_histograms/`:
 
-- `data/clock_validated_31types/figures/pan_clock_partner_count_histograms.{png,svg}`
-- `data/clock_validated_31types/figures/sCPDN3_partner_count_histograms.{png,svg}`
-- `data/clock_validated_31types/figures/pan_clock_partner_count_bins.csv`
-- `data/clock_validated_31types/figures/sCPDN3_partner_count_bins.csv`
-- `data/clock_validated_31types/figures/partner_count_histograms_README.md`
+- `pan_clock_partner_count_histograms.{png,svg}`
+- `sCPDN3_partner_count_histograms.{png,svg}`
+- `pan_clock_partner_count_bins.csv`
+- `sCPDN3_partner_count_bins.csv`
+- `partner_count_histograms_README.md`
 
 ## Gates — all green
 
 - Per-panel bin counts sum to n (245/242/197; 159/157/114).
 - Every profile's dict length equals its declared unique-type count.
+- Bin-weighted means equal the profile means and the ≤5 bin sums equal the
+  observed ≤5 counts.
 - Bins cover 0–25 in all 12 panels; no value exceeds the cap.
 - Four figure files written; each PNG > 100 KB.
 
