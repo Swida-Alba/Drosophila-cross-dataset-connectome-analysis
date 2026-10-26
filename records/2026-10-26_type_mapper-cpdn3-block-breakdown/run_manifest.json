@@ -1,0 +1,59 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/149_cpdn3_block_breakdown.py",
+  "types": [
+    "s-CPDN3a1",
+    "s-CPDN3a2",
+    "s-CPDN3ab1",
+    "s-CPDN3b1",
+    "s-CPDN3bd1",
+    "s-CPDN3c1",
+    "s-CPDN3cd1",
+    "s-CPDN3cd2",
+    "s-CPDN3d1",
+    "s-CPDN3d2",
+    "s-CPDN3e1",
+    "s-CPDN3e2"
+  ],
+  "volumes": [
+    "MCNS",
+    "FAFB",
+    "BANC"
+  ],
+  "boxes": {
+    "MCNS": [
+      1052,
+      488,
+      2158,
+      1178
+    ],
+    "FAFB": [
+      1076,
+      523,
+      2152,
+      1125
+    ],
+    "BANC": [
+      954,
+      589,
+      2106,
+      1074
+    ]
+  },
+  "deck": "figures/type_mapper-cpdn3-subtype-crops.pptx",
+  "deck_bytes": 5520646,
+  "deck_sha256": "1ab42bdb2fe73215a3d148c4d807105a91996a1867e0697135a1e4a31d4976bc",
+  "preview": "figures/type_mapper-cpdn3-subtype-crops/1.png",
+  "preview_bytes": 962411,
+  "crop_manifest": "figures/cpdn3_subtype_crops/block_crops_manifest.csv",
+  "crop_manifest_rows": 36,
+  "gates": [
+    "36 block crops, each >=50x50 and listed with hash",
+    "one A4 portrait page, 36 pictures, 12 type rows, 3 volume headers",
+    "no bodyId, count or similarity text"
+  ],
+  "caveats": [
+    "block-wide frame from midline_measurement.json; cropped from 31-type front profiles",
+    "images are coloured by the 31-type palette",
+    "crop PNGs live in data/processed and are untracked; manifest carries hashes"
+  ]
+}
