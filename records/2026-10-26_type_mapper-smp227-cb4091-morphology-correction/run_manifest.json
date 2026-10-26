@@ -1,0 +1,74 @@
+{
+  "script": "analysis/122_smp227_cb4091_morphology_correction.py",
+  "stamp": "20261026_133410",
+  "correction": {
+    "SMP227": "s-CPDN3D",
+    "CB4091": "s-CPDN3C"
+  },
+  "original_groups": {
+    "SMP227": {
+      "group": 42274,
+      "exemplar_settled": "s-CPDN3D"
+    },
+    "CB4091": {
+      "groups": [
+        36307,
+        41310
+      ],
+      "exemplar_settled": "s-CPDN3C",
+      "ungrouped": 7
+    }
+  },
+  "corrected_mcns": {
+    "broad_counts": {
+      "s-CPDN3C": 42,
+      "s-CPDN3A": 37,
+      "s-CPDN3D": 36,
+      "s-CPDN3E": 24,
+      "s-CPDN3B": 20
+    },
+    "k": 24,
+    "k_by_broad": "5/4/5/5/5",
+    "weighted_mean": 0.3822371798533151,
+    "floor": "24/24",
+    "native_ari": 0.6050424362689976,
+    "native_purity": 0.9037037037037037,
+    "seed_ari": 1.0
+  },
+  "outputs": {
+    "smp227_cb4091_review.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction/smp227_cb4091_review.csv",
+    "corrected_mcns_members.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction/corrected_mcns_members.csv",
+    "corrected_mcns_groups.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction/corrected_mcns_groups.csv",
+    "corrected_mcns_overall.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction/corrected_mcns_overall.csv",
+    "corrected_mcns_tail.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction/corrected_mcns_tail.csv",
+    "corrected_final_members.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction/corrected_final_members.csv",
+    "corrected_final_groups.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction/corrected_final_groups.csv",
+    "corrected_final_overall.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction/corrected_final_overall.csv",
+    "old_vs_corrected_mcns.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction/old_vs_corrected_mcns.csv",
+    "smp227_morphology.png": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction/smp227_morphology.png",
+    "cb4091_morphology.png": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction/cb4091_morphology.png",
+    "README.md": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction/README.md"
+  },
+  "gates": [
+    "SMP227 all corrected to D; CB4091 all corrected to C",
+    "corrected MCNS counts A37/B20/C42/D36/E24",
+    "corrected MCNS min group >=4 and 3-5 per broad",
+    "all corrected MCNS groups above floor",
+    "ten spectral seeds ARI >=0.99",
+    "combined corrected final has 364 retained neurons",
+    "both morphology galleries above 50 KB"
+  ],
+  "caveats": [
+    "Morphology-only overlay; MCNS_validated_245.csv not edited.",
+    "Seven ungrouped CB4091 assigned C by native type.",
+    "SMP227 B-like cells retained as within-type D variants.",
+    "Dataset-local subtypes; no cross-dataset homology claim."
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261026_133320.json",
+    "sha256": "3c49f4d4a8afe81bdd668cca83e08de3e8760866c30f3a4da1f97570c88b327c",
+    "bytes": 3162,
+    "mtime_s": 1792992800.6917372,
+    "stamp": "20261026_133320"
+  }
+}

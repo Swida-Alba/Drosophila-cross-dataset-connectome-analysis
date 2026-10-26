@@ -1,5 +1,7 @@
 # 2026-10-26 — s-CPDN3A-E final connectivity regrouping
 
+> **Follow-up (2026-10-26):** SMP227 and CB4091 were reassigned by the original MCNS morphology groups, not connectivity: SMP227 → s-CPDN3D, CB4091 → s-CPDN3C. The corrected MCNS scheme is 24 groups, .3822, 24/24 above floor; see `records/2026-10-26_type_mapper-smp227-cb4091-morphology-correction/`. The MCNS row in this record is pre-correction; FAFB/BANC are unchanged.
+
 ## Question
 
 Can the s-CPDN3 neurons be regrouped under the five broad A–E labels into 3–5 connectivity
