@@ -1,4 +1,6 @@
-# 2026-10-26 — SMP227 and CB4091 morphology-only correction
+# 2026-10-26 — SMP227 and CB4091 morphology-only correction (superseded)
+
+> **Superseded (2026-10-26):** the whole-type group correction SMP227→D / CB4091→C was rejected after the B/C/D loop/tail review. The current correction is cell-level B3/D3 and C16/D4 in `records/2026-10-26_type_mapper-smp227-cb4091-loop-tail-review/`.
 
 ## Question
 

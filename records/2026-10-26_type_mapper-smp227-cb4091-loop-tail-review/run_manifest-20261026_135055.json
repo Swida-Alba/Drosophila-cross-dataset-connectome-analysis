@@ -1,0 +1,95 @@
+{
+  "script": "analysis/123_smp227_cb4091_loop_tail_review.py",
+  "stamp": "20261026_135055",
+  "rules": {
+    "B": "two separated projection areas; no closed loop",
+    "C": "closed loop; no dorsal-ventral tail",
+    "D": "closed loop + dorsal-ventral tail"
+  },
+  "calls": {
+    "SMP227": {
+      "s-CPDN3B": [
+        "100133",
+        "105297",
+        "84060"
+      ],
+      "s-CPDN3D": [
+        "124307",
+        "42274",
+        "94735"
+      ]
+    },
+    "CB4091": {
+      "s-CPDN3C": [
+        "18681",
+        "36307",
+        "41310",
+        "47043",
+        "551584",
+        "55950",
+        "56763",
+        "67273",
+        "69368",
+        "71417",
+        "78467",
+        "79028",
+        "80517",
+        "81097",
+        "82806",
+        "99620"
+      ],
+      "s-CPDN3D": [
+        "580843",
+        "58554",
+        "68760",
+        "80536"
+      ]
+    }
+  },
+  "corrected_mcns": {
+    "broad_counts": {
+      "s-CPDN3C": 38,
+      "s-CPDN3A": 37,
+      "s-CPDN3D": 37,
+      "s-CPDN3E": 24,
+      "s-CPDN3B": 23
+    },
+    "k": 23,
+    "k_by_broad": "5/4/4/5/5",
+    "weighted_mean": 0.3772420687439784,
+    "floor": "22/23",
+    "native_ari": 0.6113486935976565,
+    "native_purity": 0.8656716417910447,
+    "seed_ari": 1.0
+  },
+  "outputs": {
+    "smp227_cb4091_loop_tail_review.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction_loop_tail/smp227_cb4091_loop_tail_review.csv",
+    "corrected_mcns_members.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction_loop_tail/corrected_mcns_members.csv",
+    "corrected_mcns_groups.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction_loop_tail/corrected_mcns_groups.csv",
+    "corrected_mcns_overall.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction_loop_tail/corrected_mcns_overall.csv",
+    "corrected_mcns_tail.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction_loop_tail/corrected_mcns_tail.csv",
+    "corrected_final_members.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction_loop_tail/corrected_final_members.csv",
+    "corrected_final_groups.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction_loop_tail/corrected_final_groups.csv",
+    "corrected_final_overall.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction_loop_tail/corrected_final_overall.csv",
+    "old_vs_loop_tail_mcns.csv": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction_loop_tail/old_vs_loop_tail_mcns.csv",
+    "smp227_front_side.png": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction_loop_tail/smp227_front_side.png",
+    "cb4091_C_front_side.png": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction_loop_tail/cb4091_C_front_side.png",
+    "cb4091_D_front_side.png": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction_loop_tail/cb4091_D_front_side.png",
+    "README.md": "data/profiling_and_comparison/figures/s_cpdn3_regrouping_final/morphology_correction_loop_tail/README.md"
+  },
+  "gates": [
+    "26 reviewed cells have a loop/tail call",
+    "SMP227 B3/D3 and CB4091 C16/D4",
+    "corrected MCNS counts A37/B23/C38/D37/E24",
+    "min group >=4 and 3-5 per broad",
+    "ten seeds ARI >=0.99",
+    "combined final retained 363",
+    "galleries above 50 KB"
+  ],
+  "caveats": [
+    "Visual morphology overlay; source tables not edited.",
+    "Group/exemplar field is not the decision rule.",
+    "105297 B-like and 580843/68760 D-like are dropped by tails.",
+    "Dataset-local subtypes; no cross-dataset homology claim."
+  ]
+}

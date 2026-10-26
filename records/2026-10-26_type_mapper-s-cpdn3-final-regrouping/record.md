@@ -1,6 +1,7 @@
 # 2026-10-26 — s-CPDN3A-E final connectivity regrouping
 
-> **Follow-up (2026-10-26):** SMP227 and CB4091 were reassigned by the original MCNS morphology groups, not connectivity: SMP227 → s-CPDN3D, CB4091 → s-CPDN3C. The corrected MCNS scheme is 24 groups, .3822, 24/24 above floor; see `records/2026-10-26_type_mapper-smp227-cb4091-morphology-correction/`. The MCNS row in this record is pre-correction; FAFB/BANC are unchanged.
+> **Follow-up (2026-10-26):** the cell-level B/C/D loop/tail review assigns SMP227 B3/D3 and CB4091 C16/D4. The corrected MCNS scheme is 23 groups, .3772, 22/23 above floor; the earlier whole-type group correction is superseded. See `records/2026-10-26_type_mapper-smp227-cb4091-loop-tail-review/`. The MCNS row in this record is pre-correction; FAFB/BANC are unchanged.
+
 
 ## Question
 
