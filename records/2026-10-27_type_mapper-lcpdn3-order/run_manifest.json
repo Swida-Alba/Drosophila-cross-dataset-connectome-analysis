@@ -1,0 +1,86 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/156_reorder_lcpdn3.py + rerun 155/146/147",
+  "order": [
+    "l-LNv",
+    "s-LNv",
+    "5th-LNv",
+    "LNd_CRY+_ITP+",
+    "LNd_CRY+",
+    "LNd_CRY-",
+    "LPN",
+    "DN1a",
+    "DN1pA",
+    "DN1pB",
+    "DN1pC",
+    "DN1pD",
+    "DN1pE",
+    "DN2",
+    "l-CPDN3",
+    "APDN3a",
+    "APDN3b",
+    "APDN3c",
+    "APDN3d",
+    "s-CPDN3a1",
+    "s-CPDN3a2",
+    "s-CPDN3ab1",
+    "s-CPDN3b1",
+    "s-CPDN3bd1",
+    "s-CPDN3c1",
+    "s-CPDN3cd1",
+    "s-CPDN3cd2",
+    "s-CPDN3d1",
+    "s-CPDN3d2",
+    "s-CPDN3e1",
+    "s-CPDN3e2"
+  ],
+  "excluded": null,
+  "counts": {
+    "MCNS": 245,
+    "FAFB": 242,
+    "BANC": 198
+  },
+  "heatmaps": {
+    "MCNS": {
+      "bytes": 5246905,
+      "sha256": "79451074c869399a45f829264c7ee95c52b4c0e153d96e0b169bd4495452c8b4"
+    },
+    "FAFB": {
+      "bytes": 5246902,
+      "sha256": "645d99700f4890fd57f31d38244d92aeaf679b345c5a5edf98e4a6e169fe4e81"
+    },
+    "BANC": {
+      "bytes": 5239196,
+      "sha256": "3db6820cfd78d34b2d2fc60cc1257925c2dd3e327f9bafcc5eb456d8e4224908"
+    }
+  },
+  "scenes": {
+    "MCNS": {
+      "bytes": 21332065,
+      "sha256": "0070fc43bc9aaac8b44518ef0c0d5ac2c770a394bf92c16c0345525351e5782a"
+    },
+    "FAFB": {
+      "bytes": 21318828,
+      "sha256": "f2ea9493d17fee426e8ec0b29c074d6fb5eb2a48988d0b04051998cd0e6c53e9"
+    },
+    "BANC": {
+      "bytes": 42190705,
+      "sha256": "d529c5289ad1cd48bae31bc3435deed6ec4a4fefb998b13ec1eb1d5ac5e65b61"
+    }
+  },
+  "deck": {
+    "bytes": 87245894,
+    "sha256": "80d1473160563d0a3091175338724c87a60a1bac161c487c5a277dab8072243f",
+    "pages": 14,
+    "page6_order": "l-CPDN3, APDN3a-d, s-CPDN3 subtypes"
+  },
+  "gates": [
+    "dictionary/annotations/combined/type means/order/palette reordered",
+    "no membership or S value changed",
+    "31-type heatmaps and tree scenes use the new order",
+    "deck page 6 uses l-CPDN3 first"
+  ],
+  "caveats": [
+    "DN3 APDN3/s-CPDN3 bodyId figures still exclude l-CPDN3",
+    "archive of eight old folders is a separate commit"
+  ]
+}
