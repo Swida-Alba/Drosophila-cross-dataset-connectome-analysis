@@ -1,0 +1,31 @@
+{
+  "stamp": "20261026_203952",
+  "backend": "visualize_skeleton.VisualizeSkeleton",
+  "legend_mode": "tree",
+  "dataset": "BANC",
+  "neurons": 126,
+  "groups": {
+    "APDN3a": 4,
+    "APDN3b": 2,
+    "APDN3c": 4,
+    "APDN3d": 2,
+    "a1": 28,
+    "a2": 3,
+    "ab1": 3,
+    "b1": 13,
+    "c1": 8,
+    "bd1": 3,
+    "cd1": 11,
+    "cd2": 21,
+    "d1": 1,
+    "d2": 8,
+    "e1": 7,
+    "e2": 8
+  },
+  "html": "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/manual_groups_renamed_BANC.html",
+  "sha256": "32db4b39cdac0d4e6851676dfbdc8e743bb8a5efefb235c610fc11eb5cbf8d2f",
+  "bytes": 25394267,
+  "seconds": 86.6,
+  "previous_scene": "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/manual_groups_renamed_BANC_pre_apdn3.html",
+  "work_dir": "data/raw/skeleton_profiles/apdn3-banc-scene-20261026_203952/BANC"
+}

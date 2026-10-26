@@ -1,0 +1,34 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/143_apdn3_banc_classification.py",
+  "deck": "figures/type_mapper-apdn3-subtype-crops.pptx",
+  "subtype_group": {
+    "CL125": "APDN3a",
+    "PLP080": "APDN3b",
+    "SLP249": "APDN3c",
+    "SLP250": "APDN3d"
+  },
+  "banc_before": {
+    "APDN3a": 4,
+    "APDN3d": 8
+  },
+  "banc_after": {
+    "APDN3a": 4,
+    "APDN3b": 2,
+    "APDN3c": 4,
+    "APDN3d": 2
+  },
+  "apdn3_map": "workspaces/mcns_combined_isolate_20261026/manual_groups/data/renamed/APDN3_subtype_map.csv",
+  "scene": "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/manual_groups_renamed_BANC.html",
+  "gates": [
+    "all 36 deck APDN3 bodyIds present exactly once",
+    "MCNS/FAFB already match the deck (no change)",
+    "BANC APDN3a/b/c/d sizes 4/2/4/2; 126 cells",
+    "BANC scene shown as 16 groups with APDN3a-d labels",
+    "scene above 1 MB and tree legend"
+  ],
+  "caveats": [
+    "BANC subtype membership is the deck's connectivity transfer, not a native BANC annotation.",
+    "MCNS/FAFB scenes are unchanged; only their APDN3 map is recorded in APDN3_subtype_map.csv.",
+    "The scene HTML is untracked; the record stores sha256 and bytes."
+  ]
+}
