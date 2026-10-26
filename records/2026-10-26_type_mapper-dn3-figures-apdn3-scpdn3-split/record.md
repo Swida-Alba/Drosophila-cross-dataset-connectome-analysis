@@ -1,3 +1,5 @@
+> Superseded by `2026-10-26_type_mapper-dn3-bodyid-vispath-split/`: the two-panel/type-mean pages were removed and replaced by vispath bodyId-only pages.
+
 # 2026-10-26 — DN3 figures split into APDN3 and s-CPDN3
 
 ## Question

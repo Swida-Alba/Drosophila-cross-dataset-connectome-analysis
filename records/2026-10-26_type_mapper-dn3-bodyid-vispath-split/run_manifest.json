@@ -1,0 +1,62 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/152_split_dn3_bodyid_vispath.py",
+  "backend": "vispath VisConnMatInteractive via analysis/73",
+  "figures": "bodyId only; APDN3 and s-CPDN3 separate",
+  "excluded": "l-CPDN3",
+  "counts": {
+    "MCNS": {
+      "APDN3": 12,
+      "s-CPDN3": 159
+    },
+    "FAFB": {
+      "APDN3": 12,
+      "s-CPDN3": 157
+    },
+    "BANC": {
+      "APDN3": 12,
+      "s-CPDN3": 114
+    }
+  },
+  "files": {
+    "BANC_APDN3_bodyid_heatmap.html": {
+      "bytes": 5090690,
+      "sha256": "8fd0d7fb824d90fd720bb459e09ef1dd60e9b6f510acb7b0fcffd7bcfd7c9af3"
+    },
+    "BANC_sCPDN3_bodyid_heatmap.html": {
+      "bytes": 7961357,
+      "sha256": "457ead58fb7c852e6ebede08f16909c9a6d44a89819d1dfe2f31e285307c7564"
+    },
+    "FAFB_APDN3_bodyid_heatmap.html": {
+      "bytes": 5093178,
+      "sha256": "e4a2904d5e3937203068ca09fe2103ead38ea51892b749f6fc5b1b4b837a8607"
+    },
+    "FAFB_sCPDN3_bodyid_heatmap.html": {
+      "bytes": 11095102,
+      "sha256": "472175d0e28a02fcd59cf507d67c013e11faae4cc3b45ab14b1f8a8d76d1dbd3"
+    },
+    "MCNS_APDN3_bodyid_heatmap.html": {
+      "bytes": 5091546,
+      "sha256": "929df6f2f6c73da7f17ff8f1a56d7965db692bc2e74d40c55f51b533a63f2551"
+    },
+    "MCNS_sCPDN3_bodyid_heatmap.html": {
+      "bytes": 11011752,
+      "sha256": "cf66aec813cc4befb9339b80a26243a74dcc17bf126dda355a9ca6b94a673bda"
+    }
+  },
+  "removed": [
+    "six two-panel split files",
+    "archive_pre_split/*_type_mean_heatmap.html"
+  ],
+  "archive_bodyid": [
+    "archive_pre_split/MCNS_DN3_bodyid_heatmap.html",
+    "archive_pre_split/FAFB_DN3_bodyid_heatmap.html",
+    "archive_pre_split/BANC_DN3_bodyid_heatmap.html"
+  ],
+  "type_mean": "figures removed; matrices remain in similarity/",
+  "gates": [
+    "six vispath bodyId pages, 2 per dataset",
+    "no l-CPDN3 label",
+    "all type labels present",
+    ">1 MB each"
+  ]
+}
