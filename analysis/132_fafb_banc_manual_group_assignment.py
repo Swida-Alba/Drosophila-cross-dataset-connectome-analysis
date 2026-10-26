@@ -38,6 +38,7 @@ import importlib.util
 import json
 import re
 import sys
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
@@ -62,6 +63,8 @@ SPEC = importlib.util.spec_from_file_location(
 M73 = importlib.util.module_from_spec(SPEC)
 sys.modules["m73_manual_fill"] = M73
 SPEC.loader.exec_module(M73)
+
+MARGIN_THRESHOLD = 0.02
 
 
 def fail(msg: str):
@@ -165,6 +168,68 @@ def main() -> int:
             "second_mean": second_mean,
             "margin": best_mean - second_mean,
         })
+
+    # Margin repair: some nearest assignments sit right on a block edge. For
+    # a cell whose mean margin is under 0.02, use the 5-nearest-neighbour
+    # group (all completed FAFB labels) as a local check. Move only when the
+    # local group differs; this is recorded per cell.
+    fafb_matrix_np = fafb_matrix.to_numpy(float)
+    fafb_index = {axis: i for i, axis in enumerate(fafb_labels)}
+    fill_by_axis = {row["axis_label"]: row for row in fafb_fill_rows}
+    margin_reassignments = []
+    for axis in fafb_unmapped:
+        row = fill_by_axis[axis]
+        margin = float(row["margin"])
+        if not (margin < MARGIN_THRESHOLD):
+            continue
+        i = fafb_index[axis]
+        neighbours = sorted(
+            ((other, float(fafb_matrix_np[i, fafb_index[other]]))
+             for other in fafb_labels if other != axis),
+            key=lambda item: item[1], reverse=True)
+        top5 = neighbours[:5]
+        votes = Counter(fafb_filled[other] for other, _sim in top5)
+        best_count = max(votes.values())
+        tied = [group for group, count in votes.items()
+                if count == best_count]
+        if len(tied) > 1:
+            tie_mean = {
+                group: float(np.mean([sim for other, sim in top5
+                                      if fafb_filled[other] == group]))
+                for group in tied}
+            local_group = max(tie_mean, key=tie_mean.get)
+        else:
+            local_group = tied[0]
+        k10 = Counter(fafb_filled[other]
+                      for other, _sim in neighbours[:10]).most_common(1)[0][0]
+        single_nn_group = fafb_filled[neighbours[0][0]]
+        if local_group == row["manual_group"]:
+            continue
+        previous = row["manual_group"]
+        fafb_filled[axis] = local_group
+        row["original_group"] = previous
+        row["manual_group"] = local_group
+        row["assignment_status"] = "FAFB margin kNN reassignment"
+        row["evidence"] = (
+            f"mean margin {margin:.4f} < {MARGIN_THRESHOLD}; "
+            f"5-NN {local_group} {best_count}/5; 10-NN {k10}; "
+            f"single NN {single_nn_group}")
+        row["knn_group"] = local_group
+        row["knn_votes"] = best_count
+        row["single_nn_group"] = single_nn_group
+        margin_reassignments.append({
+            "axis_label": axis, "bodyId": axis.split("_")[0],
+            "from_group": previous, "to_group": local_group,
+            "mean_margin": margin, "knn5_group": local_group,
+            "knn5_votes": best_count, "knn10_group": k10,
+            "single_nn_group": single_nn_group,
+        })
+    pd.DataFrame(
+        margin_reassignments,
+        columns=["axis_label", "bodyId", "from_group", "to_group",
+                 "mean_margin", "knn5_group", "knn5_votes",
+                 "knn10_group", "single_nn_group"],
+    ).to_csv(OUT_FIG / "fafb_margin_reassignments.csv", index=False)
 
     # Completed FAFB groups feed the BANC mapper transfer.
     fafb_group_counts = pd.Series(fafb_filled).value_counts().to_dict()
@@ -387,7 +452,11 @@ def main() -> int:
         "combined connectivity; unmapped BANC neurons are assigned through "
         "the FAFB->BANC mapper rows, using the completed FAFB group labels. "
         "A BANC connectivity check is used only to break mapping ties, and "
-        "is labelled as such in `manual_group_assignment_filled.csv`.\n\n"
+        "is labelled as such in `manual_group_assignment_filled.csv`. "
+        "Before the BANC transfer, FAFB nearest assignments with a mean "
+        f"margin under {MARGIN_THRESHOLD} are checked against their "
+        "5-nearest-neighbour group; a differing local group moves the cell "
+        "and is recorded in `fafb_margin_reassignments.csv`.\n\n"
         "## FAFB blocks\n\n| block | n |\n|---|---:|\n"
         + "\n".join(f"| {g} | {c} |" for g, _s, c in results["FAFB"]["blocks"])
         + "\n\n## BANCv888 blocks\n\n| block | n |\n|---|---:|\n"
@@ -402,7 +471,8 @@ def main() -> int:
         "assignments with evidence and, for FAFB, the mean margin.\n\n"
         "Files: `bodyid_combined_manual_assigned_FAFB_heatmap.html`, "
         "`bodyid_combined_manual_assigned_BANCv888_heatmap.html`, their "
-        "ordered/order CSVs, and `manual_group_assignment_filled.csv`.\n",
+        "ordered/order CSVs, `manual_group_assignment_filled.csv`, and "
+        "`fafb_margin_reassignments.csv`.\n",
         encoding="utf-8")
 
     record = be.new_record("type_mapper-fafb-banc-manual-group-assignment")
@@ -417,6 +487,8 @@ def main() -> int:
         "fafb": {
             "original_mapped": len(fafb_assigned),
             "nearest_assigned": len(fafb_fill_rows),
+            "margin_threshold": MARGIN_THRESHOLD,
+            "margin_reassigned": len(margin_reassignments),
             "group_counts": results["FAFB"]["counts"],
         },
         "banc": {
@@ -444,8 +516,8 @@ def main() -> int:
             "HTML above minimum; displayed labels present",
         ],
         "caveats": [
-            "FAFB nearest-group margins can be small; see the filled "
-            "assignment table.",
+            "FAFB nearest-group margins can be small; margin-repaired cells "
+            "are listed in fafb_margin_reassignments.csv.",
             "BANC transfer is type/mapper-based, not one-to-one bodyId "
             "homology; tie-breaks are flagged.",
             "The explicit-unmapped 131 pages are unchanged.",

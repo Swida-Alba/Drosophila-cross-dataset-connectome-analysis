@@ -61,7 +61,7 @@ import drocat_backend as be  # noqa: E402
 
 GROUP_COLORS = {
     "APDN3a": "#1f77b4", "APDN3b": "#aec7e8", "APDN3c": "#ff7f0e",
-    "APDN3d": "#ffbb78", "a1": "#2ca02c", "a3": "#98df8a",
+    "APDN3d": "#ffbb78", "a1": "#2ca02c", "a2": "#98df8a",
     "ab1": "#d62728", "b1": "#ff9896", "c1": "#9467bd",
     "cd1": "#c5b0d5", "cd2": "#8c564b", "d1": "#e377c2",
     "d2": "#f7b6d2", "e1": "#7f7f7f", "e2": "#bcbd22",

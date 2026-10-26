@@ -1,6 +1,6 @@
 {
   "script": "analysis/131_fafb_banc_manual_group_heatmaps.py",
-  "stamp": "20261026_182717",
+  "stamp": "20261026_184807",
   "formula": "S = (Jaccard + (rank_union + 1) / 2 + cosine) / 3",
   "assignment_source": "workspaces/mcns_combined_isolate_20261026/outputs/03_cross_dataset_groups",
   "datasets": {
@@ -13,7 +13,7 @@
         "APDN3c",
         "APDN3d",
         "a1",
-        "a3",
+        "a2",
         "ab1",
         "b1",
         "c1",
@@ -50,7 +50,7 @@
           "count": 22
         },
         {
-          "group": "a3",
+          "group": "a2",
           "start": 34,
           "count": 10
         },
@@ -113,7 +113,7 @@
         "APDN3a",
         "APDN3d",
         "a1",
-        "a3",
+        "a2",
         "ab1",
         "b1",
         "c1",
@@ -139,7 +139,7 @@
           "count": 28
         },
         {
-          "group": "a3",
+          "group": "a2",
           "start": 33,
           "count": 3
         },
@@ -209,10 +209,10 @@
     "Empty blocks are omitted: cd1 in both datasets; APDN3b/APDN3c, cd1 and d2 in BANC."
   ],
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261026_182630.json",
-    "sha256": "b730a517521db72674c4d7de2a3670521f683e9ecae95961bc28ab4f2e274ce9",
-    "bytes": 5131,
-    "mtime_s": 1793010390.176359,
-    "stamp": "20261026_182630"
+    "preserved_as": "run_manifest-20261026_182717.json",
+    "sha256": "91bdecf56d0d787f04438d8b74b808fb4f7ad0857b6d8acc1e6933f1ceda9028",
+    "bytes": 5413,
+    "mtime_s": 1793010476.4018617,
+    "stamp": "20261026_182717"
   }
 }

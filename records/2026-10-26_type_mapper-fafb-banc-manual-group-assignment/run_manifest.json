@@ -1,6 +1,6 @@
 {
   "script": "analysis/132_fafb_banc_manual_group_assignment.py",
-  "stamp": "20261026_183452",
+  "stamp": "20261026_184901",
   "inputs": {
     "base_assignment": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/manual_group_assignment.csv",
     "banc_mapper": "data/clock_mapped/fafb_clock_to_banc_v888.csv"
@@ -8,17 +8,19 @@
   "fafb": {
     "original_mapped": 138,
     "nearest_assigned": 31,
+    "margin_threshold": 0.02,
+    "margin_reassigned": 8,
     "group_counts": {
       "APDN3a": 4,
       "APDN3b": 2,
       "APDN3c": 4,
       "APDN3d": 2,
       "a1": 22,
-      "a3": 10,
-      "ab1": 13,
-      "b1": 18,
-      "c1": 25,
-      "cd2": 25,
+      "a2": 10,
+      "ab1": 10,
+      "b1": 17,
+      "c1": 28,
+      "cd2": 26,
       "d1": 7,
       "d2": 12,
       "e1": 12,
@@ -29,18 +31,18 @@
     "original_mapped": 91,
     "mapping_assigned": 35,
     "status_counts": {
-      "BANC mapping": 25,
-      "BANC mapping + connectivity tie-break": 10
+      "BANC mapping": 28,
+      "BANC mapping + connectivity tie-break": 7
     },
     "group_counts": {
       "APDN3a": 4,
       "APDN3d": 8,
       "a1": 28,
-      "a3": 3,
-      "ab1": 4,
+      "a2": 3,
+      "ab1": 3,
       "b1": 13,
-      "c1": 9,
-      "cd2": 33,
+      "c1": 12,
+      "cd2": 31,
       "d1": 1,
       "d2": 8,
       "e1": 7,
@@ -67,15 +69,15 @@
     "HTML above minimum; displayed labels present"
   ],
   "caveats": [
-    "FAFB nearest-group margins can be small; see the filled assignment table.",
+    "FAFB nearest-group margins can be small; margin-repaired cells are listed in fafb_margin_reassignments.csv.",
     "BANC transfer is type/mapper-based, not one-to-one bodyId homology; tie-breaks are flagged.",
     "The explicit-unmapped 131 pages are unchanged."
   ],
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261026_183353.json",
-    "sha256": "8f585dee0d7e374b04cb83790e5d5ce06abcd7dd22c0bcd4cbcc8b1f9d63c2fe",
+    "preserved_as": "run_manifest-20261026_183452.json",
+    "sha256": "2d12acc434633a647d1d5a0fc2bda183d866fc51b3ae96fb6943bd088cfa4c6c",
     "bytes": 2731,
-    "mtime_s": 1793010833.0243948,
-    "stamp": "20261026_183353"
+    "mtime_s": 1793010892.094711,
+    "stamp": "20261026_183452"
   }
 }

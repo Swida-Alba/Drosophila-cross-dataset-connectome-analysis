@@ -1,0 +1,81 @@
+{
+  "script": "analysis/132_fafb_banc_manual_group_assignment.py",
+  "stamp": "20261026_183452",
+  "inputs": {
+    "base_assignment": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/manual_group_assignment.csv",
+    "banc_mapper": "data/clock_mapped/fafb_clock_to_banc_v888.csv"
+  },
+  "fafb": {
+    "original_mapped": 138,
+    "nearest_assigned": 31,
+    "group_counts": {
+      "APDN3a": 4,
+      "APDN3b": 2,
+      "APDN3c": 4,
+      "APDN3d": 2,
+      "a1": 22,
+      "a3": 10,
+      "ab1": 13,
+      "b1": 18,
+      "c1": 25,
+      "cd2": 25,
+      "d1": 7,
+      "d2": 12,
+      "e1": 12,
+      "e2": 13
+    }
+  },
+  "banc": {
+    "original_mapped": 91,
+    "mapping_assigned": 35,
+    "status_counts": {
+      "BANC mapping": 25,
+      "BANC mapping + connectivity tie-break": 10
+    },
+    "group_counts": {
+      "APDN3a": 4,
+      "APDN3d": 8,
+      "a1": 28,
+      "a3": 3,
+      "ab1": 4,
+      "b1": 13,
+      "c1": 9,
+      "cd2": 33,
+      "d1": 1,
+      "d2": 8,
+      "e1": 7,
+      "e2": 8
+    }
+  },
+  "outputs": {
+    "FAFB": {
+      "html": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/bodyid_combined_manual_assigned_FAFB_heatmap.html",
+      "matrix": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/FAFB_bodyid_combined_manual_assigned_ordered.csv",
+      "order": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/FAFB_bodyid_combined_manual_assigned_order.csv"
+    },
+    "BANCv888": {
+      "html": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/bodyid_combined_manual_assigned_BANCv888_heatmap.html",
+      "matrix": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_combined_manual_assigned_ordered.csv",
+      "order": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_combined_manual_assigned_order.csv"
+    }
+  },
+  "gates": [
+    "all FAFB and BANC reference bodyIds assigned",
+    "FAFB nearest uses only mapped manual groups",
+    "BANC mapper bodyId present in claimed/valid/pool rows",
+    "BANC ties use BANC connectivity only among candidate groups",
+    "HTML above minimum; displayed labels present"
+  ],
+  "caveats": [
+    "FAFB nearest-group margins can be small; see the filled assignment table.",
+    "BANC transfer is type/mapper-based, not one-to-one bodyId homology; tie-breaks are flagged.",
+    "The explicit-unmapped 131 pages are unchanged."
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261026_183353.json",
+    "sha256": "8f585dee0d7e374b04cb83790e5d5ce06abcd7dd22c0bcd4cbcc8b1f9d63c2fe",
+    "bytes": 2731,
+    "mtime_s": 1793010833.0243948,
+    "stamp": "20261026_183353"
+  }
+}

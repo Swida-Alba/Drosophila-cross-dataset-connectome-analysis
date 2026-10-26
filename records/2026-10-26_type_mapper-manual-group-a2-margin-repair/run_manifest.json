@@ -1,0 +1,67 @@
+{
+  "script": "analysis/132_fafb_banc_manual_group_assignment.py; analysis/133_manual_group_skeleton_scenes.py",
+  "change": "a3 renamed a2; FAFB low-margin kNN repair; BANC mapper transfer rerun",
+  "margin_threshold": 0.02,
+  "fafb_margin_moves": 8,
+  "fafb_counts": {
+    "APDN3a": 4,
+    "APDN3b": 2,
+    "APDN3c": 4,
+    "APDN3d": 2,
+    "a1": 22,
+    "a2": 10,
+    "ab1": 10,
+    "b1": 17,
+    "c1": 28,
+    "cd2": 26,
+    "d1": 7,
+    "d2": 12,
+    "e1": 12,
+    "e2": 13
+  },
+  "banc_counts": {
+    "APDN3a": 4,
+    "APDN3d": 8,
+    "a1": 28,
+    "a2": 3,
+    "ab1": 3,
+    "b1": 13,
+    "c1": 12,
+    "cd2": 31,
+    "d1": 1,
+    "d2": 8,
+    "e1": 7,
+    "e2": 8
+  },
+  "mcns_counts": {
+    "APDN3a": 4,
+    "APDN3b": 2,
+    "APDN3c": 4,
+    "APDN3d": 2,
+    "a1": 22,
+    "a2": 9,
+    "ab1": 10,
+    "b1": 16,
+    "c1": 22,
+    "cd1": 20,
+    "cd2": 18,
+    "d1": 8,
+    "d2": 10,
+    "e1": 10,
+    "e2": 14
+  },
+  "scenes": {
+    "MCNS": {
+      "sha256": "0c20e1309af71b537edbddbc7279a6e4e70a4113de4e49fcaf0fcc21b2d2028b",
+      "bytes": 15115878
+    },
+    "FAFB": {
+      "sha256": "c7d8d7580b625eb4154b92f9f0c1d0e11065292f64a6e4c75aba96990f984a55",
+      "bytes": 13999217
+    },
+    "BANC": {
+      "sha256": "4b3922cd53873aaba76700b45d7b06cb44d15b223f729a576eeb986d1f811f72",
+      "bytes": 25393678
+    }
+  }
+}

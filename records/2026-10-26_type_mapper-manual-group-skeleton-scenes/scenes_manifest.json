@@ -1,5 +1,5 @@
 {
-  "stamp": "20261026_183552",
+  "stamp": "20261026_184908",
   "backend": "visualize_skeleton.VisualizeSkeleton",
   "legend_mode": "tree",
   "neuron_alpha": 0.45,
@@ -15,7 +15,7 @@
         "APDN3c": 4,
         "APDN3d": 2,
         "a1": 22,
-        "a3": 9,
+        "a2": 9,
         "ab1": 10,
         "b1": 16,
         "c1": 22,
@@ -27,11 +27,11 @@
         "e2": 14
       },
       "html": "data/profiling_and_comparison/figures/manual_group_scenes/manual_groups_MCNS.html",
-      "sha256": "800116581cf372ca46f407509f2d344a33bbbf33c90b7c55f330147e29dd09fc",
+      "sha256": "0c20e1309af71b537edbddbc7279a6e4e70a4113de4e49fcaf0fcc21b2d2028b",
       "bytes": 15115878,
-      "seconds": 31.6,
+      "seconds": 29.1,
       "legend_mode": "tree",
-      "work_dir": "data/raw/skeleton_profiles/manual-group-scenes-20261026_183552/MCNS"
+      "work_dir": "data/raw/skeleton_profiles/manual-group-scenes-20261026_184908/MCNS"
     },
     "FAFB": {
       "dataset": "flywire_FAFB_v783",
@@ -42,22 +42,22 @@
         "APDN3c": 4,
         "APDN3d": 2,
         "a1": 22,
-        "a3": 10,
-        "ab1": 13,
-        "b1": 18,
-        "c1": 25,
-        "cd2": 25,
+        "a2": 10,
+        "ab1": 10,
+        "b1": 17,
+        "c1": 28,
+        "cd2": 26,
         "d1": 7,
         "d2": 12,
         "e1": 12,
         "e2": 13
       },
       "html": "data/profiling_and_comparison/figures/manual_group_scenes/manual_groups_FAFB.html",
-      "sha256": "e6b186a8cbd15206d2bc7e179a492b81bbcbae1e9bbeb171aaa83246d31b4300",
-      "bytes": 13999928,
-      "seconds": 68.0,
+      "sha256": "c7d8d7580b625eb4154b92f9f0c1d0e11065292f64a6e4c75aba96990f984a55",
+      "bytes": 13999217,
+      "seconds": 64.8,
       "legend_mode": "tree",
-      "work_dir": "data/raw/skeleton_profiles/manual-group-scenes-20261026_183552/FAFB"
+      "work_dir": "data/raw/skeleton_profiles/manual-group-scenes-20261026_184908/FAFB"
     },
     "BANC": {
       "dataset": "banc_v888",
@@ -66,22 +66,22 @@
         "APDN3a": 4,
         "APDN3d": 8,
         "a1": 28,
-        "a3": 3,
-        "ab1": 4,
+        "a2": 3,
+        "ab1": 3,
         "b1": 13,
-        "c1": 9,
-        "cd2": 33,
+        "c1": 12,
+        "cd2": 31,
         "d1": 1,
         "d2": 8,
         "e1": 7,
         "e2": 8
       },
       "html": "data/profiling_and_comparison/figures/manual_group_scenes/manual_groups_BANC.html",
-      "sha256": "a14aa054ad232be5f02d2b72665c24dee3c7e2748d45f473c7fe53a16ce5e6df",
-      "bytes": 25393907,
-      "seconds": 83.4,
+      "sha256": "4b3922cd53873aaba76700b45d7b06cb44d15b223f729a576eeb986d1f811f72",
+      "bytes": 25393678,
+      "seconds": 81.1,
       "legend_mode": "tree",
-      "work_dir": "data/raw/skeleton_profiles/manual-group-scenes-20261026_183552/BANC"
+      "work_dir": "data/raw/skeleton_profiles/manual-group-scenes-20261026_184908/BANC"
     }
   }
 }
