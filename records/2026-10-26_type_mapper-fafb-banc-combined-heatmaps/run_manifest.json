@@ -1,0 +1,116 @@
+{
+  "script": "analysis/130_fafb_banc_combined_heatmaps.py",
+  "stamp": "20261026_182300",
+  "formula": "S = (Jaccard + (rank_union + 1) / 2 + cosine) / 3",
+  "raw_run": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625",
+  "datasets": {
+    "FAFB": {
+      "raw_dataset": "flywire_FAFB_v783",
+      "shape": [
+        169,
+        169
+      ],
+      "range": [
+        0.020365131626983852,
+        1.0
+      ],
+      "blocks": [
+        {
+          "group": "APDN3",
+          "start": 0,
+          "count": 12
+        },
+        {
+          "group": "s-CPDN3A",
+          "start": 12,
+          "count": 38
+        },
+        {
+          "group": "s-CPDN3B",
+          "start": 50,
+          "count": 25
+        },
+        {
+          "group": "s-CPDN3C",
+          "start": 75,
+          "count": 32
+        },
+        {
+          "group": "s-CPDN3D",
+          "start": 107,
+          "count": 37
+        },
+        {
+          "group": "s-CPDN3E",
+          "start": 144,
+          "count": 25
+        }
+      ],
+      "outputs": {
+        "html": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/bodyid_combined_FAFB_heatmap.html",
+        "matrix": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/FAFB_bodyid_combined_ordered.csv",
+        "order": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/FAFB_bodyid_combined_order.csv"
+      }
+    },
+    "BANCv888": {
+      "raw_dataset": "banc_v888",
+      "shape": [
+        126,
+        126
+      ],
+      "range": [
+        0.0,
+        1.0
+      ],
+      "blocks": [
+        {
+          "group": "APDN3",
+          "start": 0,
+          "count": 12
+        },
+        {
+          "group": "s-CPDN3A",
+          "start": 12,
+          "count": 31
+        },
+        {
+          "group": "s-CPDN3B",
+          "start": 43,
+          "count": 16
+        },
+        {
+          "group": "s-CPDN3C",
+          "start": 59,
+          "count": 18
+        },
+        {
+          "group": "s-CPDN3D",
+          "start": 77,
+          "count": 35
+        },
+        {
+          "group": "s-CPDN3E",
+          "start": 112,
+          "count": 14
+        }
+      ],
+      "outputs": {
+        "html": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/bodyid_combined_BANCv888_heatmap.html",
+        "matrix": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_combined_ordered.csv",
+        "order": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/BANCv888_bodyid_combined_order.csv"
+      }
+    }
+  },
+  "clustering": "average linkage on 1 - S within each reference block",
+  "gates": [
+    "FAFB 169 and BANC 126 axes with the reference block counts",
+    "raw Jaccard reproduces the reference ordered matrix",
+    "combined matrix symmetric, unit diagonal, inside [0,1]",
+    "HTML above reference minimum and all six block labels present"
+  ],
+  "caveats": [
+    "Rank-union is mapped to [0,1] before averaging, as on the MCNS combined page.",
+    "This is an intra-dataset matrix, not a cross-dataset FAFB-BANC comparison.",
+    "The reference block membership is unchanged; only the within-block order uses the combined metric."
+  ]
+}
