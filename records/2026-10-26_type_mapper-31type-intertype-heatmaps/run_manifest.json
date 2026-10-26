@@ -1,0 +1,104 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/154_31type_intertype_heatmaps.py",
+  "formula": "S = (Jaccard + (rank_union + 1)/2 + cosine)/3",
+  "types": [
+    "l-LNv",
+    "s-LNv",
+    "5th-LNv",
+    "LNd_CRY+_ITP+",
+    "LNd_CRY+",
+    "LNd_CRY-",
+    "LPN",
+    "DN1a",
+    "DN1pA",
+    "DN1pB",
+    "DN1pC",
+    "DN1pD",
+    "DN1pE",
+    "DN2",
+    "APDN3a",
+    "APDN3b",
+    "APDN3c",
+    "APDN3d",
+    "s-CPDN3a1",
+    "s-CPDN3a2",
+    "s-CPDN3ab1",
+    "s-CPDN3b1",
+    "s-CPDN3bd1",
+    "s-CPDN3c1",
+    "s-CPDN3cd1",
+    "s-CPDN3cd2",
+    "s-CPDN3d1",
+    "s-CPDN3d2",
+    "s-CPDN3e1",
+    "s-CPDN3e2",
+    "l-CPDN3"
+  ],
+  "datasets": {
+    "MCNS": {
+      "cells": 245,
+      "missing_no_profile": [],
+      "reference_dn3_cells": 173,
+      "reference_max_abs_diff": 1.6653345369377348e-16,
+      "bytes": 5253033,
+      "sha256": "ce7f7e3ef55de13514cf810b08f595ad0575e057ab054732f1e4d1fccbd3396e",
+      "html": "data/clock_validated_31types/figures/MCNS_31type_intertype_heatmap.html",
+      "matrix": "data/clock_validated_31types/similarity/MCNS_31type_mean_combined.csv"
+    },
+    "FAFB": {
+      "cells": 242,
+      "missing_no_profile": [],
+      "reference_dn3_cells": 171,
+      "reference_max_abs_diff": 1.3877787807814457e-16,
+      "bytes": 5252956,
+      "sha256": "840ddc1c0e301519f0c84c85e6ce6d49d0d1dd0821a6e79e25536883327f4d3d",
+      "html": "data/clock_validated_31types/figures/FAFB_31type_intertype_heatmap.html",
+      "matrix": "data/clock_validated_31types/similarity/FAFB_31type_mean_combined.csv"
+    },
+    "BANC": {
+      "cells": 197,
+      "missing_no_profile": [
+        "720575941487532610"
+      ],
+      "reference_dn3_cells": 128,
+      "reference_max_abs_diff": 1.1102230246251565e-16,
+      "bytes": 5245309,
+      "sha256": "fea5786644945224545abaf48ff1d7c7e1012b432954c8cbb90ddd68b4e0420f",
+      "html": "data/clock_validated_31types/figures/BANC_31type_intertype_heatmap.html",
+      "matrix": "data/clock_validated_31types/similarity/BANC_31type_mean_combined.csv"
+    }
+  },
+  "matrices": {
+    "full_bodyid": [
+      "data/clock_validated_31types/similarity/MCNS_allclock_bodyid_combined.csv",
+      "FAFB_allclock_bodyid_combined.csv",
+      "BANC_allclock_bodyid_combined.csv"
+    ],
+    "type_mean": [
+      "MCNS_31type_mean_combined.csv",
+      "FAFB_31type_mean_combined.csv",
+      "BANC_31type_mean_combined.csv"
+    ],
+    "type_counts": [
+      "MCNS_31type_counts.csv",
+      "FAFB_31type_counts.csv",
+      "BANC_31type_counts.csv"
+    ],
+    "type_order": [
+      "MCNS_31type_order.csv",
+      "FAFB_31type_order.csv",
+      "BANC_31type_order.csv"
+    ]
+  },
+  "gates": [
+    "31 types on every page",
+    "DN3 subsets match existing matrices to 1e-9",
+    "all profiled cells included; no empty type",
+    "BANC CB3767 excluded (no profile)"
+  ],
+  "caveats": [
+    "matrix is type-mean, not bodyId; diagonal is within-type",
+    "BANC s-CPDN3d2 is a singleton: blank within-type diagonal",
+    "BANC d1 has 8 profiled / 9 annotated cells"
+  ]
+}
