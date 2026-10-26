@@ -1,0 +1,125 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/141_unified_names_bodyid_heatmaps.py",
+  "inputs": {
+    "mcns_annotations": "workspaces/mcns_combined_isolate_20261026/data/annotations.csv",
+    "fafb_annotations": "workspaces/mcns_combined_isolate_20261026/manual_groups/data/FAFB_annotations_before_cd1.csv",
+    "mcns_matrix": "workspaces/mcns_combined_isolate_20261026/data/matrix_combined_171.csv",
+    "fafb_matrix": "data/profiling_and_comparison/figures/bodyid_jaccard_apdn3_cpdn3ae/FAFB_bodyid_combined_ordered.csv",
+    "merged4_snapshot": "workspaces/mcns_combined_isolate_20261026/manual_groups/data/unified/source_groups_merged4.csv",
+    "profiles": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625/profiles"
+  },
+  "rename_fafb": {
+    "c101": "c1",
+    "c103": "c11",
+    "c102+cd201": "cd1+cd11",
+    "cd202+cd203": "cd2+cd21"
+  },
+  "groups": {
+    "MCNS": {
+      "a1": 22,
+      "cd1+cd11": 20,
+      "cd2+cd21": 18,
+      "b1": 16,
+      "c1": 16,
+      "e2": 14,
+      "ab1": 10,
+      "d2": 10,
+      "e1": 10,
+      "a2": 9,
+      "d1": 8,
+      "c11": 6,
+      "APDN3a": 4,
+      "APDN3c": 4,
+      "APDN3b": 2,
+      "APDN3d": 2
+    },
+    "FAFB": {
+      "a1": 22,
+      "b1": 17,
+      "cd1+cd11": 16,
+      "cd2+cd21": 16,
+      "c1": 14,
+      "e2": 13,
+      "d2": 12,
+      "e1": 12,
+      "a2": 10,
+      "ab1": 10,
+      "c11": 8,
+      "d1": 7,
+      "APDN3a": 4,
+      "APDN3c": 4,
+      "APDN3b": 2,
+      "APDN3d": 2
+    }
+  },
+  "within_block_mean": {
+    "MCNS": {
+      "APDN3a": 0.7255582243821391,
+      "APDN3b": 0.7569209716656689,
+      "APDN3c": 0.8186014623285301,
+      "APDN3d": 0.8160689581825086,
+      "a1": 0.3797822968850134,
+      "a2": 0.46336533990788237,
+      "ab1": 0.41745253099718704,
+      "b1": 0.37061034276194366,
+      "c1": 0.389283551426182,
+      "c11": 0.5073756243718203,
+      "cd1+cd11": 0.3538344523420163,
+      "cd2+cd21": 0.4259780146788891,
+      "d1": 0.48454136792777364,
+      "d2": 0.4303464899013309,
+      "e1": 0.5533663529349823,
+      "e2": 0.36159688318512023
+    },
+    "FAFB": {
+      "APDN3a": 0.7512413430754207,
+      "APDN3b": 0.8028852889491586,
+      "APDN3c": 0.7980229590215299,
+      "APDN3d": 0.7699759785156596,
+      "a1": 0.3229765928952399,
+      "a2": 0.37258816685386864,
+      "ab1": 0.4006012340958186,
+      "b1": 0.33547704333934714,
+      "c1": 0.4405821732072443,
+      "c11": 0.42167175899376297,
+      "cd1+cd11": 0.3685808304253129,
+      "cd2+cd21": 0.4783073063420988,
+      "d1": 0.5622654429684923,
+      "d2": 0.4227538030596579,
+      "e1": 0.5023793824454438,
+      "e2": 0.3647402296110644
+    }
+  },
+  "cross": {
+    "shape": [
+      171,
+      169
+    ],
+    "min": 0.020370055682957005,
+    "max": 0.5441544183127535,
+    "cd2_row_top": "cd2+cd21",
+    "c1_top": "c1"
+  },
+  "html": [
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/bodyid_combined_manual_assigned_MCNS_unified_heatmap.html",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/bodyid_combined_manual_assigned_FAFB_unified_heatmap.html",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/bodyid_combined_manual_assigned_MCNS_FAFB_interdataset_unified_heatmap.html",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/bodyid_combined_manual_assigned_MCNS_FAFB_interdataset_group_mean_unified_heatmap.html"
+  ],
+  "gates": [
+    "171 MCNS and 169 FAFB annotations cover their matrices exactly",
+    "both datasets use the same 16 group names after the FAFB rename",
+    "merged block sizes are 20/18 MCNS and 16/16 FAFB",
+    "bodyId order and intra-dataset matrix values equal merged4",
+    "cross matrix and group means equal merged4 after the rename",
+    "20 random intra pairs per dataset and 50 six-way rows reproduce to 1e-9",
+    "annotations and the MCNS grouped matrix are in rendered order",
+    "all four HTML pages show the unified labels"
+  ],
+  "caveats": [
+    "Naming-only change: membership, block order and values are identical to merged4.",
+    "The merges themselves remain user-requested; within-block cohesion is unchanged and still lower than the six-way split.",
+    "Earlier merged4/merged5/split-6 pages keep their original labels; the with-cd1 and BANC pages are unchanged.",
+    "Empty shared-partner sets use rank_union 0, so a no-overlap pair scores 0.167, not 0."
+  ]
+}
