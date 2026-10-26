@@ -326,12 +326,17 @@ def _bare(ax):
 
 
 def figure_coverage(cov, out_dir, log):
-    """21 types x 3 volumes: pre-floor and floor coverage, one panel each."""
+    """One row per type x 3 volumes: pre-floor and floor coverage, one panel each."""
     by = {}
     for r in cov:
         by.setdefault((r["dataset"], r["floor"]), {})[r["type"]] = r
     groups = [ds for ds in ORDER if (ds, FLOORS["pre"]) in by]
-    fig, (ax_pre, ax_post) = _pair_of_axes(3.35, 3.05, left=0.55, right=1.85)
+    axes_h = 3.05 * len(TYPE_ORDER) / 21.0
+    # keep the axes top at the 21-type fraction so the fixed figure-title
+    # band never collides with the panel titles on a taller list
+    top = 0.103 * (0.62 + axes_h) / 0.897
+    fig, (ax_pre, ax_post) = _pair_of_axes(3.35, axes_h, left=0.55,
+                                          right=1.85, top=top)
     y = np.arange(len(TYPE_ORDER), dtype=float)
     height = 0.26
     for ax, floor in ((ax_pre, FLOORS["pre"]), (ax_post, FLOORS["post"])):
@@ -362,8 +367,8 @@ def figure_coverage(cov, out_dir, log):
              "the synapse floor", fontsize=10, va="top")
     fig.text(0.012, 0.952, "bar = share of the type's own neurons in that "
              "volume that send or receive >=1 clock connection (autapses "
-             "included; 21 types in plate order)", fontsize=7.5, va="top",
-             color="#444444")
+             f"included; {len(TYPE_ORDER)} types in plate order)",
+             fontsize=7.5, va="top", color="#444444")
     return _export(fig, out_dir / "clock_bodyid_coverage_by_type", log)
 
 

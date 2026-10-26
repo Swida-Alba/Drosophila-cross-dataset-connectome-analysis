@@ -1,0 +1,54 @@
+{
+  "script": "analysis/139_clock_31types_conserved_matrices.py",
+  "support": "analysis/_clock_network_31types_support.py + analysis/66_clock_conservation_heatmap.py (page functions imported)",
+  "operation": "139 \u2014 the 31-type conservation-class, dataset-mixer and conserved-in-3 transmitter matrices",
+  "stamp": "v1",
+  "label_map": {
+    "path": "data/clock_validated_31types/LabelMapper_clock_31types_FAFB-MCNS-BANC.json",
+    "sha256": "872968ce80bf991067b94f6ca9d6d66eba6ebb6fb7c20dc7469565bb6f0cf162",
+    "population": {
+      "male-cns:v1.0": 245,
+      "flywire_FAFB_v783": 242,
+      "banc_v888": 198
+    }
+  },
+  "inputs": {
+    "classes": "data/clock-network-31types/tables/11_conservation_classes.csv",
+    "nt": [
+      "data/clock-network-31types/tables/07_nt_per_type_edge_flywire_FAFB_v783.csv",
+      "data/clock-network-31types/tables/07_nt_per_type_edge_male-cns_v1_0.csv",
+      "data/clock-network-31types/tables/07_nt_per_type_edge_banc_v888.csv"
+    ]
+  },
+  "figures": {
+    "conservation": "data/clock-network-31types/figures/clock_conservation_heatmap_heatmap.html",
+    "colormixer": "data/clock-network-31types/figures/clock_conservation_colormixer_heatmap.html",
+    "transmitter": "data/clock-network-31types/figures/clock_transmitter_heatmap.html"
+  },
+  "counts": {
+    "union_edges": 444,
+    "unique": 162,
+    "shared": 145,
+    "conserved": 137,
+    "empty_cells": 517,
+    "transmitter_classes": {
+      "acetylcholine": 50,
+      "glutamate": 86,
+      "no agreement": 1
+    },
+    "transmitter_outlined": 56,
+    "domain": [
+      0.0,
+      800.0
+    ],
+    "saturated_cells": "weights above 800 saturate at the ramp's dark end (the same 0-800 domain as the 21-type pages)"
+  },
+  "gates": [
+    "label map re-pivots to the combined 31-type table (242/245/198)",
+    "11's presence columns equal the three 01 edge sets",
+    "all 961 ordered pairs classed",
+    "every conserved edge resolves in all three 07 tables",
+    "each emitted HTML carries cellStyleFields, its classes and fill label"
+  ],
+  "written_at": "2026-10-27T02:16:47"
+}

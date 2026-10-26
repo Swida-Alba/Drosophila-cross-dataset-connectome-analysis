@@ -1,0 +1,59 @@
+{
+  "script": "analysis/137_clock_31types_relay.py",
+  "support": "analysis/_clock_network_31types_support.py + analysis/77_clock_one_interlayer.py + analysis/79_clock_relay_network.py (mains reused)",
+  "operation": "137 \u2014 the 31-type mirror of 77 + 79: one-interlayer non-clock relay connections at >=3 with no direct synapse, and the relay networks",
+  "stamp": "v1",
+  "run_folder": "data/processed/clock_network_31types/clock_net_one_interlayer_v1",
+  "label_map": {
+    "path": "data/clock_validated_31types/LabelMapper_clock_31types_FAFB-MCNS-BANC.json",
+    "sha256": "872968ce80bf991067b94f6ca9d6d66eba6ebb6fb7c20dc7469565bb6f0cf162",
+    "population": {
+      "male-cns:v1.0": 245,
+      "flywire_FAFB_v783": 242,
+      "banc_v888": 198
+    }
+  },
+  "backend": "comparison.ComparisonAnalyzer, path_mode='all', max_interlayer=1, standard >=3, source=target=685 clock bodyIds",
+  "counts": {
+    "per_volume": {
+      "flywire_FAFB_v783": {
+        "kept_pairs": 168,
+        "kept_paths": 384,
+        "relays": 123,
+        "strongest_min_weight": 135
+      },
+      "male-cns:v1.0": {
+        "kept_pairs": 225,
+        "kept_paths": 713,
+        "relays": 205,
+        "strongest_min_weight": 335
+      },
+      "banc_v888": {
+        "kept_pairs": 357,
+        "kept_paths": 814,
+        "relays": 161,
+        "strongest_min_weight": 110
+      }
+    },
+    "shared_ge2": 159,
+    "conserved_in_3": 38
+  },
+  "figures": [
+    "clock_one_interlayer_all_conserved_paths_network.html",
+    "clock_one_interlayer_conserved_network.html",
+    "clock_one_interlayer_relay_BANC_network.html",
+    "clock_one_interlayer_relay_FAFB_network.html",
+    "clock_one_interlayer_relay_MCNS_network.html",
+    "clock_one_interlayer_resolved_relay_network.html"
+  ],
+  "palette": "data/processed/clock_network_31types/type31_network_palette.csv",
+  "gates": [
+    "label map re-pivots to the combined 31-type table (242/245/198)",
+    "the run resolves the 685 bodyIds",
+    "each volume's length-1 pairs equal 01's 31-type edge set",
+    "every kept path has one non-clock intermediate",
+    "every kept pair has no direct synapse at any weight",
+    "the six relay pages embed their declared nodes/edges"
+  ],
+  "written_at": "2026-10-27T02:34:31"
+}

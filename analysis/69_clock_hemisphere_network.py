@@ -98,6 +98,8 @@ RUNS = {
     "male-cns:v1.0": ("mcns_v1_0", 3),
     "banc_v888": ("banc_v888", 3),
 }
+#: run label; the 31-type mirror re-points it, nothing else changes.
+SOURCE_NAME = "clock_21types"
 SUFFIX = r'_(L|R|U)$'
 IPSI_COLS = ['base_pre', 'base_post', 'weight_L', 'weight_R',
              'present_L', 'present_R', 'conserved', 'ratio']
@@ -336,7 +338,7 @@ def run_one(dataset_key: str, expected: int, stamp: str, log,
         "output_format": "csv",
         "skip_bodyId": True,
         "drop_untyped": True,
-        "custom_source_name": "clock_21types",
+        "custom_source_name": SOURCE_NAME,
         "separate_hemispheres": True,
         "symmetry_analysis": True,
         "keep_only_hemisphere_conserved_connections": False,
@@ -439,11 +441,18 @@ def run_one(dataset_key: str, expected: int, stamp: str, log,
     # edge on one side once autapses are excluded (BANC L l-LNv), which
     # DROCAT's connection-based types_L/R census then reports.
     pop_side = nframe["type"].astype(str).str.rsplit("_", n=1, expand=True)
-    per_side = pop_side.groupby(1)[0].nunique().to_dict()
-    if (per_side.get("L") != len(cs.CLOCK_TYPES)
-            or per_side.get("R") != len(cs.CLOCK_TYPES)):
-        cs.fail(f"{dataset_key}: population types per side {per_side}, "
-                f"expected {len(cs.CLOCK_TYPES)} on both")
+    side_sets = {s: set(pop_side.loc[pop_side[1] == s, 0])
+                 for s in ("L", "R", "U")}
+    per_side = {s: len(v) for s, v in side_sets.items()}
+    missing = [t for t in cs.CLOCK_TYPES
+               if t not in side_sets["L"] and t not in side_sets["R"]]
+    if missing:
+        cs.fail(f"{dataset_key}: clock types absent from both sides: {missing}")
+    one_sided = sorted(t for t in cs.CLOCK_TYPES
+                       if (t in side_sets["L"]) != (t in side_sets["R"]))
+    if one_sided:
+        log(f"[69]   {dataset_key}: {len(one_sided)} type(s) on one side "
+            f"only: {one_sided}")
     if "connection_ratio_adj" not in conn.columns:
         cs.fail(f"{dataset_key}: connection_type.csv lacks connection_ratio_adj")
 
@@ -927,13 +936,22 @@ def _draw_figures(unified, results, log):
                 "        // only), baked in so the new fills do not orphan it.\n"
                 "        const PRESERVED_NODE_POSITIONS = "
                 + json.dumps(preserved_layout, separators=(",", ":")) + ";\n"
-                "        Object.keys(PRESERVED_NODE_POSITIONS).forEach(\n"
-                "            function(id) {\n"
-                "                const node = cy.getElementById(id);\n"
-                "                if (node.length > 0) {\n"
-                "                    node.position(PRESERVED_NODE_POSITIONS[id]);\n"
-                "                }\n"
-                "            });\n")
+                "        function applyPreservedPositions() {\n"
+                "            Object.keys(PRESERVED_NODE_POSITIONS).forEach(\n"
+                "                function(id) {\n"
+                "                    const node = cy.getElementById(id);\n"
+                "                    if (node.length > 0) {\n"
+                "                        node.position(PRESERVED_NODE_POSITIONS[id]);\n"
+                "                    }\n"
+                "                });\n"
+                "        }\n"
+                "        applyPreservedPositions();\n"
+                "        cy.one('layoutstop', function() {\n"
+                "            applyPreservedPositions();\n"
+                "            cy.fit(undefined, 40);\n"
+                "        });\n"
+                "        cy.fit(undefined, 40);\n"
+                "        setTimeout(function() { cy.fit(undefined, 40); }, 150);\n")
             html = html.replace(anchor, snippet, 1)
             net.write_text(html, encoding="utf-8")
             if html.count("const PRESERVED_NODE_POSITIONS = ") != 1:

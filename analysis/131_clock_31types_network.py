@@ -252,13 +252,13 @@ split into APDN3a–d**, the **12 manual s-CPDN3 subtypes**
 itself is documented in
 [`../clock_validated_31types/README.md`](../clock_validated_31types/README.md).
 
-This folder mirrors the **intra-clock direct network** part of the 21-type
-folder file-for-file (`01_baseline_network_*`), as produced by
-`analysis/131_clock_31types_network.py`, plus the per-volume pages of
-`analysis/132_clock_31types_figures.py`. It does **not** re-run the
-cross-dataset conservation, hemisphere, coverage, relay or similarity analyses;
-those remain on the 21-type grouping in `../clock-network/` until separately
-commissioned.
+This folder is the 31-type mirror of the 21-type
+[`../clock-network/`](../clock-network/) **figure set**: every network and
+heatmap there has a counterpart here with the same filename, plus the
+per-dataset tables behind it. `131`–`132` cover the intra-clock direct network;
+`133`–`139` re-run or re-derive the conservation, bodyId-coverage, hemisphere,
+one-interlayer relay and direct-I/O lanes at 31 labels. The similarity lane
+(`54`–`62`) remains 21-type.
 
 ## Method (identical to `63` apart from the labels)
 
@@ -287,7 +287,12 @@ the **direct** intra-clock edge list.
 | `tables/01_baseline_network_banc_v888_type_edges.csv` | direct type-level edges, BANC |
 | `tables/01_baseline_network_summary.csv` | per-dataset census |
 | `tables/07_nt_per_type_edge_<ds>.csv` | per-type-pair transmitter census, bodyId-grounded (`65` rule), FAFB/MCNS/BANC |
-| `figures/` | the six per-volume pages (network + transmitter), see [`figures/README.md`](figures/README.md) |
+| `tables/11_conservation_classes.csv` | the 444-edge union with its unique/shared/conserved class (`133`) |
+| `tables/12_hemisphere_*.csv`, `13_hemisphere_conserved_all_datasets.csv` | ipsi/contra mirror tables, per-volume summary and the all-three conserved set (`136`) |
+| `tables/14_bodyid_coverage_*.csv`, `15_bodyid_pair_edges_<ds>.csv` | bodyId coverage at both floors and the floor pair tables (`134`) |
+| `tables/16_one_interlayer_*.csv` | one-interlayer relay paths, pairs, summary and shared set (`137`) |
+| `tables/20_direct_io_*.csv` | direct external I/O edges, conserved/shared sets and summary (`138`) |
+| `figures/` | every 21-type network and heatmap, same filenames — see [`figures/README.md`](figures/README.md) |
 
 Edge columns: `dataset, type_pre, type_post, weight, connection_ratio, nt_type,
 connection_ratio_adj` — the exact 21-type schema. The threshold-free F9 share
@@ -304,21 +309,37 @@ bodyId-grounded `65` rule is re-run by `132` into
 
 ## Figures
 
-Six per-volume pages in [`figures/`](figures/README.md), from
-`analysis/132_clock_31types_figures.py` and mirroring the 21-type per-volume
-pages:
+All **54** files of [`../clock-network/figures/`](../clock-network/figures/)
+have a same-named counterpart in [`figures/`](figures/README.md), including
+`coverage/` and its manifest:
 
-| volume | network page | transmitter page |
+| lane | pages | key counts |
 |---|---|---|
-| FAFB | 31 × 31, white → `#FF7F0E`, 0–800 | 5 NT categories, 51 dotted edges |
-| male-CNS | 31 × 31, white → `#1F77B4`, 0–800 | 3 NT categories, 0 dotted edges |
-| BANC | 31 × 31, white → `#2CA02C`, 0–800 | 6 NT categories, 18 dotted edges |
+| per-dataset (`132`) | 6 | 31 × 31, white → theme, 0–800; 319/339/205 cells |
+| conserved matrices (`139`) | 3 | 444 union (162 unique / 145 shared / 137 conserved); transmitter ACh 50 / Glut 86 / no agreement 1, 56 outlined |
+| bodyId coverage (`134`/`135`) | 4 + 16 | 31 labels × 3 volumes × 2 floors; 16 coverage pages |
+| hemisphere (`136`) | 12 | 47 ipsi / 22 contra conserved in 3; the combined page embeds 62 nodes |
+| one-interlayer relay (`137`) | 6 | 38 pairs conserved in 3; 31-node pair page |
+| direct I/O (`138`) | 6 | 285 >1 % edges (137 in / 148 out); 79×31 and 99×31 heatmaps |
 
-The transmitter pages use the `65` bodyId pass re-labelled to the 31 types
-(the derived per-edge tables are `tables/07_nt_per_type_edge_<ds>.csv`), the
-majority known presynaptic NT (unknown/unclear dropped; known-tie = `mixed`,
-no known call = `unknown`), and the 100% rule: a dotted outline marks a pair
-whose bodyIds disagree even when a majority names a transmitter.
+The per-volume transmitter pages use the `65` bodyId pass re-labelled to the
+31 types (the derived per-edge tables are
+`tables/07_nt_per_type_edge_<ds>.csv`), the majority known presynaptic NT
+(unknown/unclear dropped; known-tie = `mixed`, no known call = `unknown`), and
+the 100% rule: a dotted outline marks a pair whose bodyIds disagree even when
+a majority names a transmitter.
+
+**Caveats carried by the mirror.** The 0–800 synapse domain is kept from the
+21-type pages, so weights above 800 saturate (the 31-type MCNS table reaches
+1,136). Relay hop shares into a non-clock relay have no clock-denominator
+ratio in the backend table; those routes count in the synapse sum and fall
+back to the target-hop share (disclosed in the pair hover). BANC's 31-type
+population has three labels on one soma side only (`s-CPDN3a2`,
+`s-CPDN3bd1`, `s-CPDN3d2`), so the hemisphere pages declare their nodes but
+no edge can touch the missing side. The 62- and 31-node hemisphere layouts are
+generated deterministically (the 21-type saved arrangements are 42/21 nodes),
+and the 31-type network palette is used as-is (forcing one S/L would collapse
+six hues).
 
 ## Per-type counts
 
@@ -339,15 +360,23 @@ The run regenerates the 31-type LabelMapper from
 re-pivot, and writes the three tables plus this README. Bulk run folders land
 under the ignored `data/processed/clock_network_31types/`.
 
-Then the figures (re-run after any `131` refresh):
+Then the rest of the mirror, in order (the same env prefix):
 
-```bash
-... analysis/132_clock_31types_figures.py --stamp v1
-```
+| op | command | product |
+|---|---|---|
+| `132` | `python analysis/132_clock_31types_figures.py --stamp v1` | the six per-dataset pages + `07` NT tables |
+| `133` | `python analysis/133_clock_31types_conservation.py --stamp v1` | `11_conservation_classes.csv` (gated against the 21-type table) |
+| `134` | `python analysis/134_clock_31types_bodyid_coverage.py --stamp v1` | `14`/`15` + the two bodyId figures |
+| `135` | `python analysis/135_clock_31types_coverage_heatmaps.py --stamp v1` | the 16 coverage pages |
+| `136` | `python analysis/136_clock_31types_hemisphere.py --stamp v1` | `12`/`13` + 12 hemisphere pages |
+| `137` | `python analysis/137_clock_31types_relay.py --stamp v1` | `16` + 6 relay pages (one backend Paths run) |
+| `138` | `python analysis/138_clock_31types_direct_io.py --stamp v1` | `20` + 6 I/O pages |
+| `139` | `python analysis/139_clock_31types_conserved_matrices.py --stamp v1` | the three conserved matrices |
 
-`132` reads the 31-type `01` tables and the `65` bodyId run, writes the three
-`07_nt_per_type_edge_<ds>.csv` tables and the six pages, and gates the page
-counts against the tables.
+The lane wrappers import the 21-type modules and re-point their constants, so
+a fix to a 21-type renderer carries over; `136 --reuse-runs` re-renders from
+the existing hemisphere run folders and `137 --skip-77` from the existing
+relay run, while `135 --reuse-pages` reuses a finished coverage render.
 """
     (DELIVERABLE / "README.md").write_text(text, encoding="utf-8")
 

@@ -1,0 +1,33 @@
+{
+  "script": "analysis/133_clock_31types_conservation.py",
+  "support": "analysis/_clock_network_31types_support.py",
+  "operation": "133 \u2014 31-type conservation classes derived from the three 01 baseline tables; the 21-type derivation is gated against the tracked 11_conservation_classes.csv",
+  "stamp": "v1",
+  "label_map": {
+    "path": "data/clock_validated_31types/LabelMapper_clock_31types_FAFB-MCNS-BANC.json",
+    "sha256": "872968ce80bf991067b94f6ca9d6d66eba6ebb6fb7c20dc7469565bb6f0cf162",
+    "population": {
+      "male-cns:v1.0": 245,
+      "flywire_FAFB_v783": 242,
+      "banc_v888": 198
+    }
+  },
+  "inputs": [
+    "data/clock-network-31types/tables/01_baseline_network_flywire_FAFB_v783_type_edges.csv",
+    "data/clock-network-31types/tables/01_baseline_network_male-cns_v1_0_type_edges.csv",
+    "data/clock-network-31types/tables/01_baseline_network_banc_v888_type_edges.csv"
+  ],
+  "counts": {
+    "union_edges": 444,
+    "unique": 162,
+    "shared": 145,
+    "conserved": 137,
+    "empty_cells": 517
+  },
+  "gates": [
+    "label map re-pivots to the combined 31-type table (242/245/198)",
+    "the same builder reproduces the tracked 21-type 11 exactly",
+    "every endpoint is one of the 31 labels"
+  ],
+  "written_at": "2026-10-27T02:14:24"
+}
