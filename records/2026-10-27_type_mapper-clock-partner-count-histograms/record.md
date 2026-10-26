@@ -5,6 +5,7 @@
 Plot the upstream and downstream partner counts of the clock neurons from
 their original connectivity profiles, once for the whole clock population and
 once for the 12 s-CPDN3 subtypes, using the dataset colours of the heatmaps.
+Also combine the two directions per neuron by average and by minimum.
 
 ## Method
 
@@ -25,48 +26,65 @@ Scopes:
 - **s-CPDN3** — bodyIds whose `type31` starts with `s-CPDN3` (the 12 subtypes):
   n = 159 / 157 / 114.
 
-Each figure is a 2 × 3 grid: rows input (upstream) / output (downstream),
-columns MCNS / FAFB / BANC. Bars use the connectivity-heatmap blended dataset
-hues (80% dataset theme + 20% Jaccard red, linear RGB): MCNS `#536CA3`, FAFB
-`#F07310`, BANC `#579128`; alpha 0.6, black edges, width 1.0 so bars touch.
-The background is grid-free. A dashed dark-red line marks the mean and a
-dotted black line marks ≤5 partner types; shared y per row, bins 0–25 (the
-profile cap). PNG is 240 dpi; SVG keeps editable text (`svg.fonttype="none"`).
+Four figures per scope pair, all 2 × 3 grids with columns MCNS / FAFB / BANC:
 
-Revised the same day on request: added the input/output mean and ≤5 lines,
-removed the grid, switched from the raw theme hues to the blended heatmap
-hues, and moved everything into `figures/partner_count_histograms/`.
+- **direction** — rows input (upstream) / output (downstream);
+- **combined** — rows average `(input + output) / 2` (0.5-wide bins) and
+  minimum `min(input, output)` (1-wide bins).
+
+Bars use the connectivity-heatmap blended dataset hues (80% dataset theme +
+20% Jaccard red, linear RGB): MCNS `#536CA3`, FAFB `#F07310`, BANC `#579128`;
+alpha 0.6, black edges, contiguous bars. The background is grid-free. A dashed
+dark-red line marks the mean and a dotted black line marks ≤5 partner types;
+shared y per row, x covering 0–25 (the profile cap). PNG is 240 dpi; SVG keeps
+editable text (`svg.fonttype="none"`). The median is not drawn or annotated.
+
+Revised the same day on request: removed the median annotation, added the
+combined average/min figures and their bin tables, and kept the blended-hue
+styling in `figures/partner_count_histograms/`.
 
 ## Result
 
-Mean / median (input / output), with ≤5 counts:
+Direction means (input / output) with ≤5 counts:
 
 | scope | MCNS | FAFB | BANC |
 |---|---|---|---|
-| pan-clock | 16.4 / 17 · 15.4 / 16 (≤5: 0 / 3) | 14.9 / 15.5 · 12.9 / 12 (8 / 10) | 11.6 / 11 · 11.0 / 10 (34 / 51) |
-| s-CPDN3 | 16.9 / 17 · 16.2 / 17 (0 / 0) | 14.5 / 15 · 12.0 / 11 (6 / 8) | 10.0 / 10 · 7.8 / 7 (26 / 42) |
+| pan-clock | 16.4 / 15.4 (≤5: 0 / 3) | 14.9 / 12.9 (8 / 10) | 11.6 / 11.0 (34 / 51) |
+| s-CPDN3 | 16.9 / 16.2 (0 / 0) | 14.5 / 12.0 (6 / 8) | 10.0 / 7.8 (26 / 42) |
 
-Observed maxima: pan MCNS 23/24, FAFB 22/25, BANC 23/24; s-CPDN3 MCNS
-23/23, FAFB 22/25, BANC 22/22. MCNS and FAFB are unimodal and near the
-profile cap; BANC is broader and flatter with a visible low tail. In FAFB and
-BANC the output distribution is shifted left relative to the input.
+Combined means (average / minimum) with ≤5 counts:
+
+| scope | MCNS | FAFB | BANC |
+|---|---|---|---|
+| pan-clock | 15.9 / 14.4 (≤5: 0 / 3) | 13.9 / 11.6 (0 / 18) | 11.3 / 9.1 (29 / 66) |
+| s-CPDN3 | 16.6 / 15.1 (0 / 0) | 13.3 / 10.8 (0 / 14) | 8.9 / 6.6 (24 / 54) |
+
+MCNS and FAFB are unimodal and near the profile cap; BANC is broader and
+flatter with a visible low tail. In FAFB and BANC the output distribution is
+shifted left relative to the input, and the minimum is shifted left of the
+average.
 
 Files under `data/clock_validated_31types/figures/partner_count_histograms/`:
 
 - `pan_clock_partner_count_histograms.{png,svg}`
 - `sCPDN3_partner_count_histograms.{png,svg}`
+- `pan_clock_combined_partner_count_histograms.{png,svg}`
+- `sCPDN3_combined_partner_count_histograms.{png,svg}`
 - `pan_clock_partner_count_bins.csv`
 - `sCPDN3_partner_count_bins.csv`
+- `pan_clock_combined_partner_count_bins.csv`
+- `sCPDN3_combined_partner_count_bins.csv`
 - `partner_count_histograms_README.md`
 
 ## Gates — all green
 
-- Per-panel bin counts sum to n (245/242/197; 159/157/114).
+- Per-panel bin counts sum to n (245/242/197; 159/157/114), including the
+  combined average/min histograms.
 - Every profile's dict length equals its declared unique-type count.
-- Bin-weighted means equal the profile means and the ≤5 bin sums equal the
-  observed ≤5 counts.
-- Bins cover 0–25 in all 12 panels; no value exceeds the cap.
-- Four figure files written; each PNG > 100 KB.
+- Bin-weighted means equal the observed means and the ≤5 bin sums equal the
+  observed ≤5 counts, for input, output, average and minimum.
+- Bins cover 0–25 in every panel; no value exceeds the cap.
+- Eight figures written; each PNG > 100 KB.
 
 ## Caveats
 
@@ -75,5 +93,8 @@ Files under `data/clock_validated_31types/figures/partner_count_histograms/`:
   those 25, not every synaptic partner.
 - BANC profiles yield fewer distinct partner types than MCNS/FAFB; this is a
   property of the BANC profiles/annotation, not a different counting rule.
-- The s-CPDN3 scope is a subset of the pan-clock scope; the two figures are
-  not independent samples.
+- The s-CPDN3 scope is a subset of the pan-clock scope; the figures are not
+  independent samples.
+- The average is a half-integer quantity, so its histogram uses 0.5-wide bins;
+  the minimum and the direction histograms use 1-wide bins. The ≤5 line sits
+  at the upper edge of the last included bin in each case.
