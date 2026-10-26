@@ -1,0 +1,18 @@
+{
+  "action": "archive",
+  "date": "2026-10-26",
+  "reason": "superseded by the 31-type manual taxonomy and current 31-type/s-CPDN3 figures",
+  "source_root": "data/profiling_and_comparison/figures",
+  "archive_root": "archive/2026-10-26_superseded-s-cpdn3-regrouping/data/profiling_and_comparison/figures",
+  "folders": [
+    "s_cpdn3_cd_affinity_comparison",
+    "s_cpdn3_fafb_cd_morphology",
+    "s_cpdn3_rare_partners",
+    "s_cpdn3_regrouping_cd_merged",
+    "s_cpdn3_regrouping_final",
+    "s_cpdn3_subgroups",
+    "s_cpdn3_tail_regrouping",
+    "within_subtype_regrouping"
+  ],
+  "method": "git mv; nothing deleted"
+}
