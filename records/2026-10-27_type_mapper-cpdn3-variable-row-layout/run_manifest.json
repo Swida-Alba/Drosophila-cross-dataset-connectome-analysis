@@ -1,0 +1,22 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/149_cpdn3_block_breakdown.py + 150_cpdn3_skeleton_population_pages.py",
+  "layout": "per-row height = max image height in the row; 0.3 mm gap; columns scaled to fit page",
+  "deck": "figures/type_mapper-cpdn3-subtype-crops.pptx",
+  "deck_bytes": 14350798,
+  "deck_sha256": "38965a8f74bbd740f919fea4c88eb028c5618d5b1dcacf18b2cbc1e52a785694",
+  "previews": {
+    "1.png": 1102084,
+    "2.png": 1178649,
+    "3.png": 1048002
+  },
+  "gates": [
+    "3 pages, 36 pictures/page",
+    "all type labels",
+    "no data text",
+    "rows non-overlapping"
+  ],
+  "caveats": [
+    "skeleton page is shorter because its crops are wide and hit the panel width",
+    "block/population pages remain close to the prior compact layout"
+  ]
+}

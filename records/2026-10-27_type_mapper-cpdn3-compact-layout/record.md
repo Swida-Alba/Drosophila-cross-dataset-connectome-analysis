@@ -1,3 +1,5 @@
+> Superseded by `2026-10-27_type_mapper-cpdn3-variable-row-layout/`: row heights now follow each row’s content.
+
 # 2026-10-27 — compacted s-CPDN3 breakdown sheet
 
 ## Question
