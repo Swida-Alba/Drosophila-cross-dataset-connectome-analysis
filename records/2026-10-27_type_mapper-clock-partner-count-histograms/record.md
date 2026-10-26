@@ -1,12 +1,14 @@
-# 2026-10-27 — pan-clock and s-CPDN3 partner-bodyId histograms
+# 2026-10-27 — pan-clock and s-CPDN3 partner-bodyId histograms (bodyId variant)
 
 ## Question
 
 Plot the upstream and downstream partner counts of the clock neurons from
 their original connectivity profiles, once for the whole clock population and
 once for the 12 s-CPDN3 subtypes, using the dataset colours of the heatmaps.
-The count is a count of distinct partner **bodyIds**, not mapped partner
+The count is a count of distinct raw partner **bodyIds**, not mapped partner
 types. Also combine the two directions per neuron by average, minimum and sum.
+This variant is stored under `bodyid/`; the type-count variant is `162` in the
+parent folder.
 
 ## Method
 
@@ -37,15 +39,12 @@ Five figures per scope, all with columns MCNS / FAFB / BANC and 5-count bins:
 - **sum** — 1 × 3, `input + output`.
 
 Bars use the connectivity-heatmap blended dataset hues (80% dataset theme +
-20% Jaccard red, linear RGB): MCNS `#536CA3`, FAFB `#F07310`, BANC `#579128`;
-alpha 0.6, black edges, contiguous bars. The background is grid-free. Each
-panel title reports the mean; a dotted black line marks the ≤5 bodyId
-boundary. Neither a median nor a mean line is drawn. PNG is 240 dpi; SVG keeps
-editable text (`svg.fonttype="none"`).
-
-Revised the same day on request: the count changed from mapped partner types
-to distinct raw partner bodyIds (the profile bodyId sets are top-k capped),
-and the figures use 5-count bins.
+20% Jaccard red, linear RGB): MCNS `#536CA3`, FAFB `#F07310`, BANC `#579128`.
+Bar faces use alpha 0.6; the black edges are fully opaque (RGBA, not a global
+bar alpha). Bars are contiguous, the background is grid-free. Each panel title
+reports the mean; a dotted black line marks the ≤5 bodyId boundary. Neither a
+median nor a mean line is drawn. PNG is 240 dpi; SVG keeps editable text
+(`svg.fonttype="none"`).
 
 ## Result
 
@@ -68,7 +67,7 @@ s-CPDN3 80/71, 61/38, 40/81. The distributions are broad, with MCNS shifted
 right and BANC shifted left; BANC output is right-shifted relative to its
 input, and the minimum is shifted left of the average.
 
-Files under `data/clock_validated_31types/figures/partner_count_histograms/`:
+Files under `data/clock_validated_31types/figures/partner_count_histograms/bodyid/`:
 
 - `pan_clock_partner_count_histograms.{png,svg}`
 - `sCPDN3_partner_count_histograms.{png,svg}`
