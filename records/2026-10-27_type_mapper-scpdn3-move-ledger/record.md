@@ -3,8 +3,8 @@
 ## Question
 
 List every neuron moved across the working s-CPDN3 regrouping rounds so far,
-including moves that were later reverted. Updated for generation 4, where
-FAFB 720575940620032276 was kept in a2.
+including moves that were later reverted. Updated for generation 5, where
+MCNS 75568 was rejected and returned to d3.
 
 ## Method
 
@@ -27,19 +27,19 @@ Group merges and renames are label-level and are not counted as neuron moves.
 
 | status | cells | detail |
 |---|---:|---|
-| current | 18 | 9 MCNS + 9 FAFB; net moved vs the pre-round baseline |
-| reverted | 4 | MCNS 64828, MCNS 144835, FAFB 619354673, FAFB 720575940620032276 |
+| current | 17 | 8 MCNS + 9 FAFB; net moved vs the pre-round baseline |
+| reverted | 5 | MCNS 64828, MCNS 144835, MCNS 75568, FAFB 619354673, FAFB 720575940620032276 |
 | pre-round | 2 | FAFB f5→c1: 720575940617643092, 720575940645800739 |
 
-Net changes: **18** against the pre-round baseline, **20** against the
-pre-f5 baseline. Total events: **28** (2 f5 + 19 gen 1 + 4 reverts + 3 gen 3).
+Net changes: **17** against the pre-round baseline, **19** against the
+pre-f5 baseline. Total events: **29** (2 f5 + 19 gen 1 + 5 reverts + 3 gen 3).
 
-Tier breakdown of the 24 cells: 12 supported (9 current, 3 reverted),
+Tier breakdown of the 24 cells: 12 supported (8 current, 4 reverted),
 7 mean-only (6 current, 1 reverted), 3 robustness, 2 pre-round f5.
 
-The generation-4 revert keeps FAFB 720575940620032276 in a2. Its gen-1
-a2→d2 move is now a reverted event; the cell is no longer in the current
-moved set.
+The generation-4 revert keeps FAFB 720575940620032276 in a2; the
+generation-5 review rejects MCNS 75568, returning it to d3. Both are no
+longer in the current moved set.
 
 Notes:
 
@@ -60,15 +60,15 @@ Notes:
 
 ## Gates — all green
 
-- 24 distinct cells; status counts 18 current / 4 reverted / 2 pre-round.
-- Net moves 20 vs pre-f5 and 18 vs pre-round.
-- Direct difference check: 18 cells differ between the pre-round and gen-4
-  tables; one differs between gen-3 and gen-4 (the a2 revert).
+- 24 distinct cells; status counts 17 current / 5 reverted / 2 pre-round.
+- Net moves 19 vs pre-f5 and 17 vs pre-round.
+- Direct difference check: 17 cells differ between the pre-round and gen-5
+  tables; one differs between gen-4 and gen-5 (the 75568 reject).
 - No duplicate (dataset, bodyId, epoch) event.
 
 ## Caveats
 
-- The counts depend on the baseline: 18 vs pre-round, 20 vs pre-f5.
+- The counts depend on the baseline: 17 vs pre-round, 19 vs pre-f5.
 - Reverted cells were moved and undone; they are listed with `status=reverted`
   and `net_moved=0`.
 - FAFB bodyIds are full 18-digit strings in the CSV.

@@ -1,0 +1,144 @@
+{
+  "generation": 5,
+  "rejected": [
+    "MCNS 75568"
+  ],
+  "current_moves": {
+    "MCNS": 8,
+    "FAFB": 9
+  },
+  "ledger": {
+    "current": 17,
+    "reverted": 5,
+    "pre-round": 2,
+    "events": 29
+  },
+  "counts": {
+    "MCNS": {
+      "a1": 20,
+      "a2": 9,
+      "ab1": 12,
+      "b1": 16,
+      "bd1": 9,
+      "c1": 14,
+      "cd1": 16,
+      "cd2": 10,
+      "d3": 11,
+      "d1": 10,
+      "d2": 8,
+      "e1": 10,
+      "e2": 14
+    },
+    "FAFB": {
+      "a1": 19,
+      "a2": 10,
+      "ab1": 13,
+      "b1": 17,
+      "bd1": 8,
+      "c1": 12,
+      "cd1": 14,
+      "cd2": 12,
+      "d3": 10,
+      "d1": 10,
+      "d2": 7,
+      "e1": 12,
+      "e2": 13
+    }
+  },
+  "lr": {
+    "MCNS": {
+      "max": 1,
+      "sum": 3
+    },
+    "FAFB": {
+      "max": 3,
+      "sum": 11
+    }
+  },
+  "gap": {
+    "sum": 16,
+    "max": 2
+  },
+  "files": {
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/accepted_moves/FAFB_sCPDN3_accepted_annotation.csv": {
+      "bytes": 40894,
+      "sha256": "db95eb04ef5197f461d36685b0f9079c565b6b5e771282dec8688b9417872964"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/accepted_moves/MCNS_sCPDN3_accepted_annotation.csv": {
+      "bytes": 38286,
+      "sha256": "22019e70d6ed59ba8d8d9bef6c74a284f7cedc1f629d4a6607f7bcf3c85a73c8"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/accepted_moves/README.md": {
+      "bytes": 2254,
+      "sha256": "62977a045a177e4a7547edd0496eca1fb458276f36a5f7c5281d9ab18a6ed3e1"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/accepted_moves/accepted_moves.csv": {
+      "bytes": 6707,
+      "sha256": "d23c7666ccbfb9f1feb2f60b1b9fd7c34cc7d38bac3326cec7a060821943c8a0"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/accepted_moves/combined_scenes.csv": {
+      "bytes": 708,
+      "sha256": "c1bd8f373d9c19d82181ff1de4e228859052b4a812061080892ae243b0b3fda8"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/accepted_moves/group_counts.csv": {
+      "bytes": 660,
+      "sha256": "b21b270c1284d7c7ed6e1ee4a7ee0dc415872a263ef8bcfa996625f3933d2273"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/accepted_moves/group_gaps.csv": {
+      "bytes": 258,
+      "sha256": "1439000940ffa97f5b238f9aa70cc1ca64c72a8070df64589fc0bf8bc8bbf9eb"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/accepted_moves/rejected_moves.csv": {
+      "bytes": 125,
+      "sha256": "63683681676c81918110c29c347fe8745eb79ccf0c06fc4b25648159bc91db56"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_moved_neurons_by_subgroup.html": {
+      "bytes": 8405261,
+      "sha256": "d4e8854af5e7b4e370a8fbd8b15aeb51845625f0ec49aa5305173391dd86e606"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_moved_neurons_by_subgroup_manifest.json": {
+      "bytes": 3014,
+      "sha256": "12d9396440c71893de8dd7bea5868ee4fa46327d958342e668f4e6fae6dd649b"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_moved_neurons_by_subgroup_preview.png": {
+      "bytes": 291683,
+      "sha256": "699608ba7ddb580b2300c01ba9458554264336cb423de6bb6b219868644cc697"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_moved_neurons_by_subgroup.html": {
+      "bytes": 9957179,
+      "sha256": "d8c9f3835419f75cf490674b88d804c8951dbcc8b75305a912090df7d23f87f3"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_moved_neurons_by_subgroup_manifest.json": {
+      "bytes": 2718,
+      "sha256": "12c3b61fa8cd381361a101f08eaa148be3adf5e1fef54e64e1d18ee2e4dd2e50"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_moved_neurons_by_subgroup_preview.png": {
+      "bytes": 138680,
+      "sha256": "0d90235c56f3c78f4d36ec8a5cc27833233c5d50afab23d438e57b0e2d0ee5a4"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/197_accept_review_moves.py": {
+      "bytes": 12084,
+      "sha256": "916d97557982889f5f2eaff097a5f669588d94f9e07c25ff60950e19fa859334"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/move_ledger/README.md": {
+      "bytes": 9830,
+      "sha256": "098a0d1dddc04b4d2913d3b3fe452b95dc286351f6bf12d8b2a4a3090ad15cb3"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/move_ledger/move_events.csv": {
+      "bytes": 3177,
+      "sha256": "a56b299ab75fec45fc8bcd43bacb1dd3ba6b15205d06ee110e9ea508b740a620"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/move_ledger/moved_neurons.csv": {
+      "bytes": 3267,
+      "sha256": "64aa38f5b382e312b7e70642b45954abee7764ca2d3106fcc304bc1f3ae88334"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/move_ledger/run_manifest.json": {
+      "bytes": 869,
+      "sha256": "5d2b464b3d88649d072cff4e43550c368f1b4e981d2bc9ab0538377a77593753"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/192_move_ledger.py": {
+      "bytes": 11489,
+      "sha256": "767a64592e49532e91f458e85cfb5ee15f30de7d9ef100f04d8ea139ab60477e"
+    }
+  }
+}

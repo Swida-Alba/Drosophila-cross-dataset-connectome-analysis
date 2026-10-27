@@ -1,29 +1,29 @@
 {
   "distinct_cells": 24,
   "status_counts": {
-    "current": 18,
-    "reverted": 4,
+    "current": 17,
+    "reverted": 5,
     "pre-round": 2
   },
-  "net_vs_pre_round": 18,
-  "net_vs_pre_f5": 20,
-  "events": 28,
+  "net_vs_pre_round": 17,
+  "net_vs_pre_f5": 19,
+  "events": 29,
   "files": {
     "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/move_ledger/moved_neurons.csv": {
-      "bytes": 3220,
-      "sha256": "f15b365cf42ba5d99b63c38837472da151f17b0ca7cebd5c1eabe96effd587e0"
+      "bytes": 3267,
+      "sha256": "64aa38f5b382e312b7e70642b45954abee7764ca2d3106fcc304bc1f3ae88334"
     },
     "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/move_ledger/move_events.csv": {
-      "bytes": 3081,
-      "sha256": "4e21f0efaf494e4515e880590e55e346dc92e3c66601ceee2519f56252dfa984"
+      "bytes": 3177,
+      "sha256": "a56b299ab75fec45fc8bcd43bacb1dd3ba6b15205d06ee110e9ea508b740a620"
     },
     "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/move_ledger/README.md": {
-      "bytes": 9785,
-      "sha256": "000b7cf4ab4e0682b04d8aa02607f72334f944b9f74f69aa4ccd50cf881e6eac"
+      "bytes": 9830,
+      "sha256": "098a0d1dddc04b4d2913d3b3fe452b95dc286351f6bf12d8b2a4a3090ad15cb3"
     },
     "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/192_move_ledger.py": {
-      "bytes": 10893,
-      "sha256": "8e86333b9a9499ead000661e0fc3feda5068f178a6c895e36ad6dbaf90bd2a4a"
+      "bytes": 11489,
+      "sha256": "767a64592e49532e91f458e85cfb5ee15f30de7d9ef100f04d8ea139ab60477e"
     }
   }
 }
