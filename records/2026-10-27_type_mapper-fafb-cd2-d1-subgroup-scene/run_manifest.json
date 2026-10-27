@@ -1,0 +1,41 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/169_fafb_cd2_d1_subgroup_scene.py",
+  "dataset": "flywire_FAFB_v783",
+  "annotation": "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/FAFB_cd2_d1_annotation.csv",
+  "annotation_sha256": "60fe803038ec6c8d439efb5063bd2244feb0d0c6d665701b221887a557f514d2",
+  "grouping_column": "notes",
+  "groups": {
+    "f1": 6,
+    "f2": 4,
+    "f3": 2,
+    "f4": 4,
+    "f5": 2,
+    "f6": 6,
+    "f7": 4
+  },
+  "colors": {
+    "f1": "#1F77B4",
+    "f2": "#FF7F0E",
+    "f3": "#2CA02C",
+    "f4": "#D62728",
+    "f5": "#9467BD",
+    "f6": "#8C564B",
+    "f7": "#E377C2"
+  },
+  "scene": "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_cd2_d1_subgroups.html",
+  "scene_bytes": 7759138,
+  "scene_sha256": "e4f26d9e4128fe7ac753f2cb7c8b934b777933c9b895204f37d9e8653b76a206",
+  "preview": "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_cd2_d1_subgroups_preview.png",
+  "preview_bytes": 62945,
+  "preview_sha256": "1d7fa8c7f7f5f9abdeb792dab8099888341b587423e0f817c97741813a8f3748",
+  "legend_mode": "tree",
+  "neuron_alpha": 0.85,
+  "scene_tracked": false,
+  "gates": [
+    "28 neurons",
+    "seven groups",
+    "all labels in scene",
+    "tree legend",
+    "scene >1 MB"
+  ]
+}
