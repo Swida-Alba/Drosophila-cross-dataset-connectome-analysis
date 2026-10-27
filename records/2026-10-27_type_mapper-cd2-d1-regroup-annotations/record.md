@@ -12,10 +12,11 @@ the original columns. Added:
 
 - `side` — MCNS `somaSide`, FAFB `hemisphere`;
 - `manual_group` — seeded with the current `type31`, to be edited;
-- `notes` — blank.
+- `notes` — blank;
+- `heatmap_order` — 1–28, matching the extracted cd2+d1 heatmap axes.
 
-Rows are sorted by current type (cd2 then d1), side (L then R) and numeric
-bodyId. BodyIds remain strings.
+Rows follow the heatmap axis order: cd2 then d1, refined within-type order.
+BodyIds remain strings.
 
 Files:
 `workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/`
@@ -35,6 +36,7 @@ one s-CPDN3C.
 
 - 28 rows per dataset; cd2 + d1 counts match the source annotations.
 - Every row has an L/R side.
+- CSV row order equals the extracted heatmap axis order (28/28).
 - No source annotation was modified.
 
 ## Caveats
