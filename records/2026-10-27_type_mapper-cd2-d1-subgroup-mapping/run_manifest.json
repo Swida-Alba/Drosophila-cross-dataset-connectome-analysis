@@ -1,0 +1,73 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/171_cd2_d1_subgroup_mapping.py",
+  "source_matrix": "workspaces/mcns_combined_isolate_20261026/manual_groups/data/merged5/MCNS_FAFB_interdataset_bodyid_combined.csv",
+  "source_matrix_sha256": "098e63fbb2e31fa2dca6b6777a67742f1bdd1920c0942f39b717ed9512f5907c",
+  "groups": {
+    "MCNS": {
+      "m1": 4,
+      "m2": 4,
+      "m3": 6,
+      "m4": 4,
+      "m5": 4,
+      "m6": 4,
+      "m7": 2
+    },
+    "FAFB": {
+      "f1": 6,
+      "f2": 4,
+      "f3": 2,
+      "f4": 4,
+      "f5": 2,
+      "f6": 6,
+      "f7": 4
+    }
+  },
+  "hungarian_sum": 1.940681942930767,
+  "next_assignment_sum": 1.9375,
+  "heatmap": {
+    "png": "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/subgroup_mapping_7x7.png",
+    "png_bytes": 196748,
+    "png_sha256": "050ae0f6ff24e2438113b7ab0c7d08e6eb7b98e05ef44868ffb3df0f77a24f6d",
+    "svg": "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/subgroup_mapping_7x7.svg",
+    "svg_bytes": 31838,
+    "svg_sha256": "b45b484c5dfc895a36f5f67f553d62413b584461cb4ffbb95eb6a4f55d33ee24"
+  },
+  "files": {
+    "README.md": {
+      "bytes": 947,
+      "sha256": "527ebdd243d7d1367dcb8e559540c42e9450b9b43529336a1a15db1aca46e528"
+    },
+    "subgroup_mapping.csv": {
+      "bytes": 612,
+      "sha256": "d6734497090f4b4aea5e665177668db5e0259ecde43c94a7c28b4b69f9b13a51"
+    },
+    "subgroup_mapping_1to1.csv": {
+      "bytes": 212,
+      "sha256": "4d72ad522b11114976f366f454d02d0a2faa44d47e253fcccadf4009cac5ad92"
+    },
+    "subgroup_mapping_bootstrap.csv": {
+      "bytes": 1308,
+      "sha256": "3131f8a6c0d27fce487669d486cd9a884a208f2bff0782e7752f85a2e3a67ad5"
+    },
+    "subgroup_mapping_long.csv": {
+      "bytes": 1302,
+      "sha256": "227c39b18c5a811cb53f4aaafab83f233d46948087fda5292e4c0a8c6706fc52"
+    },
+    "subgroup_mapping_top_assignments.csv": {
+      "bytes": 348,
+      "sha256": "6d13aa9e5d74e6c7039095f663fa53ac8075fe535b8c445030fd51e4d90da8d6"
+    },
+    "subgroup_similarity_7x7.csv": {
+      "bytes": 484,
+      "sha256": "ee4fba41de4f5182b41f2a8ade0ae29c0dcffb76aacb5bf19ad9b45caf4bfe8a"
+    }
+  },
+  "gates": [
+    "28+28 cells",
+    "all bodyIds in cross matrix",
+    "seven non-empty groups per dataset",
+    "finite matrix",
+    "Hungarian + 1000 bootstraps",
+    "heatmap >50 KB"
+  ]
+}
