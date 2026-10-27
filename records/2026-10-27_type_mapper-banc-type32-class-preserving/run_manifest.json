@@ -1,0 +1,81 @@
+{
+  "rule": "validated non-DN3 classes kept; only DN3 cells reassigned",
+  "changed_cells": 17,
+  "changes": {
+    "CB3508": "14 DN3 cd2 -> d3 (1 DN1pC kept)",
+    "CB3767": "2 d1 -> c1",
+    "CB2568": "1 c1 -> cd2 (1 DN1pD kept)",
+    "CB1709": "0 changes (1 DN1pD kept)"
+  },
+  "ambiguous": {
+    "CB3612": "d3 6/10 kept cd2",
+    "CB3764": "cd1 2/3 kept cd1"
+  },
+  "counts": {
+    "s-CPDN3c1": 9,
+    "s-CPDN3cd2": 8,
+    "s-CPDN3d3": 14,
+    "s-CPDN3d1": 7,
+    "DN1pC": 4,
+    "DN1pD": 8
+  },
+  "class_split": {
+    "DN3": 115,
+    "non-DN3": 83
+  },
+  "connectivity": {
+    "scored": 196,
+    "agree": 133,
+    "rate": 0.679
+  },
+  "files": {
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/type32_banc/BANC_connectivity_reference.csv": {
+      "bytes": 10675,
+      "sha256": "7216eb04a9c98e04afa0e0992e3aa46f28d995f7177bb19ff3afef57123084ed"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/type32_banc/BANC_mapper_changes.csv": {
+      "bytes": 2137,
+      "sha256": "89cc67ab195447d4893f89d240c615822ac8016a1784fbc53d7284a0322a9918"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/type32_banc/BANC_mapper_rules.csv": {
+      "bytes": 3105,
+      "sha256": "d09be8ef7b9382270c589d60d3aee09f894a9c8a1475f1056c23195e79929b71"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/type32_banc/BANC_type32_counts.csv": {
+      "bytes": 708,
+      "sha256": "222cf4b0c2096432be5aab750067007d0f17e7d840e3c6eb767762cfccddba7e"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/type32_banc/BANC_type32_mapper_resolution.csv": {
+      "bytes": 31793,
+      "sha256": "859d6a3d893d5be02721d4284516d997633fb7bc4af2c37811cf66e3752f45c4"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/type32_banc/BANC_validated_198_type32.csv": {
+      "bytes": 52929,
+      "sha256": "d5fd824cbb930ea45723dfba57372af4af541665bc9dd86ad29964f36ce3c217"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/type32_banc/LabelMapper_clock_32types_working.csv": {
+      "bytes": 10212,
+      "sha256": "e3d60c4bf3677c7db93ee81ab6a58e5205a0cfe8145f1686acb0feb814870c12"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/type32_banc/README.md": {
+      "bytes": 10211,
+      "sha256": "00e1661e1ea284d7b45c07ab57e3ac133f74a17b298a98acb4e9406652d5fab5"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/type32_banc/run_manifest.json": {
+      "bytes": 3144,
+      "sha256": "2012dd33e193202119c7b2fd890f04a4cb6cf383797f7d5dfcacc74e08a652b8"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/BANC_type32_mapper_update.png": {
+      "bytes": 141769,
+      "sha256": "e7440c42a12a880783db7eb8e1e095c578075d9118039afd8f34e17655fa5dd4"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/BANC_type32_mapper_update.svg": {
+      "bytes": 70424,
+      "sha256": "9d8f83ea1ee45b66ad1de0e41ea40b581efc81daa884efa6f60dfbb3df29f3e0"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/198_banc_type32_mapper.py": {
+      "bytes": 19147,
+      "sha256": "af8464e84bb172ab47d32e85f2d50296a71dd687766b0f55b3d00d75a45fdbf5"
+    }
+  }
+}
