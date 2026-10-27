@@ -1,0 +1,58 @@
+{
+  "generation": 4,
+  "mcns": {
+    "moves": 9,
+    "pre_n": 59,
+    "post_n": 33,
+    "total": 101
+  },
+  "fafb": {
+    "moves": 9,
+    "pre_n": 45,
+    "post_n": 26,
+    "total": 80
+  },
+  "colors": {
+    "pre": "#2E7D32",
+    "post": "#8BC34A",
+    "moved": "#D62728"
+  },
+  "files": {
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_moved_neurons_all.html": {
+      "bytes": 8465446,
+      "sha256": "ad637e728b0676cb022881248d793ae76b57163a87b0fc8e1b33fae3e13a2403"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_moved_neurons_all_manifest.json": {
+      "bytes": 2604,
+      "sha256": "575db62ae6d115ab271b8f4ff37b017c3e50a483b7fbf771d3415174f23ca696"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_moved_neurons_all_preview.png": {
+      "bytes": 213765,
+      "sha256": "82fc60c340d685ef3e435ba67fcafd46e3bcfd094fecc7dd16234c31d653087e"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_moved_neurons_all.html": {
+      "bytes": 10366904,
+      "sha256": "c488594a2ff97cb8a1e9dcb943d4bd1b8c3ba14afbd58d42a34cb658c2a1394e"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_moved_neurons_all_manifest.json": {
+      "bytes": 2569,
+      "sha256": "af8deb07fcf1785a781378f33cce95f7dd5102eeb36be0818d4016bd9dcd327a"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_moved_neurons_all_preview.png": {
+      "bytes": 110501,
+      "sha256": "3fca186d9e1b9ca46d87ee8fa81784ed0d03eb83d7048630b977f603a0f55b65"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/a2_kept/moved_neurons_all_README.md": {
+      "bytes": 1526,
+      "sha256": "23e87fb1f5439c3c66a4c94452798ab3bc0c80dd1dedc2a3ef5f87d8421232cb"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/a2_kept/moved_neurons_all_scenes.csv": {
+      "bytes": 843,
+      "sha256": "b18ff8fb2baa3894fcafc8e59a200630271949093df1e548b111e35953946afb"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/195_all_moved_neurons_scene.py": {
+      "bytes": 7463,
+      "sha256": "445c621baf5bd60eccecd3cc145d28650b00d9ed60b3f198bdf8c164de4bc141"
+    }
+  }
+}
