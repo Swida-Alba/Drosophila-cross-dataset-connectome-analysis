@@ -1,0 +1,150 @@
+{
+  "generation": 2,
+  "supersedes": "2026-10-27_type_mapper-scpdn3-balance-max-regroup",
+  "reverted": [
+    "MCNS 64828",
+    "MCNS 144835",
+    "FAFB 720575940619354673"
+  ],
+  "moves": {
+    "MCNS": 8,
+    "FAFB": 8,
+    "total": 16
+  },
+  "counts": {
+    "MCNS": {
+      "a1": 20,
+      "a2": 9,
+      "ab1": 12,
+      "b1": 16,
+      "bd1": 8,
+      "c1": 14,
+      "cd1": 17,
+      "cd2": 11,
+      "d3": 10,
+      "d1": 10,
+      "d2": 8,
+      "e1": 10,
+      "e2": 14
+    },
+    "FAFB": {
+      "a1": 20,
+      "a2": 9,
+      "ab1": 12,
+      "b1": 17,
+      "bd1": 8,
+      "c1": 12,
+      "cd1": 15,
+      "cd2": 12,
+      "d3": 9,
+      "d1": 10,
+      "d2": 8,
+      "e1": 12,
+      "e2": 13
+    }
+  },
+  "lr": {
+    "MCNS": {
+      "max": 1,
+      "sum": 3
+    },
+    "FAFB": {
+      "max": 3,
+      "sum": 13
+    }
+  },
+  "gap": {
+    "sum": 10,
+    "max": 2
+  },
+  "files": {
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/balance_max_e1e2_reverted/FAFB_balance_max_moves.csv": {
+      "bytes": 594,
+      "sha256": "20664226f01e466ddffb736d2e13281c3019b87cececb27edfa1980933324278"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/balance_max_e1e2_reverted/FAFB_sCPDN3_balance_max_annotation.csv": {
+      "bytes": 25202,
+      "sha256": "779db58211857b969bf7e8e543ade73f43ebc4202c74d507f9f83fee9bf1eb5c"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/balance_max_e1e2_reverted/MCNS_balance_max_moves.csv": {
+      "bytes": 634,
+      "sha256": "3efe1e65c94671cc2e7893ab9a2f19baf84f4a34ee329510d34e3eefacf21138"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/balance_max_e1e2_reverted/MCNS_sCPDN3_balance_max_annotation.csv": {
+      "bytes": 22544,
+      "sha256": "2155bd9ad8112097ed27ad51e1eb2e1d133c6a31e7a2b6687ea0179847a1c52a"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/balance_max_e1e2_reverted/README.md": {
+      "bytes": 3487,
+      "sha256": "1e31a8edf159d448b865884744256a92f6d1e1be2c68290320a2317848b31ef6"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/balance_max_e1e2_reverted/balance_max_group_counts.csv": {
+      "bytes": 658,
+      "sha256": "455072c200cd0a855e9d2c6e6ca7558d25c6f09c5bd6857f81c8efdaa11e8cdd"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/balance_max_e1e2_reverted/group_gaps.csv": {
+      "bytes": 254,
+      "sha256": "b264900e85a1596f321e959821477af57bb2c790feb186feefb4f19426ee0c59"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/balance_max_e1e2_reverted/reverted_cells.csv": {
+      "bytes": 472,
+      "sha256": "269ecabf17a17da725b0eb0e5e8d481b9c76cbfb9671b58bd12f55f57f1fc583"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/balance_max_e1e2_reverted/run_manifest.json": {
+      "bytes": 3646,
+      "sha256": "249f18f9815a98f2d3a7170adb87c99da7e4a91273caf6de7ff28add7ab466b2"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/sCPDN3_balance_max_e1e2_reverted_heatmap_FAFB.png": {
+      "bytes": 759833,
+      "sha256": "86f15df5713d030add1fc5e0b61e0700644374a4e3ceb650f11e7bbcbc26de3c"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/sCPDN3_balance_max_e1e2_reverted_heatmap_FAFB.svg": {
+      "bytes": 258570,
+      "sha256": "d707c90dbda9e43fe62a57617e37677553ab1ff959ffc4d7534f55288562c578"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/sCPDN3_balance_max_e1e2_reverted_heatmap_MCNS.png": {
+      "bytes": 721621,
+      "sha256": "0ff049d8ae076b36e16dcac9400f70e8d0e415b881024302c59242433cda2601"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/sCPDN3_balance_max_e1e2_reverted_heatmap_MCNS.svg": {
+      "bytes": 256370,
+      "sha256": "87df3975ad394fe8ff27184bbc67f08cf208cc119c2af07d3a508cb6ee4f6511"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_scpdn3_balance_max_e1e2_reverted.html": {
+      "bytes": 12681847,
+      "sha256": "c1e87d51fdd2df0016f7c9c0ce8bf5c80fb1bb6863076430597aa3630b93034f"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_scpdn3_balance_max_e1e2_reverted_manifest.json": {
+      "bytes": 1599,
+      "sha256": "bb2e7a18ceb797e41ef029a5a021ebc5b549e2d00580697d744dfb5f75f00b8a"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_scpdn3_balance_max_e1e2_reverted_preview.png": {
+      "bytes": 85209,
+      "sha256": "cd828d79cd400bfd071f94688a844da5f2f0f807e1a481f9431f5af243facb3f"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_scpdn3_balance_max_e1e2_reverted.html": {
+      "bytes": 13828920,
+      "sha256": "40465fc3a43ffb4617e1a552f32d63341f9424b3c67f92f57ca41fbc8e459cb6"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_scpdn3_balance_max_e1e2_reverted_manifest.json": {
+      "bytes": 1596,
+      "sha256": "f080ce3cdac38a10938c65c3011e3fdedb319d268ef379b7ef277e06fed288a0"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_scpdn3_balance_max_e1e2_reverted_preview.png": {
+      "bytes": 77442,
+      "sha256": "c0570f576e4f03f8b5a0d668f3a4c876e31f53a3bcd1374c6e1626b791ece299"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/190_revert_e1e2_moves.py": {
+      "bytes": 8609,
+      "sha256": "d3877dacf13cbb19f310667defc0947e8d0fa0209da6b52518c3a1742e68bdb1"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/188_balance_max_heatmaps.py": {
+      "bytes": 8626,
+      "sha256": "170557f326882dd91c1434f9d4f738a07d07fe6b0c76025156421a64ae27b2cb"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/189_balance_max_scenes.py": {
+      "bytes": 6451,
+      "sha256": "87c9d3db9ea25cd6d843fdd199f4dfafa2db5c03ee5379362d09117c1a1edda7"
+    }
+  }
+}
