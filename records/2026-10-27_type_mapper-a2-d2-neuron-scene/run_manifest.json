@@ -1,0 +1,99 @@
+{
+  "selected": "720575940620032276",
+  "selected_group": "s-CPDN3d2",
+  "side": "L",
+  "a2_group_n": 9,
+  "d2_group_n": 8,
+  "scenes": [
+    "a2",
+    "d2",
+    "a2_d2"
+  ],
+  "variants": [
+    "native mesh",
+    "close (no mesh)"
+  ],
+  "colors": {
+    "s-CPDN3a2": "#17BECF",
+    "s-CPDN3d2": "#4F7A1A",
+    "selected": "#D62728"
+  },
+  "files": {
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_a2_close_neuron_720575940620032276.html": {
+      "bytes": 5246917,
+      "sha256": "7254e117b09c20c6e3fd506f30e1939e91abe632c74aa2a40a90fef4e94f081b"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_a2_close_neuron_720575940620032276_manifest.json": {
+      "bytes": 1138,
+      "sha256": "0f68ee7b3756564478b67bd90dd93839cf82a76eb63636374f49b8ea5869e1d6"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_a2_close_neuron_720575940620032276_preview.png": {
+      "bytes": 102854,
+      "sha256": "c6b2231c987720b212efb2321f2fc5bc79d60a66698695f6363d0d48618bcbf2"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_a2_d2_close_neuron_720575940620032276.html": {
+      "bytes": 5501935,
+      "sha256": "62d591c3409ee7349c591755d6e302edcc3163053bb75a47b9c369de1f0afd78"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_a2_d2_close_neuron_720575940620032276_manifest.json": {
+      "bytes": 1228,
+      "sha256": "afa247d0734e67f2e42e83114cc1b4bef53e939ccf567f4729deff24ecd5db7d"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_a2_d2_close_neuron_720575940620032276_preview.png": {
+      "bytes": 124673,
+      "sha256": "2ba5d4a5a1f2bf04b9fca9a1506dbe248bafda113b9215af2a2120816159bd1f"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_a2_d2_neuron_720575940620032276.html": {
+      "bytes": 6775021,
+      "sha256": "3abcc63122b90389c0b1e3fd798eed312441cb874487a7f877c0f3b0920e3e88"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_a2_d2_neuron_720575940620032276_manifest.json": {
+      "bytes": 1218,
+      "sha256": "0466b4cddfde04ea14f5f514bfcf4eb1bb544fbd6cbbbdcadb867c3ff62894eb"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_a2_d2_neuron_720575940620032276_preview.png": {
+      "bytes": 60978,
+      "sha256": "15bbe44275117225255d4f710eddd47397163bd19378cfa9bdad747b713c52d2"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_a2_neuron_720575940620032276.html": {
+      "bytes": 6520427,
+      "sha256": "4b5edf937a8e62f97d26f5668ad1b92c4e7212b0dd97fc42d8b48c0bb8dd5dad"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_a2_neuron_720575940620032276_manifest.json": {
+      "bytes": 1128,
+      "sha256": "3fbe036f8cc340661c7b80492912b763736ea94f843d8c86d117fa07beb77841"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_a2_neuron_720575940620032276_preview.png": {
+      "bytes": 56543,
+      "sha256": "21676c54509abad41872b2adbf0c627bf9adedaf502780eac52f256e7d075d67"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_d2_close_neuron_720575940620032276.html": {
+      "bytes": 5202491,
+      "sha256": "0e77cce267e1d09d5e08d4786d57094f70c5dc9886d70fffe0c768bf8e887ec6"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_d2_close_neuron_720575940620032276_manifest.json": {
+      "bytes": 1153,
+      "sha256": "d16591399a04e305c76bdf61accdd0f9f4183e50736f3ae8cee5096d77d52bda"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_d2_close_neuron_720575940620032276_preview.png": {
+      "bytes": 86850,
+      "sha256": "107ddc38f82118fbcd596ead2056761e88269b0c92dfa8d6a89aad5932a89356"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_d2_neuron_720575940620032276.html": {
+      "bytes": 6476993,
+      "sha256": "df24a8f4962847ed53969054574c9255c2df05edb4294ddd8a26916f79fae696"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_d2_neuron_720575940620032276_manifest.json": {
+      "bytes": 1143,
+      "sha256": "c03ab420ca5c8dc146348c2b61cdc0d5064b46d584034ced6640a3e71d3f9d11"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_d2_neuron_720575940620032276_preview.png": {
+      "bytes": 57063,
+      "sha256": "6c1bf61e86464cfec00ae32299d69abd53a579150a28c1ffed7540fe324ed038"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/193_render_a2_d2_neuron.py": {
+      "bytes": 6062,
+      "sha256": "73357df656ccb899256f3f1d2192f31bf1936b92ab78731f5f801dfb03f8c38d"
+    }
+  }
+}
