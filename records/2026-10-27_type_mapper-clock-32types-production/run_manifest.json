@@ -1,5 +1,5 @@
 {
-  "stamp": "20261027_230337",
+  "stamp": "20261027_230835",
   "scripts": [
     "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/199_build_32types_tables.py",
     "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/200_build_32types_similarity.py",
@@ -1792,8 +1792,8 @@
       "sha256": "06036b46fa395a38e039b84187302b0816eafe4df567be0b3777f07d518ea020"
     },
     "README.md": {
-      "bytes": 9773,
-      "sha256": "6dd976504da81af15e40cb322c60cd99a16dde32b0dbd447c54bd6eaebca54ca"
+      "bytes": 9862,
+      "sha256": "16ba4bc46cfbf3fda2d6697bd28e3b2bb3bf0e25d1d6d43e136e052b22b80c98"
     },
     "clock_32types_dictionary.csv": {
       "bytes": 709,
@@ -2189,7 +2189,7 @@
     }
   },
   "provenance": {
-    "drocat_sha": "a39faedae87394ef397d64a95a6ecd243655764b",
+    "drocat_sha": "d869cbb991a9d2ea2a8f8f549cf59509f09d73aa",
     "drocat_branch": "clock-production",
     "drocat_dirty": true,
     "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
