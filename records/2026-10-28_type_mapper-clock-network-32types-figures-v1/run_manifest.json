@@ -1,0 +1,68 @@
+{
+  "script": "analysis/141_clock_32types_figures.py",
+  "operation": "141 \u2014 per-volume pictures of the 32-type intra-clock direct network: the synapse matrix and the dominant-transmitter matrix, mirroring the 21-type pages",
+  "stamp": "v1",
+  "inputs": {
+    "network_tables": [
+      "data/clock-network-32types/tables/01_baseline_network_flywire_FAFB_v783_type_edges.csv",
+      "data/clock-network-32types/tables/01_baseline_network_male-cns_v1_0_type_edges.csv",
+      "data/clock-network-32types/tables/01_baseline_network_banc_v888_type_edges.csv"
+    ],
+    "nt_tables": [
+      "data/clock-network-32types/tables/07_nt_per_type_edge_flywire_FAFB_v783.csv",
+      "data/clock-network-32types/tables/07_nt_per_type_edge_male-cns_v1_0.csv",
+      "data/clock-network-32types/tables/07_nt_per_type_edge_banc_v888.csv"
+    ],
+    "label_map": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
+    "type_order": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json"
+  },
+  "figures": {
+    "flywire_FAFB_v783": {
+      "network": "data/clock-network-32types/figures/clock_network_FAFB_heatmap.html",
+      "transmitter": "data/clock-network-32types/figures/clock_network_FAFB_transmitter_heatmap.html"
+    },
+    "male-cns:v1.0": {
+      "network": "data/clock-network-32types/figures/clock_network_MCNS_heatmap.html",
+      "transmitter": "data/clock-network-32types/figures/clock_network_MCNS_transmitter_heatmap.html"
+    },
+    "banc_v888": {
+      "network": "data/clock-network-32types/figures/clock_network_BANC_heatmap.html",
+      "transmitter": "data/clock-network-32types/figures/clock_network_BANC_transmitter_heatmap.html"
+    }
+  },
+  "transmitter_categories": {
+    "flywire_FAFB_v783": {
+      "ACh": 53,
+      "Glut": 239,
+      "Ser": 33,
+      "unknown": 7,
+      "mixed": 1
+    },
+    "male-cns:v1.0": {
+      "ACh": 99,
+      "Glut": 254,
+      "unknown": 6
+    },
+    "banc_v888": {
+      "DA": 45,
+      "ACh": 32,
+      "Glut": 128,
+      "unknown": 3,
+      "GABA": 2,
+      "mixed": 3
+    }
+  },
+  "dotted_outlines": {
+    "flywire_FAFB_v783": 53,
+    "male-cns:v1.0": 0,
+    "banc_v888": 17
+  },
+  "gates": [
+    "32 labels in every table and page",
+    "all 32 x 32 cells are styled",
+    "every 07 edge is one of the 32 network edges",
+    "the network pages are white->theme on 0-800; the transmitter pages carry the white->NT ramps and the dotted outline map",
+    "every page is above 200 kB"
+  ],
+  "written_at": "2026-10-28T01:36:36"
+}

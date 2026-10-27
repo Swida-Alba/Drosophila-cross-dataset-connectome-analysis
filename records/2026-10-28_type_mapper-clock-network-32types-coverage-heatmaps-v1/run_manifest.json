@@ -1,0 +1,307 @@
+{
+  "script": "analysis/144_clock_32types_coverage_heatmaps.py",
+  "operation": "144 \u2014 the 32-type mirror of 76: per-volume and three-volume-average presynaptic / postsynaptic / connection coverage and mean bodyId-pair strength",
+  "stamp": "v1",
+  "rendered_at": "2026-10-28T01:37:02",
+  "inputs": [
+    {
+      "path": "data/clock-network-32types/tables/15_bodyid_pair_edges_fafb_v783.csv",
+      "sha256": "a6301aa8862669a5659e11f45cc7ce06a3cae88de7151a950989d589f321da2f"
+    },
+    {
+      "path": "data/clock-network-32types/tables/15_bodyid_pair_edges_mcns_v1_0.csv",
+      "sha256": "8741d1cdceac9fe3e0fe03b50d07d6026fb6cddd1449413b419e5978f9c91f8f"
+    },
+    {
+      "path": "data/clock-network-32types/tables/15_bodyid_pair_edges_banc_v888.csv",
+      "sha256": "2c0f04e42e4435c9c230afce933e133c8bfda3a9b3796b1c3f20b353382762fb"
+    }
+  ],
+  "label_map": {
+    "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
+    "sha256": "a64bd566dbb0a11e8c2f13ad3f7b928ab521737dcf12554b634af398eb55e6be",
+    "population": {
+      "male-cns:v1.0": 245,
+      "flywire_FAFB_v783": 242,
+      "banc_v888": 198
+    }
+  },
+  "definitions": {
+    "presynaptic": "distinct bodyId_pre of the type pair / the source type's roster size, per volume, x100",
+    "postsynaptic": "distinct bodyId_post / the target type's roster size, per volume, x100",
+    "average": "elementwise mean over the three volumes; a volume without the pair contributes 0; cells absent in all three stay white/unlabelled",
+    "absent": "no bodyId pair at the >=3 floor \u2014 white and unlabelled, never a zero",
+    "connection": "sqrt(presynaptic \u00d7 postsynaptic coverage) per type-edge, computed per volume; the average is the elementwise mean OF THOSE PER-DATASET VALUES (absent -> 0), NOT sqrt(mean pre \u00d7 mean post), classed by how many volumes carry the pair",
+    "strength": "the volume's summed synapses / its connected bodyId pairs per type-edge; the average is the mean over the volumes carrying the pair (never zero-diluted), pinned 0-75 across its four pages",
+    "autapses": "EXCLUDED upstream \u2014 DROCAT's network query drops bodyId self-edges by default (537bfc65; raw audit: FAFB 0, male-CNS 122 none among the clock neurons, BANC 119,504 with 174 among the clock pairs), so 74's tables carry none; BANC has 144 cells and the average's class matches 11_conservation_classes.csv on all 256"
+  },
+  "colouring": {
+    "per_volume": "white -> that volume's brain-mesh hue (`04`), pinned 0-100 %",
+    "average": "follows clock_conservation_heatmap_heatmap.html: class = volumes carrying the pair (Greys 1 / Greens 2 / Oranges 3, white none), 6-stop ramps pinned white at 0, shade inside the class = average coverage",
+    "class_maps": {
+      "unique": "Greys",
+      "shared": "Greens",
+      "conserved": "Oranges"
+    },
+    "class_colors": {
+      "unique": [
+        "#ffffff",
+        "rgb(226, 226, 226)",
+        "rgb(181, 181, 181)",
+        "rgb(122, 122, 122)",
+        "rgb(64, 64, 64)",
+        "rgb(0, 0, 0)"
+      ],
+      "shared": [
+        "#ffffff",
+        "rgb(211, 238, 205)",
+        "rgb(152, 213, 148)",
+        "rgb(75, 176, 98)",
+        "rgb(21, 127, 59)",
+        "rgb(0, 68, 27)"
+      ],
+      "conserved": [
+        "#ffffff",
+        "rgb(253, 217, 180)",
+        "rgb(253, 167, 98)",
+        "rgb(243, 112, 27)",
+        "rgb(197, 65, 2)",
+        "rgb(127, 39, 4)"
+      ],
+      "none": "#ffffff"
+    },
+    "new_metrics": {
+      "connection": "white -> the volume's brain-mesh hue per volume, 0-100 %; average in the conservation classes",
+      "strength": "white -> the volume's hue per volume, 0-75 synapses; average in the conservation classes (shade = mean over the carrying volumes)"
+    },
+    "strength_domain": [
+      0.0,
+      75.0
+    ],
+    "connection_average_order": {
+      "rule": "average = mean over volumes of sqrt(pre_v \u00d7 post_v); NOT sqrt(mean(pre) \u00d7 mean(post))",
+      "cells_differing": 244,
+      "max_abs_diff": 5.045707
+    }
+  },
+  "class_check": {
+    "against": "11_conservation_classes.csv",
+    "cells": 469,
+    "mismatches": 0,
+    "rule": "autapses excluded on both sides"
+  },
+  "fidelity": {
+    "FAFB": {
+      "table": 333,
+      "page": 333,
+      "autapse_only": 0
+    },
+    "MCNS": {
+      "table": 359,
+      "page": 359,
+      "autapse_only": 0
+    },
+    "BANC": {
+      "table": 213,
+      "page": 213,
+      "autapse_only": 0
+    }
+  },
+  "raw_autapse_audit": {
+    "FAFB": "0 rows at any weight",
+    "male-CNS": "122 rows, none among the clock population",
+    "BANC": "119,504 rows, 174 among the clock pairs",
+    "source": "cache/<ds>/connections.parquet"
+  },
+  "labels": "Show Values: one decimal, exactly 100 prints '100'; 0 is seeded into the page's ignore list (DROCAT cell_value_decimals / cell_value_ignore)",
+  "figures": {
+    "presynaptic_FAFB": {
+      "html": "data/clock-network-32types/figures/coverage/clock_presynaptic_coverage_FAFB_heatmap.html",
+      "bytes": 5323086,
+      "filled_cells": 333
+    },
+    "postsynaptic_FAFB": {
+      "html": "data/clock-network-32types/figures/coverage/clock_postsynaptic_coverage_FAFB_heatmap.html",
+      "bytes": 5324669,
+      "filled_cells": 333
+    },
+    "presynaptic_MCNS": {
+      "html": "data/clock-network-32types/figures/coverage/clock_presynaptic_coverage_MCNS_heatmap.html",
+      "bytes": 5323257,
+      "filled_cells": 359
+    },
+    "postsynaptic_MCNS": {
+      "html": "data/clock-network-32types/figures/coverage/clock_postsynaptic_coverage_MCNS_heatmap.html",
+      "bytes": 5324112,
+      "filled_cells": 359
+    },
+    "presynaptic_BANC": {
+      "html": "data/clock-network-32types/figures/coverage/clock_presynaptic_coverage_BANC_heatmap.html",
+      "bytes": 5322641,
+      "filled_cells": 213
+    },
+    "postsynaptic_BANC": {
+      "html": "data/clock-network-32types/figures/coverage/clock_postsynaptic_coverage_BANC_heatmap.html",
+      "bytes": 5323804,
+      "filled_cells": 213
+    },
+    "presynaptic_average": {
+      "html": "data/clock-network-32types/figures/coverage/clock_presynaptic_coverage_average_heatmap.html",
+      "bytes": 5357682,
+      "filled_cells": 469
+    },
+    "postsynaptic_average": {
+      "html": "data/clock-network-32types/figures/coverage/clock_postsynaptic_coverage_average_heatmap.html",
+      "bytes": 5359321,
+      "filled_cells": 469
+    },
+    "connection_FAFB": {
+      "html": "data/clock-network-32types/figures/coverage/clock_connection_coverage_FAFB_heatmap.html",
+      "bytes": 5326783,
+      "filled_cells": 333
+    },
+    "connection_MCNS": {
+      "html": "data/clock-network-32types/figures/coverage/clock_connection_coverage_MCNS_heatmap.html",
+      "bytes": 5327140,
+      "filled_cells": 359
+    },
+    "connection_BANC": {
+      "html": "data/clock-network-32types/figures/coverage/clock_connection_coverage_BANC_heatmap.html",
+      "bytes": 5324860,
+      "filled_cells": 213
+    },
+    "connection_average": {
+      "html": "data/clock-network-32types/figures/coverage/clock_connection_coverage_average_heatmap.html",
+      "bytes": 5358197,
+      "filled_cells": 469
+    },
+    "strength_FAFB": {
+      "html": "data/clock-network-32types/figures/coverage/clock_bodyid_pair_strength_FAFB_heatmap.html",
+      "bytes": 5327570,
+      "filled_cells": 333
+    },
+    "strength_MCNS": {
+      "html": "data/clock-network-32types/figures/coverage/clock_bodyid_pair_strength_MCNS_heatmap.html",
+      "bytes": 5327770,
+      "filled_cells": 359
+    },
+    "strength_BANC": {
+      "html": "data/clock-network-32types/figures/coverage/clock_bodyid_pair_strength_BANC_heatmap.html",
+      "bytes": 5326226,
+      "filled_cells": 213
+    },
+    "strength_average": {
+      "html": "data/clock-network-32types/figures/coverage/clock_bodyid_pair_strength_average_heatmap.html",
+      "bytes": 5356038,
+      "filled_cells": 469
+    }
+  },
+  "values": {
+    "FAFB/presynaptic": {
+      "filled_cells": 333,
+      "min": 5.263,
+      "median": 50.0,
+      "max": 100.0
+    },
+    "FAFB/postsynaptic": {
+      "filled_cells": 333,
+      "min": 5.263,
+      "median": 38.462,
+      "max": 100.0
+    },
+    "MCNS/presynaptic": {
+      "filled_cells": 359,
+      "min": 5.0,
+      "median": 50.0,
+      "max": 100.0
+    },
+    "MCNS/postsynaptic": {
+      "filled_cells": 359,
+      "min": 5.0,
+      "median": 43.75,
+      "max": 100.0
+    },
+    "BANC/presynaptic": {
+      "filled_cells": 213,
+      "min": 3.571,
+      "median": 33.333,
+      "max": 100.0
+    },
+    "BANC/postsynaptic": {
+      "filled_cells": 213,
+      "min": 3.571,
+      "median": 25.0,
+      "max": 100.0
+    },
+    "average/presynaptic": {
+      "filled_cells": 469,
+      "min": 1.19,
+      "median": 16.667,
+      "max": 100.0
+    },
+    "average/postsynaptic": {
+      "filled_cells": 469,
+      "min": 1.19,
+      "median": 16.667,
+      "max": 100.0
+    },
+    "FAFB/connection": {
+      "filled_cells": 333,
+      "min": 6.727,
+      "median": 40.825,
+      "max": 100.0
+    },
+    "MCNS/connection": {
+      "filled_cells": 359,
+      "min": 6.25,
+      "median": 37.796,
+      "max": 100.0
+    },
+    "BANC/connection": {
+      "filled_cells": 213,
+      "min": 5.051,
+      "median": 26.726,
+      "max": 100.0
+    },
+    "average/connection": {
+      "filled_cells": 469,
+      "min": 2.152,
+      "median": 17.521,
+      "max": 100.0
+    },
+    "FAFB/strength": {
+      "filled_cells": 333,
+      "min": 3.0,
+      "median": 4.0,
+      "max": 67.75
+    },
+    "MCNS/strength": {
+      "filled_cells": 359,
+      "min": 3.0,
+      "median": 4.167,
+      "max": 66.5
+    },
+    "BANC/strength": {
+      "filled_cells": 213,
+      "min": 3.0,
+      "median": 4.0,
+      "max": 27.5
+    },
+    "average/strength": {
+      "filled_cells": 469,
+      "min": 3.0,
+      "median": 4.0,
+      "max": 53.917
+    }
+  },
+  "gates": [
+    "label map re-pivots to the combined 32-type table (242/245/198)",
+    "every 32 bodyId cell reduces to its 01 type-edge table",
+    "the average equals the elementwise three-volume mean",
+    "the classing matches 11_conservation_classes.csv on all 469 union cells",
+    "every page sets one-decimal labels and ignores zero",
+    "every page written above 200 KB"
+  ],
+  "support": "analysis/_clock_network_32types_support.py + analysis/76_clock_coverage_heatmaps.py (main reused)",
+  "written_at": "2026-10-28T01:37:02"
+}
