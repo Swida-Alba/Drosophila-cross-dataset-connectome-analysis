@@ -1,0 +1,123 @@
+{
+  "scripts": [
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/172_merge_cd2_d1_subgroups.py",
+    "173_merged_cd2_d1_subgroup_mapping.py",
+    "174_merged_cd2_d1_subgroup_scenes.py"
+  ],
+  "merge": {
+    "MCNS": {
+      "m12": 8,
+      "m3": 6,
+      "m4": 4,
+      "m567": 10
+    },
+    "FAFB": {
+      "f1": 6,
+      "f24": 8,
+      "f3": 2,
+      "f5": 2,
+      "f67": 10
+    }
+  },
+  "mapping": {
+    "m12": "f24",
+    "m3": "f1",
+    "m4": "f3",
+    "m567": "f67",
+    "unmatched": "f5"
+  },
+  "mapping_scores": {
+    "m12": 0.351981,
+    "m3": 0.29447,
+    "m4": 0.228114,
+    "m567": 0.265317
+  },
+  "f5_max_s": 0.1167,
+  "scenes": {
+    "MCNS": {
+      "bytes": 8468793,
+      "sha256": "da0aa4ad34279b4a170de0e8cc218556a74af625dd45019ff65c9546e1f551d0",
+      "tracked": false
+    },
+    "FAFB": {
+      "bytes": 7758650,
+      "sha256": "f01c084ca2ff0462d4246ec920480e7932ea418a39ec7b9b2c411f8c24ed0885",
+      "tracked": false
+    }
+  },
+  "files": {
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/MCNS_cd2_d1_annotation.csv": {
+      "bytes": 3821,
+      "sha256": "e1ae0e0f5c4df08f370fbd9e06b16110716a53485fa48d611dcfc34e95384ea8"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/FAFB_cd2_d1_annotation.csv": {
+      "bytes": 4356,
+      "sha256": "75ab0347466dbcd2051f3b687a04a4b151d026d4620172109130c61d1b11661c"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/merged_group_counts.csv": {
+      "bytes": 120,
+      "sha256": "232620a5b4527cea54783452114120354fc0de366b2f5f11639830339dd8b216"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/subgroup_mapping_merged/subgroup_similarity_merged.csv": {
+      "bytes": 213,
+      "sha256": "ad09efa68e1e36df0ed5e9f2c89245756a17442d9935f210039e85b1b9ea1cc2"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/subgroup_mapping_merged/subgroup_mapping.csv": {
+      "bytes": 408,
+      "sha256": "a8fa00f2c0a173b99a15063a76d35274a7ae8ac97090b161e4c8236e66a74612"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/subgroup_mapping_merged/subgroup_mapping_1to1.csv": {
+      "bytes": 154,
+      "sha256": "c68d9f2e0543d400921f870fe9cc57c6e5bfbdefb70935daea9eab0788ee64bb"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/subgroup_mapping_merged/subgroup_mapping_bootstrap.csv": {
+      "bytes": 473,
+      "sha256": "cad17f91b82971c9588039177ee07c03591e44e479f987420f47970df8e15d17"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/subgroup_mapping_merged/subgroup_mapping_long.csv": {
+      "bytes": 574,
+      "sha256": "2e4469ce440762cc8c34590f172f9a141dd7f920f36c4fc09030d1d4d44061f3"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/subgroup_mapping_merged/subgroup_mapping_top_assignments.csv": {
+      "bytes": 252,
+      "sha256": "34331952d9f61a8006eed4d32cda35900465f6984989626150ad948da23ac3f9"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/subgroup_mapping_merged/README.md": {
+      "bytes": 588,
+      "sha256": "5c39e06a009180310c874d22bad61f9bd2cc6253d9a54ead15af34a8cf8f367a"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/subgroup_mapping_4x5.png": {
+      "bytes": 132411,
+      "sha256": "1874cea0829d0b3fb0bfe16038925de07fb9fc9e4bed907cd25f6951c495fb92"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/subgroup_mapping_4x5.svg": {
+      "bytes": 20738,
+      "sha256": "ebe5ced4a96cbacffecb71b99bcdbee1c4a98efaffe9ff8df428df9d22c8a673"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_cd2_d1_merged_subgroups_manifest.json": {
+      "bytes": 1032,
+      "sha256": "245eeea78b898f51bfa8ce10c964738e334c6831db0cd709239449fdd4f3a825"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_cd2_d1_merged_subgroups_manifest.json": {
+      "bytes": 1068,
+      "sha256": "984f085db68a04b2a6053c54150b77b6a7f20c36254a2b79e74c1d867fb935da"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_cd2_d1_merged_subgroups_preview.png": {
+      "bytes": 55355,
+      "sha256": "e31a7532ec1440f309f07aaa0471f0c6c81c42d71a861a67f0be5e19002ce6ae"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_cd2_d1_merged_subgroups_preview.png": {
+      "bytes": 61619,
+      "sha256": "54b2c1b1e83e1c24a77af5019b9bafa51608f8425b0c71b38b29b2c9b6ef35be"
+    }
+  },
+  "gates": [
+    "merged counts",
+    "28+28 cells",
+    "4x5 finite matrix",
+    "one unmatched FAFB group",
+    "bootstrap 1000",
+    "tree scenes >1 MB",
+    "subgroup_7 preserved"
+  ]
+}
