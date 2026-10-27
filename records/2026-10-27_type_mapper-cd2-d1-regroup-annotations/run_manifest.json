@@ -1,0 +1,41 @@
+{
+  "files": {
+    "README.md": {
+      "bytes": 1351,
+      "sha256": "edba061d4bbe001d7abba2c0b5ebc527ba322750fabe9773ddb1128a4ddc4ecf"
+    },
+    "MCNS_cd2_d1_annotation.csv": {
+      "bytes": 3553,
+      "sha256": "b4bcd3fa0d66cea1f9db836b15698d9809d383bef1dfc41f709b7afa0f946621"
+    },
+    "cd2_d1_counts.csv": {
+      "bytes": 178,
+      "sha256": "61e5880594838b47694642ccece55e0496c1e0dc038c200519cda44d166b55cb"
+    },
+    "FAFB_cd2_d1_annotation.csv": {
+      "bytes": 4098,
+      "sha256": "2f6e042c7db20a4b01bbc1ea8adcbf2e8d0ed99b960068e29eafcd288afd32d5"
+    }
+  },
+  "counts": {
+    "MCNS": {
+      "cd2": 18,
+      "d1": 10
+    },
+    "FAFB": {
+      "cd2": 16,
+      "d1": 12
+    }
+  },
+  "sides": {
+    "MCNS": "neuron_indexes/male-cns_v1_0/neuron_index.parquet somaSide",
+    "FAFB": "neuron_indexes/flywire_FAFB_v783/neuron_index.parquet hemisphere"
+  },
+  "columns": "original 31-type columns + side, manual_group, notes",
+  "gates": [
+    "28 rows per dataset",
+    "cd2+d1 match source counts",
+    "every row has L/R side",
+    "source unchanged"
+  ]
+}
