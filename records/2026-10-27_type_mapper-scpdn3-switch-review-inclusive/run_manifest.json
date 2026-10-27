@@ -1,0 +1,189 @@
+{
+  "MCNS": {
+    "cells": 159,
+    "supported": 3,
+    "mean_only": 7,
+    "inclusive": 10,
+    "max_imbalance": {
+      "before": 1,
+      "supported": 1,
+      "inclusive": 1
+    },
+    "sum_imbalance": {
+      "before": 1,
+      "supported": 5,
+      "inclusive": 3
+    },
+    "balance_pass": true,
+    "groups": {
+      "before": {
+        "s-CPDN3a1": 22,
+        "s-CPDN3a2": 9,
+        "s-CPDN3ab1": 10,
+        "s-CPDN3b1": 16,
+        "s-CPDN3bd1": 6,
+        "s-CPDN3c1": 16,
+        "s-CPDN3cd1": 20,
+        "s-CPDN3cd2": 8,
+        "s-CPDN3d3": 10,
+        "s-CPDN3d1": 10,
+        "s-CPDN3d2": 8,
+        "s-CPDN3e1": 10,
+        "s-CPDN3e2": 14
+      },
+      "supported": {
+        "s-CPDN3a1": 22,
+        "s-CPDN3a2": 9,
+        "s-CPDN3ab1": 10,
+        "s-CPDN3b1": 16,
+        "s-CPDN3bd1": 6,
+        "s-CPDN3c1": 16,
+        "s-CPDN3cd1": 19,
+        "s-CPDN3cd2": 9,
+        "s-CPDN3d3": 10,
+        "s-CPDN3d1": 10,
+        "s-CPDN3d2": 8,
+        "s-CPDN3e1": 11,
+        "s-CPDN3e2": 13
+      },
+      "inclusive": {
+        "s-CPDN3a1": 20,
+        "s-CPDN3a2": 9,
+        "s-CPDN3ab1": 12,
+        "s-CPDN3b1": 16,
+        "s-CPDN3bd1": 8,
+        "s-CPDN3c1": 14,
+        "s-CPDN3cd1": 17,
+        "s-CPDN3cd2": 11,
+        "s-CPDN3d3": 10,
+        "s-CPDN3d1": 10,
+        "s-CPDN3d2": 8,
+        "s-CPDN3e1": 12,
+        "s-CPDN3e2": 12
+      }
+    }
+  },
+  "FAFB": {
+    "cells": 157,
+    "supported": 9,
+    "mean_only": 4,
+    "inclusive": 13,
+    "max_imbalance": {
+      "before": 3,
+      "supported": 2,
+      "inclusive": 2
+    },
+    "sum_imbalance": {
+      "before": 13,
+      "supported": 11,
+      "inclusive": 11
+    },
+    "balance_pass": true,
+    "groups": {
+      "before": {
+        "s-CPDN3a1": 22,
+        "s-CPDN3a2": 10,
+        "s-CPDN3ab1": 10,
+        "s-CPDN3b1": 17,
+        "s-CPDN3bd1": 8,
+        "s-CPDN3c1": 16,
+        "s-CPDN3cd1": 16,
+        "s-CPDN3cd2": 8,
+        "s-CPDN3d3": 8,
+        "s-CPDN3d1": 10,
+        "s-CPDN3d2": 7,
+        "s-CPDN3e1": 12,
+        "s-CPDN3e2": 13
+      },
+      "supported": {
+        "s-CPDN3a1": 20,
+        "s-CPDN3a2": 9,
+        "s-CPDN3ab1": 12,
+        "s-CPDN3b1": 17,
+        "s-CPDN3bd1": 8,
+        "s-CPDN3c1": 12,
+        "s-CPDN3cd1": 15,
+        "s-CPDN3cd2": 12,
+        "s-CPDN3d3": 9,
+        "s-CPDN3d1": 10,
+        "s-CPDN3d2": 8,
+        "s-CPDN3e1": 13,
+        "s-CPDN3e2": 12
+      },
+      "inclusive": {
+        "s-CPDN3a1": 17,
+        "s-CPDN3a2": 9,
+        "s-CPDN3ab1": 14,
+        "s-CPDN3b1": 17,
+        "s-CPDN3bd1": 8,
+        "s-CPDN3c1": 11,
+        "s-CPDN3cd1": 15,
+        "s-CPDN3cd2": 12,
+        "s-CPDN3d3": 10,
+        "s-CPDN3d1": 11,
+        "s-CPDN3d2": 8,
+        "s-CPDN3e1": 13,
+        "s-CPDN3e2": 12
+      }
+    }
+  },
+  "moves": 23,
+  "files": {
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/sCPDN3_switch_review/inclusive/FAFB_bodyid_order_before.csv": {
+      "bytes": 13025,
+      "sha256": "5295e9e46965c7385ccbfd83969245026c78ab98d505ccb193a78f4ac43ae246"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/sCPDN3_switch_review/inclusive/FAFB_bodyid_order_inclusive.csv": {
+      "bytes": 13040,
+      "sha256": "bf7b613670ad0725e5c7e05313e58081b15a42e1bd3b3afea045a6b4c79fc2b9"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/sCPDN3_switch_review/inclusive/FAFB_bodyid_order_supported.csv": {
+      "bytes": 13036,
+      "sha256": "914c9ee8becb84909f0ee11ef160b6d7467692809557dbc6f8998c87b7892f7f"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/sCPDN3_switch_review/inclusive/MCNS_bodyid_order_before.csv": {
+      "bytes": 9167,
+      "sha256": "68ba7fe7c36977d0f46c4cb15c0928af150890a3343d8a785bcfd9d3db4b5624"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/sCPDN3_switch_review/inclusive/MCNS_bodyid_order_inclusive.csv": {
+      "bytes": 9175,
+      "sha256": "e5a39fab95665feb2fbcefabe4fe0d683963b3f81ba9c59836cd3e41374d4c12"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/sCPDN3_switch_review/inclusive/MCNS_bodyid_order_supported.csv": {
+      "bytes": 9167,
+      "sha256": "36a605408ce0b97cfc92381b7be768e6ac121966918727915a8a7b44ac0b5ee2"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/sCPDN3_switch_review/inclusive/README.md": {
+      "bytes": 4888,
+      "sha256": "c49158f7e08634f8b2c04356671a2e15140dea40039781f872182c402da821d5"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/sCPDN3_switch_review/inclusive/group_lr_balance_all.csv": {
+      "bytes": 1260,
+      "sha256": "27195e149b70a1203530f40824f1e79a08037339ad0f6bac948cf963391bb0aa"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/sCPDN3_switch_review/inclusive/scheme_summary.csv": {
+      "bytes": 217,
+      "sha256": "08a88e3ebea1da86915ec35b83fd550a13f22e0cf9cf022c5f1b14a256a067da"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/sCPDN3_switch_review/inclusive/switch_moves_all.csv": {
+      "bytes": 1953,
+      "sha256": "c821ef69c8c3e0f0641324ef136688e267a057cd85fff5bf1beaec93889dc9d3"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/sCPDN3_switch_review_FAFB_inclusive.png": {
+      "bytes": 1127433,
+      "sha256": "3efcce1357069f84703b023883e178361427476e57858b95dd07392feadbbae8"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/sCPDN3_switch_review_FAFB_inclusive.svg": {
+      "bytes": 401378,
+      "sha256": "c20a83dea45061d65acd7fc7ad2c77f73794b4f39b564aec280976527c5bef0d"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/sCPDN3_switch_review_MCNS_inclusive.png": {
+      "bytes": 942048,
+      "sha256": "39c27dabba27da96fe48d74dd577b24c607bb61dd88755d545362cdc01e0bc97"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/sCPDN3_switch_review_MCNS_inclusive.svg": {
+      "bytes": 387332,
+      "sha256": "4c8f4a3bacc956a74c9afda58326673f86fa811bbe3470f35f74c0ad837a6c66"
+    }
+  }
+}
