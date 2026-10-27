@@ -9,56 +9,58 @@
   "old_palette": "archive/2026-10-27_faded-type31-palette/data/clock_validated_31types/type31_palette.csv",
   "new_palette": "data/clock_validated_31types/type31_palette.csv",
   "palette_bytes": 514,
-  "palette_sha256": "0af2ae50f78befa239d369e03b53c57c1ae21b71ccdfc69a97ab38a5139f25af",
+  "palette_sha256": "3cf41dead78b75e849719509a6548bbbbe95e638b2eb6dc07b54a1d63b93f428",
   "transform": {
     "saturation_floor": 0.55,
     "lightness_cap": 0.7,
-    "min_deltaE": 4.82,
+    "min_deltaE": 6.76,
     "APDN3a": "#B2182B",
     "APDN3b": "#D01C8B",
     "APDN3c": "#F46D43",
-    "APDN3d": "#762A83"
+    "APDN3d": "#762A83",
+    "s-CPDN3a2": "#1F8A9E",
+    "s-CPDN3d2": "#4F7A1A"
   },
   "neuron_alpha": 0.85,
   "scenes": {
     "MCNS": {
       "scene": "data/clock_validated_31types/scenes/clock_31types_MCNS.html",
-      "bytes": 21332306,
-      "sha256": "8f81f25a6a970c658a32f605dc03b1b31dcdc5c26ccab14f87a1f40d32c2b551"
+      "bytes": 21332278,
+      "sha256": "2b7278a090e2403e8a5d4881eb0d31d29611f8612f624f6007fc9c7c0698995e"
     },
     "FAFB": {
       "scene": "data/clock_validated_31types/scenes/clock_31types_FAFB.html",
-      "bytes": 21319063,
-      "sha256": "96319517b6e6ab8d8a2b3596267acbd1bdf8bc575af28aec3221d2c54f996855"
+      "bytes": 21319036,
+      "sha256": "c007c1321d1db7281377767ca882272084e5d41b12fef659a7c1db3f546f8d75"
     },
     "BANC": {
       "scene": "data/clock_validated_31types/scenes/clock_31types_BANC.html",
-      "bytes": 42190891,
-      "sha256": "bfc46c0efca6ed4eedbc335c3c2b1588a33684b5996d37f70b1fa10df7b6ee7c"
+      "bytes": 42190883,
+      "sha256": "3bbe0987331703314f64e68a91bd507871a40e2e2d6813c73cd079a6c51b4d1b"
     }
   },
   "plate_deck": {
     "path": "figures/type_mapper-clock_profile_plate_banc03.pptx",
-    "bytes": 87211485,
-    "sha256": "66300f923a7555deb39ccf5fc11ff5711f119599722cdc5ae8d8e0dc54676bca",
+    "bytes": 87209954,
+    "sha256": "13a88f640da74ec5bc11154d1f06c40b406d2a9951a9a44381e7bc979c37166e",
     "pages": 14
   },
   "crop_deck": {
     "path": "figures/type_mapper-cpdn3-subtype-crops.pptx",
-    "bytes": 19897670,
-    "sha256": "d839a5863fdf2122aad7e719a0c98834b085248fcb29d8e69cbf0a4e0af43fa2",
+    "bytes": 19893805,
+    "sha256": "797f725e6679d06dc4b69699462c6a43802867b981fd5777799a03dd1d8096f6",
     "pages": 3,
     "pictures_per_page": 48
   },
   "previews": {
-    "figures/type_mapper-cpdn3-subtype-crops/1.png": 996693,
-    "figures/type_mapper-cpdn3-subtype-crops/2.png": 1405992,
-    "figures/type_mapper-cpdn3-subtype-crops/3.png": 946668
+    "figures/type_mapper-cpdn3-subtype-crops/1.png": 1001547,
+    "figures/type_mapper-cpdn3-subtype-crops/2.png": 1414566,
+    "figures/type_mapper-cpdn3-subtype-crops/3.png": 951003
   },
   "gates": [
     "31 unique colours",
-    "min deltaE 4.82",
-    "APDN3 overrides",
+    "min deltaE 6.76",
+    "APDN3 and a2/d2 overrides",
     "31 layers and profiles per scene",
     "plate deck 14 pages",
     "crop deck 3 pages x 48 pictures",
