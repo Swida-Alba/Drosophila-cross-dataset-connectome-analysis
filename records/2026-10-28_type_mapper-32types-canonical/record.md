@@ -59,14 +59,18 @@ Palette after the shift (hex follows the group):
 
 `data/clock_validated_31types/` was moved to
 `archive/2026-10-28_32types-canonical/data/clock_validated_31types/` using
-`git mv` (107 files, 179 MB, including the three untracked scene HTMLs). The
-archived README carries an **ARCHIVED 2026-10-28** banner. The active
-`data/` tree no longer contains a 31-type folder.
+`git mv` (107 files, 179 MB) and then trimmed on the same day to the **six
+assignment-metadata CSVs**: the three per-dataset 31-type tables, the type
+dictionary, the combined per-dataset table and the LabelMapper CSV. The
+other 101 files — similarity matrices and orders, HTML heatmaps, partner
+histograms, scene HTMLs, the type31 palette, manifests and the folder
+README — were removed as reproducible. The archive-level README lists the
+six kept files and the reason for the trim.
 
-The pre-shift builders (`199`, `200`) fall back to the archived folder when
-they need the one-time inputs. `199` refuses to run while
-`canonical_32types.json` exists, so a stale pre-shift table cannot be written
-over the canonical folder by accident.
+Because the derived 31 inputs are gone, `199`/`200` cannot rebuild the
+pre-shift 31 generation from the archive. `199` remains the historical
+pre-shift builder and refuses to run while `canonical_32types.json` exists;
+the canonical 32 folder is self-contained.
 
 **Not regenerated here:** the 31-type downstream network/path lanes
 (`data/clock-network-31types/`, the `analysis/131`–`139` figures and their
@@ -86,8 +90,9 @@ documented in the archive README and in `data/clock_validated_32types/README.md`
   4 pages with all 17 subtype rows; original 12 plate pages byte-identical.
 - `208`: 116 expected artifacts; canonical README; no `31type` filename in
   the 32 folder.
-- `211`: archive present with 107 files; active 31 folder absent; deck labels,
-  manifests, scene profile paths and palette all match the shift.
+- `211`: archive holds only the six assignment CSVs; active 31 folder
+  absent; deck labels, manifests, scene profile paths and palette all match
+  the shift.
 
 ## Caveats
 
@@ -98,15 +103,20 @@ documented in the archive README and in `data/clock_validated_32types/README.md`
   connectivity-inferred.
 - BANC d3 is a singleton; its within-type similarity diagonal is blank.
 - The 31-type network/path results are not directly comparable to a 32-type
-  network because no 32-type network run exists yet.
+  network because no 32-type network run exists yet. The archived 31 folder
+  holds assignment metadata only, so those historical lanes cannot be
+  re-derived from it without regenerating the 31 similarity and figure
+  layers.
 - Scene HTMLs are large untracked renders; manifests carry their hashes and
   profile hashes.
 
 ## Reproduction
 
+The canonical tables are frozen; `199`/`210` are historical and cannot rerun
+from the trimmed archive. The derived rebuild path starts from the canonical
+folder:
+
 ```
-python workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/199_build_32types_tables.py
-python workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/210_shift_32types_d_names.py
 python workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/200_build_32types_similarity.py
 python workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/201_build_32types_aux.py
 python workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/202_clock_32types_scenes.py --dataset all --force
@@ -117,7 +127,7 @@ python workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/208_final
 python workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/211_promote_32types_canonical.py
 ```
 
-`199` + `210` reproduce the base tables from the archived 31 folder; delete
-`canonical_32types.json` only when deliberately rebuilding the pre-shift
-generation. `206`/`207` are not required for the shift because their inputs
-and outputs are type-label-free.
+`206`/`207` are not required for the shift because their inputs and outputs
+are type-label-free. Rebuilding the pre-shift 31 generation would require
+regenerating the removed 31 derivatives and re-running `210`; the archive
+alone is assignment metadata, not a rebuild kit.

@@ -1,5 +1,5 @@
 {
-  "stamp": "20261028_004812",
+  "stamp": "20261028_005127",
   "scripts": [
     "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/199_build_32types_tables.py",
     "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/210_shift_32types_d_names.py",
@@ -143,14 +143,19 @@
   "archive": {
     "active_31_folder": "data/clock_validated_31types (absent)",
     "archived_31_folder": "archive/2026-10-28_32types-canonical/data/clock_validated_31types",
-    "files": 107,
-    "readme": {
-      "bytes": 9959,
-      "sha256": "4e52876aca9352cf076b9fc37c03ccaef2b29ddeaee5c73a46bcf928835adea0"
-    },
+    "files": 6,
+    "kept_assignment_csvs": [
+      "BANC_validated_198_31types.csv",
+      "FAFB_validated_242_31types.csv",
+      "LabelMapper_clock_31types_FAFB-MCNS-BANC.csv",
+      "MCNS_validated_245_31types.csv",
+      "clock_31types_dictionary.csv",
+      "combined_31types_per-dataset.csv"
+    ],
+    "removed_derivatives": 101,
     "archive_readme": {
-      "bytes": 1040,
-      "sha256": "805d6a1b40cd46b6fc67113dd485a908b544d68f28cc1ff05e5696f44d9c4f6c"
+      "bytes": 1575,
+      "sha256": "927ccbb97f691507b7c57df6f161c1d3b092cd23ed5b2befc2953ce13d09d14d"
     }
   },
   "scenes": {
@@ -1328,8 +1333,8 @@
       "sha256": "f93d501631cb05c5fcb77944cd83a6619ace2b34977f48b3f3df5512c78bda79"
     },
     "README.md": {
-      "bytes": 10490,
-      "sha256": "641d7286fb729cd257e3ef03f0ee286653f01bf50731b5a6b71bc507972540b6"
+      "bytes": 10591,
+      "sha256": "b961aeb595fac1b1b10c6748f3f4138fc137fa7555492d15053f20eb2d55e61e"
     },
     "canonical_32types.json": {
       "bytes": 4366,
@@ -1729,7 +1734,7 @@
     }
   },
   "provenance": {
-    "drocat_sha": "44b4f9530da1afb53457559cdc5d13e2a9a50c46",
+    "drocat_sha": "38533179b3ce73b02a65d323086196de401f5442",
     "drocat_branch": "clock-production",
     "drocat_dirty": true,
     "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
@@ -1743,10 +1748,10 @@
     "figures": "32 intertype labels; 13 sCPDN3 labels; 18 archive labels",
     "scenes": "32 groups and 32 profiles per dataset; shifted d profile paths",
     "decks": "plate 14 pages with all 18 DN3 labels; CPND3 4 pages with all 17 rows",
-    "archive": "active 31 folder absent; 107 archived files with banner"
+    "archive": "active 31 folder absent; only 6 assignment CSVs retained; 101 derived files removed"
   },
   "caveats": [
-    "The 31-type folder was archived, not regenerated; downstream 31-type network/path lanes remain historical.",
+    "The 31-type folder was archived and trimmed to its six assignment CSVs; all derived data and figures were removed as reproducible. Downstream 31-type network/path lanes remain historical.",
     "BANC connectivity is reference only; CB3767 has no profile and sits in c1.",
     "BANC d3 (formerly d2) is a singleton.",
     "Scene HTMLs are large untracked renders; manifests carry hashes."
