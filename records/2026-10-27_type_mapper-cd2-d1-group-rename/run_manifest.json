@@ -1,0 +1,116 @@
+{
+  "scripts": [
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/182_rename_cd2_d1_groups.py",
+    "180_left3_vs_other_scpdn3.py",
+    "181_left3_cd2_d1_subgroup_scenes.py"
+  ],
+  "names": {
+    "s-CPDN3cd2": {
+      "MCNS": 8,
+      "FAFB": 8
+    },
+    "s-CPDN3d3": {
+      "MCNS": 10,
+      "FAFB": 8
+    },
+    "s-CPDN3d1": {
+      "MCNS": 10,
+      "FAFB": 10
+    }
+  },
+  "mapping": {
+    "s-CPDN3cd2": 0.352,
+    "s-CPDN3d3": 0.24,
+    "s-CPDN3d1": 0.265
+  },
+  "status": "working names applied; canonical 31-type unchanged",
+  "files": {
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/MCNS_cd2_d1_annotation.csv": {
+      "bytes": 4280,
+      "sha256": "b74bd84e83bf21180225f4ca9b1fea78918682545f3ef474932b3b37e43e35ac"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/FAFB_cd2_d1_annotation.csv": {
+      "bytes": 4809,
+      "sha256": "133557080f8dad6bf377166045804a9669ecdc4db6400639ba57e7b3d7e7bbe6"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/merged_group_counts.csv": {
+      "bytes": 123,
+      "sha256": "737894f9e3748f334c0bd41ba8c312e04e8c9ee01847598c9effd9ad73326016"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/README.md": {
+      "bytes": 4413,
+      "sha256": "9611a8a28724f3a943d39730a1dab2d61a8110548830d816c61866280582fd7b"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/subgroup_naming_review/README.md": {
+      "bytes": 1571,
+      "sha256": "dd85dbd7ae758e93aad3504a569d3ea9a8d190aed99ceb0312da7011b256cb18"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/left3_comparison/left3_summary.csv": {
+      "bytes": 1279,
+      "sha256": "0461cac72b95475a5668c965561330bb013902e53cfb3c981a843ee28ed19540"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/left3_comparison/left3_vs_other_types_within.csv": {
+      "bytes": 634,
+      "sha256": "9b55f854de0c54e472f5376828e43e5063334597a759a8b53a3bfbf6f024746b"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/left3_comparison/left3_vs_other_types_cross.csv": {
+      "bytes": 634,
+      "sha256": "a595025b36588c319008d567f5ee87c44d15c8251643bccf4d53851516ccfd2d"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/left3_comparison/left3_pairwise_MCNS.csv": {
+      "bytes": 126,
+      "sha256": "08c5831041a43cad4e29f3449966b38dcdf97ff21f4a6ea660e522ddf70147d1"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/left3_comparison/left3_pairwise_FAFB.csv": {
+      "bytes": 126,
+      "sha256": "528e213946be3914d9c31d16b98d96e39267580ef779f640c4b3fb785c93ced6"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/left3_comparison/left3_pairwise_cross.csv": {
+      "bytes": 126,
+      "sha256": "79731d78cc8fe6760e58d7b75e59d5d45501db75090e2902b8ee0a9c08fb196c"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/left3_comparison/README.md": {
+      "bytes": 619,
+      "sha256": "74ca6c20368a94f2b40002c1c9c4c9d644c0232931df1ce02a17489532e270ca"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/left3_pairwise_similarity.png": {
+      "bytes": 139002,
+      "sha256": "c639a8156d64765fa06f9556337767c315bb8399dd5c843801d1e76faa1aa708"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/left3_pairwise_similarity.svg": {
+      "bytes": 27253,
+      "sha256": "768ada4de71bae28d7a6141dc36f6de74551f4cd62d6462d7cd1ede42e1ad92b"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/left3_vs_other_types.png": {
+      "bytes": 223678,
+      "sha256": "b688453285419f5b47bd84b79a3afbf1a5daa75f4ffb604a155eecd665540f27"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/left3_vs_other_types.svg": {
+      "bytes": 49832,
+      "sha256": "7e149a20f63fcc21d108b61e1dd3f71c85300722ce624a7bddfd342826101d8c"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_cd2_d1_left3_subgroups_manifest.json": {
+      "bytes": 1035,
+      "sha256": "da9efcf122b0c5b45e909be6ce53ecd362913f182d57c3cb1ac90b03b045cdef"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_cd2_d1_left3_subgroups_manifest.json": {
+      "bytes": 1038,
+      "sha256": "24c69f2c613d811899d3ea727cd3eff664d008daa14fa6e2d4f8582f8c6d3833"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_cd2_d1_left3_subgroups_preview.png": {
+      "bytes": 56928,
+      "sha256": "d491241ef66da2cf5d0afb15e8e9941914a334972fbece997b1f11546c3c5473"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_cd2_d1_left3_subgroups_preview.png": {
+      "bytes": 62701,
+      "sha256": "8cf9b766886b0d6dfed9016bcfa9b99cce952e5ca394e67fc94bcbf56f289605"
+    }
+  },
+  "gates": [
+    "counts 8/10/10 and 8/8/10",
+    "subgroup_3 preserved",
+    "comparison tables renamed",
+    "scenes renamed",
+    "canonical untouched"
+  ]
+}
