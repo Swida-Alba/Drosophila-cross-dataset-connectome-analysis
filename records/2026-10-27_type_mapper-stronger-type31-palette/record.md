@@ -62,6 +62,7 @@ s-CPDN3d2 is dark green instead of their pale versions.
   several hue associations changed slightly; APDN3a–d and s-CPDN3a2/d2 are
   new explicit colours.
 - The scenes, plate deck and crop deck are the only consumers rerendered here;
-  the 31-type heatmaps use their own ramps and are unchanged.
+  the 31-type heatmaps use their own ramps and are unchanged. `166` later added
+  a counts page, so the crop deck is now 4 pages.
 - The deck was open in PowerPoint during the render (lock file present);
   close/reopen it to view the stronger colours.

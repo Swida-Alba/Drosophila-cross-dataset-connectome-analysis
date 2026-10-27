@@ -1,0 +1,66 @@
+{
+  "scripts": [
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/149_cpdn3_block_breakdown.py",
+    "150_cpdn3_skeleton_population_pages.py"
+  ],
+  "types": "APDN3a-d + 12 s-CPDN3 (l-CPDN3 excluded)",
+  "side_sources": {
+    "MCNS": "neuron_indexes/male-cns_v1_0/neuron_index.parquet somaSide",
+    "FAFB": "neuron_indexes/flywire_FAFB_v783/neuron_index.parquet hemisphere",
+    "BANC": "data/clock_validated_expanded/BANC_validated_198_somaSide.csv soma_side"
+  },
+  "totals": {
+    "MCNS": {
+      "n": 171,
+      "L": 86,
+      "R": 85,
+      "U": 0
+    },
+    "FAFB": {
+      "n": 169,
+      "L": 84,
+      "R": 85,
+      "U": 0
+    },
+    "BANC": {
+      "n": 127,
+      "L": 65,
+      "R": 62,
+      "U": 0
+    }
+  },
+  "counts_table": {
+    "path": "figures/cpdn3_subtype_crops/dn3_subtype_counts.csv",
+    "bytes": 1225,
+    "sha256": "ceb8cf8e218efe4dd3f3c53e814b2dd93a9b8a8a23257206dc169e3883d753bf",
+    "rows": 51
+  },
+  "deck": {
+    "path": "figures/type_mapper-cpdn3-subtype-crops.pptx",
+    "bytes": 19895830,
+    "sha256": "3bc7bcb99acb31078bd8129962f19322cd2c4d53fcb4df8a28d47d6370923ffe",
+    "pages": 4,
+    "counts_page": 4
+  },
+  "previews": {
+    "1.png": 1001547,
+    "2.png": 1414566,
+    "3.png": 951003,
+    "4.png": 94260
+  },
+  "gates": [
+    "every type/dataset side complete",
+    "per-type sums equal annotations",
+    "totals 171/169/127",
+    "counts page 16 labels + totals",
+    "image pages 48 pictures",
+    "4 pages",
+    "previews >50 KB"
+  ],
+  "caveats": [
+    "counts are annotated cells; BANC d1 includes CB3767 without a profile",
+    "side sources differ by dataset",
+    "l-CPDN3 excluded",
+    "BANC has strongly lateralized subtypes"
+  ]
+}

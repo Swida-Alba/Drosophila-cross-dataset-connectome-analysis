@@ -48,7 +48,8 @@ The deck
     columns**, a compact **3 volumes × 4 subtypes block-wide contact sheet**,
     a per-bodyId averages page, and an assignment-evidence page. Every pixel is rendered by this script through
     DROCAT's skeleton backend at viewport 1600x900, scale 2, tube mode, native
-    brain mesh, neuron alpha 0.8, in the APDN3 palette hue (#9edae5). Each
+    brain mesh, neuron alpha 0.8, in the four APDN3 subtype colours from
+    type31_palette.csv. Each
     subtype is one scene whose members are layers sharing one legend name, so
     the exporter collapses them into one profile while every neuron keeps its
     colour. All four columns are crops of that same scene: `mesh` is
@@ -67,7 +68,7 @@ Inputs
         5th-LNv_APDN3_DN1a_DN1pA_etc_20261021_161936/  (intra vector_v2
         matrices, MCNS→FAFB and MCNS→BANC cross bodyId matrices)
     records/2026-10-09_type_mapper-cropping-midline-test/midline_measurement.json
-    user_data/clock_neuron_palette.csv
+    data/clock_validated_31types/type31_palette.csv
     DROCAT's VisualizeSkeleton / export_individuals_from_html.
 
 Outputs
@@ -190,7 +191,12 @@ ROW_H = 55.0
 PX_PER_MM = 8
 NEURON_ALPHA = 0.8
 VIEWPORT, SCALE = "1600x900", 2
-APDN3_HUE = "#9edae5"
+APDN3_TYPE31 = {"CL125": "APDN3a", "PLP080": "APDN3b",
+                "SLP249": "APDN3c", "SLP250": "APDN3d"}
+_PALETTE = pd.read_csv(be.PROJECT / "data/clock_validated_31types"
+                       / "type31_palette.csv", dtype=str)
+APDN3_HUES = {s: _PALETTE.loc[_PALETTE.type31 == t, "hex"].iloc[0]
+              for s, t in APDN3_TYPE31.items()}
 
 
 def sha256(path: Path) -> str:
@@ -477,9 +483,8 @@ def load_measurement() -> dict:
 def render_all(per_vol: dict, membership: dict, root: Path, only: str | None) -> list:
     crops_dir = root / "crops"
     crops_dir.mkdir(parents=True, exist_ok=True)
-    hue = M04.load_palette(["APDN3"])["APDN3"]
-    if hue.lower() != APDN3_HUE:
-        raise SystemExit(f"[82] the APDN3 palette hue is {hue}, not {APDN3_HUE}")
+    if len(set(APDN3_HUES.values())) != len(SUBTYPES):
+        raise SystemExit(f"[82] APDN3 subtype colours are not distinct: {APDN3_HUES}")
     scenes = []
     for key in DS_ORDER:
         groups = {s: sorted(b for b in membership[key] if membership[key][b] == s)
@@ -492,7 +497,8 @@ def render_all(per_vol: dict, membership: dict, root: Path, only: str | None) ->
             if len(bids) < 2:
                 raise SystemExit(f"[82] {tag}: {len(bids)} member(s); a subtype row needs >= 2")
             scene = M52.render_scene(
-                key, [[int(b)] for b in bids], [f"APDN3_{s}"] * len(bids), [hue] * len(bids),
+                key, [[int(b)] for b in bids], [f"APDN3_{s}"] * len(bids),
+                [APDN3_HUES[s]] * len(bids),
                 root / "rendered" / key, tag)
             params = M52.certify(scene, key, len(bids))
             hits = sorted((scene / "individual_profiles").glob(f"front_*APDN3_{s}*.png"))
@@ -820,7 +826,7 @@ def dataset_slide(prs, key: str, wide: pd.DataFrame, assignment: pd.DataFrame,
              "BANC's own label); columns are the four crop schemes of the same rendered "
              "scene: mesh (whole brain), population, skeleton (own ink + 2% of the image) and "
              "APDN3's block-wide frame. Jaccard / Morph are within-subtype bodyId Jaccard / vector_v2 "
-             "morphology, mean ± SD over pairs. Neuron alpha 0.8, APDN3 palette hue.")
+             "morphology, mean ± SD over pairs. Neuron alpha 0.8, APDN3 subtype colours.")
     x = MARGIN_X + LABEL_W
     for c in SCHEMES:
         add_text(slide, x, HEAD_TOP + HEAD_H, COL_W[c], HEADER_ROW_H,
@@ -1146,7 +1152,7 @@ def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, 
         "- FAFB vector_v2 cache rebuilt with the clock-population gap midline **531,828 nm** "
         "(DROCAT `17483281`, meta source `override`); the previous 523,665 nm cache is archived "
         "under `cache/flywire_FAFB_v783/find_similar/morphology/archive_20261021_v7_midline523665/`.",
-        "- `user_data/clock_neuron_palette.csv` — APDN3 `#9edae5`.",
+        "- `data/clock_validated_31types/type31_palette.csv` — APDN3a–d subtype colours.",
         "",
         "## Method",
         "",
@@ -1206,7 +1212,8 @@ def write_record_md(record: Path, wide: pd.DataFrame, assignment: pd.DataFrame, 
         "- Previews `figures/type_mapper-apdn3-subtype-crops/{1..7}.png`; tracked tables and "
         "the summary chart under `figures/apdn3_subtype_crops/`.",
         f"- Render: `{rel(stage_dir)}` scenes; DROCAT skeleton backend, viewport 1600x900, scale "
-        "2, tube mode, neuron alpha 0.8, APDN3 hue `#9edae5`, native brain mesh.",
+        "2, tube mode, neuron alpha 0.8, the four APDN3 subtype colours from "
+        "`type31_palette.csv`, native brain mesh.",
         "- Each subtype is one scene with its members as layers sharing one legend name, so the "
         "exporter collapses them into one profile while every neuron keeps its colour.",
         "- All four columns are crops of that same rendered scene. `mesh` is `05.content_bbox`; "
@@ -1385,8 +1392,8 @@ def main() -> int:
             "stability_leave_one_out": stability,
             "render_params": {"neuron_alpha": NEURON_ALPHA, "viewport": VIEWPORT,
                               "scale": SCALE, "skeleton_mode": "tube",
-                              "brain_mesh": "native", "hue": APDN3_HUE,
-                              "palette_file": M04.PALETTE_FILE},
+                              "brain_mesh": "native", "subtype_hues": APDN3_HUES,
+                              "palette_file": "data/clock_validated_31types/type31_palette.csv"},
             "scenes": scenes,
         }
         (stage_dir / "scene_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",
@@ -1420,7 +1427,7 @@ def main() -> int:
             "profiling_run": rel(PROFILING_RUN),
             "morphology_run": rel(morph_run),
             "measurement": rel(MEASUREMENT),
-            "palette": "user_data/clock_neuron_palette.csv",
+            "palette": "data/clock_validated_31types/type31_palette.csv",
         }
         run_manifest = {
             "script": "analysis/82_apdn3_subtype_deck.py", "stamp": args.stamp,

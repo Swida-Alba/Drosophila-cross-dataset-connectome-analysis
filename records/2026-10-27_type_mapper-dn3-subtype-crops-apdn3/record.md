@@ -48,6 +48,6 @@ s-CPDN3 rows. Page titles now say “DN3 subtypes — … 16 types × 3 volumes�
 - Labels use APDN3a–d (not the CL125/PLP080/SLP249/SLP250 native names).
 - The deck keeps its `type_mapper-cpdn3-subtype-crops` filename.
 - The palette, scene renders and deck hashes were superseded by `164` on the
-  same day; the 16-row layout is unchanged.
+  same day; a counts page was added by `166` (deck is now 4 pages).
 - The deck was open in PowerPoint during the render (lock file present);
   close/reopen it to view the new pages without overwriting them.
