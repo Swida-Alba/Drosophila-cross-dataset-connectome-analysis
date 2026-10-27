@@ -1,33 +1,29 @@
 {
   "distinct_cells": 24,
   "status_counts": {
-    "current": 19,
-    "reverted": 3,
+    "current": 18,
+    "reverted": 4,
     "pre-round": 2
   },
-  "net_vs_pre_round": 19,
-  "net_vs_pre_f5": 21,
-  "events": 27,
+  "net_vs_pre_round": 18,
+  "net_vs_pre_f5": 20,
+  "events": 28,
   "files": {
-    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/move_ledger/README.md": {
-      "bytes": 9642,
-      "sha256": "f007a114a320db9341d5d06a7b808bb8bd76608ee5e3553735e31b46c825f550"
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/move_ledger/moved_neurons.csv": {
+      "bytes": 3220,
+      "sha256": "f15b365cf42ba5d99b63c38837472da151f17b0ca7cebd5c1eabe96effd587e0"
     },
     "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/move_ledger/move_events.csv": {
-      "bytes": 2975,
-      "sha256": "e06842b6b7903ce95bf3451ad01b7b41b34696133e154bf7c93bf155aa486290"
+      "bytes": 3081,
+      "sha256": "4e21f0efaf494e4515e880590e55e346dc92e3c66601ceee2519f56252dfa984"
     },
-    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/move_ledger/moved_neurons.csv": {
-      "bytes": 3175,
-      "sha256": "34823e2694b64320de036b7652fa1d0faee96eda65cea2973d7b6c23babca14e"
-    },
-    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/move_ledger/run_manifest.json": {
-      "bytes": 869,
-      "sha256": "eabadf272900e7236bf4eb9f3c64eecd3528f83f8740f7fdfac916f9a83c02de"
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/move_ledger/README.md": {
+      "bytes": 9785,
+      "sha256": "000b7cf4ab4e0682b04d8aa02607f72334f944b9f74f69aa4ccd50cf881e6eac"
     },
     "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/192_move_ledger.py": {
-      "bytes": 10223,
-      "sha256": "b96131ba361384698794ab350a3fe50f95f269c5c8a8f3bf0f7330a9fabcc1aa"
+      "bytes": 10893,
+      "sha256": "8e86333b9a9499ead000661e0fc3feda5068f178a6c895e36ad6dbaf90bd2a4a"
     }
   }
 }
