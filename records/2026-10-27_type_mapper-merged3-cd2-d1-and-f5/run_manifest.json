@@ -1,0 +1,157 @@
+{
+  "scripts": [
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/175_merge_cd2_d1_subgroups_round2.py",
+    "176_merged_cd2_d1_subgroup_mapping_round2.py",
+    "177_f5_destination_analysis.py",
+    "178_merged3_cd2_d1_subgroup_scenes.py"
+  ],
+  "merge": {
+    "MCNS": {
+      "m12": 8,
+      "m34": 10,
+      "m567": 10
+    },
+    "FAFB": {
+      "f13": 8,
+      "f24": 8,
+      "f5": 2,
+      "f67": 10
+    }
+  },
+  "mapping": {
+    "m12": "f24",
+    "m34": "f13",
+    "m567": "f67",
+    "unmatched": "f5"
+  },
+  "mapping_scores": {
+    "m12": 0.351981,
+    "m34": 0.240059,
+    "m567": 0.265317
+  },
+  "f5_destination": {
+    "recommendation": "s-CPDN3c1",
+    "within": {
+      "c1": 0.3155,
+      "d1": 0.3225
+    },
+    "cross": {
+      "c1": 0.1897,
+      "d1": 0.1167
+    },
+    "combined": {
+      "c1": 0.2526,
+      "d1": 0.2196
+    }
+  },
+  "scenes": {
+    "MCNS": {
+      "path": "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_cd2_d1_merged3_subgroups.html",
+      "bytes": 8468546,
+      "sha256": "0e2497a1a0791cfb2dad7672a6dad294f19b6a54a87858898681ec7abe7e8072",
+      "tracked": false
+    },
+    "FAFB": {
+      "path": "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_cd2_d1_merged3_subgroups.html",
+      "bytes": 7758401,
+      "sha256": "7b66f220f42d2f2e545b61c134e078613ed8ced40e48043c67922c8076eb8bff",
+      "tracked": false
+    }
+  },
+  "files": {
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/MCNS_cd2_d1_annotation.csv": {
+      "bytes": 3954,
+      "sha256": "ce6fb6e1f1103e9501723c489b74a0c199705e57a18f6a2544a6320d4da9e877"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/FAFB_cd2_d1_annotation.csv": {
+      "bytes": 4477,
+      "sha256": "93aa0aacd5e555810baf5e64dbe4713e838e67a837302ee7f2dd58d46f941cc6"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/merged_group_counts.csv": {
+      "bytes": 103,
+      "sha256": "794c41100682ea1b8b892f3d7784725c556c35d7f14798123d0efcfba726e48d"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/subgroup_mapping_merged3/subgroup_similarity_merged.csv": {
+      "bytes": 137,
+      "sha256": "8e7ab6416efefd3ff758ca0d924d47d1cf0226d3bfee0a787fd096cfedaab76d"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/subgroup_mapping_merged3/subgroup_mapping.csv": {
+      "bytes": 357,
+      "sha256": "15c97e5cbb46e6b601d7b52a2a55f49edbe506e9edf1509c6907283e59a74572"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/subgroup_mapping_merged3/subgroup_mapping_1to1.csv": {
+      "bytes": 136,
+      "sha256": "0c236d213a9621d98ba4ff9f102134d30436ca8b39bd0cae57fd1c3be51ce283"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/subgroup_mapping_merged3/subgroup_mapping_bootstrap.csv": {
+      "bytes": 315,
+      "sha256": "e6ae3eb08322afd34643d4e42839620d947d21c85f9059421d9c8d539a922488"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/subgroup_mapping_merged3/subgroup_mapping_long.csv": {
+      "bytes": 370,
+      "sha256": "34ae487804b1cc23daa09803ada7b0b9953e985de8f45926ee4c0bbd0c5f2cc4"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/subgroup_mapping_merged3/subgroup_mapping_top_assignments.csv": {
+      "bytes": 220,
+      "sha256": "3455db744cc235a5be5fd5ac46a6fec8b1001ee62f60543226ff82c2374e627d"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/subgroup_mapping_merged3/README.md": {
+      "bytes": 501,
+      "sha256": "70d5969a406459abad4adab35e2deab4bab6545ba0bcef7c6ba72e8be1b6869a"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/f5_destination/f5_vs_sCPDN3.csv": {
+      "bytes": 1080,
+      "sha256": "09c83a3e262a22c5663c0ffa37884d1e9b39e236e502cdded457eb48b8b4c517"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/f5_destination/f5_per_cell_vs_sCPDN3.csv": {
+      "bytes": 1087,
+      "sha256": "7b28fc1dc10a032d5a2d234feb679c83a60d5a975315b327e6c01e1843513cae"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/f5_destination/README.md": {
+      "bytes": 1155,
+      "sha256": "cef5d0d6ce3bf9a26c38d4fbfa2704289f615e7449099882aed4513981bfef45"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/subgroup_mapping_3x4.png": {
+      "bytes": 119524,
+      "sha256": "72cff0ade3ae738e5a2070a9ad84bfcaaf827cf632a8235933e9bf780169e641"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/subgroup_mapping_3x4.svg": {
+      "bytes": 17381,
+      "sha256": "b2358c1117e0f7e98173991bfb059ef42eb6f8a0a5b189cc00df60523b4f547d"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/f5_destination_vs_sCPDN3.png": {
+      "bytes": 182346,
+      "sha256": "cfcf0f3d55eb0f16e221248c08df9b0a395f46804bf05ec298bf6c60ecba39d4"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/f5_destination_vs_sCPDN3.svg": {
+      "bytes": 33521,
+      "sha256": "cfc54a881bb0d1f2b6b233b993920bfa19d808d7406fb83266557063fb99ee03"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_cd2_d1_merged3_subgroups_manifest.json": {
+      "bytes": 1003,
+      "sha256": "e33fe7aaa2fa90a937df889b7a02e6f1768093677cb34c6bba5efe22c8c1a3da"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_cd2_d1_merged3_subgroups_manifest.json": {
+      "bytes": 1038,
+      "sha256": "9078d3f985201d292513afea1dc53278fa027b6fa9152f57e779a73c69eba190"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_cd2_d1_merged3_subgroups_preview.png": {
+      "bytes": 54820,
+      "sha256": "4f5dc7a3db4313d7641d1f52b5b48392883206efa720a94853e9760c44e8de86"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_cd2_d1_merged3_subgroups_preview.png": {
+      "bytes": 60926,
+      "sha256": "d2f5d37aaada62dd9ff438121a81c5f2a6fc16fb3fd5a91272fed7be0c75392e"
+    }
+  },
+  "gates": [
+    "merged counts",
+    "28+28 cells",
+    "3x4 finite matrix",
+    "f5 unmatched",
+    "assigned bootstrap 1.0",
+    "f5 cross/combined top c1",
+    "scenes 3/4 layers >1 MB",
+    "subgroup_5/7 preserved"
+  ]
+}
