@@ -1,0 +1,43 @@
+{
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/168_cd2_d1_extract_heatmaps.py",
+  "types": [
+    "s-CPDN3cd2",
+    "s-CPDN3d1"
+  ],
+  "counts": {
+    "MCNS": {
+      "cd2": 18,
+      "d1": 10
+    },
+    "FAFB": {
+      "cd2": 16,
+      "d1": 12
+    }
+  },
+  "files": {
+    "MCNS": {
+      "html": "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/MCNS_cd2_d1_bodyid_heatmap.html",
+      "html_bytes": 5246563,
+      "html_sha256": "9d39d245f6a263c0fe81d134a305468568cf6dd4e6882b2e264a2b0e77f3e463",
+      "preview": "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/MCNS_cd2_d1_bodyid_preview.png",
+      "preview_bytes": 42125,
+      "preview_sha256": "fe3de4d4e9a74470dd06b04748514caaa8758e3f455c0ea6d133938f21573eda",
+      "matrix": "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/MCNS_cd2_d1_bodyid_combined.csv",
+      "matrix_sha256": "0c37dfc8237b44f85a97f75fdfc30afc7855426fc83691f520ab45bebf09413a",
+      "order": "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/MCNS_cd2_d1_bodyid_order.csv",
+      "order_sha256": "22642ae396c31461c7b6729c74463efd5590c380dfcc525f44c58f6b8f77c97c"
+    },
+    "FAFB": {
+      "html": "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/FAFB_cd2_d1_bodyid_heatmap.html",
+      "html_bytes": 5254621,
+      "html_sha256": "b4e435663b0bb58d676a4f2317f1caa913a150ee43432530df650fe32bd1ed3c",
+      "preview": "workspaces/mcns_combined_isolate_20261026/manual_groups/figures/cd2_d1_regrouping/FAFB_cd2_d1_bodyid_preview.png",
+      "preview_bytes": 42001,
+      "preview_sha256": "5c868f5d4e5ac879389afe18ee821bfb1493c45851721f4f6c926d5618c14e82",
+      "matrix": "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/FAFB_cd2_d1_bodyid_combined.csv",
+      "matrix_sha256": "7bf5e7632868ee95cd164e6d2bf3e958cf37ad86450d9a87a271df22d39416c4",
+      "order": "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/FAFB_cd2_d1_bodyid_order.csv",
+      "order_sha256": "028bb7e51cb813099dfff4321855d453c2744b1fca18ad8d0b580027f38ce045"
+    }
+  }
+}
