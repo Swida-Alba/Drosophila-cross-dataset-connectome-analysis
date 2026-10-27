@@ -1,3 +1,5 @@
+> **Superseded for d labels, palette ownership and canonical status by `2026-10-28_type_mapper-32types-canonical/`.** The 2026-10-28 shift renamed old d3→d1, old d1→d2, old d2→d3 and archived the 31-type folder.
+
 # 2026-10-27 — 32-type clock production (parallel mirror)
 
 ## Question
