@@ -1,0 +1,45 @@
+{
+  "scripts": [],
+  "proposal": {
+    "group1": "s-CPDN3cd2",
+    "group2": "s-CPDN3d3",
+    "group3": "s-CPDN3d1"
+  },
+  "alternatives": {
+    "group2": "s-CPDN3cd3",
+    "subsuffix": "cd2a/cd2b/d1a"
+  },
+  "counts": {
+    "MCNS": {
+      "group1": 8,
+      "group2": 10,
+      "group3": 10
+    },
+    "FAFB": {
+      "group1": 8,
+      "group2": 8,
+      "group3": 10
+    }
+  },
+  "status": "proposal only; no labels changed",
+  "files": {
+    "subgroup_naming_review.csv": {
+      "bytes": 3195,
+      "sha256": "66d7ad739b875c2eb68d05d901757072cd191d5d0e6cb5380affc07949e8a676"
+    },
+    "README.md": {
+      "bytes": 1363,
+      "sha256": "65b0dda9de9102f9047bed5c6f3c891ef6445b86259f40abec1d24b42e7f2c47"
+    },
+    "subgroup_naming_summary.csv": {
+      "bytes": 1034,
+      "sha256": "0e090a58a99735c20c0a384119b9179f3016207bb730a1985d1a4154168f857b"
+    }
+  },
+  "gates": [
+    "individual cells reviewed",
+    "native composition and L/R counts",
+    "names follow letter+digit convention",
+    "no canonical rename"
+  ]
+}
