@@ -1,0 +1,51 @@
+{
+  "grouping": "assigned subgroup (flat layer legend)",
+  "mcns": {
+    "subgroups": 7,
+    "moves": 9,
+    "total_cells": 92
+  },
+  "fafb": {
+    "subgroups": 6,
+    "moves": 9,
+    "total_cells": 80
+  },
+  "files": {
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_moved_neurons_by_subgroup.html": {
+      "bytes": 8405261,
+      "sha256": "d4e8854af5e7b4e370a8fbd8b15aeb51845625f0ec49aa5305173391dd86e606"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_moved_neurons_by_subgroup_manifest.json": {
+      "bytes": 3014,
+      "sha256": "12d9396440c71893de8dd7bea5868ee4fa46327d958342e668f4e6fae6dd649b"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/fafb_moved_neurons_by_subgroup_preview.png": {
+      "bytes": 291683,
+      "sha256": "699608ba7ddb580b2300c01ba9458554264336cb423de6bb6b219868644cc697"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_moved_neurons_by_subgroup.html": {
+      "bytes": 9957539,
+      "sha256": "4dc89bba007de8a52729d8f76dcac7d395770e6b63ae8104b1c3da1027cc8ca9"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_moved_neurons_by_subgroup_manifest.json": {
+      "bytes": 3028,
+      "sha256": "ffb07782679e1cb5d58e1c17d51b4383911be71bf34cd56ff67b53239e5d9924"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scenes/mcns_moved_neurons_by_subgroup_preview.png": {
+      "bytes": 126160,
+      "sha256": "0c4e9ee50c10a59792b38e1e749c71603125978db6e43cd8abc9edb74d8fedda"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/a2_kept/moved_neurons_by_subgroup_README.md": {
+      "bytes": 1661,
+      "sha256": "5d31a745159be1281f25380053826a454caf791d279572bfdf06b6eb12f45215"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/data/cd2_d1_regrouping/a2_kept/moved_neurons_by_subgroup_scenes.csv": {
+      "bytes": 861,
+      "sha256": "d464035cf81438357bebdbb2b485a6c27a320c245612626556fbe31c883a0257"
+    },
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/196_moved_neurons_by_subgroup.py": {
+      "bytes": 8233,
+      "sha256": "ef016d5bf02101f9bbd9bb65e4f4d73f64bf781dc3e829e4e366cb1bbfb35e23"
+    }
+  }
+}
