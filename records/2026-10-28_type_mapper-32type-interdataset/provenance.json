@@ -1,0 +1,7 @@
+{
+  "drocat_sha": "1c52b21c3b9fc2b778253220c18b3b490471a24a",
+  "drocat_branch": "clock-production",
+  "drocat_dirty": true,
+  "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+  "python": "/Users/apple/anaconda3/bin/python3"
+}

@@ -1,5 +1,5 @@
 {
-  "stamp": "20261028_005127",
+  "stamp": "20261028_154831",
   "scripts": [
     "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/199_build_32types_tables.py",
     "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/210_shift_32types_d_names.py",
@@ -1308,6 +1308,10 @@
     }
   },
   "artifacts": {
+    "32type_interdataset_manifest.json": {
+      "bytes": 20814,
+      "sha256": "e9b70512c00eb5c73c8240313565ad3cd8bda8e644fdb5172f32df6fbb71deb3"
+    },
     "32type_intertype_manifest.json": {
       "bytes": 6539,
       "sha256": "26ad11831d9ee839dcec8b70c1fe6ebbfc3bb232701be227e9120ed408e0ded5"
@@ -1333,8 +1337,8 @@
       "sha256": "f93d501631cb05c5fcb77944cd83a6619ace2b34977f48b3f3df5512c78bda79"
     },
     "README.md": {
-      "bytes": 10591,
-      "sha256": "b961aeb595fac1b1b10c6748f3f4138fc137fa7555492d15053f20eb2d55e61e"
+      "bytes": 11783,
+      "sha256": "32a36e42e7bd6faeb3894d16763c5c15e9bcd794ed836c137824bc7c25183263"
     },
     "canonical_32types.json": {
       "bytes": 4366,
@@ -1355,6 +1359,10 @@
     "cpdn3_skeleton_population_manifest.json": {
       "bytes": 6480,
       "sha256": "057fb368067b080f4b5456546a798de64283d141cc50e8d8c88fec529771b1be"
+    },
+    "figures/32type_interdataset_README.md": {
+      "bytes": 1617,
+      "sha256": "e64235c951c5e91c5997d7ed678df73258f877723d739ef3fb836b38f97b3d7d"
     },
     "figures/BANC_32type_intertype_heatmap.html": {
       "bytes": 5251555,
@@ -1388,6 +1396,10 @@
       "bytes": 694,
       "sha256": "2cc27e9239cc43e4a59a035f857111d9989957700991c3688c8d021e22ef66fa"
     },
+    "figures/FAFB_BANC_32type_interdataset_heatmap.html": {
+      "bytes": 5260893,
+      "sha256": "9c565629b14fba1ff347834ad91a6cf15eedafd001d5a4bf6596cc17514eee48"
+    },
     "figures/FAFB_sCPDN3_bodyid_heatmap.html": {
       "bytes": 11095171,
       "sha256": "1f5a37d1c132765c0a6283f7b0c38da5a878a14677c3378bf3ef599ade056a31"
@@ -1408,6 +1420,14 @@
       "bytes": 476,
       "sha256": "ffbbcd48a63989026c9f37905dd5c30fddaed05523b6b6f53fb586525c4c9356"
     },
+    "figures/MCNS_BANC_32type_interdataset_heatmap.html": {
+      "bytes": 5260869,
+      "sha256": "5f7aba7a7f8545f472989d3f80529557123b584a4ba435b02ecbc752cc9d2f64"
+    },
+    "figures/MCNS_FAFB_32type_interdataset_heatmap.html": {
+      "bytes": 5260887,
+      "sha256": "8fb5358c8c1922372cc654a852f91b1502a42ffa6279175ac9f6aad67ffa8b81"
+    },
     "figures/MCNS_sCPDN3_bodyid_heatmap.html": {
       "bytes": 11011813,
       "sha256": "ddf100f3a4239e3275e44154efa30133d1a7fbc59071b697f8a1332835cdb876"
@@ -1417,8 +1437,8 @@
       "sha256": "61fff1b9adc54c0b1ce6b603ec40ddad52f2ba61ff9cbbc8f5520104e7cb323a"
     },
     "figures/README.md": {
-      "bytes": 1439,
-      "sha256": "cd9af34f1d7643b447c47a9964b2f748f0a8fdec4ea069fdfbe09c038958be16"
+      "bytes": 1752,
+      "sha256": "a5024ec0a29ed4a35d0513d9476eb00c1382687209f99e48213affe5acb5e102"
     },
     "figures/archive_pre_split/BANC_DN3_bodyid_heatmap.html": {
       "bytes": 8714723,
@@ -1620,6 +1640,10 @@
       "bytes": 23776,
       "sha256": "b176a9781d725d7a6ec0a0985b15e9f3fc5095058fe90e39dcbe51df853cdd5c"
     },
+    "similarity/32type_interdataset_same_type.csv": {
+      "bytes": 8350,
+      "sha256": "f0667a772a7d89ff873dee80e13aa3fe1a115df821ef60dac0ec62e2e960fe35"
+    },
     "similarity/32type_intertype_README.md": {
       "bytes": 871,
       "sha256": "3e3af0376ad406af1f383043f2f6b87e85aed6f100a987b0c10dbdf06291aae9"
@@ -1668,6 +1692,14 @@
       "bytes": 445,
       "sha256": "73803523c003047159450e12441f78b67b0615c7301701ddac91454308ca46ee"
     },
+    "similarity/FAFB_BANC_32type_interdataset_counts.csv": {
+      "bytes": 5615,
+      "sha256": "1eca0999473b5a3a05abd5d9e3513c046a25dc2c7d44a79a8f1e80436eaa9043"
+    },
+    "similarity/FAFB_BANC_32type_interdataset_mean_combined.csv": {
+      "bytes": 21138,
+      "sha256": "70a8a8109a8a28488c3cec7ed546f5f5294d6bc2b4f2acc850d9eae4f43638d6"
+    },
     "similarity/FAFB_DN3_bodyid_combined_ordered.csv": {
       "bytes": 556427,
       "sha256": "b573fd82b0eabc115411e48245a26fbbf8875aa4aea0e96ddd84f5bf9880ab91"
@@ -1700,6 +1732,14 @@
       "bytes": 443,
       "sha256": "feb8bca8bc84d1453fb2130e331c0e3842df683f1e352957955f13ad778a1a26"
     },
+    "similarity/MCNS_BANC_32type_interdataset_counts.csv": {
+      "bytes": 5619,
+      "sha256": "2a850b00c24deeaefa399544cbab11cdf858ba2e673fad9d8dc99460f5420922"
+    },
+    "similarity/MCNS_BANC_32type_interdataset_mean_combined.csv": {
+      "bytes": 21153,
+      "sha256": "db9bb967a9f6b15c6fdd840fabbef41033cb11066460b0e563890bb03adec2d1"
+    },
     "similarity/MCNS_DN3_bodyid_combined_ordered.csv": {
       "bytes": 564993,
       "sha256": "5c8f80a78eafa56ef88071b0cdb32e1c01031f04cd11e34ea2ca168b868f6fa9"
@@ -1715,6 +1755,14 @@
     "similarity/MCNS_DN3_type_mean_combined.csv": {
       "bytes": 6811,
       "sha256": "b165b640a397ffc9ef26f5dfd18a43a6e9474b361d351eb364888622de39cded"
+    },
+    "similarity/MCNS_FAFB_32type_interdataset_counts.csv": {
+      "bytes": 5731,
+      "sha256": "72748a0e16e70fa24fb3e6356f03868e4b88a3114f8a18dc4deb360974cce090"
+    },
+    "similarity/MCNS_FAFB_32type_interdataset_mean_combined.csv": {
+      "bytes": 21215,
+      "sha256": "053cb0173dabe58de8d65f9bba193cf7ff7e5294a91051d731d2f0a3cdaa53bf"
     },
     "similarity/MCNS_allclock_bodyid_combined.csv": {
       "bytes": 1199645,
@@ -1734,7 +1782,7 @@
     }
   },
   "provenance": {
-    "drocat_sha": "38533179b3ce73b02a65d323086196de401f5442",
+    "drocat_sha": "1c52b21c3b9fc2b778253220c18b3b490471a24a",
     "drocat_branch": "clock-production",
     "drocat_dirty": true,
     "data_root": "/Users/apple/Local/connection_data/DROCAT_data",

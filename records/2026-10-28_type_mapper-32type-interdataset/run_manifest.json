@@ -1,0 +1,165 @@
+{
+  "stamp": "20261028_154806",
+  "scripts": [
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/212_32type_interdataset_heatmaps.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/213_write_interdataset_record.py"
+  ],
+  "types": [
+    "l-LNv",
+    "s-LNv",
+    "5th-LNv",
+    "LNd_CRY+_ITP+",
+    "LNd_CRY+",
+    "LNd_CRY-",
+    "LPN",
+    "DN1a",
+    "DN1pA",
+    "DN1pB",
+    "DN1pC",
+    "DN1pD",
+    "DN1pE",
+    "DN2",
+    "l-CPDN3",
+    "APDN3a",
+    "APDN3b",
+    "APDN3c",
+    "APDN3d",
+    "s-CPDN3a1",
+    "s-CPDN3a2",
+    "s-CPDN3ab1",
+    "s-CPDN3b1",
+    "s-CPDN3bd1",
+    "s-CPDN3c1",
+    "s-CPDN3cd1",
+    "s-CPDN3cd2",
+    "s-CPDN3d1",
+    "s-CPDN3d2",
+    "s-CPDN3d3",
+    "s-CPDN3e1",
+    "s-CPDN3e2"
+  ],
+  "pairs": {
+    "MCNS_FAFB": {
+      "rows": "MCNS",
+      "columns": "FAFB",
+      "profiled_rows": 245,
+      "profiled_columns": 242,
+      "missing_rows": [],
+      "missing_columns": [],
+      "diagonal_mean": 0.2767523307254517,
+      "offdiagonal_mean": 0.05544878999267556,
+      "max": 0.420332060652871,
+      "same_type_wins": 28,
+      "zmin": 0.0,
+      "zmax": 0.5,
+      "html": "data/clock_validated_32types/figures/MCNS_FAFB_32type_interdataset_heatmap.html",
+      "matrix": "data/clock_validated_32types/similarity/MCNS_FAFB_32type_interdataset_mean_combined.csv"
+    },
+    "MCNS_BANC": {
+      "rows": "MCNS",
+      "columns": "BANC",
+      "profiled_rows": 245,
+      "profiled_columns": 197,
+      "missing_rows": [],
+      "missing_columns": [
+        "720575941487532610"
+      ],
+      "diagonal_mean": 0.20903066889569633,
+      "offdiagonal_mean": 0.06046845375801206,
+      "max": 0.4480274937148928,
+      "same_type_wins": 23,
+      "zmin": 0.0,
+      "zmax": 0.5,
+      "html": "data/clock_validated_32types/figures/MCNS_BANC_32type_interdataset_heatmap.html",
+      "matrix": "data/clock_validated_32types/similarity/MCNS_BANC_32type_interdataset_mean_combined.csv"
+    },
+    "FAFB_BANC": {
+      "rows": "FAFB",
+      "columns": "BANC",
+      "profiled_rows": 242,
+      "profiled_columns": 197,
+      "missing_rows": [],
+      "missing_columns": [
+        "720575941487532610"
+      ],
+      "diagonal_mean": 0.2839762180198659,
+      "offdiagonal_mean": 0.06062301155044755,
+      "max": 0.440947783261579,
+      "same_type_wins": 24,
+      "zmin": 0.0,
+      "zmax": 0.5,
+      "html": "data/clock_validated_32types/figures/FAFB_BANC_32type_interdataset_heatmap.html",
+      "matrix": "data/clock_validated_32types/similarity/FAFB_BANC_32type_interdataset_mean_combined.csv"
+    }
+  },
+  "artifacts": {
+    "MCNS_FAFB_heatmap": {
+      "bytes": 5260887,
+      "sha256": "8fb5358c8c1922372cc654a852f91b1502a42ffa6279175ac9f6aad67ffa8b81"
+    },
+    "MCNS_FAFB_mean": {
+      "bytes": 21215,
+      "sha256": "053cb0173dabe58de8d65f9bba193cf7ff7e5294a91051d731d2f0a3cdaa53bf"
+    },
+    "MCNS_FAFB_counts": {
+      "bytes": 5731,
+      "sha256": "72748a0e16e70fa24fb3e6356f03868e4b88a3114f8a18dc4deb360974cce090"
+    },
+    "MCNS_BANC_heatmap": {
+      "bytes": 5260869,
+      "sha256": "5f7aba7a7f8545f472989d3f80529557123b584a4ba435b02ecbc752cc9d2f64"
+    },
+    "MCNS_BANC_mean": {
+      "bytes": 21153,
+      "sha256": "db9bb967a9f6b15c6fdd840fabbef41033cb11066460b0e563890bb03adec2d1"
+    },
+    "MCNS_BANC_counts": {
+      "bytes": 5619,
+      "sha256": "2a850b00c24deeaefa399544cbab11cdf858ba2e673fad9d8dc99460f5420922"
+    },
+    "FAFB_BANC_heatmap": {
+      "bytes": 5260893,
+      "sha256": "9c565629b14fba1ff347834ad91a6cf15eedafd001d5a4bf6596cc17514eee48"
+    },
+    "FAFB_BANC_mean": {
+      "bytes": 21138,
+      "sha256": "70a8a8109a8a28488c3cec7ed546f5f5294d6bc2b4f2acc850d9eae4f43638d6"
+    },
+    "FAFB_BANC_counts": {
+      "bytes": 5615,
+      "sha256": "1eca0999473b5a3a05abd5d9e3513c046a25dc2c7d44a79a8f1e80436eaa9043"
+    },
+    "same_type": {
+      "bytes": 8350,
+      "sha256": "f0667a772a7d89ff873dee80e13aa3fe1a115df821ef60dac0ec62e2e960fe35"
+    },
+    "manifest": {
+      "bytes": 20814,
+      "sha256": "e9b70512c00eb5c73c8240313565ad3cd8bda8e644fdb5172f32df6fbb71deb3"
+    },
+    "readme": {
+      "bytes": 1617,
+      "sha256": "e64235c951c5e91c5997d7ed678df73258f877723d739ef3fb836b38f97b3d7d"
+    }
+  },
+  "provenance": {
+    "drocat_sha": "1c52b21c3b9fc2b778253220c18b3b490471a24a",
+    "drocat_branch": "clock-production",
+    "drocat_dirty": true,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/bin/python3"
+  },
+  "gates": {
+    "matrices": "three 32x32 type-mean matrices, finite, 0-1",
+    "axes": "dictionary order on both axes",
+    "pages": "all 32 labels and rows/columns title on every page",
+    "banc": "BANC pages carry the reference-only title",
+    "same_type": "96 rows (32 types x 3 pairs)"
+  },
+  "caveats": [
+    "Cross-dataset S compares dataset-native partner-type sets that are not harmonised; values are relative profile overlap, not a calibrated biological correspondence.",
+    "Cross-dataset pages use a fixed 0\u20130.5 domain, lower than the within-dataset 0\u20131 pages.",
+    "BANC connectivity is reference only; CB3767 has no profile and is excluded.",
+    "The MCNS/FAFB/BANC page orientations are rows-first; the transpose is not stored as a second page."
+  ]
+}
