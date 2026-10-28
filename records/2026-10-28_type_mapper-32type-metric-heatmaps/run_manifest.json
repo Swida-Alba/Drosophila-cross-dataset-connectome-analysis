@@ -1,0 +1,256 @@
+{
+  "stamp": "20261028_163312",
+  "scripts": [
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/216_metric_heatmaps.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/217_write_metric_heatmap_record.py"
+  ],
+  "types": [
+    "l-LNv",
+    "s-LNv",
+    "5th-LNv",
+    "LNd_CRY+_ITP+",
+    "LNd_CRY+",
+    "LNd_CRY-",
+    "LPN",
+    "DN1a",
+    "DN1pA",
+    "DN1pB",
+    "DN1pC",
+    "DN1pD",
+    "DN1pE",
+    "DN2",
+    "l-CPDN3",
+    "APDN3a",
+    "APDN3b",
+    "APDN3c",
+    "APDN3d",
+    "s-CPDN3a1",
+    "s-CPDN3a2",
+    "s-CPDN3ab1",
+    "s-CPDN3b1",
+    "s-CPDN3bd1",
+    "s-CPDN3c1",
+    "s-CPDN3cd1",
+    "s-CPDN3cd2",
+    "s-CPDN3d1",
+    "s-CPDN3d2",
+    "s-CPDN3d3",
+    "s-CPDN3e1",
+    "s-CPDN3e2"
+  ],
+  "metrics": {
+    "jaccard": "Jaccard",
+    "rank_union": "rank union",
+    "cosine": "cosine"
+  },
+  "formula": {
+    "jaccard": "|A\u2229B| / |A\u222aB|",
+    "rank_union": "raw signed rank-union (not (r+1)/2)",
+    "cosine": "cosine of the profile vectors"
+  },
+  "domains": {
+    "intra": {
+      "jaccard": [
+        0.0,
+        1.0
+      ],
+      "rank_union": [
+        -1.0,
+        1.0
+      ],
+      "cosine": [
+        0.0,
+        1.0
+      ]
+    },
+    "inter_global": {
+      "jaccard": [
+        0.0,
+        0.3
+      ],
+      "rank_union": [
+        -1.0,
+        1.0
+      ],
+      "cosine": [
+        0.0,
+        0.7
+      ]
+    }
+  },
+  "pages": {
+    "intra/MCNS/jaccard": {
+      "bytes": 5242525,
+      "sha256": "eeff42e8d3089e9c7ad05562ccd1aa5579d97d6f16f849be0c7ac88ca75c164b",
+      "matrix": {
+        "bytes": 20525,
+        "sha256": "11945456c78fe5afc299b615773f179c0f95e41702c7784c5d0e8de02caa5040"
+      },
+      "zmin": 0.0,
+      "zmax": 1.0,
+      "min": 0.0,
+      "max": 0.72
+    },
+    "intra/MCNS/rank_union": {
+      "bytes": 5247131,
+      "sha256": "5c6b5e227339a1445d6d8e6d8bb411b5f7faa3068b4adb23c817b0197ae5d7df",
+      "matrix": {
+        "bytes": 20916,
+        "sha256": "c3afee8be24d96976cc471a0bdfe2f6c53c6146b56aa701f3d2ac2c22823921b"
+      },
+      "zmin": -1.0,
+      "zmax": 1.0,
+      "min": -0.8570929822554696,
+      "max": 0.8203306989171347
+    },
+    "intra/MCNS/cosine": {
+      "bytes": 5241481,
+      "sha256": "8ae9faa82896baf45ac2999bb129220516f88e3e3490e425a04d05143fe072fb",
+      "matrix": {
+        "bytes": 20551,
+        "sha256": "7c01c9d605125b56acabee6fb7ec6f42c761b3cca718776618571fba351ef043"
+      },
+      "zmin": 0.0,
+      "zmax": 1.0,
+      "min": 0.0,
+      "max": 0.973486394589186
+    },
+    "intra/FAFB/jaccard": {
+      "bytes": 5242847,
+      "sha256": "bb981c7939a448b77cd0867272612e9e92460092ff27a4b0c0a5c21967af0b97",
+      "matrix": {
+        "bytes": 20807,
+        "sha256": "5df0dd69b5cda37a80afb85a723d541ce5acc256093cd9c17564f9bd7cb91c65"
+      },
+      "zmin": 0.0,
+      "zmax": 1.0,
+      "min": 0.0,
+      "max": 0.6474285026114295
+    },
+    "intra/FAFB/rank_union": {
+      "bytes": 5247162,
+      "sha256": "48960030f67d49f472c563097c66e8ff4087a4cfc3b67e8e5ef4e9e4c3b55756",
+      "matrix": {
+        "bytes": 20917,
+        "sha256": "1e82604eb39665cfb12170a2cc1daa10a723f92cab8be51169501b06e984b486"
+      },
+      "zmin": -1.0,
+      "zmax": 1.0,
+      "min": -0.8577408646828538,
+      "max": 0.7743930879424794
+    },
+    "intra/FAFB/cosine": {
+      "bytes": 5241803,
+      "sha256": "ed5ff1164e342de96741f2ce582651205a9087d89bdf80eb90145de96179ecd0",
+      "matrix": {
+        "bytes": 20819,
+        "sha256": "fa47b00db19d091dc0d380f3232a2cbb8bb14a454cb4eb19e4b942570cb9b48c"
+      },
+      "zmin": 0.0,
+      "zmax": 1.0,
+      "min": 0.0,
+      "max": 0.9512629447613743
+    },
+    "intra/BANC/jaccard": {
+      "bytes": 5234967,
+      "sha256": "68c01f0b91bd550a3cf5644cd97de3cdab86b58ddc16da127760f89e60bce737",
+      "matrix": {
+        "bytes": 20844,
+        "sha256": "a2875abc7efbbb5a406ff95dc000ebf3d269d9c95ff8dfc9f19687fff01b89f3"
+      },
+      "zmin": 0.0,
+      "zmax": 1.0,
+      "min": 0.0,
+      "max": 0.6129032258064516
+    },
+    "intra/BANC/rank_union": {
+      "bytes": 5239234,
+      "sha256": "766e3c74ed527e2303a69f6b9632dbffe7edc1fa8f7d55425545b6df46883289",
+      "matrix": {
+        "bytes": 20900,
+        "sha256": "480ed319f760cad8a738a21ce08d7eb1618b5c96ea6f73cacb0af7875d91f614"
+      },
+      "zmin": -1.0,
+      "zmax": 1.0,
+      "min": -0.8556883069416396,
+      "max": 0.7520913177254284
+    },
+    "intra/BANC/cosine": {
+      "bytes": 5233964,
+      "sha256": "a607c0358de01afd12c1f5f9f98f0a2f4256bc3923e2464d2e742f2d49e2304d",
+      "matrix": {
+        "bytes": 20871,
+        "sha256": "6345668bc1a44afd9b925d2fbf058238edd067c8133f5529b920348a404ac626"
+      },
+      "zmin": 0.0,
+      "zmax": 1.0,
+      "min": 0.0,
+      "max": 0.9295653187204104
+    },
+    "global/jaccard": {
+      "bytes": 5236390,
+      "sha256": "04332f00636d4af4a57b64eaaa86fab949f406a0dde5ecd1866203bd22a70265",
+      "matrix": {
+        "bytes": 15403,
+        "sha256": "e60f5db35743e5b83905d12b51f191a2b1da7d30c730e8ea2a82f6772674a162"
+      },
+      "zmin": 0.0,
+      "zmax": 0.3,
+      "min": 0.0,
+      "max": 0.25831202046035806
+    },
+    "global/rank_union": {
+      "bytes": 5247162,
+      "sha256": "f0782a0fe87fc81882c3cecfcf7fc2d81e4b9df3bb5bdba755214c5c7318a60a",
+      "matrix": {
+        "bytes": 20957,
+        "sha256": "94071d7c9ef85832462dde7fbadaed8668abaa24f847f52bc0a4639b6007b247"
+      },
+      "zmin": -1.0,
+      "zmax": 1.0,
+      "min": -0.8560915051452039,
+      "max": -0.052404206860707285
+    },
+    "global/cosine": {
+      "bytes": 5235380,
+      "sha256": "5cddc9d17fb6a1b8bcdd3c8c22eec4f158304b928c233b8afdd0f496b9ca8575",
+      "matrix": {
+        "bytes": 15407,
+        "sha256": "42e5ddd7b912f00eae681f88778259cb841499a8950c13ec12964061c11e37d1"
+      },
+      "zmin": 0.0,
+      "zmax": 0.7,
+      "min": 0.0,
+      "max": 0.6435266350726746
+    },
+    "manifest": {
+      "bytes": 8168,
+      "sha256": "8c3b72fd4a127af9bf6e35169302568d378774dd3bca7f64d93e4895e781c8ff"
+    },
+    "readme": {
+      "bytes": 1594,
+      "sha256": "e9ee4dfdc05046d31e42cc00c58f0bfe7cbc287379fb8e5a151eab24f1218bb8"
+    }
+  },
+  "provenance": {
+    "drocat_sha": "c61b3eed5e205ca72570c7b59ff13432bddc988a",
+    "drocat_branch": "clock-production",
+    "drocat_dirty": true,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/bin/python3"
+  },
+  "gates": {
+    "pages": "12 pages, 32 labels and metric label on each",
+    "matrices": "9 intra + 3 global, 32x32, dictionary order",
+    "symmetry": "intra symmetric; global symmetric",
+    "ranges": "Jaccard/cosine 0-1; rank union -1-1; global rank all negative",
+    "domains": "intra 0-1 / -1-1; global Jaccard 0-0.3, cosine 0-0.7, rank -1-1"
+  },
+  "caveats": [
+    "Intra diagonal is the within-type mean over distinct pairs; global inter diagonal is the cross-dataset same-type mean.",
+    "Global inter matrices pool both orientations over all three dataset pairs; BANC is reference only.",
+    "Partner-type vocabularies are dataset-native and not harmonised, so inter-dataset values are relative profile overlap.",
+    "rank_union is plotted raw and signed, not (r+1)/2. All global rank-union means are negative, so that page uses only the blue side of the -1..1 scale.",
+    "Global Jaccard/cosine use 0-0.3/0-0.7 display domains because cross-dataset values are lower; the matrices are not clipped."
+  ]
+}
