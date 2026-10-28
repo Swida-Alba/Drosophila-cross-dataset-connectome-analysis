@@ -2,7 +2,7 @@
   "script": "analysis/149_clock_32types_fmshared.py",
   "operation": "149 \u2014 FMshared: FAFB+MCNS shared figures with BANC support",
   "stamp": "v1",
-  "basis": "FAFB\u2227MCNS shared; BANC support = the BANC type edge (conservation) / BANC conserved pair (hemisphere) / BANC I/O edge (I/O)",
+  "basis": "FAFB\u2227MCNS shared; BANC support = the BANC type edge (type edge) / BANC mirror pair (hemisphere) / BANC I/O edge (I/O)",
   "label_map": {
     "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
     "sha256": "a64bd566dbb0a11e8c2f13ad3f7b928ab521737dcf12554b634af398eb55e6be"
@@ -39,18 +39,18 @@
     }
   },
   "figures": {
-    "conservation": "data/clock-network-32types/FMshared/clock_conservation_heatmap_heatmap.html",
-    "colormixer": "data/clock-network-32types/FMshared/clock_conservation_colormixer_heatmap.html",
+    "FMshared_matrix": "data/clock-network-32types/FMshared/clock_FMshared_heatmap_heatmap.html",
+    "colormixer": "data/clock-network-32types/FMshared/clock_FMshared_colormixer_heatmap.html",
     "transmitter": "data/clock-network-32types/FMshared/clock_transmitter_heatmap.html",
-    "ipsi_heat": "data/clock-network-32types/FMshared/clock_hemisphere_ipsi_conserved_all_heatmap.html",
-    "contra_heat": "data/clock-network-32types/FMshared/clock_hemisphere_contra_conserved_all_heatmap.html",
-    "42node": "data/clock-network-32types/FMshared/clock_hemisphere_conserved_all_42node_network.html",
-    "inter": "data/clock-network-32types/FMshared/clock_hemisphere_inter_conserved_all_42node_network.html",
-    "ipsi": "data/clock-network-32types/FMshared/clock_hemisphere_ipsi_conserved_all_network.html",
-    "contra": "data/clock-network-32types/FMshared/clock_hemisphere_contra_conserved_all_network.html",
-    "relay_pair": "data/clock-network-32types/FMshared/clock_one_interlayer_conserved_network.html",
+    "ipsi_heat": "data/clock-network-32types/FMshared/clock_hemisphere_ipsi_FMshared_all_heatmap.html",
+    "contra_heat": "data/clock-network-32types/FMshared/clock_hemisphere_contra_FMshared_all_heatmap.html",
+    "42node": "data/clock-network-32types/FMshared/clock_hemisphere_FMshared_all_42node_network.html",
+    "inter": "data/clock-network-32types/FMshared/clock_hemisphere_inter_FMshared_all_42node_network.html",
+    "ipsi": "data/clock-network-32types/FMshared/clock_hemisphere_ipsi_FMshared_all_network.html",
+    "contra": "data/clock-network-32types/FMshared/clock_hemisphere_contra_FMshared_all_network.html",
+    "relay_pair": "data/clock-network-32types/FMshared/clock_one_interlayer_FMshared_network.html",
     "relay_resolved": "data/clock-network-32types/FMshared/clock_one_interlayer_resolved_relay_network.html",
-    "relay_allpaths": "data/clock-network-32types/FMshared/clock_one_interlayer_all_conserved_paths_network.html",
+    "relay_allpaths": "data/clock-network-32types/FMshared/clock_one_interlayer_all_FMshared_paths_network.html",
     "io_input": "data/clock-network-32types/FMshared/clock_io_input_heatmap.html",
     "io_output": "data/clock-network-32types/FMshared/clock_io_output_heatmap.html",
     "io_input_network": "data/clock-network-32types/FMshared/clock_io_input_shared_FAFB_MCNS_BANC_top10_network.html",
@@ -80,5 +80,12 @@
     "16_one_interlayer_paths_mcns_v1_0.csv": "fb82eb87865e17b9770d32837967fb334a7b62de3c413a23048771ec23cf7de2",
     "20_direct_io_shared_fafb_mcns.csv": "e5c2ebc31f12349fca91d3b4febfe6cbb70e3937fbeceecefc314838b4d5bf21"
   },
-  "written_at": "2026-10-28T15:40:17"
+  "written_at": "2026-10-28T15:50:25",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v1.json",
+    "sha256": "7c5da7321924e0a6689aeee93fa1972dd1a573d213b76c3adb34b837349568b3",
+    "bytes": 4861,
+    "mtime_s": 1793173492.2286642,
+    "stamp": "v1"
+  }
 }

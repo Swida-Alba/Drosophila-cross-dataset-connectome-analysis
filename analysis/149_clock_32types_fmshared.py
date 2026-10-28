@@ -2,15 +2,15 @@
 """149 — FMshared: FAFB+MCNS shared clock-network figures, with BANC support.
 
 Question
-    The 32-type conserved figure family, re-based on the **FAFB∧MCNS shared**
-    set instead of the conserved-in-three set: which connections do FAFB and
+    The 32-type FMshared figure set, re-based on the **FAFB∧MCNS shared**
+    set instead of the all-three set: which connections do FAFB and
     male-CNS both carry, and which of them does BANC also carry?
 
 How
-    The 32-type tables (`11` conservation classes, `12` hemisphere mirror
+    The 32-type tables (the `11` class table, `12` hemisphere mirror
     tables, `20` direct I/O) carry FAFB, MCNS and BANC presence separately, so
     the FAFB∧MCNS set and its BANC support are read off directly. The heatmap
-    classes follow the current conservation page: **Greens = BANC supported**,
+    classes follow the current class page: **Greens = BANC supported**,
     **Oranges = FAFB+MCNS only**. Network edges use the same two hues; the
     relay pair page keeps its dashed stroke for the indirect route and encodes
     BANC support by colour. The two I/O shared top-10 networks are the current
@@ -137,7 +137,7 @@ def render_class_page(fm):
     m66.TYPE_ORDER = TYPE32
     return m66.render(
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
-        fill, {}, scale, "clock_conservation_heatmap", log,
+        fill, {}, scale, "clock_FMshared_heatmap", log,
         fill_label="BANC support (green = FAFB+MCNS+BANC; "
                    "orange = FAFB+MCNS only)",
         fill_value=val, fill_range=(0.0, 800.0))
@@ -153,7 +153,7 @@ def render_mixer(fm):
     val = {(r.source, r.target): r.weight for r in fm.itertuples()}
     return m66.render(
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
-        fill, {}, scale, "clock_conservation_colormixer", log,
+        fill, {}, scale, "clock_FMshared_colormixer", log,
         fill_label="Datasets sharing the edge (F=FAFB, M=male-CNS, B=BANC; "
                    "light-mixed)", fill_value=val, fill_range=(0.0, 800.0))
 
@@ -297,7 +297,7 @@ def render_hemi_heat(hemi):
         paths[f"{cls}_heat"] = m66.render(
             df.rename(columns={"base_pre": "source", "base_post": "target"})
               [["source", "target", "weight", "ratio", "ratio_adj"]],
-            fill, {}, scale, f"clock_hemisphere_{cls}_conserved_all", log,
+            fill, {}, scale, f"clock_hemisphere_{cls}_FMshared_all", log,
             fill_label="BANC support (green = FAFB+MCNS+BANC; "
                        "orange = FAFB+MCNS only)",
             fill_value=val,
@@ -435,9 +435,9 @@ def hemi_networks(hemi):
     paths["42node"] = render_network(
         df, [f"{t}[{s}]" for t in TYPE32 for s in ("L", "R")],
         node_colors, labels_full,
-        "clock_hemisphere_conserved_all_42node",
+        "clock_hemisphere_FMshared_all_42node",
         "Synapse strength (FAFB+MCNS mean)",
-        "FAFB∧MCNS conserved pairs; green = BANC also conserved the pair, "
+        "FAFB∧MCNS FMshared pairs; green = BANC also carries the pair, "
         "orange = FAFB+MCNS only. Both mirror directions are drawn.",
         hemi=True, preserved_layout=full_layout)
 
@@ -461,7 +461,7 @@ def hemi_networks(hemi):
     paths["inter"] = render_network(
         df, [f"{t}[{s}]" for t in TYPE32 for s in ("L", "R")],
         node_colors, labels_full,
-        "clock_hemisphere_inter_conserved_all_42node",
+        "clock_hemisphere_inter_FMshared_all_42node",
         "Synapse strength (FAFB+MCNS mean)",
         "Right-sourced view; green = BANC supported, orange = FAFB+MCNS only.",
         hemi=False, preserved_layout=full_layout)
@@ -479,7 +479,7 @@ def hemi_networks(hemi):
         df = _edge_frame(rows)
         paths[cls] = render_network(
             df, TYPE32, base_colors, labels_base,
-            f"clock_hemisphere_{cls}_conserved_all",
+            f"clock_hemisphere_{cls}_FMshared_all",
             "Synapse strength (FAFB+MCNS mean)",
             "Mirror halves collapsed; green = BANC supported, "
             "orange = FAFB+MCNS only.", hemi=False,
@@ -546,7 +546,7 @@ def relay_pair():
                                    "FAFB+MCNS only. Value = mean over FAFB/MCNS "
                                    "of the summed bottleneck over all parallel "
                                    "relay routes.")
-    vp.base_filename = "clock_one_interlayer_conserved"
+    vp.base_filename = "clock_one_interlayer_FMshared"
     vp.build_network()
     page = Path(vp.create_network())
     if not (page.is_file() and page.stat().st_size > 100_000):
@@ -565,7 +565,7 @@ def relay_pair():
 
 
 # --------------------------------------------------------------------------- #
-# Relay resolved / all-conserved-paths pages
+# Relay resolved / all-FMshared-paths pages
 # --------------------------------------------------------------------------- #
 def _hop_tables():
     out = {}
@@ -746,7 +746,7 @@ def relay_allpaths():
     classes, class_of = _resolve(kept_routes)
     return _relay_network(
         kept_routes, support, hops, classes, class_of,
-        "clock_one_interlayer_all_conserved_paths",
+        "clock_one_interlayer_all_FMshared_paths",
         "All parallel routes of the pairs whose resolved relay class is "
         "shared by FAFB and MCNS; green = BANC supported, green = "
         "FAFB+MCNS only.")
@@ -871,7 +871,7 @@ def main():
     figures, counts = {}, {}
     if "matrices" in groups:
         fm = fm_classes()
-        figures["conservation"] = render_class_page(fm)
+        figures["FMshared_matrix"] = render_class_page(fm)
         figures["colormixer"] = render_mixer(fm)
         figures["transmitter"], tally, outlined = render_transmitter(fm)
         counts["transmitter"] = {"classes": tally, "outlined": outlined}
@@ -901,7 +901,7 @@ def main():
         "operation": "149 — FAFB+MCNS shared figure set with BANC support",
         "stamp": args.stamp,
         "basis": "FAFB∧MCNS shared; BANC support = the BANC type edge "
-                 "(conservation) / BANC conserved pair (hemisphere) / "
+                 "(type edge) / BANC mirror pair (hemisphere) / "
                  "BANC I/O edge (I/O)",
         "label_map": {"path": str(LABEL_MAP.relative_to(be.PROJECT)),
                       "sha256": _sha(LABEL_MAP)},

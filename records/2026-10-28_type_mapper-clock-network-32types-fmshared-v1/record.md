@@ -1,8 +1,8 @@
 # 149 — FMshared: FAFB+MCNS shared figures with BANC support  (2026-10-28)
 
-**Question.** The 32-type conserved figure family re-based on the FAFB∧MCNS shared set: which connections do FAFB and male-CNS both carry, and which of them does BANC also carry?
+**Question.** The 32-type FMshared figure set re-based on the FAFB∧MCNS shared set instead of the all-three set: which connections do FAFB and male-CNS both carry, and which of them does BANC also carry?
 
-**Basis.** FAFB∧MCNS shared = both volumes carry the directed type edge at ≥3 (conservation/I-O); a pair is mirror-conserved in both volumes (hemisphere); or both volumes relay the pair with no direct synapse (relay). BANC support = BANC carries the type edge / its mirror-conserved pair / the relay pair / the I/O edge.
+**Basis.** FAFB∧MCNS shared = both volumes carry the directed type edge at ≥3 (type-edge / I-O); a pair is mirror-paired in both volumes (hemisphere); or both volumes relay the pair with no direct synapse (relay). BANC support = BANC carries the type edge / its mirror pair / the relay pair / the I/O edge.
 
 **Counts.** Type edges **265** (BANC supported **139**, FAFB+MCNS only **126**); hemisphere **141 ipsi / 44 contra** (47 / 23 BANC); relay **98 pairs** (37 / 61); direct I/O **2,251 edges** (791 supported); transmitter consensus glutamate 173 / acetylcholine 45 / no agreement 47, **139 outlined**.
 
