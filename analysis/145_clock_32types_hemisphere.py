@@ -111,6 +111,16 @@ def main():
     pal["family"] = ""
     pal_path = cs.PROCESSED_RUNS / "type32_network_palette.csv"
     pal.to_csv(pal_path, index=False)
+    # Filter the curated BANC sides to the 197-neuron canonical roster.
+    banc_ids = {b for ids in _per_ds["banc_v888"].values() for b in ids}
+    src_sides = (be.PROJECT / "data" / "clock_validated_expanded"
+                 / "BANC_validated_198_somaSide.csv")
+    sides = pd.read_csv(src_sides, dtype=str, keep_default_na=False)
+    sides = sides[sides["bodyId"].str.strip().isin(banc_ids)].copy()
+    if len(sides) != len(banc_ids):
+        cs.fail(f"BANC sides cover {len(sides)} of {len(banc_ids)} neurons")
+    sides_path = cs.PROCESSED_RUNS / "BANC_validated_197_somaSide.csv"
+    sides.to_csv(sides_path, index=False)
 
     proxy = types.SimpleNamespace(
         **{k: getattr(cs, k) for k in dir(cs) if not k.startswith("_")})
@@ -122,6 +132,9 @@ def main():
     m69.TYPE_ORDER = labels
     m69.FIGURES = cs.DELIVERABLE / "figures"
     m69.PALETTE = pal_path
+    m69.BANC_SIDES = sides_path
+    m69.EXPECTED_BANC_POP = len(banc_ids)
+    m69.EXPECTED_BLANK_SIDES = 6
     m69.LAYOUT_42NODE, m69.LAYOUT_IPSI = layouts
     m69.SOURCE_NAME = "clock_32types"
     m69._normalized_palette = raw_palette

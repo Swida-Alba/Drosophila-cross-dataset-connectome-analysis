@@ -2,15 +2,15 @@
   "script": "analysis/143_clock_32types_bodyid_coverage.py",
   "support": "analysis/_clock_network_32types_support.py + analysis/74_clock_bodyid_coverage.py (functions imported)",
   "operation": "143 \u2014 32-type bodyId coverage at both floors and the bodyId-pair strength figures, re-labelled from the existing 21-type coverage runs",
-  "stamp": "v1",
+  "stamp": "v2",
   "run_stamp": "v3",
   "label_map": {
     "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
-    "sha256": "a64bd566dbb0a11e8c2f13ad3f7b928ab521737dcf12554b634af398eb55e6be",
+    "sha256": "174e4e3ac8ef03e3ad1c9417fc43f0c53245e098324045ee51643825c841e754",
     "population": {
       "male-cns:v1.0": 245,
       "flywire_FAFB_v783": 242,
-      "banc_v888": 198
+      "banc_v888": 197
     }
   },
   "rebuild_gate": "21-type 14/15 reproduced exactly from the same run files before the 32 output was written",
@@ -50,17 +50,17 @@
         "mean_connection_ratio_adj": 0.021092
       },
       "BANC f1": {
-        "neurons": 198,
+        "neurons": 197,
         "neurons_involved": 172,
-        "coverage": 0.8687,
+        "coverage": 0.8731,
         "pairs": 664,
         "mean_pair_weight": 6.268,
         "mean_connection_ratio_adj": 0.045663
       },
       "BANC f3": {
-        "neurons": 198,
+        "neurons": 197,
         "neurons_involved": 172,
-        "coverage": 0.8687,
+        "coverage": 0.8731,
         "pairs": 664,
         "mean_pair_weight": 6.268,
         "mean_connection_ratio_adj": 0.045663
@@ -76,44 +76,44 @@
     "coverage": {
       "png": "data/clock-network-32types/figures/clock_bodyid_coverage_by_type.png",
       "svg": "data/clock-network-32types/figures/clock_bodyid_coverage_by_type.svg",
-      "png_bytes": 197801,
-      "svg_bytes": 73329
+      "png_bytes": 197463,
+      "svg_bytes": 73328
     },
     "strength": {
       "png": "data/clock-network-32types/figures/clock_bodyid_pair_strength.png",
       "svg": "data/clock-network-32types/figures/clock_bodyid_pair_strength.svg",
-      "png_bytes": 208495,
-      "svg_bytes": 275483,
+      "png_bytes": 207023,
+      "svg_bytes": 279244,
       "census": {
         "FAFB weight": {
           "mean": 7.07984,
           "ci95": 0.320055,
-          "type_pairs": 333
+          "type_pairs": 337
         },
         "MCNS weight": {
           "mean": 8.080948,
           "ci95": 0.33957,
-          "type_pairs": 359
+          "type_pairs": 356
         },
         "BANC weight": {
           "mean": 6.268072,
           "ci95": 0.409768,
-          "type_pairs": 213
+          "type_pairs": 225
         },
         "FAFB connection_ratio_adj": {
           "mean": 0.033394,
           "ci95": 0.001596,
-          "type_pairs": 333
+          "type_pairs": 337
         },
         "MCNS connection_ratio_adj": {
           "mean": 0.021092,
           "ci95": 0.000843,
-          "type_pairs": 359
+          "type_pairs": 356
         },
         "BANC connection_ratio_adj": {
           "mean": 0.045663,
           "ci95": 0.003449,
-          "type_pairs": 213
+          "type_pairs": 225
         }
       }
     }
@@ -125,5 +125,5 @@
     "floor coverage never exceeds pre-floor coverage per type",
     "both figures written as PNG and SVG above 20 KB"
   ],
-  "written_at": "2026-10-28T01:36:56"
+  "written_at": "2026-10-29T01:39:44"
 }

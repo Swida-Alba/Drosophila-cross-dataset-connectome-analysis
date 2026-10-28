@@ -74,6 +74,7 @@ def main():
     # 1) 77: the backend query + the 16_* tables.
     m77.cs = proxy()
     m77.CLOCK = set(labels)
+    m77.EXPECTED_POOL = 684
     sys.argv = ["146", "--stamp", args.stamp] + (
         ["--reuse-run", f"clock_net_one_interlayer_{args.stamp}"]
         if args.skip_77 else [])

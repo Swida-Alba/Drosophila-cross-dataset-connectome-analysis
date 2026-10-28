@@ -26,6 +26,7 @@ Outputs  `data/clock-network-32types/tables/14_bodyid_coverage_per_type.csv`,
 """
 import argparse
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -104,6 +105,12 @@ def compare_21(per_type, summary, floor_tables, log):
 
 def relabel(t, label_of, ds, log):
     out = t.copy()
+    known = set(label_of)
+    n0 = len(out)
+    out = out[out["bodyId_pre"].isin(known)
+              & out["bodyId_post"].isin(known)].copy()
+    if len(out) != n0:
+        log(f"[143] {ds}: dropped {n0-len(out)} bodyId rows outside the 32 roster")
     out["type_pre"] = out["bodyId_pre"].map(label_of)
     out["type_post"] = out["bodyId_post"].map(label_of)
     if out["type_pre"].isna().any() or out["type_post"].isna().any():
@@ -119,7 +126,13 @@ def main():
     log(f"[143] 32-type bodyId coverage — "
         f"{pd.Timestamp.now():%Y-%m-%d %H:%M:%S} stamp={args.stamp}")
     labels, per_ds32, counts32 = cs.gate_label_map(log=log)
-    _l21, per_ds21, _c21 = base.gate_label_map(log=log)
+    # The 21 source CSV has drifted with the new canonical production; rebuild
+    # the 21 basis from the 21 MAP's own members (the basis the tracked 14/15
+    # tables were built on), not from the changed source table.
+    per_ds21 = {ds: base._pivot_one(path, col, expected, ds)
+                for ds, (path, col, expected) in base.SOURCES.items()}
+    log("[143] 21-type rebuild basis: the 21 source tables "
+        "(the 21 map is stale on one s-CPDN3C member; not used here)")
 
     # 1) gate the re-label basis: the 21-type rebuild from these run files.
     m74.cs = base

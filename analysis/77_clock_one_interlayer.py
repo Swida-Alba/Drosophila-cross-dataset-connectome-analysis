@@ -81,6 +81,7 @@ ABBREV = {"flywire_FAFB_v783": "fafb_v783", "male-cns:v1.0": "mcns_v1_0",
 TABLE_STEM = {"flywire_FAFB_v783": "flywire_FAFB_v783",
               "male-cns:v1.0": "male-cns_v1_0", "banc_v888": "banc_v888"}
 CLOCK = set(cs.CLOCK_TYPES)
+EXPECTED_POOL = 685
 
 
 def run_paths(ids, stamp, log, reuse=None):
@@ -231,8 +232,8 @@ def main():
         f"{datetime.now():%Y-%m-%d %H:%M:%S} stamp={args.stamp}")
     labels, per_ds, counts = cs.gate_label_map(log=log)
     ids = cs.queried_ids(per_ds, DATASETS)
-    if len(ids) != 685:
-        cs.fail(f"query pool is {len(ids)} ids, expected 685")
+    if len(ids) != EXPECTED_POOL:
+        cs.fail(f"query pool is {len(ids)} ids, expected {EXPECTED_POOL}")
     root, dropped = run_paths(ids, args.stamp, log, reuse=args.reuse_run)
 
     all_paths, all_pairs, summaries, direct_sets = [], [], [], {}

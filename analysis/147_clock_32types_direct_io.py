@@ -49,6 +49,7 @@ def main():
     m108.FIGURES = cs.DELIVERABLE / "figures"
     m108.CLOCK = set(labels)
     m108.TYPE_ORDER = labels
+    m108.EXPECTED_ROSTER = {"FAFB": 242, "MCNS": 245, "BANC": 197}
     pal = pd.read_csv(cs.VALIDATED / "type32_palette.csv", dtype=str)
     colour = dict(zip(pal["type32"], pal["hex"]))
     if set(colour) != set(labels):

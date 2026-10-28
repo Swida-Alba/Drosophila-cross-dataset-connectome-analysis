@@ -97,6 +97,7 @@ SUPPORTED_HEX = "#374151"
 ABSENT_HEX = "#9CA3AF"
 INPUT_HEX = "#1F4E79"
 OUTPUT_HEX = "#7F3B08"
+EXPECTED_ROSTER = {"FAFB": 242, "MCNS": 245, "BANC": 198}
 TABLES = cs.DELIVERABLE / "tables"
 FIGURES = cs.DELIVERABLE / "figures"
 CLOCK = set(cs.CLOCK_TYPES)
@@ -122,8 +123,7 @@ def _clock_gate():
         "BANC": {str(b): t for t, ids in zip(
             src["custom_label"], src["banc_v888"]) for b in ids},
     }
-    if {k: len(v) for k, v in clocks.items()} != {
-            "FAFB": 242, "MCNS": 245, "BANC": 198}:
+    if {k: len(v) for k, v in clocks.items()} != EXPECTED_ROSTER:
         cs.fail(f"clock roster drift: {[len(v) for v in clocks.values()]}")
     return snap, clocks
 

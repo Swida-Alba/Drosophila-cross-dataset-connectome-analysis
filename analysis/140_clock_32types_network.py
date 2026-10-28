@@ -3,8 +3,8 @@
 
 Question
     Within each volume's own clock population, which of the **32 clock types**
-    (the 21-type set with APDN3 split into a–d and s-CPDN3 into a1/ab1/b1/
-    bd1/c1/cd1/cd2/d1/d2/e1/e2) connect directly to which, and how strongly?
+    (the 21-type set with APDN3 split into a–d and s-CPDN3 into a1/a2/ab1/
+    b1/bd1/c1/c2/cd1/d1/d2/d3/e1/e2) connect directly to which, and how strongly?
     This is the intra-clock induced sub-network (source = target = the clock
     set) at the same synapse ≥ 3 floor as `63`.
 
@@ -19,7 +19,7 @@ How
 
 Inputs
     `data/clock_validated_32types/combined_32types_per-dataset.csv` — the
-        regrouping's bodyIds per type per volume (32 rows; 245/242/198).
+        regrouping's bodyIds per type per volume (32 rows; 245/242/197).
     `data/clock_validated_32types/*_32types.csv` — the per-neuron tables the
         combined file was built from (cited, not re-read here).
     DROCAT per-dataset connection caches (`cache/<ds>/connections.parquet`).
@@ -41,7 +41,7 @@ Outputs
 
 Gates — refuse
     the 32-label map re-pivots to the combined table (32 labels; per-dataset
-    members and counts identical; 242/245/198; every bodyId unique across the
+    members and counts identical; 242/245/197; every bodyId unique across the
     whole map); per run the resolved neuron count equals its dataset's total;
     every `connection_type.csv` endpoint is one of the 32 labels; every weight
     ≥ 3; the delivered edge tables carry exactly the 21-type columns.
@@ -72,7 +72,7 @@ RUNS_DIR = be.PROCESSED / "clock_network_32types"
 RUNS = {
     "flywire_FAFB_v783": ("fafb_v783", 3, 242, "FAFB"),
     "male-cns:v1.0": ("mcns_v1_0", 3, 245, "MCNS"),
-    "banc_v888": ("banc_v888", 3, 198, "BANC"),
+    "banc_v888": ("banc_v888", 3, 197, "BANC"),
 }
 EDGE_SCHEMA = ["dataset", "type_pre", "type_post", "weight",
                "connection_ratio", "nt_type", "connection_ratio_adj"]
@@ -117,7 +117,7 @@ def build_label_map(log):
                  "l-CPDN3 (data/clock_validated_32types/README.md)",
         "sources": [str(COMBINED.relative_to(be.PROJECT)),
                     "data/clock_validated_32types/MCNS_validated_245_32types.csv",
-                    "data/clock_validated_32types/BANC_validated_198_32types.csv",
+                    "data/clock_validated_32types/BANC_validated_197_32types.csv",
                     "data/clock_validated_32types/clock_32types_dictionary.csv"],
         "population": {ds: sum(counts[ds].values()) for ds in RUNS},
     }
@@ -259,7 +259,7 @@ def write_readme(labels, counts, summary):
 The 21-type analysis in [`../clock-network/`](../clock-network/) re-run on the
 **32-type regrouping** of the clock population: the 14 non-DN3 types, **APDN3
 split into APDN3a–d**, the **13 manual s-CPDN3 subtypes**
-(a1/a2/ab1/b1/bd1/c1/cd1/cd2/d1/d2/d3/e1/e2) and **l-CPDN3**. The regrouping
+(a1/a2/ab1/b1/bd1/c1/c2/cd1/d1/d2/d3/e1/e2) and **l-CPDN3**. The regrouping
 itself is documented in
 [`../clock_validated_32types/README.md`](../clock_validated_32types/README.md).
 
@@ -287,7 +287,7 @@ the **direct** intra-clock edge list.
 |---|---:|---|
 | FAFB `flywire_FAFB_v783` | 242 | native `circadian_clock` type |
 | male-CNS `male-cns:v1.0` | 245 | validated 245 |
-| BANC `banc_v888` | 198 | validated 198 |
+| BANC `banc_v888` | 197 | validated 197 |
 
 ## Files (the same names and columns as the 21-type folder)
 
@@ -298,7 +298,7 @@ the **direct** intra-clock edge list.
 | `tables/01_baseline_network_banc_v888_type_edges.csv` | direct type-level edges, BANC |
 | `tables/01_baseline_network_summary.csv` | per-dataset census |
 | `tables/07_nt_per_type_edge_<ds>.csv` | per-type-pair transmitter census, bodyId-grounded (`65` rule), FAFB/MCNS/BANC |
-| `tables/11_conservation_classes.csv` | the 469-edge union with its unique/shared/conserved class (`142`) |
+| `tables/11_conservation_classes.csv` | the 467-edge union with its unique/shared/conserved class (`142`) |
 | `tables/12_hemisphere_*.csv`, `13_hemisphere_conserved_all_datasets.csv` | ipsi/contra mirror tables, per-volume summary and the all-three conserved set (`145`) |
 | `tables/14_bodyid_coverage_*.csv`, `15_bodyid_pair_edges_<ds>.csv` | bodyId coverage at both floors and the floor pair tables (`143`) |
 | `tables/16_one_interlayer_*.csv` | one-interlayer relay paths, pairs, summary and shared set (`146`) |
@@ -326,12 +326,12 @@ have a same-named counterpart in [`figures/`](figures/README.md), including
 
 | lane | pages | key counts |
 |---|---|---|
-| per-dataset (`141`) | 6 | 32 × 32, white → theme, 0–800; 333/359/213 cells |
-| conserved matrices (`148`) | 3 | 469 union (172 unique / 158 shared / 139 conserved); transmitter ACh 51 / Glut 87 / no agreement 1, 58 outlined |
+| per-dataset (`141`) | 6 | 32 × 32, white → theme, 0–800; 337/356/225 cells |
+| conserved matrices (`148`) | 3 | 467 union (171 unique / 141 shared / 155 conserved); transmitter ACh 54 / Glut 100 / no agreement 1, 59 outlined |
 | bodyId coverage (`143`/`144`) | 4 + 16 | 32 labels × 3 volumes × 2 floors; 16 coverage pages |
-| hemisphere (`145`) | 12 | 47 ipsi / 23 contra conserved in 3; the combined page embeds 64 nodes |
-| one-interlayer relay (`146`) | 6 | 37 pairs conserved in 3; 32-node pair page |
-| direct I/O (`147`) | 6 | 283 >1 % edges (140 in / 143 out); 79×32 and 98×32 heatmaps |
+| hemisphere (`145`) | 12 | 52 ipsi / 23 contra conserved in 3; the combined page embeds 64 nodes |
+| one-interlayer relay (`146`) | 6 | 35 pairs conserved in 3; 32-node pair page |
+| direct I/O (`147`) | 6 | 299 >1 % edges (144 in / 155 out); 80×32 and 99×32 heatmaps |
 
 The per-volume transmitter pages use the `65` bodyId pass re-labelled to the
 32 types (the derived per-edge tables are
@@ -340,12 +340,11 @@ The per-volume transmitter pages use the `65` bodyId pass re-labelled to the
 the 100% rule: a dotted outline marks a pair whose bodyIds disagree even when
 a majority names a transmitter.
 
-**Caveats carried by the mirror.** The shared 0–800 synapse domain covers
-every 32-type edge (the MCNS maximum is 761), so no cell saturates. Relay hop shares into a non-clock relay have no clock-denominator
+**Caveats carried by the mirror.** The shared 0–800 domain now saturates the strongest MCNS
+edge (952); all other cells are below it. Relay hop shares into a non-clock relay have no clock-denominator
 ratio in the backend table; those routes count in the synapse sum and fall
 back to the target-hop share (disclosed in the pair hover). BANC's 32-type
-population has three labels on one soma side only (`s-CPDN3a2`,
-`s-CPDN3bd1`, `s-CPDN3d3`), so the hemisphere pages declare their nodes but
+population has one label on one soma side only (`s-CPDN3d3`), so the hemisphere pages declare their nodes but
 no edge can touch the missing side. The 64- and 32-node hemisphere layouts are
 generated deterministically (the 21-type saved arrangements are 42/21 nodes),
 and the 32-type network palette is used as-is (forcing one S/L would collapse
@@ -362,7 +361,7 @@ six hues).
 ```bash
 DROOT=/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit
 PYTHONNOUSERSITE=1 PYTHONPATH="$DROOT/src:$DROOT" \\
-  /Users/apple/anaconda3/envs/drocat-4.5.0/bin/python analysis/140_clock_32types_network.py --stamp v1
+  /Users/apple/anaconda3/envs/drocat-4.5.0/bin/python analysis/140_clock_32types_network.py --stamp v2
 ```
 
 The run reads the canonical 32-type LabelMapper (never rewrites it),
@@ -374,14 +373,14 @@ Then the rest of the mirror, in order (the same env prefix):
 
 | op | command | product |
 |---|---|---|
-| `141` | `python analysis/141_clock_32types_figures.py --stamp v1` | the six per-dataset pages + `07` NT tables |
-| `142` | `python analysis/142_clock_32types_conservation.py --stamp v1` | `11_conservation_classes.csv` (gated against the 21-type table) |
-| `143` | `python analysis/143_clock_32types_bodyid_coverage.py --stamp v1` | `14`/`15` + the two bodyId figures |
-| `144` | `python analysis/144_clock_32types_coverage_heatmaps.py --stamp v1` | the 16 coverage pages |
-| `145` | `python analysis/145_clock_32types_hemisphere.py --stamp v1` | `12`/`13` + 12 hemisphere pages |
-| `146` | `python analysis/146_clock_32types_relay.py --stamp v1` | `16` + 6 relay pages (one backend Paths run) |
-| `147` | `python analysis/147_clock_32types_direct_io.py --stamp v1` | `20` + 6 I/O pages |
-| `148` | `python analysis/148_clock_32types_conserved_matrices.py --stamp v1` | the three conserved matrices |
+| `141` | `python analysis/141_clock_32types_figures.py --stamp v2` | the six per-dataset pages + `07` NT tables |
+| `142` | `python analysis/142_clock_32types_conservation.py --stamp v2` | `11_conservation_classes.csv` (gated against the 21-type table) |
+| `143` | `python analysis/143_clock_32types_bodyid_coverage.py --stamp v2` | `14`/`15` + the two bodyId figures |
+| `144` | `python analysis/144_clock_32types_coverage_heatmaps.py --stamp v2` | the 16 coverage pages |
+| `145` | `python analysis/145_clock_32types_hemisphere.py --stamp v2` | `12`/`13` + 12 hemisphere pages |
+| `146` | `python analysis/146_clock_32types_relay.py --stamp v2` | `16` + 6 relay pages (one backend Paths run) |
+| `147` | `python analysis/147_clock_32types_direct_io.py --stamp v2` | `20` + 6 I/O pages |
+| `148` | `python analysis/148_clock_32types_conserved_matrices.py --stamp v2` | the three conserved matrices |
 
 The lane wrappers import the 21-type modules and re-point their constants, so
 a fix to a 21-type renderer carries over; `145 --reuse-runs` re-renders from
@@ -449,8 +448,8 @@ def main():
         "columns": EDGE_SCHEMA,
         "gates": [
             "the 32-label map re-pivots to the combined table "
-            "(32 labels, 242/245/198, all bodyIds unique)",
-            "per run: resolved neurons == 242/245/198",
+            "(32 labels, 242/245/197, all bodyIds unique)",
+            "per run: resolved neurons == 242/245/197",
             "every connection_type.csv endpoint in the 32 labels",
             "every weight >= 3",
             "the delivered edge tables carry exactly the 21-type columns",

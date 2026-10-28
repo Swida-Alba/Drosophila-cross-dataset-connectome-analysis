@@ -1,7 +1,7 @@
 {
   "script": "analysis/141_clock_32types_figures.py",
   "operation": "141 \u2014 per-volume pictures of the 32-type intra-clock direct network: the synapse matrix and the dominant-transmitter matrix, mirroring the 21-type pages",
-  "stamp": "v1",
+  "stamp": "v2",
   "inputs": {
     "network_tables": [
       "data/clock-network-32types/tables/01_baseline_network_flywire_FAFB_v783_type_edges.csv",
@@ -32,28 +32,28 @@
   },
   "transmitter_categories": {
     "flywire_FAFB_v783": {
-      "ACh": 53,
-      "Glut": 239,
+      "ACh": 52,
+      "Glut": 245,
       "Ser": 33,
-      "unknown": 7,
+      "unknown": 6,
       "mixed": 1
     },
     "male-cns:v1.0": {
       "ACh": 99,
-      "Glut": 254,
+      "Glut": 251,
       "unknown": 6
     },
     "banc_v888": {
-      "DA": 45,
-      "ACh": 32,
-      "Glut": 128,
-      "unknown": 3,
+      "DA": 49,
+      "ACh": 34,
+      "Glut": 137,
+      "unknown": 2,
       "GABA": 2,
-      "mixed": 3
+      "mixed": 1
     }
   },
   "dotted_outlines": {
-    "flywire_FAFB_v783": 53,
+    "flywire_FAFB_v783": 55,
     "male-cns:v1.0": 0,
     "banc_v888": 17
   },
@@ -64,5 +64,5 @@
     "the network pages are white->theme on 0-800; the transmitter pages carry the white->NT ramps and the dotted outline map",
     "every page is above 200 kB"
   ],
-  "written_at": "2026-10-28T01:36:36"
+  "written_at": "2026-10-29T01:38:41"
 }

@@ -2,14 +2,14 @@
   "script": "analysis/148_clock_32types_conserved_matrices.py",
   "support": "analysis/_clock_network_32types_support.py + analysis/66_clock_conservation_heatmap.py (page functions imported)",
   "operation": "148 \u2014 the 32-type conservation-class, dataset-mixer and conserved-in-3 transmitter matrices",
-  "stamp": "v1",
+  "stamp": "v2",
   "label_map": {
     "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
-    "sha256": "a64bd566dbb0a11e8c2f13ad3f7b928ab521737dcf12554b634af398eb55e6be",
+    "sha256": "174e4e3ac8ef03e3ad1c9417fc43f0c53245e098324045ee51643825c841e754",
     "population": {
       "male-cns:v1.0": 245,
       "flywire_FAFB_v783": 242,
-      "banc_v888": 198
+      "banc_v888": 197
     }
   },
   "inputs": {
@@ -26,17 +26,17 @@
     "transmitter": "data/clock-network-32types/figures/clock_transmitter_heatmap.html"
   },
   "counts": {
-    "union_edges": 469,
-    "unique": 172,
-    "shared": 158,
-    "conserved": 139,
-    "empty_cells": 555,
+    "union_edges": 467,
+    "unique": 171,
+    "shared": 141,
+    "conserved": 155,
+    "empty_cells": 557,
     "transmitter_classes": {
-      "acetylcholine": 51,
-      "glutamate": 87,
+      "acetylcholine": 54,
+      "glutamate": 100,
       "no agreement": 1
     },
-    "transmitter_outlined": 58,
+    "transmitter_outlined": 59,
     "domain": [
       0.0,
       800.0
@@ -50,5 +50,5 @@
     "every conserved edge resolves in all three 07 tables",
     "each emitted HTML carries cellStyleFields, its classes and fill label"
   ],
-  "written_at": "2026-10-28T01:48:46"
+  "written_at": "2026-10-29T01:53:41"
 }

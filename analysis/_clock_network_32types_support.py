@@ -7,7 +7,7 @@ under `data/clock-network-32types/`. It does not fork any DROCAT call — the
 lane wrappers import the 21-type module and swap its `cs` for this one.
 
 `gate_label_map` re-pivots the 32-label map against
-`data/clock_validated_32types/combined_32types_per-dataset.csv` (242/245/198,
+`data/clock_validated_32types/combined_32types_per-dataset.csv` (242/245/197,
 every bodyId in exactly one label), the same basis `140` used to derive it.
 """
 
@@ -48,7 +48,7 @@ CLOCK_TYPES = TYPE32
 CLOCK_TYPE_SET = frozenset(TYPE32)
 
 EXPECTED_NEURONS = {"flywire_FAFB_v783": 242, "male-cns:v1.0": 245,
-                    "banc_v888": 198}
+                    "banc_v888": 197}
 
 fail = base.fail
 sha256 = base.sha256

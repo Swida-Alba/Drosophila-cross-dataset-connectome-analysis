@@ -137,7 +137,19 @@ def build_nt_table(ds, labels, members, nt_run, log, figure_only):
             for typ, ids in zip(labels, members[ds]):
                 for bid in ids:
                     label_of[str(bid)] = typ
-            edges = m65.edge_transmitters(body, label_of, cs.live_nt_map(), log)
+            body_df = pd.read_csv(body, dtype=str, keep_default_na=False)
+            n0 = len(body_df)
+            body_df = body_df[body_df.bodyId_pre.isin(label_of)
+                              & body_df.bodyId_post.isin(label_of)].copy()
+            if len(body_df) != n0:
+                log(f"[141] {ds}: dropped {n0-len(body_df)} bodyId rows "
+                    "outside the 32 roster")
+            body_filtered = (cs.PROCESSED_RUNS
+                             / f"nt_body_32types_{ABBREV[ds]}.csv")
+            body_filtered.parent.mkdir(parents=True, exist_ok=True)
+            body_df.to_csv(body_filtered, index=False)
+            edges = m65.edge_transmitters(body_filtered, label_of,
+                                          cs.live_nt_map(), log)
             keep = [e for e in edges if e.split(" -> ")[0] in set(labels)
                     and e.split(" -> ")[1] in set(labels)]
             if len(keep) != len(edges):

@@ -269,6 +269,8 @@ def _suffix_counts(frame, col):
 #: below feeds just those six (the dataset's own column stays authoritative
 #: for the other 192, and a disagreement fails the run).
 BANC_SIDES = cs.VALIDATED / "BANC_validated_198_somaSide.csv"
+EXPECTED_BANC_POP = 198
+EXPECTED_BLANK_SIDES = 6
 BANC_INDEX = be.NEURON_INDEXES / "banc_v888" / "neuron_index.parquet"
 
 
@@ -281,7 +283,7 @@ def _banc_side_overrides(log):
     sides = pd.read_csv(BANC_SIDES, dtype=str, keep_default_na=False)
     cur = dict(zip(sides["bodyId"].str.strip(),
                    sides["soma_side"].str.strip().str.lower()))
-    if len(sides) != 198 or len(cur) != 198:
+    if len(sides) != EXPECTED_BANC_POP or len(cur) != EXPECTED_BANC_POP:
         cs.fail(f"{BANC_SIDES.name}: {len(sides)} rows / {len(cur)} unique ids")
     if not set(cur.values()) <= {"left", "right"}:
         cs.fail(f"{BANC_SIDES.name}: sides outside left/right")
@@ -298,12 +300,14 @@ def _banc_side_overrides(log):
     if not set(blank) <= set(cur):
         cs.fail("a blank-side neuron has no curated side")
     over = {b: ("L" if cur[b] == "left" else "R") for b in blank}
-    if len(over) != 6:
-        cs.fail(f"expected 6 blank-side BANC neurons, found {len(over)}")
+    if len(over) != EXPECTED_BLANK_SIDES:
+        cs.fail(f"expected {EXPECTED_BLANK_SIDES} blank-side BANC neurons, "
+                f"found {len(over)}")
     log(f"[69]   BANC soma-side overrides: {len(over)} blank-side neurons "
         f"({sum(v == 'L' for v in over.values())} L / "
         f"{sum(v == 'R' for v in over.values())} R) from {BANC_SIDES.name}; "
-        f"the other 192 keep banc_v888's own side")
+        f"the other {EXPECTED_BANC_POP-EXPECTED_BLANK_SIDES} keep "
+        f"banc_v888's own side")
     meta = {
         "path": str(BANC_SIDES.relative_to(be.PROJECT)),
         "sha256": cs.sha256(BANC_SIDES),
