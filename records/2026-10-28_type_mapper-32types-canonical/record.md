@@ -1,3 +1,5 @@
+> **Updated 2026-10-28 for the a1/ab1 morphology refinement.** The a1/ab1 membership is now 16/16 in MCNS and FAFB; all other types are unchanged. See `2026-10-28_type_mapper-a1ab1-morphology-refinement/`.
+
 # 2026-10-28 — d-label shift and canonical 32-type promotion
 
 ## Question
@@ -93,6 +95,12 @@ documented in the archive README and in `data/clock_validated_32types/README.md`
 - `211`: archive holds only the six assignment CSVs; active 31 folder
   absent; deck labels, manifests, scene profile paths and palette all match
   the shift.
+
+Re-verified 2026-10-28 after the DN3 page-2 counts change
+(`2026-10-28_dn3-sheet-page2-counts/`): the same gates pass, and `211`
+refreshed this folder's `run_manifest.json` deck/preview hashes. `208` now
+verifies 161 artifacts — the 116 above is the promotion-time count, before
+the metric-heatmap pages were added by their own lane.
 
 ## Caveats
 

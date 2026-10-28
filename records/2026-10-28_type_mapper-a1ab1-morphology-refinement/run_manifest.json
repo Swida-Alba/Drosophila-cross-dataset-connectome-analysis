@@ -1,0 +1,303 @@
+{
+  "stamp": "20261028_190851",
+  "scripts": [
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/218_apply_a1ab1_refinement.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/219_write_a1ab1_record.py"
+  ],
+  "moves": [
+    {
+      "dataset": "MCNS",
+      "bodyId": "40236",
+      "axis_label": "40236_s-CPDN3A(SMP228_R)",
+      "native_type": "SMP228",
+      "instance": "SMP228_R",
+      "side": "R",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "reason": "morphology refinement a1->ab1"
+    },
+    {
+      "dataset": "MCNS",
+      "bodyId": "65226",
+      "axis_label": "65226_s-CPDN3A(SMP228_L)",
+      "native_type": "SMP228",
+      "instance": "SMP228_L",
+      "side": "L",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "reason": "morphology refinement a1->ab1"
+    },
+    {
+      "dataset": "MCNS",
+      "bodyId": "76071",
+      "axis_label": "76071_s-CPDN3A(SMP228_R)",
+      "native_type": "SMP228",
+      "instance": "SMP228_R",
+      "side": "R",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "reason": "morphology refinement a1->ab1"
+    },
+    {
+      "dataset": "MCNS",
+      "bodyId": "110322",
+      "axis_label": "110322_s-CPDN3A(SMP228_L)",
+      "native_type": "SMP228",
+      "instance": "SMP228_L",
+      "side": "L",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "reason": "morphology refinement a1->ab1"
+    },
+    {
+      "dataset": "FAFB",
+      "bodyId": "720575940615876438",
+      "axis_label": "720575940615876438_s-CPDN3A_L",
+      "native_type": "s-CPDN3A",
+      "instance": "PLP.SMP.101",
+      "side": "L",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "reason": "morphology refinement a1->ab1"
+    },
+    {
+      "dataset": "FAFB",
+      "bodyId": "720575940617085504",
+      "axis_label": "720575940617085504_s-CPDN3A_L",
+      "native_type": "s-CPDN3A",
+      "instance": "SMP.2003",
+      "side": "L",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "reason": "morphology refinement a1->ab1"
+    },
+    {
+      "dataset": "FAFB",
+      "bodyId": "720575940626212178",
+      "axis_label": "720575940626212178_s-CPDN3A_R",
+      "native_type": "s-CPDN3A",
+      "instance": "SMP.1947",
+      "side": "R",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "reason": "morphology refinement a1->ab1"
+    },
+    {
+      "dataset": "FAFB",
+      "bodyId": "720575940635635374",
+      "axis_label": "720575940635635374_s-CPDN3A_L",
+      "native_type": "s-CPDN3A",
+      "instance": "SMP.1657",
+      "side": "L",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "reason": "morphology refinement a1->ab1"
+    },
+    {
+      "dataset": "FAFB",
+      "bodyId": "720575940638186842",
+      "axis_label": "720575940638186842_s-CPDN3A_R",
+      "native_type": "s-CPDN3A",
+      "instance": "PLP.SMP.111",
+      "side": "R",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "reason": "morphology refinement a1->ab1"
+    },
+    {
+      "dataset": "FAFB",
+      "bodyId": "720575940612148210",
+      "axis_label": "720575940612148210_s-CPDN3A_R",
+      "native_type": "s-CPDN3A",
+      "instance": "SMP.2175",
+      "side": "R",
+      "group_before": "s-CPDN3ab1",
+      "group_after": "s-CPDN3a1",
+      "reason": "morphology refinement ab1->a1"
+    },
+    {
+      "dataset": "FAFB",
+      "bodyId": "720575940630642380",
+      "axis_label": "720575940630642380_s-CPDN3A_L",
+      "native_type": "s-CPDN3A",
+      "instance": "SMP.1806",
+      "side": "L",
+      "group_before": "s-CPDN3ab1",
+      "group_after": "s-CPDN3a1",
+      "reason": "morphology refinement ab1->a1"
+    }
+  ],
+  "counts": {
+    "MCNS": {
+      "cells": 245,
+      "types": 32,
+      "a1_ab1": {
+        "s-CPDN3a1": 16,
+        "s-CPDN3ab1": 16
+      },
+      "sides": {
+        "s-CPDN3a1": [
+          8,
+          8
+        ],
+        "s-CPDN3ab1": [
+          8,
+          8
+        ]
+      }
+    },
+    "FAFB": {
+      "cells": 242,
+      "types": 32,
+      "a1_ab1": {
+        "s-CPDN3a1": 16,
+        "s-CPDN3ab1": 16
+      },
+      "sides": {
+        "s-CPDN3a1": [
+          7,
+          9
+        ],
+        "s-CPDN3ab1": [
+          9,
+          7
+        ]
+      }
+    },
+    "BANC": {
+      "cells": 198,
+      "types": 32,
+      "a1_ab1": {},
+      "sides": null
+    }
+  },
+  "refinement": {
+    "date": "2026-10-28",
+    "moves": 11,
+    "datasets": {
+      "MCNS": {
+        "a1": 16,
+        "ab1": 16
+      },
+      "FAFB": {
+        "a1": 16,
+        "ab1": 16
+      }
+    },
+    "note": "MCNS CB3118 92698/109477 stay in ab1"
+  },
+  "downstream": {
+    "intra_type_refinement": {
+      "algorithm": "average-linkage OLO + open-path 2-opt, best of current/OLO starts",
+      "blocks": 54,
+      "changed_blocks": 4,
+      "adjacent_before": 0.5816764965133291,
+      "adjacent_after": 0.582221141512003,
+      "delta": 0.0005446449986739044,
+      "csv": "data/clock_validated_32types/figures/intra_type_refinement.csv"
+    },
+    "interdataset_pairs": {
+      "MCNS_FAFB": {
+        "diagonal_mean": 0.2767482516428974,
+        "offdiagonal_mean": 0.05579741659563329,
+        "same_type_wins": 28
+      },
+      "MCNS_BANC": {
+        "diagonal_mean": 0.20898350911311483,
+        "offdiagonal_mean": 0.06059488276907162,
+        "same_type_wins": 23
+      },
+      "FAFB_BANC": {
+        "diagonal_mean": 0.28372572799938994,
+        "offdiagonal_mean": 0.060820599328134974,
+        "same_type_wins": 24
+      }
+    },
+    "global": {
+      "diagonal_mean": 0.26090459805408195,
+      "offdiagonal_mean": 0.059038610329007854,
+      "same_type_wins": 29
+    },
+    "metric_global": {
+      "jaccard": {
+        "diagonal_mean": 0.2377576713000939,
+        "offdiagonal_mean": 0.07535814363579788
+      },
+      "rank_union": {
+        "diagonal_mean": -0.08221749216782975,
+        "offdiagonal_mean": -0.5888511759012602
+      },
+      "cosine": {
+        "diagonal_mean": 0.5448245982081509,
+        "offdiagonal_mean": 0.08388571811867537
+      }
+    }
+  },
+  "artifacts": {
+    "a1_ab1_moves": {
+      "bytes": 1387,
+      "sha256": "a0256005497f195601df31ed8c37a7fa3271b9f03a8952d2e8ba366d8924fa4f"
+    },
+    "a1_ab1_cells": {
+      "bytes": 5938,
+      "sha256": "6b6d3f3b9db11bcddaa67cc1d8a4b181b6711edb7a2c2e206568176953a7e794"
+    },
+    "a1_ab1_counts": {
+      "bytes": 205,
+      "sha256": "b2209fa318d048863185e08b7f1a2fc98e5c354b215e1ebc80dac38d988963ec"
+    },
+    "combined": {
+      "bytes": 10974,
+      "sha256": "e2712c9ca92bfdaeb400c3ccc4604e1d0b1fd6b1ea97ec7bee6baba2667b5a97"
+    },
+    "labelmapper_csv": {
+      "bytes": 10212,
+      "sha256": "6335d1b2de0adbc251868cc0d1c6debb5c6c67b6be7538c0f550ed7988de07c8"
+    },
+    "labelmapper_json": {
+      "bytes": 33752,
+      "sha256": "60906d5cbfc9a6498ca8a085652f0756cabd4c11320175e17c6316ffd53bdbf0"
+    },
+    "canonical_marker": {
+      "bytes": 4636,
+      "sha256": "4a30c3695a85c1d1bf9183ca8d148f484306e171cebfe547608d8202709e3d5d"
+    },
+    "similarity_split_manifest": {
+      "bytes": 1805,
+      "sha256": "1aa6fcb4e2e6661ea028a7269499b872fc5558810a30fc2cd4252cd51b4bc6d9"
+    },
+    "interdataset_manifest": {
+      "bytes": 20820,
+      "sha256": "f0790fc2b065fc120ae519b059f44eb01c00994158f59b82944e490a9e1bd75f"
+    },
+    "global_manifest": {
+      "bytes": 2519,
+      "sha256": "ccabc6ab7faeb5429d2aa81fa17635f8c9094048ab0128932001cd9d90394dc1"
+    },
+    "metric_manifest": {
+      "bytes": 11291,
+      "sha256": "9fb0f13b1a26f1f080e013df9ef1887a2b9a8672e53602f0c9a6e83a71b8319d"
+    }
+  },
+  "provenance": {
+    "drocat_sha": "cefad2ddc34a2bf4520c59126db787824166fd99",
+    "drocat_branch": "clock-production",
+    "drocat_dirty": true,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/bin/python3"
+  },
+  "gates": {
+    "moves": "11 moves (MCNS 4 a1->ab1; FAFB 5 a1->ab1, 2 ab1->a1)",
+    "counts": "MCNS 16/16 and FAFB 16/16 a1/ab1",
+    "sides": "MCNS a1/ab1 8L/8R each; FAFB a1 7/9, ab1 9/7",
+    "snapshot": "moves, before/after cells and counts written",
+    "downstream": "similarity, figures, scenes, decks, interdataset and metric manifests rerun"
+  },
+  "caveats": [
+    "Morphology-led refinement; pooled connectivity often favors the previous group.",
+    "The two FAFB ab1->a1 cells are the least-cost R/L pair, not strong absolute a1 matches; 612148210 has intra-morphology support, 630642380 is weak.",
+    "FAFB 626212178 was previously rejected on linker evidence; this round accepts it on morphology.",
+    "MCNS CB3118 92698/109477 stay in ab1; moving them was the weakest part of the proposal.",
+    "BANC is untouched (a1 28 / ab1 3)."
+  ]
+}

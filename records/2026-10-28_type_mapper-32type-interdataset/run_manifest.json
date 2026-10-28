@@ -1,5 +1,5 @@
 {
-  "stamp": "20261028_154806",
+  "stamp": "20261028_190831",
   "scripts": [
     "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/212_32type_interdataset_heatmaps.py",
     "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/213_write_interdataset_record.py"
@@ -46,8 +46,8 @@
       "profiled_columns": 242,
       "missing_rows": [],
       "missing_columns": [],
-      "diagonal_mean": 0.2767523307254517,
-      "offdiagonal_mean": 0.05544878999267556,
+      "diagonal_mean": 0.2767482516428974,
+      "offdiagonal_mean": 0.05579741659563329,
       "max": 0.420332060652871,
       "same_type_wins": 28,
       "zmin": 0.0,
@@ -64,8 +64,8 @@
       "missing_columns": [
         "720575941487532610"
       ],
-      "diagonal_mean": 0.20903066889569633,
-      "offdiagonal_mean": 0.06046845375801206,
+      "diagonal_mean": 0.20898350911311483,
+      "offdiagonal_mean": 0.06059488276907162,
       "max": 0.4480274937148928,
       "same_type_wins": 23,
       "zmin": 0.0,
@@ -82,8 +82,8 @@
       "missing_columns": [
         "720575941487532610"
       ],
-      "diagonal_mean": 0.2839762180198659,
-      "offdiagonal_mean": 0.06062301155044755,
+      "diagonal_mean": 0.28372572799938994,
+      "offdiagonal_mean": 0.060820599328134974,
       "max": 0.440947783261579,
       "same_type_wins": 24,
       "zmin": 0.0,
@@ -94,48 +94,48 @@
   },
   "artifacts": {
     "MCNS_FAFB_heatmap": {
-      "bytes": 5260887,
-      "sha256": "8fb5358c8c1922372cc654a852f91b1502a42ffa6279175ac9f6aad67ffa8b81"
+      "bytes": 5260866,
+      "sha256": "98c6ea020f4f145e3ca31ebb0cc4054f6721a507ffaf64bad64e2e4848a6304e"
     },
     "MCNS_FAFB_mean": {
-      "bytes": 21215,
-      "sha256": "053cb0173dabe58de8d65f9bba193cf7ff7e5294a91051d731d2f0a3cdaa53bf"
+      "bytes": 21203,
+      "sha256": "b52ea6c4231db607efe12dd556f1f459d47ce86c00f1d04e564b1467664cd1da"
     },
     "MCNS_FAFB_counts": {
-      "bytes": 5731,
-      "sha256": "72748a0e16e70fa24fb3e6356f03868e4b88a3114f8a18dc4deb360974cce090"
+      "bytes": 5733,
+      "sha256": "48295a01729e3dbf2d2f63ea0fca93e34b04884b868abff6343b523e445ba59b"
     },
     "MCNS_BANC_heatmap": {
-      "bytes": 5260869,
-      "sha256": "5f7aba7a7f8545f472989d3f80529557123b584a4ba435b02ecbc752cc9d2f64"
+      "bytes": 5260873,
+      "sha256": "f562127b3339072b9f2dc27154aa40e1965a108cb20c462db7881e43686a23ce"
     },
     "MCNS_BANC_mean": {
-      "bytes": 21153,
-      "sha256": "db9bb967a9f6b15c6fdd840fabbef41033cb11066460b0e563890bb03adec2d1"
+      "bytes": 21149,
+      "sha256": "661cfa466c420273b0462a3ceb2c83b3cea8360f0bb9db49680d32e091982ef3"
     },
     "MCNS_BANC_counts": {
-      "bytes": 5619,
-      "sha256": "2a850b00c24deeaefa399544cbab11cdf858ba2e673fad9d8dc99460f5420922"
+      "bytes": 5624,
+      "sha256": "c830bf8aa7432d9f590066c012a5dde50fcf5cf5218075597d4d06541da8fcdf"
     },
     "FAFB_BANC_heatmap": {
-      "bytes": 5260893,
-      "sha256": "9c565629b14fba1ff347834ad91a6cf15eedafd001d5a4bf6596cc17514eee48"
+      "bytes": 5260883,
+      "sha256": "28da5d461ed2611c638a72b1474f7087b3875b75263d0fe24f66399788d37776"
     },
     "FAFB_BANC_mean": {
-      "bytes": 21138,
-      "sha256": "70a8a8109a8a28488c3cec7ed546f5f5294d6bc2b4f2acc850d9eae4f43638d6"
+      "bytes": 21136,
+      "sha256": "a45a8495ca1475e7e78f3e4026e479e4e6a715203bfcbf3ea7883547d2f12db5"
     },
     "FAFB_BANC_counts": {
-      "bytes": 5615,
-      "sha256": "1eca0999473b5a3a05abd5d9e3513c046a25dc2c7d44a79a8f1e80436eaa9043"
+      "bytes": 5614,
+      "sha256": "b17e94b4f35ef1bc7e44116cc2e16a7afa63ac470bc08d692e28a120e8fcd3a7"
     },
     "same_type": {
-      "bytes": 8350,
-      "sha256": "f0667a772a7d89ff873dee80e13aa3fe1a115df821ef60dac0ec62e2e960fe35"
+      "bytes": 8354,
+      "sha256": "4092ed39a3e723fdb66f3726dbbe929f2aa9ee9cbf105840738dc9abaf9ca4b4"
     },
     "manifest": {
-      "bytes": 20814,
-      "sha256": "e9b70512c00eb5c73c8240313565ad3cd8bda8e644fdb5172f32df6fbb71deb3"
+      "bytes": 20820,
+      "sha256": "f0790fc2b065fc120ae519b059f44eb01c00994158f59b82944e490a9e1bd75f"
     },
     "readme": {
       "bytes": 1617,
@@ -143,7 +143,7 @@
     }
   },
   "provenance": {
-    "drocat_sha": "1c52b21c3b9fc2b778253220c18b3b490471a24a",
+    "drocat_sha": "cefad2ddc34a2bf4520c59126db787824166fd99",
     "drocat_branch": "clock-production",
     "drocat_dirty": true,
     "data_root": "/Users/apple/Local/connection_data/DROCAT_data",

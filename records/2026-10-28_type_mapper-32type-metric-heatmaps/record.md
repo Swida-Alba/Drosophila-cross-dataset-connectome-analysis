@@ -1,3 +1,5 @@
+> **Refreshed after the 2026-10-28 a1/ab1 refinement.** The twelve pooled-profile pages and matrices were regenerated; the current run manifest reflects the refined annotations.
+
 # 2026-10-28 — pooled-type-profile metric heatmaps
 
 > **Revised** from the first standalone metric pages. Those averaged

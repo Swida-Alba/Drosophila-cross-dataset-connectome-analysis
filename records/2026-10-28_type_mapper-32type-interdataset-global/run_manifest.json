@@ -1,5 +1,5 @@
 {
-  "stamp": "20261028_161144",
+  "stamp": "20261028_190832",
   "scripts": [
     "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/212_32type_interdataset_heatmaps.py",
     "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/214_global_interdataset_heatmap.py",
@@ -51,8 +51,8 @@
     "balanced": "data/clock_validated_32types/similarity/32type_interdataset_global_balanced_mean_combined.csv",
     "same_type": "data/clock_validated_32types/similarity/32type_interdataset_global_same_type.csv",
     "total_cross_pairs": 155229,
-    "diagonal_mean": 0.26064317369247136,
-    "offdiagonal_mean": 0.0587253589033363,
+    "diagonal_mean": 0.26090459805408195,
+    "offdiagonal_mean": 0.059038610329007854,
     "max": 0.41479445796753583,
     "same_type_wins": 29,
     "same_type_exceptions": [
@@ -65,24 +65,24 @@
   },
   "artifacts": {
     "pooled": {
-      "bytes": 21107,
-      "sha256": "248babd88beebcc31eb491575205be10a97255c39f8347d4e71e11ce465d07b8"
+      "bytes": 21131,
+      "sha256": "af34f0072f8e5e118b684667c8baaebc70e0b1d847ab70b3aaddb34c609ece8a"
     },
     "counts": {
-      "bytes": 4402,
-      "sha256": "b0b38c9cd209f57f3705af461433032ed732fb082eab5dfcb33d1fd7429f599d"
+      "bytes": 4396,
+      "sha256": "ca18ad70a0aff8db021336edaed04552151870b88e1d20568100386d634c5e27"
     },
     "balanced": {
-      "bytes": 21135,
-      "sha256": "fc8298804f1be0e615286d203ef3ed52683c08b8f064cf13abb34b0b3fadc2c8"
+      "bytes": 21118,
+      "sha256": "89c85719e0c323d032ca1c78cfae0f2d88dd204a1a3cf7c36736ab907e1511e8"
     },
     "same_type": {
-      "bytes": 2631,
-      "sha256": "5d522c7567dcc490e2e2a9cb4142d838f0a6f735b827bbc66491110499e074b2"
+      "bytes": 2630,
+      "sha256": "9f21d7f25cfddfc09871a28bb63b2aa067b53c6e19b95d163f0119035100e0ff"
     },
     "html": {
-      "bytes": 5260717,
-      "sha256": "fbee161f8242e445c86372ccc7946f068c1a796d93055af97565155674c173ed"
+      "bytes": 5260743,
+      "sha256": "e15d157c99c464da6b31b4021fbfb9d6af0fac7f3705c22c704940d19fcbd88c"
     },
     "readme": {
       "bytes": 1394,
@@ -90,11 +90,11 @@
     },
     "manifest": {
       "bytes": 2519,
-      "sha256": "50728bd60832b19f05f5377ba5e5e5fb7ad8b5eab6a936cb5bc6465920f1590b"
+      "sha256": "ccabc6ab7faeb5429d2aa81fa17635f8c9094048ab0128932001cd9d90394dc1"
     }
   },
   "provenance": {
-    "drocat_sha": "5af178a04191a56ba397ce8bb14d0fc7530fe2de",
+    "drocat_sha": "cefad2ddc34a2bf4520c59126db787824166fd99",
     "drocat_branch": "clock-production",
     "drocat_dirty": true,
     "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
