@@ -1,8 +1,9 @@
 # `color_guide.md` — the colour language of the clock figures
 
-Two things are fixed across the figure family and should be reused by anything
-added later: the **dataset theme colours** and the **conservation classes**.
-Everything else (a value ramp's endpoints) is adjustable on the page.
+The figure family has **two clock-type palettes**: the canonical 32-type
+palette used by `data/clock_validated_32types/` and the older 21-type plate /
+network palette. The dataset theme colours and conservation classes are common
+to both. Everything else (a value ramp's endpoints) is adjustable on the page.
 
 ## Dataset theme colours
 
@@ -21,14 +22,67 @@ figure. Never retype the hexes; import them.
 
 Per-volume heatmaps use a two-point ramp from **white at 0** to that hue at 800.
 
-## The 21 clock types the plate shows
+## Canonical 32-type palette
+
+`data/clock_validated_32types/type32_palette.csv` is the canonical type
+palette. It is used by the 32-layer tree scenes; the 32-type similarity matrices
+use the white→theme ramps below, not these per-type hues. The type order is
+`docs/type_order.md`; counts are in
+`data/clock_validated_32types/combined_32types_per-dataset.csv`.
+
+| order | type32 | family | hex |
+| ---: | --- | --- | --- |
+| 1 | `l-LNv` | non-DN3 | `#1f77b4` |
+| 2 | `s-LNv` | non-DN3 | `#88addd` |
+| 3 | `5th-LNv` | non-DN3 | `#ff7f0e` |
+| 4 | `LNd_CRY+_ITP+` | non-DN3 | `#ffb266` |
+| 5 | `LNd_CRY+` | non-DN3 | `#2ca02c` |
+| 6 | `LNd_CRY-` | non-DN3 | `#95de87` |
+| 7 | `LPN` | non-DN3 | `#d62728` |
+| 8 | `DN1a` | non-DN3 | `#ff6966` |
+| 9 | `DN1pA` | non-DN3 | `#9556ce` |
+| 10 | `DN1pB` | non-DN3 | `#b888dd` |
+| 11 | `DN1pC` | non-DN3 | `#a74430` |
+| 12 | `DN1pD` | non-DN3 | `#da8e7e` |
+| 13 | `DN1pE` | non-DN3 | `#e377c2` |
+| 14 | `DN2` | non-DN3 | `#f075aa` |
+| 15 | `l-CPDN3` | DN3 | `#e7ba52` |
+| 16 | `APDN3a` | APDN3 | `#B2182B` |
+| 17 | `APDN3b` | APDN3 | `#D01C8B` |
+| 18 | `APDN3c` | APDN3 | `#F46D43` |
+| 19 | `APDN3d` | APDN3 | `#762A83` |
+| 20 | `s-CPDN3a1` | s-CPDN3 | `#17becf` |
+| 21 | `s-CPDN3a2` | s-CPDN3 | `#1F8A9E` |
+| 22 | `s-CPDN3ab1` | s-CPDN3 | `#282b8a` |
+| 23 | `s-CPDN3b1` | s-CPDN3 | `#373abe` |
+| 24 | `s-CPDN3bd1` | s-CPDN3 | `#676ad3` |
+| 25 | `s-CPDN3c1` | s-CPDN3 | `#888bdd` |
+| 26 | `s-CPDN3cd1` | s-CPDN3 | `#688a28` |
+| 27 | `s-CPDN3cd2` | s-CPDN3 | `#98bd37` |
+| 28 | `s-CPDN3d1` | s-CPDN3 | `#009E73` |
+| 29 | `s-CPDN3d2` | s-CPDN3 | `#b7d367` |
+| 30 | `s-CPDN3d3` | s-CPDN3 | `#4F7A1A` |
+| 31 | `s-CPDN3e1` | s-CPDN3 | `#926f2b` |
+| 32 | `s-CPDN3e2` | s-CPDN3 | `#bf9f37` |
+
+The 2026-10-28 d shift renamed the groups but **kept each group's colour**:
+`d1` is the old `d3` teal `#009E73`, `d2` the old `d1` `#b7D367`, and `d3` the
+old `d2` `#4F7A1A`. Do not infer a colour from the old label; the CSV is the
+authority. `d1` is the old extra group, `d2` the old d1 group, `d3` the old d2
+group (BANC d3 is the singleton).
+
+## The 21-type plate/network lane
+
+The article plate and the 21-type network pages still use the original 21
+types. This list is **not** the canonical 32-type taxonomy above.
 
 `5th-LNv`, `APDN3`, `DN1a`, `DN1pA`, `DN1pB`, `DN1pC`, `DN1pD`, `DN1pE`, `DN2`,
 `LNd_CRY+`, `LNd_CRY+_ITP+`, `LNd_CRY-`, `LPN`, `l-CPDN3`, `l-LNv`,
 `s-CPDN3A`, `s-CPDN3B`, `s-CPDN3C`, `s-CPDN3D`, `s-CPDN3E`, `s-LNv`.
 
-Their order on the page (and in every matrix) is `docs/type_order.md`; their
-membership counts are on the plate (`242 FAFB / 245 male-CNS / 198 BANC`).
+Their order on the page (and in every 21-type matrix) is the 21-type table in
+`docs/type_order.md`; their plate membership counts are `242 FAFB / 245
+male-CNS / 198 BANC`.
 
 ## Conservation classes
 
@@ -76,7 +130,7 @@ transmitter ends are the same `NT_COLORS` hues as above; `unknown` (grey) also
 covers edges below the ≥3 floor that have no bodyId call, and `mixed` (light
 grey) a tie among a type-edge's known calls.
 
-## Hemisphere classes (`69`)
+## Hemisphere classes (`69`, 21-type network lane)
 
 The eight hemisphere **heatmaps** — per class the all-three conserved set plus
 each volume's own conserved set — use one hue per hemisphere class, distinct
@@ -109,13 +163,15 @@ own hue and a footer legend:
 Its **nodes** are filled with the per-type colours of plate page 1 (next
 section), not the structural role colours.
 
-## Per-type colours on plate page 1
+## Per-type colours on the 21-type plate page 1
 
-Page 1 of `figures/type_mapper-clock_profile_plate_banc03.pptx` is rendered from
-`user_data/clock_neuron_palette.csv` (04's curated palette; its sha1 is recorded
-in the render parameters). The hemisphere networks use the same hues for
-`type[L]` / `type[R]`, with their saturation and lightness set to 0.80×/1.21× the mean and
-the close hues re-spaced, as the third column below describes.
+These are the **21-type plate/network colours**, not the canonical 32-type
+palette above. Page 1 of `figures/type_mapper-clock_profile_plate_banc03.pptx`
+is rendered from `user_data/clock_neuron_palette.csv` (04's curated palette;
+its sha1 is recorded in the render parameters). The hemisphere networks use
+the same hues for `type[L]` / `type[R]`, with their saturation and lightness
+set to 0.80×/1.21× the mean and the close hues re-spaced, as the third column
+below describes.
 
 | type | page-1 hex | network fill (S/L-normalized) | family |
 | --- | --- | --- | --- |
@@ -176,7 +232,9 @@ class hue with widths by the same mean.
 
 The custom heatmaps in `data/profiling_and_comparison/figures/` (three
 21-type type-average Jaccard pages and three APDN3 + s-CPDN3A-E bodyId
-Jaccard pages) use one ramp per volume:
+Jaccard pages) use one ramp per volume (the canonical 32-type similarity pages
+reuse the same three blended tops through `M73._blend_linear`; the `73` pages
+are the 21-type profiling lane):
 
 | volume | theme (`BRAIN_MESH_HEX`) | blended top |
 | --- | --- | --- |
