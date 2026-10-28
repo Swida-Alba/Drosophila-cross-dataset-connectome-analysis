@@ -10,8 +10,8 @@ How
     The 32-type tables (`11` conservation classes, `12` hemisphere mirror
     tables, `20` direct I/O) carry FAFB, MCNS and BANC presence separately, so
     the FAFB∧MCNS set and its BANC support are read off directly. The heatmap
-    classes follow the current conservation page: **Oranges = BANC supported**,
-    **Greens = FAFB+MCNS only**. Network edges use the same two hues; the
+    classes follow the current conservation page: **Greens = BANC supported**,
+    **Oranges = FAFB+MCNS only**. Network edges use the same two hues; the
     relay pair page keeps its dashed stroke for the indirect route and encodes
     BANC support by colour. The two I/O shared top-10 networks are the current
     pages, copied unchanged (they already are FAFB+MCNS shared with BANC
@@ -65,7 +65,7 @@ DS_LABEL = {"flywire_FAFB_v783": "FAFB", "male-cns:v1.0": "MCNS",
             "banc_v888": "BANC"}
 STEM = {"flywire_FAFB_v783": "flywire_FAFB_v783",
         "male-cns:v1.0": "male-cns_v1_0", "banc_v888": "banc_v888"}
-CLASSES = {"BANC supported": ORANGE, "FAFB+MCNS only": GREEN}
+CLASSES = {"BANC supported": GREEN, "FAFB+MCNS only": ORANGE}
 
 
 def log(*a):
@@ -128,7 +128,7 @@ def render_class_page(fm):
     fill = {(a, b): present.get((a, b), "none")
             for a in TYPE32 for b in TYPE32}
     val = {(r.source, r.target): r.weight for r in fm.itertuples()}
-    scale = {c: m66._colormap("Oranges" if c == "BANC supported" else "Greens")
+    scale = {c: m66._colormap("Greens" if c == "BANC supported" else "Oranges")
              for c in CLASSES}
     scale["none"] = "#ffffff"
     m66.cs = cs
@@ -138,8 +138,8 @@ def render_class_page(fm):
     return m66.render(
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
         fill, {}, scale, "clock_conservation_heatmap", log,
-        fill_label="BANC support (orange = FAFB+MCNS+BANC; "
-                   "green = FAFB+MCNS only)",
+        fill_label="BANC support (green = FAFB+MCNS+BANC; "
+                   "orange = FAFB+MCNS only)",
         fill_value=val, fill_range=(0.0, 800.0))
 
 
@@ -284,7 +284,7 @@ def render_hemi_heat(hemi):
         vals = pd.concat([hemi[cls][hemi[cls]["support"] == c]["weight"]
                           for cls in hemi])
         dom[c] = max(25.0, float(np.ceil(vals.max() / 25.0) * 25.0))
-    scale = {c: m66._colormap("Oranges" if c == "BANC supported" else "Greens")
+    scale = {c: m66._colormap("Greens" if c == "BANC supported" else "Oranges")
              for c in CLASSES}
     scale["none"] = "#ffffff"
     paths = {}
@@ -298,8 +298,8 @@ def render_hemi_heat(hemi):
             df.rename(columns={"base_pre": "source", "base_post": "target"})
               [["source", "target", "weight", "ratio", "ratio_adj"]],
             fill, {}, scale, f"clock_hemisphere_{cls}_conserved_all", log,
-            fill_label="BANC support (orange = FAFB+MCNS+BANC; "
-                       "green = FAFB+MCNS only)",
+            fill_label="BANC support (green = FAFB+MCNS+BANC; "
+                       "orange = FAFB+MCNS only)",
             fill_value=val,
             fill_range=(0.0, max(dom.values())))
     return paths, dom
@@ -437,8 +437,8 @@ def hemi_networks(hemi):
         node_colors, labels_full,
         "clock_hemisphere_conserved_all_42node",
         "Synapse strength (FAFB+MCNS mean)",
-        "FAFB∧MCNS conserved pairs; orange = BANC also conserved the pair, "
-        "green = FAFB+MCNS only. Both mirror directions are drawn.",
+        "FAFB∧MCNS conserved pairs; green = BANC also conserved the pair, "
+        "orange = FAFB+MCNS only. Both mirror directions are drawn.",
         hemi=True, preserved_layout=full_layout)
 
     # inter: right-sourced only
@@ -463,7 +463,7 @@ def hemi_networks(hemi):
         node_colors, labels_full,
         "clock_hemisphere_inter_conserved_all_42node",
         "Synapse strength (FAFB+MCNS mean)",
-        "Right-sourced view; orange = BANC supported, green = FAFB+MCNS only.",
+        "Right-sourced view; green = BANC supported, orange = FAFB+MCNS only.",
         hemi=False, preserved_layout=full_layout)
 
     for cls in ("ipsi", "contra"):
@@ -481,8 +481,8 @@ def hemi_networks(hemi):
             df, TYPE32, base_colors, labels_base,
             f"clock_hemisphere_{cls}_conserved_all",
             "Synapse strength (FAFB+MCNS mean)",
-            "Mirror halves collapsed; orange = BANC supported, "
-            "green = FAFB+MCNS only.", hemi=False,
+            "Mirror halves collapsed; green = BANC supported, "
+            "orange = FAFB+MCNS only.", hemi=False,
             preserved_layout=(ipsi_layout if cls == "ipsi" else None))
     return paths
 
@@ -726,7 +726,7 @@ def relay_resolved():
         cells, support, hops, classes, class_of,
         "clock_one_interlayer_resolved_relay",
         "Resolved-intermediate view of the FAFB+MCNS shared relay pairs; "
-        "orange = BANC also relays the pair, green = FAFB+MCNS only.")
+        "green = BANC also relays the pair, orange = FAFB+MCNS only.")
 
 
 def relay_allpaths():
@@ -748,7 +748,7 @@ def relay_allpaths():
         kept_routes, support, hops, classes, class_of,
         "clock_one_interlayer_all_conserved_paths",
         "All parallel routes of the pairs whose resolved relay class is "
-        "shared by FAFB and MCNS; orange = BANC supported, green = "
+        "shared by FAFB and MCNS; green = BANC supported, green = "
         "FAFB+MCNS only.")
 
 
@@ -790,8 +790,8 @@ def io_heatmaps():
         fill = {(r.row_key, r.clock_type): r.banc_class for r in base.itertuples()}
         val = {(r.row_key, r.clock_type): float(r.fm_weight)
                for r in base.itertuples() if r.banc_class != "none"}
-        scale = {c: m66._colormap("Oranges" if c == "BANC supported"
-                                  else "Greens") for c in CLASSES}
+        scale = {c: m66._colormap("Greens" if c == "BANC supported"
+                                  else "Oranges") for c in CLASSES}
         scale["none"] = "#ffffff"
         hi = max(25.0, float(np.ceil(d["fm_weight"].max() / 25.0) * 25.0))
         name = f"clock_io_{direction}"
@@ -805,8 +805,8 @@ def io_heatmaps():
         vp.build_network()
         page = Path(vp.create_heatmap(
             cell_fill=fill, fill_scale=scale,
-            fill_label="BANC support (orange = FAFB+MCNS+BANC; "
-                       "green = FAFB+MCNS only)",
+            fill_label="BANC support (green = FAFB+MCNS+BANC; "
+                       "orange = FAFB+MCNS only)",
             fill_value=val, fill_range=(0.0, hi),
             custom_row_order=order, custom_col_order=cols,
             init_clustered=False, metric_name="Mean synapses",
@@ -819,7 +819,7 @@ def io_heatmaps():
         title = (f"FAFB+MCNS shared direct {word} partners ({arrow}) — "
                  f"top {len(order)} of {total_partners} partners x "
                  f"{len(cols)} clock types; "
-                 f"orange = BANC supported, green = FAFB+MCNS only")
+                 f"green = BANC supported, orange = FAFB+MCNS only")
         old = f"Connection Matrix - {name}"
         if old not in html:
             cs.fail(f"{name}: title hook missing")
@@ -907,7 +907,7 @@ def main():
                       "sha256": _sha(LABEL_MAP)},
         "counts": counts,
         "figures": figures,
-        "encoding": {"heatmaps": "Oranges = BANC supported, Greens = "
+        "encoding": {"heatmaps": "Greens = BANC supported, Oranges = "
                                  "FAFB+MCNS only; shade = FAFB+MCNS mean "
                                  "synapses",
                      "networks": "edge colour = BANC support; alpha = "

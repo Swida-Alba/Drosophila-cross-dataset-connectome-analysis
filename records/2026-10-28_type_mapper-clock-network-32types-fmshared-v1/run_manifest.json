@@ -57,7 +57,7 @@
     "io_output_network": "data/clock-network-32types/FMshared/clock_io_output_shared_FAFB_MCNS_BANC_top10_network.html"
   },
   "encoding": {
-    "heatmaps": "Oranges = BANC supported, Greens = FAFB+MCNS only; shade = FAFB+MCNS mean synapses",
+    "heatmaps": "Greens = BANC supported, Oranges = FAFB+MCNS only; shade = FAFB+MCNS mean synapses",
     "networks": "edge colour = BANC support; alpha = strength band; relay pair keeps dashed = indirect",
     "io_networks": "the two current shared top-10 pages are copied unchanged (solid/dashed BANC support)"
   },

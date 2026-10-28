@@ -6,7 +6,7 @@
 
 **Counts.** Type edges **265** (BANC supported **139**, FAFB+MCNS only **126**); hemisphere **141 ipsi / 44 contra** (47 / 23 BANC); relay **98 pairs** (37 / 61); direct I/O **2,251 edges** (791 supported); transmitter consensus glutamate 173 / acetylcholine 45 / no agreement 47, **139 outlined**.
 
-**Encoding.** Heatmaps: Oranges = BANC supported, Greens = FAFB+MCNS only; shade = FAFB+MCNS mean synapses. Networks: edge colour = support, opacity = strength band; the relay pair keeps dashed = indirect. The transmitter page fills with the FAFB+MCNS consensus and outlines BANC-supported edges. The two I/O shared top-10 networks are the current pages, copied unchanged.
+**Encoding.** Heatmaps: Greens = BANC supported, Oranges = FAFB+MCNS only; shade = FAFB+MCNS mean synapses. Networks: edge colour = support, opacity = strength band; the relay pair keeps dashed = indirect. The transmitter page fills with the FAFB+MCNS consensus and outlines BANC-supported edges. The two I/O shared top-10 networks are the current pages, copied unchanged.
 
 **Outputs.** `data/clock-network-32types/FMshared/`: 16 pages, README, manifest and the derived tables `11_fm_shared_classes.csv`, `12_fm_hemisphere_{ipsi,contra}.csv`, `16_fm_relay_pairs.csv`, `20_fm_direct_io_shared.csv`.
 
