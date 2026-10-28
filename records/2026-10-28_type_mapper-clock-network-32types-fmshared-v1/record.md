@@ -8,6 +8,8 @@
 
 **Encoding.** Heatmaps: Greens = BANC supported, Oranges = FAFB+MCNS only; shade = FAFB+MCNS mean synapses. Networks: edge colour = support, opacity = strength band; the relay pair keeps dashed = indirect. The transmitter page fills with the FAFB+MCNS consensus and outlines BANC-supported edges. The two I/O shared top-10 networks are the current pages, copied unchanged.
 
+**Page settings.** All seven heatmaps open on the √ scale, Show Values on, 0 in the ignore list and Square Cells locked. Values are toggled from the load handler because enabling them before the first render blanks the canvas.
+
 **Outputs.** `data/clock-network-32types/FMshared/`: 16 pages, README, manifest and the derived tables `11_fm_shared_classes.csv`, `12_fm_hemisphere_{ipsi,contra}.csv`, `16_fm_relay_pairs.csv`, `20_fm_direct_io_shared.csv`.
 
 **Caveats.** I/O heatmaps show the top 100 partners by shared weight (428 input / 478 output); the full sets are in the table. The copied I/O shared networks keep their solid/dashed BANC grammar. Relay pair ratio columns are not re-derived; the metric is the relayed synapse count. The resolved and all-paths pages colour by BANC support, not NT. Hop shares into a non-clock relay are stored as 0.

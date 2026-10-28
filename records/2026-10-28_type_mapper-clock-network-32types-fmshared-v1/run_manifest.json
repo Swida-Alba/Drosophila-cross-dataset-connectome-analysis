@@ -56,6 +56,12 @@
     "io_input_network": "data/clock-network-32types/FMshared/clock_io_input_shared_FAFB_MCNS_BANC_top10_network.html",
     "io_output_network": "data/clock-network-32types/FMshared/clock_io_output_shared_FAFB_MCNS_BANC_top10_network.html"
   },
+  "page_settings": {
+    "scale": "sqrt",
+    "show_cell_values": "on load (deferred toggle; the initial render must stay off)",
+    "cell_value_ignore": "0",
+    "square_cells": true
+  },
   "encoding": {
     "heatmaps": "Greens = BANC supported, Oranges = FAFB+MCNS only; shade = FAFB+MCNS mean synapses",
     "networks": "edge colour = BANC support; alpha = strength band; relay pair keeps dashed = indirect",
@@ -80,12 +86,12 @@
     "16_one_interlayer_paths_mcns_v1_0.csv": "fb82eb87865e17b9770d32837967fb334a7b62de3c413a23048771ec23cf7de2",
     "20_direct_io_shared_fafb_mcns.csv": "e5c2ebc31f12349fca91d3b4febfe6cbb70e3937fbeceecefc314838b4d5bf21"
   },
-  "written_at": "2026-10-28T15:50:25",
+  "written_at": "2026-10-28T16:34:24",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v1.json",
-    "sha256": "7c5da7321924e0a6689aeee93fa1972dd1a573d213b76c3adb34b837349568b3",
-    "bytes": 4861,
-    "mtime_s": 1793173492.2286642,
+    "preserved_as": "run_manifest-v1-2.json",
+    "sha256": "a610c21211139c0bf6cf7427077043e68c81d4fa8e5fdac826b3a14dbae17415",
+    "bytes": 5077,
+    "mtime_s": 1793173825.6852586,
     "stamp": "v1"
   }
 }

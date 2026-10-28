@@ -752,6 +752,62 @@ def relay_allpaths():
         "FAFB+MCNS only.")
 
 
+
+
+SQUARE_ONLOAD = (
+    "window.addEventListener('load', function() {"
+    " setTimeout(function() {"
+    " if (!window.__drocatHasSavedSettings && typeof makeSquareCells === 'function')"
+    " { makeSquareCells(); }"
+    " }, 300); });"
+)
+
+
+def apply_heatmap_settings(path):
+    """Open a heatmap on sqrt scale, with values shown, 0 ignored and square cells.
+
+    `showCellValues` cannot be set before the first render (the annotation pass
+    runs inside createHeatmap and leaves the canvas blank); toggle it from the
+    load handler instead.
+    """
+    p = Path(path)
+    html = p.read_text(encoding="utf-8")
+    n_scale = html.count("let currentScale = 'linear';")
+    if n_scale == 1:
+        html = html.replace("let currentScale = 'linear';",
+                            "let currentScale = 'sqrt';")
+        html = html.replace('<button id="btn-linear" class="active"',
+                            '<button id="btn-linear"')
+        html = html.replace('<button id="btn-sqrt" onclick="setScale(\'sqrt\')">',
+                            '<button id="btn-sqrt" class="active" '
+                            'onclick="setScale(\'sqrt\')">')
+    elif "let currentScale = 'sqrt';" not in html:
+        cs.fail(f"{p.name}: currentScale hook missing")
+    html = html.replace("let showCellValues = true;",
+                        "let showCellValues = false;")
+    html = html.replace("\U0001f522 Hide Values", "\U0001f522 Show Values")
+    n_ignore = html.count('id="ignoreValuesInput" value=""')
+    if n_ignore == 1:
+        html = html.replace('id="ignoreValuesInput" value=""',
+                            'id="ignoreValuesInput" value="0"')
+    elif 'id="ignoreValuesInput" value="0"' not in html:
+        cs.fail(f"{p.name}: ignore-values hook missing")
+    if "makeSquareCells();" not in html:
+        if "</body>" not in html:
+            cs.fail(f"{p.name}: body close missing")
+        html = html.replace("</body>", f"<script>{SQUARE_ONLOAD}</script>\n</body>", 1)
+    if "__fm_show_values" not in html:
+        show_js = (
+            "window.addEventListener('load', function() {"
+            " setTimeout(function() {"
+            " if (!showCellValues && typeof toggleCellValues === 'function')"
+            " { toggleCellValues(); }"
+            " }, 500); }); /* __fm_show_values */")
+        html = html.replace("</body>", f"<script>{show_js}</script>\n</body>", 1)
+    p.write_text(html, encoding="utf-8")
+    log(f"[149]   settings: {p.name} (sqrt, values on load, 0 ignored, square cells)")
+
+
 # --------------------------------------------------------------------------- #
 # Direct I/O
 # --------------------------------------------------------------------------- #
@@ -861,10 +917,17 @@ def main():
     ap.add_argument("--stamp", default="v1")
     ap.add_argument("--only", default="matrices,hemi,io,relay",
                     help="comma list of matrices,hemi,io,relay")
+    ap.add_argument("--settings-only", action="store_true",
+                    help="re-apply the heatmap page settings without rendering")
     args = ap.parse_args()
     groups = {g.strip() for g in args.only.split(",") if g.strip()}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "tables").mkdir(parents=True, exist_ok=True)
+    if args.settings_only:
+        for p in sorted(OUT.glob("*_heatmap.html")):
+            apply_heatmap_settings(p)
+        log("[149] settings-only done")
+        return
     log(f"[149] FMshared — {pd.Timestamp.now():%Y-%m-%d %H:%M:%S} "
         f"stamp={args.stamp} groups={sorted(groups)}")
     cs.gate_label_map(log=log)
@@ -896,6 +959,9 @@ def main():
     if "io" in groups:
         counts["io"] = io_heatmaps()
         figures.update({f"io_{k}": v for k, v in counts["io"].items()})
+    for path in figures.values():
+        if str(path).endswith("_heatmap.html") and (be.PROJECT / path).is_file():
+            apply_heatmap_settings(be.PROJECT / path)
     man = {
         "script": "analysis/149_clock_32types_fmshared.py",
         "operation": "149 — FAFB+MCNS shared figure set with BANC support",
@@ -907,6 +973,9 @@ def main():
                       "sha256": _sha(LABEL_MAP)},
         "counts": counts,
         "figures": figures,
+        "page_settings": {"scale": "sqrt", "show_cell_values": "on load "
+                          "(deferred toggle; the initial render must stay off)",
+                          "cell_value_ignore": "0", "square_cells": True},
         "encoding": {"heatmaps": "Greens = BANC supported, Oranges = "
                                  "FAFB+MCNS only; shade = FAFB+MCNS mean "
                                  "synapses",
