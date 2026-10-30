@@ -6,7 +6,7 @@
 
 **Counts.** flywire_FAFB_v783 174 pairs / 394 paths over 123 relays; male-cns:v1.0 231 pairs / 729 paths over 208 relays; banc_v888 380 pairs / 959 paths over 168 relays. Qualifying in ≥2 volumes: **165**; conserved in all three: **35**.
 
-**Renderer.** Re-rendered on DROCAT `58401e24` (clean): translucent arrowheads now composite on the canvas and in exported SVG — an arrow over its own shaft and over other arrows blends instead of erasing them; hollow arrows keep their cut-out. Page data, colours, counts and values are unchanged; only the arrowhead compositing differs.
+**Renderer.** Re-rendered on DROCAT `7482f314` (clean): the shaft now ends at the arrowhead base, so a translucent arrowhead no longer double-composites with its own line; overlapping translucent arrows still blend. The Office SVG export merges a straight single-colour shaft and head into one path. Page data, counts and values are unchanged.
 
 **Outputs.** `16_one_interlayer_{paths,pairs,summary,shared}` tables and six pages: the conserved pair network, the resolved-intermediate page, the all-conserved-paths page and one relay page per volume.
 

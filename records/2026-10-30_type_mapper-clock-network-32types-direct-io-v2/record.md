@@ -8,6 +8,6 @@
 
 **Figures.** `clock_io_input_heatmap.html`, `clock_io_input_network.html`, `clock_io_input_shared_FAFB_MCNS_BANC_top10_network.html`, `clock_io_output_heatmap.html`, `clock_io_output_network.html`, `clock_io_output_shared_FAFB_MCNS_BANC_top10_network.html`.
 
-**Renderer.** Re-rendered on DROCAT `58401e24` (clean): translucent arrowheads now composite on the canvas and in exported SVG — an arrow over its own shaft and over other arrows blends instead of erasing them; hollow arrows keep their cut-out. Page data, colours, counts and values are unchanged; only the arrowhead compositing differs.
+**Renderer.** Re-rendered on DROCAT `7482f314` (clean): the shaft now ends at the arrowhead base, so a translucent arrowhead no longer double-composites with its own line; overlapping translucent arrows still blend. The Office SVG export merges a straight single-colour shaft and head into one path. Page data, counts and values are unchanged.
 
 **Outputs.** `data/clock-network-32types/tables/20_direct_io_*` (edges, conserved, shared, summary) and the six I/O pages in `data/clock-network-32types/figures/`.

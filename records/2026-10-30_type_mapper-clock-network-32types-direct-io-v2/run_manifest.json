@@ -1,12 +1,12 @@
 {
   "script": "analysis/147_clock_32types_direct_io.py",
   "operation": "147 \u2014 the 32-type mirror of 108: conserved direct non-clock inputs to / outputs from the 32 clock labels at >1 % adjusted ratio",
-  "drocat_head": "58401e2418f78e51e9192eb643a6e0b89b98b623",
+  "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038",
   "drocat_dirty": false,
   "cache": {
-    "FAFB": "/private/tmp/drocat-58401e24/cache/flywire_FAFB_v783/connections.parquet",
-    "MCNS": "/private/tmp/drocat-58401e24/cache/male-cns_v1_0/connections.parquet",
-    "BANC": "/private/tmp/drocat-58401e24/cache/banc_v888/connections.parquet"
+    "FAFB": "/private/tmp/drocat-7482f314/cache/flywire_FAFB_v783/connections.parquet",
+    "MCNS": "/private/tmp/drocat-7482f314/cache/male-cns_v1_0/connections.parquet",
+    "BANC": "/private/tmp/drocat-7482f314/cache/banc_v888/connections.parquet"
   },
   "label_map": {
     "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",

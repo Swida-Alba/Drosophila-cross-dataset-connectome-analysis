@@ -20,7 +20,7 @@
 
 **Page settings.** All seven FM matrix heatmaps open on the √ scale, Show Values on, 0 in the ignore list and Square Cells locked. Values are toggled from the load handler because enabling them before the first render blanks the canvas.
 
-**Renderer.** Re-rendered on DROCAT `58401e24` (clean): translucent arrowheads composite on the canvas and in exported SVG instead of erasing the ink beneath them; hollow arrows keep their cut-out.
+**Renderer.** Re-rendered on DROCAT `7482f314` (clean): the shaft now ends at the arrowhead base, so a translucent arrowhead no longer double-composites with its own line; overlapping translucent arrows still blend. The Office SVG export merges a straight single-colour shaft and head into one path. Page data, counts and values are unchanged.
 
 **Outputs.** `data/clock-network-32types/FMshared/`: 16 matrix/network pages, the 12 coverage pages (`150`), README, manifest and the derived tables.
 

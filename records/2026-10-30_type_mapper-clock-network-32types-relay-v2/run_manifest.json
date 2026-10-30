@@ -59,12 +59,12 @@
     "every kept pair has no direct synapse at any weight",
     "the six relay pages embed their declared nodes/edges"
   ],
-  "written_at": "2026-10-30T20:37:11",
+  "written_at": "2026-10-30T21:22:13",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v2-12.json",
-    "sha256": "450236cb4ab108d3a633c05d974b367a59dcf226f4fa32bf2e8c7bac3c3c9fe8",
-    "bytes": 3136,
-    "mtime_s": 1793361434.4174662,
+    "preserved_as": "run_manifest-v2-13.json",
+    "sha256": "f2526a1cd56b51d01fccdac846ddbb50e27c7923b9a7e1bc5cfee1ba66e0c279",
+    "bytes": 3139,
+    "mtime_s": 1793363831.4829314,
     "stamp": "v2"
   }
 }
