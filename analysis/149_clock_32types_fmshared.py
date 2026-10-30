@@ -11,9 +11,12 @@ How
     tables, `20` direct I/O) carry FAFB, MCNS and BANC presence separately, so
     the FAFB∧MCNS set and its BANC support are read off directly. The heatmap
     classes follow the current class page: **Greens = BANC supported**,
-    **Oranges = FAFB+MCNS only**. Network edges use the same two hues; the
-    relay pair page keeps its dashed stroke for the indirect route and encodes
-    BANC support by colour. The two I/O shared top-10 networks are the current
+    **Oranges = FAFB+MCNS only**. Every weight and matrix cell is the
+    FAFB+MCNS mean — BANC support is annotation only, never folded into a
+    value — and every network edge's hover carries the per-dataset values
+    (FAFB / MCNS / BANC). Network edges use the same two hues; the relay pair
+    page keeps its dashed stroke for the indirect route and encodes BANC
+    support by colour. The two I/O shared top-10 networks are the current
     pages, copied unchanged (they already are FAFB+MCNS shared with BANC
     support).
 
@@ -328,9 +331,15 @@ def _edge_frame(rows):
     return df
 
 
+def _num(x):
+    x = float(x)
+    return int(round(x)) if abs(x - round(x)) < 1e-9 else round(x, 2)
+
+
 def render_network(df, universe, colors, labels, name, metric_label, note,
                    layout="distributed", hemi=False, dashed=False,
-                   preserved_layout=None):
+                   preserved_layout=None, edge_labels=None,
+                   weight_label="synapses (FAFB+MCNS mean)"):
     legend = support_legend()
     if dashed:
         legend[0]["items"].append({"label": "Indirect (one interlayer)",
@@ -344,6 +353,8 @@ def render_network(df, universe, colors, labels, name, metric_label, note,
                        network_node_universe=universe,
                        network_node_colors=colors,
                        network_node_labels=labels,
+                       edge_weight_label=weight_label,
+                       edge_labels=edge_labels,
                        edge_group_legend=[{"label": c, "color": CLASSES[c]}
                                           for c in CLASSES],
                        network_role_legend=False,
@@ -396,8 +407,31 @@ def palette32():
     return cs.normalized_clock_colors()
 
 
+def _banc_hemi_weights():
+    """BANC's own pair strength on the FM hemisphere pairs (BANC table only)."""
+    out = {}
+    for cls in ("ipsi", "contra"):
+        b = pd.read_csv(cs.TABLES / f"12_hemisphere_{cls}_banc_v888.csv",
+                        dtype={"base_pre": str, "base_post": str})
+        cols = (("weight_L", "weight_R") if cls == "ipsi"
+                else ("weight_LR", "weight_RL"))
+        out[cls] = {
+            (r.base_pre, r.base_post):
+                min(float(getattr(r, cols[0])), float(getattr(r, cols[1])))
+            for r in b.itertuples() if bool(r.conserved)}
+    return out
+
+
+def _ds_labels(row, banc_w):
+    out = {"FAFB": _num(row.fafb_weight), "MCNS": _num(row.mcns_weight)}
+    w = banc_w.get((row.base_pre, row.base_post))
+    out["BANC"] = _num(w) if w is not None else "absent"
+    return out
+
+
 def hemi_networks(hemi):
     colors = palette32()
+    banc_w = _banc_hemi_weights()
     lay_dir = cs.PROCESSED_RUNS / "layouts_32"
     full_layout = ipsi_layout = None
     if (lay_dir / "clock_hemisphere_64node_layout.json").is_file():
@@ -418,9 +452,10 @@ def hemi_networks(hemi):
         return bin_alpha[m69._weight_bin(float(w))[0]]
 
     # combined 64-node
-    rows = []
+    rows, edge_labels = [], {}
     for cls in ("ipsi", "contra"):
         for r in hemi[cls].itertuples():
+            lab = _ds_labels(r, banc_w[cls])
             for a, b in _mirror(cls):
                 rows.append({
                     "source": f"{r.base_pre}[{a}]",
@@ -433,6 +468,8 @@ def hemi_networks(hemi):
                     "arrow_color": CLASSES[r.support],
                     "edge_alpha": alpha(r.weight),
                     "edge_group": r.support})
+                edge_labels[(f"{r.base_pre}[{a}]",
+                             f"{r.base_post}[{b}]")] = lab
     df = _edge_frame(rows)
     paths["42node"] = render_network(
         df, [f"{t}[{s}]" for t in TYPE32 for s in ("L", "R")],
@@ -441,10 +478,10 @@ def hemi_networks(hemi):
         "Synapse strength (FAFB+MCNS mean)",
         "FAFB∧MCNS FMshared pairs; green = BANC also carries the pair, "
         "orange = FAFB+MCNS only. Both mirror directions are drawn.",
-        hemi=True, preserved_layout=full_layout)
+        hemi=True, preserved_layout=full_layout, edge_labels=edge_labels)
 
     # inter: right-sourced only
-    rows = []
+    rows, edge_labels = [], {}
     for cls in ("ipsi", "contra"):
         for r in hemi[cls].itertuples():
             if cls == "ipsi":
@@ -459,6 +496,7 @@ def hemi_networks(hemi):
                          "arrow_color": CLASSES[r.support],
                          "edge_alpha": alpha(r.weight),
                          "edge_group": r.support})
+            edge_labels[(src, tgt)] = _ds_labels(r, banc_w[cls])
     df = _edge_frame(rows)
     paths["inter"] = render_network(
         df, [f"{t}[{s}]" for t in TYPE32 for s in ("L", "R")],
@@ -466,10 +504,10 @@ def hemi_networks(hemi):
         "clock_hemisphere_inter_FMshared_all_42node",
         "Synapse strength (FAFB+MCNS mean)",
         "Right-sourced view; green = BANC supported, orange = FAFB+MCNS only.",
-        hemi=False, preserved_layout=full_layout)
+        hemi=False, preserved_layout=full_layout, edge_labels=edge_labels)
 
     for cls in ("ipsi", "contra"):
-        rows = []
+        rows, edge_labels = [], {}
         for r in hemi[cls].itertuples():
             rows.append({"source": r.base_pre, "target": r.base_post,
                          "weight": r.weight, "ratio": r.ratio,
@@ -478,6 +516,7 @@ def hemi_networks(hemi):
                          "arrow_color": CLASSES[r.support],
                          "edge_alpha": alpha(r.weight),
                          "edge_group": r.support})
+            edge_labels[(r.base_pre, r.base_post)] = _ds_labels(r, banc_w[cls])
         df = _edge_frame(rows)
         paths[cls] = render_network(
             df, TYPE32, base_colors, labels_base,
@@ -485,7 +524,8 @@ def hemi_networks(hemi):
             "Synapse strength (FAFB+MCNS mean)",
             "Mirror halves collapsed; green = BANC supported, "
             "orange = FAFB+MCNS only.", hemi=False,
-            preserved_layout=(ipsi_layout if cls == "ipsi" else None))
+            preserved_layout=(ipsi_layout if cls == "ipsi" else None),
+            edge_labels=edge_labels)
     return paths
 
 
@@ -503,13 +543,17 @@ def relay_pair():
         t = pd.read_csv(cs.TABLES / f"16_one_interlayer_paths_{ab}.csv",
                         dtype={"source": str, "target": str})
         sums[ds] = t.groupby(["source", "target"])["min_weight"].sum()
-    rows = []
+    rows, edge_labels = [], {}
     for r in fm.itertuples():
         key = (r.source, r.target)
         vals = [float(sums[ds].loc[key]) for ds in sums if key in sums[ds].index]
         if len(vals) != 2:
             cs.fail(f"relay FM {key}: missing a FAFB/MCNS route")
         support = "BANC supported" if pd.notna(r.BANC) else "FAFB+MCNS only"
+        edge_labels[key] = {
+            "FAFB": _num(sums["flywire_FAFB_v783"].loc[key]),
+            "MCNS": _num(sums["male-cns:v1.0"].loc[key]),
+            "BANC": _num(r.BANC) if pd.notna(r.BANC) else "absent"}
         rows.append({"source": r.source, "target": r.target,
                      "weight": float(np.mean(vals)),
                      "fafb_routes": float(sums["flywire_FAFB_v783"].loc[key]),
@@ -538,6 +582,8 @@ def relay_pair():
                        network_node_universe=TYPE32,
                        network_node_colors=colors,
                        network_node_labels={},
+                       edge_weight_label="synapses (FAFB+MCNS mean)",
+                       edge_labels=edge_labels,
                        edge_group_legend=[{"label": c, "color": CLASSES[c]}
                                           for c in CLASSES],
                        network_role_legend=False,
@@ -650,7 +696,8 @@ def _relay_network(cells, support, hops, classes, class_of, name, note,
                 rec = (rec[0], 0.0, 0.0)
             slot = slots.setdefault((u, v), [])
             slot.append((c["volume"], rec, pair_support,
-                         f"{c['source']}→{c['target']}"))
+                         f"{c['source']}→{c['target']}",
+                         float(e["weight"])))
     rows, labels = [], {}
     for (u, v), recs in slots.items():
         supports = {r[2] for r in recs}
@@ -665,9 +712,15 @@ def _relay_network(cells, support, hops, classes, class_of, name, note,
                      "edge_alpha": bins[m69._weight_bin(w)[0]],
                      "edge_group": sup,
                      "line_style": "solid" if solid else "dashed"})
-        labels[(u, v)] = {"Volumes": ", ".join(sorted({r[0] for r in recs})),
-                          "BANC support": sup,
-                          "Pairs": ", ".join(sorted({r[3] for r in recs}))}
+        per_ds = {"FAFB": [], "MCNS": []}
+        for vol, _rec, _sup, _pair, hop_w in recs:
+            per_ds.setdefault(vol, []).append(hop_w)
+        lab = {vol: (_num(max(vals)) if vals else "absent")
+               for vol, vals in per_ds.items()}
+        lab["Volumes"] = ", ".join(sorted({r[0] for r in recs}))
+        lab["BANC support"] = sup
+        lab["Pairs"] = ", ".join(sorted({r[3] for r in recs}))
+        labels[(u, v)] = lab
     df = pd.DataFrame(rows)
     colors = palette32()
     node_colors = {t: colors[t] for t in clock_types}
@@ -699,6 +752,7 @@ def _relay_network(cells, support, hops, classes, class_of, name, note,
                        edge_group_legend=groups,
                        network_role_legend=False,
                        network_edge_legend=legend,
+                       edge_weight_label="hop synapses (FAFB+MCNS mean)",
                        metric_option_label="Hop Synapses (FAFB+MCNS mean)",
                        metric_note=note,
                        edge_labels=labels)
@@ -857,8 +911,12 @@ def io_heatmaps():
             "row_key": "source", "clock_type": "target",
             "fm_weight": "weight", "fm_ratio_adj": "ratio_adj"})[
             ["source", "target", "weight", "ratio_adj"]]
-        vp = VisualizePath(path_file=edge_df,
-                           output_folder=str(OUT), showfig=False, verbose=False)
+        # A standalone heatmap silently keeps only the top `edgeN_limit`
+        # edges (default 1000); this matrix has ~3,200 FM cells, so an
+        # unset limit zeroes every small-weight cell.
+        vp = VisualizePath(path_file=edge_df, output_folder=str(OUT),
+                           showfig=False, verbose=False,
+                           edgeN_limit=len(edge_df))
         vp.base_filename = name
         vp.build_network()
         page = Path(vp.create_heatmap(
@@ -964,6 +1022,9 @@ def main():
     for path in figures.values():
         if str(path).endswith("_heatmap.html") and (be.PROJECT / path).is_file():
             apply_heatmap_settings(be.PROJECT / path)
+    fm_t = pd.read_csv(TABLES / "11_fm_shared_classes.csv")
+    fm_gate = len(fm_t)
+    banc_gate = int((fm_t["support"] == "BANC supported").sum())
     man = {
         "script": "analysis/149_clock_32types_fmshared.py",
         "operation": "149 — FAFB+MCNS shared figure set with BANC support",
@@ -981,14 +1042,21 @@ def main():
         "encoding": {"heatmaps": "Greens = BANC supported, Oranges = "
                                  "FAFB+MCNS only; shade = FAFB+MCNS mean "
                                  "synapses",
+                     "values": "every edge weight and every matrix cell is "
+                               "the FAFB+MCNS mean; BANC support is annotation "
+                               "only and is never folded into a value",
+                     "edge_hover": "each network edge carries FAFB / MCNS / "
+                                   "BANC per-dataset values (relay hop pages: "
+                                   "FAFB/MCNS hop synapses plus BANC support)",
                      "networks": "edge colour = BANC support; alpha = "
                                  "strength band; relay pair keeps dashed = "
                                  "indirect",
                      "io_networks": "the two current shared top-10 pages "
                                     "are copied unchanged (solid/dashed BANC "
                                     "support)"},
-        "gates": ["32-label map re-pivots", "FM set = 265 type edges "
-                  "(139 BANC supported)", "each page's declared nodes/edges",
+        "gates": ["32-label map re-pivots", f"FM set = {fm_gate} type edges "
+                  f"({banc_gate} BANC supported)",
+                  "each page's declared nodes/edges",
                   "BANC support categories present in every page"],
     }
     (OUT / "manifest.json").write_text(json.dumps(man, indent=2) + "\n",

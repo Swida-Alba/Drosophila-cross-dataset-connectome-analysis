@@ -64,12 +64,14 @@
   },
   "encoding": {
     "heatmaps": "Greens = BANC supported, Oranges = FAFB+MCNS only; shade = FAFB+MCNS mean synapses",
+    "values": "every edge weight and every matrix cell is the FAFB+MCNS mean; BANC support is annotation only and is never folded into a value",
+    "edge_hover": "each network edge carries FAFB / MCNS / BANC per-dataset values (relay hop pages: FAFB/MCNS hop synapses plus BANC support)",
     "networks": "edge colour = BANC support; alpha = strength band; relay pair keeps dashed = indirect",
     "io_networks": "the two current shared top-10 pages are copied unchanged (solid/dashed BANC support)"
   },
   "gates": [
     "32-label map re-pivots",
-    "FM set = 265 type edges (139 BANC supported)",
+    "FM set = 264 type edges (155 BANC supported)",
     "each page's declared nodes/edges",
     "BANC support categories present in every page"
   ],
@@ -87,5 +89,5 @@
     "16_one_interlayer_paths_mcns_v1_0.csv": "a4ca40b2b7c2509d74311aac3bae87955bac5d4ec2a398416a3c06cdefb1eac1",
     "20_direct_io_shared_fafb_mcns.csv": "d079abaedd186a5592c1ecc649862841be2f7ec588438216063a973356de8406"
   },
-  "written_at": "2026-10-30T16:31:52"
+  "written_at": "2026-10-30T17:16:20"
 }
