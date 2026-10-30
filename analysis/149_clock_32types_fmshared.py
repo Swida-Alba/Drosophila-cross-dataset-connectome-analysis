@@ -30,6 +30,7 @@ import json
 import re
 import shutil
 import sys
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -42,6 +43,7 @@ import drocat_backend as be  # noqa: E402
 be.use_drocat()
 sys.path.insert(0, str(be.VISPATH))
 from vispath_pkg import VisualizePath  # noqa: E402
+import coana  # noqa: E402
 
 
 def _load(name, filename):
@@ -534,48 +536,314 @@ def hemi_networks(hemi):
 # --------------------------------------------------------------------------- #
 # Relay pair page (resolved/all-paths in 150)
 # --------------------------------------------------------------------------- #
-def relay_pair():
+NT_HEX = {
+    "acetylcholine": "#FFA500", "glutamate": "#008000", "gaba": "#0000FF",
+    "serotonin": "#B414B4", "dopamine": "#B41E1E", "octopamine": "#800080",
+    "histamine": "#00FFFF", "unknown": "#95A5A6", "unclear": "#95A5A6",
+    "mixed": "#95A5A6",
+}
+NT_LABEL = {
+    "acetylcholine": "ACh", "glutamate": "Glut", "gaba": "GABA",
+    "serotonin": "Ser", "dopamine": "DA", "octopamine": "Octopamine",
+    "histamine": "Histamine", "unknown": "unknown",
+}
+NT_ORDER = ["acetylcholine", "glutamate", "gaba", "serotonin",
+            "dopamine", "octopamine", "histamine", "unknown"]
+SUPPORT_LABEL = {"BANC supported": "BANC supported",
+                 "BANC absent": "BANC absent"}
+_SHARED = None
+
+
+def _hop_tables():
+    out = {}
+    for lab, ds in (("FAFB", "flywire_FAFB_v783"),
+                    ("MCNS", "male-cns:v1.0")):
+        p = (cs.PROCESSED_RUNS / "clock_net_one_interlayer_v2" / "dataset_data"
+             / cs.SAFE[ds] / "minsyn_3" / "connections_edge.csv")
+        if not p.is_file():
+            cs.fail(f"missing relay hop table {p}")
+        out[lab] = pd.read_csv(p).set_index(["type_pre", "type_post"])
+    return out
+
+
+def _banc_names(classes, cls):
+    s = m79.class_dataset_names(classes[cls]).get("BANC") or ""
+    return {x.strip() for x in re.split(r"\s*/\s*|,", s) if x.strip()}
+
+
+def _banc_direct(classes):
+    """Direct BANC type edges at >=3, by DROCAT's direct connection fetch.
+
+    Clock bodyIds come from the 32-label map; a relay class uses the bodyIds
+    of its BANC-native names (clock bodyIds excluded). One directed query per
+    direction maps bodyId edges back to (clock label, class, direction).
+    """
+    lm = json.loads(cs.LABEL_MAP.read_text(encoding="utf-8"))["source_mapping"]
+    clock_by_id, clock_ids = {}, set()
+    for lab, ids in zip(lm["custom_label"], lm["banc_v888"]):
+        for b in ids:
+            clock_by_id[str(b)] = str(lab)
+            clock_ids.add(str(b))
+    name_classes = {}
+    for cls in classes:
+        for name in _banc_names(classes, cls):
+            name_classes.setdefault(name, set()).add(cls)
+    idx = pd.read_parquet(
+        be.NEURON_INDEXES / "banc_v888" / "neuron_index.parquet",
+        columns=["bodyId", "type"]).drop_duplicates("bodyId")
+    idx["bodyId"] = idx.bodyId.astype(str)
+    idx["type"] = idx.type.astype(str)
+    relay_by_id = {}
+    for b, native in zip(idx["bodyId"], idx["type"]):
+        if native in name_classes and b not in clock_by_id:
+            relay_by_id.setdefault(b, set()).update(name_classes[native])
+    relay_ids = set(relay_by_id)
+    if not relay_ids:
+        cs.fail("no BANC bodyId behind the relay classes")
+    params = dict(
+        dataset="banc_v888",
+        sourceNeurons=sorted(name_classes),
+        targetNeurons=sorted(name_classes),
+        search_columns="type", min_synapse_num=3, min_ratio=0.0,
+        min_traversal_probability=0.0,
+        output_dir=str(cs.PROCESSED_RUNS),
+        saveas=str(cs.PROCESSED_RUNS / "banc_direct_fm_shared_relay"),
+        custom_source_name="fm_shared", custom_target_name="fm_shared",
+        output_format="csv", skip_bodyId=True, drop_untyped=True,
+        network_layout="distributed", use_cache=True, cache_only=False,
+        force_API_fetching=False, showfig=False)
+    kept, dropped = cs.filter_kwargs(coana.FindNeuronConnection, params,
+                                     log=log)
+    if dropped:
+        log(f"[149] direct finding dropped kwargs: {sorted(dropped)}")
+    fc = coana.FindNeuronConnection(**kept)
+    if hasattr(fc, "_ensure_banc_connection_cache"):
+        fc._ensure_banc_connection_cache()
+    out = {}
+    for direction, src, dst in (
+            ("output", sorted(clock_ids), sorted(relay_ids)),
+            ("input", sorted(relay_ids), sorted(clock_ids))):
+        raw = fc._fetch_path_connections(src, dst, return_polars=True)
+        df = raw.to_pandas() if raw is not None else None
+        if df is None or df.empty:
+            continue
+        for r in df.itertuples():
+            pre, post = str(r.bodyId_pre), str(r.bodyId_post)
+            if direction == "output":
+                clock, tgt_classes = clock_by_id.get(pre), relay_by_id.get(post)
+            else:
+                clock, tgt_classes = clock_by_id.get(post), relay_by_id.get(pre)
+            if not clock or not tgt_classes:
+                continue
+            for cls in tgt_classes:
+                rec = out.setdefault((clock, cls, direction),
+                                     {"weight": 0.0, "edges": 0,
+                                      "max": 0.0, "nt": set()})
+                rec["weight"] += float(r.weight)
+                rec["edges"] += 1
+                rec["max"] = max(rec["max"], float(r.weight))
+                rec["nt"].add(str(getattr(r, "nt_type_pre", "")))
+    log(f"[149] BANC direct finding: {len(relay_ids)} relay bodyIds, "
+        f"{len(out)} directed hop supports")
+    return out
+
+
+def _banc_support(data, u, v):
+    """BANC direct edge for one hop (clock type <-> relay class)."""
+    clock = u if u in cs.CLOCK_TYPE_SET else v
+    cls = v if clock == u else u
+    direction = "output" if clock == u else "input"
+    rec = data["direct"].get((clock, cls, direction))
+    if not rec:
+        return {"supported": False, "weight": 0.0, "edges": 0, "nt": ""}
+    return {"supported": True, "weight": rec["weight"],
+            "edges": rec["edges"],
+            "nt": ", ".join(sorted(x for x in rec["nt"] if x and x != "None"))}
+
+
+def _majority_nt(counter):
+    known = [(nt, n) for nt, n in counter.items()
+             if nt and nt not in ("unclear", "mixed", "unknown")]
+    if not known:
+        return None
+    return max(known, key=lambda x: x[1])[0]
+
+
+def shared_data():
+    """Exact mapped FAFB+MCNS one-interlayer paths and their data."""
+    global _SHARED
+    if _SHARED is not None:
+        return _SHARED
     shared = pd.read_csv(cs.TABLES / "16_one_interlayer_shared.csv",
                          dtype={"source": str, "target": str})
     fm = shared[shared["FAFB"].notna() & shared["MCNS"].notna()].copy()
-    # per-volume summed bottlenecks over parallel routes
-    sums = {}
-    for ds, ab in (("flywire_FAFB_v783", "fafb_v783"),
-                   ("male-cns:v1.0", "mcns_v1_0")):
-        t = pd.read_csv(cs.TABLES / f"16_one_interlayer_paths_{ab}.csv",
+    support = {(r.source, r.target):
+               "BANC supported" if pd.notna(r.BANC) else "FAFB+MCNS only"
+               for r in fm.itertuples()}
+    pair_vals = {(r.source, r.target):
+                 {"FAFB": float(r.FAFB), "MCNS": float(r.MCNS),
+                  "BANC": (float(r.BANC) if pd.notna(r.BANC) else None)}
+                 for r in fm.itertuples()}
+    paths, cells = {}, []
+    for lab, ab in (("FAFB", "fafb_v783"), ("MCNS", "mcns_v1_0")):
+        d = pd.read_csv(cs.TABLES / f"16_one_interlayer_paths_{ab}.csv",
                         dtype={"source": str, "target": str})
-        sums[ds] = t.groupby(["source", "target"])["min_weight"].sum()
+        d = d[[(a, b) in support for a, b in
+               zip(d["source"], d["target"])]].copy()
+        paths[lab] = d
+        for r in d.itertuples():
+            cells.append({"volume": lab, "source": r.source,
+                          "target": r.target, "relay": str(r.intermediate)})
+    snapshot = m79.get_mapper_snapshot()
+    if not snapshot.loaded:
+        cs.fail(f"type mapper unavailable: {snapshot.load_error}")
+    nodes = sorted({(c["volume"], c["relay"]) for c in cells})
+    classes, class_of, _ = m79.resolve_relay_classes(nodes, cells, snapshot)
+    reps = {lab: {} for lab in paths}
+    for lab, d in paths.items():
+        for r in d.itertuples():
+            key = (r.source, class_of[(lab, str(r.intermediate))], r.target)
+            rec = (float(r.min_weight), int(r.hop1), int(r.hop2),
+                   str(r.intermediate))
+            if key not in reps[lab] or rec[0] > reps[lab][key][0]:
+                reps[lab][key] = rec
+    keys = set(reps["FAFB"]) & set(reps["MCNS"])
+    if not keys:
+        cs.fail("no exact FAFB+MCNS shared one-interlayer path")
+    pair_sums = {}
+    for (a, _cls, b) in keys:
+        rec = pair_sums.setdefault((a, b), {"FAFB": 0.0, "MCNS": 0.0,
+                                            "paths": 0})
+        for lab in ("FAFB", "MCNS"):
+            rec[lab] += reps[lab][(a, _cls, b)][0]
+        rec["paths"] += 1
+    by_pair = {}
+    for k in keys:
+        by_pair.setdefault((k[0], k[2]), []).append(k)
+    rep_keys = {max(v, key=lambda k: (reps["FAFB"][k][0]
+                                      + reps["MCNS"][k][0]) / 2.0)
+                for v in by_pair.values()}
+    _SHARED = {"classes": classes, "class_of": class_of, "reps": reps,
+               "keys": keys, "rep_keys": rep_keys, "pair_sums": pair_sums,
+               "support": support, "pair_vals": pair_vals,
+               "hops": _hop_tables(), "direct": _banc_direct(classes)}
+    log(f"[149] shared paths: {len(keys)} exact FAFB+MCNS paths, "
+        f"{len({k[1] for k in keys})} classes, {len(by_pair)} pairs; "
+        f"strongest-per-pair {len(rep_keys)}")
+    return _SHARED
+
+
+def _hop_frame(keys, data):
+    rec = {}
+    for k in keys:
+        for lab in ("FAFB", "MCNS"):
+            _minw, h1, h2, relay = data["reps"][lab][k]
+            for u, v, typ_u, typ_v, w in (
+                    (k[0], k[1], k[0], relay, h1),
+                    (k[1], k[2], relay, k[2], h2)):
+                r = rec.setdefault((u, v), {
+                    "w": {"FAFB": [], "MCNS": []},
+                    "ratio": {"FAFB": [], "MCNS": []},
+                    "adj": {"FAFB": [], "MCNS": []},
+                    "nt": {"FAFB": Counter(), "MCNS": Counter()},
+                    "paths": set(), "pairs": set()})
+                r["w"][lab].append(float(w))
+                e = data["hops"][lab].loc[(typ_u, typ_v)]
+                r["ratio"][lab].append(float(e["connection_ratio"]))
+                r["adj"][lab].append(float(e["connection_ratio_adj"]))
+                nt = m79.canonical_nt(e.get("nt_type"))
+                r["nt"][lab][nt] += 1
+                r["paths"].add(k)
+                r["pairs"].add((k[0], k[2]))
+    if not rec:
+        cs.fail("no hop survives the shared-path set")
+    bins = {label: alpha for label, _u, alpha in m69.WEIGHT_BINS}
+    rows, labels = [], {}
+    for (u, v), r in rec.items():
+        w_f = float(np.mean(r["w"]["FAFB"]))
+        w_m = float(np.mean(r["w"]["MCNS"]))
+        w = (w_f + w_m) / 2.0
+        votes = {lab: _majority_nt(r["nt"][lab]) for lab in ("FAFB", "MCNS")}
+        nt = (votes["FAFB"] if votes["FAFB"]
+              and votes["FAFB"] == votes["MCNS"] else "unknown")
+        sup = _banc_support(data, u, v)
+        sup_label = "BANC supported" if sup["supported"] else "BANC absent"
+        rows.append({
+            "source": u, "target": v, "weight": w,
+            "ratio": (float(np.mean(r["ratio"]["FAFB"]))
+                      + float(np.mean(r["ratio"]["MCNS"]))) / 2.0,
+            "ratio_adj": (float(np.mean(r["adj"]["FAFB"]))
+                          + float(np.mean(r["adj"]["MCNS"]))) / 2.0,
+            "nt_type": nt,
+            "color": NT_HEX.get(nt, NT_HEX["unknown"]),
+            "arrow_color": NT_HEX.get(nt, NT_HEX["unknown"]),
+            "edge_alpha": bins[m69._weight_bin(w)[0]],
+            "edge_group": sup_label,
+            "line_style": "solid" if sup["supported"] else "dashed"})
+        labels[(u, v)] = {
+            "FAFB": _num(w_f), "MCNS": _num(w_m),
+            "BANC direct": (f"{_num(sup['weight'])} ({sup['edges']} bodyId edges)"
+                            if sup["supported"] else "absent"),
+            "BANC support": sup_label,
+            "NT votes": f"FAFB {votes['FAFB'] or 'none'}; "
+                        f"MCNS {votes['MCNS'] or 'none'}",
+            "Shared paths": len(r["paths"]),
+            "Pairs": ", ".join(f"{a}→{b}" for a, b in sorted(r["pairs"]))}
+    return pd.DataFrame(rows), labels, rec
+
+
+def _support_legend():
+    return {"title": "BANC direct edge support",
+            "items": [{"label": "BANC supported (solid)", "color": NEUTRAL,
+                       "opacity": 1.0, "line_style": "solid"},
+                      {"label": "BANC absent (dashed)", "color": NEUTRAL,
+                       "opacity": 1.0, "line_style": "dashed"}]}
+
+
+def _nt_legend(present):
+    items = [{"label": NT_LABEL[n], "color": NT_HEX[n], "opacity": 1.0}
+             for n in NT_ORDER if n in present]
+    return {"title": "Neurotransmitter", "items": items} if items else None
+
+
+def _strength_legend():
+    return {"title": "Synapse strength",
+            "items": [{"label": f"{label} ({int(round(alpha * 100))}%)",
+                       "color": "#6b7280", "opacity": alpha}
+                      for label, _u, alpha in m69.WEIGHT_BINS]}
+
+
+def relay_pair():
+    data = shared_data()
+    pairs = sorted({(k[0], k[2]) for k in data["keys"]})
+    bins = {label: alpha for label, _u, alpha in m69.WEIGHT_BINS}
     rows, edge_labels = [], {}
-    for r in fm.itertuples():
-        key = (r.source, r.target)
-        vals = [float(sums[ds].loc[key]) for ds in sums if key in sums[ds].index]
-        if len(vals) != 2:
-            cs.fail(f"relay FM {key}: missing a FAFB/MCNS route")
-        support = "BANC supported" if pd.notna(r.BANC) else "FAFB+MCNS only"
-        edge_labels[key] = {
-            "FAFB": _num(sums["flywire_FAFB_v783"].loc[key]),
-            "MCNS": _num(sums["male-cns:v1.0"].loc[key]),
-            "BANC": _num(r.BANC) if pd.notna(r.BANC) else "absent"}
-        rows.append({"source": r.source, "target": r.target,
-                     "weight": float(np.mean(vals)),
-                     "fafb_routes": float(sums["flywire_FAFB_v783"].loc[key]),
-                     "mcns_routes": float(sums["male-cns:v1.0"].loc[key]),
+    for a, b in pairs:
+        sums = data["pair_sums"][(a, b)]
+        w = (sums["FAFB"] + sums["MCNS"]) / 2.0
+        banc = data["pair_vals"][(a, b)]["BANC"]
+        support = "BANC supported" if banc is not None else "FAFB+MCNS only"
+        rows.append({"source": a, "target": b, "weight": w,
+                     "ratio": 0.0, "ratio_adj": 0.0,
                      "support": support, "color": CLASSES[support],
                      "arrow_color": CLASSES[support],
-                     "edge_alpha": {label: a for label, _u, a in m69.WEIGHT_BINS}[
-                         m69._weight_bin(float(np.mean(vals)))[0]],
-                     "edge_group": support,
-                     "line_style": "dashed"})
+                     "edge_alpha": bins[m69._weight_bin(w)[0]],
+                     "edge_group": support, "line_style": "dashed"})
+        edge_labels[(a, b)] = {
+            "FAFB": _num(sums["FAFB"]), "MCNS": _num(sums["MCNS"]),
+            "BANC": _num(banc) if banc is not None else "absent",
+            "BANC support": support,
+            "Shared paths": sums["paths"]}
     df = pd.DataFrame(rows)
-    df["ratio"] = 0.0
-    df["ratio_adj"] = 0.0
-    TABLES.mkdir(parents=True, exist_ok=True)
-    df.to_csv(TABLES / "16_fm_relay_pairs.csv", index=False)
     colors = palette32()
-    legend = support_legend()
-    legend[0]["items"].append({"label": "Indirect (one interlayer)",
-                               "color": NEUTRAL, "opacity": 1.0,
-                               "line_style": "dashed"})
+    legend = [{"title": "BANC support",
+               "items": [{"label": c, "color": CLASSES[c], "opacity": 1.0,
+                          "line_style": "solid"} for c in CLASSES]},
+              _strength_legend(),
+              {"title": "Edge style",
+               "items": [{"label": "Indirect (one interlayer)",
+                          "color": NEUTRAL, "opacity": 1.0,
+                          "line_style": "dashed"}]}]
     vp = VisualizePath(path_file=df, output_folder=str(OUT), showfig=False,
                        verbose=False, color_edges_by_nt=False,
                        network_layout="distributed", edgeN_limit=500,
@@ -590,12 +858,12 @@ def relay_pair():
                                           for c in CLASSES],
                        network_role_legend=False,
                        network_edge_legend=legend,
-                       metric_option_label="Relayed Synapses (FAFB+MCNS mean)",
+                       metric_option_label="Shared-path Synapses (FAFB+MCNS mean)",
                        metric_note="Dashed = indirect (one non-clock relay). "
                                    "Green = BANC also relays the pair, orange = "
                                    "FAFB+MCNS only. Value = mean over FAFB/MCNS "
-                                   "of the summed bottleneck over all parallel "
-                                   "relay routes.")
+                                   "of the summed bottleneck over the exact "
+                                   "FAFB+MCNS shared paths.")
     vp.base_filename = "clock_one_interlayer_FMshared"
     vp.build_network()
     page = Path(vp.create_network())
@@ -603,143 +871,21 @@ def relay_pair():
         cs.fail("relay pair page missing")
     html = page.read_text(encoding="utf-8")
     for needle in ("vpEdgeLegendHost", "Legend SVG", "BANC support",
-                   "Indirect (one interlayer)"):
+                   "Indirect (one interlayer)", "Shared-path Synapses"):
         if needle not in html:
             cs.fail(f"relay pair page lacks {needle!r}")
     nodes, edges = m79.embedded_elements(page)
     if len(nodes) != 32 or len(edges) != len(df):
         cs.fail(f"relay pair page: {len(nodes)} nodes / {len(edges)} edges")
     log(f"[149]   {page.name}: {len(nodes)} nodes / {len(edges)} edges")
-    return str(page.relative_to(be.PROJECT)), len(fm)
+    return str(page.relative_to(be.PROJECT)), len(df)
 
 
-
-# --------------------------------------------------------------------------- #
-# Relay resolved / all-FMshared-paths pages
-# --------------------------------------------------------------------------- #
-def _hop_tables():
-    out = {}
-    for lab, ds in (("FAFB", "flywire_FAFB_v783"),
-                    ("MCNS", "male-cns:v1.0")):
-        p = (cs.PROCESSED_RUNS / "clock_net_one_interlayer_v2" / "dataset_data"
-             / cs.SAFE[ds] / "minsyn_3" / "connections_edge.csv")
-        if not p.is_file():
-            cs.fail(f"missing relay hop table {p}")
-        t = pd.read_csv(p)
-        out[lab] = t.set_index(["type_pre", "type_post"])
-    return out
-
-
-def _relay_sources():
-    shared = pd.read_csv(cs.TABLES / "16_one_interlayer_shared.csv",
-                         dtype={"source": str, "target": str})
-    fm = shared[shared["FAFB"].notna() & shared["MCNS"].notna()].copy()
-    support = {(r.source, r.target):
-               "BANC supported" if pd.notna(r.BANC) else "FAFB+MCNS only"
-               for r in fm.itertuples()}
-    pair_vals = {(r.source, r.target):
-                 {"FAFB": float(r.FAFB), "MCNS": float(r.MCNS),
-                  "BANC": (float(r.BANC) if pd.notna(r.BANC) else None)}
-                 for r in fm.itertuples()}
-    hops = _hop_tables()
-    pairs = {}
-    for lab, ab in (("FAFB", "fafb_v783"), ("MCNS", "mcns_v1_0")):
-        pairs[lab] = pd.read_csv(
-            cs.TABLES / f"16_one_interlayer_pairs_{ab}.csv",
-            dtype={"source": str, "target": str}).set_index(["source", "target"])
-    cells = []
-    for lab, t in pairs.items():
-        for key, r in t.iterrows():
-            if key not in support:
-                continue
-            if (key[0], str(r["intermediate"])) not in hops[lab].index or \
-                    (str(r["intermediate"]), key[1]) not in hops[lab].index:
-                continue
-            cells.append({"volume": lab, "source": key[0], "target": key[1],
-                          "relay": str(r["intermediate"]),
-                          "hop1": int(r["hop1"]), "hop2": int(r["hop2"])})
-    all_routes = []
-    for lab, ab in (("FAFB", "fafb_v783"), ("MCNS", "mcns_v1_0")):
-        t = pd.read_csv(cs.TABLES / f"16_one_interlayer_paths_{ab}.csv",
-                        dtype={"source": str, "target": str})
-        for r in t.itertuples():
-            key = (r.source, r.target)
-            if key not in support:
-                continue
-            if (key[0], str(r.intermediate)) not in hops[lab].index or \
-                    (str(r.intermediate), key[1]) not in hops[lab].index:
-                continue
-            all_routes.append({"volume": lab, "source": key[0],
-                               "target": key[1], "relay": str(r.intermediate),
-                               "hop1": int(r.hop1), "hop2": int(r.hop2)})
-    return cells, all_routes, support, hops, pair_vals
-
-
-def _resolve(cells):
-    snapshot = m79.get_mapper_snapshot()
-    if not snapshot.loaded:
-        cs.fail(f"type mapper unavailable: {snapshot.load_error}")
-    nodes = sorted({(c["volume"], c["relay"]) for c in cells})
-    classes, class_of, _ = m79.resolve_relay_classes(nodes, cells, snapshot)
-    return classes, class_of
-
-
-def _relay_network(cells, support, hops, classes, class_of, pair_vals,
-                   name, note, solid=True):
-    clock_types = sorted({c["source"] for c in cells}
-                         | {c["target"] for c in cells})
-    bins = {label: alpha for label, _u, alpha in m69.WEIGHT_BINS}
-    slots = {}
-    for c in cells:
-        cls = class_of[(c["volume"], c["relay"])]
-        pair_support = support[(c["source"], c["target"])]
-        for u, v, typ_u, typ_v in ((c["source"], cls, c["source"], c["relay"]),
-                                   (cls, c["target"], c["relay"], c["target"])):
-            e = hops[c["volume"]].loc[(typ_u, typ_v)]
-            rec = (float(e["weight"]), float(e["connection_ratio"]),
-                   float(e["connection_ratio_adj"]))
-            if pd.isna(rec[1]) or pd.isna(rec[2]):
-                rec = (rec[0], 0.0, 0.0)
-            slot = slots.setdefault((u, v), [])
-            slot.append((c["volume"], rec, pair_support,
-                         (c["source"], c["target"]), float(e["weight"])))
-    rows, labels, used = [], {}, set()
-    for (u, v), recs in slots.items():
-        # FMshared only: the hop must be carried by BOTH FAFB and MCNS. A
-        # one-volume hop is a route of an FM pair, not an FM-shared edge.
-        if {r[0] for r in recs} != {"FAFB", "MCNS"}:
-            continue
-        supports = {r[2] for r in recs}
-        sup = recs[0][2] if len(supports) == 1 else "mixed"
-        w = float(np.mean([r[1][0] for r in recs]))
-        rows.append({"source": u, "target": v, "weight": w,
-                     "ratio": float(np.mean([r[1][1] for r in recs])),
-                     "ratio_adj": float(np.mean([r[1][2] for r in recs])),
-                     "support": sup,
-                     "color": CLASSES.get(sup, NEUTRAL),
-                     "arrow_color": CLASSES.get(sup, NEUTRAL),
-                     "edge_alpha": bins[m69._weight_bin(w)[0]],
-                     "edge_group": sup,
-                     "line_style": "solid" if solid else "dashed"})
-        used.update((u, v))
-        per_ds = {"FAFB": [], "MCNS": []}
-        for vol, _rec, _sup, _pair, hop_w in recs:
-            per_ds.setdefault(vol, []).append(hop_w)
-        lab = {vol: (_num(max(vals)) if vals else "absent")
-               for vol, vals in per_ds.items()}
-        lab["BANC support"] = sup
-        pairs = sorted({r[3] for r in recs})
-        lab["Pairs (F/M/B route synapses)"] = "; ".join(
-            f"{a}→{b} ({_num(pair_vals[(a, b)]['FAFB'])} / "
-            f"{_num(pair_vals[(a, b)]['MCNS'])} / "
-            f"{_num(pair_vals[(a, b)]['BANC']) if pair_vals[(a, b)]['BANC'] is not None else 'absent'})"
-            for a, b in pairs)
-        labels[(u, v)] = lab
-    if not rows:
-        cs.fail(f"{name}: no FM-shared hop survives the both-volume filter")
-    df = pd.DataFrame(rows)
-    # Only nodes incident to an FM-shared hop are drawn; the filtered view
-    # must not keep isolated clock types the pair page still carries.
+def _render_hop(keys, name, note, title):
+    data = shared_data()
+    df, labels, rec = _hop_frame(keys, data)
+    used = {e["source"] for e in df.to_dict("records")} | \
+        {e["target"] for e in df.to_dict("records")}
     clock_types = sorted(u for u in used if u in cs.CLOCK_TYPE_SET)
     keep_classes = used - set(clock_types)
     colors = palette32()
@@ -747,20 +893,16 @@ def _relay_network(cells, support, hops, classes, class_of, pair_vals,
     node_labels = {t: t for t in clock_types}
     node_info = {}
     for cls in sorted(keep_classes):
-        info = classes[cls]
+        info = data["classes"][cls]
         node_colors[cls] = "#E6E6E6"
         node_labels[cls] = m79.class_label(info)
         node_info[cls] = m79.class_dataset_names(info)
         node_info[cls]["Used in"] = f"{len(info['volumes'])} volumes"
-    groups = [{"label": c, "color": CLASSES[c]} for c in CLASSES]
-    groups.append({"label": "mixed", "color": NEUTRAL})
-    legend = [{"title": "BANC support",
-               "items": [{"label": c, "color": CLASSES[c], "opacity": 1.0,
-                          "line_style": "solid"} for c in CLASSES]
-               + [{"label": "mixed", "color": NEUTRAL, "opacity": 1.0,
-                   "line_style": "solid"}]},
-              {"title": "Synapse strength",
-               "items": m79._strength_legend(NEUTRAL)}]
+    present_nt = sorted({e["nt_type"] for e in df.to_dict("records")})
+    legend = [g for g in (_nt_legend(present_nt), _strength_legend(),
+                          _support_legend()) if g]
+    group_legend = [{"label": "BANC supported", "color": "#6b7280"},
+                    {"label": "BANC absent", "color": "#d1d5db"}]
     vp = VisualizePath(path_file=df, output_folder=str(OUT), showfig=False,
                        verbose=False, color_edges_by_nt=False,
                        network_layout="klay", edgeN_limit=500,
@@ -774,7 +916,7 @@ def _relay_network(cells, support, hops, classes, class_of, pair_vals,
                                      "color": "#333333"},
                                     {"name": "relay", "label": "Relay classes",
                                      "color": "#999999"}],
-                       edge_group_legend=groups,
+                       edge_group_legend=group_legend,
                        network_role_legend=False,
                        network_edge_legend=legend,
                        edge_weight_label="hop synapses (FAFB+MCNS mean)",
@@ -787,8 +929,10 @@ def _relay_network(cells, support, hops, classes, class_of, pair_vals,
     if not (page.is_file() and page.stat().st_size > 100_000):
         cs.fail(f"{name}: page missing")
     html = page.read_text(encoding="utf-8")
-    for needle in ("vpEdgeLegendHost", "Legend SVG", "BANC support",
-                   "FAFB+MCNS only", "mixed"):
+    for needle in ("vpEdgeLegendHost", "Legend SVG",
+                   "BANC direct edge support", "BANC supported (solid)",
+                   "BANC absent (dashed)", "Neurotransmitter",
+                   "Synapse strength", "line-style"):
         if needle not in html:
             cs.fail(f"{name}: page lacks {needle!r}")
     nodes, edges = m79.embedded_elements(page)
@@ -796,44 +940,31 @@ def _relay_network(cells, support, hops, classes, class_of, pair_vals,
         cs.fail(f"{name}: node set mismatch")
     if len(edges) != len(df):
         cs.fail(f"{name}: {len(edges)} edges, expected {len(df)}")
+    if any(e["data"].get("line_style") not in ("solid", "dashed")
+           for e in edges):
+        cs.fail(f"{name}: edge without an explicit line style")
     log(f"[149]   {page.name}: {len(nodes)} nodes / {len(edges)} edges")
     return str(page.relative_to(be.PROJECT)), len(keep_classes)
 
 
 def relay_resolved():
-    cells, _all, support, hops, pair_vals = _relay_sources()
-    classes, class_of = _resolve(cells)
-    return _relay_network(
-        cells, support, hops, classes, class_of, pair_vals,
-        "clock_one_interlayer_resolved_relay",
-        "Resolved-intermediate view of the FAFB+MCNS shared relay pairs; "
-        "green = BANC also relays the pair, orange = FAFB+MCNS only, "
-        "grey = mixed.")
+    data = shared_data()
+    return _render_hop(
+        data["rep_keys"], "clock_one_interlayer_resolved_relay",
+        "Strongest exact FAFB+MCNS shared path per clock pair. Solid = BANC "
+        "has a direct type edge at >=3 synapses; dashed = BANC absent. Hue = "
+        "FAFB+MCNS NT consensus; opacity = strength band. Value = mean of the "
+        "FAFB/MCNS hop synapses.", "resolved")
 
 
 def relay_allpaths():
-    cells, all_routes, support, hops, pair_vals = _relay_sources()
-    strong_classes, strong_of = _resolve(cells)
-    # pairs whose strongest route resolves to the same class in FAFB and MCNS
-    by_pair = {}
-    for c in cells:
-        by_pair.setdefault((c["source"], c["target"]), {})[c["volume"]] = \
-            strong_of[(c["volume"], c["relay"])]
-    keep = {p for p, d in by_pair.items()
-            if len(d) == 2 and len(set(d.values())) == 1}
-    kept_routes = [c for c in all_routes
-                   if (c["source"], c["target"]) in keep]
-    if not kept_routes:
-        cs.fail("no relay pair has a class shared by FAFB and MCNS")
-    classes, class_of = _resolve(kept_routes)
-    return _relay_network(
-        kept_routes, support, hops, classes, class_of, pair_vals,
-        "clock_one_interlayer_all_FMshared_paths",
-        "All parallel routes of the pairs whose resolved relay class is "
-        "shared by FAFB and MCNS; green = BANC supported, orange = "
-        "FAFB+MCNS only, grey = mixed.")
-
-
+    data = shared_data()
+    return _render_hop(
+        data["keys"], "clock_one_interlayer_all_FMshared_paths",
+        "Every exact FAFB+MCNS shared one-interlayer path. Solid = BANC has a "
+        "direct type edge at >=3 synapses; dashed = BANC absent. Hue = FAFB+MCNS "
+        "NT consensus; opacity = strength band. Value = mean of the FAFB/MCNS "
+        "hop synapses.", "all")
 
 
 SQUARE_ONLOAD = (
@@ -1075,16 +1206,19 @@ def main():
                      "values": "every edge weight and every matrix cell is "
                                "the FAFB+MCNS mean; BANC support is annotation "
                                "only and is never folded into a value",
-                     "edge_hover": "relay nodes carry per-dataset names; hop "
-                                   "edges carry FAFB/MCNS hop synapses plus "
-                                   "pair-level F/M/B route synapses",
-                     "relay_hops": "both-volume FM-shared hops only; hover "
-                                   "carries FAFB/MCNS hop synapses, the BANC "
-                                   "support class, and each routed pair's "
-                                   "F/M/B route synapses",
-                     "networks": "edge colour = BANC support; alpha = "
-                                 "strength band; relay pair keeps dashed = "
-                                 "indirect",
+                     "edge_hover": "hop edges carry FAFB/MCNS hop "
+                                   "synapses, BANC direct weight/edges, NT "
+                                   "votes, shared-path count and pairs; the "
+                                   "pair page carries per-pair F/M/B sums",
+                     "relay_hops": "exact FAFB+MCNS shared one-interlayer "
+                                   "paths; hop edges solid/dashed by BANC "
+                                   "direct type edge at >=3 (DROCAT direct "
+                                   "connection fetch); hue = FAFB+MCNS NT "
+                                   "consensus, alpha = strength band",
+                     "networks": "pair page: green/orange BANC-relay "
+                                 "support, dashed = indirect; hop pages: NT "
+                                 "hue + strength alpha + solid/dashed direct "
+                                 "BANC support",
                      "io_networks": "the two current shared top-10 pages "
                                     "are copied unchanged (solid/dashed BANC "
                                     "support)"},

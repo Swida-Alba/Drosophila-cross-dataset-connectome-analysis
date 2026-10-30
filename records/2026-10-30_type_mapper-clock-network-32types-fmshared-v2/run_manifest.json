@@ -28,9 +28,9 @@
         "banc_supported": 23
       }
     },
-    "relay_pairs": 97,
-    "relay_resolved_classes": 18,
-    "relay_allpaths_classes": 33,
+    "relay_pairs": 65,
+    "relay_resolved_classes": 30,
+    "relay_allpaths_classes": 51,
     "io": {
       "input": "data/clock-network-32types/FMshared/clock_io_input_heatmap.html",
       "output": "data/clock-network-32types/FMshared/clock_io_output_heatmap.html",
@@ -65,10 +65,10 @@
   "encoding": {
     "heatmaps": "Greens = BANC supported, Oranges = FAFB+MCNS only; shade = FAFB+MCNS mean synapses",
     "values": "every edge weight and every matrix cell is the FAFB+MCNS mean; BANC support is annotation only and is never folded into a value",
-    "edge_hover": "relay nodes carry per-dataset names; hop edges carry FAFB/MCNS hop synapses + pair-level F/M/B route synapses",
-    "networks": "edge colour = BANC support; alpha = strength band; relay pair keeps dashed = indirect",
-    "io_networks": "the two current shared top-10 pages are copied unchanged (solid/dashed BANC support)",
-    "relay_hops": "both-volume FM-shared hops only; hover carries FAFB/MCNS hop synapses, the BANC support class, and each routed pair's F/M/B route synapses"
+    "edge_hover": "hop edges carry FAFB/MCNS hop synapses, BANC direct weight/edges, NT votes, shared-path count and pairs; the pair page carries per-pair F/M/B sums",
+    "relay_hops": "exact FAFB+MCNS shared one-interlayer paths; hop edges solid/dashed by BANC direct type edge at >=3 (DROCAT direct connection fetch, direction-aware); hue = FAFB+MCNS NT consensus, alpha = strength band",
+    "networks": "pair page: green/orange BANC-relay support, dashed = indirect; hop pages: NT hue + strength alpha + solid/dashed direct BANC support",
+    "io_networks": "the two current shared top-10 pages are copied unchanged (solid/dashed BANC support)"
   },
   "gates": [
     "32-label map re-pivots",
