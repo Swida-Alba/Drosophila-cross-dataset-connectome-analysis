@@ -669,6 +669,30 @@ def _majority_nt(counter):
     return max(known, key=lambda x: x[1])[0]
 
 
+def _pair_nt(data):
+    """Presynaptic (source clock -> relay) NT consensus of a pair's shared paths."""
+    votes = {}
+    for k in data["keys"]:
+        pair = (k[0], k[2])
+        cnt = votes.setdefault(pair, Counter())
+        for lab in ("FAFB", "MCNS"):
+            _minw, _h1, _h2, relay = data["reps"][lab][k]
+            e = data["hops"][lab].loc[(k[0], relay)]
+            nt = m79.canonical_nt(e.get("nt_type"))
+            if nt not in ("unclear", "mixed", "unknown"):
+                cnt[nt] += 1
+    out = {}
+    for pair, cnt in votes.items():
+        ranked = cnt.most_common()
+        if not ranked:
+            out[pair] = "unknown"
+        elif len(ranked) > 1 and ranked[0][1] == ranked[1][1]:
+            out[pair] = "unknown"
+        else:
+            out[pair] = ranked[0][0]
+    return out
+
+
 def shared_data():
     """Exact mapped FAFB+MCNS one-interlayer paths and their data."""
     global _SHARED
@@ -767,7 +791,7 @@ def _hop_frame(keys, data):
         nt = (votes["FAFB"] if votes["FAFB"]
               and votes["FAFB"] == votes["MCNS"] else "unknown")
         sup = _banc_support(data, u, v)
-        sup_label = "BANC supported" if sup["supported"] else "BANC absent"
+        sup_label = "BANC supported" if sup["supported"] else "FM shared"
         rows.append({
             "source": u, "target": v, "weight": w,
             "ratio": (float(np.mean(r["ratio"]["FAFB"]))
@@ -796,7 +820,7 @@ def _support_legend():
     return {"title": "BANC direct edge support",
             "items": [{"label": "BANC supported (solid)", "color": NEUTRAL,
                        "opacity": 1.0, "line_style": "solid"},
-                      {"label": "BANC absent (dashed)", "color": NEUTRAL,
+                      {"label": "FM shared (dashed)", "color": NEUTRAL,
                        "opacity": 1.0, "line_style": "dashed"}]}
 
 
@@ -816,34 +840,31 @@ def _strength_legend():
 def relay_pair():
     data = shared_data()
     pairs = sorted({(k[0], k[2]) for k in data["keys"]})
+    nt_of = _pair_nt(data)
     bins = {label: alpha for label, _u, alpha in m69.WEIGHT_BINS}
     rows, edge_labels = [], {}
     for a, b in pairs:
         sums = data["pair_sums"][(a, b)]
         w = (sums["FAFB"] + sums["MCNS"]) / 2.0
         banc = data["pair_vals"][(a, b)]["BANC"]
-        support = "BANC supported" if banc is not None else "FAFB+MCNS only"
+        support = "BANC supported" if banc is not None else "FM shared"
+        nt = nt_of.get((a, b), "unknown")
         rows.append({"source": a, "target": b, "weight": w,
                      "ratio": 0.0, "ratio_adj": 0.0,
-                     "support": support, "color": CLASSES[support],
-                     "arrow_color": CLASSES[support],
+                     "nt_type": nt, "color": NT_HEX.get(nt, NT_HEX["unknown"]),
+                     "arrow_color": NT_HEX.get(nt, NT_HEX["unknown"]),
                      "edge_alpha": bins[m69._weight_bin(w)[0]],
-                     "edge_group": support, "line_style": "dashed"})
+                     "edge_group": support,
+                     "line_style": "solid" if banc is not None else "dashed"})
         edge_labels[(a, b)] = {
             "FAFB": _num(sums["FAFB"]), "MCNS": _num(sums["MCNS"]),
             "BANC": _num(banc) if banc is not None else "absent",
-            "BANC support": support,
-            "Shared paths": sums["paths"]}
+            "BANC support": support, "Shared paths": sums["paths"]}
     df = pd.DataFrame(rows)
     colors = palette32()
-    legend = [{"title": "BANC support",
-               "items": [{"label": c, "color": CLASSES[c], "opacity": 1.0,
-                          "line_style": "solid"} for c in CLASSES]},
-              _strength_legend(),
-              {"title": "Edge style",
-               "items": [{"label": "Indirect (one interlayer)",
-                          "color": NEUTRAL, "opacity": 1.0,
-                          "line_style": "dashed"}]}]
+    present_nt = sorted({r["nt_type"] for r in rows})
+    legend = [g for g in (_nt_legend(present_nt), _strength_legend(),
+                          _support_legend()) if g]
     vp = VisualizePath(path_file=df, output_folder=str(OUT), showfig=False,
                        verbose=False, color_edges_by_nt=False,
                        network_layout="distributed", edgeN_limit=500,
@@ -854,16 +875,19 @@ def relay_pair():
                        network_node_labels={},
                        edge_weight_label="synapses (FAFB+MCNS mean)",
                        edge_labels=edge_labels,
-                       edge_group_legend=[{"label": c, "color": CLASSES[c]}
-                                          for c in CLASSES],
+                       edge_group_legend=[{"label": "BANC supported",
+                                           "color": "#6b7280"},
+                                          {"label": "FM shared",
+                                           "color": "#d1d5db"}],
                        network_role_legend=False,
                        network_edge_legend=legend,
                        metric_option_label="Shared-path Synapses (FAFB+MCNS mean)",
-                       metric_note="Dashed = indirect (one non-clock relay). "
-                                   "Green = BANC also relays the pair, orange = "
-                                   "FAFB+MCNS only. Value = mean over FAFB/MCNS "
-                                   "of the summed bottleneck over the exact "
-                                   "FAFB+MCNS shared paths.")
+                       metric_note="All pair edges are indirect (one non-clock "
+                                   "relay). Solid = BANC also relays the pair; "
+                                   "dashed = FAFB+MCNS shared only (FM shared). "
+                                   "Hue = dominant hop NT across the pair's shared "
+                                   "paths. Value = mean over FAFB/MCNS of the "
+                                   "summed bottleneck over the exact shared paths.")
     vp.base_filename = "clock_one_interlayer_FMshared"
     vp.build_network()
     page = Path(vp.create_network())
@@ -871,7 +895,8 @@ def relay_pair():
         cs.fail("relay pair page missing")
     html = page.read_text(encoding="utf-8")
     for needle in ("vpEdgeLegendHost", "Legend SVG", "BANC support",
-                   "Indirect (one interlayer)", "Shared-path Synapses"):
+                   "FM shared (dashed)", "BANC supported (solid)",
+                   "Neurotransmitter", "Shared-path Synapses"):
         if needle not in html:
             cs.fail(f"relay pair page lacks {needle!r}")
     nodes, edges = m79.embedded_elements(page)
@@ -902,7 +927,7 @@ def _render_hop(keys, name, note, title):
     legend = [g for g in (_nt_legend(present_nt), _strength_legend(),
                           _support_legend()) if g]
     group_legend = [{"label": "BANC supported", "color": "#6b7280"},
-                    {"label": "BANC absent", "color": "#d1d5db"}]
+                    {"label": "FM shared", "color": "#d1d5db"}]
     vp = VisualizePath(path_file=df, output_folder=str(OUT), showfig=False,
                        verbose=False, color_edges_by_nt=False,
                        network_layout="klay", edgeN_limit=500,
@@ -931,7 +956,7 @@ def _render_hop(keys, name, note, title):
     html = page.read_text(encoding="utf-8")
     for needle in ("vpEdgeLegendHost", "Legend SVG",
                    "BANC direct edge support", "BANC supported (solid)",
-                   "BANC absent (dashed)", "Neurotransmitter",
+                   "FM shared (dashed)", "Neurotransmitter",
                    "Synapse strength", "line-style"):
         if needle not in html:
             cs.fail(f"{name}: page lacks {needle!r}")
@@ -952,7 +977,7 @@ def relay_resolved():
     return _render_hop(
         data["rep_keys"], "clock_one_interlayer_resolved_relay",
         "Strongest exact FAFB+MCNS shared path per clock pair. Solid = BANC "
-        "has a direct type edge at >=3 synapses; dashed = BANC absent. Hue = "
+        "has a direct type edge at >=3 synapses; dashed = FM shared. Hue = "
         "FAFB+MCNS NT consensus; opacity = strength band. Value = mean of the "
         "FAFB/MCNS hop synapses.", "resolved")
 
@@ -962,7 +987,7 @@ def relay_allpaths():
     return _render_hop(
         data["keys"], "clock_one_interlayer_all_FMshared_paths",
         "Every exact FAFB+MCNS shared one-interlayer path. Solid = BANC has a "
-        "direct type edge at >=3 synapses; dashed = BANC absent. Hue = FAFB+MCNS "
+        "direct type edge at >=3 synapses; dashed = FM shared. Hue = FAFB+MCNS "
         "NT consensus; opacity = strength band. Value = mean of the FAFB/MCNS "
         "hop synapses.", "all")
 
@@ -1215,10 +1240,11 @@ def main():
                                    "direct type edge at >=3 (DROCAT direct "
                                    "connection fetch); hue = FAFB+MCNS NT "
                                    "consensus, alpha = strength band",
-                     "networks": "pair page: green/orange BANC-relay "
-                                 "support, dashed = indirect; hop pages: NT "
-                                 "hue + strength alpha + solid/dashed direct "
-                                 "BANC support",
+                     "networks": "all three one-interlayer pages: NT hue + "
+                                 "strength alpha; solid = BANC supported, "
+                                 "dashed = FM shared (pair page: pair-level "
+                                 "relay support; hop pages: BANC direct edge "
+                                 "support)",
                      "io_networks": "the two current shared top-10 pages "
                                     "are copied unchanged (solid/dashed BANC "
                                     "support)"},
