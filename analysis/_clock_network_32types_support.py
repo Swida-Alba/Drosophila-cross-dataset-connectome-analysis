@@ -115,68 +115,54 @@ def gate_label_map(*, log=print):
     return labels, per_ds, counts
 
 
-def _hue_families(hues: dict, gap: float) -> list:
-    """Single-linkage groups of hues no more than `gap` apart (wrap-aware)."""
-    items = sorted(hues.items(), key=lambda kv: kv[1])
-    groups, cur = [], [items[0]]
-    for kv in items[1:]:
-        if kv[1] - cur[-1][1] > gap:
-            groups.append(cur)
-            cur = [kv]
-        else:
-            cur.append(kv)
-    groups.append(cur)
-    if len(groups) > 1 and (groups[0][0][1] + 1.0) - groups[-1][-1][1] <= gap:
-        groups[0] = groups.pop() + groups[0]
-    return groups
+#: Hue classes. Every member of a class sits on that class's hue slot, 3°
+#: from its neighbours; each type outside these five groups is its own slot.
+HUE_CLASSES = [
+    ("5th-LNv", "LNd_CRY+_ITP+"),
+    ("LNd_CRY+", "LNd_CRY-"),
+    ("DN1pA", "DN1pB", "DN1pC", "DN1pD", "DN1pE"),
+    tuple(t for t in TYPE32 if t.startswith("s-CPDN3")),
+    ("APDN3a", "APDN3b", "APDN3c", "APDN3d"),
+]
+_CLASSED = {t for cls in HUE_CLASSES for t in cls}
+HUE_SLOTS = HUE_CLASSES + [(t,) for t in TYPE32 if t not in _CLASSED]
+if sorted(t for slot in HUE_SLOTS for t in slot) != sorted(TYPE32):
+    raise SystemExit("[32-support] hue slots do not cover the 32 labels once")
+
+#: One-line provenance string every lane's run manifest carries.
+NODE_COLORS_NOTE = (
+    "class hues: 11 slots 360/11 deg apart, 3 deg between members of a class, "
+    "flat L 0.521 and S 0.336 (half the palette mean); relay nodes grey")
 
 
-def _spread_family_hues(hues: dict, step: float) -> dict:
-    """Give each shared-hue family at least `step` between adjacent members.
+def normalized_clock_colors() -> dict:
+    """Class hues: eleven slots evenly around the wheel, 3° inside a class.
 
-    Members are re-laid evenly over max(the family's own circular spread,
-    (n - 1) * step) around its circular mean, so a family keeps its colour
-    name and a lone hue is untouched.
-    """
-    out = {}
-    for group in _hue_families(hues, gap=8 / 360):
-        if len(group) == 1:
-            out[group[0][0]] = group[0][1]
-            continue
-        ordered = sorted(group, key=lambda kv: (kv[1] - group[0][1]) % 1.0)
-        vx = sum(math.cos(2 * math.pi * h) for _t, h in ordered)
-        vy = sum(math.sin(2 * math.pi * h) for _t, h in ordered)
-        mean = (math.atan2(vy, vx) / (2 * math.pi)) % 1.0
-        span = max((ordered[-1][1] - ordered[0][1]) % 1.0,
-                   (len(ordered) - 1) * step)
-        for i, (t, _h) in enumerate(ordered):
-            out[t] = (mean + (i - (len(ordered) - 1) / 2)
-                      * span / (len(ordered) - 1)) % 1.0
-    return out
-
-
-def normalized_clock_colors(step_deg: float = 4.0) -> dict:
-    """The 32-type palette flattened to one tone: mean S 0.673, mean L 0.521.
-
-    With only hue left, the types whose production hues coincide (the four
-    s-CPDN3 blues, the red/orange triples, ...) would collapse to identical
-    fills. `_spread_family_hues` opens each such family to at least 4 deg
-    between members; 2 deg still left pairs at 5/765 RGB distance. A family's
-    own wider spread is kept, a lone hue is untouched.
+    Saturation is half the production palette's mean (0.336) and lightness is
+    its mean (0.521), so the tone stays flat. The five named classes each take
+    one slot; every other type is a slot of one, giving eleven slots spaced
+    360/11° apart. Members step 3° around their slot centre, so a class reads
+    as one hue and its members stay nominally distinct. The wheel is anchored
+    on the 5th-LNv/ITP class's production mean hue, preserving its orange.
     """
     p = pd.read_csv(VALIDATED / "type32_palette.csv", dtype=str)
     hls = {}
     for t, c in zip(p["type32"], p["hex"]):
         rgb = [int(str(c).lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)]
         hls[str(t)] = colorsys.rgb_to_hls(*rgb)
-    sat = sum(s for _h, _l, s in hls.values()) / len(hls)
+    sat = sum(s for _h, _l, s in hls.values()) / len(hls) * 0.5
     light = sum(l for _h, l, _s in hls.values()) / len(hls)
-    hues = _spread_family_hues({t: h for t, (h, _l, _s) in hls.items()},
-                               step=step_deg / 360)
+    first = HUE_SLOTS[0]
+    vx = sum(math.cos(2 * math.pi * hls[t][0]) for t in first)
+    vy = sum(math.sin(2 * math.pi * hls[t][0]) for t in first)
+    anchor = (math.atan2(vy, vx) / (2 * math.pi)) % 1.0
     out = {}
-    for t, h in hues.items():
-        r, g, b = colorsys.hls_to_rgb(h, light, sat)
-        out[t] = "#%02x%02x%02x" % tuple(round(v * 255) for v in (r, g, b))
+    for k, slot in enumerate(HUE_SLOTS):
+        base = (anchor + k / len(HUE_SLOTS)) % 1.0
+        for i, t in enumerate(slot):
+            h = (base + (i - (len(slot) - 1) / 2) * (3 / 360)) % 1.0
+            r, g, b = colorsys.hls_to_rgb(h, light, sat)
+            out[t] = "#%02x%02x%02x" % tuple(round(v * 255) for v in (r, g, b))
     if len(set(out.values())) != len(out):
         fail("normalized 32-type palette has duplicate hexes")
     return out

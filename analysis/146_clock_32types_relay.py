@@ -115,6 +115,7 @@ def main():
                      "non-clock relay connections at >=3 with no direct "
                      "synapse, and the relay networks",
         "stamp": args.stamp,
+        "node_colors": cs.NODE_COLORS_NOTE,
         "run_folder": str((cs.PROCESSED_RUNS / run_name).relative_to(be.PROJECT)),
         "label_map": {"path": str(cs.LABEL_MAP.relative_to(be.PROJECT)),
                       "sha256": cs.sha256(cs.LABEL_MAP),

@@ -1029,6 +1029,7 @@ def main():
         "script": "analysis/149_clock_32types_fmshared.py",
         "operation": "149 — FAFB+MCNS shared figure set with BANC support",
         "stamp": args.stamp,
+        "node_colors": cs.NODE_COLORS_NOTE,
         "basis": "FAFB∧MCNS shared; BANC support = the BANC type edge "
                  "(type edge) / BANC mirror pair (hemisphere) / "
                  "BANC I/O edge (I/O)",

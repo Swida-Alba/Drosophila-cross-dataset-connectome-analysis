@@ -75,6 +75,7 @@ def main():
                         "non-clock inputs to / outputs from the 32 clock "
                         "labels at >1 % adjusted ratio")
     man["stamp"] = args.stamp
+    man["node_colors"] = cs.NODE_COLORS_NOTE
     man["label_map"] = {"path": str(cs.LABEL_MAP.relative_to(be.PROJECT)),
                         "sha256": cs.sha256(cs.LABEL_MAP),
                         "population": counts}

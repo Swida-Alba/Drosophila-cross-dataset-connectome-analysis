@@ -161,6 +161,7 @@ def main():
                      "contra (R-L, L-R) conserved clock networks and their "
                      "eight heatmaps",
         "stamp": args.stamp,
+        "node_colors": cs.NODE_COLORS_NOTE,
         "label_map": {"path": str(cs.LABEL_MAP.relative_to(be.PROJECT)),
                       "sha256": cs.sha256(cs.LABEL_MAP),
                       "population": counts},
