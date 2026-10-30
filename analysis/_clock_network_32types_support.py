@@ -144,14 +144,15 @@ if sorted(t for slot in HUE_SLOTS for t in slot) != sorted(TYPE32):
 NODE_COLORS_NOTE = (
     "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so "
     "DN1p/s-CPDN3/APDN3 clear >40 deg, 3 deg between members of a class, "
-    "flat L 0.521 and S 0.336 (half the palette mean); relay nodes grey")
+    "flat L 0.625 (palette mean x 1.20) and S 0.336 (half the palette mean); "
+    "relay nodes grey")
 
 
 def normalized_clock_colors() -> dict:
     """Class hues: eleven slots evenly around the wheel, 3° inside a class.
 
     Saturation is half the production palette's mean (0.336) and lightness is
-    its mean (0.521), so the tone stays flat. The five named classes each take
+    1.20x its mean (0.625), so the tone stays flat. The five named classes each take
     one slot; every other type is a slot of one, giving eleven slots spaced
     360/11° apart. Single-type slots sit between the classes, so the wide
     DN1p, s-CPDN3 and APDN3 classes clear >40° of hue from each other. Members
@@ -165,7 +166,7 @@ def normalized_clock_colors() -> dict:
         rgb = [int(str(c).lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)]
         hls[str(t)] = colorsys.rgb_to_hls(*rgb)
     sat = sum(s for _h, _l, s in hls.values()) / len(hls) * 0.5
-    light = sum(l for _h, l, _s in hls.values()) / len(hls)
+    light = sum(l for _h, l, _s in hls.values()) / len(hls) * 1.2
     first = HUE_SLOTS[0]
     vx = sum(math.cos(2 * math.pi * hls[t][0]) for t in first)
     vy = sum(math.sin(2 * math.pi * hls[t][0]) for t in first)

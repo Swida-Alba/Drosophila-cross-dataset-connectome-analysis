@@ -3,7 +3,7 @@
   "support": "analysis/_clock_network_32types_support.py + analysis/69_clock_hemisphere_network.py (main reused)",
   "operation": "145 \u2014 the 32-type mirror of 69: ipsi (L-L, R-R) vs contra (R-L, L-R) conserved clock networks and their eight heatmaps",
   "stamp": "v2",
-  "node_colors": "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so DN1p/s-CPDN3/APDN3 clear >40 deg, 3 deg between members of a class, flat L 0.521 and S 0.336 (half the palette mean); relay nodes grey",
+  "node_colors": "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so DN1p/s-CPDN3/APDN3 clear >40 deg, 3 deg between members of a class, flat L 0.625 (palette mean x 1.20) and S 0.336 (half the palette mean); relay nodes grey",
   "label_map": {
     "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
     "sha256": "174e4e3ac8ef03e3ad1c9417fc43f0c53245e098324045ee51643825c841e754",
@@ -65,12 +65,12 @@
     "the 64- and 32-node pages embed their declared node sets",
     "the eight heatmaps class-match 12/13's conserved sets"
   ],
-  "written_at": "2026-10-30T17:30:16",
+  "written_at": "2026-10-30T18:04:28",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v2-5.json",
-    "sha256": "abc4d686d5e3887f1f7fa1250530cd737e8cbfc5d0ddd17d67d892cda909d186",
-    "bytes": 3092,
-    "mtime_s": 1793352197.2540474,
+    "preserved_as": "run_manifest-v2-6.json",
+    "sha256": "aab464e094f19827a36ea8473ce35937a1e63a1bf700cd5f98c5c5506881ebcf",
+    "bytes": 3163,
+    "mtime_s": 1793352616.497265,
     "stamp": "v2"
   }
 }

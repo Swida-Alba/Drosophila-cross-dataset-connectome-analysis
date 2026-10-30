@@ -75,7 +75,7 @@
     "each page's declared nodes/edges",
     "BANC support categories present in every page"
   ],
-  "node_colors": "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so DN1p/s-CPDN3/APDN3 clear >40 deg, 3 deg between members of a class, flat L 0.521 and S 0.336 (half the palette mean); relay nodes grey",
+  "node_colors": "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so DN1p/s-CPDN3/APDN3 clear >40 deg, 3 deg between members of a class, flat L 0.625 (palette mean x 1.20) and S 0.336 (half the palette mean); relay nodes grey",
   "inputs": {
     "11_conservation_classes.csv": "0dce9f4eaea1b3f3170b6baf1c0de99d1cf3436513854c9dd5b5cac4f4762fec",
     "12_hemisphere_ipsi_fafb_v783.csv": "5cb28ad517f39688621c73d39a19ba4b6adef8af91c6d6d5bc26f89c3cb71d19",

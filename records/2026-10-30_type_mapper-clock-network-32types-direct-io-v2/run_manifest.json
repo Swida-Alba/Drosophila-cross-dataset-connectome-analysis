@@ -312,5 +312,5 @@
   ],
   "support": "analysis/_clock_network_32types_support.py + analysis/108_clock_direct_io.py (main reused)",
   "stamp": "v2",
-  "node_colors": "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so DN1p/s-CPDN3/APDN3 clear >40 deg, 3 deg between members of a class, flat L 0.521 and S 0.336 (half the palette mean); relay nodes grey"
+  "node_colors": "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so DN1p/s-CPDN3/APDN3 clear >40 deg, 3 deg between members of a class, flat L 0.625 (palette mean x 1.20) and S 0.336 (half the palette mean); relay nodes grey"
 }
