@@ -6,9 +6,9 @@
 
 **Basis.** FAFB∧MCNS shared = both volumes carry the directed type edge at ≥3 (type-edge / I-O); a pair is mirror-paired in both volumes (hemisphere); or both volumes relay the pair with no direct synapse (relay). BANC support = BANC carries the type edge / its mirror pair / the relay pair / the I/O edge.
 
-**Counts.** Type edges **264** (BANC supported **155**, FAFB+MCNS only **109**); hemisphere **140 ipsi / 43 contra** (52 / 23 BANC); relay **97 pairs** (35 / 62); direct I/O **2,267 edges** (823 supported); transmitter consensus glutamate 177 / acetylcholine 43 / no agreement 44, **155 outlined**.
+**Counts.** Type edges **264** (BANC supported **155**, FAFB+MCNS only **109**); hemisphere **140 ipsi / 43 contra** (52 / 23 BANC); relay **97 pairs** (35 / 62); direct I/O **2,267 edges** (823 supported); transmitter consensus glutamate 177 / acetylcholine 43 / no agreement 44, **128 outlined** (no-agreement cells are not outlined).
 
-**Encoding.** Heatmaps: Greens = BANC supported, Oranges = FAFB+MCNS only; shade = FAFB+MCNS mean synapses. Networks: edge colour = support, opacity = strength band; the relay pair keeps dashed = indirect. The transmitter page fills with the FAFB+MCNS consensus and outlines BANC-supported edges. The two I/O shared top-10 networks are the current pages, copied unchanged.
+**Encoding.** Heatmaps: Greens = BANC supported, Oranges = FAFB+MCNS only; shade = FAFB+MCNS mean synapses. Networks: edge colour = support, opacity = strength band; the relay pair keeps dashed = indirect. The transmitter page fills with the FAFB+MCNS consensus and outlines BANC-supported edges except the grey no-agreement cells. The two I/O shared top-10 networks are the current pages, copied unchanged.
 
 **Page settings.** All seven heatmaps open on the √ scale, Show Values on, 0 in the ignore list and Square Cells locked. Values are toggled from the load handler because enabling them before the first render blanks the canvas.
 

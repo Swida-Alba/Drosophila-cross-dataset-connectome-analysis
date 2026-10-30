@@ -175,7 +175,9 @@ def render_transmitter(fm):
         cat = votes[0] if votes[0] and votes[0] == votes[1] else "no agreement"
         fill[(r.source, r.target)] = cat
         tally[cat] = tally.get(cat, 0) + 1
-        if r.banc_present == 1:
+        # A grey no-agreement cell carries no support outline, even when BANC
+        # has the edge: the outline would imply a transmitter agreement.
+        if r.banc_present == 1 and cat != "no agreement":
             outline[(r.source, r.target)] = {"color": "#1A1A1A", "width": 2}
     present = set(fill)
     fill = {(a, b): fill.get((a, b), "none") for a in TYPE32 for b in TYPE32}
@@ -192,7 +194,8 @@ def render_transmitter(fm):
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
         fill, outline, scale, "clock_transmitter", log,
         fill_label="Transmitter agreed by FAFB and MCNS (shade = synapses; "
-                   "outline = BANC also carries; grey = no agreement)",
+                   "outline = BANC also carries, except grey no-agreement "
+                   "cells)",
         fill_value=val, fill_range=(0.0, 800.0))
     return path, tally, len(outline)
 
