@@ -118,6 +118,7 @@ def main():
         "stamp": args.stamp,
         "node_colors": cs.NODE_COLORS_NOTE,
         "node_hover": "relay nodes carry per-dataset names (FAFB / MCNS / BANC) in the node hover; class nodes add the volume count",
+        "node_label_rule": "relay class nodes label MCNS(FAFB) when the two names differ, plain MCNS when equal; BANC spellings and multi-name sets stay in the hover",
         "edge_alpha": cs.STRENGTH_NOTE,
         "run_folder": str((cs.PROCESSED_RUNS / run_name).relative_to(be.PROJECT)),
         "label_map": {"path": str(cs.LABEL_MAP.relative_to(be.PROJECT)),
@@ -174,6 +175,9 @@ def main():
         cs.NODE_COLORS_MD,
         "",
         cs.STRENGTH_MD,
+        cs.NODE_HOVER_MD,
+        "",
+        cs.NODE_LABEL_MD,
     ]
     record = cs.write_record(
         f"{be.PRODUCER}-clock-network-32types-relay-{args.stamp}",

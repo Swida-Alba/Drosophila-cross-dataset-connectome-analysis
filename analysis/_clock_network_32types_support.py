@@ -164,6 +164,16 @@ STRENGTH_MD = (
     "**Edge opacity.** Strength bands 1–20 / 21–50 / 51–100 / >100 "
     "synapses render at 10 / 40 / 70 / 100 % line opacity.")
 
+NODE_HOVER_MD = (
+    "**Node hover.** Every one-interlayer relay node carries its "
+    "per-dataset names in the hover box (`Names by dataset`: FAFB / "
+    "MCNS / BANC; a dataset with no resolved equivalent is omitted); "
+    "class nodes also report how many volumes route through them.")
+NODE_LABEL_MD = (
+    "**Node labels.** A resolved relay class reads `MCNS(FAFB)` when "
+    "the two names differ and plain `MCNS` when they agree; BANC's "
+    "spelling and any multi-name sets stay in the hover.")
+
 #: One-line provenance string every lane's run manifest carries.
 NODE_COLORS_NOTE = (
     "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so "

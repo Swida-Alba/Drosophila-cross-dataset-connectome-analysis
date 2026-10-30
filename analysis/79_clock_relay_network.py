@@ -41,8 +41,9 @@ Outputs
     `clock_one_interlayer_resolved_relay_network.html` (the relay types
     resolved across volumes through DROCAT's type mapper) and
     `clock_one_interlayer_all_conserved_paths_network.html` (every conserved
-    route). Resolved relay classes show the male-CNS name with FAFB/BANC
-    alternatives as `MCNS(FAFB/BANC)`; clock types stay verbatim.
+    route). Resolved relay classes show the male-CNS name with the FAFB
+    alternative as `MCNS(FAFB)` when the two differ (BANC's spelling is in
+    the hover); clock types stay verbatim.
     `--relabel-only` rewrites just those labels in the existing all-paths
     page, keeping the file and its `LAYOUT_STORAGE_KEY` so an arranged
     layout still loads.
@@ -358,30 +359,31 @@ def resolve_relay_classes(all_nodes, cells, snapshot):
     return classes, class_of, evidence
 
 
-def paren_label(label, members=()):
-    """MCNS-main display label for one resolved relay class.
+def class_label(info):
+    """MCNS(FAFB) display label for one resolved relay class.
 
     The class keeps its ``FAFB / MCNS / BANC`` id (and therefore every edge
-    and saved layout); the canvas shows the male-CNS name with the other
-    datasets' differing spellings in parentheses — ``MCNS(FAFB/BANC)``,
-    ``/``-joined with NO whitespace so Cytoscape's wrap has no break point
-    and the label stays on one line.  A class without a male-CNS member
-    falls back to FAFB, then BANC.  Plain names stay plain.
+    and saved layout); the canvas shows the male-CNS name and, only when the
+    FAFB spelling differs, ``MCNS(FAFB)``. BANC's spelling stays in the
+    hover. A dataset's own member name wins; otherwise the name the mapper
+    resolved in that dataset is used. A class without a male-CNS member
+    falls back to FAFB; plain names stay plain.
     """
-    names = {}
-    for lab, typ in members:
-        names.setdefault(lab, typ)
-    if not names:
-        parts = [p.strip() for p in label.split(" / ") if p.strip()]
-        names = dict(zip(DATASETS, parts))
-    main_lab = next((lab for lab in ("MCNS", "FAFB", "BANC")
-                     if names.get(lab)), None)
-    if main_lab is None:
-        return label
-    main = names[main_lab]
-    alts = sorted({typ for lab, typ in names.items()
-                   if lab != main_lab and typ and typ != main})
-    return f"{main}({'/'.join(alts)})" if alts else main
+    member_names = {}
+    for lab, typ in info["members"]:
+        member_names.setdefault(lab, typ)
+    names = class_dataset_names(info)
+
+    def choose(lab):
+        if lab in member_names:
+            return member_names[lab]
+        value = names.get(lab)
+        return str(value).split(" / ")[0] if value else ""
+
+    mcns, fafb = choose("MCNS"), choose("FAFB")
+    if mcns:
+        return f"{mcns}({fafb})" if fafb and fafb != mcns else mcns
+    return fafb or choose("BANC")
 
 
 def class_dataset_names(info):
@@ -485,11 +487,12 @@ def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
     rel = pd.DataFrame(rows)
 
     node_colors = {t: type_color[t] for t in clock_types}
-    node_info = {}
+    node_info, node_labels = {}, {}
     for cls, info in classes.items():
         node_colors[cls] = RELAY_HEX
         node_info[cls] = class_dataset_names(info)
         node_info[cls]["Used in"] = f"{len(info['volumes'])} volumes"
+        node_labels[cls] = class_label(info)
     legend_res = edge_legend_spec(
         edge_item={"label": "Resolved relay hop", "color": EDGE_HEX,
                    "opacity": 1.0}, strength=False)
@@ -501,7 +504,7 @@ def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
                        hemisphere_desaturate_factor=0.0,
                        network_node_universe=clock_types + list(classes),
                        network_node_colors=node_colors,
-                       network_node_labels={},
+                       network_node_labels=node_labels,
                        node_groups=[
                            {"name": "clock", "label": "Clock types",
                             "color": "#333333"},
@@ -535,6 +538,13 @@ def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
     if ids != set(clock_types) | set(classes):
         cs.fail(f"resolved relay page: {len(ids)} nodes, expected "
                 f"{len(clock_types) + len(classes)}")
+    shown = {n["data"]["id"]: n["data"].get("label") for n in nodes}
+    for cls in classes:
+        want = class_label(classes[cls])
+        if shown.get(cls) != want:
+            cs.fail(f"class {cls}: label {shown.get(cls)!r} != {want!r}")
+        if any(ch.isspace() for ch in (shown.get(cls) or "")):
+            cs.fail(f"class {cls}: label carries whitespace and can wrap")
     if len(net_edges) != len(rel):
         cs.fail(f"resolved relay page: {len(net_edges)} edges, expected "
                 f"{len(rel)}")
@@ -672,8 +682,7 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
                    "color": m69._rgba_hex("#6b7280", alpha)}
                   for label, _u, alpha in m69.WEIGHT_BINS]
     node_colors = {t: type_color[t] for t in clock_types}
-    node_labels = {cls: paren_label(cls, classes[cls]["members"])
-                   for cls in classes}
+    node_labels = {cls: class_label(classes[cls]) for cls in classes}
     node_info = {}
     for cls, info in classes.items():
         node_colors[cls] = RELAY_HEX
@@ -731,7 +740,7 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
                 f"{len(clock_types) + len(classes)}")
     shown = {n["data"]["id"]: n["data"].get("label") for n in nodes}
     for cls in classes:
-        want = paren_label(cls, classes[cls]["members"])
+        want = class_label(classes[cls])
         if shown.get(cls) != want:
             cs.fail(f"class {cls}: label {shown.get(cls)!r} != {want!r}")
         if " / " in (shown.get(cls) or "") or "\n" in (shown.get(cls) or ""):

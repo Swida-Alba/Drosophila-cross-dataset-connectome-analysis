@@ -730,7 +730,7 @@ def _relay_network(cells, support, hops, classes, class_of, name, note,
     node_info = {}
     for cls, info in classes.items():
         node_colors[cls] = "#E6E6E6"
-        node_labels[cls] = m79.paren_label(cls, info["members"])
+        node_labels[cls] = m79.class_label(info)
         node_info[cls] = m79.class_dataset_names(info)
         node_info[cls]["Used in"] = f"{len(info['volumes'])} volumes"
     groups = [{"label": c, "color": CLASSES[c]} for c in CLASSES]
@@ -1037,6 +1037,7 @@ def main():
         "stamp": args.stamp,
         "node_colors": cs.NODE_COLORS_NOTE,
         "node_hover": "relay nodes carry per-dataset names (FAFB / MCNS / BANC) in the node hover; class nodes add the volume count",
+        "node_label_rule": "relay class nodes label MCNS(FAFB) when the two names differ, plain MCNS when equal; BANC spellings and multi-name sets stay in the hover",
         "edge_alpha": cs.STRENGTH_NOTE,
         "basis": "FAFB∧MCNS shared; BANC support = the BANC type edge "
                  "(type edge) / BANC mirror pair (hemisphere) / "

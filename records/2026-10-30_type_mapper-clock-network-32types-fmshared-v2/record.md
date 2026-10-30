@@ -16,6 +16,8 @@
 
 **Node hover.** Every one-interlayer relay node carries its per-dataset names in the hover box (`Names by dataset`: FAFB / MCNS / BANC; a dataset with no resolved equivalent is omitted); class nodes also report how many volumes route through them.
 
+**Node labels.** A resolved relay class reads `MCNS(FAFB)` when the two names differ and plain `MCNS` when they agree; BANC's spelling and any multi-name sets stay in the hover.
+
 **Page settings.** All seven FM matrix heatmaps open on the √ scale, Show Values on, 0 in the ignore list and Square Cells locked. Values are toggled from the load handler because enabling them before the first render blanks the canvas.
 
 **Outputs.** `data/clock-network-32types/FMshared/`: 16 matrix/network pages, the 12 coverage pages (`150`), README, manifest and the derived tables.
