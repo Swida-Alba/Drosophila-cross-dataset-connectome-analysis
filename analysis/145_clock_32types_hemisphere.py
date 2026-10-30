@@ -108,6 +108,7 @@ def main():
     layouts = write_layouts(labels, cs.PROCESSED_RUNS / "layouts_32")
     pal = pd.read_csv(cs.VALIDATED / "type32_palette.csv", dtype=str).rename(
         columns={"type32": "fafb_type", "hex": "color"})
+    pal["color"] = pal["fafb_type"].map(cs.normalized_clock_colors())
     pal["family"] = ""
     pal_path = cs.PROCESSED_RUNS / "type32_network_palette.csv"
     pal.to_csv(pal_path, index=False)

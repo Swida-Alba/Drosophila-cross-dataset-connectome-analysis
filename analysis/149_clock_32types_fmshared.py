@@ -393,8 +393,7 @@ def render_network(df, universe, colors, labels, name, metric_label, note,
 
 
 def palette32():
-    p = pd.read_csv(cs.VALIDATED / "type32_palette.csv", dtype=str)
-    return dict(zip(p["type32"], p["hex"]))
+    return cs.normalized_clock_colors()
 
 
 def hemi_networks(hemi):

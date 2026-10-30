@@ -13,6 +13,7 @@ every bodyId in exactly one label), the same basis `140` used to derive it.
 
 from __future__ import annotations
 
+import colorsys
 import json
 import sys
 from datetime import datetime
@@ -111,6 +112,29 @@ def gate_label_map(*, log=print):
         fail("a bodyId appears in more than one 32-type label")
     log(f"[32-support] label map OK: {counts}")
     return labels, per_ds, counts
+
+
+def normalized_clock_colors(factor: float = 0.80) -> dict:
+    """The 32-type palette at one normalized saturation, 20 % below the mean.
+
+    Hue and lightness stay as the production palette sets them, so the
+    light/dark family pairs (e.g. s-CPDN3a1/a2) remain distinguishable; only
+    the saturation is made uniform. The previous 21-type normalizer also
+    moved lightness to its mean, which collapses six 32-type hues.
+    """
+    p = pd.read_csv(VALIDATED / "type32_palette.csv", dtype=str)
+    hls = {}
+    for t, c in zip(p["type32"], p["hex"]):
+        rgb = [int(str(c).lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        hls[str(t)] = colorsys.rgb_to_hls(*rgb)
+    target = min(1.0, sum(s for _h, _l, s in hls.values()) / len(hls) * factor)
+    out = {}
+    for t, (h, l, _s) in hls.items():
+        r, g, b = colorsys.hls_to_rgb(h, l, target)
+        out[t] = "#%02x%02x%02x" % tuple(round(v * 255) for v in (r, g, b))
+    if len(set(out.values())) != len(out):
+        fail("normalized 32-type palette has duplicate hexes")
+    return out
 
 
 def clock_intermediates_removed(df: pd.DataFrame, inter_col: str):

@@ -50,8 +50,7 @@ def main():
     m108.CLOCK = set(labels)
     m108.TYPE_ORDER = labels
     m108.EXPECTED_ROSTER = {"FAFB": 242, "MCNS": 245, "BANC": 197}
-    pal = pd.read_csv(cs.VALIDATED / "type32_palette.csv", dtype=str)
-    colour = dict(zip(pal["type32"], pal["hex"]))
+    colour = cs.normalized_clock_colors()
     if set(colour) != set(labels):
         cs.fail("type32_palette.csv does not cover the 32 labels")
     m108.m86.clock_color_map = lambda: {t: colour[t] for t in labels}

@@ -84,6 +84,7 @@ def main():
     run_name = f"clock_net_one_interlayer_{args.stamp}"
     pal = pd.read_csv(cs.VALIDATED / "type32_palette.csv", dtype=str).rename(
         columns={"type32": "fafb_type", "hex": "color"})
+    pal["color"] = pal["fafb_type"].map(cs.normalized_clock_colors())
     pal["family"] = ""
     cs.PROCESSED_RUNS.mkdir(parents=True, exist_ok=True)
     pal_path = cs.PROCESSED_RUNS / "type32_network_palette.csv"

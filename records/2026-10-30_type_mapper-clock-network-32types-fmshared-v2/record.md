@@ -1,0 +1,19 @@
+# 149 — FMshared: FAFB+MCNS shared figures with BANC support  (2026-10-30)
+
+**Question.** The 32-type FMshared figure set re-based on the FAFB∧MCNS shared set instead of the all-three set: which connections do FAFB and male-CNS both carry, and which of them does BANC also carry?
+
+**Assignment.** The canonical 32-type bodyId assignment of 2026-10-29 (FAFB 242, MCNS 245, BANC 197; s-CPDN3c2 replaces cd2; 21/14/34 neurons reassigned in FAFB/MCNS/BANC).
+
+**Basis.** FAFB∧MCNS shared = both volumes carry the directed type edge at ≥3 (type-edge / I-O); a pair is mirror-paired in both volumes (hemisphere); or both volumes relay the pair with no direct synapse (relay). BANC support = BANC carries the type edge / its mirror pair / the relay pair / the I/O edge.
+
+**Counts.** Type edges **264** (BANC supported **155**, FAFB+MCNS only **109**); hemisphere **140 ipsi / 43 contra** (52 / 23 BANC); relay **97 pairs** (35 / 62); direct I/O **2,267 edges** (823 supported); transmitter consensus glutamate 177 / acetylcholine 43 / no agreement 44, **128 outlined**.
+
+**Encoding.** Heatmaps: Greens = BANC supported, Oranges = FAFB+MCNS only; shade = FAFB+MCNS mean synapses. Networks: edge colour = support, opacity = strength band; the relay pair keeps dashed = indirect. The transmitter page fills with the FAFB+MCNS consensus and outlines BANC-supported edges except the grey no-agreement cells. The two I/O shared top-10 networks are the current pages, copied unchanged.
+
+**Node colours.** Every clock node in the network pages uses the 32-type palette at one normalized saturation: mean S 0.673 × 0.80 = **0.538**; hue and lightness stay as the production palette sets them, so the light/dark family pairs remain distinct. Relay nodes stay light grey.
+
+**Page settings.** All seven FM matrix heatmaps open on the √ scale, Show Values on, 0 in the ignore list and Square Cells locked. Values are toggled from the load handler because enabling them before the first render blanks the canvas.
+
+**Outputs.** `data/clock-network-32types/FMshared/`: 16 matrix/network pages, the 12 coverage pages (`150`), README, manifest and the derived tables.
+
+**Caveats.** I/O heatmaps show the top 100 partners by shared weight (429 input / 477 output); the full sets are in the table. The copied I/O shared networks keep their solid/dashed BANC grammar. Relay pair ratio columns are not re-derived; the metric is the relayed synapse count. The resolved and all-paths pages colour by BANC support, not NT. Hop shares into a non-clock relay are stored as 0. The FM maximum weight is 803.5, so one cell saturates the shared 0–800 domain.
