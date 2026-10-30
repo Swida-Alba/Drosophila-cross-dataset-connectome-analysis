@@ -66,12 +66,12 @@
     "the 64- and 32-node pages embed their declared node sets",
     "the eight heatmaps class-match 12/13's conserved sets"
   ],
-  "written_at": "2026-10-30T21:21:58",
+  "written_at": "2026-10-30T23:57:36",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v2-10.json",
-    "sha256": "afe64f0d842dc4c0d67e63169fe7f9cad0d5ab9a5c1394ff20758b9425b4c701",
-    "bytes": 3294,
-    "mtime_s": 1793363815.7897456,
+    "preserved_as": "run_manifest-v2-11.json",
+    "sha256": "5c39c944226a8404d493140f2a47dd0d12d439b97de55137d7e663aca69f0337",
+    "bytes": 3295,
+    "mtime_s": 1793366518.358582,
     "stamp": "v2"
   }
 }

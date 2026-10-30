@@ -113,6 +113,12 @@ TYPE_ORDER = [
     "s-CPDN3E",
 ]
 #: Hemisphere-class hues (not the dataset themes, not the NT palette).
+#: A lane may re-base selected per-volume pages on dataset theme colours with
+#: per-volume colourbar limits; empty by default so 21/31-type lanes keep the
+#: class hue and shared class domain.
+THEME_HEATMAPS = set()
+THEME_DOMAIN = {}
+
 IPSI_HEX = "#2F6C8E"
 CONTRA_HEX = "#B4553D"
 #: The four edge-direction groups, in the user's order, with one hue each
@@ -657,6 +663,44 @@ def _apply_axis_theme(page, theme_hex, log):
     log(f"[69]   axis names: {page.name} in {theme_hex}")
 
 
+def _apply_theme_heatmap_settings(path, log=print):
+    """sqrt, values on load, 0 hidden, 8 px values, square cells."""
+    p = Path(path)
+    html = p.read_text(encoding="utf-8")
+    if "let currentScale = 'linear';" in html:
+        html = html.replace("let currentScale = 'linear';",
+                            "let currentScale = 'sqrt';")
+        html = html.replace('<button id="btn-linear" class="active"',
+                            '<button id="btn-linear"')
+        html = html.replace('<button id="btn-sqrt" onclick="setScale(\'sqrt\')">',
+                            '<button id="btn-sqrt" class="active" '
+                            'onclick="setScale(\'sqrt\')">')
+    elif "let currentScale = 'sqrt';" not in html:
+        cs.fail(f"{p.name}: currentScale hook missing")
+    html = html.replace("let showCellValues = true;",
+                        "let showCellValues = false;")
+    html = html.replace('id="ignoreValuesInput" value=""',
+                        'id="ignoreValuesInput" value="0"')
+    html = html.replace("let cellValueFontSize = 10;",
+                        "let cellValueFontSize = 8;")
+    html = html.replace('id="cellValueSizeSlider" min="6" max="48" value="10"',
+                        'id="cellValueSizeSlider" min="6" max="48" value="8"')
+    html = html.replace('id="cellValueSizeValue">10px<',
+                        'id="cellValueSizeValue">8px<')
+    script = (
+        "window.addEventListener('load', function() {"
+        " setTimeout(function() {"
+        " if (!window.__drocatHasSavedSettings && typeof makeSquareCells === 'function')"
+        " { makeSquareCells(); }"
+        " if (!showCellValues && typeof toggleCellValues === 'function')"
+        " { toggleCellValues(); }"
+        " }, 500); }); /* __theme_heatmap_settings */")
+    if "__theme_heatmap_settings" not in html:
+        html = html.replace("</body>", f"<script>{script}</script>\n</body>", 1)
+    p.write_text(html, encoding="utf-8")
+    log(f"[69]   settings: {p.name} (sqrt, values, 0 ignored, 8 px, square)")
+
+
 def _draw_heatmaps(unified, net_edges, lookups, log):
     """Eight hemisphere heatmaps: the all-three consensus + each volume, per class.
 
@@ -698,13 +742,17 @@ def _draw_heatmaps(unified, net_edges, lookups, log):
                    for (c, _l), f in frames.items() if c == cls)
         domains[cls] = max(25.0, math.ceil(peak / 25.0) * 25.0)
     for (cls, label), edges in frames.items():
-        hue = IPSI_HEX if cls == "ipsi" else CONTRA_HEX
+        theme = (cls, label) in THEME_HEATMAPS
+        hue = (THEME_HEX[label] if theme
+               else IPSI_HEX if cls == "ipsi" else CONTRA_HEX)
         name = f"clock_hemisphere_{cls}_conserved_{label}"
-        domain = domains[cls]
+        domain = THEME_DOMAIN[label] if theme else domains[cls]
         fill = {(a, b): cls for a in TYPE_ORDER for b in TYPE_ORDER}
         basis = ("min of the two sides, mean of 3 volumes" if label == "all"
                  else f"min of the two sides, {label}")
         text = f"{cls} conserved strength ({basis})"
+        if theme:
+            text += "; dataset theme"
         vp = VisualizePath(path_file=edges, output_folder=str(FIGURES),
                            showfig=False, verbose=False)
         vp.base_filename = name
@@ -726,14 +774,19 @@ def _draw_heatmaps(unified, net_edges, lookups, log):
             html = heat.read_text(encoding="utf-8")
             if f"tickfont: {{color: '{THEME_HEX[label]}'}}" not in html:
                 cs.fail(f"{name}: axis theme colour not written")
+        if theme:
+            _apply_theme_heatmap_settings(heat, log)
         figures[f"{cls}_heatmap_{label}"] = str(heat.relative_to(be.PROJECT))
         meta[f"{name}_heatmap.html"] = {
             "set": ("conserved in all three volumes" if label == "all"
                     else f"{label}'s own both-sides-conserved set"),
             "pairs": len(edges), "domain": [0.0, domain],
             "hex": hue,
+            "fill": ("dataset theme" if theme else "class hue"),
             "axis_theme": None if label == "all" else THEME_HEX[label],
             "metrics": ["weight", "ratio", "ratio_adj"],
+            "page_settings": ("sqrt / values on / 0 ignored / 8 px / square"
+                              if theme else None),
         }
         log(f"[69]   heatmap: {cls} / {label}: {len(edges)} conserved pairs "
             f"-> {heat.name} (0..{domain:g})")
