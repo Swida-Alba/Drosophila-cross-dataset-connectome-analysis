@@ -35,11 +35,12 @@ _spec = importlib.util.spec_from_file_location(
 m69 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(m69)
 m69.WEIGHT_BINS = cs.WEIGHT_BINS
-#: The three ipsi per-volume pages use dataset theme ramps with pinned
-#: per-volume limits (user, 2026-10-30); other hemisphere heatmaps keep
-#: the class hue and shared class domain.
+#: The six per-volume pages (ipsi and contra) use dataset theme ramps with
+#: pinned per-volume limits (user, 2026-10-30); the consensus pages keep the
+#: class hue and shared class domain.
 m69.THEME_HEATMAPS = {("ipsi", "FAFB"), ("ipsi", "MCNS"),
-                      ("ipsi", "BANC")}
+                      ("ipsi", "BANC"), ("contra", "FAFB"),
+                      ("contra", "MCNS"), ("contra", "BANC")}
 m69.THEME_DOMAIN = {"FAFB": 300.0, "MCNS": 400.0, "BANC": 100.0}
 
 
