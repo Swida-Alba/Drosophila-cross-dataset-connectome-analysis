@@ -20,6 +20,8 @@
 
 **Page settings.** All seven FM matrix heatmaps open on the √ scale, Show Values on, 0 in the ignore list and Square Cells locked. Values are toggled from the load handler because enabling them before the first render blanks the canvas.
 
+**Renderer.** Re-rendered on DROCAT `58401e24` (clean): translucent arrowheads now composite on the canvas and in exported SVG — an arrow over its own shaft and over other arrows blends instead of erasing them; hollow arrows keep their cut-out. Page data, colours, counts and values are unchanged; only the arrowhead compositing differs.
+
 **Outputs.** `data/clock-network-32types/FMshared/`: 16 matrix/network pages, the 12 coverage pages (`150`), README, manifest and the derived tables.
 
 **Caveats.** Relay hop pages are FM-shared by edge as well as by pair: single-volume hops are omitted, and a hop shared by pairs with different BANC support stays grey (`mixed`). I/O heatmaps show the top 100 partners by shared weight (429 input / 477 output); the full sets are in the table. They now draw every FM edge of those rows: the standalone heatmap builder's default top-1,000-edge trim had silently zeroed 139 input cells, so the limit is set to the edge count. The copied I/O shared networks keep their solid/dashed BANC grammar. Relay pair ratio columns are not re-derived; the metric is the relayed synapse count. The resolved and all-paths pages colour by BANC support, not NT. Hop shares into a non-clock relay are stored as 0. The FM maximum weight is 803.5, so one cell saturates the shared 0–800 domain.

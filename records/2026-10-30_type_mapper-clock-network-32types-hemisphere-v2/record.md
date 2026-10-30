@@ -6,6 +6,8 @@
 
 **Counts.** All-three conserved: **52 ipsi / 23 contra** edges (75 total). Per volume: flywire_FAFB_v783 ipsi 185/313, contra 56/119; male-cns:v1.0 ipsi 204/324, contra 73/157; banc_v888 ipsi 58/194, contra 26/71.
 
+**Renderer.** Re-rendered on DROCAT `58401e24` (clean): translucent arrowheads now composite on the canvas and in exported SVG — an arrow over its own shaft and over other arrows blends instead of erasing them; hollow arrows keep their cut-out. Page data, colours, counts and values are unchanged; only the arrowhead compositing differs.
+
 **Outputs.** `12_hemisphere_{ipsi,contra}_<ds>.csv`, `12_hemisphere_summary.csv`, `12_hemisphere_conserved_edges.csv`, `13_hemisphere_conserved_all_datasets.csv`; eight heatmaps and four networks in `data/clock-network-32types/figures/`. The combined page keeps the 21-type filename but embeds 64 hemisphere nodes.
 
 **Node colours.** Clock nodes use eleven class hue slots evenly spaced around the wheel (360/11°), single-type slots interleaved so DN1p, s-CPDN3 and APDN3 clear >40°; members of a class are 3° apart. Saturation is half the palette mean (0.336) and lightness 1.20× its mean (0.625); relay nodes stay light grey.

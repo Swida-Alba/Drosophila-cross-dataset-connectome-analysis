@@ -8,6 +8,6 @@
 
 **Figures.** `clock_io_input_heatmap.html`, `clock_io_input_network.html`, `clock_io_input_shared_FAFB_MCNS_BANC_top10_network.html`, `clock_io_output_heatmap.html`, `clock_io_output_network.html`, `clock_io_output_shared_FAFB_MCNS_BANC_top10_network.html`.
 
-**Outputs.** `data/clock-network-32types/tables/20_direct_io_*` (edges, conserved, shared, summary) and the six I/O pages in `data/clock-network-32types/figures/`.
+**Renderer.** Re-rendered on DROCAT `58401e24` (clean): translucent arrowheads now composite on the canvas and in exported SVG — an arrow over its own shaft and over other arrows blends instead of erasing them; hollow arrows keep their cut-out. Page data, colours, counts and values are unchanged; only the arrowhead compositing differs.
 
-**Node colours.** Clock nodes use eleven class hue slots evenly spaced around the wheel (360/11°), single-type slots interleaved so DN1p, s-CPDN3 and APDN3 clear >40°; members of a class are 3° apart. Saturation is half the palette mean (0.336) and lightness 1.20× its mean (0.625); relay nodes stay light grey.
+**Outputs.** `data/clock-network-32types/tables/20_direct_io_*` (edges, conserved, shared, summary) and the six I/O pages in `data/clock-network-32types/figures/`.
