@@ -343,13 +343,15 @@ def _num(x):
 def render_network(df, universe, colors, labels, name, metric_label, note,
                    layout="distributed", hemi=False, dashed=False,
                    preserved_layout=None, edge_labels=None,
-                   weight_label="synapses (FAFB+MCNS mean)"):
-    legend = support_legend()
+                   weight_label="synapses (FAFB+MCNS mean)", legend=None,
+                   legend_needles=("Synapse strength",), out=None):
+    legend = support_legend() if legend is None else legend
     if dashed:
         legend[0]["items"].append({"label": "Indirect (one interlayer)",
                                    "color": NEUTRAL, "opacity": 1.0,
                                    "line_style": "dashed"})
-    vp = VisualizePath(path_file=df, output_folder=str(OUT), showfig=False,
+    vp = VisualizePath(path_file=df, output_folder=str(out or OUT),
+                       showfig=False,
                        verbose=False, color_edges_by_nt=False,
                        network_layout=layout, edgeN_limit=500,
                        separate_hemispheres=hemi,
@@ -394,7 +396,7 @@ def render_network(df, universe, colors, labels, name, metric_label, note,
         if "PRESERVED_NODE_POSITIONS" not in html:
             cs.fail(f"{name}: preserved layout not written")
     for needle in ("vpEdgeLegendHost", "Legend SVG", "BANC support",
-                   "FAFB+MCNS only", "Synapse strength"):
+                   "FAFB+MCNS only", *legend_needles):
         if needle not in html:
             cs.fail(f"{name}: page lacks {needle!r}")
     nodes, edges = m79.embedded_elements(page)
