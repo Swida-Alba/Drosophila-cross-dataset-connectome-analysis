@@ -8,4 +8,4 @@
 
 **Outputs.** `12_hemisphere_{ipsi,contra}_<ds>.csv`, `12_hemisphere_summary.csv`, `12_hemisphere_conserved_edges.csv`, `13_hemisphere_conserved_all_datasets.csv`; eight heatmaps and four networks in `data/clock-network-32types/figures/`. The combined page keeps the 21-type filename but embeds 64 hemisphere nodes.
 
-**Node colours.** Clock nodes use the 32-type palette at the palette mean saturation **0.673**; hue and lightness stay as the production palette sets them. Relay nodes stay light grey.
+**Node colours.** Every clock node is filled from the 32-type palette at one tone: mean saturation **0.673** and mean lightness **0.521**, hue the only axis kept. Shared-hue families are spread to ≥4° between members so all 32 fills stay distinct; relay nodes stay light grey.

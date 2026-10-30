@@ -10,7 +10,7 @@
 
 **Encoding.** Heatmaps: Greens = BANC supported, Oranges = FAFB+MCNS only; shade = FAFB+MCNS mean synapses. Networks: edge colour = support, opacity = strength band; the relay pair keeps dashed = indirect. The transmitter page fills with the FAFB+MCNS consensus and outlines BANC-supported edges except the grey no-agreement cells. The two I/O shared top-10 networks are the current pages, copied unchanged.
 
-**Node colours.** Every clock node in the network pages uses the 32-type palette at one normalized saturation: the palette mean S **0.673**; hue and lightness stay as the production palette sets them, so the light/dark family pairs remain distinct. Relay nodes stay light grey.
+**Node colours.** Every clock node is filled from the 32-type palette at one tone: mean saturation **0.673** and mean lightness **0.521**, hue the only axis kept. Shared-hue families are spread to ≥4° between members so all 32 fills stay distinct; relay nodes stay light grey.
 
 **Page settings.** All seven FM matrix heatmaps open on the √ scale, Show Values on, 0 in the ignore list and Square Cells locked. Values are toggled from the load handler because enabling them before the first render blanks the canvas.
 

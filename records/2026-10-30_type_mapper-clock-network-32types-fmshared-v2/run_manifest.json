@@ -73,7 +73,7 @@
     "each page's declared nodes/edges",
     "BANC support categories present in every page"
   ],
-  "node_colors": "32-type palette at the mean saturation 0.673; hue and lightness kept",
+  "node_colors": "32-type palette at one tone: mean S 0.673, mean L 0.521; hue kept, shared-hue families spread to >=4 deg; relay nodes grey",
   "inputs": {
     "11_conservation_classes.csv": "0dce9f4eaea1b3f3170b6baf1c0de99d1cf3436513854c9dd5b5cac4f4762fec",
     "12_hemisphere_ipsi_fafb_v783.csv": "5cb28ad517f39688621c73d39a19ba4b6adef8af91c6d6d5bc26f89c3cb71d19",

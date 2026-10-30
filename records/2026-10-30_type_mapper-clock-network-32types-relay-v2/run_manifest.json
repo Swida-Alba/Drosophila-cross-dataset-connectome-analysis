@@ -1,7 +1,7 @@
 {
   "script": "analysis/146_clock_32types_relay.py",
   "support": "analysis/_clock_network_32types_support.py + analysis/77_clock_one_interlayer.py + analysis/79_clock_relay_network.py (mains reused)",
-  "operation": "146 \u2014 the 32-type mirror of 77 + 79: one-interlayer non-clock relay connections at >=3 with no direct synapse, and the relay networks",
+  "operation": "146 — the 32-type mirror of 77 + 79: one-interlayer non-clock relay connections at >=3 with no direct synapse, and the relay networks",
   "stamp": "v2",
   "run_folder": "data/processed/clock_network_32types/clock_net_one_interlayer_v2",
   "label_map": {
@@ -55,13 +55,13 @@
     "every kept pair has no direct synapse at any weight",
     "the six relay pages embed their declared nodes/edges"
   ],
-  "written_at": "2026-10-30T16:47:54",
+  "written_at": "2026-10-30T17:02:22",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v2.json",
-    "sha256": "23ef46f6721bdfdc3efa30cb0602ae37ec83326cd154eea7c16f60d7a6056c66",
-    "bytes": 2366,
-    "mtime_s": 1793349134.0134206,
+    "preserved_as": "run_manifest-v2-3.json",
+    "sha256": "bcdd206672ffa9c0a3726aa4ab44e5525994d60d4427f7fc993aae9630da9dcb",
+    "bytes": 2630,
+    "mtime_s": 1793350768.9200888,
     "stamp": "v2"
   },
-  "node_colors": "32-type palette at the mean saturation 0.673; hue and lightness kept"
+  "node_colors": "32-type palette at one tone: mean S 0.673, mean L 0.521; hue kept, shared-hue families spread to >=4 deg; relay nodes grey"
 }

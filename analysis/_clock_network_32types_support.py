@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import colorsys
 import json
+import math
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -114,23 +115,67 @@ def gate_label_map(*, log=print):
     return labels, per_ds, counts
 
 
-def normalized_clock_colors(factor: float = 1.0) -> dict:
-    """The 32-type palette at its mean saturation (0.673), applied to every node.
+def _hue_families(hues: dict, gap: float) -> list:
+    """Single-linkage groups of hues no more than `gap` apart (wrap-aware)."""
+    items = sorted(hues.items(), key=lambda kv: kv[1])
+    groups, cur = [], [items[0]]
+    for kv in items[1:]:
+        if kv[1] - cur[-1][1] > gap:
+            groups.append(cur)
+            cur = [kv]
+        else:
+            cur.append(kv)
+    groups.append(cur)
+    if len(groups) > 1 and (groups[0][0][1] + 1.0) - groups[-1][-1][1] <= gap:
+        groups[0] = groups.pop() + groups[0]
+    return groups
 
-    Hue and lightness stay as the production palette sets them, so the
-    light/dark family pairs (e.g. s-CPDN3a1/a2) remain distinguishable; only
-    the saturation is made uniform. The previous 21-type normalizer also
-    moved lightness to its mean, which collapses six 32-type hues.
+
+def _spread_family_hues(hues: dict, step: float) -> dict:
+    """Give each shared-hue family at least `step` between adjacent members.
+
+    Members are re-laid evenly over max(the family's own circular spread,
+    (n - 1) * step) around its circular mean, so a family keeps its colour
+    name and a lone hue is untouched.
+    """
+    out = {}
+    for group in _hue_families(hues, gap=8 / 360):
+        if len(group) == 1:
+            out[group[0][0]] = group[0][1]
+            continue
+        ordered = sorted(group, key=lambda kv: (kv[1] - group[0][1]) % 1.0)
+        vx = sum(math.cos(2 * math.pi * h) for _t, h in ordered)
+        vy = sum(math.sin(2 * math.pi * h) for _t, h in ordered)
+        mean = (math.atan2(vy, vx) / (2 * math.pi)) % 1.0
+        span = max((ordered[-1][1] - ordered[0][1]) % 1.0,
+                   (len(ordered) - 1) * step)
+        for i, (t, _h) in enumerate(ordered):
+            out[t] = (mean + (i - (len(ordered) - 1) / 2)
+                      * span / (len(ordered) - 1)) % 1.0
+    return out
+
+
+def normalized_clock_colors(step_deg: float = 4.0) -> dict:
+    """The 32-type palette flattened to one tone: mean S 0.673, mean L 0.521.
+
+    With only hue left, the types whose production hues coincide (the four
+    s-CPDN3 blues, the red/orange triples, ...) would collapse to identical
+    fills. `_spread_family_hues` opens each such family to at least 4 deg
+    between members; 2 deg still left pairs at 5/765 RGB distance. A family's
+    own wider spread is kept, a lone hue is untouched.
     """
     p = pd.read_csv(VALIDATED / "type32_palette.csv", dtype=str)
     hls = {}
     for t, c in zip(p["type32"], p["hex"]):
         rgb = [int(str(c).lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)]
         hls[str(t)] = colorsys.rgb_to_hls(*rgb)
-    target = min(1.0, sum(s for _h, _l, s in hls.values()) / len(hls) * factor)
+    sat = sum(s for _h, _l, s in hls.values()) / len(hls)
+    light = sum(l for _h, l, _s in hls.values()) / len(hls)
+    hues = _spread_family_hues({t: h for t, (h, _l, _s) in hls.items()},
+                               step=step_deg / 360)
     out = {}
-    for t, (h, l, _s) in hls.items():
-        r, g, b = colorsys.hls_to_rgb(h, l, target)
+    for t, h in hues.items():
+        r, g, b = colorsys.hls_to_rgb(h, light, sat)
         out[t] = "#%02x%02x%02x" % tuple(round(v * 255) for v in (r, g, b))
     if len(set(out.values())) != len(out):
         fail("normalized 32-type palette has duplicate hexes")

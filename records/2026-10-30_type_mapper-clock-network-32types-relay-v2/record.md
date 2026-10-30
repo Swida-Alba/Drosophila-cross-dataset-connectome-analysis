@@ -8,4 +8,4 @@
 
 **Outputs.** `16_one_interlayer_{paths,pairs,summary,shared}` tables and six pages: the conserved pair network, the resolved-intermediate page, the all-conserved-paths page and one relay page per volume.
 
-**Node colours.** Clock nodes use the 32-type palette at the palette mean saturation **0.673**; hue and lightness stay as the production palette sets them. Relay nodes stay light grey.
+**Node colours.** Every clock node is filled from the 32-type palette at one tone: mean saturation **0.673** and mean lightness **0.521**, hue the only axis kept. Shared-hue families are spread to ≥4° between members so all 32 fills stay distinct; relay nodes stay light grey.

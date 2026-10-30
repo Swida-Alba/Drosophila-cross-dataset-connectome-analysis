@@ -1,7 +1,7 @@
 {
   "script": "analysis/145_clock_32types_hemisphere.py",
   "support": "analysis/_clock_network_32types_support.py + analysis/69_clock_hemisphere_network.py (main reused)",
-  "operation": "145 \u2014 the 32-type mirror of 69: ipsi (L-L, R-R) vs contra (R-L, L-R) conserved clock networks and their eight heatmaps",
+  "operation": "145 — the 32-type mirror of 69: ipsi (L-L, R-R) vs contra (R-L, L-R) conserved clock networks and their eight heatmaps",
   "stamp": "v2",
   "label_map": {
     "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
@@ -64,13 +64,13 @@
     "the 64- and 32-node pages embed their declared node sets",
     "the eight heatmaps class-match 12/13's conserved sets"
   ],
-  "written_at": "2026-10-30T16:47:46",
+  "written_at": "2026-10-30T17:02:06",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v2.json",
-    "sha256": "0a77acc5cb2783da9f5fa6f653220745ce1e5889a7f04aaf279294c648457e42",
-    "bytes": 2812,
-    "mtime_s": 1793349134.0131617,
+    "preserved_as": "run_manifest-v2-3.json",
+    "sha256": "2a7211b51c21bd94846c7303fd9943d09eb2aef7b4f12f0403acf9480c7cd154",
+    "bytes": 3075,
+    "mtime_s": 1793350768.9196627,
     "stamp": "v2"
   },
-  "node_colors": "32-type palette at the mean saturation 0.673; hue and lightness kept"
+  "node_colors": "32-type palette at one tone: mean S 0.673, mean L 0.521; hue kept, shared-hue families spread to >=4 deg; relay nodes grey"
 }
