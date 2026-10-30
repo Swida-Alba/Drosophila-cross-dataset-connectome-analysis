@@ -1,8 +1,9 @@
 {
   "script": "analysis/146_clock_32types_relay.py",
   "support": "analysis/_clock_network_32types_support.py + analysis/77_clock_one_interlayer.py + analysis/79_clock_relay_network.py (mains reused)",
-  "operation": "146 — the 32-type mirror of 77 + 79: one-interlayer non-clock relay connections at >=3 with no direct synapse, and the relay networks",
+  "operation": "146 \u2014 the 32-type mirror of 77 + 79: one-interlayer non-clock relay connections at >=3 with no direct synapse, and the relay networks",
   "stamp": "v2",
+  "node_colors": "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so DN1p/s-CPDN3/APDN3 clear >40 deg, 3 deg between members of a class, flat L 0.521 and S 0.336 (half the palette mean); relay nodes grey",
   "run_folder": "data/processed/clock_network_32types/clock_net_one_interlayer_v2",
   "label_map": {
     "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
@@ -55,13 +56,12 @@
     "every kept pair has no direct synapse at any weight",
     "the six relay pages embed their declared nodes/edges"
   ],
-  "written_at": "2026-10-30T17:20:59",
+  "written_at": "2026-10-30T17:30:31",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v2-4.json",
-    "sha256": "8199ca24c7117246928e500ff9cfd0db10286fbc583b769d8ce41f4efc4752ed",
-    "bytes": 2630,
-    "mtime_s": 1793351043.361132,
+    "preserved_as": "run_manifest-v2-5.json",
+    "sha256": "235ea2d9c3b5f166975f9b44bae030d147fdfbe8214833f4befb0fdd00078c96",
+    "bytes": 2646,
+    "mtime_s": 1793352197.2542014,
     "stamp": "v2"
-  },
-  "node_colors": "class hues: 11 slots 360/11 deg apart, 3 deg between members of a class, flat L 0.521 and S 0.336 (half the palette mean); relay nodes grey"
+  }
 }

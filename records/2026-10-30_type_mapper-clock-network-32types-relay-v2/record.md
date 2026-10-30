@@ -8,4 +8,4 @@
 
 **Outputs.** `16_one_interlayer_{paths,pairs,summary,shared}` tables and six pages: the conserved pair network, the resolved-intermediate page, the all-conserved-paths page and one relay page per volume.
 
-**Node colours.** Clock nodes use eleven class hue slots evenly spaced around the wheel (360/11°): the five named classes — 5th-LNv + LNd_CRY+_ITP+, other LNd (LNd_CRY+, LNd_CRY−), DN1p A–E, the thirteen s-CPDN3 labels, APDN3 a–d — each share one slot with members 3° apart, and every other type is its own slot. Saturation is half the palette mean (0.336) and lightness the palette mean (0.521); relay nodes stay light grey.
+**Node colours.** Clock nodes use eleven class hue slots evenly spaced around the wheel (360/11°), with single-type slots interleaved between the classes so DN1p, s-CPDN3 and APDN3 clear **>40°** of hue from each other: 5th-LNv + LNd_CRY+_ITP+; other LNd (LNd_CRY+, LNd_CRY−); DN1p A–E; the thirteen s-CPDN3 labels; APDN3 a–d each share one slot with members 3° apart, and every other type is its own slot. Saturation is half the palette mean (0.336) and lightness the palette mean (0.521); relay nodes stay light grey.

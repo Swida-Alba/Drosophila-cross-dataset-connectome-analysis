@@ -125,13 +125,25 @@ HUE_CLASSES = [
     ("APDN3a", "APDN3b", "APDN3c", "APDN3d"),
 ]
 _CLASSED = {t for cls in HUE_CLASSES for t in cls}
-HUE_SLOTS = HUE_CLASSES + [(t,) for t in TYPE32 if t not in _CLASSED]
+_SINGLES = [t for t in TYPE32 if t not in _CLASSED]
+if len(_SINGLES) != 6:
+    raise SystemExit(f"[32-support] expected 6 single-type hue slots, got "
+                     f"{len(_SINGLES)}")
+#: Single-type slots are interleaved between the classes: DN1p, s-CPDN3 and
+#: APDN3 each get a single-type neighbour on both sides, so the three wide
+#: classes clear >40 deg instead of sitting next to each other.
+HUE_SLOTS = [
+    HUE_CLASSES[0], HUE_CLASSES[1], (_SINGLES[0],), HUE_CLASSES[2],
+    (_SINGLES[1],), HUE_CLASSES[3], (_SINGLES[2],), HUE_CLASSES[4],
+    *((t,) for t in _SINGLES[3:]),
+]
 if sorted(t for slot in HUE_SLOTS for t in slot) != sorted(TYPE32):
     raise SystemExit("[32-support] hue slots do not cover the 32 labels once")
 
 #: One-line provenance string every lane's run manifest carries.
 NODE_COLORS_NOTE = (
-    "class hues: 11 slots 360/11 deg apart, 3 deg between members of a class, "
+    "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so "
+    "DN1p/s-CPDN3/APDN3 clear >40 deg, 3 deg between members of a class, "
     "flat L 0.521 and S 0.336 (half the palette mean); relay nodes grey")
 
 
@@ -141,9 +153,11 @@ def normalized_clock_colors() -> dict:
     Saturation is half the production palette's mean (0.336) and lightness is
     its mean (0.521), so the tone stays flat. The five named classes each take
     one slot; every other type is a slot of one, giving eleven slots spaced
-    360/11° apart. Members step 3° around their slot centre, so a class reads
-    as one hue and its members stay nominally distinct. The wheel is anchored
-    on the 5th-LNv/ITP class's production mean hue, preserving its orange.
+    360/11° apart. Single-type slots sit between the classes, so the wide
+    DN1p, s-CPDN3 and APDN3 classes clear >40° of hue from each other. Members
+    step 3° around their slot centre, so a class reads as one hue and its
+    members stay nominally distinct. The wheel is anchored on the 5th-LNv/ITP
+    class's production mean hue, preserving its orange.
     """
     p = pd.read_csv(VALIDATED / "type32_palette.csv", dtype=str)
     hls = {}

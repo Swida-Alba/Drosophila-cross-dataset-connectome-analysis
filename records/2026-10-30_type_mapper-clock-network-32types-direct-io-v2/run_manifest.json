@@ -1,6 +1,6 @@
 {
   "script": "analysis/147_clock_32types_direct_io.py",
-  "operation": "147 — the 32-type mirror of 108: conserved direct non-clock inputs to / outputs from the 32 clock labels at >1 % adjusted ratio",
+  "operation": "147 \u2014 the 32-type mirror of 108: conserved direct non-clock inputs to / outputs from the 32 clock labels at >1 % adjusted ratio",
   "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
   "drocat_dirty": false,
   "cache": {
@@ -312,5 +312,5 @@
   ],
   "support": "analysis/_clock_network_32types_support.py + analysis/108_clock_direct_io.py (main reused)",
   "stamp": "v2",
-  "node_colors": "class hues: 11 slots 360/11 deg apart, 3 deg between members of a class, flat L 0.521 and S 0.336 (half the palette mean); relay nodes grey"
+  "node_colors": "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so DN1p/s-CPDN3/APDN3 clear >40 deg, 3 deg between members of a class, flat L 0.521 and S 0.336 (half the palette mean); relay nodes grey"
 }

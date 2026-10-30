@@ -1,0 +1,76 @@
+{
+  "script": "analysis/145_clock_32types_hemisphere.py",
+  "support": "analysis/_clock_network_32types_support.py + analysis/69_clock_hemisphere_network.py (main reused)",
+  "operation": "145 — the 32-type mirror of 69: ipsi (L-L, R-R) vs contra (R-L, L-R) conserved clock networks and their eight heatmaps",
+  "stamp": "v2",
+  "label_map": {
+    "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
+    "sha256": "174e4e3ac8ef03e3ad1c9417fc43f0c53245e098324045ee51643825c841e754",
+    "population": {
+      "male-cns:v1.0": 245,
+      "flywire_FAFB_v783": 242,
+      "banc_v888": 197
+    }
+  },
+  "layouts": {
+    "42node": "data/processed/clock_network_32types/layouts_32/clock_hemisphere_64node_layout.json",
+    "ipsi": "data/processed/clock_network_32types/layouts_32/clock_hemisphere_32node_layout.json",
+    "note": "generated for 64/32 nodes; the 21-type saved browser arrangements are 42/21 nodes and are not reused"
+  },
+  "palette": "data/processed/clock_network_32types/type32_network_palette.csv",
+  "counts": {
+    "per_volume": {
+      "flywire_FAFB_v783": {
+        "ipsi_conserved": 185,
+        "contra_conserved": 56,
+        "ipsi_union": 313,
+        "contra_union": 119
+      },
+      "male-cns:v1.0": {
+        "ipsi_conserved": 204,
+        "contra_conserved": 73,
+        "ipsi_union": 324,
+        "contra_union": 157
+      },
+      "banc_v888": {
+        "ipsi_conserved": 58,
+        "contra_conserved": 26,
+        "ipsi_union": 194,
+        "contra_union": 71
+      }
+    },
+    "all3_ipsi": 52,
+    "all3_contra": 23,
+    "all3_edges": 75
+  },
+  "figures": [
+    "clock_hemisphere_conserved_all_42node_network.html",
+    "clock_hemisphere_contra_conserved_BANC_heatmap.html",
+    "clock_hemisphere_contra_conserved_FAFB_heatmap.html",
+    "clock_hemisphere_contra_conserved_MCNS_heatmap.html",
+    "clock_hemisphere_contra_conserved_all_heatmap.html",
+    "clock_hemisphere_contra_conserved_all_network.html",
+    "clock_hemisphere_inter_conserved_all_42node_network.html",
+    "clock_hemisphere_ipsi_conserved_BANC_heatmap.html",
+    "clock_hemisphere_ipsi_conserved_FAFB_heatmap.html",
+    "clock_hemisphere_ipsi_conserved_MCNS_heatmap.html",
+    "clock_hemisphere_ipsi_conserved_all_heatmap.html",
+    "clock_hemisphere_ipsi_conserved_all_network.html"
+  ],
+  "gates": [
+    "label map re-pivots to the combined 32-type table (242/245/198)",
+    "every run resolves the volume's population on both sides",
+    "every base endpoint is one of the 32 labels",
+    "the 64- and 32-node pages embed their declared node sets",
+    "the eight heatmaps class-match 12/13's conserved sets"
+  ],
+  "written_at": "2026-10-30T17:20:40",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v2-4.json",
+    "sha256": "11503e56ba1a060bcb51db2ba0c59c08515ad8133451a46d6eab7929accdd6ac",
+    "bytes": 3076,
+    "mtime_s": 1793351043.360795,
+    "stamp": "v2"
+  },
+  "node_colors": "class hues: 11 slots 360/11 deg apart, 3 deg between members of a class, flat L 0.521 and S 0.336 (half the palette mean); relay nodes grey"
+}
