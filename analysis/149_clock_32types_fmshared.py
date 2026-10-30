@@ -592,7 +592,7 @@ def relay_pair():
                        network_edge_legend=legend,
                        metric_option_label="Relayed Synapses (FAFB+MCNS mean)",
                        metric_note="Dashed = indirect (one non-clock relay). "
-                                   "Orange = BANC also relays the pair, green = "
+                                   "Green = BANC also relays the pair, orange = "
                                    "FAFB+MCNS only. Value = mean over FAFB/MCNS "
                                    "of the summed bottleneck over all parallel "
                                    "relay routes.")
@@ -637,6 +637,10 @@ def _relay_sources():
     support = {(r.source, r.target):
                "BANC supported" if pd.notna(r.BANC) else "FAFB+MCNS only"
                for r in fm.itertuples()}
+    pair_vals = {(r.source, r.target):
+                 {"FAFB": float(r.FAFB), "MCNS": float(r.MCNS),
+                  "BANC": (float(r.BANC) if pd.notna(r.BANC) else None)}
+                 for r in fm.itertuples()}
     hops = _hop_tables()
     pairs = {}
     for lab, ab in (("FAFB", "fafb_v783"), ("MCNS", "mcns_v1_0")):
@@ -668,7 +672,7 @@ def _relay_sources():
             all_routes.append({"volume": lab, "source": key[0],
                                "target": key[1], "relay": str(r.intermediate),
                                "hop1": int(r.hop1), "hop2": int(r.hop2)})
-    return cells, all_routes, support, hops
+    return cells, all_routes, support, hops, pair_vals
 
 
 def _resolve(cells):
@@ -680,8 +684,8 @@ def _resolve(cells):
     return classes, class_of
 
 
-def _relay_network(cells, support, hops, classes, class_of, name, note,
-                   solid=True):
+def _relay_network(cells, support, hops, classes, class_of, pair_vals,
+                   name, note, solid=True):
     clock_types = sorted({c["source"] for c in cells}
                          | {c["target"] for c in cells})
     bins = {label: alpha for label, _u, alpha in m69.WEIGHT_BINS}
@@ -698,10 +702,13 @@ def _relay_network(cells, support, hops, classes, class_of, name, note,
                 rec = (rec[0], 0.0, 0.0)
             slot = slots.setdefault((u, v), [])
             slot.append((c["volume"], rec, pair_support,
-                         f"{c['source']}→{c['target']}",
-                         float(e["weight"])))
-    rows, labels = [], {}
+                         (c["source"], c["target"]), float(e["weight"])))
+    rows, labels, used = [], {}, set()
     for (u, v), recs in slots.items():
+        # FMshared only: the hop must be carried by BOTH FAFB and MCNS. A
+        # one-volume hop is a route of an FM pair, not an FM-shared edge.
+        if {r[0] for r in recs} != {"FAFB", "MCNS"}:
+            continue
         supports = {r[2] for r in recs}
         sup = recs[0][2] if len(supports) == 1 else "mixed"
         w = float(np.mean([r[1][0] for r in recs]))
@@ -714,21 +721,33 @@ def _relay_network(cells, support, hops, classes, class_of, name, note,
                      "edge_alpha": bins[m69._weight_bin(w)[0]],
                      "edge_group": sup,
                      "line_style": "solid" if solid else "dashed"})
+        used.update((u, v))
         per_ds = {"FAFB": [], "MCNS": []}
         for vol, _rec, _sup, _pair, hop_w in recs:
             per_ds.setdefault(vol, []).append(hop_w)
         lab = {vol: (_num(max(vals)) if vals else "absent")
                for vol, vals in per_ds.items()}
-        lab["Volumes"] = ", ".join(sorted({r[0] for r in recs}))
         lab["BANC support"] = sup
-        lab["Pairs"] = ", ".join(sorted({r[3] for r in recs}))
+        pairs = sorted({r[3] for r in recs})
+        lab["Pairs (F/M/B route synapses)"] = "; ".join(
+            f"{a}→{b} ({_num(pair_vals[(a, b)]['FAFB'])} / "
+            f"{_num(pair_vals[(a, b)]['MCNS'])} / "
+            f"{_num(pair_vals[(a, b)]['BANC']) if pair_vals[(a, b)]['BANC'] is not None else 'absent'})"
+            for a, b in pairs)
         labels[(u, v)] = lab
+    if not rows:
+        cs.fail(f"{name}: no FM-shared hop survives the both-volume filter")
     df = pd.DataFrame(rows)
+    # Only nodes incident to an FM-shared hop are drawn; the filtered view
+    # must not keep isolated clock types the pair page still carries.
+    clock_types = sorted(u for u in used if u in cs.CLOCK_TYPE_SET)
+    keep_classes = used - set(clock_types)
     colors = palette32()
     node_colors = {t: colors[t] for t in clock_types}
     node_labels = {t: t for t in clock_types}
     node_info = {}
-    for cls, info in classes.items():
+    for cls in sorted(keep_classes):
+        info = classes[cls]
         node_colors[cls] = "#E6E6E6"
         node_labels[cls] = m79.class_label(info)
         node_info[cls] = m79.class_dataset_names(info)
@@ -747,7 +766,7 @@ def _relay_network(cells, support, hops, classes, class_of, name, note,
                        network_layout="klay", edgeN_limit=500,
                        separate_hemispheres=False,
                        hemisphere_desaturate_factor=0.0,
-                       network_node_universe=clock_types + list(classes),
+                       network_node_universe=clock_types + sorted(keep_classes),
                        network_node_colors=node_colors,
                        network_node_labels=node_labels,
                        node_dataset_info=node_info,
@@ -773,26 +792,27 @@ def _relay_network(cells, support, hops, classes, class_of, name, note,
         if needle not in html:
             cs.fail(f"{name}: page lacks {needle!r}")
     nodes, edges = m79.embedded_elements(page)
-    if {n["data"]["id"] for n in nodes} != set(clock_types) | set(classes):
+    if {n["data"]["id"] for n in nodes} != set(clock_types) | keep_classes:
         cs.fail(f"{name}: node set mismatch")
     if len(edges) != len(df):
         cs.fail(f"{name}: {len(edges)} edges, expected {len(df)}")
     log(f"[149]   {page.name}: {len(nodes)} nodes / {len(edges)} edges")
-    return str(page.relative_to(be.PROJECT)), len(classes)
+    return str(page.relative_to(be.PROJECT)), len(keep_classes)
 
 
 def relay_resolved():
-    cells, _all, support, hops = _relay_sources()
+    cells, _all, support, hops, pair_vals = _relay_sources()
     classes, class_of = _resolve(cells)
     return _relay_network(
-        cells, support, hops, classes, class_of,
+        cells, support, hops, classes, class_of, pair_vals,
         "clock_one_interlayer_resolved_relay",
         "Resolved-intermediate view of the FAFB+MCNS shared relay pairs; "
-        "green = BANC also relays the pair, orange = FAFB+MCNS only.")
+        "green = BANC also relays the pair, orange = FAFB+MCNS only, "
+        "grey = mixed.")
 
 
 def relay_allpaths():
-    cells, all_routes, support, hops = _relay_sources()
+    cells, all_routes, support, hops, pair_vals = _relay_sources()
     strong_classes, strong_of = _resolve(cells)
     # pairs whose strongest route resolves to the same class in FAFB and MCNS
     by_pair = {}
@@ -807,11 +827,11 @@ def relay_allpaths():
         cs.fail("no relay pair has a class shared by FAFB and MCNS")
     classes, class_of = _resolve(kept_routes)
     return _relay_network(
-        kept_routes, support, hops, classes, class_of,
+        kept_routes, support, hops, classes, class_of, pair_vals,
         "clock_one_interlayer_all_FMshared_paths",
         "All parallel routes of the pairs whose resolved relay class is "
-        "shared by FAFB and MCNS; green = BANC supported, green = "
-        "FAFB+MCNS only.")
+        "shared by FAFB and MCNS; green = BANC supported, orange = "
+        "FAFB+MCNS only, grey = mixed.")
 
 
 
@@ -1055,9 +1075,13 @@ def main():
                      "values": "every edge weight and every matrix cell is "
                                "the FAFB+MCNS mean; BANC support is annotation "
                                "only and is never folded into a value",
-                     "edge_hover": "each network edge carries FAFB / MCNS / "
-                                   "BANC per-dataset values (relay hop pages: "
-                                   "FAFB/MCNS hop synapses plus BANC support)",
+                     "edge_hover": "relay nodes carry per-dataset names; hop "
+                                   "edges carry FAFB/MCNS hop synapses plus "
+                                   "pair-level F/M/B route synapses",
+                     "relay_hops": "both-volume FM-shared hops only; hover "
+                                   "carries FAFB/MCNS hop synapses, the BANC "
+                                   "support class, and each routed pair's "
+                                   "F/M/B route synapses",
                      "networks": "edge colour = BANC support; alpha = "
                                  "strength band; relay pair keeps dashed = "
                                  "indirect",
