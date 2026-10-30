@@ -117,6 +117,7 @@ def main():
                      "synapse, and the relay networks",
         "stamp": args.stamp,
         "node_colors": cs.NODE_COLORS_NOTE,
+        "node_hover": "relay nodes carry per-dataset names (FAFB / MCNS / BANC) in the node hover; class nodes add the volume count",
         "edge_alpha": cs.STRENGTH_NOTE,
         "run_folder": str((cs.PROCESSED_RUNS / run_name).relative_to(be.PROJECT)),
         "label_map": {"path": str(cs.LABEL_MAP.relative_to(be.PROJECT)),

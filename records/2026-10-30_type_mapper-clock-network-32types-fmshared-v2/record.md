@@ -14,6 +14,8 @@
 
 **Edge opacity.** Strength bands 1–20 / 21–50 / 51–100 / >100 synapses render at 10 / 40 / 70 / 100 % line opacity.
 
+**Node hover.** Every one-interlayer relay node carries its per-dataset names in the hover box (`Names by dataset`: FAFB / MCNS / BANC; a dataset with no resolved equivalent is omitted); class nodes also report how many volumes route through them.
+
 **Page settings.** All seven FM matrix heatmaps open on the √ scale, Show Values on, 0 in the ignore list and Square Cells locked. Values are toggled from the load handler because enabling them before the first render blanks the canvas.
 
 **Outputs.** `data/clock-network-32types/FMshared/`: 16 matrix/network pages, the 12 coverage pages (`150`), README, manifest and the derived tables.

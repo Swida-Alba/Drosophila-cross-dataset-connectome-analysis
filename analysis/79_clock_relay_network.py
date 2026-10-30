@@ -384,6 +384,40 @@ def paren_label(label, members=()):
     return f"{main}({'/'.join(alts)})" if alts else main
 
 
+def class_dataset_names(info):
+    """Per-dataset names for one resolved relay class, for the node hover.
+
+    `members` holds the volumes that route through the class in this run;
+    `evidence` adds the names the mapper resolved in datasets that have no
+    relay node here, so the hover names all three volumes where known.
+    """
+    names = {}
+    for lab, typ in info["members"]:
+        names.setdefault(lab, set()).add(typ)
+    for ev in info["evidence"]:
+        if ev["status"] in ("mapped", "bridged", "valid_split_evidence"):
+            for typ in (ev["targets"] or ()):
+                names.setdefault(ev["target"], set()).add(typ)
+    return {lab: " / ".join(sorted(v)) for lab, v in names.items()}
+
+
+def relay_node_names(lab, relay_types, snapshot):
+    """{relay node: {dataset: native name}} for one volume's relay nodes."""
+    out = {}
+    for typ in relay_types:
+        names = {lab: typ}
+        for tgt in DATASETS:
+            if tgt == lab:
+                continue
+            res = resolve_valid_targets(snapshot.mapper, typ, DATASETS[lab],
+                                        DATASETS[tgt], snapshot=snapshot)
+            if res.status in ("mapped", "bridged",
+                              "valid_split_evidence") and res.target_types:
+                names[tgt] = " / ".join(res.target_types)
+        out[typ] = names
+    return out
+
+
 def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
                         output_folder, layout, log):
     """One all-three network whose intermediates are type-mapper classes.
@@ -454,7 +488,7 @@ def resolved_relay_page(cells, hops, type_color, clock_types, snapshot,
     node_info = {}
     for cls, info in classes.items():
         node_colors[cls] = RELAY_HEX
-        node_info[cls] = {lab: typ for lab, typ in info["members"]}
+        node_info[cls] = class_dataset_names(info)
         node_info[cls]["Used in"] = f"{len(info['volumes'])} volumes"
     legend_res = edge_legend_spec(
         edge_item={"label": "Resolved relay hop", "color": EDGE_HEX,
@@ -643,7 +677,7 @@ def all_paths_page(cells, hops, type_color, clock_types, snapshot,
     node_info = {}
     for cls, info in classes.items():
         node_colors[cls] = RELAY_HEX
-        node_info[cls] = {lab: typ for lab, typ in info["members"]}
+        node_info[cls] = class_dataset_names(info)
         node_info[cls]["Used in"] = f"{len(info['volumes'])} volumes"
     legend_cons = edge_legend_spec(nts=sorted(set(rel["nt_type"])))
     vp = VisualizePath(path_file=rel, output_folder=str(output_folder),
@@ -1186,6 +1220,9 @@ def main():
     if not clock_types:
         cs.fail("no clock type carries a relayed pair")
     log(f"[79] {len(clock_types)} clock labels carry a relayed pair")
+    snapshot = get_mapper_snapshot()
+    if not snapshot.loaded:
+        cs.fail(f"type mapper unavailable: {snapshot.load_error}")
     relay_pages, relay_info, relay_type_all = {}, {}, set()
     for lab in DATASETS:
         rel_edges, rel_labels = relay_edges(cells, hops[lab], lab)
@@ -1218,6 +1255,8 @@ def main():
                                  "color": "#333333"},
                                 {"name": "relay", "label": "Relay neurons",
                                  "color": RELAY_HEX}],
+                            node_dataset_info=relay_node_names(
+                                lab, relay_types, snapshot),
                             network_role_legend=False,
                             edge_group_legend=band_legend_nt,
                             network_edge_legend=legend_relay,

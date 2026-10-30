@@ -727,9 +727,12 @@ def _relay_network(cells, support, hops, classes, class_of, name, note,
     colors = palette32()
     node_colors = {t: colors[t] for t in clock_types}
     node_labels = {t: t for t in clock_types}
+    node_info = {}
     for cls, info in classes.items():
         node_colors[cls] = "#E6E6E6"
         node_labels[cls] = m79.paren_label(cls, info["members"])
+        node_info[cls] = m79.class_dataset_names(info)
+        node_info[cls]["Used in"] = f"{len(info['volumes'])} volumes"
     groups = [{"label": c, "color": CLASSES[c]} for c in CLASSES]
     groups.append({"label": "mixed", "color": NEUTRAL})
     legend = [{"title": "BANC support",
@@ -747,6 +750,7 @@ def _relay_network(cells, support, hops, classes, class_of, name, note,
                        network_node_universe=clock_types + list(classes),
                        network_node_colors=node_colors,
                        network_node_labels=node_labels,
+                       node_dataset_info=node_info,
                        node_groups=[{"name": "clock", "label": "Clock types",
                                      "color": "#333333"},
                                     {"name": "relay", "label": "Relay classes",
@@ -1032,6 +1036,7 @@ def main():
         "operation": "149 — FAFB+MCNS shared figure set with BANC support",
         "stamp": args.stamp,
         "node_colors": cs.NODE_COLORS_NOTE,
+        "node_hover": "relay nodes carry per-dataset names (FAFB / MCNS / BANC) in the node hover; class nodes add the volume count",
         "edge_alpha": cs.STRENGTH_NOTE,
         "basis": "FAFB∧MCNS shared; BANC support = the BANC type edge "
                  "(type edge) / BANC mirror pair (hemisphere) / "

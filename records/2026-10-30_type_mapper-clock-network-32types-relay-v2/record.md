@@ -11,3 +11,5 @@
 **Node colours.** Clock nodes use eleven class hue slots evenly spaced around the wheel (360/11°), single-type slots interleaved so DN1p, s-CPDN3 and APDN3 clear >40°; members of a class are 3° apart. Saturation is half the palette mean (0.336) and lightness 1.20× its mean (0.625); relay nodes stay light grey.
 
 **Edge opacity.** Strength bands 1–20 / 21–50 / 51–100 / >100 synapses render at 10 / 40 / 70 / 100 % line opacity.
+
+**Node hover.** Every one-interlayer relay node carries its per-dataset names in the hover box (`Names by dataset`: FAFB / MCNS / BANC; a dataset with no resolved equivalent is omitted); class nodes also report how many volumes route through them.
