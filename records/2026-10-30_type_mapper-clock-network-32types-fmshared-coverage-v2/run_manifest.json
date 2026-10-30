@@ -1,0 +1,129 @@
+{
+  "script": "analysis/150_clock_32types_fmshared_coverage.py",
+  "operation": "150 \u2014 FMshared coverage and mean bodyId-pair strength",
+  "stamp": "v2",
+  "basis": "the 264 FAFB\u2227MCNS shared type edges; FAFB/MCNS per volume and their elementwise average; BANC support is the average page's fill class (Greens = supported, Oranges = FM only)",
+  "inputs": [
+    "data/clock-network-32types/tables/15_bodyid_pair_edges_fafb_v783.csv",
+    "data/clock-network-32types/tables/15_bodyid_pair_edges_mcns_v1_0.csv"
+  ],
+  "counts": {
+    "fm_edges": 264,
+    "support": {
+      "BANC supported": 155,
+      "FAFB+MCNS only": 109
+    },
+    "filled_cells": 264,
+    "coverage_range": [
+      0.0,
+      100.0
+    ],
+    "strength_domain": [
+      0.0,
+      75.0
+    ],
+    "pages": 12
+  },
+  "values": {
+    "presynaptic_FAFB": {
+      "filled_cells": 264,
+      "min": 5.263,
+      "median": 50.0,
+      "max": 100.0
+    },
+    "postsynaptic_FAFB": {
+      "filled_cells": 264,
+      "min": 5.263,
+      "median": 50.0,
+      "max": 100.0
+    },
+    "connection_FAFB": {
+      "filled_cells": 264,
+      "min": 5.735,
+      "median": 47.71,
+      "max": 100.0
+    },
+    "strength_FAFB": {
+      "filled_cells": 264,
+      "min": 3.0,
+      "median": 4.333,
+      "max": 67.75
+    },
+    "presynaptic_MCNS": {
+      "filled_cells": 264,
+      "min": 6.25,
+      "median": 50.0,
+      "max": 100.0
+    },
+    "postsynaptic_MCNS": {
+      "filled_cells": 264,
+      "min": 5.556,
+      "median": 50.0,
+      "max": 100.0
+    },
+    "connection_MCNS": {
+      "filled_cells": 264,
+      "min": 6.25,
+      "median": 50.0,
+      "max": 100.0
+    },
+    "strength_MCNS": {
+      "filled_cells": 264,
+      "min": 3.0,
+      "median": 4.5,
+      "max": 66.5
+    },
+    "presynaptic_average": {
+      "filled_cells": 264,
+      "min": 6.696,
+      "median": 52.699,
+      "max": 100.0
+    },
+    "postsynaptic_average": {
+      "filled_cells": 264,
+      "min": 5.409,
+      "median": 50.0,
+      "max": 100.0
+    },
+    "connection_average": {
+      "filled_cells": 264,
+      "min": 7.52,
+      "median": 50.0,
+      "max": 100.0
+    },
+    "strength_average": {
+      "filled_cells": 264,
+      "min": 3.0,
+      "median": 4.5,
+      "max": 67.125
+    }
+  },
+  "figures": {
+    "presynaptic_FAFB": "data/clock-network-32types/FMshared/coverage/clock_presynaptic_coverage_FAFB_heatmap.html",
+    "postsynaptic_FAFB": "data/clock-network-32types/FMshared/coverage/clock_postsynaptic_coverage_FAFB_heatmap.html",
+    "connection_FAFB": "data/clock-network-32types/FMshared/coverage/clock_connection_coverage_FAFB_heatmap.html",
+    "strength_FAFB": "data/clock-network-32types/FMshared/coverage/clock_bodyid_pair_strength_FAFB_heatmap.html",
+    "presynaptic_MCNS": "data/clock-network-32types/FMshared/coverage/clock_presynaptic_coverage_MCNS_heatmap.html",
+    "postsynaptic_MCNS": "data/clock-network-32types/FMshared/coverage/clock_postsynaptic_coverage_MCNS_heatmap.html",
+    "connection_MCNS": "data/clock-network-32types/FMshared/coverage/clock_connection_coverage_MCNS_heatmap.html",
+    "strength_MCNS": "data/clock-network-32types/FMshared/coverage/clock_bodyid_pair_strength_MCNS_heatmap.html",
+    "presynaptic_average": "data/clock-network-32types/FMshared/coverage/clock_presynaptic_coverage_average_heatmap.html",
+    "postsynaptic_average": "data/clock-network-32types/FMshared/coverage/clock_postsynaptic_coverage_average_heatmap.html",
+    "connection_average": "data/clock-network-32types/FMshared/coverage/clock_connection_coverage_average_heatmap.html",
+    "strength_average": "data/clock-network-32types/FMshared/coverage/clock_bodyid_pair_strength_average_heatmap.html"
+  },
+  "page_settings": {
+    "scale": "sqrt",
+    "show_cell_values": "on load",
+    "cell_value_ignore": "0",
+    "square_cells": true
+  },
+  "gates": [
+    "the FM set is 264 type edges",
+    "both volumes carry all 264",
+    "coverage lies in [0, 100]",
+    "twelve pages written",
+    "average classes are BANC supported / FAFB+MCNS only"
+  ],
+  "written_at": "2026-10-30T16:17:59"
+}
