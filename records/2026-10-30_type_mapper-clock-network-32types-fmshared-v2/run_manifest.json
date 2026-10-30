@@ -89,5 +89,6 @@
     "16_one_interlayer_paths_mcns_v1_0.csv": "a4ca40b2b7c2509d74311aac3bae87955bac5d4ec2a398416a3c06cdefb1eac1",
     "20_direct_io_shared_fafb_mcns.csv": "d079abaedd186a5592c1ecc649862841be2f7ec588438216063a973356de8406"
   },
-  "written_at": "2026-10-30T17:16:20"
+  "written_at": "2026-10-30T17:16:20",
+  "edge_alpha": "strength bands 1-20 / 21-50 / 51-100 / >100 synapses at 10 / 40 / 70 / 100 % edge opacity"
 }

@@ -140,6 +140,30 @@ HUE_SLOTS = [
 if sorted(t for slot in HUE_SLOTS for t in slot) != sorted(TYPE32):
     raise SystemExit("[32-support] hue slots do not cover the 32 labels once")
 
+#: The 32-lane strength ladder (user, 2026-10-30): the 21/31-type lanes keep
+#: `69.WEIGHT_BINS` at 0.20/0.40/0.75/1.00 for their rendered pages.
+WEIGHT_BINS = (
+    ("1–20", 20.0, 0.10),
+    ("21–50", 50.0, 0.40),
+    ("51–100", 100.0, 0.70),
+    (">100", math.inf, 1.00),
+)
+
+#: Strength-band opacity ladder (same bins as `69`).
+STRENGTH_NOTE = ("strength bands 1-20 / 21-50 / 51-100 / >100 synapses at "
+                 "10 / 40 / 70 / 100 % edge opacity")
+
+#: The same two facts as record.md prose.
+NODE_COLORS_MD = (
+    "**Node colours.** Clock nodes use eleven class hue slots evenly "
+    "spaced around the wheel (360/11°), single-type slots interleaved "
+    "so DN1p, s-CPDN3 and APDN3 clear >40°; members of a class are "
+    "3° apart. Saturation is half the palette mean (0.336) and "
+    "lightness 1.20× its mean (0.625); relay nodes stay light grey.")
+STRENGTH_MD = (
+    "**Edge opacity.** Strength bands 1–20 / 21–50 / 51–100 / >100 "
+    "synapses render at 10 / 40 / 70 / 100 % line opacity.")
+
 #: One-line provenance string every lane's run manifest carries.
 NODE_COLORS_NOTE = (
     "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so "

@@ -54,6 +54,8 @@ def _load(name, filename):
 m66 = _load("m66", "66_clock_conservation_heatmap.py")
 m69 = _load("m69", "69_clock_hemisphere_network.py")
 m79 = _load("m79", "79_clock_relay_network.py")
+m69.WEIGHT_BINS = cs.WEIGHT_BINS
+m79.m69.WEIGHT_BINS = cs.WEIGHT_BINS
 
 OUT = cs.DELIVERABLE / "FMshared"
 TABLES = OUT / "tables"
@@ -1030,6 +1032,7 @@ def main():
         "operation": "149 — FAFB+MCNS shared figure set with BANC support",
         "stamp": args.stamp,
         "node_colors": cs.NODE_COLORS_NOTE,
+        "edge_alpha": cs.STRENGTH_NOTE,
         "basis": "FAFB∧MCNS shared; BANC support = the BANC type edge "
                  "(type edge) / BANC mirror pair (hemisphere) / "
                  "BANC I/O edge (I/O)",

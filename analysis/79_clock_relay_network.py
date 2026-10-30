@@ -258,6 +258,11 @@ def _strength_legend(color):
             for label, _upper, alpha in m69.WEIGHT_BINS]
 
 
+def _band_pct_text():
+    return "/".join(str(int(round(alpha * 100)))
+                    for _label, _upper, alpha in m69.WEIGHT_BINS)
+
+
 def edge_legend_spec(nts=None, strength_color="#6b7280", edge_item=None,
                      strength=True):
     """The caller-supplied arrow legend: optional edge kind, NT colours and
@@ -1131,13 +1136,15 @@ def main():
     if not (page and page.is_file() and page.stat().st_size > 100_000):
         cs.fail(f"network not written / too small: {page}")
     html = page.read_text(encoding="utf-8")
+    first_label, _first_upper, first_alpha = m69.WEIGHT_BINS[0]
+    first_chip = f"{first_label} ({int(round(first_alpha * 100))}%)"
     for needle in ('"ratio"', '"ratio_adj"', "metricSelect",
                    "Adj. Ratio (threshold-conditioned)",
                    "Strongest relay (FAFB / MCNS / BANC)",
                    "Parallel relay routes (FAFB / MCNS / BANC)",
                    'edge[line_style = "dashed"]',
                    "Dashed = INDIRECT", "Relayed Synapses (Σ routes)",
-                   "1–20 (20%)", "vpEdgeLegendHost", "Legend SVG",
+                   first_chip, "vpEdgeLegendHost", "Legend SVG",
                    "Indirect (one interlayer)", "exportSVGWithLegend"):
         if needle not in html:
             cs.fail(f"page lacks {needle!r}")
@@ -1219,7 +1226,7 @@ def main():
                                         "green, GABA blue, Ser yellow, DA "
                                         "red, octopamine purple, unclear "
                                         "grey); opacity = the synapse band "
-                                        "(20/40/75/100%).",
+                                        f"({_band_pct_text()}%).",
                             edge_labels=rel_labels)
         vp2.base_filename = f"clock_one_interlayer_relay_{lab}"
         vp2.build_network()

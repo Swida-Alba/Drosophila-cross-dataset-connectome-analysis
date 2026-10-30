@@ -40,6 +40,7 @@ def _load(name, file):
 
 m77 = _load("m77", "77_clock_one_interlayer.py")
 m79 = _load("m79", "79_clock_relay_network.py")
+m79.m69.WEIGHT_BINS = cs.WEIGHT_BINS
 
 
 def raw_palette(palette):
@@ -116,6 +117,7 @@ def main():
                      "synapse, and the relay networks",
         "stamp": args.stamp,
         "node_colors": cs.NODE_COLORS_NOTE,
+        "edge_alpha": cs.STRENGTH_NOTE,
         "run_folder": str((cs.PROCESSED_RUNS / run_name).relative_to(be.PROJECT)),
         "label_map": {"path": str(cs.LABEL_MAP.relative_to(be.PROJECT)),
                       "sha256": cs.sha256(cs.LABEL_MAP),
@@ -167,6 +169,10 @@ def main():
         "**Outputs.** `16_one_interlayer_{paths,pairs,summary,shared}` tables "
         "and six pages: the conserved pair network, the resolved-intermediate "
         "page, the all-conserved-paths page and one relay page per volume.",
+        "",
+        cs.NODE_COLORS_MD,
+        "",
+        cs.STRENGTH_MD,
     ]
     record = cs.write_record(
         f"{be.PRODUCER}-clock-network-32types-relay-{args.stamp}",

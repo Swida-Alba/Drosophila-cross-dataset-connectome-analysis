@@ -34,6 +34,7 @@ _spec = importlib.util.spec_from_file_location(
     "m69", Path(__file__).with_name("69_clock_hemisphere_network.py"))
 m69 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(m69)
+m69.WEIGHT_BINS = cs.WEIGHT_BINS
 
 
 def raw_palette(palette):
@@ -162,6 +163,7 @@ def main():
                      "eight heatmaps",
         "stamp": args.stamp,
         "node_colors": cs.NODE_COLORS_NOTE,
+        "edge_alpha": cs.STRENGTH_NOTE,
         "label_map": {"path": str(cs.LABEL_MAP.relative_to(be.PROJECT)),
                       "sha256": cs.sha256(cs.LABEL_MAP),
                       "population": counts},
@@ -212,6 +214,10 @@ def main():
         "`13_hemisphere_conserved_all_datasets.csv`; eight heatmaps and four "
         "networks in `data/clock-network-32types/figures/`. The combined page "
         "keeps the 21-type filename but embeds 64 hemisphere nodes.",
+        "",
+        cs.NODE_COLORS_MD,
+        "",
+        cs.STRENGTH_MD,
     ]
     record = cs.write_record(
         f"{be.PRODUCER}-clock-network-32types-hemisphere-{args.stamp}",
