@@ -781,7 +781,7 @@ def _hop_frame(keys, data):
                 r["pairs"].add((k[0], k[2]))
     if not rec:
         cs.fail("no hop survives the shared-path set")
-    bins = {label: alpha for label, _u, alpha in m69.WEIGHT_BINS}
+    bins = {label: alpha for label, _u, alpha in cs.PATH_WEIGHT_BINS}
     rows, labels = [], {}
     for (u, v), r in rec.items():
         w_f = float(np.mean(r["w"]["FAFB"]))
@@ -834,14 +834,14 @@ def _strength_legend():
     return {"title": "Synapse strength",
             "items": [{"label": f"{label} ({int(round(alpha * 100))}%)",
                        "color": "#6b7280", "opacity": alpha}
-                      for label, _u, alpha in m69.WEIGHT_BINS]}
+                      for label, _u, alpha in cs.PATH_WEIGHT_BINS]}
 
 
 def relay_pair():
     data = shared_data()
     pairs = sorted({(k[0], k[2]) for k in data["keys"]})
     nt_of = _pair_nt(data)
-    bins = {label: alpha for label, _u, alpha in m69.WEIGHT_BINS}
+    bins = {label: alpha for label, _u, alpha in cs.PATH_WEIGHT_BINS}
     rows, edge_labels = [], {}
     for a, b in pairs:
         sums = data["pair_sums"][(a, b)]
@@ -1214,7 +1214,7 @@ def main():
         "node_colors": cs.NODE_COLORS_NOTE,
         "node_hover": "relay nodes carry per-dataset names (FAFB / MCNS / BANC) in the node hover; class nodes add the volume count",
         "node_label_rule": "relay class nodes label MCNS(FAFB) when the two names differ, plain MCNS when equal; BANC spellings and multi-name sets stay in the hover",
-        "edge_alpha": cs.STRENGTH_NOTE,
+        "edge_alpha": cs.PATH_STRENGTH_NOTE,
         "basis": "FAFB∧MCNS shared; BANC support = the BANC type edge "
                  "(type edge) / BANC mirror pair (hemisphere) / "
                  "BANC I/O edge (I/O)",

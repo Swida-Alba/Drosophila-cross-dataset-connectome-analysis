@@ -174,6 +174,19 @@ NODE_LABEL_MD = (
     "the two names differ and plain `MCNS` when they agree; BANC's "
     "spelling and any multi-name sets stay in the hover.")
 
+#: The one-interlayer path networks use a slightly stronger ladder than the
+#: other 32-type networks (user, 2026-10-30).
+PATH_WEIGHT_BINS = (
+    ("1–20", 20.0, 0.20),
+    ("21–50", 50.0, 0.45),
+    ("51–100", 100.0, 0.70),
+    (">100", math.inf, 1.00),
+)
+PATH_STRENGTH_NOTE = (
+    "one-interlayer path networks: strength bands 1-20 / 21-50 / 51-100 / "
+    ">100 synapses at 20 / 45 / 70 / 100 % edge opacity; other 32-type "
+    "networks keep 10 / 40 / 70 / 100 %")
+
 #: One-line provenance string every lane's run manifest carries.
 NODE_COLORS_NOTE = (
     "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so "

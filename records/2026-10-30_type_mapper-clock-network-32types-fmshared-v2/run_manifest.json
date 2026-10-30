@@ -91,7 +91,7 @@
     "20_direct_io_shared_fafb_mcns.csv": "d079abaedd186a5592c1ecc649862841be2f7ec588438216063a973356de8406"
   },
   "written_at": "2026-10-30T17:16:20",
-  "edge_alpha": "strength bands 1-20 / 21-50 / 51-100 / >100 synapses at 10 / 40 / 70 / 100 % edge opacity",
+  "edge_alpha": "one-interlayer path networks: strength bands 1-20 / 21-50 / 51-100 / >100 synapses at 20 / 45 / 70 / 100 % edge opacity; other 32-type networks keep 10 / 40 / 70 / 100 %",
   "node_hover": "relay nodes carry per-dataset names (FAFB / MCNS / BANC) in the node hover; class nodes add the volume count",
   "node_label_rule": "relay class nodes label MCNS(FAFB) when the two names differ, plain MCNS when equal; BANC spellings and multi-name sets stay in the hover"
 }

@@ -6,7 +6,7 @@
   "node_colors": "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so DN1p/s-CPDN3/APDN3 clear >40 deg, 3 deg between members of a class, flat L 0.625 (palette mean x 1.20) and S 0.336 (half the palette mean); relay nodes grey",
   "node_hover": "relay nodes carry per-dataset names (FAFB / MCNS / BANC) in the node hover; class nodes add the volume count",
   "node_label_rule": "relay class nodes label MCNS(FAFB) when the two names differ, plain MCNS when equal; BANC spellings and multi-name sets stay in the hover",
-  "edge_alpha": "strength bands 1-20 / 21-50 / 51-100 / >100 synapses at 10 / 40 / 70 / 100 % edge opacity",
+  "edge_alpha": "one-interlayer path networks: strength bands 1-20 / 21-50 / 51-100 / >100 synapses at 20 / 45 / 70 / 100 % edge opacity; other 32-type networks keep 10 / 40 / 70 / 100 %",
   "run_folder": "data/processed/clock_network_32types/clock_net_one_interlayer_v2",
   "label_map": {
     "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
@@ -59,12 +59,12 @@
     "every kept pair has no direct synapse at any weight",
     "the six relay pages embed their declared nodes/edges"
   ],
-  "written_at": "2026-10-30T21:22:13",
+  "written_at": "2026-10-30T22:21:02",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v2-13.json",
-    "sha256": "f2526a1cd56b51d01fccdac846ddbb50e27c7923b9a7e1bc5cfee1ba66e0c279",
+    "preserved_as": "run_manifest-v2-14.json",
+    "sha256": "89368a3a94a94c79cd1d6bc4fe0ae6b394e9f44667861a5c1a7e7221df2b201f",
     "bytes": 3139,
-    "mtime_s": 1793363831.4829314,
+    "mtime_s": 1793366533.6378522,
     "stamp": "v2"
   }
 }

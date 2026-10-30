@@ -40,7 +40,7 @@ def _load(name, file):
 
 m77 = _load("m77", "77_clock_one_interlayer.py")
 m79 = _load("m79", "79_clock_relay_network.py")
-m79.m69.WEIGHT_BINS = cs.WEIGHT_BINS
+m79.m69.WEIGHT_BINS = cs.PATH_WEIGHT_BINS
 
 
 def raw_palette(palette):
@@ -119,7 +119,7 @@ def main():
         "node_colors": cs.NODE_COLORS_NOTE,
         "node_hover": "relay nodes carry per-dataset names (FAFB / MCNS / BANC) in the node hover; class nodes add the volume count",
         "node_label_rule": "relay class nodes label MCNS(FAFB) when the two names differ, plain MCNS when equal; BANC spellings and multi-name sets stay in the hover",
-        "edge_alpha": cs.STRENGTH_NOTE,
+        "edge_alpha": cs.PATH_STRENGTH_NOTE,
         "run_folder": str((cs.PROCESSED_RUNS / run_name).relative_to(be.PROJECT)),
         "label_map": {"path": str(cs.LABEL_MAP.relative_to(be.PROJECT)),
                       "sha256": cs.sha256(cs.LABEL_MAP),

@@ -6,8 +6,6 @@
 
 **Counts.** flywire_FAFB_v783 174 pairs / 394 paths over 123 relays; male-cns:v1.0 231 pairs / 729 paths over 208 relays; banc_v888 380 pairs / 959 paths over 168 relays. Qualifying in ≥2 volumes: **165**; conserved in all three: **35**.
 
-**Renderer.** Re-rendered on DROCAT `7482f314` (clean): the shaft now ends at the arrowhead base, so a translucent arrowhead no longer double-composites with its own line; overlapping translucent arrows still blend. The Office SVG export merges a straight single-colour shaft and head into one path. Page data, counts and values are unchanged.
-
 **Outputs.** `16_one_interlayer_{paths,pairs,summary,shared}` tables and six pages: the conserved pair network, the resolved-intermediate page, the all-conserved-paths page and one relay page per volume.
 
 **Node colours.** Clock nodes use eleven class hue slots evenly spaced around the wheel (360/11°), single-type slots interleaved so DN1p, s-CPDN3 and APDN3 clear >40°; members of a class are 3° apart. Saturation is half the palette mean (0.336) and lightness 1.20× its mean (0.625); relay nodes stay light grey.

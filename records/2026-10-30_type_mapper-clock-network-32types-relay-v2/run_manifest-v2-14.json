@@ -1,0 +1,70 @@
+{
+  "script": "analysis/146_clock_32types_relay.py",
+  "support": "analysis/_clock_network_32types_support.py + analysis/77_clock_one_interlayer.py + analysis/79_clock_relay_network.py (mains reused)",
+  "operation": "146 \u2014 the 32-type mirror of 77 + 79: one-interlayer non-clock relay connections at >=3 with no direct synapse, and the relay networks",
+  "stamp": "v2",
+  "node_colors": "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so DN1p/s-CPDN3/APDN3 clear >40 deg, 3 deg between members of a class, flat L 0.625 (palette mean x 1.20) and S 0.336 (half the palette mean); relay nodes grey",
+  "node_hover": "relay nodes carry per-dataset names (FAFB / MCNS / BANC) in the node hover; class nodes add the volume count",
+  "node_label_rule": "relay class nodes label MCNS(FAFB) when the two names differ, plain MCNS when equal; BANC spellings and multi-name sets stay in the hover",
+  "edge_alpha": "strength bands 1-20 / 21-50 / 51-100 / >100 synapses at 10 / 40 / 70 / 100 % edge opacity",
+  "run_folder": "data/processed/clock_network_32types/clock_net_one_interlayer_v2",
+  "label_map": {
+    "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
+    "sha256": "174e4e3ac8ef03e3ad1c9417fc43f0c53245e098324045ee51643825c841e754",
+    "population": {
+      "male-cns:v1.0": 245,
+      "flywire_FAFB_v783": 242,
+      "banc_v888": 197
+    }
+  },
+  "backend": "comparison.ComparisonAnalyzer, path_mode='all', max_interlayer=1, standard >=3, source=target=685 clock bodyIds",
+  "counts": {
+    "per_volume": {
+      "flywire_FAFB_v783": {
+        "kept_pairs": 174,
+        "kept_paths": 394,
+        "relays": 123,
+        "strongest_min_weight": 135
+      },
+      "male-cns:v1.0": {
+        "kept_pairs": 231,
+        "kept_paths": 729,
+        "relays": 208,
+        "strongest_min_weight": 369
+      },
+      "banc_v888": {
+        "kept_pairs": 380,
+        "kept_paths": 959,
+        "relays": 168,
+        "strongest_min_weight": 110
+      }
+    },
+    "shared_ge2": 165,
+    "conserved_in_3": 35
+  },
+  "figures": [
+    "clock_one_interlayer_all_conserved_paths_network.html",
+    "clock_one_interlayer_conserved_network.html",
+    "clock_one_interlayer_relay_BANC_network.html",
+    "clock_one_interlayer_relay_FAFB_network.html",
+    "clock_one_interlayer_relay_MCNS_network.html",
+    "clock_one_interlayer_resolved_relay_network.html"
+  ],
+  "palette": "data/processed/clock_network_32types/type32_network_palette.csv",
+  "gates": [
+    "label map re-pivots to the combined 32-type table (242/245/198)",
+    "the run resolves the 685 bodyIds",
+    "each volume's length-1 pairs equal 01's 32-type edge set",
+    "every kept path has one non-clock intermediate",
+    "every kept pair has no direct synapse at any weight",
+    "the six relay pages embed their declared nodes/edges"
+  ],
+  "written_at": "2026-10-30T21:22:13",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v2-13.json",
+    "sha256": "f2526a1cd56b51d01fccdac846ddbb50e27c7923b9a7e1bc5cfee1ba66e0c279",
+    "bytes": 3139,
+    "mtime_s": 1793363831.4829314,
+    "stamp": "v2"
+  }
+}
