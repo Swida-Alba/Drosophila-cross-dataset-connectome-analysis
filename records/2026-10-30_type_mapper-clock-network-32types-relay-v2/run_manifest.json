@@ -55,6 +55,13 @@
     "every kept pair has no direct synapse at any weight",
     "the six relay pages embed their declared nodes/edges"
   ],
-  "written_at": "2026-10-30T16:29:30",
-  "node_colors": "32-type palette at normalized saturation 0.538 (mean S 0.673 x 0.80); hue and lightness kept"
+  "written_at": "2026-10-30T16:47:54",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v2.json",
+    "sha256": "23ef46f6721bdfdc3efa30cb0602ae37ec83326cd154eea7c16f60d7a6056c66",
+    "bytes": 2366,
+    "mtime_s": 1793349134.0134206,
+    "stamp": "v2"
+  },
+  "node_colors": "32-type palette at the mean saturation 0.673; hue and lightness kept"
 }

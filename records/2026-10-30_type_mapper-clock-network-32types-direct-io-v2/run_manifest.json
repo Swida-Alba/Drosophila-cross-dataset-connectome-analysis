@@ -312,5 +312,5 @@
   ],
   "support": "analysis/_clock_network_32types_support.py + analysis/108_clock_direct_io.py (main reused)",
   "stamp": "v2",
-  "node_colors": "32-type palette at normalized saturation 0.538 (mean S 0.673 x 0.80); hue and lightness kept"
+  "node_colors": "32-type palette at the mean saturation 0.673; hue and lightness kept"
 }

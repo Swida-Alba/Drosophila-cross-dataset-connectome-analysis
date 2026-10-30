@@ -114,8 +114,8 @@ def gate_label_map(*, log=print):
     return labels, per_ds, counts
 
 
-def normalized_clock_colors(factor: float = 0.80) -> dict:
-    """The 32-type palette at one normalized saturation, 20 % below the mean.
+def normalized_clock_colors(factor: float = 1.0) -> dict:
+    """The 32-type palette at its mean saturation (0.673), applied to every node.
 
     Hue and lightness stay as the production palette sets them, so the
     light/dark family pairs (e.g. s-CPDN3a1/a2) remain distinguishable; only

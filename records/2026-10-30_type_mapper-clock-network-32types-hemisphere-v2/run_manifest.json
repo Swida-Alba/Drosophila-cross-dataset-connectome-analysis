@@ -64,6 +64,13 @@
     "the 64- and 32-node pages embed their declared node sets",
     "the eight heatmaps class-match 12/13's conserved sets"
   ],
-  "written_at": "2026-10-30T16:29:21",
-  "node_colors": "32-type palette at normalized saturation 0.538 (mean S 0.673 x 0.80); hue and lightness kept"
+  "written_at": "2026-10-30T16:47:46",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v2.json",
+    "sha256": "0a77acc5cb2783da9f5fa6f653220745ce1e5889a7f04aaf279294c648457e42",
+    "bytes": 2812,
+    "mtime_s": 1793349134.0131617,
+    "stamp": "v2"
+  },
+  "node_colors": "32-type palette at the mean saturation 0.673; hue and lightness kept"
 }
