@@ -39,10 +39,14 @@ Outputs
       tables/21_intra_clock_input_bilateral_coverage_rank.csv
       tables/21_intra_clock_output_fmshared_coverage.csv
       tables/21_intra_clock_input_fmshared_coverage.csv
+      tables/21_intra_clock_output_fmshared_weighted.csv
+      tables/21_intra_clock_input_fmshared_weighted.csv
       figures/intra_clock_{output,input}_rank.{png,svg}
       figures/intra_clock_{output,input}_coverage_rank.{png,svg}
       figures/intra_clock_{output,input}_bilateral_coverage_rank.{png,svg}
       figures/intra_clock_{output,input}_fmshared_coverage.{png,svg}
+      figures/intra_clock_{output,input}_fmshared_weighted.{png,svg}
+      figures/intra_clock_fmshared_weighted_vs_count.{png,svg}
       figures/intra_clock_fmshared_vs_heatmap.{png,svg}
       README.md, manifest.json
     records/2026-11-05_type_mapper-clock-network-32types-intra-rank-v1/
@@ -339,9 +343,69 @@ def fmshared_coverage(edges, bil_partners, by_ds):
     return out
 
 
-def validate_heatmaps(fm):
+def fmshared_weighted(edges, bil_partners):
+    """FAFB∩MCNS partner coverage weighted by the shared synapse count."""
+    f = edges["FAFB"]
+    m = edges["MCNS"]
+    f = f[f["type_pre"] != f["type_post"]]
+    m = m[m["type_pre"] != m["type_post"]]
+    j = f[["type_pre", "type_post", "weight"]].rename(
+        columns={"weight": "wf"}).merge(
+        m[["type_pre", "type_post", "weight"]].rename(
+            columns={"weight": "wm"}),
+        on=["type_pre", "type_post"], how="inner")
+    j["w"] = (j["wf"] + j["wm"]) / 2.0
+    total = float(j["w"].sum())
+    out = {}
+    for direction in ("output", "input"):
+        rows = []
+        for t in TYPES:
+            if direction == "output":
+                sub = j[j["type_pre"] == t]
+                bl = (set(bil_partners["FAFB"]["output"].get(t, []))
+                      & set(bil_partners["MCNS"]["output"].get(t, [])))
+            else:
+                sub = j[j["type_post"] == t]
+                bl = (set(bil_partners["FAFB"]["input"].get(t, []))
+                      & set(bil_partners["MCNS"]["input"].get(t, [])))
+            partners = (set(sub["type_post"]) if direction == "output"
+                        else set(sub["type_pre"]))
+            mass = float(sub["w"].sum())
+            bl_mass = float(sub[sub["type_post" if direction == "output"
+                                    else "type_pre"].isin(bl)]["w"].sum())
+            rows.append({
+                "clock_type": t, "fm_synapses": mass,
+                "fm_coverage": len(partners),
+                "mass_per_partner": (mass / len(partners)
+                                     if partners else 0.0),
+                "FAFB_synapses": float(sub["wf"].sum()),
+                "MCNS_synapses": float(sub["wm"].sum()),
+                "fm_bilateral_coverage": len(bl),
+                "fm_bilateral_synapses": bl_mass})
+        tab = pd.DataFrame(rows)
+        tab["rank"] = tab["fm_synapses"].rank(
+            ascending=False, method="min").astype(int)
+        tab["synapse_pct"] = (100 * tab["fm_synapses"] / total).round(2)
+        tab = tab.sort_values(
+            ["fm_synapses", "fm_coverage", "clock_type"],
+            ascending=[False, False, True], kind="mergesort").reset_index(
+                drop=True)
+        tab["cumulative_synapses"] = tab["fm_synapses"].cumsum()
+        tab["cumulative_pct"] = (
+            100 * tab["cumulative_synapses"] / total).round(2)
+        tab = tab[["rank", "clock_type", "fm_synapses", "synapse_pct",
+                   "cumulative_synapses", "cumulative_pct", "fm_coverage",
+                   "mass_per_partner", "FAFB_synapses", "MCNS_synapses",
+                   "fm_bilateral_coverage", "fm_bilateral_synapses"]]
+        out[direction] = tab
+    out["total"] = total
+    return out
+
+
+def validate_heatmaps(fm, fmw):
     """The per-volume coverage must equal the heatmap row/column support."""
     checks = 0
+    weight_checks = 0
     for direction in ("output", "input"):
         tab = fm[direction].set_index("clock_type")
         for lab in ("FAFB", "MCNS", "BANC"):
@@ -372,8 +436,29 @@ def validate_heatmaps(fm):
                     cs.fail(f"{lab}/{direction}/{t}: heatmap "
                             f"{counts.get(t, 0)} vs coverage {want}")
                 checks += 1
+                if lab not in ("FAFB", "MCNS"):
+                    continue
+                raw = tab.loc[t, "fm_partners"]
+                partners = ([] if pd.isna(raw) else
+                            [x for x in str(raw).split(";") if x])
+                if direction == "output":
+                    i = ys.index(t)
+                    got = sum(v for j, v in enumerate(mat[i])
+                              if xs[j] in partners)
+                else:
+                    j = xs.index(t)
+                    got = sum(mat[i][j] for i in range(len(ys))
+                              if ys[i] in partners)
+                want_w = float(fmw[direction].set_index(
+                    "clock_type").loc[t, f"{lab}_synapses"])
+                if abs(got - want_w) > 1e-6:
+                    cs.fail(f"{lab}/{direction}/{t}: heatmap synapse "
+                            f"{got} vs FM-shared {want_w}")
+                weight_checks += 1
     log(f"[229] heatmap support matches coverage on {checks} "
         f"type×volume×direction checks")
+    log(f"[229] heatmap synapses match FM-shared masses on "
+        f"{weight_checks} type×volume×direction checks")
 
 
 def coverage(by_ds, partners, direction):
@@ -550,6 +635,136 @@ def fmshared_figure(table, direction):
     return png, svg
 
 
+def weighted_figure(table, direction):
+    label = "output" if direction == "output" else "input"
+    mpl.rcParams.update({
+        "svg.fonttype": "none",
+        "pdf.fonttype": 42,
+        "font.family": "Arial",
+        "axes.linewidth": 0.8,
+        "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8,
+    })
+    fig, (ax, axc) = plt.subplots(
+        1, 2, figsize=(12.8, 10.2), sharey=True,
+        gridspec_kw={"width_ratios": [3.0, 1.2], "wspace": 0.08})
+    y = np.arange(len(table))
+    xmax = max(500.0, np.ceil(table["fm_synapses"].max() / 500.0) * 500.0
+               + 500.0)
+    ax.barh(y, table["fm_synapses"], height=0.62, color="#B15928",
+            edgecolor="none", zorder=2)
+    ax.scatter(table["fm_bilateral_synapses"], y, s=26, marker="D",
+               facecolors="white", edgecolors="#222222", linewidths=0.8,
+               zorder=4)
+    for i, r in table.iterrows():
+        ax.text(r["fm_synapses"] + xmax * 0.012, i,
+                f"{r['fm_synapses']:,.0f} ({r['synapse_pct']:.1f}%)",
+                va="center", fontsize=8, color="#222222")
+    ax.set_yticks(y)
+    ax.set_yticklabels(table["clock_type"], fontsize=8.6)
+    ax.invert_yaxis()
+    ax.set_xlim(0, xmax)
+    ax.set_ylim(len(table) - 0.4, -0.6)
+    ax.set_xticks(np.arange(0, xmax + 1, 500))
+    ax.set_xlabel("FM-shared synapses (FAFB+MCNS mean; % in label)",
+                  fontsize=9.5)
+    ax.grid(False)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.tick_params(width=0.8, length=3)
+    ax.set_title(
+        f"Clock types sorted by FM-shared {label} synapses",
+        fontsize=12.5, fontweight="bold", loc="left", pad=26)
+    ax.text(0.0, 1.012,
+            "FAFB+MCNS mean synapses on shared partner edges; bars = all "
+            "shared, diamonds = bilateral in both volumes",
+            transform=ax.transAxes, fontsize=8.8, color="#444444",
+            ha="left", va="bottom")
+    handles = [
+        plt.Rectangle((0, 0), 1, 1, facecolor="#B15928", edgecolor="none",
+                      label="FM-shared synapses"),
+        plt.Line2D([], [], marker="D", ls="", markersize=5,
+                   markerfacecolor="white", markeredgecolor="#222222",
+                   label="bilateral synapses")]
+    ax.legend(handles=handles, loc="lower right", frameon=False, fontsize=8.5)
+    axc.plot(table["cumulative_pct"], y, color="#222222", marker="o",
+             markersize=3.5, lw=1.2, zorder=3)
+    axc.set_xlim(0, 100)
+    axc.set_ylim(len(table) - 0.4, -0.6)
+    axc.set_xticks([0, 25, 50, 75, 100])
+    axc.set_xlabel("cumulative % of total", fontsize=9)
+    axc.grid(False)
+    axc.spines["top"].set_visible(False)
+    axc.spines["right"].set_visible(False)
+    axc.tick_params(width=0.8, length=3, labelleft=False)
+    axc.set_title("Cumulative synapse mass", fontsize=9.5, loc="left")
+    for value in (50, 80):
+        axc.axvline(value, color="#C8C8C8", ls="--", lw=0.8, zorder=1)
+    fig.subplots_adjust(left=0.17, right=0.98, top=0.91, bottom=0.07,
+                        wspace=0.08)
+    png = FIGURES / f"intra_clock_{label}_fmshared_weighted.png"
+    svg = FIGURES / f"intra_clock_{label}_fmshared_weighted.svg"
+    fig.savefig(png, dpi=300, bbox_inches="tight", transparent=True)
+    fig.savefig(svg, bbox_inches="tight", transparent=True)
+    plt.close(fig)
+    return png, svg
+
+
+def weighted_vs_count_figure(out_fm, in_fm, out_fmw, in_fmw):
+    mpl.rcParams.update({
+        "svg.fonttype": "none",
+        "pdf.fonttype": 42,
+        "font.family": "Arial",
+        "axes.linewidth": 0.8,
+        "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8,
+    })
+    notes = {"output": ("DN1pA", "s-CPDN3d1", "5th-LNv",
+                        "LNd_CRY+_ITP+"),
+             "input": ("DN1pD", "s-CPDN3d1", "DN1pC")}
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 6.0), sharey=False)
+    for ax, count_tab, mass_tab, label in (
+            (axes[0], out_fm, out_fmw, "output"),
+            (axes[1], in_fm, in_fmw, "input")):
+        j = count_tab[["clock_type", "fm_coverage"]].merge(
+            mass_tab[["clock_type", "fm_synapses"]], on="clock_type")
+        ax.scatter(j["fm_coverage"], j["fm_synapses"], s=36,
+                   color="#4C78A8", edgecolors="none", alpha=0.85,
+                   zorder=3)
+        for t in notes[label]:
+            r = j[j["clock_type"] == t]
+            if r.empty:
+                continue
+            r = r.iloc[0]
+            ax.annotate(t, (r["fm_coverage"], r["fm_synapses"]),
+                        xytext=(4, 3), textcoords="offset points",
+                        fontsize=6.8, color="#333333")
+        ymax = np.ceil(j["fm_synapses"].max() / 500.0) * 500.0 + 250.0
+        ax.set_xlim(0, 31)
+        ax.set_ylim(0, ymax)
+        ax.set_xlabel("FM-shared partner types (count)", fontsize=9.5)
+        if label == "output":
+            ax.set_ylabel("FM-shared synapses (mean)", fontsize=9.5)
+        ax.set_title(f"{label}: breadth vs synapse mass", fontsize=10)
+        ax.grid(False)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.tick_params(width=0.8, length=3)
+    fig.suptitle("FM-shared coverage: partner count vs synapse count",
+                 fontsize=12.5, fontweight="bold", x=0.01, ha="left",
+                 y=1.04)
+    fig.text(0.01, 1.00,
+             "each dot = one clock type; right = broader, higher = more "
+             "synapses", fontsize=8.8, color="#444444", ha="left")
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
+    png = FIGURES / "intra_clock_fmshared_weighted_vs_count.png"
+    svg = FIGURES / "intra_clock_fmshared_weighted_vs_count.svg"
+    fig.savefig(png, dpi=300, bbox_inches="tight", transparent=True)
+    fig.savefig(svg, bbox_inches="tight", transparent=True)
+    plt.close(fig)
+    return png, svg
+
+
 def fmshared_compare_figure(out_tab, in_tab):
     mpl.rcParams.update({
         "svg.fonttype": "none",
@@ -594,8 +809,8 @@ def fmshared_compare_figure(out_tab, in_tab):
         ax.legend(loc="lower right", frameon=False, fontsize=8.5)
     fig.suptitle("FM-shared coverage against the per-volume clock-network "
                  "heatmaps", fontsize=12.5, fontweight="bold", x=0.01,
-                 ha="left", y=1.02)
-    fig.text(0.01, 0.985,
+                 ha="left", y=1.04)
+    fig.text(0.01, 1.00,
              "each dot = one clock type; above the dashed line = partner "
              "types present only in that volume",
              fontsize=8.8, color="#444444", ha="left")
@@ -690,9 +905,12 @@ def main():
     out_bil = coverage(bil_by_ds, bil_partners, "output")
     in_bil = coverage(bil_by_ds, bil_partners, "input")
     fm_cov = fmshared_coverage(edges, bil_partners, by_ds)
-    validate_heatmaps(fm_cov)
+    fmw = fmshared_weighted(edges, bil_partners)
+    validate_heatmaps(fm_cov, fmw)
     out_fm = fm_cov["output"]
     in_fm = fm_cov["input"]
+    out_fmw = fmw["output"]
+    in_fmw = fmw["input"]
     long.to_csv(TABLES / "21_intra_clock_rank_by_dataset.csv", index=False)
     out_tab.to_csv(TABLES / "21_intra_clock_output_rank.csv", index=False)
     in_tab.to_csv(TABLES / "21_intra_clock_input_rank.csv", index=False)
@@ -710,6 +928,10 @@ def main():
         TABLES / "21_intra_clock_output_fmshared_coverage.csv", index=False)
     in_fm.to_csv(
         TABLES / "21_intra_clock_input_fmshared_coverage.csv", index=False)
+    out_fmw.to_csv(
+        TABLES / "21_intra_clock_output_fmshared_weighted.csv", index=False)
+    in_fmw.to_csv(
+        TABLES / "21_intra_clock_input_fmshared_weighted.csv", index=False)
     out_png, out_svg = rank_figure(out_tab, "output")
     in_png, in_svg = rank_figure(in_tab, "input")
     out_cov_png, out_cov_svg = coverage_figure(out_cov, "output")
@@ -720,6 +942,10 @@ def main():
         in_bil, "input", bilateral=True)
     out_fm_png, out_fm_svg = fmshared_figure(out_fm, "output")
     in_fm_png, in_fm_svg = fmshared_figure(in_fm, "input")
+    out_fmw_png, out_fmw_svg = weighted_figure(out_fmw, "output")
+    in_fmw_png, in_fmw_svg = weighted_figure(in_fmw, "input")
+    wc_png, wc_svg = weighted_vs_count_figure(
+        out_fm, in_fm, out_fmw, in_fmw)
     cmp_png, cmp_svg = fmshared_compare_figure(out_fm, in_fm)
 
     def top(tab, n=5):
@@ -751,6 +977,17 @@ def main():
              "FAFB": int(r["FAFB_coverage"]),
              "MCNS": int(r["MCNS_coverage"]),
              "BANC": int(r["BANC_coverage"])}
+            for _, r in tab[tab["rank"] <= n].iterrows()]
+
+    def fmw_top(tab, n=5):
+        return [
+            {"rank": int(r["rank"]), "clock_type": r["clock_type"],
+             "fm_synapses": float(r["fm_synapses"]),
+             "synapse_pct": float(r["synapse_pct"]),
+             "cumulative_pct": float(r["cumulative_pct"]),
+             "fm_coverage": int(r["fm_coverage"]),
+             "mass_per_partner": round(float(r["mass_per_partner"]), 2),
+             "fm_bilateral_synapses": float(r["fm_bilateral_synapses"])}
             for _, r in tab[tab["rank"] <= n].iterrows()]
 
     sources = {}
@@ -790,11 +1027,19 @@ def main():
                                  "count and percent over the sorted list; "
                                  "fafb_mcns_jaccard = shared / union; "
                                  "fm_bilateral = bilateral in both volumes",
+            "fmshared_weighted": "the same FAFB∩MCNS support weighted by "
+                                 "the mean of the FAFB and MCNS edge "
+                                 "weights; synapse_pct and cumulative_pct "
+                                 "use the total shared mean mass; "
+                                 "fm_bilateral_synapses restricts the mass "
+                                 "to partners bilateral in both volumes",
         },
         "heatmap_check": "FAFB/MCNS/BANC per-volume coverage equals the "
                          "non-self row/column non-zero support of the three "
                          "clock_network_*_heatmap.html matrices (192 "
-                         "type×volume×direction checks)",
+                         "checks), and the FAFB/MCNS heatmap cell sums over "
+                         "the shared partners equal the FM-shared masses "
+                         "(128 checks)",
         "totals": {lab: {
             "intra_clock_synapses": int(by_ds[lab]["output_synapses"].sum()),
             "same_type_synapses": int(by_ds[lab]["same_type_synapses"].sum()),
@@ -806,7 +1051,9 @@ def main():
                  "output_bilateral_coverage": cov_top(out_bil),
                  "input_bilateral_coverage": cov_top(in_bil),
                  "output_fmshared_coverage": fm_top(out_fm),
-                 "input_fmshared_coverage": fm_top(in_fm)},
+                 "input_fmshared_coverage": fm_top(in_fm),
+                 "output_fmshared_weighted": fmw_top(out_fmw),
+                 "input_fmshared_weighted": fmw_top(in_fmw)},
         "tables": {
             "by_dataset": str((TABLES / "21_intra_clock_rank_by_dataset.csv")
                               .relative_to(be.PROJECT)),
@@ -831,6 +1078,12 @@ def main():
                 .relative_to(be.PROJECT)),
             "input_fmshared_coverage": str(
                 (TABLES / "21_intra_clock_input_fmshared_coverage.csv")
+                .relative_to(be.PROJECT)),
+            "output_fmshared_weighted": str(
+                (TABLES / "21_intra_clock_output_fmshared_weighted.csv")
+                .relative_to(be.PROJECT)),
+            "input_fmshared_weighted": str(
+                (TABLES / "21_intra_clock_input_fmshared_weighted.csv")
                 .relative_to(be.PROJECT))},
         "figures": {
             "output": {p.suffix[1:]: {"path": str(p.relative_to(be.PROJECT)),
@@ -871,6 +1124,21 @@ def main():
                                "bytes": p.stat().st_size,
                                "sha256": cs.sha256(p)}
                 for p in (in_fm_png, in_fm_svg)},
+            "output_fmshared_weighted": {
+                p.suffix[1:]: {"path": str(p.relative_to(be.PROJECT)),
+                               "bytes": p.stat().st_size,
+                               "sha256": cs.sha256(p)}
+                for p in (out_fmw_png, out_fmw_svg)},
+            "input_fmshared_weighted": {
+                p.suffix[1:]: {"path": str(p.relative_to(be.PROJECT)),
+                               "bytes": p.stat().st_size,
+                               "sha256": cs.sha256(p)}
+                for p in (in_fmw_png, in_fmw_svg)},
+            "fmshared_weighted_vs_count": {
+                p.suffix[1:]: {"path": str(p.relative_to(be.PROJECT)),
+                               "bytes": p.stat().st_size,
+                               "sha256": cs.sha256(p)}
+                for p in (wc_png, wc_svg)},
             "fmshared_vs_heatmap": {
                 p.suffix[1:]: {"path": str(p.relative_to(be.PROJECT)),
                                "bytes": p.stat().st_size,
@@ -898,6 +1166,14 @@ def main():
             f"({r['coverage_pct']:.1f}%; F/M {r['FAFB']}/{r['MCNS']})"
             for r in fm_top(tab))
 
+    def fmt_fmw(tab):
+        return "; ".join(
+            f"{r['clock_type']} {r['fm_synapses']:,.0f} "
+            f"({r['synapse_pct']:.1f}%)" for r in fmw_top(tab))
+
+    def mass_conc(tab, n):
+        return f"{tab.iloc[n - 1]['cumulative_pct']:.1f}%"
+
     def fm_row(tab, t):
         r = tab.set_index("clock_type").loc[t]
         return (f"{t} F {int(r['FAFB_coverage'])}/M "
@@ -914,6 +1190,10 @@ def main():
         f"({int(by_ds['MCNS']['same_type_synapses'].sum())}), "
         f"BANC {int(by_ds['BANC']['output_synapses'].sum())} "
         f"({int(by_ds['BANC']['same_type_synapses'].sum())})")
+    fafb_share = (100 * out_fmw["FAFB_synapses"].sum()
+                  / by_ds["FAFB"]["output_synapses"].sum())
+    mcns_share = (100 * out_fmw["MCNS_synapses"].sum()
+                  / by_ds["MCNS"]["output_synapses"].sum())
 
     readme = f"""# `intra_clock_rank` — clock types by intra-clock synapses and coverage
 
@@ -930,6 +1210,8 @@ clock→clock type edges of [`../tables/01_baseline_network_*_type_edges.csv`](.
   left and right neurons project to the type.
 - **FM-shared output/input coverage** = partner types carried by both
   FAFB and MCNS (FAFB∩MCNS), with percent and cumulative share.
+- **FM-shared synapse-weighted coverage** = the same shared support weighted
+  by the mean FAFB+MCNS synapse count, with percent and cumulative mass.
 
 Edges are the lane's **≥3 synapse** direct network, all three volumes. The
 headline includes type→same-type edges (synapses onto other cells of the same
@@ -960,22 +1242,37 @@ FAFB/MCNS/BANC types; union): {fmt_cov(in_bil)}.
 **Top FM-shared input coverage** (FAFB∩MCNS; % of 31; F/M types):
 {fmt_fm(in_fm)}.
 
-The FM-shared lists are sorted by the FAFB∩MCNS partner count. Their
-cumulative columns give a Pareto view: the top 5 rows hold
-**{conc(out_fm, 5)}** of all FM-shared output links (top 10
-{conc(out_fm, 10)}, top 16 {conc(out_fm, 16)}), and the top 5 input rows hold
-**{conc(in_fm, 5)}** (top 10 {conc(in_fm, 10)}, top 16 {conc(in_fm, 16)}).
+**Top FM-shared output synapses** (mean FAFB+MCNS mass on shared edges; %
+of total): {fmt_fmw(out_fmw)}.
+
+**Top FM-shared input synapses** (mean FAFB+MCNS mass on shared edges; %
+of total): {fmt_fmw(in_fmw)}.
+
+The FM-shared lists are sorted by the FAFB∩MCNS partner count; the weighted
+lists are sorted by shared synapse mass. Their cumulative columns give a
+Pareto view: the top 5 count rows hold **{conc(out_fm, 5)}** of all FM-shared
+output links (top 10 {conc(out_fm, 10)}, top 16 {conc(out_fm, 16)}), and the
+top 5 input rows hold **{conc(in_fm, 5)}** (top 10 {conc(in_fm, 10)}, top 16
+{conc(in_fm, 16)}). Weighted by synapses, the top 5 rows hold
+**{mass_conc(out_fmw, 5)}** of all shared output mass (top 10
+{mass_conc(out_fmw, 10)}, top 16 {mass_conc(out_fmw, 16)}) and
+**{mass_conc(in_fmw, 5)}** of input mass (top 10 {mass_conc(in_fmw, 10)},
+top 16 {mass_conc(in_fmw, 16)}).
 
 **Heatmap comparison.** The per-volume coverage columns are exactly the
 non-self row/column non-zero support of
 `figures/clock_network_{{FAFB,MCNS,BANC}}_heatmap.html` — all **192**
-type×volume×direction checks pass. The FM-shared count is the FAFB∩MCNS
+type×volume×direction checks pass. The FAFB/MCNS heatmap cell sums over the
+shared partners equal the weighted FM-shared masses on all **128** checks;
+the shared set carries **{fafb_share:.1f}%** of FAFB and **{mcns_share:.1f}%**
+of MCNS intra-clock synapses. The FM-shared count is the FAFB∩MCNS
 overlap of those two heatmap supports. Examples: output
 {fm_row(out_fm, "5th-LNv")}, output {fm_row(out_fm, "DN1pA")}, input
 {fm_row(in_fm, "DN1pD")}, input {fm_row(in_fm, "s-CPDN3e2")}. The heatmaps
 therefore agree with the ranking: **5th-LNv/LNd_CRY+_ITP+ are the broadest
 output rows**, **DN1pD the broadest input column**, while **DN1pA is a
-high-synapse but narrow output row**. BANC's matrix is sparser (max 19
+high-synapse but narrow output row** — its weighted rank is #1 even though
+its count rank is #5. BANC's matrix is sparser (max 19
 output / 14 input partner types) and is not part of the FM sort; its coverage
 is shown for reference.
 
@@ -1009,6 +1306,11 @@ volume.
   Jaccard, bilateral-in-both count and partner list.
 - `tables/21_intra_clock_input_fmshared_coverage.csv` — 32 rows, same for
   input.
+- `tables/21_intra_clock_output_fmshared_weighted.csv` — 32 rows, sorted by
+  FAFB+MCNS mean synapse mass on the shared edges; percent/cumulative mass,
+  partner count, mass per partner and bilateral mass.
+- `tables/21_intra_clock_input_fmshared_weighted.csv` — 32 rows, same for
+  input.
 - `figures/intra_clock_{{output,input}}_rank.{{png,svg}}` — synapse-rank dot
   plots; dots = volumes, diamond = mean rank.
 - `figures/intra_clock_{{output,input}}_coverage_rank.{{png,svg}}` —
@@ -1018,6 +1320,11 @@ volume.
 - `figures/intra_clock_{{output,input}}_fmshared_coverage.{{png,svg}}` —
   Pareto charts: bars = FM-shared count with percent labels, diamonds =
   bilateral-in-both count, right panel = cumulative % of total FM coverage.
+- `figures/intra_clock_{{output,input}}_fmshared_weighted.{{png,svg}}` —
+  the same Pareto layout weighted by shared synapse mass (bars), with the
+  bilateral mass as diamonds.
+- `figures/intra_clock_fmshared_weighted_vs_count.{{png,svg}}` — partner
+  count vs synapse mass per type, showing breadth against strength.
 - `figures/intra_clock_fmshared_vs_heatmap.{{png,svg}}` — FM-shared coverage
   against the per-volume heatmap row/column support (dashed = equality).
   PPT-safe SVG (editable Arial text, transparent background).
@@ -1030,7 +1337,10 @@ coverage is 0 for **l-LNv** and **APDN3a** (output) and for **l-LNv** (input)
 because no partner has both sides connected. The FAFB bilateral flags were
 cross-checked against the bodyId-level sides (311/311 non-self type pairs).
 FM-shared coverage uses only the FAFB∩MCNS edges (BANC is not part of that
-sort); a partner counts only when both volumes carry the directed edge. The
+sort); a partner counts only when both volumes carry the directed edge.
+Weighted mass uses the mean of the FAFB and MCNS edge weights (total shared
+mean mass **{fmw['total']:,.0f}**; FAFB {out_fmw['FAFB_synapses'].sum():,.0f}
+/ MCNS {out_fmw['MCNS_synapses'].sum():,.0f}). The
 summed
 all-volume synapse rank is dominated by MCNS (the largest intra-clock total)
 and is reported for reference only. A large type can rank high from its cell
@@ -1060,7 +1370,12 @@ count alone; use the per-neuron columns for the size-controlled view.
         "coverage** counts partner types carried by both FAFB and MCNS at ≥3, "
         "expressed as a percentage of the 31 possible other clock types, with "
         "cumulative count/percent over the sorted list; `fafb_mcns_jaccard` = "
-        "shared/union and `fm_bilateral` = bilateral in both volumes. Same-type "
+        "shared/union and `fm_bilateral` = bilateral in both volumes. "
+        "**FM-shared weighted coverage** uses the same support but weights "
+        "each edge by the mean FAFB+MCNS synapse count; `synapse_pct` and "
+        "`cumulative_pct` are shares of the total shared mean mass, and "
+        "`fm_bilateral_synapses` restricts the mass to partners bilateral in "
+        "both volumes. Same-type "
         "edges are included in the synapse headline (they target other cells "
         "of the same type); `*_excl_same_type` columns/ranks drop them. "
         "Competition ranks per volume; combined rank = rank of the mean of the "
@@ -1090,11 +1405,21 @@ count alone; use the per-neuron columns for the size-controlled view.
         f"**Top FM-shared input coverage** (FAFB∩MCNS; % of 31): "
         f"{fmt_fm(in_fm)}.",
         "",
-        f"**Cumulative FM-shared coverage.** Top 5 rows hold "
+        f"**Top FM-shared output synapses** (mean FAFB+MCNS mass): "
+        f"{fmt_fmw(out_fmw)}.",
+        "",
+        f"**Top FM-shared input synapses** (mean FAFB+MCNS mass): "
+        f"{fmt_fmw(in_fmw)}.",
+        "",
+        f"**Cumulative FM-shared coverage.** Top 5 count rows hold "
         f"{conc(out_fm, 5)} of all output links (top 10 {conc(out_fm, 10)}, "
         f"top 16 {conc(out_fm, 16)}); top 5 input rows hold "
         f"{conc(in_fm, 5)} (top 10 {conc(in_fm, 10)}, top 16 "
-        f"{conc(in_fm, 16)}).",
+        f"{conc(in_fm, 16)}). Weighted by synapses, the top 5 rows hold "
+        f"{mass_conc(out_fmw, 5)} of output mass (top 10 "
+        f"{mass_conc(out_fmw, 10)}, top 16 {mass_conc(out_fmw, 16)}) and "
+        f"{mass_conc(in_fmw, 5)} of input mass (top 10 "
+        f"{mass_conc(in_fmw, 10)}, top 16 {mass_conc(in_fmw, 16)}).",
         "",
         "**Validation.** The FAFB bilateral flags were re-derived independently "
         "from `15_bodyid_pair_edges_fafb_v783.csv` + the neuron-index `hemisphere` "
@@ -1102,7 +1427,10 @@ count alone; use the per-neuron columns for the size-controlled view.
         "pairs. The per-volume coverage equals the non-self row/column non-zero "
         "support of the three `clock_network_*_heatmap.html` matrices on all "
         "192 type×volume×direction checks; the FM-shared count is the FAFB∩MCNS "
-        "overlap of the FAFB and MCNS heatmap supports.",
+        "overlap of the FAFB and MCNS heatmap supports. The FAFB/MCNS heatmap "
+        "cell sums over the shared partners equal the weighted masses on all "
+        "128 checks; the shared set carries 91.7% of FAFB and 92.1% of MCNS "
+        "intra-clock synapses.",
         "",
         f"**Counts.** Intra-clock synapses (same-type in brackets): FAFB "
         f"{int(by_ds['FAFB']['output_synapses'].sum())} "
@@ -1112,8 +1440,8 @@ count alone; use the per-neuron columns for the size-controlled view.
         f"{int(by_ds['BANC']['output_synapses'].sum())} "
         f"({int(by_ds['BANC']['same_type_synapses'].sum())}).",
         "",
-        "**Outputs.** `data/clock-network-32types/intra_clock_rank/`: nine "
-        "tables, nine PNG + nine PPT-safe SVG rank/coverage figures, "
+        "**Outputs.** `data/clock-network-32types/intra_clock_rank/`: eleven "
+        "tables, twelve PNG + twelve PPT-safe SVG rank/coverage figures, "
         "`README.md`, `manifest.json`.",
         "",
         "**Caveats.** Absolute totals, not size-normalized (`n_neurons` and "
@@ -1123,7 +1451,9 @@ count alone; use the per-neuron columns for the size-controlled view.
         "and l-LNv (input) because no partner has both sides connected. "
         "FM-shared coverage uses only FAFB∩MCNS (BANC excluded from that sort) "
         "and requires the directed edge in both volumes; percentages use 31 "
-        "possible partner types. Coverage counts distinct other types only and "
+        "possible partner types. Weighted mass uses the mean FAFB+MCNS edge "
+        "weight (total shared mean mass 15,606; FAFB 13,009 / MCNS 18,203). "
+        "Coverage counts distinct other types only and "
         "is tied often; the combined coverage rank uses the mean count. The "
         "naive all-volume sum favours MCNS, the largest intra-clock total; the "
         "combined rank weights volumes equally.",
@@ -1134,7 +1464,8 @@ count alone; use the per-neuron columns for the size-controlled view.
               out_cov_png, out_cov_svg, in_cov_png, in_cov_svg,
               out_bil_png, out_bil_svg, in_bil_png, in_bil_svg,
               out_fm_png, out_fm_svg, in_fm_png, in_fm_svg,
-              cmp_png, cmp_svg):
+              out_fmw_png, out_fmw_svg, in_fmw_png, in_fmw_svg,
+              wc_png, wc_svg, cmp_png, cmp_svg):
         log(f"[229] wrote {p.relative_to(be.PROJECT)}")
     log(f"[229] record {record.relative_to(be.PROJECT)}")
     log("[229] DONE")
