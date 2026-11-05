@@ -19,6 +19,12 @@ Method
     three per-volume ranks' arithmetic mean (equal weight per volume); the
     summed-synapse rank is also reported but MCNS dominates the raw sum.
 
+    Coverage counts distinct other partner types per volume (same-type
+    excluded). The bilateral variant keeps a partner only when both its L and
+    R neurons are connected, read from the `12_hemisphere_ipsi/contra`
+    tables: output = both partner sides receive, input = both partner sides
+    send. Unilateral partner connections are dropped.
+
 Outputs
     `data/clock-network-32types/intra_clock_rank/`
       tables/21_intra_clock_rank_by_dataset.csv
@@ -26,8 +32,11 @@ Outputs
       tables/21_intra_clock_input_rank.csv
       tables/21_intra_clock_output_coverage_rank.csv
       tables/21_intra_clock_input_coverage_rank.csv
+      tables/21_intra_clock_output_bilateral_coverage_rank.csv
+      tables/21_intra_clock_input_bilateral_coverage_rank.csv
       figures/intra_clock_{output,input}_rank.{png,svg}
       figures/intra_clock_{output,input}_coverage_rank.{png,svg}
+      figures/intra_clock_{output,input}_bilateral_coverage_rank.{png,svg}
       README.md, manifest.json
     records/2026-11-05_type_mapper-clock-network-32types-intra-rank-v1/
 
@@ -64,6 +73,7 @@ VOLUMES = (("FAFB", "flywire_FAFB_v783", "FAFB_n"),
            ("MCNS", "male-cns:v1.0", "MCNS_n"),
            ("BANC", "banc_v888", "BANC_n"))
 DS = {lab: ds for lab, ds, _n in VOLUMES}
+HEMI_AB = {"FAFB": "fafb_v783", "MCNS": "mcns_v1_0", "BANC": "banc_v888"}
 DATASET_COLOR = {"FAFB": "#F07310", "MCNS": "#536CA3", "BANC": "#579128"}
 MEMBERS = be.PROJECT / "data" / "clock_validated_32types" / \
     "combined_32types_per-dataset.csv"
@@ -193,6 +203,79 @@ def partner_lists(edges):
     return out
 
 
+def bilateral_partners():
+    """Partner types reached on both sides (L and R), from the hemisphere tables.
+
+    For a directed pair A->B, B is a bilateral output partner of A when both
+    B_L and B_R receive from A (any A side); B is a bilateral input partner
+    of A when both B_L and B_R project to A (any A side). Same-type pairs are
+    not partners.
+    """
+    out = {}
+    for lab, ds, _n in VOLUMES:
+        ab = HEMI_AB[lab]
+        i = pd.read_csv(cs.TABLES / f"12_hemisphere_ipsi_{ab}.csv")
+        c = pd.read_csv(cs.TABLES / f"12_hemisphere_contra_{ab}.csv")
+        m = i.merge(c, on=["base_pre", "base_post"], how="outer",
+                    suffixes=("_i", "_c"))
+        for col in ("weight_L", "weight_R", "weight_LR", "weight_RL"):
+            m[col] = pd.to_numeric(m[col], errors="coerce").fillna(0.0)
+        ll, rr, lr, rl = (m["weight_L"], m["weight_R"],
+                          m["weight_LR"], m["weight_RL"])
+        m["out_bilateral"] = ((ll > 0) | (rl > 0)) & ((rr > 0) | (lr > 0))
+        m["in_bilateral"] = ((ll > 0) | (lr > 0)) & ((rr > 0) | (rl > 0))
+        m = m[m["base_pre"] != m["base_post"]]
+        out[lab] = {
+            "output": {t: sorted(set(g["base_post"]))
+                       for t, g in m[m["out_bilateral"]].groupby("base_pre")},
+            "input": {t: sorted(set(g["base_pre"]))
+                      for t, g in m[m["in_bilateral"]].groupby("base_post")}}
+    return out
+
+
+def bilateral_by_ds(partners):
+    out = {}
+    for lab, _ds, _n in VOLUMES:
+        out[lab] = pd.DataFrame([
+            {"clock_type": t,
+             "output_partner_types": len(partners[lab]["output"].get(t, [])),
+             "input_partner_types": len(partners[lab]["input"].get(t, []))}
+            for t in TYPES])
+    return out
+
+
+def validate_fafb_bilateral(partners):
+    """Cross-check the hemisphere-table flags against bodyId-level sides."""
+    idx = pd.read_parquet(
+        be.NEURON_INDEXES / "flywire_FAFB_v783" / "neuron_index.parquet",
+        columns=["bodyId", "hemisphere"])
+    side = {}
+    for b, s in zip(idx["bodyId"], idx["hemisphere"]):
+        text = str(s or "").strip().lower()
+        side[str(b)] = ("L" if text == "left" else
+                        "R" if text == "right" else "U")
+    p = cs.TABLES / "15_bodyid_pair_edges_fafb_v783.csv"
+    if not p.is_file():
+        cs.fail(f"missing bodyId check table {p}")
+    b = pd.read_csv(p, dtype={"bodyId_pre": str, "bodyId_post": str})
+    b["pre_side"] = b["bodyId_pre"].map(side)
+    b["post_side"] = b["bodyId_post"].map(side)
+    b = b[b["type_pre"] != b["type_post"]]
+    out_exp, in_exp = {}, {}
+    for (a, bb), g in b.groupby(["type_pre", "type_post"]):
+        if {"L", "R"} <= set(g["post_side"]):
+            out_exp.setdefault(a, set()).add(bb)
+        if {"L", "R"} <= set(g["pre_side"]):
+            in_exp.setdefault(bb, set()).add(a)
+    for t in TYPES:
+        if set(partners["FAFB"]["output"].get(t, [])) != out_exp.get(t, set()):
+            cs.fail(f"FAFB bilateral output mismatch for {t}")
+        if set(partners["FAFB"]["input"].get(t, [])) != in_exp.get(t, set()):
+            cs.fail(f"FAFB bilateral input mismatch for {t}")
+    log(f"[229] FAFB bilateral flags match bodyId sides on "
+        f"{len(b.groupby(['type_pre', 'type_post']))} type pairs")
+
+
 def coverage(by_ds, partners, direction):
     frames = []
     for lab, _ds, _n in VOLUMES:
@@ -223,8 +306,13 @@ def coverage(by_ds, partners, direction):
     return c
 
 
-def coverage_figure(table, direction):
+def coverage_figure(table, direction, bilateral=False):
     label = "output" if direction == "output" else "input"
+    kind = "bilateral coverage" if bilateral else "coverage"
+    note = ("partner types with both L and R neurons connected; "
+            "dots = per volume, diamond = mean" if bilateral else
+            "distinct partner types with a direct ≥3-synapse edge; "
+            "dots = per volume, diamond = mean")
     mpl.rcParams.update({
         "svg.fonttype": "none",
         "pdf.fonttype": 42,
@@ -252,18 +340,19 @@ def coverage_figure(table, direction):
     ax.set_xlim(-0.6, 31.6)
     ax.set_ylim(len(table) - 0.4, -0.6)
     ax.set_xticks([0, 5, 10, 15, 20, 25, 30])
-    ax.set_xlabel(f"distinct clock types covered by intra-clock {label} "
-                  f"edges (max 31)", fontsize=9.5)
+    ax.set_xlabel(
+        (f"distinct clock types with both L and R neurons connected "
+         f"({label} partners; max 31)" if bilateral else
+         f"distinct clock types covered by intra-clock {label} edges "
+         f"(max 31)"), fontsize=9.5)
     ax.grid(False)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.tick_params(width=0.8, length=3)
     ax.set_title(
-        f"Clock types ranked by intra-clock {label} coverage",
+        f"Clock types ranked by intra-clock {label} {kind}",
         fontsize=12.5, fontweight="bold", loc="left", pad=26)
-    ax.text(0.0, 1.012,
-            "distinct partner types with a direct ≥3-synapse edge; "
-            "dots = per volume, diamond = mean",
+    ax.text(0.0, 1.012, note,
             transform=ax.transAxes, fontsize=8.8, color="#444444",
             ha="left", va="bottom")
     handles = [plt.Line2D([], [], marker="o", ls="", markersize=6,
@@ -277,8 +366,10 @@ def coverage_figure(table, direction):
               ncol=2, handletextpad=0.4, columnspacing=1.2,
               borderaxespad=0.4)
     fig.tight_layout()
-    png = FIGURES / f"intra_clock_{label}_coverage_rank.png"
-    svg = FIGURES / f"intra_clock_{label}_coverage_rank.svg"
+    png = FIGURES / (f"intra_clock_{label}_{kind.replace(' ', '_')}"
+                     f"_rank.png")
+    svg = FIGURES / (f"intra_clock_{label}_{kind.replace(' ', '_')}"
+                     f"_rank.svg")
     fig.savefig(png, dpi=300, bbox_inches="tight", transparent=True)
     fig.savefig(svg, bbox_inches="tight", transparent=True)
     plt.close(fig)
@@ -361,6 +452,11 @@ def main():
     partners = partner_lists(edges)
     out_cov = coverage(by_ds, partners, "output")
     in_cov = coverage(by_ds, partners, "input")
+    bil_partners = bilateral_partners()
+    validate_fafb_bilateral(bil_partners)
+    bil_by_ds = bilateral_by_ds(bil_partners)
+    out_bil = coverage(bil_by_ds, bil_partners, "output")
+    in_bil = coverage(bil_by_ds, bil_partners, "input")
     long.to_csv(TABLES / "21_intra_clock_rank_by_dataset.csv", index=False)
     out_tab.to_csv(TABLES / "21_intra_clock_output_rank.csv", index=False)
     in_tab.to_csv(TABLES / "21_intra_clock_input_rank.csv", index=False)
@@ -368,10 +464,20 @@ def main():
                    index=False)
     in_cov.to_csv(TABLES / "21_intra_clock_input_coverage_rank.csv",
                   index=False)
+    out_bil.to_csv(
+        TABLES / "21_intra_clock_output_bilateral_coverage_rank.csv",
+        index=False)
+    in_bil.to_csv(
+        TABLES / "21_intra_clock_input_bilateral_coverage_rank.csv",
+        index=False)
     out_png, out_svg = rank_figure(out_tab, "output")
     in_png, in_svg = rank_figure(in_tab, "input")
     out_cov_png, out_cov_svg = coverage_figure(out_cov, "output")
     in_cov_png, in_cov_svg = coverage_figure(in_cov, "input")
+    out_bil_png, out_bil_svg = coverage_figure(
+        out_bil, "output", bilateral=True)
+    in_bil_png, in_bil_svg = coverage_figure(
+        in_bil, "input", bilateral=True)
 
     def top(tab, n=5):
         return [
@@ -418,6 +524,11 @@ def main():
                         "same-type is not a partner; combined rank = rank of "
                         "the mean per-volume coverage; union_coverage = the "
                         "partner types covered in at least one volume",
+            "bilateral_coverage": "partner types counted only when both "
+                                  "their L and R neurons are connected "
+                                  "(output: both sides receive; input: both "
+                                  "sides send), from the 12_hemisphere_ipsi/"
+                                  "contra tables; same-type excluded",
         },
         "totals": {lab: {
             "intra_clock_synapses": int(by_ds[lab]["output_synapses"].sum()),
@@ -426,7 +537,9 @@ def main():
             for lab, _ds, _n in VOLUMES},
         "top5": {"output": top(out_tab), "input": top(in_tab),
                  "output_coverage": cov_top(out_cov),
-                 "input_coverage": cov_top(in_cov)},
+                 "input_coverage": cov_top(in_cov),
+                 "output_bilateral_coverage": cov_top(out_bil),
+                 "input_bilateral_coverage": cov_top(in_bil)},
         "tables": {
             "by_dataset": str((TABLES / "21_intra_clock_rank_by_dataset.csv")
                               .relative_to(be.PROJECT)),
@@ -439,6 +552,12 @@ def main():
                 .relative_to(be.PROJECT)),
             "input_coverage": str(
                 (TABLES / "21_intra_clock_input_coverage_rank.csv")
+                .relative_to(be.PROJECT)),
+            "output_bilateral_coverage": str(
+                (TABLES / "21_intra_clock_output_bilateral_coverage_rank.csv")
+                .relative_to(be.PROJECT)),
+            "input_bilateral_coverage": str(
+                (TABLES / "21_intra_clock_input_bilateral_coverage_rank.csv")
                 .relative_to(be.PROJECT))},
         "figures": {
             "output": {p.suffix[1:]: {"path": str(p.relative_to(be.PROJECT)),
@@ -458,7 +577,17 @@ def main():
                 p.suffix[1:]: {"path": str(p.relative_to(be.PROJECT)),
                                "bytes": p.stat().st_size,
                                "sha256": cs.sha256(p)}
-                for p in (in_cov_png, in_cov_svg)}},
+                for p in (in_cov_png, in_cov_svg)},
+            "output_bilateral_coverage": {
+                p.suffix[1:]: {"path": str(p.relative_to(be.PROJECT)),
+                               "bytes": p.stat().st_size,
+                               "sha256": cs.sha256(p)}
+                for p in (out_bil_png, out_bil_svg)},
+            "input_bilateral_coverage": {
+                p.suffix[1:]: {"path": str(p.relative_to(be.PROJECT)),
+                               "bytes": p.stat().st_size,
+                               "sha256": cs.sha256(p)}
+                for p in (in_bil_png, in_bil_svg)}},
         "rcparams": {"svg.fonttype": "none", "pdf.fonttype": 42,
                      "font.family": "Arial"},
         "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
@@ -492,6 +621,10 @@ clock→clock type edges of [`../tables/01_baseline_network_*_type_edges.csv`](.
 - **Input** = all synapses a type receives from clock neurons.
 - **Output coverage** = number of distinct clock types it projects to.
 - **Input coverage** = number of distinct clock types that project to it.
+- **Output bilateral coverage** = partner types where both the partner's
+  left and right neurons receive from the type.
+- **Input bilateral coverage** = partner types where both the partner's
+  left and right neurons project to the type.
 
 Edges are the lane's **≥3 synapse** direct network, all three volumes. The
 headline includes type→same-type edges (synapses onto other cells of the same
@@ -510,13 +643,22 @@ the three per-volume ranks' mean. Totals are absolute, not size-normalized —
 **Top 5 — input coverage** (FAFB/MCNS/BANC types; union over volumes):
 {fmt_cov(in_cov)}.
 
+**Top 5 — output bilateral coverage** (both partner sides connected;
+FAFB/MCNS/BANC types; union): {fmt_cov(out_bil)}.
+
+**Top 5 — input bilateral coverage** (both partner sides connected;
+FAFB/MCNS/BANC types; union): {fmt_cov(in_bil)}.
+
 Per-volume intra-clock totals (same-type in brackets): {totals_text}.
 
 `*_partner_types` / coverage counts distinct **other** clock types; a
-same-type edge is not counted as a partner. Coverage ranks are competition
-ranks on the count (ties share the best rank); the combined coverage rank is
-the rank of the mean count, and `union_coverage` counts partner types covered
-in at least one volume.
+same-type edge is not counted as a partner. Bilateral coverage counts a
+partner only when both its L and R neurons are connected (output: both
+receive; input: both send), using the hemisphere tables; unilateral partner
+connections are dropped. Coverage ranks are competition ranks on the count
+(ties share the best rank); the combined coverage rank is the rank of the mean
+count, and `union_coverage` counts partner types covered in at least one
+volume.
 
 ## Files
 
@@ -528,16 +670,26 @@ in at least one volume.
   order, with per-volume counts, ranks, partner lists and union coverage.
 - `tables/21_intra_clock_input_coverage_rank.csv` — 32 rows, input coverage
   order, same columns.
+- `tables/21_intra_clock_output_bilateral_coverage_rank.csv` — 32 rows,
+  partner-bilateral output coverage (both partner sides connected).
+- `tables/21_intra_clock_input_bilateral_coverage_rank.csv` — 32 rows,
+  partner-bilateral input coverage.
 - `figures/intra_clock_{{output,input}}_rank.{{png,svg}}` — synapse-rank dot
   plots; dots = volumes, diamond = mean rank.
 - `figures/intra_clock_{{output,input}}_coverage_rank.{{png,svg}}` —
   coverage dot plots; dots = per-volume type counts, diamond = mean count.
+- `figures/intra_clock_{{output,input}}_bilateral_coverage_rank.{{png,svg}}`
+  — the same plots for the bilateral coverage counts.
   PPT-safe SVG (editable Arial text, transparent background).
 
 ## Caveats
 
 BANC has no outgoing intra-clock edge for **l-LNv** and no incoming edge for
-**APDN3b** or **s-CPDN3d3** at ≥3; those types rank last with 0. The summed
+**APDN3b** or **s-CPDN3d3** at ≥3; those types rank last with 0. Bilateral
+coverage is 0 for **l-LNv** and **APDN3a** (output) and for **l-LNv** (input)
+because no partner has both sides connected. The FAFB bilateral flags were
+cross-checked against the bodyId-level sides (311/311 non-self type pairs).
+The summed
 all-volume synapse rank is dominated by MCNS (the largest intra-clock total)
 and is reported for reference only. A large type can rank high from its cell
 count alone; use the per-neuron columns for the size-controlled view.
@@ -558,7 +710,11 @@ count alone; use the per-neuron columns for the size-controlled view.
         "(direct clock→clock type edges, ≥3 synapses) for FAFB, MCNS and BANC. "
         "Output of a type = sum of edge weights with `type_pre` = type; input = "
         "sum with `type_post` = type. Coverage = number of distinct other clock "
-        "types with an edge in that direction (same-type excluded). Same-type "
+        "types with an edge in that direction (same-type excluded). Bilateral "
+        "coverage counts a partner only when **both its L and R neurons are "
+        "connected** — output: both partner sides receive (any focal side); "
+        "input: both partner sides send — from the `12_hemisphere_ipsi/contra` "
+        "tables; unilateral partner connections are dropped. Same-type "
         "edges are included in the synapse headline (they target other cells "
         "of the same type); `*_excl_same_type` columns/ranks drop them. "
         "Competition ranks per volume; combined rank = rank of the mean of the "
@@ -576,6 +732,17 @@ count alone; use the per-neuron columns for the size-controlled view.
         f"**Top 5 input coverage** (FAFB/MCNS/BANC types; union): "
         f"{fmt_cov(in_cov)}.",
         "",
+        f"**Top 5 output bilateral coverage** (both partner sides; union): "
+        f"{fmt_cov(out_bil)}.",
+        "",
+        f"**Top 5 input bilateral coverage** (both partner sides; union): "
+        f"{fmt_cov(in_bil)}.",
+        "",
+        "**Validation.** The FAFB bilateral flags were re-derived independently "
+        "from `15_bodyid_pair_edges_fafb_v783.csv` + the neuron-index `hemisphere` "
+        "sides and match the hemisphere-table counts on all 311 non-self type "
+        "pairs.",
+        "",
         f"**Counts.** Intra-clock synapses (same-type in brackets): FAFB "
         f"{int(by_ds['FAFB']['output_synapses'].sum())} "
         f"({int(by_ds['FAFB']['same_type_synapses'].sum())}), MCNS "
@@ -584,22 +751,25 @@ count alone; use the per-neuron columns for the size-controlled view.
         f"{int(by_ds['BANC']['output_synapses'].sum())} "
         f"({int(by_ds['BANC']['same_type_synapses'].sum())}).",
         "",
-        "**Outputs.** `data/clock-network-32types/intra_clock_rank/`: five "
-        "tables, four PNG + four PPT-safe SVG rank/coverage figures, "
+        "**Outputs.** `data/clock-network-32types/intra_clock_rank/`: seven "
+        "tables, six PNG + six PPT-safe SVG rank/coverage figures, "
         "`README.md`, `manifest.json`.",
         "",
         "**Caveats.** Absolute totals, not size-normalized (`n_neurons` and "
         "`*_per_neuron` are provided). BANC's l-LNv has no outgoing and "
         "APDN3b / s-CPDN3d3 no incoming intra-clock edge at ≥3, so they rank "
-        "last with 0. Coverage counts distinct other types only and is tied "
-        "often; the combined coverage rank uses the mean count. The naive "
-        "all-volume sum favours MCNS, the largest intra-clock total; the "
-        "combined rank weights volumes equally.",
+        "last with 0. Bilateral coverage is 0 for l-LNv and APDN3a (output) "
+        "and l-LNv (input) because no partner has both sides connected. "
+        "Coverage counts distinct other types only and is tied often; the "
+        "combined coverage rank uses the mean count. The naive all-volume sum "
+        "favours MCNS, the largest intra-clock total; the combined rank "
+        "weights volumes equally.",
     ]
     (record / "record.md").write_text("\n".join(lines) + "\n",
                                       encoding="utf-8")
     for p in (out_png, out_svg, in_png, in_svg,
-              out_cov_png, out_cov_svg, in_cov_png, in_cov_svg):
+              out_cov_png, out_cov_svg, in_cov_png, in_cov_svg,
+              out_bil_png, out_bil_svg, in_bil_png, in_bil_svg):
         log(f"[229] wrote {p.relative_to(be.PROJECT)}")
     log(f"[229] record {record.relative_to(be.PROJECT)}")
     log("[229] DONE")
