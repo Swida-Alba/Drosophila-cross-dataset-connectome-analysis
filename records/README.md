@@ -1024,3 +1024,10 @@ the lane index and names the `R7_R8-to-clock/` convention. Pipeline code
 (`_clock_network_support.PATH_TABLES/PATH_FIGURES/PATH_REPORTS`) and the
 current `98`/`99` records use the lane paths. Earlier `record.md` files
 retain their original paths as historical provenance.
+
+## 2026-11-10 — TM VEV pipeline viz: validation/expansion split (generation 04)
+
+The user's new edge list (`~/Downloads/edge_list_20261110_144922.csv`, 11 nodes / 10 edges) **separates validation from expansion**, expansion now a **standalone finding**; rendered in a **separate dir** `data/TMVEV_pipeline_viz_split/` following the saved 4-lanes layout style (`~/Downloads/TMVEV_pipeline_viz-layout-4-lanes.json`). Validation lane `Type mapping → Connectivity verification → Morphology qualification → Validated homologs` (black/solid); expansion `Source neurons → {Connectivity, Morphology} homolog finding → Candidates → Reciprocal comparison → Mutual best → Expanded homologs` (red/solid), the two finales distinct (verified mapper claims vs de novo findings). The layout is the **user's saved vertical arrangement imported same day** from their browser-saved portable HTML (two columns, 90° rotation, 80×40 nodes, expansion edges solid; positions/styles exact, zoom/pan re-fit), superseding the constructed horizontal seed; framing verified headless at 1600×900 (baked zoom 0.8335), 0 page errors. Rendered on **dirty** DROCAT `14b0800e`, regenerated same day on `c8374433` (backend update) ⇒ working figure, not quotable. Record: `records/2026-11-10_tmvev-pipeline-viz-split/record.md` (per-file SHA-256 in `run_manifest.json`); family index `ARTIFACT_INDEX.md` §2.18.
+
+
+2026-11-10 single line spacing: regenerated from DROCAT c8374433; all 69 text paragraphs use native 100% line spacing. Authored layout and portable saving verified. Prior generation: `archive/2026-11-10_workflow-before-single-spacing-160813/`.

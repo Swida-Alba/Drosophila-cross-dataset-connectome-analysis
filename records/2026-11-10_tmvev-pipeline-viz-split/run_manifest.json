@@ -1,0 +1,40 @@
+{
+  "stamp": "2026-11-10",
+  "topic": "tmvev-pipeline-viz-split",
+  "what": "Generation 04 of the TM VEV pipeline flowchart: validation and expansion separated, expansion a standalone finding. Stored under data/TMVEV_pipeline_viz_split/ (separate dir) at the user's instruction. NOT a DROCAT run: no connectome data read; the only DROCAT code touched is the vispath HTML renderer. Layout is a constructed-in-style seed extending the user's saved 4-lanes export.",
+  "outputs": {
+    "folder": "data/TMVEV_pipeline_viz_split/",
+    "files": {
+      "04_validation_expansion_split_edgelist.csv": {
+        "bytes": 436,
+        "sha256": "100dc9487b1481f07ee5d617363b0d14b07f258404d4e409655eeb6e03d7b988"
+      },
+      "04_validation_expansion_split_render.py": {
+        "bytes": 17968,
+        "sha256": "ff4c9169dda5e962169afa32e72baf001701a00d26bcc2c5612c40562e61e5e2"
+      },
+      "04_validation_expansion_split-layout.json": {
+        "bytes": 14990,
+        "sha256": "36f4dce73f66e1b50d8e4c6e99db9c4e9980a3cd1db07191e5ac0c231f5a6b10"
+      },
+      "04_validation_expansion_split.html": {
+        "bytes": 2542654,
+        "sha256": "5b424a23dc3b9e1db4dfafab6fa9da0fa25e99983aef6b290e007c58e4e9fc97"
+      },
+      "reference-layout-4-lanes.json": {
+        "bytes": 12016,
+        "sha256": "301982ea15a96f1474c18574c7efd8df3301a04f134eca5290149621ece413c0"
+      },
+      "README.md": {
+        "bytes": 7075,
+        "sha256": "e57c97900f794ea9b33b632d8edc980c1f0ad37082925a0a55573b4b522f04e1"
+      },
+      "verify_gen04_validation_expansion_split.png": {
+        "bytes": 148888,
+        "sha256": "7b4a5bef016d2ee2815c9a9c9b3a43ed6a41d491857101fa606622fc37fb2307"
+      }
+    }
+  },
+  "regenerated": "2026-11-10 (later): HTML re-rendered on DROCAT c8374433 (backend update); layout seed unchanged, framing re-verified, 0 page errors.",
+  "layout_import": "2026-11-10 (later): user's saved vertical arrangement imported from their portable HTML into the layout seed; HTML re-rendered and re-verified (zoom 0.8335), 0 page errors."
+}

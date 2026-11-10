@@ -1,0 +1,15 @@
+{
+  "drocat_sha": "c8374433ffd2fe06c1976a50d88a4df624e1062c",
+  "drocat_branch": "v4.5.0",
+  "drocat_dirty": true,
+  "dirty_paths": [
+    "skills/drocat-backend/modules/vispath.md",
+    "tests/vispath/persistence_harness.js",
+    "tests/vispath/test_vispath_network.py",
+    "vispath-subproject/src/vispath_pkg/vispath.py",
+    "tests/vispath/edge_add_harness.js (untracked)"
+  ],
+  "data_root": null,
+  "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python",
+  "note": "No connectome data read: a hand-made node/edge table rendered through DROCAT's vispath HTML renderer. vispath.py (on the render import path) is modified in the working tree, so the HTML ties to no clean commit — a working figure, not quotable, until DROCAT is committed and the render repeated."
+}
