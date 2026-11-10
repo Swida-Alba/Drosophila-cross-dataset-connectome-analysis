@@ -97,9 +97,10 @@ FAMILIES = (
      "base": "MCNS_validated_CB4091_SMP217_network", "state": None,
      "why": "42's view; three authored rows + the solved 0.848 zoom, baked"},
     {"dir": be.FIGURES, "base": "type_mapper-flow_network-pptsafe",
-     "state": be.FIGURES / "type_mapper-flow_network-20260928_113705-layout-bak.json",
-     "why": "09's bridge flow network; the viewer re-save beside it is the arrangement a reader "
-            "opens it as (14 shifted positions, zoom 1.1906)"},
+     "state": be.FIGURES / "type_mapper-flow_network-pptsafe-20261110_220024-layout-bak.json",
+     "why": "09's bridge flow network; the 2026-11-10 arrangement the user exported and asked "
+            "this run to bake (grid, rotation 90, gap 150/60, node heights 30) — inherited by "
+            "path, as the sidecar of the generation that bakes it"},
     {"dir": be.FIGURES, "base": "type_mapper-mapping_graph",
      "state": be.FIGURES / "type_mapper-mapping_graph-20261003_230026-layout-bak.json",
      "why": "the type-mapping panel's composed view; the exported state is the 103-node "
@@ -195,10 +196,10 @@ def main() -> int:
     chosen = []
     for fam in FAMILIES:
         src = A41.newest_view(fam["dir"], fam["base"])
+        if args.only and not any(o in (src.name if src else fam["base"]) for o in args.only):
+            continue
         if src is None:
             raise SystemExit(f"[43] family {fam['base']!r} has no live view in {fam['dir']}")
-        if args.only and not any(o in src.name for o in args.only):
-            continue
         chosen.append({**fam, "src": src})
     if not chosen:
         raise SystemExit(f"[43] --only {args.only} matched none of "
@@ -380,7 +381,8 @@ def main() -> int:
         "inherited": "the graph payload (node/edge data, key for key) and the view state "
                      "(positions, colors, geometry, styles, zoom/pan) come from the cited file; "
                      "nothing here re-derives numbers from the tables — that is 41/42's job",
-        "families": {f["base"]: str(A41.newest_view(f["dir"], f["base"]).name)
+        "families": {f["base"]: (lambda s: str(s.name) if s is not None
+                                 else None)(A41.newest_view(f["dir"], f["base"]))
                      for f in FAMILIES},
         "views": results,
     }, indent=2) + "\n", encoding="utf-8")
