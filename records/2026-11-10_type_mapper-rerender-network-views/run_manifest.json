@@ -1,6 +1,6 @@
 {
   "script": "analysis/43_rerender_network_views.py",
-  "stamp": "20261110_220024",
+  "stamp": "20261110_221336",
   "backend": {
     "module": "vispath_pkg.vispath.VisualizePath via analysis/41.render_network",
     "drocat_root": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit",
@@ -11,58 +11,53 @@
     "MCNS_validated_SMP227_network": null,
     "MCNS_validated_CB4091_SMP217_network": "MCNS_validated_CB4091_SMP217_network-20261007_173315.html",
     "type_mapper-flow_network-pptsafe": "type_mapper-flow_network-pptsafe-20261110_220024.html",
-    "type_mapper-mapping_graph": "type_mapper-mapping_graph-20261007_173315.html"
+    "type_mapper-mapping_graph": "type_mapper-mapping_graph-20261110_221336.html"
   },
   "views": [
     {
       "source": {
-        "path": "figures/type_mapper-flow_network-pptsafe-20261007_173315.html",
-        "sha256": "1e63708d6cc234ccbada89ae3501039dd2cf85b5b391a125df59ad817ac32c6d",
-        "bytes": 2006659
+        "path": "figures/type_mapper-mapping_graph-20261007_173315.html",
+        "sha256": "b0caab9d95f4e9de26220519d6e5e1a06ab750235ae17a735789ac92eff3a440",
+        "bytes": 2118276
       },
       "superseded": [
-        "archive/2026-11-10_superseded/220250/figures/type_mapper-flow_network-pptsafe-20261007_173315.html",
-        "archive/2026-11-10_superseded/220250/figures/type_mapper-flow_network-pptsafe-20261007_173315-layout-bak.json"
+        "archive/2026-11-10_superseded/221354/figures/type_mapper-mapping_graph-20261007_173315.html",
+        "archive/2026-11-10_superseded/221354/figures/type_mapper-mapping_graph-20261007_173315-layout-bak.json"
       ],
-      "state_from": "figures/type_mapper-flow_network-pptsafe-20261110_220024-layout-bak.json",
+      "state_from": "figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json",
       "naming": {
-        "source_stem": "type_mapper-flow_network-pptsafe-20261007_173315",
-        "versioned_base": "type_mapper-flow_network-pptsafe",
+        "source_stem": "type_mapper-mapping_graph-20261007_173315",
+        "versioned_base": "type_mapper-mapping_graph",
         "rule": "every YYYYMMDD_HHMMSS folded out of the source stem, then exactly one appended as the suffix"
       },
       "output": {
-        "path": "figures/type_mapper-flow_network-pptsafe-20261110_220024.html",
-        "sha256": "72b44bd405ebd2acb11b39a8e6bd2735e5996eae1029b293477227c12c334591",
-        "bytes": 2555296,
-        "working_render": "data/raw/network_scenes/plot-network_rerender-type_mapper-flow_network-pptsafe_20261110_220024/plot-network_rerender-type_mapper-flow_network-pptsafe_20261110_220024_network.html"
+        "path": "figures/type_mapper-mapping_graph-20261110_221336.html",
+        "sha256": "61661032e0ad782372a19816dc0a448389c1ee1cbc69bc8b6e03f80e93081830",
+        "bytes": 2666944,
+        "working_render": "data/raw/network_scenes/plot-network_rerender-type_mapper-mapping_graph_20261110_221336/plot-network_rerender-type_mapper-mapping_graph_20261110_221336_network.html"
       },
       "graph": {
-        "nodes": 14,
-        "edges": 44,
+        "nodes": 103,
+        "edges": 85,
         "groups": {
-          "BANC": "#8b5cf6",
-          "BANC_node": "#ec4899",
-          "FAFB": "#14b8a6",
-          "FAFB_node": "#f59e0b",
-          "HEMI": "#3b82f6",
-          "MANC": "#ef4444",
-          "MCNS": "#10b981",
-          "MCNS_node": "#a855f7"
+          "BANC": "#dc2626",
+          "FAFB": "#16a34a",
+          "MCNS": "#2563eb"
         }
       },
       "payload_transfer": {
         "gate": "ids and order equal, then the source's element data written verbatim and re-parsed to prove it",
         "key_deltas": {
           "nodes": {
-            "count": 14,
+            "count": 103,
             "keys_only_in_source": [],
             "keys_only_in_new_render": [
               "shape"
             ],
-            "order_matches_source": true
+            "order_matches_source": false
           },
           "edges": {
-            "count": 44,
+            "count": 85,
             "keys_only_in_source": [],
             "keys_only_in_new_render": [
               "direction",
@@ -76,61 +71,48 @@
       },
       "external_references": 0,
       "browser": {
-        "zoom": 1.7554926503384727,
+        "zoom": 1.7403649056640167,
         "canvas": [
           1320,
           822
         ],
         "rendered_box": {
-          "x1": 63.07211213809225,
-          "y1": 174.0068010362657,
-          "x2": 1256.9278878619077,
-          "y2": 647.9931989637342
+          "x1": 62.61054735849607,
+          "y1": 115.13796603711712,
+          "x2": 1258.2596350943359,
+          "y2": 706.8620339628827
         },
         "fit_baked": true,
         "state_zoom_pan_inherited": false,
         "shapes": [
-          "ellipse",
           "round-rectangle"
         ],
         "sizes": [
           [
-            "120px",
-            "30px"
+            "45px",
+            "20px"
           ],
           [
-            "80px",
-            "30px"
+            "50px",
+            "20px"
+          ],
+          [
+            "55px",
+            "20px"
+          ],
+          [
+            "75px",
+            "20px"
           ]
         ],
         "fills": [
           [
-            "rgb(148,103,189)",
-            "0.6"
-          ],
-          [
-            "rgb(227,119,194)",
-            "0.6"
-          ],
-          [
-            "rgb(255,127,14)",
-            "0.2"
-          ],
-          [
             "rgb(255,127,14)",
             "0.6"
           ],
           [
             "rgb(31,119,180)",
-            "0.2"
-          ],
-          [
-            "rgb(31,119,180)",
             "0.6"
-          ],
-          [
-            "rgb(44,160,44)",
-            "0.2"
           ],
           [
             "rgb(44,160,44)",
@@ -139,11 +121,11 @@
         ],
         "edge_styles": [
           [
-            "rgb(0,0,0)",
+            "rgb(100,116,139)",
             "0.6"
           ]
         ],
-        "painted_png_bytes": 265263,
+        "painted_png_bytes": 371081,
         "max_position_drift_px": 0.5
       }
     }

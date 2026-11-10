@@ -76,3 +76,30 @@ rotation 90/gap 150 × 60, everything in frame, nothing hidden.
 * The user inspects `figures/type_mapper-flow_network-pptsafe-20261110_220024.html`.
 * Once DROCAT commits the vispath work, a rerun with a fresh stamp produces the quotable
   generation of the same figure.
+
+---
+
+# Follow-up the same evening: the mapping graph, the family's second run today
+
+The user asked for the same treatment on `figures/type_mapper-mapping_graph-20261007_173315.html`:
+regenerated as `figures/type_mapper-mapping_graph-20261110_221336.html` (sha256 `61661032e0ad…`,
+2.67 MB) by `43 --only mapping_graph --stamp 20261110_221336`, inheriting its payload from gen 5
+verbatim (103 nodes / 85 edges, order recorded: node order differs, panel-export by dataset vs
+vispath first-appearance, edges as source) and its arrangement from the family's state source, the
+2026-10-03 viewer export — the same state file that styles `41`'s renders. Key deltas as in the
+flow-network run (node `shape`; edge `direction`/`edge_alpha`/`ratio_adj`/`refilled`). Gates
+reproduced: state ids set-equal 103/103, 0 external references, headless Chrome at ≤0.5 px, zoom
+1.74, box 63..1258 × 115..707 of 1320×822, the three dataset fills @ 0.6, **371 kB painted —
+gen 5's own painted byte size**, so again nothing visible moved beyond the page chrome. Gen 5 and
+its sidecar bak went to `archive/2026-11-10_superseded/221354/figures/` (sha taken first: source
+`b0caab9d95f4…`).
+
+The same-day-second-run mechanics `preserve_prior_manifest` warns about applied here: `43` has no
+call to it, so this run's `run_manifest.json`/`provenance.json` overwrote the flow-network run's.
+The morning pair is preserved beside them under its stamp
+(`run_manifest-flow_network-20261110_221336.json`, `provenance-flow_network-20261110_221336.json`),
+both runs share the record folder, and both live views now derive from DROCAT `c8374433` **dirty**
+— the same working-figure grade as the flow network until DROCAT commits.
+
+`247` (`records/2026-11-10_type_mapper-mapping-graph-example/`) then extracted the s-CPDN3A star
+from THIS generation, so the example carries the same current page code.

@@ -1,0 +1,142 @@
+{
+  "script": "analysis/247_mapping_graph_example_network.py",
+  "stamp": "20261110_221336",
+  "backend": {
+    "module": "vispath_pkg.vispath.VisualizePath via analysis/41.render_network",
+    "drocat_root": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit"
+  },
+  "asked_for": "the s-CPDN3A neighbourhood of the mapping graph as one standalone example network, type_mapper-mapping_graph_example-<stamp>.html",
+  "view": {
+    "source": {
+      "path": "figures/type_mapper-mapping_graph-20261110_221336.html",
+      "sha256": "61661032e0ad782372a19816dc0a448389c1ee1cbc69bc8b6e03f80e93081830",
+      "bytes": 2666944
+    },
+    "center": {
+      "label": "s-CPDN3A",
+      "id": "1|flywire_FAFB_v783|s-CPDN3A"
+    },
+    "extraction": {
+      "nodes": 8,
+      "edges": 7,
+      "neighbours": [
+        "0|male-cns:v1.0|CB3118",
+        "0|male-cns:v1.0|SMP216",
+        "0|male-cns:v1.0|SMP228",
+        "0|male-cns:v1.0|SMP229",
+        "2|banc_v888|CB1770",
+        "2|banc_v888|CB1791",
+        "2|banc_v888|SMP229"
+      ],
+      "edge_ids": [
+        "edge_42",
+        "edge_43",
+        "edge_44",
+        "edge_45",
+        "edge_46",
+        "edge_47",
+        "edge_48"
+      ]
+    },
+    "state_from": "figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json",
+    "state_subset_counts": {
+      "positions": 8,
+      "nodeGeometry": 8,
+      "edgeGeometry": 0,
+      "colors": 8,
+      "edgeStyles": 7,
+      "visibility": 8,
+      "edgeVisibility": 7
+    },
+    "output": {
+      "path": "figures/type_mapper-mapping_graph_example-20261110_221336.html",
+      "sha256": "60b7a8cdb9649caba0f4b71c754af66686885b3196a14bd3f2b2ba64233bf6a1",
+      "bytes": 2534557,
+      "working_render": "data/raw/network_scenes/plot-network_mapping-graph-example_20261110_221336/plot-network_mapping-graph-example_20261110_221336_network.html"
+    },
+    "graph": {
+      "nodes": 8,
+      "edges": 7,
+      "groups": {
+        "BANC": "#dc2626",
+        "FAFB": "#16a34a",
+        "MCNS": "#2563eb"
+      }
+    },
+    "payload_transfer": {
+      "gate": "ids and order equal, then the source's element data written verbatim and re-parsed to prove it",
+      "key_deltas": {
+        "nodes": {
+          "count": 8,
+          "keys_only_in_source": [],
+          "keys_only_in_new_render": [
+            "shape"
+          ],
+          "order_matches_source": false
+        },
+        "edges": {
+          "count": 7,
+          "keys_only_in_source": [],
+          "keys_only_in_new_render": [
+            "direction",
+            "edge_alpha",
+            "ratio_adj",
+            "refilled"
+          ],
+          "order_matches_source": true
+        }
+      }
+    },
+    "external_references": 0,
+    "browser": {
+      "zoom": 4.365602382665532,
+      "canvas": [
+        1320,
+        822
+      ],
+      "rendered_box": {
+        "x1": 64.36560238266544,
+        "y1": 217.66618019624082,
+        "x2": 1255.6343976173346,
+        "y2": 604.3338198037592
+      },
+      "fit_baked": true,
+      "state_zoom_pan_inherited": false,
+      "shapes": [
+        "round-rectangle"
+      ],
+      "sizes": [
+        [
+          "45px",
+          "20px"
+        ],
+        [
+          "50px",
+          "20px"
+        ]
+      ],
+      "fills": [
+        [
+          "rgb(255,127,14)",
+          "0.6"
+        ],
+        [
+          "rgb(31,119,180)",
+          "0.6"
+        ],
+        [
+          "rgb(44,160,44)",
+          "0.6"
+        ]
+      ],
+      "edge_styles": [
+        [
+          "rgb(100,116,139)",
+          "0.6"
+        ]
+      ],
+      "painted_png_bytes": 177020,
+      "max_position_drift_px": 0.5
+    }
+  }
+}
