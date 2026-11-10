@@ -34,9 +34,11 @@ Backend — shared, never copied
     `analysis/43_rerender_network_views.py` for its FAMILIES state path and `transfer_payload`.
 
 Gates
-    1. exactly one node in the source is s-CPDN3A, and the induced neighbourhood is the measured
-       8-node / 7-edge star (every extracted edge touches the centre) — a different shape is
-       refused, not half-drawn;
+    1. every `--center` label matches at least one node — a label may own SEVERAL (DN1pA exists
+       per dataset as three type nodes wired FAFB -> MCNS/BANC; those matches and their
+       inter-edges are one centre) — and the induced neighbourhood keeps every extracted edge
+       touching a centre (no leaf-leaf edges); leaves shared between centres are allowed and
+       recorded. A different shape is refused, not half-drawn;
     2. the re-render drew the same sub-graph (id set + edge multiset), then the source's element
        data is written verbatim and re-parsed to prove it;
     3. the baked state's ids are exactly the extracted ones, 0 external references;
@@ -44,8 +46,8 @@ Gates
        fills/alpha the state names, edges at the state's base style, rendered box inside the canvas.
 
 Usage
-    python analysis/247_mapping_graph_example_network.py [--center LABEL] [--stamp NAME] \
-        [--no-browser-gate] [--dry-run]
+    python analysis/247_mapping_graph_example_network.py [--center LABEL [LABEL …]] \
+        [--stamp NAME] [--no-browser-gate] [--dry-run]
 """
 from __future__ import annotations
 
@@ -89,13 +91,14 @@ def sha256(path: Path) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--center", default=CENTER_LABEL,
-                    help=f"label of the centre node to extract (default {CENTER_LABEL!r})")
+    ap.add_argument("--center", nargs="+", default=[CENTER_LABEL],
+                    help=f"label(s) of the centre node(s) to extract, one example per run "
+                         f"(default: {CENTER_LABEL!r})")
     ap.add_argument("--stamp", default=datetime.now().strftime("%Y%m%d_%H%M%S"))
     ap.add_argument("--no-browser-gate", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
-    center_label = args.center
+    center_labels = args.center
 
     fam = next(f for f in A43.FAMILIES if f["base"] == FAMILY_BASE)
     src = A41.newest_view(fam["dir"], fam["base"])
@@ -105,31 +108,43 @@ def main() -> int:
         raise SystemExit(f"[247] no browser at {A41.CHROME} — pass --no-browser-gate")
 
     nodes, edges = A41.payload_arrays(src)
-    centers = [d["data"] for d in nodes if d["data"].get("label") == center_label]
-    if len(centers) != 1:
-        raise SystemExit(f"[247] expected exactly one {center_label} node, found {len(centers)}")
-    center = centers[0]["id"]
+    # A centre label may match several nodes of one name — DN1pA exists per dataset as three
+    # type nodes wired FAFB -> MCNS/BANC; those matches and their inter-edges are one centre.
+    matches = {}
+    for lbl in center_labels:
+        ids = [d["data"]["id"] for d in nodes if d["data"].get("label") == lbl]
+        if not ids:
+            raise SystemExit(f"[247] no node carries the label {lbl!r}")
+        matches[lbl] = ids
+    label_of = {i: lbl for lbl, ids in matches.items() for i in ids}
+    centers = {i for ids in matches.values() for i in ids}
 
-    keep = {center}
+    keep = set(centers)
     for e in edges:
         d = e["data"]
-        if d["source"] == center:
+        if d["source"] in centers:
             keep.add(d["target"])
-        elif d["target"] == center:
+        elif d["target"] in centers:
             keep.add(d["source"])
     sub_nodes = [d for d in nodes if d["data"]["id"] in keep]
     sub_edges = [e for e in edges
                  if e["data"]["source"] in keep and e["data"]["target"] in keep]
     stray = [e["data"]["id"] for e in sub_edges
-             if center not in (e["data"]["source"], e["data"]["target"])]
+             if not (set(label_of) & {e["data"]["source"], e["data"]["target"]})]
     if stray:
-        raise SystemExit(f"[247] the neighbourhood is not a star — edges not touching "
-                         f"{center_label}: {stray}")
+        raise SystemExit(f"[247] the neighbourhood is not centre-starred — edges touching no "
+                         f"centre: {stray}")
     node_ids = {d["data"]["id"] for d in sub_nodes}
     edge_ids = {e["data"]["id"] for e in sub_edges}
     if any(e["data"]["source"] not in node_ids or e["data"]["target"] not in node_ids
            for e in sub_edges):
         raise SystemExit("[247] an extracted edge leaves the neighbourhood")
+    shared = sorted({i for i in node_ids - centers
+                     if len({label_of[c] for c in centers
+                             if any(i in (e["data"]["source"], e["data"]["target"])
+                                    for e in edges if c in (e["data"]["source"],
+                                                            e["data"]["target"]))}) > 1})
+    center_label = "+".join(center_labels)
 
     groups = json.loads(re.search(r"const extraNodeGroups = (\[.*?\]);",
                                   src.read_text(encoding="utf-8", errors="replace"),
@@ -212,9 +227,11 @@ def main() -> int:
 
     entry = {"source": {"path": str(src.relative_to(be.PROJECT)), "sha256": sha256(src),
                         "bytes": src.stat().st_size},
-             "center": {"label": center_label, "id": center},
+             "center": {"labels": center_labels,
+                        "matched_ids": {lbl: matches[lbl] for lbl in center_labels}},
              "extraction": {"nodes": len(sub_nodes), "edges": len(sub_edges),
-                            "neighbours": sorted(node_ids - {center}),
+                            "neighbours": sorted(node_ids - centers),
+                            "shared_leaves": shared,
                             "edge_ids": sorted(edge_ids, key=lambda x: int(x.split("_")[1]))},
              "state_from": state_from,
              "state_subset_counts": got,

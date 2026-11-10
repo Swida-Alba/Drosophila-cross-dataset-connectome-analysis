@@ -1,0 +1,136 @@
+{
+  "script": "analysis/247_mapping_graph_example_network.py",
+  "stamp": "20261111_000601",
+  "backend": {
+    "module": "vispath_pkg.vispath.VisualizePath via analysis/41.render_network",
+    "drocat_root": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit"
+  },
+  "asked_for": "a clock type's neighbourhood of the mapping graph as one standalone example network, type_mapper-mapping_graph_example-<type>-<stamp>.html (this run: s-CPDN3E)",
+  "view": {
+    "source": {
+      "path": "figures/type_mapper-mapping_graph-20261110_221336.html",
+      "sha256": "61661032e0ad782372a19816dc0a448389c1ee1cbc69bc8b6e03f80e93081830",
+      "bytes": 2666944
+    },
+    "center": {
+      "label": "s-CPDN3E",
+      "id": "1|flywire_FAFB_v783|s-CPDN3E"
+    },
+    "extraction": {
+      "nodes": 5,
+      "edges": 4,
+      "neighbours": [
+        "0|male-cns:v1.0|SLP266",
+        "0|male-cns:v1.0|SLP267",
+        "2|banc_v888|CB2901",
+        "2|banc_v888|CB2989"
+      ],
+      "edge_ids": [
+        "edge_79",
+        "edge_80",
+        "edge_81",
+        "edge_82"
+      ]
+    },
+    "state_from": "figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json",
+    "state_subset_counts": {
+      "positions": 5,
+      "nodeGeometry": 5,
+      "edgeGeometry": 0,
+      "colors": 5,
+      "edgeStyles": 4,
+      "visibility": 5,
+      "edgeVisibility": 4
+    },
+    "output": {
+      "path": "figures/type_mapper-mapping_graph_example-s-CPDN3E-20261111_000601.html",
+      "sha256": "fa6dbe4b875a9754e7849a43c5b0aaeb88b83abde879313fee04bc060b0f88a8",
+      "bytes": 2529379,
+      "working_render": "data/raw/network_scenes/plot-network_mapping-graph-example_20261111_000601/plot-network_mapping-graph-example_20261111_000601_network.html"
+    },
+    "graph": {
+      "nodes": 5,
+      "edges": 4,
+      "groups": {
+        "BANC": "#dc2626",
+        "FAFB": "#16a34a",
+        "MCNS": "#2563eb"
+      }
+    },
+    "payload_transfer": {
+      "gate": "ids and order equal, then the source's element data written verbatim and re-parsed to prove it",
+      "key_deltas": {
+        "nodes": {
+          "count": 5,
+          "keys_only_in_source": [],
+          "keys_only_in_new_render": [
+            "shape"
+          ],
+          "order_matches_source": false
+        },
+        "edges": {
+          "count": 4,
+          "keys_only_in_source": [],
+          "keys_only_in_new_render": [
+            "direction",
+            "edge_alpha",
+            "ratio_adj",
+            "refilled"
+          ],
+          "order_matches_source": true
+        }
+      }
+    },
+    "external_references": 0,
+    "browser": {
+      "zoom": 5,
+      "canvas": [
+        1320,
+        822
+      ],
+      "rendered_box": {
+        "x1": 174.9172428024093,
+        "y1": 302.5071794618366,
+        "x2": 1145.0827571975906,
+        "y2": 519.4928205381634
+      },
+      "fit_baked": true,
+      "state_zoom_pan_inherited": false,
+      "shapes": [
+        "round-rectangle"
+      ],
+      "sizes": [
+        [
+          "45px",
+          "20px"
+        ],
+        [
+          "50px",
+          "20px"
+        ]
+      ],
+      "fills": [
+        [
+          "rgb(255,127,14)",
+          "0.6"
+        ],
+        [
+          "rgb(31,119,180)",
+          "0.6"
+        ],
+        [
+          "rgb(44,160,44)",
+          "0.6"
+        ]
+      ],
+      "edge_styles": [
+        [
+          "rgb(100,116,139)",
+          "0.6"
+        ]
+      ],
+      "painted_png_bytes": 163347,
+      "max_position_drift_px": 0.5
+    }
+  }
+}

@@ -55,3 +55,28 @@ the `LNd_CRY+_ITP+` pair (11901, 14633).
 
 * The user inspects the figure.
 * Once DROCAT commits the vispath work, re-run with a fresh stamp for the quotable copy.
+
+---
+
+# Same hour: the BANC layer added (`--with-banc`)
+
+The user asked for "a new version of the 5thsLNv_LNd6 file with BANC nodes added". The BANC
+claims live in the mapping graph on the FAFB types, not on the MCNS type: `edge_1` (FAFB
+`5th-LNv` → BANC `s-LNv_a`, w2) and `edge_31` (FAFB `LNd_CRY+_ITP+` → BANC `LNd_a`, w2) — BANC
+type-level nodes (w2 = the two claimed neurons each). `248 --with-banc` pulls them the way it
+pulls the type-level edges: node data verbatim from the mapping graph (composite ids substituted
+to the figure's short names), edge data verbatim re-keyed `edge_6`/`edge_7`, the BANC group
+declared (`#2ca02c`) with the mapping graph's green `rgb(44,160,44)` @ 0.6, each BANC node placed
+directly below its FAFB type (types at y −170/+90, BANC at −90/+170, the MCNS type at their mean
+−40, bodyIds unchanged on the right).
+
+Output `figures/type_mapper-mapping_graph_5thsLNv_LNd6-20261111_020049.html` — sha256
+`f65edeac4b97…`, 2,533,090 B; ribbon reads **9 nodes, 8 connections**, groups FAFB (2) / MCNS
+(5) / BANC (2). The family now keeps ONE live generation: the no-BANC version
+(`…-20261111_001229.html`, sha `6824d7679a2c…` taken before the move) is archived at
+`archive/2026-11-11_superseded/020051/figures/`. Gates reproduced: the re-render drew the same
+9/8 graph before the composed arrays were written verbatim and re-parsed; 0 external references;
+headless Chrome — 9 nodes at the authored positions within 0.5 px, three dataset fills @ 0.6,
+slate edges, zoom 1.66, box 62..1258 × 112..710 of 1320×822, 175 kB painted; screenshot
+inspected at 1500 × 1400 (175,837 B). Same working-figure grade (DROCAT `c8374433` dirty). The
+no-BANC run's manifest is preserved under its stamp.

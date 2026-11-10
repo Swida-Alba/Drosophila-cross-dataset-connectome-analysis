@@ -1,11 +1,11 @@
 {
   "script": "analysis/247_mapping_graph_example_network.py",
-  "stamp": "20261111_000601",
+  "stamp": "20261111_015746",
   "backend": {
     "module": "vispath_pkg.vispath.VisualizePath via analysis/41.render_network",
     "drocat_root": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit"
   },
-  "asked_for": "a clock type's neighbourhood of the mapping graph as one standalone example network, type_mapper-mapping_graph_example-<type>-<stamp>.html (this run: s-CPDN3E)",
+  "asked_for": "a clock type's neighbourhood of the mapping graph as one standalone example network, type_mapper-mapping_graph_example-<type>-<stamp>.html (this run: DN1pA+l-CPDN3+s-CPDN3E)",
   "view": {
     "source": {
       "path": "figures/type_mapper-mapping_graph-20261110_221336.html",
@@ -13,19 +13,42 @@
       "bytes": 2666944
     },
     "center": {
-      "label": "s-CPDN3E",
-      "id": "1|flywire_FAFB_v783|s-CPDN3E"
+      "labels": [
+        "DN1pA",
+        "l-CPDN3",
+        "s-CPDN3E"
+      ],
+      "matched_ids": {
+        "DN1pA": [
+          "2|banc_v888|DN1pA",
+          "1|flywire_FAFB_v783|DN1pA",
+          "0|male-cns:v1.0|DN1pA"
+        ],
+        "l-CPDN3": [
+          "1|flywire_FAFB_v783|l-CPDN3"
+        ],
+        "s-CPDN3E": [
+          "1|flywire_FAFB_v783|s-CPDN3E"
+        ]
+      }
     },
     "extraction": {
-      "nodes": 5,
-      "edges": 4,
+      "nodes": 11,
+      "edges": 8,
       "neighbours": [
         "0|male-cns:v1.0|SLP266",
         "0|male-cns:v1.0|SLP267",
+        "0|male-cns:v1.0|aMe13",
         "2|banc_v888|CB2901",
-        "2|banc_v888|CB2989"
+        "2|banc_v888|CB2989",
+        "2|banc_v888|aMe13"
       ],
+      "shared_leaves": [],
       "edge_ids": [
+        "edge_11",
+        "edge_12",
+        "edge_38",
+        "edge_39",
         "edge_79",
         "edge_80",
         "edge_81",
@@ -34,23 +57,23 @@
     },
     "state_from": "figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json",
     "state_subset_counts": {
-      "positions": 5,
-      "nodeGeometry": 5,
+      "positions": 11,
+      "nodeGeometry": 11,
       "edgeGeometry": 0,
-      "colors": 5,
-      "edgeStyles": 4,
-      "visibility": 5,
-      "edgeVisibility": 4
+      "colors": 11,
+      "edgeStyles": 8,
+      "visibility": 11,
+      "edgeVisibility": 8
     },
     "output": {
-      "path": "figures/type_mapper-mapping_graph_example-s-CPDN3E-20261111_000601.html",
-      "sha256": "fa6dbe4b875a9754e7849a43c5b0aaeb88b83abde879313fee04bc060b0f88a8",
-      "bytes": 2529379,
-      "working_render": "data/raw/network_scenes/plot-network_mapping-graph-example_20261111_000601/plot-network_mapping-graph-example_20261111_000601_network.html"
+      "path": "figures/type_mapper-mapping_graph_example-DN1pA+l-CPDN3+s-CPDN3E-20261111_015746.html",
+      "sha256": "9473180c35537be84edc7c770aba92b8bbe1cf765bcf2bc340c3d1f931a50f1c",
+      "bytes": 2536936,
+      "working_render": "data/raw/network_scenes/plot-network_mapping-graph-example_20261111_015746/plot-network_mapping-graph-example_20261111_015746_network.html"
     },
     "graph": {
-      "nodes": 5,
-      "edges": 4,
+      "nodes": 11,
+      "edges": 8,
       "groups": {
         "BANC": "#dc2626",
         "FAFB": "#16a34a",
@@ -61,7 +84,7 @@
       "gate": "ids and order equal, then the source's element data written verbatim and re-parsed to prove it",
       "key_deltas": {
         "nodes": {
-          "count": 5,
+          "count": 11,
           "keys_only_in_source": [],
           "keys_only_in_new_render": [
             "shape"
@@ -69,7 +92,7 @@
           "order_matches_source": false
         },
         "edges": {
-          "count": 4,
+          "count": 8,
           "keys_only_in_source": [],
           "keys_only_in_new_render": [
             "direction",
@@ -83,16 +106,16 @@
     },
     "external_references": 0,
     "browser": {
-      "zoom": 5,
+      "zoom": 2.959535759397707,
       "canvas": [
         1320,
         822
       ],
       "rendered_box": {
-        "x1": 174.9172428024093,
-        "y1": 302.5071794618366,
-        "x2": 1145.0827571975906,
-        "y2": 519.4928205381634
+        "x1": 64.4393036390964,
+        "y1": 311.23053989575624,
+        "x2": 1257.0404642406024,
+        "y2": 510.76946010424354
       },
       "fit_baked": true,
       "state_zoom_pan_inherited": false,
@@ -129,7 +152,7 @@
           "0.6"
         ]
       ],
-      "painted_png_bytes": 163347,
+      "painted_png_bytes": 169984,
       "max_position_drift_px": 0.5
     }
   }

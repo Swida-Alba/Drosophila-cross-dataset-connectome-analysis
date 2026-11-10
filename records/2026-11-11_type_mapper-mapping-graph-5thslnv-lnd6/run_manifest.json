@@ -1,6 +1,6 @@
 {
   "script": "analysis/248_mapping_graph_5thslnv_lnd6_levels.py",
-  "stamp": "20261111_001229",
+  "stamp": "20261111_020049",
   "backend": {
     "module": "vispath_pkg.vispath.VisualizePath via analysis/41.render_network",
     "drocat_root": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit"
@@ -21,6 +21,11 @@
       "state_from": "figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json"
     },
     "center": "5thsLNv_LNd6",
+    "with_banc": true,
+    "banc_claims": {
+      "5th-LNv": "s-LNv_a",
+      "LNd_CRY+_ITP+": "LNd_a"
+    },
     "levels": {
       "fafb_types": [
         "5th-LNv",
@@ -33,15 +38,21 @@
         "14633": "LNd_CRY+_ITP+"
       }
     },
+    "superseded": {
+      "moved": [
+        "archive/2026-11-11_superseded/020051/figures/type_mapper-mapping_graph_5thsLNv_LNd6-20261111_001229.html"
+      ],
+      "prior_sha256": "6824d7679a2c578ce2a93753ed8ae6b50760870177c7aead1b56ab5dc24cec3c"
+    },
     "output": {
-      "path": "figures/type_mapper-mapping_graph_5thsLNv_LNd6-20261111_001229.html",
-      "sha256": "6824d7679a2c578ce2a93753ed8ae6b50760870177c7aead1b56ab5dc24cec3c",
-      "bytes": 2530049,
-      "working_render": "data/raw/network_scenes/plot-network_mapping-graph-5thsLNv_LNd6_20261111_001229/plot-network_mapping-graph-5thsLNv_LNd6_20261111_001229_network.html"
+      "path": "figures/type_mapper-mapping_graph_5thsLNv_LNd6-20261111_020049.html",
+      "sha256": "f65edeac4b97e4a96053a69c26a6f4185d4c39d4492449215fc24d2cf44807b1",
+      "bytes": 2533090,
+      "working_render": "data/raw/network_scenes/plot-network_mapping-graph-5thsLNv_LNd6_20261111_020049/plot-network_mapping-graph-5thsLNv_LNd6_20261111_020049_network.html"
     },
     "graph": {
-      "nodes": 7,
-      "edges": 6
+      "nodes": 9,
+      "edges": 8
     },
     "external_references": 0,
     "browser": {
@@ -52,9 +63,9 @@
       ],
       "rendered_box": {
         "x1": 62.49480249480245,
-        "y1": 169.8357588357588,
+        "y1": 111.6237006237006,
         "x2": 1257.5051975051977,
-        "y2": 652.1642411642412
+        "y2": 710.3762993762995
       },
       "fit_baked": true,
       "shapes": [
@@ -86,6 +97,10 @@
         [
           "rgb(31,119,180)",
           "0.6"
+        ],
+        [
+          "rgb(44,160,44)",
+          "0.6"
         ]
       ],
       "edge_styles": [
@@ -94,7 +109,7 @@
           "0.6"
         ]
       ],
-      "painted_png_bytes": 166733,
+      "painted_png_bytes": 174588,
       "max_position_drift_px": 0.5
     }
   }

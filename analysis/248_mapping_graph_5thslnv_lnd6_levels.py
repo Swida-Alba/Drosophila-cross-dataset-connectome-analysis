@@ -106,7 +106,7 @@ POS_X = {"fafb": -330.0, "center": 0.0, "bodyId": 330.0}
 BODY_BAND = {"5th-LNv": (-135.0, -45.0), "LNd_CRY+_ITP+": (45.0, 135.0)}
 
 #: The mapping graph's visible dataset hues @ 0.6 and slate edge base (the state's own forms).
-FILL = {"FAFB": "rgb(255,127,14)", "MCNS": "rgb(31,119,180)"}
+FILL = {"FAFB": "rgb(255,127,14)", "MCNS": "rgb(31,119,180)", "BANC": "rgb(44,160,44)"}
 EDGE_BASE = {"baseColor": "rgb(100,116,139)", "baseOpacity": 0.6}
 TYPE_GEOMETRY = {"width": 50, "height": 20}
 BODY_GEOMETRY = {"width": 45, "height": 20}
@@ -118,6 +118,9 @@ def sha256(path: Path) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--with-banc", action="store_true",
+                    help="also draw each FAFB type's BANC claim (type-level node + edge, from "
+                         "the mapping graph)")
     ap.add_argument("--stamp", default=datetime.now().strftime("%Y%m%d_%H%M%S"))
     ap.add_argument("--no-browser-gate", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
@@ -159,6 +162,7 @@ def main() -> int:
         raise SystemExit(f"[248] the claimed FAFB types are {types}, not the settled pair")
 
     map_nodes, map_edges = A41.payload_arrays(map_src)
+    map_by_id = {d["data"]["id"]: d["data"] for d in map_nodes}
     map_target = f"0|male-cns:v1.0|{CENTER}"
     type_edges = {}
     for t in types:
@@ -170,15 +174,33 @@ def main() -> int:
         d = dict(hits[0])
         d["source"], d["target"] = t, center
         type_edges[t] = d
+    banc_claims = {}
+    if args.with_banc:
+        for t in types:
+            hits = [e["data"] for e in map_edges
+                    if e["data"]["source"] == f"1|flywire_FAFB_v783|{t}"
+                    and e["data"]["target"].startswith("2|banc_v888|")]
+            if len(hits) != 1:
+                raise SystemExit(f"[248] expected exactly one BANC claim on FAFB {t!r}, found "
+                                 f"{[h['id'] for h in hits]}")
+            d = dict(hits[0])
+            banc_node = dict(map_by_id[d["target"]], id=map_by_id[d["target"]]["label"])
+            d["source"], d["target"] = t, banc_node["id"]
+            banc_claims[t] = {"edge": d, "node": banc_node, "short": banc_node["id"]}
 
     out = be.FIGURES / f"type_mapper-mapping_graph_{CENTER}-{args.stamp}.html"
     if out.exists():
         raise SystemExit(f"[248] {out} already exists — the versioned copy must be new")
     work = A41.WORK_ROOT / f"plot-network_mapping-graph-{CENTER}_{args.stamp}"
 
-    print(f"[248] {val_src.name} + {map_src.name}: {CENTER} levels -> 7 nodes / 6 edges "
+    n_nodes = 7 + (2 if banc_claims else 0)
+    n_edges = 6 + (2 if banc_claims else 0)
+    print(f"[248] {val_src.name} + {map_src.name}: {CENTER} levels -> {n_nodes} nodes / "
+          f"{n_edges} edges "
           f"({types[0]}: {sorted(m for m, t in claims.items() if t == types[0])}, "
-          f"{types[1]}: {sorted(m for m, t in claims.items() if t == types[1])})")
+          f"{types[1]}: {sorted(m for m, t in claims.items() if t == types[1])}"
+          + (f"; BANC claims " + ", ".join(f"{t} -> {banc_claims[t]['short']}"
+                                           for t in types) if banc_claims else "") + ")")
     if args.dry_run:
         print(f"[248]   would render -> {work.name}_network.html, compose the payload, bake "
               f"the authored state, file {out.relative_to(be.PROJECT)}")
@@ -188,16 +210,25 @@ def main() -> int:
                            "source_group": "FAFB", "target_group": "MCNS"} for t in types]
                          + [{"source": center, "target": m, "weight": 1.0,
                              "source_group": "MCNS", "target_group": "MCNS"}
-                            for m in member_ids])
+                            for m in member_ids]
+                         + [{"source": t, "target": banc_claims[t]["short"],
+                             "weight": float(banc_claims[t]["edge"]["weight"]),
+                             "source_group": "FAFB", "target_group": "BANC"}
+                            for t in types if t in banc_claims])
     style = A41.read_style_state(A41.STYLE_STATE)
     declared = [{"name": "FAFB", "label": "FAFB", "color": "#ff7f0e"},
-                {"name": "MCNS", "label": "MCNS", "color": "#1f77b4"}]
+                {"name": "MCNS", "label": "MCNS", "color": "#1f77b4"},
+                {"name": "BANC", "label": "BANC", "color": "#2ca02c"}]
     drawn = A41.render_network(frame, declared, style, work, tag="[248]")
 
-    # The composed payload: node data verbatim from the validated network; edge data verbatim
-    # from its two sources, re-keyed to this figure's fixed order.
-    keep_ids = [center] + types + member_ids
-    want_nodes = [{"data": dict(by_id[i])} for i in keep_ids]
+    # The composed payload: node data verbatim from the validated network (BANC claim nodes from
+    # the mapping graph); edge data verbatim from the same sources, re-keyed to this figure's
+    # fixed order.
+    banc_shorts = [banc_claims[t]["short"] for t in types if t in banc_claims]
+    data_of = dict(by_id)
+    data_of.update({banc_claims[t]["short"]: banc_claims[t]["node"] for t in banc_claims})
+    keep_ids = [center] + types + member_ids + banc_shorts
+    want_nodes = [{"data": dict(data_of[i])} for i in keep_ids]
     want_edges = []
     for i, t in enumerate(types):                       # edge_0, edge_1: the type-level edges
         d = dict(type_edges[t]); d["id"] = f"edge_{i}"
@@ -206,6 +237,10 @@ def main() -> int:
         src = next(e for e in val_edges if e["data"]["source"] == center
                    and e["data"]["target"] == m)["data"]
         d = dict(src); d["id"] = f"edge_{len(types) + i}"
+        want_edges.append({"data": d})
+    for i, t in enumerate([t for t in types if t in banc_claims]):
+        d = dict(banc_claims[t]["edge"])                # edge_6, edge_7: the BANC claims
+        d["id"] = f"edge_{len(types) + len(member_ids) + i}"
         want_edges.append({"data": d})
 
     text = drawn.read_text(encoding="utf-8", errors="replace")
@@ -224,7 +259,8 @@ def main() -> int:
     if json.dumps(back_nodes, sort_keys=True) != json.dumps(want_nodes, sort_keys=True) \
             or json.dumps(back_edges, sort_keys=True) != json.dumps(want_edges, sort_keys=True):
         raise SystemExit("[248] the filed payload is not the composed one, element for element")
-    print(f"[248]   payload identity: 7 nodes / 6 edges verbatim from their two sources")
+    print(f"[248]   payload identity: {len(want_nodes)} nodes / {len(want_edges)} edges "
+          f"verbatim from their two sources")
 
     # The authored state: the mapping graph's page styling wholesale, this figure's elements.
     _, state_from = A43.read_state(map_src, fam["state"])
@@ -232,29 +268,33 @@ def main() -> int:
     state = {k: v for k, v in doc["state"].items() if k not in ("zoom", "pan", "timestamp")}
     # The mapping export sizes each node to its label (45/50/55/75 px there) — measure the
     # widths in the page's own font so nothing overflows its box.
-    width_px = A41.measure_label_px([by_id[i]["label"] for i in keep_ids],
+    width_px = A41.measure_label_px([data_of[i]["label"] for i in keep_ids],
                                     float(state["globalStyles"].get("fontSize", 12)),
                                     tag="[248]", all_widths=True)
     state["positions"] = []
     state["colors"] = []
     state["visibility"] = []
     state["nodeGeometry"] = []
+    fafb_y = {types[0]: -170.0, types[1]: 90.0} if banc_claims \
+        else {types[0]: -70.0, types[1]: 70.0}
+    banc_of_type = {banc_claims[t]["short"]: t for t in banc_claims}
     for nid in keep_ids:
-        data = by_id[nid]
-        level = "fafb" if data["node_type"] == "FAFB" else ("center" if nid == center else "bodyId")
-        if level == "bodyId":
-            band = BODY_BAND[claims[nid]]
-            y = band[member_ids.index(nid) % 2]
-        elif level == "fafb":
-            y = -70.0 if nid == types[0] else 70.0
+        data = data_of[nid]
+        if nid == center:
+            level, y = "center", sum(fafb_y.values()) / len(fafb_y)
+        elif nid in types:
+            level, y = "fafb", fafb_y[nid]
+        elif nid in banc_of_type:
+            level, y = "fafb", fafb_y[banc_of_type[nid]] + 80.0
         else:
-            y = 0.0
+            level = "bodyId"
+            y = BODY_BAND[claims[nid]][member_ids.index(nid) % 2]
         state["positions"].append({"id": nid, "position": {"x": POS_X[level], "y": y}})
         group = data["group"]
         state["colors"].append({"id": nid, "color": FILL[group], "opacity": 0.6})
         state["visibility"].append({"id": nid, "visible": True, "hidden": False})
         geo = dict(TYPE_GEOMETRY if data["node_type"] in ("FAFB",) or nid == center
-                   else BODY_GEOMETRY)
+                   or nid in banc_of_type else BODY_GEOMETRY)
         geo["width"] = max(int(geo["width"]), int(width_px[data["label"]]) + 10)
         geo.update({"id": nid, "borderStyle": "solid", "borderColor": "rgb(0,0,0)",
                     "borderOpacity": 1, "borderWidth": 1})
@@ -264,7 +304,7 @@ def main() -> int:
     state["edgeVisibility"] = [{"id": f"edge_{i}", "visible": True, "hidden": False}
                                for i in range(n_edges)]
     state["edgeGeometry"] = []
-    state["assignedGroups"] = {nid: by_id[nid]["group"] for nid in keep_ids}
+    state["assignedGroups"] = {nid: data_of[nid]["group"] for nid in keep_ids}
     for k in ("positions", "colors", "visibility", "nodeGeometry"):
         if len(state[k]) != len(keep_ids):
             raise SystemExit(f"[248] authored state list {k} is short")
@@ -285,6 +325,12 @@ def main() -> int:
     if external:
         raise SystemExit(f"[248] {len(external)} external references in the new copy")
 
+    # Keep one live generation per family: archive the previous one before filing (its sha is
+    # taken first — after the move the path is gone).
+    family_base = f"type_mapper-mapping_graph_{CENTER}"
+    prior = A41.newest_view(be.FIGURES, family_base)
+    prior_sha = sha256(prior) if prior is not None else None
+    superseded = A41.archive_prior_generations(be.FIGURES, family_base)
     shutil.copy2(drawn, out)
     if sha256(drawn) != sha256(out):
         raise SystemExit("[248] the filed copy does not match what was rendered")
@@ -296,8 +342,11 @@ def main() -> int:
                                    "sha256": sha256(map_src), "bytes": map_src.stat().st_size},
                  "state_from": state_from},
              "center": CENTER,
+             "with_banc": bool(banc_claims),
+             "banc_claims": {t: banc_claims[t]["short"] for t in banc_claims},
              "levels": {"fafb_types": types,
                         "members": {m: claims[m] for m in member_ids}},
+             "superseded": {"moved": superseded, "prior_sha256": prior_sha},
              "output": {"path": str(out.relative_to(be.PROJECT)), "sha256": sha256(out),
                         "bytes": out.stat().st_size,
                         "working_render": str(drawn.relative_to(be.PROJECT))},
@@ -320,7 +369,7 @@ def main() -> int:
         if not A41.measured_fits(m):
             raise SystemExit(f"[248] {out.name} opens clipped: rendered box {r} outside a "
                              f"{view['w']}x{view['h']} canvas")
-        want_fill = {n["id"]: FILL[by_id[n["id"]]["group"]] for n in m["nodes"]}
+        want_fill = {n["id"]: FILL[data_of[n["id"]]["group"]] for n in m["nodes"]}
         mis = {n["id"]: (n["bg"], want_fill[n["id"]]) for n in m["nodes"]
                if "".join(str(n["bg"]).split()) != want_fill[n["id"]]}
         if mis:
