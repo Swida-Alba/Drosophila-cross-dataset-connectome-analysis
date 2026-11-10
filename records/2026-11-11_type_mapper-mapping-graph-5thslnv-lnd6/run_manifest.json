@@ -1,0 +1,101 @@
+{
+  "script": "analysis/248_mapping_graph_5thslnv_lnd6_levels.py",
+  "stamp": "20261111_001229",
+  "backend": {
+    "module": "vispath_pkg.vispath.VisualizePath via analysis/41.render_network",
+    "drocat_root": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit"
+  },
+  "asked_for": "a mapping level file of 5thsLNv_LNd6 as FAFB type -> MCNS type -> MCNS bodyId flow, following the mapping graph html's styling",
+  "view": {
+    "sources": {
+      "validated": {
+        "path": "data/clock_validated_expanded/MCNS_validated_5thsLNv_LNd6_SMP227_network-20261010_180000.html",
+        "sha256": "68924dbbb06f113a978492fa22a1cca9dbf2b91ee9835d82fa215c7f6296d49e",
+        "bytes": 1986062
+      },
+      "mapping_graph": {
+        "path": "figures/type_mapper-mapping_graph-20261110_221336.html",
+        "sha256": "61661032e0ad782372a19816dc0a448389c1ee1cbc69bc8b6e03f80e93081830",
+        "bytes": 2666944
+      },
+      "state_from": "figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json"
+    },
+    "center": "5thsLNv_LNd6",
+    "levels": {
+      "fafb_types": [
+        "5th-LNv",
+        "LNd_CRY+_ITP+"
+      ],
+      "members": {
+        "11901": "LNd_CRY+_ITP+",
+        "12254": "5th-LNv",
+        "13531": "5th-LNv",
+        "14633": "LNd_CRY+_ITP+"
+      }
+    },
+    "output": {
+      "path": "figures/type_mapper-mapping_graph_5thsLNv_LNd6-20261111_001229.html",
+      "sha256": "6824d7679a2c578ce2a93753ed8ae6b50760870177c7aead1b56ab5dc24cec3c",
+      "bytes": 2530049,
+      "working_render": "data/raw/network_scenes/plot-network_mapping-graph-5thsLNv_LNd6_20261111_001229/plot-network_mapping-graph-5thsLNv_LNd6_20261111_001229_network.html"
+    },
+    "graph": {
+      "nodes": 7,
+      "edges": 6
+    },
+    "external_references": 0,
+    "browser": {
+      "zoom": 1.6632016632016633,
+      "canvas": [
+        1320,
+        822
+      ],
+      "rendered_box": {
+        "x1": 62.49480249480245,
+        "y1": 169.8357588357588,
+        "x2": 1257.5051975051977,
+        "y2": 652.1642411642412
+      },
+      "fit_baked": true,
+      "shapes": [
+        "round-rectangle"
+      ],
+      "sizes": [
+        [
+          "45px",
+          "20px"
+        ],
+        [
+          "50px",
+          "20px"
+        ],
+        [
+          "62px",
+          "20px"
+        ],
+        [
+          "72px",
+          "20px"
+        ]
+      ],
+      "fills": [
+        [
+          "rgb(255,127,14)",
+          "0.6"
+        ],
+        [
+          "rgb(31,119,180)",
+          "0.6"
+        ]
+      ],
+      "edge_styles": [
+        [
+          "rgb(100,116,139)",
+          "0.6"
+        ]
+      ],
+      "painted_png_bytes": 166733,
+      "max_position_drift_px": 0.5
+    }
+  }
+}

@@ -22,7 +22,9 @@ What "inherit" means here
 Inputs / outputs
     source   figures/type_mapper-mapping_graph-<stamp>.html   (the family's newest generation)
     state    figures/type_mapper-mapping_graph-20261003_230026-layout-bak.json  (via 43.FAMILIES)
-    output   figures/type_mapper-mapping_graph_example-<stamp>.html  (new family, first generation)
+    output   figures/type_mapper-mapping_graph_example-<centre label>-<stamp>.html
+             (new family per centre, first generation; the centre's name keeps examples apart:
+              `…_example-s-CPDN3A-<stamp>.html`, `…_example-s-CPDN3E-<stamp>.html`, …)
     working  data/raw/network_scenes/plot-network_mapping-graph-example_<stamp>/  (ignored)
     record   records/<date>_type_mapper-mapping-graph-example/
 
@@ -42,7 +44,8 @@ Gates
        fills/alpha the state names, edges at the state's base style, rendered box inside the canvas.
 
 Usage
-    python analysis/247_mapping_graph_example_network.py [--stamp NAME] [--no-browser-gate] [--dry-run]
+    python analysis/247_mapping_graph_example_network.py [--center LABEL] [--stamp NAME] \
+        [--no-browser-gate] [--dry-run]
 """
 from __future__ import annotations
 
@@ -86,10 +89,13 @@ def sha256(path: Path) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--center", default=CENTER_LABEL,
+                    help=f"label of the centre node to extract (default {CENTER_LABEL!r})")
     ap.add_argument("--stamp", default=datetime.now().strftime("%Y%m%d_%H%M%S"))
     ap.add_argument("--no-browser-gate", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
+    center_label = args.center
 
     fam = next(f for f in A43.FAMILIES if f["base"] == FAMILY_BASE)
     src = A41.newest_view(fam["dir"], fam["base"])
@@ -99,9 +105,9 @@ def main() -> int:
         raise SystemExit(f"[247] no browser at {A41.CHROME} — pass --no-browser-gate")
 
     nodes, edges = A41.payload_arrays(src)
-    centers = [d["data"] for d in nodes if d["data"].get("label") == CENTER_LABEL]
+    centers = [d["data"] for d in nodes if d["data"].get("label") == center_label]
     if len(centers) != 1:
-        raise SystemExit(f"[247] expected exactly one {CENTER_LABEL} node, found {len(centers)}")
+        raise SystemExit(f"[247] expected exactly one {center_label} node, found {len(centers)}")
     center = centers[0]["id"]
 
     keep = {center}
@@ -118,7 +124,7 @@ def main() -> int:
              if center not in (e["data"]["source"], e["data"]["target"])]
     if stray:
         raise SystemExit(f"[247] the neighbourhood is not a star — edges not touching "
-                         f"{CENTER_LABEL}: {stray}")
+                         f"{center_label}: {stray}")
     node_ids = {d["data"]["id"] for d in sub_nodes}
     edge_ids = {e["data"]["id"] for e in sub_edges}
     if any(e["data"]["source"] not in node_ids or e["data"]["target"] not in node_ids
@@ -137,12 +143,12 @@ def main() -> int:
         raise SystemExit(f"[247] the state has no positions for "
                          f"{sorted(node_ids - pos_ids)}")
 
-    out = be.FIGURES / f"{FAMILY_BASE}_example-{args.stamp}.html"
+    out = be.FIGURES / f"{FAMILY_BASE}_example-{center_label}-{args.stamp}.html"
     if out.exists():
         raise SystemExit(f"[247] {out} already exists — the versioned copy must be new")
     work = A41.WORK_ROOT / f"plot-network_mapping-graph-example_{args.stamp}"
 
-    print(f"[247] {src.name}: extracting {CENTER_LABEL} -> {len(sub_nodes)} nodes / "
+    print(f"[247] {src.name}: extracting {center_label} -> {len(sub_nodes)} nodes / "
           f"{len(sub_edges)} edges, state from {state_from}, "
           f"groups { {g['name']: g['color'] for g in groups} }")
     if args.dry_run:
@@ -206,7 +212,7 @@ def main() -> int:
 
     entry = {"source": {"path": str(src.relative_to(be.PROJECT)), "sha256": sha256(src),
                         "bytes": src.stat().st_size},
-             "center": {"label": CENTER_LABEL, "id": center},
+             "center": {"label": center_label, "id": center},
              "extraction": {"nodes": len(sub_nodes), "edges": len(sub_edges),
                             "neighbours": sorted(node_ids - {center}),
                             "edge_ids": sorted(edge_ids, key=lambda x: int(x.split("_")[1]))},
@@ -286,8 +292,9 @@ def main() -> int:
         "stamp": args.stamp,
         "backend": {"module": "vispath_pkg.vispath.VisualizePath via analysis/41.render_network",
                     "drocat_root": str(be.DROCAT)},
-        "asked_for": ("the s-CPDN3A neighbourhood of the mapping graph as one standalone "
-                      "example network, type_mapper-mapping_graph_example-<stamp>.html"),
+        "asked_for": ("a clock type's neighbourhood of the mapping graph as one standalone "
+                      "example network, type_mapper-mapping_graph_example-<type>-<stamp>.html "
+                      f"(this run: {center_label})"),
         "view": entry,
     }, indent=2) + "\n", encoding="utf-8")
     be.write_provenance(record)

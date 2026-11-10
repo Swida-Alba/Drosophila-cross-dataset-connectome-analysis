@@ -64,3 +64,18 @@ BANC leaves, everything labelled, nothing hidden.
 * The user inspects `figures/type_mapper-mapping_graph_example-20261110_221336.html`.
 * Once DROCAT commits the vispath work, re-running `43` (both views) and `247` with fresh stamps
   gives the quotable generation set.
+
+---
+
+# Renamed the same evening (the user, at the s-CPDN3E request)
+
+With a second example coming, the user renamed this one to carry its type:
+`git mv figures/type_mapper-mapping_graph_example-20261110_221336.html figures/type_mapper-mapping_graph_example-s-CPDN3A-20261110_221336.html` — bytes unchanged (`60b7a8cdb964…`). `247` now derives the name from the extracted centre
+(`type_mapper-mapping_graph_example-<centre>-<stamp>.html`), so the s-CPDN3E run files
+`…_example-s-CPDN3E-<stamp>.html`. The manifest above keeps the run-time name as provenance.
+
+Separately noted: a file
+`figures/type_mapper-mapping_graph_example-20261110_221336_20261110_223248.html` appeared at
+22:32:48 from OUTSIDE this session (not byte-identical to either generation of this record's
+figure) — left untouched; it stacks two stamps against the repo's naming rule, and whoever owns it
+should fold or archive it.
