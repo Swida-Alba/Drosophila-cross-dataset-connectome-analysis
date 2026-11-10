@@ -1,0 +1,92 @@
+{
+  "script": "analysis/249_map_tiers_three_main.py",
+  "stamp": "20261111_004050",
+  "asked_for": "a version of MCNS-FAFB-BANC_map_tiers.html with only the three main nodes (FAFB, MCNS mapped, BANC mapped)",
+  "view": {
+    "source": {
+      "path": "data/clock_native_and_mapper/MCNS-FAFB-BANC_map_tiers.html",
+      "sha256": "f8498bbfa71d8fcf0ef3f74780fec5fd1f39e9329e3743a14c5cd7b2bca97ebc",
+      "bytes": 1962741
+    },
+    "kept": {
+      "nodes": [
+        "BANC mapped 207",
+        "FAFB clock neurons 242",
+        "MCNS mapped 219"
+      ],
+      "edges": [
+        "edge_2",
+        "edge_3"
+      ],
+      "groups": {
+        "FAFB": "#FF7F0E",
+        "BANC_1": "#14532d",
+        "MCNS_1": "#0c4a6e"
+      },
+      "zoom_pan": {
+        "authored": "centred on the kept bounding box at the source's zoom",
+        "zoom": 1.4369777957315353,
+        "pan": {
+          "x": 710.3692658894828,
+          "y": 256.90679472772496
+        },
+        "source_zoom": 1.4369777957315353,
+        "source_pan": {
+          "x": 1075.3566964577813,
+          "y": 247.57983013241287
+        }
+      }
+    },
+    "output": {
+      "path": "data/clock_native_and_mapper/MCNS-FAFB-BANC_map_tiers-3main-20261111_004050.html",
+      "sha256": "aa2f3fa62065095609c754726baba981f080608bfe1b87f276024634084f9771",
+      "bytes": 1940870
+    },
+    "external_references": 0,
+    "browser": {
+      "zoom": 1.4369777957315353,
+      "canvas": [
+        1320,
+        822
+      ],
+      "rendered_box": {
+        "x1": 415.71377472563887,
+        "y1": 288.8568873628196,
+        "x2": 904.2862252743611,
+        "y2": 533.1431126371805
+      },
+      "fit_baked": false,
+      "shapes": [
+        "round-rectangle"
+      ],
+      "sizes": [
+        [
+          "140px",
+          "60px"
+        ]
+      ],
+      "fills": [
+        [
+          "rgb(255,127,14)",
+          "0.6"
+        ],
+        [
+          "rgb(31,119,180)",
+          "0.6"
+        ],
+        [
+          "rgb(44,160,44)",
+          "0.6"
+        ]
+      ],
+      "edge_styles": [
+        [
+          "rgb(100,116,139)",
+          "0.6"
+        ]
+      ],
+      "painted_png_bytes": 162323,
+      "max_position_drift_px": 0.5
+    }
+  }
+}
