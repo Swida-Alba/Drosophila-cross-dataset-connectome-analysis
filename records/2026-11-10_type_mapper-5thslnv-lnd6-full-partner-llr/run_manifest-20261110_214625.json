@@ -1,0 +1,283 @@
+{
+  "script": "analysis/244_5thslnv_lnd6_full_partner_llr.py",
+  "stamp": "20261110_214625",
+  "dataset": "male-cns:v1.0",
+  "ids": [
+    "12254",
+    "13531",
+    "11901",
+    "14633"
+  ],
+  "assignment": {
+    "12254": "5th-LNv",
+    "13531": "5th-LNv",
+    "11901": "LNd_CRY+_ITP+",
+    "14633": "LNd_CRY+_ITP+"
+  },
+  "anchors": {
+    "5th-LNv": "13531",
+    "LNd_CRY+_ITP+": "14633"
+  },
+  "primary_threshold": 3,
+  "eps": 0.001,
+  "method": "LLR(r)=sum_t share_r(t)*log2((p_t+eps)/(q_t+eps)); p/q from L anchors",
+  "n_partner_types_primary": {
+    "out": 124,
+    "in": 51
+  },
+  "untyped_primary": {
+    "out": {
+      "rows": 546,
+      "untyped_rows": 3
+    },
+    "in": {
+      "rows": 295,
+      "untyped_rows": 2
+    }
+  },
+  "scores_primary": [
+    {
+      "direction": "out",
+      "threshold": 3,
+      "r_neuron": "12254",
+      "llr_bits": 0.04427289533443244,
+      "assigned_by_sign": "5th-LNv"
+    },
+    {
+      "direction": "out",
+      "threshold": 3,
+      "r_neuron": "11901",
+      "llr_bits": -0.36467860616533504,
+      "assigned_by_sign": "LNd_CRY+_ITP+"
+    },
+    {
+      "direction": "in",
+      "threshold": 3,
+      "r_neuron": "12254",
+      "llr_bits": 0.14257069378899484,
+      "assigned_by_sign": "5th-LNv"
+    },
+    {
+      "direction": "in",
+      "threshold": 3,
+      "r_neuron": "11901",
+      "llr_bits": -0.019608559752341718,
+      "assigned_by_sign": "LNd_CRY+_ITP+"
+    }
+  ],
+  "combined": [
+    {
+      "threshold": 3,
+      "r_neuron": "11901",
+      "combined_bits": -0.38428716591767675,
+      "assigned_by_sign": "LNd_CRY+_ITP+",
+      "LNd_favoring_bits": 0.38428716591767675
+    },
+    {
+      "threshold": 3,
+      "r_neuron": "12254",
+      "combined_bits": 0.18684358912342727,
+      "assigned_by_sign": "5th-LNv",
+      "LNd_favoring_bits": -0.18684358912342727
+    }
+  ],
+  "robustness": [
+    {
+      "direction": "out",
+      "r_neuron": "12254",
+      "kind": "eps",
+      "value": 0.0001,
+      "llr_bits": 0.010813898650928175,
+      "sign_keeps": true,
+      "jackknife_min": NaN,
+      "jackknife_max": NaN
+    },
+    {
+      "direction": "out",
+      "r_neuron": "12254",
+      "kind": "eps",
+      "value": 0.001,
+      "llr_bits": 0.04427289533443244,
+      "sign_keeps": true,
+      "jackknife_min": NaN,
+      "jackknife_max": NaN
+    },
+    {
+      "direction": "out",
+      "r_neuron": "12254",
+      "kind": "eps",
+      "value": 0.01,
+      "llr_bits": 0.04374372179142755,
+      "sign_keeps": true,
+      "jackknife_min": NaN,
+      "jackknife_max": NaN
+    },
+    {
+      "direction": "out",
+      "r_neuron": "12254",
+      "kind": "jackknife",
+      "value": NaN,
+      "llr_bits": 0.04427289533443244,
+      "sign_keeps": 0.9838709677419355,
+      "jackknife_min": -0.008845488347093821,
+      "jackknife_max": 0.09983451289823425
+    },
+    {
+      "direction": "out",
+      "r_neuron": "11901",
+      "kind": "eps",
+      "value": 0.0001,
+      "llr_bits": -0.6787499556914256,
+      "sign_keeps": true,
+      "jackknife_min": NaN,
+      "jackknife_max": NaN
+    },
+    {
+      "direction": "out",
+      "r_neuron": "11901",
+      "kind": "eps",
+      "value": 0.001,
+      "llr_bits": -0.36467860616533504,
+      "sign_keeps": true,
+      "jackknife_min": NaN,
+      "jackknife_max": NaN
+    },
+    {
+      "direction": "out",
+      "r_neuron": "11901",
+      "kind": "eps",
+      "value": 0.01,
+      "llr_bits": -0.133242725038958,
+      "sign_keeps": true,
+      "jackknife_min": NaN,
+      "jackknife_max": NaN
+    },
+    {
+      "direction": "out",
+      "r_neuron": "11901",
+      "kind": "jackknife",
+      "value": NaN,
+      "llr_bits": -0.36467860616533504,
+      "sign_keeps": 1.0,
+      "jackknife_min": -0.4235543302377184,
+      "jackknife_max": -0.2679533383762643
+    },
+    {
+      "direction": "in",
+      "r_neuron": "12254",
+      "kind": "eps",
+      "value": 0.0001,
+      "llr_bits": 0.17424371497727864,
+      "sign_keeps": true,
+      "jackknife_min": NaN,
+      "jackknife_max": NaN
+    },
+    {
+      "direction": "in",
+      "r_neuron": "12254",
+      "kind": "eps",
+      "value": 0.001,
+      "llr_bits": 0.14257069378899484,
+      "sign_keeps": true,
+      "jackknife_min": NaN,
+      "jackknife_max": NaN
+    },
+    {
+      "direction": "in",
+      "r_neuron": "12254",
+      "kind": "eps",
+      "value": 0.01,
+      "llr_bits": 0.11680117942341428,
+      "sign_keeps": true,
+      "jackknife_min": NaN,
+      "jackknife_max": NaN
+    },
+    {
+      "direction": "in",
+      "r_neuron": "12254",
+      "kind": "jackknife",
+      "value": NaN,
+      "llr_bits": 0.14257069378899484,
+      "sign_keeps": 1.0,
+      "jackknife_min": 0.07191471931790523,
+      "jackknife_max": 0.18947065697930193
+    },
+    {
+      "direction": "in",
+      "r_neuron": "11901",
+      "kind": "eps",
+      "value": 0.0001,
+      "llr_bits": -0.0025507567607929178,
+      "sign_keeps": true,
+      "jackknife_min": NaN,
+      "jackknife_max": NaN
+    },
+    {
+      "direction": "in",
+      "r_neuron": "11901",
+      "kind": "eps",
+      "value": 0.001,
+      "llr_bits": -0.019608559752341718,
+      "sign_keeps": true,
+      "jackknife_min": NaN,
+      "jackknife_max": NaN
+    },
+    {
+      "direction": "in",
+      "r_neuron": "11901",
+      "kind": "eps",
+      "value": 0.01,
+      "llr_bits": 0.0043449325178532535,
+      "sign_keeps": false,
+      "jackknife_min": NaN,
+      "jackknife_max": NaN
+    },
+    {
+      "direction": "in",
+      "r_neuron": "11901",
+      "kind": "jackknife",
+      "value": NaN,
+      "llr_bits": -0.019608559752341718,
+      "sign_keeps": 0.9215686274509803,
+      "jackknife_min": -0.07711471206891195,
+      "jackknife_max": 0.04916621385914464
+    }
+  ],
+  "figure": {
+    "png_bytes": 205294,
+    "svg_bytes": 13840
+  },
+  "outputs": {
+    "README.md": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/README.md",
+    "baseline_cosine.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/baseline_cosine.csv",
+    "llr_combined.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/llr_combined.csv",
+    "llr_contributions.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/llr_contributions.csv",
+    "llr_robustness.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/llr_robustness.csv",
+    "llr_scores.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/llr_scores.csv",
+    "llr_separation.png": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/llr_separation.png",
+    "llr_separation.svg": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/llr_separation.svg"
+  },
+  "digests": {
+    "README.md": "9c4e1eff1fee29027bf9f38cb8ad2da66b3933ce2f31b228434f4b3aeafa8e23",
+    "baseline_cosine.csv": "82d2dd575e1f05f04bab615d8b6ac48165c7d38d82f4b46c0ef44be747753f8e",
+    "llr_combined.csv": "ed64a1fd141207403025ce2e07d8261a826d2fe2a5b4accd6d24e90d048a7725",
+    "llr_contributions.csv": "b5c231ce4e847755fad6087bf6e25b9668352365b1f9b16ca4f4bc6573dba573",
+    "llr_robustness.csv": "34fd6687bc714751e695c9f1ecfc0347de907a8663081da99f4ee45ce7c5989a",
+    "llr_scores.csv": "f3e271902c26582e6dfd33135b27be8c0e5bf434364d7d2bf5d0450dc9470d2a",
+    "llr_separation.png": "6dac5404f1c898bded38e0599b816d80df95670cffd4603e59f2d0e1403ea463",
+    "llr_separation.svg": "0716556dd5d101f25cf322d2ae54b1fafc1470a71ba88336a315f27d604fa744"
+  },
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261110_213440.json",
+    "sha256": "4785a000d9ab6d3ad6e53d18c9b0e1221aac5f25fc64c137898b01ecd4a3b37c",
+    "bytes": 7846,
+    "mtime_s": 1794317680.3745604,
+    "stamp": "20261110_213440"
+  },
+  "gates": [
+    "curation/type/side agree; cache unique+positive; no autapses",
+    ">=20 partner types per direction at primary",
+    "primary LLR sign assignment is a bijection equal to curation",
+    "figure size floors"
+  ]
+}
