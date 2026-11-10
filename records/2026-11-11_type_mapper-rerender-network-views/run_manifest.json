@@ -1,0 +1,119 @@
+{
+  "script": "analysis/43_rerender_network_views.py",
+  "stamp": "20261111_013243",
+  "backend": {
+    "module": "vispath_pkg.vispath.VisualizePath via analysis/41.render_network",
+    "drocat_root": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit",
+    "note": "the current template carries a one-time open fit with a 0.35 zoom floor and 'a saved layout always wins' \u2014 the framing 41/42 had to bake around is now upstream, so the baked fit is added only when the inherited state has no zoom/pan of its own"
+  },
+  "inherited": "the graph payload (node/edge data, key for key) and the view state (positions, colors, geometry, styles, zoom/pan) come from the cited file; nothing here re-derives numbers from the tables \u2014 that is 41/42's job",
+  "families": {
+    "MCNS_validated_SMP227_network": null,
+    "MCNS_validated_CB4091_SMP217_network": "MCNS_validated_CB4091_SMP217_network-20261007_173315.html",
+    "type_mapper-flow_network-pptsafe": "type_mapper-flow_network-pptsafe-20261110_220024.html",
+    "type_mapper-mapping_graph": "type_mapper-mapping_graph-20261110_221336.html",
+    "MCNS-FAFB-BANC_map_tiers-3main": "MCNS-FAFB-BANC_map_tiers-3main-20261111_013243.html"
+  },
+  "views": [
+    {
+      "source": {
+        "path": "data/clock_native_and_mapper/MCNS-FAFB-BANC_map_tiers-3main-20261111_004050.html",
+        "sha256": "aa2f3fa62065095609c754726baba981f080608bfe1b87f276024634084f9771",
+        "bytes": 1940870
+      },
+      "superseded": [
+        "archive/2026-11-11_superseded/013250/data/clock_native_and_mapper/MCNS-FAFB-BANC_map_tiers-3main-20261111_004050.html"
+      ],
+      "state_from": "embedded __SAVED_LAYOUT__",
+      "naming": {
+        "source_stem": "MCNS-FAFB-BANC_map_tiers-3main-20261111_004050",
+        "versioned_base": "MCNS-FAFB-BANC_map_tiers-3main",
+        "rule": "every YYYYMMDD_HHMMSS folded out of the source stem, then exactly one appended as the suffix"
+      },
+      "output": {
+        "path": "data/clock_native_and_mapper/MCNS-FAFB-BANC_map_tiers-3main-20261111_013243.html",
+        "sha256": "2dc7b6ba67c4250908db9f2deeb8376123a2eea430e2db2c75732311809c6941",
+        "bytes": 2527397,
+        "working_render": "data/raw/network_scenes/plot-network_rerender-MCNS-FAFB-BANC_map_tiers-3main_20261111_013243/plot-network_rerender-MCNS-FAFB-BANC_map_tiers-3main_20261111_013243_network.html"
+      },
+      "graph": {
+        "nodes": 3,
+        "edges": 2,
+        "groups": {
+          "FAFB": "#FF7F0E",
+          "BANC_1": "#14532d",
+          "MCNS_1": "#0c4a6e"
+        }
+      },
+      "payload_transfer": {
+        "gate": "ids and order equal, then the source's element data written verbatim and re-parsed to prove it",
+        "key_deltas": {
+          "nodes": {
+            "count": 3,
+            "keys_only_in_source": [],
+            "keys_only_in_new_render": [],
+            "order_matches_source": false
+          },
+          "edges": {
+            "count": 2,
+            "keys_only_in_source": [],
+            "keys_only_in_new_render": [
+              "direction",
+              "edge_alpha",
+              "ratio_adj",
+              "refilled"
+            ],
+            "order_matches_source": true
+          }
+        }
+      },
+      "external_references": 0,
+      "browser": {
+        "zoom": 3.5087719298245603,
+        "canvas": [
+          1320,
+          822
+        ],
+        "rendered_box": {
+          "x1": 63.508771929824604,
+          "y1": 112.75438596491246,
+          "x2": 1256.4912280701756,
+          "y2": 709.2456140350874
+        },
+        "fit_baked": true,
+        "state_zoom_pan_inherited": false,
+        "shapes": [
+          "round-rectangle"
+        ],
+        "sizes": [
+          [
+            "140px",
+            "60px"
+          ]
+        ],
+        "fills": [
+          [
+            "rgb(255,127,14)",
+            "0.6"
+          ],
+          [
+            "rgb(31,119,180)",
+            "0.6"
+          ],
+          [
+            "rgb(44,160,44)",
+            "0.6"
+          ]
+        ],
+        "edge_styles": [
+          [
+            "rgb(100,116,139)",
+            "0.6"
+          ]
+        ],
+        "painted_png_bytes": 176899,
+        "max_position_drift_px": 0.5
+      }
+    }
+  ]
+}

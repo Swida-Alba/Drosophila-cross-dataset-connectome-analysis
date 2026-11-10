@@ -105,6 +105,10 @@ FAMILIES = (
      "state": be.FIGURES / "type_mapper-mapping_graph-20261003_230026-layout-bak.json",
      "why": "the type-mapping panel's composed view; the exported state is the 103-node "
             "arrangement and the per-node colours/geometry a reader imports"},
+    {"dir": be.PROJECT / "data/clock_native_and_mapper",
+     "base": "MCNS-FAFB-BANC_map_tiers-3main", "state": None,
+     "why": "249's three-main-node reduction of the map-tiers figure; its subset state "
+            "(positions, colours, hub geometry, the two edge styles) is baked in the file"},
 )
 
 #: The naming rule lives in `41.versioned_name` (shared with 42 and 44); this script only calls it.

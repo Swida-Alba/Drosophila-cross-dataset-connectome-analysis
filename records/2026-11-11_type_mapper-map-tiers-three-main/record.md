@@ -59,3 +59,20 @@ the run.
 * The user inspects
   `data/clock_native_and_mapper/MCNS-FAFB-BANC_map_tiers-3main-20261111_004050.html`; the source
   file is untouched.
+
+---
+
+# Same hour: the family joined `43`, and the live generation is now the re-rendered one
+
+At the user's request the surgery product was regenerated on the current vispath backend so it
+carries the new page features: the family `MCNS-FAFB-BANC_map_tiers-3main` (state baked in file)
+was added to `43`'s FAMILIES and
+`43 --only 3main --stamp 20261111_013243` filed
+`data/clock_native_and_mapper/MCNS-FAFB-BANC_map_tiers-3main-20261111_013243.html`
+(`2dc7b6ba67c4…`, 2,527,397 B — the current template), archiving the surgery product above
+(`archive/2026-11-11_superseded/013250/data/clock_native_and_mapper/`). The surgery run above
+remains the derivation of record for the figure's CONTENT (which three nodes, which two edges,
+the authored arrangement); the re-rendered generation is its live form. Framing note: 249's
+authored zoom/pan belonged to the old template; on the current backend the open fit frames the
+figure (zoom 3.51), per `43`'s standing rule. Record:
+`records/2026-11-11_type_mapper-rerender-network-views/record.md`.
