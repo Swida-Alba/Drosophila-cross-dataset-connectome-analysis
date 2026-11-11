@@ -157,11 +157,12 @@ def render_network(df, universe, colors, labels, name, metric_label, note,
 GROUP_SEPARATOR_JS = """<script>
 /* __fm_group_separators — dashed boundaries around the 5th-LNv +
    LNd_CRY+_ITP+, APDN3 and s-CPDN3 blocks (a block touching an axis end is
-   closed against that end too), a 250,250,250 plot field, and a small range
-   pad so a closing dashed line stays fully drawn at an axis end. Rows read
-   top-down (the y axis is reversed, row 0 on top). The lines are recomputed
-   from each plot's own axis ticktext, so they follow transpose, clustering
-   and order changes; Plotly.newPlot is wrapped once per page. */
+   closed against that end too) and a 250,250,250 plot field. Rows read
+   top-down (the y axis is reversed, row 0 on top); the axis ranges end
+   exactly on the outer cell edges, so the field never shows a padding band
+   beyond the boundary cells. The lines are recomputed from each plot's own
+   axis ticktext, so they follow transpose, clustering and order changes;
+   Plotly.newPlot is wrapped once per page. */
 (function(){
   if (window.__fmGroupSeparatorsInstalled) return;
   window.__fmGroupSeparatorsInstalled = true;
@@ -209,13 +210,13 @@ GROUP_SEPARATOR_JS = """<script>
     var xa = layout.xaxis || {}, ya = layout.yaxis || {};
     if (Array.isArray(xa.ticktext) && xa.ticktext.length >= 2) {
       var nx = xa.ticktext.length;
-      xa.range = [-0.65, nx - 0.35];
+      xa.range = [-0.5, nx - 0.5];
       xa.autorange = false;
     }
     if (Array.isArray(ya.ticktext) && ya.ticktext.length >= 2) {
       var ny = ya.ticktext.length;
       /* row 0 on top: a descending range reverses the y axis */
-      ya.range = [ny - 0.35, -0.65];
+      ya.range = [ny - 0.5, -0.5];
       ya.autorange = false;
     }
   }
