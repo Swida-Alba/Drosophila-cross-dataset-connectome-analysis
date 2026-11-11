@@ -156,12 +156,16 @@ def render_network(df, universe, colors, labels, name, metric_label, note,
 
 GROUP_SEPARATOR_JS = """<script>
 /* __fm_group_separators — dashed boundaries around the 5th-LNv +
-   LNd_CRY+_ITP+, APDN3 and s-CPDN3 blocks. The lines are recomputed from
-   each plot's own axis ticktext, so they follow transpose, clustering and
-   order changes; Plotly.newPlot is wrapped once per page. */
+   LNd_CRY+_ITP+, APDN3 and s-CPDN3 blocks (a block touching an axis end is
+   closed against that end too), a black solid outline around the heatmap
+   field, a 250,250,250 plot field, and a small range pad so the closing
+   dashed line stays visible inside the outline. The lines are recomputed
+   from each plot's own axis ticktext, so they follow transpose, clustering
+   and order changes; Plotly.newPlot is wrapped once per page. */
 (function(){
   if (window.__fmGroupSeparatorsInstalled) return;
   window.__fmGroupSeparatorsInstalled = true;
+  var FIELD_HEX = '#fafafa';
   var SETS = [
     ['5th-LNv','LNd_CRY+_ITP+'],
     ['APDN3a','APDN3b','APDN3c','APDN3d']
@@ -174,10 +178,14 @@ GROUP_SEPARATOR_JS = """<script>
   }
   function boundaries(labels){
     var out = [];
-    if (!Array.isArray(labels)) return out;
+    if (!Array.isArray(labels) || !labels.length) return out;
+    if (groupOf(labels[0]) !== null) out.push(-0.5);
     for (var i = 0; i < labels.length - 1; i++){
       var a = groupOf(labels[i]), b = groupOf(labels[i + 1]);
       if (a !== b && (a !== null || b !== null)) out.push(i + 0.5);
+    }
+    if (groupOf(labels[labels.length - 1]) !== null) {
+      out.push(labels.length - 0.5);
     }
     return out;
   }
@@ -193,14 +201,28 @@ GROUP_SEPARATOR_JS = """<script>
       shapes.push({type: 'line', xref: 'paper', yref: 'y',
                    x0: 0, x1: 1, y0: p, y1: p, line: line, layer: 'above'});
     });
+    shapes.push({type: 'rect', xref: 'paper', yref: 'paper',
+                 x0: 0.001, y0: 0.001, x1: 0.999, y1: 0.999,
+                 fillcolor: 'rgba(0,0,0,0)',
+                 line: {color: '#000000', width: 2}, layer: 'above'});
     return shapes;
+  }
+  function prepare(layout){
+    layout = layout || {};
+    layout.plot_bgcolor = FIELD_HEX;
+    [layout.xaxis, layout.yaxis].forEach(function(ax){
+      if (!ax || !Array.isArray(ax.ticktext) || ax.ticktext.length < 2) return;
+      var n = ax.ticktext.length;
+      ax.range = [-0.65, n - 0.35];
+      ax.autorange = false;
+    });
   }
   var origNewPlot = Plotly.newPlot;
   Plotly.newPlot = function(gd, data, layout, config){
+    prepare(layout);
     var shapes = shapesFor(layout);
     var done = origNewPlot.apply(Plotly, arguments);
     Promise.resolve(done).then(function(){
-      if (!shapes.length) return;
       try { Plotly.relayout(gd, {shapes: shapes}); } catch (e) {}
     });
     return done;
@@ -226,6 +248,26 @@ def apply_group_separators(path):
     p.write_text(html, encoding="utf-8")
     log(f"[160]   separators: {p.name}"
         + (f" (replaced {n_old})" if n_old else ""))
+
+
+NONE_HEX = "#fafafa"
+
+
+def _warm(scale):
+    """Replace every white in a fill scale with the 250,250,250 field colour."""
+    def warm(v):
+        if isinstance(v, str):
+            if v.lower() in ("#ffffff", "white", "rgb(255,255,255)"):
+                return NONE_HEX
+            return v
+        if isinstance(v, list):
+            return [warm(x) for x in v]
+        if isinstance(v, dict):
+            return {k: warm(x) for k, x in v.items()}
+        if isinstance(v, tuple):
+            return tuple(warm(x) for x in v)
+        return v
+    return warm(scale)
 
 
 def palette32():
@@ -286,7 +328,7 @@ def render_class_page(fm):
     fill = {(a, b): present.get((a, b), "none")
             for a in TYPE32 for b in TYPE32}
     val = {(r.source, r.target): r.weight for r in fm.itertuples()}
-    scale = {FM_LABEL: m66._colormap("Oranges"), "none": "#ffffff"}
+    scale = _warm({FM_LABEL: m66._colormap("Oranges"), "none": "#ffffff"})
     return m66.render(
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
         fill, {}, scale, "clock_FMshared_heatmap", log,
@@ -299,7 +341,7 @@ def render_mixer(fm):
     present = {(r.source, r.target): "2 F+M" for r in fm.itertuples()}
     fill = {(a, b): present.get((a, b), "0 none")
             for a in TYPE32 for b in TYPE32}
-    scale = {k: m66.MIXER_SCALE[k] for k in ("2 F+M", "0 none")}
+    scale = _warm({k: m66.MIXER_SCALE[k] for k in ("2 F+M", "0 none")})
     val = {(r.source, r.target): r.weight for r in fm.itertuples()}
     return m66.render(
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
@@ -335,6 +377,7 @@ def render_transmitter(fm):
             scale[cat] = m66.TX_RAMPS[cat]
         else:
             scale[cat] = ["#ffffff", m66.NT_COLORS.get(cat, "#95A5A6")]
+    scale = _warm(scale)
     val = {(r.source, r.target): r.weight for r in fm.itertuples()}
     path = m66.render(
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
@@ -402,7 +445,7 @@ def render_hemi_heat(hemi):
     m66.TYPE_ORDER = TYPE32
     vals = pd.concat([hemi[cls]["weight"] for cls in hemi])
     dom = max(25.0, float(np.ceil(vals.max() / 25.0) * 25.0))
-    scale = {FM_LABEL: m66._colormap("Oranges"), "none": "#ffffff"}
+    scale = _warm({FM_LABEL: m66._colormap("Oranges"), "none": "#ffffff"})
     paths = {}
     for cls in ("ipsi", "contra"):
         df = hemi[cls]
@@ -926,7 +969,7 @@ def io_heatmaps():
         fill = {(r.row_key, r.clock_type): r.fill_class for r in base.itertuples()}
         val = {(r.row_key, r.clock_type): float(r.fm_weight)
                for r in base.itertuples() if r.fill_class != "none"}
-        scale = {FM_LABEL: m66._colormap("Oranges"), "none": "#ffffff"}
+        scale = _warm({FM_LABEL: m66._colormap("Oranges"), "none": "#ffffff"})
         hi = max(25.0, float(np.ceil(d["fm_weight"].max() / 25.0) * 25.0))
         name = f"clock_io_{direction}"
         edge_df = base.rename(columns={
@@ -1013,7 +1056,7 @@ def coverage(fm):
     support = {(r.source, r.target): FM_LABEL for r in fm.itertuples()}
     support = {(a, b): support.get((a, b), "none")
                for a in TYPE32 for b in TYPE32}
-    scale_support = {FM_LABEL: m76._colormap("Oranges"), "none": "#ffffff"}
+    scale_support = _warm({FM_LABEL: m76._colormap("Oranges"), "none": "#ffffff"})
     figures, values = {}, {}
     side_word = {"presynaptic": "Presynaptic", "postsynaptic": "Postsynaptic",
                  "connection": "Connection"}
@@ -1027,7 +1070,7 @@ def coverage(fm):
                 label = "FAFB+MCNS shared (BANC not consulted)"
             else:
                 fill = {(a, b): "coverage" for a in TYPE32 for b in TYPE32}
-                scale = {"coverage": ["#ffffff", m76.THEME_HEX[lab]]}
+                scale = _warm({"coverage": ["#ffffff", m76.THEME_HEX[lab]]})
                 label = (f"{side_word[side]} coverage (%) — {lab} volume "
                          "(FM-shared pairs)")
             fig = m76._render(
@@ -1047,7 +1090,7 @@ def coverage(fm):
             label = "FAFB+MCNS shared (BANC not consulted)"
         else:
             fill = {(a, b): "strength" for a in TYPE32 for b in TYPE32}
-            scale = {"strength": ["#ffffff", m76.THEME_HEX[lab]]}
+            scale = _warm({"strength": ["#ffffff", m76.THEME_HEX[lab]]})
             label = (f"Mean bodyId-pair strength (synapses) — {lab} volume "
                      "(FM-shared pairs)")
         fig = m76._render(
