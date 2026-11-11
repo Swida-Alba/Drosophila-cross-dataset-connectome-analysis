@@ -216,9 +216,9 @@ def main():
 def m160_note_encoding():
     return {
         "heatmaps": "one class: FAFB+MCNS shared (>=1) in the 70/30 "
-                    "FAFB/MCNS linear-RGB blend darkened 20 % in HSL "
-                    "lightness (#CE5035); shade = FAFB+MCNS mean synapses; "
-                    "domains "
+                    "FAFB/MCNS linear-RGB blend, darkened 20 % in HSL "
+                    "lightness and raised to 65 % saturation (#D34D30); "
+                    "shade = FAFB+MCNS mean synapses; domains "
                     "re-derived from the >=1 subset; zero/none cells "
                     "250,250,250",
         "networks": "one uniform style; each page's BANC legend group "

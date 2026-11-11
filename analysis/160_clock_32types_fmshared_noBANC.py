@@ -15,9 +15,11 @@ Question
 Encoding
     One class everywhere — **FAFB∧MCNS shared** — coloured with the
     70 % FAFB + 30 % MCNS linear-RGB "light" mix of the two theme hues
-    (`#DA7D69`), darkened 20 % of its HSL lightness to **`#CE5035`**
-    (user's pick; computed from the theme hexes, never retyped); empty
-    cells paint 250,250,250. Shade and every value are the
+    (`#DA7D69`), darkened 20 % of its HSL lightness and raised to 65 % HSL
+    saturation → **`#D34D30`** (user's pick; computed from the theme hexes,
+    never retyped); empty cells paint 250,250,250. The transmitter page
+    resolves disagreements to the MCNS label and keeps grey only when both
+    volumes are unknown. Shade and every value are the
     FAFB+MCNS mean, exactly as in `FMshared_BANCsupported/`; heatmap
     domains are re-derived from the set (the type matrix keeps the shared
     0–800 domain); the 42/32-node hemisphere pages reuse `149`'s saved
@@ -94,6 +96,17 @@ def _blend_linear_rgb(weighted):
     return tuple(out)
 
 
+def _set_saturation(color, saturation):
+    """Set the HSL saturation of a hex colour or rgb tuple, keeping H and L."""
+    if isinstance(color, str):
+        rgb = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    else:
+        rgb = [c / 255 for c in color]
+    h, l, _s = colorsys.rgb_to_hls(*rgb)
+    return "#%02X%02X%02X" % tuple(
+        round(x * 255) for x in colorsys.hls_to_rgb(h, l, saturation))
+
+
 def _darken_lightness(color, factor):
     """Scale the HSL lightness of a hex colour or rgb tuple (factor < 1 darkens)."""
     if isinstance(color, str):
@@ -109,11 +122,12 @@ OUT = cs.DELIVERABLE / "FMshared_noBANC"
 TABLES = OUT / "tables"
 TYPE32 = list(cs.CLOCK_TYPES)
 #: The FM class colour is a 70 % FAFB + 30 % MCNS linear-RGB "light" mix of
-#: the theme hues (#DA7D69), darkened by 20 % of its HSL lightness (user,
-#: 2026-11-11: #CE5035) — computed from the theme hexes, never retyped.
-#: Empty cells paint 250,250,250.
+#: the theme hues (#DA7D69), darkened by 20 % of its HSL lightness and then
+#: raised to 65 % HSL saturation (user, 2026-11-11: #D34D30) — computed
+#: from the theme hexes, never retyped. Empty cells paint 250,250,250.
 FM_BLEND = [(m66.THEME_HEX["FAFB"], 0.70), (m66.THEME_HEX["MCNS"], 0.30)]
-FM_HEX = _darken_lightness(_blend_linear_rgb(FM_BLEND), 0.8)
+FM_HEX = _set_saturation(
+    _darken_lightness(_blend_linear_rgb(FM_BLEND), 0.8), 0.65)
 FM_LABEL = "FAFB+MCNS shared"
 BANC_LEGEND = {"title": "BANC support",
                "items": [{"label": "not consulted (BANC data ignored)",
@@ -429,7 +443,18 @@ def render_transmitter(fm):
         for ds in ("FAFB", "MCNS"):
             nt, state = m66._majority_nt(lookups[ds][edge])
             votes.append(nt if state == "ok" else None)
-        cat = votes[0] if votes[0] and votes[0] == votes[1] else "no agreement"
+        v_f, v_m = votes
+        # Identity rule (user, 2026-11-11): agreement keeps the agreed label;
+        # no agreement resolves to the MCNS label (FAFB's when MCNS is
+        # unknown); grey only when both volumes are unknown.
+        if v_f and v_m and v_f == v_m:
+            cat = v_f
+        elif v_m:
+            cat = v_m
+        elif v_f:
+            cat = v_f
+        else:
+            cat = "no agreement"
         fill[(r.source, r.target)] = cat
         tally[cat] = tally.get(cat, 0) + 1
     fill = {(a, b): fill.get((a, b), "none") for a in TYPE32 for b in TYPE32}
@@ -446,8 +471,9 @@ def render_transmitter(fm):
     path = m66.render(
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
         fill, {}, scale, "clock_transmitter", log,
-        fill_label="Transmitter agreed by FAFB and MCNS (shade = synapses; "
-                   "BANC not consulted)",
+        fill_label="Transmitter identity: the FAFB+MCNS agreement, else the "
+                   "MCNS label; grey = both unknown (shade = synapses; BANC "
+                   "not consulted)",
         fill_value=val, fill_range=(0.0, 800.0))
     return path, tally
 
@@ -1601,8 +1627,9 @@ def main():
                           "cell_value_ignore": "0", "square_cells": True},
         "encoding": {"heatmaps": "one class: FAFB+MCNS shared in the "
                                  "70/30 FAFB/MCNS linear-RGB blend "
-                                 "darkened 20 % in HSL lightness "
-                                 "(#CE5035); shade = "
+                                 "darkened 20 % in HSL lightness and "
+                                 "raised to 65 % saturation (#D34D30); "
+                                 "shade = "
                                  "FAFB+MCNS mean synapses; domains "
                                  "re-derived from the set; zero/none cells "
                                  "250,250,250",
