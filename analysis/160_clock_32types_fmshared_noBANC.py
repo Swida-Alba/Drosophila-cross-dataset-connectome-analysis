@@ -134,6 +134,11 @@ FM_LABEL = "FAFB+MCNS shared"
 #: 20 % of its HSL lightness (user, 2026-11-11).
 DS_THEME_DARK = {"FAFB": _darken_lightness(m66.THEME_HEX["FAFB"], 0.8),
                  "MCNS": _darken_lightness(m66.THEME_HEX["MCNS"], 0.8)}
+#: The FM family's transmitter ramps (user, 2026-11-11); the shared 66 page
+#: keeps its own TX_RAMPS, these override them for this family only.
+TX_RAMPS = {**m66.TX_RAMPS,
+            "acetylcholine": ["#fdf4ba", "#ff5005"],
+            "glutamate": ["#e5f1ff", "#25da52"]}
 BANC_LEGEND = {"title": "BANC support",
                "items": [{"label": "not consulted (BANC data ignored)",
                           "color": "#d1d5db", "opacity": 1.0,
@@ -500,8 +505,8 @@ def _transmitter_scale(tally):
     for cat in set(tally):
         if cat == "no agreement":
             scale[cat] = [m66.TX_NO_AGREEMENT, m66.TX_NO_AGREEMENT]
-        elif cat in m66.TX_RAMPS:
-            scale[cat] = m66.TX_RAMPS[cat]
+        elif cat in TX_RAMPS:
+            scale[cat] = TX_RAMPS[cat]
         else:
             scale[cat] = ["#ffffff", m66.NT_COLORS.get(cat, "#95A5A6")]
     return _warm(scale)
