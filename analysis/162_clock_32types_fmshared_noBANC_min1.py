@@ -94,7 +94,15 @@ def main():
     ap.add_argument("--stamp", default="v1")
     ap.add_argument("--only", default="matrices,hemi,io,coverage,adj1pct_hemi",
                     help="comma list of matrices,hemi,io,coverage,adj1pct_hemi")
+    ap.add_argument("--separators-only", action="store_true",
+                    help="inject the dashed group separators into the "
+                         "existing heatmap pages without re-rendering")
     args = ap.parse_args()
+    if args.separators_only:
+        for p in sorted(OUT.rglob("*_heatmap.html")):
+            m160.apply_group_separators(p)
+        log("[162] separators-only done")
+        return
     groups = {g.strip() for g in args.only.split(",") if g.strip()}
     log(f"[162] FMshared_noBANC >=1 — {datetime.now():%Y-%m-%d %H:%M:%S} "
         f"stamp={args.stamp} groups={sorted(groups)}")
@@ -137,6 +145,7 @@ def main():
         counts["adj1pct_hemisphere"] = hemi_counts
     for p in sorted(OUT.rglob("*_heatmap.html")):
         m149.apply_heatmap_settings(p)
+        m160.apply_group_separators(p)
     man = {
         "script": "analysis/162_clock_32types_fmshared_noBANC_min1.py",
         "operation": "162 — the FMshared_noBANC family at the >=1 synapse floor",

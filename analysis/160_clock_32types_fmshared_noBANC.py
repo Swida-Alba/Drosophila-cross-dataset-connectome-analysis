@@ -154,6 +154,75 @@ def render_network(df, universe, colors, labels, name, metric_label, note,
     return str(page.relative_to(be.PROJECT))
 
 
+GROUP_SEPARATOR_JS = """<script>
+/* __fm_group_separators — dashed boundaries around the 5th-LNv +
+   LNd_CRY+_ITP+, DN1p*, APDN3 and s-CPDN3 blocks. The lines are recomputed
+   from each plot's own axis ticktext, so they follow transpose, clustering
+   and order changes; Plotly.newPlot is wrapped once per page. */
+(function(){
+  if (window.__fmGroupSeparatorsInstalled) return;
+  window.__fmGroupSeparatorsInstalled = true;
+  var SETS = [
+    ['5th-LNv','LNd_CRY+_ITP+'],
+    ['DN1pA','DN1pB','DN1pC','DN1pD','DN1pE'],
+    ['APDN3a','APDN3b','APDN3c','APDN3d']
+  ].map(function(a){ return new Set(a); });
+  function groupOf(t){
+    var s = String(t == null ? '' : t);
+    for (var i = 0; i < SETS.length; i++) if (SETS[i].has(s)) return 'g' + i;
+    if (s.indexOf('s-CPDN3') === 0) return 'sCPDN3';
+    return null;
+  }
+  function boundaries(labels){
+    var out = [];
+    if (!Array.isArray(labels)) return out;
+    for (var i = 0; i < labels.length - 1; i++){
+      var a = groupOf(labels[i]), b = groupOf(labels[i + 1]);
+      if (a !== b && (a !== null || b !== null)) out.push(i + 0.5);
+    }
+    return out;
+  }
+  function shapesFor(layout){
+    layout = layout || {};
+    var line = {color: '#555555', width: 1.4, dash: 'dash'};
+    var shapes = [];
+    boundaries((layout.xaxis || {}).ticktext).forEach(function(p){
+      shapes.push({type: 'line', xref: 'x', yref: 'paper',
+                   x0: p, x1: p, y0: 0, y1: 1, line: line, layer: 'above'});
+    });
+    boundaries((layout.yaxis || {}).ticktext).forEach(function(p){
+      shapes.push({type: 'line', xref: 'paper', yref: 'y',
+                   x0: 0, x1: 1, y0: p, y1: p, line: line, layer: 'above'});
+    });
+    return shapes;
+  }
+  var origNewPlot = Plotly.newPlot;
+  Plotly.newPlot = function(gd, data, layout, config){
+    var shapes = shapesFor(layout);
+    var done = origNewPlot.apply(Plotly, arguments);
+    Promise.resolve(done).then(function(){
+      if (!shapes.length) return;
+      try { Plotly.relayout(gd, {shapes: shapes}); } catch (e) {}
+    });
+    return done;
+  };
+})();
+</script>"""
+
+
+def apply_group_separators(path):
+    """Dashed lines around the named 32-type groups on one heatmap page."""
+    p = Path(path)
+    html = p.read_text(encoding="utf-8")
+    if "__fm_group_separators" in html:
+        return
+    if "</body>" not in html:
+        cs.fail(f"{p.name}: body close missing for group separators")
+    html = html.replace("</body>", GROUP_SEPARATOR_JS + "\n</body>", 1)
+    p.write_text(html, encoding="utf-8")
+    log(f"[160]   separators: {p.name}")
+
+
 def palette32():
     return cs.normalized_clock_colors()
 
@@ -1312,7 +1381,15 @@ def main():
     ap.add_argument("--stamp", default="v1")
     ap.add_argument("--only", default="matrices,hemi,io,relay,coverage,adj1pct",
                     help="comma list of matrices,hemi,io,relay,coverage,adj1pct")
+    ap.add_argument("--separators-only", action="store_true",
+                    help="inject the dashed group separators into the "
+                         "existing heatmap pages without re-rendering")
     args = ap.parse_args()
+    if args.separators_only:
+        for p in sorted(OUT.rglob("*_heatmap.html")):
+            apply_group_separators(p)
+        log("[160] separators-only done")
+        return
     groups = {g.strip() for g in args.only.split(",") if g.strip()}
     OUT.mkdir(parents=True, exist_ok=True)
     TABLES.mkdir(parents=True, exist_ok=True)
@@ -1364,6 +1441,7 @@ def main():
         counts["adj1pct_hemisphere"] = hemi_counts
     for p in sorted(OUT.rglob("*_heatmap.html")):
         m149.apply_heatmap_settings(p)
+        apply_group_separators(p)
     man = {
         "script": "analysis/160_clock_32types_fmshared_noBANC.py",
         "operation": "160 — the FAFB+MCNS shared figure set with BANC ignored",
