@@ -1,9 +1,11 @@
 # `color_guide.md` — the colour language of the clock figures
 
-The figure family has **two clock-type palettes**: the canonical 32-type
+The figure family has **two clock-type source palettes**: the canonical 32-type
 palette used by `data/clock_validated_32types/` and the older 21-type plate /
-network palette. The dataset theme colours and conservation classes are common
-to both. Everything else (a value ramp's endpoints) is adjustable on the page.
+network palette. The 32-type **network** pages use a third, derived **node-fill
+palette** (class hue slots, below). The dataset theme colours and conservation
+classes are common to all. Everything else (a value ramp's endpoints) is
+adjustable on the page.
 
 ## Dataset theme colours
 
@@ -21,6 +23,62 @@ it too, so a volume is the same colour in a matrix as in every anatomical
 figure. Never retype the hexes; import them.
 
 Per-volume heatmaps use a two-point ramp from **white at 0** to that hue at 800.
+
+## The FM shared colour (BANC-free family)
+
+The two BANC-free FMshared folders (`data/clock-network-32types/FMshared_noBANC/`, `FMshared_noBANC_min1/`) carry one class, the FAFB∧MCNS shared set, and colour it with the mixer's **linear-RGB light mix of the two theme hues**: FAFB `#FF7F0E` + male-CNS `#1F77B4` → **`#BD7B84`** (rose), computed through `66._mix_hex` — never retyped. Heatmaps run white → the rose on the class's pinned domain; network edges, group legends and support swatches use the same rose. **Empty (zero/none) cells paint `#F5F5F5`** (245,245,245); the plot background stays default so no grey rim shows beyond the boundary cells (Plotly's background rectangle extends a few px past the axes).
+
+## Transmitter colours (article palette)
+
+The clock-path networks and the direct clock I/O networks use the article
+transmitter palette from `data/clock-paths/CRITERIA.md` §6. It is the
+authoritative NT scheme for the article figures:
+
+| transmitter | hex | reads as |
+| --- | --- | --- |
+| acetylcholine | `#FFA500` | orange |
+| GABA | `#0000FF` | blue |
+| glutamate | `#008000` | green |
+| serotonin (5-HT) | `#B414B4` | purple |
+| dopamine (DA) | `#B41E1E` | red |
+| octopamine (OA) | `#800080` | purple |
+| histamine | `#00FFFF` | cyan |
+| no consensus | `#95A5A6` | grey |
+
+`analysis/86_merged_conserved_network.py::apply_nt_palette()` sets the two
+article overrides at runtime — dopamine `#B41E1E` (VisPath default `#FF0000`)
+and serotonin `#B414B4` (VisPath default `#FFD700`); the other five already
+match the backend. Use these hexes for every clock-path or clock-I/O network;
+the backend defaults are only what an un-overridden page shows.
+
+**Edge grammar.** An edge takes the **presynaptic type's** NT consensus:
+the partner type for an input, the clock type for an output. Shared and
+conserved pages require **>=2 agreeing volumes** (shared: FAFB+MCNS, plus BANC
+when it supports the edge; conserved: all three); otherwise the edge is the
+no-consensus grey. On FAFB+MCNS shared pages, BANC-supported edges are solid
+and BANC-absent edges dashed; the support legend is a separate group.
+The implementation follows that rule literally: a BANC-supported edge votes
+with FAFB, MCNS and BANC; a BANC-absent edge votes with FAFB and MCNS only.
+
+**Endpoint fills.** On every current clock-path page the queried endpoint type carries
+a flat fill and the clock nodes keep their recorded palette: an **input**
+source (module/photo type) is `#5096e6` at 0.8 fill opacity; an **output**
+target (module type) is `#b43030` at 0.8 fill opacity; relays stay grey. The
+32-type pages use the class-hue network fills below; the 21-type pages use
+their 21-type palette. Implemented in `analysis/86_merged_conserved_network.py`
+(`render_network` endpoint override + the page-side 0.8 opacity pass).
+
+**Edge opacity is page-threshold specific** (the `pct1`, `pct3`, `pct5` file
+names say which ladder applies; the 2 % visceral page uses the `pct1` ladder):
+
+| page gate | 0.3 | 0.6 | 1.0 |
+| --- | --- | --- | --- |
+| `pct1` | 1–5 % | 5–10 % | >10 % |
+| `pct3` | 3–5 % | 5–10 % | >10 % |
+| `pct5` | 5–10 % | 10–20 % | >20 % |
+
+The in-canvas opacity legend is built from the same ladder
+(`analysis/86_merged_conserved_network.py::set_alpha_rules`).
 
 ## Canonical 32-type palette
 
@@ -57,8 +115,8 @@ use the white→theme ramps below, not these per-type hues. The type order is
 | 23 | `s-CPDN3b1` | s-CPDN3 | `#373abe` |
 | 24 | `s-CPDN3bd1` | s-CPDN3 | `#676ad3` |
 | 25 | `s-CPDN3c1` | s-CPDN3 | `#888bdd` |
-| 26 | `s-CPDN3cd1` | s-CPDN3 | `#688a28` |
-| 27 | `s-CPDN3cd2` | s-CPDN3 | `#98bd37` |
+| 26 | `s-CPDN3c2` | s-CPDN3 | `#98bd37` |
+| 27 | `s-CPDN3cd1` | s-CPDN3 | `#688a28` |
 | 28 | `s-CPDN3d1` | s-CPDN3 | `#009E73` |
 | 29 | `s-CPDN3d2` | s-CPDN3 | `#b7d367` |
 | 30 | `s-CPDN3d3` | s-CPDN3 | `#4F7A1A` |
@@ -70,6 +128,81 @@ The 2026-10-28 d shift renamed the groups but **kept each group's colour**:
 old `d2` `#4F7A1A`. Do not infer a colour from the old label; the CSV is the
 authority. `d1` is the old extra group, `d2` the old d1 group, `d3` the old d2
 group (BANC d3 is the singleton).
+
+## 32-type network node fills (class hue slots)
+
+The 32-type **network** pages (`analysis/145`–`149`, including `FMshared`) do
+**not** fill clock nodes with the canonical `type32_palette.csv` hexes.
+`analysis/_clock_network_32types_support.py::normalized_clock_colors()`
+generates the fill palette; call it, never retype these hexes into a script.
+The scheme (user directive, 2026-10-30):
+
+- **Eleven hue slots** at 360/11° (32.73° apart), anchored on the
+  `5th-LNv` + `LNd_CRY+_ITP+` class's production mean hue (≈29°, orange).
+- **Five classes** share one slot and step **3°** between members in
+  `TYPE32` order:
+  1. `5th-LNv`, `LNd_CRY+_ITP+`
+  2. other LNd: `LNd_CRY+`, `LNd_CRY-`
+  3. DN1p: `DN1pA`–`DN1pE`
+  4. s-CPDN3: the thirteen `s-CPDN3*` labels
+  5. APDN3: `APDN3a`–`APDN3d`
+- **Every other type is its own slot**: `l-LNv`, `s-LNv`, `LPN`, `DN1a`,
+  `DN2`, `l-CPDN3`. Those single-type slots are **interleaved between the
+  classes** — DN1p, s-CPDN3 and APDN3 each have a single-type neighbour on
+  both sides and clear **>40°** of hue from each other.
+- Flat tone: saturation **0.336** (half the 32-colour mean 0.6728),
+  lightness **0.625** (1.20× the mean 0.5209). Relay/partner nodes stay
+  grey `#E6E6E6`.
+
+Current render (8-bit rounding; hue is the rendered hex's hue):
+
+| order | type32 | class | slot | fill hex | hue |
+| ---: | --- | --- | ---: | --- | ---: |
+| 1 | `l-LNv` | single | 3 | `#9bc07f` | 94.2° |
+| 2 | `s-LNv` | single | 5 | `#7fc0aa` | 159.7° |
+| 3 | `5th-LNv` | 5th-LNv + LNd_CRY+_ITP+ | 1 | `#c09d7f` | 27.7° |
+| 4 | `LNd_CRY+_ITP+` | 5th-LNv + LNd_CRY+_ITP+ | 1 | `#c0a07f` | 30.5° |
+| 5 | `LNd_CRY+` | other LNd | 2 | `#bfc07f` | 60.9° |
+| 6 | `LNd_CRY-` | other LNd | 2 | `#bcc07f` | 63.7° |
+| 7 | `LPN` | single | 7 | `#7f8fc0` | 225.2° |
+| 8 | `DN1a` | single | 9 | `#b67fc0` | 290.8° |
+| 9 | `DN1pA` | DN1p | 4 | `#7fc080` | 120.9° |
+| 10 | `DN1pB` | DN1p | 4 | `#7fc084` | 124.6° |
+| 11 | `DN1pC` | DN1p | 4 | `#7fc087` | 127.4° |
+| 12 | `DN1pD` | DN1p | 4 | `#7fc08a` | 130.2° |
+| 13 | `DN1pE` | DN1p | 4 | `#7fc08d` | 132.9° |
+| 14 | `DN2` | single | 10 | `#c07fa6` | 324.0° |
+| 15 | `l-CPDN3` | single | 11 | `#c07f83` | 356.3° |
+| 16 | `APDN3a` | APDN3 | 8 | `#8e7fc0` | 253.8° |
+| 17 | `APDN3b` | APDN3 | 8 | `#917fc0` | 256.6° |
+| 18 | `APDN3c` | APDN3 | 8 | `#947fc0` | 259.4° |
+| 19 | `APDN3d` | APDN3 | 8 | `#977fc0` | 262.2° |
+| 20 | `s-CPDN3a1` | s-CPDN3 | 6 | `#7fc0ba` | 174.5° |
+| 21 | `s-CPDN3a2` | s-CPDN3 | 6 | `#7fc0bd` | 177.2° |
+| 22 | `s-CPDN3ab1` | s-CPDN3 | 6 | `#7fbfc0` | 180.9° |
+| 23 | `s-CPDN3b1` | s-CPDN3 | 6 | `#7fbcc0` | 183.7° |
+| 24 | `s-CPDN3bd1` | s-CPDN3 | 6 | `#7fb8c0` | 187.4° |
+| 25 | `s-CPDN3c1` | s-CPDN3 | 6 | `#7fb5c0` | 190.2° |
+| 26 | `s-CPDN3c2` | s-CPDN3 | 6 | `#7fb2c0` | 192.9° |
+| 27 | `s-CPDN3cd1` | s-CPDN3 | 6 | `#7fafc0` | 195.7° |
+| 28 | `s-CPDN3d1` | s-CPDN3 | 6 | `#7facc0` | 198.5° |
+| 29 | `s-CPDN3d2` | s-CPDN3 | 6 | `#7fa8c0` | 202.2° |
+| 30 | `s-CPDN3d3` | s-CPDN3 | 6 | `#7fa5c0` | 204.9° |
+| 31 | `s-CPDN3e1` | s-CPDN3 | 6 | `#7fa2c0` | 207.7° |
+| 32 | `s-CPDN3e2` | s-CPDN3 | 6 | `#7f9fc0` | 210.5° |
+
+Slot numbers follow `HUE_SLOTS` (classes at 1/2/4/6/8, single types filling
+3/5/7/9/10/11). Target values are S **0.336** / L **0.625**; the hexes round
+to S 0.340 / L 0.626, so do not test exact HSL values on the rendered hex —
+regenerate through the helper and compare membership.
+
+**Scope.** These fills appear only on clock nodes of the 32-type **network**
+pages. Metric heatmaps and matrices keep their white→theme ramps and the
+BANC-support Greens/Oranges classes; relay-class/partner nodes are grey.
+Earlier 32-type network passes (S-only 0.673; flat S 0.673 / L 0.521; the
+0.538 "normalize then −20 %" variant) are superseded and archived in
+`archive/2026-10-30_superseded-node-color-normalization/`. The 21-type lane's
+own page-1 and hemisphere fills are documented below and are unaffected.
 
 ## The 21-type plate/network lane
 
@@ -126,16 +259,21 @@ The three `clock_network_<volume>_transmitter` pages use the volume's theme hue
 as the **zero** of every ramp and the transmitter's hue as its top:
 `[theme at 0, NT at 800]`. So an absent cell (0) is the volume's own colour, a
 weak edge is a tint of it, and a strong edge reaches its transmitter. The
-transmitter ends are the same `NT_COLORS` hues as above; `unknown` (grey) also
-covers edges below the ≥3 floor that have no bodyId call, and `mixed` (light
-grey) a tie among a type-edge's known calls.
+transmitter ends are the backend `NT_COLORS` hues (the VisPath defaults
+listed under "Other colours"), not the article dopamine/serotonin overrides;
+`unknown` (grey) also covers edges below the ≥3 floor that have no bodyId
+call, and `mixed` (light grey) a tie among a type-edge's known calls.
 
 ## Hemisphere classes (`69`, 21-type network lane)
 
 The eight hemisphere **heatmaps** — per class the all-three conserved set plus
 each volume's own conserved set — use one hue per hemisphere class, distinct
 from the dataset themes and the transmitter palette, and one shared domain per
-class (ipsi 0–425, contra 0–200 synapses). Because the three volume pages of a
+class (ipsi 0–425, contra 0–200 synapses). **Exception (2026-10-30/31):** the six
+per-volume pages (ipsi and contra) fill white → the **dataset theme hue** and pin the
+colormap to BANC 0–100 / FAFB 0–300 / MCNS 0–400, with √ scale, values on,
+0 hidden, 8 px labels and square cells; the consensus and contra pages keep
+the class hue and shared domain. Because the three volume pages of a
 class share that ramp, each page's row/column names carry the volume's theme
 hue instead (`04.BRAIN_MESH_HEX`, imported):
 
@@ -273,16 +411,19 @@ The transmitter heatmap uses the user's saved UI colormaps rather than the
 plain NT palette: **glutamate** `#8accff` → `#32d262`, **acetylcholine**
 `#ffe229` → `#ff5005`, and the **no agreement** its own standalone grey bar (both endpoints `#4c4848`;
 editable in the Cell style panel, with a `#1A1A1A` 2 px outline on
-exactly-two-dataset agreement). The canonical NT
-hues above remain the palette for the per-volume transmitter pages.
+exactly-two-dataset agreement). The article palette above is
+the palette for the clock-path and direct-I/O networks; the per-volume
+transmitter pages keep their own ramps.
 
 ## Other colours you may see
 
-- The transmitter page uses the backend's **network transmitter palette**
-  (`vispath.vispath.NT_COLORS`, imported, not retyped): glutamate `#008000`,
-  acetylcholine `#FFA500`, GABA `#0000FF`, dopamine `#FF0000`, serotonin
-  `#FFD700`, octopamine `#800080`, histamine `#00FFFF`, unknown `#95A5A6`.
-  That page shows only the **conserved-in-3** edges and colours them by the
+- The **VisPath backend defaults** (`vispath.vispath.NT_COLORS`, imported, not
+  retyped) are glutamate `#008000`, acetylcholine `#FFA500`, GABA `#0000FF`,
+  dopamine `#FF0000`, serotonin `#FFD700`, octopamine `#800080`, histamine
+  `#00FFFF`, unknown `#95A5A6`. They are **not** the article palette above:
+  clock-path and direct-I/O pages call `apply_nt_palette()` and use dopamine
+  `#B41E1E` / serotonin `#B414B4`. The transmitter heatmap described here is
+  a separate conserved-in-3 page; it colours its cells by the
   **FAFB + male-CNS** majority vote (unknown/unclear dropped; an abstention lets
   the other decide), and each class is a **two-point ramp from white at 0 to its
   colour at 800**, so the shade carries synapse strength: glutamate (75) and

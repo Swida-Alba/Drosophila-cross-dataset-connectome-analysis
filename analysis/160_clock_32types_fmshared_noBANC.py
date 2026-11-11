@@ -13,14 +13,17 @@ Question
     stay in.
 
 Encoding
-    One class everywhere — **FAFB∧MCNS shared** (Oranges ramp). Shade and
-    every value are the FAFB+MCNS mean, exactly as in
-    `FMshared_BANCsupported/`; heatmap domains are re-derived from the set
-    (the type matrix keeps the shared 0–800 domain); the 42/32-node
-    hemisphere pages reuse `149`'s saved layouts. Every network edge is
-    drawn with one uniform style (solid); hover carries FAFB/MCNS values
-    only. The I/O top-10 networks are re-rendered with the `108` grammar
-    minus its BANC fields; their files drop the `_BANC` part of the name.
+    One class everywhere — **FAFB∧MCNS shared** — coloured with the
+    guide's linear-RGB "light" mix of the two theme hues (FAFB + male-CNS
+    → the mixer's rose, `#BD7B84`; computed through `66._mix_hex`, never
+    retyped); empty cells paint 245,245,245. Shade and every value are the
+    FAFB+MCNS mean, exactly as in `FMshared_BANCsupported/`; heatmap
+    domains are re-derived from the set (the type matrix keeps the shared
+    0–800 domain); the 42/32-node hemisphere pages reuse `149`'s saved
+    layouts. Every network edge is drawn with one uniform style (solid);
+    hover carries FAFB/MCNS values only. The I/O top-10 networks are
+    re-rendered with the `108` grammar minus its BANC fields; their files
+    drop the `_BANC` part of the name.
 
 Outputs
     `data/clock-network-32types/FMshared_noBANC/` — the `149`+`150`+`151`+
@@ -68,7 +71,10 @@ m79 = m149.m79
 OUT = cs.DELIVERABLE / "FMshared_noBANC"
 TABLES = OUT / "tables"
 TYPE32 = list(cs.CLOCK_TYPES)
-ORANGE = "#D95F02"
+#: The FM class colour is the guide's linear-RGB "light" mix of the FAFB and
+#: MCNS theme hues (the mixer's FAFB+male-CNS rose, #BD7B84) — computed, not
+#: retyped. Empty cells paint 245,245,245.
+FM_HEX = m66._mix_hex([m66.THEME_HEX["FAFB"], m66.THEME_HEX["MCNS"]])
 FM_LABEL = "FAFB+MCNS shared"
 BANC_LEGEND = {"title": "BANC support",
                "items": [{"label": "not consulted (BANC data ignored)",
@@ -77,7 +83,7 @@ BANC_LEGEND = {"title": "BANC support",
 
 # m149 render paths used by 160 draw FM rows; trimming the class map makes
 # their legends and group selectors name the one real class.
-m149.CLASSES = {FM_LABEL: ORANGE}
+m149.CLASSES = {FM_LABEL: FM_HEX}
 
 
 def log(*a):
@@ -93,7 +99,7 @@ def render_network(df, universe, colors, labels, name, metric_label, note,
     if legend is None:
         legend = [BANC_LEGEND,
                   {"title": "Synapse strength",
-                   "items": m79._strength_legend(ORANGE)}]
+                   "items": m79._strength_legend(FM_HEX)}]
     vp = VisualizePath(path_file=df, output_folder=str(out or OUT),
                        showfig=False,
                        verbose=False, color_edges_by_nt=False,
@@ -107,7 +113,7 @@ def render_network(df, universe, colors, labels, name, metric_label, note,
                        edge_weight_label=weight_label,
                        edge_labels=edge_labels,
                        edge_group_legend=[{"label": FM_LABEL,
-                                           "color": ORANGE}],
+                                           "color": FM_HEX}],
                        network_role_legend=False,
                        network_edge_legend=legend,
                        metric_option_label=metric_label,
@@ -159,7 +165,7 @@ GROUP_SEPARATOR_JS = """<script>
    LNd_CRY+_ITP+, APDN3 and s-CPDN3 blocks (a block touching an axis end is
    closed against that end too). Rows read top-down (the y axis is reversed,
    row 0 on top) and the axis ranges end exactly on the outer cell edges.
-   The 250,250,250 paint lives on the zero/none CELLS only, never on the
+   The 245,245,245 paint lives on the zero/none CELLS only, never on the
    plot background: Plotly draws its background rectangle a few px outside
    the axes area, which showed as a grey rim beyond the boundary cells. The
    lines are recomputed from each plot's own axis ticktext, so they follow
@@ -253,11 +259,36 @@ def apply_group_separators(path):
         + (f" (replaced {n_old})" if n_old else ""))
 
 
-NONE_HEX = "#fafafa"
+NONE_HEX = "#f5f5f5"
+
+
+def _fm_ramp(samples=6):
+    """White -> the linear-RGB FM rose, sampled in linear RGB.
+
+    The first stop is #ffffff so `_warm` repaints it with the empty-cell
+    colour; the rest adds light toward FM_HEX exactly as the guide's linear
+    mix does.
+    """
+    lin = [_srgb_to_linear(int(FM_HEX[i:i + 2], 16) / 255) for i in (1, 3, 5)]
+    stops = ["#ffffff"]
+    for k in range(1, samples):
+        u = k / (samples - 1)
+        stops.append("#%02X%02X%02X" % tuple(
+            round(_linear_to_srgb(1 - u * (1 - c)) * 255) for c in lin))
+    return stops
+
+
+def _srgb_to_linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _linear_to_srgb(c):
+    c = max(0.0, min(1.0, c))
+    return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
 
 
 def _warm(scale):
-    """Replace every white in a fill scale with the 250,250,250 field colour."""
+    """Replace every white in a fill scale with the 245,245,245 empty-cell colour."""
     def warm(v):
         if isinstance(v, str):
             if v.lower() in ("#ffffff", "white", "rgb(255,255,255)"):
@@ -331,7 +362,7 @@ def render_class_page(fm):
     fill = {(a, b): present.get((a, b), "none")
             for a in TYPE32 for b in TYPE32}
     val = {(r.source, r.target): r.weight for r in fm.itertuples()}
-    scale = _warm({FM_LABEL: m66._colormap("Oranges"), "none": "#ffffff"})
+    scale = _warm({FM_LABEL: _fm_ramp(), "none": "#ffffff"})
     return m66.render(
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
         fill, {}, scale, "clock_FMshared_heatmap", log,
@@ -448,7 +479,7 @@ def render_hemi_heat(hemi):
     m66.TYPE_ORDER = TYPE32
     vals = pd.concat([hemi[cls]["weight"] for cls in hemi])
     dom = max(25.0, float(np.ceil(vals.max() / 25.0) * 25.0))
-    scale = _warm({FM_LABEL: m66._colormap("Oranges"), "none": "#ffffff"})
+    scale = _warm({FM_LABEL: _fm_ramp(), "none": "#ffffff"})
     paths = {}
     for cls in ("ipsi", "contra"):
         df = hemi[cls]
@@ -503,7 +534,7 @@ def hemi_networks(hemi):
                     "weight": r.weight, "ratio": r.ratio,
                     "ratio_adj": r.ratio_adj,
                     "direction": f"{a}-{b}",
-                    "color": ORANGE, "arrow_color": ORANGE,
+                    "color": FM_HEX, "arrow_color": FM_HEX,
                     "edge_alpha": alpha(r.weight),
                     "edge_group": FM_LABEL})
                 edge_labels[(f"{r.base_pre}[{a}]",
@@ -531,7 +562,7 @@ def hemi_networks(hemi):
                          "weight": r.weight, "ratio": r.ratio,
                          "ratio_adj": r.ratio_adj,
                          "direction": direction,
-                         "color": ORANGE, "arrow_color": ORANGE,
+                         "color": FM_HEX, "arrow_color": FM_HEX,
                          "edge_alpha": alpha(r.weight),
                          "edge_group": FM_LABEL})
             edge_labels[(src, tgt)] = ds_labels(r)
@@ -551,7 +582,7 @@ def hemi_networks(hemi):
                          "weight": r.weight, "ratio": r.ratio,
                          "ratio_adj": r.ratio_adj,
                          "direction": FM_LABEL,
-                         "color": ORANGE, "arrow_color": ORANGE,
+                         "color": FM_HEX, "arrow_color": FM_HEX,
                          "edge_alpha": alpha(r.weight),
                          "edge_group": FM_LABEL})
             edge_labels[(r.base_pre, r.base_post)] = ds_labels(r)
@@ -727,7 +758,7 @@ def relay_pair():
                        edge_weight_label="synapses (FAFB+MCNS mean)",
                        edge_labels=edge_labels,
                        edge_group_legend=[{"label": FM_LABEL,
-                                           "color": ORANGE}],
+                                           "color": FM_HEX}],
                        network_role_legend=False,
                        network_edge_legend=legend,
                        metric_option_label="Shared-path Synapses (FAFB+MCNS mean)",
@@ -790,7 +821,7 @@ def _render_hop(keys, name, note, title):
                                     {"name": "relay", "label": "Relay classes",
                                      "color": "#999999"}],
                        edge_group_legend=[{"label": FM_LABEL,
-                                           "color": ORANGE}],
+                                           "color": FM_HEX}],
                        network_role_legend=False,
                        network_edge_legend=legend,
                        edge_weight_label="hop synapses (FAFB+MCNS mean)",
@@ -972,7 +1003,7 @@ def io_heatmaps():
         fill = {(r.row_key, r.clock_type): r.fill_class for r in base.itertuples()}
         val = {(r.row_key, r.clock_type): float(r.fm_weight)
                for r in base.itertuples() if r.fill_class != "none"}
-        scale = _warm({FM_LABEL: m66._colormap("Oranges"), "none": "#ffffff"})
+        scale = _warm({FM_LABEL: _fm_ramp(), "none": "#ffffff"})
         hi = max(25.0, float(np.ceil(d["fm_weight"].max() / 25.0) * 25.0))
         name = f"clock_io_{direction}"
         edge_df = base.rename(columns={
@@ -1059,7 +1090,7 @@ def coverage(fm):
     support = {(r.source, r.target): FM_LABEL for r in fm.itertuples()}
     support = {(a, b): support.get((a, b), "none")
                for a in TYPE32 for b in TYPE32}
-    scale_support = _warm({FM_LABEL: m76._colormap("Oranges"), "none": "#ffffff"})
+    scale_support = _warm({FM_LABEL: _fm_ramp(), "none": "#ffffff"})
     figures, values = {}, {}
     side_word = {"presynaptic": "Presynaptic", "postsynaptic": "Postsynaptic",
                  "connection": "Connection"}
@@ -1230,7 +1261,7 @@ def adj1pct():
                                     {"name": "relay", "label": "Relay classes",
                                      "color": "#999999"}],
                        edge_group_legend=[{"label": FM_LABEL,
-                                           "color": ORANGE}],
+                                           "color": FM_HEX}],
                        network_role_legend=False,
                        network_edge_legend=legend,
                        edge_weight_label="hop synapses (FAFB+MCNS mean)",
@@ -1331,7 +1362,7 @@ def adj1pct_hemi():
                 "fafb_weight": float(r.fafb_weight),
                 "mcns_weight": float(r.mcns_weight),
                 "direction": FM_LABEL,
-                "color": ORANGE, "arrow_color": ORANGE,
+                "color": FM_HEX, "arrow_color": FM_HEX,
                 "edge_alpha": float(r.edge_alpha), "adj_band": r.adj_band,
                 "edge_group": FM_LABEL})
             lab = {"FAFB": _num(r.fafb_weight),
@@ -1514,12 +1545,35 @@ def main():
                       "sha256": cs.sha256(cs.LABEL_MAP)},
         "counts": counts,
         "figures": figures,
+        "group_separators": {
+            "groups": [["5th-LNv", "LNd_CRY+_ITP+"],
+                       ["APDN3a", "APDN3b", "APDN3c", "APDN3d"],
+                       "s-CPDN3* (prefix)"],
+            "closing_rule": "a group touching an axis end is closed against "
+                            "that end too (plate order: s-CPDN3 closes after "
+                            "s-CPDN3e2)",
+            "style": "grey dashed lines, both axes, recomputed from the axis "
+                     "labels on every redraw (transpose/reorder safe)",
+            "row_order": "top-down — the y axis is reversed (row 0, l-LNv, "
+                         "on top)",
+            "ranges": "exact cell edges ([-0.5, n-0.5] and [n-0.5, -0.5]); "
+                      "no padding band beyond the boundary cells",
+            "frame": "none (the outer outline was removed on the user's "
+                     "request)",
+            "field_hex": "#f5f5f5 (245,245,245) on the zero/none CELLS "
+                         "only; the plot background stays default white "
+                         "because Plotly's background rectangle extends a "
+                         "few px beyond the axes",
+            "pages": "every *_heatmap.html in the folder",
+        },
         "page_settings": {"scale": "sqrt", "show_cell_values": "on load "
                           "(deferred toggle; the initial render must stay off)",
                           "cell_value_ignore": "0", "square_cells": True},
-        "encoding": {"heatmaps": "one class: Oranges = FAFB+MCNS shared; "
+        "encoding": {"heatmaps": "one class: FAFB+MCNS shared in the "
+                                 "guide's linear-RGB F+M rose #BD7B84; "
                                  "shade = FAFB+MCNS mean synapses; domains "
-                                 "re-derived from the set",
+                                 "re-derived from the set; zero/none cells "
+                                 "245,245,245",
                      "values": "every weight and cell is the FAFB+MCNS mean",
                      "networks": "one uniform style; each page's BANC "
                                  "legend group states that BANC was not "

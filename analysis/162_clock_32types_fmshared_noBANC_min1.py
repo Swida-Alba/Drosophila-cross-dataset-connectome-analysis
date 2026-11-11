@@ -112,7 +112,7 @@ def main():
     colour = cs.normalized_clock_colors()
     m160.m108.cs = cs
     m160.m108.m86.clock_color_map = lambda: {t: colour[t] for t in colour}
-    m149.CLASSES = {m160.FM_LABEL: m160.ORANGE}
+    m149.CLASSES = {m160.FM_LABEL: m160.FM_HEX}
     figures, counts = {}, {}
     fm = m160.fm_classes()
     if "matrices" in groups:
@@ -203,9 +203,10 @@ def main():
 
 def m160_note_encoding():
     return {
-        "heatmaps": "one class: Oranges = FAFB+MCNS shared (>=1); shade = "
-                    "FAFB+MCNS mean synapses; domains re-derived from the "
-                    ">=1 subset",
+        "heatmaps": "one class: FAFB+MCNS shared (>=1) in the guide's "
+                    "linear-RGB F+M rose #BD7B84; shade = FAFB+MCNS mean "
+                    "synapses; domains re-derived from the >=1 subset; "
+                    "zero/none cells 245,245,245",
         "networks": "one uniform style; each page's BANC legend group "
                     "states that BANC was not consulted",
         "io_networks": "re-rendered with the 108 grammar minus its BANC "
@@ -265,7 +266,7 @@ pair-gate hemisphere variants, which are not one-interlayer), and
   labels); a block touching an axis end (the s-CPDN3 block in plate order,
   after s-CPDN3e2) is closed against that end too. Rows read **top-down**
   (row 0, l-LNv, at the top); every zero/none **cell** paints RGB
-  250,250,250 (the plot background stays default white — Plotly draws its
+  245,245,245 (the plot background stays default white — Plotly draws its
   background rectangle a few px beyond the axes, which would otherwise show
   as a grey rim beyond the boundary cells), and the axis ranges end exactly
   on the outer cell edges — no padding band beyond the boundary cells, no
