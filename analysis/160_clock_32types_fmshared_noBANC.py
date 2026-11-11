@@ -14,10 +14,10 @@ Question
 
 Encoding
     One class everywhere — **FAFB∧MCNS shared** — coloured with the
-    guide's linear-RGB "light" mix of the two theme hues (FAFB + male-CNS
-    → the mixer's rose `#BD7B84`, darkened 20 % of its HSL lightness to
-    `#A6535F`; computed through `66._mix_hex`, never retyped); empty cells
-    paint 250,250,250. Shade and every value are the
+    70 % FAFB + 30 % MCNS linear-RGB "light" mix of the two theme hues
+    (`#DA7D69`), darkened 20 % of its HSL lightness to **`#CE5035`**
+    (user's pick; computed from the theme hexes, never retyped); empty
+    cells paint 250,250,250. Shade and every value are the
     FAFB+MCNS mean, exactly as in `FMshared_BANCsupported/`; heatmap
     domains are re-derived from the set (the type matrix keeps the shared
     0–800 domain); the 42/32-node hemisphere pages reuse `149`'s saved
@@ -70,9 +70,36 @@ m66 = m149.m66
 m69 = m149.m69
 m79 = m149.m79
 
-def _darken_lightness(hex_color, factor):
-    """Scale the HSL lightness of one hex colour (factor < 1 darkens)."""
-    rgb = [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+def _srgb_to_linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _linear_to_srgb(c):
+    c = max(0.0, min(1.0, c))
+    return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+
+
+def _blend_linear_rgb(weighted):
+    """Weighted linear-RGB "light" average of theme hues, as an rgb tuple.
+
+    Returned unrounded so a following HSL pass (the darkening) sees the same
+    values the palette sheet was computed from.
+    """
+    assert abs(sum(w for _h, w in weighted) - 1.0) < 1e-9
+    out = []
+    for k in range(3):
+        lin = sum(w * _srgb_to_linear(int(h[1 + 2 * k:3 + 2 * k], 16) / 255)
+                  for h, w in weighted)
+        out.append(_linear_to_srgb(lin) * 255)
+    return tuple(out)
+
+
+def _darken_lightness(color, factor):
+    """Scale the HSL lightness of a hex colour or rgb tuple (factor < 1 darkens)."""
+    if isinstance(color, str):
+        rgb = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    else:
+        rgb = [c / 255 for c in color]
     h, l, s = colorsys.rgb_to_hls(*rgb)
     return "#%02X%02X%02X" % tuple(
         round(x * 255) for x in colorsys.hls_to_rgb(h, l * factor, s))
@@ -81,12 +108,12 @@ def _darken_lightness(hex_color, factor):
 OUT = cs.DELIVERABLE / "FMshared_noBANC"
 TABLES = OUT / "tables"
 TYPE32 = list(cs.CLOCK_TYPES)
-#: The FM class colour is the guide's linear-RGB "light" mix of the FAFB and
-#: MCNS theme hues (the mixer's FAFB+male-CNS rose, #BD7B84), darkened by
-#: 20 % of its HSL lightness (user, 2026-11-11: #A6535F) — computed, not
-#: retyped. Empty cells paint 250,250,250.
-FM_HEX = _darken_lightness(
-    m66._mix_hex([m66.THEME_HEX["FAFB"], m66.THEME_HEX["MCNS"]]), 0.8)
+#: The FM class colour is a 70 % FAFB + 30 % MCNS linear-RGB "light" mix of
+#: the theme hues (#DA7D69), darkened by 20 % of its HSL lightness (user,
+#: 2026-11-11: #CE5035) — computed from the theme hexes, never retyped.
+#: Empty cells paint 250,250,250.
+FM_BLEND = [(m66.THEME_HEX["FAFB"], 0.70), (m66.THEME_HEX["MCNS"], 0.30)]
+FM_HEX = _darken_lightness(_blend_linear_rgb(FM_BLEND), 0.8)
 FM_LABEL = "FAFB+MCNS shared"
 BANC_LEGEND = {"title": "BANC support",
                "items": [{"label": "not consulted (BANC data ignored)",
@@ -288,15 +315,6 @@ def _fm_ramp(samples=6):
         stops.append("#%02X%02X%02X" % tuple(
             round(_linear_to_srgb(1 - u * (1 - c)) * 255) for c in lin))
     return stops
-
-
-def _srgb_to_linear(c):
-    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-
-
-def _linear_to_srgb(c):
-    c = max(0.0, min(1.0, c))
-    return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
 
 
 def _warm(scale):
@@ -1582,8 +1600,9 @@ def main():
                           "(deferred toggle; the initial render must stay off)",
                           "cell_value_ignore": "0", "square_cells": True},
         "encoding": {"heatmaps": "one class: FAFB+MCNS shared in the "
-                                 "guide's linear-RGB F+M rose darkened 20 % "
-                                 "in HSL lightness (#A6535F); shade = "
+                                 "70/30 FAFB/MCNS linear-RGB blend "
+                                 "darkened 20 % in HSL lightness "
+                                 "(#CE5035); shade = "
                                  "FAFB+MCNS mean synapses; domains "
                                  "re-derived from the set; zero/none cells "
                                  "250,250,250",
