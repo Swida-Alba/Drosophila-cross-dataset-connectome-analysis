@@ -1,44 +1,37 @@
 #!/usr/bin/env python
-"""160 — FMshared_noBANC: the FMshared set with every BANC-supported object dropped.
+"""160 — FMshared_noBANC: the FMshared set drawn with BANC ignored.
 
 Question
-    Which FAFB∧MCNS shared clock connections survive when BANC's support is
-    removed entirely — the "FAFB+MCNS only" class of the `149` FMshared set,
-    at the same ≥3 floor?
-
-Basis (every page holds only FM-shared objects BANC does not carry)
-    type edge / I/O: FAFB and MCNS both carry the directed type edge at ≥3
-    and BANC does not carry it.
-    hemisphere: the pair is mirror-paired in FAFB **and** MCNS and is **not**
-    mirror-paired in BANC.
-    relay (strict): an exact FAFB∧MCNS shared one-interlayer path survives
-    only when **neither hop has a BANC direct type edge at ≥3** (DROCAT
-    direct connection fetch, direction-aware) **and** BANC does not relay
-    the pair either. A pair stays only if at least one of its paths
-    survives, so no BANC-supported pair, path or hop appears anywhere in
-    the folder. All relay edges are drawn dashed (FM shared).
+    What is the **FAFB∧MCNS shared** clock network when BANC is simply not
+    consulted? The same page family as `149`, on the same ≥3 floor, holding
+    the **full FM-shared set** — every directed type edge both FAFB and
+    male-CNS carry, every mirror pair both carry, every exact FAFB+MCNS
+    shared one-interlayer path, every shared I/O edge — with **no BANC
+    data anywhere**: no support classing, no outlines, no solid/dashed
+    BANC grammar, no BANC columns in hovers, no BANC fetch. "No BANC"
+    means BANC is ignored, not subtracted: edges BANC happens to carry
+    stay in.
 
 Encoding
-    Same page family, file names and settings as `FMshared_BANCsupported/`;
-    every class collapses to one: **Oranges = FAFB+MCNS only**. Shade and
-    every value stay the FAFB+MCNS mean. Heatmap domains are re-derived
-    from the subset's own maxima (the type matrix keeps the shared 0–800
-    domain); the 42/32-node hemisphere pages reuse `149`'s saved layouts.
-    The I/O top-10 networks are re-rendered (not copied) with the same
-    `108` grammar and all edges dashed; their files drop the `_BANC` part
-    of the name.
+    One class everywhere — **FAFB∧MCNS shared** (Oranges ramp). Shade and
+    every value are the FAFB+MCNS mean, exactly as in
+    `FMshared_BANCsupported/`; heatmap domains are re-derived from the set
+    (the type matrix keeps the shared 0–800 domain); the 42/32-node
+    hemisphere pages reuse `149`'s saved layouts. Every network edge is
+    drawn with one uniform style (solid); hover carries FAFB/MCNS values
+    only. The I/O top-10 networks are re-rendered with the `108` grammar
+    minus its BANC fields; their files drop the `_BANC` part of the name.
 
 Outputs
-    `data/clock-network-32types/FMshared_noBANC/` — the same structure as
-    `FMshared_BANCsupported/` (16 pages, coverage/, adj1pct/,
-    adj1pct/hemisphere/, README, manifest, tables).
+    `data/clock-network-32types/FMshared_noBANC/` — the `149`+`150`+`151`+
+    `152` structure (16 pages, coverage/, adj1pct/, adj1pct/hemisphere/,
+    README, manifest, tables).
 """
 import argparse
 import importlib.util
 import json
 import math
 import re
-import shutil
 import sys
 from collections import Counter
 from pathlib import Path
@@ -75,34 +68,117 @@ m79 = m149.m79
 OUT = cs.DELIVERABLE / "FMshared_noBANC"
 TABLES = OUT / "tables"
 TYPE32 = list(cs.CLOCK_TYPES)
-ORANGE = "#D95F02"       # FAFB+MCNS only — the one class this folder has
-CLASS_LABEL = "FAFB+MCNS only"
-FM_ONLY = "FAFB+MCNS only"
+ORANGE = "#D95F02"
+FM_LABEL = "FAFB+MCNS shared"
+BANC_LEGEND = {"title": "BANC support",
+               "items": [{"label": "not consulted (BANC data ignored)",
+                          "color": "#d1d5db", "opacity": 1.0,
+                          "line_style": "solid"}]}
 
-#: The relay rule: drop a path when EITHER hop has a BANC direct edge,
-#: and drop a pair when BANC relays the pair at all.
-RELAY_NOTE = ("Strict no-BANC rule: an exact FAFB+MCNS shared path survives "
-              "only when neither hop has a BANC direct type edge at >=3 and "
-              "BANC does not relay the pair either.")
-
-# m149 render paths used by 160 draw only FM-only rows; trimming the class
-# map makes their legends and group selectors name the one real class.
-m149.CLASSES = {FM_ONLY: ORANGE}
+# m149 render paths used by 160 draw FM rows; trimming the class map makes
+# their legends and group selectors name the one real class.
+m149.CLASSES = {FM_LABEL: ORANGE}
 
 
 def log(*a):
     print(*a, flush=True)
 
 
+def render_network(df, universe, colors, labels, name, metric_label, note,
+                   layout="distributed", hemi=False, dashed=False,
+                   preserved_layout=None, edge_labels=None,
+                   weight_label="synapses (FAFB+MCNS mean)", legend=None,
+                   legend_needles=("Synapse strength",), out=None):
+    """`149.render_network` with honest needles: no BANC support grammar."""
+    if legend is None:
+        legend = [BANC_LEGEND,
+                  {"title": "Synapse strength",
+                   "items": m79._strength_legend(ORANGE)}]
+    vp = VisualizePath(path_file=df, output_folder=str(out or OUT),
+                       showfig=False,
+                       verbose=False, color_edges_by_nt=False,
+                       network_layout=layout,
+                       edgeN_limit=max(500, len(df) + 10),
+                       separate_hemispheres=hemi,
+                       hemisphere_desaturate_factor=0.0,
+                       network_node_universe=universe,
+                       network_node_colors=colors,
+                       network_node_labels=labels,
+                       edge_weight_label=weight_label,
+                       edge_labels=edge_labels,
+                       edge_group_legend=[{"label": FM_LABEL,
+                                           "color": ORANGE}],
+                       network_role_legend=False,
+                       network_edge_legend=legend,
+                       metric_option_label=metric_label,
+                       metric_note=note)
+    vp.base_filename = name
+    vp.build_network()
+    page = vp.create_network()
+    page = Path(page) if page else None
+    if not (page and page.is_file() and page.stat().st_size > 100_000):
+        cs.fail(f"{name}: network missing / too small")
+    html = page.read_text(encoding="utf-8")
+    if preserved_layout:
+        anchor = "cy.layout(initialLayout).run();"
+        if html.count(anchor) != 1:
+            cs.fail(f"{name}: initial-layout anchor missing")
+        snippet = (
+            anchor + "\n\n        const PRESERVED_NODE_POSITIONS = "
+            + json.dumps(preserved_layout, separators=(",", ":")) + ";\n"
+            "        function applyPreservedPositions() {\n"
+            "            Object.keys(PRESERVED_NODE_POSITIONS).forEach(function(id) {\n"
+            "                const node = cy.getElementById(id);\n"
+            "                if (node.length > 0) { node.position(PRESERVED_NODE_POSITIONS[id]); }\n"
+            "            });\n"
+            "        }\n"
+            "        applyPreservedPositions();\n"
+            "        cy.one('layoutstop', function() { applyPreservedPositions(); cy.fit(undefined, 40); });\n"
+            "        cy.fit(undefined, 40);\n"
+            "        setTimeout(function() { cy.fit(undefined, 40); }, 150);\n")
+        html = html.replace(anchor, snippet, 1)
+        page.write_text(html, encoding="utf-8")
+        if "PRESERVED_NODE_POSITIONS" not in html:
+            cs.fail(f"{name}: preserved layout not written")
+    for needle in ("vpEdgeLegendHost", "Legend SVG", "BANC support",
+                   FM_LABEL, *legend_needles):
+        if needle not in html:
+            cs.fail(f"{name}: page lacks {needle!r}")
+    nodes, edges = m79.embedded_elements(page)
+    ids = {n["data"]["id"] for n in nodes}
+    if ids != set(universe):
+        cs.fail(f"{name}: {len(ids)} nodes, expected {len(universe)}")
+    if len(edges) != len(df):
+        cs.fail(f"{name}: {len(edges)} edges, expected {len(df)}")
+    log(f"[160]   {page.name}: {len(ids)} nodes / {len(edges)} edges")
+    return str(page.relative_to(be.PROJECT))
+
+
+def palette32():
+    return cs.normalized_clock_colors()
+
+
+def _edge_frame(rows):
+    df = pd.DataFrame(rows)
+    df["weight"] = pd.to_numeric(df["weight"], errors="raise")
+    df["ratio"] = pd.to_numeric(df["ratio"], errors="raise")
+    df["ratio_adj"] = pd.to_numeric(df["ratio_adj"], errors="raise")
+    return df
+
+
+def _num(x):
+    x = float(x)
+    return int(round(x)) if abs(x - round(x)) < 1e-9 else round(x, 2)
+
+
 # --------------------------------------------------------------------------- #
 # Type edges
 # --------------------------------------------------------------------------- #
 def fm_classes():
-    """The FAFB∧MCNS shared type edges BANC does NOT carry."""
+    """The full FAFB∧MCNS shared type edges — BANC columns dropped."""
     d = pd.read_csv(cs.TABLES / "11_conservation_classes.csv",
                     dtype={"source": str, "target": str})
-    fm = d[(d.fafb_present == 1) & (d.mcns_present == 1)
-           & (d.banc_present == 0)].copy()
+    fm = d[(d.fafb_present == 1) & (d.mcns_present == 1)].copy()
     ratios = m149.read_01()
     rows = []
     for r in fm.itertuples():
@@ -112,21 +188,18 @@ def fm_classes():
             cs.fail(f"{key}: missing a FAFB/MCNS ratio row")
         rows.append({
             "source": r.source, "target": r.target,
-            "support": FM_ONLY,
-            "banc_present": 0,
             "weight": (float(r.fafb_weight) + float(r.mcns_weight)) / 2.0,
             "ratio": float(np.mean([x[0] for x in rr])),
             "ratio_adj": float(np.mean([x[1] for x in rr])),
             "fafb_weight": float(r.fafb_weight),
             "mcns_weight": float(r.mcns_weight),
-            "banc_weight": 0.0,
         })
     out = pd.DataFrame(rows)
     if out.empty:
-        cs.fail("the FM-only set is empty")
+        cs.fail("the FM shared set is empty")
     TABLES.mkdir(parents=True, exist_ok=True)
     out.to_csv(TABLES / "11_fm_shared_classes.csv", index=False)
-    log(f"[160] FM-only: {len(out)} type edges (BANC absent everywhere)")
+    log(f"[160] FM shared: {len(out)} type edges (BANC ignored)")
     return out
 
 
@@ -135,16 +208,16 @@ def render_class_page(fm):
     m66.TABLES = cs.TABLES
     m66.FIGURES = OUT
     m66.TYPE_ORDER = TYPE32
-    present = {(r.source, r.target): FM_ONLY for r in fm.itertuples()}
+    present = {(r.source, r.target): FM_LABEL for r in fm.itertuples()}
     fill = {(a, b): present.get((a, b), "none")
             for a in TYPE32 for b in TYPE32}
     val = {(r.source, r.target): r.weight for r in fm.itertuples()}
-    scale = {FM_ONLY: m66._colormap("Oranges"), "none": "#ffffff"}
+    scale = {FM_LABEL: m66._colormap("Oranges"), "none": "#ffffff"}
     return m66.render(
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
         fill, {}, scale, "clock_FMshared_heatmap", log,
-        fill_label="FAFB+MCNS only (both volumes carry the edge at the "
-                   "3-synapse floor; BANC absent)",
+        fill_label="FAFB+MCNS shared (both volumes carry the edge at the "
+                   "3-synapse floor; BANC not consulted)",
         fill_value=val, fill_range=(0.0, 800.0))
 
 
@@ -157,8 +230,8 @@ def render_mixer(fm):
     return m66.render(
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
         fill, {}, scale, "clock_FMshared_colormixer", log,
-        fill_label="Datasets sharing the edge (F=FAFB, M=male-CNS; every "
-                   "edge here is BANC absent)",
+        fill_label="Datasets sharing the edge (F=FAFB, M=male-CNS; BANC "
+                   "not consulted)",
         fill_value=val, fill_range=(0.0, 800.0))
 
 
@@ -193,7 +266,7 @@ def render_transmitter(fm):
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
         fill, {}, scale, "clock_transmitter", log,
         fill_label="Transmitter agreed by FAFB and MCNS (shade = synapses; "
-                   "every edge BANC absent)",
+                   "BANC not consulted)",
         fill_value=val, fill_range=(0.0, 800.0))
     return path, tally
 
@@ -207,14 +280,11 @@ def fm_hemi():
     for cls in ("ipsi", "contra"):
         frames = {}
         for ds, ab in (("flywire_FAFB_v783", "fafb_v783"),
-                       ("male-cns:v1.0", "mcns_v1_0"),
-                       ("banc_v888", "banc_v888")):
+                       ("male-cns:v1.0", "mcns_v1_0")):
             frames[ds] = pd.read_csv(
                 cs.TABLES / f"12_hemisphere_{cls}_{ab}.csv",
                 dtype={"base_pre": str, "base_post": str})
-        f, m, b = frames["flywire_FAFB_v783"], frames["male-cns:v1.0"], frames["banc_v888"]
-        bc = set(zip(b.loc[b["conserved"].astype(bool), "base_pre"],
-                     b.loc[b["conserved"].astype(bool), "base_post"]))
+        f, m = frames["flywire_FAFB_v783"], frames["male-cns:v1.0"]
         wcols = (("weight_L", "weight_R") if cls == "ipsi"
                  else ("weight_LR", "weight_RL"))
         dirs = m149._mirror(cls)
@@ -224,8 +294,6 @@ def fm_hemi():
             if not (bool(r.conserved_f) and bool(r.conserved_m)):
                 continue
             key = (r.base_pre, r.base_post)
-            if key in bc:
-                continue
             w = [min(float(getattr(r, wcols[0] + "_f")),
                      float(getattr(r, wcols[1] + "_f"))),
                  min(float(getattr(r, wcols[0] + "_m")),
@@ -241,8 +309,6 @@ def fm_hemi():
                 rr.append(tuple(np.mean(vals, axis=0)) if vals else (0.0, 0.0))
             rows.append({
                 "base_pre": key[0], "base_post": key[1],
-                "support": FM_ONLY,
-                "banc_supported": 0,
                 "weight": float(np.mean(w)),
                 "fafb_weight": w[0], "mcns_weight": w[1],
                 "ratio": float(np.mean([x[0] for x in rr])),
@@ -251,7 +317,7 @@ def fm_hemi():
         df = pd.DataFrame(rows)
         out[cls] = df
         df.to_csv(TABLES / f"12_fm_hemisphere_{cls}.csv", index=False)
-        log(f"[160] FM-only {cls}: {len(df)} pairs (BANC absent everywhere)")
+        log(f"[160] FM {cls}: {len(df)} pairs (BANC ignored)")
     return out
 
 
@@ -262,26 +328,26 @@ def render_hemi_heat(hemi):
     m66.TYPE_ORDER = TYPE32
     vals = pd.concat([hemi[cls]["weight"] for cls in hemi])
     dom = max(25.0, float(np.ceil(vals.max() / 25.0) * 25.0))
-    scale = {FM_ONLY: m66._colormap("Oranges"), "none": "#ffffff"}
+    scale = {FM_LABEL: m66._colormap("Oranges"), "none": "#ffffff"}
     paths = {}
     for cls in ("ipsi", "contra"):
         df = hemi[cls]
-        present = df.set_index(["base_pre", "base_post"])["support"].to_dict()
-        fill = {(a, b): present.get((a, b), "none")
+        present = set(zip(df["base_pre"], df["base_post"]))
+        fill = {(a, b): FM_LABEL if (a, b) in present else "none"
                 for a in TYPE32 for b in TYPE32}
         val = {(r.base_pre, r.base_post): r.weight for r in df.itertuples()}
         paths[f"{cls}_heat"] = m66.render(
             df.rename(columns={"base_pre": "source", "base_post": "target"})
               [["source", "target", "weight", "ratio", "ratio_adj"]],
             fill, {}, scale, f"clock_hemisphere_{cls}_FMshared_all", log,
-            fill_label="FAFB+MCNS only (mirror-paired in both volumes; "
-                       "BANC absent)",
+            fill_label="FAFB+MCNS shared (mirror-paired in both volumes; "
+                       "BANC not consulted)",
             fill_value=val, fill_range=(0.0, dom))
     return paths, dom
 
 
 def hemi_networks(hemi):
-    colors = m149.palette32()
+    colors = palette32()
     lay_dir = cs.PROCESSED_RUNS / "layouts_32"
     full_layout = ipsi_layout = None
     if (lay_dir / "clock_hemisphere_64node_layout.json").is_file():
@@ -302,8 +368,7 @@ def hemi_networks(hemi):
         return bin_alpha[m69._weight_bin(float(w))[0]]
 
     def ds_labels(row):
-        return {"FAFB": m149._num(row.fafb_weight),
-                "MCNS": m149._num(row.mcns_weight), "BANC": "absent"}
+        return {"FAFB": _num(row.fafb_weight), "MCNS": _num(row.mcns_weight)}
 
     # combined 64-node
     rows, edge_labels = [], {}
@@ -317,20 +382,20 @@ def hemi_networks(hemi):
                     "base_pre": r.base_pre, "base_post": r.base_post,
                     "weight": r.weight, "ratio": r.ratio,
                     "ratio_adj": r.ratio_adj,
-                    "support": r.support, "direction": f"{a}-{b}",
+                    "direction": f"{a}-{b}",
                     "color": ORANGE, "arrow_color": ORANGE,
                     "edge_alpha": alpha(r.weight),
-                    "edge_group": r.support})
+                    "edge_group": FM_LABEL})
                 edge_labels[(f"{r.base_pre}[{a}]",
                              f"{r.base_post}[{b}]")] = lab
-    df = m149._edge_frame(rows)
-    paths["42node"] = m149.render_network(
+    df = _edge_frame(rows)
+    paths["42node"] = render_network(
         df, [f"{t}[{s}]" for t in TYPE32 for s in ("L", "R")],
         node_colors, labels_full,
         "clock_hemisphere_FMshared_all_42node",
         "Synapse strength (FAFB+MCNS mean)",
-        "FAFB∧MCNS FMshared pairs with no BANC mirror pair — every edge "
-        "is FAFB+MCNS only. Both mirror directions are drawn.",
+        "FAFB∧MCNS FMshared pairs — BANC is not consulted. Both mirror "
+        "directions are drawn.",
         hemi=True, preserved_layout=full_layout, edge_labels=edge_labels)
 
     # inter: right-sourced only
@@ -344,19 +409,19 @@ def hemi_networks(hemi):
             rows.append({"source": src, "target": tgt,
                          "base_pre": r.base_pre, "base_post": r.base_post,
                          "weight": r.weight, "ratio": r.ratio,
-                         "ratio_adj": r.ratio_adj, "support": r.support,
+                         "ratio_adj": r.ratio_adj,
                          "direction": direction,
                          "color": ORANGE, "arrow_color": ORANGE,
                          "edge_alpha": alpha(r.weight),
-                         "edge_group": r.support})
+                         "edge_group": FM_LABEL})
             edge_labels[(src, tgt)] = ds_labels(r)
-    df = m149._edge_frame(rows)
-    paths["inter"] = m149.render_network(
+    df = _edge_frame(rows)
+    paths["inter"] = render_network(
         df, [f"{t}[{s}]" for t in TYPE32 for s in ("L", "R")],
         node_colors, labels_full,
         "clock_hemisphere_inter_FMshared_all_42node",
         "Synapse strength (FAFB+MCNS mean)",
-        "Right-sourced view; every pair is FAFB+MCNS only (BANC absent).",
+        "Right-sourced view; FAFB+MCNS shared pairs, BANC not consulted.",
         hemi=False, preserved_layout=full_layout, edge_labels=edge_labels)
 
     for cls in ("ipsi", "contra"):
@@ -364,63 +429,48 @@ def hemi_networks(hemi):
         for r in hemi[cls].itertuples():
             rows.append({"source": r.base_pre, "target": r.base_post,
                          "weight": r.weight, "ratio": r.ratio,
-                         "ratio_adj": r.ratio_adj, "support": r.support,
-                         "direction": r.support,
+                         "ratio_adj": r.ratio_adj,
+                         "direction": FM_LABEL,
                          "color": ORANGE, "arrow_color": ORANGE,
                          "edge_alpha": alpha(r.weight),
-                         "edge_group": r.support})
+                         "edge_group": FM_LABEL})
             edge_labels[(r.base_pre, r.base_post)] = ds_labels(r)
-        df = m149._edge_frame(rows)
-        paths[cls] = m149.render_network(
+        df = _edge_frame(rows)
+        paths[cls] = render_network(
             df, TYPE32, base_colors, labels_base,
             f"clock_hemisphere_{cls}_FMshared_all",
             "Synapse strength (FAFB+MCNS mean)",
-            "Mirror halves collapsed; every pair is FAFB+MCNS only "
-            "(BANC absent).", hemi=False,
+            "Mirror halves collapsed; FAFB+MCNS shared pairs, BANC not "
+            "consulted.", hemi=False,
             preserved_layout=(ipsi_layout if cls == "ipsi" else None),
             edge_labels=edge_labels)
     return paths
 
 
 # --------------------------------------------------------------------------- #
-# Relay (strict: no BANC pair relay, no BANC direct hop)
+# Relay (one-interlayer): the full FAFB+MCNS shared-path set
 # --------------------------------------------------------------------------- #
-_NOBANC_SHARED = None
-
-
-def hop_supported(direct, u, v):
-    """True when the clock<->relay-class hop has a BANC direct edge at >=3.
-
-    `direct` is `m149._banc_direct`'s records map, keyed
-    `(clock label, relay class, direction)`.
-    """
-    clock = u if u in cs.CLOCK_TYPE_SET else v
-    cls = v if clock == u else u
-    direction = "output" if clock == u else "input"
-    return bool(direct.get((clock, cls, direction)))
+_SHARED = None
 
 
 def shared_data():
-    """Exact FAFB+MCNS shared one-interlayer paths with no BANC involvement."""
-    global _NOBANC_SHARED
-    if _NOBANC_SHARED is not None:
-        return _NOBANC_SHARED
+    """The full exact FAFB+MCNS shared one-interlayer path set."""
+    global _SHARED
+    if _SHARED is not None:
+        return _SHARED
     shared = pd.read_csv(cs.TABLES / "16_one_interlayer_shared.csv",
                          dtype={"source": str, "target": str})
     fm = shared[shared["FAFB"].notna() & shared["MCNS"].notna()].copy()
-    # support lists ONLY the pairs this folder may draw: BANC absent
-    support = {(r.source, r.target): FM_ONLY
-               for r in fm.itertuples() if pd.isna(r.BANC)}
+    support = {(r.source, r.target): FM_LABEL for r in fm.itertuples()}
     pair_vals = {(r.source, r.target):
-                 {"FAFB": float(r.FAFB), "MCNS": float(r.MCNS),
-                  "BANC": (float(r.BANC) if pd.notna(r.BANC) else None)}
+                 {"FAFB": float(r.FAFB), "MCNS": float(r.MCNS)}
                  for r in fm.itertuples()}
     paths, cells = {}, []
     for lab, ab in (("FAFB", "fafb_v783"), ("MCNS", "mcns_v1_0")):
         d = pd.read_csv(cs.TABLES / f"16_one_interlayer_paths_{ab}.csv",
                         dtype={"source": str, "target": str})
-        d = d[[(a, b) in support and support[(a, b)] == FM_ONLY
-               for a, b in zip(d["source"], d["target"])]].copy()
+        d = d[[(a, b) in support for a, b in
+               zip(d["source"], d["target"])]].copy()
         paths[lab] = d
         for r in d.itertuples():
             cells.append({"volume": lab, "source": r.source,
@@ -441,35 +491,27 @@ def shared_data():
     keys = set(reps["FAFB"]) & set(reps["MCNS"])
     if not keys:
         cs.fail("no exact FAFB+MCNS shared one-interlayer path")
-    direct = m149._banc_direct(classes)
-    keys_nb = {k for k in keys
-               if not hop_supported(direct, k[0], k[1])
-               and not hop_supported(direct, k[1], k[2])}
-    dropped_hops = len(keys) - len(keys_nb)
     pair_sums = {}
-    for (a, _cls, b) in keys_nb:
-        if support.get((a, b)) != FM_ONLY:
-            continue
+    for (a, _cls, b) in keys:
         rec = pair_sums.setdefault((a, b), {"FAFB": 0.0, "MCNS": 0.0,
                                             "paths": 0})
         for lab in ("FAFB", "MCNS"):
             rec[lab] += reps[lab][(a, _cls, b)][0]
         rec["paths"] += 1
     by_pair = {}
-    for k in keys_nb:
+    for k in keys:
         by_pair.setdefault((k[0], k[2]), []).append(k)
     rep_keys = {max(v, key=lambda k: (reps["FAFB"][k][0]
                                       + reps["MCNS"][k][0]) / 2.0)
                 for v in by_pair.values()}
-    _NOBANC_SHARED = {"classes": classes, "class_of": class_of, "reps": reps,
-                      "keys": keys_nb, "rep_keys": rep_keys,
-                      "pair_sums": pair_sums, "support": support,
-                      "pair_vals": pair_vals, "hops": m149._hop_tables(),
-                      "direct": direct}
-    log(f"[160] shared paths: {len(keys_nb)} no-BANC paths over "
-        f"{len(by_pair)} pairs ({dropped_hops} paths dropped on a "
-        f"BANC-supported hop); {len(rep_keys)} strongest-per-pair")
-    return _NOBANC_SHARED
+    _SHARED = {"classes": classes, "class_of": class_of, "reps": reps,
+               "keys": keys, "rep_keys": rep_keys, "pair_sums": pair_sums,
+               "support": support, "pair_vals": pair_vals,
+               "hops": m149._hop_tables()}
+    log(f"[160] shared paths: {len(keys)} exact FAFB+MCNS paths over "
+        f"{len(by_pair)} pairs ({len({k[1] for k in keys})} classes); "
+        f"{len(rep_keys)} strongest-per-pair")
+    return _SHARED
 
 
 def _hop_frame(keys, data):
@@ -495,7 +537,7 @@ def _hop_frame(keys, data):
                 r["paths"].add(k)
                 r["pairs"].add((k[0], k[2]))
     if not rec:
-        cs.fail("no hop survives the no-BANC shared-path set")
+        cs.fail("no hop survives the shared-path set")
     bins = {label: alpha for label, _u, alpha in cs.PATH_WEIGHT_BINS}
     rows, labels = [], {}
     for (u, v), r in rec.items():
@@ -515,10 +557,10 @@ def _hop_frame(keys, data):
             "color": m149.NT_HEX.get(nt, m149.NT_HEX["unknown"]),
             "arrow_color": m149.NT_HEX.get(nt, m149.NT_HEX["unknown"]),
             "edge_alpha": bins[m69._weight_bin(w)[0]],
-            "edge_group": "FM shared",
-            "line_style": "dashed"})
+            "edge_group": FM_LABEL,
+            "line_style": "solid"})
         labels[(u, v)] = {
-            "FAFB": m149._num(w_f), "MCNS": m149._num(w_m),
+            "FAFB": _num(w_f), "MCNS": _num(w_m),
             "NT votes": f"FAFB {votes['FAFB'] or 'none'}; "
                         f"MCNS {votes['MCNS'] or 'none'}",
             "Shared paths": len(r["paths"]),
@@ -542,17 +584,18 @@ def relay_pair():
                      "color": m149.NT_HEX.get(nt, m149.NT_HEX["unknown"]),
                      "arrow_color": m149.NT_HEX.get(nt, m149.NT_HEX["unknown"]),
                      "edge_alpha": bins[m69._weight_bin(w)[0]],
-                     "edge_group": "FM shared",
-                     "line_style": "dashed"})
+                     "edge_group": FM_LABEL,
+                     "line_style": "solid"})
         edge_labels[(a, b)] = {
-            "FAFB": m149._num(sums["FAFB"]), "MCNS": m149._num(sums["MCNS"]),
+            "FAFB": _num(sums["FAFB"]), "MCNS": _num(sums["MCNS"]),
             "Shared paths": sums["paths"]}
     df = pd.DataFrame(rows)
     df.to_csv(TABLES / "16_fm_relay_pairs.csv", index=False)
-    colors = m149.palette32()
+    colors = palette32()
     present_nt = sorted({r["nt_type"] for r in rows})
-    legend = [g for g in (m149._nt_legend(present_nt),
-                          m149._strength_legend()) if g]
+    legend = [BANC_LEGEND]
+    legend += [g for g in (m149._nt_legend(present_nt),
+                           m149._strength_legend()) if g]
     vp = VisualizePath(path_file=df, output_folder=str(OUT), showfig=False,
                        verbose=False, color_edges_by_nt=False,
                        network_layout="distributed", edgeN_limit=500,
@@ -563,19 +606,18 @@ def relay_pair():
                        network_node_labels={},
                        edge_weight_label="synapses (FAFB+MCNS mean)",
                        edge_labels=edge_labels,
-                       edge_group_legend=[{"label": "FM shared",
-                                           "color": "#d1d5db"}],
+                       edge_group_legend=[{"label": FM_LABEL,
+                                           "color": ORANGE}],
                        network_role_legend=False,
                        network_edge_legend=legend,
                        metric_option_label="Shared-path Synapses (FAFB+MCNS mean)",
                        metric_note="All pair edges are indirect (one non-clock "
-                                   "relay) and every pair is FAFB+MCNS only "
-                                   "(dashed; BANC neither relays the pair nor "
-                                   "carries a direct edge on either hop). "
-                                   "Hue = dominant hop NT across the pair's "
-                                   "shared paths. Value = mean over FAFB/MCNS "
-                                   "of the summed bottleneck over the exact "
-                                   "shared paths. " + RELAY_NOTE)
+                                   "relay); every pair is the exact FAFB+MCNS "
+                                   "shared set — BANC is not consulted. Hue = "
+                                   "dominant hop NT across the pair's shared "
+                                   "paths. Value = mean over FAFB/MCNS of the "
+                                   "summed bottleneck over the exact shared "
+                                   "paths.")
     vp.base_filename = "clock_one_interlayer_FMshared"
     vp.build_network()
     page = Path(vp.create_network())
@@ -600,7 +642,7 @@ def _render_hop(keys, name, note, title):
         {e["target"] for e in df.to_dict("records")}
     clock_types = sorted(u for u in used if u in cs.CLOCK_TYPE_SET)
     keep_classes = used - set(clock_types)
-    colors = m149.palette32()
+    colors = palette32()
     node_colors = {t: colors[t] for t in clock_types}
     node_labels = {t: t for t in clock_types}
     node_info = {}
@@ -611,8 +653,9 @@ def _render_hop(keys, name, note, title):
         node_info[cls] = m79.class_dataset_names(info)
         node_info[cls]["Used in"] = f"{len(info['volumes'])} volumes"
     present_nt = sorted({e["nt_type"] for e in df.to_dict("records")})
-    legend = [g for g in (m149._nt_legend(present_nt),
-                          m149._strength_legend()) if g]
+    legend = [BANC_LEGEND]
+    legend += [g for g in (m149._nt_legend(present_nt),
+                           m149._strength_legend()) if g]
     vp = VisualizePath(path_file=df, output_folder=str(OUT), showfig=False,
                        verbose=False, color_edges_by_nt=False,
                        network_layout="klay", edgeN_limit=500,
@@ -626,8 +669,8 @@ def _render_hop(keys, name, note, title):
                                      "color": "#333333"},
                                     {"name": "relay", "label": "Relay classes",
                                      "color": "#999999"}],
-                       edge_group_legend=[{"label": "FM shared",
-                                           "color": "#d1d5db"}],
+                       edge_group_legend=[{"label": FM_LABEL,
+                                           "color": ORANGE}],
                        network_role_legend=False,
                        network_edge_legend=legend,
                        edge_weight_label="hop synapses (FAFB+MCNS mean)",
@@ -649,8 +692,6 @@ def _render_hop(keys, name, note, title):
         cs.fail(f"{name}: node set mismatch")
     if len(edges) != len(df):
         cs.fail(f"{name}: {len(edges)} edges, expected {len(df)}")
-    if any(e["data"].get("line_style") != "dashed" for e in edges):
-        cs.fail(f"{name}: a hop edge is not dashed")
     log(f"[160]   {page.name}: {len(nodes)} nodes / {len(edges)} edges")
     return str(page.relative_to(be.PROJECT)), len(keep_classes)
 
@@ -659,9 +700,8 @@ def relay_resolved():
     data = shared_data()
     return _render_hop(
         data["rep_keys"], "clock_one_interlayer_resolved_relay",
-        "Strongest no-BANC exact FAFB+MCNS shared path per clock pair — "
-        "neither hop has a BANC direct type edge at >=3 and BANC does not "
-        "relay the pair. Hue = FAFB+MCNS NT consensus; opacity = strength "
+        "Strongest exact FAFB+MCNS shared path per clock pair — BANC is "
+        "not consulted. Hue = FAFB+MCNS NT consensus; opacity = strength "
         "band. Value = mean of the FAFB/MCNS hop synapses.", "resolved")
 
 
@@ -669,17 +709,15 @@ def relay_allpaths():
     data = shared_data()
     return _render_hop(
         data["keys"], "clock_one_interlayer_all_FMshared_paths",
-        "Every no-BANC exact FAFB+MCNS shared one-interlayer path — neither "
-        "hop has a BANC direct type edge at >=3 and BANC does not relay the "
-        "pair. Hue = FAFB+MCNS NT consensus; opacity = strength band. Value "
-        "= mean of the FAFB/MCNS hop synapses.", "all")
+        "Every exact FAFB+MCNS shared one-interlayer path — BANC is not "
+        "consulted. Hue = FAFB+MCNS NT consensus; opacity = strength band. "
+        "Value = mean of the FAFB/MCNS hop synapses.", "all")
 
 
 # --------------------------------------------------------------------------- #
 # Direct I/O
 # --------------------------------------------------------------------------- #
 def _display_from_table(shared):
-    """Partner labels and per-dataset name maps from the 20 table itself."""
     labels, info = {}, {}
     for r in shared.itertuples():
         p = str(r.partner)
@@ -694,7 +732,7 @@ def _display_from_table(shared):
 
 
 def _network_shared_nb(edges, labels, info, direction):
-    """The 108 shared top-10 network, re-rendered with every edge dashed."""
+    """The 108 shared top-10 network with every BANC field stripped."""
     direction_words = ("partner → clock type" if direction == "input"
                        else "clock type → partner")
     m86 = m108.m86
@@ -705,8 +743,8 @@ def _network_shared_nb(edges, labels, info, direction):
     e["target_group"] = np.where(direction == "input", "clock", "partner")
     e["weight"] = e.weight_mean
     e["ratio_adj"] = e.ratio_adj_mean
-    e["line_style"] = "dashed"
-    e["edge_group"] = "Shared edge (BANC absent)"
+    e["line_style"] = "solid"
+    e["edge_group"] = FM_LABEL
     e["nt_consensus"] = e.nt_type.where(e.nt_type != "unknown", "")
     e["color"] = [m86.nt_hex(nt if nt != "unknown" else "unknown")
                   for nt in e.nt_type]
@@ -721,25 +759,22 @@ def _network_shared_nb(edges, labels, info, direction):
     for r in e.itertuples():
         edge_labels[(r.source, r.target)] = {
             "Direction": direction_words,
-            "BANC support": "no (BANC absent)",
             "Mean F/M synapses": f"{r.weight_mean:.1f}",
             "FAFB / MCNS synapses":
                 f"{r.weight_FAFB:g} / {r.weight_MCNS:g}",
-            "BANC synapses": "absent",
-            "Adj. ratio F/M/B":
+            "Adj. ratio F/M":
                 f"{100*r.ratio_adj_FAFB:.2f}% / "
-                f"{100*r.ratio_adj_MCNS:.2f}% / —",
+                f"{100*r.ratio_adj_MCNS:.2f}%",
             "NT consensus": f"{r.nt_type} ({r.nt_agreement})",
             "NT votes": r.nt_votes,
         }
     note = (
         f"FAFB+MCNS shared direct {direction}, top-10 partners per clock "
-        f"type by mean F/M synapses (no 1 % gate), restricted to edges BANC "
-        f"does not carry — every edge is dashed (BANC absent). Shared = the "
-        f"same directed type edge at >=3 in FAFB and MCNS. Node labels: "
-        f"clock types verbatim; partners use the auto mapper's male-CNS "
-        f"main name with differing FAFB/BANC spellings in parentheses. "
-        + m86.ADJ_ALPHA_NOTE)
+        f"type by mean F/M synapses (no 1 % gate). Shared = the same "
+        f"directed type edge at >=3 in FAFB and MCNS; BANC is not "
+        f"consulted. Node labels: clock types verbatim; partners use the "
+        f"auto mapper's male-CNS main name with differing FAFB spellings "
+        f"in parentheses. " + m86.ADJ_ALPHA_NOTE)
     vp = VisualizePath(
         path_file=e, output_folder=str(OUT), showfig=False, verbose=False,
         color_edges_by_nt=False, network_layout="fcose", edgeN_limit=1000,
@@ -753,13 +788,7 @@ def _network_shared_nb(edges, labels, info, direction):
              "color": m108.PARTNER_GREY}],
         network_role_legend=False, edge_labels=edge_labels,
         network_edge_legend=(
-            m86.network_edge_legend(e, "No NT consensus") + [{
-                "title": "BANC support",
-                "items": [
-                    {"label": "BANC-supported shared edge",
-                     "color": m108.SUPPORTED_HEX, "line_style": "solid"},
-                    {"label": "Shared edge (BANC absent)",
-                     "color": m108.ABSENT_HEX, "line_style": "dashed"}]}]),
+            m86.network_edge_legend(e, "No NT consensus") + [BANC_LEGEND]),
         metric_option_label="Mean F/M synapses", metric_note=note,
         adj_ratio_threshold=3, min_node_size=22, max_node_size=64,
         min_font_size=7, max_font_size=13,
@@ -774,23 +803,28 @@ def _network_shared_nb(edges, labels, info, direction):
     page = cand[0]
     html = page.read_text(encoding="utf-8")
     for needle in ("dataset_info", labels[partners[0]],
-                   "Shared edge (BANC absent)", "Neurotransmitter"):
+                   "BANC support", "Neurotransmitter"):
         if needle not in html:
             cs.fail(f"{direction} shared network lacks {needle!r}")
     log(f"[160]   {page.name}: {len(e)} edges / "
-        f"{len(partners) + len(TYPE32)} nodes (all dashed)")
+        f"{len(partners) + len(TYPE32)} nodes")
     return str(page.relative_to(be.PROJECT))
 
 
 def io_heatmaps():
     shared = pd.read_csv(cs.TABLES / "20_direct_io_shared_fafb_mcns.csv",
                          dtype={"clock_type": str, "partner": str})
-    shared = shared[~shared["supported"].astype(bool)].copy()
     shared["fm_weight"] = (shared["weight_FAFB"] + shared["weight_MCNS"]) / 2.0
     shared["fm_ratio_adj"] = (shared["ratio_adj_FAFB"]
                               + shared["ratio_adj_MCNS"]) / 2.0
-    shared["banc_class"] = FM_ONLY
-    shared.to_csv(TABLES / "20_fm_direct_io_shared.csv", index=False)
+    keep_cols = ["direction", "clock_type", "clock_display", "partner",
+                 "partner_display", "partner_names", "weight_FAFB",
+                 "weight_MCNS", "weight_mean", "ratio_adj_FAFB",
+                 "ratio_adj_MCNS", "ratio_adj_mean", "n_bodyid_pairs_FAFB",
+                 "n_bodyid_pairs_MCNS", "nt_type", "nt_votes", "nt_agreement",
+                 "fm_weight", "fm_ratio_adj"]
+    shared[keep_cols].to_csv(TABLES / "20_fm_direct_io_shared.csv",
+                             index=False)
     labels, info = _display_from_table(shared)
     paths = {}
     for direction in ("input", "output"):
@@ -806,18 +840,19 @@ def io_heatmaps():
         total_partners = len(totals)
         order = totals.index.tolist()[:100]
         d = d[d["row_key"].isin(order)].copy()
+        d["fill_class"] = FM_LABEL
         cols = TYPE32
         missing = [t for t in cols if t not in set(d["clock_type"])]
         extra = pd.DataFrame([{"row_key": order[0], "clock_type": t,
                                "fm_weight": 1e-6, "fm_ratio_adj": 0.0,
-                               "banc_class": "none"} for t in missing])
+                               "fill_class": "none"} for t in missing])
         sel = ["row_key", "clock_type", "fm_weight", "fm_ratio_adj",
-               "banc_class"]
+               "fill_class"]
         base = pd.concat([d[sel], extra], ignore_index=True) if missing else d[sel]
-        fill = {(r.row_key, r.clock_type): r.banc_class for r in base.itertuples()}
+        fill = {(r.row_key, r.clock_type): r.fill_class for r in base.itertuples()}
         val = {(r.row_key, r.clock_type): float(r.fm_weight)
-               for r in base.itertuples() if r.banc_class != "none"}
-        scale = {FM_ONLY: m66._colormap("Oranges"), "none": "#ffffff"}
+               for r in base.itertuples() if r.fill_class != "none"}
+        scale = {FM_LABEL: m66._colormap("Oranges"), "none": "#ffffff"}
         hi = max(25.0, float(np.ceil(d["fm_weight"].max() / 25.0) * 25.0))
         name = f"clock_io_{direction}"
         edge_df = base.rename(columns={
@@ -831,8 +866,8 @@ def io_heatmaps():
         vp.build_network()
         page = Path(vp.create_heatmap(
             cell_fill=fill, fill_scale=scale,
-            fill_label="FAFB+MCNS only (both volumes carry the edge at the "
-                       "3-synapse floor; BANC absent)",
+            fill_label="FAFB+MCNS shared (both volumes carry the edge at "
+                       "the 3-synapse floor; BANC not consulted)",
             fill_value=val, fill_range=(0.0, hi),
             custom_row_order=order, custom_col_order=cols,
             init_clustered=False, metric_name="Mean synapses",
@@ -842,9 +877,9 @@ def io_heatmaps():
         word = "input" if direction == "input" else "output"
         arrow = "partner → clock type" if direction == "input" \
             else "clock type → partner"
-        title = (f"FAFB+MCNS shared direct {word} partners without BANC "
-                 f"({arrow}) — top {len(order)} of {total_partners} partners "
-                 f"x {len(cols)} clock types; every cell FAFB+MCNS only")
+        title = (f"FAFB+MCNS shared direct {word} partners, BANC not "
+                 f"consulted ({arrow}) — top {len(order)} of "
+                 f"{total_partners} partners x {len(cols)} clock types")
         old = f"Connection Matrix - {name}"
         if old not in html:
             cs.fail(f"{name}: title hook missing")
@@ -876,7 +911,7 @@ def io_heatmaps():
 
 
 # --------------------------------------------------------------------------- #
-# Coverage (the 150 pipeline on the FM-only set)
+# Coverage (the 150 pipeline on the FM-shared set)
 # --------------------------------------------------------------------------- #
 def coverage(fm):
     keys = set(zip(fm["source"], fm["target"]))
@@ -893,7 +928,7 @@ def coverage(fm):
                zip(t["type_pre"], t["type_post"])]].copy()
         got = set(zip(t["type_pre"], t["type_post"]))
         if got != keys:
-            cs.fail(f"{lab}: FM-only type cells {len(got)} != {len(keys)}")
+            cs.fail(f"{lab}: FM type cells {len(got)} != {len(keys)}")
         tables[lab] = t
     mats = m150.matrices(tables, per_ds)
     cov_dir = OUT / "coverage"
@@ -901,10 +936,10 @@ def coverage(fm):
     strength_peak = max(mats[lab]["strength"].to_numpy().max()
                         for lab in ("FAFB", "MCNS", "average"))
     strength_domain = max(25.0, math.ceil(float(strength_peak) / 25.0) * 25.0)
-    support = {(r.source, r.target): FM_ONLY for r in fm.itertuples()}
+    support = {(r.source, r.target): FM_LABEL for r in fm.itertuples()}
     support = {(a, b): support.get((a, b), "none")
                for a in TYPE32 for b in TYPE32}
-    scale_support = {FM_ONLY: m76._colormap("Oranges"), "none": "#ffffff"}
+    scale_support = {FM_LABEL: m76._colormap("Oranges"), "none": "#ffffff"}
     figures, values = {}, {}
     side_word = {"presynaptic": "Presynaptic", "postsynaptic": "Postsynaptic",
                  "connection": "Connection"}
@@ -915,12 +950,12 @@ def coverage(fm):
             if lab == "average":
                 fill = support
                 scale = scale_support
-                label = "FAFB+MCNS only (BANC absent)"
+                label = "FAFB+MCNS shared (BANC not consulted)"
             else:
                 fill = {(a, b): "coverage" for a in TYPE32 for b in TYPE32}
                 scale = {"coverage": ["#ffffff", m76.THEME_HEX[lab]]}
                 label = (f"{side_word[side]} coverage (%) — {lab} volume "
-                         "(FM-shared pairs without BANC)")
+                         "(FM-shared pairs)")
             fig = m76._render(
                 f"clock_{side}_coverage_{lab}", edges, fill, scale, label,
                 label, log, fill_value=None, fill_range=(0.0, 100.0))
@@ -935,12 +970,12 @@ def coverage(fm):
         if lab == "average":
             fill = support
             scale = scale_support
-            label = "FAFB+MCNS only (BANC absent)"
+            label = "FAFB+MCNS shared (BANC not consulted)"
         else:
             fill = {(a, b): "strength" for a in TYPE32 for b in TYPE32}
             scale = {"strength": ["#ffffff", m76.THEME_HEX[lab]]}
             label = (f"Mean bodyId-pair strength (synapses) — {lab} volume "
-                     "(FM-shared pairs without BANC)")
+                     "(FM-shared pairs)")
         fig = m76._render(
             f"clock_bodyid_pair_strength_{lab}", edges, fill, scale, label,
             label, log, fill_value=None, fill_range=(0.0, strength_domain))
@@ -953,11 +988,11 @@ def coverage(fm):
     man = {
         "script": "analysis/160_clock_32types_fmshared_noBANC.py (coverage)",
         "operation": "160 — FMshared_noBANC coverage and mean bodyId-pair strength",
-        "basis": f"the {len(keys)} FAFB∧MCNS shared type edges BANC does not "
-                 "carry; FAFB/MCNS per volume and their elementwise average",
+        "basis": f"the {len(keys)} FAFB∧MCNS shared type edges; FAFB/MCNS "
+                 "per volume and their elementwise average; BANC not consulted",
         "inputs": [str((cs.TABLES / f"15_bodyid_pair_edges_{ab}.csv")
                        .relative_to(be.PROJECT)) for ab in ("fafb_v783", "mcns_v1_0")],
-        "counts": {"fm_only_edges": len(keys), "filled_cells": len(keys),
+        "counts": {"fm_edges": len(keys), "filled_cells": len(keys),
                    "coverage_range": [0.0, 100.0],
                    "strength_domain": [0.0, strength_domain],
                    "pages": len(figures)},
@@ -965,7 +1000,7 @@ def coverage(fm):
         "figures": {k: v["html"] for k, v in figures.items()},
         "page_settings": {"scale": "sqrt", "show_cell_values": "on load",
                           "cell_value_ignore": "0", "square_cells": True},
-        "gates": [f"the FM-only set is {len(keys)} type edges",
+        "gates": [f"the FM set is {len(keys)} type edges",
                   "both volumes carry all of them",
                   "coverage lies in [0, 100]", "twelve pages written"],
     }
@@ -975,7 +1010,7 @@ def coverage(fm):
 
 
 # --------------------------------------------------------------------------- #
-# 1 % path-adj variant (the 151 pipeline on the no-BANC set)
+# 1 % path-adj variant (the 151 pipeline, BANC fields stripped)
 # --------------------------------------------------------------------------- #
 ADJ_DIR = OUT / "adj1pct"
 
@@ -986,42 +1021,8 @@ def adj1pct():
     (ADJ_DIR / "tables").mkdir(parents=True, exist_ok=True)
     paths = m151.load_paths(data)
     qual, shared = m151.shared_paths(paths)
-    # strict hop filter: drop a shared path when either hop has a BANC
-    # direct type edge at >=3
-    kept = qual[[not hop_supported(data["direct"], r["source"], r["class"])
-                 and not hop_supported(data["direct"], r["class"], r["target"])
-                 for r in qual.to_dict("records")]].copy()
-    if kept.empty:
-        counts = {"shared_paths": len(shared), "pairs": len(shared),
-                  "surviving_paths": 0,
-                  "note": "every path clearing the >1% path gate uses at "
-                          "least one BANC direct-supported hop (or relays a "
-                          "BANC-relayed pair), so the strict no-BANC rule "
-                          "leaves nothing to draw"}
-        manifest = {
-            "script": "analysis/160_clock_32types_fmshared_noBANC.py (adj1pct)",
-            "operation": "160 — FMshared_noBANC one-interlayer network at the "
-                         "1 % path gate",
-            "gate": {"path_min_ratio_adj": m151.GATE, "strict": True},
-            "counts": counts,
-            "figures": {}, "tables": {}}
-        (ADJ_DIR / "manifest.json").write_text(
-            json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-        (ADJ_DIR / "README.md").write_text(
-            "# `FMshared_noBANC/adj1pct` — empty at the 1 % path gate\n\n"
-            f"{len(shared)} exact FAFB+MCNS shared one-interlayer paths clear "
-            "the path-level `min_ratio_adj` **>1 %** gate in both volumes, "
-            "but **every one of them** uses at least one hop on which BANC "
-            "carries a direct type edge at >=3 (or relays a pair BANC also "
-            "relays). Under `160`'s strict no-BANC rule no path survives, so "
-            "this variant has no page here — the 1 %-gated set lives only in "
-            "`../../FMshared_BANCsupported/adj1pct/`.\n",
-            encoding="utf-8")
-        log(f"[160] adj1pct: {len(shared)} paths clear >1% but all carry a "
-            "BANC-supported hop — nothing survives the strict rule")
-        return None, counts
     rec = {}
-    for r in kept.to_dict("records"):
+    for r in qual.to_dict("records"):
         e1 = data["hops"][r["volume"]].loc[(r["source"], r["relay"])]
         e2 = data["hops"][r["volume"]].loc[(r["relay"], r["target"])]
         for u, v, typ_u, typ_v, e in (
@@ -1058,10 +1059,10 @@ def adj1pct():
             "color": m149.NT_HEX.get(nt, m149.NT_HEX["unknown"]),
             "arrow_color": m149.NT_HEX.get(nt, m149.NT_HEX["unknown"]),
             "edge_alpha": alpha, "adj_band": band,
-            "edge_group": "FM shared", "line_style": "dashed"})
+            "edge_group": FM_LABEL, "line_style": "solid"})
         labels[(u, v)] = {
-            "FAFB": f"{m149._num(w['FAFB'])} syn (adj {100*adj['FAFB']:.1f}%)",
-            "MCNS": f"{m149._num(w['MCNS'])} syn (adj {100*adj['MCNS']:.1f}%)",
+            "FAFB": f"{_num(w['FAFB'])} syn (adj {100*adj['FAFB']:.1f}%)",
+            "MCNS": f"{_num(w['MCNS'])} syn (adj {100*adj['MCNS']:.1f}%)",
             "Adj. band": band,
             "NT votes": f"FAFB {votes['FAFB'] or 'none'}; "
                         f"MCNS {votes['MCNS'] or 'none'}",
@@ -1069,19 +1070,19 @@ def adj1pct():
             "Pairs": ", ".join(f"{a}→{b}" for a, b in sorted(z["pairs"]))}
     df = pd.DataFrame(rows)
     if df.empty:
-        cs.fail("no no-BANC shared path clears the 1 % path gate")
+        cs.fail("no shared path clears the 1 % path gate")
     path_keys = {(r["source"], r["class"], r["target"])
-                 for r in kept.to_dict("records")}
+                 for r in qual.to_dict("records")}
     pairs = sorted({(a, b) for a, _c, b in path_keys})
     classes = {k[1] for k in path_keys}
-    kept[["volume", "source", "relay", "target", "class", "path_adj",
+    qual[["volume", "source", "relay", "target", "class", "path_adj",
           "min_weight"]].to_csv(ADJ_DIR / "tables" / "16_adj1pct_paths.csv",
                                 index=False)
     df.to_csv(ADJ_DIR / "tables" / "16_adj1pct_edges.csv", index=False)
     used = set(df["source"]) | set(df["target"])
     clock_types = sorted(u for u in used if u in cs.CLOCK_TYPE_SET)
     class_ids = used - set(clock_types)
-    colors = m149.palette32()
+    colors = palette32()
     node_colors = {t: colors[t] for t in clock_types}
     node_labels = {t: t for t in clock_types}
     node_info = {}
@@ -1092,8 +1093,9 @@ def adj1pct():
         node_info[cls] = m79.class_dataset_names(info)
         node_info[cls]["Used in"] = "2 volumes"
     present_nt = sorted({r["nt_type"] for r in rows})
-    legend = [g for g in (m149._nt_legend(present_nt),
-                          m151.strength_legend()) if g]
+    legend = [BANC_LEGEND]
+    legend += [g for g in (m149._nt_legend(present_nt),
+                           m151.strength_legend()) if g]
     vp = VisualizePath(path_file=df, output_folder=str(ADJ_DIR), showfig=False,
                        verbose=False, color_edges_by_nt=False,
                        network_layout="klay", edgeN_limit=500,
@@ -1107,19 +1109,17 @@ def adj1pct():
                                      "color": "#333333"},
                                     {"name": "relay", "label": "Relay classes",
                                      "color": "#999999"}],
-                       edge_group_legend=[{"label": "FM shared",
-                                           "color": "#d1d5db"}],
+                       edge_group_legend=[{"label": FM_LABEL,
+                                           "color": ORANGE}],
                        network_role_legend=False,
                        network_edge_legend=legend,
                        edge_weight_label="hop synapses (FAFB+MCNS mean)",
                        metric_option_label="Hop Synapses (FAFB+MCNS mean)",
-                       metric_note="No-BANC exact FAFB+MCNS shared one-interlayer "
-                                   "paths with path min adj ratio >1%: neither hop "
-                                   "has a BANC direct type edge at >=3 and BANC "
-                                   "does not relay the pair. Hue = FAFB+MCNS NT "
+                       metric_note="Exact FAFB+MCNS shared one-interlayer "
+                                   "paths with path min adj ratio >1%; BANC is "
+                                   "not consulted. Hue = FAFB+MCNS NT "
                                    "consensus; opacity = mean adjusted ratio "
-                                   "(1–5% 0.3, 5–10% 0.6, >10% 1.0); every edge "
-                                   "dashed (FM shared).",
+                                   "(1–5% 0.3, 5–10% 0.6, >10% 1.0).",
                        edge_labels=labels)
     vp.base_filename = "clock_one_interlayer_FMshared_adj1pct"
     vp.build_network()
@@ -1134,18 +1134,16 @@ def adj1pct():
     nodes, edges = m79.embedded_elements(page)
     if len(edges) != len(df):
         cs.fail(f"adj1pct: {len(edges)} edges, expected {len(df)}")
-    support_counts = {"FM shared": len(df)}
     bands = Counter(df["adj_band"])
     manifest = {
         "script": "analysis/160_clock_32types_fmshared_noBANC.py (adj1pct)",
         "operation": "160 — FMshared_noBANC one-interlayer network at the 1 % path gate",
         "gate": {"path_min_ratio_adj": m151.GATE, "strict": True,
                  "basis": "77's *_allpaths_type.csv: min_ratio_adj > 1 % in "
-                          "both volumes; plus 160's strict no-BANC rule"},
+                          "both volumes; BANC not consulted"},
         "counts": {"shared_paths": len(path_keys), "pairs": len(pairs),
                    "classes": len(classes), "nodes": len(nodes),
-                   "edges": len(df), "support": support_counts,
-                   "adj_bands": dict(bands)},
+                   "edges": len(df), "adj_bands": dict(bands)},
         "figures": {"adj1pct": str(page.relative_to(be.PROJECT))},
         "tables": {
             "paths": str((ADJ_DIR / "tables" / "16_adj1pct_paths.csv")
@@ -1157,17 +1155,16 @@ def adj1pct():
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     readme = f"""# `FMshared_noBANC/adj1pct` — one-interlayer network at the 1 % path gate
 
-`clock_one_interlayer_FMshared_adj1pct_network.html` is the no-BANC variant of
-the FMshared one-interlayer network at the 1 % path gate: exact FAFB+MCNS
+`clock_one_interlayer_FMshared_adj1pct_network.html` is the BANC-free variant
+of the FMshared one-interlayer network at the 1 % path gate: exact FAFB+MCNS
 shared class paths whose path-level `min_ratio_adj` is **>1 % in both
-volumes**, restricted by `160`'s strict rule — neither hop has a BANC direct
-type edge at >=3 and BANC does not relay the pair. Every edge is dashed (FM
-shared); hue = FAFB+MCNS transmitter consensus; opacity = mean adjusted-ratio
-band (1–5 % 0.3, 5–10 % 0.6, >10 % 1.0).
+volumes**. BANC is not consulted — no support classing, no solid/dashed BANC
+grammar. Hue = FAFB+MCNS transmitter consensus; opacity = mean
+adjusted-ratio band (1–5 % 0.3, 5–10 % 0.6, >10 % 1.0).
 
 **Counts:** {len(path_keys)} shared paths / {len(pairs)} pairs /
-{len(classes)} classes; {len(nodes)} nodes / {len(edges)} edges (all dashed).
-Bands: {dict(bands)}.
+{len(classes)} classes; {len(nodes)} nodes / {len(df)} edges. Bands:
+{dict(bands)}.
 
 Hover carries each volume's hop synapses and adj ratio, NT votes, path count
 and pairs. Unknown/numeric relays are not drawn. The gate is strict (`>1 %`).
@@ -1175,14 +1172,14 @@ Tables: `tables/16_adj1pct_{{paths,edges}}.csv`.
 """
     (ADJ_DIR / "README.md").write_text(readme, encoding="utf-8")
     log(f"[160] adj1pct: {len(path_keys)} paths / {len(pairs)} pairs / "
-        f"{len(classes)} classes; {len(nodes)} nodes / {len(edges)} edges")
+        f"{len(classes)} classes; {len(nodes)} nodes / {len(df)} edges")
     return page, {"shared_paths": len(path_keys), "pairs": len(pairs),
                   "classes": len(classes), "nodes": len(nodes),
                   "edges": len(df), "adj_bands": dict(bands)}
 
 
 # --------------------------------------------------------------------------- #
-# 1 % pair-adj hemisphere variants (the 152 pipeline on the no-BANC set)
+# 1 % pair-adj hemisphere variants (the 152 pipeline, BANC fields stripped)
 # --------------------------------------------------------------------------- #
 def adj1pct_hemi():
     hemi_dir = ADJ_DIR / "hemisphere"
@@ -1195,7 +1192,7 @@ def adj1pct_hemi():
             d[col] = pd.to_numeric(d[col], errors="raise")
         d = d[d["ratio_adj"] >= m151.GATE].copy()
         if d.empty:
-            cs.fail(f"{cls}: no no-BANC pair clears adjusted-ratio >=1%")
+            cs.fail(f"{cls}: no pair clears adjusted-ratio >=1%")
         bands = [m151.adj_band(float(x)) for x in d["ratio_adj"]]
         d["edge_alpha"] = [b[0] for b in bands]
         d["adj_band"] = [b[1] for b in bands]
@@ -1210,32 +1207,27 @@ def adj1pct_hemi():
             rows.append({
                 "source": r.base_pre, "target": r.base_post,
                 "weight": float(r.weight), "ratio": float(r.ratio),
-                "ratio_adj": float(r.ratio_adj), "support": r.support,
-                "banc_supported": 0,
+                "ratio_adj": float(r.ratio_adj),
                 "fafb_weight": float(r.fafb_weight),
                 "mcns_weight": float(r.mcns_weight),
-                "direction": r.support,
+                "direction": FM_LABEL,
                 "color": ORANGE, "arrow_color": ORANGE,
                 "edge_alpha": float(r.edge_alpha), "adj_band": r.adj_band,
-                "edge_group": r.support})
-            lab = {"FAFB": m149._num(r.fafb_weight),
-                   "MCNS": m149._num(r.mcns_weight), "BANC": "absent",
+                "edge_group": FM_LABEL})
+            lab = {"FAFB": _num(r.fafb_weight),
+                   "MCNS": _num(r.mcns_weight),
                    "Adj. ratio (F+M mean)": f"{100 * float(r.ratio_adj):.1f}%",
                    "Adj. band": r.adj_band}
             labels[(r.base_pre, r.base_post)] = lab
-        df = m149._edge_frame(rows)
-        legend = [{"title": "BANC support",
-                   "items": [{"label": f"{FM_ONLY} (BANC absent)",
-                              "color": ORANGE,
-                              "opacity": 1.0, "line_style": "solid"}]},
-                  m151.strength_legend()]
-        page = m149.render_network(
-            df, TYPE32, m149.palette32(), {t: t for t in TYPE32},
+        df = _edge_frame(rows)
+        legend = [BANC_LEGEND, m151.strength_legend()]
+        page = render_network(
+            df, TYPE32, palette32(), {t: t for t in TYPE32},
             f"clock_hemisphere_{cls}_FMshared_adj1pct",
             "Synapse strength (FAFB+MCNS mean)",
-            "No-BANC FMshared mirror pairs with pair adjusted ratio >=1% "
-            "(FAFB+MCNS mean); every edge is FAFB+MCNS only. Opacity = "
-            "mean adjusted-ratio band (1–5% 0.3, 5–10% 0.6, >10% 1.0).",
+            "FAFB∧MCNS shared mirror pairs with pair adjusted ratio >=1% "
+            "(FAFB+MCNS mean); BANC not consulted. Opacity = mean "
+            "adjusted-ratio band (1–5% 0.3, 5–10% 0.6, >10% 1.0).",
             hemi=False, preserved_layout=layout,
             edge_labels=labels, legend=legend,
             legend_needles=("Mean adjusted ratio",), out=hemi_dir)
@@ -1245,7 +1237,7 @@ def adj1pct_hemi():
                        ">10% (100%)"):
             if needle not in flat:
                 cs.fail(f"{page}: page lacks {needle!r}")
-        tbl = df[["source", "target", "support", "banc_supported", "weight",
+        tbl = df[["source", "target", "weight",
                   "fafb_weight", "mcns_weight", "ratio", "ratio_adj",
                   "edge_alpha", "adj_band"]].copy()
         tpath = hemi_dir / "tables" / f"17_adj1pct_hemisphere_{cls}.csv"
@@ -1255,7 +1247,7 @@ def adj1pct_hemi():
         counts[cls] = {
             "edges": len(df), "nodes_drawn": len(TYPE32),
             "nodes_with_edges": used,
-            "support": {FM_ONLY: len(df)}, "adj_bands": dict(bands_c),
+            "adj_bands": dict(bands_c),
             "adj_range": [float(df["ratio_adj"].min()),
                           float(df["ratio_adj"].max())]}
         figures[cls] = page
@@ -1265,9 +1257,9 @@ def adj1pct_hemi():
         "script": "analysis/160_clock_32types_fmshared_noBANC.py (adj1pct hemi)",
         "operation": "160 — FMshared_noBANC hemisphere networks at pair adj >=1%",
         "gate": {"pair_ratio_adj": m151.GATE, "strict": False,
-                 "basis": "12_fm_hemisphere_* (the FM-only tables): mean of "
+                 "basis": "12_fm_hemisphere_* (FM-shared tables): mean of "
                           "FAFB and MCNS pair-level adjusted ratio"},
-        "support": "none — every pair is FAFB+MCNS only (BANC absent)",
+        "support": "none — BANC not consulted",
         "alpha_bands": {label: alpha for _u, alpha, label in m151.ADJ_BINS},
         "counts": counts,
         "figures": figures,
@@ -1279,8 +1271,7 @@ def adj1pct_hemi():
     def line(cls):
         c = counts[cls]
         return (f"**{cls}:** {c['edges']} edges / {c['nodes_drawn']} nodes "
-                f"drawn ({c['nodes_with_edges']} with a surviving edge); all "
-                f"{c['edges']} FAFB+MCNS only; "
+                f"drawn ({c['nodes_with_edges']} with a surviving edge); "
                 f"bands 1–5 % {c['adj_bands'].get('1–5%', 0)} / "
                 f"5–10 % {c['adj_bands'].get('5–10%', 0)} / "
                 f">10 % {c['adj_bands'].get('>10%', 0)}; "
@@ -1289,14 +1280,14 @@ def adj1pct_hemi():
 
     readme = f"""# `FMshared_noBANC/adj1pct/hemisphere` — 1 % adjusted-ratio hemisphere variants
 
-The no-BANC variants of the unfiltered per-volume hemisphere networks in
-`../../`, built from the FM-only mirror pairs (BANC's mirror pair absent)
-thresholded at the **pair-level mean adjusted ratio >= 1 %**.
+The BANC-free variants of the unfiltered per-volume hemisphere networks in
+`../../`, built from the FM-shared mirror pairs thresholded at the
+**pair-level mean adjusted ratio >= 1 %**.
 
 - **Gate:** `ratio_adj >= 0.01` in `../../tables/12_fm_hemisphere_{{ipsi,contra}}.csv`
   (mean of FAFB and MCNS pair-level adjusted ratio; each volume's value is
   itself the mean over the two mirror directions).
-- **Support / colour:** one class — orange = FAFB+MCNS only (BANC absent).
+- **BANC:** not consulted — one class, no support colouring.
 - **Opacity:** mean adjusted-ratio band — 1–5 % 0.3, 5–10 % 0.6, >10 % 1.0.
 - **Nodes:** the whole 32-type universe is drawn on both pages, keeping
   `149`'s saved 32-node layout, so types with no surviving edge appear
@@ -1332,22 +1323,17 @@ def main():
     m108.cs = cs
     m108.m86.clock_color_map = lambda: {t: colour[t] for t in colour}
     figures, counts = {}, {}
+    fm = fm_classes()
     if "matrices" in groups:
-        fm = fm_classes()
         figures["FMshared_matrix"] = render_class_page(fm)
         figures["colormixer"] = render_mixer(fm)
         figures["transmitter"], tally = render_transmitter(fm)
         counts["transmitter"] = tally
-        counts["fm_only_edges"] = len(fm)
-        counts["fm_edges_basis"] = int(len(pd.read_csv(
-            cs.TABLES / "11_conservation_classes.csv",
-            usecols=["fafb_present", "mcns_present"]).query(
-            "fafb_present == 1 and mcns_present == 1")))
-    else:
-        fm = fm_classes()
+        counts["fm_edges"] = len(fm)
     if "hemi" in groups:
         hemi = fm_hemi()
-        counts["hemisphere"] = {cls: {"pairs": len(df)} for cls, df in hemi.items()}
+        counts["hemisphere"] = {cls: {"pairs": len(df)}
+                                for cls, df in hemi.items()}
         figures.update(render_hemi_heat(hemi)[0])
         figures.update(hemi_networks(hemi))
     if "relay" in groups:
@@ -1376,86 +1362,70 @@ def main():
         counts["adj1pct"] = adj_counts
         hemi_counts, _figs = adj1pct_hemi()
         counts["adj1pct_hemisphere"] = hemi_counts
-    # page settings on every heatmap the folder carries
     for p in sorted(OUT.rglob("*_heatmap.html")):
         m149.apply_heatmap_settings(p)
     man = {
         "script": "analysis/160_clock_32types_fmshared_noBANC.py",
-        "operation": "160 — FAFB+MCNS-only figure set (no BANC support)",
+        "operation": "160 — the FAFB+MCNS shared figure set with BANC ignored",
         "stamp": args.stamp,
         "node_colors": cs.NODE_COLORS_NOTE,
-        "node_hover": "relay nodes carry per-dataset names (FAFB / MCNS / BANC) "
-                      "in the node hover; class nodes add the volume count",
+        "node_hover": "relay nodes carry per-dataset names (FAFB / MCNS) in "
+                      "the node hover; class nodes add the volume count",
         "node_label_rule": "relay class nodes label MCNS(FAFB) when the two "
-                           "names differ, plain MCNS when equal; BANC "
-                           "spellings and multi-name sets stay in the hover",
+                           "names differ, plain MCNS when equal; multi-name "
+                           "sets stay in the hover",
         "edge_alpha": cs.PATH_STRENGTH_NOTE,
-        "basis": "FAFB∧MCNS shared with every BANC-supported object dropped "
-                 "(type edge / mirror pair / I/O edge); the relay family is "
-                 "strict — paths with a BANC direct hop or a BANC-relayed "
-                 "pair are dropped, so no BANC-supported object appears",
+        "basis": "the full FAFB∧MCNS shared set at the >=3 floor — type "
+                 "edges, mirror pairs, exact shared one-interlayer paths and "
+                 "shared I/O edges — drawn with NO BANC data: no support "
+                 "classing, no outlines, no solid/dashed BANC grammar, no "
+                 "BANC hover fields, no BANC fetch. 'No BANC' means BANC is "
+                 "ignored, not subtracted",
         "label_map": {"path": str(cs.LABEL_MAP.relative_to(be.PROJECT)),
                       "sha256": cs.sha256(cs.LABEL_MAP)},
         "counts": counts,
-        "figures": {k: v for k, v in figures.items()},
+        "figures": figures,
         "page_settings": {"scale": "sqrt", "show_cell_values": "on load "
                           "(deferred toggle; the initial render must stay off)",
                           "cell_value_ignore": "0", "square_cells": True},
-        "encoding": {"heatmaps": "one class: Oranges = FAFB+MCNS only; shade "
-                                 "= FAFB+MCNS mean synapses; domains "
-                                 "re-derived from the subset",
-                     "values": "every edge weight and every matrix cell is "
-                               "the FAFB+MCNS mean",
-                     "relay": RELAY_NOTE,
-                     "io_networks": "re-rendered with the 108 grammar; every "
-                                    "edge dashed (BANC absent); files drop "
-                                    "the _BANC name part"},
+        "encoding": {"heatmaps": "one class: Oranges = FAFB+MCNS shared; "
+                                 "shade = FAFB+MCNS mean synapses; domains "
+                                 "re-derived from the set",
+                     "values": "every weight and cell is the FAFB+MCNS mean",
+                     "networks": "one uniform style; each page's BANC "
+                                 "legend group states that BANC was not "
+                                 "consulted",
+                     "io_networks": "re-rendered with the 108 grammar minus "
+                                    "its BANC fields; files drop the _BANC "
+                                    "name part"},
         "gates": ["32-label map re-pivots",
-                  "every page holds only FM-only objects",
-                  "each page's declared nodes/edges",
-                  "the strict no-BANC relay rule (no BANC direct hop, no "
-                  "BANC-relayed pair)"],
+                  "every page holds the full FAFB+MCNS shared set",
+                  "no BANC field, colour or line style reaches a page",
+                  "each page's declared nodes/edges"],
     }
     (OUT / "manifest.json").write_text(json.dumps(man, indent=2) + "\n",
                                        encoding="utf-8")
     log("[160] manifest written")
-    relay_counts = m["counts"].get("adj1pct", {})
     record_md = [
-        "# 160 — FMshared_noBANC: the FMshared set with no BANC support "
+        "# 160 — FMshared_noBANC: the FMshared set with BANC ignored "
         f"({pd.Timestamp.now():%Y-%m-%d})",
         "",
-        "**Question.** Which FAFB∧MCNS shared clock connections survive when "
-        "BANC's support is removed entirely — the FAFB+MCNS-only class of "
-        "`149`'s FMshared set, at the same ≥3 floor?",
+        "**Question.** The `149` FMshared figure family drawn with BANC "
+        "simply not consulted: what does the FAFB∧MCNS shared 32-type clock "
+        "network look like on its own, at the same ≥3 floor?",
         "",
-        "**Basis.** The same lane tables as `149`; every page holds only "
-        "objects BANC does not carry (type edge / mirror pair / I/O edge). "
-        "The relay family is strict: an exact shared path survives only when "
-        "neither hop has a BANC direct type edge at ≥3 and BANC does not "
-        "relay the pair either; 65 shared pairs → 34 without a BANC relay → "
-        "**14 pairs / 15 paths** after the hop rule (35 paths die on a "
-        "BANC-supported hop).",
+        "**Basis.** The full FAFB∧MCNS shared set — 264 directed type edges, "
+        "140/43 mirror pairs, 104 exact shared one-interlayer paths over 65 "
+        "pairs, 2,267 shared I/O edges — with **no BANC data**: no support "
+        "classing, no outlines, no solid/dashed BANC grammar, no BANC hover "
+        "fields, no BANC fetch. \"No BANC\" means ignored, not subtracted: "
+        "edges BANC happens to carry stay in.",
         "",
-        "**Counts.** Type edges **109** (of 264 FM-shared); transmitter Glut "
-        "78 / ACh 14 / no agreement 17; hemisphere **88 ipsi / 20 contra** "
-        "(networks 216/108/88/20 edges); relay pair page **14 edges**, "
-        "resolved **25 hops / 11 classes**, all-paths **27 hops / 12 "
-        "classes**, all dashed; direct I/O **1,444** edges (heatmaps top 100 "
-        "of 375 input / 368 output partners; top-10 networks re-rendered, "
-        "files drop the `_BANC` part); coverage **12 pages on 109 edges**; "
-        "adj1pct **empty** (all 9 FM-only pairs clearing >1 % use a "
-        "BANC-supported hop — manifest + README only); adj1pct hemisphere "
-        "**ipsi 22 / contra 8**.",
+        f"**Groups run:** {sorted(groups)}.",
         "",
-        "**Encoding.** Same page family, file names, settings and FAFB+MCNS "
-        "mean values as `FMshared_BANCsupported/`; every class collapses to "
-        "one (Oranges = FAFB+MCNS only); heatmap domains re-derived from the "
-        "subset (the type matrix keeps 0–800); saved 64/32-node layouts "
-        "reused; heatmaps open on √ / values / 0 ignored / square cells.",
-        "",
-        "**Outputs.** `data/clock-network-32types/FMshared_noBANC/` (16 "
-        "pages, coverage/, adj1pct/, adj1pct/hemisphere/, README, manifest, "
-        "5 tables).",
+        "**Outputs.** `data/clock-network-32types/FMshared_noBANC/` — the "
+        "`149`+`150`+`151`+`152` structure (16 pages, coverage/, adj1pct/, "
+        "adj1pct/hemisphere/, README, manifest, tables).",
     ]
     rec = cs.write_record(
         f"{be.PRODUCER}-clock-network-32types-fmshared-noBANC-{args.stamp}",

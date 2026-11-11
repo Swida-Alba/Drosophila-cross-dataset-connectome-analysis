@@ -1,0 +1,67 @@
+{
+  "script": "analysis/161_clock_32types_min1_backend.py",
+  "operation": "161 \u2014 the >=1-synapse backend layer under FMshared_noBANC_min1",
+  "stamp": "v1",
+  "floor": 1,
+  "banc_floor_note": "BANC's release is itself 3-floored; its staged tables are the tracked >=3 lane tables verbatim",
+  "label_map": {
+    "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
+    "sha256": "174e4e3ac8ef03e3ad1c9417fc43f0c53245e098324045ee51643825c841e754",
+    "population": {
+      "male-cns:v1.0": 245,
+      "flywire_FAFB_v783": 242,
+      "banc_v888": 197
+    }
+  },
+  "network": {
+    "flywire_FAFB_v783": {
+      "dataset": "flywire_FAFB_v783",
+      "min_synapse": 1,
+      "neurons": 242,
+      "type_edges": 729,
+      "min_weight": 1.0,
+      "labels_seen": 32,
+      "run_folder": "data/processed/clock_network_32types/network_fafb_v783_min1",
+      "deliverable": "data/clock-network-32types/FMshared_noBANC_min1/backend_tables/01_baseline_network_flywire_FAFB_v783_type_edges.csv"
+    },
+    "male-cns:v1.0": {
+      "dataset": "male-cns:v1.0",
+      "min_synapse": 1,
+      "neurons": 245,
+      "type_edges": 679,
+      "min_weight": 1.0,
+      "labels_seen": 32,
+      "run_folder": "data/processed/clock_network_32types/network_mcns_v1_0_min1",
+      "deliverable": "data/clock-network-32types/FMshared_noBANC_min1/backend_tables/01_baseline_network_male-cns_v1_0_type_edges.csv"
+    },
+    "banc_v888": {
+      "dataset": "banc_v888",
+      "min_synapse": 3,
+      "note": "staged tracked >=3 table (BANC floor)"
+    }
+  },
+  "conserved": {
+    "shared": 421,
+    "conserved": 211,
+    "unique": 158
+  },
+  "hemisphere": {
+    "flywire_FAFB_v783": {
+      "run_folder": "network_fafb_v783_min1hemi",
+      "min_synapse": 1
+    },
+    "male-cns:v1.0": {
+      "run_folder": "network_mcns_v1_0_min1hemi",
+      "min_synapse": 1
+    }
+  },
+  "nt": {
+    "flywire_FAFB_v783": 729,
+    "male-cns:v1.0": 679
+  },
+  "pairs": {
+    "flywire_FAFB_v783": 6823,
+    "male-cns:v1.0": 6359
+  },
+  "written_at": "2026-11-11T17:57:40"
+}

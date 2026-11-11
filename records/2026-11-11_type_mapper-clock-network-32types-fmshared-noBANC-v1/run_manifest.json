@@ -1,36 +1,35 @@
 {
   "script": "analysis/160_clock_32types_fmshared_noBANC.py",
-  "operation": "160 \u2014 FAFB+MCNS-only figure set (no BANC support)",
+  "operation": "160 \u2014 the FAFB+MCNS shared figure set with BANC ignored",
   "stamp": "v1",
   "node_colors": "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so DN1p/s-CPDN3/APDN3 clear >40 deg, 3 deg between members of a class, flat L 0.625 (palette mean x 1.20) and S 0.336 (half the palette mean); relay nodes grey",
-  "node_hover": "relay nodes carry per-dataset names (FAFB / MCNS / BANC) in the node hover; class nodes add the volume count",
-  "node_label_rule": "relay class nodes label MCNS(FAFB) when the two names differ, plain MCNS when equal; BANC spellings and multi-name sets stay in the hover",
+  "node_hover": "relay nodes carry per-dataset names (FAFB / MCNS) in the node hover; class nodes add the volume count",
+  "node_label_rule": "relay class nodes label MCNS(FAFB) when the two names differ, plain MCNS when equal; multi-name sets stay in the hover",
   "edge_alpha": "one-interlayer path networks: strength bands 1-20 / 21-50 / 51-100 / >100 synapses at 20 / 45 / 70 / 100 % edge opacity; other 32-type networks keep 10 / 40 / 70 / 100 %",
-  "basis": "FAFB\u2227MCNS shared with every BANC-supported object dropped (type edge / mirror pair / I/O edge); the relay family is strict \u2014 paths with a BANC direct hop or a BANC-relayed pair are dropped, so no BANC-supported object appears",
+  "basis": "the full FAFB\u2227MCNS shared set at the >=3 floor \u2014 type edges, mirror pairs, exact shared one-interlayer paths and shared I/O edges \u2014 drawn with NO BANC data: no support classing, no outlines, no solid/dashed BANC grammar, no BANC hover fields, no BANC fetch. 'No BANC' means BANC is ignored, not subtracted",
   "label_map": {
     "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
     "sha256": "174e4e3ac8ef03e3ad1c9417fc43f0c53245e098324045ee51643825c841e754"
   },
   "counts": {
     "transmitter": {
-      "no agreement": 17,
-      "glutamate": 78,
-      "acetylcholine": 14
+      "no agreement": 44,
+      "glutamate": 177,
+      "acetylcholine": 43
     },
-    "fm_only_edges": 109,
-    "fm_edges_basis": 264,
+    "fm_edges": 264,
     "hemisphere": {
       "ipsi": {
-        "pairs": 88
+        "pairs": 140
       },
       "contra": {
-        "pairs": 20
+        "pairs": 43
       }
     },
-    "relay_pairs": 14,
-    "relay_resolved_classes": 11,
-    "relay_allpaths_classes": 12,
-    "io_edges": 1444,
+    "relay_pairs": 65,
+    "relay_resolved_classes": 30,
+    "relay_allpaths_classes": 51,
+    "io_edges": 2267,
     "io_pages": {
       "input": "data/clock-network-32types/FMshared_noBANC/clock_io_input_heatmap.html",
       "output": "data/clock-network-32types/FMshared_noBANC/clock_io_output_heatmap.html",
@@ -38,43 +37,45 @@
       "output_network": "data/clock-network-32types/FMshared_noBANC/clock_io_output_shared_FAFB_MCNS_top10_network.html"
     },
     "coverage_pages": 12,
-    "coverage_edges": 109,
+    "coverage_edges": 264,
     "adj1pct": {
-      "shared_paths": 9,
-      "pairs": 9,
-      "surviving_paths": 0,
-      "note": "every path clearing the >1% path gate uses at least one BANC direct-supported hop (or relays a BANC-relayed pair), so the strict no-BANC rule leaves nothing to draw"
+      "shared_paths": 14,
+      "pairs": 14,
+      "classes": 9,
+      "nodes": 28,
+      "edges": 24,
+      "adj_bands": {
+        ">10%": 3,
+        "5\u201310%": 7,
+        "1\u20135%": 14
+      }
     },
     "adj1pct_hemisphere": {
       "ipsi": {
-        "edges": 22,
+        "edges": 66,
         "nodes_drawn": 32,
-        "nodes_with_edges": 21,
-        "support": {
-          "FAFB+MCNS only": 22
-        },
+        "nodes_with_edges": 28,
         "adj_bands": {
-          "1\u20135%": 20,
-          "5\u201310%": 2
+          "1\u20135%": 60,
+          "5\u201310%": 5,
+          ">10%": 1
         },
         "adj_range": [
-          0.0108816831290129,
-          0.0617128062223618
+          0.0102380707767443,
+          0.1324644642299281
         ]
       },
       "contra": {
-        "edges": 8,
+        "edges": 24,
         "nodes_drawn": 32,
-        "nodes_with_edges": 12,
-        "support": {
-          "FAFB+MCNS only": 8
-        },
+        "nodes_with_edges": 18,
         "adj_bands": {
-          "1\u20135%": 8
+          "1\u20135%": 23,
+          "5\u201310%": 1
         },
         "adj_range": [
-          0.0110389371538657,
-          0.0244433859767906
+          0.0108670913575932,
+          0.0519658929290791
         ]
       }
     }
@@ -85,10 +86,10 @@
     "transmitter": "data/clock-network-32types/FMshared_noBANC/clock_transmitter_heatmap.html",
     "ipsi_heat": "data/clock-network-32types/FMshared_noBANC/clock_hemisphere_ipsi_FMshared_all_heatmap.html",
     "contra_heat": "data/clock-network-32types/FMshared_noBANC/clock_hemisphere_contra_FMshared_all_heatmap.html",
-    "42node": "data/clock-network-32types/FMshared_BANCsupported/clock_hemisphere_FMshared_all_42node_network.html",
-    "inter": "data/clock-network-32types/FMshared_BANCsupported/clock_hemisphere_inter_FMshared_all_42node_network.html",
-    "ipsi": "data/clock-network-32types/FMshared_BANCsupported/clock_hemisphere_ipsi_FMshared_all_network.html",
-    "contra": "data/clock-network-32types/FMshared_BANCsupported/clock_hemisphere_contra_FMshared_all_network.html",
+    "42node": "data/clock-network-32types/FMshared_noBANC/clock_hemisphere_FMshared_all_42node_network.html",
+    "inter": "data/clock-network-32types/FMshared_noBANC/clock_hemisphere_inter_FMshared_all_42node_network.html",
+    "ipsi": "data/clock-network-32types/FMshared_noBANC/clock_hemisphere_ipsi_FMshared_all_network.html",
+    "contra": "data/clock-network-32types/FMshared_noBANC/clock_hemisphere_contra_FMshared_all_network.html",
     "relay_pair": "data/clock-network-32types/FMshared_noBANC/clock_one_interlayer_FMshared_network.html",
     "relay_resolved": "data/clock-network-32types/FMshared_noBANC/clock_one_interlayer_resolved_relay_network.html",
     "relay_allpaths": "data/clock-network-32types/FMshared_noBANC/clock_one_interlayer_all_FMshared_paths_network.html",
@@ -116,16 +117,23 @@
     "square_cells": true
   },
   "encoding": {
-    "heatmaps": "one class: Oranges = FAFB+MCNS only; shade = FAFB+MCNS mean synapses; domains re-derived from the subset",
-    "values": "every edge weight and every matrix cell is the FAFB+MCNS mean",
-    "relay": "Strict no-BANC rule: an exact FAFB+MCNS shared path survives only when neither hop has a BANC direct type edge at >=3 and BANC does not relay the pair either.",
-    "io_networks": "re-rendered with the 108 grammar; every edge dashed (BANC absent); files drop the _BANC name part"
+    "heatmaps": "one class: Oranges = FAFB+MCNS shared; shade = FAFB+MCNS mean synapses; domains re-derived from the set",
+    "values": "every weight and cell is the FAFB+MCNS mean",
+    "networks": "one uniform style; each page's BANC legend group states that BANC was not consulted",
+    "io_networks": "re-rendered with the 108 grammar minus its BANC fields; files drop the _BANC name part"
   },
   "gates": [
     "32-label map re-pivots",
-    "every page holds only FM-only objects",
-    "each page's declared nodes/edges",
-    "the strict no-BANC relay rule (no BANC direct hop, no BANC-relayed pair)"
+    "every page holds the full FAFB+MCNS shared set",
+    "no BANC field, colour or line style reaches a page",
+    "each page's declared nodes/edges"
   ],
-  "written_at": "2026-11-11T17:46:57"
+  "written_at": "2026-11-11T18:29:58",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v1.json",
+    "sha256": "91860a7209702440e4a90e4ca8808e8a0e6d307185461532972be4d9513f9750",
+    "bytes": 7563,
+    "mtime_s": 1794390417.279968,
+    "stamp": "v1"
+  }
 }
