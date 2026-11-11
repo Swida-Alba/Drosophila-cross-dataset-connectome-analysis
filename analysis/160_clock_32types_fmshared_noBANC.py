@@ -18,8 +18,9 @@ Encoding
     (`#DA7D69`), darkened 20 % of its HSL lightness and raised to 65 % HSL
     saturation → **`#D34D30`** (user's pick; computed from the theme hexes,
     never retyped); empty cells paint 250,250,250. The transmitter page
-    resolves disagreements to the MCNS label and keeps grey only when both
-    volumes are unknown. Shade and every value are the
+    resolves disagreements to the MCNS label, labels MCNS-unknown edges
+    "unknown", and keeps grey only when both volumes are unknown; its shade
+    and colour bars show the FAFB+MCNS mean adj. ratio on a 0–0.2 domain. Shade and every value are the
     FAFB+MCNS mean, exactly as in `FMshared_BANCsupported/`; heatmap
     domains are re-derived from the set (the type matrix keeps the shared
     0–800 domain); the 42/32-node hemisphere pages reuse `149`'s saved
@@ -445,14 +446,14 @@ def render_transmitter(fm):
             votes.append(nt if state == "ok" else None)
         v_f, v_m = votes
         # Identity rule (user, 2026-11-11): agreement keeps the agreed label;
-        # no agreement resolves to the MCNS label (FAFB's when MCNS is
-        # unknown); grey only when both volumes are unknown.
+        # no agreement resolves to the MCNS label; an unknown MCNS labels the
+        # edge "unknown"; grey only when both volumes are unknown.
         if v_f and v_m and v_f == v_m:
             cat = v_f
         elif v_m:
             cat = v_m
         elif v_f:
-            cat = v_f
+            cat = "unknown"
         else:
             cat = "no agreement"
         fill[(r.source, r.target)] = cat
@@ -467,14 +468,23 @@ def render_transmitter(fm):
         else:
             scale[cat] = ["#ffffff", m66.NT_COLORS.get(cat, "#95A5A6")]
     scale = _warm(scale)
-    val = {(r.source, r.target): r.weight for r in fm.itertuples()}
+    val = {(r.source, r.target): r.ratio_adj for r in fm.itertuples()}
     path = m66.render(
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
         fill, {}, scale, "clock_transmitter", log,
-        fill_label="Transmitter identity: the FAFB+MCNS agreement, else the "
-                   "MCNS label; grey = both unknown (shade = synapses; BANC "
-                   "not consulted)",
-        fill_value=val, fill_range=(0.0, 800.0))
+        fill_label="Transmitter identity: FAFB+MCNS agreement, else the MCNS "
+                   "label; unknown = MCNS unknown; grey = both unknown "
+                   "(shade = FAFB+MCNS mean adj. ratio, 0-0.2; BANC not "
+                   "consulted)",
+        fill_value=val, fill_range=(0.0, 0.2))
+    # Ratios need a fixed precision on the Show-Values labels.
+    page = Path(be.PROJECT / path)
+    html = page.read_text(encoding="utf-8")
+    if "const CELL_VALUE_DECIMALS = null;" not in html:
+        cs.fail("transmitter page: decimals hook missing")
+    html = html.replace("const CELL_VALUE_DECIMALS = null;",
+                        "const CELL_VALUE_DECIMALS = 3;", 1)
+    page.write_text(html, encoding="utf-8")
     return path, tally
 
 
