@@ -23,7 +23,7 @@ Method
     adjusted-ratio** band: 1–5 % 0.3, 5–10 % 0.6, >10 % 1.0.
 
 Outputs
-    `data/clock-network-32types/FMshared/adj1pct/`
+    `data/clock-network-32types/FMshared_BANCsupported/adj1pct/`
       clock_one_interlayer_FMshared_adj1pct_network.html
       tables/16_adj1pct_{paths,edges}.csv
       manifest.json, README.md
@@ -31,7 +31,8 @@ Outputs
 
 Rule
     This is a **new variant**, additive to the three one-interlayer pages
-    under `FMshared/`; those keep their own gates and strength ladders.
+    under `FMshared_BANCsupported/`; those keep their own gates and strength
+    ladders.
     Unknown/numeric relays are not drawn (clock-paths lane rule).
 """
 import importlib.util
@@ -66,7 +67,7 @@ def _load(name, filename):
 
 m149 = _load("m149", "149_clock_32types_fmshared.py")
 
-OUT = cs.DELIVERABLE / "FMshared" / "adj1pct"
+OUT = cs.DELIVERABLE / "FMshared_BANCsupported" / "adj1pct"
 TABLES = OUT / "tables"
 GATE = 0.01
 ADJ_BINS = ((0.05, 0.3, "1–5%"), (0.10, 0.6, "5–10%"),
@@ -310,7 +311,7 @@ def main():
     }
     (OUT / "manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    readme = f"""# `FMshared/adj1pct` — one-interlayer network at the 1 % path gate
+    readme = f"""# `FMshared_BANCsupported/adj1pct` — one-interlayer network at the 1 % path gate
 
 `clock_one_interlayer_FMshared_adj1pct_network.html` is a new variant of the
 FMshared one-interlayer network, additive to the three pages in `../`.
@@ -355,7 +356,8 @@ bodyId routes behind one type path are not separate paths. The gate is strict
         f"({support.get('BANC supported', 0)} solid, "
         f"{support.get('FM shared', 0)} dashed); alpha bands {dict(bands)}.",
         "",
-        "**Outputs.** `data/clock-network-32types/FMshared/adj1pct/"
+        "**Outputs.** `data/clock-network-32types/FMshared_BANCsupported/"
+        "adj1pct/"
         "clock_one_interlayer_FMshared_adj1pct_network.html`, "
         "`tables/16_adj1pct_{paths,edges}.csv`, `manifest.json`, `README.md`.",
         "",
@@ -364,8 +366,8 @@ bodyId routes behind one type path are not separate paths. The gate is strict
         "Unknown/numeric relays are not drawn (clock-paths rule). Per class path and "
         "volume the strongest native row is used; bodyId routes behind one type path "
         "are not separate paths. The gate is strict (`>1 %`). This variant is "
-        "additive; the three pages in `FMshared/` keep their own gates and strength "
-        "ladders.",
+        "additive; the three pages in `FMshared_BANCsupported/` keep their own "
+        "gates and strength ladders.",
     ]
     (record / "record.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     log(f"[151] wrote {page.relative_to(be.PROJECT)}")

@@ -16,8 +16,8 @@ How
     support — Greens = BANC supported, Oranges = FAFB+MCNS only.
 
 Outputs
-    `data/clock-network-32types/FMshared/coverage/` — twelve pages
-    (`clock_{presynaptic,postsynaptic,connection}_coverage_{FAFB,MCNS,average}_
+    `data/clock-network-32types/FMshared_BANCsupported/coverage/` — twelve
+    pages (`clock_{presynaptic,postsynaptic,connection}_coverage_{FAFB,MCNS,average}_
     heatmap.html`, `clock_bodyid_pair_strength_{FAFB,MCNS,average}_heatmap.html`)
     and `coverage_manifest.json`.
 """
@@ -49,7 +49,7 @@ m76 = _load("m76", "76_clock_coverage_heatmaps.py")
 m149 = _load("m149", "149_clock_32types_fmshared.py")
 
 TYPE32 = list(cs.CLOCK_TYPES)
-OUT = cs.DELIVERABLE / "FMshared" / "coverage"
+OUT = cs.DELIVERABLE / "FMshared_BANCsupported" / "coverage"
 THEME = dict(m76.THEME_HEX)
 CLASSES = {"BANC supported": "#1B9E77", "FAFB+MCNS only": "#D95F02"}
 
@@ -59,7 +59,7 @@ def log(*a):
 
 
 def load():
-    fm = pd.read_csv(cs.DELIVERABLE / "FMshared" / "tables"
+    fm = pd.read_csv(cs.DELIVERABLE / "FMshared_BANCsupported" / "tables"
                      / "11_fm_shared_classes.csv",
                      dtype={"source": str, "target": str})
     keys = set(zip(fm["source"], fm["target"]))
@@ -227,7 +227,8 @@ def main():
         "reductions. The average is the elementwise FAFB/MCNS mean; its fill "
         "class is BANC support (Greens = supported, Oranges = FM only).",
         "",
-        "**Outputs.** `FMshared/coverage/`: twelve pages — presynaptic, "
+        "**Outputs.** `FMshared_BANCsupported/coverage/`: twelve pages — "
+        "presynaptic, "
         "postsynaptic and connection coverage plus mean bodyId-pair strength, "
         "each for FAFB, MCNS and the average — and `coverage_manifest.json`. "
         "Coverage is on 0–100 %; strength is on a shared 0–75 synapse domain. "

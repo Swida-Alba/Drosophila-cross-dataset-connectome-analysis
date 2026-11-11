@@ -17,12 +17,14 @@ Method
     ratio band (`151`'s ladder): 1–5 % 0.3, 5–10 % 0.6, >10 % 1.0.
 
 Outputs
-    `data/clock-network-32types/FMshared/adj1pct/hemisphere/`
+    `data/clock-network-32types/FMshared_BANCsupported/adj1pct/hemisphere/`
       clock_hemisphere_ipsi_FMshared_adj1pct_network.html
       clock_hemisphere_contra_FMshared_adj1pct_network.html
       tables/17_adj1pct_hemisphere_{ipsi,contra}.csv
       manifest.json, README.md
     records/2026-10-31_type_mapper-clock-network-32types-fmshared-hemi-adj1pct-v1/
+    (folder renamed 2026-11-11: the set now lives under
+    `FMshared_BANCsupported/`; the record's own date is unchanged).
 
 Rule
     This is a **new variant**, additive to the unfiltered per-volume pages in
@@ -59,9 +61,9 @@ def _load(name, filename):
 m149 = _load("m149", "149_clock_32types_fmshared.py")
 m151 = _load("m151", "151_clock_32types_fmshared_adj1pct.py")
 
-OUT = cs.DELIVERABLE / "FMshared" / "adj1pct" / "hemisphere"
+OUT = cs.DELIVERABLE / "FMshared_BANCsupported" / "adj1pct" / "hemisphere"
 TABLES = OUT / "tables"
-FM_TABLES = cs.DELIVERABLE / "FMshared" / "tables"
+FM_TABLES = cs.DELIVERABLE / "FMshared_BANCsupported" / "tables"
 GATE = 0.01
 TYPE32 = list(cs.CLOCK_TYPES)
 
@@ -198,7 +200,7 @@ def main():
                 f"adj {100 * c['adj_range'][0]:.2f}–"
                 f"{100 * c['adj_range'][1]:.2f} %")
 
-    readme = f"""# `FMshared/adj1pct/hemisphere` — 1 % adjusted-ratio hemisphere variants
+    readme = f"""# `FMshared_BANCsupported/adj1pct/hemisphere` — 1 % adjusted-ratio hemisphere variants
 
 Two new versions of the unfiltered per-volume hemisphere networks in `../../`,
 built from the same FAFB∧MCNS shared mirror pairs and thresholded at the
@@ -249,7 +251,7 @@ Tables: `tables/17_adj1pct_hemisphere_{{ipsi,contra}}.csv`.
         f"{line('contra')}.",
         "",
         "**Outputs.** "
-        "`data/clock-network-32types/FMshared/adj1pct/hemisphere/`: "
+        "`data/clock-network-32types/FMshared_BANCsupported/adj1pct/hemisphere/`: "
         "`clock_hemisphere_{ipsi,contra}_FMshared_adj1pct_network.html`, "
         "`tables/17_adj1pct_hemisphere_{ipsi,contra}.csv`, `manifest.json`, "
         "`README.md`.",

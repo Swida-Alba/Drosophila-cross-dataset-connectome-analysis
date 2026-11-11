@@ -21,8 +21,8 @@ How
     support).
 
 Outputs
-    `data/clock-network-32types/FMshared/` — 16 same-named pages, a README,
-    a manifest and the derived FM tables.
+    `data/clock-network-32types/FMshared_BANCsupported/` — 16 same-named
+    pages, a README, a manifest and the derived FM tables.
 """
 import argparse
 import importlib.util
@@ -59,7 +59,7 @@ m79 = _load("m79", "79_clock_relay_network.py")
 m69.WEIGHT_BINS = cs.WEIGHT_BINS
 m79.m69.WEIGHT_BINS = cs.WEIGHT_BINS
 
-OUT = cs.DELIVERABLE / "FMshared"
+OUT = cs.DELIVERABLE / "FMshared_BANCsupported"
 TABLES = OUT / "tables"
 TYPE32 = list(cs.CLOCK_TYPES)
 LABEL_MAP = cs.LABEL_MAP
