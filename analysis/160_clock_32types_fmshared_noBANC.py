@@ -157,16 +157,17 @@ def render_network(df, universe, colors, labels, name, metric_label, note,
 GROUP_SEPARATOR_JS = """<script>
 /* __fm_group_separators — dashed boundaries around the 5th-LNv +
    LNd_CRY+_ITP+, APDN3 and s-CPDN3 blocks (a block touching an axis end is
-   closed against that end too) and a 250,250,250 plot field. Rows read
-   top-down (the y axis is reversed, row 0 on top); the axis ranges end
-   exactly on the outer cell edges, so the field never shows a padding band
-   beyond the boundary cells. The lines are recomputed from each plot's own
-   axis ticktext, so they follow transpose, clustering and order changes;
-   Plotly.newPlot is wrapped once per page. */
+   closed against that end too). Rows read top-down (the y axis is reversed,
+   row 0 on top) and the axis ranges end exactly on the outer cell edges.
+   The 250,250,250 paint lives on the zero/none CELLS only, never on the
+   plot background: Plotly draws its background rectangle a few px outside
+   the axes area, which showed as a grey rim beyond the boundary cells. The
+   lines are recomputed from each plot's own axis ticktext, so they follow
+   transpose, clustering and order changes; Plotly.newPlot is wrapped once
+   per page. */
 (function(){
   if (window.__fmGroupSeparatorsInstalled) return;
   window.__fmGroupSeparatorsInstalled = true;
-  var FIELD_HEX = '#fafafa';
   var SETS = [
     ['5th-LNv','LNd_CRY+_ITP+'],
     ['APDN3a','APDN3b','APDN3c','APDN3d']
@@ -206,7 +207,6 @@ GROUP_SEPARATOR_JS = """<script>
   }
   function prepare(layout){
     layout = layout || {};
-    layout.plot_bgcolor = FIELD_HEX;
     var xa = layout.xaxis || {}, ya = layout.yaxis || {};
     if (Array.isArray(xa.ticktext) && xa.ticktext.length >= 2) {
       var nx = xa.ticktext.length;

@@ -264,9 +264,12 @@ pair-gate hemisphere variants, which are not one-interlayer), and
   group — on both axes (on the I/O pages, on whichever axis carries the clock
   labels); a block touching an axis end (the s-CPDN3 block in plate order,
   after s-CPDN3e2) is closed against that end too. Rows read **top-down**
-  (row 0, l-LNv, at the top), the plot field and every zero/none cell paint
-  RGB 250,250,250, and the axis ranges end exactly on the outer cell edges —
-  no padding band beyond the boundary cells, no outer frame. The lines are
+  (row 0, l-LNv, at the top); every zero/none **cell** paints RGB
+  250,250,250 (the plot background stays default white — Plotly draws its
+  background rectangle a few px beyond the axes, which would otherwise show
+  as a grey rim beyond the boundary cells), and the axis ranges end exactly
+  on the outer cell edges — no padding band beyond the boundary cells, no
+  outer frame. The lines are
   recomputed from each plot's own axis labels on every redraw, so transpose,
   re-cluster and reorder keep them on the group boundaries (the page's
   Background control can override the field colour).
