@@ -120,12 +120,20 @@ def main():
         figures["colormixer"] = m160.render_mixer(fm)
         figures["transmitter"], tally = m160.render_transmitter(fm)
         counts["transmitter"] = tally
+        counts["transmitter_ds"] = {}
+        for ds in ("FAFB", "MCNS"):
+            page, ds_tally = m160.render_transmitter_ds(fm, ds)
+            figures[f"transmitter_{ds}"] = page
+            counts["transmitter_ds"][ds] = ds_tally
+            figures[f"FMshared_matrix_{ds}"] = m160.render_class_page_ds(fm, ds)
         counts["fm_edges"] = len(fm)
     if "hemi" in groups:
         hemi = m160.fm_hemi()
         counts["hemisphere"] = {cls: {"pairs": len(df)}
                                 for cls, df in hemi.items()}
         figures.update(m160.render_hemi_heat(hemi)[0])
+        for ds in ("FAFB", "MCNS"):
+            figures.update(m160.render_hemi_heat_ds(hemi, ds)[0])
         figures.update(m160.hemi_networks(hemi))
     if "io" in groups:
         io_paths, n_io = m160.io_heatmaps()
@@ -146,6 +154,13 @@ def main():
     for p in sorted(OUT.rglob("*_heatmap.html")):
         m149.apply_heatmap_settings(p)
         m160.apply_group_separators(p)
+    for lab in ("FAFB", "MCNS", "average"):
+        m160.apply_scale_default(
+            OUT / "coverage" / f"clock_connection_coverage_{lab}_heatmap.html",
+            "linear")
+    m160.apply_scale_default(
+        OUT / "coverage" / "clock_bodyid_pair_strength_average_heatmap.html",
+        "log10")
     man = {
         "script": "analysis/162_clock_32types_fmshared_noBANC_min1.py",
         "operation": "162 — the FMshared_noBANC family at the >=1 synapse floor",
@@ -274,6 +289,13 @@ pair-gate hemisphere variants, which are not one-interlayer), and
 
 ## Encoding
 
+- **Scale defaults:** the three connection-coverage pages open on **linear**; the mean
+  bodyId-pair-strength **average** page opens on **Log₁₀**; every other heatmap opens on √.
+- **Per-dataset accessories:** every FM heatmap has FAFB and MCNS companion pages on the
+  same rows/columns, coloured with the volume theme darkened 20 % in HSL lightness
+  (`#D76500` / `#195F90`); the coverage per-volume pages use the same darkened hues.
+- **Transmitter display:** adj. ratio as one-decimal percentage numbers on 0–20 % bars;
+  the pages use the article NT palette (dopamine `#B41E1E`, serotonin `#B414B4`).
 - Dashed group separators. Every heatmap carries dashed grey lines around
   three 32-type blocks — 5th-LNv + LNd_CRY+_ITP+, APDN3a–d and the s-CPDN3
   group — on both axes (on the I/O pages, on whichever axis carries the clock

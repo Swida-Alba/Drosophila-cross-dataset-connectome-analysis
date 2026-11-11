@@ -130,6 +130,10 @@ FM_BLEND = [(m66.THEME_HEX["FAFB"], 0.70), (m66.THEME_HEX["MCNS"], 0.30)]
 FM_HEX = _set_saturation(
     _darken_lightness(_blend_linear_rgb(FM_BLEND), 0.8), 0.65)
 FM_LABEL = "FAFB+MCNS shared"
+#: The per-dataset accessory pages use each volume's theme hue darkened by
+#: 20 % of its HSL lightness (user, 2026-11-11).
+DS_THEME_DARK = {"FAFB": _darken_lightness(m66.THEME_HEX["FAFB"], 0.8),
+                 "MCNS": _darken_lightness(m66.THEME_HEX["MCNS"], 0.8)}
 BANC_LEGEND = {"title": "BANC support",
                "items": [{"label": "not consulted (BANC data ignored)",
                           "color": "#d1d5db", "opacity": 1.0,
@@ -294,6 +298,26 @@ GROUP_SEPARATOR_JS = """<script>
 </script>"""
 
 
+def apply_scale_default(path, scale):
+    """Open one heatmap on a non-sqrt scale (linear / log10)."""
+    p = Path(path)
+    if not p.is_file():
+        cs.fail(f"{p}: missing page for the scale default")
+    html = p.read_text(encoding="utf-8")
+    m = re.search(r"let currentScale = '(linear|sqrt|log10)';", html)
+    if not m:
+        cs.fail(f"{p.name}: currentScale hook missing")
+    html = html.replace(m.group(0), f"let currentScale = '{scale}';", 1)
+    for btn in ("linear", "sqrt", "log10"):
+        html = html.replace(f'<button id="btn-{btn}" class="active"',
+                            f'<button id="btn-{btn}"')
+    tag = f'<button id="btn-{scale}"'
+    if f'id="btn-{scale}" class="active"' not in html:
+        html = html.replace(tag, f'<button id="btn-{scale}" class="active"', 1)
+    p.write_text(html, encoding="utf-8")
+    log(f"[160]   scale {scale}: {p.name}")
+
+
 def apply_group_separators(path):
     """Dashed lines around the named 32-type groups on one heatmap page.
 
@@ -316,20 +340,28 @@ def apply_group_separators(path):
 NONE_HEX = "#fafafa"
 
 
-def _fm_ramp(samples=6):
-    """White -> the linear-RGB FM rose, sampled in linear RGB.
+def _ramp_to(top, samples=6):
+    """White -> one hex colour, sampled in linear RGB.
 
     The first stop is #ffffff so `_warm` repaints it with the empty-cell
-    colour; the rest adds light toward FM_HEX exactly as the guide's linear
-    mix does.
+    colour; the rest adds light toward the top colour the way the guide's
+    linear mixes do.
     """
-    lin = [_srgb_to_linear(int(FM_HEX[i:i + 2], 16) / 255) for i in (1, 3, 5)]
+    lin = [_srgb_to_linear(int(top[i:i + 2], 16) / 255) for i in (1, 3, 5)]
     stops = ["#ffffff"]
     for k in range(1, samples):
         u = k / (samples - 1)
         stops.append("#%02X%02X%02X" % tuple(
             round(_linear_to_srgb(1 - u * (1 - c)) * 255) for c in lin))
     return stops
+
+
+def _fm_ramp(samples=6):
+    return _ramp_to(FM_HEX, samples)
+
+
+def _ds_ramp(ds, samples=6):
+    return _ramp_to(DS_THEME_DARK[ds], samples)
 
 
 def _warm(scale):
@@ -416,6 +448,29 @@ def render_class_page(fm):
         fill_value=val, fill_range=(0.0, 800.0))
 
 
+def render_class_page_ds(fm, ds):
+    """One accessory class page per dataset, in its darkened theme hue."""
+    m66.cs = cs
+    m66.TABLES = cs.TABLES
+    m66.FIGURES = OUT
+    m66.TYPE_ORDER = TYPE32
+    label = f"FM shared ({ds})"
+    col = "fafb_weight" if ds == "FAFB" else "mcns_weight"
+    present = {(r.source, r.target): label for r in fm.itertuples()}
+    fill = {(a, b): present.get((a, b), "none")
+            for a in TYPE32 for b in TYPE32}
+    val = {(r.source, r.target): float(getattr(r, col))
+           for r in fm.itertuples()}
+    hi = max(25.0, float(np.ceil(max(val.values()) / 25.0) * 25.0))
+    scale = _warm({label: _ds_ramp(ds), "none": "#ffffff"})
+    return m66.render(
+        fm[["source", "target", "weight", "ratio", "ratio_adj"]],
+        fill, {}, scale, f"clock_FMshared_heatmap_{ds}", log,
+        fill_label=f"FAFB+MCNS shared edges - {ds} synapses (BANC not "
+                   "consulted)",
+        fill_value=val, fill_range=(0.0, hi))
+
+
 def render_mixer(fm):
     present = {(r.source, r.target): "2 F+M" for r in fm.itertuples()}
     fill = {(a, b): present.get((a, b), "0 none")
@@ -430,13 +485,45 @@ def render_mixer(fm):
         fill_value=val, fill_range=(0.0, 800.0))
 
 
-def render_transmitter(fm):
+def _nt_lookups():
     lookups = {}
     for ds, stem in (("FAFB", "flywire_FAFB_v783"),
                      ("MCNS", "male-cns_v1_0")):
         t = pd.read_csv(cs.TABLES / f"07_nt_per_type_edge_{stem}.csv")
         lookups[ds] = {str(e).strip(): str(c)
                        for e, c in zip(t["edge"], t["nt_counts"])}
+    return lookups
+
+
+def _transmitter_scale(tally):
+    scale = {"none": "#ffffff"}
+    for cat in set(tally):
+        if cat == "no agreement":
+            scale[cat] = [m66.TX_NO_AGREEMENT, m66.TX_NO_AGREEMENT]
+        elif cat in m66.TX_RAMPS:
+            scale[cat] = m66.TX_RAMPS[cat]
+        else:
+            scale[cat] = ["#ffffff", m66.NT_COLORS.get(cat, "#95A5A6")]
+    return _warm(scale)
+
+
+def _ratio_decimals(path):
+    """Ratio pages label Show-Values as one-decimal percentage numbers."""
+    page = Path(be.PROJECT / path)
+    html = page.read_text(encoding="utf-8")
+    if "const CELL_VALUE_DECIMALS = null;" not in html:
+        cs.fail(f"{page.name}: decimals hook missing")
+    html = html.replace("const CELL_VALUE_DECIMALS = null;",
+                        "const CELL_VALUE_DECIMALS = 1;", 1)
+    page.write_text(html, encoding="utf-8")
+    return path
+
+
+def render_transmitter(fm):
+    # Article NT palette (the guide's dopamine #B41E1E / serotonin #B414B4
+    # overrides) — the identity and accessory transmitter pages use it.
+    m108.m86.apply_nt_palette()
+    lookups = _nt_lookups()
     fill, tally = {}, {}
     for r in fm.itertuples():
         edge = f"{r.source} -> {r.target}"
@@ -459,33 +546,43 @@ def render_transmitter(fm):
         fill[(r.source, r.target)] = cat
         tally[cat] = tally.get(cat, 0) + 1
     fill = {(a, b): fill.get((a, b), "none") for a in TYPE32 for b in TYPE32}
-    scale = {"none": "#ffffff"}
-    for cat in set(tally):
-        if cat == "no agreement":
-            scale[cat] = [m66.TX_NO_AGREEMENT, m66.TX_NO_AGREEMENT]
-        elif cat in m66.TX_RAMPS:
-            scale[cat] = m66.TX_RAMPS[cat]
-        else:
-            scale[cat] = ["#ffffff", m66.NT_COLORS.get(cat, "#95A5A6")]
-    scale = _warm(scale)
-    val = {(r.source, r.target): r.ratio_adj for r in fm.itertuples()}
+    scale = _transmitter_scale(tally)
+    val = {(r.source, r.target): 100.0 * r.ratio_adj for r in fm.itertuples()}
     path = m66.render(
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
         fill, {}, scale, "clock_transmitter", log,
         fill_label="Transmitter identity: FAFB+MCNS agreement, else the MCNS "
                    "label; unknown = MCNS unknown; grey = both unknown "
-                   "(shade = FAFB+MCNS mean adj. ratio, 0-0.2; BANC not "
+                   "(shade = FAFB+MCNS mean adj. ratio %, 0-20; BANC not "
                    "consulted)",
-        fill_value=val, fill_range=(0.0, 0.2))
-    # Ratios need a fixed precision on the Show-Values labels.
-    page = Path(be.PROJECT / path)
-    html = page.read_text(encoding="utf-8")
-    if "const CELL_VALUE_DECIMALS = null;" not in html:
-        cs.fail("transmitter page: decimals hook missing")
-    html = html.replace("const CELL_VALUE_DECIMALS = null;",
-                        "const CELL_VALUE_DECIMALS = 3;", 1)
-    page.write_text(html, encoding="utf-8")
-    return path, tally
+        fill_value=val, fill_range=(0.0, 20.0))
+    return _ratio_decimals(path), tally
+
+
+def render_transmitter_ds(fm, ds):
+    """One accessory transmitter page per dataset: its own majority NT."""
+    m108.m86.apply_nt_palette()
+    lookups = _nt_lookups()
+    ratios = m149.read_01()[("flywire_FAFB_v783" if ds == "FAFB"
+                             else "male-cns:v1.0")]
+    fill, tally = {}, {}
+    for r in fm.itertuples():
+        edge = f"{r.source} -> {r.target}"
+        nt, state = m66._majority_nt(lookups[ds][edge])
+        cat = nt if state == "ok" else "unknown"
+        fill[(r.source, r.target)] = cat
+        tally[cat] = tally.get(cat, 0) + 1
+    fill = {(a, b): fill.get((a, b), "none") for a in TYPE32 for b in TYPE32}
+    scale = _transmitter_scale(tally)
+    val = {(r.source, r.target): 100.0 * ratios[(r.source, r.target)][1]
+           for r in fm.itertuples()}
+    path = m66.render(
+        fm[["source", "target", "weight", "ratio", "ratio_adj"]],
+        fill, {}, scale, f"clock_transmitter_{ds}", log,
+        fill_label=f"Transmitter identity - {ds} majority NT (grey = "
+                   "unknown; shade = adj. ratio %, 0-20; BANC not consulted)",
+        fill_value=val, fill_range=(0.0, 20.0))
+    return _ratio_decimals(path), tally
 
 
 # --------------------------------------------------------------------------- #
@@ -559,6 +656,35 @@ def render_hemi_heat(hemi):
             fill, {}, scale, f"clock_hemisphere_{cls}_FMshared_all", log,
             fill_label="FAFB+MCNS shared (mirror-paired in both volumes; "
                        "BANC not consulted)",
+            fill_value=val, fill_range=(0.0, dom))
+    return paths, dom
+
+
+def render_hemi_heat_ds(hemi, ds):
+    """Accessory hemisphere heatmaps per dataset (darkened theme hue)."""
+    m66.cs = cs
+    m66.TABLES = cs.TABLES
+    m66.FIGURES = OUT
+    m66.TYPE_ORDER = TYPE32
+    col = "fafb_weight" if ds == "FAFB" else "mcns_weight"
+    label = f"FM shared ({ds})"
+    vals = pd.concat([hemi[cls][col] for cls in hemi])
+    dom = max(25.0, float(np.ceil(vals.max() / 25.0) * 25.0))
+    scale = _warm({label: _ds_ramp(ds), "none": "#ffffff"})
+    paths = {}
+    for cls in ("ipsi", "contra"):
+        df = hemi[cls]
+        present = set(zip(df["base_pre"], df["base_post"]))
+        fill = {(a, b): label if (a, b) in present else "none"
+                for a in TYPE32 for b in TYPE32}
+        val = {(r.base_pre, r.base_post): float(getattr(r, col))
+               for r in df.itertuples()}
+        paths[f"{cls}_heat_{ds}"] = m66.render(
+            df.rename(columns={"base_pre": "source", "base_post": "target"})
+              [["source", "target", "weight", "ratio", "ratio_adj"]],
+            fill, {}, scale, f"clock_hemisphere_{cls}_FMshared_{ds}", log,
+            fill_label=f"FAFB+MCNS shared edges - {ds} synapses "
+                       "(mirror-paired in both volumes; BANC not consulted)",
             fill_value=val, fill_range=(0.0, dom))
     return paths, dom
 
@@ -1043,64 +1169,27 @@ def io_heatmaps():
     shared[keep_cols].to_csv(TABLES / "20_fm_direct_io_shared.csv",
                              index=False)
     labels, info = _display_from_table(shared)
+    cols = TYPE32
     paths = {}
-    for direction in ("input", "output"):
-        d = shared[shared["direction"] == direction].copy()
-        d["row_key"] = d["partner_display"].fillna(d["partner"]).astype(str)
-        dup = d.groupby("row_key")["partner"].nunique()
-        for key in dup[dup > 1].index:
-            mask = d["row_key"] == key
-            d.loc[mask, "row_key"] = (key + " ("
-                                      + d.loc[mask, "partner"].astype(str) + ")")
-        totals = d.groupby("row_key")["fm_weight"].sum().sort_values(
-            ascending=False)
-        total_partners = len(totals)
-        order = totals.index.tolist()[:100]
-        d = d[d["row_key"].isin(order)].copy()
-        d["fill_class"] = FM_LABEL
-        cols = TYPE32
-        missing = [t for t in cols if t not in set(d["clock_type"])]
-        extra = pd.DataFrame([{"row_key": order[0], "clock_type": t,
-                               "fm_weight": 1e-6, "fm_ratio_adj": 0.0,
-                               "fill_class": "none"} for t in missing])
-        sel = ["row_key", "clock_type", "fm_weight", "fm_ratio_adj",
-               "fill_class"]
-        base = pd.concat([d[sel], extra], ignore_index=True) if missing else d[sel]
-        fill = {(r.row_key, r.clock_type): r.fill_class for r in base.itertuples()}
-        val = {(r.row_key, r.clock_type): float(r.fm_weight)
-               for r in base.itertuples() if r.fill_class != "none"}
-        scale = _warm({FM_LABEL: _fm_ramp(), "none": "#ffffff"})
-        hi = max(25.0, float(np.ceil(d["fm_weight"].max() / 25.0) * 25.0))
-        name = f"clock_io_{direction}"
-        edge_df = base.rename(columns={
-            "row_key": "source", "clock_type": "target",
-            "fm_weight": "weight", "fm_ratio_adj": "ratio_adj"})[
-            ["source", "target", "weight", "ratio_adj"]]
+
+    def write_page(edge_df, name, fill, val, scale, fill_label, title, hi):
         vp = VisualizePath(path_file=edge_df, output_folder=str(OUT),
                            showfig=False, verbose=False,
                            edgeN_limit=len(edge_df))
         vp.base_filename = name
         vp.build_network()
         page = Path(vp.create_heatmap(
-            cell_fill=fill, fill_scale=scale,
-            fill_label="FAFB+MCNS shared (both volumes carry the edge at "
-                       "the 3-synapse floor; BANC not consulted)",
+            cell_fill=fill, fill_scale=scale, fill_label=fill_label,
             fill_value=val, fill_range=(0.0, hi),
             custom_row_order=order, custom_col_order=cols,
             init_clustered=False, metric_name="Mean synapses",
             cell_value_decimals=0, cell_value_ignore=""))
-        final = OUT / f"clock_io_{direction}_heatmap.html"
+        final = OUT / f"{name}_heatmap.html"
         html = page.read_text(encoding="utf-8")
-        word = "input" if direction == "input" else "output"
-        arrow = "partner → clock type" if direction == "input" \
-            else "clock type → partner"
-        title = (f"FAFB+MCNS shared direct {word} partners, BANC not "
-                 f"consulted ({arrow}) — top {len(order)} of "
-                 f"{total_partners} partners x {len(cols)} clock types")
-        old = f"Connection Matrix - {name}"
-        if old not in html:
+        hook = f"Connection Matrix - {name}"
+        if hook not in html:
             cs.fail(f"{name}: title hook missing")
-        html = html.replace(old, title)
+        html = html.replace(hook, title)
         html = html.replace('<option value="weight">Synapse Count</option>',
                             '<option value="weight">Mean synapses</option>')
         height = max(1200, min(2400, 260 + 22 * len(order)))
@@ -1118,7 +1207,63 @@ def io_heatmaps():
         if page != final:
             page.unlink()
         log(f"[160]   {final.name}: {len(order)} x {len(cols)}")
-        paths[direction] = str(final.relative_to(be.PROJECT))
+        return str(final.relative_to(be.PROJECT))
+
+    for direction in ("input", "output"):
+        d = shared[shared["direction"] == direction].copy()
+        d["row_key"] = d["partner_display"].fillna(d["partner"]).astype(str)
+        dup = d.groupby("row_key")["partner"].nunique()
+        for key in dup[dup > 1].index:
+            mask = d["row_key"] == key
+            d.loc[mask, "row_key"] = (key + " ("
+                                      + d.loc[mask, "partner"].astype(str) + ")")
+        totals = d.groupby("row_key")["fm_weight"].sum().sort_values(
+            ascending=False)
+        total_partners = len(totals)
+        order = totals.index.tolist()[:100]
+        d = d[d["row_key"].isin(order)].copy()
+        d["fill_class"] = FM_LABEL
+        word = "input" if direction == "input" else "output"
+        arrow = "partner → clock type" if direction == "input" \
+            else "clock type → partner"
+        hi = max(25.0, float(np.ceil(d["fm_weight"].max() / 25.0) * 25.0))
+        base = d.rename(columns={
+            "row_key": "source", "clock_type": "target",
+            "fm_weight": "weight", "fm_ratio_adj": "ratio_adj"})[
+            ["source", "target", "weight", "ratio_adj"]]
+        fill = {(r.row_key, r.clock_type): r.fill_class for r in d.itertuples()}
+        val = {(r.row_key, r.clock_type): float(r.fm_weight)
+               for r in d.itertuples()}
+        paths[direction] = write_page(
+            base, f"clock_io_{direction}", fill, val,
+            _warm({FM_LABEL: _fm_ramp(), "none": "#ffffff"}),
+            "FAFB+MCNS shared (both volumes carry the edge at the 3-synapse "
+            "floor; BANC not consulted)",
+            f"FAFB+MCNS shared direct {word} partners, BANC not consulted "
+            f"({arrow}) — top {len(order)} of {total_partners} partners x "
+            f"{len(cols)} clock types", hi)
+        # accessory pages: the same rows, the volume's own weights and hue
+        for ds, wcol in (("FAFB", "weight_FAFB"), ("MCNS", "weight_MCNS")):
+            lab = f"FM shared ({ds})"
+            dd = d.copy()
+            dd["fill_class"] = np.where(dd[wcol] > 0, lab, "none")
+            dhi = max(25.0, float(np.ceil(dd[wcol].max() / 25.0) * 25.0))
+            dbase = dd.rename(columns={
+                "row_key": "source", "clock_type": "target",
+                wcol: "weight", "fm_ratio_adj": "ratio_adj"})[
+                ["source", "target", "weight", "ratio_adj"]]
+            dfill = {(r.row_key, r.clock_type): r.fill_class
+                     for r in dd.itertuples()}
+            dval = {(r.row_key, r.clock_type): float(getattr(r, wcol))
+                    for r in dd.itertuples() if r.fill_class != "none"}
+            paths[f"{direction}_{ds}"] = write_page(
+                dbase, f"clock_io_{direction}_{ds}", dfill, dval,
+                _warm({lab: _ds_ramp(ds), "none": "#ffffff"}),
+                f"FAFB+MCNS shared edges - {ds} synapses (BANC not "
+                "consulted)",
+                f"FAFB+MCNS shared direct {word} partners - {ds} synapses, "
+                f"BANC not consulted ({arrow}) — top {len(order)} of "
+                f"{total_partners} partners x {len(cols)} clock types", dhi)
     for direction in ("input", "output"):
         d = shared[shared["direction"] == direction].copy()
         top = m108._top10(d)
@@ -1170,7 +1315,7 @@ def coverage(fm):
                 label = "FAFB+MCNS shared (BANC not consulted)"
             else:
                 fill = {(a, b): "coverage" for a in TYPE32 for b in TYPE32}
-                scale = _warm({"coverage": ["#ffffff", m76.THEME_HEX[lab]]})
+                scale = _warm({"coverage": ["#ffffff", DS_THEME_DARK[lab]]})
                 label = (f"{side_word[side]} coverage (%) — {lab} volume "
                          "(FM-shared pairs)")
             fig = m76._render(
@@ -1190,7 +1335,7 @@ def coverage(fm):
             label = "FAFB+MCNS shared (BANC not consulted)"
         else:
             fill = {(a, b): "strength" for a in TYPE32 for b in TYPE32}
-            scale = _warm({"strength": ["#ffffff", m76.THEME_HEX[lab]]})
+            scale = _warm({"strength": ["#ffffff", DS_THEME_DARK[lab]]})
             label = (f"Mean bodyId-pair strength (synapses) — {lab} volume "
                      "(FM-shared pairs)")
         fig = m76._render(
@@ -1554,12 +1699,20 @@ def main():
         figures["colormixer"] = render_mixer(fm)
         figures["transmitter"], tally = render_transmitter(fm)
         counts["transmitter"] = tally
+        counts["transmitter_ds"] = {}
+        for ds in ("FAFB", "MCNS"):
+            page, ds_tally = render_transmitter_ds(fm, ds)
+            figures[f"transmitter_{ds}"] = page
+            counts["transmitter_ds"][ds] = ds_tally
+            figures[f"FMshared_matrix_{ds}"] = render_class_page_ds(fm, ds)
         counts["fm_edges"] = len(fm)
     if "hemi" in groups:
         hemi = fm_hemi()
         counts["hemisphere"] = {cls: {"pairs": len(df)}
                                 for cls, df in hemi.items()}
         figures.update(render_hemi_heat(hemi)[0])
+        for ds in ("FAFB", "MCNS"):
+            figures.update(render_hemi_heat_ds(hemi, ds)[0])
         figures.update(hemi_networks(hemi))
     if "relay" in groups:
         page, n = relay_pair()
@@ -1590,6 +1743,16 @@ def main():
     for p in sorted(OUT.rglob("*_heatmap.html")):
         m149.apply_heatmap_settings(p)
         apply_group_separators(p)
+    # Scale defaults (user, 2026-11-11): the connection-coverage pages open
+    # linear, the mean bodyId-pair-strength average opens Log10.
+    for side in ("connection",):
+        for lab in ("FAFB", "MCNS", "average"):
+            apply_scale_default(
+                OUT / "coverage" / f"clock_{side}_coverage_{lab}_heatmap.html",
+                "linear")
+    apply_scale_default(
+        OUT / "coverage" / "clock_bodyid_pair_strength_average_heatmap.html",
+        "log10")
     man = {
         "script": "analysis/160_clock_32types_fmshared_noBANC.py",
         "operation": "160 — the FAFB+MCNS shared figure set with BANC ignored",
@@ -1611,6 +1774,25 @@ def main():
                       "sha256": cs.sha256(cs.LABEL_MAP)},
         "counts": counts,
         "figures": figures,
+        "accessory_heatmaps": {
+            "rule": "every FM heatmap has FAFB and MCNS accessory pages on "
+                    "the same rows/columns, coloured with the dataset theme "
+                    "darkened 20 % in HSL lightness (FAFB #D76500, MCNS "
+                    "#195F90, computed through _darken_lightness)",
+            "pages": ["clock_FMshared_heatmap_{FAFB,MCNS}",
+                      "clock_hemisphere_{ipsi,contra}_FMshared_{FAFB,MCNS}",
+                      "clock_io_{input,output}_{FAFB,MCNS}",
+                      "clock_transmitter_{FAFB,MCNS}",
+                      "the existing coverage per-volume pages (recoloured)"],
+        },
+        "scale_defaults": {
+            "connection_coverage_{FAFB,MCNS,average}": "linear",
+            "bodyid_pair_strength_average": "log10",
+            "all other heatmaps": "sqrt",
+        },
+        "transmitter_display": "adj. ratio as one-decimal percentage "
+                               "numbers; every bar spans 0-20 % (2 of 264 "
+                               "edges exceed 20 % and saturate)",
         "group_separators": {
             "groups": [["5th-LNv", "LNd_CRY+_ITP+"],
                        ["APDN3a", "APDN3b", "APDN3c", "APDN3d"],
