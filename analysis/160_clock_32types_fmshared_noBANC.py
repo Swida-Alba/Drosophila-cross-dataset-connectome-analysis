@@ -156,15 +156,14 @@ def render_network(df, universe, colors, labels, name, metric_label, note,
 
 GROUP_SEPARATOR_JS = """<script>
 /* __fm_group_separators — dashed boundaries around the 5th-LNv +
-   LNd_CRY+_ITP+, DN1p*, APDN3 and s-CPDN3 blocks. The lines are recomputed
-   from each plot's own axis ticktext, so they follow transpose, clustering
-   and order changes; Plotly.newPlot is wrapped once per page. */
+   LNd_CRY+_ITP+, APDN3 and s-CPDN3 blocks. The lines are recomputed from
+   each plot's own axis ticktext, so they follow transpose, clustering and
+   order changes; Plotly.newPlot is wrapped once per page. */
 (function(){
   if (window.__fmGroupSeparatorsInstalled) return;
   window.__fmGroupSeparatorsInstalled = true;
   var SETS = [
     ['5th-LNv','LNd_CRY+_ITP+'],
-    ['DN1pA','DN1pB','DN1pC','DN1pD','DN1pE'],
     ['APDN3a','APDN3b','APDN3c','APDN3d']
   ].map(function(a){ return new Set(a); });
   function groupOf(t){
@@ -211,16 +210,22 @@ GROUP_SEPARATOR_JS = """<script>
 
 
 def apply_group_separators(path):
-    """Dashed lines around the named 32-type groups on one heatmap page."""
+    """Dashed lines around the named 32-type groups on one heatmap page.
+
+    A previously injected block is replaced, so a changed group set
+    re-applies cleanly without re-rendering the page.
+    """
     p = Path(path)
     html = p.read_text(encoding="utf-8")
-    if "__fm_group_separators" in html:
-        return
+    html, n_old = re.subn(
+        r"<script>\n/\* __fm_group_separators.*?</script>\n?", "", html,
+        flags=re.S)
     if "</body>" not in html:
         cs.fail(f"{p.name}: body close missing for group separators")
     html = html.replace("</body>", GROUP_SEPARATOR_JS + "\n</body>", 1)
     p.write_text(html, encoding="utf-8")
-    log(f"[160]   separators: {p.name}")
+    log(f"[160]   separators: {p.name}"
+        + (f" (replaced {n_old})" if n_old else ""))
 
 
 def palette32():
