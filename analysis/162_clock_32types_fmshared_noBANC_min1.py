@@ -259,17 +259,16 @@ pair-gate hemisphere variants, which are not one-interlayer), and
 
 ## Encoding
 
-- Dashed group separators and frame. Every heatmap carries dashed grey lines
-  around three 32-type blocks — 5th-LNv + LNd_CRY+_ITP+, APDN3a–d and the
-  s-CPDN3 group — on both axes (on the I/O pages, on whichever axis carries
-  the clock labels); a block touching an axis end (the s-CPDN3 block in plate
-  order, after s-CPDN3e2) is closed against that end too. The plot field and
-  every zero/none cell paint RGB 250,250,250, the whole heatmap field carries
-  a black solid outline, and a small axis pad keeps the closing dashed line
-  visibly inside the outline. The lines are recomputed from each plot's own
-  axis labels on every redraw, so transpose, re-cluster and reorder keep them
-  on the group boundaries (the page's Background control can override the
-  field colour).
+- Dashed group separators. Every heatmap carries dashed grey lines around
+  three 32-type blocks — 5th-LNv + LNd_CRY+_ITP+, APDN3a–d and the s-CPDN3
+  group — on both axes (on the I/O pages, on whichever axis carries the clock
+  labels); a block touching an axis end (the s-CPDN3 block in plate order,
+  after s-CPDN3e2) is closed against that end too. Rows read **top-down**
+  (row 0, l-LNv, at the top), and the plot field and every zero/none cell
+  paint RGB 250,250,250; there is no outer frame. The lines are recomputed
+  from each plot's own axis labels on every redraw, so transpose, re-cluster
+  and reorder keep them on the group boundaries (the page's Background
+  control can override the field colour).
 
 ## Caveats
 

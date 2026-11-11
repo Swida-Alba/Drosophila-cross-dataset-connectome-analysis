@@ -157,9 +157,9 @@ def render_network(df, universe, colors, labels, name, metric_label, note,
 GROUP_SEPARATOR_JS = """<script>
 /* __fm_group_separators — dashed boundaries around the 5th-LNv +
    LNd_CRY+_ITP+, APDN3 and s-CPDN3 blocks (a block touching an axis end is
-   closed against that end too), a black solid outline around the heatmap
-   field, a 250,250,250 plot field, and a small range pad so the closing
-   dashed line stays visible inside the outline. The lines are recomputed
+   closed against that end too), a 250,250,250 plot field, and a small range
+   pad so a closing dashed line stays fully drawn at an axis end. Rows read
+   top-down (the y axis is reversed, row 0 on top). The lines are recomputed
    from each plot's own axis ticktext, so they follow transpose, clustering
    and order changes; Plotly.newPlot is wrapped once per page. */
 (function(){
@@ -201,21 +201,23 @@ GROUP_SEPARATOR_JS = """<script>
       shapes.push({type: 'line', xref: 'paper', yref: 'y',
                    x0: 0, x1: 1, y0: p, y1: p, line: line, layer: 'above'});
     });
-    shapes.push({type: 'rect', xref: 'paper', yref: 'paper',
-                 x0: 0.001, y0: 0.001, x1: 0.999, y1: 0.999,
-                 fillcolor: 'rgba(0,0,0,0)',
-                 line: {color: '#000000', width: 2}, layer: 'above'});
     return shapes;
   }
   function prepare(layout){
     layout = layout || {};
     layout.plot_bgcolor = FIELD_HEX;
-    [layout.xaxis, layout.yaxis].forEach(function(ax){
-      if (!ax || !Array.isArray(ax.ticktext) || ax.ticktext.length < 2) return;
-      var n = ax.ticktext.length;
-      ax.range = [-0.65, n - 0.35];
-      ax.autorange = false;
-    });
+    var xa = layout.xaxis || {}, ya = layout.yaxis || {};
+    if (Array.isArray(xa.ticktext) && xa.ticktext.length >= 2) {
+      var nx = xa.ticktext.length;
+      xa.range = [-0.65, nx - 0.35];
+      xa.autorange = false;
+    }
+    if (Array.isArray(ya.ticktext) && ya.ticktext.length >= 2) {
+      var ny = ya.ticktext.length;
+      /* row 0 on top: a descending range reverses the y axis */
+      ya.range = [ny - 0.35, -0.65];
+      ya.autorange = false;
+    }
   }
   var origNewPlot = Plotly.newPlot;
   Plotly.newPlot = function(gd, data, layout, config){
