@@ -15,8 +15,9 @@ Question
 Encoding
     One class everywhere — **FAFB∧MCNS shared** — coloured with the
     guide's linear-RGB "light" mix of the two theme hues (FAFB + male-CNS
-    → the mixer's rose, `#BD7B84`; computed through `66._mix_hex`, never
-    retyped); empty cells paint 245,245,245. Shade and every value are the
+    → the mixer's rose `#BD7B84`, darkened 20 % of its HSL lightness to
+    `#A6535F`; computed through `66._mix_hex`, never retyped); empty cells
+    paint 250,250,250. Shade and every value are the
     FAFB+MCNS mean, exactly as in `FMshared_BANCsupported/`; heatmap
     domains are re-derived from the set (the type matrix keeps the shared
     0–800 domain); the 42/32-node hemisphere pages reuse `149`'s saved
@@ -31,6 +32,7 @@ Outputs
     README, manifest, tables).
 """
 import argparse
+import colorsys
 import importlib.util
 import json
 import math
@@ -68,13 +70,23 @@ m66 = m149.m66
 m69 = m149.m69
 m79 = m149.m79
 
+def _darken_lightness(hex_color, factor):
+    """Scale the HSL lightness of one hex colour (factor < 1 darkens)."""
+    rgb = [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    h, l, s = colorsys.rgb_to_hls(*rgb)
+    return "#%02X%02X%02X" % tuple(
+        round(x * 255) for x in colorsys.hls_to_rgb(h, l * factor, s))
+
+
 OUT = cs.DELIVERABLE / "FMshared_noBANC"
 TABLES = OUT / "tables"
 TYPE32 = list(cs.CLOCK_TYPES)
 #: The FM class colour is the guide's linear-RGB "light" mix of the FAFB and
-#: MCNS theme hues (the mixer's FAFB+male-CNS rose, #BD7B84) — computed, not
-#: retyped. Empty cells paint 245,245,245.
-FM_HEX = m66._mix_hex([m66.THEME_HEX["FAFB"], m66.THEME_HEX["MCNS"]])
+#: MCNS theme hues (the mixer's FAFB+male-CNS rose, #BD7B84), darkened by
+#: 20 % of its HSL lightness (user, 2026-11-11: #A6535F) — computed, not
+#: retyped. Empty cells paint 250,250,250.
+FM_HEX = _darken_lightness(
+    m66._mix_hex([m66.THEME_HEX["FAFB"], m66.THEME_HEX["MCNS"]]), 0.8)
 FM_LABEL = "FAFB+MCNS shared"
 BANC_LEGEND = {"title": "BANC support",
                "items": [{"label": "not consulted (BANC data ignored)",
@@ -165,7 +177,7 @@ GROUP_SEPARATOR_JS = """<script>
    LNd_CRY+_ITP+, APDN3 and s-CPDN3 blocks (a block touching an axis end is
    closed against that end too). Rows read top-down (the y axis is reversed,
    row 0 on top) and the axis ranges end exactly on the outer cell edges.
-   The 245,245,245 paint lives on the zero/none CELLS only, never on the
+   The 250,250,250 paint lives on the zero/none CELLS only, never on the
    plot background: Plotly draws its background rectangle a few px outside
    the axes area, which showed as a grey rim beyond the boundary cells. The
    lines are recomputed from each plot's own axis ticktext, so they follow
@@ -259,7 +271,7 @@ def apply_group_separators(path):
         + (f" (replaced {n_old})" if n_old else ""))
 
 
-NONE_HEX = "#f5f5f5"
+NONE_HEX = "#fafafa"
 
 
 def _fm_ramp(samples=6):
@@ -288,7 +300,7 @@ def _linear_to_srgb(c):
 
 
 def _warm(scale):
-    """Replace every white in a fill scale with the 245,245,245 empty-cell colour."""
+    """Replace every white in a fill scale with the 250,250,250 empty-cell colour."""
     def warm(v):
         if isinstance(v, str):
             if v.lower() in ("#ffffff", "white", "rgb(255,255,255)"):
@@ -1560,7 +1572,7 @@ def main():
                       "no padding band beyond the boundary cells",
             "frame": "none (the outer outline was removed on the user's "
                      "request)",
-            "field_hex": "#f5f5f5 (245,245,245) on the zero/none CELLS "
+            "field_hex": "#fafafa (250,250,250) on the zero/none CELLS "
                          "only; the plot background stays default white "
                          "because Plotly's background rectangle extends a "
                          "few px beyond the axes",
@@ -1570,10 +1582,11 @@ def main():
                           "(deferred toggle; the initial render must stay off)",
                           "cell_value_ignore": "0", "square_cells": True},
         "encoding": {"heatmaps": "one class: FAFB+MCNS shared in the "
-                                 "guide's linear-RGB F+M rose #BD7B84; "
-                                 "shade = FAFB+MCNS mean synapses; domains "
+                                 "guide's linear-RGB F+M rose darkened 20 % "
+                                 "in HSL lightness (#A6535F); shade = "
+                                 "FAFB+MCNS mean synapses; domains "
                                  "re-derived from the set; zero/none cells "
-                                 "245,245,245",
+                                 "250,250,250",
                      "values": "every weight and cell is the FAFB+MCNS mean",
                      "networks": "one uniform style; each page's BANC "
                                  "legend group states that BANC was not "

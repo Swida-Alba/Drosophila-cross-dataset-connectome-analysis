@@ -26,7 +26,7 @@ Per-volume heatmaps use a two-point ramp from **white at 0** to that hue at 800.
 
 ## The FM shared colour (BANC-free family)
 
-The two BANC-free FMshared folders (`data/clock-network-32types/FMshared_noBANC/`, `FMshared_noBANC_min1/`) carry one class, the FAFB∧MCNS shared set, and colour it with the mixer's **linear-RGB light mix of the two theme hues**: FAFB `#FF7F0E` + male-CNS `#1F77B4` → **`#BD7B84`** (rose), computed through `66._mix_hex` — never retyped. Heatmaps run white → the rose on the class's pinned domain; network edges, group legends and support swatches use the same rose. **Empty (zero/none) cells paint `#F5F5F5`** (245,245,245); the plot background stays default so no grey rim shows beyond the boundary cells (Plotly's background rectangle extends a few px past the axes).
+The two BANC-free FMshared folders (`data/clock-network-32types/FMshared_noBANC/`, `FMshared_noBANC_min1/`) carry one class, the FAFB∧MCNS shared set, and colour it with the mixer's **linear-RGB light mix of the two theme hues**: FAFB `#FF7F0E` + male-CNS `#1F77B4` → **`#BD7B84`** (rose), computed through `66._mix_hex` — never retyped — then **darkened by 20 % of its HSL lightness → `#A6535F`** (user, 2026-11-11), which is the colour the pages actually use. Heatmaps run white → `#A6535F` on the class's pinned domain; network edges, group legends and support swatches use the same darkened rose. **Empty (zero/none) cells paint `#FAFAFA`** (250,250,250); the plot background stays default so no grey rim shows beyond the boundary cells (Plotly's background rectangle extends a few px past the axes).
 
 ## Transmitter colours (article palette)
 
