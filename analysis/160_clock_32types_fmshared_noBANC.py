@@ -19,8 +19,10 @@ Encoding
     saturation → **`#D34D30`** (user's pick; computed from the theme hexes,
     never retyped); empty cells paint 250,250,250. The transmitter page
     resolves disagreements to the MCNS label, labels MCNS-unknown edges
-    "unknown", and keeps grey only when both volumes are unknown; its shade
-    and colour bars show the FAFB+MCNS mean adj. ratio on a 0–0.2 domain. Shade and every value are the
+    "unknown", and keeps grey only when both volumes are unknown; every
+    transmitter ramps 250,250,250 -> its article NT colour, and its shade
+    and colour bars show the FAFB+MCNS mean adj. ratio as one-decimal
+    percentages on 0-20 % bars. Shade and every value are the
     FAFB+MCNS mean, exactly as in `FMshared_BANCsupported/`; heatmap
     domains are re-derived from the set (the type matrix keeps the shared
     0–800 domain); the 42/32-node hemisphere pages reuse `149`'s saved
@@ -134,11 +136,6 @@ FM_LABEL = "FAFB+MCNS shared"
 #: 20 % of its HSL lightness (user, 2026-11-11).
 DS_THEME_DARK = {"FAFB": _darken_lightness(m66.THEME_HEX["FAFB"], 0.8),
                  "MCNS": _darken_lightness(m66.THEME_HEX["MCNS"], 0.8)}
-#: The FM family's transmitter ramps (user, 2026-11-11); the shared 66 page
-#: keeps its own TX_RAMPS, these override them for this family only.
-TX_RAMPS = {**m66.TX_RAMPS,
-            "acetylcholine": ["#fdf4ba", "#ff5005"],
-            "glutamate": ["#e5f1ff", "#25da52"]}
 BANC_LEGEND = {"title": "BANC support",
                "items": [{"label": "not consulted (BANC data ignored)",
                           "color": "#d1d5db", "opacity": 1.0,
@@ -501,12 +498,12 @@ def _nt_lookups():
 
 
 def _transmitter_scale(tally):
+    # Every transmitter ramps 250,250,250 -> its own article NT colour
+    # (user, 2026-11-11); no custom two-point ramps in this family.
     scale = {"none": "#ffffff"}
     for cat in set(tally):
         if cat == "no agreement":
             scale[cat] = [m66.TX_NO_AGREEMENT, m66.TX_NO_AGREEMENT]
-        elif cat in TX_RAMPS:
-            scale[cat] = TX_RAMPS[cat]
         else:
             scale[cat] = ["#ffffff", m66.NT_COLORS.get(cat, "#95A5A6")]
     return _warm(scale)
@@ -1797,7 +1794,9 @@ def main():
         },
         "transmitter_display": "adj. ratio as one-decimal percentage "
                                "numbers; every bar spans 0-20 % (2 of 264 "
-                               "edges exceed 20 % and saturate)",
+                               "edges exceed 20 % and saturate); each "
+                               "transmitter ramps 250,250,250 -> its "
+                               "article NT colour",
         "group_separators": {
             "groups": [["5th-LNv", "LNd_CRY+_ITP+"],
                        ["APDN3a", "APDN3b", "APDN3c", "APDN3d"],

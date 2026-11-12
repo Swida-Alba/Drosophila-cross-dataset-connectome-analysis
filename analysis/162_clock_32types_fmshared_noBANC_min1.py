@@ -295,8 +295,8 @@ pair-gate hemisphere variants, which are not one-interlayer), and
   same rows/columns, coloured with the volume theme darkened 20 % in HSL lightness
   (`#D76500` / `#195F90`); the coverage per-volume pages use the same darkened hues.
 - **Transmitter display:** adj. ratio as one-decimal percentage numbers on 0–20 % bars;
-  the pages use the article NT palette (dopamine `#B41E1E`, serotonin `#B414B4`) and the
-  family's own ACh / Glut ramps — ACh `#fdf4ba → #ff5005`, Glut `#e5f1ff → #25da52`.
+  every transmitter ramps RGB 250,250,250 → its article NT colour (ACh `#FFA500`,
+  Glut `#008000`, dopamine `#B41E1E`, serotonin `#B414B4`); no custom two-point ramps.
 - Dashed group separators. Every heatmap carries dashed grey lines around
   three 32-type blocks — 5th-LNv + LNd_CRY+_ITP+, APDN3a–d and the s-CPDN3
   group — on both axes (on the I/O pages, on whichever axis carries the clock
