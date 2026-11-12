@@ -15,4 +15,6 @@
 
 **Outputs.** `data/clock-network-32types/FMshared_BANCsupported/` (31 heatmaps + networks + `manifest.json` stamp v5). Docs: folder `README.md` + `docs/color_guide.md` updated.
 
+**Saved layouts (2026-11-12, user request).** The user supplied two browser layout backups (`ipsilateral-network-layout-4-bak.json`, `contralateral-network-layout-3-bak.json`) and asked to apply their node positions. Normalized to `layouts/clock_hemisphere_32node_layout.json` (ipsi) and `..._contra.json` (contra) under the tracked deliverable; `149.hemi_networks` now reads those (falling back to the old `data/processed` ipsi copy) and passes the contra layout as well. Re-rendered the four hemisphere networks only (targeted `hemi_networks`; the manifest is unaffected because positions are not among its counts). Verified: each page's `PRESERVED_NODE_POSITIONS` matches its backup exactly (32/32 nodes); the contra page now has a fixed layout where it previously had none. The 42-node/inter pages re-rendered unchanged (timestamps only).
+
 **Environment note.** A parallel session's 17:06 commit left the shared `.git/index` truncated to 24 entries; repaired with `git read-tree HEAD` (index rebuilt to match HEAD, working tree and refs untouched; the broken file is backed up as `.git/index broken-20261112-1706`). Outputs were unaffected.

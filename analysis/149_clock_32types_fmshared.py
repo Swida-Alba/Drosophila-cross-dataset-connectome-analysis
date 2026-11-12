@@ -571,14 +571,18 @@ def _adj_legend():
 def hemi_networks(hemi):
     colors = palette32()
     banc_w = _banc_hemi_weights()
+    def _layout(p):
+        p = Path(p)
+        return json.loads(p.read_text())["nodes"] if p.is_file() else None
+
     lay_dir = cs.PROCESSED_RUNS / "layouts_32"
-    full_layout = ipsi_layout = None
-    if (lay_dir / "clock_hemisphere_64node_layout.json").is_file():
-        full_layout = json.loads((lay_dir / "clock_hemisphere_64node_layout.json")
-                                 .read_text())["nodes"]
-    if (lay_dir / "clock_hemisphere_32node_layout.json").is_file():
-        ipsi_layout = json.loads((lay_dir / "clock_hemisphere_32node_layout.json")
-                                 .read_text())["nodes"]
+    l32 = OUT / "layouts"
+    full_layout = _layout(lay_dir / "clock_hemisphere_64node_layout.json")
+    # The 32-node layouts are tracked in the deliverable; the data/processed
+    # copy is only a fallback for an older working tree.
+    ipsi_layout = (_layout(l32 / "clock_hemisphere_32node_layout.json")
+                   or _layout(lay_dir / "clock_hemisphere_32node_layout.json"))
+    contra_layout = _layout(l32 / "clock_hemisphere_32node_layout_contra.json")
     node_colors = {f"{t}[{s}]": colors[t] for t in TYPE32 for s in ("L", "R")}
     labels_full = {f"{t}[L]": f"{t}[L]" for t in TYPE32}
     labels_full.update({f"{t}[R]": t for t in TYPE32})
@@ -678,7 +682,7 @@ def hemi_networks(hemi):
             "FAFB+MCNS NT consensus, else the MCNS label; opacity = adj-ratio "
             "band (1-3 % 40 %, 3-5 % 70 %, >5 % 100 %); solid = BANC "
             "supported, dashed = FAFB+MCNS only (FM shared).", hemi=False,
-            preserved_layout=(ipsi_layout if cls == "ipsi" else None),
+            preserved_layout=(ipsi_layout if cls == "ipsi" else contra_layout),
             edge_labels=edge_labels, legend=legend,
             edge_groups=[{"label": "BANC supported", "color": NEUTRAL},
                          {"label": "FM shared", "color": "#d1d5db"}],
