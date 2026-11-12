@@ -400,12 +400,12 @@
     "tables/05_adjratio_conservation_census.csv",
     "tables/06_adjratio_pairwise_similarity.csv"
   ],
-  "written_at": "2026-11-12T12:48:23",
+  "written_at": "2026-11-12T13:20:25",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v1-4.json",
-    "sha256": "416ffa13c6d463e2f4ebfeac348afda8d3c44fd5411fa0163b316b30beafeb6b",
-    "bytes": 10377,
-    "mtime_s": 1794458637.1456325,
+    "preserved_as": "run_manifest-v1-5.json",
+    "sha256": "de2740f47554ced9ebd16812847ce237e4717801fe372fb8930510fb8981ba17",
+    "bytes": 10378,
+    "mtime_s": 1794458903.2769735,
     "stamp": "v1"
   }
 }

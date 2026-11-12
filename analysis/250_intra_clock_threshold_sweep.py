@@ -317,7 +317,8 @@ def _gid_labels(ax, title=None):
 
 def _line(ax, x, y, color, label, gid, marker="o", ls="-", lw=1.6, ms=3.5):
     ln, = ax.plot(x, y, color=color, label=label, ls=ls, lw=lw,
-                  marker=marker, ms=ms, mew=0.6, mec=color, mfc=color)
+                  marker=marker, ms=ms, mew=0.6, mec=color, mfc=color,
+                  alpha=0.6)
     ln.set_gid(gid)
     return ln
 
@@ -554,12 +555,12 @@ def _dash_group(fig, row0, surv, cen, sim, adj, show):
             part = surv[surv["n_BANC"].notna()]
         add(1, 1, go.Scatter(x=part[xcol], y=part[f"n_{ds}"], name=ds,
                              legendgroup=ds, showlegend=show,
-                             mode="lines+markers",
+                             mode="lines+markers", opacity=0.6,
                              line=dict(color=THEME[ds], width=2),
                              marker=dict(size=5)))
         add(1, 2, go.Scatter(x=part[xcol], y=part[f"density_{ds}"], name=ds,
                              legendgroup=ds, showlegend=False,
-                             mode="lines+markers",
+                             mode="lines+markers", opacity=0.6,
                              line=dict(color=THEME[ds], width=2),
                              marker=dict(size=5)))
     stack = ["unique_1", "shared_2", "conserved_3"]
@@ -587,13 +588,14 @@ def _dash_group(fig, row0, surv, cen, sim, adj, show):
             add(3, col, go.Scatter(x=part[xcol], y=part[key],
                                    name=PAIR_LABEL[p], legendgroup=PAIR_LABEL[p],
                                    showlegend=(col == 1 and show),
-                                   mode="lines+markers",
+                                   mode="lines+markers", opacity=0.6,
                                    line=dict(color=hue, width=2),
                                    marker=dict(size=5)))
         add(4, 1, go.Scatter(x=part[xcol],
                              y=part["edge_count_distance"],
                              name=PAIR_LABEL[p], legendgroup=PAIR_LABEL[p],
                              showlegend=False, mode="lines+markers",
+                             opacity=0.6,
                              line=dict(color=hue, width=2),
                              marker=dict(size=5)))
     fig.add_hline(y=ALIGNMENT_TOLERANCE, line=dict(color="#999999",
@@ -605,7 +607,7 @@ def _dash_group(fig, row0, surv, cen, sim, adj, show):
     for col, hue, label in shared_series:
         add(4, 2, go.Scatter(x=cen[xcol], y=cen[col], name=label,
                              legendgroup=label, showlegend=show,
-                             mode="lines+markers",
+                             mode="lines+markers", opacity=0.6,
                              line=dict(color=hue, width=2),
                              marker=dict(size=5)))
 
@@ -822,7 +824,8 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "",
         "SVG objects are grouped for PowerPoint (`data-series`, `frame`, "
         "`x-labels`, `y-labels`, `titles`, `legend`); text stays editable "
-        "(`svg.fonttype='none'`, Arial), no top/right spines, no grid. Style "
+        "(`svg.fonttype='none'`, Arial), no top/right spines, no grid; data "
+        "lines at 0.6 alpha so overlapping curves blend darker. Style "
         f"follows `{SWARM_SPEC}`.",
         "",
         "## Interactive dashboard",
@@ -1058,7 +1061,9 @@ def main():
         "unchanged (same frozen extracts, deterministic filter). Third pass "
         "(same day, user request): BANC's synapse curve starts at t=3; added "
         "the adj-ratio sweep group (0–10 %, 0.1 % steps); dashboard grids "
-        "removed so the interactive line plots match the gridless SVG style.",
+        "removed so the interactive line plots match the gridless SVG style. "
+        "Fourth pass (same day, user request): data lines drawn at 0.6 alpha "
+        "in the figures and the dashboard so overlapping curves blend darker.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
