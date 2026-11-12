@@ -45,7 +45,8 @@ How
     threshold semantics, not a reproduction of the >=3 lane.
 
 Inputs   `161` staged floor-1 type-edge tables (FAFB/MCNS) + the tracked >=3
-         BANC table; the 32-type LabelMapper; `04.BRAIN_MESH_HEX` themes and
+         BANC table; the `15_bodyid_pair_edges_*` bodyId tables (fig5 survival);
+         the 32-type LabelMapper; `04.BRAIN_MESH_HEX` themes and
          `66.MIXER_SCALE` pair hues (imported, never retyped).
 Outputs  `data/clock-network-32types/threshold_sweep_1_50/`:
          tables/01-03 (synapse t) + 04-06 (adj ratio r) + 07-09 (adj-ratio
@@ -111,6 +112,11 @@ EXTRACT = {
     "FAFB": STAGE / "01_baseline_network_flywire_FAFB_v783_type_edges.csv",
     "MCNS": STAGE / "01_baseline_network_male-cns_v1_0_type_edges.csv",
     "BANC": STAGE / "01_baseline_network_banc_v888_type_edges.csv",
+}
+BODYID = {
+    "FAFB": STAGE / "15_bodyid_pair_edges_fafb_v783.csv",
+    "MCNS": STAGE / "15_bodyid_pair_edges_mcns_v1_0.csv",
+    "BANC": cs.DELIVERABLE / "tables" / "15_bodyid_pair_edges_banc_v888.csv",
 }
 GRID = list(range(1, 51))
 TICKS = [1] + list(range(5, GRID[-1] + 1, 5))
@@ -179,6 +185,20 @@ def load_probers():
     return probers, frames
 
 
+def load_bodyid_counts():
+    """Per-type-pair bodyId edge counts (the same cone as the type extracts).
+
+    fig5's survival / density curves count individual clock->clock bodyId
+    connections, gated by the TYPE-level connection_ratio_adj of their pair.
+    """
+    bc = {}
+    for ds in DS:
+        df = pd.read_csv(BODYID[ds], dtype={"bodyId_pre": str,
+                                            "bodyId_post": str})
+        bc[ds] = df.groupby(["type_pre", "type_post"]).size()
+    return bc
+
+
 def _rows(key, label, sets, weights, n, N):
     F, M, B = sets["FAFB"], sets["MCNS"], sets["BANC"]
     union = F | M | B
@@ -243,8 +263,13 @@ def sweep(probers):
             pd.DataFrame(similarity), N)
 
 
-def sweep_adj(frames):
-    """Same frozen-cone filter on connection_ratio_adj, r = 0..10 % (0.1 % steps)."""
+def sweep_adj(frames, bc):
+    """Same frozen-cone filter on connection_ratio_adj, r = 0..10 % (0.1 % steps).
+
+    Survival / density are reported at TWO granularities: type-aggregated
+    edges (n_*) and individual bodyId connections (n_bodyId_*), both gated by
+    the TYPE-level adj ratio of the pair.
+    """
     N = {ds: cs.EXPECTED_NEURONS[DS_FULL[ds]] for ds in DS}
     pairs = {ds: list(zip(df["type_pre"], df["type_post"]))
              for ds, df in frames.items()}
@@ -253,6 +278,7 @@ def sweep_adj(frames):
     syn = {ds: df["weight"].to_numpy() for ds, df in frames.items()}
     survival, census, similarity = [], [], []
     prev = None
+    prev_body = None
     for pct in ADJ_PCT:
         r = pct / 1000.0
         sets, weights = {}, {}
@@ -262,13 +288,23 @@ def sweep_adj(frames):
             weights[ds] = {p: float(v) for p, v, k in
                            zip(pairs[ds], syn[ds], keep) if k}
         n = {ds: len(sets[ds]) for ds in DS}
+        nbody = {ds: int(sum(bc[ds].get(p, 0) for p in sets[ds])) for ds in DS}
         if pct == 0 and n != {"FAFB": 729, "MCNS": 679, "BANC": 225}:
             cs.fail(f"r=0: adj edge sets != the full extracts ({n})")
+        if pct == 0 and nbody != {"FAFB": 6823, "MCNS": 6359, "BANC": 664}:
+            cs.fail(f"r=0: bodyId edge counts != the full extracts ({nbody})")
         if prev is not None and any(n[ds] > prev[ds] for ds in DS):
             cs.fail(f"r={pct / 10:.1f}%: adj sweep is not monotone")
+        if prev_body is not None and any(nbody[ds] > prev_body[ds]
+                                         for ds in DS):
+            cs.fail(f"r={pct / 10:.1f}%: bodyId sweep is not monotone")
         prev = n
+        prev_body = nbody
         srow, crow, simrows = _rows("threshold_pct", pct / 10.0,
                                     sets, weights, n, N)
+        for ds in DS:
+            srow[f"n_bodyId_{ds}"] = nbody[ds]
+            srow[f"density_bodyId_{ds}"] = nbody[ds] / N[ds]
         survival.append(srow)
         census.append(crow)
         similarity += simrows
@@ -522,28 +558,33 @@ def fig1_density(surv, N, adj=False):
     _mpl()
     fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.3))
     x = surv["threshold_pct" if adj else "threshold"].to_numpy()
+    ncol = "n_bodyId_" if adj else "n_"
+    dcol = "density_bodyId_" if adj else "density_"
     ax = axes[0]
     for ds in DS:
-        _line(ax, x, surv[f"n_{ds}"], THEME[ds], ds, f"series-{ds}",
+        _line(ax, x, surv[f"{ncol}{ds}"], THEME[ds], ds, f"series-{ds}",
               marker=DS_MARKER[ds])
     if not adj:
         _floor_mark(ax)
         ax.text(3.4, ax.get_ylim()[1] * 0.97, "BANC native ≥3 floor",
                 ha="left", va="top", fontsize=6.6, color="#555555")
-    ax.set_title("Intra-clock type edges surviving")
-    ax.set_xlabel("adj. ratio threshold r (%)" if adj else
+    ax.set_title("Intra-clock bodyId edges surviving" if adj
+                 else "Intra-clock type edges surviving")
+    ax.set_xlabel("adj. ratio threshold r (%)  (type-level value)" if adj else
                   "synapse-count threshold t  (type-edge weight ≥ t)")
-    ax.set_ylabel("directed 32-type edges  E(t)")
+    ax.set_ylabel("directed clock→clock bodyId edges  E(r)" if adj
+                  else "directed 32-type edges  E(t)")
     ax.legend(frameon=False, loc="upper right").set_gid("legend")
     _despine(ax); _gid_labels(ax, "title")
 
     ax = axes[1]
     for ds in DS:
-        _line(ax, x, surv[f"density_{ds}"], THEME[ds],
+        _line(ax, x, surv[f"{dcol}{ds}"], THEME[ds],
               f"{ds} (N={N[ds]})", f"series-{ds}", marker=DS_MARKER[ds])
     if not adj:
         _floor_mark(ax)
-    ax.set_title("Per-node density  E(t) / N")
+    ax.set_title("Per-node density  E(r) / N" if adj
+                 else "Per-node density  E(t) / N")
     ax.set_xlabel("adj. ratio threshold r (%)" if adj else
                   "synapse-count threshold t")
     ax.set_ylabel("edges per annotated neuron")
@@ -554,8 +595,9 @@ def fig1_density(surv, N, adj=False):
         ax.set_xlim((-0.2, 10.2) if adj else (0.5, 50.5))
         ax.set_xticks(ADJ_TICKS if adj else TICKS)
     fig.suptitle("Aligning the three volumes' intra-clock networks across "
-                 + ("adj. ratio thresholds 0–10 %" if adj else
-                    "synapse thresholds 1–50"), fontsize=11.5)
+                 + ("adj. ratio thresholds 0–10 % (bodyId edges, type-level "
+                    "adj ratio)" if adj else "synapse thresholds 1–50"),
+                 fontsize=11.5)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     return _save(fig, "fig5_adjratio_density_alignment" if adj
                  else "fig1_density_alignment")
@@ -724,6 +766,8 @@ def fig9_alignment(best, probers, N):
 # --------------------------------------------------------------------------- #
 def _dash_group(fig, row0, surv, cen, sim, adj, show):
     xcol = "threshold_pct" if adj else "threshold"
+    ncol = "n_bodyId_" if adj else "n_"
+    dcol = "density_bodyId_" if adj else "density_"
 
     def add(row, col, trace):
         fig.add_trace(trace, row=row0 + row, col=col)
@@ -732,12 +776,12 @@ def _dash_group(fig, row0, surv, cen, sim, adj, show):
         part = surv
         if not adj and ds == "BANC":
             part = surv[surv["n_BANC"].notna()]
-        add(1, 1, go.Scatter(x=part[xcol], y=part[f"n_{ds}"], name=ds,
+        add(1, 1, go.Scatter(x=part[xcol], y=part[f"{ncol}{ds}"], name=ds,
                              legendgroup=ds, showlegend=show,
                              mode="lines+markers", opacity=0.6,
                              line=dict(color=THEME[ds], width=2),
                              marker=dict(size=5, symbol=DS_SYMBOL[ds])))
-        add(1, 2, go.Scatter(x=part[xcol], y=part[f"density_{ds}"], name=ds,
+        add(1, 2, go.Scatter(x=part[xcol], y=part[f"{dcol}{ds}"], name=ds,
                              legendgroup=ds, showlegend=False,
                              mode="lines+markers", opacity=0.6,
                              line=dict(color=THEME[ds], width=2),
@@ -819,11 +863,14 @@ def _dash_alignment(fig, best, row0):
 
 
 def dashboard(surv, cen, sim, N, surv_a, cen_a, sim_a, best):
-    basis = ("synapse t", "adj r %")
-    panels = ("type edges E(t)", "density E(t)/N",
-              "conservation (counts)", "conservation (% of union)",
-              "Jaccard", "Spearman rank", "count distance", "shared sets")
-    titles = [f"{b} — {p}" for b in basis for p in panels]
+    panels_syn = ("type edges E(t)", "density E(t)/N",
+                  "conservation (counts)", "conservation (% of union)",
+                  "Jaccard", "Spearman rank", "count distance", "shared sets")
+    panels_adj = ("bodyId edges E(r)", "density E(r)/N",
+                  "conservation (counts)", "conservation (% of union)",
+                  "Jaccard", "Spearman rank", "count distance", "shared sets")
+    titles = ([f"synapse t — {p}" for p in panels_syn]
+              + [f"adj r % — {p}" for p in panels_adj])
     titles += ["adj alignment — FAFB anchor", "adj alignment — MCNS anchor",
                "adj alignment — BANC anchor", "adj alignment — max count distance"]
     fig = make_subplots(rows=10, cols=2, subplot_titles=titles,
@@ -990,7 +1037,14 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "denominator; at floor 1 it equals the raw connection ratio). "
         "`r` runs 0…10 % in 0.1 % steps (101 thresholds); the same census and "
         "pairwise metrics apply, the shared-edge Spearman still ranked on "
-        "synapse weights. BANC starts at r = 0 on this axis.",
+        "synapse weights. BANC starts at r = 0 on this axis. **Granularity:** "
+        "survival and per-node density on this axis (fig5, table 04's "
+        "`n_bodyId_*` / `density_bodyId_*` columns) count individual "
+        "clock→clock **bodyId** connections (6823 FAFB / 6359 MCNS / 664 BANC "
+        "at r=0), each gated by the **type-level** `connection_ratio_adj` of "
+        "its pair; the conservation census, pairwise similarity and shared "
+        "sets (fig6–8) and the fig9 alignment stay type-aggregated (the table "
+        "below is type-aggregated).",
         "",
         "| r (%) | FAFB | MCNS | BANC | union | unique | shared-2 | "
         "conserved-3 |",
@@ -1013,6 +1067,15 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         f"| {ref} | {align_stats[ref]['matched_anchors']}/"
         f"{align_stats[ref]['anchors']} | {align_stats[ref]['combinations']} | "
         f"{align_stats[ref]['within_tolerance']} |" for ref in DS)
+    b0, b1 = surv_a.iloc[0], surv_a[surv_a.threshold_pct == 1].iloc[0]
+    b10 = surv_a.iloc[-1]
+    body_txt = (
+        f"BodyId edges surviving (fig5): r=0 → {int(b0.n_bodyId_FAFB)}/"
+        f"{int(b0.n_bodyId_MCNS)}/{int(b0.n_bodyId_BANC)}; r=1 % → "
+        f"{int(b1.n_bodyId_FAFB)}/{int(b1.n_bodyId_MCNS)}/"
+        f"{int(b1.n_bodyId_BANC)}; r=10 % → {int(b10.n_bodyId_FAFB)}/"
+        f"{int(b10.n_bodyId_MCNS)}/{int(b10.n_bodyId_BANC)} "
+        "(FAFB/MCNS/BANC), vs the type-aggregated counts in the table above.")
     bcombo = combo[combo.reference_dataset == "BANC"]
     ex = bcombo.iloc[0] if len(bcombo) else None
     ex_txt = (f"BANC anchor r=0 (225 pairs) aligns to FAFB ≈ {ex.FAFB:g} %, "
@@ -1032,6 +1095,8 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         f"{int(cen_a.iloc[-1].conserved_3)} and the unique share rises "
         f"{cen_a.iloc[0].frac_unique_1:.0%} → "
         f"{cen_a.iloc[-1].frac_unique_1:.0%}.{banc_full_a}",
+        "",
+        body_txt,
         "",
         "## Type-level adj-ratio alignment (best-match thresholds)",
         "",
@@ -1082,8 +1147,9 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "| `figures/fig4_shared_edge_census` | FAFB∧MCNS / FAFB∧BANC / "
         "MCNS∧BANC shared-set sizes — pairwise only, no conserved series "
         "(BANC pairs from t=3 on the synapse axis) |",
-        "| `figures/fig5_adjratio_density_alignment` | as fig1, on the "
-        "adj-ratio axis (BANC from r = 0) |",
+        "| `figures/fig5_adjratio_density_alignment` | bodyId-edge survival + "
+        "per-node density on the adj-ratio axis, gated by the type-level adj "
+        "ratio (BANC from r = 0); fig1 stays type-aggregated on synapses |",
         "| `figures/fig6_adjratio_conservation_census` | as fig2, adj-ratio "
         "axis |",
         "| `figures/fig7_adjratio_pairwise_similarity` | as fig3, adj-ratio "
@@ -1125,7 +1191,9 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "- `tables/04_adjratio_edge_survival.csv`, "
         "`05_adjratio_conservation_census.csv`, "
         "`06_adjratio_pairwise_similarity.csv` — the same three tables on the "
-        f"adj-ratio axis (`threshold_pct`, {len(sim_a)} similarity rows).",
+        f"adj-ratio axis (`threshold_pct`, {len(sim_a)} similarity rows); 04 "
+        "also carries `n_bodyId_*` / `density_bodyId_*` (bodyId connections "
+        "gated by the type-level adj ratio, the fig5 curves).",
         f"- `tables/07_adjratio_alignment_best_matches.csv` — per-reference "
         f"per-anchor best-match target threshold, plateau range, count "
         f"distance and match status (long format, {len(best)} rows).",
@@ -1167,9 +1235,10 @@ def main():
     log(f"[250] intra-clock threshold sweep; grid={GRID[0]}..{GRID[-1]}; "
         f"stamp={args.stamp}; frozen floor-1 cone (BANC native >=3)")
     probers, frames = load_probers()
+    bc = load_bodyid_counts()
     surv, cen, sim, N = sweep(probers)
     stats = headline_stats(surv, cen, sim)
-    surv_a, cen_a, sim_a, _ = sweep_adj(frames)
+    surv_a, cen_a, sim_a, _ = sweep_adj(frames, bc)
     stats_a = headline_stats(surv_a, cen_a, sim_a, hi_above=5)
     best, combo, combo_sim, adj_probers, align_stats = align_adj(frames)
     TABLES.mkdir(parents=True, exist_ok=True)
@@ -1233,6 +1302,10 @@ def main():
                         "autapses": int((frames[ds]["type_pre"]
                                          == frames[ds]["type_post"]).sum())}
                    for ds in DS},
+        "bodyid_inputs": {ds: {"path": str(BODYID[ds]),
+                               "sha256": cs.sha256(BODYID[ds]),
+                               "bodyid_edges": int(bc[ds].sum())}
+                          for ds in DS},
         "neuron_denominators": N,
         "colors": {"themes": THEME, "pair_hues": {PAIR_LABEL[p]: PAIR_HUE[p]
                                                   for p in PAIRS},
@@ -1257,6 +1330,12 @@ def main():
                           "connection ratio at floor 1)",
             "grid_pct": ADJ_PCT,
             "step_pct": 0.1,
+            "survival_basis": "fig5 / table 04 survival + density count "
+                              "individual clock->clock bodyId connections "
+                              "(n_bodyId_*), gated by the TYPE-level "
+                              "connection_ratio_adj of their pair; the "
+                              "conservation / similarity / shared sets and "
+                              "the fig9 alignment stay type-aggregated",
             "counts": {
                 "pct0": {"survival": _clean(surv_a.iloc[0].to_dict()),
                          "census": _clean(cen_a.iloc[0].to_dict())},
@@ -1348,7 +1427,11 @@ def main():
         "anchor r, the target threshold matching its type-pair density "
         "(best_match over the target's distinct-tier ladder), collapsed into "
         "executable aligned combinations (suggest_combination_rows) scored "
-        "with Jaccard/Spearman/count distance; below-range anchors blank.",
+        "with Jaccard/Spearman/count distance; below-range anchors blank. On "
+        "the adj axis, survival / density (fig5, table 04 `n_bodyId_*`) count "
+        "individual bodyId connections gated by the TYPE-level adj ratio; "
+        "conservation / similarity / shared and the fig9 alignment stay "
+        "type-aggregated.",
         "",
         "**Key results.** FAFB/MCNS concordant (Jaccard "
         f"{fm.jaccard.min():.2f}–{fm.jaccard.max():.2f}, Spearman "
@@ -1406,7 +1489,12 @@ def main():
         "result — backend best-match per reference anchor, aligned threshold "
         "combinations with pairwise metrics (tables 07–09), fig9 (the aligned "
         "survival / density curves in fig5's two-panel idiom, each volume at "
-        "its best-match threshold) and a four-panel dashboard alignment group.",
+        "its best-match threshold) and a four-panel dashboard alignment group. "
+        "Ninth pass (same day, user request): fig5's survival / density switch "
+        "to bodyId-level edges (6823/6359/664 at r=0) gated by the type-level "
+        "adj ratio, while fig9's alignment counts type-aggregated edges; "
+        "table 04 gains n_bodyId_*/density_bodyId_* and the dashboard adj "
+        "survival panels follow fig5.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "

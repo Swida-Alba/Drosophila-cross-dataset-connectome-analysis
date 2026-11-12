@@ -87,6 +87,23 @@
       "autapses": 17
     }
   },
+  "bodyid_inputs": {
+    "FAFB": {
+      "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock-network-32types/FMshared_noBANC_min1/backend_tables/15_bodyid_pair_edges_fafb_v783.csv",
+      "sha256": "c184b023561286489af0e9885f020422a6f7a835592b8686fded8cc191585576",
+      "bodyid_edges": 6823
+    },
+    "MCNS": {
+      "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock-network-32types/FMshared_noBANC_min1/backend_tables/15_bodyid_pair_edges_mcns_v1_0.csv",
+      "sha256": "c51976db35c5d01c7e1d93f967c6267c42542fac2f6406c020719c953ce21073",
+      "bodyid_edges": 6359
+    },
+    "BANC": {
+      "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock-network-32types/tables/15_bodyid_pair_edges_banc_v888.csv",
+      "sha256": "6e37f3cf538d5ab1de34957bcfbd079b0022f993c6aa305c3f9ec6a9fa6a1cce",
+      "bodyid_edges": 664
+    }
+  },
   "neuron_denominators": {
     "FAFB": 242,
     "MCNS": 245,
@@ -295,6 +312,7 @@
       100
     ],
     "step_pct": 0.1,
+    "survival_basis": "fig5 / table 04 survival + density count individual clock->clock bodyId connections (n_bodyId_*), gated by the TYPE-level connection_ratio_adj of their pair; the conservation / similarity / shared sets and the fig9 alignment stay type-aggregated",
     "counts": {
       "pct0": {
         "survival": {
@@ -305,7 +323,13 @@
           "density_FAFB": 3.012396694214876,
           "density_MCNS": 2.7714285714285714,
           "density_BANC": 1.1421319796954315,
-          "union": 790.0
+          "union": 790.0,
+          "n_bodyId_FAFB": 6823.0,
+          "density_bodyId_FAFB": 28.194214876033058,
+          "n_bodyId_MCNS": 6359.0,
+          "density_bodyId_MCNS": 25.955102040816328,
+          "n_bodyId_BANC": 664.0,
+          "density_bodyId_BANC": 3.3705583756345177
         },
         "census": {
           "threshold_pct": 0.0,
@@ -330,7 +354,13 @@
           "density_FAFB": 0.1446280991735537,
           "density_MCNS": 0.09795918367346938,
           "density_BANC": 0.116751269035533,
-          "union": 43.0
+          "union": 43.0,
+          "n_bodyId_FAFB": 1142.0,
+          "density_bodyId_FAFB": 4.7190082644628095,
+          "n_bodyId_MCNS": 868.0,
+          "density_bodyId_MCNS": 3.5428571428571427,
+          "n_bodyId_BANC": 255.0,
+          "density_bodyId_BANC": 1.2944162436548223
         },
         "census": {
           "threshold_pct": 5.0,
@@ -355,7 +385,13 @@
           "density_FAFB": 0.028925619834710745,
           "density_MCNS": 0.024489795918367346,
           "density_BANC": 0.04568527918781726,
-          "union": 11.0
+          "union": 11.0,
+          "n_bodyId_FAFB": 256.0,
+          "density_bodyId_FAFB": 1.0578512396694215,
+          "n_bodyId_MCNS": 255.0,
+          "density_bodyId_MCNS": 1.0408163265306123,
+          "n_bodyId_BANC": 122.0,
+          "density_bodyId_BANC": 0.6192893401015228
         },
         "census": {
           "threshold_pct": 10.0,
@@ -442,12 +478,12 @@
     "tables/08_adjratio_aligned_combinations.csv",
     "tables/09_adjratio_alignment_pairwise.csv"
   ],
-  "written_at": "2026-11-12T14:37:22",
+  "written_at": "2026-11-12T14:48:18",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v1-11.json",
-    "sha256": "9de3237fffdcf30d4cd98a189c7673055115afa059cde5c5a568d4c54910cf8b",
+    "preserved_as": "run_manifest-v1-12.json",
+    "sha256": "21d6ea86f2339fb99cf5778a9e35a9b4e7d84fb5e7d69bd9cc7f8c5b5b27729d",
     "bytes": 12164,
-    "mtime_s": 1794464758.5584807,
+    "mtime_s": 1794465442.011053,
     "stamp": "v1"
   }
 }
