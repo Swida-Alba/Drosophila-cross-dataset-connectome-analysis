@@ -62,7 +62,6 @@ Gates    label universe == TYPE32 on all three extracts; pair counts
          the t=1 sets; both sweeps monotone non-increasing.
 """
 import argparse
-import colorsys
 import importlib.util
 import json
 import sys
@@ -132,15 +131,7 @@ PAIR_LABEL = {("FAFB", "MCNS"): "FAFB–MCNS", ("FAFB", "BANC"): "FAFB–BANC",
 SWARM_SPEC = ("/Users/apple/Desktop/Learning_Memory/Tmaze_LM_codes/"
               "SWARM_BAR_PLOT_SPEC.md")
 
-def _darken(hex_color, factor=0.8):
-    """HSL lightness x0.8 (the project's -20 % darkened-theme convention)."""
-    r, g, b = (int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5))
-    h, l, s = colorsys.rgb_to_hls(r, g, b)
-    return "#%02x%02x%02x" % tuple(
-        round(v * 255) for v in colorsys.hls_to_rgb(h, l * factor, s))
-
-
-THEME = {ds: _darken(m66.THEME_HEX[ds]) for ds in DS}   # darkened dataset hues
+THEME = dict(m66.THEME_HEX)                      # dataset theme hues (imported)
 DS_ALPHA = 0.4      # dataset-coloured lines (pair lines stay at 0.6)
 DS_MARKER = {"FAFB": "o", "MCNS": "s", "BANC": "^"}
 DS_SYMBOL = {"FAFB": "circle", "MCNS": "square", "BANC": "triangle-up"}
@@ -1295,10 +1286,8 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "",
         "## Colour sources (imported, never retyped)",
         "",
-        "- Dataset themes `66.THEME_HEX` (= `04.BRAIN_MESH_HEX`) darkened by "
-        "−20 % HSL lightness (L × 0.8, the project's darkened-theme "
-        f"convention): FAFB `{THEME['FAFB']}`, MCNS `{THEME['MCNS']}`, "
-        f"BANC `{THEME['BANC']}`.",
+        f"- Dataset themes `66.THEME_HEX` (= `04.BRAIN_MESH_HEX`): FAFB "
+        f"`{THEME['FAFB']}`, MCNS `{THEME['MCNS']}`, BANC `{THEME['BANC']}`.",
         f"- Pair hues `66.MIXER_SCALE` (linear-RGB light mix): FAFB–MCNS "
         f"`{PAIR_HUE[('FAFB','MCNS')]}`, FAFB–BANC "
         f"`{PAIR_HUE[('FAFB','BANC')]}`, MCNS–BANC "
@@ -1403,8 +1392,7 @@ def main():
         "colors": {"themes": THEME, "pair_hues": {PAIR_LABEL[p]: PAIR_HUE[p]
                                                   for p in PAIRS},
                    "trio": TRIO_HUE, "class_fills": CLASS_FILL,
-                   "source": "66.THEME_HEX darkened -20% HSL lightness "
-                             "(L x 0.8) / 66.MIXER_SCALE / Plotly "
+                   "source": "66.THEME_HEX / 66.MIXER_SCALE / Plotly "
                              "Greys-Greens-Oranges (imported)"},
         "figure_spec": SWARM_SPEC,
         "counts": {
@@ -1620,7 +1608,10 @@ def main():
         "(E(t)/32); fig10 keeps the per-node-density panel. Twenty-second "
         "pass (same day, user request): dataset-coloured lines drawn at 0.4 "
         "alpha (0.6 − 0.2; pair-hue lines stay 0.6); fig10 replaced by the "
-        "two new per-type edge-count panels (E(t)/32 and aligned E/32).",
+        "two new per-type edge-count panels (E(t)/32 and aligned E/32). "
+        "Twenty-third pass (same day, user request): theme lightness reverted "
+        "— dataset lines use the original `66.THEME_HEX` hues again; the 0.4 "
+        "alpha is kept.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
