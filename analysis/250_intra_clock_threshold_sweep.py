@@ -132,6 +132,12 @@ SWARM_SPEC = ("/Users/apple/Desktop/Learning_Memory/Tmaze_LM_codes/"
               "SWARM_BAR_PLOT_SPEC.md")
 
 THEME = dict(m66.THEME_HEX)                      # dataset theme hues (imported)
+DS_MARKER = {"FAFB": "o", "MCNS": "s", "BANC": "^"}
+DS_SYMBOL = {"FAFB": "circle", "MCNS": "square", "BANC": "triangle-up"}
+PAIR_MARKER = {("FAFB", "MCNS"): "o", ("FAFB", "BANC"): "s",
+               ("MCNS", "BANC"): "^"}
+PAIR_SYMBOL = {("FAFB", "MCNS"): "circle", ("FAFB", "BANC"): "square",
+               ("MCNS", "BANC"): "triangle-up"}
 PAIR_HUE = {p: m66.MIXER_SCALE[PAIR_KEY[p]] for p in PAIRS}  # colour-mixer hues
 TRIO_HUE = m66.MIXER_SCALE["3 F+M+B"]
 
@@ -469,8 +475,10 @@ def _gid_labels(ax, title=None):
         ax.title.set_gid("title")
 
 
-def _line(ax, x, y, color, label, gid, ls="-", lw=1.6):
-    ln, = ax.plot(x, y, color=color, label=label, ls=ls, lw=lw, alpha=0.6)
+def _line(ax, x, y, color, label, gid, marker="o", ls="-", lw=1.6, ms=1.75):
+    ln, = ax.plot(x, y, color=color, label=label, ls=ls, lw=lw,
+                  marker=marker, ms=ms, mew=0.4, mec=color, mfc=color,
+                  alpha=0.6)
     ln.set_gid(gid)
     return ln
 
@@ -554,7 +562,8 @@ def fig1_density(surv, N, adj=False):
     dcol = "density_bodyId_" if adj else "density_"
     ax = axes[0]
     for ds in DS:
-        _line(ax, x, surv[f"{ncol}{ds}"], THEME[ds], ds, f"series-{ds}")
+        _line(ax, x, surv[f"{ncol}{ds}"], THEME[ds], ds, f"series-{ds}",
+              marker=DS_MARKER[ds])
     if not adj:
         _floor_mark(ax)
         ax.text(3.4, ax.get_ylim()[1] * 0.97, "BANC native ≥3 floor",
@@ -571,7 +580,7 @@ def fig1_density(surv, N, adj=False):
     ax = axes[1]
     for ds in DS:
         _line(ax, x, surv[f"{dcol}{ds}"], THEME[ds],
-              f"{ds} (N={N[ds]})", f"series-{ds}")
+              f"{ds} (N={N[ds]})", f"series-{ds}", marker=DS_MARKER[ds])
     if not adj:
         _floor_mark(ax)
     ax.set_title("Per-node density  E(r) / N" if adj
@@ -648,7 +657,8 @@ def fig3_similarity(sim, adj=False):
         for p in PAIRS:
             part = sim[sim["pair"] == PAIR_LABEL[p]].sort_values(xcol)
             _line(ax, part[xcol], part[col], PAIR_HUE[p],
-                  PAIR_LABEL[p], f"series-{col}-{PAIR_KEY[p]}")
+                  PAIR_LABEL[p], f"series-{col}-{PAIR_KEY[p]}",
+                  marker=PAIR_MARKER[p])
         if col == "edge_count_distance":
             ax.axhline(ALIGNMENT_TOLERANCE, color="#999999", ls="--",
                        lw=0.9, zorder=0)
@@ -683,7 +693,8 @@ def fig4_shared(cen, adj=False):
               ("shared_MB", ("MCNS", "BANC"), "MCNS+BANC")]
     for col, p, label in series:
         part = cen if adj or col == "shared_FM" else cen[cen[col].notna()]
-        _line(ax, part[xcol], part[col], PAIR_HUE[p], label, f"series-{col}")
+        _line(ax, part[xcol], part[col], PAIR_HUE[p], label, f"series-{col}",
+              marker=PAIR_MARKER[p])
     if not adj:
         _floor_mark(ax)
     ax.set_title("Pairwise shared-edge set sizes")
@@ -725,7 +736,8 @@ def fig9_alignment(best, probers, N):
         n[ds] = np.array(vals, dtype=float)
     ax = axes[0]
     for ds in DS:
-        _line(ax, x, n[ds], THEME[ds], ds, f"series-{ds}")
+        _line(ax, x, n[ds], THEME[ds], ds, f"series-{ds}",
+              marker=DS_MARKER[ds])
     ax.set_title("Type edges surviving at aligned thresholds")
     ax.set_xlabel("FAFB anchor adj. ratio r (%)")
     ax.set_ylabel("directed 32-type edges  E(r)")
@@ -734,7 +746,7 @@ def fig9_alignment(best, probers, N):
     ax = axes[1]
     for ds in DS:
         _line(ax, x, n[ds] / N[ds], THEME[ds], f"{ds} (N={N[ds]})",
-              f"series-{ds}")
+              f"series-{ds}", marker=DS_MARKER[ds])
     ax.set_title("Per-node density at aligned thresholds  E/N")
     ax.set_xlabel("FAFB anchor adj. ratio r (%)")
     ax.set_ylabel("edges per annotated neuron")
@@ -767,12 +779,14 @@ def _dash_group(fig, row0, surv, cen, sim, adj, show):
             part = surv[surv["n_BANC"].notna()]
         add(1, 1, go.Scatter(x=part[xcol], y=part[f"{ncol}{ds}"], name=ds,
                              legendgroup=ds, showlegend=show,
-                             mode="lines", opacity=0.6,
-                             line=dict(color=THEME[ds], width=2)))
+                             mode="lines+markers", opacity=0.6,
+                             line=dict(color=THEME[ds], width=2),
+                             marker=dict(size=2.5, symbol=DS_SYMBOL[ds])))
         add(1, 2, go.Scatter(x=part[xcol], y=part[f"{dcol}{ds}"], name=ds,
                              legendgroup=ds, showlegend=False,
-                             mode="lines", opacity=0.6,
-                             line=dict(color=THEME[ds], width=2)))
+                             mode="lines+markers", opacity=0.6,
+                             line=dict(color=THEME[ds], width=2),
+                             marker=dict(size=2.5, symbol=DS_SYMBOL[ds])))
     stack = ["unique_1", "shared_2", "conserved_3"]
     cpart = cen if adj else cen[cen["unique_1"].notna()]
     for k in stack:
@@ -799,14 +813,17 @@ def _dash_group(fig, row0, surv, cen, sim, adj, show):
             add(3, col, go.Scatter(x=part[xcol], y=part[key],
                                    name=PAIR_LABEL[p], legendgroup=PAIR_LABEL[p],
                                    showlegend=(col == 1 and show),
-                                   mode="lines", opacity=0.6,
-                                   line=dict(color=hue, width=2)))
+                                   mode="lines+markers", opacity=0.6,
+                                   line=dict(color=hue, width=2),
+                                   marker=dict(size=2.5,
+                                               symbol=PAIR_SYMBOL[p])))
         add(4, 1, go.Scatter(x=part[xcol],
                              y=part["edge_count_distance"],
                              name=PAIR_LABEL[p], legendgroup=PAIR_LABEL[p],
-                             showlegend=False, mode="lines",
+                             showlegend=False, mode="lines+markers",
                              opacity=0.6,
-                             line=dict(color=hue, width=2)))
+                             line=dict(color=hue, width=2),
+                             marker=dict(size=2.5, symbol=PAIR_SYMBOL[p])))
     fig.add_hline(y=ALIGNMENT_TOLERANCE, line=dict(color="#999999",
                   dash="dash", width=1), row=row0 + 4, col=1)
     shared_series = [("shared_FM", ("FAFB", "MCNS"), "FAFB+MCNS"),
@@ -816,8 +833,9 @@ def _dash_group(fig, row0, surv, cen, sim, adj, show):
         part = cen if adj or col == "shared_FM" else cen[cen[col].notna()]
         add(4, 2, go.Scatter(x=part[xcol], y=part[col], name=label,
                              legendgroup=label, showlegend=show,
-                             mode="lines", opacity=0.6,
-                             line=dict(color=PAIR_HUE[p], width=2)))
+                             mode="lines+markers", opacity=0.6,
+                             line=dict(color=PAIR_HUE[p], width=2),
+                             marker=dict(size=2.5, symbol=PAIR_SYMBOL[p])))
 
 
 def _dash_alignment(fig, best, row0):
@@ -830,15 +848,17 @@ def _dash_alignment(fig, best, row0):
             part = sub[sub.target_dataset == tgt].sort_values("anchor_pct")
             fig.add_trace(go.Scatter(
                 x=part["anchor_pct"], y=part["best_t_pct"], name=tgt,
-                legendgroup=tgt, showlegend=False, mode="lines",
-                opacity=0.6, line=dict(color=THEME[tgt], width=2)), row=r, col=c)
+                legendgroup=tgt, showlegend=False, mode="lines+markers",
+                opacity=0.6, line=dict(color=THEME[tgt], width=2),
+                marker=dict(size=2.5, symbol=DS_SYMBOL[tgt])), row=r, col=c)
     for ref in DS:
         sub = best[best.reference_dataset == ref]
         d = sub.groupby("anchor_pct")["count_distance"].max().reset_index()
         fig.add_trace(go.Scatter(
             x=d["anchor_pct"], y=d["count_distance"], name=ref,
-            legendgroup=ref, showlegend=False, mode="lines",
-            opacity=0.6, line=dict(color=THEME[ref], width=2)), row=row0 + 1, col=2)
+            legendgroup=ref, showlegend=False, mode="lines+markers",
+            opacity=0.6, line=dict(color=THEME[ref], width=2),
+            marker=dict(size=2.5, symbol=DS_SYMBOL[ref])), row=row0 + 1, col=2)
     fig.add_hline(y=ALIGNMENT_TOLERANCE, line=dict(color="#999999",
                   dash="dash", width=1), row=row0 + 1, col=2)
 
@@ -1144,8 +1164,10 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "SVG objects are grouped for PowerPoint (`data-series`, `frame`, "
         "`x-labels`, `y-labels`, `titles`, `legend`); text stays editable "
         "(`svg.fonttype='none'`, Arial), no top/right spines, no grid; data "
-        "lines at 0.6 alpha so overlapping curves blend darker; plain lines "
-        "with no markers. Style "
+        "lines at 0.6 alpha so overlapping curves blend darker; half-size "
+        "markers distinguish series — datasets: FAFB circle, MCNS square, "
+        "BANC triangle; versus pairs: FAFB–MCNS circle, FAFB–BANC square, "
+        "MCNS–BANC triangle (mpl 1.75 pt, Plotly 2.5). Style "
         f"follows `{SWARM_SPEC}`.",
         "",
         "## Interactive dashboard",
@@ -1475,7 +1497,9 @@ def main():
         "table 04 gains n_bodyId_*/density_bodyId_* and the dashboard adj "
         "survival panels follow fig5. Tenth pass (same day, user request): "
         "removed all point markers — figures and dashboard draw plain "
-        "0.6-alpha lines; fig9's density panel stays per annotated neuron.",
+        "0.6-alpha lines; fig9's density panel stays per annotated neuron. "
+        "Eleventh pass (same day, user request): markers restored at half the "
+        "previous size (mpl ms 3.5→1.75, Plotly size 5→2.5).",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "

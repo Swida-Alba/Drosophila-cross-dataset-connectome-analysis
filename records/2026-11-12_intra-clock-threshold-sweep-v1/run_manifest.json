@@ -478,12 +478,12 @@
     "tables/08_adjratio_aligned_combinations.csv",
     "tables/09_adjratio_alignment_pairwise.csv"
   ],
-  "written_at": "2026-11-12T14:59:58",
+  "written_at": "2026-11-12T15:03:54",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v1-13.json",
-    "sha256": "212e31ffd87433cb115ee61055e078e1767041322ba8f020830785e8cd2e9b3f",
-    "bytes": 14235,
-    "mtime_s": 1794466098.1541886,
+    "preserved_as": "run_manifest-v1-14.json",
+    "sha256": "1de35ca5b72703f827c75b673879ebd839e62ecec0592f30a1fe638c858a4e20",
+    "bytes": 14236,
+    "mtime_s": 1794466798.2744865,
     "stamp": "v1"
   }
 }
