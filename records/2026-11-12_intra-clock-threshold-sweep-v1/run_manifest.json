@@ -464,7 +464,9 @@
     "figures/fig8_adjratio_shared_edge_census.png",
     "figures/fig8_adjratio_shared_edge_census.svg",
     "figures/fig9_adjratio_alignment.png",
-    "figures/fig9_adjratio_alignment.svg"
+    "figures/fig9_adjratio_alignment.svg",
+    "figures/fig10_user_selection.png",
+    "figures/fig10_user_selection.svg"
   ],
   "dashboard": "threshold_sweep_dashboard.html",
   "tables": [
@@ -478,12 +480,12 @@
     "tables/08_adjratio_aligned_combinations.csv",
     "tables/09_adjratio_alignment_pairwise.csv"
   ],
-  "written_at": "2026-11-12T15:18:02",
+  "written_at": "2026-11-12T15:23:48",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v1-17.json",
-    "sha256": "8f772eca12047b5cb700daba178c436f7ba3044e05c0b9315f10ced449448cd2",
+    "preserved_as": "run_manifest-v1-18.json",
+    "sha256": "9af613afaaa8c6f47c24ff019e8a7e0cdd3d5ab75ec71c99fe69759e89955973",
     "bytes": 14236,
-    "mtime_s": 1794467797.6186693,
+    "mtime_s": 1794467882.6288533,
     "stamp": "v1"
   }
 }
