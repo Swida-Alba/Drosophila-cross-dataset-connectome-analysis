@@ -580,6 +580,26 @@ def _density_panel(ax, surv, N, adj):
     ax.set_xticks(ADJ_TICKS if adj else TICKS)
 
 
+def _pertype_panel(ax, surv, adj=False):
+    x = surv["threshold_pct" if adj else "threshold"].to_numpy()
+    ncol = "n_bodyId_" if adj else "n_"
+    ntypes = len(cs.TYPE32)
+    for ds in DS:
+        _line(ax, x, surv[f"{ncol}{ds}"] / ntypes, THEME[ds], ds,
+              f"series-{ds}", marker=DS_MARKER[ds])
+    if not adj:
+        _floor_mark(ax)
+    ax.set_title(f"Per-type edge count  E(r)/{ntypes}" if adj else
+                 f"Per-type edge count  E(t)/{ntypes}")
+    ax.set_xlabel("adj. ratio threshold r (%)" if adj else
+                  "synapse-count threshold t")
+    ax.set_ylabel("edges per type")
+    ax.legend(frameon=False, loc="upper right").set_gid("legend")
+    _despine(ax); _gid_labels(ax, "title")
+    ax.set_xlim((-0.2, 10.2) if adj else (0.5, 50.5))
+    ax.set_xticks(ADJ_TICKS if adj else TICKS)
+
+
 def _similarity_panel(ax, sim, col, adj, title, ylim):
     xcol = "threshold_pct" if adj else "threshold"
     for p in PAIRS:
@@ -633,9 +653,22 @@ def _aligned_density_panel(ax, x, n, N):
     for ds in DS:
         _line(ax, x, n[ds] / N[ds], THEME[ds], f"{ds} (N={N[ds]})",
               f"series-{ds}", marker=DS_MARKER[ds])
-    ax.set_title("Per-node density at aligned thresholds  E/N")
+    ax.set_title("Aligned per-node density  E/N")
     ax.set_xlabel("FAFB anchor adj. ratio r (%)")
     ax.set_ylabel("edges per annotated neuron")
+    ax.legend(frameon=False, loc="upper right").set_gid("legend")
+    _despine(ax); _gid_labels(ax, "title")
+    ax.set_xlim(-0.2, 10.2)
+    ax.set_xticks(ADJ_TICKS)
+
+
+def _aligned_pertype_panel(ax, x, n, ntypes):
+    for ds in DS:
+        _line(ax, x, n[ds] / ntypes, THEME[ds], ds, f"series-{ds}",
+              marker=DS_MARKER[ds])
+    ax.set_title(f"Aligned per-type edge count  E/{ntypes}")
+    ax.set_xlabel("FAFB anchor adj. ratio r (%)")
+    ax.set_ylabel("edges per type")
     ax.legend(frameon=False, loc="upper right").set_gid("legend")
     _despine(ax); _gid_labels(ax, "title")
     ax.set_xlim(-0.2, 10.2)
@@ -647,7 +680,7 @@ def _aligned_density_panel(ax, x, n, N):
 # --------------------------------------------------------------------------- #
 def fig1_density(surv, N, adj=False):
     _mpl()
-    fig, axes = _panel_fig(2)
+    fig, axes = _panel_fig(2 if adj else 3)
     x = surv["threshold_pct" if adj else "threshold"].to_numpy()
     ncol = "n_bodyId_" if adj else "n_"
     ax = axes[0]
@@ -670,6 +703,8 @@ def fig1_density(surv, N, adj=False):
     ax.set_xlim((-0.2, 10.2) if adj else (0.5, 50.5))
     ax.set_xticks(ADJ_TICKS if adj else TICKS)
     _density_panel(axes[1], surv, N, adj)
+    if not adj:
+        _pertype_panel(axes[2], surv, adj=False)
     fig.suptitle("Aligning the three volumes' intra-clock networks across "
                  + ("adj. ratio thresholds 0–10 % (bodyId edges, type-level "
                     "adj ratio)" if adj else "synapse thresholds 1–50"),
@@ -768,13 +803,13 @@ def fig9_alignment(best, probers, N):
     density curves coincide wherever a match exists (gaps = below-range).
     """
     _mpl()
-    fig, axes = _panel_fig(2)
+    fig, axes = _panel_fig(3)
     x, n = _aligned_counts(best, probers)
     ax = axes[0]
     for ds in DS:
         _line(ax, x, n[ds], THEME[ds], ds, f"series-{ds}",
               marker=DS_MARKER[ds])
-    ax.set_title("Type edges surviving at aligned thresholds")
+    ax.set_title("Aligned type edges surviving")
     ax.set_xlabel("FAFB anchor adj. ratio r (%)")
     ax.set_ylabel("directed 32-type edges  E(r)")
     ax.legend(frameon=False, loc="upper right").set_gid("legend")
@@ -782,6 +817,7 @@ def fig9_alignment(best, probers, N):
     ax.set_xlim(-0.2, 10.2)
     ax.set_xticks(ADJ_TICKS)
     _aligned_density_panel(axes[1], x, n, N)
+    _aligned_pertype_panel(axes[2], x, n, len(cs.TYPE32))
     fig.suptitle("Type-level adj-ratio alignment — each volume at its best-match "
                  "threshold (anchor: FAFB), so the survival curves coincide",
                  fontsize=11.5)
@@ -800,8 +836,8 @@ def fig10_user_selection(surv, N, sim, best, probers, surv_a, sim_a):
     _aligned_density_panel(axes[2], x, n, N)
     _similarity_panel(axes[3], sim_a, "jaccard", True,
                       "Jaccard overlap  (shared / union)", (0, 1))
-    fig.suptitle("User selection (fig1 right, fig3 left, fig9 right, "
-                 "fig7 left)", fontsize=11.5)
+    fig.suptitle("User selection (fig1 right, fig3 left, fig9 per-node "
+                 "density, fig7 left)", fontsize=11.5)
     return _save(fig, "fig10_user_selection")
 
 
@@ -1182,7 +1218,8 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "| file | panels |",
         "|---|---|",
         "| `figures/fig1_density_alignment` | E(t) counts; per-node density "
-        "E(t)/N (BANC native ≥3 floor mark at t=3) |",
+        "E(t)/N; per-type edge count E(t)/32 (BANC native ≥3 floor mark at "
+        "t=3) |",
         "| `figures/fig2_conservation_census` | stacked composition (counts); "
         "stacked share of union (%) — Greys/Greens/Oranges class fills "
         "(synapse axis from t=3) |",
@@ -1200,12 +1237,13 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "axis |",
         "| `figures/fig8_adjratio_shared_edge_census` | as fig4, adj-ratio "
         "axis |",
-        "| `figures/fig9_adjratio_alignment` | fig5's two-panel counts + E/N, "
-        "but each volume drawn at its own best-match threshold (FAFB anchor) "
-        "so the survival curves coincide; gaps = below-range anchors |",
+        "| `figures/fig9_adjratio_alignment` | fig5's idiom plus a per-type "
+        "panel: aligned counts, per-node density E/N and per-type edge count "
+        "E/32, each volume at its own best-match threshold (FAFB anchor); "
+        "gaps = below-range anchors |",
         "| `figures/fig10_user_selection` | named user selection, one row of "
         "four panels: fig1 right (density E(t)/N), fig3 left (Jaccard, "
-        "synapse t), fig9 right (aligned density E/N), fig7 left (Jaccard, "
+        "synapse t), fig9 per-node density E/N, fig7 left (Jaccard, "
         "adj r) — drawn from the same panel helpers |",
         "",
         "SVG structure: each panel is one standalone group (`panel_1`, …) "
@@ -1577,7 +1615,11 @@ def main():
         "stepped 0–1 by 0.2. Nineteenth pass (same day, user request): panel "
         "height raised to 1.2 in (axes box 1.8 × 1.2). Twentieth pass (same "
         "day, user request): the three dataset theme hues darkened by −20 % "
-        "HSL lightness (L × 0.8): FAFB #d76500, MCNS #195f90, BANC #238023.",
+        "HSL lightness (L × 0.8): FAFB #d76500, MCNS #195f90, BANC #238023. "
+        "Twenty-first pass (same day, user request): fig9 gains a third "
+        "panel — per-type edge count E/32 (edges per type) beside the counts "
+        "and the per-node density; fig1 gains the same per-type panel "
+        "(E(t)/32); fig10 keeps the per-node-density panel.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
