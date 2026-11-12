@@ -1,13 +1,15 @@
 #!/usr/bin/env python
-"""250 — intra-clock threshold sweep (synapse 1–50): conservation + similarity curves.
+"""250 — intra-clock threshold sweep: conservation + similarity curves.
 
 Question
     How do the three volumes' intra-clock (clock→clock) networks align as the
-    synapse-count threshold rises from 1 to 50? At each threshold, how many
-    directed 32-type edges survive in FAFB / male-CNS / BANC, how does the union
-    partition into unique / shared-by-two / conserved-in-three, and how similar
-    are each pair of volumes (Jaccard overlap, Spearman rank similarity of the
-    shared-edge weights, edge-count distance)?
+    edge threshold rises — on TWO bases: (a) synapse count t = 1…50, and
+    (b) the floor-conditioned connection ratio ("adj ratio") r = 0…10 % in
+    0.1 % steps? At each threshold, how many directed 32-type edges survive
+    in FAFB / male-CNS / BANC, how does the union partition into unique /
+    shared-by-two / conserved-in-three, and how similar are each pair of
+    volumes (Jaccard overlap, Spearman rank similarity of the shared-edge
+    weights, edge-count distance)?
 
 How
     Reuses the Cross-dataset > Paths threshold-alignment backend
@@ -17,12 +19,17 @@ How
     (`threshold_density.py`: "t > applied is a filter over the searched graph,
     NOT a re-pruned cone"): one floor-1 extract per volume, then `weight >= t`
     over the persisted per-type-pair weights for every t in 1..50. No backend
-    re-run per threshold.
+    re-run per threshold. The second group applies the same frozen-cone
+    filter to the extracts' `connection_ratio_adj` column (the pair's summed
+    synapses / the post type's incoming mass counted only at or above the
+    volume's floor; at floor 1 it equals the raw connection ratio) for
+    r = 0..0.10 in 0.001 steps.
       * FAFB / male-CNS: the `161` staged floor-1 type-edge tables
         (`FMshared_noBANC_min1/backend_tables/01_baseline_network_*`, 729 / 679
         pairs, min weight 1).
-      * BANC: its native >=3 extract (225 pairs, min weight 3) — the release is
-        3-floored, so its curve is flat on t in [1, 3] and drops at t = 4.
+      * BANC: its native >=3 extract (225 pairs, min weight 3). On the synapse
+        axis BANC is drawn FROM t = 3 (its release floor); t = 1-2 BANC cells
+        are blank. On the adj-ratio axis BANC starts at 0 like the others.
     The three extracts share the canonical 32-label vocabulary (the `140`
     LabelMapper), so the edge sets are directly comparable (mapped Jaccard).
     Curves are drawn with the lab PPT-safe spec (editable Arial SVG, no
@@ -41,13 +48,15 @@ Inputs   `161` staged floor-1 type-edge tables (FAFB/MCNS) + the tracked >=3
          BANC table; the 32-type LabelMapper; `04.BRAIN_MESH_HEX` themes and
          `66.MIXER_SCALE` pair hues (imported, never retyped).
 Outputs  `data/clock-network-32types/threshold_sweep_1_50/`:
-         tables/01_edge_survival.csv, 02_conservation_census.csv,
-         03_pairwise_similarity.csv; figures/fig{1..4}_*.{png,svg};
-         threshold_sweep_dashboard.html; README.md; manifest.json.
+         tables/01-03 (synapse t) + 04-06 (adj ratio r);
+         figures/fig{1..4} (synapse) + fig{5..8} (adj ratio), PNG+SVG;
+         threshold_sweep_dashboard.html (16 gridless panels); README.md;
+         manifest.json.
          + records/<date>_intra-clock-threshold-sweep-<stamp>/.
 Gates    label universe == TYPE32 on all three extracts; pair counts
          729/679/225; BANC min weight 3; the three conservation classes
-         partition the union at every t.
+         partition the union at every t and every r; the r=0 edge sets equal
+         the t=1 sets; both sweeps monotone non-increasing.
 """
 import argparse
 import importlib.util
@@ -103,6 +112,9 @@ EXTRACT = {
 }
 GRID = list(range(1, 51))
 TICKS = [1] + list(range(5, GRID[-1] + 1, 5))
+BANC_START = 3                      # BANC's native release floor (synapse axis)
+ADJ_PCT = list(range(0, 101))       # 0..10 % in 0.1 % steps
+ADJ_TICKS = list(range(0, 11))
 PAIRS = [("FAFB", "MCNS"), ("FAFB", "BANC"), ("MCNS", "BANC")]
 PAIR_KEY = {("FAFB", "MCNS"): "2 F+M", ("FAFB", "BANC"): "2 F+B",
             ("MCNS", "BANC"): "2 M+B"}
@@ -159,6 +171,40 @@ def load_probers():
     return probers, frames
 
 
+def _rows(key, label, sets, weights, n, N):
+    F, M, B = sets["FAFB"], sets["MCNS"], sets["BANC"]
+    union = F | M | B
+    c3 = F & M & B
+    fm, fb, mb = F & M, F & B, M & B
+    shared2 = (fm | fb | mb) - c3
+    uniq1 = union - (fm | fb | mb)
+    if len(uniq1) + len(shared2) + len(c3) != len(union):
+        cs.fail(f"{key}={label}: conservation classes do not partition the union")
+    srow = {key: label,
+            **{f"n_{ds}": n[ds] for ds in DS},
+            **{f"density_{ds}": n[ds] / N[ds] for ds in DS},
+            "union": len(union)}
+    crow = {key: label, "union": len(union),
+            "unique_1": len(uniq1), "shared_2": len(shared2),
+            "conserved_3": len(c3),
+            "shared_FM": len(fm), "shared_FB": len(fb), "shared_MB": len(mb),
+            "frac_unique_1": len(uniq1) / len(union),
+            "frac_shared_2": len(shared2) / len(union),
+            "frac_conserved_3": len(c3) / len(union)}
+    simrows = []
+    for a, b in PAIRS:
+        simrows.append({
+            key: label, "pair": PAIR_LABEL[(a, b)],
+            "dataset_a": a, "dataset_b": b,
+            "n_a": n[a], "n_b": n[b],
+            "shared_edges": len(sets[a] & sets[b]),
+            "jaccard": jaccard(sets[a], sets[b]),
+            "rank_similarity": rank_similarity(weights[a], weights[b]),
+            "edge_count_distance": edge_count_distance(n[a], n[b]),
+        })
+    return srow, crow, simrows
+
+
 def sweep(probers):
     N = {ds: cs.EXPECTED_NEURONS[DS_FULL[ds]] for ds in DS}
     survival, census, similarity = [], [], []
@@ -166,59 +212,72 @@ def sweep(probers):
         sets = {ds: probers[ds].edge_set(t) for ds in DS}
         weights = {ds: probers[ds].edge_weights(t) for ds in DS}
         n = {ds: len(sets[ds]) for ds in DS}
-        F, M, B = sets["FAFB"], sets["MCNS"], sets["BANC"]
-        union = F | M | B
-        c3 = F & M & B
-        fm, fb, mb = F & M, F & B, M & B
-        shared2 = (fm | fb | mb) - c3
-        uniq1 = union - (fm | fb | mb)
-        if len(uniq1) + len(shared2) + len(c3) != len(union):
-            cs.fail(f"t={t}: conservation classes do not partition the union")
-        survival.append({
-            "threshold": t,
-            **{f"n_{ds}": n[ds] for ds in DS},
-            **{f"density_{ds}": n[ds] / N[ds] for ds in DS},
-            "union": len(union),
-        })
-        census.append({
-            "threshold": t, "union": len(union),
-            "unique_1": len(uniq1), "shared_2": len(shared2),
-            "conserved_3": len(c3),
-            "shared_FM": len(fm), "shared_FB": len(fb), "shared_MB": len(mb),
-            "frac_unique_1": len(uniq1) / len(union),
-            "frac_shared_2": len(shared2) / len(union),
-            "frac_conserved_3": len(c3) / len(union),
-        })
-        for a, b in PAIRS:
-            j = jaccard(sets[a], sets[b])
-            r = rank_similarity(weights[a], weights[b])
-            similarity.append({
-                "threshold": t, "pair": PAIR_LABEL[(a, b)],
-                "dataset_a": a, "dataset_b": b,
-                "n_a": n[a], "n_b": n[b],
-                "shared_edges": len(sets[a] & sets[b]),
-                "jaccard": j, "rank_similarity": r,
-                "edge_count_distance": edge_count_distance(n[a], n[b]),
-            })
+        srow, crow, simrows = _rows("threshold", t, sets, weights, n, N)
+        if t < BANC_START:
+            # below BANC's native release floor the synapse axis is undefined
+            srow["n_BANC"] = None
+            srow["density_BANC"] = None
+            for row in simrows:
+                if "BANC" in (row["dataset_a"], row["dataset_b"]):
+                    for k in ("n_b", "shared_edges", "jaccard",
+                              "rank_similarity", "edge_count_distance"):
+                        row[k] = None
+        survival.append(srow)
+        census.append(crow)
+        similarity += simrows
     return (pd.DataFrame(survival), pd.DataFrame(census),
             pd.DataFrame(similarity), N)
 
 
-def headline_stats(surv, cen, sim):
+def sweep_adj(frames):
+    """Same frozen-cone filter on connection_ratio_adj, r = 0..10 % (0.1 % steps)."""
+    N = {ds: cs.EXPECTED_NEURONS[DS_FULL[ds]] for ds in DS}
+    pairs = {ds: list(zip(df["type_pre"], df["type_post"]))
+             for ds, df in frames.items()}
+    adj = {ds: df["connection_ratio_adj"].to_numpy()
+           for ds, df in frames.items()}
+    syn = {ds: df["weight"].to_numpy() for ds, df in frames.items()}
+    survival, census, similarity = [], [], []
+    prev = None
+    for pct in ADJ_PCT:
+        r = pct / 1000.0
+        sets, weights = {}, {}
+        for ds in DS:
+            keep = adj[ds] >= r
+            sets[ds] = {p for p, k in zip(pairs[ds], keep) if k}
+            weights[ds] = {p: float(v) for p, v, k in
+                           zip(pairs[ds], syn[ds], keep) if k}
+        n = {ds: len(sets[ds]) for ds in DS}
+        if pct == 0 and n != {"FAFB": 729, "MCNS": 679, "BANC": 225}:
+            cs.fail(f"r=0: adj edge sets != the full extracts ({n})")
+        if prev is not None and any(n[ds] > prev[ds] for ds in DS):
+            cs.fail(f"r={pct / 10:.1f}%: adj sweep is not monotone")
+        prev = n
+        srow, crow, simrows = _rows("threshold_pct", pct / 10.0,
+                                    sets, weights, n, N)
+        survival.append(srow)
+        census.append(crow)
+        similarity += simrows
+    return (pd.DataFrame(survival), pd.DataFrame(census),
+            pd.DataFrame(similarity), N)
+
+
+def headline_stats(surv, cen, sim, hi_above=10):
+    tcol = "threshold_pct" if "threshold_pct" in sim.columns else "threshold"
     fm = sim[sim.pair == "FAFB–MCNS"]
     bp = sim[sim.pair != "FAFB–MCNS"]
     out_hi = fm.loc[(fm.edge_count_distance > ALIGNMENT_TOLERANCE)
-                    & (fm.threshold > 10), "threshold"]
-    mg = surv.merge(cen, on="threshold")
+                    & (fm[tcol] > hi_above), tcol]
+    mg = surv.merge(cen, on=tcol)
     full = mg[mg.conserved_3 == mg.n_BANC]
     return {
         "fm": fm,
         "within": int((fm.edge_count_distance <= ALIGNMENT_TOLERANCE).sum()),
-        "hi_out": int(out_hi.min()) if len(out_hi) else None,
+        "hi_out": float(out_hi.min()) if len(out_hi) else None,
         "banc_j": (bp.jaccard.min(), bp.jaccard.max()),
         "banc_d": (bp.edge_count_distance.min(),
                    bp.edge_count_distance.max()),
-        "banc_full_t": int(full.threshold.min()) if len(full) else None,
+        "banc_full_t": float(full[tcol].min()) if len(full) else None,
     }
 
 
@@ -334,20 +393,21 @@ def _floor_mark(ax, ymax=None):
 # --------------------------------------------------------------------------- #
 # Figures
 # --------------------------------------------------------------------------- #
-def fig1_density(surv, N):
+def fig1_density(surv, N, adj=False):
     _mpl()
     fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.3))
-    x = surv["threshold"].to_numpy()
+    x = surv["threshold_pct" if adj else "threshold"].to_numpy()
     ax = axes[0]
-    ax.axvspan(0.5, 3.5, color=THEME["BANC"], alpha=0.06, zorder=0)
     for ds in DS:
         _line(ax, x, surv[f"n_{ds}"], THEME[ds], ds, f"series-{ds}")
-    _floor_mark(ax)
+    if not adj:
+        _floor_mark(ax)
+        ax.text(3.4, ax.get_ylim()[1] * 0.97, "BANC native ≥3 floor",
+                ha="left", va="top", fontsize=6.6, color="#555555")
     ax.set_title("Intra-clock type edges surviving")
-    ax.set_xlabel("synapse-count threshold t  (type-edge weight ≥ t)")
+    ax.set_xlabel("adj. ratio threshold r (%)" if adj else
+                  "synapse-count threshold t  (type-edge weight ≥ t)")
     ax.set_ylabel("directed 32-type edges  E(t)")
-    ax.text(2.0, ax.get_ylim()[1] * 0.97, "BANC native ≥3 floor",
-            ha="center", va="top", fontsize=6.6, color="#555555")
     ax.legend(frameon=False, loc="upper right").set_gid("legend")
     _despine(ax); _gid_labels(ax, "title")
 
@@ -355,26 +415,30 @@ def fig1_density(surv, N):
     for ds in DS:
         _line(ax, x, surv[f"density_{ds}"], THEME[ds],
               f"{ds} (N={N[ds]})", f"series-{ds}")
-    _floor_mark(ax)
+    if not adj:
+        _floor_mark(ax)
     ax.set_title("Per-node density  E(t) / N")
-    ax.set_xlabel("synapse-count threshold t")
+    ax.set_xlabel("adj. ratio threshold r (%)" if adj else
+                  "synapse-count threshold t")
     ax.set_ylabel("edges per annotated neuron")
     ax.legend(frameon=False, loc="upper right").set_gid("legend")
     _despine(ax); _gid_labels(ax, "title")
 
     for ax in axes:
-        ax.set_xlim(0.5, 50.5)
-        ax.set_xticks(TICKS)
+        ax.set_xlim((-0.2, 10.2) if adj else (0.5, 50.5))
+        ax.set_xticks(ADJ_TICKS if adj else TICKS)
     fig.suptitle("Aligning the three volumes' intra-clock networks across "
-                 "synapse thresholds 1–50", fontsize=11.5)
+                 + ("adj. ratio thresholds 0–10 %" if adj else
+                    "synapse thresholds 1–50"), fontsize=11.5)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
-    return _save(fig, "fig1_density_alignment")
+    return _save(fig, "fig5_adjratio_density_alignment" if adj
+                 else "fig1_density_alignment")
 
 
-def fig2_conservation(cen):
+def fig2_conservation(cen, adj=False):
     _mpl()
     fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.3))
-    x = cen["threshold"].to_numpy()
+    x = cen["threshold_pct" if adj else "threshold"].to_numpy()
     keys = ["unique_1", "shared_2", "conserved_3"]
     for ax, frac in ((axes[0], False), (axes[1], True)):
         vals = np.stack([cen[k].to_numpy() for k in keys], axis=1)
@@ -388,9 +452,12 @@ def fig2_conservation(cen):
                                  label=CLASS_LABEL[k], alpha=0.9, lw=0)
             fc.set_gid(f"series-{k}")
             cum = top
-        _floor_mark(ax)
-        ax.set_xlim(0.5, 50.5); ax.set_xticks(TICKS)
-        ax.set_xlabel("synapse-count threshold t")
+        if not adj:
+            _floor_mark(ax)
+        ax.set_xlim((-0.2, 10.2) if adj else (0.5, 50.5))
+        ax.set_xticks(ADJ_TICKS if adj else TICKS)
+        ax.set_xlabel("adj. ratio threshold r (%)" if adj else
+                      "synapse-count threshold t")
         _despine(ax)
     axes[0].set_title("Conservation composition (counts)")
     axes[0].set_ylabel("directed 32-type edges in the union")
@@ -404,12 +471,14 @@ def fig2_conservation(cen):
     fig.suptitle("The union partitions into unique / shared-by-2 / "
                  "conserved-in-3 as the threshold rises", fontsize=11.5)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
-    return _save(fig, "fig2_conservation_census")
+    return _save(fig, "fig6_adjratio_conservation_census" if adj
+                 else "fig2_conservation_census")
 
 
-def fig3_similarity(sim):
+def fig3_similarity(sim, adj=False):
     _mpl()
     fig, axes = plt.subplots(1, 3, figsize=(13.6, 4.2))
+    xcol = "threshold_pct" if adj else "threshold"
     metrics = [("jaccard", "Jaccard overlap  (shared / union)", (0, 1)),
                ("rank_similarity", "Spearman rank similarity (shared edges)",
                 (0, 1)),
@@ -417,19 +486,22 @@ def fig3_similarity(sim):
                 (0, 1))]
     for ax, (col, title, ylim) in zip(axes, metrics):
         for p in PAIRS:
-            part = sim[sim["pair"] == PAIR_LABEL[p]].sort_values("threshold")
-            _line(ax, part["threshold"], part[col], PAIR_HUE[p],
+            part = sim[sim["pair"] == PAIR_LABEL[p]].sort_values(xcol)
+            _line(ax, part[xcol], part[col], PAIR_HUE[p],
                   PAIR_LABEL[p], f"series-{col}-{PAIR_KEY[p]}")
         if col == "edge_count_distance":
             ax.axhline(ALIGNMENT_TOLERANCE, color="#999999", ls="--",
                        lw=0.9, zorder=0)
-            ax.text(50.3, ALIGNMENT_TOLERANCE + 0.02,
+            ax.text(10.1 if adj else 50.3, ALIGNMENT_TOLERANCE + 0.02,
                     f"alignment tolerance {ALIGNMENT_TOLERANCE:.2f}",
                     ha="right", va="bottom", fontsize=6.4, color="#555555")
-        _floor_mark(ax)
+        if not adj:
+            _floor_mark(ax)
         ax.set_title(title)
-        ax.set_xlabel("synapse-count threshold t")
-        ax.set_xlim(0.5, 50.5); ax.set_xticks(TICKS)
+        ax.set_xlabel("adj. ratio threshold r (%)" if adj else
+                      "synapse-count threshold t")
+        ax.set_xlim((-0.2, 10.2) if adj else (0.5, 50.5))
+        ax.set_xticks(ADJ_TICKS if adj else TICKS)
         ax.set_ylim(*ylim)
         _despine(ax); _gid_labels(ax, "title")
     axes[0].set_ylabel("similarity")
@@ -438,116 +510,145 @@ def fig3_similarity(sim):
     fig.suptitle("Two-dataset shared similarity across thresholds "
                  "(pair hues = the colour mixer)", fontsize=11.5)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
-    return _save(fig, "fig3_pairwise_similarity")
+    return _save(fig, "fig7_adjratio_pairwise_similarity" if adj
+                 else "fig3_pairwise_similarity")
 
 
-def fig4_shared(cen):
+def fig4_shared(cen, adj=False):
     _mpl()
     fig, ax = plt.subplots(figsize=(6.8, 4.5))
-    x = cen["threshold"].to_numpy()
+    x = cen["threshold_pct" if adj else "threshold"].to_numpy()
     series = [("shared_FM", PAIR_HUE[("FAFB", "MCNS")], "FAFB+MCNS"),
               ("shared_FB", PAIR_HUE[("FAFB", "BANC")], "FAFB+BANC"),
               ("shared_MB", PAIR_HUE[("MCNS", "BANC")], "MCNS+BANC"),
               ("conserved_3", TRIO_HUE, "FAFB+MCNS+BANC (conserved)")]
     for col, hue, label in series:
         _line(ax, x, cen[col], hue, label, f"series-{col}")
-    _floor_mark(ax)
+    if not adj:
+        _floor_mark(ax)
     ax.set_title("Shared-edge set sizes and the three-way conserved core")
-    ax.set_xlabel("synapse-count threshold t  (type-edge weight ≥ t)")
+    ax.set_xlabel("adj. ratio threshold r (%)" if adj else
+                  "synapse-count threshold t  (type-edge weight ≥ t)")
     ax.set_ylabel("directed 32-type edges shared")
-    ax.set_xlim(0.5, 50.5); ax.set_xticks(TICKS)
+    ax.set_xlim((-0.2, 10.2) if adj else (0.5, 50.5))
+    ax.set_xticks(ADJ_TICKS if adj else TICKS)
     ax.legend(frameon=False, loc="upper right", fontsize=7.0).set_gid("legend")
     _despine(ax); _gid_labels(ax, "title")
     fig.tight_layout()
-    return _save(fig, "fig4_shared_edge_census")
+    return _save(fig, "fig8_adjratio_shared_edge_census" if adj
+                 else "fig4_shared_edge_census")
 
 
 # --------------------------------------------------------------------------- #
 # Interactive dashboard
 # --------------------------------------------------------------------------- #
-def dashboard(surv, cen, sim, N):
-    fig = make_subplots(
-        rows=4, cols=2,
-        subplot_titles=(
-            "Intra-clock type edges E(t)", "Per-node density E(t)/N",
-            "Conservation composition (counts)",
-            "Conservation composition (share of union, %)",
-            "Jaccard overlap", "Spearman rank similarity",
-            "Edge-count distance", "Shared-edge set sizes"),
-        vertical_spacing=0.07, horizontal_spacing=0.08)
-    x = surv["threshold"].tolist()
+def _dash_group(fig, row0, surv, cen, sim, adj, show):
+    xcol = "threshold_pct" if adj else "threshold"
 
     def add(row, col, trace):
-        fig.add_trace(trace, row=row, col=col)
+        fig.add_trace(trace, row=row0 + row, col=col)
 
     for ds in DS:
-        add(1, 1, go.Scatter(x=x, y=surv[f"n_{ds}"], name=ds,
-                             legendgroup=ds, mode="lines+markers",
+        part = surv
+        if not adj and ds == "BANC":
+            part = surv[surv["n_BANC"].notna()]
+        add(1, 1, go.Scatter(x=part[xcol], y=part[f"n_{ds}"], name=ds,
+                             legendgroup=ds, showlegend=show,
+                             mode="lines+markers",
                              line=dict(color=THEME[ds], width=2),
                              marker=dict(size=5)))
-        add(1, 2, go.Scatter(x=x, y=surv[f"density_{ds}"], name=ds,
+        add(1, 2, go.Scatter(x=part[xcol], y=part[f"density_{ds}"], name=ds,
                              legendgroup=ds, showlegend=False,
                              mode="lines+markers",
                              line=dict(color=THEME[ds], width=2),
                              marker=dict(size=5)))
     stack = ["unique_1", "shared_2", "conserved_3"]
     for k in stack:
-        add(2, 1, go.Scatter(x=x, y=cen[k], name=CLASS_LABEL[k],
-                             legendgroup=k, stackgroup="one",
+        add(2, 1, go.Scatter(x=cen[xcol], y=cen[k], name=CLASS_LABEL[k],
+                             legendgroup=k, showlegend=show,
+                             stackgroup=f"one{row0}",
                              mode="lines", line=dict(width=0.5,
                                                      color=CLASS_FILL[k]),
                              fillcolor=CLASS_FILL[k]))
     tot = cen[stack].sum(axis=1)
     for k in stack:
-        add(2, 2, go.Scatter(x=x, y=(cen[k] / tot * 100), name=CLASS_LABEL[k],
+        add(2, 2, go.Scatter(x=cen[xcol], y=(cen[k] / tot * 100),
+                             name=CLASS_LABEL[k],
                              legendgroup=k, showlegend=False,
-                             stackgroup="pct", mode="lines",
+                             stackgroup=f"pct{row0}", mode="lines",
                              line=dict(width=0.5, color=CLASS_FILL[k]),
                              fillcolor=CLASS_FILL[k]))
     for p in PAIRS:
-        part = sim[sim["pair"] == PAIR_LABEL[p]].sort_values("threshold")
+        part = sim[sim["pair"] == PAIR_LABEL[p]].sort_values(xcol)
+        if not adj and "BANC" in p:
+            part = part[part["jaccard"].notna()]
         hue = PAIR_HUE[p]
         for col, key in ((1, "jaccard"), (2, "rank_similarity")):
-            add(3, col, go.Scatter(x=part["threshold"], y=part[key],
+            add(3, col, go.Scatter(x=part[xcol], y=part[key],
                                    name=PAIR_LABEL[p], legendgroup=PAIR_LABEL[p],
-                                   showlegend=(col == 1),
+                                   showlegend=(col == 1 and show),
                                    mode="lines+markers",
                                    line=dict(color=hue, width=2),
                                    marker=dict(size=5)))
-        add(4, 1, go.Scatter(x=part["threshold"],
+        add(4, 1, go.Scatter(x=part[xcol],
                              y=part["edge_count_distance"],
                              name=PAIR_LABEL[p], legendgroup=PAIR_LABEL[p],
                              showlegend=False, mode="lines+markers",
                              line=dict(color=hue, width=2),
                              marker=dict(size=5)))
     fig.add_hline(y=ALIGNMENT_TOLERANCE, line=dict(color="#999999",
-                  dash="dash", width=1), row=4, col=1)
+                  dash="dash", width=1), row=row0 + 4, col=1)
     shared_series = [("shared_FM", PAIR_HUE[("FAFB", "MCNS")], "FAFB+MCNS"),
                      ("shared_FB", PAIR_HUE[("FAFB", "BANC")], "FAFB+BANC"),
                      ("shared_MB", PAIR_HUE[("MCNS", "BANC")], "MCNS+BANC"),
                      ("conserved_3", TRIO_HUE, "conserved (3)")]
     for col, hue, label in shared_series:
-        add(4, 2, go.Scatter(x=x, y=cen[col], name=label, legendgroup=label,
+        add(4, 2, go.Scatter(x=cen[xcol], y=cen[col], name=label,
+                             legendgroup=label, showlegend=show,
                              mode="lines+markers",
                              line=dict(color=hue, width=2),
                              marker=dict(size=5)))
-    for r in range(1, 5):
+
+
+def dashboard(surv, cen, sim, N, surv_a, cen_a, sim_a):
+    basis = ("synapse t", "adj r %")
+    panels = ("type edges E(t)", "density E(t)/N",
+              "conservation (counts)", "conservation (% of union)",
+              "Jaccard", "Spearman rank", "count distance", "shared sets")
+    titles = tuple(f"{b} — {p}" for b in basis for p in panels)
+    fig = make_subplots(rows=8, cols=2, subplot_titles=titles,
+                        vertical_spacing=0.045, horizontal_spacing=0.08)
+    _dash_group(fig, 0, surv, cen, sim, adj=False, show=True)
+    _dash_group(fig, 4, surv_a, cen_a, sim_a, adj=True, show=False)
+    for r in range(1, 9):
         for c in range(1, 3):
-            fig.update_xaxes(title_text="threshold t", dtick=5,
-                             range=[0.5, 50.5], row=r, col=c)
-    fig.update_yaxes(title_text="edges", row=1, col=1)
-    fig.update_yaxes(title_text="edges / neuron", row=1, col=2)
-    fig.update_yaxes(title_text="edges", row=2, col=1)
-    fig.update_yaxes(title_text="% of union", range=[0, 100], row=2, col=2)
-    fig.update_yaxes(title_text="Jaccard", range=[0, 1], row=3, col=1)
-    fig.update_yaxes(title_text="Spearman rank", range=[0, 1], row=3, col=2)
-    fig.update_yaxes(title_text="count distance", range=[0, 1], row=4, col=1)
-    fig.update_yaxes(title_text="shared edges", row=4, col=2)
+            if r <= 4:
+                fig.update_xaxes(title_text="threshold t", dtick=5,
+                                 range=[0.5, 50.5], row=r, col=c)
+            else:
+                fig.update_xaxes(title_text="adj. ratio r (%)", dtick=1,
+                                 range=[-0.2, 10.2], row=r, col=c)
+            fig.update_xaxes(showgrid=False, zeroline=False, row=r, col=c)
+            fig.update_yaxes(showgrid=False, zeroline=False, row=r, col=c)
+    for r0 in (0, 4):
+        fig.update_yaxes(title_text="edges", row=r0 + 1, col=1)
+        fig.update_yaxes(title_text="edges / neuron", row=r0 + 1, col=2)
+        fig.update_yaxes(title_text="edges", row=r0 + 2, col=1)
+        fig.update_yaxes(title_text="% of union", range=[0, 100],
+                         row=r0 + 2, col=2)
+        fig.update_yaxes(title_text="Jaccard", range=[0, 1], row=r0 + 3, col=1)
+        fig.update_yaxes(title_text="Spearman rank", range=[0, 1],
+                         row=r0 + 3, col=2)
+        fig.update_yaxes(title_text="count distance", range=[0, 1],
+                         row=r0 + 4, col=1)
+        fig.update_yaxes(title_text="shared edges", row=r0 + 4, col=2)
     fig.update_layout(
-        height=1280, width=1280,
-        title_text=("Intra-clock threshold sweep 1–50 — FAFB / male-CNS / BANC "
-                    "(frozen floor-1 cone; type-edge weight ≥ t; BANC native ≥3)"),
+        height=2560, width=1280,
+        title_text=("Intra-clock threshold sweeps — synapse t 1–50 and "
+                    "adj. ratio r 0–10 % (frozen floor-1 cone; BANC native "
+                    "≥3, synapse curve from t=3)"),
         font=dict(family="Arial", size=11),
+        plot_bgcolor="white", paper_bgcolor="white",
         legend=dict(tracegroupgap=4),
         hovermode="x unified")
     OUT.mkdir(parents=True, exist_ok=True)
@@ -559,7 +660,8 @@ def dashboard(surv, cen, sim, N):
 # --------------------------------------------------------------------------- #
 # Docs
 # --------------------------------------------------------------------------- #
-def write_readme(surv, cen, sim, N, figs, dash, manifest, stats):
+def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
+                 surv_a, cen_a, sim_a, stats_a):
     c1 = cen.iloc[0]; c3 = cen[cen.threshold == 3].iloc[0]
     cmax = cen.iloc[-1]
     fm = stats["fm"]
@@ -589,8 +691,11 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats):
         f"| male-CNS | `161` staged floor-1 | 679 | 1 | {N['MCNS']} |",
         f"| BANC | tracked native ≥3 | 225 | 3 | {N['BANC']} |",
         "",
-        "BANC's release is itself 3-floored, so its curve is **flat on t ∈ "
-        "[1, 3]** and drops at t = 4. The weight is the lane's type-edge "
+        "BANC's release is itself 3-floored, so on the synapse axis its curve "
+        "is drawn **from t = 3** and the t = 1–2 BANC cells of the survival / "
+        "similarity tables are blank (the union and census at t = 1–2 still "
+        "include BANC's ≥3 edges). On the adj-ratio axis BANC starts at 0 "
+        "like the other volumes. The weight is the lane's type-edge "
         "**summed synapse count** (autapses included, as in the baseline "
         "tables: 30 FAFB / 30 MCNS / 17 BANC).",
         "",
@@ -623,13 +728,14 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats):
     for t in (1, 3, 10, 20, 50):
         s = surv[surv.threshold == t].iloc[0]
         c = cen[cen.threshold == t].iloc[0]
+        nb = "—" if pd.isna(s.n_BANC) else str(int(s.n_BANC))
         lines.append(
-            f"| {t} | {int(s.n_FAFB)} | {int(s.n_MCNS)} | {int(s.n_BANC)} | "
+            f"| {t} | {int(s.n_FAFB)} | {int(s.n_MCNS)} | {nb} | "
             f"{int(c.union)} | {int(c.unique_1)} | {int(c.shared_2)} | "
             f"{int(c.conserved_3)} |")
-    hi = (f", leaving tolerance again from t={stats['hi_out']} as MCNS "
+    hi = (f", leaving tolerance again from t={stats['hi_out']:g} as MCNS "
           "retains more edges than FAFB") if stats["hi_out"] else ""
-    banc_full = (f" From t={stats['banc_full_t']} every surviving BANC edge "
+    banc_full = (f" From t={stats['banc_full_t']:g} every surviving BANC edge "
                  "is conserved in all three volumes — BANC's high-threshold "
                  "survivors are a subset of the FAFB+MCNS core."
                  if stats["banc_full_t"] else "")
@@ -650,18 +756,69 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats):
         f"{cmax.frac_unique_1:.0%} — high-threshold survivors are increasingly "
         f"volume-specific.{banc_full}",
         "",
+        "## Adj-ratio sweep (0–10 %, 0.1 % steps)",
+        "",
+        "The second group filters the same frozen extracts on "
+        "`connection_ratio_adj` — the type pair's summed synapses divided by "
+        "the post type's incoming synapse mass counted only on bodyId edges "
+        "at or above the volume's floor (the backend's threshold-conditioned "
+        "denominator; at floor 1 it equals the raw connection ratio). "
+        "`r` runs 0…10 % in 0.1 % steps (101 thresholds); the same census and "
+        "pairwise metrics apply, the shared-edge Spearman still ranked on "
+        "synapse weights. BANC starts at r = 0 on this axis.",
+        "",
+        "| r (%) | FAFB | MCNS | BANC | union | unique | shared-2 | "
+        "conserved-3 |",
+        "|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for pct in (0, 1, 2, 5, 10):
+        s = surv_a[surv_a.threshold_pct == pct].iloc[0]
+        c = cen_a[cen_a.threshold_pct == pct].iloc[0]
+        lines.append(
+            f"| {pct} | {int(s.n_FAFB)} | {int(s.n_MCNS)} | {int(s.n_BANC)} | "
+            f"{int(c.union)} | {int(c.unique_1)} | {int(c.shared_2)} | "
+            f"{int(c.conserved_3)} |")
+    fma = stats_a["fm"]
+    hi_a = (f", leaving tolerance again from r={stats_a['hi_out']:g} %"
+            if stats_a["hi_out"] else "")
+    banc_full_a = (f" From r={stats_a['banc_full_t']:g} % every surviving "
+                   "BANC edge is conserved in all three volumes."
+                   if stats_a["banc_full_t"] else "")
+    lines += [
+        "",
+        f"On this axis FAFB–MCNS stays concordant (Jaccard "
+        f"{fma.jaccard.min():.2f}–{fma.jaccard.max():.2f}, Spearman "
+        f"{fma.rank_similarity.min():.2f}–{fma.rank_similarity.max():.2f}, "
+        f"count distance ≤ {fma.edge_count_distance.max():.2f}, within "
+        f"tolerance at {stats_a['within']}/{len(fma)} thresholds{hi_a}); the "
+        f"BANC pairs diverge (Jaccard ≈ {stats_a['banc_j'][0]:.2f}–"
+        f"{stats_a['banc_j'][1]:.2f}, count distance ≈ "
+        f"{stats_a['banc_d'][0]:.2f}–{stats_a['banc_d'][1]:.2f}). The "
+        f"conserved-in-3 core shrinks {int(cen_a.iloc[0].conserved_3)} → "
+        f"{int(cen_a.iloc[-1].conserved_3)} and the unique share rises "
+        f"{cen_a.iloc[0].frac_unique_1:.0%} → "
+        f"{cen_a.iloc[-1].frac_unique_1:.0%}.{banc_full_a}",
+        "",
         "## Figures (PPT-safe PNG + editable Arial SVG)",
         "",
         "| file | panels |",
         "|---|---|",
         "| `figures/fig1_density_alignment` | E(t) counts; per-node density "
-        "E(t)/N (BANC native-floor band, t=3 article-floor mark) |",
+        "E(t)/N (BANC native ≥3 floor mark at t=3) |",
         "| `figures/fig2_conservation_census` | stacked composition (counts); "
         "stacked share of union (%) — Greys/Greens/Oranges class fills |",
         "| `figures/fig3_pairwise_similarity` | Jaccard; Spearman rank; "
         "edge-count distance (tolerance line) — colour-mixer pair hues |",
         "| `figures/fig4_shared_edge_census` | FAFB∧MCNS / FAFB∧BANC / "
         "MCNS∧BANC / conserved-3 shared-set sizes |",
+        "| `figures/fig5_adjratio_density_alignment` | as fig1, on the "
+        "adj-ratio axis (BANC from r = 0) |",
+        "| `figures/fig6_adjratio_conservation_census` | as fig2, adj-ratio "
+        "axis |",
+        "| `figures/fig7_adjratio_pairwise_similarity` | as fig3, adj-ratio "
+        "axis |",
+        "| `figures/fig8_adjratio_shared_edge_census` | as fig4, adj-ratio "
+        "axis |",
         "",
         "SVG objects are grouped for PowerPoint (`data-series`, `frame`, "
         "`x-labels`, `y-labels`, `titles`, `legend`); text stays editable "
@@ -671,8 +828,9 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats):
         "## Interactive dashboard",
         "",
         "`threshold_sweep_dashboard.html` — self-contained Plotly page (inline "
-        "plotly.js), eight hoverable panels covering every metric. Open "
-        "directly in a browser.",
+        "plotly.js), sixteen hoverable panels: eight per threshold basis "
+        "(synapse t on top, adj ratio r below), gridless white like the SVG "
+        "figures. Open directly in a browser.",
         "",
         "## Tables",
         "",
@@ -683,6 +841,10 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats):
         "- `tables/03_pairwise_similarity.csv` — per-t per-pair shared count, "
         f"Jaccard, Spearman, edge-count distance (long format, {len(sim)} "
         "rows).",
+        "- `tables/04_adjratio_edge_survival.csv`, "
+        "`05_adjratio_conservation_census.csv`, "
+        "`06_adjratio_pairwise_similarity.csv` — the same three tables on the "
+        f"adj-ratio axis (`threshold_pct`, {len(sim_a)} similarity rows).",
         "",
         "## Colour sources (imported, never retyped)",
         "",
@@ -718,18 +880,26 @@ def main():
     probers, frames = load_probers()
     surv, cen, sim, N = sweep(probers)
     stats = headline_stats(surv, cen, sim)
+    surv_a, cen_a, sim_a, _ = sweep_adj(frames)
+    stats_a = headline_stats(surv_a, cen_a, sim_a, hi_above=5)
     TABLES.mkdir(parents=True, exist_ok=True)
     surv.to_csv(TABLES / "01_edge_survival.csv", index=False)
     cen.to_csv(TABLES / "02_conservation_census.csv", index=False)
     sim.to_csv(TABLES / "03_pairwise_similarity.csv", index=False)
-    log(f"[250] tables written: {len(surv)} survival, {len(cen)} census, "
-        f"{len(sim)} similarity rows")
+    surv_a.to_csv(TABLES / "04_adjratio_edge_survival.csv", index=False)
+    cen_a.to_csv(TABLES / "05_adjratio_conservation_census.csv", index=False)
+    sim_a.to_csv(TABLES / "06_adjratio_pairwise_similarity.csv", index=False)
+    log(f"[250] tables written: synapse {len(surv)}/{len(cen)}/{len(sim)}; "
+        f"adj {len(surv_a)}/{len(cen_a)}/{len(sim_a)} rows")
 
     figs = [fig1_density(surv, N), fig2_conservation(cen),
-            fig3_similarity(sim), fig4_shared(cen)]
+            fig3_similarity(sim), fig4_shared(cen),
+            fig1_density(surv_a, N, adj=True),
+            fig2_conservation(cen_a, adj=True),
+            fig3_similarity(sim_a, adj=True), fig4_shared(cen_a, adj=True)]
     for png, svg in figs:
         log(f"[250] figure {png.name} + {svg.name}")
-    dash = dashboard(surv, cen, sim, N)
+    dash = dashboard(surv, cen, sim, N, surv_a, cen_a, sim_a)
     log(f"[250] dashboard {dash.name}")
 
     manifest = {
@@ -743,8 +913,9 @@ def main():
         "cone": "frozen lowest-floor extract per volume; t filters the "
                 "persisted type-pair weights (threshold_density.py), NOT a "
                 "re-pruned bodyId floor",
-        "banc_floor_note": "BANC release is 3-floored; flat on t in [1,3], "
-                           "drops at t=4",
+        "banc_floor_note": "BANC release is 3-floored; synapse curve drawn "
+                           "from t=3 (t=1-2 BANC cells blank); adj-ratio "
+                           "curve from r=0",
         "caveat": "t=3 here (FM-shared %d / conserved %d) != published >=3 "
                   "lane (264 / 155), which re-prunes bodyId edges"
                   % (int(cen[cen.threshold == 3].shared_FM.iloc[0]),
@@ -777,24 +948,53 @@ def main():
             "t50": {"survival": surv.iloc[-1].to_dict(),
                     "census": cen.iloc[-1].to_dict()},
         },
+        "adj_ratio_sweep": {
+            "definition": "connection_ratio_adj = type-pair summed synapses / "
+                          "post type incoming synapse mass counted only on "
+                          "bodyId edges >= the volume floor (the backend's "
+                          "threshold-conditioned denominator; equals the raw "
+                          "connection ratio at floor 1)",
+            "grid_pct": ADJ_PCT,
+            "step_pct": 0.1,
+            "counts": {
+                "pct0": {"survival": surv_a.iloc[0].to_dict(),
+                         "census": cen_a.iloc[0].to_dict()},
+                "pct5": {"survival": surv_a[surv_a.threshold_pct == 5]
+                         .iloc[0].to_dict(),
+                         "census": cen_a[cen_a.threshold_pct == 5]
+                         .iloc[0].to_dict()},
+                "pct10": {"survival": surv_a.iloc[-1].to_dict(),
+                          "census": cen_a.iloc[-1].to_dict()},
+            },
+        },
         "figures": [str(p.relative_to(OUT)) for png, svg in figs
                     for p in (png, svg)],
         "dashboard": str(dash.relative_to(OUT)),
         "tables": ["tables/01_edge_survival.csv",
                    "tables/02_conservation_census.csv",
-                   "tables/03_pairwise_similarity.csv"],
+                   "tables/03_pairwise_similarity.csv",
+                   "tables/04_adjratio_edge_survival.csv",
+                   "tables/05_adjratio_conservation_census.csv",
+                   "tables/06_adjratio_pairwise_similarity.csv"],
     }
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",
                                        encoding="utf-8")
-    write_readme(surv, cen, sim, N, figs, dash, manifest, stats)
+    write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
+                 surv_a, cen_a, sim_a, stats_a)
 
     fm = stats["fm"]
-    hi = (f", leaving tolerance again from t={stats['hi_out']}"
+    hi = (f", leaving tolerance again from t={stats['hi_out']:g}"
           if stats["hi_out"] else "")
-    banc_full = (f" From t={stats['banc_full_t']} every surviving BANC edge "
+    banc_full = (f" From t={stats['banc_full_t']:g} every surviving BANC edge "
                  "is conserved in all three volumes."
                  if stats["banc_full_t"] else "")
+    fma = stats_a["fm"]
+    hi_a = (f", leaving tolerance again from r={stats_a['hi_out']:g} %"
+            if stats_a["hi_out"] else "")
+    banc_full_a = (f" From r={stats_a['banc_full_t']:g} % every surviving "
+                   "BANC edge is conserved in all three volumes."
+                   if stats_a["banc_full_t"] else "")
     record_md = [
         "# 250 — intra-clock threshold sweep (synapse 1–50)",
         "",
@@ -813,7 +1013,11 @@ def main():
         "(`comparison.threshold_alignment`) on each volume's lowest-floor "
         "type-edge extract — FAFB/MCNS the `161` floor-1 tables (729/679 "
         "pairs), BANC its native ≥3 (225). Frozen-cone `weight >= t` filter "
-        "for t=1..50; no per-threshold backend re-run. Metrics: E(t), "
+        "for t=1..50; no per-threshold backend re-run. A second group applies "
+        "the same filter to `connection_ratio_adj` (pair synapses / post-type "
+        "incoming mass at ≥ the volume floor) for r=0..10 % in 0.1 % steps. "
+        "BANC's synapse curve is drawn from t=3 (t=1–2 cells blank); on the "
+        "adj axis it starts at 0. Metrics: E(t), "
         "E(t)/N, unique/shared-2/conserved-3 census, Jaccard, Spearman rank, "
         "edge-count distance (tolerance 0.10).",
         "",
@@ -829,21 +1033,32 @@ def main():
         f"{int(cen.iloc[0].conserved_3)} (t=1) → "
         f"{int(cen.iloc[-1].conserved_3)} (t=50); unique share "
         f"{cen.iloc[0].frac_unique_1:.0%} → "
-        f"{cen.iloc[-1].frac_unique_1:.0%}.{banc_full}",
+        f"{cen.iloc[-1].frac_unique_1:.0%}.{banc_full} "
+        "Adj-ratio axis: FAFB/MCNS Jaccard "
+        f"{fma.jaccard.min():.2f}–{fma.jaccard.max():.2f}, Spearman "
+        f"{fma.rank_similarity.min():.2f}–{fma.rank_similarity.max():.2f}, "
+        f"within tolerance at {stats_a['within']}/{len(fma)} thresholds"
+        f"{hi_a}; conserved-3 core {int(cen_a.iloc[0].conserved_3)} (r=0) → "
+        f"{int(cen_a.iloc[-1].conserved_3)} (r=10 %); unique share "
+        f"{cen_a.iloc[0].frac_unique_1:.0%} → "
+        f"{cen_a.iloc[-1].frac_unique_1:.0%}.{banc_full_a}",
         "",
         "**Caveat.** Frozen-cone t=3 (FM-shared 460 / conserved 191) is NOT "
         "the published ≥3 lane (264 / 155), which re-prunes bodyId edges. "
         "This is the alignment backend's threshold semantics.",
         "",
         "**Outputs.** `data/clock-network-32types/threshold_sweep_1_50/` "
-        "(3 tables, 4 PPT-safe figures PNG+SVG, interactive Plotly dashboard, "
-        "README, manifest).",
+        "(6 tables, 8 PPT-safe figures PNG+SVG, 16-panel gridless Plotly "
+        "dashboard, README, manifest).",
         "",
         "**History.** First generation swept t=1–20 (commit `18fbd20`); "
         "extended to 1–50 the same day on the user's request — the folder "
         "was renamed `threshold_sweep_1_20` → `threshold_sweep_1_50` and the "
         "prior run manifest preserved as a sidecar. The t≤20 rows are "
-        "unchanged (same frozen extracts, deterministic filter).",
+        "unchanged (same frozen extracts, deterministic filter). Third pass "
+        "(same day, user request): BANC's synapse curve starts at t=3; added "
+        "the adj-ratio sweep group (0–10 %, 0.1 % steps); dashboard grids "
+        "removed so the interactive line plots match the gridless SVG style.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
