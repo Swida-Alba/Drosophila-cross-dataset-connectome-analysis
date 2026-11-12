@@ -217,13 +217,16 @@ def _nt_type_lookups():
     return out
 
 
-def _edge_nt_consensus(lookups, a, b):
-    """The NT both FAFB and MCNS name on one type edge; 'unknown' otherwise."""
-    votes = []
+def _edge_nt_resolved(lookups, a, b):
+    """FAFB+MCNS agreement keeps the agreed NT; otherwise the MCNS label
+    (an unknown MCNS call is grey 'unknown')."""
+    votes = {}
     for ds in ("FAFB", "MCNS"):
         nt, state = m66._majority_nt(lookups[ds].get(f"{a} -> {b}", ""))
-        votes.append(nt if state == "ok" else None)
-    return votes[0] if votes[0] and votes[0] == votes[1] else "unknown"
+        votes[ds] = nt if state == "ok" else None
+    if votes["FAFB"] and votes["FAFB"] == votes["MCNS"]:
+        return votes["FAFB"]
+    return votes["MCNS"] or "unknown"
 
 
 def render_transmitter(fm):
@@ -550,12 +553,12 @@ def _ds_labels(row, banc_w):
 
 
 ADJ_FLOOR = 0.01
-ADJ_BANDS = ((">5 %", 1.0), ("3-5 %", 0.6), ("1-3 %", 0.3))
+ADJ_BANDS = ((">5 %", 1.0), ("3-5 %", 0.7), ("1-3 %", 0.4))
 
 
 def _adj_alpha(v):
-    """Adj-ratio opacity band: >5 % 100 %, 3-5 % 60 %, 1-3 % 30 %."""
-    return 1.0 if v >= 0.05 else (0.6 if v >= 0.03 else 0.3)
+    """Adj-ratio opacity band: >5 % 100 %, 3-5 % 70 %, 1-3 % 40 %."""
+    return 1.0 if v >= 0.05 else (0.7 if v >= 0.03 else 0.4)
 
 
 def _adj_legend():
@@ -647,7 +650,7 @@ def hemi_networks(hemi):
         rows, edge_labels = [], {}
         sub = hemi[cls][hemi[cls]["ratio_adj"] >= ADJ_FLOOR]
         for r in sub.itertuples():
-            nt = _edge_nt_consensus(nt_look, r.base_pre, r.base_post)
+            nt = _edge_nt_resolved(nt_look, r.base_pre, r.base_post)
             sup = "BANC supported" if r.banc_supported else "FM shared"
             rows.append({"source": r.base_pre, "target": r.base_post,
                          "weight": r.weight, "ratio": r.ratio,
@@ -672,9 +675,9 @@ def hemi_networks(hemi):
             f"clock_hemisphere_{cls}_FMshared_all",
             "Synapse strength (FAFB+MCNS mean)",
             "FM shared mirror pairs above the 1 % adjusted-ratio floor; hue = "
-            "FAFB+MCNS NT consensus; opacity = adj-ratio band (1-3 % 30 %, "
-            "3-5 % 60 %, >5 % 100 %); solid = BANC supported, dashed = "
-            "FAFB+MCNS only (FM shared).", hemi=False,
+            "FAFB+MCNS NT consensus, else the MCNS label; opacity = adj-ratio "
+            "band (1-3 % 40 %, 3-5 % 70 %, >5 % 100 %); solid = BANC "
+            "supported, dashed = FAFB+MCNS only (FM shared).", hemi=False,
             preserved_layout=(ipsi_layout if cls == "ipsi" else None),
             edge_labels=edge_labels, legend=legend,
             edge_groups=[{"label": "BANC supported", "color": NEUTRAL},
@@ -1498,9 +1501,10 @@ def main():
                      "hemisphere_networks": "the collapsed ipsi/contra "
                                             "32-node pages keep only pairs "
                                             "with ratio_adj >= 1 %; hue = "
-                                            "FAFB+MCNS NT consensus; opacity "
-                                            "= adj-ratio band (1-3 % 30 %, "
-                                            "3-5 % 60 %, >5 % 100 %); solid "
+                                            "FAFB+MCNS NT consensus, else "
+                                            "the MCNS label; opacity = "
+                                            "adj-ratio band (1-3 % 40 %, "
+                                            "3-5 % 70 %, >5 % 100 %); solid "
                                             "= BANC supported, dashed = "
                                             "FAFB+MCNS only (FM shared)",
                      "io_networks": "the two current shared top-10 pages "

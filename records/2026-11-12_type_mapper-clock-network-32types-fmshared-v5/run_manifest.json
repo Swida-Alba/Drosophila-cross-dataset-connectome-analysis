@@ -158,7 +158,7 @@
     "edge_hover": "hop edges carry FAFB/MCNS hop synapses, BANC direct weight/edges, NT votes, shared-path count and pairs; the pair page carries per-pair F/M/B sums",
     "relay_hops": "exact FAFB+MCNS shared one-interlayer paths; hop edges solid/dashed by BANC direct type edge at >=3 (DROCAT direct connection fetch); hue = FAFB+MCNS NT consensus, alpha = strength band",
     "networks": "all three one-interlayer pages: NT hue + strength alpha; solid = BANC supported, dashed = FM shared (pair page: pair-level relay support; hop pages: BANC direct edge support)",
-    "hemisphere_networks": "the collapsed ipsi/contra 32-node pages keep only pairs with ratio_adj >= 1 %; hue = FAFB+MCNS NT consensus; opacity = adj-ratio band (1-3 % 30 %, 3-5 % 60 %, >5 % 100 %); solid = BANC supported, dashed = FAFB+MCNS only (FM shared)",
+    "hemisphere_networks": "the collapsed ipsi/contra 32-node pages keep only pairs with ratio_adj >= 1 %; hue = FAFB+MCNS NT consensus, else the MCNS label; opacity = adj-ratio band (1-3 % 40 %, 3-5 % 70 %, >5 % 100 %); solid = BANC supported, dashed = FAFB+MCNS only (FM shared)",
     "io_networks": "the two current shared top-10 pages are copied unchanged (solid/dashed BANC support)"
   },
   "gates": [
