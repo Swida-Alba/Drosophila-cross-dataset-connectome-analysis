@@ -141,6 +141,7 @@ def _darken(hex_color, factor=0.8):
 
 
 THEME = {ds: _darken(m66.THEME_HEX[ds]) for ds in DS}   # darkened dataset hues
+DS_ALPHA = 0.4      # dataset-coloured lines (pair lines stay at 0.6)
 DS_MARKER = {"FAFB": "o", "MCNS": "s", "BANC": "^"}
 DS_SYMBOL = {"FAFB": "circle", "MCNS": "square", "BANC": "triangle-up"}
 PAIR_MARKER = {("FAFB", "MCNS"): "o", ("FAFB", "BANC"): "s",
@@ -507,10 +508,11 @@ def _gid_labels(ax, title=None):
         ax.title.set_gid("title")
 
 
-def _line(ax, x, y, color, label, gid, marker="o", ls="-", lw=1.6, ms=2.5):
+def _line(ax, x, y, color, label, gid, marker="o", ls="-", lw=1.6, ms=2.5,
+          alpha=0.6):
     ln, = ax.plot(x, y, color=color, label=label, ls=ls, lw=lw,
                   marker=marker, ms=ms, mew=0.4, mec=color, mfc=color,
-                  alpha=0.6)
+                  alpha=alpha)
     ln.set_gid(gid)
     return ln
 
@@ -566,7 +568,7 @@ def _density_panel(ax, surv, N, adj):
     dcol = "density_bodyId_" if adj else "density_"
     for ds in DS:
         _line(ax, x, surv[f"{dcol}{ds}"], THEME[ds],
-              f"{ds} (N={N[ds]})", f"series-{ds}", marker=DS_MARKER[ds])
+              f"{ds} (N={N[ds]})", f"series-{ds}", marker=DS_MARKER[ds], alpha=DS_ALPHA)
     if not adj:
         _floor_mark(ax)
     ax.set_title("Per-node density  E(r) / N" if adj
@@ -586,7 +588,7 @@ def _pertype_panel(ax, surv, adj=False):
     ntypes = len(cs.TYPE32)
     for ds in DS:
         _line(ax, x, surv[f"{ncol}{ds}"] / ntypes, THEME[ds], ds,
-              f"series-{ds}", marker=DS_MARKER[ds])
+              f"series-{ds}", marker=DS_MARKER[ds], alpha=DS_ALPHA)
     if not adj:
         _floor_mark(ax)
     ax.set_title(f"Per-type edge count  E(r)/{ntypes}" if adj else
@@ -652,7 +654,7 @@ def _aligned_counts(best, probers):
 def _aligned_density_panel(ax, x, n, N):
     for ds in DS:
         _line(ax, x, n[ds] / N[ds], THEME[ds], f"{ds} (N={N[ds]})",
-              f"series-{ds}", marker=DS_MARKER[ds])
+              f"series-{ds}", marker=DS_MARKER[ds], alpha=DS_ALPHA)
     ax.set_title("Aligned per-node density  E/N")
     ax.set_xlabel("FAFB anchor adj. ratio r (%)")
     ax.set_ylabel("edges per annotated neuron")
@@ -665,7 +667,7 @@ def _aligned_density_panel(ax, x, n, N):
 def _aligned_pertype_panel(ax, x, n, ntypes):
     for ds in DS:
         _line(ax, x, n[ds] / ntypes, THEME[ds], ds, f"series-{ds}",
-              marker=DS_MARKER[ds])
+              marker=DS_MARKER[ds], alpha=DS_ALPHA)
     ax.set_title(f"Aligned per-type edge count  E/{ntypes}")
     ax.set_xlabel("FAFB anchor adj. ratio r (%)")
     ax.set_ylabel("edges per type")
@@ -686,7 +688,7 @@ def fig1_density(surv, N, adj=False):
     ax = axes[0]
     for ds in DS:
         _line(ax, x, surv[f"{ncol}{ds}"], THEME[ds], ds, f"series-{ds}",
-              marker=DS_MARKER[ds])
+              marker=DS_MARKER[ds], alpha=DS_ALPHA)
     if not adj:
         _floor_mark(ax)
         ax.text(3.4, ax.get_ylim()[1] * 0.97, "BANC native ≥3 floor",
@@ -808,7 +810,7 @@ def fig9_alignment(best, probers, N):
     ax = axes[0]
     for ds in DS:
         _line(ax, x, n[ds], THEME[ds], ds, f"series-{ds}",
-              marker=DS_MARKER[ds])
+              marker=DS_MARKER[ds], alpha=DS_ALPHA)
     ax.set_title("Aligned type edges surviving")
     ax.set_xlabel("FAFB anchor adj. ratio r (%)")
     ax.set_ylabel("directed 32-type edges  E(r)")
@@ -824,20 +826,16 @@ def fig9_alignment(best, probers, N):
     return _save(fig, "fig9_adjratio_alignment")
 
 
-def fig10_user_selection(surv, N, sim, best, probers, surv_a, sim_a):
-    """One row of user-selected panels (same drawing code as their sources):
-    fig1 right, fig3 left, fig9 right, fig7 left."""
+def fig10_user_selection(surv, best, probers):
+    """One row of the two new per-type edge-count panels: fig1's E(t)/32 and
+    fig9's aligned E/32 (same panel helpers as their sources)."""
     _mpl()
-    fig, axes = _panel_fig(4)
-    _density_panel(axes[0], surv, N, adj=False)
-    _similarity_panel(axes[1], sim, "jaccard", False,
-                      "Jaccard overlap  (shared / union)", (0, 1))
+    fig, axes = _panel_fig(2)
+    _pertype_panel(axes[0], surv, adj=False)
     x, n = _aligned_counts(best, probers)
-    _aligned_density_panel(axes[2], x, n, N)
-    _similarity_panel(axes[3], sim_a, "jaccard", True,
-                      "Jaccard overlap  (shared / union)", (0, 1))
-    fig.suptitle("User selection (fig1 right, fig3 left, fig9 per-node "
-                 "density, fig7 left)", fontsize=11.5)
+    _aligned_pertype_panel(axes[1], x, n, len(cs.TYPE32))
+    fig.suptitle("User selection (fig1 per-type edge count E(t)/32, "
+                 "fig9 per-type edge count E/32)", fontsize=11.5)
     return _save(fig, "fig10_user_selection")
 
 
@@ -858,12 +856,12 @@ def _dash_group(fig, row0, surv, cen, sim, adj, show):
             part = surv[surv["n_BANC"].notna()]
         add(1, 1, go.Scatter(x=part[xcol], y=part[f"{ncol}{ds}"], name=ds,
                              legendgroup=ds, showlegend=show,
-                             mode="lines+markers", opacity=0.6,
+                             mode="lines+markers", opacity=0.4,
                              line=dict(color=THEME[ds], width=2),
                              marker=dict(size=2.5, symbol=DS_SYMBOL[ds])))
         add(1, 2, go.Scatter(x=part[xcol], y=part[f"{dcol}{ds}"], name=ds,
                              legendgroup=ds, showlegend=False,
-                             mode="lines+markers", opacity=0.6,
+                             mode="lines+markers", opacity=0.4,
                              line=dict(color=THEME[ds], width=2),
                              marker=dict(size=2.5, symbol=DS_SYMBOL[ds])))
     stack = ["unique_1", "shared_2", "conserved_3"]
@@ -928,7 +926,7 @@ def _dash_alignment(fig, best, row0):
             fig.add_trace(go.Scatter(
                 x=part["anchor_pct"], y=part["best_t_pct"], name=tgt,
                 legendgroup=tgt, showlegend=False, mode="lines+markers",
-                opacity=0.6, line=dict(color=THEME[tgt], width=2),
+                opacity=0.4, line=dict(color=THEME[tgt], width=2),
                 marker=dict(size=2.5, symbol=DS_SYMBOL[tgt])), row=r, col=c)
     for ref in DS:
         sub = best[best.reference_dataset == ref]
@@ -936,7 +934,7 @@ def _dash_alignment(fig, best, row0):
         fig.add_trace(go.Scatter(
             x=d["anchor_pct"], y=d["count_distance"], name=ref,
             legendgroup=ref, showlegend=False, mode="lines+markers",
-            opacity=0.6, line=dict(color=THEME[ref], width=2),
+            opacity=0.4, line=dict(color=THEME[ref], width=2),
             marker=dict(size=2.5, symbol=DS_SYMBOL[ref])), row=row0 + 1, col=2)
     fig.add_hline(y=ALIGNMENT_TOLERANCE, line=dict(color="#999999",
                   dash="dash", width=1), row=row0 + 1, col=2)
@@ -1242,16 +1240,16 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "E/32, each volume at its own best-match threshold (FAFB anchor); "
         "gaps = below-range anchors |",
         "| `figures/fig10_user_selection` | named user selection, one row of "
-        "four panels: fig1 right (density E(t)/N), fig3 left (Jaccard, "
-        "synapse t), fig9 per-node density E/N, fig7 left (Jaccard, "
-        "adj r) — drawn from the same panel helpers |",
+        "the two new per-type edge-count panels: fig1 E(t)/32 and fig9 "
+        "aligned E/32 — drawn from the same panel helpers |",
         "",
         "SVG structure: each panel is one standalone group (`panel_1`, …) "
         "holding its axes, spines, x/y tick marks and tick labels, axis "
         "labels, title, legend and data lines; the figure suptitle is its own "
         "`suptitle` group. Text stays editable (`svg.fonttype='none'`, "
-        "Arial), no top/right spines, no grid; data lines at 0.6 alpha so "
-        "overlapping curves blend darker; half-size markers distinguish "
+        "Arial), no top/right spines, no grid; dataset-coloured lines at 0.4 "
+        "alpha (pair-hue lines 0.6) so overlapping curves blend darker; "
+        "half-size markers distinguish "
         "series — datasets: FAFB circle, MCNS square, BANC triangle; versus "
         "pairs: FAFB–MCNS circle, FAFB–BANC square, MCNS–BANC triangle (mpl "
         "2.5 pt, Plotly 2.5). Every panel in every figure uses the same "
@@ -1355,7 +1353,7 @@ def main():
             fig2_conservation(cen_a, adj=True),
             fig3_similarity(sim_a, adj=True), fig4_shared(cen_a, adj=True),
             fig9_alignment(best, adj_probers, N),
-            fig10_user_selection(surv, N, sim, best, adj_probers, surv_a, sim_a)]
+            fig10_user_selection(surv, best, adj_probers)]
     for png, svg in figs:
         log(f"[250] figure {png.name} + {svg.name}")
     dash = dashboard(surv, cen, sim, N, surv_a, cen_a, sim_a, best)
@@ -1619,7 +1617,10 @@ def main():
         "Twenty-first pass (same day, user request): fig9 gains a third "
         "panel — per-type edge count E/32 (edges per type) beside the counts "
         "and the per-node density; fig1 gains the same per-type panel "
-        "(E(t)/32); fig10 keeps the per-node-density panel.",
+        "(E(t)/32); fig10 keeps the per-node-density panel. Twenty-second "
+        "pass (same day, user request): dataset-coloured lines drawn at 0.4 "
+        "alpha (0.6 − 0.2; pair-hue lines stay 0.6); fig10 replaced by the "
+        "two new per-type edge-count panels (E(t)/32 and aligned E/32).",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
