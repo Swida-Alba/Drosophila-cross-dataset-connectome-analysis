@@ -575,10 +575,9 @@ def _density_panel(ax, surv, N, adj):
 
 def _pertype_panel(ax, surv, adj=False):
     x = surv["threshold_pct" if adj else "threshold"].to_numpy()
-    ncol = "n_bodyId_" if adj else "n_"
     ntypes = len(cs.TYPE32)
     for ds in DS:
-        _line(ax, x, surv[f"{ncol}{ds}"] / ntypes, THEME[ds], ds,
+        _line(ax, x, surv[f"n_{ds}"] / ntypes, THEME[ds], ds,
               f"series-{ds}", marker=DS_MARKER[ds], alpha=DS_ALPHA)
     if not adj:
         _floor_mark(ax)
@@ -821,11 +820,12 @@ def fig9_alignment(best, probers, N):
     return _save(fig, "fig9_adjratio_alignment")
 
 
-def fig10_user_selection(surv, best, probers, sim, sim_a):
+def fig10_user_selection(surv, surv_a, best, probers, sim, sim_a):
     """One row of user-selected panels: the two new per-type edge-count
-    panels plus the previous Jaccard panels (fig3 left, fig7 left)."""
+    panels, the previous Jaccard panels (fig3 left, fig7 left) and the
+    per-type count against each volume's OWN adj ratio (no anchor)."""
     _mpl()
-    fig, axes = _panel_fig(4)
+    fig, axes = _panel_fig(5)
     _pertype_panel(axes[0], surv, adj=False)
     _similarity_panel(axes[1], sim, "jaccard", False,
                       "Jaccard overlap  (shared / union)", (0, 1))
@@ -833,8 +833,10 @@ def fig10_user_selection(surv, best, probers, sim, sim_a):
     _aligned_pertype_panel(axes[2], x, n, len(cs.TYPE32))
     _similarity_panel(axes[3], sim_a, "jaccard", True,
                       "Jaccard overlap  (shared / union)", (0, 1))
+    _pertype_panel(axes[4], surv_a, adj=True)
     fig.suptitle("User selection (fig1 per-type E(t)/32, fig3 Jaccard, "
-                 "fig9 per-type E/32, fig7 Jaccard)", fontsize=11.5)
+                 "fig9 per-type E/32, fig7 Jaccard, per-type at own r)",
+                 fontsize=11.5)
     return _save(fig, "fig10_user_selection")
 
 
@@ -1239,9 +1241,10 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "E/32, each volume at its own best-match threshold (FAFB anchor); "
         "gaps = below-range anchors |",
         "| `figures/fig10_user_selection` | named user selection, one row of "
-        "four panels: fig1 per-type E(t)/32, fig3 Jaccard (synapse t), fig9 "
-        "aligned per-type E/32, fig7 Jaccard (adj r) — drawn from the same "
-        "panel helpers |",
+        "five panels: fig1 per-type E(t)/32, fig3 Jaccard (synapse t), fig9 "
+        "aligned per-type E/32, fig7 Jaccard (adj r), and type-level per-type "
+        "E(r)/32 against each volume's own adj ratio (no anchor) — same panel "
+        "helpers |",
         "",
         "SVG structure: each panel is one standalone group (`panel_1`, …) "
         "holding its axes, spines, x/y tick marks and tick labels, axis "
@@ -1351,7 +1354,7 @@ def main():
             fig2_conservation(cen_a, adj=True),
             fig3_similarity(sim_a, adj=True), fig4_shared(cen_a, adj=True),
             fig9_alignment(best, adj_probers, N),
-            fig10_user_selection(surv, best, adj_probers, sim, sim_a)]
+            fig10_user_selection(surv, surv_a, best, adj_probers, sim, sim_a)]
     for png, svg in figs:
         log(f"[250] figure {png.name} + {svg.name}")
     dash = dashboard(surv, cen, sim, N, surv_a, cen_a, sim_a, best)
@@ -1624,7 +1627,10 @@ def main():
         "keeps the two previous Jaccard panels alongside the two new "
         "per-type panels (four-panel row: per-type, Jaccard, per-type, "
         "Jaccard). Twenty-fifth pass (same day, user request): the per-type "
-        "edge-count panels use y ticks 0–25 in 5 steps.",
+        "edge-count panels use y ticks 0–25 in 5 steps. Twenty-sixth pass "
+        "(same day, user request): fig10 gains a fifth panel — type-level "
+        "per-type E(r)/32 against each volume's OWN adj ratio (no anchor, "
+        "three independent curves).",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
