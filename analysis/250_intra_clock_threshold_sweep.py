@@ -446,10 +446,10 @@ def headline_stats(surv, cen, sim, hi_above=10):
 # --------------------------------------------------------------------------- #
 def _mpl():
     mpl.rcParams.update({
-        "font.family": "Arial", "font.size": 4.25,
-        "axes.titlesize": 5, "axes.labelsize": 4.1,
-        "xtick.labelsize": 3.6, "ytick.labelsize": 3.6,
-        "legend.fontsize": 3.7, "axes.linewidth": 0.35,
+        "font.family": "Arial", "font.size": 8.5,
+        "axes.titlesize": 10, "axes.labelsize": 8.2,
+        "xtick.labelsize": 7.2, "ytick.labelsize": 7.2,
+        "legend.fontsize": 7.4, "axes.linewidth": 0.7,
         "axes.edgecolor": "#333333",
         "figure.facecolor": "white", "axes.facecolor": "white",
         "savefig.facecolor": "white",
@@ -461,13 +461,13 @@ def _despine(ax):
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     ax.grid(False)
-    ax.tick_params(width=0.35, length=1.5)
+    ax.tick_params(width=0.7, length=3)
 
 
 PANEL_W_IN = 1.8        # every panel's axes box is PANEL_W_IN x PANEL_H_IN
 PANEL_H_IN = 0.9
-GAP_X_IN = 0.475
-M_L_IN, M_R_IN, M_B_IN, M_T_IN = 0.45, 0.15, 0.375, 0.575
+GAP_X_IN = 0.95
+M_L_IN, M_R_IN, M_B_IN, M_T_IN = 0.9, 0.3, 0.75, 1.15
 
 
 def _panel_fig(ncols):
@@ -498,9 +498,9 @@ def _gid_labels(ax, title=None):
         ax.title.set_gid("title")
 
 
-def _line(ax, x, y, color, label, gid, marker="o", ls="-", lw=0.8, ms=1.25):
+def _line(ax, x, y, color, label, gid, marker="o", ls="-", lw=1.6, ms=2.5):
     ln, = ax.plot(x, y, color=color, label=label, ls=ls, lw=lw,
-                  marker=marker, ms=ms, mew=0.2, mec=color, mfc=color,
+                  marker=marker, ms=ms, mew=0.4, mec=color, mfc=color,
                   alpha=0.6)
     ln.set_gid(gid)
     return ln
@@ -548,7 +548,7 @@ def _group_svg(path):
 
 
 def _floor_mark(ax, ymax=None):
-    ax.axvline(3, color="#999999", ls=":", lw=0.45, zorder=0)
+    ax.axvline(3, color="#999999", ls=":", lw=0.9, zorder=0)
 
 
 # --- reusable panels (composed by fig1/3/7/9 and the user-selection figure) ---
@@ -579,10 +579,10 @@ def _similarity_panel(ax, sim, col, adj, title, ylim):
               f"series-{col}-{PAIR_KEY[p]}", marker=PAIR_MARKER[p])
     if col == "edge_count_distance":
         ax.axhline(ALIGNMENT_TOLERANCE, color="#999999", ls="--",
-                   lw=0.45, zorder=0)
+                   lw=0.9, zorder=0)
         ax.text(10.1 if adj else 50.3, ALIGNMENT_TOLERANCE + 0.02,
                 f"alignment tolerance {ALIGNMENT_TOLERANCE:.2f}",
-                ha="right", va="bottom", fontsize=3.2, color="#555555")
+                ha="right", va="bottom", fontsize=6.4, color="#555555")
     if not adj:
         _floor_mark(ax)
     ax.set_title(title)
@@ -594,7 +594,7 @@ def _similarity_panel(ax, sim, col, adj, title, ylim):
     if col == "jaccard":
         ax.set_ylabel("similarity")
         ax.legend(frameon=False, loc="lower left",
-                  fontsize=3.4).set_gid("legend")
+                  fontsize=6.8).set_gid("legend")
     _despine(ax); _gid_labels(ax, "title")
 
 
@@ -647,7 +647,7 @@ def fig1_density(surv, N, adj=False):
     if not adj:
         _floor_mark(ax)
         ax.text(3.4, ax.get_ylim()[1] * 0.97, "BANC native ≥3 floor",
-                ha="left", va="top", fontsize=3.3, color="#555555")
+                ha="left", va="top", fontsize=6.6, color="#555555")
     ax.set_title("Intra-clock bodyId edges surviving" if adj
                  else "Intra-clock type edges surviving")
     ax.set_xlabel("adj. ratio threshold r (%)  (type-level value)" if adj else
@@ -663,7 +663,7 @@ def fig1_density(surv, N, adj=False):
     fig.suptitle("Aligning the three volumes' intra-clock networks across "
                  + ("adj. ratio thresholds 0–10 % (bodyId edges, type-level "
                     "adj ratio)" if adj else "synapse thresholds 1–50"),
-                 fontsize=5.75)
+                 fontsize=11.5)
     return _save(fig, "fig5_adjratio_density_alignment" if adj
                  else "fig1_density_alignment")
 
@@ -703,7 +703,7 @@ def fig2_conservation(cen, adj=False):
     axes[1].set_ylim(0, 100)
     _gid_labels(axes[1], "title")
     fig.suptitle("The union partitions into unique / shared-by-2 / "
-                 "conserved-in-3 as the threshold rises", fontsize=5.75)
+                 "conserved-in-3 as the threshold rises", fontsize=11.5)
     return _save(fig, "fig6_adjratio_conservation_census" if adj
                  else "fig2_conservation_census")
 
@@ -719,7 +719,7 @@ def fig3_similarity(sim, adj=False):
     for ax, (col, title, ylim) in zip(axes, metrics):
         _similarity_panel(ax, sim, col, adj, title, ylim)
     fig.suptitle("Two-dataset shared similarity across thresholds "
-                 "(pair hues = the colour mixer)", fontsize=5.75)
+                 "(pair hues = the colour mixer)", fontsize=11.5)
     return _save(fig, "fig7_adjratio_pairwise_similarity" if adj
                  else "fig3_pairwise_similarity")
 
@@ -744,7 +744,7 @@ def fig4_shared(cen, adj=False):
     ax.set_ylabel("directed 32-type edges shared")
     ax.set_xlim((-0.2, 10.2) if adj else (0.5, 50.5))
     ax.set_xticks(ADJ_TICKS if adj else TICKS)
-    ax.legend(frameon=False, loc="upper right", fontsize=3.5).set_gid("legend")
+    ax.legend(frameon=False, loc="upper right", fontsize=7.0).set_gid("legend")
     _despine(ax); _gid_labels(ax, "title")
     return _save(fig, "fig8_adjratio_shared_edge_census" if adj
                  else "fig4_shared_edge_census")
@@ -774,7 +774,7 @@ def fig9_alignment(best, probers, N):
     _aligned_density_panel(axes[1], x, n, N)
     fig.suptitle("Type-level adj-ratio alignment — each volume at its best-match "
                  "threshold (anchor: FAFB), so the survival curves coincide",
-                 fontsize=5.75)
+                 fontsize=11.5)
     return _save(fig, "fig9_adjratio_alignment")
 
 
@@ -791,7 +791,7 @@ def fig10_user_selection(surv, N, sim, best, probers, surv_a, sim_a):
     _similarity_panel(axes[3], sim_a, "jaccard", True,
                       "Jaccard overlap  (shared / union)", (0, 1))
     fig.suptitle("User selection (fig1 right, fig3 left, fig9 right, "
-                 "fig7 left)", fontsize=5.75)
+                 "fig7 left)", fontsize=11.5)
     return _save(fig, "fig10_user_selection")
 
 
@@ -1206,9 +1206,10 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "overlapping curves blend darker; half-size markers distinguish "
         "series — datasets: FAFB circle, MCNS square, BANC triangle; versus "
         "pairs: FAFB–MCNS circle, FAFB–BANC square, MCNS–BANC triangle (mpl "
-        "1.25 pt after the 50 % scale, Plotly 2.5). Every panel in every "
-        "figure uses the same 1.8 × 0.9 in axes box (50 % smaller, panel text "
-        "scaled with it, explicit axes rectangles, no tight_layout). Style "
+        "2.5 pt, Plotly 2.5). Every panel in every figure uses the same "
+        "1.8 × 0.9 in axes box (50 % smaller; text, markers and line widths "
+        "stay at full size so they read larger relative to the panel; "
+        "explicit axes rectangles, no tight_layout). Style "
         f"follows `{SWARM_SPEC}`.",
         "",
         "## Interactive dashboard",
@@ -1554,7 +1555,10 @@ def main():
         "scaled 50 % smaller (1.8 × 0.9 in, panel text and line weights "
         "scaled with it); SVG exports grouped per panel — `panel_N` holds the "
         "axes with x/y ticks and labels inside, `suptitle` separate — instead "
-        "of the global data-series/frame/label buckets.",
+        "of the global data-series/frame/label buckets. Seventeenth pass "
+        "(same day, user request): text, markers and line widths restored to "
+        "full size while the panels stay 1.8 × 0.9 in — they read larger "
+        "relative to the axes; margins restored to fit the labels.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
