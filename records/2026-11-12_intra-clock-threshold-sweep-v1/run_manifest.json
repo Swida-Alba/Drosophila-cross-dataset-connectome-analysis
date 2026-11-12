@@ -1,0 +1,186 @@
+{
+  "script": "analysis/250_intra_clock_threshold_sweep.py",
+  "operation": "250 \u2014 intra-clock threshold sweep 1-20: conservation census + pairwise similarity curves (frozen-cone threshold-alignment backend)",
+  "stamp": "v1",
+  "threshold_grid": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "weight_basis": "synapse (type-edge summed weight; weight >= t)",
+  "cone": "frozen lowest-floor extract per volume; t filters the persisted type-pair weights (threshold_density.py), NOT a re-pruned bodyId floor",
+  "banc_floor_note": "BANC release is 3-floored; flat on t in [1,3], drops at t=4",
+  "caveat": "t=3 here (FM-shared 460 / conserved 191) != published >=3 lane (264 / 155), which re-prunes bodyId edges",
+  "backend": "comparison.threshold_alignment (EdgeDensityProber, jaccard, rank_similarity, edge_count_distance); ALIGNMENT_TOLERANCE=0.1",
+  "label_map": {
+    "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
+    "sha256": "174e4e3ac8ef03e3ad1c9417fc43f0c53245e098324045ee51643825c841e754",
+    "labels": 32
+  },
+  "inputs": {
+    "FAFB": {
+      "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock-network-32types/FMshared_noBANC_min1/backend_tables/01_baseline_network_flywire_FAFB_v783_type_edges.csv",
+      "sha256": "9834f4911e4da3c1f0f4c09f8d3caa14e8a6c797bd759e9c0bc3edbd1033b38b",
+      "pairs": 729,
+      "min_weight": 1.0,
+      "autapses": 30
+    },
+    "MCNS": {
+      "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock-network-32types/FMshared_noBANC_min1/backend_tables/01_baseline_network_male-cns_v1_0_type_edges.csv",
+      "sha256": "88e4380415a79acb75f618fd62612c73da9602280db39941a8e65fbe336eb9f1",
+      "pairs": 679,
+      "min_weight": 1.0,
+      "autapses": 30
+    },
+    "BANC": {
+      "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock-network-32types/FMshared_noBANC_min1/backend_tables/01_baseline_network_banc_v888_type_edges.csv",
+      "sha256": "0227456533ad5e59887e227c2c327b1d8a6b180d273d6a902ec5cb7c199f1f56",
+      "pairs": 225,
+      "min_weight": 3.0,
+      "autapses": 17
+    }
+  },
+  "neuron_denominators": {
+    "FAFB": 242,
+    "MCNS": 245,
+    "BANC": 197
+  },
+  "colors": {
+    "themes": {
+      "FAFB": "#FF7F0E",
+      "MCNS": "#1F77B4",
+      "BANC": "#2CA02C"
+    },
+    "pair_hues": {
+      "FAFB\u2013MCNS": "#BD7B84",
+      "FAFB\u2013BANC": "#BE9120",
+      "MCNS\u2013BANC": "#268D87"
+    },
+    "trio": "#9F8970",
+    "class_fills": {
+      "unique_1": "#969696",
+      "shared_2": "#41ab5d",
+      "conserved_3": "#fd8d3c"
+    },
+    "source": "66.THEME_HEX / 66.MIXER_SCALE / Plotly Greys-Greens-Oranges (imported)"
+  },
+  "figure_spec": "/Users/apple/Desktop/Learning_Memory/Tmaze_LM_codes/SWARM_BAR_PLOT_SPEC.md",
+  "counts": {
+    "t1": {
+      "survival": {
+        "threshold": 1.0,
+        "n_FAFB": 729.0,
+        "n_MCNS": 679.0,
+        "n_BANC": 225.0,
+        "density_FAFB": 3.012396694214876,
+        "density_MCNS": 2.7714285714285714,
+        "density_BANC": 1.1421319796954315,
+        "union": 790.0
+      },
+      "census": {
+        "threshold": 1.0,
+        "union": 790.0,
+        "unique_1": 158.0,
+        "shared_2": 421.0,
+        "conserved_3": 211.0,
+        "shared_FM": 622.0,
+        "shared_FB": 218.0,
+        "shared_MB": 214.0,
+        "frac_unique_1": 0.2,
+        "frac_shared_2": 0.5329113924050632,
+        "frac_conserved_3": 0.2670886075949367
+      }
+    },
+    "t3": {
+      "survival": {
+        "threshold": 3.0,
+        "n_FAFB": 581.0,
+        "n_MCNS": 516.0,
+        "n_BANC": 225.0,
+        "density_FAFB": 2.4008264462809916,
+        "density_MCNS": 2.1061224489795918,
+        "density_BANC": 1.1421319796954315,
+        "union": 649.0
+      },
+      "census": {
+        "threshold": 3.0,
+        "union": 649.0,
+        "unique_1": 167.0,
+        "shared_2": 291.0,
+        "conserved_3": 191.0,
+        "shared_FM": 460.0,
+        "shared_FB": 206.0,
+        "shared_MB": 198.0,
+        "frac_unique_1": 0.2573189522342065,
+        "frac_shared_2": 0.44838212634822805,
+        "frac_conserved_3": 0.2942989214175655
+      }
+    },
+    "t20": {
+      "survival": {
+        "threshold": 20.0,
+        "n_FAFB": 214.0,
+        "n_MCNS": 215.0,
+        "n_BANC": 48.0,
+        "density_FAFB": 0.8842975206611571,
+        "density_MCNS": 0.8775510204081632,
+        "density_BANC": 0.2436548223350254,
+        "union": 255.0
+      },
+      "census": {
+        "threshold": 20.0,
+        "union": 255.0,
+        "unique_1": 80.0,
+        "shared_2": 128.0,
+        "conserved_3": 47.0,
+        "shared_FM": 174.0,
+        "shared_FB": 47.0,
+        "shared_MB": 48.0,
+        "frac_unique_1": 0.3137254901960784,
+        "frac_shared_2": 0.5019607843137255,
+        "frac_conserved_3": 0.1843137254901961
+      }
+    }
+  },
+  "figures": [
+    "figures/fig1_density_alignment.png",
+    "figures/fig1_density_alignment.svg",
+    "figures/fig2_conservation_census.png",
+    "figures/fig2_conservation_census.svg",
+    "figures/fig3_pairwise_similarity.png",
+    "figures/fig3_pairwise_similarity.svg",
+    "figures/fig4_shared_edge_census.png",
+    "figures/fig4_shared_edge_census.svg"
+  ],
+  "dashboard": "threshold_sweep_dashboard.html",
+  "tables": [
+    "tables/01_edge_survival.csv",
+    "tables/02_conservation_census.csv",
+    "tables/03_pairwise_similarity.csv"
+  ],
+  "written_at": "2026-11-12T12:10:09",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v1.json",
+    "sha256": "c0a1b54dfeb2686534b1ddbfa53bcc432fcf9447a4ae0fb2024d5b98cdc38d36",
+    "bytes": 5764,
+    "mtime_s": 1794456556.8510487,
+    "stamp": "v1"
+  }
+}
