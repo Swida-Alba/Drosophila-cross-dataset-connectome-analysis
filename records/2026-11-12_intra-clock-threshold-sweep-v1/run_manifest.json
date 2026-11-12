@@ -111,9 +111,9 @@
   },
   "colors": {
     "themes": {
-      "FAFB": "#FF7F0E",
-      "MCNS": "#1F77B4",
-      "BANC": "#2CA02C"
+      "FAFB": "#d76500",
+      "MCNS": "#195f90",
+      "BANC": "#238023"
     },
     "pair_hues": {
       "FAFB\u2013MCNS": "#BD7B84",
@@ -126,7 +126,7 @@
       "shared_2": "#41ab5d",
       "conserved_3": "#fd8d3c"
     },
-    "source": "66.THEME_HEX / 66.MIXER_SCALE / Plotly Greys-Greens-Oranges (imported)"
+    "source": "66.THEME_HEX darkened -20% HSL lightness (L x 0.8) / 66.MIXER_SCALE / Plotly Greys-Greens-Oranges (imported)"
   },
   "figure_spec": "/Users/apple/Desktop/Learning_Memory/Tmaze_LM_codes/SWARM_BAR_PLOT_SPEC.md",
   "counts": {
@@ -480,12 +480,12 @@
     "tables/08_adjratio_aligned_combinations.csv",
     "tables/09_adjratio_alignment_pairwise.csv"
   ],
-  "written_at": "2026-11-12T15:47:29",
+  "written_at": "2026-11-12T15:50:19",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v1-22.json",
-    "sha256": "75b3d35f922e3def4d15aa66530b319178a25c1dea71be54d00376497e4dea25",
-    "bytes": 14316,
-    "mtime_s": 1794469599.297605,
+    "preserved_as": "run_manifest-v1-23.json",
+    "sha256": "51e7c921f42f25c71635387d6f8c504b2329819fb31aa40f049c94aeae9a5c17",
+    "bytes": 14315,
+    "mtime_s": 1794469649.523887,
     "stamp": "v1"
   }
 }
