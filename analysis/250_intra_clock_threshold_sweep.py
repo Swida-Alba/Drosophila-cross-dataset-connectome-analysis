@@ -509,6 +509,10 @@ def _line(ax, x, y, color, label, gid, marker="o", ls="-", lw=1.6, ms=2.5,
 
 
 def _save(fig, name):
+    # Final tick objects are created by set_xticks/set_yticks, which can run
+    # after a panel's own gid pass — re-apply gids to the final artists.
+    for ax in fig.axes:
+        _gid_labels(ax, "title")
     FIGURES.mkdir(parents=True, exist_ok=True)
     png, svg = FIGURES / f"{name}.png", FIGURES / f"{name}.svg"
     fig.savefig(png, dpi=300, bbox_inches="tight", transparent=False)
@@ -588,7 +592,7 @@ def _density_panel(ax, surv, N, adj):
                   "synapse-count threshold t")
     ax.set_ylabel("edges per annotated neuron")
     ax.legend(frameon=False, loc="upper right").set_gid("legend")
-    _despine(ax); _gid_labels(ax, "title")
+    _despine(ax)
     ax.set_xlim((-0.2, 10.2) if adj else (0.5, 50.5))
     ax.set_xticks(ADJ_TICKS if adj else TICKS)
 
@@ -607,7 +611,7 @@ def _pertype_panel(ax, surv, adj=False):
     ax.set_ylim(0, 25)
     ax.set_yticks(range(0, 26, 5))
     ax.legend(frameon=False, loc="upper right").set_gid("legend")
-    _despine(ax); _gid_labels(ax, "title")
+    _despine(ax)
     ax.set_xlim((-0.2, 10.2) if adj else (0.5, 50.5))
     ax.set_xticks(ADJ_TICKS if adj else TICKS)
 
@@ -636,7 +640,7 @@ def _similarity_panel(ax, sim, col, adj, ylim):
         ax.set_yticks(np.arange(0.0, 1.01, 0.2))
         ax.legend(frameon=False, loc="lower left",
                   fontsize=6.8).set_gid("legend")
-    _despine(ax); _gid_labels(ax, "title")
+    _despine(ax)
 
 
 def _aligned_counts(best, probers):
@@ -667,7 +671,7 @@ def _aligned_density_panel(ax, x, n, N):
     ax.set_xlabel("FAFB anchor adj. ratio r (%)")
     ax.set_ylabel("edges per annotated neuron")
     ax.legend(frameon=False, loc="upper right").set_gid("legend")
-    _despine(ax); _gid_labels(ax, "title")
+    _despine(ax)
     ax.set_xlim(-0.2, 10.2)
     ax.set_xticks(ADJ_TICKS)
 
@@ -693,7 +697,7 @@ def fig1_density(surv, N, adj=False):
     ax.set_ylabel("directed clock→clock bodyId edges  E(r)" if adj
                   else "directed 32-type edges  E(t)")
     ax.legend(frameon=False, loc="upper right").set_gid("legend")
-    _despine(ax); _gid_labels(ax, "title")
+    _despine(ax)
 
     ax.set_xlim((-0.2, 10.2) if adj else (0.5, 50.5))
     ax.set_xticks(ADJ_TICKS if adj else TICKS)
@@ -732,10 +736,8 @@ def fig2_conservation(cen, adj=False):
     axes[0].set_ylabel("directed 32-type edges in the union")
     axes[0].legend(frameon=False, loc="upper right",
                    fontsize=6.8).set_gid("legend")
-    _gid_labels(axes[0], "title")
     axes[1].set_ylabel("share of union (%)")
     axes[1].set_ylim(0, 100)
-    _gid_labels(axes[1], "title")
     return _save(fig, "fig6_adjratio_conservation_census" if adj
                  else "fig2_conservation_census")
 
@@ -771,7 +773,7 @@ def fig4_shared(cen, adj=False):
     ax.set_xlim((-0.2, 10.2) if adj else (0.5, 50.5))
     ax.set_xticks(ADJ_TICKS if adj else TICKS)
     ax.legend(frameon=False, loc="upper right", fontsize=7.0).set_gid("legend")
-    _despine(ax); _gid_labels(ax, "title")
+    _despine(ax)
     return _save(fig, "fig8_adjratio_shared_edge_census" if adj
                  else "fig4_shared_edge_census")
 
@@ -791,7 +793,7 @@ def fig9_alignment(best, probers, N, surv_a):
     ax.set_xlabel("FAFB anchor adj. ratio r (%)")
     ax.set_ylabel("directed 32-type edges  E(r)")
     ax.legend(frameon=False, loc="upper right").set_gid("legend")
-    _despine(ax); _gid_labels(ax, "title")
+    _despine(ax)
     ax.set_xlim(-0.2, 10.2)
     ax.set_xticks(ADJ_TICKS)
     _aligned_density_panel(axes[1], x, n, N)
@@ -1608,7 +1610,11 @@ def main():
         "dropped. Twenty-eighth pass (same day, user request): per-panel SVG "
         "groups put the axes background, x/y tick marks and spines in a "
         "`frame` subgroup with the tick labels in a separate `tick-labels` "
-        "group; all panel titles and suptitles are removed.",
+        "group; all panel titles and suptitles are removed. Twenty-ninth pass "
+        "(same day, user request): fix — gids were applied before set_xticks, "
+        "so the re-created tail x tick labels stayed inside the frame; `_save` "
+        "now re-applies gids to the final artists, so every tick label lands "
+        "in `tick-labels`.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
