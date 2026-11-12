@@ -468,7 +468,7 @@ def _despine(ax):
 PANEL_W_IN = 1.8        # every panel's axes box is PANEL_W_IN x PANEL_H_IN
 PANEL_H_IN = 1.2
 GAP_X_IN = 0.95
-M_L_IN, M_R_IN, M_B_IN, M_T_IN = 0.9, 0.3, 0.75, 1.15
+M_L_IN, M_R_IN, M_B_IN, M_T_IN = 0.9, 0.3, 0.75, 0.15
 
 
 def _panel_fig(ncols):
@@ -521,10 +521,11 @@ def _save(fig, name):
 def _group_svg(path):
     """Per-panel SVG groups for PowerPoint.
 
-    matplotlib already nests each panel's spines, tick marks, tick labels,
-    axis labels, title, legend and data lines inside its `axes_N` group, so
-    renaming those to `panel_N` gives one standalone group per panel with the
-    x/y ticks inside the axes. The figure-level suptitle wraps in `suptitle`.
+    Each `panel_N` keeps its data lines, legend and axis labels. Inside it a
+    `frame` group collects the axes background, the x/y tick MARK groups and
+    the spine lines, and a separate `tick-labels` group collects the tick
+    label texts — so the frame + tick marks scale together without dragging
+    the labels along.
     """
     from lxml import etree
     svg = "http://www.w3.org/2000/svg"
@@ -536,15 +537,36 @@ def _group_svg(path):
     panels = [g for g in figure if g.get("id", "").startswith("axes_")]
     if not panels:
         cs.fail(f"{path.name}: SVG has no axes groups")
-    for i, grp in enumerate(panels, start=1):
-        grp.set("id", f"panel_{i}")
-    extras = [g for g in figure if g.get("id", "").startswith("text_")]
-    if extras:
-        grp = etree.SubElement(figure, f"{{{svg}}}g")
-        grp.set("id", "suptitle")
-        for el in extras:
-            figure.remove(el)
-            grp.append(el)
+
+    def _pstyle(g):
+        p = g.find(f"{{{svg}}}path")
+        return "" if p is None else (p.get("style") or "")
+
+    for i, panel in enumerate(panels, start=1):
+        panel.set("id", f"panel_{i}")
+        bg = [ch for ch in panel
+              if ch.get("id", "").startswith("patch_")
+              and "fill: #ffffff" in _pstyle(ch)
+              and "stroke" not in _pstyle(ch)]
+        spines = [ch for ch in panel
+                  if ch.get("id", "").startswith("patch_")
+                  and "stroke: #333333" in _pstyle(ch)]
+        ticks = [el for el in panel.iter()
+                 if el.get("id", "").startswith(("xtick_", "ytick_"))]
+        labels = [el for el in panel.iter()
+                  if el.get("id") in ("x-tick-label", "y-tick-label")]
+        frame = etree.Element(f"{{{svg}}}g")
+        frame.set("id", "frame")
+        for el in bg + ticks + spines:
+            el.getparent().remove(el)
+            frame.append(el)
+        panel.insert(0, frame)
+        if labels:
+            grp = etree.SubElement(panel, f"{{{svg}}}g")
+            grp.set("id", "tick-labels")
+            for el in labels:
+                el.getparent().remove(el)
+                grp.append(el)
     tree.write(str(path), encoding="utf-8", xml_declaration=True,
                doctype=tree.docinfo.doctype)
 
@@ -562,8 +584,6 @@ def _density_panel(ax, surv, N, adj):
               f"{ds} (N={N[ds]})", f"series-{ds}", marker=DS_MARKER[ds], alpha=DS_ALPHA)
     if not adj:
         _floor_mark(ax)
-    ax.set_title("Per-node density  E(r) / N" if adj
-                 else "Per-node density  E(t) / N")
     ax.set_xlabel("adj. ratio threshold r (%)" if adj else
                   "synapse-count threshold t")
     ax.set_ylabel("edges per annotated neuron")
@@ -581,8 +601,6 @@ def _pertype_panel(ax, surv, adj=False):
               f"series-{ds}", marker=DS_MARKER[ds], alpha=DS_ALPHA)
     if not adj:
         _floor_mark(ax)
-    ax.set_title(f"Per-type edge count  E(r)/{ntypes}" if adj else
-                 f"Per-type edge count  E(t)/{ntypes}")
     ax.set_xlabel("adj. ratio threshold r (%)" if adj else
                   "synapse-count threshold t")
     ax.set_ylabel("edges per type")
@@ -594,7 +612,7 @@ def _pertype_panel(ax, surv, adj=False):
     ax.set_xticks(ADJ_TICKS if adj else TICKS)
 
 
-def _similarity_panel(ax, sim, col, adj, title, ylim):
+def _similarity_panel(ax, sim, col, adj, ylim):
     xcol = "threshold_pct" if adj else "threshold"
     for p in PAIRS:
         part = sim[sim["pair"] == PAIR_LABEL[p]].sort_values(xcol)
@@ -608,7 +626,6 @@ def _similarity_panel(ax, sim, col, adj, title, ylim):
                 ha="right", va="bottom", fontsize=6.4, color="#555555")
     if not adj:
         _floor_mark(ax)
-    ax.set_title(title)
     ax.set_xlabel("adj. ratio threshold r (%)" if adj else
                   "synapse-count threshold t")
     ax.set_xlim((-0.2, 10.2) if adj else (0.5, 50.5))
@@ -647,7 +664,6 @@ def _aligned_density_panel(ax, x, n, N):
     for ds in DS:
         _line(ax, x, n[ds] / N[ds], THEME[ds], f"{ds} (N={N[ds]})",
               f"series-{ds}", marker=DS_MARKER[ds], alpha=DS_ALPHA)
-    ax.set_title("Aligned per-node density  E/N")
     ax.set_xlabel("FAFB anchor adj. ratio r (%)")
     ax.set_ylabel("edges per annotated neuron")
     ax.legend(frameon=False, loc="upper right").set_gid("legend")
@@ -672,8 +688,6 @@ def fig1_density(surv, N, adj=False):
         _floor_mark(ax)
         ax.text(3.4, ax.get_ylim()[1] * 0.97, "BANC native ≥3 floor",
                 ha="left", va="top", fontsize=6.6, color="#555555")
-    ax.set_title("Intra-clock bodyId edges surviving" if adj
-                 else "Intra-clock type edges surviving")
     ax.set_xlabel("adj. ratio threshold r (%)  (type-level value)" if adj else
                   "synapse-count threshold t  (type-edge weight ≥ t)")
     ax.set_ylabel("directed clock→clock bodyId edges  E(r)" if adj
@@ -686,10 +700,6 @@ def fig1_density(surv, N, adj=False):
     _density_panel(axes[1], surv, N, adj)
     if not adj:
         _pertype_panel(axes[2], surv, adj=False)
-    fig.suptitle("Aligning the three volumes' intra-clock networks across "
-                 + ("adj. ratio thresholds 0–10 % (bodyId edges, type-level "
-                    "adj ratio)" if adj else "synapse thresholds 1–50"),
-                 fontsize=11.5)
     return _save(fig, "fig5_adjratio_density_alignment" if adj
                  else "fig1_density_alignment")
 
@@ -719,17 +729,13 @@ def fig2_conservation(cen, adj=False):
         ax.set_xlabel("adj. ratio threshold r (%)" if adj else
                       "synapse-count threshold t")
         _despine(ax)
-    axes[0].set_title("Conservation composition (counts)")
     axes[0].set_ylabel("directed 32-type edges in the union")
     axes[0].legend(frameon=False, loc="upper right",
                    fontsize=6.8).set_gid("legend")
     _gid_labels(axes[0], "title")
-    axes[1].set_title("Conservation composition (share of union)")
     axes[1].set_ylabel("share of union (%)")
     axes[1].set_ylim(0, 100)
     _gid_labels(axes[1], "title")
-    fig.suptitle("The union partitions into unique / shared-by-2 / "
-                 "conserved-in-3 as the threshold rises", fontsize=11.5)
     return _save(fig, "fig6_adjratio_conservation_census" if adj
                  else "fig2_conservation_census")
 
@@ -737,15 +743,10 @@ def fig2_conservation(cen, adj=False):
 def fig3_similarity(sim, adj=False):
     _mpl()
     fig, axes = _panel_fig(3)
-    metrics = [("jaccard", "Jaccard overlap  (shared / union)", (0, 1)),
-               ("rank_similarity", "Spearman rank similarity (shared edges)",
-                (0, 1)),
-               ("edge_count_distance", "Edge-count distance  |nA-nB| / max",
-                (0, 1))]
-    for ax, (col, title, ylim) in zip(axes, metrics):
-        _similarity_panel(ax, sim, col, adj, title, ylim)
-    fig.suptitle("Two-dataset shared similarity across thresholds "
-                 "(pair hues = the colour mixer)", fontsize=11.5)
+    metrics = [("jaccard", (0, 1)), ("rank_similarity", (0, 1)),
+               ("edge_count_distance", (0, 1))]
+    for ax, (col, ylim) in zip(axes, metrics):
+        _similarity_panel(ax, sim, col, adj, ylim)
     return _save(fig, "fig7_adjratio_pairwise_similarity" if adj
                  else "fig3_pairwise_similarity")
 
@@ -764,7 +765,6 @@ def fig4_shared(cen, adj=False):
               marker=PAIR_MARKER[p])
     if not adj:
         _floor_mark(ax)
-    ax.set_title("Pairwise shared-edge set sizes")
     ax.set_xlabel("adj. ratio threshold r (%)" if adj else
                   "synapse-count threshold t  (type-edge weight ≥ t)")
     ax.set_ylabel("directed 32-type edges shared")
@@ -788,7 +788,6 @@ def fig9_alignment(best, probers, N, surv_a):
     for ds in DS:
         _line(ax, x, n[ds], THEME[ds], ds, f"series-{ds}",
               marker=DS_MARKER[ds], alpha=DS_ALPHA)
-    ax.set_title("Aligned type edges surviving")
     ax.set_xlabel("FAFB anchor adj. ratio r (%)")
     ax.set_ylabel("directed 32-type edges  E(r)")
     ax.legend(frameon=False, loc="upper right").set_gid("legend")
@@ -797,9 +796,6 @@ def fig9_alignment(best, probers, N, surv_a):
     ax.set_xticks(ADJ_TICKS)
     _aligned_density_panel(axes[1], x, n, N)
     _pertype_panel(axes[2], surv_a, adj=True)
-    fig.suptitle("Type-level adj-ratio alignment — panels 1–2 at each "
-                 "volume's best-match threshold (anchor: FAFB); panel 3 at "
-                 "each volume's own r", fontsize=11.5)
     return _save(fig, "fig9_adjratio_alignment")
 
 
@@ -809,13 +805,9 @@ def fig10_user_selection(surv, surv_a, sim, sim_a):
     _mpl()
     fig, axes = _panel_fig(4)
     _pertype_panel(axes[0], surv, adj=False)
-    _similarity_panel(axes[1], sim, "jaccard", False,
-                      "Jaccard overlap  (shared / union)", (0, 1))
+    _similarity_panel(axes[1], sim, "jaccard", False, (0, 1))
     _pertype_panel(axes[2], surv_a, adj=True)
-    _similarity_panel(axes[3], sim_a, "jaccard", True,
-                      "Jaccard overlap  (shared / union)", (0, 1))
-    fig.suptitle("User selection (fig1 per-type E(t)/32, fig3 Jaccard, "
-                 "fig9 per-type E(r)/32, fig7 Jaccard)", fontsize=11.5)
+    _similarity_panel(axes[3], sim_a, "jaccard", True, (0, 1))
     return _save(fig, "fig10_user_selection")
 
 
@@ -1224,10 +1216,12 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "per-type E(r)/32 at each volume's own adj ratio (no anchor), fig7 "
         "Jaccard (adj r) — same panel helpers |",
         "",
-        "SVG structure: each panel is one standalone group (`panel_1`, …) "
-        "holding its axes, spines, x/y tick marks and tick labels, axis "
-        "labels, title, legend and data lines; the figure suptitle is its own "
-        "`suptitle` group. Text stays editable (`svg.fonttype='none'`, "
+        "SVG structure: each panel is one standalone group (`panel_1`, …); "
+        "inside it a `frame` group holds the axes background, the x/y tick "
+        "marks and the spine lines, a separate `tick-labels` group holds the "
+        "tick labels, and the axis labels, legend and data lines stay at "
+        "panel level. Titles are removed from every figure (no panel titles, "
+        "no suptitle). Text stays editable (`svg.fonttype='none'`, "
         "Arial), no top/right spines, no grid; dataset-coloured lines at 0.4 "
         "alpha (pair-hue lines 0.6) so overlapping curves blend darker; "
         "half-size markers distinguish "
@@ -1611,7 +1605,10 @@ def main():
         "three independent curves). Twenty-seventh pass (same day, user "
         "request): that unanchored per-type panel replaces panel 3 in fig10 "
         "and in its source fig9; the aligned per-type panel/helper is "
-        "dropped.",
+        "dropped. Twenty-eighth pass (same day, user request): per-panel SVG "
+        "groups put the axes background, x/y tick marks and spines in a "
+        "`frame` subgroup with the tick labels in a separate `tick-labels` "
+        "group; all panel titles and suptitles are removed.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
