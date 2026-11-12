@@ -465,7 +465,7 @@ def _despine(ax):
 
 
 PANEL_W_IN = 1.8        # every panel's axes box is PANEL_W_IN x PANEL_H_IN
-PANEL_H_IN = 0.9
+PANEL_H_IN = 1.2
 GAP_X_IN = 0.95
 M_L_IN, M_R_IN, M_B_IN, M_T_IN = 0.9, 0.3, 0.75, 1.15
 
@@ -1208,10 +1208,10 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "series — datasets: FAFB circle, MCNS square, BANC triangle; versus "
         "pairs: FAFB–MCNS circle, FAFB–BANC square, MCNS–BANC triangle (mpl "
         "2.5 pt, Plotly 2.5). Every panel in every figure uses the same "
-        "1.8 × 0.9 in axes box (50 % smaller; text, markers and line widths "
-        "stay at full size so they read larger relative to the panel; "
-        "explicit axes rectangles, no tight_layout; Jaccard panels use y "
-        "ticks 0–1 in 0.2 steps). Style "
+        "1.8 × 1.2 in axes box (50 % smaller width, 1.2 in height; text, "
+        "markers and line widths stay at full size so they read larger "
+        "relative to the panel; explicit axes rectangles, no tight_layout; "
+        "Jaccard panels use y ticks 0–1 in 0.2 steps). Style "
         f"follows `{SWARM_SPEC}`.",
         "",
         "## Interactive dashboard",
@@ -1562,7 +1562,8 @@ def main():
         "full size while the panels stay 1.8 × 0.9 in — they read larger "
         "relative to the axes; margins restored to fit the labels. "
         "Eighteenth pass (same day, user request): Jaccard panels' y ticks "
-        "stepped 0–1 by 0.2.",
+        "stepped 0–1 by 0.2. Nineteenth pass (same day, user request): panel "
+        "height raised to 1.2 in (axes box 1.8 × 1.2).",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
