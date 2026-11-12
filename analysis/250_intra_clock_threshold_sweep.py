@@ -464,25 +464,26 @@ def _despine(ax):
     ax.tick_params(width=0.7, length=3)
 
 
-PANEL_IN = 3.6          # every panel's axes box is exactly PANEL_IN square
+PANEL_W_IN = 3.6        # every panel's axes box is PANEL_W_IN x PANEL_H_IN
+PANEL_H_IN = 1.8
 GAP_X_IN = 0.95
 M_L_IN, M_R_IN, M_B_IN, M_T_IN = 0.9, 0.3, 0.75, 1.15
 
 
 def _panel_fig(ncols):
-    """Figure with ncols identical PANEL_IN x PANEL_IN axes boxes.
+    """Figure with ncols identical PANEL_W_IN x PANEL_H_IN axes boxes.
 
     Explicit axes rectangles (not tight_layout) so every panel in every
     figure has the same physical axis size.
     """
-    fig_w = M_L_IN + ncols * PANEL_IN + (ncols - 1) * GAP_X_IN + M_R_IN
-    fig_h = M_B_IN + PANEL_IN + M_T_IN
+    fig_w = M_L_IN + ncols * PANEL_W_IN + (ncols - 1) * GAP_X_IN + M_R_IN
+    fig_h = M_B_IN + PANEL_H_IN + M_T_IN
     fig = plt.figure(figsize=(fig_w, fig_h))
     axes = []
     for c in range(ncols):
-        x = (M_L_IN + c * (PANEL_IN + GAP_X_IN)) / fig_w
-        axes.append(fig.add_axes([x, M_B_IN / fig_h, PANEL_IN / fig_w,
-                                  PANEL_IN / fig_h]))
+        x = (M_L_IN + c * (PANEL_W_IN + GAP_X_IN)) / fig_w
+        axes.append(fig.add_axes([x, M_B_IN / fig_h, PANEL_W_IN / fig_w,
+                                  PANEL_H_IN / fig_h]))
     return fig, axes
 
 
@@ -1186,8 +1187,8 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "markers distinguish series — datasets: FAFB circle, MCNS square, "
         "BANC triangle; versus pairs: FAFB–MCNS circle, FAFB–BANC square, "
         "MCNS–BANC triangle (mpl 2.5 pt, Plotly 2.5). Every panel in every "
-        "figure uses the same 3.6 × 3.6 in axes box (explicit axes "
-        "rectangles, no tight_layout). Style "
+        "figure uses the same 3.6 × 1.8 in axes box (half height, explicit "
+        "axes rectangles, no tight_layout). Style "
         f"follows `{SWARM_SPEC}`.",
         "",
         "## Interactive dashboard",
@@ -1523,7 +1524,8 @@ def main():
         "(same day, user request): mpl marker size set to 2.5 pt. Thirteenth "
         "pass (same day, user request): every panel in every figure is the "
         "same physical axis size — 3.6 × 3.6 in explicit axes rectangles "
-        "replacing tight_layout.",
+        "replacing tight_layout. Fourteenth pass (same day, user request): "
+        "panel height halved to 1.8 in (axes box 3.6 × 1.8).",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
