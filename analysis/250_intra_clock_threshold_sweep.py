@@ -214,9 +214,15 @@ def sweep(probers):
         n = {ds: len(sets[ds]) for ds in DS}
         srow, crow, simrows = _rows("threshold", t, sets, weights, n, N)
         if t < BANC_START:
-            # below BANC's native release floor the synapse axis is undefined
+            # below BANC's native release floor every BANC-involving quantity
+            # is undefined; only the FAFB-MCNS shared set survives there
             srow["n_BANC"] = None
             srow["density_BANC"] = None
+            srow["union"] = None
+            for k in ("union", "unique_1", "shared_2", "conserved_3",
+                      "shared_FB", "shared_MB", "frac_unique_1",
+                      "frac_shared_2", "frac_conserved_3"):
+                crow[k] = None
             for row in simrows:
                 if "BANC" in (row["dataset_a"], row["dataset_b"]):
                     for k in ("n_b", "shared_edges", "jaccard",
@@ -260,6 +266,12 @@ def sweep_adj(frames):
         similarity += simrows
     return (pd.DataFrame(survival), pd.DataFrame(census),
             pd.DataFrame(similarity), N)
+
+
+def _clean(row):
+    """NaN -> None so the manifest stays strict JSON."""
+    return {k: (None if isinstance(v, float) and pd.isna(v) else v)
+            for k, v in row.items()}
 
 
 def headline_stats(surv, cen, sim, hi_above=10):
@@ -439,6 +451,7 @@ def fig1_density(surv, N, adj=False):
 def fig2_conservation(cen, adj=False):
     _mpl()
     fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.3))
+    cen = cen[cen["unique_1"].notna()]
     x = cen["threshold_pct" if adj else "threshold"].to_numpy()
     keys = ["unique_1", "shared_2", "conserved_3"]
     for ax, frac in ((axes[0], False), (axes[1], True)):
@@ -518,16 +531,16 @@ def fig3_similarity(sim, adj=False):
 def fig4_shared(cen, adj=False):
     _mpl()
     fig, ax = plt.subplots(figsize=(6.8, 4.5))
-    x = cen["threshold_pct" if adj else "threshold"].to_numpy()
+    xcol = "threshold_pct" if adj else "threshold"
     series = [("shared_FM", PAIR_HUE[("FAFB", "MCNS")], "FAFB+MCNS"),
               ("shared_FB", PAIR_HUE[("FAFB", "BANC")], "FAFB+BANC"),
-              ("shared_MB", PAIR_HUE[("MCNS", "BANC")], "MCNS+BANC"),
-              ("conserved_3", TRIO_HUE, "FAFB+MCNS+BANC (conserved)")]
+              ("shared_MB", PAIR_HUE[("MCNS", "BANC")], "MCNS+BANC")]
     for col, hue, label in series:
-        _line(ax, x, cen[col], hue, label, f"series-{col}")
+        part = cen if adj or col == "shared_FM" else cen[cen[col].notna()]
+        _line(ax, part[xcol], part[col], hue, label, f"series-{col}")
     if not adj:
         _floor_mark(ax)
-    ax.set_title("Shared-edge set sizes and the three-way conserved core")
+    ax.set_title("Pairwise shared-edge set sizes")
     ax.set_xlabel("adj. ratio threshold r (%)" if adj else
                   "synapse-count threshold t  (type-edge weight ≥ t)")
     ax.set_ylabel("directed 32-type edges shared")
@@ -564,16 +577,17 @@ def _dash_group(fig, row0, surv, cen, sim, adj, show):
                              line=dict(color=THEME[ds], width=2),
                              marker=dict(size=5)))
     stack = ["unique_1", "shared_2", "conserved_3"]
+    cpart = cen if adj else cen[cen["unique_1"].notna()]
     for k in stack:
-        add(2, 1, go.Scatter(x=cen[xcol], y=cen[k], name=CLASS_LABEL[k],
+        add(2, 1, go.Scatter(x=cpart[xcol], y=cpart[k], name=CLASS_LABEL[k],
                              legendgroup=k, showlegend=show,
                              stackgroup=f"one{row0}",
                              mode="lines", line=dict(width=0.5,
                                                      color=CLASS_FILL[k]),
                              fillcolor=CLASS_FILL[k]))
-    tot = cen[stack].sum(axis=1)
+    tot = cpart[stack].sum(axis=1)
     for k in stack:
-        add(2, 2, go.Scatter(x=cen[xcol], y=(cen[k] / tot * 100),
+        add(2, 2, go.Scatter(x=cpart[xcol], y=(cpart[k] / tot * 100),
                              name=CLASS_LABEL[k],
                              legendgroup=k, showlegend=False,
                              stackgroup=f"pct{row0}", mode="lines",
@@ -602,10 +616,10 @@ def _dash_group(fig, row0, surv, cen, sim, adj, show):
                   dash="dash", width=1), row=row0 + 4, col=1)
     shared_series = [("shared_FM", PAIR_HUE[("FAFB", "MCNS")], "FAFB+MCNS"),
                      ("shared_FB", PAIR_HUE[("FAFB", "BANC")], "FAFB+BANC"),
-                     ("shared_MB", PAIR_HUE[("MCNS", "BANC")], "MCNS+BANC"),
-                     ("conserved_3", TRIO_HUE, "conserved (3)")]
+                     ("shared_MB", PAIR_HUE[("MCNS", "BANC")], "MCNS+BANC")]
     for col, hue, label in shared_series:
-        add(4, 2, go.Scatter(x=cen[xcol], y=cen[col], name=label,
+        part = cen if adj or col == "shared_FM" else cen[cen[col].notna()]
+        add(4, 2, go.Scatter(x=part[xcol], y=part[col], name=label,
                              legendgroup=label, showlegend=show,
                              mode="lines+markers", opacity=0.6,
                              line=dict(color=hue, width=2),
@@ -648,7 +662,7 @@ def dashboard(surv, cen, sim, N, surv_a, cen_a, sim_a):
         height=2560, width=1280,
         title_text=("Intra-clock threshold sweeps — synapse t 1–50 and "
                     "adj. ratio r 0–10 % (frozen floor-1 cone; BANC native "
-                    "≥3, synapse curve from t=3)"),
+                    "≥3, BANC-involving synapse curves from t=3)"),
         font=dict(family="Arial", size=11),
         plot_bgcolor="white", paper_bgcolor="white",
         legend=dict(tracegroupgap=4),
@@ -664,7 +678,8 @@ def dashboard(surv, cen, sim, N, surv_a, cen_a, sim_a):
 # --------------------------------------------------------------------------- #
 def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
                  surv_a, cen_a, sim_a, stats_a):
-    c1 = cen.iloc[0]; c3 = cen[cen.threshold == 3].iloc[0]
+    c1 = cen[cen.unique_1.notna()].iloc[0]
+    c3 = cen[cen.threshold == 3].iloc[0]
     cmax = cen.iloc[-1]
     fm = stats["fm"]
     lines = [
@@ -693,11 +708,13 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         f"| male-CNS | `161` staged floor-1 | 679 | 1 | {N['MCNS']} |",
         f"| BANC | tracked native ≥3 | 225 | 3 | {N['BANC']} |",
         "",
-        "BANC's release is itself 3-floored, so on the synapse axis its curve "
-        "is drawn **from t = 3** and the t = 1–2 BANC cells of the survival / "
-        "similarity tables are blank (the union and census at t = 1–2 still "
-        "include BANC's ≥3 edges). On the adj-ratio axis BANC starts at 0 "
-        "like the other volumes. The weight is the lane's type-edge "
+        "BANC's release is itself 3-floored, so on the synapse axis **every "
+        "BANC-involving quantity is blank at t = 1–2**: the BANC curve, the "
+        "union, the census classes, the FAFB+BANC / MCNS+BANC shared sets and "
+        "the BANC pair similarities — only the FAFB–MCNS shared set is "
+        "defined there, and the census / shared-set curves start at t = 3. "
+        "On the adj-ratio axis BANC starts at 0 like the other volumes. The "
+        "weight is the lane's type-edge "
         "**summed synapse count** (autapses included, as in the baseline "
         "tables: 30 FAFB / 30 MCNS / 17 BANC).",
         "",
@@ -731,10 +748,11 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         s = surv[surv.threshold == t].iloc[0]
         c = cen[cen.threshold == t].iloc[0]
         nb = "—" if pd.isna(s.n_BANC) else str(int(s.n_BANC))
+        cc = " | ".join("—" if pd.isna(v) else str(int(v))
+                        for v in (c.union, c.unique_1, c.shared_2,
+                                  c.conserved_3))
         lines.append(
-            f"| {t} | {int(s.n_FAFB)} | {int(s.n_MCNS)} | {nb} | "
-            f"{int(c.union)} | {int(c.unique_1)} | {int(c.shared_2)} | "
-            f"{int(c.conserved_3)} |")
+            f"| {t} | {int(s.n_FAFB)} | {int(s.n_MCNS)} | {nb} | {cc} |")
     hi = (f", leaving tolerance again from t={stats['hi_out']:g} as MCNS "
           "retains more edges than FAFB") if stats["hi_out"] else ""
     banc_full = (f" From t={stats['banc_full_t']:g} every surviving BANC edge "
@@ -753,7 +771,7 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         f"{stats['banc_j'][1]:.2f} and count distance ≈ "
         f"{stats['banc_d'][0]:.2f}–{stats['banc_d'][1]:.2f}. "
         "The conserved-in-3 core shrinks from "
-        f"{int(c1.conserved_3)} (t=1) to {int(cmax.conserved_3)} (t=50); the "
+        f"{int(c1.conserved_3)} (t=3) to {int(cmax.conserved_3)} (t=50); the "
         f"unique share rises from {c1.frac_unique_1:.0%} to "
         f"{cmax.frac_unique_1:.0%} — high-threshold survivors are increasingly "
         f"volume-specific.{banc_full}",
@@ -808,11 +826,13 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "| `figures/fig1_density_alignment` | E(t) counts; per-node density "
         "E(t)/N (BANC native ≥3 floor mark at t=3) |",
         "| `figures/fig2_conservation_census` | stacked composition (counts); "
-        "stacked share of union (%) — Greys/Greens/Oranges class fills |",
+        "stacked share of union (%) — Greys/Greens/Oranges class fills "
+        "(synapse axis from t=3) |",
         "| `figures/fig3_pairwise_similarity` | Jaccard; Spearman rank; "
         "edge-count distance (tolerance line) — colour-mixer pair hues |",
         "| `figures/fig4_shared_edge_census` | FAFB∧MCNS / FAFB∧BANC / "
-        "MCNS∧BANC / conserved-3 shared-set sizes |",
+        "MCNS∧BANC shared-set sizes — pairwise only, no conserved series "
+        "(BANC pairs from t=3 on the synapse axis) |",
         "| `figures/fig5_adjratio_density_alignment` | as fig1, on the "
         "adj-ratio axis (BANC from r = 0) |",
         "| `figures/fig6_adjratio_conservation_census` | as fig2, adj-ratio "
@@ -838,9 +858,10 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "## Tables",
         "",
         "- `tables/01_edge_survival.csv` — per-t counts, per-node densities, "
-        "union.",
+        "union (BANC cells and union blank at t=1–2).",
         "- `tables/02_conservation_census.csv` — per-t unique/shared-2/"
-        "conserved-3, pairwise shared sets, union fractions.",
+        "conserved-3, pairwise shared sets, union fractions (BANC-involving "
+        "cells blank at t=1–2; FAFB∧MCNS kept).",
         "- `tables/03_pairwise_similarity.csv` — per-t per-pair shared count, "
         f"Jaccard, Spearman, edge-count distance (long format, {len(sim)} "
         "rows).",
@@ -916,9 +937,13 @@ def main():
         "cone": "frozen lowest-floor extract per volume; t filters the "
                 "persisted type-pair weights (threshold_density.py), NOT a "
                 "re-pruned bodyId floor",
-        "banc_floor_note": "BANC release is 3-floored; synapse curve drawn "
-                           "from t=3 (t=1-2 BANC cells blank); adj-ratio "
-                           "curve from r=0",
+        "banc_floor_note": "BANC release is 3-floored; on the synapse axis "
+                           "every BANC-involving quantity (BANC curve, union, "
+                           "census classes, FAFB+BANC/MCNS+BANC shared sets, "
+                           "BANC pair similarities) is blank at t=1-2 — only "
+                           "FAFB-MCNS shared defined there; adj-ratio curves "
+                           "from r=0; shared-edge census figures carry the "
+                           "three pairwise sets only (no conserved series)",
         "caveat": "t=3 here (FM-shared %d / conserved %d) != published >=3 "
                   "lane (264 / 155), which re-prunes bodyId edges"
                   % (int(cen[cen.threshold == 3].shared_FM.iloc[0]),
@@ -944,12 +969,13 @@ def main():
                              "Greys-Greens-Oranges (imported)"},
         "figure_spec": SWARM_SPEC,
         "counts": {
-            "t1": {"survival": surv.iloc[0].to_dict(),
-                   "census": cen.iloc[0].to_dict()},
-            "t3": {"survival": surv[surv.threshold == 3].iloc[0].to_dict(),
-                   "census": cen[cen.threshold == 3].iloc[0].to_dict()},
-            "t50": {"survival": surv.iloc[-1].to_dict(),
-                    "census": cen.iloc[-1].to_dict()},
+            "t1": {"survival": _clean(surv.iloc[0].to_dict()),
+                   "census": _clean(cen.iloc[0].to_dict())},
+            "t3": {"survival": _clean(surv[surv.threshold == 3]
+                                      .iloc[0].to_dict()),
+                   "census": _clean(cen[cen.threshold == 3].iloc[0].to_dict())},
+            "t50": {"survival": _clean(surv.iloc[-1].to_dict()),
+                    "census": _clean(cen.iloc[-1].to_dict())},
         },
         "adj_ratio_sweep": {
             "definition": "connection_ratio_adj = type-pair summed synapses / "
@@ -960,14 +986,14 @@ def main():
             "grid_pct": ADJ_PCT,
             "step_pct": 0.1,
             "counts": {
-                "pct0": {"survival": surv_a.iloc[0].to_dict(),
-                         "census": cen_a.iloc[0].to_dict()},
-                "pct5": {"survival": surv_a[surv_a.threshold_pct == 5]
-                         .iloc[0].to_dict(),
-                         "census": cen_a[cen_a.threshold_pct == 5]
-                         .iloc[0].to_dict()},
-                "pct10": {"survival": surv_a.iloc[-1].to_dict(),
-                          "census": cen_a.iloc[-1].to_dict()},
+                "pct0": {"survival": _clean(surv_a.iloc[0].to_dict()),
+                         "census": _clean(cen_a.iloc[0].to_dict())},
+                "pct5": {"survival": _clean(surv_a[surv_a.threshold_pct == 5]
+                                            .iloc[0].to_dict()),
+                         "census": _clean(cen_a[cen_a.threshold_pct == 5]
+                                          .iloc[0].to_dict())},
+                "pct10": {"survival": _clean(surv_a.iloc[-1].to_dict()),
+                          "census": _clean(cen_a.iloc[-1].to_dict())},
             },
         },
         "figures": [str(p.relative_to(OUT)) for png, svg in figs
@@ -1019,8 +1045,12 @@ def main():
         "for t=1..50; no per-threshold backend re-run. A second group applies "
         "the same filter to `connection_ratio_adj` (pair synapses / post-type "
         "incoming mass at ≥ the volume floor) for r=0..10 % in 0.1 % steps. "
-        "BANC's synapse curve is drawn from t=3 (t=1–2 cells blank); on the "
-        "adj axis it starts at 0. Metrics: E(t), "
+        "BANC's synapse curve is drawn from t=3; on the synapse axis every "
+        "BANC-involving quantity (union, census classes, BANC shared sets and "
+        "pair similarities) is blank at t=1–2 — only FAFB–MCNS shared is "
+        "defined there. On the adj axis BANC starts at 0. The shared-edge "
+        "census figures carry the three pairwise sets only (no conserved "
+        "series). Metrics: E(t), "
         "E(t)/N, unique/shared-2/conserved-3 census, Jaccard, Spearman rank, "
         "edge-count distance (tolerance 0.10).",
         "",
@@ -1031,11 +1061,11 @@ def main():
         f"tolerance at {stats['within']}/{len(fm)} thresholds{hi}); BANC "
         f"divergent (Jaccard {stats['banc_j'][0]:.2f}–"
         f"{stats['banc_j'][1]:.2f}, count distance "
-        f"{stats['banc_d'][0]:.2f}–{stats['banc_d'][1]:.2f}), flat on "
-        "t∈[1,3] then a cliff at t=4. Conserved-3 core "
-        f"{int(cen.iloc[0].conserved_3)} (t=1) → "
+        f"{stats['banc_d'][0]:.2f}–{stats['banc_d'][1]:.2f}), cliff at t=4. "
+        "Conserved-3 core "
+        f"{int(cen[cen.threshold == 3].iloc[0].conserved_3)} (t=3) → "
         f"{int(cen.iloc[-1].conserved_3)} (t=50); unique share "
-        f"{cen.iloc[0].frac_unique_1:.0%} → "
+        f"{cen[cen.threshold == 3].iloc[0].frac_unique_1:.0%} → "
         f"{cen.iloc[-1].frac_unique_1:.0%}.{banc_full} "
         "Adj-ratio axis: FAFB/MCNS Jaccard "
         f"{fma.jaccard.min():.2f}–{fma.jaccard.max():.2f}, Spearman "
@@ -1063,7 +1093,10 @@ def main():
         "the adj-ratio sweep group (0–10 %, 0.1 % steps); dashboard grids "
         "removed so the interactive line plots match the gridless SVG style. "
         "Fourth pass (same day, user request): data lines drawn at 0.6 alpha "
-        "in the figures and the dashboard so overlapping curves blend darker.",
+        "in the figures and the dashboard so overlapping curves blend darker. "
+        "Fifth pass (same day, user request): the shared-edge census drops "
+        "the conserved-3 series (pairwise sets only), and every BANC-involving "
+        "synapse-axis quantity is blank at t=1–2.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "

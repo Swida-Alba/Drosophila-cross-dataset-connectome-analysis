@@ -56,7 +56,7 @@
   ],
   "weight_basis": "synapse (type-edge summed weight; weight >= t)",
   "cone": "frozen lowest-floor extract per volume; t filters the persisted type-pair weights (threshold_density.py), NOT a re-pruned bodyId floor",
-  "banc_floor_note": "BANC release is 3-floored; synapse curve drawn from t=3 (t=1-2 BANC cells blank); adj-ratio curve from r=0",
+  "banc_floor_note": "BANC release is 3-floored; on the synapse axis every BANC-involving quantity (BANC curve, union, census classes, FAFB+BANC/MCNS+BANC shared sets, BANC pair similarities) is blank at t=1-2 \u2014 only FAFB-MCNS shared defined there; adj-ratio curves from r=0; shared-edge census figures carry the three pairwise sets only (no conserved series)",
   "caveat": "t=3 here (FM-shared 460 / conserved 191) != published >=3 lane (264 / 155), which re-prunes bodyId edges",
   "backend": "comparison.threshold_alignment (EdgeDensityProber, jaccard, rank_similarity, edge_count_distance); ALIGNMENT_TOLERANCE=0.1",
   "label_map": {
@@ -118,24 +118,24 @@
         "threshold": 1.0,
         "n_FAFB": 729.0,
         "n_MCNS": 679.0,
-        "n_BANC": NaN,
+        "n_BANC": null,
         "density_FAFB": 3.012396694214876,
         "density_MCNS": 2.7714285714285714,
-        "density_BANC": NaN,
-        "union": 790.0
+        "density_BANC": null,
+        "union": null
       },
       "census": {
         "threshold": 1.0,
-        "union": 790.0,
-        "unique_1": 158.0,
-        "shared_2": 421.0,
-        "conserved_3": 211.0,
+        "union": null,
+        "unique_1": null,
+        "shared_2": null,
+        "conserved_3": null,
         "shared_FM": 622.0,
-        "shared_FB": 218.0,
-        "shared_MB": 214.0,
-        "frac_unique_1": 0.2,
-        "frac_shared_2": 0.5329113924050632,
-        "frac_conserved_3": 0.2670886075949367
+        "shared_FB": null,
+        "shared_MB": null,
+        "frac_unique_1": null,
+        "frac_shared_2": null,
+        "frac_conserved_3": null
       }
     },
     "t3": {
@@ -400,12 +400,12 @@
     "tables/05_adjratio_conservation_census.csv",
     "tables/06_adjratio_pairwise_similarity.csv"
   ],
-  "written_at": "2026-11-12T13:20:25",
+  "written_at": "2026-11-12T13:32:06",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v1-5.json",
-    "sha256": "de2740f47554ced9ebd16812847ce237e4717801fe372fb8930510fb8981ba17",
+    "preserved_as": "run_manifest-v1-6.json",
+    "sha256": "929845f70a324757582cd6a5cb22b0e1e0a4309133703f833dd66bebe126c5d0",
     "bytes": 10378,
-    "mtime_s": 1794458903.2769735,
+    "mtime_s": 1794460825.6081524,
     "stamp": "v1"
   }
 }
