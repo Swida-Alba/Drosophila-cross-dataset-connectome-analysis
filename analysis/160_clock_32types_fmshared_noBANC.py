@@ -289,7 +289,9 @@ GROUP_SEPARATOR_JS = """<script>
   var origNewPlot = Plotly.newPlot;
   Plotly.newPlot = function(gd, data, layout, config){
     prepare(layout);
-    var shapes = shapesFor(layout);
+    /* Merge, never replace: the page's cell-style outlines (the BANC-support
+       presence border) also live in layout.shapes, built before this newPlot. */
+    var shapes = (layout.shapes || []).concat(shapesFor(layout));
     var done = origNewPlot.apply(Plotly, arguments);
     Promise.resolve(done).then(function(){
       try { Plotly.relayout(gd, {shapes: shapes}); } catch (e) {}
