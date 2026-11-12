@@ -126,6 +126,10 @@ SWARM_SPEC = ("/Users/apple/Desktop/Learning_Memory/Tmaze_LM_codes/"
 THEME = dict(m66.THEME_HEX)                      # dataset theme hues (imported)
 DS_MARKER = {"FAFB": "o", "MCNS": "s", "BANC": "^"}
 DS_SYMBOL = {"FAFB": "circle", "MCNS": "square", "BANC": "triangle-up"}
+PAIR_MARKER = {("FAFB", "MCNS"): "o", ("FAFB", "BANC"): "s",
+               ("MCNS", "BANC"): "^"}
+PAIR_SYMBOL = {("FAFB", "MCNS"): "circle", ("FAFB", "BANC"): "square",
+               ("MCNS", "BANC"): "triangle-up"}
 PAIR_HUE = {p: m66.MIXER_SCALE[PAIR_KEY[p]] for p in PAIRS}  # colour-mixer hues
 TRIO_HUE = m66.MIXER_SCALE["3 F+M+B"]
 
@@ -505,7 +509,8 @@ def fig3_similarity(sim, adj=False):
         for p in PAIRS:
             part = sim[sim["pair"] == PAIR_LABEL[p]].sort_values(xcol)
             _line(ax, part[xcol], part[col], PAIR_HUE[p],
-                  PAIR_LABEL[p], f"series-{col}-{PAIR_KEY[p]}")
+                  PAIR_LABEL[p], f"series-{col}-{PAIR_KEY[p]}",
+                  marker=PAIR_MARKER[p])
         if col == "edge_count_distance":
             ax.axhline(ALIGNMENT_TOLERANCE, color="#999999", ls="--",
                        lw=0.9, zorder=0)
@@ -535,12 +540,13 @@ def fig4_shared(cen, adj=False):
     _mpl()
     fig, ax = plt.subplots(figsize=(6.8, 4.5))
     xcol = "threshold_pct" if adj else "threshold"
-    series = [("shared_FM", PAIR_HUE[("FAFB", "MCNS")], "FAFB+MCNS"),
-              ("shared_FB", PAIR_HUE[("FAFB", "BANC")], "FAFB+BANC"),
-              ("shared_MB", PAIR_HUE[("MCNS", "BANC")], "MCNS+BANC")]
-    for col, hue, label in series:
+    series = [("shared_FM", ("FAFB", "MCNS"), "FAFB+MCNS"),
+              ("shared_FB", ("FAFB", "BANC"), "FAFB+BANC"),
+              ("shared_MB", ("MCNS", "BANC"), "MCNS+BANC")]
+    for col, p, label in series:
         part = cen if adj or col == "shared_FM" else cen[cen[col].notna()]
-        _line(ax, part[xcol], part[col], hue, label, f"series-{col}")
+        _line(ax, part[xcol], part[col], PAIR_HUE[p], label, f"series-{col}",
+              marker=PAIR_MARKER[p])
     if not adj:
         _floor_mark(ax)
     ax.set_title("Pairwise shared-edge set sizes")
@@ -607,26 +613,27 @@ def _dash_group(fig, row0, surv, cen, sim, adj, show):
                                    showlegend=(col == 1 and show),
                                    mode="lines+markers", opacity=0.6,
                                    line=dict(color=hue, width=2),
-                                   marker=dict(size=5)))
+                                   marker=dict(size=5,
+                                               symbol=PAIR_SYMBOL[p])))
         add(4, 1, go.Scatter(x=part[xcol],
                              y=part["edge_count_distance"],
                              name=PAIR_LABEL[p], legendgroup=PAIR_LABEL[p],
                              showlegend=False, mode="lines+markers",
                              opacity=0.6,
                              line=dict(color=hue, width=2),
-                             marker=dict(size=5)))
+                             marker=dict(size=5, symbol=PAIR_SYMBOL[p])))
     fig.add_hline(y=ALIGNMENT_TOLERANCE, line=dict(color="#999999",
                   dash="dash", width=1), row=row0 + 4, col=1)
-    shared_series = [("shared_FM", PAIR_HUE[("FAFB", "MCNS")], "FAFB+MCNS"),
-                     ("shared_FB", PAIR_HUE[("FAFB", "BANC")], "FAFB+BANC"),
-                     ("shared_MB", PAIR_HUE[("MCNS", "BANC")], "MCNS+BANC")]
-    for col, hue, label in shared_series:
+    shared_series = [("shared_FM", ("FAFB", "MCNS"), "FAFB+MCNS"),
+                     ("shared_FB", ("FAFB", "BANC"), "FAFB+BANC"),
+                     ("shared_MB", ("MCNS", "BANC"), "MCNS+BANC")]
+    for col, p, label in shared_series:
         part = cen if adj or col == "shared_FM" else cen[cen[col].notna()]
         add(4, 2, go.Scatter(x=part[xcol], y=part[col], name=label,
                              legendgroup=label, showlegend=show,
                              mode="lines+markers", opacity=0.6,
-                             line=dict(color=hue, width=2),
-                             marker=dict(size=5)))
+                             line=dict(color=PAIR_HUE[p], width=2),
+                             marker=dict(size=5, symbol=PAIR_SYMBOL[p])))
 
 
 def dashboard(surv, cen, sim, N, surv_a, cen_a, sim_a):
@@ -848,8 +855,10 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "SVG objects are grouped for PowerPoint (`data-series`, `frame`, "
         "`x-labels`, `y-labels`, `titles`, `legend`); text stays editable "
         "(`svg.fonttype='none'`, Arial), no top/right spines, no grid; data "
-        "lines at 0.6 alpha so overlapping curves blend darker; dataset "
-        "markers differ (FAFB circle, MCNS square, BANC triangle). Style "
+        "lines at 0.6 alpha so overlapping curves blend darker; markers "
+        "differ per series — datasets: FAFB circle, MCNS square, BANC "
+        "triangle; versus pairs: FAFB–MCNS circle, FAFB–BANC square, "
+        "MCNS–BANC triangle. Style "
         f"follows `{SWARM_SPEC}`.",
         "",
         "## Interactive dashboard",
@@ -1102,7 +1111,9 @@ def main():
         "the conserved-3 series (pairwise sets only), and every BANC-involving "
         "synapse-axis quantity is blank at t=1–2. Sixth pass (same day, user "
         "request): per-dataset marker shapes (FAFB circle, MCNS square, BANC "
-        "triangle) in the figures and the dashboard.",
+        "triangle) in the figures and the dashboard. Seventh pass (same day, "
+        "user request): the versus-pair lines carry the same shape scheme "
+        "(FAFB–MCNS circle, FAFB–BANC square, MCNS–BANC triangle).",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
