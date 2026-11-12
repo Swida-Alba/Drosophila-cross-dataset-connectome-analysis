@@ -446,10 +446,10 @@ def headline_stats(surv, cen, sim, hi_above=10):
 # --------------------------------------------------------------------------- #
 def _mpl():
     mpl.rcParams.update({
-        "font.family": "Arial", "font.size": 8.5,
-        "axes.titlesize": 10, "axes.labelsize": 8.2,
-        "xtick.labelsize": 7.2, "ytick.labelsize": 7.2,
-        "legend.fontsize": 7.4, "axes.linewidth": 0.7,
+        "font.family": "Arial", "font.size": 4.25,
+        "axes.titlesize": 5, "axes.labelsize": 4.1,
+        "xtick.labelsize": 3.6, "ytick.labelsize": 3.6,
+        "legend.fontsize": 3.7, "axes.linewidth": 0.35,
         "axes.edgecolor": "#333333",
         "figure.facecolor": "white", "axes.facecolor": "white",
         "savefig.facecolor": "white",
@@ -461,13 +461,13 @@ def _despine(ax):
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     ax.grid(False)
-    ax.tick_params(width=0.7, length=3)
+    ax.tick_params(width=0.35, length=1.5)
 
 
-PANEL_W_IN = 3.6        # every panel's axes box is PANEL_W_IN x PANEL_H_IN
-PANEL_H_IN = 1.8
-GAP_X_IN = 0.95
-M_L_IN, M_R_IN, M_B_IN, M_T_IN = 0.9, 0.3, 0.75, 1.15
+PANEL_W_IN = 1.8        # every panel's axes box is PANEL_W_IN x PANEL_H_IN
+PANEL_H_IN = 0.9
+GAP_X_IN = 0.475
+M_L_IN, M_R_IN, M_B_IN, M_T_IN = 0.45, 0.15, 0.375, 0.575
 
 
 def _panel_fig(ncols):
@@ -498,9 +498,9 @@ def _gid_labels(ax, title=None):
         ax.title.set_gid("title")
 
 
-def _line(ax, x, y, color, label, gid, marker="o", ls="-", lw=1.6, ms=2.5):
+def _line(ax, x, y, color, label, gid, marker="o", ls="-", lw=0.8, ms=1.25):
     ln, = ax.plot(x, y, color=color, label=label, ls=ls, lw=lw,
-                  marker=marker, ms=ms, mew=0.4, mec=color, mfc=color,
+                  marker=marker, ms=ms, mew=0.2, mec=color, mfc=color,
                   alpha=0.6)
     ln.set_gid(gid)
     return ln
@@ -517,11 +517,12 @@ def _save(fig, name):
 
 
 def _group_svg(path):
-    """Bucket the SVG into PPT-selectable groups: data series, frame, labels.
+    """Per-panel SVG groups for PowerPoint.
 
-    Mirrors `223._group_svg` for curves: tick/axis labels and titles move to
-    figure-level groups, the per-series lines collect under `data-series`, and
-    the remaining axes furniture (spines, ticks, backgrounds) wraps in `frame`.
+    matplotlib already nests each panel's spines, tick marks, tick labels,
+    axis labels, title, legend and data lines inside its `axes_N` group, so
+    renaming those to `panel_N` gives one standalone group per panel with the
+    x/y ticks inside the axes. The figure-level suptitle wraps in `suptitle`.
     """
     from lxml import etree
     svg = "http://www.w3.org/2000/svg"
@@ -530,48 +531,24 @@ def _group_svg(path):
                    if g.get("id") == "figure_1"), None)
     if figure is None:
         cs.fail(f"{path.name}: SVG has no figure_1 group")
-    label_cat = {"x-tick-label": "x-labels", "y-tick-label": "y-labels",
-                 "x-axis-label": "x-labels", "y-axis-label": "y-labels",
-                 "title": "titles"}
-    buckets = {n: [] for n in ("x-labels", "y-labels", "titles",
-                               "legend", "data-series")}
-    for el in list(figure.iter()):
-        gid = el.get("id") if hasattr(el, "get") else None
-        if not gid:
-            continue
-        if gid in label_cat:
-            name = label_cat[gid]
-        elif gid == "legend":
-            name = "legend"
-        elif gid.startswith("series-"):
-            name = "data-series"
-        else:
-            continue
-        parent = el.getparent()
-        if parent is None:
-            continue
-        parent.remove(el)
-        buckets[name].append(el)
-    frame = etree.SubElement(figure, f"{{{svg}}}g")
-    frame.set("id", "frame")
-    for child in list(figure):
-        if child is frame:
-            continue
-        figure.remove(child)
-        frame.append(child)
-    for name, items in buckets.items():
-        if not items:
-            continue
+    panels = [g for g in figure if g.get("id", "").startswith("axes_")]
+    if not panels:
+        cs.fail(f"{path.name}: SVG has no axes groups")
+    for i, grp in enumerate(panels, start=1):
+        grp.set("id", f"panel_{i}")
+    extras = [g for g in figure if g.get("id", "").startswith("text_")]
+    if extras:
         grp = etree.SubElement(figure, f"{{{svg}}}g")
-        grp.set("id", name)
-        for el in items:
+        grp.set("id", "suptitle")
+        for el in extras:
+            figure.remove(el)
             grp.append(el)
     tree.write(str(path), encoding="utf-8", xml_declaration=True,
                doctype=tree.docinfo.doctype)
 
 
 def _floor_mark(ax, ymax=None):
-    ax.axvline(3, color="#999999", ls=":", lw=0.9, zorder=0)
+    ax.axvline(3, color="#999999", ls=":", lw=0.45, zorder=0)
 
 
 # --- reusable panels (composed by fig1/3/7/9 and the user-selection figure) ---
@@ -602,10 +579,10 @@ def _similarity_panel(ax, sim, col, adj, title, ylim):
               f"series-{col}-{PAIR_KEY[p]}", marker=PAIR_MARKER[p])
     if col == "edge_count_distance":
         ax.axhline(ALIGNMENT_TOLERANCE, color="#999999", ls="--",
-                   lw=0.9, zorder=0)
+                   lw=0.45, zorder=0)
         ax.text(10.1 if adj else 50.3, ALIGNMENT_TOLERANCE + 0.02,
                 f"alignment tolerance {ALIGNMENT_TOLERANCE:.2f}",
-                ha="right", va="bottom", fontsize=6.4, color="#555555")
+                ha="right", va="bottom", fontsize=3.2, color="#555555")
     if not adj:
         _floor_mark(ax)
     ax.set_title(title)
@@ -617,7 +594,7 @@ def _similarity_panel(ax, sim, col, adj, title, ylim):
     if col == "jaccard":
         ax.set_ylabel("similarity")
         ax.legend(frameon=False, loc="lower left",
-                  fontsize=6.8).set_gid("legend")
+                  fontsize=3.4).set_gid("legend")
     _despine(ax); _gid_labels(ax, "title")
 
 
@@ -670,7 +647,7 @@ def fig1_density(surv, N, adj=False):
     if not adj:
         _floor_mark(ax)
         ax.text(3.4, ax.get_ylim()[1] * 0.97, "BANC native ≥3 floor",
-                ha="left", va="top", fontsize=6.6, color="#555555")
+                ha="left", va="top", fontsize=3.3, color="#555555")
     ax.set_title("Intra-clock bodyId edges surviving" if adj
                  else "Intra-clock type edges surviving")
     ax.set_xlabel("adj. ratio threshold r (%)  (type-level value)" if adj else
@@ -686,7 +663,7 @@ def fig1_density(surv, N, adj=False):
     fig.suptitle("Aligning the three volumes' intra-clock networks across "
                  + ("adj. ratio thresholds 0–10 % (bodyId edges, type-level "
                     "adj ratio)" if adj else "synapse thresholds 1–50"),
-                 fontsize=11.5)
+                 fontsize=5.75)
     return _save(fig, "fig5_adjratio_density_alignment" if adj
                  else "fig1_density_alignment")
 
@@ -726,7 +703,7 @@ def fig2_conservation(cen, adj=False):
     axes[1].set_ylim(0, 100)
     _gid_labels(axes[1], "title")
     fig.suptitle("The union partitions into unique / shared-by-2 / "
-                 "conserved-in-3 as the threshold rises", fontsize=11.5)
+                 "conserved-in-3 as the threshold rises", fontsize=5.75)
     return _save(fig, "fig6_adjratio_conservation_census" if adj
                  else "fig2_conservation_census")
 
@@ -742,7 +719,7 @@ def fig3_similarity(sim, adj=False):
     for ax, (col, title, ylim) in zip(axes, metrics):
         _similarity_panel(ax, sim, col, adj, title, ylim)
     fig.suptitle("Two-dataset shared similarity across thresholds "
-                 "(pair hues = the colour mixer)", fontsize=11.5)
+                 "(pair hues = the colour mixer)", fontsize=5.75)
     return _save(fig, "fig7_adjratio_pairwise_similarity" if adj
                  else "fig3_pairwise_similarity")
 
@@ -767,7 +744,7 @@ def fig4_shared(cen, adj=False):
     ax.set_ylabel("directed 32-type edges shared")
     ax.set_xlim((-0.2, 10.2) if adj else (0.5, 50.5))
     ax.set_xticks(ADJ_TICKS if adj else TICKS)
-    ax.legend(frameon=False, loc="upper right", fontsize=7.0).set_gid("legend")
+    ax.legend(frameon=False, loc="upper right", fontsize=3.5).set_gid("legend")
     _despine(ax); _gid_labels(ax, "title")
     return _save(fig, "fig8_adjratio_shared_edge_census" if adj
                  else "fig4_shared_edge_census")
@@ -797,7 +774,7 @@ def fig9_alignment(best, probers, N):
     _aligned_density_panel(axes[1], x, n, N)
     fig.suptitle("Type-level adj-ratio alignment — each volume at its best-match "
                  "threshold (anchor: FAFB), so the survival curves coincide",
-                 fontsize=11.5)
+                 fontsize=5.75)
     return _save(fig, "fig9_adjratio_alignment")
 
 
@@ -814,7 +791,7 @@ def fig10_user_selection(surv, N, sim, best, probers, surv_a, sim_a):
     _similarity_panel(axes[3], sim_a, "jaccard", True,
                       "Jaccard overlap  (shared / union)", (0, 1))
     fig.suptitle("User selection (fig1 right, fig3 left, fig9 right, "
-                 "fig7 left)", fontsize=11.5)
+                 "fig7 left)", fontsize=5.75)
     return _save(fig, "fig10_user_selection")
 
 
@@ -1221,15 +1198,17 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "synapse t), fig9 right (aligned density E/N), fig7 left (Jaccard, "
         "adj r) — drawn from the same panel helpers |",
         "",
-        "SVG objects are grouped for PowerPoint (`data-series`, `frame`, "
-        "`x-labels`, `y-labels`, `titles`, `legend`); text stays editable "
-        "(`svg.fonttype='none'`, Arial), no top/right spines, no grid; data "
-        "lines at 0.6 alpha so overlapping curves blend darker; half-size "
-        "markers distinguish series — datasets: FAFB circle, MCNS square, "
-        "BANC triangle; versus pairs: FAFB–MCNS circle, FAFB–BANC square, "
-        "MCNS–BANC triangle (mpl 2.5 pt, Plotly 2.5). Every panel in every "
-        "figure uses the same 3.6 × 1.8 in axes box (half height, explicit "
-        "axes rectangles, no tight_layout). Style "
+        "SVG structure: each panel is one standalone group (`panel_1`, …) "
+        "holding its axes, spines, x/y tick marks and tick labels, axis "
+        "labels, title, legend and data lines; the figure suptitle is its own "
+        "`suptitle` group. Text stays editable (`svg.fonttype='none'`, "
+        "Arial), no top/right spines, no grid; data lines at 0.6 alpha so "
+        "overlapping curves blend darker; half-size markers distinguish "
+        "series — datasets: FAFB circle, MCNS square, BANC triangle; versus "
+        "pairs: FAFB–MCNS circle, FAFB–BANC square, MCNS–BANC triangle (mpl "
+        "1.25 pt after the 50 % scale, Plotly 2.5). Every panel in every "
+        "figure uses the same 1.8 × 0.9 in axes box (50 % smaller, panel text "
+        "scaled with it, explicit axes rectangles, no tight_layout). Style "
         f"follows `{SWARM_SPEC}`.",
         "",
         "## Interactive dashboard",
@@ -1571,7 +1550,11 @@ def main():
         "(same day, user request): added the named user-selection figure "
         "fig10 — one row of four panels (fig1 right density, fig3 left "
         "Jaccard, fig9 right aligned density, fig7 left Jaccard) drawn from "
-        "shared panel helpers.",
+        "shared panel helpers. Sixteenth pass (same day, user request): axes "
+        "scaled 50 % smaller (1.8 × 0.9 in, panel text and line weights "
+        "scaled with it); SVG exports grouped per panel — `panel_N` holds the "
+        "axes with x/y ticks and labels inside, `suptitle` separate — instead "
+        "of the global data-series/frame/label buckets.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
