@@ -1389,3 +1389,7 @@ Follow-up to the collapsed ipsi/contra network grammar: the adj-ratio opacity ba
 ### 2026-11-12 — FMshared hemisphere networks: saved ipsi/contra layouts baked from backups
 
 The user supplied `ipsilateral-network-layout-4-bak.json` and `contralateral-network-layout-3-bak.json` (2026-11-07 browser backups) and asked to apply their node positions. Normalized to `data/clock-network-32types/FMshared_BANCsupported/layouts/clock_hemisphere_32node_layout{,_contra}.json` (tracked in the deliverable), and `149.hemi_networks` now reads them (the old `data/processed` ipsi layout remains a fallback) and passes the contra layout too. Re-rendered the four hemisphere networks only (targeted `hemi_networks`; the manifest is unaffected because positions are not counts). Both pages' `PRESERVED_NODE_POSITIONS` match their backups exactly (32/32); the contra page gained a fixed layout it previously lacked. Docs: folder README + v5 record. Record: `records/2026-11-12_type_mapper-clock-network-32types-fmshared-v5/`.
+
+### 2026-11-12 — ipsilateral network layout switched to the -3 backup
+
+The user asked to apply `ipsilateral-network-layout-3-bak.json` (2026-11-07, 32 nodes) instead of the `-4-bak` pass. Overwrote the tracked `layouts/clock_hemisphere_32node_layout.json` with its positions (source/saved_at updated), re-rendered the four hemisphere networks, and verified the ipsi page's `PRESERVED_NODE_POSITIONS` matches 32/32 exactly; the contra page keeps `contralateral-network-layout-3-bak.json` (still 32/32). Manifest unaffected (positions are not counts).
