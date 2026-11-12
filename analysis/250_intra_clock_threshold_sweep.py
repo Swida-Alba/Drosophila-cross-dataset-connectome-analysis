@@ -668,31 +668,54 @@ def fig4_shared(cen, adj=False):
                  else "fig4_shared_edge_census")
 
 
-def fig9_alignment(best):
+def fig9_alignment(best, probers, N):
+    """fig5's two-panel idiom, but each volume at its OWN best-match threshold.
+
+    Anchor = FAFB's adj ratio r; MCNS/BANC are evaluated at the threshold the
+    alignment prober matches to FAFB's density at r, so the three survival /
+    density curves coincide wherever a match exists (gaps = below-range).
+    """
     _mpl()
-    fig, axes = plt.subplots(1, 3, figsize=(13.6, 4.4))
-    for ax, ref in zip(axes, DS):
-        sub = best[best.reference_dataset == ref]
-        for tgt in DS:
-            if tgt == ref:
-                continue
-            part = sub[sub.target_dataset == tgt].sort_values("anchor_pct")
-            _line(ax, part["anchor_pct"], part["best_t_pct"], THEME[tgt],
-                  tgt, f"series-{ref}-{tgt}", marker=DS_MARKER[tgt])
-        ax.plot([0, 10], [0, 10], color="#999999", ls="--", lw=0.9, zorder=0)
-        ax.set_title(f"Reference: {ref}")
-        ax.set_xlabel("anchor adj. ratio r (%)")
+    fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.3))
+    sub = best[best.reference_dataset == "FAFB"]
+    piv = sub.pivot(index="anchor_pct", columns="target_dataset",
+                    values="best_t")
+    x = np.array([p / 10.0 for p in ADJ_PCT])
+    n = {}
+    for ds in DS:
+        vals = []
+        for pct in ADJ_PCT:
+            if ds == "FAFB":
+                t = pct / 1000.0
+            else:
+                t = piv.loc[pct / 10.0, ds]
+                t = None if pd.isna(t) else float(t)
+            vals.append(np.nan if t is None else probers[ds].count(t))
+        n[ds] = np.array(vals, dtype=float)
+    ax = axes[0]
+    for ds in DS:
+        _line(ax, x, n[ds], THEME[ds], ds, f"series-{ds}", marker=DS_MARKER[ds])
+    ax.set_title("Type edges surviving at aligned thresholds")
+    ax.set_xlabel("FAFB anchor adj. ratio r (%)")
+    ax.set_ylabel("directed 32-type edges  E(r)")
+    ax.legend(frameon=False, loc="upper right").set_gid("legend")
+    _despine(ax); _gid_labels(ax, "title")
+    ax = axes[1]
+    for ds in DS:
+        _line(ax, x, n[ds] / N[ds], THEME[ds], f"{ds} (N={N[ds]})",
+              f"series-{ds}", marker=DS_MARKER[ds])
+    ax.set_title("Per-node density at aligned thresholds  E/N")
+    ax.set_xlabel("FAFB anchor adj. ratio r (%)")
+    ax.set_ylabel("edges per annotated neuron")
+    ax.legend(frameon=False, loc="upper right").set_gid("legend")
+    _despine(ax); _gid_labels(ax, "title")
+    for ax in axes:
         ax.set_xlim(-0.2, 10.2)
         ax.set_xticks(ADJ_TICKS)
-        ax.legend(frameon=False, loc="upper left",
-                  fontsize=7.0).set_gid("legend")
-        _despine(ax); _gid_labels(ax, "title")
-    axes[0].set_ylabel("best-match target adj. ratio r (%)")
-    fig.suptitle("Type-level adj-ratio alignment — best-match threshold in "
-                 "each target volume (edge-count criterion; dashed = identity; "
-                 "gaps = anchor denser than the target's full extract)",
-                 fontsize=10.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.suptitle("Type-level adj-ratio alignment — each volume at its best-match "
+                 "threshold (anchor: FAFB), so the survival curves coincide",
+                 fontsize=11.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
     return _save(fig, "fig9_adjratio_alignment")
 
 
@@ -1040,10 +1063,10 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "|---|---:|---:|---:|",
         align_table,
         "",
-        f"Example: {ex_txt} `fig9` plots the best-match target r against the "
-        "anchor r, one panel per reference (theme hue + dataset marker per "
-        "target; dashed grey = identity, no shift); gaps mark below-range "
-        "anchors.",
+        f"Example: {ex_txt} `fig9` restates this in fig5's two-panel idiom: "
+        "surviving type-edge counts and per-node density with each volume "
+        "drawn at its own best-match threshold (FAFB anchor), so the three "
+        "curves coincide where defined; gaps mark below-range anchors.",
         "",
         "## Figures (PPT-safe PNG + editable Arial SVG)",
         "",
@@ -1067,9 +1090,9 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "axis |",
         "| `figures/fig8_adjratio_shared_edge_census` | as fig4, adj-ratio "
         "axis |",
-        "| `figures/fig9_adjratio_alignment` | best-match target adj. ratio "
-        "vs anchor, one panel per reference volume (theme hue + dataset "
-        "marker per target; dashed identity; gaps = below-range anchors) |",
+        "| `figures/fig9_adjratio_alignment` | fig5's two-panel counts + E/N, "
+        "but each volume drawn at its own best-match threshold (FAFB anchor) "
+        "so the survival curves coincide; gaps = below-range anchors |",
         "",
         "SVG objects are grouped for PowerPoint (`data-series`, `frame`, "
         "`x-labels`, `y-labels`, `titles`, `legend`); text stays editable "
@@ -1168,7 +1191,7 @@ def main():
             fig1_density(surv_a, N, adj=True),
             fig2_conservation(cen_a, adj=True),
             fig3_similarity(sim_a, adj=True), fig4_shared(cen_a, adj=True),
-            fig9_alignment(best)]
+            fig9_alignment(best, adj_probers, N)]
     for png, svg in figs:
         log(f"[250] figure {png.name} + {svg.name}")
     dash = dashboard(surv, cen, sim, N, surv_a, cen_a, sim_a, best)
@@ -1381,8 +1404,9 @@ def main():
         "(FAFB–MCNS circle, FAFB–BANC square, MCNS–BANC triangle). Eighth pass "
         "(same day, user request): added the type-level adj-ratio alignment "
         "result — backend best-match per reference anchor, aligned threshold "
-        "combinations with pairwise metrics (tables 07–09), fig9 and a "
-        "four-panel dashboard alignment group.",
+        "combinations with pairwise metrics (tables 07–09), fig9 (the aligned "
+        "survival / density curves in fig5's two-panel idiom, each volume at "
+        "its best-match threshold) and a four-panel dashboard alignment group.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
