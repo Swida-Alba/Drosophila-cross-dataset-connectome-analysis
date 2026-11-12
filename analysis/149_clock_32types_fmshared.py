@@ -224,20 +224,24 @@ def render_transmitter(fm):
         cat = votes[0] if votes[0] and votes[0] == votes[1] else "no agreement"
         fill[(r.source, r.target)] = cat
         tally[cat] = tally.get(cat, 0) + 1
-        # A grey no-agreement cell carries no support outline, even when BANC
-        # has the edge: the outline would imply a transmitter agreement.
-        if r.banc_present == 1 and cat != "no agreement":
+        # Outline = BANC edge presence, independent of transmitter agreement
+        # (user, 2026-11-12): every BANC-supported edge is outlined, the grey
+        # no-agreement cells included.
+        if r.banc_present == 1:
             outline[(r.source, r.target)] = {"color": "#1A1A1A", "width": 2}
     present = set(fill)
     fill = {(a, b): fill.get((a, b), "none") for a in TYPE32 for b in TYPE32}
     scale = _h()._transmitter_scale(tally)
+    # The no-agreement colorbar also ramps from 250,250,250 (user, 2026-11-12),
+    # like every NT bar; the shared helper keeps it flat for the BANC-free set.
+    if "no agreement" in scale:
+        scale["no agreement"] = [_h().NONE_HEX, m66.TX_NO_AGREEMENT]
     val = {(r.source, r.target): 100.0 * r.ratio_adj for r in fm.itertuples()}
     path = m66.render(
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
         fill, outline, scale, "clock_transmitter", log,
         fill_label="Transmitter agreed by FAFB and MCNS (shade = mean adj. "
-                   "ratio %, 0-20; outline = BANC also carries, except grey "
-                   "no-agreement cells)",
+                   "ratio %, 0-20; outline = BANC also carries the edge)",
         fill_value=val, fill_range=(0.0, 20.0))
     return _h()._ratio_decimals(path), tally, len(outline)
 
@@ -1103,17 +1107,19 @@ def apply_heatmap_settings(path):
     """
     p = Path(path)
     html = p.read_text(encoding="utf-8")
-    n_scale = html.count("let currentScale = 'linear';")
-    if n_scale == 1:
-        html = html.replace("let currentScale = 'linear';",
-                            "let currentScale = 'sqrt';")
-        html = html.replace('<button id="btn-linear" class="active"',
-                            '<button id="btn-linear"')
+    # Reset any prior scale default (150 leaves coverage on linear/log10) so a
+    # re-run is idempotent; the coverage scale defaults are re-applied after.
+    m_scale = re.search(r"let currentScale = '(linear|sqrt|log10)';", html)
+    if not m_scale:
+        cs.fail(f"{p.name}: currentScale hook missing")
+    cur = m_scale.group(1)
+    if cur != "sqrt":
+        html = html.replace(m_scale.group(0), "let currentScale = 'sqrt';", 1)
+        html = html.replace(f'<button id="btn-{cur}" class="active"',
+                            f'<button id="btn-{cur}"')
         html = html.replace('<button id="btn-sqrt" onclick="setScale(\'sqrt\')">',
                             '<button id="btn-sqrt" class="active" '
                             'onclick="setScale(\'sqrt\')">')
-    elif "let currentScale = 'sqrt';" not in html:
-        cs.fail(f"{p.name}: currentScale hook missing")
     html = html.replace("let showCellValues = true;",
                         "let showCellValues = false;")
     html = html.replace("\U0001f522 Hide Values", "\U0001f522 Show Values")
@@ -1388,9 +1394,11 @@ def main():
         },
         "transmitter_display": "adj. ratio as one-decimal percentage numbers; "
                                "every bar spans 0-20 %; each transmitter "
-                               "ramps 250,250,250 -> its article NT colour; "
+                               "ramps 250,250,250 -> its article NT colour "
+                               "(no agreement ramps 250,250,250 -> grey); "
                                "the main page keeps the FAFB+MCNS agreement "
-                               "identity and the BANC support outline",
+                               "identity and outlines every BANC-supported "
+                               "edge by presence",
         "group_separators": {
             "groups": [["5th-LNv", "LNd_CRY+_ITP+"],
                        ["APDN3a", "APDN3b", "APDN3c", "APDN3d"],

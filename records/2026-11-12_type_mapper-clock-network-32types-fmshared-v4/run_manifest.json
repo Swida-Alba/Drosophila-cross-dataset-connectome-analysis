@@ -1,0 +1,147 @@
+{
+  "script": "analysis/149_clock_32types_fmshared.py",
+  "operation": "149 \u2014 FAFB+MCNS shared figure set with BANC support",
+  "stamp": "v4",
+  "node_colors": "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so DN1p/s-CPDN3/APDN3 clear >40 deg, 3 deg between members of a class, flat L 0.625 (palette mean x 1.20) and S 0.336 (half the palette mean); relay nodes grey",
+  "node_hover": "relay nodes carry per-dataset names (FAFB / MCNS / BANC) in the node hover; class nodes add the volume count",
+  "node_label_rule": "relay class nodes label MCNS(FAFB) when the two names differ, plain MCNS when equal; BANC spellings and multi-name sets stay in the hover",
+  "edge_alpha": "one-interlayer path networks: strength bands 1-20 / 21-50 / 51-100 / >100 synapses at 20 / 45 / 70 / 100 % edge opacity; other 32-type networks keep 10 / 40 / 70 / 100 %",
+  "basis": "FAFB\u2227MCNS shared; BANC support = the BANC type edge (type edge) / BANC mirror pair (hemisphere) / BANC I/O edge (I/O)",
+  "label_map": {
+    "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
+    "sha256": "174e4e3ac8ef03e3ad1c9417fc43f0c53245e098324045ee51643825c841e754"
+  },
+  "counts": {
+    "transmitter": {
+      "classes": {
+        "no agreement": 44,
+        "glutamate": 177,
+        "acetylcholine": 43
+      },
+      "outlined": 155
+    },
+    "transmitter_ds": {
+      "FAFB": {
+        "serotonin": 21,
+        "glutamate": 197,
+        "unknown": 3,
+        "acetylcholine": 43
+      },
+      "MCNS": {
+        "acetylcholine": 83,
+        "glutamate": 179,
+        "unknown": 2
+      }
+    },
+    "fm_edges": 264,
+    "banc_supported": 155,
+    "hemisphere": {
+      "ipsi": {
+        "pairs": 140,
+        "banc_supported": 52
+      },
+      "contra": {
+        "pairs": 43,
+        "banc_supported": 23
+      }
+    },
+    "relay_pairs": 65,
+    "relay_resolved_classes": 30,
+    "relay_allpaths_classes": 51,
+    "io": {
+      "input": "data/clock-network-32types/FMshared_BANCsupported/clock_io_input_heatmap.html",
+      "input_FAFB": "data/clock-network-32types/FMshared_BANCsupported/clock_io_input_FAFB_heatmap.html",
+      "input_MCNS": "data/clock-network-32types/FMshared_BANCsupported/clock_io_input_MCNS_heatmap.html",
+      "output": "data/clock-network-32types/FMshared_BANCsupported/clock_io_output_heatmap.html",
+      "output_FAFB": "data/clock-network-32types/FMshared_BANCsupported/clock_io_output_FAFB_heatmap.html",
+      "output_MCNS": "data/clock-network-32types/FMshared_BANCsupported/clock_io_output_MCNS_heatmap.html",
+      "input_network": "data/clock-network-32types/FMshared_BANCsupported/clock_io_input_shared_FAFB_MCNS_BANC_top10_network.html",
+      "output_network": "data/clock-network-32types/FMshared_BANCsupported/clock_io_output_shared_FAFB_MCNS_BANC_top10_network.html"
+    }
+  },
+  "figures": {
+    "FMshared_matrix": "data/clock-network-32types/FMshared_BANCsupported/clock_FMshared_heatmap_heatmap.html",
+    "colormixer": "data/clock-network-32types/FMshared_BANCsupported/clock_FMshared_colormixer_heatmap.html",
+    "transmitter": "data/clock-network-32types/FMshared_BANCsupported/clock_transmitter_heatmap.html",
+    "transmitter_FAFB": "data/clock-network-32types/FMshared_BANCsupported/clock_transmitter_FAFB_heatmap.html",
+    "FMshared_matrix_FAFB": "data/clock-network-32types/FMshared_BANCsupported/clock_FMshared_heatmap_FAFB_heatmap.html",
+    "transmitter_MCNS": "data/clock-network-32types/FMshared_BANCsupported/clock_transmitter_MCNS_heatmap.html",
+    "FMshared_matrix_MCNS": "data/clock-network-32types/FMshared_BANCsupported/clock_FMshared_heatmap_MCNS_heatmap.html",
+    "ipsi_heat": "data/clock-network-32types/FMshared_BANCsupported/clock_hemisphere_ipsi_FMshared_all_heatmap.html",
+    "contra_heat": "data/clock-network-32types/FMshared_BANCsupported/clock_hemisphere_contra_FMshared_all_heatmap.html",
+    "ipsi_heat_FAFB": "data/clock-network-32types/FMshared_BANCsupported/clock_hemisphere_ipsi_FMshared_FAFB_heatmap.html",
+    "contra_heat_FAFB": "data/clock-network-32types/FMshared_BANCsupported/clock_hemisphere_contra_FMshared_FAFB_heatmap.html",
+    "ipsi_heat_MCNS": "data/clock-network-32types/FMshared_BANCsupported/clock_hemisphere_ipsi_FMshared_MCNS_heatmap.html",
+    "contra_heat_MCNS": "data/clock-network-32types/FMshared_BANCsupported/clock_hemisphere_contra_FMshared_MCNS_heatmap.html",
+    "42node": "data/clock-network-32types/FMshared_BANCsupported/clock_hemisphere_FMshared_all_42node_network.html",
+    "inter": "data/clock-network-32types/FMshared_BANCsupported/clock_hemisphere_inter_FMshared_all_42node_network.html",
+    "ipsi": "data/clock-network-32types/FMshared_BANCsupported/clock_hemisphere_ipsi_FMshared_all_network.html",
+    "contra": "data/clock-network-32types/FMshared_BANCsupported/clock_hemisphere_contra_FMshared_all_network.html",
+    "relay_pair": "data/clock-network-32types/FMshared_BANCsupported/clock_one_interlayer_FMshared_network.html",
+    "relay_resolved": "data/clock-network-32types/FMshared_BANCsupported/clock_one_interlayer_resolved_relay_network.html",
+    "relay_allpaths": "data/clock-network-32types/FMshared_BANCsupported/clock_one_interlayer_all_FMshared_paths_network.html",
+    "io_input": "data/clock-network-32types/FMshared_BANCsupported/clock_io_input_heatmap.html",
+    "io_input_FAFB": "data/clock-network-32types/FMshared_BANCsupported/clock_io_input_FAFB_heatmap.html",
+    "io_input_MCNS": "data/clock-network-32types/FMshared_BANCsupported/clock_io_input_MCNS_heatmap.html",
+    "io_output": "data/clock-network-32types/FMshared_BANCsupported/clock_io_output_heatmap.html",
+    "io_output_FAFB": "data/clock-network-32types/FMshared_BANCsupported/clock_io_output_FAFB_heatmap.html",
+    "io_output_MCNS": "data/clock-network-32types/FMshared_BANCsupported/clock_io_output_MCNS_heatmap.html",
+    "io_input_network": "data/clock-network-32types/FMshared_BANCsupported/clock_io_input_shared_FAFB_MCNS_BANC_top10_network.html",
+    "io_output_network": "data/clock-network-32types/FMshared_BANCsupported/clock_io_output_shared_FAFB_MCNS_BANC_top10_network.html"
+  },
+  "page_settings": {
+    "scale": "sqrt",
+    "show_cell_values": "on load (deferred toggle; the initial render must stay off)",
+    "cell_value_ignore": "0",
+    "square_cells": true
+  },
+  "accessory_heatmaps": {
+    "rule": "every FM heatmap has FAFB and MCNS accessory pages on the same rows/columns, coloured with the dataset theme darkened 20 % in HSL lightness (FAFB #D76500, MCNS #195F90, through 160._darken_lightness); BANC support stays on the main pages",
+    "pages": [
+      "clock_FMshared_heatmap_{FAFB,MCNS}",
+      "clock_hemisphere_{ipsi,contra}_FMshared_{FAFB,MCNS}",
+      "clock_io_{input,output}_{FAFB,MCNS}",
+      "clock_transmitter_{FAFB,MCNS}"
+    ]
+  },
+  "scale_defaults": {
+    "connection_coverage_{FAFB,MCNS,average}": "linear",
+    "bodyid_pair_strength_average": "log10",
+    "all other heatmaps": "sqrt"
+  },
+  "transmitter_display": "adj. ratio as one-decimal percentage numbers; every bar spans 0-20 %; each transmitter ramps 250,250,250 -> its article NT colour (no agreement ramps 250,250,250 -> grey); the main page keeps the FAFB+MCNS agreement identity and outlines every BANC-supported edge by presence",
+  "group_separators": {
+    "groups": [
+      [
+        "5th-LNv",
+        "LNd_CRY+_ITP+"
+      ],
+      [
+        "APDN3a",
+        "APDN3b",
+        "APDN3c",
+        "APDN3d"
+      ],
+      "s-CPDN3* (prefix)"
+    ],
+    "row_order": "top-down (y axis reversed)",
+    "ranges": "exact cell edges; no padding band",
+    "frame": "none",
+    "field_hex": "#fafafa (250,250,250) on the zero/none CELLS only",
+    "pages": "every *_heatmap.html in the folder (160 helpers)"
+  },
+  "encoding": {
+    "heatmaps": "Greens = BANC supported, Oranges = FAFB+MCNS only; shade = FAFB+MCNS mean synapses; zero/none cells 250,250,250",
+    "values": "every edge weight and every matrix cell is the FAFB+MCNS mean; BANC support is annotation only and is never folded into a value",
+    "edge_hover": "hop edges carry FAFB/MCNS hop synapses, BANC direct weight/edges, NT votes, shared-path count and pairs; the pair page carries per-pair F/M/B sums",
+    "relay_hops": "exact FAFB+MCNS shared one-interlayer paths; hop edges solid/dashed by BANC direct type edge at >=3 (DROCAT direct connection fetch); hue = FAFB+MCNS NT consensus, alpha = strength band",
+    "networks": "all three one-interlayer pages: NT hue + strength alpha; solid = BANC supported, dashed = FM shared (pair page: pair-level relay support; hop pages: BANC direct edge support)",
+    "io_networks": "the two current shared top-10 pages are copied unchanged (solid/dashed BANC support)"
+  },
+  "gates": [
+    "32-label map re-pivots",
+    "FM set = 264 type edges (155 BANC supported)",
+    "each page's declared nodes/edges",
+    "BANC support categories present in every page"
+  ]
+}
