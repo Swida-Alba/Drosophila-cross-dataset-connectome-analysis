@@ -593,6 +593,7 @@ def _similarity_panel(ax, sim, col, adj, title, ylim):
     ax.set_ylim(*ylim)
     if col == "jaccard":
         ax.set_ylabel("similarity")
+        ax.set_yticks(np.arange(0.0, 1.01, 0.2))
         ax.legend(frameon=False, loc="lower left",
                   fontsize=6.8).set_gid("legend")
     _despine(ax); _gid_labels(ax, "title")
@@ -1209,7 +1210,8 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "2.5 pt, Plotly 2.5). Every panel in every figure uses the same "
         "1.8 × 0.9 in axes box (50 % smaller; text, markers and line widths "
         "stay at full size so they read larger relative to the panel; "
-        "explicit axes rectangles, no tight_layout). Style "
+        "explicit axes rectangles, no tight_layout; Jaccard panels use y "
+        "ticks 0–1 in 0.2 steps). Style "
         f"follows `{SWARM_SPEC}`.",
         "",
         "## Interactive dashboard",
@@ -1558,7 +1560,9 @@ def main():
         "of the global data-series/frame/label buckets. Seventeenth pass "
         "(same day, user request): text, markers and line widths restored to "
         "full size while the panels stay 1.8 × 0.9 in — they read larger "
-        "relative to the axes; margins restored to fit the labels.",
+        "relative to the axes; margins restored to fit the labels. "
+        "Eighteenth pass (same day, user request): Jaccard panels' y ticks "
+        "stepped 0–1 by 0.2.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
