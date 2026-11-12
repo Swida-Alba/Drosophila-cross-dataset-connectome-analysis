@@ -587,6 +587,8 @@ def _pertype_panel(ax, surv, adj=False):
     ax.set_xlabel("adj. ratio threshold r (%)" if adj else
                   "synapse-count threshold t")
     ax.set_ylabel("edges per type")
+    ax.set_ylim(0, 25)
+    ax.set_yticks(range(0, 26, 5))
     ax.legend(frameon=False, loc="upper right").set_gid("legend")
     _despine(ax); _gid_labels(ax, "title")
     ax.set_xlim((-0.2, 10.2) if adj else (0.5, 50.5))
@@ -662,6 +664,8 @@ def _aligned_pertype_panel(ax, x, n, ntypes):
     ax.set_title(f"Aligned per-type edge count  E/{ntypes}")
     ax.set_xlabel("FAFB anchor adj. ratio r (%)")
     ax.set_ylabel("edges per type")
+    ax.set_ylim(0, 25)
+    ax.set_yticks(range(0, 26, 5))
     ax.legend(frameon=False, loc="upper right").set_gid("legend")
     _despine(ax); _gid_labels(ax, "title")
     ax.set_xlim(-0.2, 10.2)
@@ -1619,7 +1623,8 @@ def main():
         "alpha is kept. Twenty-fourth pass (same day, user request): fig10 "
         "keeps the two previous Jaccard panels alongside the two new "
         "per-type panels (four-panel row: per-type, Jaccard, per-type, "
-        "Jaccard).",
+        "Jaccard). Twenty-fifth pass (same day, user request): the per-type "
+        "edge-count panels use y ticks 0–25 in 5 steps.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
