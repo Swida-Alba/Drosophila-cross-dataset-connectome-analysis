@@ -464,6 +464,28 @@ def _despine(ax):
     ax.tick_params(width=0.7, length=3)
 
 
+PANEL_IN = 3.6          # every panel's axes box is exactly PANEL_IN square
+GAP_X_IN = 0.95
+M_L_IN, M_R_IN, M_B_IN, M_T_IN = 0.9, 0.3, 0.75, 1.15
+
+
+def _panel_fig(ncols):
+    """Figure with ncols identical PANEL_IN x PANEL_IN axes boxes.
+
+    Explicit axes rectangles (not tight_layout) so every panel in every
+    figure has the same physical axis size.
+    """
+    fig_w = M_L_IN + ncols * PANEL_IN + (ncols - 1) * GAP_X_IN + M_R_IN
+    fig_h = M_B_IN + PANEL_IN + M_T_IN
+    fig = plt.figure(figsize=(fig_w, fig_h))
+    axes = []
+    for c in range(ncols):
+        x = (M_L_IN + c * (PANEL_IN + GAP_X_IN)) / fig_w
+        axes.append(fig.add_axes([x, M_B_IN / fig_h, PANEL_IN / fig_w,
+                                  PANEL_IN / fig_h]))
+    return fig, axes
+
+
 def _gid_labels(ax, title=None):
     for t in ax.get_xticklabels():
         t.set_gid("x-tick-label")
@@ -556,7 +578,7 @@ def _floor_mark(ax, ymax=None):
 # --------------------------------------------------------------------------- #
 def fig1_density(surv, N, adj=False):
     _mpl()
-    fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.3))
+    fig, axes = _panel_fig(2)
     x = surv["threshold_pct" if adj else "threshold"].to_numpy()
     ncol = "n_bodyId_" if adj else "n_"
     dcol = "density_bodyId_" if adj else "density_"
@@ -598,14 +620,13 @@ def fig1_density(surv, N, adj=False):
                  + ("adj. ratio thresholds 0–10 % (bodyId edges, type-level "
                     "adj ratio)" if adj else "synapse thresholds 1–50"),
                  fontsize=11.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
     return _save(fig, "fig5_adjratio_density_alignment" if adj
                  else "fig1_density_alignment")
 
 
 def fig2_conservation(cen, adj=False):
     _mpl()
-    fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.3))
+    fig, axes = _panel_fig(2)
     cen = cen[cen["unique_1"].notna()]
     x = cen["threshold_pct" if adj else "threshold"].to_numpy()
     keys = ["unique_1", "shared_2", "conserved_3"]
@@ -639,14 +660,13 @@ def fig2_conservation(cen, adj=False):
     _gid_labels(axes[1], "title")
     fig.suptitle("The union partitions into unique / shared-by-2 / "
                  "conserved-in-3 as the threshold rises", fontsize=11.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
     return _save(fig, "fig6_adjratio_conservation_census" if adj
                  else "fig2_conservation_census")
 
 
 def fig3_similarity(sim, adj=False):
     _mpl()
-    fig, axes = plt.subplots(1, 3, figsize=(13.6, 4.2))
+    fig, axes = _panel_fig(3)
     xcol = "threshold_pct" if adj else "threshold"
     metrics = [("jaccard", "Jaccard overlap  (shared / union)", (0, 1)),
                ("rank_similarity", "Spearman rank similarity (shared edges)",
@@ -679,14 +699,14 @@ def fig3_similarity(sim, adj=False):
                    fontsize=6.8).set_gid("legend")
     fig.suptitle("Two-dataset shared similarity across thresholds "
                  "(pair hues = the colour mixer)", fontsize=11.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
     return _save(fig, "fig7_adjratio_pairwise_similarity" if adj
                  else "fig3_pairwise_similarity")
 
 
 def fig4_shared(cen, adj=False):
     _mpl()
-    fig, ax = plt.subplots(figsize=(6.8, 4.5))
+    fig, axes = _panel_fig(1)
+    ax = axes[0]
     xcol = "threshold_pct" if adj else "threshold"
     series = [("shared_FM", ("FAFB", "MCNS"), "FAFB+MCNS"),
               ("shared_FB", ("FAFB", "BANC"), "FAFB+BANC"),
@@ -705,7 +725,6 @@ def fig4_shared(cen, adj=False):
     ax.set_xticks(ADJ_TICKS if adj else TICKS)
     ax.legend(frameon=False, loc="upper right", fontsize=7.0).set_gid("legend")
     _despine(ax); _gid_labels(ax, "title")
-    fig.tight_layout()
     return _save(fig, "fig8_adjratio_shared_edge_census" if adj
                  else "fig4_shared_edge_census")
 
@@ -718,7 +737,7 @@ def fig9_alignment(best, probers, N):
     density curves coincide wherever a match exists (gaps = below-range).
     """
     _mpl()
-    fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.3))
+    fig, axes = _panel_fig(2)
     sub = best[best.reference_dataset == "FAFB"]
     piv = sub.pivot(index="anchor_pct", columns="target_dataset",
                     values="best_t")
@@ -758,7 +777,6 @@ def fig9_alignment(best, probers, N):
     fig.suptitle("Type-level adj-ratio alignment — each volume at its best-match "
                  "threshold (anchor: FAFB), so the survival curves coincide",
                  fontsize=11.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
     return _save(fig, "fig9_adjratio_alignment")
 
 
@@ -1167,7 +1185,9 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "lines at 0.6 alpha so overlapping curves blend darker; half-size "
         "markers distinguish series — datasets: FAFB circle, MCNS square, "
         "BANC triangle; versus pairs: FAFB–MCNS circle, FAFB–BANC square, "
-        "MCNS–BANC triangle (mpl 2.5 pt, Plotly 2.5). Style "
+        "MCNS–BANC triangle (mpl 2.5 pt, Plotly 2.5). Every panel in every "
+        "figure uses the same 3.6 × 3.6 in axes box (explicit axes "
+        "rectangles, no tight_layout). Style "
         f"follows `{SWARM_SPEC}`.",
         "",
         "## Interactive dashboard",
@@ -1500,7 +1520,10 @@ def main():
         "0.6-alpha lines; fig9's density panel stays per annotated neuron. "
         "Eleventh pass (same day, user request): markers restored at half the "
         "previous size (mpl ms 3.5→1.75, Plotly size 5→2.5). Twelfth pass "
-        "(same day, user request): mpl marker size set to 2.5 pt.",
+        "(same day, user request): mpl marker size set to 2.5 pt. Thirteenth "
+        "pass (same day, user request): every panel in every figure is the "
+        "same physical axis size — 3.6 × 3.6 in explicit axes rectangles "
+        "replacing tight_layout.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
