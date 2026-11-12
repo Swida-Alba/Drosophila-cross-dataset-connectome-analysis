@@ -124,6 +124,8 @@ SWARM_SPEC = ("/Users/apple/Desktop/Learning_Memory/Tmaze_LM_codes/"
               "SWARM_BAR_PLOT_SPEC.md")
 
 THEME = dict(m66.THEME_HEX)                      # dataset theme hues (imported)
+DS_MARKER = {"FAFB": "o", "MCNS": "s", "BANC": "^"}
+DS_SYMBOL = {"FAFB": "circle", "MCNS": "square", "BANC": "triangle-up"}
 PAIR_HUE = {p: m66.MIXER_SCALE[PAIR_KEY[p]] for p in PAIRS}  # colour-mixer hues
 TRIO_HUE = m66.MIXER_SCALE["3 F+M+B"]
 
@@ -412,7 +414,8 @@ def fig1_density(surv, N, adj=False):
     x = surv["threshold_pct" if adj else "threshold"].to_numpy()
     ax = axes[0]
     for ds in DS:
-        _line(ax, x, surv[f"n_{ds}"], THEME[ds], ds, f"series-{ds}")
+        _line(ax, x, surv[f"n_{ds}"], THEME[ds], ds, f"series-{ds}",
+              marker=DS_MARKER[ds])
     if not adj:
         _floor_mark(ax)
         ax.text(3.4, ax.get_ylim()[1] * 0.97, "BANC native ≥3 floor",
@@ -427,7 +430,7 @@ def fig1_density(surv, N, adj=False):
     ax = axes[1]
     for ds in DS:
         _line(ax, x, surv[f"density_{ds}"], THEME[ds],
-              f"{ds} (N={N[ds]})", f"series-{ds}")
+              f"{ds} (N={N[ds]})", f"series-{ds}", marker=DS_MARKER[ds])
     if not adj:
         _floor_mark(ax)
     ax.set_title("Per-node density  E(t) / N")
@@ -570,12 +573,12 @@ def _dash_group(fig, row0, surv, cen, sim, adj, show):
                              legendgroup=ds, showlegend=show,
                              mode="lines+markers", opacity=0.6,
                              line=dict(color=THEME[ds], width=2),
-                             marker=dict(size=5)))
+                             marker=dict(size=5, symbol=DS_SYMBOL[ds])))
         add(1, 2, go.Scatter(x=part[xcol], y=part[f"density_{ds}"], name=ds,
                              legendgroup=ds, showlegend=False,
                              mode="lines+markers", opacity=0.6,
                              line=dict(color=THEME[ds], width=2),
-                             marker=dict(size=5)))
+                             marker=dict(size=5, symbol=DS_SYMBOL[ds])))
     stack = ["unique_1", "shared_2", "conserved_3"]
     cpart = cen if adj else cen[cen["unique_1"].notna()]
     for k in stack:
@@ -845,7 +848,8 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "SVG objects are grouped for PowerPoint (`data-series`, `frame`, "
         "`x-labels`, `y-labels`, `titles`, `legend`); text stays editable "
         "(`svg.fonttype='none'`, Arial), no top/right spines, no grid; data "
-        "lines at 0.6 alpha so overlapping curves blend darker. Style "
+        "lines at 0.6 alpha so overlapping curves blend darker; dataset "
+        "markers differ (FAFB circle, MCNS square, BANC triangle). Style "
         f"follows `{SWARM_SPEC}`.",
         "",
         "## Interactive dashboard",
@@ -1096,7 +1100,9 @@ def main():
         "in the figures and the dashboard so overlapping curves blend darker. "
         "Fifth pass (same day, user request): the shared-edge census drops "
         "the conserved-3 series (pairwise sets only), and every BANC-involving "
-        "synapse-axis quantity is blank at t=1–2.",
+        "synapse-axis quantity is blank at t=1–2. Sixth pass (same day, user "
+        "request): per-dataset marker shapes (FAFB circle, MCNS square, BANC "
+        "triangle) in the figures and the dashboard.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
