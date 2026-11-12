@@ -475,7 +475,7 @@ def _gid_labels(ax, title=None):
         ax.title.set_gid("title")
 
 
-def _line(ax, x, y, color, label, gid, marker="o", ls="-", lw=1.6, ms=1.75):
+def _line(ax, x, y, color, label, gid, marker="o", ls="-", lw=1.6, ms=2.5):
     ln, = ax.plot(x, y, color=color, label=label, ls=ls, lw=lw,
                   marker=marker, ms=ms, mew=0.4, mec=color, mfc=color,
                   alpha=0.6)
@@ -1167,7 +1167,7 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "lines at 0.6 alpha so overlapping curves blend darker; half-size "
         "markers distinguish series — datasets: FAFB circle, MCNS square, "
         "BANC triangle; versus pairs: FAFB–MCNS circle, FAFB–BANC square, "
-        "MCNS–BANC triangle (mpl 1.75 pt, Plotly 2.5). Style "
+        "MCNS–BANC triangle (mpl 2.5 pt, Plotly 2.5). Style "
         f"follows `{SWARM_SPEC}`.",
         "",
         "## Interactive dashboard",
@@ -1499,7 +1499,8 @@ def main():
         "removed all point markers — figures and dashboard draw plain "
         "0.6-alpha lines; fig9's density panel stays per annotated neuron. "
         "Eleventh pass (same day, user request): markers restored at half the "
-        "previous size (mpl ms 3.5→1.75, Plotly size 5→2.5).",
+        "previous size (mpl ms 3.5→1.75, Plotly size 5→2.5). Twelfth pass "
+        "(same day, user request): mpl marker size set to 2.5 pt.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
