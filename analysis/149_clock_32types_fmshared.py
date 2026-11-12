@@ -206,14 +206,29 @@ def render_mixer(fm):
                    "light-mixed)", fill_value=val, fill_range=(0.0, 800.0))
 
 
-def render_transmitter(fm):
-    _h().m108.m86.apply_nt_palette()
-    lookups = {}
+def _nt_type_lookups():
+    """Per-volume type-edge NT vote strings, keyed 'source -> target'."""
+    out = {}
     for ds, stem in (("FAFB", "flywire_FAFB_v783"),
                      ("MCNS", "male-cns_v1_0")):
         t = pd.read_csv(cs.TABLES / f"07_nt_per_type_edge_{stem}.csv")
-        lookups[ds] = {str(e).strip(): str(c)
-                       for e, c in zip(t["edge"], t["nt_counts"])}
+        out[ds] = {str(e).strip(): str(c)
+                   for e, c in zip(t["edge"], t["nt_counts"])}
+    return out
+
+
+def _edge_nt_consensus(lookups, a, b):
+    """The NT both FAFB and MCNS name on one type edge; 'unknown' otherwise."""
+    votes = []
+    for ds in ("FAFB", "MCNS"):
+        nt, state = m66._majority_nt(lookups[ds].get(f"{a} -> {b}", ""))
+        votes.append(nt if state == "ok" else None)
+    return votes[0] if votes[0] and votes[0] == votes[1] else "unknown"
+
+
+def render_transmitter(fm):
+    _h().m108.m86.apply_nt_palette()
+    lookups = _nt_type_lookups()
     fill, outline, tally = {}, {}, {}
     for r in fm.itertuples():
         edge = f"{r.source} -> {r.target}"
@@ -439,7 +454,9 @@ def render_network(df, universe, colors, labels, name, metric_label, note,
                    layout="distributed", hemi=False, dashed=False,
                    preserved_layout=None, edge_labels=None,
                    weight_label="synapses (FAFB+MCNS mean)", legend=None,
-                   legend_needles=("Synapse strength",), out=None):
+                   legend_needles=("Synapse strength",),
+                   edge_groups=None,
+                   required_needles=("BANC support", "FAFB+MCNS only"), out=None):
     legend = support_legend() if legend is None else legend
     if dashed:
         legend[0]["items"].append({"label": "Indirect (one interlayer)",
@@ -456,8 +473,10 @@ def render_network(df, universe, colors, labels, name, metric_label, note,
                        network_node_labels=labels,
                        edge_weight_label=weight_label,
                        edge_labels=edge_labels,
-                       edge_group_legend=[{"label": c, "color": CLASSES[c]}
-                                          for c in CLASSES],
+                       edge_group_legend=(
+                           edge_groups if edge_groups is not None
+                           else [{"label": c, "color": CLASSES[c]}
+                                 for c in CLASSES]),
                        network_role_legend=False,
                        network_edge_legend=legend,
                        metric_option_label=metric_label,
@@ -490,8 +509,8 @@ def render_network(df, universe, colors, labels, name, metric_label, note,
         page.write_text(html, encoding="utf-8")
         if "PRESERVED_NODE_POSITIONS" not in html:
             cs.fail(f"{name}: preserved layout not written")
-    for needle in ("vpEdgeLegendHost", "Legend SVG", "BANC support",
-                   "FAFB+MCNS only", *legend_needles):
+    for needle in ("vpEdgeLegendHost", "Legend SVG", *required_needles,
+                   *legend_needles):
         if needle not in html:
             cs.fail(f"{name}: page lacks {needle!r}")
     nodes, edges = m79.embedded_elements(page)
@@ -528,6 +547,22 @@ def _ds_labels(row, banc_w):
     w = banc_w.get((row.base_pre, row.base_post))
     out["BANC"] = _num(w) if w is not None else "absent"
     return out
+
+
+ADJ_FLOOR = 0.01
+ADJ_BANDS = ((">5 %", 1.0), ("3-5 %", 0.6), ("1-3 %", 0.3))
+
+
+def _adj_alpha(v):
+    """Adj-ratio opacity band: >5 % 100 %, 3-5 % 60 %, 1-3 % 30 %."""
+    return 1.0 if v >= 0.05 else (0.6 if v >= 0.03 else 0.3)
+
+
+def _adj_legend():
+    return {"title": "Adj. ratio (1 % floor)",
+            "items": [{"label": f"{lab} ({int(round(a * 100))} %)",
+                       "color": NEUTRAL, "opacity": a}
+                      for lab, a in ADJ_BANDS]}
 
 
 def hemi_networks(hemi):
@@ -607,26 +642,46 @@ def hemi_networks(hemi):
         "Right-sourced view; green = BANC supported, orange = FAFB+MCNS only.",
         hemi=False, preserved_layout=full_layout, edge_labels=edge_labels)
 
+    nt_look = _nt_type_lookups()
     for cls in ("ipsi", "contra"):
         rows, edge_labels = [], {}
-        for r in hemi[cls].itertuples():
+        sub = hemi[cls][hemi[cls]["ratio_adj"] >= ADJ_FLOOR]
+        for r in sub.itertuples():
+            nt = _edge_nt_consensus(nt_look, r.base_pre, r.base_post)
+            sup = "BANC supported" if r.banc_supported else "FM shared"
             rows.append({"source": r.base_pre, "target": r.base_post,
                          "weight": r.weight, "ratio": r.ratio,
                          "ratio_adj": r.ratio_adj, "support": r.support,
-                         "direction": r.support, "color": CLASSES[r.support],
-                         "arrow_color": CLASSES[r.support],
-                         "edge_alpha": alpha(r.weight),
-                         "edge_group": r.support})
-            edge_labels[(r.base_pre, r.base_post)] = _ds_labels(r, banc_w[cls])
+                         "nt_type": nt,
+                         "color": NT_HEX.get(nt, NT_HEX["unknown"]),
+                         "arrow_color": NT_HEX.get(nt, NT_HEX["unknown"]),
+                         "line_style": "solid" if r.banc_supported
+                                       else "dashed",
+                         "edge_alpha": _adj_alpha(float(r.ratio_adj)),
+                         "edge_group": sup})
+            lab = _ds_labels(r, banc_w[cls])
+            lab["Adj. ratio"] = f"{100.0 * float(r.ratio_adj):.1f} %"
+            lab["BANC support"] = sup
+            edge_labels[(r.base_pre, r.base_post)] = lab
         df = _edge_frame(rows)
+        present_nt = sorted({e["nt_type"] for e in rows})
+        legend = [g for g in (_nt_legend(present_nt), _adj_legend(),
+                              _support_legend()) if g]
         paths[cls] = render_network(
             df, TYPE32, base_colors, labels_base,
             f"clock_hemisphere_{cls}_FMshared_all",
             "Synapse strength (FAFB+MCNS mean)",
-            "Mirror halves collapsed; green = BANC supported, "
-            "orange = FAFB+MCNS only.", hemi=False,
+            "FM shared mirror pairs above the 1 % adjusted-ratio floor; hue = "
+            "FAFB+MCNS NT consensus; opacity = adj-ratio band (1-3 % 30 %, "
+            "3-5 % 60 %, >5 % 100 %); solid = BANC supported, dashed = "
+            "FAFB+MCNS only (FM shared).", hemi=False,
             preserved_layout=(ipsi_layout if cls == "ipsi" else None),
-            edge_labels=edge_labels)
+            edge_labels=edge_labels, legend=legend,
+            edge_groups=[{"label": "BANC supported", "color": NEUTRAL},
+                         {"label": "FM shared", "color": "#d1d5db"}],
+            legend_needles=("Neurotransmitter", "Adj. ratio",
+                            "BANC direct edge support"),
+            required_needles=("BANC supported (solid)", "FM shared (dashed)"))
     return paths
 
 
@@ -1339,6 +1394,17 @@ def main():
             "pairs": len(df),
             "banc_supported": int(df["banc_supported"].sum())}
             for cls, df in hemi.items()}
+        counts["hemisphere_networks"] = {cls: {
+            "floor": "ratio_adj >= 1 %",
+            "edges": int((df["ratio_adj"] >= ADJ_FLOOR).sum()),
+            "banc_supported": int(((df["ratio_adj"] >= ADJ_FLOOR)
+                                   & df["banc_supported"].astype(bool)).sum()),
+            "bands": {"1-3 %": int(((df["ratio_adj"] >= 0.01)
+                                    & (df["ratio_adj"] < 0.03)).sum()),
+                      "3-5 %": int(((df["ratio_adj"] >= 0.03)
+                                    & (df["ratio_adj"] < 0.05)).sum()),
+                      ">5 %": int((df["ratio_adj"] >= 0.05).sum())}}
+            for cls, df in hemi.items()}
         figures.update(render_hemi_heat(hemi)[0])
         for ds in ("FAFB", "MCNS"):
             figures.update(render_hemi_heat_ds(hemi, ds)[0])
@@ -1429,6 +1495,14 @@ def main():
                                  "dashed = FM shared (pair page: pair-level "
                                  "relay support; hop pages: BANC direct edge "
                                  "support)",
+                     "hemisphere_networks": "the collapsed ipsi/contra "
+                                            "32-node pages keep only pairs "
+                                            "with ratio_adj >= 1 %; hue = "
+                                            "FAFB+MCNS NT consensus; opacity "
+                                            "= adj-ratio band (1-3 % 30 %, "
+                                            "3-5 % 60 %, >5 % 100 %); solid "
+                                            "= BANC supported, dashed = "
+                                            "FAFB+MCNS only (FM shared)",
                      "io_networks": "the two current shared top-10 pages "
                                     "are copied unchanged (solid/dashed BANC "
                                     "support)"},
