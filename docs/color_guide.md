@@ -30,9 +30,13 @@ The two BANC-free FMshared folders (`data/clock-network-32types/FMshared_noBANC/
 
 **Per-dataset accessories.** Every FM heatmap has FAFB and MCNS accessory pages on the same rows/columns, coloured with that volume's theme hue **darkened 20 % in HSL lightness** — FAFB `#D76500`, MCNS `#195F90` (computed through `160._darken_lightness`, never retyped): the class matrix, both hemisphere heatmaps, both I/O heatmaps and both transmitter pages; the existing coverage per-volume pages use the same darkened hues. Values are the volume's own weights (transmitter accessories: that volume's majority NT and its own adj. ratio).
 
-**Transmitter ramps (FM family only).** Every transmitter ramps **RGB 250,250,250 (`#FAFAFA`) → its article NT colour** (user, 2026-11-11, superseding the earlier custom ACh/Glut two-point ramps): ACh `#FFA500`, Glut `#008000`, GABA `#0000FF`, dopamine `#B41E1E`, serotonin `#B414B4`, unknown `#95A5A6`; `no agreement` stays the flat dark grey. The shared `66` page keeps its own saved ramps — this rule lives in the BANC-free family only (`160._transmitter_scale`).
+**Transmitter ramps (FM family only).** Every transmitter ramps **RGB 250,250,250 (`#FAFAFA`) → its article NT colour** (user, 2026-11-11, superseding the earlier custom ACh/Glut two-point ramps): ACh `#FFA500`, Glut `#008000`, GABA `#0000FF`, dopamine `#B41E1E`, serotonin `#B414B4`, unknown `#95A5A6`; `no agreement` stays the flat dark grey. The shared `66` page keeps its own saved ramps — this rule lives in the FM families (`160._transmitter_scale`, reused by `149`/`150` for the BANC-supported set).
 
 **Scale defaults.** The three connection-coverage pages open **linear**; the mean bodyId-pair-strength **average** page opens **Log₁₀**; every other FM heatmap opens on √.
+
+## The FM shared set with BANC support (same display grammar)
+
+`data/clock-network-32types/FMshared_BANCsupported/` (`149`/`150`) keeps the **BANC support encoding** — **Greens = BANC supported**, **Oranges = FAFB+MCNS only** on the class / hemisphere / I/O / coverage-average pages, and the transmitter page keeps the **FAFB+MCNS agreement identity** (disagreement/unknown = grey `no agreement`) plus a **dark outline on every BANC-supported edge except the grey cells**. Since 2026-11-12 it shares the BANC-free **display** grammar above: 250,250,250 zero/none cells, dashed group separators, top-down rows, exact cell-edge ranges, no outer frame, the same scale defaults, the same darkened per-dataset accessory hues (`#D76500` / `#195F90`), and the transmitter's one-decimal percentage values on 0–20 % bars with 250→NT ramps. The helpers are reused from `160` (`_warm`, `_ds_ramp`, `apply_group_separators`, `apply_scale_default`, `_transmitter_scale`, `_ratio_decimals`) through a lazy load, so the two families cannot drift.
 
 ## Transmitter colours (article palette)
 

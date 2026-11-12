@@ -36,6 +36,7 @@ import _clock_network_32types_support as cs  # noqa: E402
 import drocat_backend as be  # noqa: E402
 
 be.use_drocat()
+sys.path.insert(0, str(be.VISPATH))
 
 
 def _load(name, filename):
@@ -50,7 +51,6 @@ m149 = _load("m149", "149_clock_32types_fmshared.py")
 
 TYPE32 = list(cs.CLOCK_TYPES)
 OUT = cs.DELIVERABLE / "FMshared_BANCsupported" / "coverage"
-THEME = dict(m76.THEME_HEX)
 CLASSES = {"BANC supported": "#1B9E77", "FAFB+MCNS only": "#D95F02"}
 
 
@@ -120,10 +120,10 @@ def render(mats, fm):
                         for lab in ("FAFB", "MCNS", "average"))
     strength_domain = max(25.0, math.ceil(float(strength_peak) / 25.0) * 25.0)
     support = support_fill(fm)
-    scale_support = {
+    scale_support = m149._h()._warm({
         "BANC supported": m76._colormap("Greens"),
         "FAFB+MCNS only": m76._colormap("Oranges"),
-        "none": "#ffffff"}
+        "none": "#ffffff"})
     figures, values = {}, {}
     side_word = {"presynaptic": "Presynaptic",
                  "postsynaptic": "Postsynaptic",
@@ -139,7 +139,8 @@ def render(mats, fm):
                          "orange = FAFB+MCNS only)")
             else:
                 fill = {(a, b): "coverage" for a in TYPE32 for b in TYPE32}
-                scale = {"coverage": ["#ffffff", THEME[lab]]}
+                scale = m149._h()._warm(
+                    {"coverage": ["#ffffff", m149._h().DS_THEME_DARK[lab]]})
                 label = (f"{side_word[side]} coverage (%) — {lab} volume "
                          "(FM-shared pairs)")
             fig = m76._render(
@@ -161,7 +162,8 @@ def render(mats, fm):
                      "orange = FAFB+MCNS only)")
         else:
             fill = {(a, b): "strength" for a in TYPE32 for b in TYPE32}
-            scale = {"strength": ["#ffffff", THEME[lab]]}
+            scale = m149._h()._warm(
+                {"strength": ["#ffffff", m149._h().DS_THEME_DARK[lab]]})
             label = (f"Mean bodyId-pair strength (synapses) — {lab} volume "
                      "(FM-shared pairs)")
         fig = m76._render(
@@ -187,9 +189,18 @@ def main():
     mats = matrices(tables, per_ds)
     figures, values, strength_domain = render(mats, fm)
 
-    # Apply the FM page settings to all twelve heatmaps.
+    # Apply the FM page settings + dashed group separators to all twelve
+    # heatmaps, then the coverage scale defaults (connection coverage opens
+    # linear, the mean bodyId-pair-strength average opens Log10).
     for fig in figures.values():
-        m149.apply_heatmap_settings(be.PROJECT / fig["html"])
+        p = be.PROJECT / fig["html"]
+        m149.apply_heatmap_settings(p)
+        m149._h().apply_group_separators(p)
+    for lab in ("FAFB", "MCNS", "average"):
+        m149._h().apply_scale_default(
+            OUT / f"clock_connection_coverage_{lab}_heatmap.html", "linear")
+    m149._h().apply_scale_default(
+        OUT / "clock_bodyid_pair_strength_average_heatmap.html", "log10")
 
     support = fm["support"].value_counts().to_dict()
     man = {
@@ -211,6 +222,19 @@ def main():
         "figures": {k: v["html"] for k, v in figures.items()},
         "page_settings": {"scale": "sqrt", "show_cell_values": "on load",
                           "cell_value_ignore": "0", "square_cells": True},
+        "scale_defaults": {
+            "connection_coverage_{FAFB,MCNS,average}": "linear",
+            "bodyid_pair_strength_average": "log10",
+            "all other heatmaps": "sqrt",
+        },
+        "group_separators": {
+            "row_order": "top-down (y axis reversed)",
+            "ranges": "exact cell edges; no padding band",
+            "frame": "none",
+            "field_hex": "#fafafa (250,250,250) on the zero/none CELLS only",
+            "per_volume_hue": "dataset theme darkened 20 % in HSL lightness "
+                              "(FAFB #D76500, MCNS #195F90)",
+        },
         "gates": ["the FM set is 264 type edges", "both volumes carry all 264",
                   "coverage lies in [0, 100]", "twelve pages written",
                   "average classes are BANC supported / FAFB+MCNS only"],
@@ -233,7 +257,10 @@ def main():
         "each for FAFB, MCNS and the average — and `coverage_manifest.json`. "
         "Coverage is on 0–100 %; strength is on a shared 0–75 synapse domain. "
         "All pages carry the FM heatmap settings (sqrt, Show Values, 0 ignored, "
-        "square cells).",
+        "square cells), dashed group separators, top-down rows, exact cell-edge "
+        "ranges and 250,250,250 zero/none cells; the per-volume pages use the "
+        "darkened theme hue. Connection coverage opens linear and the "
+        "mean-strength average opens Log10.",
     ]
     rec = cs.write_record(
         f"{be.PRODUCER}-clock-network-32types-fmshared-coverage-{args.stamp}",
