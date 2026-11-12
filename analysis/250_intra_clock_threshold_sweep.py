@@ -1,9 +1,9 @@
 #!/usr/bin/env python
-"""250 — intra-clock threshold sweep (synapse 1–20): conservation + similarity curves.
+"""250 — intra-clock threshold sweep (synapse 1–50): conservation + similarity curves.
 
 Question
     How do the three volumes' intra-clock (clock→clock) networks align as the
-    synapse-count threshold rises from 1 to 20? At each threshold, how many
+    synapse-count threshold rises from 1 to 50? At each threshold, how many
     directed 32-type edges survive in FAFB / male-CNS / BANC, how does the union
     partition into unique / shared-by-two / conserved-in-three, and how similar
     are each pair of volumes (Jaccard overlap, Spearman rank similarity of the
@@ -16,7 +16,7 @@ How
     type-edge extract. This is the backend's **frozen-cone** convention
     (`threshold_density.py`: "t > applied is a filter over the searched graph,
     NOT a re-pruned cone"): one floor-1 extract per volume, then `weight >= t`
-    over the persisted per-type-pair weights for every t in 1..20. No backend
+    over the persisted per-type-pair weights for every t in 1..50. No backend
     re-run per threshold.
       * FAFB / male-CNS: the `161` staged floor-1 type-edge tables
         (`FMshared_noBANC_min1/backend_tables/01_baseline_network_*`, 729 / 679
@@ -40,7 +40,7 @@ How
 Inputs   `161` staged floor-1 type-edge tables (FAFB/MCNS) + the tracked >=3
          BANC table; the 32-type LabelMapper; `04.BRAIN_MESH_HEX` themes and
          `66.MIXER_SCALE` pair hues (imported, never retyped).
-Outputs  `data/clock-network-32types/threshold_sweep_1_20/`:
+Outputs  `data/clock-network-32types/threshold_sweep_1_50/`:
          tables/01_edge_survival.csv, 02_conservation_census.csv,
          03_pairwise_similarity.csv; figures/fig{1..4}_*.{png,svg};
          threshold_sweep_dashboard.html; README.md; manifest.json.
@@ -88,7 +88,7 @@ def _load(name, filename):
 
 m66 = _load("m66", "66_clock_conservation_heatmap.py")
 
-OUT = cs.DELIVERABLE / "threshold_sweep_1_20"
+OUT = cs.DELIVERABLE / "threshold_sweep_1_50"
 TABLES = OUT / "tables"
 FIGURES = OUT / "figures"
 STAGE = cs.DELIVERABLE / "FMshared_noBANC_min1" / "backend_tables"
@@ -101,7 +101,8 @@ EXTRACT = {
     "MCNS": STAGE / "01_baseline_network_male-cns_v1_0_type_edges.csv",
     "BANC": STAGE / "01_baseline_network_banc_v888_type_edges.csv",
 }
-GRID = list(range(1, 21))
+GRID = list(range(1, 51))
+TICKS = [1] + list(range(5, GRID[-1] + 1, 5))
 PAIRS = [("FAFB", "MCNS"), ("FAFB", "BANC"), ("MCNS", "BANC")]
 PAIR_KEY = {("FAFB", "MCNS"): "2 F+M", ("FAFB", "BANC"): "2 F+B",
             ("MCNS", "BANC"): "2 M+B"}
@@ -201,6 +202,24 @@ def sweep(probers):
             })
     return (pd.DataFrame(survival), pd.DataFrame(census),
             pd.DataFrame(similarity), N)
+
+
+def headline_stats(surv, cen, sim):
+    fm = sim[sim.pair == "FAFB–MCNS"]
+    bp = sim[sim.pair != "FAFB–MCNS"]
+    out_hi = fm.loc[(fm.edge_count_distance > ALIGNMENT_TOLERANCE)
+                    & (fm.threshold > 10), "threshold"]
+    mg = surv.merge(cen, on="threshold")
+    full = mg[mg.conserved_3 == mg.n_BANC]
+    return {
+        "fm": fm,
+        "within": int((fm.edge_count_distance <= ALIGNMENT_TOLERANCE).sum()),
+        "hi_out": int(out_hi.min()) if len(out_hi) else None,
+        "banc_j": (bp.jaccard.min(), bp.jaccard.max()),
+        "banc_d": (bp.edge_count_distance.min(),
+                   bp.edge_count_distance.max()),
+        "banc_full_t": int(full.threshold.min()) if len(full) else None,
+    }
 
 
 # --------------------------------------------------------------------------- #
@@ -344,10 +363,10 @@ def fig1_density(surv, N):
     _despine(ax); _gid_labels(ax, "title")
 
     for ax in axes:
-        ax.set_xlim(0.5, 20.5)
-        ax.set_xticks(GRID)
+        ax.set_xlim(0.5, 50.5)
+        ax.set_xticks(TICKS)
     fig.suptitle("Aligning the three volumes' intra-clock networks across "
-                 "synapse thresholds 1–20", fontsize=11.5)
+                 "synapse thresholds 1–50", fontsize=11.5)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     return _save(fig, "fig1_density_alignment")
 
@@ -370,7 +389,7 @@ def fig2_conservation(cen):
             fc.set_gid(f"series-{k}")
             cum = top
         _floor_mark(ax)
-        ax.set_xlim(0.5, 20.5); ax.set_xticks(GRID)
+        ax.set_xlim(0.5, 50.5); ax.set_xticks(TICKS)
         ax.set_xlabel("synapse-count threshold t")
         _despine(ax)
     axes[0].set_title("Conservation composition (counts)")
@@ -404,13 +423,13 @@ def fig3_similarity(sim):
         if col == "edge_count_distance":
             ax.axhline(ALIGNMENT_TOLERANCE, color="#999999", ls="--",
                        lw=0.9, zorder=0)
-            ax.text(20.3, ALIGNMENT_TOLERANCE + 0.02,
+            ax.text(50.3, ALIGNMENT_TOLERANCE + 0.02,
                     f"alignment tolerance {ALIGNMENT_TOLERANCE:.2f}",
                     ha="right", va="bottom", fontsize=6.4, color="#555555")
         _floor_mark(ax)
         ax.set_title(title)
         ax.set_xlabel("synapse-count threshold t")
-        ax.set_xlim(0.5, 20.5); ax.set_xticks(GRID)
+        ax.set_xlim(0.5, 50.5); ax.set_xticks(TICKS)
         ax.set_ylim(*ylim)
         _despine(ax); _gid_labels(ax, "title")
     axes[0].set_ylabel("similarity")
@@ -436,7 +455,7 @@ def fig4_shared(cen):
     ax.set_title("Shared-edge set sizes and the three-way conserved core")
     ax.set_xlabel("synapse-count threshold t  (type-edge weight ≥ t)")
     ax.set_ylabel("directed 32-type edges shared")
-    ax.set_xlim(0.5, 20.5); ax.set_xticks(GRID)
+    ax.set_xlim(0.5, 50.5); ax.set_xticks(TICKS)
     ax.legend(frameon=False, loc="upper right", fontsize=7.0).set_gid("legend")
     _despine(ax); _gid_labels(ax, "title")
     fig.tight_layout()
@@ -514,8 +533,8 @@ def dashboard(surv, cen, sim, N):
                              marker=dict(size=5)))
     for r in range(1, 5):
         for c in range(1, 3):
-            fig.update_xaxes(title_text="threshold t", dtick=2,
-                             range=[0.5, 20.5], row=r, col=c)
+            fig.update_xaxes(title_text="threshold t", dtick=5,
+                             range=[0.5, 50.5], row=r, col=c)
     fig.update_yaxes(title_text="edges", row=1, col=1)
     fig.update_yaxes(title_text="edges / neuron", row=1, col=2)
     fig.update_yaxes(title_text="edges", row=2, col=1)
@@ -526,7 +545,7 @@ def dashboard(surv, cen, sim, N):
     fig.update_yaxes(title_text="shared edges", row=4, col=2)
     fig.update_layout(
         height=1280, width=1280,
-        title_text=("Intra-clock threshold sweep 1–20 — FAFB / male-CNS / BANC "
+        title_text=("Intra-clock threshold sweep 1–50 — FAFB / male-CNS / BANC "
                     "(frozen floor-1 cone; type-edge weight ≥ t; BANC native ≥3)"),
         font=dict(family="Arial", size=11),
         legend=dict(tracegroupgap=4),
@@ -540,19 +559,17 @@ def dashboard(surv, cen, sim, N):
 # --------------------------------------------------------------------------- #
 # Docs
 # --------------------------------------------------------------------------- #
-def write_readme(surv, cen, sim, N, figs, dash, manifest):
-    t1 = surv.iloc[0]; t3 = surv[surv.threshold == 3].iloc[0]
-    t20 = surv.iloc[-1]
+def write_readme(surv, cen, sim, N, figs, dash, manifest, stats):
     c1 = cen.iloc[0]; c3 = cen[cen.threshold == 3].iloc[0]
-    c20 = cen.iloc[-1]
-    fm = sim[sim.pair == "FAFB–MCNS"]
+    cmax = cen.iloc[-1]
+    fm = stats["fm"]
     lines = [
-        "# `data/clock-network-32types/threshold_sweep_1_20` — intra-clock "
-        "conservation & similarity vs synapse threshold (1–20)",
+        "# `data/clock-network-32types/threshold_sweep_1_50` — intra-clock "
+        "conservation & similarity vs synapse threshold (1–50)",
         "",
         "A threshold sweep of the three volumes' **intra-clock** (clock→clock) "
         "directed 32-type networks. For every synapse-count threshold "
-        "`t = 1…20` it aligns the three edge sets on the canonical 32-label "
+        "`t = 1…50` it aligns the three edge sets on the canonical 32-label "
         "vocabulary and measures (1) how many edges survive, (2) how the union "
         "partitions into unique / shared-by-two / conserved-in-three, and "
         "(3) each pair's similarity. Built for the Cross-dataset > Paths "
@@ -603,26 +620,35 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest):
         "| t | FAFB | MCNS | BANC | union | unique | shared-2 | conserved-3 |",
         "|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
-    for t in (1, 3, 10, 20):
+    for t in (1, 3, 10, 20, 50):
         s = surv[surv.threshold == t].iloc[0]
         c = cen[cen.threshold == t].iloc[0]
         lines.append(
             f"| {t} | {int(s.n_FAFB)} | {int(s.n_MCNS)} | {int(s.n_BANC)} | "
             f"{int(c.union)} | {int(c.unique_1)} | {int(c.shared_2)} | "
             f"{int(c.conserved_3)} |")
+    hi = (f", leaving tolerance again from t={stats['hi_out']} as MCNS "
+          "retains more edges than FAFB") if stats["hi_out"] else ""
+    banc_full = (f" From t={stats['banc_full_t']} every surviving BANC edge "
+                 "is conserved in all three volumes — BANC's high-threshold "
+                 "survivors are a subset of the FAFB+MCNS core."
+                 if stats["banc_full_t"] else "")
     lines += [
         "",
         f"FAFB–MCNS is the concordant pair: Jaccard "
         f"{fm.jaccard.min():.2f}–{fm.jaccard.max():.2f}, Spearman "
         f"{fm.rank_similarity.min():.2f}–{fm.rank_similarity.max():.2f}, "
         f"edge-count distance ≤ {fm.edge_count_distance.max():.2f} (within "
-        f"the {ALIGNMENT_TOLERANCE:.2f} tolerance for most t). The BANC pairs "
-        "are divergent: Jaccard ≈ 0.21–0.37 and count distance ≈ 0.56–0.78. "
+        f"the {ALIGNMENT_TOLERANCE:.2f} tolerance at {stats['within']}/"
+        f"{len(fm)} thresholds{hi}). The BANC pairs "
+        f"are divergent: Jaccard ≈ {stats['banc_j'][0]:.2f}–"
+        f"{stats['banc_j'][1]:.2f} and count distance ≈ "
+        f"{stats['banc_d'][0]:.2f}–{stats['banc_d'][1]:.2f}. "
         "The conserved-in-3 core shrinks from "
-        f"{int(c1.conserved_3)} (t=1) to {int(c20.conserved_3)} (t=20); the "
+        f"{int(c1.conserved_3)} (t=1) to {int(cmax.conserved_3)} (t=50); the "
         f"unique share rises from {c1.frac_unique_1:.0%} to "
-        f"{c20.frac_unique_1:.0%} — high-threshold survivors are increasingly "
-        "volume-specific.",
+        f"{cmax.frac_unique_1:.0%} — high-threshold survivors are increasingly "
+        f"volume-specific.{banc_full}",
         "",
         "## Figures (PPT-safe PNG + editable Arial SVG)",
         "",
@@ -655,7 +681,8 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest):
         "- `tables/02_conservation_census.csv` — per-t unique/shared-2/"
         "conserved-3, pairwise shared sets, union fractions.",
         "- `tables/03_pairwise_similarity.csv` — per-t per-pair shared count, "
-        "Jaccard, Spearman, edge-count distance (long format, 60 rows).",
+        f"Jaccard, Spearman, edge-count distance (long format, {len(sim)} "
+        "rows).",
         "",
         "## Colour sources (imported, never retyped)",
         "",
@@ -690,6 +717,7 @@ def main():
         f"stamp={args.stamp}; frozen floor-1 cone (BANC native >=3)")
     probers, frames = load_probers()
     surv, cen, sim, N = sweep(probers)
+    stats = headline_stats(surv, cen, sim)
     TABLES.mkdir(parents=True, exist_ok=True)
     surv.to_csv(TABLES / "01_edge_survival.csv", index=False)
     cen.to_csv(TABLES / "02_conservation_census.csv", index=False)
@@ -706,7 +734,7 @@ def main():
 
     manifest = {
         "script": "analysis/250_intra_clock_threshold_sweep.py",
-        "operation": "250 — intra-clock threshold sweep 1-20: conservation "
+        "operation": "250 — intra-clock threshold sweep 1-50: conservation "
                      "census + pairwise similarity curves (frozen-cone "
                      "threshold-alignment backend)",
         "stamp": args.stamp,
@@ -746,7 +774,7 @@ def main():
                    "census": cen.iloc[0].to_dict()},
             "t3": {"survival": surv[surv.threshold == 3].iloc[0].to_dict(),
                    "census": cen[cen.threshold == 3].iloc[0].to_dict()},
-            "t20": {"survival": surv.iloc[-1].to_dict(),
+            "t50": {"survival": surv.iloc[-1].to_dict(),
                     "census": cen.iloc[-1].to_dict()},
         },
         "figures": [str(p.relative_to(OUT)) for png, svg in figs
@@ -759,15 +787,21 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",
                                        encoding="utf-8")
-    write_readme(surv, cen, sim, N, figs, dash, manifest)
+    write_readme(surv, cen, sim, N, figs, dash, manifest, stats)
 
+    fm = stats["fm"]
+    hi = (f", leaving tolerance again from t={stats['hi_out']}"
+          if stats["hi_out"] else "")
+    banc_full = (f" From t={stats['banc_full_t']} every surviving BANC edge "
+                 "is conserved in all three volumes."
+                 if stats["banc_full_t"] else "")
     record_md = [
-        "# 250 — intra-clock threshold sweep (synapse 1–20)",
+        "# 250 — intra-clock threshold sweep (synapse 1–50)",
         "",
         f"**Date.** {datetime.now():%Y-%m-%d}  **Stamp.** {args.stamp}",
         "",
         "**Question.** How do FAFB / male-CNS / BANC intra-clock networks "
-        "align as the synapse-count threshold rises 1→20 — edge survival, "
+        "align as the synapse-count threshold rises 1→50 — edge survival, "
         "conservation census, pairwise similarity?",
         "",
         "**Script.** `analysis/250_intra_clock_threshold_sweep.py`.",
@@ -779,22 +813,37 @@ def main():
         "(`comparison.threshold_alignment`) on each volume's lowest-floor "
         "type-edge extract — FAFB/MCNS the `161` floor-1 tables (729/679 "
         "pairs), BANC its native ≥3 (225). Frozen-cone `weight >= t` filter "
-        "for t=1..20; no per-threshold backend re-run. Metrics: E(t), "
+        "for t=1..50; no per-threshold backend re-run. Metrics: E(t), "
         "E(t)/N, unique/shared-2/conserved-3 census, Jaccard, Spearman rank, "
         "edge-count distance (tolerance 0.10).",
         "",
-        "**Key results.** FAFB/MCNS concordant (Jaccard 0.65–0.79, Spearman "
-        "0.78–0.84, count distance ≤0.12); BANC divergent (Jaccard 0.21–0.37, "
-        "count distance 0.56–0.78), flat on t∈[1,3] then a cliff at t=4. "
-        "Conserved-3 core 211 (t=1) → 47 (t=20); unique share 20% → 31%.",
+        "**Key results.** FAFB/MCNS concordant (Jaccard "
+        f"{fm.jaccard.min():.2f}–{fm.jaccard.max():.2f}, Spearman "
+        f"{fm.rank_similarity.min():.2f}–{fm.rank_similarity.max():.2f}, "
+        f"count distance ≤{fm.edge_count_distance.max():.2f}, within "
+        f"tolerance at {stats['within']}/{len(fm)} thresholds{hi}); BANC "
+        f"divergent (Jaccard {stats['banc_j'][0]:.2f}–"
+        f"{stats['banc_j'][1]:.2f}, count distance "
+        f"{stats['banc_d'][0]:.2f}–{stats['banc_d'][1]:.2f}), flat on "
+        "t∈[1,3] then a cliff at t=4. Conserved-3 core "
+        f"{int(cen.iloc[0].conserved_3)} (t=1) → "
+        f"{int(cen.iloc[-1].conserved_3)} (t=50); unique share "
+        f"{cen.iloc[0].frac_unique_1:.0%} → "
+        f"{cen.iloc[-1].frac_unique_1:.0%}.{banc_full}",
         "",
         "**Caveat.** Frozen-cone t=3 (FM-shared 460 / conserved 191) is NOT "
         "the published ≥3 lane (264 / 155), which re-prunes bodyId edges. "
         "This is the alignment backend's threshold semantics.",
         "",
-        "**Outputs.** `data/clock-network-32types/threshold_sweep_1_20/` "
+        "**Outputs.** `data/clock-network-32types/threshold_sweep_1_50/` "
         "(3 tables, 4 PPT-safe figures PNG+SVG, interactive Plotly dashboard, "
         "README, manifest).",
+        "",
+        "**History.** First generation swept t=1–20 (commit `18fbd20`); "
+        "extended to 1–50 the same day on the user's request — the folder "
+        "was renamed `threshold_sweep_1_20` → `threshold_sweep_1_50` and the "
+        "prior run manifest preserved as a sidecar. The t≤20 rows are "
+        "unchanged (same frozen extracts, deterministic filter).",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
