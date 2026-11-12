@@ -656,21 +656,6 @@ def _aligned_density_panel(ax, x, n, N):
     ax.set_xticks(ADJ_TICKS)
 
 
-def _aligned_pertype_panel(ax, x, n, ntypes):
-    for ds in DS:
-        _line(ax, x, n[ds] / ntypes, THEME[ds], ds, f"series-{ds}",
-              marker=DS_MARKER[ds], alpha=DS_ALPHA)
-    ax.set_title(f"Aligned per-type edge count  E/{ntypes}")
-    ax.set_xlabel("FAFB anchor adj. ratio r (%)")
-    ax.set_ylabel("edges per type")
-    ax.set_ylim(0, 25)
-    ax.set_yticks(range(0, 26, 5))
-    ax.legend(frameon=False, loc="upper right").set_gid("legend")
-    _despine(ax); _gid_labels(ax, "title")
-    ax.set_xlim(-0.2, 10.2)
-    ax.set_xticks(ADJ_TICKS)
-
-
 # --------------------------------------------------------------------------- #
 # Figures
 # --------------------------------------------------------------------------- #
@@ -791,12 +776,10 @@ def fig4_shared(cen, adj=False):
                  else "fig4_shared_edge_census")
 
 
-def fig9_alignment(best, probers, N):
-    """fig5's two-panel idiom, but each volume at its OWN best-match threshold.
-
-    Anchor = FAFB's adj ratio r; MCNS/BANC are evaluated at the threshold the
-    alignment prober matches to FAFB's density at r, so the three survival /
-    density curves coincide wherever a match exists (gaps = below-range).
+def fig9_alignment(best, probers, N, surv_a):
+    """fig5's idiom for panels 1-2 (each volume at its OWN best-match
+    threshold, anchor = FAFB's adj ratio r); panel 3 shows the type-level
+    per-type count at each volume's own r (no anchor).
     """
     _mpl()
     fig, axes = _panel_fig(3)
@@ -813,30 +796,26 @@ def fig9_alignment(best, probers, N):
     ax.set_xlim(-0.2, 10.2)
     ax.set_xticks(ADJ_TICKS)
     _aligned_density_panel(axes[1], x, n, N)
-    _aligned_pertype_panel(axes[2], x, n, len(cs.TYPE32))
-    fig.suptitle("Type-level adj-ratio alignment — each volume at its best-match "
-                 "threshold (anchor: FAFB), so the survival curves coincide",
-                 fontsize=11.5)
+    _pertype_panel(axes[2], surv_a, adj=True)
+    fig.suptitle("Type-level adj-ratio alignment — panels 1–2 at each "
+                 "volume's best-match threshold (anchor: FAFB); panel 3 at "
+                 "each volume's own r", fontsize=11.5)
     return _save(fig, "fig9_adjratio_alignment")
 
 
-def fig10_user_selection(surv, surv_a, best, probers, sim, sim_a):
-    """One row of user-selected panels: the two new per-type edge-count
-    panels, the previous Jaccard panels (fig3 left, fig7 left) and the
-    per-type count against each volume's OWN adj ratio (no anchor)."""
+def fig10_user_selection(surv, surv_a, sim, sim_a):
+    """One row: per-type E(t)/32, fig3 Jaccard, per-type E(r)/32 at each
+    volume's own adj ratio (no anchor), fig7 Jaccard."""
     _mpl()
-    fig, axes = _panel_fig(5)
+    fig, axes = _panel_fig(4)
     _pertype_panel(axes[0], surv, adj=False)
     _similarity_panel(axes[1], sim, "jaccard", False,
                       "Jaccard overlap  (shared / union)", (0, 1))
-    x, n = _aligned_counts(best, probers)
-    _aligned_pertype_panel(axes[2], x, n, len(cs.TYPE32))
+    _pertype_panel(axes[2], surv_a, adj=True)
     _similarity_panel(axes[3], sim_a, "jaccard", True,
                       "Jaccard overlap  (shared / union)", (0, 1))
-    _pertype_panel(axes[4], surv_a, adj=True)
     fig.suptitle("User selection (fig1 per-type E(t)/32, fig3 Jaccard, "
-                 "fig9 per-type E/32, fig7 Jaccard, per-type at own r)",
-                 fontsize=11.5)
+                 "fig9 per-type E(r)/32, fig7 Jaccard)", fontsize=11.5)
     return _save(fig, "fig10_user_selection")
 
 
@@ -1236,15 +1215,14 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "axis |",
         "| `figures/fig8_adjratio_shared_edge_census` | as fig4, adj-ratio "
         "axis |",
-        "| `figures/fig9_adjratio_alignment` | fig5's idiom plus a per-type "
-        "panel: aligned counts, per-node density E/N and per-type edge count "
-        "E/32, each volume at its own best-match threshold (FAFB anchor); "
-        "gaps = below-range anchors |",
+        "| `figures/fig9_adjratio_alignment` | aligned counts and per-node "
+        "density E/N (each volume at its best-match threshold, FAFB anchor; "
+        "gaps = below-range), plus the type-level per-type edge count "
+        "E(r)/32 at each volume's own adj ratio |",
         "| `figures/fig10_user_selection` | named user selection, one row of "
-        "five panels: fig1 per-type E(t)/32, fig3 Jaccard (synapse t), fig9 "
-        "aligned per-type E/32, fig7 Jaccard (adj r), and type-level per-type "
-        "E(r)/32 against each volume's own adj ratio (no anchor) — same panel "
-        "helpers |",
+        "four panels: fig1 per-type E(t)/32, fig3 Jaccard (synapse t), fig9 "
+        "per-type E(r)/32 at each volume's own adj ratio (no anchor), fig7 "
+        "Jaccard (adj r) — same panel helpers |",
         "",
         "SVG structure: each panel is one standalone group (`panel_1`, …) "
         "holding its axes, spines, x/y tick marks and tick labels, axis "
@@ -1353,8 +1331,8 @@ def main():
             fig1_density(surv_a, N, adj=True),
             fig2_conservation(cen_a, adj=True),
             fig3_similarity(sim_a, adj=True), fig4_shared(cen_a, adj=True),
-            fig9_alignment(best, adj_probers, N),
-            fig10_user_selection(surv, surv_a, best, adj_probers, sim, sim_a)]
+            fig9_alignment(best, adj_probers, N, surv_a),
+            fig10_user_selection(surv, surv_a, sim, sim_a)]
     for png, svg in figs:
         log(f"[250] figure {png.name} + {svg.name}")
     dash = dashboard(surv, cen, sim, N, surv_a, cen_a, sim_a, best)
@@ -1630,7 +1608,10 @@ def main():
         "edge-count panels use y ticks 0–25 in 5 steps. Twenty-sixth pass "
         "(same day, user request): fig10 gains a fifth panel — type-level "
         "per-type E(r)/32 against each volume's OWN adj ratio (no anchor, "
-        "three independent curves).",
+        "three independent curves). Twenty-seventh pass (same day, user "
+        "request): that unanchored per-type panel replaces panel 3 in fig10 "
+        "and in its source fig9; the aligned per-type panel/helper is "
+        "dropped.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
