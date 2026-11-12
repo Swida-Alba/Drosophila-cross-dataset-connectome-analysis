@@ -58,7 +58,7 @@
   "cone": "frozen lowest-floor extract per volume; t filters the persisted type-pair weights (threshold_density.py), NOT a re-pruned bodyId floor",
   "banc_floor_note": "BANC release is 3-floored; on the synapse axis every BANC-involving quantity (BANC curve, union, census classes, FAFB+BANC/MCNS+BANC shared sets, BANC pair similarities) is blank at t=1-2 \u2014 only FAFB-MCNS shared defined there; adj-ratio curves from r=0; shared-edge census figures carry the three pairwise sets only (no conserved series)",
   "caveat": "t=3 here (FM-shared 460 / conserved 191) != published >=3 lane (264 / 155), which re-prunes bodyId edges",
-  "backend": "comparison.threshold_alignment (EdgeDensityProber, jaccard, rank_similarity, edge_count_distance); ALIGNMENT_TOLERANCE=0.1",
+  "backend": "comparison.threshold_alignment (EdgeDensityProber, jaccard, rank_similarity, edge_count_distance, best_match, suggest_combination_rows); ALIGNMENT_TOLERANCE=0.1",
   "label_map": {
     "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
     "sha256": "174e4e3ac8ef03e3ad1c9417fc43f0c53245e098324045ee51643825c841e754",
@@ -373,6 +373,43 @@
       }
     }
   },
+  "adj_ratio_alignment": {
+    "criterion": "distinct mapped type pairs with connection_ratio_adj >= r; primary edge-count distance |nA-nB|/max (tolerance 0.1); Jaccard + Spearman secondary at the aligned combinations",
+    "search_grid": "each target's distinct positive adj tiers thinned to <=30 (backend _grid default); anchors on the 0-10% sweep grid",
+    "below_range": "anchor denser than the target's full extract -> best_t null (target_density_below_range)",
+    "per_reference": {
+      "FAFB": {
+        "anchors": 101,
+        "matched_anchors": 94,
+        "combinations": 94,
+        "within_tolerance": 44
+      },
+      "MCNS": {
+        "anchors": 101,
+        "matched_anchors": 96,
+        "combinations": 96,
+        "within_tolerance": 40
+      },
+      "BANC": {
+        "anchors": 101,
+        "matched_anchors": 101,
+        "combinations": 101,
+        "within_tolerance": 37
+      }
+    },
+    "example_banc_r0": {
+      "reference_dataset": "BANC",
+      "id": "combo_001",
+      "label": "Aligned @BANC=0 (max d=0.03)",
+      "FAFB": 0.664801,
+      "MCNS": 0.44586,
+      "BANC": 0.0,
+      "aligned_within_tolerance": true,
+      "max_count_distance": 0.03017241379310345,
+      "min_jaccard": 0.4192546583850932,
+      "mean_rank_similarity": 0.7048146414744892
+    }
+  },
   "figures": [
     "figures/fig1_density_alignment.png",
     "figures/fig1_density_alignment.svg",
@@ -389,7 +426,9 @@
     "figures/fig7_adjratio_pairwise_similarity.png",
     "figures/fig7_adjratio_pairwise_similarity.svg",
     "figures/fig8_adjratio_shared_edge_census.png",
-    "figures/fig8_adjratio_shared_edge_census.svg"
+    "figures/fig8_adjratio_shared_edge_census.svg",
+    "figures/fig9_adjratio_alignment.png",
+    "figures/fig9_adjratio_alignment.svg"
   ],
   "dashboard": "threshold_sweep_dashboard.html",
   "tables": [
@@ -398,14 +437,17 @@
     "tables/03_pairwise_similarity.csv",
     "tables/04_adjratio_edge_survival.csv",
     "tables/05_adjratio_conservation_census.csv",
-    "tables/06_adjratio_pairwise_similarity.csv"
+    "tables/06_adjratio_pairwise_similarity.csv",
+    "tables/07_adjratio_alignment_best_matches.csv",
+    "tables/08_adjratio_aligned_combinations.csv",
+    "tables/09_adjratio_alignment_pairwise.csv"
   ],
-  "written_at": "2026-11-12T14:09:35",
+  "written_at": "2026-11-12T14:25:58",
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-v1-8.json",
-    "sha256": "fb5d146326bc2e834fb4208b84d74c654bfbfdab40b0c18aa07ec4568c66af8e",
-    "bytes": 10582,
-    "mtime_s": 1794463514.1305907,
+    "preserved_as": "run_manifest-v1-10.json",
+    "sha256": "859c36360ddfcb18bcc0940a917d0e61db1a437967d3dab1a96bf2694045bcbe",
+    "bytes": 12163,
+    "mtime_s": 1794464679.2318382,
     "stamp": "v1"
   }
 }

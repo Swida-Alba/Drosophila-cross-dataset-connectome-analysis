@@ -48,9 +48,11 @@ Inputs   `161` staged floor-1 type-edge tables (FAFB/MCNS) + the tracked >=3
          BANC table; the 32-type LabelMapper; `04.BRAIN_MESH_HEX` themes and
          `66.MIXER_SCALE` pair hues (imported, never retyped).
 Outputs  `data/clock-network-32types/threshold_sweep_1_50/`:
-         tables/01-03 (synapse t) + 04-06 (adj ratio r);
-         figures/fig{1..4} (synapse) + fig{5..8} (adj ratio), PNG+SVG;
-         threshold_sweep_dashboard.html (16 gridless panels); README.md;
+         tables/01-03 (synapse t) + 04-06 (adj ratio r) + 07-09 (adj-ratio
+         alignment: best matches, aligned combinations, pairwise metrics);
+         figures/fig{1..4} (synapse) + fig{5..8} (adj ratio) + fig9
+         (alignment), PNG+SVG;
+         threshold_sweep_dashboard.html (20 gridless panels); README.md;
          manifest.json.
          + records/<date>_intra-clock-threshold-sweep-<stamp>/.
 Gates    label universe == TYPE32 on all three extracts; pair counts
@@ -76,7 +78,7 @@ be.use_drocat()
 import _clock_network_32types_support as cs  # noqa: E402
 from comparison.threshold_alignment import (  # noqa: E402
     EdgeDensityProber, jaccard, rank_similarity, edge_count_distance,
-    ALIGNMENT_TOLERANCE)
+    suggest_combination_rows, ALIGNMENT_TOLERANCE)
 
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
@@ -272,6 +274,110 @@ def sweep_adj(frames):
         similarity += simrows
     return (pd.DataFrame(survival), pd.DataFrame(census),
             pd.DataFrame(similarity), N)
+
+
+def align_adj(frames):
+    """Type-level adj-ratio alignment via the backend's best-match prober.
+
+    One adj-ratio prober per volume (``weight_col='connection_ratio_adj'``).
+    For every reference anchor r on the sweep grid, ``best_match`` finds the
+    target threshold whose surviving distinct type-pair count is closest
+    (primary edge-count distance, tolerance ``ALIGNMENT_TOLERANCE``); an
+    anchor denser than a target's whole extract returns ``best_t=None``
+    (``target_density_below_range``). ``suggest_combination_rows`` collapses
+    the per-anchor matches into executable aligned threshold combinations,
+    scored with the backend's pairwise metrics at the combined thresholds.
+    """
+    probers = {ds: EdgeDensityProber(frames[ds],
+                                     weight_col="connection_ratio_adj")
+               for ds in DS}
+    rows = []
+    for ref in DS:
+        for pct in ADJ_PCT:
+            r = pct / 1000.0
+            a = probers[ref].count(r)
+            for tgt in DS:
+                if tgt == ref:
+                    continue
+                m = probers[tgt].best_match(a)
+                bt = m["best_t"]
+                lo, hi = m["best_t_range"] or (None, None)
+                rows.append({
+                    "reference_dataset": ref,
+                    "anchor_pct": pct / 10.0,
+                    "anchor_threshold": r,
+                    "anchor_count": a,
+                    "target_dataset": tgt,
+                    "best_t": bt,
+                    "best_t_pct": None if bt is None else bt * 100.0,
+                    "best_t_lo": lo, "best_t_hi": hi,
+                    "count_at_best_t": m["count_at_best_t"],
+                    "count_distance": m["count_distance"],
+                    "match_status": m["match_status"],
+                    "match_kind": "anchor",
+                })
+    best = pd.DataFrame(rows)
+    f0 = best[(best.reference_dataset == "FAFB") & (best.anchor_pct == 0)]
+    if not (f0.match_status == "target_density_below_range").all():
+        cs.fail("FAFB r=0 anchor should exceed both targets' density range")
+    lookup = {(r.reference_dataset, round(r.anchor_pct, 6), r.target_dataset):
+              int(r.count_at_best_t) for r in best.itertuples()}
+    combo_rows, sim_rows, stats = [], [], {}
+    for ref in DS:
+        sub = best[best.reference_dataset == ref]
+        matched = sub.groupby("anchor_pct")["best_t"].apply(
+            lambda s: s.notna().all())
+        combos = suggest_combination_rows(sub, ref, DS)
+        n_within = 0
+        for c in combos:
+            cell = {ds: float(v) for ds, v in c["thresholds"].items()}
+            sets = {ds: probers[ds].edge_set(cell[ds]) for ds in DS}
+            weights = {ds: probers[ds].edge_weights(cell[ds]) for ds in DS}
+            n = {ds: len(sets[ds]) for ds in DS}
+            for tgt in DS:
+                if tgt != ref and n[tgt] != lookup[(ref, round(
+                        cell[ref] * 100.0, 6), tgt)]:
+                    cs.fail(f"{ref} {c['id']}: combination count != best match")
+            dists, jacs, ranks = [], [], []
+            for a, b in PAIRS:
+                d = edge_count_distance(n[a], n[b])
+                j = jaccard(sets[a], sets[b])
+                rk = rank_similarity(weights[a], weights[b])
+                dists.append(d)
+                if j is not None:
+                    jacs.append(j)
+                if rk is not None:
+                    ranks.append(rk)
+                sim_rows.append({
+                    "reference_dataset": ref, "combo_id": c["id"],
+                    "pair": PAIR_LABEL[(a, b)],
+                    "dataset_a": a, "threshold_a_pct": round(cell[a] * 100.0, 6),
+                    "dataset_b": b, "threshold_b_pct": round(cell[b] * 100.0, 6),
+                    "n_a": n[a], "n_b": n[b],
+                    "shared_edges": len(sets[a] & sets[b]),
+                    "jaccard": j, "rank_similarity": rk,
+                    "edge_count_distance": d,
+                })
+            n_within += int(c["aligned_within_tolerance"])
+            combo_rows.append({
+                "reference_dataset": ref, "id": c["id"], "label": c["label"],
+                **{ds: round(cell[ds] * 100.0, 6) for ds in DS},
+                "aligned_within_tolerance": c["aligned_within_tolerance"],
+                "max_count_distance": max(dists),
+                "min_jaccard": min(jacs) if jacs else None,
+                "mean_rank_similarity": (sum(ranks) / len(ranks))
+                if ranks else None,
+            })
+        stats[ref] = {"anchors": len(ADJ_PCT),
+                      "matched_anchors": int(matched.sum()),
+                      "combinations": len(combos),
+                      "within_tolerance": n_within}
+    log("[250] adj alignment: " + "; ".join(
+        f"{ref} {stats[ref]['combinations']} combos "
+        f"({stats[ref]['within_tolerance']} within tol, "
+        f"{stats[ref]['matched_anchors']}/{stats[ref]['anchors']} anchors)"
+        for ref in DS))
+    return best, pd.DataFrame(combo_rows), pd.DataFrame(sim_rows), probers, stats
 
 
 def _clean(row):
@@ -562,6 +668,34 @@ def fig4_shared(cen, adj=False):
                  else "fig4_shared_edge_census")
 
 
+def fig9_alignment(best):
+    _mpl()
+    fig, axes = plt.subplots(1, 3, figsize=(13.6, 4.4))
+    for ax, ref in zip(axes, DS):
+        sub = best[best.reference_dataset == ref]
+        for tgt in DS:
+            if tgt == ref:
+                continue
+            part = sub[sub.target_dataset == tgt].sort_values("anchor_pct")
+            _line(ax, part["anchor_pct"], part["best_t_pct"], THEME[tgt],
+                  tgt, f"series-{ref}-{tgt}", marker=DS_MARKER[tgt])
+        ax.plot([0, 10], [0, 10], color="#999999", ls="--", lw=0.9, zorder=0)
+        ax.set_title(f"Reference: {ref}")
+        ax.set_xlabel("anchor adj. ratio r (%)")
+        ax.set_xlim(-0.2, 10.2)
+        ax.set_xticks(ADJ_TICKS)
+        ax.legend(frameon=False, loc="upper left",
+                  fontsize=7.0).set_gid("legend")
+        _despine(ax); _gid_labels(ax, "title")
+    axes[0].set_ylabel("best-match target adj. ratio r (%)")
+    fig.suptitle("Type-level adj-ratio alignment — best-match threshold in "
+                 "each target volume (edge-count criterion; dashed = identity; "
+                 "gaps = anchor denser than the target's full extract)",
+                 fontsize=10.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    return _save(fig, "fig9_adjratio_alignment")
+
+
 # --------------------------------------------------------------------------- #
 # Interactive dashboard
 # --------------------------------------------------------------------------- #
@@ -636,23 +770,54 @@ def _dash_group(fig, row0, surv, cen, sim, adj, show):
                              marker=dict(size=5, symbol=PAIR_SYMBOL[p])))
 
 
-def dashboard(surv, cen, sim, N, surv_a, cen_a, sim_a):
+def _dash_alignment(fig, best, row0):
+    slots = {"FAFB": (row0, 1), "MCNS": (row0, 2), "BANC": (row0 + 1, 1)}
+    for ref, (r, c) in slots.items():
+        sub = best[best.reference_dataset == ref]
+        for tgt in DS:
+            if tgt == ref:
+                continue
+            part = sub[sub.target_dataset == tgt].sort_values("anchor_pct")
+            fig.add_trace(go.Scatter(
+                x=part["anchor_pct"], y=part["best_t_pct"], name=tgt,
+                legendgroup=tgt, showlegend=False, mode="lines+markers",
+                opacity=0.6, line=dict(color=THEME[tgt], width=2),
+                marker=dict(size=5, symbol=DS_SYMBOL[tgt])), row=r, col=c)
+    for ref in DS:
+        sub = best[best.reference_dataset == ref]
+        d = sub.groupby("anchor_pct")["count_distance"].max().reset_index()
+        fig.add_trace(go.Scatter(
+            x=d["anchor_pct"], y=d["count_distance"], name=ref,
+            legendgroup=ref, showlegend=False, mode="lines+markers",
+            opacity=0.6, line=dict(color=THEME[ref], width=2),
+            marker=dict(size=5, symbol=DS_SYMBOL[ref])), row=row0 + 1, col=2)
+    fig.add_hline(y=ALIGNMENT_TOLERANCE, line=dict(color="#999999",
+                  dash="dash", width=1), row=row0 + 1, col=2)
+
+
+def dashboard(surv, cen, sim, N, surv_a, cen_a, sim_a, best):
     basis = ("synapse t", "adj r %")
     panels = ("type edges E(t)", "density E(t)/N",
               "conservation (counts)", "conservation (% of union)",
               "Jaccard", "Spearman rank", "count distance", "shared sets")
-    titles = tuple(f"{b} — {p}" for b in basis for p in panels)
-    fig = make_subplots(rows=8, cols=2, subplot_titles=titles,
-                        vertical_spacing=0.045, horizontal_spacing=0.08)
+    titles = [f"{b} — {p}" for b in basis for p in panels]
+    titles += ["adj alignment — FAFB anchor", "adj alignment — MCNS anchor",
+               "adj alignment — BANC anchor", "adj alignment — max count distance"]
+    fig = make_subplots(rows=10, cols=2, subplot_titles=titles,
+                        vertical_spacing=0.038, horizontal_spacing=0.08)
     _dash_group(fig, 0, surv, cen, sim, adj=False, show=True)
     _dash_group(fig, 4, surv_a, cen_a, sim_a, adj=True, show=False)
-    for r in range(1, 9):
+    _dash_alignment(fig, best, row0=9)
+    for r in range(1, 11):
         for c in range(1, 3):
             if r <= 4:
                 fig.update_xaxes(title_text="threshold t", dtick=5,
                                  range=[0.5, 50.5], row=r, col=c)
-            else:
+            elif r <= 8:
                 fig.update_xaxes(title_text="adj. ratio r (%)", dtick=1,
+                                 range=[-0.2, 10.2], row=r, col=c)
+            else:
+                fig.update_xaxes(title_text="anchor adj. ratio r (%)", dtick=1,
                                  range=[-0.2, 10.2], row=r, col=c)
             fig.update_xaxes(showgrid=False, zeroline=False, row=r, col=c)
             fig.update_yaxes(showgrid=False, zeroline=False, row=r, col=c)
@@ -668,11 +833,17 @@ def dashboard(surv, cen, sim, N, surv_a, cen_a, sim_a):
         fig.update_yaxes(title_text="count distance", range=[0, 1],
                          row=r0 + 4, col=1)
         fig.update_yaxes(title_text="shared edges", row=r0 + 4, col=2)
+    for r in (9, 10):
+        fig.update_yaxes(title_text="best-match target r (%)", row=r, col=1)
+    fig.update_yaxes(title_text="best-match target r (%)", row=9, col=2)
+    fig.update_yaxes(title_text="max count distance", range=[0, 1],
+                     row=10, col=2)
     fig.update_layout(
-        height=2560, width=1280,
+        height=3200, width=1280,
         title_text=("Intra-clock threshold sweeps — synapse t 1–50 and "
                     "adj. ratio r 0–10 % (frozen floor-1 cone; BANC native "
-                    "≥3, BANC-involving synapse curves from t=3)"),
+                    "≥3, BANC-involving synapse curves from t=3) + type-level "
+                    "adj-ratio alignment"),
         font=dict(family="Arial", size=11),
         plot_bgcolor="white", paper_bgcolor="white",
         legend=dict(tracegroupgap=4),
@@ -687,7 +858,8 @@ def dashboard(surv, cen, sim, N, surv_a, cen_a, sim_a):
 # Docs
 # --------------------------------------------------------------------------- #
 def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
-                 surv_a, cen_a, sim_a, stats_a):
+                 surv_a, cen_a, sim_a, stats_a,
+                 best, combo, combo_sim, align_stats):
     c1 = cen[cen.unique_1.notna()].iloc[0]
     c3 = cen[cen.threshold == 3].iloc[0]
     cmax = cen.iloc[-1]
@@ -814,6 +986,15 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
     banc_full_a = (f" From r={stats_a['banc_full_t']:g} % every surviving "
                    "BANC edge is conserved in all three volumes."
                    if stats_a["banc_full_t"] else "")
+    align_table = "\n".join(
+        f"| {ref} | {align_stats[ref]['matched_anchors']}/"
+        f"{align_stats[ref]['anchors']} | {align_stats[ref]['combinations']} | "
+        f"{align_stats[ref]['within_tolerance']} |" for ref in DS)
+    bcombo = combo[combo.reference_dataset == "BANC"]
+    ex = bcombo.iloc[0] if len(bcombo) else None
+    ex_txt = (f"BANC anchor r=0 (225 pairs) aligns to FAFB ≈ {ex.FAFB:g} %, "
+              f"MCNS ≈ {ex.MCNS:g} % (BANC {ex.BANC:g} %), max count distance "
+              f"{ex.max_count_distance:.3f}." if ex is not None else "")
     lines += [
         "",
         f"On this axis FAFB–MCNS stays concordant (Jaccard "
@@ -828,6 +1009,41 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         f"{int(cen_a.iloc[-1].conserved_3)} and the unique share rises "
         f"{cen_a.iloc[0].frac_unique_1:.0%} → "
         f"{cen_a.iloc[-1].frac_unique_1:.0%}.{banc_full_a}",
+        "",
+        "## Type-level adj-ratio alignment (best-match thresholds)",
+        "",
+        "Beyond the fixed-grid curves, the backend's alignment prober answers "
+        "the inverse question on the adj axis: **given a reference volume's "
+        "threshold r, what threshold in each other volume matches its "
+        "type-pair density?** One adj-ratio prober per volume "
+        "(`EdgeDensityProber(..., weight_col='connection_ratio_adj')`); for "
+        "every reference anchor on the 0–10 % grid the backend `best_match` "
+        "bisects the target's distinct-tier ladder (thinned to ≤30 points, "
+        "the backend default) for the closest surviving distinct type-pair "
+        "count. The criterion is the backend's primary **edge-count distance** "
+        "|nA−nB|/max (tolerance "
+        f"{ALIGNMENT_TOLERANCE:.2f}); Jaccard and Spearman are reported at the "
+        "aligned combinations as secondary checks. An anchor denser than a "
+        "target's whole extract has no matching threshold (`best_t` blank, "
+        "`target_density_below_range`) — e.g. FAFB at r=0 (729 pairs) exceeds "
+        "both MCNS (679) and BANC (225).",
+        "",
+        "`tables/07` is the full per-anchor best-match frame; `tables/08` "
+        "collapses it into executable **aligned threshold combinations** (the "
+        "backend's `suggest_combination_rows`: one row per reference anchor "
+        "whose targets all match, deduplicated) with each combination's max "
+        "count distance, min Jaccard and mean Spearman; `tables/09` gives the "
+        "three pairwise metrics at every combination. Thresholds in 08/09 are "
+        "in % (r×100).",
+        "",
+        "| reference | anchors matched | combinations | within tolerance |",
+        "|---|---:|---:|---:|",
+        align_table,
+        "",
+        f"Example: {ex_txt} `fig9` plots the best-match target r against the "
+        "anchor r, one panel per reference (theme hue + dataset marker per "
+        "target; dashed grey = identity, no shift); gaps mark below-range "
+        "anchors.",
         "",
         "## Figures (PPT-safe PNG + editable Arial SVG)",
         "",
@@ -851,6 +1067,9 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "axis |",
         "| `figures/fig8_adjratio_shared_edge_census` | as fig4, adj-ratio "
         "axis |",
+        "| `figures/fig9_adjratio_alignment` | best-match target adj. ratio "
+        "vs anchor, one panel per reference volume (theme hue + dataset "
+        "marker per target; dashed identity; gaps = below-range anchors) |",
         "",
         "SVG objects are grouped for PowerPoint (`data-series`, `frame`, "
         "`x-labels`, `y-labels`, `titles`, `legend`); text stays editable "
@@ -864,9 +1083,11 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "## Interactive dashboard",
         "",
         "`threshold_sweep_dashboard.html` — self-contained Plotly page (inline "
-        "plotly.js), sixteen hoverable panels: eight per threshold basis "
-        "(synapse t on top, adj ratio r below), gridless white like the SVG "
-        "figures. Open directly in a browser.",
+        "plotly.js), twenty hoverable panels: eight per threshold basis "
+        "(synapse t on top, adj ratio r in the middle) plus a four-panel "
+        "type-level adj-ratio alignment group (best-match curves per reference "
+        "+ max count distance), gridless white like the SVG figures. Open "
+        "directly in a browser.",
         "",
         "## Tables",
         "",
@@ -882,6 +1103,14 @@ def write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
         "`05_adjratio_conservation_census.csv`, "
         "`06_adjratio_pairwise_similarity.csv` — the same three tables on the "
         f"adj-ratio axis (`threshold_pct`, {len(sim_a)} similarity rows).",
+        f"- `tables/07_adjratio_alignment_best_matches.csv` — per-reference "
+        f"per-anchor best-match target threshold, plateau range, count "
+        f"distance and match status (long format, {len(best)} rows).",
+        f"- `tables/08_adjratio_aligned_combinations.csv` — executable aligned "
+        f"threshold combinations per reference (thresholds in %), with max "
+        f"count distance / min Jaccard / mean Spearman ({len(combo)} rows).",
+        f"- `tables/09_adjratio_alignment_pairwise.csv` — the three pairwise "
+        f"metrics at each aligned combination ({len(combo_sim)} rows).",
         "",
         "## Colour sources (imported, never retyped)",
         "",
@@ -919,6 +1148,7 @@ def main():
     stats = headline_stats(surv, cen, sim)
     surv_a, cen_a, sim_a, _ = sweep_adj(frames)
     stats_a = headline_stats(surv_a, cen_a, sim_a, hi_above=5)
+    best, combo, combo_sim, adj_probers, align_stats = align_adj(frames)
     TABLES.mkdir(parents=True, exist_ok=True)
     surv.to_csv(TABLES / "01_edge_survival.csv", index=False)
     cen.to_csv(TABLES / "02_conservation_census.csv", index=False)
@@ -926,17 +1156,22 @@ def main():
     surv_a.to_csv(TABLES / "04_adjratio_edge_survival.csv", index=False)
     cen_a.to_csv(TABLES / "05_adjratio_conservation_census.csv", index=False)
     sim_a.to_csv(TABLES / "06_adjratio_pairwise_similarity.csv", index=False)
+    best.to_csv(TABLES / "07_adjratio_alignment_best_matches.csv", index=False)
+    combo.to_csv(TABLES / "08_adjratio_aligned_combinations.csv", index=False)
+    combo_sim.to_csv(TABLES / "09_adjratio_alignment_pairwise.csv", index=False)
     log(f"[250] tables written: synapse {len(surv)}/{len(cen)}/{len(sim)}; "
-        f"adj {len(surv_a)}/{len(cen_a)}/{len(sim_a)} rows")
+        f"adj {len(surv_a)}/{len(cen_a)}/{len(sim_a)}; "
+        f"alignment {len(best)}/{len(combo)}/{len(combo_sim)} rows")
 
     figs = [fig1_density(surv, N), fig2_conservation(cen),
             fig3_similarity(sim), fig4_shared(cen),
             fig1_density(surv_a, N, adj=True),
             fig2_conservation(cen_a, adj=True),
-            fig3_similarity(sim_a, adj=True), fig4_shared(cen_a, adj=True)]
+            fig3_similarity(sim_a, adj=True), fig4_shared(cen_a, adj=True),
+            fig9_alignment(best)]
     for png, svg in figs:
         log(f"[250] figure {png.name} + {svg.name}")
-    dash = dashboard(surv, cen, sim, N, surv_a, cen_a, sim_a)
+    dash = dashboard(surv, cen, sim, N, surv_a, cen_a, sim_a, best)
     log(f"[250] dashboard {dash.name}")
 
     manifest = {
@@ -962,7 +1197,8 @@ def main():
                   % (int(cen[cen.threshold == 3].shared_FM.iloc[0]),
                      int(cen[cen.threshold == 3].conserved_3.iloc[0])),
         "backend": "comparison.threshold_alignment (EdgeDensityProber, "
-                   "jaccard, rank_similarity, edge_count_distance); "
+                   "jaccard, rank_similarity, edge_count_distance, "
+                   "best_match, suggest_combination_rows); "
                    "ALIGNMENT_TOLERANCE=%s" % ALIGNMENT_TOLERANCE,
         "label_map": {"path": str(cs.LABEL_MAP),
                       "sha256": cs.sha256(cs.LABEL_MAP),
@@ -1009,6 +1245,21 @@ def main():
                           "census": _clean(cen_a.iloc[-1].to_dict())},
             },
         },
+        "adj_ratio_alignment": {
+            "criterion": "distinct mapped type pairs with connection_ratio_adj "
+                         ">= r; primary edge-count distance |nA-nB|/max "
+                         "(tolerance %s); Jaccard + Spearman secondary at the "
+                         "aligned combinations" % ALIGNMENT_TOLERANCE,
+            "search_grid": "each target's distinct positive adj tiers thinned "
+                           "to <=30 (backend _grid default); anchors on the "
+                           "0-10% sweep grid",
+            "below_range": "anchor denser than the target's full extract -> "
+                           "best_t null (target_density_below_range)",
+            "per_reference": align_stats,
+            "example_banc_r0": (
+                _clean(combo[combo.reference_dataset == "BANC"].iloc[0].to_dict())
+                if len(combo[combo.reference_dataset == "BANC"]) else None),
+        },
         "figures": [str(p.relative_to(OUT)) for png, svg in figs
                     for p in (png, svg)],
         "dashboard": str(dash.relative_to(OUT)),
@@ -1017,13 +1268,17 @@ def main():
                    "tables/03_pairwise_similarity.csv",
                    "tables/04_adjratio_edge_survival.csv",
                    "tables/05_adjratio_conservation_census.csv",
-                   "tables/06_adjratio_pairwise_similarity.csv"],
+                   "tables/06_adjratio_pairwise_similarity.csv",
+                   "tables/07_adjratio_alignment_best_matches.csv",
+                   "tables/08_adjratio_aligned_combinations.csv",
+                   "tables/09_adjratio_alignment_pairwise.csv"],
     }
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",
                                        encoding="utf-8")
     write_readme(surv, cen, sim, N, figs, dash, manifest, stats,
-                 surv_a, cen_a, sim_a, stats_a)
+                 surv_a, cen_a, sim_a, stats_a,
+                 best, combo, combo_sim, align_stats)
 
     fm = stats["fm"]
     hi = (f", leaving tolerance again from t={stats['hi_out']:g}"
@@ -1065,7 +1320,12 @@ def main():
         "census figures carry the three pairwise sets only (no conserved "
         "series). Metrics: E(t), "
         "E(t)/N, unique/shared-2/conserved-3 census, Jaccard, Spearman rank, "
-        "edge-count distance (tolerance 0.10).",
+        "edge-count distance (tolerance 0.10). A type-level adj-ratio "
+        "alignment adds the backend's inverse best-match: for each reference "
+        "anchor r, the target threshold matching its type-pair density "
+        "(best_match over the target's distinct-tier ladder), collapsed into "
+        "executable aligned combinations (suggest_combination_rows) scored "
+        "with Jaccard/Spearman/count distance; below-range anchors blank.",
         "",
         "**Key results.** FAFB/MCNS concordant (Jaccard "
         f"{fm.jaccard.min():.2f}–{fm.jaccard.max():.2f}, Spearman "
@@ -1087,14 +1347,19 @@ def main():
         f"{hi_a}; conserved-3 core {int(cen_a.iloc[0].conserved_3)} (r=0) → "
         f"{int(cen_a.iloc[-1].conserved_3)} (r=10 %); unique share "
         f"{cen_a.iloc[0].frac_unique_1:.0%} → "
-        f"{cen_a.iloc[-1].frac_unique_1:.0%}.{banc_full_a}",
+        f"{cen_a.iloc[-1].frac_unique_1:.0%}.{banc_full_a} "
+        "Adj-ratio alignment (best-match): "
+        + "; ".join(f"{ref} {align_stats[ref]['combinations']} combos "
+                    f"({align_stats[ref]['within_tolerance']} within tol, "
+                    f"{align_stats[ref]['matched_anchors']}/101 anchors)"
+                    for ref in DS) + ".",
         "",
         "**Caveat.** Frozen-cone t=3 (FM-shared 460 / conserved 191) is NOT "
         "the published ≥3 lane (264 / 155), which re-prunes bodyId edges. "
         "This is the alignment backend's threshold semantics.",
         "",
         "**Outputs.** `data/clock-network-32types/threshold_sweep_1_50/` "
-        "(6 tables, 8 PPT-safe figures PNG+SVG, 16-panel gridless Plotly "
+        "(9 tables, 9 PPT-safe figures PNG+SVG, 20-panel gridless Plotly "
         "dashboard, README, manifest).",
         "",
         "**History.** First generation swept t=1–20 (commit `18fbd20`); "
@@ -1113,7 +1378,11 @@ def main():
         "request): per-dataset marker shapes (FAFB circle, MCNS square, BANC "
         "triangle) in the figures and the dashboard. Seventh pass (same day, "
         "user request): the versus-pair lines carry the same shape scheme "
-        "(FAFB–MCNS circle, FAFB–BANC square, MCNS–BANC triangle).",
+        "(FAFB–MCNS circle, FAFB–BANC square, MCNS–BANC triangle). Eighth pass "
+        "(same day, user request): added the type-level adj-ratio alignment "
+        "result — backend best-match per reference anchor, aligned threshold "
+        "combinations with pairwise metrics (tables 07–09), fig9 and a "
+        "four-panel dashboard alignment group.",
         "",
         "**Decisions.** Reuse the backend prober/metrics (no reimplementation); "
         "import all colours (66 themes/mixer, Plotly class ramps); keep "
