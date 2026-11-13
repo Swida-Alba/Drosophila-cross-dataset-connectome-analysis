@@ -373,3 +373,140 @@ def render_table(columns, rows, *, out_base, title=None, subtitle=None,
                           dpi=dpi, page_size=page_size)
         infos.append(info)
     return infos
+
+
+def render_column_groups(groups, *, out_base, page_size, style: TableStyle | None = None,
+                         title=None, subtitle=None, footnote=None, dpi: int = 300,
+                         gutter: float = 12.0, heading_fontsize: float | None = None):
+    """Draw several booktabs tables side by side on ONE fixed-size page.
+
+    ``groups`` is a list of ``{"heading", "columns", "rows"}``. Each group's
+    column widths are scaled to its panel width; all panels share the same top
+    baseline, so the body occupies only the tallest panel's height — the layout
+    used to halve the selection table's height (non-DN3 | DN3).
+    """
+    style = style or TableStyle()
+    _rc()
+    m = _Measurer()
+    W, H = page_size
+    usable_w = W - 2 * style.margin
+    n = len(groups)
+    panel_w = (usable_w - gutter * (n - 1)) / n
+    header_fs = style.header_fontsize or max(c.fontsize for g in groups
+                                             for c in g["columns"])
+    heading_fs = heading_fontsize or header_fs + 1
+
+    panels = []
+    for g in groups:
+        cols = [replace(c) for c in g["columns"]]
+        tot = sum(c.width for c in cols)
+        for c in cols:
+            c.width *= panel_w / tot
+        wrapped, heights, _b, _w = _layout(cols, g["rows"], style, False)
+        h_lines = max(len(_wrap(c.header, c.width - 2 * style.col_pad,
+                                _fp(header_fs, True), m)) for c in cols)
+        header_h = h_lines * header_fs * style.line_gap + 2 * style.row_pad
+        heading_h = heading_fs * style.line_gap + style.band_gap * 0.5
+        ph = (heading_h + style.heavy + header_h + style.light
+              + sum(heights) + style.heavy)
+        panels.append({"cols": cols, "wrapped": wrapped, "heights": heights,
+                       "heading": g.get("heading"), "header_h": header_h,
+                       "heading_h": heading_h, "height": ph})
+
+    title_h = (style.title_fontsize * style.line_gap + style.band_gap) if title else 0
+    sub_lines = _wrap(subtitle, usable_w, _fp(style.subtitle_fontsize), m) if subtitle else []
+    sub_h = (len(sub_lines) * style.subtitle_fontsize * style.line_gap
+             + style.band_gap) if subtitle else 0
+    foot_lines = _wrap(footnote, usable_w, _fp(style.footnote_fontsize), m) if footnote else []
+    foot_h = (len(foot_lines) * style.footnote_fontsize * style.line_gap
+              + style.band_gap) if footnote else 0
+
+    fig = plt.figure(figsize=(W / 72.0, H / 72.0), dpi=dpi)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, W)
+    ax.set_ylim(H, 0)
+    ax.axis("off")
+    fig.patch.set_facecolor("white")
+
+    y = style.margin
+    if title:
+        t = ax.text(style.margin, y, title, ha="left", va="top",
+                    fontproperties=_fp(style.title_fontsize, True))
+        t.set_gid("title")
+        y += title_h
+    if subtitle:
+        t = ax.text(style.margin, y, "\n".join(sub_lines), ha="left", va="top",
+                    fontproperties=_fp(style.subtitle_fontsize), color="#333333",
+                    linespacing=style.line_gap)
+        t.set_gid("subtitle")
+        y += sub_h
+    y0 = y
+
+    for i, p in enumerate(panels):
+        px = style.margin + i * (panel_w + gutter)
+        x0, x1 = px, px + panel_w
+        yy = y0
+
+        def rule(yv, lw, gid):
+            ln = Line2D([x0, x1], [yv, yv], lw=lw, color="black",
+                        solid_capstyle="butt")
+            ln.set_gid(gid)
+            ax.add_line(ln)
+
+        if p["heading"]:
+            t = ax.text(x0, yy, p["heading"], ha="left", va="top",
+                        fontproperties=_fp(heading_fs, True))
+            t.set_gid(f"heading-{i}")
+            yy += p["heading_h"]
+        rule(yy, style.heavy, f"rule-top-{i}")
+        yy += style.heavy
+        cx = x0
+        for c in p["cols"]:
+            ha = c.header_align or c.align
+            ls = _wrap(c.header, c.width - 2 * style.col_pad,
+                       _fp(header_fs, True), m)
+            t = ax.text(_tx(cx, c, ha, style.col_pad), yy + style.row_pad,
+                        "\n".join(ls), ha=ha, va="top",
+                        fontproperties=_fp(header_fs, True),
+                        linespacing=style.line_gap)
+            t.set_gid(f"header-{i}-{c.key}")
+            cx += c.width
+        yy += p["header_h"]
+        rule(yy, style.light, f"rule-header-{i}")
+        yy += style.light
+        for r, (cells, rh) in enumerate(zip(p["wrapped"], p["heights"])):
+            cx = x0
+            for c in p["cols"]:
+                ls = cells[c.key]
+                if not any(s.strip() for s in ls):
+                    cx += c.width
+                    continue
+                t = ax.text(_tx(cx, c, c.align, style.col_pad),
+                            yy + style.row_pad, "\n".join(ls), ha=c.align,
+                            va="top", fontproperties=_fp(c.fontsize, c.bold),
+                            color=c.color, linespacing=style.line_gap)
+                t.set_gid(f"p{i}-row{r}-{c.key}")
+                cx += c.width
+            yy += rh
+        rule(yy, style.heavy, f"rule-bottom-{i}")
+
+    if footnote:
+        t = ax.text(style.margin, H - style.margin - foot_h,
+                    "\n".join(foot_lines), ha="left", va="top",
+                    fontproperties=_fp(style.footnote_fontsize), color="#333333",
+                    linespacing=style.line_gap)
+        t.set_gid("footnote")
+
+    m.close()
+    out_base = Path(out_base)
+    out_base.parent.mkdir(parents=True, exist_ok=True)
+    png = out_base.with_suffix(".png")
+    svg = out_base.with_suffix(".svg")
+    fig.savefig(png, dpi=dpi, facecolor="white", bbox_inches=None, pad_inches=0.0)
+    fig.savefig(svg, facecolor="white", bbox_inches=None, pad_inches=0.0)
+    plt.close(fig)
+    body_h = max(p["height"] for p in panels)
+    return {"png": str(png), "svg": str(svg), "width_pt": W, "height_pt": H,
+            "rows": sum(len(g["rows"]) for g in groups),
+            "panels": n, "body_height_pt": body_h,
+            "svg_text_objects": svg.read_text(encoding="utf-8").count("<text")}

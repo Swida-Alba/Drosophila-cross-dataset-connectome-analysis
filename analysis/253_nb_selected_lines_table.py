@@ -50,7 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import drocat_backend as be  # noqa: E402
 from _publication_table import (A4_PORTRAIT, Column, a4_style,  # noqa: E402
-                                render_table)
+                                render_column_groups)
 
 be.use_drocat()
 
@@ -175,27 +175,37 @@ def main():
     tab_csv = OUT / "user_selection_table.csv"
     pd.DataFrame(rows).to_csv(tab_csv, index=False, lineterminator="\n")
 
-    columns = [
-        Column("class", "Class", width=52, align="left", fontsize=5, bold=True),
-        Column("type", "Clock neuron type", width=82, align="left", fontsize=5),
-        Column("lines", "Selected split-GAL4 driver lines", width=322,
+    # Two side-by-side column groups (non-DN3 | DN3) so the body occupies only
+    # the taller group's height instead of all 32 rows stacked.
+    panel_cols = [
+        Column("type", "Clock neuron type", width=62, align="left",
+               fontsize=5, wrap=False),
+        Column("lines", "Selected split-GAL4 driver lines", width=168,
                align="left", fontsize=5),
-        Column("n", "n", width=26, align="center", fontsize=5),
+        Column("n", "n", width=18, align="center", fontsize=5, wrap=False),
+    ]
+    groups = [
+        {"heading": "non-DN3", "columns": panel_cols,
+         "rows": [r for r in rows if r["class"] == "non-DN3"]},
+        {"heading": "DN3", "columns": panel_cols,
+         "rows": [r for r in rows if r["class"] == "DN3"]},
     ]
     style = a4_style(5.0)
     title = "Selected split-GAL4 driver lines for the 32 clock neuron types"
     subtitle = ("Clock population: FAFB circadian_clock (242 neurons) regrouped "
-                "into 32 types; canonical type order.")
+                "into 32 types; canonical type order within each group.")
     footnote = ("Lines are FlyLight split-GAL4 drivers hand-selected from the "
                 "per-type top-30 screen (data/NB_clock-lines). — = no line "
                 "selected. 5th-LNv and LNd_CRY+_ITP+ share one workbook "
                 "selection; line order follows the workbook.")
-    infos = render_table(columns, rows, out_base=OUT / "user_selection_table",
-                         title=title, subtitle=subtitle, footnote=footnote,
-                         merge_first=True, style=style, page_size=A4_PORTRAIT)
+    info = render_column_groups(groups, out_base=OUT / "user_selection_table",
+                                page_size=A4_PORTRAIT, style=style, title=title,
+                                subtitle=subtitle, footnote=footnote)
+    infos = [info]
     for info in infos:
         print(f"[253] wrote {Path(info['png']).name} + .svg "
               f"({info['width_pt']:.0f}x{info['height_pt']:.0f} pt, "
+              f"{info['panels']} column groups, body {info['body_height_pt']:.0f} pt, "
               f"{info['svg_text_objects']} text objects)")
         if info["svg_text_objects"] < 32:
             fail("SVG carries too few real text objects — fonttype not 'none'?")
@@ -204,8 +214,9 @@ def main():
     (OUT / "README.md").write_text(
         "# user_selection_table — the selected driver lines as an article table\n\n"
         "A publication-quality rendering of the user's hand-picked split-GAL4\n"
-        "driver lines, one row per clock type in the canonical 32-type order\n"
-        "(`docs/type_order.md`), grouped non-DN3 / DN3.\n\n"
+        "driver lines as TWO side-by-side column groups (non-DN3 | DN3), each\n"
+        "in canonical 32-type order (`docs/type_order.md`), so the body occupies\n"
+        "only the taller group's height on one A4 portrait page.\n\n"
         "## Source\n\n"
         "- Selection: `../user_selection.xlsx` (Sheet1, `clock type` +\n"
         "  `;`-separated `lines`), the user's Desktop file copied 2026-11-13.\n"
@@ -260,8 +271,9 @@ def main():
         f"(drift cross-check) + the split-GAL4 screen + `docs/type_order.md` "
         f"(canonical order).\n\n"
         f"Result: `data/NB_clock-lines/user_selection_table/"
-        f"user_selection_table.png/.svg` — a booktabs table, 32 rows in canonical "
-        f"order grouped non-DN3/DN3, {n_types} types with a selection and "
+        f"user_selection_table.png/.svg` — a booktabs table in two side-by-side "
+        f"column groups (non-DN3 | DN3), 32 types in canonical order, "
+        f"{n_types} types with a selection and "
         f"{n_sel} (type, line) pairs. Normalization is identical to `217`. The "
         f"workbook is authoritative: drift vs the delivered "
         f"`selected_lines.csv` is +{len(added)}/-{len(removed)} pairs (the "
