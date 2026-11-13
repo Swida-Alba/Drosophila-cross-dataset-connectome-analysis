@@ -196,27 +196,44 @@ def _transmitter_page_defaults(path, cats):
                        f'"ranges": {{"__fill__": {{{ranges}}}}}', html, count=1)
     if n2 != 1:
         cs.fail(f"{page.name}: cell-style range hook missing")
-    # Short vertical transmitter names; the bars share one range, so only the
-    # rightmost keeps its tick labels (user, 2026-11-13).
+    # Short rotated transmitter names; the bars share one range, so only the
+    # rightmost keeps its tick labels and the group is packed tight (user,
+    # 2026-11-13). The names are real 90-degree SVG text above each bar.
     bar = (
         "<script>window.addEventListener('load', function(){"
         " setTimeout(function(){ try {"
         " var gd=document.querySelector('.js-plotly-plot');"
         " if(!gd||!window.Plotly) return;"
-        " var short={'acetylcholine':'ACh','glutamate':'Glut','gaba':'GABA',"
+        " var SHORT={'acetylcholine':'ACh','glutamate':'Glut','gaba':'GABA',"
         "'serotonin':'5-HT','dopamine':'DA','unknown':'unclear',"
         "'no agreement':'unclear'};"
-        " var cat=[];"
+        " var cat=[], names=[];"
         " gd.data.forEach(function(t,i){"
         " if(t.colorbar&&t.colorbar.title&&t.colorbar.title.text"
-        " && String(t.colorbar.title.text).indexOf('Adj')<0) cat.push(i);});"
-        " cat.forEach(function(i){"
-        " var nm=String(gd.data[i].colorbar.title.text);"
-        " var sh=short[nm]||nm;"
-        " Plotly.restyle(gd,{'colorbar.title.text':sh.split('').join('<br>')},[i]);});"
-        " cat.slice(0,-1).forEach(function(i){"
-        " Plotly.restyle(gd,{'colorbar.showticklabels':false},[i]);});"
-        " } catch(e) {} }, 800); }); /* __fm_bar_short */</script>")
+        " && String(t.colorbar.title.text).indexOf('Adj')<0){"
+        " cat.push(i); names.push(String(t.colorbar.title.text)); }});"
+        " if(!cat.length) return;"
+        " var n=cat.length, x0=1.015, dx=0.022, len=0.78, yc=0.47, th=8;"
+        " cat.forEach(function(i,k){"
+        " Plotly.restyle(gd, {'colorbar.x': x0+k*dx, 'colorbar.len': len,"
+        " 'colorbar.y': yc, 'colorbar.thickness': th, 'colorbar.xpad': 0,"
+        " 'colorbar.title.text': '',"
+        " 'colorbar.showticklabels': (k===n-1)}, [i]); });"
+        " setTimeout(function(){"
+        " var svg=gd.querySelector('svg.main-svg');"
+        " var s=gd._fullLayout&&gd._fullLayout._size;"
+        " if(!svg||!s) return; var NS='http://www.w3.org/2000/svg';"
+        " cat.forEach(function(i,k){"
+        " var sh=SHORT[names[k]]||names[k];"
+        " var bx=s.l+(x0+k*dx)*s.w, byTop=s.t+(1-(yc+len/2))*s.h, cx=bx+th/2;"
+        " var t=document.createElementNS(NS,'text');"
+        " t.setAttribute('x',cx); t.setAttribute('y',byTop-6);"
+        " t.setAttribute('transform','rotate(-90 '+cx+' '+(byTop-6)+')');"
+        " t.setAttribute('text-anchor','start');"
+        " t.setAttribute('font-size','11'); t.setAttribute('fill','#333');"
+        " t.textContent=sh; svg.appendChild(t); });"
+        " }, 300);"
+        " } catch(e) {} }, 900); }); /* __fm_bar_short */</script>")
     if "__fm_bar_short" not in html:
         if "</body>" not in html:
             cs.fail(f"{page.name}: body close missing")
