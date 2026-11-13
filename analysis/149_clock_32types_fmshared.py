@@ -173,6 +173,19 @@ def _ds_ramp_raw(ds):
     return _h()._ramp_to(m66.THEME_HEX[ds])
 
 
+def _ds_ratios(ds):
+    """Per-dataset (ratio, ratio_adj) by type edge; BANC from its own table."""
+    if ds == "BANC":
+        b = pd.read_csv(
+            cs.TABLES / "01_baseline_network_banc_v888_type_edges.csv",
+            dtype={"type_pre": str, "type_post": str})
+        return {(r.type_pre, r.type_post): (float(r.connection_ratio),
+                                            float(r.connection_ratio_adj))
+                for r in b.itertuples()}
+    return read_01()[("flywire_FAFB_v783" if ds == "FAFB"
+                      else "male-cns:v1.0")]
+
+
 def render_class_page_ds(fm, ds):
     """Accessory class page per dataset, in its own theme hue."""
     m66.cs = cs
@@ -192,9 +205,16 @@ def render_class_page_ds(fm, ds):
     hi = max(25.0, float(np.ceil(max(val.values()) / 25.0) * 25.0))
     scale = _h()._warm({label: _ds_ramp_raw(ds), "none": "#ffffff"})
     src = "BANC-supported edges" if ds == "BANC" else "FAFB+MCNS shared edges"
+    # The Show-Values labels read the edge weight matrix, so it must carry this
+    # dataset's own weights (not the FAFB+MCNS mean).
+    edges = fm[["source", "target", "weight", "ratio", "ratio_adj"]].copy()
+    pairs = list(zip(edges["source"], edges["target"]))
+    rr = _ds_ratios(ds)
+    edges["weight"] = [val.get(p, 0.0) for p in pairs]
+    edges["ratio"] = [rr.get(p, (0.0, 0.0))[0] for p in pairs]
+    edges["ratio_adj"] = [rr.get(p, (0.0, 0.0))[1] for p in pairs]
     return m66.render(
-        fm[["source", "target", "weight", "ratio", "ratio_adj"]],
-        fill, {}, scale, f"clock_FMshared_heatmap_{ds}", log,
+        edges, fill, {}, scale, f"clock_FMshared_heatmap_{ds}", log,
         fill_label=f"{src} - {ds} synapses",
         fill_value=val, fill_range=(0.0, hi))
 
@@ -305,9 +325,17 @@ def render_transmitter_ds(fm, ds):
             val[(r.source, r.target)] = 100.0 * rr[1]
     fill = {(a, b): fill.get((a, b), "none") for a in TYPE32 for b in TYPE32}
     scale = _h()._transmitter_scale(tally)
+    # The Show-Values labels read the edge weight matrix, so it must carry this
+    # dataset's own weights and ratios (not the FAFB+MCNS mean).
+    wcol = {"FAFB": "fafb_weight", "MCNS": "mcns_weight",
+            "BANC": "banc_weight"}[ds]
+    edges = fm[["source", "target", "weight", "ratio", "ratio_adj"]].copy()
+    pairs = list(zip(edges["source"], edges["target"]))
+    edges["weight"] = [float(getattr(r, wcol)) for r in fm.itertuples()]
+    edges["ratio"] = [ratios.get(p, (0.0, 0.0))[0] for p in pairs]
+    edges["ratio_adj"] = [ratios.get(p, (0.0, 0.0))[1] for p in pairs]
     path = m66.render(
-        fm[["source", "target", "weight", "ratio", "ratio_adj"]],
-        fill, {}, scale, f"clock_transmitter_{ds}", log,
+        edges, fill, {}, scale, f"clock_transmitter_{ds}", log,
         fill_label=f"Transmitter identity - {ds} majority NT (grey = "
                    "unknown; shade = adj. ratio %, 0-20)",
         fill_value=val, fill_range=(0.0, 20.0))
@@ -423,6 +451,30 @@ def render_hemi_heat(hemi):
     return paths, dom
 
 
+def _hemi_ds_ratio(hemi, ds):
+    """Per-dataset (ratio, ratio_adj) by hemi pair, mirror-averaged like
+    fm_hemi. BANC's hemisphere table carries only the plain ratio."""
+    out = {}
+    if ds == "BANC":
+        for cls in ("ipsi", "contra"):
+            t = pd.read_csv(cs.TABLES / f"12_hemisphere_{cls}_banc_v888.csv",
+                            dtype={"base_pre": str, "base_post": str})
+            for r in t.itertuples():
+                if bool(r.conserved):
+                    out[(r.base_pre, r.base_post)] = (float(r.ratio), 0.0)
+        return out
+    ratios = _run_ratios()[("flywire_FAFB_v783" if ds == "FAFB"
+                            else "male-cns:v1.0")]
+    for cls in ("ipsi", "contra"):
+        for r in hemi[cls].itertuples():
+            vals = [ratios[(f"{r.base_pre}_{a}", f"{r.base_post}_{b}")]
+                    for a, b in _mirror(cls)
+                    if (f"{r.base_pre}_{a}", f"{r.base_post}_{b}") in ratios]
+            if vals:
+                out[(r.base_pre, r.base_post)] = tuple(np.mean(vals, axis=0))
+    return out
+
+
 def render_hemi_heat_ds(hemi, ds):
     """Accessory hemisphere heatmaps per dataset, in its own theme hue."""
     m66.cs = cs
@@ -439,6 +491,7 @@ def render_hemi_heat_ds(hemi, ds):
         vals = pd.concat([hemi[cls][col] for cls in hemi])
         dom = max(25.0, float(np.ceil(vals.max() / 25.0) * 25.0))
     scale = _h()._warm({label: _ds_ramp_raw(ds), "none": "#ffffff"})
+    dratio = _hemi_ds_ratio(hemi, ds)
     paths = {}
     for cls in ("ipsi", "contra"):
         df = hemi[cls]
@@ -448,10 +501,15 @@ def render_hemi_heat_ds(hemi, ds):
         fill = {(a, b): label if (a, b) in wmap else "none"
                 for a in TYPE32 for b in TYPE32}
         val = {k: float(v) for k, v in wmap.items()}
+        pairs = list(zip(df["base_pre"], df["base_post"]))
+        edges = df.rename(columns={"base_pre": "source",
+                                   "base_post": "target"})[
+            ["source", "target", "weight", "ratio", "ratio_adj"]].copy()
+        edges["weight"] = [float(wmap.get(p, 0.0)) for p in pairs]
+        edges["ratio"] = [dratio.get(p, (0.0, 0.0))[0] for p in pairs]
+        edges["ratio_adj"] = [dratio.get(p, (0.0, 0.0))[1] for p in pairs]
         paths[f"{cls}_heat_{ds}"] = m66.render(
-            df.rename(columns={"base_pre": "source", "base_post": "target"})
-              [["source", "target", "weight", "ratio", "ratio_adj"]],
-            fill, {}, scale, f"clock_hemisphere_{cls}_FMshared_{ds}", log,
+            edges, fill, {}, scale, f"clock_hemisphere_{cls}_FMshared_{ds}", log,
             fill_label=("BANC-supported mirror pairs - BANC synapses"
                         if ds == "BANC" else
                         f"FAFB+MCNS shared edges - {ds} synapses "
@@ -1360,13 +1418,13 @@ def io_heatmaps():
             "BANC support (green = FAFB+MCNS+BANC; orange = FAFB+MCNS only)",
             title, hi, order)
         # accessory pages: the same rows, the volume's own weights and hue
-        for ds, wcol in (("FAFB", "weight_FAFB"), ("MCNS", "weight_MCNS"),
-                         ("BANC", "weight_BANC")):
+        for ds, wcol, rcol in (("FAFB", "weight_FAFB", "ratio_adj_FAFB"),
+                               ("MCNS", "weight_MCNS", "ratio_adj_MCNS"),
+                               ("BANC", "weight_BANC", "ratio_adj_BANC")):
             lab = f"FM shared ({ds})"
             dd = d.copy()
             dd["fill_class"] = np.where(dd[wcol] > 0, lab, "none")
             dhi = max(25.0, float(np.ceil(dd[wcol].max() / 25.0) * 25.0))
-            rcol = "ratio_adj_BANC" if ds == "BANC" else "fm_ratio_adj"
             dbase = dd.rename(columns={
                 "row_key": "source", "clock_type": "target",
                 wcol: "weight", rcol: "ratio_adj"})[
