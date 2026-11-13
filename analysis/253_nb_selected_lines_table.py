@@ -12,11 +12,13 @@ How
     Read the workbook and normalize it exactly as `217` does (shorthand
     `a1` -> `s-CPDN3a1`, the shared `5th-LNv and LNd_CRY+_ITP+` row expanded to
     both types, `/` = no selection, a trailing `?` stripped, duplicate lines
-    deduped). Gate the normalized (type, line) pairs against the already-delivered
-    `selected/selected_lines.csv` so this table cannot drift from the PDFs the
-    user reviewed. Lay the rows out in `docs/type_order.md`'s canonical 32 order
-    and draw a booktabs table (Arial, real-text PPT-safe SVG + 300 dpi PNG)
-    through `_publication_table.render_table`.
+    deduped). The workbook is authoritative and user-editable, so the normalized
+    pairs are cross-checked against the already-delivered
+    `selected/selected_lines.csv` and any drift is REPORTED (the `selected/`
+    PDFs lag the workbook), not gated; pairs absent from the split-GAL4 screen
+    are likewise reported. Lay the rows out in `docs/type_order.md`'s canonical
+    32 order and draw a booktabs table (5 pt Arial, A4 portrait, real-text
+    PPT-safe SVG + 300 dpi PNG) through `_publication_table.render_table`.
 
 Inputs
     data/NB_clock-lines/user_selection.xlsx        (Sheet1: clock type, lines)
@@ -55,6 +57,7 @@ be.use_drocat()
 NB = be.PROJECT / "data" / "NB_clock-lines"
 XLSX = NB / "user_selection.xlsx"
 SEL_CSV = NB / "selected" / "selected_lines.csv"
+SPLIT_ALL = NB / "clock_type_split_lines_all.csv"
 ORDER_DOC = be.PROJECT / "docs" / "type_order.md"
 OUT = NB / "user_selection_table"
 
@@ -128,16 +131,30 @@ def main():
     for entry in log:
         print(f"[253] workbook: {entry}")
 
-    # gate against the delivered normalized selection
+    # The workbook is authoritative and user-editable; `selected/selected_lines.csv`
+    # is the older normalization behind the delivered PDFs, so a difference is
+    # reported as drift (the PDFs lag), not treated as a failure.
     ref = pd.read_csv(SEL_CSV, dtype=str, keep_default_na=False)
     ref_pairs = set(zip(ref["clock_type"], ref["line"]))
     got_pairs = {(t, l) for t, ls in sel.items() for l in ls}
-    if got_pairs != ref_pairs:
-        fail(f"normalized pairs differ from {SEL_CSV.name}: "
-             f"extra {sorted(got_pairs - ref_pairs)[:6]}, "
-             f"missing {sorted(ref_pairs - got_pairs)[:6]}")
-    print(f"[253] gate: {len(got_pairs)} (type, line) pairs match "
-          f"{SEL_CSV.name} over {len(sel)} types")
+    added, removed = sorted(got_pairs - ref_pairs), sorted(ref_pairs - got_pairs)
+    drift = {"added_vs_selected_lines_csv": [list(p) for p in added],
+             "removed_vs_selected_lines_csv": [list(p) for p in removed]}
+    if added or removed:
+        print(f"[253] drift vs {SEL_CSV.name}: +{len(added)} {added}, "
+              f"-{len(removed)} {removed} (selected/ PDFs lag the workbook)")
+    else:
+        print(f"[253] selection matches {SEL_CSV.name}")
+    print(f"[253] workbook: {len(got_pairs)} (type, line) pairs over "
+          f"{sum(1 for v in sel.values() if v)} types")
+
+    split = pd.read_csv(SPLIT_ALL, dtype=str, keep_default_na=False)
+    known_pairs = set(zip(split["clock_type"], split["line"]))
+    unknown = sorted(got_pairs - known_pairs)
+    if unknown:
+        print(f"[253] NOTE {len(unknown)} pairs absent from the split-GAL4 "
+              f"screen: {unknown[:6]}")
+    drift["pairs_absent_from_split_screen"] = [list(p) for p in unknown]
 
     known = {t for t, _ in order}
     if set(sel) - known:
@@ -193,7 +210,9 @@ def main():
         "- Selection: `../user_selection.xlsx` (Sheet1, `clock type` +\n"
         "  `;`-separated `lines`), the user's Desktop file copied 2026-11-13.\n"
         "- Normalized exactly as `analysis/217_nb_splitgal4_selected_pdfs.py`;\n"
-        "  gated pair-for-pair against `../selected/selected_lines.csv`.\n"
+        "  cross-checked against `../selected/selected_lines.csv` (drift is\n"
+        "  reported, not gated: the workbook is authoritative and the\n"
+        "  `selected/` PDFs lag it) and against the split-GAL4 screen.\n"
         "- Script: `analysis/253_nb_selected_lines_table.py`.\n\n"
         "## Files\n\n"
         "- `user_selection_table.png` / `.svg` — the table (5 pt Arial, A4\n"
@@ -209,7 +228,7 @@ def main():
         "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
         "inputs": {str(p.relative_to(be.PROJECT)): {"bytes": p.stat().st_size,
                                                     "sha256": sha256(p)}
-                   for p in (XLSX, SEL_CSV, ORDER_DOC)},
+                   for p in (XLSX, SEL_CSV, SPLIT_ALL, ORDER_DOC)},
         "outputs": {str(Path(i["png"]).relative_to(be.PROJECT)):
                     {"bytes": Path(i["png"]).stat().st_size,
                      "sha256": sha256(Path(i["png"]))} for i in infos},
@@ -220,8 +239,11 @@ def main():
                   "selected_pairs": n_sel,
                   "types_without_selection": [r["type"] for r in rows if r["n"] == 0]},
         "workbook_interpretation": log,
-        "gates": ["normalized (type,line) pairs == selected/selected_lines.csv",
-                  "every selected type is in the canonical 32",
+        "selection_drift": drift,
+        "gates": ["every selected type is in the canonical 32",
+                  "drift vs selected/selected_lines.csv reported (workbook "
+                  "authoritative; selected/ PDFs lag)",
+                  "pairs absent from the split-GAL4 screen reported",
                   "SVG real-text object count >= 32"],
     }
     be.preserve_prior_manifest(record, "table_manifest.json")
@@ -235,12 +257,15 @@ def main():
         f"2026-11-13) as a research-article-quality table.\n\n"
         f"Script: `analysis/253_nb_selected_lines_table.py`\n\n"
         f"Inputs: the stored workbook + `selected/selected_lines.csv` "
-        f"(normalization gate) + `docs/type_order.md` (canonical order).\n\n"
+        f"(drift cross-check) + the split-GAL4 screen + `docs/type_order.md` "
+        f"(canonical order).\n\n"
         f"Result: `data/NB_clock-lines/user_selection_table/"
         f"user_selection_table.png/.svg` — a booktabs table, 32 rows in canonical "
         f"order grouped non-DN3/DN3, {n_types} types with a selection and "
-        f"{n_sel} (type, line) pairs. Normalization is identical to `217` and "
-        f"gated pair-for-pair against the delivered selection. The SVG carries "
+        f"{n_sel} (type, line) pairs. Normalization is identical to `217`. The "
+        f"workbook is authoritative: drift vs the delivered "
+        f"`selected_lines.csv` is +{len(added)}/-{len(removed)} pairs (the "
+        f"`selected/` PDFs lag the workbook). The SVG carries "
         f"real Arial text at 5 pt on an A4 portrait page (PPT-safe).\n\n"
         f"Next: none pending.\n", encoding="utf-8")
     be.write_provenance(record)
