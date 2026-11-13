@@ -196,6 +196,31 @@ def _transmitter_page_defaults(path, cats):
                        f'"ranges": {{"__fill__": {{{ranges}}}}}', html, count=1)
     if n2 != 1:
         cs.fail(f"{page.name}: cell-style range hook missing")
+    # Short vertical transmitter names; the bars share one range, so only the
+    # rightmost keeps its tick labels (user, 2026-11-13).
+    bar = (
+        "<script>window.addEventListener('load', function(){"
+        " setTimeout(function(){ try {"
+        " var gd=document.querySelector('.js-plotly-plot');"
+        " if(!gd||!window.Plotly) return;"
+        " var short={'acetylcholine':'ACh','glutamate':'Glut','gaba':'GABA',"
+        "'serotonin':'5-HT','dopamine':'DA','unknown':'unclear',"
+        "'no agreement':'unclear'};"
+        " var cat=[];"
+        " gd.data.forEach(function(t,i){"
+        " if(t.colorbar&&t.colorbar.title&&t.colorbar.title.text"
+        " && String(t.colorbar.title.text).indexOf('Adj')<0) cat.push(i);});"
+        " cat.forEach(function(i){"
+        " var nm=String(gd.data[i].colorbar.title.text);"
+        " var sh=short[nm]||nm;"
+        " Plotly.restyle(gd,{'colorbar.title.text':sh.split('').join('<br>')},[i]);});"
+        " cat.slice(0,-1).forEach(function(i){"
+        " Plotly.restyle(gd,{'colorbar.showticklabels':false},[i]);});"
+        " } catch(e) {} }, 800); }); /* __fm_bar_short */</script>")
+    if "__fm_bar_short" not in html:
+        if "</body>" not in html:
+            cs.fail(f"{page.name}: body close missing")
+        html = html.replace("</body>", bar + "\n</body>", 1)
     page.write_text(html, encoding="utf-8")
     return path
 
