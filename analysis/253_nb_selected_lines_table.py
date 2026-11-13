@@ -50,7 +50,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import drocat_backend as be  # noqa: E402
 from _publication_table import (A4_PORTRAIT, Column, a4_style,  # noqa: E402
-                                balanced_two_way, render_column_groups)
+                                balanced_two_way, render_column_groups,
+                                render_table)
 
 be.use_drocat()
 
@@ -178,15 +179,14 @@ def main():
     # One continuous table printed as left/right parts so the body occupies
     # only the taller part's height instead of all 32 rows stacked.
     panel_cols = [
-        Column("type", "Clock neuron type", width=62, align="left",
+        Column("type", "Neuron type", width=60, align="left",
                fontsize=5, wrap=False),
-        Column("lines", "Selected split-GAL4 driver lines", width=168,
-               align="left", fontsize=5),
-        Column("n", "n", width=18, align="center", fontsize=5, wrap=False),
+        Column("lines", "Split-GAL4 line", width=188, align="left", fontsize=5),
     ]
     style = a4_style(5.0)
     # One continuous canonical-order table, split into left/right parts at the
-    # point that minimizes the taller part's height (lands after l-CPDN3).
+    # point that minimizes the taller part's height (lands after l-CPDN3); the
+    # shorter (left) part is stretched so both bottom rules align.
     gutter = 12.0
     panel_w = (A4_PORTRAIT[0] - 2 * style.margin - gutter) / 2
     left, right, split_k = balanced_two_way(panel_cols, rows, style, panel_w)
@@ -206,12 +206,27 @@ def main():
                 "selection; line order follows the workbook.")
     info = render_column_groups(groups, out_base=OUT / "user_selection_table",
                                 page_size=A4_PORTRAIT, style=style, title=title,
-                                subtitle=subtitle, footnote=footnote)
-    infos = [info]
+                                subtitle=subtitle, footnote=footnote,
+                                stretch=True)
+    # Additive single-column variant: all 32 rows stacked, one A4 portrait page.
+    vert_cols = [
+        Column("type", "Neuron type", width=80, align="left",
+               fontsize=5, wrap=False),
+        Column("lines", "Split-GAL4 line", width=430, align="left", fontsize=5),
+    ]
+    vert = render_table(vert_cols, rows,
+                        out_base=OUT / "user_selection_table_vertical",
+                        title=title,
+                        subtitle=("Clock population: FAFB circadian_clock (242 "
+                                  "neurons) regrouped into 32 types; canonical "
+                                  "type order, single column."),
+                        footnote=footnote, style=style, page_size=A4_PORTRAIT)
+    infos = [info] + vert
     for info in infos:
+        extra = (f", {info['panels']} parts, body {info['body_height_pt']:.0f} pt"
+                 if "panels" in info else ", single column")
         print(f"[253] wrote {Path(info['png']).name} + .svg "
-              f"({info['width_pt']:.0f}x{info['height_pt']:.0f} pt, "
-              f"{info['panels']} column groups, body {info['body_height_pt']:.0f} pt, "
+              f"({info['width_pt']:.0f}x{info['height_pt']:.0f} pt{extra}, "
               f"{info['svg_text_objects']} text objects)")
         if info["svg_text_objects"] < 32:
             fail("SVG carries too few real text objects — fonttype not 'none'?")
@@ -221,9 +236,10 @@ def main():
         "# user_selection_table — the selected driver lines as an article table\n\n"
         "A publication-quality rendering of the user's hand-picked split-GAL4\n"
         "driver lines as ONE continuous canonical-order table\n"
-        "(`docs/type_order.md`) printed as balanced left/right parts (split\n"
-        "after l-CPDN3), so the body occupies only the taller part's height on\n"
-        "one A4 portrait page.\n\n"
+        "(`docs/type_order.md`), columns `Neuron type` / `Split-GAL4 line` (no\n"
+        "count column). Two layouts, both 5 pt Arial on one A4 portrait page:\n"
+        "left/right parts (split after l-CPDN3, left stretched to the right's\n"
+        "height) and a single-column vertically merged variant.\n\n"
         "## Source\n\n"
         "- Selection: `../user_selection.xlsx` (Sheet1, `clock type` +\n"
         "  `;`-separated `lines`), the user's Desktop file copied 2026-11-13.\n"
@@ -233,9 +249,12 @@ def main():
         "  `selected/` PDFs lag it) and against the split-GAL4 screen.\n"
         "- Script: `analysis/253_nb_selected_lines_table.py`.\n\n"
         "## Files\n\n"
-        "- `user_selection_table.png` / `.svg` — the table (5 pt Arial, A4\n"
-        "  portrait, real-text PPT-safe SVG, 300 dpi PNG).\n"
-        "- `user_selection_table.csv` — `class, type, lines, n` per type.\n\n"
+        "- `user_selection_table.png` / `.svg` — left/right parts, left\n"
+        "  stretched to the right's height (real-text PPT-safe SVG, 300 dpi PNG).\n"
+        "- `user_selection_table_vertical.png` / `.svg` — the same table as one\n"
+        "  vertically merged column on one A4 portrait page.\n"
+        "- `user_selection_table.csv` — `class, type, lines, n` per type (the\n"
+        "  count is kept in the data even though the figure omits it).\n\n"
         f"## Counts\n\n32 types, {n_types} with a selection, {n_sel} (type, line) "
         "pairs.\nTypes with no selection: "
         + ", ".join(r["type"] for r in rows if r["n"] == 0) + ".\n",

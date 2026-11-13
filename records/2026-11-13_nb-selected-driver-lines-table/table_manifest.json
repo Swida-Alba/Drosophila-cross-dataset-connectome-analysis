@@ -1,5 +1,5 @@
 {
-  "written_at": "2026-11-13T16:42:17",
+  "written_at": "2026-11-13T17:00:27",
   "inputs": {
     "data/NB_clock-lines/user_selection.xlsx": {
       "bytes": 10025,
@@ -20,13 +20,20 @@
   },
   "outputs": {
     "data/NB_clock-lines/user_selection_table/user_selection_table.png": {
-      "bytes": 348685,
-      "sha256": "e38f7f46445126b12ef028c1a56bd5eadacd29bff29600b142feb377a3a4072b"
+      "bytes": 336169,
+      "sha256": "933aa4f7b114d55b8c9132cfc41a8dfe56ce4a9544af4eb10beac22f067bf450"
+    },
+    "data/NB_clock-lines/user_selection_table/user_selection_table_vertical.png": {
+      "bytes": 354313,
+      "sha256": "d83e081acb95623e06e8c9a1882731eb972088ff178002a4e1c6a3fc7b3d1415"
     }
   },
   "svg": {
     "data/NB_clock-lines/user_selection_table/user_selection_table.svg": {
-      "text_objects": 109
+      "text_objects": 72
+    },
+    "data/NB_clock-lines/user_selection_table/user_selection_table_vertical.svg": {
+      "text_objects": 69
     }
   },
   "table_csv": "data/NB_clock-lines/user_selection_table/user_selection_table.csv",

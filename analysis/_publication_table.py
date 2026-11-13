@@ -400,13 +400,15 @@ def balanced_two_way(columns, rows, style: TableStyle, panel_w: float):
 
 def render_column_groups(groups, *, out_base, page_size, style: TableStyle | None = None,
                          title=None, subtitle=None, footnote=None, dpi: int = 300,
-                         gutter: float = 12.0, heading_fontsize: float | None = None):
+                         gutter: float = 12.0, heading_fontsize: float | None = None,
+                         stretch: bool = False):
     """Draw several booktabs tables side by side on ONE fixed-size page.
 
     ``groups`` is a list of ``{"heading", "columns", "rows"}``. Each group's
     column widths are scaled to its panel width; all panels share the same top
-    baseline, so the body occupies only the tallest panel's height — the layout
-    used to halve the selection table's height (non-DN3 | DN3).
+    baseline, so the body occupies only the tallest panel's height. With
+    ``stretch=True`` the shorter panels' row spacing is widened so every panel
+    ends at the tallest panel's bottom rule.
     """
     style = style or TableStyle()
     _rc()
@@ -436,6 +438,15 @@ def render_column_groups(groups, *, out_base, page_size, style: TableStyle | Non
         panels.append({"cols": cols, "wrapped": wrapped, "heights": heights,
                        "heading": g.get("heading"), "header_h": header_h,
                        "heading_h": heading_h, "height": ph})
+
+    if stretch and panels:
+        target = max(sum(p["heights"]) for p in panels)
+        for p in panels:
+            s = sum(p["heights"])
+            if p["heights"] and s < target:
+                add = (target - s) / len(p["heights"])
+                p["heights"] = [h + add for h in p["heights"]]
+                p["height"] += target - s
 
     title_h = (style.title_fontsize * style.line_gap + style.band_gap) if title else 0
     sub_lines = _wrap(subtitle, usable_w, _fp(style.subtitle_fontsize), m) if subtitle else []

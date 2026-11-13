@@ -1,6 +1,6 @@
 # 253 — selected split-GAL4 driver-line table
 
-Run: 2026-11-13 16:42:17
+Run: 2026-11-13 17:00:27
 
 Question: render the user's hand-picked driver lines (`data/NB_clock-lines/user_selection.xlsx`, copied from the Desktop 2026-11-13) as a research-article-quality table.
 
