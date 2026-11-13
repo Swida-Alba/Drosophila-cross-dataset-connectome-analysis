@@ -165,12 +165,39 @@ def render_class_page(fm):
         fill, {}, scale, "clock_FMshared_heatmap", log,
         fill_label="BANC support (green = FAFB+MCNS+BANC; "
                    "orange = FAFB+MCNS only)",
-        fill_value=val, fill_range=(0.0, 800.0))
+        fill_value=val, fill_range=(0.0, _ceil100(max(val.values()))))
 
 
 def _ds_ramp_raw(ds):
     """The dataset's own theme hue (66.THEME_HEX), not the darkened variant."""
     return _h()._ramp_to(m66.THEME_HEX[ds])
+
+
+def _ceil100(x):
+    """Synapse colour bars close on the next round hundred."""
+    return max(100.0, float(np.ceil(float(x) / 100.0) * 100.0))
+
+
+def _transmitter_page_defaults(path, cats):
+    """Transmitter pages present the adjusted ratio by default (metric
+    ratio_adj) with every cell-style colour bar pinned to 0-0.2 (20 %)."""
+    page = Path(be.PROJECT / path)
+    html = page.read_text(encoding="utf-8")
+    a = "let currentMetric = 'weight';"
+    if html.count(a) != 1:
+        cs.fail(f"{page.name}: metric hook missing")
+    html, n = re.subn(r'<option value="ratio_adj"',
+                      '<option value="ratio_adj" selected', html, count=1)
+    if n != 1:
+        cs.fail(f"{page.name}: ratio_adj option missing")
+    html = html.replace(a, "let currentMetric = 'ratio_adj';", 1)
+    ranges = ", ".join(f'"{c}\\tratio_adj": [0, 0.2]' for c in sorted(cats))
+    html, n2 = re.subn(r'"ranges": \{\}',
+                       f'"ranges": {{"__fill__": {{{ranges}}}}}', html, count=1)
+    if n2 != 1:
+        cs.fail(f"{page.name}: cell-style range hook missing")
+    page.write_text(html, encoding="utf-8")
+    return path
 
 
 def _ds_ratios(ds):
@@ -202,7 +229,7 @@ def render_class_page_ds(fm, ds):
             for a in TYPE32 for b in TYPE32}
     val = {(r.source, r.target): float(getattr(r, col))
            for r in fm.itertuples() if (r.source, r.target) in present}
-    hi = max(25.0, float(np.ceil(max(val.values()) / 25.0) * 25.0))
+    hi = _ceil100(max(val.values()))
     scale = _h()._warm({label: _ds_ramp_raw(ds), "none": "#ffffff"})
     src = "BANC-supported edges" if ds == "BANC" else "FAFB+MCNS shared edges"
     # The Show-Values labels read the edge weight matrix, so it must carry this
@@ -260,6 +287,10 @@ def _edge_nt_resolved(lookups, a, b):
 
 def render_transmitter(fm):
     _h().m108.m86.apply_nt_palette()
+    m66.cs = cs
+    m66.TABLES = cs.TABLES
+    m66.FIGURES = OUT
+    m66.TYPE_ORDER = TYPE32
     lookups = _nt_type_lookups()
     fill, outline, tally = {}, {}, {}
     for r in fm.itertuples():
@@ -283,19 +314,24 @@ def render_transmitter(fm):
     # like every NT bar; the shared helper keeps it flat for the BANC-free set.
     if "no agreement" in scale:
         scale["no agreement"] = [_h().NONE_HEX, m66.TX_NO_AGREEMENT]
-    val = {(r.source, r.target): 100.0 * r.ratio_adj for r in fm.itertuples()}
+    val = {(r.source, r.target): r.ratio_adj for r in fm.itertuples()}
     path = m66.render(
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
         fill, outline, scale, "clock_transmitter", log,
         fill_label="Transmitter agreed by FAFB and MCNS (shade = mean adj. "
                    "ratio %, 0-20; outline = BANC also carries the edge)",
-        fill_value=val, fill_range=(0.0, 20.0))
-    return _h()._ratio_decimals(path), tally, len(outline)
+        fill_value=val, fill_range=(0.0, 0.2))
+    return (_transmitter_page_defaults(_h()._ratio_decimals(path), tally),
+            tally, len(outline))
 
 
 def render_transmitter_ds(fm, ds):
     """Accessory transmitter page per dataset: its own majority NT."""
     _h().m108.m86.apply_nt_palette()
+    m66.cs = cs
+    m66.TABLES = cs.TABLES
+    m66.FIGURES = OUT
+    m66.TYPE_ORDER = TYPE32
     if ds == "BANC":
         t = pd.read_csv(cs.TABLES / "07_nt_per_type_edge_banc_v888.csv")
         nt_lookup = {str(e).strip(): str(c)
@@ -322,7 +358,7 @@ def render_transmitter_ds(fm, ds):
         tally[cat] = tally.get(cat, 0) + 1
         rr = ratios.get((r.source, r.target))
         if rr is not None:
-            val[(r.source, r.target)] = 100.0 * rr[1]
+            val[(r.source, r.target)] = rr[1]
     fill = {(a, b): fill.get((a, b), "none") for a in TYPE32 for b in TYPE32}
     scale = _h()._transmitter_scale(tally)
     # The Show-Values labels read the edge weight matrix, so it must carry this
@@ -338,8 +374,8 @@ def render_transmitter_ds(fm, ds):
         edges, fill, {}, scale, f"clock_transmitter_{ds}", log,
         fill_label=f"Transmitter identity - {ds} majority NT (grey = "
                    "unknown; shade = adj. ratio %, 0-20)",
-        fill_value=val, fill_range=(0.0, 20.0))
-    return _h()._ratio_decimals(path), tally
+        fill_value=val, fill_range=(0.0, 0.2))
+    return _transmitter_page_defaults(_h()._ratio_decimals(path), tally), tally
 
 
 # --------------------------------------------------------------------------- #
@@ -428,7 +464,7 @@ def render_hemi_heat(hemi):
     for c in CLASSES:
         vals = pd.concat([hemi[cls][hemi[cls]["support"] == c]["weight"]
                           for cls in hemi])
-        dom[c] = max(25.0, float(np.ceil(vals.max() / 25.0) * 25.0))
+        dom[c] = _ceil100(vals.max())
     scale = {c: m66._colormap("Greens" if c == "BANC supported" else "Oranges")
              for c in CLASSES}
     scale["none"] = "#ffffff"
@@ -484,12 +520,12 @@ def render_hemi_heat_ds(hemi, ds):
     label = f"FM shared ({ds})"
     banc = _banc_hemi_weights() if ds == "BANC" else None
     if ds == "BANC":
-        dom = max(25.0, float(np.ceil(max(
-            w for cls in banc for w in banc[cls].values()) / 25.0) * 25.0))
+        dom = _ceil100(max(
+            w for cls in banc for w in banc[cls].values()))
     else:
         col = "fafb_weight" if ds == "FAFB" else "mcns_weight"
         vals = pd.concat([hemi[cls][col] for cls in hemi])
-        dom = max(25.0, float(np.ceil(vals.max() / 25.0) * 25.0))
+        dom = _ceil100(vals.max())
     scale = _h()._warm({label: _ds_ramp_raw(ds), "none": "#ffffff"})
     dratio = _hemi_ds_ratio(hemi, ds)
     paths = {}
@@ -1404,7 +1440,7 @@ def io_heatmaps():
                                   else "Oranges") for c in CLASSES}
         scale["none"] = "#ffffff"
         scale = _h()._warm(scale)
-        hi = max(25.0, float(np.ceil(d["fm_weight"].max() / 25.0) * 25.0))
+        hi = _ceil100(d["fm_weight"].max())
         edge_df = base.rename(columns={
             "row_key": "source", "clock_type": "target",
             "fm_weight": "weight", "fm_ratio_adj": "ratio_adj"})[
@@ -1424,7 +1460,7 @@ def io_heatmaps():
             lab = f"FM shared ({ds})"
             dd = d.copy()
             dd["fill_class"] = np.where(dd[wcol] > 0, lab, "none")
-            dhi = max(25.0, float(np.ceil(dd[wcol].max() / 25.0) * 25.0))
+            dhi = _ceil100(dd[wcol].max())
             dbase = dd.rename(columns={
                 "row_key": "source", "clock_type": "target",
                 wcol: "weight", rcol: "ratio_adj"})[
