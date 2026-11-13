@@ -1,0 +1,251 @@
+#!/usr/bin/env python
+"""253 — publication table of the user's selected split-GAL4 driver lines.
+
+Question
+    The user hand-picked split-GAL4 driver lines for the 32 clock neuron types
+    in a workbook (stored here as `data/NB_clock-lines/user_selection.xlsx`,
+    copied from the Desktop on 2026-11-13). Render that selection as a
+    research-article-quality table: one row per clock type in the canonical
+    32-type order, its selected lines, and the line count, grouped non-DN3 / DN3.
+
+How
+    Read the workbook and normalize it exactly as `217` does (shorthand
+    `a1` -> `s-CPDN3a1`, the shared `5th-LNv and LNd_CRY+_ITP+` row expanded to
+    both types, `/` = no selection, a trailing `?` stripped, duplicate lines
+    deduped). Gate the normalized (type, line) pairs against the already-delivered
+    `selected/selected_lines.csv` so this table cannot drift from the PDFs the
+    user reviewed. Lay the rows out in `docs/type_order.md`'s canonical 32 order
+    and draw a booktabs table (Arial, real-text PPT-safe SVG + 300 dpi PNG)
+    through `_publication_table.render_table`.
+
+Inputs
+    data/NB_clock-lines/user_selection.xlsx        (Sheet1: clock type, lines)
+    data/NB_clock-lines/selected/selected_lines.csv (normalization gate)
+    docs/type_order.md                              (canonical 32 order)
+
+Outputs
+    data/NB_clock-lines/user_selection_table/user_selection_table.png / .svg
+    data/NB_clock-lines/user_selection_table/user_selection_table.csv
+    data/NB_clock-lines/user_selection_table/README.md
+    records/<date>_nb-selected-driver-lines-table/ (record.md, manifest, provenance)
+
+Run
+    python analysis/253_nb_selected_lines_table.py
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import drocat_backend as be  # noqa: E402
+from _publication_table import Column, TableStyle, render_table  # noqa: E402
+
+be.use_drocat()
+
+NB = be.PROJECT / "data" / "NB_clock-lines"
+XLSX = NB / "user_selection.xlsx"
+SEL_CSV = NB / "selected" / "selected_lines.csv"
+ORDER_DOC = be.PROJECT / "docs" / "type_order.md"
+OUT = NB / "user_selection_table"
+
+ABBREV = {k: f"s-CPDN3{k}" for k in
+          ["a1", "a2", "ab1", "b1", "bd1", "c1", "c2", "cd1", "d1", "d2",
+           "d3", "e1", "e2"]}
+SKIP_TOKENS = {"", "/", "\\", "-", "--", "–", "—", ".", "none", "n/a", "na"}
+
+
+def fail(msg):
+    raise SystemExit(f"[GATE FAIL] {msg}")
+
+
+def sha256(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def canonical_order() -> list[tuple[str, str]]:
+    """docs/type_order.md -> [(type32, category)] in the canonical 32 order."""
+    rows = []
+    for line in ORDER_DOC.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^\|\s*(\d+)\s*\|\s*([A-Za-z0-9_+\-]+)\s*\|\s*"
+                     r"(non-DN3|DN3)\s*\|", line.strip())
+        if m:
+            rows.append((m.group(2), m.group(3)))
+    if len(rows) != 32 or len({t for t, _ in rows}) != 32:
+        fail(f"{ORDER_DOC.name}: parsed {len(rows)} canonical types, expected 32")
+    return rows
+
+
+def read_selection() -> tuple[dict, list]:
+    """Workbook -> {type32: [lines in workbook order]}, plus interpretation log."""
+    import openpyxl
+    ws = openpyxl.load_workbook(XLSX, data_only=True)["Sheet1"]
+    sel: dict[str, list[str]] = {}
+    log = []
+    for i, (cell_type, cell_lines) in enumerate(
+            ws.iter_rows(min_row=2, values_only=True), start=2):
+        if not cell_type or not cell_lines:
+            continue
+        tokens = []
+        for raw in (x.strip() for x in re.split(r"[;,\n]", str(cell_lines))
+                    if x.strip()):
+            if raw.lower() in SKIP_TOKENS:
+                log.append(f"row {i} {str(cell_type).strip()!r}: {raw!r} = no selection")
+                continue
+            token = raw.rstrip(" ?")
+            if token != raw:
+                log.append(f"row {i} {str(cell_type).strip()!r}: {raw!r} -> {token!r}")
+            tokens.append(token)
+        types = []
+        for part in re.split(r"\s+and\s+", str(cell_type).strip()):
+            part = part.strip()
+            types.append(ABBREV.get(part, part))
+        if len(types) > 1:
+            log.append(f"row {i}: {str(cell_type).strip()!r} shared by {types}")
+        for t in types:
+            bucket = sel.setdefault(t, [])
+            for tok in tokens:
+                if tok not in bucket:
+                    bucket.append(tok)
+                else:
+                    log.append(f"row {i} {t}: duplicate {tok!r} dropped")
+    return sel, log
+
+
+def main():
+    print(f"[253] selected driver-line table — {datetime.now():%Y-%m-%d %H:%M:%S}")
+    order = canonical_order()
+    sel, log = read_selection()
+    for entry in log:
+        print(f"[253] workbook: {entry}")
+
+    # gate against the delivered normalized selection
+    ref = pd.read_csv(SEL_CSV, dtype=str, keep_default_na=False)
+    ref_pairs = set(zip(ref["clock_type"], ref["line"]))
+    got_pairs = {(t, l) for t, ls in sel.items() for l in ls}
+    if got_pairs != ref_pairs:
+        fail(f"normalized pairs differ from {SEL_CSV.name}: "
+             f"extra {sorted(got_pairs - ref_pairs)[:6]}, "
+             f"missing {sorted(ref_pairs - got_pairs)[:6]}")
+    print(f"[253] gate: {len(got_pairs)} (type, line) pairs match "
+          f"{SEL_CSV.name} over {len(sel)} types")
+
+    known = {t for t, _ in order}
+    if set(sel) - known:
+        fail(f"selected types outside the canonical 32: {sorted(set(sel) - known)}")
+
+    # build table rows in canonical order
+    rows = []
+    for t, cat in order:
+        lines = sel.get(t, [])
+        rows.append({"class": cat, "type": t,
+                     "lines": ", ".join(lines) if lines else "—",
+                     "n": len(lines)})
+    n_sel = sum(r["n"] for r in rows)
+    n_types = sum(1 for r in rows if r["n"] > 0)
+    print(f"[253] table: 32 types, {n_types} with a selection, {n_sel} lines total")
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    tab_csv = OUT / "user_selection_table.csv"
+    pd.DataFrame(rows).to_csv(tab_csv, index=False, lineterminator="\n")
+
+    columns = [
+        Column("class", "Class", width=52, align="left", fontsize=9, bold=True),
+        Column("type", "Clock neuron type", width=82, align="left", fontsize=9),
+        Column("lines", "Selected split-GAL4 driver lines", width=322,
+               align="left", fontsize=9),
+        Column("n", "n", width=26, align="center", fontsize=9),
+    ]
+    style = TableStyle(row_pad=3.4, col_pad=5.0)
+    title = "Selected split-GAL4 driver lines for the 32 clock neuron types"
+    subtitle = ("Clock population: FAFB circadian_clock (242 neurons) regrouped "
+                "into 32 types; canonical type order.")
+    footnote = ("Lines are FlyLight split-GAL4 drivers hand-selected from the "
+                "per-type top-30 screen (data/NB_clock-lines). — = no line "
+                "selected. 5th-LNv and LNd_CRY+_ITP+ share one workbook "
+                "selection; line order follows the workbook.")
+    infos = render_table(columns, rows, out_base=OUT / "user_selection_table",
+                         title=title, subtitle=subtitle, footnote=footnote,
+                         merge_first=True, style=style)
+    for info in infos:
+        print(f"[253] wrote {Path(info['png']).name} + .svg "
+              f"({info['width_pt']:.0f}x{info['height_pt']:.0f} pt, "
+              f"{info['svg_text_objects']} text objects)")
+        if info["svg_text_objects"] < 32:
+            fail("SVG carries too few real text objects — fonttype not 'none'?")
+
+    # README + manifest + record
+    (OUT / "README.md").write_text(
+        "# user_selection_table — the selected driver lines as an article table\n\n"
+        "A publication-quality rendering of the user's hand-picked split-GAL4\n"
+        "driver lines, one row per clock type in the canonical 32-type order\n"
+        "(`docs/type_order.md`), grouped non-DN3 / DN3.\n\n"
+        "## Source\n\n"
+        "- Selection: `../user_selection.xlsx` (Sheet1, `clock type` +\n"
+        "  `;`-separated `lines`), the user's Desktop file copied 2026-11-13.\n"
+        "- Normalized exactly as `analysis/217_nb_splitgal4_selected_pdfs.py`;\n"
+        "  gated pair-for-pair against `../selected/selected_lines.csv`.\n"
+        "- Script: `analysis/253_nb_selected_lines_table.py`.\n\n"
+        "## Files\n\n"
+        "- `user_selection_table.png` / `.svg` — the table (Arial, real-text\n"
+        "  PPT-safe SVG, 300 dpi PNG).\n"
+        "- `user_selection_table.csv` — `class, type, lines, n` per type.\n\n"
+        f"## Counts\n\n32 types, {n_types} with a selection, {n_sel} (type, line) "
+        "pairs.\nTypes with no selection: "
+        + ", ".join(r["type"] for r in rows if r["n"] == 0) + ".\n",
+        encoding="utf-8")
+
+    record = be.new_record("nb-selected-driver-lines-table")
+    manifest = {
+        "written_at": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
+        "inputs": {str(p.relative_to(be.PROJECT)): {"bytes": p.stat().st_size,
+                                                    "sha256": sha256(p)}
+                   for p in (XLSX, SEL_CSV, ORDER_DOC)},
+        "outputs": {str(Path(i["png"]).relative_to(be.PROJECT)):
+                    {"bytes": Path(i["png"]).stat().st_size,
+                     "sha256": sha256(Path(i["png"]))} for i in infos},
+        "svg": {str(Path(i["svg"]).relative_to(be.PROJECT)):
+                {"text_objects": i["svg_text_objects"]} for i in infos},
+        "table_csv": str(tab_csv.relative_to(be.PROJECT)),
+        "shape": {"types": 32, "types_with_selection": n_types,
+                  "selected_pairs": n_sel,
+                  "types_without_selection": [r["type"] for r in rows if r["n"] == 0]},
+        "workbook_interpretation": log,
+        "gates": ["normalized (type,line) pairs == selected/selected_lines.csv",
+                  "every selected type is in the canonical 32",
+                  "SVG real-text object count >= 32"],
+    }
+    be.preserve_prior_manifest(record, "table_manifest.json")
+    (record / "table_manifest.json").write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (record / "record.md").write_text(
+        f"# 253 — selected split-GAL4 driver-line table\n\n"
+        f"Run: {datetime.now():%Y-%m-%d %H:%M:%S}\n\n"
+        f"Question: render the user's hand-picked driver lines "
+        f"(`data/NB_clock-lines/user_selection.xlsx`, copied from the Desktop "
+        f"2026-11-13) as a research-article-quality table.\n\n"
+        f"Script: `analysis/253_nb_selected_lines_table.py`\n\n"
+        f"Inputs: the stored workbook + `selected/selected_lines.csv` "
+        f"(normalization gate) + `docs/type_order.md` (canonical order).\n\n"
+        f"Result: `data/NB_clock-lines/user_selection_table/"
+        f"user_selection_table.png/.svg` — a booktabs table, 32 rows in canonical "
+        f"order grouped non-DN3/DN3, {n_types} types with a selection and "
+        f"{n_sel} (type, line) pairs. Normalization is identical to `217` and "
+        f"gated pair-for-pair against the delivered selection. The SVG carries "
+        f"real Arial text (PPT-safe).\n\n"
+        f"Next: none pending.\n", encoding="utf-8")
+    be.write_provenance(record)
+    print(f"[253] record: {record}")
+    print("[253] ALL GATES GREEN")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,319 @@
+"""Shared booktabs-style table renderer for publication-facing tables.
+
+Draws a typeset table (heavy top/bottom rules, light header rule, optional
+light block rules) with matplotlib on an exact-size canvas, and exports a
+300 dpi PNG plus a PPT-safe SVG (``svg.fonttype='none'`` -> real ``<text>``
+objects in Arial, never outlined). Used by `253` (selected driver lines) and
+`254` (the per-bodyId 32-type annotation table).
+
+The renderer measures text with an Agg renderer so column wrapping is exact,
+supports multi-line cells, block-merged first columns (a type label printed
+once per section), and block-aware pagination. It is deliberately a drawing
+helper only: it owns no data and writes no record.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib import font_manager  # noqa: E402
+from matplotlib.backends.backend_agg import RendererAgg  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.text import Text  # noqa: E402
+
+FONT = "Arial"
+
+
+def _rc():
+    plt.rcParams.update({
+        "font.family": FONT,
+        "svg.fonttype": "none",
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+    })
+
+
+@dataclass
+class Column:
+    key: str
+    header: str
+    width: float                 # points
+    align: str = "left"          # left | center | right
+    fontsize: float = 9.0
+    bold: bool = False
+    wrap: bool = True
+    color: str = "black"
+    header_align: str | None = None
+
+
+@dataclass
+class TableStyle:
+    row_pad: float = 3.2         # pt above/below cell text
+    col_pad: float = 5.0         # pt left/right inside a column
+    line_gap: float = 1.22       # multi-line spacing factor
+    heavy: float = 1.1           # top/bottom rule width (pt)
+    light: float = 0.55          # header rule width
+    block_rule: float = 0.4      # between-block rule width
+    margin: float = 6.0          # outer canvas margin (pt)
+    title_fontsize: float = 12.0
+    subtitle_fontsize: float = 9.0
+    footnote_fontsize: float = 8.0
+    header_fontsize: float | None = None
+    band_gap: float = 6.0        # vertical gap around title/footnote bands
+
+
+def _fp(size: float, bold: bool = False):
+    return font_manager.FontProperties(family=FONT, size=size,
+                                       weight="bold" if bold else "normal")
+
+
+class _Measurer:
+    def __init__(self):
+        self._r = RendererAgg(64, 64, 72)
+        self._fig = plt.figure(figsize=(1, 1), dpi=72)
+
+    def width(self, s: str, fp) -> float:
+        if not s:
+            return 0.0
+        t = Text(0, 0, s, fontproperties=fp, figure=self._fig)
+        return t.get_window_extent(self._r).width
+
+    def close(self):
+        plt.close(self._fig)
+
+
+def _wrap(text: str, max_w: float, fp, measure: _Measurer) -> list[str]:
+    words = str(text).split(" ")
+    lines, cur = [], ""
+    for w in words:
+        trial = w if not cur else cur + " " + w
+        if not cur or measure.width(trial, fp) <= max_w:
+            cur = trial
+        else:
+            lines.append(cur)
+            cur = w
+    lines.append(cur)
+    return lines or [""]
+
+
+def _cell_lines(value, col: Column, measure: _Measurer) -> list[str]:
+    s = "" if value is None else str(value)
+    fp = _fp(col.fontsize, col.bold)
+    if not col.wrap:
+        return [s]
+    return _wrap(s, col.width - 2 * TableStyle().col_pad, fp, measure)
+
+
+def _layout(columns, rows, style: TableStyle, merge_first: bool):
+    """Return (wrapped_rows, row_heights, block_starts, total_width)."""
+    measure = _Measurer()
+    total_w = sum(c.width for c in columns)
+    wrapped, heights, blocks = [], [], []
+    prev_first = object()
+    for i, row in enumerate(rows):
+        cells = {}
+        nlines = 1
+        max_fs = max(c.fontsize for c in columns)
+        for c in columns:
+            val = row.get(c.key, "")
+            if merge_first and c is columns[0]:
+                if val == prev_first:
+                    val = ""
+                else:
+                    blocks.append(i)
+                prev_first = row.get(c.key, "")
+            ls = _cell_lines(val, c, measure)
+            cells[c.key] = ls
+            nlines = max(nlines, len(ls))
+            max_fs = max(max_fs, c.fontsize)
+        wrapped.append(cells)
+        heights.append(nlines * max_fs * style.line_gap + 2 * style.row_pad)
+    measure.close()
+    return wrapped, heights, blocks, total_w
+
+
+def _draw_page(columns, rows, wrapped, heights, blocks, *, out_base: Path,
+               style: TableStyle, title, subtitle, footnote, merge_first,
+               page_label: str | None, dpi: int):
+    _rc()
+    measure = _Measurer()
+    total_w = sum(c.width for c in columns)
+    W = total_w + 2 * style.margin
+    header_fs = style.header_fontsize or max(c.fontsize for c in columns)
+    foot_lines = (_wrap(footnote, total_w, _fp(style.footnote_fontsize), measure)
+                  if footnote else [])
+    sub_lines = (_wrap(subtitle, total_w, _fp(style.subtitle_fontsize), measure)
+                 if subtitle else [])
+
+    # header height
+    h_lines = 1
+    for c in columns:
+        fp = _fp(header_fs, True)
+        h_lines = max(h_lines, len(_wrap(c.header, c.width - 2 * style.col_pad,
+                                         fp, measure)))
+    header_h = h_lines * header_fs * style.line_gap + 2 * style.row_pad
+
+    # vertical bands
+    top = style.margin
+    title_h = (style.title_fontsize * style.line_gap + style.band_gap) if title else 0
+    sub_h = (len(sub_lines) * style.subtitle_fontsize * style.line_gap
+             + style.band_gap) if subtitle else 0
+    foot_h = (len(foot_lines) * style.footnote_fontsize * style.line_gap
+              + style.band_gap) if footnote else 0
+    body_h = sum(heights)
+    H = (top + title_h + sub_h + style.heavy + header_h + style.light
+         + body_h + style.heavy + foot_h + style.margin)
+
+    fig = plt.figure(figsize=(W / 72.0, H / 72.0), dpi=dpi)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, W)
+    ax.set_ylim(H, 0)
+    ax.axis("off")
+    fig.patch.set_facecolor("white")
+
+    x0 = style.margin
+    x1 = style.margin + total_w
+    y = top
+
+    def rule(yy, lw, gid):
+        ln = Line2D([x0, x1], [yy, yy], lw=lw, color="black",
+                    solid_capstyle="butt")
+        ln.set_gid(gid)
+        ax.add_line(ln)
+
+    if title:
+        t = ax.text(x0, y, title, ha="left", va="top",
+                    fontproperties=_fp(style.title_fontsize, True), color="black")
+        t.set_gid("title")
+        y += title_h
+    if subtitle:
+        t = ax.text(x0, y, "\n".join(sub_lines), ha="left", va="top",
+                    fontproperties=_fp(style.subtitle_fontsize), color="#333333",
+                    linespacing=style.line_gap)
+        t.set_gid("subtitle")
+        y += sub_h
+
+    rule(y, style.heavy, "rule-top")
+    y += style.heavy
+
+    # header
+    cx = x0
+    for c in columns:
+        ha = c.header_align or c.align
+        tx = _tx(cx, c, ha, style.col_pad)
+        fp = _fp(header_fs, True)
+        ls = _wrap(c.header, c.width - 2 * style.col_pad, fp, measure)
+        t = ax.text(tx, y + style.row_pad, "\n".join(ls), ha=ha, va="top",
+                    fontproperties=fp, color="black", linespacing=style.line_gap)
+        t.set_gid(f"header-{c.key}")
+        cx += c.width
+    y += header_h
+    rule(y, style.light, "rule-header")
+    y += style.light
+    measure.close()
+
+    # body
+    block_set = set(blocks) if merge_first else set()
+    for i, (cells, rh) in enumerate(zip(wrapped, heights)):
+        if merge_first and i in block_set and i != 0:
+            rule(y, style.block_rule, f"rule-block-{i}")
+        cx = x0
+        for c in columns:
+            ls = cells[c.key]
+            if not any(s.strip() for s in ls):
+                cx += c.width
+                continue
+            tx = _tx(cx, c, c.align, style.col_pad)
+            fp = _fp(c.fontsize, c.bold)
+            t = ax.text(tx, y + style.row_pad, "\n".join(ls), ha=c.align,
+                        va="top", fontproperties=fp, color=c.color,
+                        linespacing=style.line_gap)
+            t.set_gid(f"row{i}-{c.key}")
+            cx += c.width
+        y += rh
+
+    rule(y, style.heavy, "rule-bottom")
+    y += style.heavy
+    if footnote:
+        t = ax.text(x0, y + style.band_gap * 0.4, "\n".join(foot_lines),
+                    ha="left", va="top",
+                    fontproperties=_fp(style.footnote_fontsize), color="#333333",
+                    linespacing=style.line_gap)
+        t.set_gid("footnote")
+
+    out_base = Path(out_base)
+    out_base.parent.mkdir(parents=True, exist_ok=True)
+    png = out_base.with_suffix(".png")
+    svg = out_base.with_suffix(".svg")
+    fig.savefig(png, dpi=dpi, facecolor="white", bbox_inches="tight", pad_inches=0.04)
+    fig.savefig(svg, facecolor="white", bbox_inches="tight", pad_inches=0.04)
+    plt.close(fig)
+    n_text = svg.read_text(encoding="utf-8").count("<text")
+    return {"png": str(png), "svg": str(svg), "width_pt": W, "height_pt": H,
+            "rows": len(rows), "svg_text_objects": n_text,
+            "page_label": page_label}
+
+
+def _tx(cx, col: Column, ha: str, pad: float) -> float:
+    if ha == "left":
+        return cx + pad
+    if ha == "right":
+        return cx + col.width - pad
+    return cx + col.width / 2.0
+
+
+def render_table(columns, rows, *, out_base, title=None, subtitle=None,
+                 footnote=None, merge_first=False, style: TableStyle | None = None,
+                 max_rows_per_page: int | None = None, dpi: int = 300):
+    """Render one table (or paginated pages) to PNG + SVG.
+
+    Returns a list of per-page info dicts. With ``max_rows_per_page`` the rows
+    are split into pages; when ``merge_first`` is set, pages break on block
+    boundaries so a type section is never split across pages.
+    """
+    style = style or TableStyle()
+    columns = list(columns)
+    rows = list(rows)
+    wrapped, heights, blocks, _ = _layout(columns, rows, style, merge_first)
+
+    if not max_rows_per_page or len(rows) <= max_rows_per_page:
+        info = _draw_page(columns, rows, wrapped, heights, blocks,
+                          out_base=out_base, style=style, title=title,
+                          subtitle=subtitle, footnote=footnote,
+                          merge_first=merge_first, page_label=None, dpi=dpi)
+        return [info]
+
+    # block-aware pagination
+    if merge_first:
+        bounds = blocks + [len(rows)]
+        pages, cur = [], []
+        for a, b in zip(bounds[:-1], bounds[1:]):
+            if cur and (len(cur) + (b - a)) > max_rows_per_page:
+                pages.append(cur)
+                cur = []
+            cur.extend(range(a, b))
+        if cur:
+            pages.append(cur)
+    else:
+        pages = [list(range(i, min(i + max_rows_per_page, len(rows))))
+                 for i in range(0, len(rows), max_rows_per_page)]
+
+    out_base = Path(out_base)
+    infos = []
+    for p, idx in enumerate(pages, start=1):
+        sub_rows = [rows[i] for i in idx]
+        sub_wrap = [wrapped[i] for i in idx]
+        sub_h = [heights[i] for i in idx]
+        sub_blocks = [j for j, i in enumerate(idx) if i in set(blocks)]
+        ttl = title if p == 1 else (f"{title} (continued)" if title else None)
+        base = out_base.parent / f"{out_base.stem}_p{p}"
+        info = _draw_page(columns, sub_rows, sub_wrap, sub_h, sub_blocks,
+                          out_base=base, style=style, title=ttl,
+                          subtitle=subtitle, footnote=footnote,
+                          merge_first=merge_first, page_label=f"{p}/{len(pages)}",
+                          dpi=dpi)
+        infos.append(info)
+    return infos
