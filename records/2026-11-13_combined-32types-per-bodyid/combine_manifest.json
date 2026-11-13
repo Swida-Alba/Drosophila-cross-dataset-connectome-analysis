@@ -1,0 +1,271 @@
+{
+  "written_at": "2026-11-13T16:13:49",
+  "inputs": {
+    "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.csv": {
+      "bytes": 10192,
+      "sha256": "a07bf8a98bd8f6110b27d279b661af8617bd6757037e9ffcfac110b5f7d9920e"
+    },
+    "data/clock_validated_32types/combined_32types_per-dataset.csv": {
+      "bytes": 10954,
+      "sha256": "29ea3ca30f2b466426b852dff973bec5188f23f008a134a9b56122adb4e524c5"
+    },
+    "docs/type_order.md": {
+      "bytes": 8178,
+      "sha256": "b078c10305a23a1705bcc8999594d34b696b0ff19f0507535edf3e021378c5b0"
+    },
+    "data/clock_validated_32types/FAFB_validated_242_32types.csv": {
+      "bytes": 33032,
+      "sha256": "37ce07898307b56333b49017ec651f871a48047c2030a2541f905d77f1482a01"
+    },
+    "data/clock_validated_32types/MCNS_validated_245_32types.csv": {
+      "bytes": 28010,
+      "sha256": "8fb3b6e0bb813f29ac2b116c2d9619043aba91e5bc084eefe71eb1f220c085bf"
+    },
+    "data/clock_validated_32types/BANC_validated_197_32types.csv": {
+      "bytes": 31874,
+      "sha256": "f90ac5d17707a5ee6365256f4e63124bfb621d670064c4e9ebb15a9d20867a55"
+    }
+  },
+  "output_csv": {
+    "path": "data/clock_validated_32types/combined_32types_per-bodyId.csv",
+    "bytes": 17355,
+    "sha256": "e467da935ece4bff3ccdb1dcf192f00549be024ddc6568e007c2fddfd489840f"
+  },
+  "figures": [
+    {
+      "png": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p1.png",
+      "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p1.svg",
+      "rows": 40,
+      "svg_text_objects": 257
+    },
+    {
+      "png": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p2.png",
+      "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p2.svg",
+      "rows": 44,
+      "svg_text_objects": 283
+    },
+    {
+      "png": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p3.png",
+      "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p3.svg",
+      "rows": 44,
+      "svg_text_objects": 261
+    },
+    {
+      "png": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p4.png",
+      "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p4.svg",
+      "rows": 41,
+      "svg_text_objects": 222
+    },
+    {
+      "png": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p5.png",
+      "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p5.svg",
+      "rows": 40,
+      "svg_text_objects": 226
+    },
+    {
+      "png": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p6.png",
+      "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p6.svg",
+      "rows": 43,
+      "svg_text_objects": 229
+    }
+  ],
+  "shape": {
+    "columns": [
+      "validated_type",
+      "FAFB bodyId",
+      "FAFB type",
+      "MCNS bodyId",
+      "MCNS type",
+      "BANC bodyId",
+      "BANC type"
+    ],
+    "data_rows": 252,
+    "sections": 32,
+    "section_order": [
+      "l-LNv",
+      "s-LNv",
+      "5th-LNv",
+      "LNd_CRY+_ITP+",
+      "LNd_CRY+",
+      "LNd_CRY-",
+      "LPN",
+      "DN1a",
+      "DN1pA",
+      "DN1pB",
+      "DN1pC",
+      "DN1pD",
+      "DN1pE",
+      "DN2",
+      "l-CPDN3",
+      "APDN3a",
+      "APDN3b",
+      "APDN3c",
+      "APDN3d",
+      "s-CPDN3a1",
+      "s-CPDN3a2",
+      "s-CPDN3ab1",
+      "s-CPDN3b1",
+      "s-CPDN3bd1",
+      "s-CPDN3c1",
+      "s-CPDN3c2",
+      "s-CPDN3cd1",
+      "s-CPDN3d1",
+      "s-CPDN3d2",
+      "s-CPDN3d3",
+      "s-CPDN3e1",
+      "s-CPDN3e2"
+    ],
+    "rows_per_section": {
+      "l-LNv": 8,
+      "s-LNv": 8,
+      "5th-LNv": 2,
+      "LNd_CRY+_ITP+": 2,
+      "LNd_CRY+": 4,
+      "LNd_CRY-": 6,
+      "LPN": 6,
+      "DN1a": 4,
+      "DN1pA": 8,
+      "DN1pB": 4,
+      "DN1pC": 4,
+      "DN1pD": 8,
+      "DN1pE": 4,
+      "DN2": 4,
+      "l-CPDN3": 2,
+      "APDN3a": 4,
+      "APDN3b": 2,
+      "APDN3c": 4,
+      "APDN3d": 2,
+      "s-CPDN3a1": 16,
+      "s-CPDN3a2": 10,
+      "s-CPDN3ab1": 16,
+      "s-CPDN3b1": 19,
+      "s-CPDN3bd1": 8,
+      "s-CPDN3c1": 14,
+      "s-CPDN3c2": 12,
+      "s-CPDN3cd1": 16,
+      "s-CPDN3d1": 12,
+      "s-CPDN3d2": 10,
+      "s-CPDN3d3": 8,
+      "s-CPDN3e1": 11,
+      "s-CPDN3e2": 14
+    },
+    "filled_cells_per_dataset": {
+      "flywire_FAFB_v783": 242,
+      "male-cns:v1.0": 245,
+      "banc_v888": 197
+    }
+  },
+  "per_type_counts": {
+    "flywire_FAFB_v783": {
+      "l-LNv": 8,
+      "s-LNv": 8,
+      "5th-LNv": 2,
+      "LNd_CRY+_ITP+": 2,
+      "LNd_CRY+": 4,
+      "LNd_CRY-": 6,
+      "LPN": 6,
+      "DN1a": 4,
+      "DN1pA": 8,
+      "DN1pB": 4,
+      "DN1pC": 4,
+      "DN1pD": 8,
+      "DN1pE": 4,
+      "DN2": 3,
+      "l-CPDN3": 2,
+      "APDN3a": 4,
+      "APDN3b": 2,
+      "APDN3c": 4,
+      "APDN3d": 2,
+      "s-CPDN3a1": 16,
+      "s-CPDN3a2": 10,
+      "s-CPDN3ab1": 16,
+      "s-CPDN3b1": 19,
+      "s-CPDN3bd1": 8,
+      "s-CPDN3c1": 12,
+      "s-CPDN3c2": 8,
+      "s-CPDN3cd1": 14,
+      "s-CPDN3d1": 12,
+      "s-CPDN3d2": 10,
+      "s-CPDN3d3": 7,
+      "s-CPDN3e1": 11,
+      "s-CPDN3e2": 14
+    },
+    "male-cns:v1.0": {
+      "l-LNv": 8,
+      "s-LNv": 8,
+      "5th-LNv": 2,
+      "LNd_CRY+_ITP+": 2,
+      "LNd_CRY+": 4,
+      "LNd_CRY-": 6,
+      "LPN": 6,
+      "DN1a": 4,
+      "DN1pA": 8,
+      "DN1pB": 4,
+      "DN1pC": 4,
+      "DN1pD": 8,
+      "DN1pE": 4,
+      "DN2": 4,
+      "l-CPDN3": 2,
+      "APDN3a": 4,
+      "APDN3b": 2,
+      "APDN3c": 4,
+      "APDN3d": 2,
+      "s-CPDN3a1": 16,
+      "s-CPDN3a2": 9,
+      "s-CPDN3ab1": 16,
+      "s-CPDN3b1": 18,
+      "s-CPDN3bd1": 8,
+      "s-CPDN3c1": 14,
+      "s-CPDN3c2": 8,
+      "s-CPDN3cd1": 16,
+      "s-CPDN3d1": 12,
+      "s-CPDN3d2": 10,
+      "s-CPDN3d3": 8,
+      "s-CPDN3e1": 10,
+      "s-CPDN3e2": 14
+    },
+    "banc_v888": {
+      "l-LNv": 6,
+      "s-LNv": 8,
+      "5th-LNv": 2,
+      "LNd_CRY+_ITP+": 2,
+      "LNd_CRY+": 4,
+      "LNd_CRY-": 6,
+      "LPN": 6,
+      "DN1a": 4,
+      "DN1pA": 8,
+      "DN1pB": 4,
+      "DN1pC": 4,
+      "DN1pD": 8,
+      "DN1pE": 4,
+      "DN2": 3,
+      "l-CPDN3": 2,
+      "APDN3a": 4,
+      "APDN3b": 2,
+      "APDN3c": 4,
+      "APDN3d": 2,
+      "s-CPDN3a1": 15,
+      "s-CPDN3a2": 7,
+      "s-CPDN3ab1": 11,
+      "s-CPDN3b1": 13,
+      "s-CPDN3bd1": 4,
+      "s-CPDN3c1": 7,
+      "s-CPDN3c2": 12,
+      "s-CPDN3cd1": 11,
+      "s-CPDN3d1": 12,
+      "s-CPDN3d2": 7,
+      "s-CPDN3d3": 1,
+      "s-CPDN3e1": 6,
+      "s-CPDN3e2": 8
+    }
+  },
+  "ordering_basis": "canonical 32 order from docs/type_order.md; member order verbatim from each LabelMapper cell; row position aligns types only, pairs no neurons",
+  "sibling_note": "combined_32types_per-dataset.csv (per-type, semicolon) left untouched for the downstream lane readers",
+  "gates": [
+    "mapper 32 rows canonical order, 684 cells",
+    "684/684 resolve, group on label, native non-blank",
+    "per-type counts == direct source pivot",
+    "block columns == LabelMapper cell == per-type combined cell",
+    "read-back 252 rows / 684 filled / 32 max-height blocks"
+  ]
+}
