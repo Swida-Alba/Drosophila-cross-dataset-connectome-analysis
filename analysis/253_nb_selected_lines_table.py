@@ -47,7 +47,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import drocat_backend as be  # noqa: E402
-from _publication_table import Column, TableStyle, render_table  # noqa: E402
+from _publication_table import (A4_PORTRAIT, Column, a4_style,  # noqa: E402
+                                render_table)
 
 be.use_drocat()
 
@@ -158,13 +159,13 @@ def main():
     pd.DataFrame(rows).to_csv(tab_csv, index=False, lineterminator="\n")
 
     columns = [
-        Column("class", "Class", width=52, align="left", fontsize=9, bold=True),
-        Column("type", "Clock neuron type", width=82, align="left", fontsize=9),
+        Column("class", "Class", width=52, align="left", fontsize=5, bold=True),
+        Column("type", "Clock neuron type", width=82, align="left", fontsize=5),
         Column("lines", "Selected split-GAL4 driver lines", width=322,
-               align="left", fontsize=9),
-        Column("n", "n", width=26, align="center", fontsize=9),
+               align="left", fontsize=5),
+        Column("n", "n", width=26, align="center", fontsize=5),
     ]
-    style = TableStyle(row_pad=3.4, col_pad=5.0)
+    style = a4_style(5.0)
     title = "Selected split-GAL4 driver lines for the 32 clock neuron types"
     subtitle = ("Clock population: FAFB circadian_clock (242 neurons) regrouped "
                 "into 32 types; canonical type order.")
@@ -174,7 +175,7 @@ def main():
                 "selection; line order follows the workbook.")
     infos = render_table(columns, rows, out_base=OUT / "user_selection_table",
                          title=title, subtitle=subtitle, footnote=footnote,
-                         merge_first=True, style=style)
+                         merge_first=True, style=style, page_size=A4_PORTRAIT)
     for info in infos:
         print(f"[253] wrote {Path(info['png']).name} + .svg "
               f"({info['width_pt']:.0f}x{info['height_pt']:.0f} pt, "
@@ -195,8 +196,8 @@ def main():
         "  gated pair-for-pair against `../selected/selected_lines.csv`.\n"
         "- Script: `analysis/253_nb_selected_lines_table.py`.\n\n"
         "## Files\n\n"
-        "- `user_selection_table.png` / `.svg` — the table (Arial, real-text\n"
-        "  PPT-safe SVG, 300 dpi PNG).\n"
+        "- `user_selection_table.png` / `.svg` — the table (5 pt Arial, A4\n"
+        "  portrait, real-text PPT-safe SVG, 300 dpi PNG).\n"
         "- `user_selection_table.csv` — `class, type, lines, n` per type.\n\n"
         f"## Counts\n\n32 types, {n_types} with a selection, {n_sel} (type, line) "
         "pairs.\nTypes with no selection: "
@@ -240,7 +241,7 @@ def main():
         f"order grouped non-DN3/DN3, {n_types} types with a selection and "
         f"{n_sel} (type, line) pairs. Normalization is identical to `217` and "
         f"gated pair-for-pair against the delivered selection. The SVG carries "
-        f"real Arial text (PPT-safe).\n\n"
+        f"real Arial text at 5 pt on an A4 portrait page (PPT-safe).\n\n"
         f"Next: none pending.\n", encoding="utf-8")
     be.write_provenance(record)
     print(f"[253] record: {record}")

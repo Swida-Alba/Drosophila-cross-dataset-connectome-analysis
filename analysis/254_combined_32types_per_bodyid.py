@@ -69,7 +69,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import drocat_backend as be  # noqa: E402
-from _publication_table import Column, TableStyle, render_table  # noqa: E402
+from _publication_table import (A4_PORTRAIT, Column, a4_style,  # noqa: E402
+                                render_table)
 
 be.use_drocat()
 
@@ -238,18 +239,20 @@ def render_figure(back: pd.DataFrame):
     rows = back.to_dict("records")
     columns = [
         Column("validated_type", "Clock type", width=70, align="left",
-               fontsize=8, bold=True, wrap=False),
+               fontsize=5, bold=True, wrap=False),
         Column("FAFB bodyId", "FAFB bodyId", width=88, align="left",
-               fontsize=8, wrap=False),
-        Column("FAFB type", "FAFB type", width=64, align="left", fontsize=8),
+               fontsize=5, wrap=False),
+        Column("FAFB type", "FAFB type", width=64, align="left", fontsize=5),
         Column("MCNS bodyId", "MCNS bodyId", width=42, align="left",
-               fontsize=8, wrap=False),
-        Column("MCNS type", "MCNS type", width=62, align="left", fontsize=8),
+               fontsize=5, wrap=False),
+        Column("MCNS type", "MCNS type", width=62, align="left", fontsize=5),
         Column("BANC bodyId", "BANC bodyId", width=88, align="left",
-               fontsize=8, wrap=False),
-        Column("BANC type", "BANC type", width=50, align="left", fontsize=8),
+               fontsize=5, wrap=False),
+        Column("BANC type", "BANC type", width=50, align="left", fontsize=5),
     ]
-    style = TableStyle(row_pad=2.4, col_pad=4.0, line_gap=1.15)
+    style = a4_style(5.0)
+    style.row_pad = 1.4
+    style.line_gap = 1.15
     title = "Annotated clock neuron membership across three connectomes (32 types)"
     subtitle = ("Per-bodyId rows; each type padded to max(FAFB, MCNS, BANC). "
                 "Blank = that volume has no further member of the type.")
@@ -261,7 +264,7 @@ def render_figure(back: pd.DataFrame):
     infos = render_table(columns, rows,
                          out_base=FIGDIR / "annotation_table_32types",
                          title=title, subtitle=subtitle, footnote=footnote,
-                         merge_first=True, style=style, max_rows_per_page=44)
+                         merge_first=True, style=style, page_size=A4_PORTRAIT)
     for i in infos:
         print(f"[254] wrote {Path(i['png']).name} + .svg "
               f"({i['rows']} rows, {i['svg_text_objects']} text objects)")
@@ -297,8 +300,8 @@ def main():
         "A paginated, publication-quality rendering of\n"
         "`../../combined_32types_per-bodyId.csv`: one row per (type, slot),\n"
         "7 columns, 32 type blocks in canonical order, each padded to\n"
-        "max(FAFB, MCNS, BANC). Booktabs rules, Arial, real-text PPT-safe SVG\n"
-        "+ 300 dpi PNG, one page per <=44 rows (blocks never split).\n\n"
+        "max(FAFB, MCNS, BANC). Booktabs rules, 5 pt Arial, real-text PPT-safe\n"
+        "SVG + 300 dpi PNG on A4 portrait pages (type blocks never split).\n\n"
         "Script: `analysis/254_combined_32types_per_bodyid.py`\n"
         "(`--figure-only` redraws from the stored CSV).\n\n"
         f"Pages: {len(infos)}; rows total {len(back)}; filled bodyId cells 684 "
@@ -348,7 +351,7 @@ def main():
         f"lanes parse it); every block column was gated equal to both the "
         f"LabelMapper cell and that per-type cell. Figure: "
         f"`figures/annotation_table_per-bodyId/` — {len(infos)} paginated "
-        f"booktabs pages, Arial real-text SVG + 300 dpi PNG.\n\n"
+        f"booktabs pages, 5 pt Arial real-text SVG + 300 dpi PNG on A4 portrait.\n\n"
         f"Next: none pending.\n", encoding="utf-8")
     be.write_provenance(record)
     print(f"[254] record: {record}")

@@ -13,7 +13,7 @@ helper only: it owns no data and writes no record.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import matplotlib
@@ -25,6 +25,9 @@ from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.text import Text  # noqa: E402
 
 FONT = "Arial"
+
+#: A4 portrait in points (210 x 297 mm).
+A4_PORTRAIT = (595.276, 841.890)
 
 
 def _rc():
@@ -63,6 +66,15 @@ class TableStyle:
     footnote_fontsize: float = 8.0
     header_fontsize: float | None = None
     band_gap: float = 6.0        # vertical gap around title/footnote bands
+
+
+def a4_style(fontsize: float = 5.0) -> TableStyle:
+    """Compact 5 pt-Arial style sized for an A4 portrait page (15 mm margins)."""
+    return TableStyle(row_pad=1.6, col_pad=3.0, line_gap=1.2, heavy=0.8,
+                      light=0.4, block_rule=0.3, margin=42.52,
+                      title_fontsize=fontsize, subtitle_fontsize=fontsize,
+                      footnote_fontsize=fontsize, header_fontsize=fontsize,
+                      band_gap=4.0)
 
 
 def _fp(size: float, bold: bool = False):
@@ -137,7 +149,7 @@ def _layout(columns, rows, style: TableStyle, merge_first: bool):
 
 def _draw_page(columns, rows, wrapped, heights, blocks, *, out_base: Path,
                style: TableStyle, title, subtitle, footnote, merge_first,
-               page_label: str | None, dpi: int):
+               page_label: str | None, dpi: int, page_size=None):
     _rc()
     measure = _Measurer()
     total_w = sum(c.width for c in columns)
@@ -166,6 +178,9 @@ def _draw_page(columns, rows, wrapped, heights, blocks, *, out_base: Path,
     body_h = sum(heights)
     H = (top + title_h + sub_h + style.heavy + header_h + style.light
          + body_h + style.heavy + foot_h + style.margin)
+
+    if page_size:
+        W, H = page_size
 
     fig = plt.figure(figsize=(W / 72.0, H / 72.0), dpi=dpi)
     ax = fig.add_axes([0, 0, 1, 1])
@@ -238,7 +253,8 @@ def _draw_page(columns, rows, wrapped, heights, blocks, *, out_base: Path,
     rule(y, style.heavy, "rule-bottom")
     y += style.heavy
     if footnote:
-        t = ax.text(x0, y + style.band_gap * 0.4, "\n".join(foot_lines),
+        fy = (H - style.margin - foot_h) if page_size else y + style.band_gap * 0.4
+        t = ax.text(x0, fy, "\n".join(foot_lines),
                     ha="left", va="top",
                     fontproperties=_fp(style.footnote_fontsize), color="#333333",
                     linespacing=style.line_gap)
@@ -248,8 +264,10 @@ def _draw_page(columns, rows, wrapped, heights, blocks, *, out_base: Path,
     out_base.parent.mkdir(parents=True, exist_ok=True)
     png = out_base.with_suffix(".png")
     svg = out_base.with_suffix(".svg")
-    fig.savefig(png, dpi=dpi, facecolor="white", bbox_inches="tight", pad_inches=0.04)
-    fig.savefig(svg, facecolor="white", bbox_inches="tight", pad_inches=0.04)
+    bb = None if page_size else "tight"
+    pad = 0.0 if page_size else 0.04
+    fig.savefig(png, dpi=dpi, facecolor="white", bbox_inches=bb, pad_inches=pad)
+    fig.savefig(svg, facecolor="white", bbox_inches=bb, pad_inches=pad)
     plt.close(fig)
     n_text = svg.read_text(encoding="utf-8").count("<text")
     return {"png": str(png), "svg": str(svg), "width_pt": W, "height_pt": H,
@@ -265,41 +283,78 @@ def _tx(cx, col: Column, ha: str, pad: float) -> float:
     return cx + col.width / 2.0
 
 
+def _body_budget(columns, style, title, subtitle, footnote, page_size) -> float:
+    """Usable body height on a fixed-size page after bands/header/rules."""
+    m = _Measurer()
+    usable_w = page_size[0] - 2 * style.margin
+    header_fs = style.header_fontsize or max(c.fontsize for c in columns)
+    h_lines = max(len(_wrap(c.header, c.width - 2 * style.col_pad,
+                            _fp(header_fs, True), m)) for c in columns)
+    header_h = h_lines * header_fs * style.line_gap + 2 * style.row_pad
+    title_h = (style.title_fontsize * style.line_gap + style.band_gap) if title else 0
+    sub_n = len(_wrap(subtitle, usable_w, _fp(style.subtitle_fontsize), m)) if subtitle else 0
+    sub_h = (sub_n * style.subtitle_fontsize * style.line_gap + style.band_gap) if subtitle else 0
+    foot_n = len(_wrap(footnote, usable_w, _fp(style.footnote_fontsize), m)) if footnote else 0
+    foot_h = (foot_n * style.footnote_fontsize * style.line_gap + style.band_gap) if footnote else 0
+    m.close()
+    overhead = (2 * style.margin + title_h + sub_h + style.heavy + header_h
+                + style.light + style.heavy + foot_h)
+    return page_size[1] - overhead
+
+
+def _paginate(heights, blocks, merge_first, n, *, budget=None, max_rows=None):
+    pages, cur, cur_h = [], [], 0.0
+    if merge_first:
+        bounds = blocks + [n]
+        spans = [(a, b) for a, b in zip(bounds[:-1], bounds[1:])]
+    else:
+        spans = [(i, i + 1) for i in range(n)]
+    for a, b in spans:
+        bh = sum(heights[a:b])
+        over = (cur_h + bh > budget) if budget is not None else \
+               (len(cur) + (b - a) > max_rows)
+        if cur and over:
+            pages.append(cur)
+            cur, cur_h = [], 0.0
+        cur.extend(range(a, b))
+        cur_h += bh
+    if cur:
+        pages.append(cur)
+    return pages
+
+
 def render_table(columns, rows, *, out_base, title=None, subtitle=None,
                  footnote=None, merge_first=False, style: TableStyle | None = None,
-                 max_rows_per_page: int | None = None, dpi: int = 300):
+                 max_rows_per_page: int | None = None, dpi: int = 300,
+                 page_size=None):
     """Render one table (or paginated pages) to PNG + SVG.
 
-    Returns a list of per-page info dicts. With ``max_rows_per_page`` the rows
-    are split into pages; when ``merge_first`` is set, pages break on block
-    boundaries so a type section is never split across pages.
+    Returns a list of per-page info dicts. With ``page_size=(W,H)`` in points
+    every page is exactly that canvas (e.g. A4 portrait), column widths are
+    scaled to the usable width, and pages break on block boundaries by fitted
+    height. Otherwise ``max_rows_per_page`` splits by row count and the canvas
+    is content-sized.
     """
     style = style or TableStyle()
-    columns = list(columns)
+    columns = [replace(c) for c in columns]
     rows = list(rows)
+    if page_size:
+        usable_w = page_size[0] - 2 * style.margin
+        total = sum(c.width for c in columns)
+        if total > 0:
+            f = usable_w / total
+            for c in columns:
+                c.width *= f
     wrapped, heights, blocks, _ = _layout(columns, rows, style, merge_first)
 
-    if not max_rows_per_page or len(rows) <= max_rows_per_page:
-        info = _draw_page(columns, rows, wrapped, heights, blocks,
-                          out_base=out_base, style=style, title=title,
-                          subtitle=subtitle, footnote=footnote,
-                          merge_first=merge_first, page_label=None, dpi=dpi)
-        return [info]
-
-    # block-aware pagination
-    if merge_first:
-        bounds = blocks + [len(rows)]
-        pages, cur = [], []
-        for a, b in zip(bounds[:-1], bounds[1:]):
-            if cur and (len(cur) + (b - a)) > max_rows_per_page:
-                pages.append(cur)
-                cur = []
-            cur.extend(range(a, b))
-        if cur:
-            pages.append(cur)
+    if page_size:
+        budget = _body_budget(columns, style, title, subtitle, footnote, page_size)
+        pages = _paginate(heights, blocks, merge_first, len(rows), budget=budget)
+    elif max_rows_per_page and len(rows) > max_rows_per_page:
+        pages = _paginate(heights, blocks, merge_first, len(rows),
+                          max_rows=max_rows_per_page)
     else:
-        pages = [list(range(i, min(i + max_rows_per_page, len(rows))))
-                 for i in range(0, len(rows), max_rows_per_page)]
+        pages = [list(range(len(rows)))]
 
     out_base = Path(out_base)
     infos = []
@@ -309,11 +364,12 @@ def render_table(columns, rows, *, out_base, title=None, subtitle=None,
         sub_h = [heights[i] for i in idx]
         sub_blocks = [j for j, i in enumerate(idx) if i in set(blocks)]
         ttl = title if p == 1 else (f"{title} (continued)" if title else None)
-        base = out_base.parent / f"{out_base.stem}_p{p}"
+        base = out_base if len(pages) == 1 else out_base.parent / f"{out_base.stem}_p{p}"
         info = _draw_page(columns, sub_rows, sub_wrap, sub_h, sub_blocks,
                           out_base=base, style=style, title=ttl,
                           subtitle=subtitle, footnote=footnote,
-                          merge_first=merge_first, page_label=f"{p}/{len(pages)}",
-                          dpi=dpi)
+                          merge_first=merge_first,
+                          page_label=(f"{p}/{len(pages)}" if len(pages) > 1 else None),
+                          dpi=dpi, page_size=page_size)
         infos.append(info)
     return infos

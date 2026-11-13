@@ -1,5 +1,5 @@
 {
-  "written_at": "2026-11-13T16:13:49",
+  "written_at": "2026-11-13T16:25:49",
   "inputs": {
     "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.csv": {
       "bytes": 10192,
@@ -35,38 +35,26 @@
     {
       "png": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p1.png",
       "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p1.svg",
-      "rows": 40,
-      "svg_text_objects": 257
+      "rows": 80,
+      "svg_text_objects": 500
     },
     {
       "png": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p2.png",
       "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p2.svg",
-      "rows": 44,
-      "svg_text_objects": 283
+      "rows": 75,
+      "svg_text_objects": 426
     },
     {
       "png": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p3.png",
       "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p3.svg",
-      "rows": 44,
-      "svg_text_objects": 261
+      "rows": 83,
+      "svg_text_objects": 434
     },
     {
       "png": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p4.png",
       "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p4.svg",
-      "rows": 41,
-      "svg_text_objects": 222
-    },
-    {
-      "png": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p5.png",
-      "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p5.svg",
-      "rows": 40,
-      "svg_text_objects": 226
-    },
-    {
-      "png": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p6.png",
-      "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types_p6.svg",
-      "rows": 43,
-      "svg_text_objects": 229
+      "rows": 14,
+      "svg_text_objects": 84
     }
   ],
   "shape": {
