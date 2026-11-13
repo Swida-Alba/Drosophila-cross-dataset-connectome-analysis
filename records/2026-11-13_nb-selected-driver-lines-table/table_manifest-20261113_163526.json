@@ -1,0 +1,77 @@
+{
+  "written_at": "2026-11-13T16:35:26",
+  "inputs": {
+    "data/NB_clock-lines/user_selection.xlsx": {
+      "bytes": 10025,
+      "sha256": "6155dbcb1648989d6be5e70b8d8faa4588bbc1f46956e92a3ac8753ea3fe12ed"
+    },
+    "data/NB_clock-lines/selected/selected_lines.csv": {
+      "bytes": 2697,
+      "sha256": "8ddb7411e5bc5b34f4ac3e72434e6f7506e181354b9c4fc01fd517cad0d16190"
+    },
+    "data/NB_clock-lines/clock_type_split_lines_all.csv": {
+      "bytes": 8266759,
+      "sha256": "98c665d9a8688fff814cb88686f9a713038ca16602a854132ca3c87999a8cda5"
+    },
+    "docs/type_order.md": {
+      "bytes": 8178,
+      "sha256": "b078c10305a23a1705bcc8999594d34b696b0ff19f0507535edf3e021378c5b0"
+    }
+  },
+  "outputs": {
+    "data/NB_clock-lines/user_selection_table/user_selection_table.png": {
+      "bytes": 354696,
+      "sha256": "c9728a9fbd882ad640a53f30e6057035490e7d61e72f69d47df0c449d5c3d26b"
+    }
+  },
+  "svg": {
+    "data/NB_clock-lines/user_selection_table/user_selection_table.svg": {
+      "text_objects": 111
+    }
+  },
+  "table_csv": "data/NB_clock-lines/user_selection_table/user_selection_table.csv",
+  "shape": {
+    "types": 32,
+    "types_with_selection": 28,
+    "selected_pairs": 97,
+    "types_without_selection": [
+      "DN1pE",
+      "s-CPDN3c1",
+      "s-CPDN3d1",
+      "s-CPDN3d2"
+    ]
+  },
+  "workbook_interpretation": [
+    "row 6 s-CPDN3a1: duplicate 'SS46042' dropped",
+    "row 11 'c1': '/' = no selection",
+    "row 13 'cd1': 'IS75400?' -> 'IS75400'",
+    "row 14 'd1': '/' = no selection",
+    "row 15 'd2': '/' = no selection",
+    "row 21: '5th-LNv and LNd_CRY+_ITP+' shared by ['5th-LNv', 'LNd_CRY+_ITP+']",
+    "row 30 'DN1pE': '/' = no selection"
+  ],
+  "selection_drift": {
+    "added_vs_selected_lines_csv": [
+      [
+        "l-CPDN3",
+        "SS14760"
+      ],
+      [
+        "l-CPDN3",
+        "SS36702"
+      ],
+      [
+        "l-CPDN3",
+        "SS36704"
+      ]
+    ],
+    "removed_vs_selected_lines_csv": [],
+    "pairs_absent_from_split_screen": []
+  },
+  "gates": [
+    "every selected type is in the canonical 32",
+    "drift vs selected/selected_lines.csv reported (workbook authoritative; selected/ PDFs lag)",
+    "pairs absent from the split-GAL4 screen reported",
+    "SVG real-text object count >= 32"
+  ]
+}
