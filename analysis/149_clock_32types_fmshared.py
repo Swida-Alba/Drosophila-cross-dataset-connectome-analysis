@@ -160,12 +160,12 @@ def render_class_page(fm):
     m66.TABLES = cs.TABLES
     m66.FIGURES = OUT
     m66.TYPE_ORDER = TYPE32
-    return m66.render(
+    return _bar_layout(m66.render(
         fm[["source", "target", "weight", "ratio", "ratio_adj"]],
         fill, {}, scale, "clock_FMshared_heatmap", log,
         fill_label="BANC support (green = FAFB+MCNS+BANC; "
                    "orange = FAFB+MCNS only)",
-        fill_value=val, fill_range=(0.0, _ceil100(max(val.values()))))
+        fill_value=val, fill_range=(0.0, _ceil100(max(val.values())))))
 
 
 def _ds_ramp_raw(ds):
@@ -176,6 +176,52 @@ def _ds_ramp_raw(ds):
 def _ceil100(x):
     """Synapse colour bars close on the next round hundred."""
     return max(100.0, float(np.ceil(float(x) / 100.0) * 100.0))
+
+
+def _bar_layout(path, short=None):
+    """Compact multi-colourbar layout: 90-degree names above equal-height bars,
+    packed tight; the bars share one range, so only the rightmost keeps its
+    tick labels (user, 2026-11-13)."""
+    page = Path(be.PROJECT / path)
+    html = page.read_text(encoding="utf-8")
+    js = (
+        "<script>window.addEventListener('load', function(){"
+        " setTimeout(function(){ try {"
+        " var gd=document.querySelector('.js-plotly-plot');"
+        " if(!gd||!window.Plotly) return;"
+        " var SHORT=" + json.dumps(short or {}) + ";"
+        " var cat=[], names=[];"
+        " gd.data.forEach(function(t,i){"
+        " if(t.colorbar&&t.colorbar.x!==undefined){"
+        " cat.push(i);"
+        " names.push(String((t.colorbar.title&&t.colorbar.title.text)||'')); }});"
+        " if(cat.length<2) return;"
+        " var n=cat.length, x0=1.015, dx=0.03, len=0.72, yc=0.44, th=8;"
+        " cat.forEach(function(i,k){"
+        " Plotly.restyle(gd,{'colorbar.x':x0+k*dx,'colorbar.len':len,"
+        " 'colorbar.y':yc,'colorbar.thickness':th,'colorbar.xpad':0,"
+        " 'colorbar.title.text':'','colorbar.showticklabels':(k===n-1)},[i]);});"
+        " setTimeout(function(){"
+        " var svg=gd.querySelector('svg.main-svg');"
+        " var s=gd._fullLayout&&gd._fullLayout._size;"
+        " if(!svg||!s) return; var NS='http://www.w3.org/2000/svg';"
+        " cat.forEach(function(i,k){"
+        " var sh=SHORT[names[k]]||names[k];"
+        " var bx=s.l+(x0+k*dx)*s.w, byTop=s.t+(1-(yc+len/2))*s.h, cx=bx+th/2;"
+        " var t=document.createElementNS(NS,'text');"
+        " t.setAttribute('x',cx); t.setAttribute('y',byTop-6);"
+        " t.setAttribute('transform','rotate(-90 '+cx+' '+(byTop-6)+')');"
+        " t.setAttribute('text-anchor','start');"
+        " t.setAttribute('font-size','11'); t.setAttribute('fill','#333');"
+        " t.textContent=sh; svg.appendChild(t); });"
+        " }, 300);"
+        " } catch(e) {} }, 900); }); /* __fm_bar_compact */</script>")
+    if "__fm_bar_compact" not in html:
+        if "</body>" not in html:
+            cs.fail(f"{page.name}: body close missing")
+        html = html.replace("</body>", js + "\n</body>", 1)
+    page.write_text(html, encoding="utf-8")
+    return path
 
 
 def _transmitter_page_defaults(path, cats):
@@ -518,14 +564,14 @@ def render_hemi_heat(hemi):
         fill = {(a, b): present.get((a, b), "none")
                 for a in TYPE32 for b in TYPE32}
         val = {(r.base_pre, r.base_post): r.weight for r in df.itertuples()}
-        paths[f"{cls}_heat"] = m66.render(
+        paths[f"{cls}_heat"] = _bar_layout(m66.render(
             df.rename(columns={"base_pre": "source", "base_post": "target"})
               [["source", "target", "weight", "ratio", "ratio_adj"]],
             fill, {}, scale, f"clock_hemisphere_{cls}_FMshared_all", log,
             fill_label="BANC support (green = FAFB+MCNS+BANC; "
                        "orange = FAFB+MCNS only)",
             fill_value=val,
-            fill_range=(0.0, max(dom.values())))
+            fill_range=(0.0, max(dom.values()))))
     return paths, dom
 
 
@@ -1491,10 +1537,10 @@ def io_heatmaps():
                  f"top {len(order)} of {total_partners} partners x "
                  f"{len(cols)} clock types; "
                  f"green = BANC supported, orange = FAFB+MCNS only")
-        paths[direction] = write_page(
+        paths[direction] = _bar_layout(write_page(
             edge_df, f"clock_io_{direction}", fill, val, scale,
             "BANC support (green = FAFB+MCNS+BANC; orange = FAFB+MCNS only)",
-            title, hi, order)
+            title, hi, order))
         # accessory pages: the same rows, the volume's own weights and hue
         for ds, wcol, rcol in (("FAFB", "weight_FAFB", "ratio_adj_FAFB"),
                                ("MCNS", "weight_MCNS", "ratio_adj_MCNS"),
