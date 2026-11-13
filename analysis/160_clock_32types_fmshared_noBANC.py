@@ -222,8 +222,9 @@ def render_network(df, universe, colors, labels, name, metric_label, note,
 
 GROUP_SEPARATOR_JS = """<script>
 /* __fm_group_separators — dashed boundaries around the 5th-LNv +
-   LNd_CRY+_ITP+, APDN3 and s-CPDN3 blocks (a block touching an axis end is
-   closed against that end too). Rows read top-down (the y axis is reversed,
+   LNd_CRY+_ITP+, APDN3 and s-CPDN3 blocks. The trailing block (s-CPDN3) is
+   left open at the axis end — no closing line after s-CPDN3e2 (user,
+   2026-11-12). Rows read top-down (the y axis is reversed,
    row 0 on top) and the axis ranges end exactly on the outer cell edges.
    The 250,250,250 paint lives on the zero/none CELLS only, never on the
    plot background: Plotly draws its background rectangle a few px outside
@@ -251,9 +252,6 @@ GROUP_SEPARATOR_JS = """<script>
     for (var i = 0; i < labels.length - 1; i++){
       var a = groupOf(labels[i]), b = groupOf(labels[i + 1]);
       if (a !== b && (a !== null || b !== null)) out.push(i + 0.5);
-    }
-    if (groupOf(labels[labels.length - 1]) !== null) {
-      out.push(labels.length - 0.5);
     }
     return out;
   }
