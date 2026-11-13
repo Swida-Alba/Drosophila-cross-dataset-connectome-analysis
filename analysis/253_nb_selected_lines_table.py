@@ -50,7 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import drocat_backend as be  # noqa: E402
 from _publication_table import (A4_PORTRAIT, Column, a4_style,  # noqa: E402
-                                render_column_groups)
+                                balanced_two_way, render_column_groups)
 
 be.use_drocat()
 
@@ -175,8 +175,8 @@ def main():
     tab_csv = OUT / "user_selection_table.csv"
     pd.DataFrame(rows).to_csv(tab_csv, index=False, lineterminator="\n")
 
-    # Two side-by-side column groups (non-DN3 | DN3) so the body occupies only
-    # the taller group's height instead of all 32 rows stacked.
+    # One continuous table printed as left/right parts so the body occupies
+    # only the taller part's height instead of all 32 rows stacked.
     panel_cols = [
         Column("type", "Clock neuron type", width=62, align="left",
                fontsize=5, wrap=False),
@@ -184,16 +184,22 @@ def main():
                align="left", fontsize=5),
         Column("n", "n", width=18, align="center", fontsize=5, wrap=False),
     ]
-    groups = [
-        {"heading": "non-DN3", "columns": panel_cols,
-         "rows": [r for r in rows if r["class"] == "non-DN3"]},
-        {"heading": "DN3", "columns": panel_cols,
-         "rows": [r for r in rows if r["class"] == "DN3"]},
-    ]
     style = a4_style(5.0)
+    # One continuous canonical-order table, split into left/right parts at the
+    # point that minimizes the taller part's height (lands after l-CPDN3).
+    gutter = 12.0
+    panel_w = (A4_PORTRAIT[0] - 2 * style.margin - gutter) / 2
+    left, right, split_k = balanced_two_way(panel_cols, rows, style, panel_w)
+    print(f"[253] balanced split after row {split_k} "
+          f"({rows[split_k - 1]['type']}): left {len(left)} / right {len(right)}")
+    groups = [
+        {"heading": None, "columns": panel_cols, "rows": left},
+        {"heading": None, "columns": panel_cols, "rows": right},
+    ]
     title = "Selected split-GAL4 driver lines for the 32 clock neuron types"
     subtitle = ("Clock population: FAFB circadian_clock (242 neurons) regrouped "
-                "into 32 types; canonical type order within each group.")
+                "into 32 types; canonical order, read down the left part then "
+                "the right.")
     footnote = ("Lines are FlyLight split-GAL4 drivers hand-selected from the "
                 "per-type top-30 screen (data/NB_clock-lines). — = no line "
                 "selected. 5th-LNv and LNd_CRY+_ITP+ share one workbook "
@@ -214,9 +220,10 @@ def main():
     (OUT / "README.md").write_text(
         "# user_selection_table — the selected driver lines as an article table\n\n"
         "A publication-quality rendering of the user's hand-picked split-GAL4\n"
-        "driver lines as TWO side-by-side column groups (non-DN3 | DN3), each\n"
-        "in canonical 32-type order (`docs/type_order.md`), so the body occupies\n"
-        "only the taller group's height on one A4 portrait page.\n\n"
+        "driver lines as ONE continuous canonical-order table\n"
+        "(`docs/type_order.md`) printed as balanced left/right parts (split\n"
+        "after l-CPDN3), so the body occupies only the taller part's height on\n"
+        "one A4 portrait page.\n\n"
         "## Source\n\n"
         "- Selection: `../user_selection.xlsx` (Sheet1, `clock type` +\n"
         "  `;`-separated `lines`), the user's Desktop file copied 2026-11-13.\n"
@@ -271,8 +278,9 @@ def main():
         f"(drift cross-check) + the split-GAL4 screen + `docs/type_order.md` "
         f"(canonical order).\n\n"
         f"Result: `data/NB_clock-lines/user_selection_table/"
-        f"user_selection_table.png/.svg` — a booktabs table in two side-by-side "
-        f"column groups (non-DN3 | DN3), 32 types in canonical order, "
+        f"user_selection_table.png/.svg` — a booktabs table as one continuous "
+        f"canonical-order sequence printed in balanced left/right parts "
+        f"(split after l-CPDN3), 32 types, "
         f"{n_types} types with a selection and "
         f"{n_sel} (type, line) pairs. Normalization is identical to `217`. The "
         f"workbook is authoritative: drift vs the delivered "

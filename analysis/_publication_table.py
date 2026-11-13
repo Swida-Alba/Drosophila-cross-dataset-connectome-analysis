@@ -375,6 +375,29 @@ def render_table(columns, rows, *, out_base, title=None, subtitle=None,
     return infos
 
 
+def balanced_two_way(columns, rows, style: TableStyle, panel_w: float):
+    """Split one continuous row sequence into left/right parts of minimal max
+    height, preserving order (read down left, then down right).
+
+    Column widths are scaled to ``panel_w`` first so the measured row heights
+    (including wrapped cells) match what the panels will render. Returns
+    ``(left_rows, right_rows, split_index)``.
+    """
+    cols = [replace(c) for c in columns]
+    tot = sum(c.width for c in cols)
+    for c in cols:
+        c.width *= panel_w / tot
+    _w, heights, _b, _t = _layout(cols, rows, style, False)
+    total = sum(heights)
+    best_k, best_max, acc = 1, float("inf"), 0.0
+    for k in range(1, len(rows)):
+        acc += heights[k - 1]
+        m = max(acc, total - acc)
+        if m < best_max:
+            best_k, best_max = k, m
+    return rows[:best_k], rows[best_k:], best_k
+
+
 def render_column_groups(groups, *, out_base, page_size, style: TableStyle | None = None,
                          title=None, subtitle=None, footnote=None, dpi: int = 300,
                          gutter: float = 12.0, heading_fontsize: float | None = None):
@@ -406,7 +429,8 @@ def render_column_groups(groups, *, out_base, page_size, style: TableStyle | Non
         h_lines = max(len(_wrap(c.header, c.width - 2 * style.col_pad,
                                 _fp(header_fs, True), m)) for c in cols)
         header_h = h_lines * header_fs * style.line_gap + 2 * style.row_pad
-        heading_h = heading_fs * style.line_gap + style.band_gap * 0.5
+        heading_h = (heading_fs * style.line_gap + style.band_gap * 0.5) \
+            if g.get("heading") else 0.0
         ph = (heading_h + style.heavy + header_h + style.light
               + sum(heights) + style.heavy)
         panels.append({"cols": cols, "wrapped": wrapped, "heights": heights,
