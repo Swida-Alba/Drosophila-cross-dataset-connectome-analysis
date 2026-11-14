@@ -1,0 +1,782 @@
+{
+  "stamp": "20261029_002848",
+  "scripts": [
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/220_apply_cd1bd1_refinement.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/221_apply_cd2d1_refinement.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/222_apply_e1e2_refinement.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/223_apply_bd1b1_refinement.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/224_refresh_banc_type32_mapper.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/225_rename_cd2_to_c2.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/227_fix_rename_metadata.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/228_apply_banc_a1_d1_review.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/229_label_banc_a1_pending.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/230_assign_banc_smp217_ab1.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/231_render_banc_a1_pending_scene.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/232_assign_banc_cb1791_ab1.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/233_assign_banc_cb1791_a2.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/234_apply_banc_d1_l_side.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/235_assign_banc_cb2438_c2.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/236_assign_banc_cb1449_c1.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/237_consolidate_banc_moves.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/238_exclude_banc_fragment.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/241_expand_banc_197_sources.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/226_write_final_reassignment_record.py"
+  ],
+  "moves": [
+    {
+      "batch": "cd1/bd1",
+      "dataset": "MCNS",
+      "bodyId": "58554",
+      "axis_label": "58554_s-CPDN3D(CB4091_L)",
+      "native_type": "CB4091",
+      "instance": "CB4091_L",
+      "side": "L",
+      "group_before": "s-CPDN3d1",
+      "group_after": "s-CPDN3cd1",
+      "reason": "user review d1->cd1"
+    },
+    {
+      "batch": "cd1/bd1",
+      "dataset": "MCNS",
+      "bodyId": "56763",
+      "axis_label": "56763_s-CPDN3C(CB4091_L)",
+      "native_type": "CB4091",
+      "instance": "CB4091_L",
+      "side": "L",
+      "group_before": "s-CPDN3cd1",
+      "group_after": "s-CPDN3bd1",
+      "reason": "user review cd1->bd1"
+    },
+    {
+      "batch": "cd1/bd1",
+      "dataset": "FAFB",
+      "bodyId": "720575940630541783",
+      "axis_label": "720575940630541783_s-CPDN3C_R",
+      "native_type": "s-CPDN3C",
+      "instance": "SMP.2125",
+      "side": "R",
+      "group_before": "s-CPDN3cd1",
+      "group_after": "s-CPDN3bd1",
+      "reason": "user review cd1->bd1"
+    },
+    {
+      "batch": "cd1/bd1",
+      "dataset": "FAFB",
+      "bodyId": "720575940638137200",
+      "axis_label": "720575940638137200_s-CPDN3C_L",
+      "native_type": "s-CPDN3C",
+      "instance": "SMP.2116",
+      "side": "L",
+      "group_before": "s-CPDN3cd1",
+      "group_after": "s-CPDN3bd1",
+      "reason": "user review cd1->bd1"
+    },
+    {
+      "batch": "cd1/bd1",
+      "dataset": "FAFB",
+      "bodyId": "720575940630152076",
+      "axis_label": "720575940630152076_s-CPDN3D_L",
+      "native_type": "s-CPDN3D",
+      "instance": "SMP.1809",
+      "side": "L",
+      "group_before": "s-CPDN3d1",
+      "group_after": "s-CPDN3cd1",
+      "reason": "user review d1->cd1"
+    },
+    {
+      "batch": "cd1/bd1",
+      "dataset": "FAFB",
+      "bodyId": "720575940614519157",
+      "axis_label": "720575940614519157_s-CPDN3D_R",
+      "native_type": "s-CPDN3D",
+      "instance": "SMP.1879",
+      "side": "R",
+      "group_before": "s-CPDN3d1",
+      "group_after": "s-CPDN3cd1",
+      "reason": "user review d1->cd1"
+    },
+    {
+      "batch": "cd2/d1",
+      "dataset": "MCNS",
+      "bodyId": "46295",
+      "axis_label": "46295_s-CPDN3D(SMP222_R)",
+      "native_type": "SMP222",
+      "instance": "SMP222_R",
+      "side": "R",
+      "group_before": "s-CPDN3cd2",
+      "group_after": "s-CPDN3d1",
+      "reason": "user review cd2->d1"
+    },
+    {
+      "batch": "cd2/d1",
+      "dataset": "MCNS",
+      "bodyId": "54074",
+      "axis_label": "54074_s-CPDN3D(SMP222_L)",
+      "native_type": "SMP222",
+      "instance": "SMP222_L",
+      "side": "L",
+      "group_before": "s-CPDN3cd2",
+      "group_after": "s-CPDN3d1",
+      "reason": "user review cd2->d1"
+    },
+    {
+      "batch": "cd2/d1",
+      "dataset": "FAFB",
+      "bodyId": "720575940621384101",
+      "axis_label": "720575940621384101_s-CPDN3C_L",
+      "native_type": "s-CPDN3C",
+      "instance": "SMP.875",
+      "side": "L",
+      "group_before": "s-CPDN3cd2",
+      "group_after": "s-CPDN3d1",
+      "reason": "user review cd2->d1"
+    },
+    {
+      "batch": "cd2/d1",
+      "dataset": "FAFB",
+      "bodyId": "720575940634904677",
+      "axis_label": "720575940634904677_s-CPDN3C_R",
+      "native_type": "s-CPDN3C",
+      "instance": "SMP.1143",
+      "side": "R",
+      "group_before": "s-CPDN3cd2",
+      "group_after": "s-CPDN3d1",
+      "reason": "user review cd2->d1"
+    },
+    {
+      "batch": "cd2/d1",
+      "dataset": "FAFB",
+      "bodyId": "720575940618378708",
+      "axis_label": "720575940618378708_s-CPDN3D_R",
+      "native_type": "s-CPDN3D",
+      "instance": "SMP.853",
+      "side": "R",
+      "group_before": "s-CPDN3cd2",
+      "group_after": "s-CPDN3d1",
+      "reason": "user review cd2->d1"
+    },
+    {
+      "batch": "cd2/d1",
+      "dataset": "FAFB",
+      "bodyId": "720575940626580528",
+      "axis_label": "720575940626580528_s-CPDN3D_L",
+      "native_type": "s-CPDN3D",
+      "instance": "SMP.938",
+      "side": "L",
+      "group_before": "s-CPDN3cd2",
+      "group_after": "s-CPDN3d1",
+      "reason": "user review cd2->d1"
+    },
+    {
+      "batch": "e1/e2",
+      "dataset": "FAFB",
+      "bodyId": "720575940614444338",
+      "axis_label": "720575940614444338_s-CPDN3E_L",
+      "native_type": "s-CPDN3E",
+      "instance": "MB_CA.SLP.5",
+      "side": "L",
+      "group_before": "s-CPDN3e1",
+      "group_after": "s-CPDN3e2",
+      "reason": "user review e1->e2"
+    },
+    {
+      "batch": "e1/e2",
+      "dataset": "FAFB",
+      "bodyId": "720575940622821731",
+      "axis_label": "720575940622821731_s-CPDN3E_L",
+      "native_type": "s-CPDN3E",
+      "instance": "SMP.SLP.25",
+      "side": "L",
+      "group_before": "s-CPDN3e1",
+      "group_after": "s-CPDN3e2",
+      "reason": "user review e1->e2"
+    },
+    {
+      "batch": "e1/e2",
+      "dataset": "FAFB",
+      "bodyId": "720575940619354673",
+      "axis_label": "720575940619354673_s-CPDN3E_R",
+      "native_type": "s-CPDN3E",
+      "instance": "MB_CA.SMP.11",
+      "side": "R",
+      "group_before": "s-CPDN3e2",
+      "group_after": "s-CPDN3e1",
+      "reason": "user review e2->e1"
+    },
+    {
+      "batch": "bd1/b1",
+      "dataset": "MCNS",
+      "bodyId": "84060",
+      "axis_label": "84060_s-CPDN3B(SMP227_L)",
+      "native_type": "SMP227",
+      "instance": "SMP227_L",
+      "side": "L",
+      "group_before": "s-CPDN3bd1",
+      "group_after": "s-CPDN3b1",
+      "reason": "user review bd1->b1"
+    },
+    {
+      "batch": "bd1/b1",
+      "dataset": "MCNS",
+      "bodyId": "100133",
+      "axis_label": "100133_s-CPDN3B(SMP227_R)",
+      "native_type": "SMP227",
+      "instance": "SMP227_R",
+      "side": "R",
+      "group_before": "s-CPDN3bd1",
+      "group_after": "s-CPDN3b1",
+      "reason": "user review bd1->b1"
+    },
+    {
+      "batch": "bd1/b1",
+      "dataset": "FAFB",
+      "bodyId": "720575940616837716",
+      "axis_label": "720575940616837716_s-CPDN3B_R",
+      "native_type": "s-CPDN3B",
+      "instance": "SLP.SMP.298",
+      "side": "R",
+      "group_before": "s-CPDN3bd1",
+      "group_after": "s-CPDN3b1",
+      "reason": "user review bd1->b1"
+    },
+    {
+      "batch": "bd1/b1",
+      "dataset": "FAFB",
+      "bodyId": "720575940624162328",
+      "axis_label": "720575940624162328_s-CPDN3B_L",
+      "native_type": "s-CPDN3B",
+      "instance": "SMP.2113",
+      "side": "L",
+      "group_before": "s-CPDN3bd1",
+      "group_after": "s-CPDN3b1",
+      "reason": "user review bd1->b1"
+    }
+  ],
+  "banc_changes": [
+    {
+      "batch": "mapper refresh",
+      "dataset": "BANC",
+      "bodyId": "720575941499907041",
+      "native_type": "CB1791",
+      "side": "",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3d1",
+      "basis": "mapper refresh: user review a1->d1"
+    },
+    {
+      "batch": "mapper refresh",
+      "dataset": "BANC",
+      "bodyId": "720575941433443681",
+      "native_type": "CB3612",
+      "side": "",
+      "group_before": "s-CPDN3cd2",
+      "group_after": "s-CPDN3d1",
+      "basis": "mapper refresh: native-type majority (10/10)"
+    },
+    {
+      "batch": "mapper refresh",
+      "dataset": "BANC",
+      "bodyId": "720575941461953732",
+      "native_type": "CB3612",
+      "side": "",
+      "group_before": "s-CPDN3cd2",
+      "group_after": "s-CPDN3d1",
+      "basis": "mapper refresh: native-type majority (10/10)"
+    },
+    {
+      "batch": "mapper refresh",
+      "dataset": "BANC",
+      "bodyId": "720575941473335616",
+      "native_type": "CB2989",
+      "side": "",
+      "group_before": "s-CPDN3e1",
+      "group_after": "s-CPDN3a1",
+      "basis": "mapper refresh: user review e1->a1"
+    },
+    {
+      "batch": "a1 review",
+      "dataset": "BANC",
+      "bodyId": "720575941415325585",
+      "native_type": "CB1791",
+      "side": "right",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3d1",
+      "basis": "user review a1->d1; morphology-led"
+    },
+    {
+      "batch": "a1 review",
+      "dataset": "BANC",
+      "bodyId": "720575941463294477",
+      "native_type": "CB1791",
+      "side": "left",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "basis": "a1 review; assigned to ab1"
+    },
+    {
+      "batch": "a1 review",
+      "dataset": "BANC",
+      "bodyId": "720575941504713666",
+      "native_type": "SMP217",
+      "side": "right",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "basis": "a1 review; assigned to ab1"
+    },
+    {
+      "batch": "a1 review",
+      "dataset": "BANC",
+      "bodyId": "720575941535285226",
+      "native_type": "SMP217",
+      "side": "right",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "basis": "a1 review; assigned to ab1"
+    },
+    {
+      "batch": "a1 review",
+      "dataset": "BANC",
+      "bodyId": "720575941561602861",
+      "native_type": "CB1791",
+      "side": "right",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "basis": "a1 review; assigned to ab1"
+    },
+    {
+      "batch": "a1 review",
+      "dataset": "BANC",
+      "bodyId": "720575941599712553",
+      "native_type": "CB1791",
+      "side": "right",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "basis": "a1 review; assigned to ab1"
+    },
+    {
+      "batch": "a1 review",
+      "dataset": "BANC",
+      "bodyId": "720575941613396582",
+      "native_type": "CB1791",
+      "side": "left",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "basis": "a1 review; assigned to ab1"
+    },
+    {
+      "batch": "a1 review",
+      "dataset": "BANC",
+      "bodyId": "720575941413909140",
+      "native_type": "CB1791",
+      "side": "right",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "basis": "a1 review; assigned to ab1"
+    },
+    {
+      "batch": "a1 review",
+      "dataset": "BANC",
+      "bodyId": "720575941442137807",
+      "native_type": "CB1791",
+      "side": "left",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3ab1",
+      "basis": "a1 review; assigned to ab1"
+    },
+    {
+      "batch": "a1 review",
+      "dataset": "BANC",
+      "bodyId": "720575941446117034",
+      "native_type": "CB1791",
+      "side": "right",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3a2",
+      "basis": "a1 review; assigned to a2"
+    },
+    {
+      "batch": "a1 review",
+      "dataset": "BANC",
+      "bodyId": "720575941505747762",
+      "native_type": "CB1791",
+      "side": "right",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3a2",
+      "basis": "a1 review; assigned to a2"
+    },
+    {
+      "batch": "a1 review",
+      "dataset": "BANC",
+      "bodyId": "720575941509394722",
+      "native_type": "CB1791",
+      "side": "right",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3a2",
+      "basis": "a1 review; assigned to a2"
+    },
+    {
+      "batch": "a1 review",
+      "dataset": "BANC",
+      "bodyId": "720575941537410197",
+      "native_type": "CB1791",
+      "side": "right",
+      "group_before": "s-CPDN3a1",
+      "group_after": "s-CPDN3a2",
+      "basis": "a1 review; assigned to a2"
+    },
+    {
+      "batch": "d1 L-side review",
+      "dataset": "BANC",
+      "bodyId": "720575941461953732",
+      "native_type": "CB3612",
+      "side": "left",
+      "group_before": "s-CPDN3d1",
+      "group_after": "s-CPDN3c2",
+      "basis": "d1 L-side review; connectivity/vector side-aware"
+    },
+    {
+      "batch": "d1 L-side review",
+      "dataset": "BANC",
+      "bodyId": "720575941492758222",
+      "native_type": "CB3508",
+      "side": "left",
+      "group_before": "s-CPDN3d1",
+      "group_after": "s-CPDN3c1",
+      "basis": "d1 L-side review; connectivity/vector side-aware"
+    },
+    {
+      "batch": "d1 L-side review",
+      "dataset": "BANC",
+      "bodyId": "720575941529318276",
+      "native_type": "CB3508",
+      "side": "left",
+      "group_before": "s-CPDN3d1",
+      "group_after": "s-CPDN3c1",
+      "basis": "d1 L-side review; connectivity/vector side-aware"
+    },
+    {
+      "batch": "d1 L-side review",
+      "dataset": "BANC",
+      "bodyId": "720575941657184468",
+      "native_type": "CB3508",
+      "side": "left",
+      "group_before": "s-CPDN3d1",
+      "group_after": "s-CPDN3c1",
+      "basis": "d1 L-side review; connectivity/vector side-aware"
+    },
+    {
+      "batch": "d1 L-side review",
+      "dataset": "BANC",
+      "bodyId": "720575941449615965",
+      "native_type": "CB3508",
+      "side": "left",
+      "group_before": "s-CPDN3d1",
+      "group_after": "s-CPDN3bd1",
+      "basis": "d1 L-side review; connectivity/vector side-aware"
+    },
+    {
+      "batch": "d1 L-side review",
+      "dataset": "BANC",
+      "bodyId": "720575941463955725",
+      "native_type": "CB3508",
+      "side": "left",
+      "group_before": "s-CPDN3d1",
+      "group_after": "s-CPDN3bd1",
+      "basis": "d1 L-side review; connectivity/vector side-aware"
+    },
+    {
+      "batch": "c1 CB2438",
+      "dataset": "BANC",
+      "bodyId": "720575941551558143",
+      "native_type": "CB2438",
+      "side": "right",
+      "group_before": "s-CPDN3c1",
+      "group_after": "s-CPDN3c2",
+      "basis": "user review c1->c2; morphology-led"
+    },
+    {
+      "batch": "c1 CB2438",
+      "dataset": "BANC",
+      "bodyId": "720575941601564201",
+      "native_type": "CB2438",
+      "side": "right",
+      "group_before": "s-CPDN3c1",
+      "group_after": "s-CPDN3c2",
+      "basis": "user review c1->c2; morphology-led"
+    },
+    {
+      "batch": "c1 CB2438",
+      "dataset": "BANC",
+      "bodyId": "720575941612155053",
+      "native_type": "CB2438",
+      "side": "right",
+      "group_before": "s-CPDN3c1",
+      "group_after": "s-CPDN3c2",
+      "basis": "user review c1->c2; morphology-led"
+    },
+    {
+      "batch": "c1 CB2438",
+      "dataset": "BANC",
+      "bodyId": "720575941619258239",
+      "native_type": "CB2438",
+      "side": "left",
+      "group_before": "s-CPDN3c1",
+      "group_after": "s-CPDN3c2",
+      "basis": "user review c1->c2; morphology-led"
+    },
+    {
+      "batch": "c1 CB2438",
+      "dataset": "BANC",
+      "bodyId": "720575941652920853",
+      "native_type": "CB2438",
+      "side": "right",
+      "group_before": "s-CPDN3c1",
+      "group_after": "s-CPDN3c2",
+      "basis": "user review c1->c2; morphology-led"
+    },
+    {
+      "batch": "bd1 CB1449",
+      "dataset": "BANC",
+      "bodyId": "720575941452151930",
+      "native_type": "CB1449",
+      "side": "right",
+      "group_before": "s-CPDN3bd1",
+      "group_after": "s-CPDN3c1",
+      "basis": "user review bd1->c1; morphology-led"
+    }
+  ],
+  "fragment_exclusion": [
+    {
+      "bodyId": "720575941487532610",
+      "native_type": "CB3767",
+      "side": "right",
+      "type32_before": "s-CPDN3c1",
+      "proofread": "False",
+      "has_profile": "False",
+      "reason": "fragment-only; missed by the first annotation"
+    }
+  ],
+  "counts": {
+    "MCNS": {
+      "a1": 16,
+      "a2": 9,
+      "ab1": 16,
+      "b1": 18,
+      "bd1": 8,
+      "c1": 14,
+      "c2": 8,
+      "cd1": 16,
+      "d1": 12,
+      "d2": 10,
+      "d3": 8,
+      "e1": 10,
+      "e2": 14
+    },
+    "FAFB": {
+      "a1": 16,
+      "a2": 10,
+      "ab1": 16,
+      "b1": 19,
+      "bd1": 8,
+      "c1": 12,
+      "c2": 8,
+      "cd1": 14,
+      "d1": 12,
+      "d2": 10,
+      "d3": 7,
+      "e1": 11,
+      "e2": 14
+    },
+    "BANC": {
+      "a1": 15,
+      "a2": 7,
+      "ab1": 11,
+      "b1": 13,
+      "bd1": 4,
+      "c1": 7,
+      "c2": 12,
+      "cd1": 11,
+      "d1": 12,
+      "d2": 7,
+      "d3": 1,
+      "e1": 6,
+      "e2": 8
+    }
+  },
+  "rename": {
+    "date": "2026-10-28",
+    "old": "s-CPDN3cd2",
+    "new": "s-CPDN3c2",
+    "order": "c2 moved immediately before cd1",
+    "semantics": "cells and palette colour stay with the group"
+  },
+  "order_tail": [
+    "s-CPDN3c1",
+    "s-CPDN3c2",
+    "s-CPDN3cd1",
+    "s-CPDN3d1",
+    "s-CPDN3d2",
+    "s-CPDN3d3",
+    "s-CPDN3e1",
+    "s-CPDN3e2"
+  ],
+  "downstream": {
+    "split": {
+      "algorithm": "average-linkage OLO + open-path 2-opt, best of current/OLO starts",
+      "blocks": 54,
+      "changed_blocks": 0,
+      "adjacent_before": 0.5886171819304727,
+      "adjacent_after": 0.5886171819304727,
+      "delta": 0.0,
+      "csv": "data/clock_validated_32types/figures/intra_type_refinement.csv"
+    },
+    "pairs": {
+      "MCNS_FAFB": {
+        "diagonal_mean": 0.2758182233023635,
+        "offdiagonal_mean": 0.05602111866296266,
+        "same_type_wins": 28
+      },
+      "MCNS_BANC": {
+        "diagonal_mean": 0.21555314250997074,
+        "offdiagonal_mean": 0.060957531955149066,
+        "same_type_wins": 25
+      },
+      "FAFB_BANC": {
+        "diagonal_mean": 0.2900376343395449,
+        "offdiagonal_mean": 0.06138276501265677,
+        "same_type_wins": 26
+      }
+    },
+    "global": {
+      "diagonal_mean": 0.262736332829023,
+      "offdiagonal_mean": 0.0592789278192353,
+      "same_type_wins": 29,
+      "balanced_max_abs_diff": 0.04447691040460189
+    },
+    "metric_global": {
+      "jaccard": {
+        "diagonal_mean": 0.24255072265248911,
+        "offdiagonal_mean": 0.0768906201731801
+      },
+      "rank_union": {
+        "diagonal_mean": -0.0712665508158847,
+        "offdiagonal_mean": -0.5917340698899421
+      },
+      "cosine": {
+        "diagonal_mean": 0.5623569380347164,
+        "offdiagonal_mean": 0.08749411776324635
+      }
+    }
+  },
+  "artifacts": {
+    "MCNS_annotations": {
+      "bytes": 28010,
+      "sha256": "8fb3b6e0bb813f29ac2b116c2d9619043aba91e5bc084eefe71eb1f220c085bf"
+    },
+    "FAFB_annotations": {
+      "bytes": 33032,
+      "sha256": "37ce07898307b56333b49017ec651f871a48047c2030a2541f905d77f1482a01"
+    },
+    "BANC_annotations": {
+      "bytes": 31874,
+      "sha256": "f90ac5d17707a5ee6365256f4e63124bfb621d670064c4e9ebb15a9d20867a55"
+    },
+    "dictionary": {
+      "bytes": 708,
+      "sha256": "a90367bebba116375ce1e40609d38dc7e9ccad58407b6cc686138ec383453cf5"
+    },
+    "palette": {
+      "bytes": 531,
+      "sha256": "fde93059c0d74fa59f1d90ac716698a33c185970b080c5141ab917f568a83694"
+    },
+    "combined": {
+      "bytes": 10954,
+      "sha256": "29ea3ca30f2b466426b852dff973bec5188f23f008a134a9b56122adb4e524c5"
+    },
+    "labelmapper_csv": {
+      "bytes": 10192,
+      "sha256": "a07bf8a98bd8f6110b27d279b661af8617bd6757037e9ffcfac110b5f7d9920e"
+    },
+    "labelmapper_json": {
+      "bytes": 40223,
+      "sha256": "174e4e3ac8ef03e3ad1c9417fc43f0c53245e098324045ee51643825c841e754"
+    },
+    "canonical_marker": {
+      "bytes": 11592,
+      "sha256": "9347b4f939f090e4e1d7f34c0b94bb21a6ec48cc506a68eb93a0e3da8fc71b9d"
+    },
+    "README": {
+      "bytes": 14141,
+      "sha256": "ae2460a07552707b9aad07ca7fb3de3ec86c9e5148ddb2ebe1317ec1b9270b9e"
+    },
+    "split_manifest": {
+      "bytes": 1788,
+      "sha256": "34557447e275e9ca715d19e1433f58bfe7384a660f220a224556267e4b76a9fb"
+    },
+    "pairstat_manifest": {
+      "bytes": 20722,
+      "sha256": "cb756e64402cae411b523f121af0a2d4b69d0ba67f94a227c92d505ecfdb4d6a"
+    },
+    "global_manifest": {
+      "bytes": 2516,
+      "sha256": "93a0bcf2fd0bd9d69aa250d5c61eed991f6277231d1689b78b03578ea98e823c"
+    },
+    "metric_manifest": {
+      "bytes": 11288,
+      "sha256": "5212a83b0f908af6bd2bca094f628ffa63e4aafe75654319eb82a21d40cba4de"
+    },
+    "scenes_manifest": {
+      "bytes": 23552,
+      "sha256": "0dac7c95f77b1050a575971fa1a2abdd7c7462a3e6eaf6d90d24bd257a7f54d7"
+    },
+    "type_order_doc": {
+      "bytes": 8178,
+      "sha256": "b078c10305a23a1705bcc8999594d34b696b0ff19f0507535edf3e021378c5b0"
+    },
+    "color_guide_doc": {
+      "bytes": 13443,
+      "sha256": "a3fc4d80f503cf3cedd0c06cc0beabe07c99186e8a5d2cfc559a26def183f0cb"
+    },
+    "rename_metadata_fix": {
+      "bytes": 533,
+      "sha256": "02f0233a1c5f3840041b6420dc6e96a510003a7367e78f527660458e0816922e"
+    },
+    "banc_final_review": {
+      "bytes": 3078,
+      "sha256": "ce2b4b2a99d56b2b4771c243b7734e03e5a769ccc07041e3058d61d4b96ecc37"
+    },
+    "banc_fragment_exclusion": {
+      "bytes": 167,
+      "sha256": "61720eb1b5c2a8610f09bf5c1b424b8dfbe77e0701c6566bd01eacfd858b9112"
+    },
+    "expanded_197_files": {
+      "bytes": 1840,
+      "sha256": "16096a3974191ad07632d4af4f76264d55572f7443ea8980965342143eb4648b"
+    },
+    "expanded_BANC_197": {
+      "bytes": 16190,
+      "sha256": "5b21be1d1a164613926c103a7e5e53d4971fdac3924e105707db0679fa186cc9"
+    },
+    "plate_deck": {
+      "bytes": 87736993,
+      "sha256": "892f7cfafbb24da488735304d1c64e17bf7a6e163690702803f82710444801ad"
+    },
+    "cpdn3_deck": {
+      "bytes": 21018666,
+      "sha256": "a262bd89d2e9e8e8d9e58ed65cd39370ef18ad6a3679d8eb1aeaa3309141c73f"
+    }
+  },
+  "provenance": {
+    "drocat_sha": "8801fb4f43f76365954c884002102b735d9c8921",
+    "drocat_branch": "clock-production",
+    "drocat_dirty": true,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/bin/python"
+  },
+  "gates": {
+    "counts": "final s-CPDN3 counts for all three datasets",
+    "order": "c1, c2, cd1, d1, d2, d3, e1, e2",
+    "moves": "19 MCNS/FAFB moves + 29 BANC type moves + 1 fragment exclusion",
+    "labels": "no active type32/subtype cd2; JSON arrays and marker palette c2",
+    "downstream": "similarity, scenes, decks, pairing, global, metric and 161-artifact inventory rerun"
+  }
+}

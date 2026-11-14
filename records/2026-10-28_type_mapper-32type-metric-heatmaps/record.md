@@ -1,4 +1,4 @@
-> **Refreshed after the 2026-10-28 a1/ab1 refinement.** The twelve pooled-profile pages and matrices were regenerated; the current run manifest reflects the refined annotations.
+> **Refreshed after the final 2026-10-28 reassignment and c2 rename.** The twelve pooled-profile pages and matrices were regenerated; the current run manifest reflects the final labels and memberships.
 
 # 2026-10-28 — pooled-type-profile metric heatmaps
 

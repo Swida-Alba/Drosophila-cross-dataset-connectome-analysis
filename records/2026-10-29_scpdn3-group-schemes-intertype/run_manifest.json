@@ -1,0 +1,127 @@
+{
+  "date": "2026-10-29",
+  "scripts": [
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/247_scpdn3_group_scheme_similarity.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/249_scpdn3_diagonal_violin.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/250_scpdn3_pair_violin_copy.py",
+    "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/248_metric_intertype_heatmaps.py"
+  ],
+  "group_scheme_figure": {
+    "data/clock_validated_32types/figures/sCPDN3_group_schemes/README.md": {
+      "bytes": 4444,
+      "sha256": "c2b6968de0240676dedb54331807edf9ddda6fe432257ade567dfeaf673cb76a"
+    },
+    "data/clock_validated_32types/figures/sCPDN3_group_schemes/sCPDN3_group_scheme_diagonal.csv": {
+      "bytes": 33543,
+      "sha256": "b90cbd95fb41d9a1a58ccfa529a53a46983fb97170a869c9d12bf11c398d947a"
+    },
+    "data/clock_validated_32types/figures/sCPDN3_group_schemes/sCPDN3_group_scheme_diagonal_summary.csv": {
+      "bytes": 6654,
+      "sha256": "b9c587db331a9790550e028c55facf1de03190cd816246f053e42d5322d87354"
+    },
+    "data/clock_validated_32types/figures/sCPDN3_group_schemes/sCPDN3_group_scheme_pairs.csv": {
+      "bytes": 3328906,
+      "sha256": "01b763fc72cde1d58b6c2c39cc28174129a378cb8d899d406d25873f5d002929"
+    },
+    "data/clock_validated_32types/figures/sCPDN3_group_schemes/sCPDN3_group_scheme_pairs_copy.csv": {
+      "bytes": 4173583,
+      "sha256": "28d7dc203b23da8c8044deeeb3a2b63c03b71dec9805574c93e6071f46ba70f1"
+    },
+    "data/clock_validated_32types/figures/sCPDN3_group_schemes/sCPDN3_group_scheme_pairs_violin.png": {
+      "bytes": 1254710,
+      "sha256": "e3f7fecf97f8c5c4a21416af3e82e15f3f1057288bf48a676a90098d2962f802"
+    },
+    "data/clock_validated_32types/figures/sCPDN3_group_schemes/sCPDN3_group_scheme_pairs_violin.svg": {
+      "bytes": 376084,
+      "sha256": "57fb284f89675c2fd99452b00d2eadb3e731e4075d5ad0c91af6a402c49a8dd4"
+    },
+    "data/clock_validated_32types/figures/sCPDN3_group_schemes/sCPDN3_group_scheme_similarity_violin.png": {
+      "bytes": 1044712,
+      "sha256": "2f7714df159e758a9112a457a90dbe124b0e9dca8d5ef34a1eff77cb9c126166"
+    },
+    "data/clock_validated_32types/figures/sCPDN3_group_schemes/sCPDN3_group_scheme_similarity_violin.svg": {
+      "bytes": 448616,
+      "sha256": "4703167016e703a3ffab6c9e64bc7571b6d8a7cfc93a258c5fe973f49a95fedd"
+    },
+    "data/clock_validated_32types/figures/sCPDN3_group_schemes/sCPDN3_group_scheme_summary.csv": {
+      "bytes": 5332,
+      "sha256": "a05b2de2e20a3a151253991768a0f2250479e52bfd7bb9482d13f9b845e53c61"
+    },
+    "data/clock_validated_32types/figures/sCPDN3_group_schemes/sCPDN3_group_scheme_manifest.json": {
+      "bytes": 5210,
+      "sha256": "18625c0382732fcc5280ae186b97b32dd5939f8c1bfe5a1155996856fa1eabd3"
+    }
+  },
+  "intertype_pages": {
+    "data/clock_validated_32types/figures/MCNS_32type_jaccard_intertype_heatmap.html": {
+      "bytes": 5242422,
+      "sha256": "c530abd7bb396f0cb10e37e790fae8c540ef5c793b1893f6d286cdbb33483f7a"
+    },
+    "data/clock_validated_32types/figures/MCNS_32type_rank_union_intertype_heatmap.html": {
+      "bytes": 5247077,
+      "sha256": "b795132086e3cc527415c5f4f8a821649164da5342fc7841af00fc3de454b474"
+    },
+    "data/clock_validated_32types/figures/MCNS_32type_cosine_intertype_heatmap.html": {
+      "bytes": 5241464,
+      "sha256": "0646bd0cbb530f221183471aacd893036081a0d495476dca4415527b92402d5c"
+    },
+    "data/clock_validated_32types/figures/MCNS_32type_combined_intertype_heatmap.html": {
+      "bytes": 5256352,
+      "sha256": "9a68d990d25f699ca28bf3d8e9b16463a252f8d236a0cbb9213d08907c520cda"
+    },
+    "data/clock_validated_32types/figures/FAFB_32type_jaccard_intertype_heatmap.html": {
+      "bytes": 5242898,
+      "sha256": "76061f542f6994a177412f13bbe54c21932a92a15cb62ca762902bbec8b34e91"
+    },
+    "data/clock_validated_32types/figures/FAFB_32type_rank_union_intertype_heatmap.html": {
+      "bytes": 5247148,
+      "sha256": "6ee9071bd3bd14ad757ea4a46e958a6b70ebd02cefded4cf562042b3bb2a9a4d"
+    },
+    "data/clock_validated_32types/figures/FAFB_32type_cosine_intertype_heatmap.html": {
+      "bytes": 5241814,
+      "sha256": "fa31e248626704c1e7c74724e5ed69167c96fa8a7317f2ae1918e805a6ea544c"
+    },
+    "data/clock_validated_32types/figures/FAFB_32type_combined_intertype_heatmap.html": {
+      "bytes": 5256382,
+      "sha256": "dcbf60d1758155ec33ea8f6a87c18bad2c1446eabbb4d346940b0000dd118e1f"
+    },
+    "data/clock_validated_32types/figures/BANC_32type_jaccard_intertype_heatmap.html": {
+      "bytes": 5235077,
+      "sha256": "ab5d3e8b23bd95879810567001d74460d4b75d1f8d17f2e4c2e53cfcbb43174e"
+    },
+    "data/clock_validated_32types/figures/BANC_32type_rank_union_intertype_heatmap.html": {
+      "bytes": 5239235,
+      "sha256": "e5c3d8e55d59b48a656677e9d71f64ec86cba1bf68d32350c37ab21dca7a9ea7"
+    },
+    "data/clock_validated_32types/figures/BANC_32type_cosine_intertype_heatmap.html": {
+      "bytes": 5234020,
+      "sha256": "aae4a5784dd622da91e4739bc38e879236172e09fee2f662a6cc7eff42719835"
+    },
+    "data/clock_validated_32types/figures/BANC_32type_combined_intertype_heatmap.html": {
+      "bytes": 5248453,
+      "sha256": "daae83b46abe6ae5fe46061bd82dfe50c2378bf733af2bc74ac2e900d1be3c4c"
+    }
+  },
+  "removed_pages_archive": "archive/2026-10-29_intra-to-intertype/figures/",
+  "gates": [
+    "five metrics x three schemes x three datasets computed (combined = (Jaccard + (rank_union+1)/2 + cosine)/3 at bodyId level)",
+    "violin+swarm uses one heatmap-diagonal value per group; native counts in labels; combined row present in both figures",
+    "intra-type y-limits: Jaccard 0..0.6, rank union -1..1, cosine 0..1, vector_v2 0..1, combined 0..0.8; pair-level copy keeps wider limits (Jaccard/cosine -0.05..1, vector_v2 -0.2..1, combined 0..1)",
+    "pair-level copy carries combined rows in both the CSV and the figure",
+    "twelve bodyId-averaged intertype pages (9 metric + 3 combined): 32 labels, diagonal shown",
+    "old nine intra pages archived",
+    "vector_v2 read from the corrected 2026-10-20 suite for all three volumes; MCNS/BANC unchanged, FAFB corrected",
+    "colour = dataset (#536CA3/#F07310/#579128), marker = scheme (circle/square/triangle)",
+    "no background grid lines in either violin figure",
+    "generic `{dataset}_32type_intertype_heatmap.html` pages archived",
+    "combined pages use white -> dataset blended top (MCNS #536CA3, FAFB #F07310, BANC #579128)",
+    "both scheme SVGs keep real Arial text and regrouped axis ticks (PPT-safe)"
+  ],
+  "combined_pages": 3,
+  "figure_note": "five metric rows x three dataset columns; violin+swarm, one point per group diagonal; native labels use total native counts",
+  "combined_metric": "(jaccard + (rank_union + 1)/2 + cosine)/3 at bodyId level, then diagonal/type averaging",
+  "updated": "2026-10-30: combined row, unified y-limits, dataset colours + scheme markers; FAFB vector_v2 switched to the corrected 2026-10-20 suite; grid removed; vector_v2 tail documented; intra-type y-limits updated; generic heatmap pages archived; combined ramps blended; scheme SVGs PPT-safe text",
+  "vector_v2_source": "data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261020_212314/intra_dataset/<volume>/bodyid_level/bodyid_similarity_vector_v2.csv",
+  "vector_v2_correction": "Replaced the 2026-10-21 clock-midline override matrix. Records: 2026-10-20_type_mapper-vector-v2-zero-spatial-fix, 2026-10-20_type_mapper-vector-v2-midline-fix, 2026-10-21_type_mapper-morphology-clock-comparison-clock_midline_v8_v2; DROCAT 466f3388 (2026-10-22) postdates the 10-21 suite. FAFB overall mean 0.412 -> 0.170; s-CPDN3 pair mean 0.722 -> 0.514; same-side 0.754 -> 0.573. MCNS/BANC identical.",
+  "removed_generic_pages_archive": "archive/2026-10-30_generic-intertype-pages/figures/"
+}

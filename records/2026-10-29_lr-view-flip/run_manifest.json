@@ -1,0 +1,69 @@
+{
+  "date": "2026-10-29",
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/245_flip_mcns_banc_lr_user_view.py",
+  "question": "Display MCNS and BANC L|R counts in the user's front view (image-left = L) in the two 32-type decks; FAFB already uses that convention.",
+  "decks": {
+    "figures/type_mapper-clock_profile_plate_banc03_32types.pptx": {
+      "before_sha256": "f23a298d32c091f615ca133a963d322b12a4134f864ac6376a6105b19e5cd4fc",
+      "after_sha256": "264a9e3a1cab3c3531653fbd723c151ebe58c640f7828e11e715e8945579793e",
+      "bytes": 90659892,
+      "pages": 14,
+      "pictures": 587,
+      "changed_pages": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "captions_flipped": {
+        "page_1": 42,
+        "page_2": 42,
+        "page_3": 42,
+        "page_4": 42,
+        "page_7": 42
+      },
+      "unchanged": "FAFB captions; pages 5-6, 8-14; all underlying data"
+    },
+    "figures/type_mapper-cpdn3-subtype-crops_32types.pptx": {
+      "before_sha256": "2ed5f86563f7dd2e7ed989a3d882b45b3792704c5a9299ca980193715bf05241",
+      "after_sha256": "0e7fbef99cc8c1b74c52e63255f2021de3f346838831be79642ef2aa9ff70fdc",
+      "bytes": 21018764,
+      "pages": 4,
+      "pictures": 153,
+      "changed_pages": [
+        2,
+        4
+      ],
+      "captions_flipped": {
+        "page_2": 34
+      },
+      "table_cells_flipped": {
+        "page_4": 36
+      },
+      "unchanged": "FAFB captions and FAFB table cells; pages 1 and 3"
+    }
+  },
+  "convention": "Displayed L|R = image-left | image-right in the user's front view; source sides (MCNS somaSide, FAFB hemisphere, BANC curated soma_side) are unchanged in the tables.",
+  "previews": {
+    "plate": [
+      "1.png",
+      "2.png",
+      "3.png",
+      "4.png",
+      "7.png"
+    ],
+    "cpdn3": [
+      "2.png",
+      "4.png"
+    ]
+  },
+  "archive": "archive/2026-10-29_lr-view-flip/figures/",
+  "gates_passed": [
+    "plate 14 pages / 587 pictures; CPND3 4 pages / 153 pictures",
+    "every MCNS/BANC L|R caption is its old value reversed; FAFB values are byte-identical",
+    "CPND3 page 4 MCNS/BANC table cells are reversed; FAFB cells unchanged; totals reversed",
+    "page 2 and page 4 notes now state the user-front-view convention",
+    "05.check_geometry clean on both decks"
+  ]
+}

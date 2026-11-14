@@ -1,5 +1,5 @@
 {
-  "stamp": "20261028_190834",
+  "stamp": "20261029_002312",
   "scripts": [
     "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/216_metric_heatmaps.py",
     "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/217_write_metric_heatmap_record.py"
@@ -37,8 +37,8 @@
     "s-CPDN3b1",
     "s-CPDN3bd1",
     "s-CPDN3c1",
+    "s-CPDN3c2",
     "s-CPDN3cd1",
-    "s-CPDN3cd2",
     "s-CPDN3d1",
     "s-CPDN3d2",
     "s-CPDN3d3",
@@ -87,20 +87,20 @@
   },
   "n_cells_per_type": {
     "MCNS": {
+      "s-CPDN3b1": 18,
       "s-CPDN3cd1": 16,
-      "s-CPDN3b1": 16,
       "s-CPDN3ab1": 16,
       "s-CPDN3a1": 16,
       "s-CPDN3e2": 14,
       "s-CPDN3c1": 14,
-      "s-CPDN3d1": 11,
+      "s-CPDN3d1": 12,
       "s-CPDN3e1": 10,
       "s-CPDN3d2": 10,
-      "s-CPDN3cd2": 10,
-      "s-CPDN3bd1": 9,
       "s-CPDN3a2": 9,
       "s-LNv": 8,
       "s-CPDN3d3": 8,
+      "s-CPDN3c2": 8,
+      "s-CPDN3bd1": 8,
       "l-LNv": 8,
       "DN1pA": 8,
       "DN1pD": 8,
@@ -121,18 +121,18 @@
       "APDN3b": 2
     },
     "FAFB": {
-      "s-CPDN3b1": 17,
+      "s-CPDN3b1": 19,
       "s-CPDN3ab1": 16,
       "s-CPDN3a1": 16,
+      "s-CPDN3e2": 14,
       "s-CPDN3cd1": 14,
-      "s-CPDN3e2": 13,
-      "s-CPDN3e1": 12,
-      "s-CPDN3cd2": 12,
+      "s-CPDN3d1": 12,
       "s-CPDN3c1": 12,
+      "s-CPDN3e1": 11,
       "s-CPDN3d2": 10,
-      "s-CPDN3d1": 10,
       "s-CPDN3a2": 10,
       "s-LNv": 8,
+      "s-CPDN3c2": 8,
       "s-CPDN3bd1": 8,
       "l-LNv": 8,
       "DN1pA": 8,
@@ -155,32 +155,32 @@
       "APDN3b": 2
     },
     "BANC": {
-      "s-CPDN3a1": 28,
-      "s-CPDN3d1": 14,
+      "s-CPDN3a1": 15,
       "s-CPDN3b1": 13,
+      "s-CPDN3d1": 12,
+      "s-CPDN3c2": 12,
       "s-CPDN3cd1": 11,
-      "s-CPDN3c1": 9,
+      "s-CPDN3ab1": 11,
       "s-CPDN3e2": 8,
       "s-LNv": 8,
-      "s-CPDN3cd2": 8,
       "DN1pA": 8,
       "DN1pD": 8,
-      "s-CPDN3e1": 7,
       "s-CPDN3d2": 7,
+      "s-CPDN3c1": 7,
+      "s-CPDN3a2": 7,
+      "s-CPDN3e1": 6,
       "l-LNv": 6,
       "LNd_CRY-": 6,
       "LPN": 6,
-      "DN1pB": 4,
       "APDN3a": 4,
+      "DN1pB": 4,
+      "LNd_CRY+": 4,
+      "DN1a": 4,
+      "s-CPDN3bd1": 4,
+      "DN1pC": 4,
       "DN1pE": 4,
       "APDN3c": 4,
-      "LNd_CRY+": 4,
-      "DN1pC": 4,
-      "DN1a": 4,
-      "s-CPDN3bd1": 3,
       "DN2": 3,
-      "s-CPDN3ab1": 3,
-      "s-CPDN3a2": 3,
       "l-CPDN3": 2,
       "APDN3d": 2,
       "LNd_CRY+_ITP+": 2,
@@ -191,11 +191,11 @@
   },
   "pages": {
     "intra/MCNS/jaccard": {
-      "bytes": 5234255,
-      "sha256": "d7aea754404962f91cfb5cb6c28ebbfa2af542ea3abac92c1cb01da87d682d77",
+      "bytes": 5234225,
+      "sha256": "97ea73d55b37d5e2e876504590454dade91b44203c546d5ea9edcb079a15d623",
       "matrix": {
-        "bytes": 19923,
-        "sha256": "f44ea523a77c1ef59f1b96e22267308416be7c60d139e5f8a18bd513a5d8ede0"
+        "bytes": 19957,
+        "sha256": "1008f1bbff6ce178c77846729f267de17d6d93f18ebd3fb685458a2d6dd9935c"
       },
       "zmin": 0.0,
       "zmax": 0.6,
@@ -203,11 +203,11 @@
       "offdiagonal_max": 0.5364238410596026
     },
     "intra/MCNS/rank_union": {
-      "bytes": 5239078,
-      "sha256": "d3168603dbf4a66103321c51c7fbcf6231c9a475c2b9f9e24975c0ea09df19f2",
+      "bytes": 5239030,
+      "sha256": "9549c03d0df6d2a784bdd4c0a3234e40b3a987677e83be8842343ef3480e15ce",
       "matrix": {
-        "bytes": 20773,
-        "sha256": "5948b7384d2a7d2b6a803f3ad3e137d2fa3604ae31bfc706953a9b9ef5013aee"
+        "bytes": 20772,
+        "sha256": "265d49f8c0739180ff1a65dca62b64e9476c51b8ef5f0e430f49e07320498823"
       },
       "zmin": -1.0,
       "zmax": 1.0,
@@ -215,11 +215,11 @@
       "offdiagonal_max": 0.5630950021198166
     },
     "intra/MCNS/cosine": {
-      "bytes": 5233907,
-      "sha256": "97e261aec9262a1d8527db34093315f91fe8d6b613f9f91ea5a9afbd03ff7532",
+      "bytes": 5233851,
+      "sha256": "e79f8bd4c181d8863a4eafc88cebbdb1297a21386febbf846c5947fa646345c5",
       "matrix": {
-        "bytes": 20770,
-        "sha256": "03da6767b945e45a17b6e385c8a17dbe7e48fe4b133fe89622995915ffd7bfef"
+        "bytes": 20778,
+        "sha256": "b525dca8253cbfc0f4d232c692eb04a93a3fdfa71938fcec7d57333dd67f2ea6"
       },
       "zmin": 0.0,
       "zmax": 1.0,
@@ -227,23 +227,23 @@
       "offdiagonal_max": 0.964742015796397
     },
     "intra/FAFB/jaccard": {
-      "bytes": 5234127,
-      "sha256": "f2b31a0e94c08b6e3c962957d74623b102db0535563e014fb4203a6405ce228b",
+      "bytes": 5234077,
+      "sha256": "3744db0f56d56398682472ec7b8e5e5ec5eb5d06735073589b55df349467d0d4",
       "matrix": {
-        "bytes": 19789,
-        "sha256": "c17fe151203f8febe59114704654852d43d52d05a98f7a68c588b0a8fda9c86d"
+        "bytes": 19803,
+        "sha256": "105280e4150a7c204ea087bc042a5e263262fcc111882aecef7648c9b0648ae9"
       },
       "zmin": 0.0,
       "zmax": 0.6,
       "offdiagonal_min": 0.004166666666666667,
-      "offdiagonal_max": 0.42323651452282157
+      "offdiagonal_max": 0.46357615894039733
     },
     "intra/FAFB/rank_union": {
-      "bytes": 5239092,
-      "sha256": "39f89bf572eda454171e944851ffb20e1dec3ed217237be6fc82dc5b42153a86",
+      "bytes": 5239004,
+      "sha256": "4bc9b616f9d8e3685768254a33707ca451670e667422a31b20da7a6cf6483da1",
       "matrix": {
-        "bytes": 20790,
-        "sha256": "bb1ecca56e3d28e5763c543f36c374a97aecc171d3c0c17300daeb6904058daa"
+        "bytes": 20738,
+        "sha256": "a5709e7e8c6ef3b9456a6c1e193f3ad9ae93cfaa6f0c15b8937cebf886e84c48"
       },
       "zmin": -1.0,
       "zmax": 1.0,
@@ -251,11 +251,11 @@
       "offdiagonal_max": 0.3237284077541911
     },
     "intra/FAFB/cosine": {
-      "bytes": 5233867,
-      "sha256": "ddbe27e2a1594a7d2797384909241dd9080c16db935af5bad18246581af51cf9",
+      "bytes": 5233763,
+      "sha256": "654bc660d33dcfc143f450161d039eee0e9f420fbb4ece7255f681894ef4f91e",
       "matrix": {
-        "bytes": 20799,
-        "sha256": "5d8c7ea5ff937c89dfa5ca926f649a3c4ee7c57c9b257bcba4d4d71992082f6f"
+        "bytes": 20774,
+        "sha256": "7c91ce6c9c4118b4c9bbb4412332d859014c4110dd8b3b83bade44505858ec81"
       },
       "zmin": 0.0,
       "zmax": 1.0,
@@ -263,11 +263,11 @@
       "offdiagonal_max": 0.8490335569751041
     },
     "intra/BANC/jaccard": {
-      "bytes": 5233667,
-      "sha256": "0d8f464bd43a015224b9ffa46117da771117d2017f5916a6a3e6f1637419b8f3",
+      "bytes": 5233713,
+      "sha256": "de6aed5c12ae52e7aafcd6bdb767b017ddc0a881445983aa65daba1e91fe1627",
       "matrix": {
-        "bytes": 19395,
-        "sha256": "bf4cdeb697e2db58b1bbac42cf8cba763754eb50d57015ed5a4f9143dc35dc82"
+        "bytes": 19481,
+        "sha256": "3a764b4812c3cc550b1b2c8bc7cccd1be8ecf4ac0a2550cdb379937554c0485f"
       },
       "zmin": 0.0,
       "zmax": 0.6,
@@ -275,23 +275,23 @@
       "offdiagonal_max": 0.42063492063492064
     },
     "intra/BANC/rank_union": {
-      "bytes": 5238996,
-      "sha256": "00b260b22b8de59dbba60176680507cf40ccfaa20fa22387964114b750dc8daa",
+      "bytes": 5238930,
+      "sha256": "65afbfc56765586c7d38ad593a17973f946fad8b4b931b66f28f6af45455d2be",
       "matrix": {
-        "bytes": 20706,
-        "sha256": "dc17843cdc0b3a96b90a89c776b65777b79ba4daf035cc2907e4b1a2c60a447f"
+        "bytes": 20730,
+        "sha256": "c23a161ce7139dfd2217ce104bb7d5b4b1a7d4e113dc30dfb447a15df77de2d9"
       },
       "zmin": -1.0,
       "zmax": 1.0,
-      "offdiagonal_min": -0.868832102533369,
+      "offdiagonal_min": -0.8460403467698902,
       "offdiagonal_max": 0.37261003731409686
     },
     "intra/BANC/cosine": {
-      "bytes": 5233521,
-      "sha256": "add0f6e6d2ba80530a033341a2e55bfefcc1c88c695c179b914a0fac928f3d00",
+      "bytes": 5233575,
+      "sha256": "ee9170152016d2bf381b1a7ed6c4b788bb417dc2bb93bb72432ecbda5dda8db3",
       "matrix": {
-        "bytes": 20519,
-        "sha256": "df2c1afdc8ac63dfd5a0c89645db1e7cde3f7a1158694619d2888dbba8dc856a"
+        "bytes": 20628,
+        "sha256": "d2c3328e9dd8d4226d60440e7c1c81ae31757ba1b89c61cacf47297d5b446ba0"
       },
       "zmin": 0.0,
       "zmax": 1.0,
@@ -299,50 +299,50 @@
       "offdiagonal_max": 0.9242758224341726
     },
     "global/jaccard": {
-      "bytes": 5243276,
-      "sha256": "fa1e82aada06c01477bd98ed6f5170228cbe740c8a0b1dcdc8eb717b67b10cfb",
+      "bytes": 5243238,
+      "sha256": "bb6a08954276fb75c7df2441f8624eea43d29b6d4411c17569feb47af161a012",
       "matrix": {
-        "bytes": 21106,
-        "sha256": "37e907210c977352484dc1d55e7cdf1276550c641a8866256f177615cd276aec"
+        "bytes": 21120,
+        "sha256": "577d1bce6942d48e309d79f294d34e6c0a9d80ebebd1db67cf8da55fca2bf09e"
       },
       "zmin": 0.0,
       "zmax": 0.6,
-      "min": 0.0016996225234211504,
+      "min": 0.0019764924997483137,
       "max": 0.33414136887163776,
-      "diagonal_mean": 0.2377576713000939,
-      "offdiagonal_mean": 0.07535814363579788
+      "diagonal_mean": 0.24255072265248911,
+      "offdiagonal_mean": 0.0768906201731801
     },
     "global/rank_union": {
-      "bytes": 5247364,
-      "sha256": "ca0545fe34af5dc69b7bb58db78813061998a8cd9d77308295802181da0ff94b",
+      "bytes": 5247333,
+      "sha256": "529da0c632ac97ad02efd1722e0af1ddb74ed4e753004e886cdc670ca2e14e4e",
       "matrix": {
-        "bytes": 21048,
-        "sha256": "6363768f407fcefa5963a94e13cb89ba9c04c582c661e4ec40a0e7446bc96769"
+        "bytes": 21090,
+        "sha256": "405a28e71917cef23f3307413f2b4d669cacd284d355b0d079f1761003c149f9"
       },
       "zmin": -1.0,
       "zmax": 1.0,
       "min": -0.8316192718241036,
       "max": 0.15089848696093255,
-      "diagonal_mean": -0.08221749216782975,
-      "offdiagonal_mean": -0.5888511759012602
+      "diagonal_mean": -0.0712665508158847,
+      "offdiagonal_mean": -0.5917340698899421
     },
     "global/cosine": {
-      "bytes": 5242430,
-      "sha256": "9462ba453e761b37f4d49e32f092486e5c62e445ae8d7c760e7395a07d086278",
+      "bytes": 5242324,
+      "sha256": "3cb42df4864be05513d6cb1ef4bbfe25deed8da33f4ede7ce0a26f1decc09869",
       "matrix": {
-        "bytes": 21298,
-        "sha256": "b328f8a3979bf2f5970240f79c00412ff8e1ae47e7355d6170db795aaca43040"
+        "bytes": 21246,
+        "sha256": "291ab0cdf5082a4c2512e8752801c913b566be6546bf6a698d377481ad197b7c"
       },
       "zmin": 0.0,
       "zmax": 1.0,
       "min": 1.1375602402500906e-05,
       "max": 0.8403188621969399,
-      "diagonal_mean": 0.5448245982081509,
-      "offdiagonal_mean": 0.08388571811867537
+      "diagonal_mean": 0.5623569380347164,
+      "offdiagonal_mean": 0.08749411776324635
     },
     "manifest": {
-      "bytes": 11291,
-      "sha256": "9fb0f13b1a26f1f080e013df9ef1887a2b9a8672e53602f0c9a6e83a71b8319d"
+      "bytes": 11288,
+      "sha256": "5212a83b0f908af6bd2bca094f628ffa63e4aafe75654319eb82a21d40cba4de"
     },
     "readme": {
       "bytes": 1585,
@@ -350,11 +350,11 @@
     }
   },
   "provenance": {
-    "drocat_sha": "cefad2ddc34a2bf4520c59126db787824166fd99",
+    "drocat_sha": "8801fb4f43f76365954c884002102b735d9c8921",
     "drocat_branch": "clock-production",
     "drocat_dirty": true,
     "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
-    "python": "/Users/apple/anaconda3/bin/python3"
+    "python": "/Users/apple/anaconda3/bin/python"
   },
   "gates": {
     "pages": "12 pages, 32 labels and metric label on each",

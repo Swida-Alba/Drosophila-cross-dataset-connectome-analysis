@@ -1,5 +1,5 @@
 {
-  "stamp": "20261028_190832",
+  "stamp": "20261029_002311",
   "scripts": [
     "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/212_32type_interdataset_heatmaps.py",
     "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/214_global_interdataset_heatmap.py",
@@ -31,8 +31,8 @@
     "s-CPDN3b1",
     "s-CPDN3bd1",
     "s-CPDN3c1",
+    "s-CPDN3c2",
     "s-CPDN3cd1",
-    "s-CPDN3cd2",
     "s-CPDN3d1",
     "s-CPDN3d2",
     "s-CPDN3d3",
@@ -51,8 +51,8 @@
     "balanced": "data/clock_validated_32types/similarity/32type_interdataset_global_balanced_mean_combined.csv",
     "same_type": "data/clock_validated_32types/similarity/32type_interdataset_global_same_type.csv",
     "total_cross_pairs": 155229,
-    "diagonal_mean": 0.26090459805408195,
-    "offdiagonal_mean": 0.059038610329007854,
+    "diagonal_mean": 0.262736332829023,
+    "offdiagonal_mean": 0.0592789278192353,
     "max": 0.41479445796753583,
     "same_type_wins": 29,
     "same_type_exceptions": [
@@ -65,40 +65,40 @@
   },
   "artifacts": {
     "pooled": {
-      "bytes": 21131,
-      "sha256": "af34f0072f8e5e118b684667c8baaebc70e0b1d847ab70b3aaddb34c609ece8a"
+      "bytes": 21110,
+      "sha256": "69ef8f3a199dec0c8043f8bc1e063169d1c245331b8e86e38ae7ac2d5f2207ba"
     },
     "counts": {
-      "bytes": 4396,
-      "sha256": "ca18ad70a0aff8db021336edaed04552151870b88e1d20568100386d634c5e27"
+      "bytes": 4403,
+      "sha256": "41828e9a6ef5cb4d21078711c061613a600a6e97416fe856856fab6eee19d82a"
     },
     "balanced": {
-      "bytes": 21118,
-      "sha256": "89c85719e0c323d032ca1c78cfae0f2d88dd204a1a3cf7c36736ab907e1511e8"
+      "bytes": 21101,
+      "sha256": "711b506e95bf23d742a4896d6a0abb42515ceceaab9cf1feac2279315c82f2ac"
     },
     "same_type": {
-      "bytes": 2630,
-      "sha256": "9f21d7f25cfddfc09871a28bb63b2aa067b53c6e19b95d163f0119035100e0ff"
+      "bytes": 2642,
+      "sha256": "c33d11931d4fe7b315fea9fc3032be3d29e46b9482521bd99fa7e7ef227894ce"
     },
     "html": {
-      "bytes": 5260743,
-      "sha256": "e15d157c99c464da6b31b4021fbfb9d6af0fac7f3705c22c704940d19fcbd88c"
+      "bytes": 5260654,
+      "sha256": "3f09ddb57365e7003bdc0d3730d464de1774a080d2518bed8f7f3f356a9edc85"
     },
     "readme": {
       "bytes": 1394,
-      "sha256": "9ada77f50d08da77405f9fb06014f09837a6f7245c613d666d15c9c0a65991f0"
+      "sha256": "8488c888627b042239b483d21163b07f36ac2be54d4a0f16346224f868be365d"
     },
     "manifest": {
-      "bytes": 2519,
-      "sha256": "ccabc6ab7faeb5429d2aa81fa17635f8c9094048ab0128932001cd9d90394dc1"
+      "bytes": 2516,
+      "sha256": "93a0bcf2fd0bd9d69aa250d5c61eed991f6277231d1689b78b03578ea98e823c"
     }
   },
   "provenance": {
-    "drocat_sha": "cefad2ddc34a2bf4520c59126db787824166fd99",
+    "drocat_sha": "8801fb4f43f76365954c884002102b735d9c8921",
     "drocat_branch": "clock-production",
     "drocat_dirty": true,
     "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
-    "python": "/Users/apple/anaconda3/bin/python3"
+    "python": "/Users/apple/anaconda3/bin/python"
   },
   "gates": {
     "symmetry": "pooled matrix and counts symmetric",

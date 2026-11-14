@@ -1,4 +1,4 @@
-> **Refreshed after the 2026-10-28 a1/ab1 refinement.** Pair values and page hashes were regenerated; the current run manifest reflects the refined annotations.
+> **Refreshed after the final 2026-10-28 reassignment and c2 rename.** Pair values and page hashes were regenerated; the current run manifest reflects the final labels and memberships.
 
 # 2026-10-28 — 32-type inter-dataset similarity heatmaps
 

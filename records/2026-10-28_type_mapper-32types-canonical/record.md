@@ -1,4 +1,4 @@
-> **Updated 2026-10-28 for the a1/ab1 morphology refinement.** The a1/ab1 membership is now 16/16 in MCNS and FAFB; all other types are unchanged. See `2026-10-28_type_mapper-a1ab1-morphology-refinement/`.
+> **Finalized 2026-10-29 after the review reassignment, BANC 198→197 fragment exclusion and c2 rename.** The group formerly called `cd2` is now `s-CPDN3c2`, placed immediately before `cd1`; final s-CPDN3 counts are MCNS c2/cd1/d1 8/16/12, FAFB 8/14/12, BANC 12/11/12. BANC is 197 after excluding the fragment-only CB3767 `720575941487532610`; the proofread/profiled CB3767 `720575941601795369` remains. See `2026-10-28_type_mapper-final-reassignment-c2/` and the earlier a1/ab1 record.
 
 # 2026-10-28 — d-label shift and canonical 32-type promotion
 
@@ -83,7 +83,8 @@ documented in the archive README and in `data/clock_validated_32types/README.md`
 ## Gates — all green
 
 - `210`: 32 labels; simultaneous shift; memberships preserved cell-for-cell;
-  no `type31`; d counts 11/10/8, 10/10/7, 14/7/1; palette follows groups.
+  no `type31`; d counts at promotion 11/10/8, 10/10/7, 14/7/1 (final after
+  review: 12/10/8, 12/10/7, 12/7/1); palette follows groups.
 - `200`/`201`: matrices symmetric, DN3 reference exact, all 32 intertype
   labels, 13 sCPDN3 labels, 18 archive labels, no l-CPDN3 leak.
 - `202`: 32 layers, 32 labels and 32 front profiles per dataset; profiles for

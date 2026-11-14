@@ -1,0 +1,112 @@
+{
+  "date": "2026-10-31",
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/251_scpdn3_upstream_downstream_bodyid.py",
+  "source_profiles": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625/profiles",
+  "source_pages": "figures/{dataset}_sCPDN3_bodyid_heatmap.html; canonical combined matrix similarity/{dataset}_allclock_bodyid_combined.csv",
+  "formula": "S = (Jaccard + (rank_union + 1)/2 + cosine)/3",
+  "directions": [
+    "upstream",
+    "downstream"
+  ],
+  "datasets": {
+    "MCNS": {
+      "cells": 159,
+      "directions": {
+        "upstream": {
+          "matrix": "data/clock_validated_32types/similarity/MCNS_sCPDN3_bodyid_upstream.csv",
+          "html": "data/clock_validated_32types/figures/MCNS_sCPDN3_bodyid_upstream_heatmap.html",
+          "bytes": 11296633,
+          "sha256": "0af6fcb7c84095bd46ea4ce9798ef9adcd82dda344192cba831eb804ff38bd98",
+          "matrix_sha256": "f17454f019b18c57bc605dd532083beb9b4b5834ac546d28816a75812bb8e7ee",
+          "diagonal": 1.0,
+          "offdiagonal_min": 0.022001978271207385,
+          "offdiagonal_max": 0.7849239133212625,
+          "offdiagonal_mean": 0.1246248735354861
+        },
+        "downstream": {
+          "matrix": "data/clock_validated_32types/similarity/MCNS_sCPDN3_bodyid_downstream.csv",
+          "html": "data/clock_validated_32types/figures/MCNS_sCPDN3_bodyid_downstream_heatmap.html",
+          "bytes": 11348649,
+          "sha256": "777fa32c4a1fd177723c765f001a8bbccf71f1c46a65e7a2f581fd204adc2c63",
+          "matrix_sha256": "93e58a240a982d488855726aa58fb173ff9412a914cd8edc06f1ac9b5f580ef5",
+          "diagonal": 1.0,
+          "offdiagonal_min": 0.018917609952544084,
+          "offdiagonal_max": 0.8370939080579064,
+          "offdiagonal_mean": 0.11380661323245216
+        }
+      }
+    },
+    "FAFB": {
+      "cells": 157,
+      "directions": {
+        "upstream": {
+          "matrix": "data/clock_validated_32types/similarity/FAFB_sCPDN3_bodyid_upstream.csv",
+          "html": "data/clock_validated_32types/figures/FAFB_sCPDN3_bodyid_upstream_heatmap.html",
+          "bytes": 11371965,
+          "sha256": "828ba9a798bfe6751388a61e176f71e18bb7bf4feccaaceff970eda0fe67aefc",
+          "matrix_sha256": "68d872b952d71ba4d252d3dd9d37fcb3d2c7ea037b01c62230d032cf3dbc610a",
+          "diagonal": 1.0,
+          "offdiagonal_min": 0.01994498677645991,
+          "offdiagonal_max": 0.8813875543864856,
+          "offdiagonal_mean": 0.13420079416129238
+        },
+        "downstream": {
+          "matrix": "data/clock_validated_32types/similarity/FAFB_sCPDN3_bodyid_downstream.csv",
+          "html": "data/clock_validated_32types/figures/FAFB_sCPDN3_bodyid_downstream_heatmap.html",
+          "bytes": 11423279,
+          "sha256": "272396866fa066f99cf70bc0b703ab6abb388bd4bbaa43d76c7eb07f9c07ef59",
+          "matrix_sha256": "63fbfc312d4cebc730a1f0b8ec07da32c4870254379579fddd0bcd60b6f35f11",
+          "diagonal": 1.0,
+          "offdiagonal_min": 0.016873793219830607,
+          "offdiagonal_max": 0.8990931675079487,
+          "offdiagonal_mean": 0.12016172209634841
+        }
+      }
+    },
+    "BANC": {
+      "cells": 114,
+      "directions": {
+        "upstream": {
+          "matrix": "data/clock_validated_32types/similarity/BANC_sCPDN3_bodyid_upstream.csv",
+          "html": "data/clock_validated_32types/figures/BANC_sCPDN3_bodyid_upstream_heatmap.html",
+          "bytes": 8110226,
+          "sha256": "66bb7a6c8aee665e57eb38648958a1255b7dd95af7d034bbe2536034b4060674",
+          "matrix_sha256": "4543d906ca59d8c4e6048a5aafc1f425753a20ee203b8a541dc2cf5bf362ee18",
+          "diagonal": 1.0,
+          "offdiagonal_min": 0.0,
+          "offdiagonal_max": 0.7310707222478793,
+          "offdiagonal_mean": 0.10663083626243607
+        },
+        "downstream": {
+          "matrix": "data/clock_validated_32types/similarity/BANC_sCPDN3_bodyid_downstream.csv",
+          "html": "data/clock_validated_32types/figures/BANC_sCPDN3_bodyid_downstream_heatmap.html",
+          "bytes": 8137364,
+          "sha256": "2df9a461426866891dfdd78af3a11166b8f14ef9cbd9b1d449c08b41f6e74d74",
+          "matrix_sha256": "aa90fe7c9d01849bf3077548891f932ae74c97a90b1fc1d346d64a91f34b438c",
+          "diagonal": 1.0,
+          "offdiagonal_min": 0.0,
+          "offdiagonal_max": 0.7393789951427125,
+          "offdiagonal_mean": 0.09849739065316446
+        }
+      }
+    }
+  },
+  "page_style": {
+    "color_scale": "white -> dataset blended top",
+    "zmin": 0.0,
+    "zmax": 1.0,
+    "per_cell_outline": "none",
+    "blocks": "13 s-CPDN3 type blocks, row labels only"
+  },
+  "gates": [
+    "both directions computed for every dataset",
+    "same cells and order as the canonical s-CPDN3 bodyId pages",
+    "colors, z-domain and no per-cell outline match the canonical pages",
+    "13 type blocks, no l-CPDN3"
+  ],
+  "caveats": [
+    "Upstream/downstream values use one partner direction; they are not interchangeable with the both-direction combined page.",
+    "rank_union is set to 0 when undefined, as in the canonical builder.",
+    "BANC connectivity is reference only."
+  ]
+}
