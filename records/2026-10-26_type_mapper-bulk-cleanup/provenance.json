@@ -1,0 +1,36 @@
+{
+  "kind": "bulk_cleanup",
+  "date": "2026-10-26",
+  "clock_production_branch": "clock-production",
+  "clock_production_head": "fce4c755bca804d4776a54841591af7c8d83fe30",
+  "drocat_used": false,
+  "backup_root": "/Volumes/KRL_2/clock-production-cleanup-2026-10-26",
+  "backup_requested_but_unusable": "/Volumes/KR_MAC_BACKUP (APFS role Backup, root ACL denies writes)",
+  "manifest_all": {
+    "file": "manifest_all.tsv",
+    "targets": 119,
+    "files": 5778,
+    "bytes": 21360692654,
+    "sha256": "9c7c4f862d81f6ad60f267fcc5203571639574a3b85702989c6eefedae20185e"
+  },
+  "manifest_removed": {
+    "file": "manifest_removed.tsv",
+    "targets": 118,
+    "files": 5723,
+    "bytes": 21343002925,
+    "sha256": "88df61d40dd5c879faa64da169cd312dc538377299907c5ce7ec09d3fd5ccfba"
+  },
+  "restored": {
+    "path": "archive/2026-09-28_pre-mapper-rerun/data_raw",
+    "files": 55,
+    "bytes": 17689729,
+    "sha256_relpath_size": "904e5ee9ceb214026404b757f896a3985019aaa0d187249726a16a8f3357b443"
+  },
+  "verification": {
+    "backup_targets_verified": 119,
+    "tracked_files_removed": 0,
+    "broken_symlinks": 0,
+    "du_before": "64G",
+    "du_after": "44G"
+  }
+}
