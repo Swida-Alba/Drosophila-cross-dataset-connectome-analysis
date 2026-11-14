@@ -1,0 +1,188 @@
+{
+  "stamp": "20261020_145217",
+  "written_at": "2026-10-20T06:52:17+00:00",
+  "output": {
+    "path": "data/clock_validated_expanded/BANC_validated_198_somaSide.csv",
+    "sha256": "a15ec89c0d1434747f7b2fed0f5fe516443e0d5ccdfd3ac240a95dbc50aa6175",
+    "rows": 198,
+    "columns": [
+      "bodyId",
+      "type",
+      "instance",
+      "Class",
+      "Sub Class",
+      "is_native",
+      "mapper_status",
+      "fafb_mapped_type",
+      "custom_annotation",
+      "match_annotation",
+      "settled_type",
+      "soma_side"
+    ]
+  },
+  "inputs": {
+    "data/clock_validated_expanded/BANC_validated_198.csv": "b54416237de98eb1337581c93d9bf59ecae1668534ebf7416ea5934da220418e",
+    "datasets/banc_v888/banc_v888_allneurons_neuron_df.parquet": "99de7231e30a398154a92eb6f90bf54a0b7f2458ce769385918cbb639bedd36e",
+    "data/symmetry_per-type/BANC_unclassified_side_assignment.csv": "de395a7a34ada697829ba67bd740d8689d6cc943d644a54174330815b0f2ae16",
+    "data/symmetry_per-type/BANC_symmetry_per_type.csv": "c03ddf2091abb3eee30e331bf0ab61382132c39df86b49e0bce7da09ed6d7b44"
+  },
+  "side_attribution": {
+    "banc_index": 192,
+    "skeleton_density_37": 6,
+    "index_field": "Soma side (left/right; the six empty sides have root_position_nm = None)",
+    "assignment_source": "data/symmetry_per-type/BANC_unclassified_side_assignment.csv",
+    "assignments": [
+      {
+        "bodyId": "720575941432053423",
+        "type": "CB3252",
+        "n_nodes": "124",
+        "assigned_side_density": "0.0968",
+        "assigned_side": "right",
+        "confidence": "0.8065"
+      },
+      {
+        "bodyId": "720575941501939851",
+        "type": "CB3192",
+        "n_nodes": "2691",
+        "assigned_side_density": "0.2768",
+        "assigned_side": "right",
+        "confidence": "0.4463"
+      },
+      {
+        "bodyId": "720575941551308916",
+        "type": "CB2901",
+        "n_nodes": "133",
+        "assigned_side_density": "0.0",
+        "assigned_side": "right",
+        "confidence": "1.0"
+      },
+      {
+        "bodyId": "720575941599744192",
+        "type": "CB1770",
+        "n_nodes": "4822",
+        "assigned_side_density": "1.0",
+        "assigned_side": "left",
+        "confidence": "1.0"
+      },
+      {
+        "bodyId": "720575941613396582",
+        "type": "CB1791",
+        "n_nodes": "3504",
+        "assigned_side_density": "1.0",
+        "assigned_side": "left",
+        "confidence": "1.0"
+      },
+      {
+        "bodyId": "720575941658994768",
+        "type": "CB3508",
+        "n_nodes": "3195",
+        "assigned_side_density": "0.497",
+        "assigned_side": "right",
+        "confidence": "0.0059"
+      }
+    ],
+    "validation": "207/207 labeled agreement in sample; split-half CV mean 0.9906 (records/2026-10-06_type_mapper-banc-unclassified-side-assignment/)"
+  },
+  "totals": {
+    "left": 101,
+    "right": 97,
+    "total": 198
+  },
+  "per_type": {
+    "5th-LNv": {
+      "left": 1,
+      "right": 1
+    },
+    "APDN3": {
+      "left": 6,
+      "right": 6
+    },
+    "DN1a": {
+      "left": 2,
+      "right": 2
+    },
+    "DN1pA": {
+      "left": 4,
+      "right": 4
+    },
+    "DN1pB": {
+      "left": 2,
+      "right": 2
+    },
+    "DN1pC": {
+      "left": 2,
+      "right": 2
+    },
+    "DN1pD": {
+      "left": 4,
+      "right": 4
+    },
+    "DN1pE": {
+      "left": 2,
+      "right": 2
+    },
+    "DN2": {
+      "left": 2,
+      "right": 1
+    },
+    "LNd_CRY+": {
+      "left": 2,
+      "right": 2
+    },
+    "LNd_CRY+_ITP+": {
+      "left": 1,
+      "right": 1
+    },
+    "LNd_CRY-": {
+      "left": 3,
+      "right": 3
+    },
+    "LPN": {
+      "left": 3,
+      "right": 3
+    },
+    "l-CPDN3": {
+      "left": 1,
+      "right": 1
+    },
+    "l-LNv": {
+      "left": 3,
+      "right": 3
+    },
+    "s-CPDN3A": {
+      "left": 14,
+      "right": 17
+    },
+    "s-CPDN3B": {
+      "left": 9,
+      "right": 7
+    },
+    "s-CPDN3C": {
+      "left": 7,
+      "right": 12
+    },
+    "s-CPDN3D": {
+      "left": 19,
+      "right": 16
+    },
+    "s-CPDN3E": {
+      "left": 10,
+      "right": 4
+    },
+    "s-LNv": {
+      "left": 4,
+      "right": 4
+    }
+  },
+  "gates": {
+    "rows_198": true,
+    "all_bodyIds_in_index_once": true,
+    "empty_sides_equal_37_assignment_set": true,
+    "final_split_101L_97R": true,
+    "per_type_equals_page3_symmetry_table": true,
+    "original_columns_unchanged": true,
+    "output_columns_original_plus_soma_side": true,
+    "written_file_reread_equal": true
+  },
+  "not_claimed": "A side annotation for the validated table, not a claim-set change: the sides are `36`/`37`'s validated attribution and no membership moves."
+}

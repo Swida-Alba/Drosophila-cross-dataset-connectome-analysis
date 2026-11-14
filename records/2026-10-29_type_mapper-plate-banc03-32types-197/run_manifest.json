@@ -1,0 +1,89 @@
+{
+  "date": "2026-10-29",
+  "script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/244_patch_plate_banc03_32types_197.py",
+  "render_script": "workspaces/mcns_combined_isolate_20261026/manual_groups/scripts/243_render_banc197_plate_assets.py",
+  "deck": {
+    "path": "figures/type_mapper-clock_profile_plate_banc03_32types.pptx",
+    "bytes": 90659907,
+    "sha256": "f23a298d32c091f615ca133a963d322b12a4134f864ac6376a6105b19e5cd4fc",
+    "pages": 14,
+    "pictures": 587
+  },
+  "changed_pages": [
+    4,
+    7,
+    8,
+    9,
+    10
+  ],
+  "unchanged_pages": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    11,
+    12,
+    13,
+    14
+  ],
+  "page_changes": {
+    "4": "BANC s-CPDN3C cell re-rendered at 18 cells; row count 19->18; L|R 7|12->7|11; header BANC 198->197",
+    "7": "BANC s-CPDN3C front+top re-rendered; row count 19->18; L|R 7|12->7|11",
+    "8": "BANC validated whole-population snapshot re-rendered; validated count 198->197",
+    "9": "validated-basis symmetry chart and note regenerated from BANC 197",
+    "10": "BANC validated top snapshot re-rendered and flipped to the original top-view orientation"
+  },
+  "assets": {
+    "stamp": "20261029_014642",
+    "group_layers": 18,
+    "population_layers": 197,
+    "mesh_alpha": 0.03,
+    "neuron_alpha": 0.6,
+    "files": [
+      "data/processed/type_mapper-plate197-banc32type-20261029_014642/cropped/group_front_1400x444.png",
+      "data/processed/type_mapper-plate197-banc32type-20261029_014642/cropped/group_top_1621x635.png",
+      "data/processed/type_mapper-plate197-banc32type-20261029_014642/cropped/pop_front_1861x590.png",
+      "data/processed/type_mapper-plate197-banc32type-20261029_014642/cropped/pop_top_1621x635.png"
+    ]
+  },
+  "previews": {
+    "folder": "figures/type_mapper-clock_profile_plate_banc03_32types",
+    "new_files": [
+      "1.png",
+      "2.png",
+      "3.png",
+      "4.png",
+      "5.png",
+      "6.png",
+      "7.png",
+      "8.png",
+      "9.png",
+      "10.png",
+      "11.png",
+      "12.png",
+      "13.png",
+      "14.png"
+    ],
+    "retained": [
+      "DN3.png",
+      "nonDN3.png"
+    ]
+  },
+  "archive": "archive/2026-10-29_plate32-banc197/figures/",
+  "cpdn3_deck": {
+    "path": "figures/type_mapper-cpdn3-subtype-crops_32types.pptx",
+    "sha256": "2ed5f86563f7dd2e7ed989a3d882b45b3792704c5a9299ca980193715bf05241",
+    "bytes": 21018680,
+    "pages": 4,
+    "status": "BANC 197 (c1 7); page 4 note now names the excluded CB3767 720575941487532610; previews 1-4 refreshed"
+  },
+  "gates_passed": [
+    "14 pages and 587 pictures; changed pages 4/7/8/9/10 only",
+    "pages 1-3, 5-6, 11-14 image digests identical to the pre-run deck",
+    "page 4/7 row label 18 BANC and BANC L|R 7|11",
+    "page 8 validated text 197 neurons / 44 native types",
+    "page 9 chart generated from the BANC 197 symmetry frame",
+    "PDF visual check of pages 4,7,8,9,10; top-view orientation restored"
+  ]
+}

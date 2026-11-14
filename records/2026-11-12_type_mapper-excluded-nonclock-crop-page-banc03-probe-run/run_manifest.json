@@ -1,0 +1,89 @@
+{
+  "script": "analysis/246_excluded_nonclock_crop_page.py",
+  "stamp": "20261110_215200",
+  "run_kind": "PROBE \u2014 a scratch --out-deck relocate; the deliverable deck and its record are untouched",
+  "run_mode": "relocate \u2014 the deck already carried the page (a 52 rebuild relocated it); no render, no crops: the pixels and their gates are the inserting run's, preserved as same_folder_previous_run",
+  "population": {
+    "rows": 6,
+    "ids": [
+      "720575941482320579",
+      "720575941614563347",
+      "720575941527691778",
+      "720575941433226711",
+      "720575941507576229",
+      "720575941552883262"
+    ],
+    "claimed": {
+      "720575941482320579": "LPN",
+      "720575941614563347": "DN1pC",
+      "720575941527691778": "DN1pE",
+      "720575941433226711": "s-CPDN3A",
+      "720575941507576229": "s-CPDN3A",
+      "720575941552883262": "s-CPDN3D"
+    },
+    "native": {
+      "720575941482320579": "CB1215",
+      "720575941614563347": "SMP530",
+      "720575941527691778": "SMP532a",
+      "720575941433226711": "SMP229",
+      "720575941507576229": "CB1791",
+      "720575941552883262": "CB3449"
+    },
+    "verified": {
+      "720575941482320579": "",
+      "720575941614563347": "SMP202 (non-clock)",
+      "720575941527691778": "SMP531 (non-clock)",
+      "720575941433226711": "CB0386 (non-clock)",
+      "720575941507576229": "",
+      "720575941552883262": "SMP344a (non-clock)"
+    }
+  },
+  "hue": "#7f7f7f",
+  "neuron_alpha": 0.8,
+  "layout": {
+    "mode": "relocate",
+    "pages_before": 20,
+    "pages_after": 20,
+    "from_position": 11,
+    "new_page": 13,
+    "title": "Validation expansion \u2014 BANC's 6 excluded non-clock neurons, four crop schemes",
+    "inserted_after_title": "Validation expansion \u2014 BANC's 6 excluded non-clock neurons, four crop schemes",
+    "pictures": 0,
+    "pre_pages_untouched": true,
+    "previews_shifted": {
+      "12.png": "11.png",
+      "13.png": "12.png"
+    },
+    "preview_redrawn": "13.png",
+    "previews_unchanged": [
+      "1.png",
+      "10.png",
+      "14.png",
+      "15.png",
+      "16.png",
+      "17.png",
+      "18.png",
+      "19.png",
+      "2.png",
+      "20.png",
+      "3.png",
+      "4.png",
+      "5.png",
+      "6.png",
+      "7.png",
+      "8.png",
+      "9.png"
+    ],
+    "previews_pruned": [],
+    "superseded": null
+  },
+  "deck": {
+    "path": "/private/tmp/hue_test/type_mapper-validation-expansion_banc03.pptx",
+    "bytes": 45085644,
+    "sha256": "308696f3b50acf1b41ae2abcb4241dbcb2bcece800c9ce1163651d8a920fc61d"
+  },
+  "grade": {
+    "composed_on": "ba000de",
+    "drocat_dirty": false
+  }
+}

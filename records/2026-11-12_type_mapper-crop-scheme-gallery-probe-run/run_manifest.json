@@ -1,0 +1,3610 @@
+{
+  "script": "analysis/52_crop_scheme_gallery.py",
+  "stamp": "20261111_doublehue",
+  "run_kind": "PROBE \u2014 a scratch --out-deck or --no-page compose; the deliverable deck and its record are untouched",
+  "basis": "the four published tables and 46's filed list; the 60 ids are derived, not typed, and the 16 groups are that enumeration plus BANC's SMP217 (2026-10-10) and the validated fragment exclusion (2026-10-28)",
+  "population": {
+    "rows": 60,
+    "groups": 16,
+    "groups_of_more_than_one": 9,
+    "crops": 240,
+    "by_group": {
+      "MCNS \u00b7 SMP227 \u2192 s-CPDN3B": 3,
+      "MCNS \u00b7 SMP227 \u2192 s-CPDN3D": 3,
+      "MCNS \u00b7 5thsLNv_LNd6 \u00b7 _L pair": 2,
+      "MCNS \u00b7 5thsLNv_LNd6 \u00b7 11901 \u00b7 LNd_CRY+_ITP+": 1,
+      "MCNS \u00b7 5thsLNv_LNd6 \u00b7 12254 \u00b7 5th-LNv": 1,
+      "MCNS \u00b7 CB4091 \u2192 s-CPDN3C": 14,
+      "MCNS \u00b7 CB4091 \u2192 s-CPDN3D": 6,
+      "MCNS \u00b7 SMP217 \u2192 s-CPDN3A": 6,
+      "BANC \u00b7 retyped \u2192 DN1pC (1)": 1,
+      "BANC \u00b7 retyped \u2192 DN1pD (2)": 2,
+      "BANC \u00b7 retyped \u2192 DN2 (1)": 1,
+      "BANC \u00b7 retyped \u2192 s-CPDN3A (1)": 1,
+      "BANC \u00b7 retyped \u2192 s-CPDN3D (1)": 1,
+      "BANC \u00b7 DN3 fragments (borrowed)": 11,
+      "BANC \u00b7 SMP540, verified addition": 1,
+      "BANC \u00b7 SMP217 (curated, no flow) \u2192 s-CPDN3A": 6
+    },
+    "by_block": {
+      "block-dorsal": 43,
+      "block-wide": 17
+    },
+    "borrowed_block_rows": [
+      "720575941434192910",
+      "720575941453998919",
+      "720575941487532610",
+      "720575941492682471",
+      "720575941504744939",
+      "720575941522052791",
+      "720575941537522714",
+      "720575941556631123",
+      "720575941599714752",
+      "720575941646523080",
+      "720575941660346704"
+    ],
+    "neuron_hue_override": {
+      "720575941473335616": {
+        "color": "#8e24aa",
+        "reason": "the user, 2026-11-10: the palette green is not discriminative on BANC's green mesh \u2014 darker, non-green ink for this retyped neuron",
+        "settled": "s-CPDN3A"
+      }
+    }
+  },
+  "render": {
+    "mode": "reuse of this stamp (--skip-render)"
+  },
+  "schemes": {
+    "mesh": {
+      "source_of_box": "05.content_bbox on the image",
+      "column_head": "mesh (today)",
+      "panel_head": "mesh \u2014 the whole rendered brain, which is what today's crop keeps"
+    },
+    "population": {
+      "source_of_box": "50's as_fraction_of_template projected onto this image's own template bbox",
+      "column_head": "population",
+      "panel_head": "population \u2014 the volume's validated clock frame"
+    },
+    "skeleton": {
+      "source_of_box": "this image's dev>90 box + 2 % of the image",
+      "column_head": "skeleton",
+      "panel_head": "skeleton \u2014 this group's own ink box + 2 % of the image"
+    },
+    "block": {
+      "source_of_box": "50's as_fraction_of_template projected onto this image's own template bbox",
+      "column_head": "block (per row)",
+      "panel_head": "block \u2014 the frame fitted to this group's plate block"
+    }
+  },
+  "measurement_source": {
+    "path": "records/2026-10-09_type_mapper-cropping-midline-test/midline_measurement.json",
+    "sha256": "da49536678481981396e46381d8fa7eb94d2ac22b5517d1fb05effe4aabad993",
+    "keys_used": [
+      "template_bbox",
+      "midline_px_in_render",
+      "crop_schemes.population.as_fraction_of_template",
+      "block_groups.<block>.as_fraction_of_template"
+    ]
+  },
+  "gates": {
+    "midline_drift_px_worst_rows": 2,
+    "midline_drift_px_worst_aggregates": 2,
+    "noise_floor_px": 6.0,
+    "containment": "core and mesh-subtracted arbor boxes inside population and block, after clamping \u2014 per row AND per aggregate, enforced by refusal",
+    "alignment": "one mesh box per volume across every member of a group, measured per group; the composite's own mesh box must equal it",
+    "crops_clamped": {
+      "84060/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "100133/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "105297/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "124307/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "42274/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "94735/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "13531/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "13531/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "14633/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "14633/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "11901/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "11901/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "12254/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "12254/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "18681/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "551584/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "56763/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "69368/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "79028/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "99620/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "36307/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "41310/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "47043/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "55950/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "68760/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "71417/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "81097/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "82806/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "580843/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "58554/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "78467/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "80536/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "67273/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "80517/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "103556/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "103556/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "79077/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "79077/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "99524/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "99524/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "32796/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "32796/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "39416/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "39416/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "55787/population": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      },
+      "55787/block": {
+        "left": 0,
+        "top": 4,
+        "right": 0,
+        "bottom": 0
+      }
+    },
+    "arbor_over_core_px": {
+      "84060": 1.08,
+      "100133": 1.15,
+      "105297": 1.06,
+      "124307": 2.05,
+      "42274": 1.98,
+      "94735": 1.94,
+      "13531": 0.78,
+      "14633": 0.78,
+      "11901": 0.47,
+      "12254": 0.79,
+      "18681": 1.03,
+      "551584": 1.05,
+      "56763": 1.12,
+      "69368": 1.11,
+      "79028": 1.14,
+      "99620": 1.02,
+      "36307": 1.09,
+      "41310": 1.0,
+      "47043": 1.08,
+      "55950": 1.1,
+      "68760": 1.01,
+      "71417": 0.97,
+      "81097": 1.06,
+      "82806": 1.01,
+      "580843": 1.89,
+      "58554": 1.91,
+      "78467": 1.77,
+      "80536": 2.13,
+      "67273": 1.74,
+      "80517": 1.99,
+      "103556": 1.38,
+      "79077": 1.5,
+      "99524": 1.32,
+      "32796": 1.59,
+      "39416": 1.25,
+      "55787": 1.51,
+      "720575941450021813": null,
+      "720575941569161006": 0.03,
+      "720575941442149071": 0.01,
+      "720575941442027983": 0.01,
+      "720575941473335616": null,
+      "720575941499907041": 0.03,
+      "720575941434192910": 0.0,
+      "720575941453998919": null,
+      "720575941487532610": null,
+      "720575941492682471": null,
+      "720575941504744939": null,
+      "720575941522052791": null,
+      "720575941537522714": null,
+      "720575941556631123": null,
+      "720575941599714752": null,
+      "720575941646523080": null,
+      "720575941660346704": 0.0,
+      "720575941461367507": 0.06,
+      "720575941485617037": null,
+      "720575941504713666": null,
+      "720575941535285226": 0.0,
+      "720575941535961882": null,
+      "720575941592219688": null,
+      "720575941637740405": null
+    }
+  },
+  "aggregates": [
+    {
+      "group": "MCNS \u00b7 SMP227 \u2192 s-CPDN3B",
+      "neurons": 3,
+      "block": "block-dorsal",
+      "source_scene": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/MCNS/plot-3d_MCNS_MCNS_-_SMP227_s-CPDN3B_MCNS_-_SMP227_s-CPDN3B_MCNS_-_SMP227_s-CPDN3B_20261029_005951/individual_profiles",
+      "aggregate_png": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/MCNS/plot-3d_MCNS_MCNS_-_SMP227_s-CPDN3B_MCNS_-_SMP227_s-CPDN3B_MCNS_-_SMP227_s-CPDN3B_20261029_005951/individual_profiles/front_MCNS_-_SMP227_s-CPDN3B.png",
+      "size": [
+        1332,
+        790
+      ],
+      "hue": "#2ca02c",
+      "neuron_alpha": 0.8,
+      "midline_drift_px": 0,
+      "sum_member_core_px": 4082,
+      "aggregate_core_px": 3856,
+      "boxes": {
+        "mesh": [
+          35,
+          30,
+          1299,
+          758
+        ],
+        "population": [
+          116,
+          0,
+          1152,
+          686
+        ],
+        "skeleton": [
+          286,
+          48,
+          1089,
+          222
+        ],
+        "block": [
+          204,
+          1,
+          1134,
+          414
+        ]
+      },
+      "clamps": {
+        "skeleton": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "mesh": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "population": {
+          "left": 0,
+          "top": 4,
+          "right": 0,
+          "bottom": 0
+        },
+        "block": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "member_boxes": {
+        "84060": {
+          "core": [
+            691,
+            64,
+            1062,
+            206
+          ],
+          "arbor": [
+            691,
+            64,
+            1062,
+            207
+          ]
+        },
+        "100133": {
+          "core": [
+            315,
+            76,
+            628,
+            196
+          ],
+          "arbor": [
+            315,
+            75,
+            615,
+            196
+          ]
+        },
+        "105297": {
+          "core": [
+            313,
+            73,
+            630,
+            174
+          ],
+          "arbor": [
+            312,
+            72,
+            627,
+            171
+          ]
+        }
+      }
+    },
+    {
+      "group": "MCNS \u00b7 SMP227 \u2192 s-CPDN3D",
+      "neurons": 3,
+      "block": "block-dorsal",
+      "source_scene": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/MCNS/plot-3d_MCNS_MCNS_-_SMP227_s-CPDN3D_MCNS_-_SMP227_s-CPDN3D_MCNS_-_SMP227_s-CPDN3D_20261029_010000/individual_profiles",
+      "aggregate_png": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/MCNS/plot-3d_MCNS_MCNS_-_SMP227_s-CPDN3D_MCNS_-_SMP227_s-CPDN3D_MCNS_-_SMP227_s-CPDN3D_20261029_010000/individual_profiles/front_MCNS_-_SMP227_s-CPDN3D.png",
+      "size": [
+        1332,
+        790
+      ],
+      "hue": "#dbdb8d",
+      "neuron_alpha": 0.8,
+      "midline_drift_px": 1,
+      "sum_member_core_px": 2617,
+      "aggregate_core_px": 2602,
+      "boxes": {
+        "mesh": [
+          35,
+          30,
+          1299,
+          758
+        ],
+        "population": [
+          116,
+          0,
+          1152,
+          686
+        ],
+        "skeleton": [
+          307,
+          43,
+          1082,
+          190
+        ],
+        "block": [
+          204,
+          1,
+          1134,
+          414
+        ]
+      },
+      "clamps": {
+        "skeleton": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "mesh": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "population": {
+          "left": 0,
+          "top": 4,
+          "right": 0,
+          "bottom": 0
+        },
+        "block": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "member_boxes": {
+        "124307": {
+          "core": [
+            682,
+            60,
+            1018,
+            171
+          ],
+          "arbor": [
+            681,
+            60,
+            1019,
+            172
+          ]
+        },
+        "42274": {
+          "core": [
+            680,
+            59,
+            1055,
+            161
+          ],
+          "arbor": [
+            681,
+            59,
+            1056,
+            160
+          ]
+        },
+        "94735": {
+          "core": [
+            334,
+            82,
+            625,
+            174
+          ],
+          "arbor": [
+            333,
+            81,
+            623,
+            169
+          ]
+        }
+      }
+    },
+    {
+      "group": "MCNS \u00b7 5thsLNv_LNd6 \u00b7 _L pair",
+      "neurons": 2,
+      "block": "block-wide",
+      "source_scene": "data/processed/type_mapper-crop-scheme-gallery-20261111_doublehue/rendered/aggregates/MCNS/plot-3d_MCNS_MCNS_-_5thsLNv_LNd6_-_L_pair_MCNS_-_5thsLNv_LNd6_-_L_pair_20261112_223426/individual_profiles",
+      "aggregate_png": "data/processed/type_mapper-crop-scheme-gallery-20261111_doublehue/rendered/aggregates/MCNS/plot-3d_MCNS_MCNS_-_5thsLNv_LNd6_-_L_pair_MCNS_-_5thsLNv_LNd6_-_L_pair_20261112_223426/individual_profiles/front_MCNS_-_5thsLNv_LNd6_-_L_pair.png",
+      "size": [
+        1332,
+        790
+      ],
+      "hue": "#9467bd",
+      "neuron_alpha": 0.8,
+      "midline_drift_px": 1,
+      "sum_member_core_px": 11960,
+      "aggregate_core_px": 10908,
+      "boxes": {
+        "mesh": [
+          35,
+          30,
+          1299,
+          758
+        ],
+        "population": [
+          116,
+          0,
+          1152,
+          686
+        ],
+        "skeleton": [
+          442,
+          63,
+          1099,
+          543
+        ],
+        "block": [
+          116,
+          0,
+          1222,
+          686
+        ]
+      },
+      "clamps": {
+        "skeleton": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "mesh": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "population": {
+          "left": 0,
+          "top": 4,
+          "right": 0,
+          "bottom": 0
+        },
+        "block": {
+          "left": 0,
+          "top": 4,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "member_boxes": {
+        "13531": {
+          "core": [
+            489,
+            79,
+            1070,
+            527
+          ],
+          "arbor": [
+            486,
+            79,
+            952,
+            357
+          ]
+        },
+        "14633": {
+          "core": [
+            469,
+            85,
+            1072,
+            527
+          ],
+          "arbor": [
+            469,
+            84,
+            1072,
+            340
+          ]
+        }
+      }
+    },
+    {
+      "group": "MCNS \u00b7 5thsLNv_LNd6 \u00b7 11901 \u00b7 LNd_CRY+_ITP+",
+      "neurons": 1,
+      "block": "block-wide",
+      "source_scene": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/MCNS/plot-3d_MCNS_MCNS_-_5thsLNv_LNd6_-_11901_-_LNd_CRY-_ITP_20261029_010018/individual_profiles",
+      "aggregate_png": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/MCNS/plot-3d_MCNS_MCNS_-_5thsLNv_LNd6_-_11901_-_LNd_CRY-_ITP_20261029_010018/individual_profiles/front_MCNS_-_5thsLNv_LNd6_-_11901_-_LNd_CRY+_ITP+.png",
+      "size": [
+        1332,
+        790
+      ],
+      "hue": "#ff7f0e",
+      "neuron_alpha": 0.8,
+      "midline_drift_px": 0,
+      "sum_member_core_px": 8057,
+      "aggregate_core_px": 8057,
+      "boxes": {
+        "mesh": [
+          35,
+          30,
+          1299,
+          758
+        ],
+        "population": [
+          116,
+          0,
+          1152,
+          686
+        ],
+        "skeleton": [
+          218,
+          67,
+          858,
+          570
+        ],
+        "block": [
+          116,
+          0,
+          1222,
+          686
+        ]
+      },
+      "clamps": {
+        "skeleton": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "mesh": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "population": {
+          "left": 0,
+          "top": 4,
+          "right": 0,
+          "bottom": 0
+        },
+        "block": {
+          "left": 0,
+          "top": 4,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "member_boxes": {
+        "11901": {
+          "core": [
+            245,
+            83,
+            831,
+            554
+          ],
+          "arbor": [
+            386,
+            82,
+            832,
+            432
+          ]
+        }
+      }
+    },
+    {
+      "group": "MCNS \u00b7 5thsLNv_LNd6 \u00b7 12254 \u00b7 5th-LNv",
+      "neurons": 1,
+      "block": "block-wide",
+      "source_scene": "data/processed/type_mapper-crop-scheme-gallery-20261111_doublehue/rendered/aggregates/MCNS/plot-3d_MCNS_MCNS_-_5thsLNv_LNd6_-_12254_-_5th-LNv_20261112_223435/individual_profiles",
+      "aggregate_png": "data/processed/type_mapper-crop-scheme-gallery-20261111_doublehue/rendered/aggregates/MCNS/plot-3d_MCNS_MCNS_-_5thsLNv_LNd6_-_12254_-_5th-LNv_20261112_223435/individual_profiles/front_MCNS_-_5thsLNv_LNd6_-_12254_-_5th-LNv.png",
+      "size": [
+        1332,
+        790
+      ],
+      "hue": "#9467bd",
+      "neuron_alpha": 0.8,
+      "midline_drift_px": 0,
+      "sum_member_core_px": 4971,
+      "aggregate_core_px": 4971,
+      "boxes": {
+        "mesh": [
+          35,
+          30,
+          1299,
+          758
+        ],
+        "population": [
+          116,
+          0,
+          1152,
+          686
+        ],
+        "skeleton": [
+          209,
+          74,
+          845,
+          589
+        ],
+        "block": [
+          116,
+          0,
+          1222,
+          686
+        ]
+      },
+      "clamps": {
+        "skeleton": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "mesh": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "population": {
+          "left": 0,
+          "top": 4,
+          "right": 0,
+          "bottom": 0
+        },
+        "block": {
+          "left": 0,
+          "top": 4,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "member_boxes": {
+        "12254": {
+          "core": [
+            236,
+            90,
+            818,
+            573
+          ],
+          "arbor": [
+            386,
+            86,
+            820,
+            395
+          ]
+        }
+      }
+    },
+    {
+      "group": "MCNS \u00b7 CB4091 \u2192 s-CPDN3C",
+      "neurons": 14,
+      "block": "block-dorsal",
+      "source_scene": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/MCNS/plot-3d_MCNS_MCNS_-_CB4091_s-CPDN3C_MCNS_-_CB4091_s-CPDN3C_etc12_20261029_010038/individual_profiles",
+      "aggregate_png": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/MCNS/plot-3d_MCNS_MCNS_-_CB4091_s-CPDN3C_MCNS_-_CB4091_s-CPDN3C_etc12_20261029_010038/individual_profiles/front_MCNS_-_CB4091_s-CPDN3C.png",
+      "size": [
+        1332,
+        790
+      ],
+      "hue": "#70883a",
+      "neuron_alpha": 0.8,
+      "midline_drift_px": 2,
+      "sum_member_core_px": 26846,
+      "aggregate_core_px": 18313,
+      "boxes": {
+        "mesh": [
+          35,
+          30,
+          1299,
+          758
+        ],
+        "population": [
+          116,
+          0,
+          1152,
+          686
+        ],
+        "skeleton": [
+          264,
+          23,
+          1076,
+          247
+        ],
+        "block": [
+          204,
+          1,
+          1134,
+          414
+        ]
+      },
+      "clamps": {
+        "skeleton": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "mesh": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "population": {
+          "left": 0,
+          "top": 4,
+          "right": 0,
+          "bottom": 0
+        },
+        "block": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "member_boxes": {
+        "18681": {
+          "core": [
+            653,
+            41,
+            975,
+            162
+          ],
+          "arbor": [
+            653,
+            46,
+            975,
+            160
+          ]
+        },
+        "551584": {
+          "core": [
+            671,
+            56,
+            1033,
+            177
+          ],
+          "arbor": [
+            671,
+            56,
+            1033,
+            160
+          ]
+        },
+        "56763": {
+          "core": [
+            667,
+            52,
+            1041,
+            231
+          ],
+          "arbor": [
+            669,
+            51,
+            1041,
+            236
+          ]
+        },
+        "69368": {
+          "core": [
+            697,
+            48,
+            1049,
+            192
+          ],
+          "arbor": [
+            699,
+            48,
+            1050,
+            193
+          ]
+        },
+        "79028": {
+          "core": [
+            672,
+            51,
+            1022,
+            159
+          ],
+          "arbor": [
+            672,
+            51,
+            1022,
+            158
+          ]
+        },
+        "99620": {
+          "core": [
+            615,
+            39,
+            1041,
+            164
+          ],
+          "arbor": [
+            613,
+            41,
+            1042,
+            163
+          ]
+        },
+        "36307": {
+          "core": [
+            340,
+            64,
+            638,
+            172
+          ],
+          "arbor": [
+            340,
+            62,
+            638,
+            170
+          ]
+        },
+        "41310": {
+          "core": [
+            322,
+            52,
+            654,
+            178
+          ],
+          "arbor": [
+            324,
+            52,
+            654,
+            173
+          ]
+        },
+        "47043": {
+          "core": [
+            342,
+            56,
+            632,
+            175
+          ],
+          "arbor": [
+            342,
+            56,
+            631,
+            171
+          ]
+        },
+        "55950": {
+          "core": [
+            333,
+            46,
+            646,
+            216
+          ],
+          "arbor": [
+            333,
+            46,
+            646,
+            216
+          ]
+        },
+        "68760": {
+          "core": [
+            349,
+            62,
+            648,
+            176
+          ],
+          "arbor": [
+            348,
+            62,
+            647,
+            169
+          ]
+        },
+        "71417": {
+          "core": [
+            329,
+            62,
+            646,
+            173
+          ],
+          "arbor": [
+            329,
+            62,
+            647,
+            166
+          ]
+        },
+        "81097": {
+          "core": [
+            291,
+            64,
+            708,
+            222
+          ],
+          "arbor": [
+            291,
+            64,
+            709,
+            222
+          ]
+        },
+        "82806": {
+          "core": [
+            336,
+            60,
+            664,
+            178
+          ],
+          "arbor": [
+            336,
+            60,
+            664,
+            165
+          ]
+        }
+      }
+    },
+    {
+      "group": "MCNS \u00b7 CB4091 \u2192 s-CPDN3D",
+      "neurons": 6,
+      "block": "block-dorsal",
+      "source_scene": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/MCNS/plot-3d_MCNS_MCNS_-_CB4091_s-CPDN3D_MCNS_-_CB4091_s-CPDN3D_etc4_20261029_010049/individual_profiles",
+      "aggregate_png": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/MCNS/plot-3d_MCNS_MCNS_-_CB4091_s-CPDN3D_MCNS_-_CB4091_s-CPDN3D_etc4_20261029_010049/individual_profiles/front_MCNS_-_CB4091_s-CPDN3D.png",
+      "size": [
+        1332,
+        790
+      ],
+      "hue": "#dbdb8d",
+      "neuron_alpha": 0.8,
+      "midline_drift_px": 1,
+      "sum_member_core_px": 6346,
+      "aggregate_core_px": 6126,
+      "boxes": {
+        "mesh": [
+          35,
+          30,
+          1299,
+          758
+        ],
+        "population": [
+          116,
+          0,
+          1152,
+          686
+        ],
+        "skeleton": [
+          258,
+          30,
+          1058,
+          387
+        ],
+        "block": [
+          204,
+          1,
+          1134,
+          414
+        ]
+      },
+      "clamps": {
+        "skeleton": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "mesh": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "population": {
+          "left": 0,
+          "top": 4,
+          "right": 0,
+          "bottom": 0
+        },
+        "block": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "member_boxes": {
+        "580843": {
+          "core": [
+            609,
+            46,
+            967,
+            161
+          ],
+          "arbor": [
+            608,
+            45,
+            968,
+            160
+          ]
+        },
+        "58554": {
+          "core": [
+            674,
+            62,
+            1022,
+            162
+          ],
+          "arbor": [
+            672,
+            61,
+            1021,
+            163
+          ]
+        },
+        "78467": {
+          "core": [
+            660,
+            46,
+            1027,
+            287
+          ],
+          "arbor": [
+            660,
+            44,
+            1028,
+            286
+          ]
+        },
+        "80536": {
+          "core": [
+            669,
+            53,
+            1031,
+            161
+          ],
+          "arbor": [
+            669,
+            52,
+            1031,
+            160
+          ]
+        },
+        "67273": {
+          "core": [
+            285,
+            51,
+            773,
+            371
+          ],
+          "arbor": [
+            284,
+            50,
+            774,
+            344
+          ]
+        },
+        "80517": {
+          "core": [
+            311,
+            57,
+            628,
+            316
+          ],
+          "arbor": [
+            310,
+            57,
+            628,
+            317
+          ]
+        }
+      }
+    },
+    {
+      "group": "MCNS \u00b7 SMP217 \u2192 s-CPDN3A",
+      "neurons": 6,
+      "block": "block-wide",
+      "source_scene": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/MCNS/plot-3d_MCNS_MCNS_-_SMP217_s-CPDN3A_MCNS_-_SMP217_s-CPDN3A_etc4_20261029_010059/individual_profiles",
+      "aggregate_png": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/MCNS/plot-3d_MCNS_MCNS_-_SMP217_s-CPDN3A_MCNS_-_SMP217_s-CPDN3A_etc4_20261029_010059/individual_profiles/front_MCNS_-_SMP217_s-CPDN3A.png",
+      "size": [
+        1332,
+        790
+      ],
+      "hue": "#98df8a",
+      "neuron_alpha": 0.8,
+      "midline_drift_px": 0,
+      "sum_member_core_px": 6653,
+      "aggregate_core_px": 6371,
+      "boxes": {
+        "mesh": [
+          35,
+          30,
+          1299,
+          758
+        ],
+        "population": [
+          116,
+          0,
+          1152,
+          686
+        ],
+        "skeleton": [
+          245,
+          33,
+          1086,
+          508
+        ],
+        "block": [
+          116,
+          0,
+          1222,
+          686
+        ]
+      },
+      "clamps": {
+        "skeleton": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "mesh": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "population": {
+          "left": 0,
+          "top": 4,
+          "right": 0,
+          "bottom": 0
+        },
+        "block": {
+          "left": 0,
+          "top": 4,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "member_boxes": {
+        "103556": {
+          "core": [
+            697,
+            64,
+            1050,
+            455
+          ],
+          "arbor": [
+            697,
+            62,
+            1051,
+            337
+          ]
+        },
+        "79077": {
+          "core": [
+            707,
+            49,
+            1048,
+            375
+          ],
+          "arbor": [
+            708,
+            48,
+            1048,
+            331
+          ]
+        },
+        "99524": {
+          "core": [
+            689,
+            73,
+            1059,
+            442
+          ],
+          "arbor": [
+            688,
+            72,
+            1059,
+            352
+          ]
+        },
+        "32796": {
+          "core": [
+            272,
+            53,
+            619,
+            413
+          ],
+          "arbor": [
+            271,
+            52,
+            623,
+            344
+          ]
+        },
+        "39416": {
+          "core": [
+            304,
+            86,
+            633,
+            492
+          ],
+          "arbor": [
+            304,
+            85,
+            633,
+            346
+          ]
+        },
+        "55787": {
+          "core": [
+            291,
+            61,
+            625,
+            460
+          ],
+          "arbor": [
+            290,
+            61,
+            625,
+            349
+          ]
+        }
+      }
+    },
+    {
+      "group": "BANC \u00b7 retyped \u2192 DN1pC (1)",
+      "neurons": 1,
+      "block": "block-dorsal",
+      "source_scene": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/BANC/plot-3d_BANC_BANC_-_retyped_DN1pC_1_20261029_010110/individual_profiles",
+      "aggregate_png": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/BANC/plot-3d_BANC_BANC_-_retyped_DN1pC_1_20261029_010110/individual_profiles/front_BANC_-_retyped_DN1pC_1.png",
+      "size": [
+        1905,
+        629
+      ],
+      "hue": "#8c564b",
+      "neuron_alpha": 0.8,
+      "midline_drift_px": 0,
+      "sum_member_core_px": 1530,
+      "aggregate_core_px": 1530,
+      "boxes": {
+        "mesh": [
+          34,
+          31,
+          1871,
+          597
+        ],
+        "population": [
+          274,
+          5,
+          1408,
+          490
+        ],
+        "skeleton": [
+          828,
+          56,
+          1175,
+          187
+        ],
+        "block": [
+          324,
+          11,
+          1376,
+          387
+        ]
+      },
+      "clamps": {
+        "skeleton": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "mesh": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "population": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "block": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "member_boxes": {
+        "720575941450021813": {
+          "core": [
+            866,
+            69,
+            1137,
+            174
+          ],
+          "arbor": null
+        }
+      }
+    },
+    {
+      "group": "BANC \u00b7 retyped \u2192 DN1pD (2)",
+      "neurons": 2,
+      "block": "block-dorsal",
+      "source_scene": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/BANC/plot-3d_BANC_BANC_-_retyped_DN1pD_2_BANC_-_retyped_DN1pD_2_20261029_010120/individual_profiles",
+      "aggregate_png": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/BANC/plot-3d_BANC_BANC_-_retyped_DN1pD_2_BANC_-_retyped_DN1pD_2_20261029_010120/individual_profiles/front_BANC_-_retyped_DN1pD_2.png",
+      "size": [
+        1905,
+        629
+      ],
+      "hue": "#c49c94",
+      "neuron_alpha": 0.8,
+      "midline_drift_px": 2,
+      "sum_member_core_px": 2207,
+      "aggregate_core_px": 2155,
+      "boxes": {
+        "mesh": [
+          34,
+          31,
+          1871,
+          597
+        ],
+        "population": [
+          274,
+          5,
+          1408,
+          490
+        ],
+        "skeleton": [
+          638,
+          38,
+          1095,
+          164
+        ],
+        "block": [
+          324,
+          11,
+          1376,
+          387
+        ]
+      },
+      "clamps": {
+        "skeleton": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "mesh": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "population": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "block": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "member_boxes": {
+        "720575941569161006": {
+          "core": [
+            717,
+            62,
+            1057,
+            120
+          ],
+          "arbor": [
+            793,
+            99,
+            800,
+            107
+          ]
+        },
+        "720575941442149071": {
+          "core": [
+            676,
+            51,
+            1027,
+            151
+          ],
+          "arbor": [
+            795,
+            100,
+            799,
+            105
+          ]
+        }
+      }
+    },
+    {
+      "group": "BANC \u00b7 retyped \u2192 DN2 (1)",
+      "neurons": 1,
+      "block": "block-dorsal",
+      "source_scene": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/BANC/plot-3d_BANC_BANC_-_retyped_DN2_1_20261029_010131/individual_profiles",
+      "aggregate_png": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/BANC/plot-3d_BANC_BANC_-_retyped_DN2_1_20261029_010131/individual_profiles/front_BANC_-_retyped_DN2_1.png",
+      "size": [
+        1905,
+        629
+      ],
+      "hue": "#393b79",
+      "neuron_alpha": 0.8,
+      "midline_drift_px": 2,
+      "sum_member_core_px": 2290,
+      "aggregate_core_px": 2290,
+      "boxes": {
+        "mesh": [
+          34,
+          31,
+          1871,
+          597
+        ],
+        "population": [
+          274,
+          5,
+          1408,
+          490
+        ],
+        "skeleton": [
+          629,
+          54,
+          1179,
+          205
+        ],
+        "block": [
+          324,
+          11,
+          1376,
+          387
+        ]
+      },
+      "clamps": {
+        "skeleton": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "mesh": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "population": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "block": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "member_boxes": {
+        "720575941442027983": {
+          "core": [
+            667,
+            67,
+            1141,
+            192
+          ],
+          "arbor": [
+            792,
+            99,
+            801,
+            108
+          ]
+        }
+      }
+    },
+    {
+      "group": "BANC \u00b7 retyped \u2192 s-CPDN3A (1)",
+      "neurons": 1,
+      "block": "block-wide",
+      "source_scene": "data/processed/type_mapper-crop-scheme-gallery-20261111_doublehue/rendered/aggregates/BANC/plot-3d_BANC_BANC_-_retyped_s-CPDN3A_1_20261112_223442/individual_profiles",
+      "aggregate_png": "data/processed/type_mapper-crop-scheme-gallery-20261111_doublehue/rendered/aggregates/BANC/plot-3d_BANC_BANC_-_retyped_s-CPDN3A_1_20261112_223442/individual_profiles/front_BANC_-_retyped_s-CPDN3A_1.png",
+      "size": [
+        1905,
+        629
+      ],
+      "hue": "#8e24aa",
+      "neuron_alpha": 0.8,
+      "midline_drift_px": 0,
+      "sum_member_core_px": 1330,
+      "aggregate_core_px": 1330,
+      "boxes": {
+        "mesh": [
+          34,
+          31,
+          1871,
+          597
+        ],
+        "population": [
+          274,
+          5,
+          1408,
+          490
+        ],
+        "skeleton": [
+          849,
+          64,
+          1308,
+          298
+        ],
+        "block": [
+          274,
+          5,
+          1426,
+          490
+        ]
+      },
+      "clamps": {
+        "skeleton": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "mesh": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "population": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "block": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "member_boxes": {
+        "720575941473335616": {
+          "core": [
+            887,
+            77,
+            1270,
+            285
+          ],
+          "arbor": null
+        }
+      }
+    },
+    {
+      "group": "BANC \u00b7 retyped \u2192 s-CPDN3D (1)",
+      "neurons": 1,
+      "block": "block-dorsal",
+      "source_scene": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/BANC/plot-3d_BANC_BANC_-_retyped_s-CPDN3D_1_20261029_010151/individual_profiles",
+      "aggregate_png": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/BANC/plot-3d_BANC_BANC_-_retyped_s-CPDN3D_1_20261029_010151/individual_profiles/front_BANC_-_retyped_s-CPDN3D_1.png",
+      "size": [
+        1905,
+        629
+      ],
+      "hue": "#dbdb8d",
+      "neuron_alpha": 0.8,
+      "midline_drift_px": 0,
+      "sum_member_core_px": 892,
+      "aggregate_core_px": 892,
+      "boxes": {
+        "mesh": [
+          34,
+          31,
+          1871,
+          597
+        ],
+        "population": [
+          274,
+          5,
+          1408,
+          490
+        ],
+        "skeleton": [
+          440,
+          63,
+          991,
+          171
+        ],
+        "block": [
+          324,
+          11,
+          1376,
+          387
+        ]
+      },
+      "clamps": {
+        "skeleton": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "mesh": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "population": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "block": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "member_boxes": {
+        "720575941499907041": {
+          "core": [
+            478,
+            76,
+            953,
+            158
+          ],
+          "arbor": [
+            792,
+            100,
+            799,
+            105
+          ]
+        }
+      }
+    },
+    {
+      "group": "BANC \u00b7 DN3 fragments (borrowed)",
+      "neurons": 11,
+      "block": "block-dorsal",
+      "source_scene": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/BANC/plot-3d_BANC_BANC_-_DN3_fragments_borrowed_BANC_-_DN3_fragments_borrowed_etc9_20261029_010203/individual_profiles",
+      "aggregate_png": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/BANC/plot-3d_BANC_BANC_-_DN3_fragments_borrowed_BANC_-_DN3_fragments_borrowed_etc9_20261029_010203/individual_profiles/front_BANC_-_DN3_fragments_borrowed.png",
+      "size": [
+        1905,
+        629
+      ],
+      "hue": "#d62728",
+      "neuron_alpha": 0.8,
+      "midline_drift_px": 0,
+      "sum_member_core_px": 3573,
+      "aggregate_core_px": 2834,
+      "boxes": {
+        "mesh": [
+          34,
+          31,
+          1871,
+          597
+        ],
+        "population": [
+          274,
+          5,
+          1408,
+          490
+        ],
+        "skeleton": [
+          353,
+          96,
+          1274,
+          260
+        ],
+        "block": [
+          324,
+          11,
+          1376,
+          387
+        ]
+      },
+      "clamps": {
+        "skeleton": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "mesh": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "population": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "block": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "member_boxes": {
+        "720575941434192910": {
+          "core": [
+            398,
+            147,
+            583,
+            208
+          ],
+          "arbor": [
+            537,
+            169,
+            537,
+            169
+          ]
+        },
+        "720575941453998919": {
+          "core": [
+            405,
+            146,
+            525,
+            158
+          ],
+          "arbor": null
+        },
+        "720575941487532610": {
+          "core": [
+            412,
+            144,
+            555,
+            192
+          ],
+          "arbor": null
+        },
+        "720575941492682471": {
+          "core": [
+            397,
+            132,
+            519,
+            168
+          ],
+          "arbor": null
+        },
+        "720575941504744939": {
+          "core": [
+            1161,
+            110,
+            1236,
+            129
+          ],
+          "arbor": null
+        },
+        "720575941522052791": {
+          "core": [
+            427,
+            149,
+            540,
+            189
+          ],
+          "arbor": null
+        },
+        "720575941537522714": {
+          "core": [
+            391,
+            146,
+            544,
+            180
+          ],
+          "arbor": null
+        },
+        "720575941556631123": {
+          "core": [
+            417,
+            133,
+            508,
+            152
+          ],
+          "arbor": null
+        },
+        "720575941599714752": {
+          "core": [
+            1121,
+            109,
+            1217,
+            129
+          ],
+          "arbor": null
+        },
+        "720575941646523080": {
+          "core": [
+            391,
+            131,
+            591,
+            232
+          ],
+          "arbor": null
+        },
+        "720575941660346704": {
+          "core": [
+            392,
+            121,
+            577,
+            247
+          ],
+          "arbor": [
+            538,
+            169,
+            538,
+            169
+          ]
+        }
+      }
+    },
+    {
+      "group": "BANC \u00b7 SMP540, verified addition",
+      "neurons": 1,
+      "block": "block-dorsal",
+      "source_scene": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/BANC/plot-3d_BANC_BANC_-_SMP540_verified_addition_20261029_010213/individual_profiles",
+      "aggregate_png": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/BANC/plot-3d_BANC_BANC_-_SMP540_verified_addition_20261029_010213/individual_profiles/front_BANC_-_SMP540_verified_addition.png",
+      "size": [
+        1905,
+        629
+      ],
+      "hue": "#c49c94",
+      "neuron_alpha": 0.8,
+      "midline_drift_px": 0,
+      "sum_member_core_px": 1453,
+      "aggregate_core_px": 1453,
+      "boxes": {
+        "mesh": [
+          34,
+          31,
+          1871,
+          597
+        ],
+        "population": [
+          274,
+          5,
+          1408,
+          490
+        ],
+        "skeleton": [
+          593,
+          44,
+          1009,
+          157
+        ],
+        "block": [
+          324,
+          11,
+          1376,
+          387
+        ]
+      },
+      "clamps": {
+        "skeleton": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "mesh": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "population": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "block": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "member_boxes": {
+        "720575941461367507": {
+          "core": [
+            631,
+            57,
+            971,
+            144
+          ],
+          "arbor": [
+            792,
+            100,
+            804,
+            111
+          ]
+        }
+      }
+    },
+    {
+      "group": "BANC \u00b7 SMP217 (curated, no flow) \u2192 s-CPDN3A",
+      "neurons": 6,
+      "block": "block-wide",
+      "source_scene": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/BANC/plot-3d_BANC_BANC_-_SMP217_curated_no_flow_s-CPDN3A_BANC_-_SMP217_curated_no_flow_s_9c6400_20261029_010225/individual_profiles",
+      "aggregate_png": "data/processed/type_mapper-crop-scheme-gallery-20261029_010500/rendered/aggregates/BANC/plot-3d_BANC_BANC_-_SMP217_curated_no_flow_s-CPDN3A_BANC_-_SMP217_curated_no_flow_s_9c6400_20261029_010225/individual_profiles/front_BANC_-_SMP217_curated_no_flow_s-CPDN3A.png",
+      "size": [
+        1905,
+        629
+      ],
+      "hue": "#98df8a",
+      "neuron_alpha": 0.8,
+      "midline_drift_px": 0,
+      "sum_member_core_px": 5032,
+      "aggregate_core_px": 4711,
+      "boxes": {
+        "mesh": [
+          34,
+          31,
+          1871,
+          597
+        ],
+        "population": [
+          274,
+          5,
+          1408,
+          490
+        ],
+        "skeleton": [
+          356,
+          58,
+          1250,
+          413
+        ],
+        "block": [
+          274,
+          5,
+          1426,
+          490
+        ]
+      },
+      "clamps": {
+        "skeleton": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "mesh": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "population": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "block": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "member_boxes": {
+        "720575941485617037": {
+          "core": [
+            415,
+            83,
+            765,
+            327
+          ],
+          "arbor": null
+        },
+        "720575941504713666": {
+          "core": [
+            394,
+            71,
+            803,
+            255
+          ],
+          "arbor": null
+        },
+        "720575941535285226": {
+          "core": [
+            413,
+            82,
+            804,
+            259
+          ],
+          "arbor": [
+            537,
+            168,
+            542,
+            169
+          ]
+        },
+        "720575941535961882": {
+          "core": [
+            429,
+            82,
+            767,
+            393
+          ],
+          "arbor": null
+        },
+        "720575941592219688": {
+          "core": [
+            394,
+            81,
+            792,
+            400
+          ],
+          "arbor": null
+        },
+        "720575941637740405": {
+          "core": [
+            902,
+            73,
+            1212,
+            339
+          ],
+          "arbor": null
+        }
+      }
+    }
+  ],
+  "layout": {
+    "pages_before": 20,
+    "own_pages_replaced": [
+      "type_mapper crop schemes \u2014 male-CNS groups, 8 rows x 4 crop schemes",
+      "type_mapper crop schemes \u2014 BANC groups, 8 rows x 4 crop schemes",
+      "type_mapper crop schemes \u2014 per-neuron rows, page 1/7: 10 neurons in 5 bands",
+      "type_mapper crop schemes \u2014 per-neuron rows, page 2/7: 7 neurons in 1 band",
+      "type_mapper crop schemes \u2014 per-neuron rows, page 3/7: 7 neurons in 1 band",
+      "type_mapper crop schemes \u2014 per-neuron rows, page 4/7: 12 neurons in 2 bands",
+      "type_mapper crop schemes \u2014 per-neuron rows, page 5/7: 6 neurons in 5 bands",
+      "type_mapper crop schemes \u2014 per-neuron rows, page 6/7: 12 neurons in 2 bands",
+      "type_mapper crop schemes \u2014 per-neuron rows, page 7/7: 6 neurons in 1 band"
+    ],
+    "pages_after": 20,
+    "foreign_pages": 11,
+    "new_pages": 9,
+    "pictures": 304,
+    "page_size_mm": [
+      210.0,
+      297.0
+    ],
+    "row_band_mm": 260.5,
+    "new_titles": [
+      "type_mapper crop schemes \u2014 male-CNS groups, 8 rows x 4 crop schemes",
+      "type_mapper crop schemes \u2014 BANC groups, 8 rows x 4 crop schemes",
+      "type_mapper crop schemes \u2014 per-neuron rows, page 1/7: 10 neurons in 5 bands",
+      "type_mapper crop schemes \u2014 per-neuron rows, page 2/7: 7 neurons in 1 band",
+      "type_mapper crop schemes \u2014 per-neuron rows, page 3/7: 7 neurons in 1 band",
+      "type_mapper crop schemes \u2014 per-neuron rows, page 4/7: 12 neurons in 2 bands",
+      "type_mapper crop schemes \u2014 per-neuron rows, page 5/7: 6 neurons in 5 bands",
+      "type_mapper crop schemes \u2014 per-neuron rows, page 6/7: 12 neurons in 2 bands",
+      "type_mapper crop schemes \u2014 per-neuron rows, page 7/7: 6 neurons in 1 band"
+    ],
+    "previews": [
+      "figures/type_mapper-validation-expansion_banc03/12.png",
+      "figures/type_mapper-validation-expansion_banc03/13.png",
+      "figures/type_mapper-validation-expansion_banc03/14.png",
+      "figures/type_mapper-validation-expansion_banc03/15.png",
+      "figures/type_mapper-validation-expansion_banc03/16.png",
+      "figures/type_mapper-validation-expansion_banc03/17.png",
+      "figures/type_mapper-validation-expansion_banc03/18.png",
+      "figures/type_mapper-validation-expansion_banc03/19.png",
+      "figures/type_mapper-validation-expansion_banc03/20.png"
+    ],
+    "previews_new": [],
+    "previews_pruned": [],
+    "previews_unchanged": [
+      "1.png",
+      "10.png",
+      "11.png",
+      "2.png",
+      "3.png",
+      "4.png",
+      "5.png",
+      "6.png",
+      "7.png",
+      "8.png",
+      "9.png"
+    ],
+    "superseded": null,
+    "per_page": [
+      {
+        "kind": "groups",
+        "page": 21,
+        "volume": "MCNS",
+        "rows": 8,
+        "row_h_mm": 31.16,
+        "img_w_mm": 39.8,
+        "bottom_mm": 287.0,
+        "groups": [
+          {
+            "group": "MCNS \u00b7 SMP227 \u2192 s-CPDN3B",
+            "neurons": 3,
+            "block": "block-dorsal",
+            "hue": "#2ca02c",
+            "neuron_alpha": 0.8,
+            "crops_mm": [
+              [
+                39.8,
+                22.94
+              ],
+              [
+                39.8,
+                26.37
+              ],
+              [
+                39.8,
+                8.66
+              ],
+              [
+                39.8,
+                17.7
+              ]
+            ],
+            "px": [
+              [
+                1265,
+                729
+              ],
+              [
+                1037,
+                687
+              ],
+              [
+                804,
+                175
+              ],
+              [
+                931,
+                414
+              ]
+            ],
+            "clamps": {
+              "skeleton": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "mesh": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "population": {
+                "left": 0,
+                "top": 4,
+                "right": 0,
+                "bottom": 0
+              },
+              "block": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              }
+            }
+          },
+          {
+            "group": "MCNS \u00b7 SMP227 \u2192 s-CPDN3D",
+            "neurons": 3,
+            "block": "block-dorsal",
+            "hue": "#dbdb8d",
+            "neuron_alpha": 0.8,
+            "crops_mm": [
+              [
+                39.8,
+                22.94
+              ],
+              [
+                39.8,
+                26.37
+              ],
+              [
+                39.8,
+                7.59
+              ],
+              [
+                39.8,
+                17.7
+              ]
+            ],
+            "px": [
+              [
+                1265,
+                729
+              ],
+              [
+                1037,
+                687
+              ],
+              [
+                776,
+                148
+              ],
+              [
+                931,
+                414
+              ]
+            ],
+            "clamps": {
+              "skeleton": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "mesh": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "population": {
+                "left": 0,
+                "top": 4,
+                "right": 0,
+                "bottom": 0
+              },
+              "block": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              }
+            }
+          },
+          {
+            "group": "MCNS \u00b7 5thsLNv_LNd6 \u00b7 _L pair",
+            "neurons": 2,
+            "block": "block-wide",
+            "hue": "#9467bd",
+            "neuron_alpha": 0.8,
+            "crops_mm": [
+              [
+                39.8,
+                22.94
+              ],
+              [
+                39.8,
+                26.37
+              ],
+              [
+                39.8,
+                29.09
+              ],
+              [
+                39.8,
+                24.7
+              ]
+            ],
+            "px": [
+              [
+                1265,
+                729
+              ],
+              [
+                1037,
+                687
+              ],
+              [
+                658,
+                481
+              ],
+              [
+                1107,
+                687
+              ]
+            ],
+            "clamps": {
+              "skeleton": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "mesh": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "population": {
+                "left": 0,
+                "top": 4,
+                "right": 0,
+                "bottom": 0
+              },
+              "block": {
+                "left": 0,
+                "top": 4,
+                "right": 0,
+                "bottom": 0
+              }
+            }
+          },
+          {
+            "group": "MCNS \u00b7 5thsLNv_LNd6 \u00b7 11901 \u00b7 LNd_CRY+_ITP+",
+            "neurons": 1,
+            "block": "block-wide",
+            "hue": "#ff7f0e",
+            "neuron_alpha": 0.8,
+            "crops_mm": [
+              [
+                39.8,
+                22.94
+              ],
+              [
+                39.8,
+                26.37
+              ],
+              [
+                39.63,
+                31.16
+              ],
+              [
+                39.8,
+                24.7
+              ]
+            ],
+            "px": [
+              [
+                1265,
+                729
+              ],
+              [
+                1037,
+                687
+              ],
+              [
+                641,
+                504
+              ],
+              [
+                1107,
+                687
+              ]
+            ],
+            "clamps": {
+              "skeleton": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "mesh": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "population": {
+                "left": 0,
+                "top": 4,
+                "right": 0,
+                "bottom": 0
+              },
+              "block": {
+                "left": 0,
+                "top": 4,
+                "right": 0,
+                "bottom": 0
+              }
+            }
+          },
+          {
+            "group": "MCNS \u00b7 5thsLNv_LNd6 \u00b7 12254 \u00b7 5th-LNv",
+            "neurons": 1,
+            "block": "block-wide",
+            "hue": "#9467bd",
+            "neuron_alpha": 0.8,
+            "crops_mm": [
+              [
+                39.8,
+                22.94
+              ],
+              [
+                39.8,
+                26.37
+              ],
+              [
+                38.47,
+                31.16
+              ],
+              [
+                39.8,
+                24.7
+              ]
+            ],
+            "px": [
+              [
+                1265,
+                729
+              ],
+              [
+                1037,
+                687
+              ],
+              [
+                637,
+                516
+              ],
+              [
+                1107,
+                687
+              ]
+            ],
+            "clamps": {
+              "skeleton": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "mesh": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "population": {
+                "left": 0,
+                "top": 4,
+                "right": 0,
+                "bottom": 0
+              },
+              "block": {
+                "left": 0,
+                "top": 4,
+                "right": 0,
+                "bottom": 0
+              }
+            }
+          },
+          {
+            "group": "MCNS \u00b7 CB4091 \u2192 s-CPDN3C",
+            "neurons": 14,
+            "block": "block-dorsal",
+            "hue": "#70883a",
+            "neuron_alpha": 0.8,
+            "crops_mm": [
+              [
+                39.8,
+                22.94
+              ],
+              [
+                39.8,
+                26.37
+              ],
+              [
+                39.8,
+                11.01
+              ],
+              [
+                39.8,
+                17.7
+              ]
+            ],
+            "px": [
+              [
+                1265,
+                729
+              ],
+              [
+                1037,
+                687
+              ],
+              [
+                813,
+                225
+              ],
+              [
+                931,
+                414
+              ]
+            ],
+            "clamps": {
+              "skeleton": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "mesh": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "population": {
+                "left": 0,
+                "top": 4,
+                "right": 0,
+                "bottom": 0
+              },
+              "block": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              }
+            }
+          },
+          {
+            "group": "MCNS \u00b7 CB4091 \u2192 s-CPDN3D",
+            "neurons": 6,
+            "block": "block-dorsal",
+            "hue": "#dbdb8d",
+            "neuron_alpha": 0.8,
+            "crops_mm": [
+              [
+                39.8,
+                22.94
+              ],
+              [
+                39.8,
+                26.37
+              ],
+              [
+                39.8,
+                17.79
+              ],
+              [
+                39.8,
+                17.7
+              ]
+            ],
+            "px": [
+              [
+                1265,
+                729
+              ],
+              [
+                1037,
+                687
+              ],
+              [
+                801,
+                358
+              ],
+              [
+                931,
+                414
+              ]
+            ],
+            "clamps": {
+              "skeleton": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "mesh": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "population": {
+                "left": 0,
+                "top": 4,
+                "right": 0,
+                "bottom": 0
+              },
+              "block": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              }
+            }
+          },
+          {
+            "group": "MCNS \u00b7 SMP217 \u2192 s-CPDN3A",
+            "neurons": 6,
+            "block": "block-wide",
+            "hue": "#98df8a",
+            "neuron_alpha": 0.8,
+            "crops_mm": [
+              [
+                39.8,
+                22.94
+              ],
+              [
+                39.8,
+                26.37
+              ],
+              [
+                39.8,
+                22.5
+              ],
+              [
+                39.8,
+                24.7
+              ]
+            ],
+            "px": [
+              [
+                1265,
+                729
+              ],
+              [
+                1037,
+                687
+              ],
+              [
+                842,
+                476
+              ],
+              [
+                1107,
+                687
+              ]
+            ],
+            "clamps": {
+              "skeleton": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "mesh": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "population": {
+                "left": 0,
+                "top": 4,
+                "right": 0,
+                "bottom": 0
+              },
+              "block": {
+                "left": 0,
+                "top": 4,
+                "right": 0,
+                "bottom": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "groups",
+        "page": 22,
+        "volume": "BANC",
+        "rows": 8,
+        "row_h_mm": 31.16,
+        "img_w_mm": 39.8,
+        "bottom_mm": 287.0,
+        "groups": [
+          {
+            "group": "BANC \u00b7 retyped \u2192 DN1pC (1)",
+            "neurons": 1,
+            "block": "block-dorsal",
+            "hue": "#8c564b",
+            "neuron_alpha": 0.8,
+            "crops_mm": [
+              [
+                39.8,
+                12.28
+              ],
+              [
+                39.8,
+                17.04
+              ],
+              [
+                39.8,
+                15.1
+              ],
+              [
+                39.8,
+                14.25
+              ]
+            ],
+            "px": [
+              [
+                1838,
+                567
+              ],
+              [
+                1135,
+                486
+              ],
+              [
+                348,
+                132
+              ],
+              [
+                1053,
+                377
+              ]
+            ],
+            "clamps": {
+              "skeleton": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "mesh": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "population": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "block": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              }
+            }
+          },
+          {
+            "group": "BANC \u00b7 retyped \u2192 DN1pD (2)",
+            "neurons": 2,
+            "block": "block-dorsal",
+            "hue": "#c49c94",
+            "neuron_alpha": 0.8,
+            "crops_mm": [
+              [
+                39.8,
+                12.28
+              ],
+              [
+                39.8,
+                17.04
+              ],
+              [
+                39.8,
+                11.04
+              ],
+              [
+                39.8,
+                14.25
+              ]
+            ],
+            "px": [
+              [
+                1838,
+                567
+              ],
+              [
+                1135,
+                486
+              ],
+              [
+                458,
+                127
+              ],
+              [
+                1053,
+                377
+              ]
+            ],
+            "clamps": {
+              "skeleton": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "mesh": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "population": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "block": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              }
+            }
+          },
+          {
+            "group": "BANC \u00b7 retyped \u2192 DN2 (1)",
+            "neurons": 1,
+            "block": "block-dorsal",
+            "hue": "#393b79",
+            "neuron_alpha": 0.8,
+            "crops_mm": [
+              [
+                39.8,
+                12.28
+              ],
+              [
+                39.8,
+                17.04
+              ],
+              [
+                39.8,
+                10.98
+              ],
+              [
+                39.8,
+                14.25
+              ]
+            ],
+            "px": [
+              [
+                1838,
+                567
+              ],
+              [
+                1135,
+                486
+              ],
+              [
+                551,
+                152
+              ],
+              [
+                1053,
+                377
+              ]
+            ],
+            "clamps": {
+              "skeleton": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "mesh": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "population": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "block": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              }
+            }
+          },
+          {
+            "group": "BANC \u00b7 retyped \u2192 s-CPDN3A (1)",
+            "neurons": 1,
+            "block": "block-wide",
+            "hue": "#8e24aa",
+            "neuron_alpha": 0.8,
+            "crops_mm": [
+              [
+                39.8,
+                12.28
+              ],
+              [
+                39.8,
+                17.04
+              ],
+              [
+                39.8,
+                20.33
+              ],
+              [
+                39.8,
+                16.78
+              ]
+            ],
+            "px": [
+              [
+                1838,
+                567
+              ],
+              [
+                1135,
+                486
+              ],
+              [
+                460,
+                235
+              ],
+              [
+                1153,
+                486
+              ]
+            ],
+            "clamps": {
+              "skeleton": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "mesh": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "population": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "block": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              }
+            }
+          },
+          {
+            "group": "BANC \u00b7 retyped \u2192 s-CPDN3D (1)",
+            "neurons": 1,
+            "block": "block-dorsal",
+            "hue": "#dbdb8d",
+            "neuron_alpha": 0.8,
+            "crops_mm": [
+              [
+                39.8,
+                12.28
+              ],
+              [
+                39.8,
+                17.04
+              ],
+              [
+                39.8,
+                7.86
+              ],
+              [
+                39.8,
+                14.25
+              ]
+            ],
+            "px": [
+              [
+                1838,
+                567
+              ],
+              [
+                1135,
+                486
+              ],
+              [
+                552,
+                109
+              ],
+              [
+                1053,
+                377
+              ]
+            ],
+            "clamps": {
+              "skeleton": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "mesh": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "population": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "block": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              }
+            }
+          },
+          {
+            "group": "BANC \u00b7 DN3 fragments (borrowed)",
+            "neurons": 11,
+            "block": "block-dorsal",
+            "hue": "#d62728",
+            "neuron_alpha": 0.8,
+            "crops_mm": [
+              [
+                39.8,
+                12.28
+              ],
+              [
+                39.8,
+                17.04
+              ],
+              [
+                39.8,
+                7.12
+              ],
+              [
+                39.8,
+                14.25
+              ]
+            ],
+            "px": [
+              [
+                1838,
+                567
+              ],
+              [
+                1135,
+                486
+              ],
+              [
+                922,
+                165
+              ],
+              [
+                1053,
+                377
+              ]
+            ],
+            "clamps": {
+              "skeleton": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "mesh": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "population": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "block": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              }
+            }
+          },
+          {
+            "group": "BANC \u00b7 SMP540, verified addition",
+            "neurons": 1,
+            "block": "block-dorsal",
+            "hue": "#c49c94",
+            "neuron_alpha": 0.8,
+            "crops_mm": [
+              [
+                39.8,
+                12.28
+              ],
+              [
+                39.8,
+                17.04
+              ],
+              [
+                39.8,
+                10.88
+              ],
+              [
+                39.8,
+                14.25
+              ]
+            ],
+            "px": [
+              [
+                1838,
+                567
+              ],
+              [
+                1135,
+                486
+              ],
+              [
+                417,
+                114
+              ],
+              [
+                1053,
+                377
+              ]
+            ],
+            "clamps": {
+              "skeleton": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "mesh": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "population": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "block": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              }
+            }
+          },
+          {
+            "group": "BANC \u00b7 SMP217 (curated, no flow) \u2192 s-CPDN3A",
+            "neurons": 6,
+            "block": "block-wide",
+            "hue": "#98df8a",
+            "neuron_alpha": 0.8,
+            "crops_mm": [
+              [
+                39.8,
+                12.28
+              ],
+              [
+                39.8,
+                17.04
+              ],
+              [
+                39.8,
+                15.83
+              ],
+              [
+                39.8,
+                16.78
+              ]
+            ],
+            "px": [
+              [
+                1838,
+                567
+              ],
+              [
+                1135,
+                486
+              ],
+              [
+                895,
+                356
+              ],
+              [
+                1153,
+                486
+              ]
+            ],
+            "clamps": {
+              "skeleton": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "mesh": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "population": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "block": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "rows",
+        "page": 23,
+        "rows": 10,
+        "bands": [
+          "MCNS \u00b7 SMP227 \u2192 s-CPDN3B",
+          "MCNS \u00b7 SMP227 \u2192 s-CPDN3D",
+          "MCNS \u00b7 5thsLNv_LNd6 \u00b7 _L pair",
+          "MCNS \u00b7 5thsLNv_LNd6 \u00b7 11901 \u00b7 LNd_CRY+_ITP+",
+          "MCNS \u00b7 5thsLNv_LNd6 \u00b7 12254 \u00b7 5th-LNv"
+        ],
+        "img_w_mm": 39.8,
+        "bottom_mm": 245.9
+      },
+      {
+        "kind": "rows",
+        "page": 24,
+        "rows": 7,
+        "bands": [
+          "MCNS \u00b7 CB4091 \u2192 s-CPDN3C"
+        ],
+        "img_w_mm": 39.8,
+        "bottom_mm": 167.1
+      },
+      {
+        "kind": "rows",
+        "page": 25,
+        "rows": 7,
+        "bands": [
+          "MCNS \u00b7 CB4091 \u2192 s-CPDN3C"
+        ],
+        "img_w_mm": 39.8,
+        "bottom_mm": 167.1
+      },
+      {
+        "kind": "rows",
+        "page": 26,
+        "rows": 12,
+        "bands": [
+          "MCNS \u00b7 CB4091 \u2192 s-CPDN3D",
+          "MCNS \u00b7 SMP217 \u2192 s-CPDN3A"
+        ],
+        "img_w_mm": 39.8,
+        "bottom_mm": 270.1
+      },
+      {
+        "kind": "rows",
+        "page": 27,
+        "rows": 6,
+        "bands": [
+          "BANC \u00b7 retyped \u2192 DN1pC (1)",
+          "BANC \u00b7 retyped \u2192 DN1pD (2)",
+          "BANC \u00b7 retyped \u2192 DN2 (1)",
+          "BANC \u00b7 retyped \u2192 s-CPDN3A (1)",
+          "BANC \u00b7 retyped \u2192 s-CPDN3D (1)"
+        ],
+        "img_w_mm": 39.8,
+        "bottom_mm": 167.5
+      },
+      {
+        "kind": "rows",
+        "page": 28,
+        "rows": 12,
+        "bands": [
+          "BANC \u00b7 DN3 fragments (borrowed)",
+          "BANC \u00b7 SMP540, verified addition"
+        ],
+        "img_w_mm": 39.8,
+        "bottom_mm": 270.1
+      },
+      {
+        "kind": "rows",
+        "page": 29,
+        "rows": 6,
+        "bands": [
+          "BANC \u00b7 SMP217 (curated, no flow) \u2192 s-CPDN3A"
+        ],
+        "img_w_mm": 39.8,
+        "bottom_mm": 147.5
+      }
+    ],
+    "midline_drift_px_worst_rows": 2,
+    "midline_drift_px_worst_aggregates": 2
+  },
+  "deck": {
+    "path": "figures/type_mapper-validation-expansion_banc03.pptx",
+    "bytes": 45085642,
+    "sha256": "78e35a2b79e6bf4057279420876238277478fec34c8b812169289856327cc2e4"
+  },
+  "crops_dir": "data/processed/type_mapper-crop-scheme-gallery-20261111_doublehue",
+  "caveats": [
+    "mesh on these files is nearly the file itself: they were cropped by content_bbox at export, which is why the deck shows four framings rather than three",
+    "every ink percentage in 50's measurement is a share of the dev>90 CORE; the arbor holds 1.09x..3.47x as many pixels depending on the image (crop_schemes.ink_measure)",
+    "the ten curated DN3 fragments are plated under block-dorsal by the user's instruction, not by derivation \u2014 they settle blank, so they are in no block's population; the eleventh is the validated exclusion CB3767 720575941487532610, whose s-CPDN3C is read from the 198 provenance and whose own block is block-dorsal",
+    "every pixel of both page kinds was drawn at neuron alpha 0.8 from clock_neuron_palette.csv; 22's and 45's pages above these were drawn at 0.5, so the deck is multi-alpha and each page's own note line names its alpha",
+    "the double claim's three groups are the user's enumeration, declared here and gated to the table's rows and instance sides \u2014 no column of 26 yields that pairing",
+    "the retyped CB2989 720575941473335616 draws NEURON_HUE_OVERRIDE's purple, not its settled letter's palette green (the user, 2026-11-10: green is not discriminative on BANC's green mesh); BANC's other s-CPDN3A-settled neurons (the SMP217 group) keep the palette green, because the override is by bodyId for the one neuron it names"
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261111_doublehue.json",
+    "sha256": "5981e504695dc3b803b3f719ff13940f5853d37e0f0b43342adc60e5d44eeb70",
+    "bytes": 83402,
+    "mtime_s": 1794494123.4455202,
+    "stamp": "20261111_doublehue"
+  }
+}

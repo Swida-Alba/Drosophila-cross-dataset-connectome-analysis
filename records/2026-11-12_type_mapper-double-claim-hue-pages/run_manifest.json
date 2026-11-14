@@ -1,0 +1,36 @@
+{
+  "script": "analysis/247_double_claim_hue_pages.py",
+  "stamp": "20261111_doublehue",
+  "run_kind": "the deliverable run",
+  "deck": {
+    "path": "figures/type_mapper-validation-expansion_banc03.pptx",
+    "sha256": "3036bce5c0aa857c11c035c3bc37545b941a972a91ddb64a6ad818b51481bc37"
+  },
+  "replaced": {
+    "agg": 7,
+    "portraits": 8
+  },
+  "hues": {
+    "5th-LNv": "#9467bd",
+    "LNd_CRY+_ITP+": "#ff7f0e"
+  },
+  "override": "04.TYPE_HUE_OVERRIDE (5th-LNv -> #9467bd)",
+  "pictures": 6,
+  "scenes": [
+    "plot-3d_MCNS_5th-LNv_LNd_CRY-_ITP_20261112_223936",
+    "plot-3d_MCNS_5th-LNv-12254_5th-LNv-13531_etc2_20261112_223949"
+  ],
+  "previews_redrawn": [
+    7,
+    8
+  ],
+  "previews_pruned": [
+    "21.png",
+    "22.png"
+  ],
+  "superseded": "archive/2026-11-12_superseded/224003/figures/type_mapper-validation-expansion_banc03.pptx",
+  "grade": {
+    "composed_on": "ba000de",
+    "drocat_dirty": false
+  }
+}
