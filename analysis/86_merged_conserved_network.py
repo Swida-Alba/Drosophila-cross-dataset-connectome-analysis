@@ -124,10 +124,32 @@ def nt_hex(nt):
     return "#%02x%02x%02x" % tuple(int(x) for x in m.groups())
 
 
-ADJ_ALPHA_RULES = ((0.05, 0.3, "1–5%"), (0.10, 0.6, "5–10%"),
-                   (float("inf"), 1.0, ">10%"))
+#: Page-threshold-specific opacity ladders. The percentage in the label is
+#: the gate the page was selected at; 2 % uses the 1 % ladder because it has
+#: no separate band in the article rule.
+ALPHA_RULES = {
+    0.01: ((0.05, 0.3, "1–5%"), (0.10, 0.6, "5–10%"),
+           (float("inf"), 1.0, ">10%")),
+    0.03: ((0.05, 0.3, "3–5%"), (0.10, 0.6, "5–10%"),
+           (float("inf"), 1.0, ">10%")),
+    0.05: ((0.10, 0.3, "5–10%"), (0.20, 0.6, "10–20%"),
+           (float("inf"), 1.0, ">20%")),
+}
+ADJ_ALPHA_RULES = ALPHA_RULES[0.01]
 ADJ_ALPHA_NOTE = ("Edge opacity = mean adjusted ratio: 1–5% 0.3, "
                   "5–10% 0.6, >10% 1.0.")
+
+
+def set_alpha_rules(threshold):
+    """Switch the opacity ladder to the page's own gate."""
+    global ADJ_ALPHA_RULES, ADJ_ALPHA_NOTE
+    t = float(threshold)
+    key = 0.05 if t >= 0.05 else 0.03 if t >= 0.03 else 0.01
+    ADJ_ALPHA_RULES = ALPHA_RULES[key]
+    labels = [x[2] for x in ADJ_ALPHA_RULES]
+    ADJ_ALPHA_NOTE = (f"Edge opacity = mean adjusted ratio: {labels[0]} 0.3, "
+                      f"{labels[1]} 0.6, {labels[2]} 1.0.")
+    return ADJ_ALPHA_RULES
 
 
 def apply_nt_palette():
@@ -514,8 +536,9 @@ def edge_legend(edges, scope="full", unknown_label="No NT consensus",
     return legend
 
 
-def network_edge_legend(edges, unknown_label="No NT consensus"):
-    """Exportable in-canvas legend: opacity bands + NT palette."""
+def network_edge_legend(edges, unknown_label="No NT consensus",
+                        support_items=None):
+    """Exportable in-canvas legend: strength bands, NT palette, line style."""
     alpha_items = [
         {"label": f"{label} ({alpha:.1f})", "color": "#374151",
          "opacity": alpha, "line_style": "solid"}
@@ -530,18 +553,88 @@ def network_edge_legend(edges, unknown_label="No NT consensus"):
         nt_items.append({"label": unknown_label,
                          "color": nt_hex("unknown"),
                          "opacity": 1.0, "line_style": "solid"})
-    return [
+    out = [
         {"title": "Adj. ratio (edge opacity)", "items": alpha_items},
         {"title": "Neurotransmitter", "items": nt_items},
     ]
+    if support_items:
+        out.append({"title": "Line style", "items": list(support_items)})
+    return out
+
+
+def label_fit_script():
+    """Post-load fitter for collided MCNS(FAFB) labels.
+
+    The parenthetical lists every FAFB alternative. Each affected node gets a
+    text-max-width wide enough for its widest row; the node keeps the global
+    font size (never a per-label font-size override), and text-wrap stays
+    'wrap' so the label's own newline (name, then parenthetical) still breaks
+    the rows. A per-node `font-size` bypass can survive in a saved layout
+    (`nodeGeometry.fontSize`, written when the old fitter capped the label),
+    so the fitter removes that bypass before measuring — the saved state
+    cannot re-impose the cap. It also re-runs after `applyNetworkState`
+    (auto-restore, Load/Import Layout), so a restored override is cleared.
+    Positions and the saved view state are never read or written here.
+
+    Module-level so display-only repairs of already-rendered pages can import
+    the current snippet instead of duplicating it.
+    """
+    return (
+        "<script>(function(){"
+        "function info(n){var v=n.data('dataset_info');"
+        "if(typeof v==='string'){try{v=JSON.parse(v);}catch(e){v=null;}}"
+        "return(v&&typeof v==='object')?v:{};}"
+        "function collided(n){var f=info(n).FAFB;if(f==null)return false;"
+        "var p=String(f).split(/[,;\\n]+/).map(function(s){return s.trim();})"
+        ".filter(Boolean);return p.length>1;}"
+        "var ctx=null;"
+        "function fit(){if(typeof cy==='undefined')return;"
+        "var fallback=(typeof globalFontSize==='number'&&isFinite(globalFontSize))"
+        "?globalFontSize:(parseFloat((document.getElementById('fontSizeSlider')"
+        "||{}).value)||12);"
+        "if(!ctx)ctx=document.createElement('canvas').getContext('2d');"
+        "cy.nodes().forEach(function(n){if(!collided(n))return;"
+        "var lines=String(n.data('label')||'').split('\\n');"
+        "if(lines.length<2)return;"
+        "n.removeStyle('font-size');"
+        "var size=parseFloat(n.style('font-size'))||fallback;"
+        "ctx.font=size+'px '+(n.style('font-family')||'sans-serif');"
+        "var widest=0;lines.forEach(function(t){"
+        "widest=Math.max(widest,ctx.measureText(t).width);});"
+        "var maxW=Math.max(80,Math.ceil(widest)+4);"
+        "n.style({'text-wrap':'wrap','text-max-width':maxW+'px'});});}"
+        "function later(){setTimeout(fit,0);}"
+        "if(typeof window.updateFontSize==='function'){"
+        "var orig=window.updateFontSize;"
+        "window.updateFontSize=function(){"
+        "var r=orig.apply(this,arguments);later();return r;};}"
+        "if(typeof window.applyNetworkState==='function'){"
+        "var origApply=window.applyNetworkState;"
+        "window.applyNetworkState=function(){"
+        "var r=origApply.apply(this,arguments);later();return r;};}"
+        "var s=document.getElementById('fontSizeSlider');"
+        "if(s)s.addEventListener('input',later);"
+        "if(document.readyState==='complete'){setTimeout(fit,400);"
+        "setTimeout(fit,1600);}"
+        "else{window.addEventListener('load',function(){"
+        "setTimeout(fit,400);setTimeout(fit,1600);});}})();</script>"
+    )
 
 
 def render_network(edges, nodes, labels, sel, out_html, scope,
                    base_filename=None, note_override=None, metric_label=None,
                    unknown_nt_label=None, network_layout=None,
-                   layout_randomize=False, group_colors=None):
-    out_dir = cs.PATH_FIGURES
+                   layout_randomize=False, group_colors=None,
+                   node_labels=None, out_dir=None, color_edges_by_nt=True):
+    out_dir = Path(out_dir) if out_dir else cs.PATH_FIGURES
     out_dir.mkdir(parents=True, exist_ok=True)
+    if "role" in nodes.columns:
+        nodes = nodes.copy()
+        endpoint = {"source": "rgba(80,150,230,0.8)",
+                    "target": "rgba(180,48,48,0.8)"}
+        for role, color in endpoint.items():
+            mask = (nodes.role == role) & ~nodes.node.isin(CLOCK)
+            nodes.loc[mask, "color"] = color
     node_colors = {r.node: r.color for r in nodes.itertuples()}
     node_labels, node_info = {}, {}
     if "label" in nodes.columns:
@@ -587,9 +680,16 @@ def render_network(edges, nodes, labels, sel, out_html, scope,
         "edge (3 for conserved, 2 for shared). An NT label appears only when "
         "at least two volumes agree; grey = no consensus. "
         f"{n_clock} of 21 clock types are reached.")
+    # Support groups are a line-style channel, never an edge hue: keep their
+    # legend swatches neutral so the NT palette owns edge colour.
+    support_groups = [g for g in set(edges.edge_group) if "BANC" in str(g)]
+    if support_groups:
+        group_colors = {**(group_colors or {}),
+                        **{g: "#6B7280" for g in support_groups}}
     vp = VisualizePath(
         path_file=edges, output_folder=str(out_dir), showfig=False, verbose=False,
-        color_edges_by_nt=True, network_layout=network_layout or "dagre",
+        color_edges_by_nt=color_edges_by_nt,
+        network_layout=network_layout or "dagre",
         edgeN_limit=10000,
         save_data_matrices=False, network_node_universe=nodes["node"].tolist(),
         network_node_colors=node_colors, network_node_labels=node_labels,
@@ -599,7 +699,15 @@ def render_network(edges, nodes, labels, sel, out_html, scope,
             edges, scope, unknown_nt_label or "No NT consensus",
             group_colors=group_colors),
         network_edge_legend=network_edge_legend(
-            edges, unknown_nt_label or "No NT consensus"),
+            edges, unknown_nt_label or "No NT consensus",
+            support_items=(
+                [{"label": "BANC supported", "color": "#374151",
+                  "opacity": 1.0, "line_style": "solid"},
+                 {"label": "Shared (BANC absent)", "color": "#374151",
+                  "opacity": 1.0, "line_style": "dashed"}]
+                if (any("BANC" in str(g) for g in set(edges.edge_group))
+                    and {"solid", "dashed"} <= set(edges.line_style))
+                else None)),
         metric_option_label=metric_label or "Synapses (mean)",
         metric_note=note, adj_ratio_threshold=3,
         min_node_size=24, max_node_size=72, min_font_size=7, max_font_size=14,
@@ -628,8 +736,30 @@ def render_network(edges, nodes, labels, sel, out_html, scope,
             r"\1true", html, count=1)
         if patched == html:
             cs.fail("cose-bilkent randomize flag not found in the page")
-        out_html.write_text(patched, encoding="utf-8")
         html = patched
+    # Endpoint fills are rgba in the node table, but vispath stores the hex
+    # and drops the alpha. Re-apply the requested 0.8 fill opacity after the
+    # page's own style pass.
+    if "role" in nodes.columns and any(
+            (nodes.role == r).any() for r in ("source", "target")):
+        # The template declares `cy` as a top-level const, so it is a global
+        # lexical binding, not a window property: read `cy`, not window.cy.
+        snippet = (
+            "<script>(function(){function paint(){"
+            "if(typeof cy==='undefined')return;"
+            "cy.nodes().forEach(function(n){var c=(n.data('color')||'')"
+            ".toLowerCase();if(c==='#5096e6'||c==='#b43030'){"
+            "n.style('background-opacity',0.8);}});}"
+            "if(document.readyState==='complete'){setTimeout(paint,1500);}"
+            "else{window.addEventListener('load',function(){"
+            "setTimeout(paint,1500);});}})();</script>"
+        )
+        if "</body>" in html:
+            html = html.replace("</body>", snippet + "</body>")
+    label_fit = label_fit_script()
+    if "</body>" in html:
+        html = html.replace("</body>", label_fit + "</body>")
+    out_html.write_text(html, encoding="utf-8")
     present_nodes = set(nodes["node"])
     targets = [n for n in nodes["node"] if n in CLOCK]
     sources = [n for n in nodes["node"] if n in ("R7", "R8")]
@@ -642,14 +772,12 @@ def render_network(edges, nodes, labels, sel, out_html, scope,
     }
     if note_override is None:
         checks["path-level note"] = "path-level"
-    if nts:
+    if nts and color_edges_by_nt:
         checks["NT group"] = f"{nts[0]} Edges"
-    if (edges.nt_type == "unknown").any():
+    if (edges.nt_type == "unknown").any() and color_edges_by_nt:
         checks["NT legend"] = (unknown_nt_label or "No NT consensus")
     if targets:
         checks["clock colour"] = node_colors[targets[0]]
-    if sources:
-        checks["source colour"] = node_colors[sources[0]]
     for src in ("R7", "R8"):
         if src in present_nodes:
             checks[f"{src} role"] = (
@@ -663,10 +791,15 @@ def render_network(edges, nodes, labels, sel, out_html, scope,
         checks["solid payload"] = '"line_style": "solid"'
     checks["edge legend host"] = "vpEdgeLegendHost"
     checks["edge opacity legend"] = "Adj. ratio (edge opacity)"
-    checks["NT legend"] = "Neurotransmitter"
+    if color_edges_by_nt:
+        checks["NT legend"] = "Neurotransmitter"
+    if (any("BANC" in str(g) for g in set(edges.edge_group))
+            and {"solid", "dashed"} <= set(edges.line_style)):
+        checks["line style legend"] = "Line style"
     if node_labels:
         example = next(iter(node_labels.values()))
-        checks["node display label"] = f'"label": "{example}"'
+        checks["node display label"] = (
+            f'"label": "{example.replace(chr(10), chr(92) + "n")}"')
     for name, needle in checks.items():
         if needle not in html:
             cs.fail(f"{scope} page lacks {name!r} ({needle!r})")

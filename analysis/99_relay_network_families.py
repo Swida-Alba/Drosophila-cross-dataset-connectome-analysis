@@ -65,6 +65,8 @@ _spec97.loader.exec_module(m97)
 m86, m89 = m97.m86, m97.m89
 
 ROOT = cs.PROCESSED_RUNS / "clock_net_r7r8_relay_lt1_v1" / "production"
+RECORD_TOPIC = f"{be.PRODUCER}-r7r8-relay-networks"
+DROCAT_NOTE = "DROCAT 495a6ac5"
 LABELS = ["FAFB", "MCNS", "BANC"]
 SAFES = {"FAFB": "flywire_FAFB_v783", "MCNS": "male-cns_v1_0",
          "BANC": "banc_v888"}
@@ -611,7 +613,7 @@ def main():
     cov_shared = cov_df[(cov_df.view == "shared_FAFB_MCNS_BANC")
                         & (cov_df.version == "all")].set_index("dataset")
     rec = cs.write_record(
-        f"{be.PRODUCER}-r7r8-relay-networks",
+        RECORD_TOPIC,
         {
             "script": "analysis/99_relay_network_families.py",
             "operation": "relay-inclusive native/shared/conserved networks",
@@ -654,7 +656,7 @@ def main():
             "with clock relays allowed and intra-clock edges hideable?",
             "",
             "**Inputs.** `clock_net_r7r8_relay_lt1_v1/production/`:",
-            "DROCAT 495a6ac5, type-simple, `--type-top-k 1000`,",
+            f"{DROCAT_NOTE}, type-simple, `--type-top-k 1000`,",
             "`--allow-clock-relays`, common max-of-local Lt, bound Lt+1.",
             "",
             f"**Result.** Conserved **{len(all3)}**, shared FAFB+MCNS "
@@ -691,7 +693,7 @@ def main():
             "",
             f"**Conserved network.** {cons_all['paths']} paths, "
             f"{cons_all['edges']} edges, {cons_all['nodes']} nodes, "
-            f"{cons_all['clock_types']}/21 clock types, "
+            f"{cons_all['clock_types']}/{len(m89.CLOCK)} clock types, "
             f"{cons_all['intra_edges']} clock→clock edges; shared top-3 "
             f"{shared_top['paths']} paths / {shared_top['edges']} edges.",
             "",

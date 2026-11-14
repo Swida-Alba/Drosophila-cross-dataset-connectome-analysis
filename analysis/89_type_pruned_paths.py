@@ -54,7 +54,7 @@ import drocat_backend as be  # noqa: E402
 be.use_drocat()
 sys.path.insert(0, str(be.VISPATH))
 from comparison.type_resolver import (  # noqa: E402
-    canonical_merge_key, get_mapper_snapshot)
+    canonical_merge_key, get_mapper_snapshot, is_residual_key)
 
 _spec86 = importlib.util.spec_from_file_location(
     "m86", Path(__file__).with_name("86_merged_conserved_network.py"))
@@ -190,6 +190,37 @@ DISPLAY_DATASET_IDS = {
 }
 DISPLAY_VERBATIM = set(CLOCK) | {"R7", "R8", "R1-6", "R1-R6", "HBeyelet"}
 
+_BANC_RESIDUAL_BASES = {}
+
+
+def _banc_residual_bases():
+    """BANC native types that have no bare population under the clock roster.
+
+    A bare type node arriving from FAFB/MCNS cannot mean BANC's bare ``T``
+    when every BANC ``T`` neuron is either a clock member or the residual
+    remainder: its BANC spelling is the real ``T*`` residual.  Computed from
+    the support module's own BANC roster, so the 21- and 32-type generations
+    each use their own map.
+    """
+    csv = Path(getattr(cs, "BANC_CSV", ""))
+    if csv in _BANC_RESIDUAL_BASES:
+        return _BANC_RESIDUAL_BASES[csv]
+    if not csv.is_file():
+        _BANC_RESIDUAL_BASES[csv] = (set(), set())
+        return _BANC_RESIDUAL_BASES[csv]
+    roster = pd.read_csv(csv, dtype=str)
+    native_col = "native_type" if "native_type" in roster.columns else "type"
+    idx = pd.read_parquet(
+        be.NEURON_INDEXES / "banc_v888" / "neuron_index.parquet",
+        columns=["type"])
+    totals = idx["type"].astype(str).value_counts()
+    clock = roster[native_col].astype(str).value_counts()
+    residual = {t for t, n in clock.items() if 0 < n < totals.get(t, 0)}
+    governed = {t for t, n in clock.items() if totals.get(t, 0) and n >= totals[t]}
+    _BANC_RESIDUAL_BASES[csv] = (residual, governed)
+    return _BANC_RESIDUAL_BASES[csv]
+
+
 
 def display_node_names(nodes, by_path, mapper, verbatim=()):
     """Display label + per-dataset names for cross-dataset network nodes.
@@ -206,7 +237,11 @@ def display_node_names(nodes, by_path, mapper, verbatim=()):
     Returns ``(labels, dataset_info)`` keyed by the internal node id — VisPath
     keeps ids stable and only overrides the canvas label.  Nodes outside the
     auto resolver (clock types, photo source groups, BANC bootstrap groups)
-    are absent from both, so their settled labels render verbatim.
+    are absent from both, so their settled labels render verbatim.  A
+    residual key (``T*`` / ``T*_L``) is terminal: it is never resolved across
+    datasets, so its info names only the volumes whose native paths actually
+    observed that residual — a volume with the bare base type, or without the
+    type, never inherits the star.
     """
     page_ids = set(str(n) for n in nodes)
     skip = DISPLAY_VERBATIM | set(verbatim)
@@ -238,6 +273,12 @@ def display_node_names(nodes, by_path, mapper, verbatim=()):
             info[node] = {c: ", ".join(sorted(names[c]))
                           for c in DISPLAY_DATASETS if names.get(c)}
             continue
+        if is_residual_key(node):
+            names = {c: set(observed[node][c]) for c in DISPLAY_DATASETS}
+            labels[node] = node
+            info[node] = {c: ", ".join(sorted(names[c]))
+                          for c in DISPLAY_DATASETS if names.get(c)}
+            continue
         resolved = {}
         if mapper is not None:
             try:
@@ -257,9 +298,18 @@ def display_node_names(nodes, by_path, mapper, verbatim=()):
         names["MCNS"].add(canonical)
         alts = sorted({v for c in DISPLAY_DATASETS for v in names[c]
                        if v and v != canonical and v not in page_ids})
-        labels[node] = f"{canonical}({'/'.join(alts)})" if alts else canonical
+        labels[node] = (f"{canonical}\n({'/'.join(alts)})"
+                        if alts else canonical)
         info[node] = {c: ", ".join(sorted(names[c]))
                       for c in DISPLAY_DATASETS if names.get(c)}
+    residual, governed = _banc_residual_bases()
+    for node, names in info.items():
+        if is_residual_key(node) or names.get("BANC") != node:
+            continue
+        if node in residual:
+            names["BANC"] = f"{node}*"
+        elif node in governed:
+            del names["BANC"]
     return labels, info
 
 
