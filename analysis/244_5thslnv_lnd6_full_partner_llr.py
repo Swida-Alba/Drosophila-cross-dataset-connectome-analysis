@@ -93,6 +93,9 @@ THRESHOLDS = (1, 2, 3, 4, 5, 6, 8, 10)
 PRIMARY = 3
 EPS = 1e-3
 EPS_SENS = (1e-4, 1e-3, 1e-2)
+SEED = 20261110
+B_BOOT = 2000
+B_PERM = 20000
 NEURON_COLOR = {"12254": "#1f77b4", "11901": "#ff7f0e"}
 
 
@@ -168,28 +171,132 @@ def cos(a, b):
     return float(a @ b / na / nb) if na and nb else float("nan")
 
 
+def synapse_bootstrap(profiles):
+    """Multinomial bootstrap over each neuron's synapses (counting-noise model).
+
+    Each neuron's synapse total is resampled multinomially over its partner
+    types; the two L anchors are resampled ONCE per replicate and shared by
+    both R neurons, so template noise enters the 12254-11901 difference with
+    the correct coupling.  Returns {threshold: {r: B combined-LLR samples}}.
+    """
+    rng = np.random.default_rng(SEED)
+    out = {}
+    for thr in THRESHOLDS:
+        frames = {d: profiles[d][thr] for d in profiles}
+        totals = {d: frames[d].sum(axis=0) for d in frames}
+        samples = {r: np.empty(B_BOOT) for r in RN}
+        for b in range(B_BOOT):
+            lr_star, sh_star = {}, {}
+            for d, t in frames.items():
+                tot = totals[d]
+                sh, lrv = {}, None
+                p = q = None
+                for bid in IDS:
+                    w = rng.multinomial(int(round(tot[bid])),
+                                        t[bid].to_numpy(float) / tot[bid])
+                    sh[bid] = w / tot[bid]
+                lrv = np.log2((sh["13531"] + EPS) / (sh["14633"] + EPS))
+                lr_star[d] = lrv
+                sh_star[d] = sh
+            for r in RN:
+                samples[r][b] = sum(float(sh_star[d][r] @ lr_star[d])
+                                    for d in frames)
+        out[thr] = samples
+    return out
+
+
+def bootstrap_stats(obs_by_thr, boot):
+    """95% percentile CIs, P(wrong sign) per neuron, and the 12254-11901
+    difference (coupled through the shared anchor resamples)."""
+    rows = []
+    for thr in THRESHOLDS:
+        for r in RN:
+            s = boot[thr][r]
+            obs = obs_by_thr[thr][r]
+            lo, hi = np.percentile(s, [2.5, 97.5])
+            rows.append({"threshold": thr, "r_neuron": r, "llr_obs": obs,
+                         "ci95_lo": float(lo), "ci95_hi": float(hi),
+                         "p_wrong_sign": float(np.mean(np.sign(s) != np.sign(obs)))})
+        delta = boot[thr]["12254"] - boot[thr]["11901"]
+        dobs = obs_by_thr[thr]["12254"] - obs_by_thr[thr]["11901"]
+        dlo, dhi = np.percentile(delta, [2.5, 97.5])
+        rows.append({"threshold": thr, "r_neuron": "difference_12254_minus_11901",
+                     "llr_obs": dobs, "ci95_lo": float(dlo), "ci95_hi": float(dhi),
+                     "p_wrong_sign": float(np.mean(delta <= 0))})
+    return pd.DataFrame(rows)
+
+
+def permutation_null(profiles):
+    """Assumption-light cross-check: permute the anchor log-ratio across
+    partner types and ask whether each R neuron's partner mass aligns with the
+    anchor differential more than chance.  Two-sided p on |LLR|."""
+    rng = np.random.default_rng(SEED + 1)
+    rows = []
+    for thr in THRESHOLDS:
+        nulls, obs = {}, {}
+        for d in profiles:
+            t = profiles[d][thr]
+            P = proportions(t)
+            lrv = np.log2((P["13531"].to_numpy(float) + EPS)
+                          / (P["14633"].to_numpy(float) + EPS))
+            idx = rng.random((B_PERM, len(lrv))).argsort(axis=1)
+            for r in RN:
+                sv = P[r].to_numpy(float)
+                nulls[(d, r)] = lrv[idx] @ sv
+                obs[(d, r)] = float(sv @ lrv)
+        for r in RN:
+            comb_null = sum(nulls[(d, r)] for d in profiles)
+            comb_obs = sum(obs[(d, r)] for d in profiles)
+            rows.append({"threshold": thr, "r_neuron": r, "scope": "combined",
+                         "llr_obs": comb_obs,
+                         "p_two_sided": float(np.mean(
+                             np.abs(comb_null) >= abs(comb_obs) - 1e-12))})
+            if thr == PRIMARY:
+                for d in profiles:
+                    rows.append({"threshold": thr, "r_neuron": r, "scope": d,
+                                 "llr_obs": obs[(d, r)],
+                                 "p_two_sided": float(np.mean(
+                                     np.abs(nulls[(d, r)])
+                                     >= abs(obs[(d, r)]) - 1e-12))})
+    return pd.DataFrame(rows)
+
+
 def setup_mpl():
     mpl.rcParams.update({"svg.fonttype": "none", "pdf.fonttype": 42,
                          "font.family": "Arial", "axes.linewidth": 0.8})
 
 
-def draw(comb_all, png, svg):
-    """Full-size figure; the AXES box alone is 1/3 linear scale. Lines only."""
+def draw(comb_all, bstats, png, svg):
+    """Full-size figure; the AXES box alone is 1/3 linear scale. Lines with
+    95% bootstrap CI error bars."""
     setup_mpl()
     fig = plt.figure(figsize=(7.6, 5.4))
     # original axes box was ~0.82 x 0.73 of the figure; one third of that:
     ax1 = fig.add_axes([0.13, 0.42, 0.273, 0.243])
     color = NEURON_COLOR["12254"]
+    ci = bstats.set_index(["r_neuron", "threshold"])
     for r, ls, lbl in (("12254", "-", "12254 (5th-LNv): solid line"),
                        ("11901", "--", "11901 (LNd_CRY+_ITP+): dashed line")):
         x = comb_all[comb_all.r_neuron == r].sort_values("threshold")
-        ax1.plot(x.threshold, x.combined_bits, ls=ls, lw=2.0, color=color,
-                 label=lbl)
+        thr = x.threshold.to_numpy(float)
+        y = x.combined_bits.to_numpy(float)
+        lo = np.array([ci.loc[(r, t), "ci95_lo"] for t in thr])
+        hi = np.array([ci.loc[(r, t), "ci95_hi"] for t in thr])
+        ax1.errorbar(thr, y, yerr=np.vstack([y - lo, hi - y]), fmt="none",
+                     ecolor=color, elinewidth=1.0, capsize=2.5, alpha=0.9,
+                     zorder=1)
+        ax1.plot(thr, y, ls=ls, lw=2.0, color=color, label=lbl, zorder=2)
     ax1.axhline(0, color="#222222", lw=0.9)
     ax1.axvline(PRIMARY, color="#bbbbbb", ls=":", lw=0.9)
     ax1.set_xlabel("edge threshold (synapses)", fontsize=9)
     ax1.set_ylabel("log-likelihood ratio", fontsize=9)
     ax1.set_xticks(THRESHOLDS)
+    rnb = bstats[bstats.r_neuron.isin(RN)]
+    ymin = min(float(rnb.ci95_lo.min()), -0.8)
+    ymax = max(float(rnb.ci95_hi.max()), 0.4)
+    ax1.set_ylim(ymin - 0.04, ymax + 0.04)
+    ax1.set_yticks(np.round(np.arange(np.floor(ymin / 0.2) * 0.2,
+                                      ymax + 0.001, 0.2), 1))
     ax1.set_title("Combined in+out LLR vs synapse threshold",
                   fontsize=10, loc="left", pad=8)
     trans = blended_transform_factory(ax1.transAxes, ax1.transData)
@@ -206,7 +313,8 @@ def draw(comb_all, png, svg):
                  fontsize=11, y=0.97)
     fig.text(0.5, 0.05, "LLR = sum_t share_r(t) * log2((p_t+eps)/(q_t+eps)); "
              "p = share of 13531 (5th-LNv), q = share of 14633 (LNd_CRY+_ITP+); "
-             "templates = the two L anchors only",
+             "templates = the two L anchors only; error bars: 95% CI, "
+             f"multinomial synapse bootstrap (B={B_BOOT}, seed={SEED})",
              ha="center", fontsize=7.4, color="#444444")
     fig.savefig(png, format="png", dpi=300, facecolor="white",
                 bbox_inches="tight", pad_inches=0.12)
@@ -265,6 +373,24 @@ def main():
             fail(f"combined sign at thr {r.threshold} for {r.r_neuron} != curation")
     comb = comb_all[comb_all.threshold == PRIMARY].reset_index(drop=True)
     scores.to_csv(OUT / "llr_scores.csv", index=False)
+
+    boot = synapse_bootstrap(profiles)
+    obs_by_thr = {thr: dict(zip(comb_all[comb_all.threshold == thr].r_neuron,
+                                comb_all[comb_all.threshold == thr].combined_bits))
+                  for thr in THRESHOLDS}
+    bstats = bootstrap_stats(obs_by_thr, boot)
+    bstats.to_csv(OUT / "llr_bootstrap.csv", index=False)
+    perm = permutation_null(profiles)
+    perm.to_csv(OUT / "llr_permutation.csv", index=False)
+    for _, r in bstats[bstats.r_neuron.isin(RN)].iterrows():
+        if not (r.ci95_lo <= r.llr_obs <= r.ci95_hi):
+            fail(f"bootstrap CI does not bracket the observed score at thr {r.threshold}")
+        if not 0.0 <= r.p_wrong_sign <= 1.0:
+            fail("p_wrong_sign out of range")
+    if not ((perm.p_two_sided >= 0) & (perm.p_two_sided <= 1)).all():
+        fail("permutation p out of range")
+    print("[244] bootstrap B=%d seed=%d; permutation B=%d"
+          % (B_BOOT, SEED, B_PERM))
 
     # primary-threshold assignment gate: bijection equal to curation
     prim = scores[scores.threshold == PRIMARY]
@@ -344,11 +470,11 @@ def main():
     pd.DataFrame(brows).to_csv(OUT / "baseline_cosine.csv", index=False)
 
     png, svg = OUT / "llr_separation.png", OUT / "llr_separation.svg"
-    gate = draw(comb_all, png, svg)
+    gate = draw(comb_all, bstats, png, svg)
     if png.stat().st_size < 15_000 or svg.stat().st_size < 5_000:
         fail("figure under size floor")
 
-    write_readme(scores, comb, contrib, rob, untyped, gate)
+    write_readme(scores, comb, contrib, rob, bstats, perm, untyped, gate)
     record = be.new_record("type_mapper-5thslnv-lnd6-full-partner-llr")
     prior = be.preserve_prior_manifest(record, "run_manifest.json")
     outputs = [p.name for p in sorted(OUT.iterdir()) if p.is_file()]
@@ -363,6 +489,16 @@ def main():
         "scores_primary": prim.to_dict(orient="records"),
         "combined": comb.to_dict(orient="records"),
         "robustness": rob.to_dict(orient="records"),
+        "bootstrap": {"model": "multinomial synapse resampling, anchors "
+                               "resampled once per replicate (coupled)",
+                      "B": B_BOOT, "seed": SEED,
+                      "primary": bstats[bstats.threshold == PRIMARY].to_dict(
+                          orient="records")},
+        "permutation": {"model": "anchor log-ratio permuted across partner "
+                                 "types; two-sided on |LLR|",
+                        "B": B_PERM, "seed": SEED + 1,
+                        "primary": perm[perm.threshold == PRIMARY].to_dict(
+                            orient="records")},
         "figure": gate,
         "outputs": {n: str((OUT / n).relative_to(be.PROJECT)) for n in outputs},
         "digests": {n: sha256(OUT / n) for n in outputs},
@@ -370,19 +506,22 @@ def main():
         "gates": ["curation/type/side agree; cache unique+positive; no autapses",
                   ">=20 partner types per direction at primary",
                   "primary LLR sign assignment is a bijection equal to curation",
+                  "combined sign equals the curation at every threshold",
+                  "bootstrap/permutation p-values in [0,1]; CI brackets the "
+                  "observed combined score",
                   "figure size floors"],
     }
     (record / "run_manifest.json").write_text(
         json.dumps(manifest, indent=2, default=str) + "\n", encoding="utf-8")
     be.write_provenance(record)
-    write_record(record, scores, comb, rob)
+    write_record(record, scores, comb, rob, bstats, perm)
     print(f"[244] wrote {OUT.relative_to(be.PROJECT)} and {record.name}")
     print(prim[["direction", "r_neuron", "llr_bits", "assigned_by_sign"]].to_string(index=False))
     print(comb.to_string(index=False))
     return 0
 
 
-def write_readme(scores, comb, contrib, rob, untyped, gate):
+def write_readme(scores, comb, contrib, rob, bstats, perm, untyped, gate):
     prim = scores[scores.threshold == PRIMARY]
     rows = []
     for _, r in prim.iterrows():
@@ -394,6 +533,15 @@ def write_readme(scores, comb, contrib, rob, untyped, gate):
     top = contrib.head(10)
     trows = [f"| {r.partner_type} | {r.log2_ratio:+.2f} | {r.c_12254:+.3f} | {r.c_11901:+.3f} |"
              for _, r in top.iterrows()]
+    sig = bstats[bstats.threshold == PRIMARY]
+    srows = []
+    for _, r in sig.iterrows():
+        srows.append(f"| {r.r_neuron} | {r.llr_obs:+.3f} | "
+                     f"[{r.ci95_lo:+.3f}, {r.ci95_hi:+.3f}] | "
+                     f"{r.p_wrong_sign:.4f} |")
+    pm = perm[perm.threshold == PRIMARY]
+    prows = [f"| {r.r_neuron} | {r.scope} | {r.llr_obs:+.3f} | {r.p_two_sided:.4f} |"
+             for _, r in pm.iterrows()]
     lines = [
         "# Separating the R-side `5thsLNv_LNd6` pair on ALL partners (LLR)",
         "",
@@ -424,6 +572,27 @@ def write_readme(scores, comb, contrib, rob, untyped, gate):
         "|---|---|---:|---|",
         *jrows,
         "",
+        "## Is the separation significant? (>=3)",
+        "",
+        "There is one neuron per (side x type) cell, so no across-neuron test "
+        "exists; the question posed is whether **counting noise in the synapses "
+        "could flip the assignment**. (a) Multinomial synapse bootstrap: each "
+        f"neuron's synapses resampled over its partner types (B={B_BOOT}, "
+        f"seed={SEED}); the two L anchors are resampled once per replicate and "
+        "shared, so template noise couples correctly into the difference. "
+        "(b) Permutation cross-check: the anchor log-ratio is permuted across "
+        f"partner types (B={B_PERM}); two-sided p on |LLR|.",
+        "",
+        "| quantity | LLR (bits) | 95% CI | P(wrong sign) |",
+        "|---|---:|---|---:|",
+        *srows,
+        "",
+        "Permutation cross-check (>=3):",
+        "",
+        "| R neuron | scope | LLR | p (two-sided) |",
+        "|---|---|---:|---:|",
+        *prows,
+        "",
         "## Top partner-type drivers (out+in contribution)",
         "",
         "| type | log2(5th/LNd) | contrib 12254 | contrib 11901 |",
@@ -435,15 +604,17 @@ def write_readme(scores, comb, contrib, rob, untyped, gate):
         "![LLR separation](llr_separation.png)",
         "",
         "Full-size figure with the AXES box alone at 1/3 linear scale: the "
-        "combined in+out LLR vs synapse threshold; y-axis reads "
-        "`log-likelihood ratio`, with '+ 5th-LNv' above and '- LNd_CRY+_ITP+' "
-        "below the zero line. Lines only — 12254 solid, 11901 dashed, one "
-        "colour, no markers; the legend names the line style. PPT-safe SVG "
-        "beside the PNG.",
+        "combined in+out LLR vs synapse threshold with **95% bootstrap CI "
+        "error bars**; y-axis reads `log-likelihood ratio`, with '+ 5th-LNv' "
+        "above and '- LNd_CRY+_ITP+' below the zero line. Lines only — 12254 "
+        "solid, 11901 dashed, one colour, no markers; the legend names the "
+        "line style. PPT-safe SVG beside the PNG.",
         "",
         "## Files",
         "- llr_scores.csv (per direction, all thresholds), llr_combined.csv "
         "(combined per threshold, plus LNd_favoring_bits = -combined), "
+        "llr_bootstrap.csv (CIs + P(wrong sign) per threshold, incl. the "
+        "12254-11901 difference), llr_permutation.csv (permutation p-values), "
         "llr_contributions.csv (per type per direction), llr_robustness.csv "
         "(jackknife + eps), baseline_cosine.csv.",
         "",
@@ -466,7 +637,7 @@ def write_readme(scores, comb, contrib, rob, untyped, gate):
     (OUT / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def write_record(record, scores, comb, rob):
+def write_record(record, scores, comb, rob, bstats, perm):
     prim = scores[scores.threshold == PRIMARY]
     rows = [f"| {r.direction} | {r.r_neuron} | {r.llr_bits:+.4f} | {r.assigned_by_sign} |"
             for _, r in prim.iterrows()]
@@ -503,12 +674,30 @@ jackknife at >=3 keeps the sign 100% (in-12254, out-11901), 98.4% (out-12254) an
 92.2% (in-11901); eps=1e-2 flips in-11901. Details in llr_robustness.csv,
 llr_scores.csv, llr_combined.csv.
 
+**Significance (>=3).** One neuron per (side x type) cell means no across-neuron
+test exists; the posed question is whether counting noise could flip the
+assignment. Multinomial synapse bootstrap (B={B_BOOT}, seed={SEED}; anchors
+resampled once per replicate, coupled):
+""" + "; ".join(
+    f"{r.r_neuron} {r.llr_obs:+.3f} [{r.ci95_lo:+.3f}, {r.ci95_hi:+.3f}] "
+    f"P(wrong sign)={r.p_wrong_sign:.4f}"
+    for _, r in bstats[bstats.threshold == PRIMARY].iterrows()) + f""".
+Permutation cross-check (anchor log-ratio permuted across partner types, B={B_PERM},
+two-sided): """ + "; ".join(
+    f"{r.r_neuron}/{r.scope} p={r.p_two_sided:.4f}"
+    for _, r in perm[(perm.threshold == PRIMARY)
+                     & (perm.scope == "combined")].iterrows()) + """.
+Full tables: llr_bootstrap.csv, llr_permutation.csv. Caveats: synapses within a
+connection are clumped (multinomial is anti-conservative); partner-type support is
+held fixed (bootstrap cannot invent unobserved partners).
+
 **Decisions.** Read-only; no curation/deck/table edited. The settlement stands;
 this is the graceful full-partner connectivity confirmation the user asked for.
 
 **Files.** analysis/244_...; data/profiling_and_comparison/figures/
-5thslnv_lnd6_full_partner_llr/ (scores, contributions, robustness, baseline cosine,
-figure, README); this record + provenance + manifest.
+5thslnv_lnd6_full_partner_llr/ (scores, combined, bootstrap, permutation,
+contributions, robustness, baseline cosine, error-bar figure, README);
+this record + provenance + manifest.
 """
     (record / "record.md").write_text(text, encoding="utf-8")
 
