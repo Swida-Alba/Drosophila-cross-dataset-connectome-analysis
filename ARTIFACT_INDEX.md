@@ -115,6 +115,18 @@ page 1's box as the follower crop, the set census, `52`'s same-alpha consensus) 
 any future mesh-alpha change. The crop threshold stays 12 for EVERY column (mesh-anchored — the
 addendum records the neuron-only cut truncating the plate's BANC brains, caught 2026-10-11).
 
+**2026-10-29 — BANC 197 and the 11th fragment (banc03 expansion copy).** Pages 11–19 were rebuilt
+through `52` against `BANC_validated_197.csv`: **60 rows / 16 groups / 388 pictures**, BANC at mesh
+alpha 0.03. The `BANC · DN3 fragments (borrowed)` group now has **11** members — the ten curated
+unmatched fragments plus the validated-table exclusion CB3767 `720575941487532610` (`s-CPDN3C`,
+`block-dorsal`, status `removed (validated fragment exclusion)`, read from the 198 provenance) — so
+page 12 reads 11 neurons and page 18 12 neurons (the 11 fragments + SMP540). Pages 1–10 are
+byte-identical (embedded pictures and previews); the deck is 43,381,985 B,
+`a7367d5b3509…`. The first three pages remain `22`'s curator-22 review with **10** curated
+fragments; the validated exclusion exists only in the crop-scheme group, not in the curator's
+portrait grids. Previous deck + all 19 previews: `archive/2026-10-29_banc03-deck-197/figures/`.
+Record: `records/2026-10-29_type_mapper-validation-expansion-banc03-197/`.
+
 | Position | Title (first line) | Owner | Basis of its BANC / male-CNS content |
 | --- | --- | --- | --- |
 | 1 | *Circadian clock types across three connectomes* | `05` (header wording: `28`; cells annotated by `38`) | mapper claims — MCNS 204, BANC 198. Every cell carries its `left\|right` count (`38`, from `36`'s file) |
@@ -870,6 +882,2413 @@ literals, so a comma split on `15` returns 1 id where there are 4 — `ids_of()`
 
 **Basis and caveat.** R7/R8 use full-path BANC support; R1-6/HBeyelet use downstream-suffix support because BANC has no first layer. The first visual hop is borrowed from FAFB/MCNS and is never BANC-supported. T1 has no accepted BANC path; `Lai/aMe6b/c/aMe_unclear/optic/optic_lobes` are excluded. Record: `records/2026-10-24_type_mapper-photo-to-clock/`.
 
+### 2.64a Direct 2 % photo→clock and BANC support (`112`/`113`) — pre-change
+
+> **Pre-change under the 3 % contract (2026-10-25).** The current pathfinding
+gate is 3 %, with a 5 % summary, direct-only networks, new page names and
+MCNS+(FAFB) node labels. The 2 % rows/pages below are historical.
+
+**Rule.** A separate run, not a post-filter of `101`: the exact 2 % type-level
+adjusted-ratio gate is applied during pruning and validation (>=3 synapses,
+top-1000 per pair, simple revisits, clock relays). FAFB/MCNS use a common
+max-of-local `Lt`; BANC uses its local `Lt`. Raw/mapped accepted paths: FAFB
+**5,491/5,124**, MCNS **6,336/6,119**, BANC **8,769/8,508**; 84/84/273 pairs
+top-k certified, none hit 1,000; each volume reaches 21/21 clock types.
+FAFB+MCNS shared = exact mapped path in both: **1,476 paths / 611 edges / 215
+nodes**. BANC support is **direct connection finding** at >=3 synapses:
+**37,062 bodyId edges -> 247 canonical / 261 visual-source type pairs ->
+266/611 supported edges (266/315 = 84.4 % of representable edges)**.
+The BANC path-edge list **136/611** and complete BANC path **56/611**
+(**64/1,476** paths: R1-6 36, HBeyelet 26, R8 2, R7 0) are diagnostics.
+
+| File | Script → inputs | Answers |
+| --- | --- | --- |
+| `data/clock-paths/photo-to-clock/2pct-direct/tables/113_shared_{paths,edges,nodes}.csv` | `analysis/113_photo_2pct_three_banc_support_networks.py` → `112` production + the three volumes' mapper mapping | **The shared topology, support flags and threshold-ready storage.** Paths carry per-volume minima, `mean_min_ratio_adj`, `min_ratio_adj` (minimum), `shared_min_ratio_adj`, conserved minimum, `pair_rank`/`pair_accepted`; edges carry NT consensus and BANC direct support. |
+| `113_banc_direct_shared_edges.csv`, `113_pair_budget.csv`, `113_support_by_view.csv`, `113_summary.csv`, `113_mapping_drops.csv` | same | Direct BANC table (canonical/visual-source mappings); per-pair top-1000/budget rows; per-view coverage; run summary; mapper drops. |
+| `data/clock-paths/photo-to-clock/2pct-direct/figures/photo_to_clock_2pct_shared_banc_{direct_edge,path,path_edge}_support_network.html` | same + the `86` renderer | Three pages, same topology; solid = supported, dashed = absent. |
+| `data/clock-paths/photo-to-clock/2pct-direct/tables/thresholds/{3pct,5pct}/114_*` | `analysis/114_threshold_direct_edge_networks.py` -> the stored 2 % shared paths + `113` support table | **3 % and 5 % direct-edge-supported views.** 3 %: **537 paths / 314 edges / 133 nodes / 148 supported**; 5 %: **103 / 110 / 72 / 55**. No pathfinding. |
+| `data/clock-paths/photo-to-clock/2pct-direct/figures/thresholds/{3pct,5pct}/photo_to_clock_2pct_shared_banc_direct_edge_support_{3pct,5pct}_network.html` | same + the `86` renderer | Two threshold pages; NT hue, strength alpha, solid BANC-supported / dashed shared. |
+
+**Basis and caveat.** Direct support uses DROCAT's direct connection fetch
+(`_fetch_path_connections`, the query behind `FindDirectConnections`) at
+`min_synapse_num=3`, independent of BANC pathfinding; the public wrapper's
+full bodyId matrices/plots are skipped. Path support uses the complete mapped
+path (visual source: downstream suffix, borrowed first hop) and is diagnostic.
+The conservative mapper pins 75/215 shared nodes and 296/611 edges as
+unrepresentable in BANC, so the headline 266/611 (43.5 %) includes edges that
+cannot be matched; of the 315 representable edges, 266 (84.4 %) are directly
+supported. Visual first-layer edges are never supported. Record:
+`records/2026-10-25_type_mapper-photo-to-clock-2pct-unified/`.
+
+### 2.64b Photo-to-clock 3 % preliminary production (`112 --threshold 0.03`/`115`)
+
+**Rule.** Exact realized 3 % adjusted-ratio gate, >=3 synapses, top-1000 per
+pair. FAFB/MCNS/BANC raw/mapped: **5,061/4,713**, **3,872/3,741**,
+**2,514/2,335**; 84/84/273 top-k certified, no 1,000 hit. FAFB+MCNS shared
+**1,166 paths / 454 edges / 184 nodes**; BANC direct support **190/454
+(41.9 %)** from 35,015 bodyId edges. The 5 % summary is **157 / 130 / 83**
+with **63/130** supported.
+
+| File | Script -> inputs | Answers |
+| --- | --- | --- |
+| `data/clock-paths/photo-to-clock/3pct/source_data/<ds>_{paths,edges,nodes}.csv` | `analysis/115_photo_3pct_production.py` -> `112 --threshold 0.03` | **Per-dataset source stores.** Paths keep native + mapped spelling and min ratio/weight; edges keep per-hop mean weight/ratio/adj/NT; nodes keep canonical + per-dataset names, role and degree. |
+| `data/clock-paths/photo-to-clock/3pct/tables/115_shared_{paths,edges,nodes}.csv`, `115_pair_budget.csv`, `115_direct_edges.csv`, `115_summary.csv` | same + DROCAT direct connection fetch | Shared topology, direct BANC support, per-dataset edge data, per-pair budget (0 cutoffs), and run summary. |
+| `data/clock-paths/photo-to-clock/3pct/figures/photo-to-clock_3pct_shared.html`, `photo-to-clock_5pct_shared.html` | same + `86` renderer | One direct-only 3 % main page and one 5 % summary page; NT hue, strength alpha, dashed shared / solid BANC-supported, MCNS+(FAFB) labels. |
+
+**Basis and caveat.** BANC support uses the direct `_fetch_path_connections`
+query behind `FindDirectConnections`; only direct support is rendered. The
+5 % summary filters the stored 3 % paths. Intermediate labels are MCNS name +
+(FAFB name) when different; all three per-dataset names are in the node table.
+Record: `records/2026-10-25_type_mapper-photo-to-clock-3pct-preliminary/`.
+
+### 2.64c Module 1 %/group-level production (removed 2026-10-26)
+
+The old 1 % module pages/tables/archives were **removed** on 2026-10-26 to
+keep only the current generation and the run records. The `116`/`117`
+group-level run and the 1 % group/type pages are documented in
+`records/2026-10-25_type_mapper-module-3pct-production/`,
+`records/2026-10-24_type_mapper-module-path-runs/` and the lane-run records;
+their files are not kept. See 2.64d for the current type-level generation.
+
+### 2.64d Module type-level 3 % generation (`102`/`103 --threshold 0.03`/`105`/`119`)
+
+**Current (2026-10-26).** Directional scope with **25 group labels**:
+original input modules minus sleep **plus EB/FB** (input-only); original output
+modules minus sleep. Sleep is removed (ER5/ER2 → EB, AstA1 →
+`other_peptidergic`); EB/FB are precedence 0. The pages use native type nodes,
+**3 % = top-3 per `(source type, target)` pair**, **5 % = all accepted shared
+paths above 5 %**. Group paths: input **66,862 / 72,802 / 6,093**, output
+**11,621 / 7,081 / 980**. Type paths: input **272,831 / 321,809 / 10,658**;
+output nondesc **23,553 / 14,149 / 2,703**, desc **1,648 / 744 / 192**.
+Exact type-level shared: input **1,964** paths across 8 modules (EB, FB,
+dopamine, OA/TA, other peptidergic, serotonin, thermo, visceral); output
+**58**, all `secretory_CAPA` only. **14 shared pages** (7 input 3 %, 1 visceral 2 %, 5 five-percent, 1 output
+3 %) and **157 split per-dataset top-3 diagnostic pages**; BANC direct support
+**512 input / 47 output** type edges. The sparse output is reported, not
+padded; modules without a shared type-level path keep their per-dataset
+source data/tables and, where they have paths, a single-volume diagnostic
+page. The 2026-10-25 group-level generation was removed on 2026-10-26; its
+records remain. Record:
+`records/2026-10-26_type_mapper-module-type-3pct-views/`.
+
+| File | Script -> inputs | Answers |
+| --- | --- | --- |
+| `data/clock-paths/modules/census/module_scope_all.csv` | `analysis/102_module_scope_census.py` | 25-group exclusive census with EB/FB at precedence 0, no sleep, AstA1 in other peptidergic, `type_key` and the moved-bodyId/overlap audit. |
+| `data/clock-paths/modules/3pct/source_data/<direction>/<ds>_{paths,edges,nodes}.csv` | `analysis/119_module_type_3pct_views.py` | Type-level per-dataset accepted paths, per-hop edge means and type nodes. |
+| `data/clock-paths/modules/3pct/tables/<direction>/<module>/{full,3pct_top3,5pct_all}_{paths,edges,nodes}.csv`, `tables/pair_budget.csv`, `tables/module_network_summary.csv` | `119` + DROCAT direct fetch | Full/top-3/all-5 views, direct BANC metrics, `five_pct_complete`, per-module page/support census. |
+| `data/clock-paths/modules/3pct/figures/{input,output}/*.html` | `119` + `86` renderer | 14 type-level pages; NT hue, strength alpha, solid/dashed direct support; EB `ER*` / FB type nodes; AstA1 under other peptidergic. |
+| `data/clock-paths/modules/3pct/figures/<direction>/*_3pct_top3_diagnostic.html`, `tables/<direction>/<module>/<ds>_3pct_top3_diagnostic_*`, `tables/diagnostic_summary.csv` | `analysis/120_module_type_diagnostics.py` | 157 single-volume top-3 diagnostic pages (split by clock endpoint) for modules without a shared page (`sensory_ascending` input; `descending_DNc` + secretory output); not shared pages. |
+
+### 2.64e Module 1 % sparse retry (`122`)
+
+**Current (2026-10-26).** The sparse modules rerun at **1 %** (productions DROCAT `495a6ac5`; gate/views/direct `323572bf`, both clean) with the same
+native-type endpoints and inherited scope (dense modules stay 3 %, visceral
+stays MCNS-only 2 %). Productions: input **49,045 / 34,308 / 38,274**; output
+nondesc **1,497,031 / 1,263,597 / 964,831**; output desc **3,925,294 /
+4,453,559 / 3,915,047** (FAFB/MCNS/BANC). Exact FAFB+MCNS shared: input
+**38** paths, all `sensory_ascending::SAxx02`; output **71,875** paths across
+**12 modules** (all seven descending families + dopamine, OA/TA, other
+peptidergic, serotonin, `secretory_Hugin`). **13 shared pages + 4
+five-percent pages + 22 diagnostics**; a diagnostic above 500 top-3 paths or
+500 edges is split by its clock endpoint (max 6 endpoint pages + `other`).
+14,233 capped pairs, 14,230 with an applied cutoff, none 5 %-incomplete.
+The full per-dataset path tables stay in the three production roots; the
+deliverable keeps per-module shared paths, selected top-3/all-5 tables and
+selected-path `source_data/` edges/nodes. Record:
+`records/2026-10-26_type_mapper-module-1pct-sparse/`.
+
+| File | Script -> inputs | Answers |
+| --- | --- | --- |
+| `data/clock-paths/modules/1pct_sparse/tables/module_thresholds.csv` | `analysis/122_module_1pct_sparse.py` + `3pct/tables/module_thresholds.csv` | The 29 retry modules with threshold, per-dataset path counts, shared paths, BANC-shared paths, page counts and outcome (`shared page` 13 / `diagnostic only` 12 / `no 1 % paths` 4). |
+| `tables/production_gate.csv`, `tables/pair_budget.csv` | `122` -> the three `1pct_sparse_*` roots | Gate (no path <=1 %, endpoints in scope) and the per-pair applied cutoff when top-1000 or a budget binds, with `shared_pair` / `shared_applied_adj_threshold` / `five_pct_complete`. |
+| `tables/module_coverage.csv`, `tables/module_network_summary.csv` | `122` | Per-module per-dataset paths/type pairs/shared counts and the page census with per-page top-3/all-5/support counts. |
+| `tables/<direction>/<module>/full_paths.csv`, `1pct_top3/{paths,edges,nodes}.csv`, `5pct_all/{paths,edges,nodes}.csv` | `119`/`117` renderers via `122` | Full shared path table, top-3-per-pair and all->5 % views with BANC direct metrics. |
+| `figures/{input,output}/*_1pct_shared.html`, `*_5pct_shared.html`, `*_1pct_top3_diagnostic*.html` | `86` renderer via `122` | 13 shared pages, 4 five-percent pages, 22 single-volume diagnostics; NT hue, strength alpha, solid/dashed BANC direct support, MCNS+(FAFB) relay labels. |
+| `source_data/<direction>/<ds>/<module>_{edges,nodes}.csv` | `122` | Selected-path (shared + diagnostic top-3) per-dataset type edges and nodes. |
+
+### 2.64f Clock-paths 32-type mirror (`153`–`160`)
+
+**BANC mapping correction (2026-10-31).** The first R1-6/photo 32-type pass used one mapping with BANC-only layer-2 labels in the FAFB/MCNS maps, producing `L2*`/`L3*` residuals. Corrected to per-volume mappings in `153`: F/M maps exclude BANC-only labels; BANC support is support-only and an unmapped BANC type only loses its support edge. R1-6 conserved **0 → 165**; photo shared **1,837 → 1,854** and BANC support **180 → 216**. Superseded deliverable copies: `archive/2026-10-31_superseded-32types-banc-mapping-residuals/`.
+
+**Style pass (2026-10-31).** All current clock-path pages (21- and 32-type) use `#5096e6` at 0.8 for queried input sources, `#b43030` at 0.8 for queried output targets, recorded clock palettes, grey relays, and page-gate alpha ladders (pct1 1–5/5–10/>10; pct3 3–5/5–10/>10; pct5 5–10/10–20/>20 at 0.3/0.6/1.0). Data tables are unchanged. **Follow-up:** the endpoint-alpha snippet tested `window.cy` (undefined; the template declares a top-level `const cy`), so it never applied; `86` now reads lexical `cy`, and all 522 generated pages under both lanes were patched in place. The photo 5 % page's saved layout was remapped off its six residual ids and re-saved as `data/clock-paths-32types/photo-to-clock/3pct/figures/photo-to-clock_5pct_shared-layout-bak.json`. **Collided labels:** when the FAFB lookup carries several alternatives, the `MCNS(FAFB1, FAFB2)` parenthetical stays on one row; `86` leaves the label at the global font size and widens that node's `text-max-width` to its widest row, so the label's own `name` newline breaks the rows and the font follows the Font Size control. The earlier fitter pinned `text-wrap:none` and collapsed Dm8a/Dm8b to one row; `180` repaired all 116 pages that carried it, `181` removed the per-node font-size cap on all 124 pages that carried it, and `182` clears any saved `nodeGeometry.fontSize` bypass before measuring so a restored layout cannot re-impose the cap (elements and saved layouts unchanged apart from the dropped bypass on re-save). See `docs/color_guide.md` and `records/2026-11-02_type_mapper-node-labels-follow-global-font/`.
+
+**Current (2026-10-31).** `data/clock-paths-32types/` mirrors the current
+clock-paths lane folders and filenames with the canonical 32-type clock map
+(14 non-DN3 + APDN3a–d + 13 s-CPDN3 subtypes + l-CPDN3; 242 FAFB / 245 MCNS /
+197 BANC). This is a faithful typed-pathfinding rerun; the 21-type path tables
+are type-level and cannot be split after the fact. Raw roots:
+`data/processed/clock_network_32types_paths/` (ignored).
+
+| lane | result | files |
+| --- | --- | --- |
+| R7/R8 1 % | **30,245 / 26,334 / 1,728** paths; conserved 68 paths / 85 edges / 51 nodes / 26 types; shared 9,335 | 42 `29_*` tables + 10 pages |
+| R1-6/HBeyelet 1 % | **10,565 / 7,848 / 8,242** paths; shared 2,836; downstream-conserved **165 paths / 119 edges / 60 nodes** | 24 `30_*` tables + 5 pages |
+| photo 3 % | **7,703 / 6,393 / 3,501** paths; shared 1,854 paths / 475 edges; BANC direct 216; 5 % 255 paths / 90 supported | `115_*` + 2 pages |
+| modules 3 % + visceral 2 % | group in **101,376 / 118,293 / 8,846**, out **12,496 / 12,596 / 1,262**; type in **429,283 / 562,952 / 15,377**, out nondesc **31,890 / 28,403 / 3,873**, desc **1,438 / 1,430 / 194**; visceral **27,031 / 22,918**; shared in 3,757, out 86; 15 pages + 214 diagnostics | `modules/3pct/` |
+| modules 1 % sparse | group in **114,696 / 138,392 / 57,903**, out **187,771 / 190,117 / 101,829**; type in **75,090 / 50,245 / 53,118**, out nondesc **2,469,155 / 2,100,125 / 1,487,723**, desc **4,408,725 / 4,938,624 / 4,126,274**; shared in 61, out 94,330; 14 shared + 3 five-percent + 22 diagnostics | `modules/1pct_sparse/` |
+
+**Omitted.** Legacy photo 1 % `31_*` (BANC cap-8 discovery did not terminate
+in one hour), R7/R8 historical `18_*`–`28_*`, photo `2pct-direct/`,
+`2pct-pilot/`, `5pct-pilot/`. Record:
+`records/2026-10-31_type_mapper-clock-paths-32types/`. Scripts: `153` (path
+productions), `154`/`155`/`156`/`157` (lane views), `158`/`159`/`160` (module
+views), `_clock_paths_32types_support.py`, `_run_32types.py`.
+
+**Photo + OCG integration (2026-11-02).** The photo 3 % row above is the
+pre-integration photo-only generation. The current lane combines it with OCG
+(see §2.64k): raw **66,746 / 19,189 / 4,364**, shared **2,747 / 662 / 269**,
+BANC direct **310**, 5 % **283 / 93 supported**. The photo-only 24-file
+generation is archived at `archive/2026-11-02_superseded/190551/`.
+
+### 2.64g OCG-to-clock 32-type 3 % lane (`153 --lane ocg3pct`, `161`)
+
+**Question.** The photo 3 % contract with the ocellar-ganglion projection
+neurons as queried sources instead of the photoreceptors. Sources: FAFB/MCNS
+`OCG01a–f OCG02a–c` (MCNS native `OCG03` folds into `OCG02a`); BANC adds its
+single `OCG08`. Typed COMPLETE, ≥3 synapses, type-simple, 3 % realized adj,
+top-1000/pair, clock relays, F/M common `Lt`, BANC local scope; shared exact
+F/M path + BANC direct-edge support.
+
+**Results (2026-10-31, DROCAT `5727693e` clean).** FAFB **59,043** / MCNS
+**12,796** / BANC **863** paths; all 32 clock targets. FAFB+MCNS shared
+**893 paths / 373 edges / 189 nodes**; **208** edges BANC-supported, 165
+dashed. 5 % summary **28 paths / 28 edges / 25 nodes**, 23 supported. FAFB
+hit top-1000 on **14 pairs**, applied cutoffs **3.0127–3.2923 %**
+(`115_pair_budget.csv`); every other pair exhausted below 1,000. Shared
+sources: OCG01b 270, OCG02c 194, OCG01f 161, OCG01e 120, OCG02a 84,
+OCG01d 47, OCG01a 17. **OCG01c/OCG02b are absent**: FAFB has only 2/0 paths
+at 3 % (MCNS 1,480/734), so no exact F/M shared path exists. BANC's own
+production is sparse (4 source types); its support comes from the independent
+direct finder (7,274 bodyId connections; 198 canonical / 205 visual type
+edges).
+
+**Files.** `data/clock-paths-32types/ocg-to-clock/3pct/` (`source_data/`,
+`tables/115_*`, `tables/5pct/`, two pages); raw
+`data/processed/clock_network_32types_paths/ocg3pct/` (ignored). The page
+passes declared endpoint roles through the edge-list group columns so every
+OCG node stays a source. Record:
+`records/2026-10-31_type_mapper-ocg-to-clock-32types-3pct/`. Scripts: `153`
+lane, `161` renderer; `115`/`113` gained the OCG slug/role and BANC
+support-label hooks. **Integrated 2026-11-02:** the same paths are now
+included in the photo lane as an exact union (§2.64k); this folder remains
+the OCG-only diagnostic.
+
+### 2.64h Merged secretory family at 1 % (`162`)
+
+**Question.** The module design has one `secretory` family, while the
+execution emits nine `secretory_*` groups. Merge the stored 1 % group
+productions into one family view per direction, keeping each substance group
+as an independent node (never one merged secretory node). 32-type lane only.
+
+**Results (2026-10-31).** Output `clock-to-secretory_1pct_shared.html`: exact
+canonical FAFB+MCNS shared set at 1 %, **7,393 paths / 1,440 edges / 428
+nodes**, **762** BANC-supported edges / 678 absent; six independent target
+nodes (`CAPA`, `DH44`, `NSC_unknown`, `DILP`, `DMS`, `Hugin`); 30 clock
+source types. No 5 % page: strongest shared path **2.985 %**. Input
+`secretory-to-clock_1pct_network.html`: FAFB top-3 **447 paths / 587 edges /
+272 nodes**, **275** BANC-supported; five FAFB source groups; **MCNS has zero
+secretory→clock paths at 1 %**, so this is a diagnostic, not an FAFB+MCNS
+shared page.
+
+**Files.** `data/clock-paths-32types/modules/1pct_secretory/` (two pages,
+`tables/{input,output}/secretory_*`, `module_network_summary.csv`,
+`pair_budget.csv`, `module_thresholds.csv`, `source_data/`, README). The
+per-substance pages under `../1pct_sparse/` and `../3pct/` remain drill-downs.
+Record: `records/2026-10-31_type_mapper-module-secretory-merged-1pct/`.
+Script: `analysis/162_module_secretory_merged.py` (re-selects and renders the
+stored 1 % group productions; no new pathfinding). Re-selection/render and the
+BANC direct fetch ran on DROCAT `5727693e` with `drocat_dirty: true`
+(uncommitted vispath label-fit files).
+
+### 2.64i All-module exact-type FM shared networks at 1/3/5 % (`163`/`164`)
+
+**Question.** Give every current module-direction pair an FAFB+MCNS shared
+network at 1 %, 3 % and 5 %, with exact native-type nodes and BANC direct
+support, keeping explicit empty states where no shared path exists.
+
+**Results (2026-11-01).** **114 pages / 38 shared / 76 empty** (38 pairs ×
+3 thresholds). Input shared: 8 / 7 / 5 at 1/3/5 %; output shared: 14 / 1 / 3.
+Exact `<module>::<canonical type>` nodes; 1 %/3 % pages top-3 per type pair,
+5 % all paths above 5 %; BANC direct edge support solid/dashed. Threshold
+sets are per-production; the gate reports **3,843** 3 % shared paths, **602**
+in the 1 % shared set and **3,241** missing, so no nesting is claimed. Hard
+empty cases include input secretory (MCNS zero), sensory/serotonin/thermo
+(no FAFB 1 % path), visceral (MCNS-only), output DNg/DNge/DNpe (MCNS zero),
+CRZ/DH31 (MCNS absent) and ITP (no F/M path).
+
+**Sensory relay layers (`233`).** Decomposing the thermo_hygro /
+sensory_ascending shared paths into the two neurons nearest the clock shows
+the window is **central relays**, not sensory: thermo_hygro L1 central 3,489
+paths / clock 2,363 / visual 115; L2 central 4,675 / clock 1,165 / sensory
+only 70. Top relays **SLP270, LHPV6h1, DN1pB/DN1a, VP5+Z_adPN, VP2+_adPN**.
+The true sensory sources (HRN/TRN/SAxx) sit 2–4 hops upstream, so the
+clock-upstream `sensory_other` E→E label captures only sensory neurons that
+happen to lie at L2. `sensory-relay-layers/tables/relay_layers_by_type.csv` +
+`relay_layer_summary.csv`; record
+`records/2026-11-07_type_mapper-sensory-relay-layers/`.
+
+**Files.** `data/clock-paths-32types/modules/fm_shared_all/` (114 pages,
+`tables/{1pct,3pct,5pct}/{input,output}/<module>/`, summary, gate,
+pair budget, direct tables, README). 1 % dense/CAPA roots:
+`data/processed/clock_network_32types_paths/clock_net_module_type_paths_1pct_dense_in_1pctscope_v1/`
+and `..._1pct_capa_out_v1/`; stored sparse/3 % roots supply the rest.
+Record: `records/2026-11-01_type_mapper-module-fm-shared-all/`. Scripts:
+`analysis/163_module_fm_shared_all.py` (scope/production helper) and
+`analysis/164_module_fm_shared_views.py` (direct support + pages).
+
+### 2.64j Photo-to-descending clock-including summary (`165`–`170`)
+
+**Question.** Do the photo sources that reach the 32 clock types also reach
+the descending neurons, and which photo→DN paths pass through a clock
+neuron?
+
+**Results (2026-11-01, DROCAT `5727693e` dirty — working figures).** The
+direct lane uses the photo lane's sources, the seven descending families from
+the census, and the 32 clock labels as **auxiliary custom-mapping groups**
+(so interior clock nodes stay canonical); `--allow-clock-relays` is not used.
+The **3 % continuous** lane reaches only `descending_DNc` (plus DNp in MCNS),
+because the photo and clock legs need not share a clock bodyId (a type-level
+bridge can be phantom). The base is therefore **1 %**:
+FAFB **23,486 paths / 1,423 clock-including (6.1 %)**, all seven families;
+**3 % 48 / 5 % 8** (DNc only). MCNS 1 % direct **13,302 paths / 904
+clock-including** (16 pairs, 4 targets); BANC 1 % direct was stopped after
+~50 min (3 % diagnostic **3,603** DNc).
+
+The cross-volume unit is a **bridge triple** composed from the stored
+photo→clock 3 % and clock→DN 1 % legs: **1,122 triples**, **316** present in
+FAFB+MCNS, **158** in all three (per-volume triples 316 / 352 / 946). Exact
+FAFB+MCNS full-path matches are empty; the composed count is an upper bound,
+not a continuous path. The FAFB 1 % direct table is the continuous check.
+The FAFB exact-type scope is prepared (**1,880** source→type pairs, bounds
+5–9), not run.
+
+**Files.** `data/clock-paths-32types/photo-to-descending/`:
+`README.md`, `1pct/tables/` (FAFB clock-including paths, per-clock/per-family
+summaries, pair budget/scope, 3 %/5 % subsets; no `165_shared_*` because exact
+F/M full paths are empty), `clock_including_summary/{tables,figures}/` (bridge census,
+FAFB path tables, three bridge pages: full, F/M-shared, conserved), and
+`1pct/figures/photo-to-descending_1pct_clock-including_full-paths.html`
+(the **1,423-path full topology, 309 nodes / 771 edges**, every relay
+included; the 6,519-edge all-path page was skipped as too dense), and the
+**F/M shared bridge with BANC support**
+(`..._bridge-summary_shared_banc.html`: 316 triples → **131 edges / 24
+nodes**, **15 BANC-supported** segments, FAFB/MCNS/BANC hover on every edge
+and node), and the path-level **shared clock-backbone union**
+(`photo-to-descending_1pct_clock-including_shared-backbone_full-paths.html`:
+exact F/M full-path shared **0**; **58 backbones / 1,661 paths / 857 edges /
+349 nodes / 369 BANC-supported**, all relays and three-dataset hover).
+Ignored roots: `data/processed/clock_network_32types_paths/photo_to_descending_v1/`
+(3 % diagnostic) and `..._1pct_v1/` (1 % base). Record:
+`records/2026-11-01_type_mapper-photo-to-descending/`. Scripts: `165`
+(production), `166` (views/summary), `167` (bridge census).
+
+**Preliminary composed network (`178`, 2026-11-02).** While the direct type
+run continued, the two stored shared legs were composed at the **13 junction
+clocks** (photo→clock 3 %: 1,854 shared paths, 719 usable; clock→DN 1 %:
+56,621 shared paths). A type-simple filter (no type revisited across the
+junction, matching the direct lane's `simple` policy) keeps **2,657,446**
+type-level composed paths. Non-clock relays are collapsed; every clock hop
+and every exact DN type is kept. The overview is **486 edges / 41 nodes / 55
+BANC-supported**; the seven exact-type family pages are 37–1,270 edges.
+BANC support is a stored direct type edge at ≥3 (no BANC path run); every
+edge/node hover carries FAFB/MCNS/BANC. This is **not** a continuous bodyId
+path topology. Files:
+`data/clock-paths-32types/photo-to-descending/preliminary_composed/`
+(8 pages, summary/edge/node/backbone/leg-path tables, README). Record:
+`records/2026-11-02_photo-to-descending-preliminary-composed/`; script:
+`analysis/178_photo_to_descending_preliminary_composed.py`.
+
+**Full path-level hybrid (`179`, 2026-11-02).** The intermediate-node version
+keeps every relay. Selection: photo→clock top-3 per pair (3 %) × clock→DN
+top-3 per exact pair with **1 % for DNc/DNd** and **3 % for the other five**
+(deterministic within pair; type-simple composition). Counts (edges/nodes):
+DNc 72/53, DNd 619/345, DNg 190/123, DNge 67/57, DNp 199/121, DNpe 171/102,
+DN_other 168/103; all-family union **795 / 457 / 483 BANC-supported**, 54 exact
+DN types. Pages:
+`preliminary_composed/figures/photo-to-descending_preliminary_full-paths_{hybrid_all,<family>}.html`;
+tables `full_hybrid_{summary,edges_*,nodes_*}.csv`. FAFB/MCNS values are
+leg-path minima because the shared paths are exact at the mapped canonical
+level while native relay spellings differ; BANC support is the stored canonical
+table. Script `analysis/179_photo_to_descending_preliminary_full_paths.py`.
+
+### 2.64k Photo + OCG integration into the photo lane (`198`)
+
+**Rule.** Exact union, not a pathfinding rerun: the photo and OCG 3 %
+productions use disjoint source labels, the same 32 targets, the same 3 %
+gate and the same per-pair top-1000 budget, so the combined accepted set is
+the union of the two stored path sets. The old photo-only generation was
+archived first (24 files, including its 100-node 5 % layout backup) at
+`archive/2026-11-02_superseded/190551/`.
+
+**Current lane.** `data/clock-paths-32types/photo-to-clock/3pct/` now holds
+photo + OCG sources: R7/R8/R1-6/HBeyelet plus OCG01a–f/OCG02a–c (MCNS native
+OCG03 folds into OCG02a; BANC OCG08). Raw **66,746 / 19,189 / 4,364** paths
+(photo 7,703/6,393/3,501 + OCG 59,043/12,796/863); source stores
+**65,707 / 19,063 / 4,084**. Exact FAFB+MCNS shared **2,747 paths / 662
+edges / 269 nodes** (1,854 photo + 893 OCG; 0 photo-only / 0 OCG-only);
+**310** edges BANC-supported, 352 dashed. 5 % **283 paths / 167 edges / 101
+nodes** (255 + 28), **93** supported. 11 sources, 32 targets, 226 relays.
+NT hue follows the documented rule: FAFB+MCNS+BANC when BANC supports the
+edge, FAFB+MCNS otherwise, >=2 agreeing volumes. Current 662 edges: ACh
+**318**, Glut **198**, GABA **89**, histamine **8**, serotonin **3**,
+octopamine **1**, unknown **45**; all **310** BANC-supported edges have a
+consensus (198 at 3/3, 112 at 2/3), and the 45 grey edges are BANC-absent
+F/M conflicts. The OCG-only page uses the same rule: 179/119/57/3/1/14.
+The combined budget has **15** cutoff pairs: the 14 OCG FAFB pairs plus photo
+FAFB `R1-6 → s-CPDN3bd1` at **4.0276 %**; all other pairs exhausted below
+1,000. OCG01c/OCG02b remain absent from the shared set (FAFB 2/0 paths).
+
+**Files.** `source_data/`, `tables/115_*`, `tables/5pct/`, two pages with
+all 11 sources forced to source role. The 101-node 5 % layout is baked into
+`photo-to-clock_5pct_shared.html` as `BAKED_LAYOUT` (positions + zoom +
+pan only; current NT/alpha/support styling kept; 101/101 at saved
+coordinates, no localStorage needed) and also saved beside it as
+`figures/photo-to-clock_5pct_shared-layout-bak.json`. The OCG-only lane remains at
+`data/clock-paths-32types/ocg-to-clock/3pct/` as a diagnostic subset.
+Script `198`; support hooks in `115`/`113`; record
+`records/2026-11-02_type_mapper-photo-ocg-to-clock-32types-3pct/`.
+
+### 2.64l Module all-ACh summary networks (`203`)
+
+**Rule.** All-ACh = every non-clock-presynaptic edge has FAFB+MCNS consensus
+ACh; clock-presynaptic edges are ignored. Clock–clock hops are removed:
+input paths stop at the **first clock** that receives the input, output paths
+start at the **last clock** that emits the output, and truncated paths are
+deduplicated. The 8,165 all-ACh shared 1 % paths first lose **74 ilPN module-side paths** (ALPN/ACh with no verified neuropeptide;
+ilPNs remain allowed as relays); the remaining **5,880** paths with >1 clock
+token carry **11,488** clock–clock hops. Truncation leaves **3,679 unique
+boundary paths** (525 input / 3,154 output). Output paths additionally keep only **excitatory ACh clock sources**
+(`s-LNv`, `5th-LNv`, `LNd_CRY+`, `LNd_CRY+_ITP+`, `LNd_CRY-`, `LPN`,
+`l-CPDN3`), excluding **2,468** non-ACh outputs and leaving **1,211 paths**
+(525 input / 686 output). No current path has a clock–clock hop. Each
+page has **one module node at the centre and the 32 clock-type nodes on a
+ring**; relays are not drawn. Edge label = full-path hops (`4 hops`, or range
+when mixed); edge width = number of boundary all-ACh paths; edge style =
+**solid only when the edge has a 1-hop path, dashed when every path is
+> 1 hop**; hover gives the hop distribution. Per-module pages bake a radial
+`BAKED_LAYOUT` at 0.72 zoom and show labels at 12 px; the combined page uses
+the user's saved arrangement (`module-summary-layout-bak.json`, positions-only)
+and fits on open.
+
+**Results.** **14 pages**: 2 input / 12 output; **31 input + 45 output**
+summary edges over **1,211 boundary paths** (525 input / 686 output); **1 solid / 75 dashed** edges (0 input / 1 output solid under the 1-hop rule). Input pages: `thermo_hygro` 508/22, `FB` 17/9;
+the input `other_peptidergic` page is gone because all its types were ilPN. Output pages: `FB` 106/5, `DN_other` 91/5,
+`dopamine` 90/5, `DNg` 88/4, `DNge` 69/4, `octopamine_tyramine` 66/4,
+`DNp` 61/5, `DNpe` 59/5, `DNd` 32/2, `serotonin` 21/4,
+`other_peptidergic` 2/1, `secretory_Hugin` 1/1. The combined page
+`figures/allACh_all_modules_summary.html` has **4 input modules left** (FB,
+thermo_hygro, AN, DN) **/ 32 clock types centre / 6 output modules right**.
+The seven `descending_*` families are merged into **one `DN` module shown as
+two nodes**: the input **DNs** node (`IN::DN`) carries the **27 DN→clock edges
+/ 165 boundary paths** (from the `209`/`210` lane's 374 all-excitatory full
+paths, truncated at the first clock and deduplicated), and the output **DNs**
+node (`OUT::DN`) carries the **5 clock→DN edges / 400 boundary paths**. The
+ascending module **AN** is another left node and adds its all-excitatory
+subset: **27 AN→clock edges / 112 boundary paths** from 213 all-exc shared
+paths (first-clock truncated); clock→AN has no exact shared path and is not
+drawn. Totals: **43 nodes, 110 edges, 1,488 paths**, 23 solid / 87 dashed;
+edge labels are
+compact hops (`4h`, `4–7h`), width = all-ACh paths, and style follows the hop
+rule. Module display labels drop the `(in)`/`(out)` suffix and read
+**HRNs/TRNs**, **FB**, **peptidergic**, **OANs**, **Hugin**, **DNs**, **ANs**,
+**5-HT** and **DANs**; internal ids and layout
+keys are unchanged, and the saved 40-position layout is extended with two
+generated positions (`IN::AN`, `IN::DN`; 42).
+
+**Files.** `data/clock-paths-32types/module-summary/` (figures, tables,
+README, `module-summary-layout-bak.json`); `tables/allACh_paths.csv`,
+`allACh_edges.csv`, `allACh_summary.csv`, per-module edges/nodes.
+Pre-truncation generation: `archive/2026-11-02_superseded/213037/`;
+pre-excitatory generation: `archive/2026-11-02_superseded/214442/`;
+pre-ilPN generation: `archive/2026-11-03_superseded/133053/`; dense
+pre-DN overviews: `archive/2026-11-02_superseded/211330/`; unmerged combined:
+`archive/2026-11-02_superseded/212327/`. Record:
+`records/2026-11-02_type_mapper-module-allACh-summary/`. Scripts `203`/`206`.
+
+### 2.64m All-ACh module type × clock type path heatmaps (`207`)
+
+**Rule.** Read `module-summary/tables/allACh_paths.csv` — the 1,211 boundary
+all-ACh paths after the ilPN exclusion, clock-boundary truncation and
+excitatory ACh output filtering — plus
+`module-summary/an-dn-type-paths/tables/type_pair_metrics.csv` (`256`), the
+in-path native AN/DN all-ACh cells. Input: rows = native module types (first
+path token) plus the in-path native AN/DN types, columns = the clock types with at least one
+path (27 of 32); all-zero axes are dropped.
+Output: rows = the **five excitatory clock types with output paths** (`s-LNv`
+and `LNd_CRY-` have no output connection and are not drawn), columns = module
+types (last path token). There are three additive pages per direction: **path
+count** (unique boundary paths), **path-averaged minimum adjusted ratio**
+(full-path-count-weighted), and **cell bottleneck** (the minimum over full
+paths of each path's minimum synapse count; paths are not summed). The
+additive metrics use all **4,504 full paths** behind the module-census 1,211 +
+269 AN/DN boundary paths. Module types are split at `::` and labelled by bare
+type name (unique within a direction); rows/columns are grouped by module
+family. Axis entries with no path stay zero.
+
+**Variants.** `207` writes two live folders: `type-heatmap/` is the native
+type version above; `type-heatmap/merged/` keeps one pooled `ANs` row and groups DN by
+name stem (input 17 × 27, 220 cells, 794 unique / 1,980 full paths, ratio
+0.017228, bottleneck 3–112; output 5 × 68, 184 cells, 686 / 2,524 — the 90 native `descending_*`
+types pooled by name with digits stripped into 12 stems (`DNa`, `DNae`,
+`DNb`, `DNbe`, `DNd`, `DNde`, `DNg`, `DNg_a`, `DNg_b`, `DNge`, `DNp`,
+`DNpe`), same row filter as the native variant). `--variant types|merged|both`.
+
+**Results.** Input: 10 native module types plus the in-path native AN/DN
+types — **32 AN + 20 DN labels**, **62 rows × 27 clock columns**, 293 filled cells,
+**794 unique (525 + 83 AN + 186 DN) / 1,980 full paths (1,430 + 129 + 421)**,
+path-avg min ratio **0.017228**, cell bottleneck **3–112 synapses**, 27 clocks
+with paths, max 27/cell. The AN/DN rows come from `256`: every AN /
+descending-group neuron is labelled `<group>::<mapper canonical key>` (target
+`male-cns:v1.0`), only keys present in both FAFB and MCNS are run, the
+group's 1 % scope bounds are inherited (`validation_cap`, no discovery), and
+labels with no all-ACh path are omitted (in-path types only). The production
+has 783 labels; 6,003 exact shared paths, 550 all-ACh, 52 in-path labels.
+Output: **5 excitatory clocks × 146 module types**, 290 filled cells, **686
+unique / 2,524 full paths**, path-avg min ratio **0.018107**, cell bottleneck
+**8–188 synapses**, max 22/cell. Each page opens with labels visible; counts and synapses are
+integer, ratios show four decimals, zero labels are ignored, empty rows/columns are dropped, and zero cells use RGB 250 250 250 (`#fafafa`) → `#5096e6`
+(input) or `#b43030` (output). The colour domain auto-ranges on every
+linear / sqrt / log₁₀ switch and cell labels plus colourbar tick labels keep
+the untransformed value — only tick positions and the colour interval follow
+the transform — as native vispath behaviour since DROCAT `eb683f96`, hardened
+in `4be59fc5` (per-metric custom ranges in metric units, re-placed on each
+scale switch; blank/reversed panel values refused); `207` injects no
+page-level patch and gates on the backend's own colourbar helpers. ilPNs are removed (ALPN/ACh, no verified
+neuropeptide); EB is absent (all 3,485 EB shared input paths fail all-ACh).
+
+**Files.** `data/clock-paths-32types/module-summary/type-heatmap/` (native
+types) and `.../type-heatmap/merged/` (pooled `ANs`/`DNs`)
+(`figures/{input_module_type_clock,output_clock_type_module_type}_{paths,avg_min_adj_ratio,bottleneck_min_synapses}_heatmap.html`;
+`tables/input_module_type_clock_{matrix,avg_min_adj_ratio_matrix,bottleneck_min_synapses_matrix}.csv`;
+`tables/output_clock_type_module_type_{matrix,avg_min_adj_ratio_matrix,bottleneck_min_synapses_matrix}.csv`;
+long tables `{input,output}_module_type_clock_paths.csv`, summary and README).
+Record: `records/2026-11-03_type_mapper-module-type-heatmap/`. Script `207`.
+AN/DN native-type source: `data/clock-paths-32types/module-summary/an-dn-type-paths/`
+(`tables/shared_type_paths.csv`, `tables/type_pair_metrics.csv`,
+`tables/type_summary.csv`; record
+`records/2026-11-13_type_mapper-an-dn-type-paths/`; script `256`;
+production `data/processed/clock_network_32types_paths/
+clock_net_module_type_paths_1pct_andn_input_v1/`).
+Superseded full-shared generation:
+`archive/2026-11-03_superseded/130829/data/clock-paths-32types/module-summary/type-heatmap/`;
+superseded module-row output orientation:
+`archive/2026-11-03_superseded/132904/data/clock-paths-32types/module-summary/type-heatmap/`;
+superseded summed-bottleneck generation:
+`archive/2026-11-03_superseded/140515/data/clock-paths-32types/module-summary/type-heatmap/`;
+superseded pre-DN generation:
+`archive/2026-11-13_module-type-heatmap-before-DN-input/data/clock-paths-32types/module-summary/type-heatmap/`;
+merged `ANs`/`DNs` variant live at `.../type-heatmap/merged/` (pre-split snapshot:
+`archive/2026-11-13_module-type-heatmap-before-native-types/data/clock-paths-32types/module-summary/type-heatmap/`).
+
+### 2.64n Per-module all-excitatory I/O share (`208`)
+
+**Rule.** For each module and direction, divide its all-excitatory full paths
+by its exact FAFB+MCNS shared 1 % paths. All-excitatory = every non-clock
+presynaptic hop **after the module source** has FAFB+MCNS consensus ACh;
+clock-presynaptic hops are ignored, and on the input side the module's own
+source hop is excluded (a DA/OA/5-HT module can never have an ACh first edge). Counts are **before** clock-boundary truncation and the
+excitatory-clock output filter. The denominator excludes module-side ilPN
+paths; ilPNs remain allowed as relays in other modules' paths. The seven
+descending families are **pooled into one `DN` module per direction**; the DN
+input side comes from the `209`/`210` lane (below), not from the module
+discovery that produced the other rows. The `AN` rows come from the ascending
+lane (`211`/`212`): input = 719 exact shared paths / 213 all-excitatory;
+output has no exact shared path and stays `empty` with its per-volume counts.
+AN overlaps the census `sensory_ascending` module, so the `all` row sums
+module rows and is not a disjoint partition.
+
+**IPC and DH44 are in the roster.** `secretory_DILP` (the IPCs, 50 bodyIds)
+and `secretory_DH44` (18) both remain census modules. DILP output has **239**
+shared paths and **0** all-excitatory; DILP input is empty because male-CNS
+maps no DILP type. DH44 is empty both directions — output has 25,686 FAFB and
+22,713 male-CNS paths but no exact shared type path, input is FAFB-only.
+
+**Results.** Input **3,789 / 29,170 = 12.99 %**; output **7,761 / 112,641 =
+6.89 %**; all **11,550 / 141,811 = 8.14 %**. 37 module-direction rows (20 with
+paths / 17 empty). clock→EB/FB output rows (`226`): EB **1,303 → 7 = 0.54 %**,
+FB **19,296 → 1,093 = 5.66 %**, both `FAFB; MCNS` and `BANC_paths = 0` (BANC is
+hop-support only in that lane). **DN is one module row** per direction, pooled over the
+seven `descending_*` families: input **374 / 1,473 = 25.39 %** (the `209`/`210`
+DN → clock lane), output **4,472 / 56,621 = 7.90 %** (clock → DN). **AN**:
+input **213 / 719 = 29.62 %**, output empty (per-volume 13,399 / 645 / 0).
+Shares are pooled path proportions, not means of family shares; the 14 family
+rows (7 input / 7 output) stay in
+`tables/module_io_all_excitatory_proportions_descending_families.csv`.
+**`empty` means no exact FAFB+MCNS shared type path, not "no paths anywhere"**:
+the table reports per-dataset FAFB/MCNS/BANC path counts and an empty reason
+(no paths / one-volume-only / F+M paths without an exact shared path /
+BANC-only). Highest: input `other_peptidergic` 33.02 %, `FB` 31.78 %, `AN` 29.62 %,
+`DN` 25.39 %, `thermo_hygro` 23.50 %, `octopamine_tyramine` 7.86 %,
+`EB` 7.60 %, `dopamine` 6.94 %, `serotonin` 0.40 %; output `DN` 7.90 %,
+`other_peptidergic` 7.50 %, `octopamine_tyramine` 7.18 %, `dopamine` 6.22 %,
+`FB` 5.66 %, `serotonin` 3.89 %, `secretory_Hugin` 2.79 %, `EB` 0.54 %. The
+only zero shared modules are input `sensory_ascending` 0/61 and output
+`secretory_CAPA` 0/423, `secretory_DILP` 0/239. `descending_DNc` has no exact
+shared input path but is pooled inside `DN`.
+
+**Views (`225`).** `figures/module_io_all_excitatory_proportions.{png,svg}`
+— two-panel input/output bar, PNG + PPT-safe SVG (editable Arial text on
+white), bar = all-excitatory / exact shared, counts annotated, zero marked,
+empty modules listed; each panel sorted by its own permissive share
+descending, while the heatmap rows use the best-direction order. The solid
+input bar excludes the non-ACh module-source hop, and the hatched overlay
+includes it; no asterisk tag is used because solid and hatch already
+separate the two series. Also
+`figures/module_io_all_excitatory_proportions_heatmap.html` — `207`-style
+module × direction vispath heatmap (11 modules after omitting
+`sensory_ascending` and merging all `secretory_*` rows into one `secretory`
+row; value %; zero `0.00`, empty blank; labels; scale controls; clustering
+falls back to the chosen module order). The merged secretory row carries
+output **17 / 1,272 = 1.34 %** (CAPA 0 + DILP 0 + Hugin 17) and an empty
+input; the `208` table keeps the individual rows. EB and FB now carry output
+rows (EB 0.54 %, FB 5.66 %). The 2026-11-07 re-run adds the **hatched
+restrictive overlay** (solid border at slash width): input includes the
+module-source hop (**2,017/29,170 = 6.91 %**), output requires an ACh clock
+source so non-ACh clock types fail (**1,948/112,641 = 1.73 %**); all
+**3,965/141,811 = 2.80 %**. The vacuous all-excitatory rule restores direct
+paths: permissive input **12.99 %**, output **7.10 %**, all **8.32 %**
+(output +241; input +1). The raw-path audit passes **38/38** rows; AN
+213/719, DN 374/1,473 and HRNs/TRNs 1,402/5,967 have permissive = strict. The input panel adds **visual (3%)** from the photo+OCG 3 % lane (**211/2,747 = 7.68 %** permissive, **23/2,747 = 0.84 %** restrictive; input only, separate gate, excluded from totals).
+The SVG hatch is materialized as explicit 45° `<line>` elements with a
+solid 0.8 border (**0** `<pattern>` fills/url fills; 420/430 lines;
+11 border rects), so PowerPoint keeps it on convert-to-editable; a
+no-annotation copy is in the same folder.
+The heatmap keeps the permissive measure. Record:
+`records/2026-11-07_type_mapper-module-io-all-excitatory-views/`.
+
+**Files.** `data/clock-paths-32types/module-summary/all-excitatory-proportions/`
+(`tables/module_io_all_excitatory_proportions.csv`,
+`tables/module_io_all_excitatory_proportions_descending_families.csv`,
+`tables/module_io_all_excitatory_proportions_summary.csv`, README, manifest,
+figures bar/heatmap).
+Record: `records/2026-11-03_type_mapper-module-io-all-excitatory-proportions/`.
+Scripts `208` (with `210` for the DN input side and `212` for the AN rows);
+views `225`.
+
+### 2.64o Descending DN family → clock paths (`209`/`210`)
+
+**Rule.** A new forward typed-lane production, **not** a reversal of the
+clock → DN output paths: sources = the seven `descending_*` module groups,
+targets = the **32 canonical clock types**, under the module-lane gates
+(≥3 synapses, type-simple revisit, exact realized `min_ratio_adj` > 1 %,
+top-1000 paths per pair, clock relays allowed, one common max-Lt scope).
+`210` then intersects FAFB ∧ male-CNS by exact mapped path string, flags
+BANC path support diagnostically, and classifies all-excitatory hops with the
+consensus-ACh rule. Counts here are **full** paths — clock-boundary truncation
+and the excitatory-clock filter belong to the summary lane, not this table.
+
+**Results.** 224 pairs per volume (7 × 32), all reached, discovery `no_path = 0`
+in all three volumes, scope max hops 9. FAFB **96,211**, male-CNS **106,657**,
+BANC **11,777** paths. Exact FAFB+male-CNS shared paths: **1,473**
+(`DNp` 450 / `DNpe` 301 / `DNg` 233 / `DN_other` 212 / `DNge` 220 / `DNd` 57 /
+`DNc` 0), of which **374** are all-excitatory; BANC supports **4** shared paths,
+all `descending_DN_other`. The BANC production holds only the `DN_other` and
+`DNc` source groups. `descending_DNc` shares no exact type path despite 32,000
+FAFB and 21,864 male-CNS paths; `DN_other` shares 212 but none is
+all-excitatory. `208` pools all seven families into the single `DN` input row
+(**1,473 → 374 = 25.39 %**), and `206`'s combined all-module page draws them as
+**27 DN→clock edges / 165 boundary paths** (first-clock truncation and
+deduplication); this family table remains the drill-down.
+
+**Files.** `data/clock-paths-32types/module-summary/descending-to-clock/`
+(`tables/FM_shared_paths.csv`, `tables/family_summary.csv`, README, manifest).
+Production under `data/processed/clock_network_32types_paths/clock_net_module_paths_descending_input_1pct_v1/`
+(git-ignored bulk). Records:
+`records/2026-11-03_type_mapper-descending-clock-paths/`. Scripts `209`
+(pathfinding) and `210` (shared table).
+
+### 2.64p Ascending neuron module (`211`–`213`)
+
+**Rule.** New module `AN` = every neuron whose superclass label contains
+"ascending": FAFB `super_class == "ascending"` (**2,362**), MCNS
+`{ascending_neuron, sensory_ascending, efferent_ascending,
+sensory_ascending_tbc}` (**2,393**), BANC `{ascending, sensory_ascending,
+ascending_visceral_circulatory}` (**2,371**). Both directions run through the
+`103` module lane: ≥3 synapses, type-simple, exact realized `min_ratio_adj` >
+1 %, top-1000 per pair, input with clock relays allowed, output without
+relay-through-target, one common max-Lt scope per volume. AN is one typed
+node; relays keep native type labels; BANC is diagnostic. This is a new lane,
+separate from the census `sensory_ascending` module (which it overlaps).
+
+**Results.** AN → clock: FAFB **5,310** / MCNS **5,681** / BANC **2,015**
+paths, all 32 pairs reached in every volume; **719 exact F/M shared paths
+over all 32 clocks** (hops 1–4), **213 all-excitatory** (29.6 %), **234
+BANC-supported**; top clocks `APDN3c` 113, `5th-LNv` 63,
+`LNd_CRY+_ITP+` 63. Clock → AN: FAFB **13,399** / MCNS **645** / BANC **0**
+paths (31 / 29 / 0 clocks); **no exact F/M shared path** because relay
+spellings differ; the shared unit is the **2-hop `clock → relay` prefix:
+146 shared prefixes over 28 clocks** (full paths 5–7 hops). BANC's clock → AN
+discovery hit the lane's 6-hop cap (29 capped / 3 no_path), so its 1 %
+production is empty. Four FAFB/MCNS input pairs and four FAFB output pairs sit
+at the 1,000-path cap.
+
+**Files.** `data/clock-paths-32types/ascending/1pct/` (`tables/
+AN_scope.csv`, `input_FM_shared_paths.csv`, `output_FM_shared_paths.csv`,
+`output_paths_{FAFB,MCNS,BANC}.csv`, `output_clock_backbone_FM.csv`,
+`summary.csv`; `figures/AN_to_clock_shared_paths_network.html` and
+`figures/clock_to_AN_backbone_network.html`; README, manifest). Production
+under `data/processed/clock_network_32types_paths/clock_net_module_paths_AN_1pct_v1/`
+(git-ignored bulk). Record:
+`records/2026-11-03_type_mapper-ascending-clock-paths/`. Scripts `211`
+(production), `212` (shared tables), `213` (figures). **`208` now carries the
+AN rows** — input **213 / 719 = 29.62 %**, output `empty` with the per-volume
+counts; since AN overlaps `sensory_ascending`, that table's `all` row sums
+module rows and is not a disjoint partition.
+
+### 2.64q Secretory membership vs zero-count audit (`227`)
+
+**Question.** `208` shows `MCNS_paths = 0` on every secretory input row and
+on CRZ / DH31 / ITP output. Were the right neurons found, or does the naming
+differ across datasets?
+
+**Method.** No new pathfinding: `102`'s census kept rows, every
+neuropeptide-named native type in each volume's own index (enrolled or not),
+DROCAT's type mapper (`canonical_merge_key`, male-CNS v1.0 namespace) for
+each name, and the `103` group-level discovery provenance, which records per
+module→clock pair whether any path was found (`scope_no_path_pairs`).
+
+**Answer.** The MCNS **input** zeros are real `no_path` results, not missing
+neurons: male-CNS enrolls CAPA 8 / DH44 6 / DILP 16 / DMS 6 / Hugin 4 / ITP 7
+/ NSC_unknown 24 endocrine cells, the lane asked all **7 × 32 = 224**
+module→clock pairs and returned **224 `no_path`**, while the same groups do
+have clock→MCNS paths (CAPA 88,462 / NSC_unknown 82,258 / DILP 26,564 /
+Hugin 23,000 / DH44 22,713 / DMS 18,747 accepted type paths) — in male-CNS
+the endocrine cells are downstream of the clock. FAFB likewise finds no input
+path for CAPA, Hugin and ITP. **CRZ is the one naming split**: male-CNS
+`CRZ01`/`CRZ02` (2 + 2) and FAFB `CRZ01` (4) are mapper-recognised
+(`CRZ01` ↔ `CRZ01`, `evidence_only`/`native`; BANC `CRZ01,CRZ02` → `CRZ02`)
+but carry no endocrine annotation, so `102`'s endocrine-based seed routed them
+to `other_peptidergic` and `secretory_CRZ` has **0 MCNS members**, while
+BANC's name-pattern seed keeps its `CRZ01,CRZ02` inside secretory — the three
+volumes' `secretory_CRZ` are not the same neuron set. **DH31** has no
+male-CNS neuron at all. `secretory_ITP` output is `no_path` in FAFB and
+male-CNS and BANC-only. The VNC-intrinsic `dMS2/dMS5/dMS9/dMS10` (26 MCNS,
+20 BANC) stay out by `102`'s documented rule, and FAFB's clock type
+`LNd_CRY+_ITP+` (canonical `5thsLNv_LNd6`) is a name-match false positive.
+
+**Row reasons (18).** 4 `no_path_in_FAFB+MCNS`, 4 `no_members_in_MCNS`,
+4 `no_path_in_MCNS_other_volume_has_cone_paths`, 3 `no_exact_shared_type_path`,
+2 `FM_shared_but_not_all_excitatory`, 1 `has_all_excitatory_paths`.
+
+**Open decision.** Folding `CRZ01`/`CRZ02` into `secretory_CRZ` in all three
+volumes would make the substance group one neuron set everywhere, but moves
+4 FAFB + 4 MCNS neurons out of `other_peptidergic` and so changes published
+membership — the user's call, not taken here.
+
+**Files.** `data/clock-paths-32types/module-summary/secretory-audit/`
+(`tables/secretory_membership_per_dataset.csv` 51 native types,
+`secretory_unenrolled_names.csv` 12, `secretory_path_evidence.csv` 50,
+`secretory_zero_reasons.csv` 18, README). Script `227`; record
+`records/2026-11-04_type_mapper-secretory-membership-audit/`.
+
+### 2.64r clock → EB / clock → FB output lane (`226`)
+
+**Question.** EB and FB are **input-only** modules in the lane (`103`'s
+`INPUT_MODULES` carries them, `OUTPUT_MODULES` does not), so clock→EB and
+clock→FB had never been searched. Does the output direction find anything?
+
+**Rule.** The module lane's own criteria: ≥3 synapses per edge, type-simple
+revisit, exact realized `min_ratio_adj` > 1 %, **top-1000 per type pair** (the
+convention; a 2000 pilot measured +61/67 % FAFB/male-CNS paths but is not
+shipped), no relay-through-target, 6-hop output discovery cap,
+`--no-full-scope`. **Pathfinding is FAFB + male-CNS only.** BANC gets no
+pathfinding: each hop of every F∩M shared path is looked up in BANC's
+≥3-synapse type edges, and the shared table records `banc_complete_path` and
+`min_ratio_adj_BANC` (the weakest hop's BANC adjusted ratio). The corridor is
+therefore `max(Lt_FAFB, Lt_MCNS)`; measured effect, FAFB group run 20,905
+paths at that corridor vs 42,129 with +2 hops (the earlier three-volume-scope
+attempt gave 39,965) — the user chose the F/M corridor.
+
+**Results.** Group-level: FAFB **20,905** (EB 7,651 / FB 13,254), male-CNS
+**24,577** (8,047 / 16,530). Type-level: 1,459,309 / 3,187,636 accepted
+paths. Exact F∩M shared: **EB 1,303** (151 complete BANC hop support, page
+349 edges / 208 nodes) and **FB 19,296** (3,952; 1,623 / 657); BANC supports
+**2,434 / 3,990** hop pairs and 4,103 paths in full. Direct-edge context:
+clock→FB exists in all three volumes (22 / 42 / 11 pairs), clock→**EB is 0**
+in every volume — EB paths are relay-only. Folding these into the summary
+lane gives `203` 1,211 all-ACh paths / 14 pages (**FB 106 paths; EB none** —
+its 7 all-excitatory full paths die at clock-boundary truncation plus the
+excitatory-clock filter), `206` 43 nodes / 110 edges / 1,488 paths with the
+new `OUT::FB`, `207` output 7 × 146 (290 cells, 686 paths, ratio 0.018107) and
+`208` 37 rows.
+
+**Files.** `data/clock-paths-32types/ebfb-output/1pct/` (README,
+`tables/ebfb_output_per_volume.csv`); `data/clock-paths-32types/modules/
+fm_shared_all/tables/1pct/output/{EB,FB}/` and
+`figures/1pct/output/clock-to-{EB,FB}_1pct_shared.html`; production under
+`data/processed/clock_network_32types_paths/clock_net_module{,type}_paths_
+ebfb_output_1pct_v1/` (git-ignored bulk). Script `226`; record
+`records/2026-11-04_type_mapper-ebfb-output-paths/`. DROCAT `e8309710` clean
+(that commit fixes `--no-full-scope`, which the CLI had been ignoring).
+
+### 2.65 Conserved direct external clock inputs and outputs (`108`)
+
+**Rule.** BodyId pairs from DROCAT's cache, ROI slices summed, each pair at >=3
+synapses. Clock bodyIds keep the custom LabelMapper's 21 settled types; every
+non-clock body takes its native type through the **AUTO type mapper**
+(`canonical_merge_key`, male-CNS v1.0), a clock-label collision staying
+dataset-scoped. `connection_ratio_adj` = typed edge / the post type's full >=3
+incoming mass from ALL pres (untyped included); an edge is kept at **>1 %** in
+a volume, and conserved when it passes in all three. Outer edges only.
+
+| File | Script → inputs | Answers |
+| --- | --- | --- |
+| `data/clock-network/tables/20_direct_io_edges_<ds>.csv` | `analysis/108_clock_direct_io.py` → `cache/<ds>/connections.parquet`, `neuron_indexes/<ds>/neuron_index.parquet`, the clock label map and DROCAT's auto mapper | **Every direct outer edge at >=3 with its adjusted ratio.** Per-volume external edges: FAFB 3,495 (947 >1 %), MCNS 4,378 (923), BANC 2,135 (725). Untyped incoming mass in the denominators: 0 / 1,092,113 / 3,605,138 synapses. |
+| `20_direct_io_conserved.csv` | same | **The conserved outer edges.** **265** directed edges: **104** inputs and **161** outputs, over **150** partner types (68 input, 110 output), with per-volume weights, adjusted ratios and bodyId-pair counts. All 21 clock types have an input; 19 have an output (DN1pA and l-LNv none above 1 %; a missing output is a gate result, not absent synapses). |
+| `20_direct_io_conserved_no_ratio_gate.csv` | same | **The same conservation without the 1 % gate.** **771** directed edges (**379** inputs / **392** outputs) over **320** partner types; all 21 clock types have both directions. This is the selection universe for the top-10 networks. |
+| `20_direct_io_shared_fafb_mcns.csv` | same | **FAFB+MCNS shared outer edges with BANC support.** **2,019** edges (**1,072** inputs / **947** outputs): F/M weights and ratios, BANC weight when present, `supported` flag. **771** BANC-supported, **1,248** absent. |
+| `20_clock_type_io.csv`, `20_partner_io.csv`, `20_direct_io_summary.csv` | same | Per-clock-type input/output partner lists and totals; per-partner clock types; counts, denominator masses and auto-mapper statuses. |
+| `data/clock-network/figures/clock_io_input_network.html`, `clock_io_output_network.html` | same + vispath | Conserved outer edges drawn in the 21-type palette (clock nodes) and grey (partners), edge width = three-volume mean synapses, edges coloured by the presynaptic type's NT consensus (article palette + opacity bands, in-canvas NT legend), per-volume weights/ratios/NT in hover. Input 122 nodes / 185 edges; output 131 / 180 (top-10 per clock type from the no-gate 771-edge set; all 21 clock nodes shown). |
+| `clock_io_input_shared_FAFB_MCNS_BANC_top10_network.html`, `clock_io_output_shared_FAFB_MCNS_BANC_top10_network.html` | same + vispath | FAFB+MCNS shared top-10 networks (no ratio gate): 146 nodes / 208 edges (128 solid, 80 dashed) and 152 / 202 (122 solid, 80 dashed). Solid = BANC carries the same type edge at >=3; dashed = absent. Edge-level support. Edges are NT-coloured (>=2 agreeing volumes, article palette) with the in-canvas NT + opacity legend. |
+| `clock_io_input_heatmap.html`, `clock_io_output_heatmap.html` | same + vispath heatmap | **Combined** heatmaps of the **265-edge >1 % set**: partner rows (68 input / 110 output) x the 21 clock types in plate order; fill = three-volume mean synapses on a shared 0-300 ramp (values above clipped; exact values hover/tables). |
+
+**Validation and caveat.** The per-volume clock-clock subset equals
+`01_baseline_network_<ds>_type_edges.csv` cell for cell (208 / 207 / 144 rows,
+weights exact) and the conserved subset equals `11_conservation_classes.csv`'s
+**117** edges. The conserved top-10 networks use the **no-gate 771-edge** set; the
+FAFB+MCNS shared networks use the **2,019-edge F/M shared** set with BANC
+support marked; the heatmaps and per-type/per-partner tables use the
+**>1 % 265-edge** set. The
+1 % gate is applied per volume before conservation; the denominator is the
+full-brain all-pres inbound mass (autapses count there but are excluded from
+the edges), not the clock-only induced subnetwork. No photo source is in the conserved set: FAFB/MCNS have direct
+HBeyelet→l-LNv and →s-LNv edges above 1 %, but BANC has no HBeyelet; the
+conserved photo input is relayed. Record: `records/2026-10-24_type_mapper-clock-direct-io/`.
+
+### 2.66 Two-line parenthetical labels in the path lanes (`109`)
+
+The shared/conserved pages in `photo-to-clock`, `R1_R6_HBeyelet-to-clock` and
+`R7_R8-to-clock` now render an auto-resolved relay as `MCNS` on the first line
+and `(FAFB/BANC)` on the second. `analysis/109_wrap_parenthetical_node_labels.py`
+rewrote only the embedded `label` values — **533 labels over 10 pages** — and
+gate-checked ids, positions, edges, styles and each page's
+`LAYOUT_STORAGE_KEY`, so saved layouts still load. The 15 native pages carry no
+parenthetical labels. `m89.display_node_names` emits the same two-line form on
+future reruns. Record: `records/2026-10-24_type_mapper-wrap-parenthetical-node-labels/`.
+
+### 2.67 The 31-type regrouping's intra-clock direct network (`131`)
+
+| File | Script → inputs | Answers |
+| --- | --- | --- |
+| `data/clock-network-31types/tables/01_baseline_network_<ds>_type_edges.csv`, `01_baseline_network_summary.csv`, `README.md`; `data/clock_validated_31types/LabelMapper_clock_31types_FAFB-MCNS-BANC.{json,csv}` | `analysis/131_clock_31types_network.py` → the regrouping's `data/clock_validated_31types/combined_31types_per-dataset.csv` + DROCAT `coana.FindNeuronConnection` | **Which of the 31 regrouped clock types connect directly in each volume, and how strongly?** The 31-type split is the 14 non-DN3 types + APDN3a–d + the 12 manual s-CPDN3 subtypes + l-CPDN3 (242/245/198 neurons). A 31-label LabelMapper is derived from the combined table and gated (membership re-pivot, every bodyId unique); the run is exactly `63`'s Connection > Network query at synapse ≥3 (`skip_bodyId=True`, `custom_source_name=clock_31types`). Outputs are **file-identical** to the 21-type intra-clock analysis: FAFB **319** / male-CNS **339** / BANC **205** type-edges, **31/31** labels each, min weight 3; edge columns `dataset, type_pre, type_post, weight, connection_ratio, nt_type, connection_ratio_adj`. The other lanes are mirrored at 31 types by `133`–`139` (§2.69); only the similarity lane remains 21-type. Record: `records/2026-10-27_type_mapper-intra-clock-baseline-network-31types-v1/` |
+
+### 2.68 The 31-type per-volume pages (`132`)
+
+| File | Script → inputs | Answers |
+| --- | --- | --- |
+| `data/clock-network-31types/figures/clock_network_{FAFB,MCNS,BANC}_{heatmap,transmitter_heatmap}.html`, `figures/README.md`; `data/clock-network-31types/tables/07_nt_per_type_edge_<ds>.csv` | `analysis/132_clock_31types_figures.py` → `131`'s `01_baseline_network_*` tables + `65`'s bodyId transmitter runs | **What does each volume's 31-type intra-clock network look like, by synapses and by transmitter?** Six pages mirroring `66`'s 21-type pair: one 31 × 31 network matrix per volume (two-point white → the volume's theme over the shared 0–800 domain; 319/339/205 non-zero cells) and one transmitter page (dominant known presynaptic NT after dropping unknown/unclear — known tie = `mixed`, no known call = `unknown` — with white → NT ramps and the baked Adj. Ratio / sqrt / 0.30 preset). Dotted outlines follow the `65` 100 % rule: FAFB **51**, male-CNS **0**, BANC **18** inconsistent type pairs, verified cell-for-cell against the `07` tables. NT categories per page: FAFB 5, male-CNS 3, BANC 6. The `07` tables re-label the `65` bodyId pass to the 31 types. Record: `records/2026-10-27_type_mapper-clock-network-31types-figures-v1/` |
+
+### 2.69 The 31-type figure mirror (`133`–`139`)
+
+All **54** files of `data/clock-network/figures/` (including `coverage/` and
+its manifest) have a same-named counterpart in
+`data/clock-network-31types/figures/`; every table behind them is in
+`data/clock-network-31types/tables/`.
+
+| File | Script → inputs | Answers |
+| --- | --- | --- |
+| `tables/11_conservation_classes.csv` | `analysis/133_clock_31types_conservation.py` → the three `01` tables | **Which 31-type pairs does each volume carry at ≥3, and how many volumes carry each?** The 21-type class table is the union of `64`'s all-three run, so the same builder is gated by rebuilding the tracked 21-type `11` exactly (edge set, class, presence, every weight) before writing the 31-type version: **444** union edges — unique **162**, shared **145**, conserved **137**. Record: `records/2026-10-27_type_mapper-clock-network-31types-conservation-v1/` |
+| `tables/14_*`, `15_*`, `figures/clock_bodyid_{coverage_by_type,pair_strength}.{png,svg}` | `analysis/134_clock_31types_bodyid_coverage.py` → the existing `coverage_*_v3_f{1,3}` bodyId runs, re-labelled | **Coverage and pair strength at 31 labels.** The runs are bodyId-level, so their rows are label-agnostic; the 21-type rebuild from the same files reproduces the tracked `14`/`15` exactly (gated) before the 31 tables are written. The 31 bodyId cells reduce to `01`'s **319/339/205** edges. Record: `records/2026-10-27_type_mapper-clock-network-31types-bodyid-coverage-v1/` |
+| `figures/coverage/` (16 pages + manifest) | `analysis/135_clock_31types_coverage_heatmaps.py` → `76`'s main on the 31 tables | The presynaptic / postsynaptic / connection coverage and mean pair-strength family, per volume and average; classing matches `11` on all **444** cells; **0** autapse-only cells at 31. Record: `records/2026-10-27_type_mapper-clock-network-31types-coverage-heatmaps-v1/` |
+| `tables/12_*`, `13_*`; twelve `clock_hemisphere_*` pages | `analysis/136_clock_31types_hemisphere.py` → `69`'s three Network runs + renderer | **Ipsi vs contra conserved at 31 labels.** 47 ipsi / 22 contra conserved in all three; per volume FAFB 178/53, MCNS 191/65, BANC 55/26. The combined page keeps its 21-type filename but embeds **62 nodes**; the 62/31-node layouts are generated deterministically, and BANC's three one-sided labels are disclosed. Record: `records/2026-10-27_type_mapper-clock-network-31types-hemisphere-v1/` |
+| `tables/16_*`; six `clock_one_interlayer_*` pages | `analysis/137_clock_31types_relay.py` → one `ComparisonAnalyzer` run + `79`'s renderer | **One non-clock relay, no direct synapse at any weight.** FAFB 168 pairs/384 paths, MCNS 225/713, BANC 357/814; **159** pairs in ≥2 volumes, **38** in all three. The pair page has 31 nodes / 38 edges; the conserved-paths page 24/23; the resolved page 68/134. Hop shares into a non-clock relay fall back to the target hop and are flagged. Record: `records/2026-10-27_type_mapper-clock-network-31types-relay-v1/` |
+| `tables/20_*`; six `clock_io_*` pages | `analysis/138_clock_31types_direct_io.py` → `108`'s cache scan + renderer | **Direct external I/O of the 31 labels.** 285 >1 % conserved edges (137 inputs / 148 outputs) over 149 partners; 793 without the ratio gate; the clock-clock conservation check passes at **137**. Heatmaps 79×31 and 99×31. Record: `records/2026-10-27_type_mapper-clock-network-31types-direct-io-v1/` |
+| `clock_conservation_heatmap_heatmap.html`, `clock_conservation_colormixer_heatmap.html`, `clock_transmitter_heatmap.html` | `analysis/139_clock_31types_conserved_matrices.py` → `66`'s page functions | The three conserved matrices: classes 162/145/137; transmitter ACh **50** / Glut **86** / no agreement **1**, **56** outlined. Record: `records/2026-10-27_type_mapper-clock-network-31types-conserved-matrices-v1/` |
+
+### 2.70 The canonical 32-type lane (`140`–`148`)
+
+`data/clock-network-32types/` mirrors `data/clock-network-31types/` file for
+file: **39 tables** and **55 figure files** (the 54 pages + README), plus the
+nine scripts and their records. The lane runs on the **2026-10-29 canonical
+assignment** (`data/clock_validated_32types`: 14 non-DN3 + 4 APDN3 + 13
+s-CPDN3 + l-CPDN3; **FAFB 242 / MCNS 245 / BANC 197**; `s-CPDN3c2` replaces
+`cd2`; 21/14/34 neurons reassigned in FAFB/MCNS/BANC). The map and palette are
+read, never rebuilt.
+
+| File | Script → inputs | Answers |
+| --- | --- | --- |
+| `tables/01_*`, `01_summary`, `README.md` | `analysis/140_clock_32types_network.py` → the canonical 32 map + three Network runs | **Direct intra-clock network at 32 labels.** FAFB **337** / MCNS **356** / BANC **225** edges, 32/32 labels, min weight 3; all 1,024 cells classed. Record: `records/2026-10-29_type_mapper-intra-clock-baseline-network-32types-v2/` |
+| six `clock_network_*` pages, `07_nt_*` | `analysis/141_clock_32types_figures.py` → `140` + the `65` bodyId pass | Per-volume 32 × 32 synapse and dominant-transmitter pages; dotted **55 / 0 / 17**; NT categories 5 / 3 / 6. Record: `...-32types-figures-v2/` |
+| `tables/11_*` | `analysis/142_clock_32types_conservation.py` → the 32 `01` tables | **467** union edges: unique **171**, shared **141**, conserved **155**; the 21-type derivation is re-gated exactly first. Record: `...-32types-conservation-v2/` |
+| `14_*`, `15_*`, two bar figures | `analysis/143_clock_32types_bodyid_coverage.py` → the existing coverage runs re-labelled and filtered to the 197 BANC roster | Floor coverage FAFB **239/242**, MCNS **240/245**, BANC **172/197**; the 21-type rebuild is exact; bodyId cells equal `01` (337/356/225). Record: `...-32types-bodyid-coverage-v2/` |
+| `figures/coverage/` 16 pages + manifest | `analysis/144_clock_32types_coverage_heatmaps.py` → `76`'s main | Classing matches `11` on all **467** cells; 0 autapse-only cells. Record: `...-32types-coverage-heatmaps-v2/` |
+| `12_*`, `13_*`, 12 hemisphere pages | `analysis/145_clock_32types_hemisphere.py` → three hemisphere Network runs | **52 ipsi / 23 contra** conserved in 3; per volume FAFB 185/56, MCNS 204/73, BANC 58/26; 64-node combined page; the only one-sided BANC label is `s-CPDN3d3`; curated sides filtered to 197. Record: `...-32types-hemisphere-v2/` |
+| `16_*`, six relay pages | `analysis/146_clock_32types_relay.py` → one Paths run + `79` | FAFB 174 pairs/394 paths, MCNS 231/729, BANC 380/959; 165 in ≥2 volumes, **35** in all three; pair page 32 nodes/35 edges; resolved 62/114; conserved paths 29/31. Record: `...-32types-relay-v2/` |
+| `20_*`, six I/O pages | `analysis/147_clock_32types_direct_io.py` → `108`'s cache scan | **299** >1 % edges (144 in / 155 out) over 150 partners; 823 without the gate; clock-clock set = 155. Heatmaps 80×32 and 99×32. Record: `...-32types-direct-io-v2/` |
+| three conserved matrices | `analysis/148_clock_32types_conserved_matrices.py` → `66`'s pages | Classes 171/141/155; transmitter ACh **54** / Glut **100** / no agreement **1**, **59** outlined; shared 0–800 domain, MCNS max 952 (saturates). Record: `...-32types-conserved-matrices-v2/` |
+| `intra_clock_rank/` (11 tables, 12 PNG + 12 SVG rank/coverage figures) | `analysis/229_intra_clock_synapse_rank.py` → the three `01_baseline_network_*` tables + `12_hemisphere_ipsi/contra_*` for the bilateral variants + the 32-type membership counts | **Synapse output:** DN1pA **#1 in all three** (FAFB 2,033 / MCNS 3,137 / BANC 891), then s-CPDN3d1 and 5th-LNv. **Synapse input:** DN1pD **#1 in all three** (1,618 / 2,266 / 602), then s-CPDN3d1 and DN1pC. **Output coverage:** 5th-LNv **#1** (28/19/19, mean 22.0), then LNd_CRY+_ITP+ (28/20/13, mean 20.3, union 29) and DN1pB (18/18/15). **Input coverage:** DN1pD **#1** (18/19/14, mean 17.0), then s-CPDN3c2 (15/15/11) and s-CPDN3d1 (13/17/10). **Bilateral output coverage** (both partner sides): 5th-LNv **#1** (20/12/10, mean 14.0), then LNd_CRY+_ITP+ (18/15/7) and DN1pA (11/11/7). **Bilateral input:** DN1pD **#1** (15/13/8, mean 12.0), then s-CPDN3c2 (9/11/5) and s-CPDN3d2 (9/9/5). **FAFB∩MCNS shared coverage** (percent of 31 + cumulative): output #1 5th-LNv and LNd_CRY+_ITP+ (19; 61.3%), then DN1pB (15); input #1 DN1pD (16; 51.6%), then s-CPDN3d1/s-CPDN3b1 (12); top five rows hold 32.4% (output) / 25.7% (input) of all shared links. **Synapse-weighted shared coverage** (mean FAFB+MCNS mass): output #1 DN1pA (2,556; 16.4%), then s-CPDN3d1 (1,970; 12.6%) and 5th-LNv (1,330; 8.5%); input #1 DN1pD (1,906; 12.2%), then s-CPDN3d1 (1,164; 7.5%) and LNd_CRY+_ITP+ (945; 6.1%); top five rows hold 52.4% (output) / 37.3% (input) of shared mass. All **192** heatmap-support and **128** heatmap-mass checks pass. Intra-clock totals 14,188 / 19,766 / 4,162 (same-type 721 / 764 / 237). Record: `records/2026-11-05_type_mapper-clock-network-32types-intra-rank-v1/` |
+
+### 2.70b Driver lines for the 32 clock types (`184`–`189`)
+
+`data/clock_validated_32types/driver_lines/` is a standalone NeuronBridge
+screen: EM→LM for all **242 FAFB + 245 male-CNS** clock cells, then LM→EM
+specificity on the best target sample of each shortlisted line, then a visual
+read of every finalist against the type's own FAFB skeletons. CDS only (PPPM
+is empty for FAFB v783); 30k primary / 25k sensitivity; male-CNS v0.9 (v1.0 is
+not hosted). BANC v626 resolves only 107/197 of the clock bodyIds and is not in
+the precision figures. **31 unique lines across 32 types**: 7 `specific`,
+5 `specific_subset`, 1 `pair_specific`, 3 `acceptable`, 2 `clock_pure_broad`,
+5 `family`, 9 `none`. Cleanest: `s-LNv SS49963`, `l-LNv SS00702`,
+`DN1pA R79A11`, `DN2 R49B08`, `DN1a R23E05`, `APDN3a SS46059`, `DN1pD R46B11`.
+The 13 s-CPDN3 subtypes are mostly not genetically separable: only `a1`,
+`ab1`, `b1`, `c2`, `e1`, `e2` have usable lines. `187` then downloads the
+**original FlyLight fluorescence** (JRC2018 aligned stack + raw signal and
+multichannel MIPs) for 34 of the 39 type/line rows and overlays the FAFB target
+skeletons: the aligned original confirms the target positions, while the raw
+signal MIP is often **noisier** than the processed CDM (`R11B03`), inverting the
+"NeuronBridge adds noise" hypothesis. Weak originals: `LPN SS35227`,
+`s-CPDN3c1 VT040971`. `188` adds the **multi-line/multi-group candidate list**
+(1,735 observed lines, 281 spanning ≥3 groups) validated against all 75 lines
+of Yoshii/Sekiguchi 2019 Table 1 (36 matched: 10 confirmed, 23 partial, 1 not
+confirmed, 2 paper-only, 39 not in CDS). `189` renders the two PDFs. Record:
+`records/2026-11-02_type_mapper-clock-driver-lines/`.
+
+| File | Script → inputs | Answers |
+| --- | --- | --- |
+| `clock_32types_driver_lines.csv` | `analysis/185_clock_driver_lines_review.py` ← `184`'s shortlist metrics + the review `PICKS` | One row per type: recommended line, class, coverage, target F/M, off-clock at 30k/25k, non-clock, precision, score gap, sample, visual verdict, alternative |
+| `clock_32types_driver_line_candidates.csv` | `analysis/184_clock_driver_lines.py --phase specificity` ← EM→LM runs + LM→EM cache | 327 evaluation rows (109 shortlisted type/line/sample × 30k/25k/20k), flagged recommended/alternative |
+| `clock_32types_driver_line_cells.csv` | `analysis/185...` ← the LM→EM parquet cache | Exact FAFB/male-CNS bodyIds each recommended line labels at 30k in its best sample, with scores |
+| `figures/*.png` (37) | `analysis/185... --phase review` ← LM CDM + matched SWCs | Type reference \| full expression with green target / orange other-clock / blue non-clock skeletons \| zoom |
+| `s_cpdn3_broad_lines.csv` | `analysis/186_clock_driver_lines_s_cpdn3_broad.py` ← the group LM→EM cache | 7 broad lines: **R11B03 224/316 (71 %, 13/13)**, VT039429 150 (47 %), R18H03 140 (44 %), R31B01 116 (37 %, cleanest) |
+| `s_cpdn3_paper_dn3_lines.csv` | `analysis/186...` ← Sekiguchi et al. 2019 Table 1 + the same cache | 15 paper DN3 lines vs the 32-type group; paper's `R77H08` is only 4/316 (a1) here, not a group line; `R10G01`/`R60C08` label 0 or are absent |
+| `flylight_validation.csv` | `analysis/187_clock_driver_lines_flylight.py` ← FlyLight S3 + `184`'s LM→EM cache + `185`'s SWCs | 39 type/line rows: matched sample, target/other-clock/non-clock, the three original filenames, and aligned-stack saturation vs background; 34 rows with an original |
+| `figures/flylight_*.png` (39) | `analysis/187... --phase render` ← original FlyLight PNGs + target SWCs | CDM with skeletons \| aligned original with white target skeletons \| raw signal MIP \| multichannel MIP |
+| `yoshii2019_table1.csv` | `analysis/188_clock_driver_line_candidates.py --phase paper` ← Yoshii/Sekiguchi 2019 Table 1 PDF | All 75 reported lines × 9 classical groups, raw counts, parsed numbers, group sets, split/previously-reported flags |
+| `candidate_lines.csv` | `analysis/188... --phase matrix` ← `184`'s EM→LM tables + the callers' rosters | 1,735 lines with ≥1 clock match: union counts per group, total, n_groups, page sample, paper groups and validation status |
+| `line_group_coverage.csv` | `analysis/188...` ← the same EM→LM tables + LM→EM cache | Line × group union counts (any sample), page counts (the line's page sample), denominators and page source |
+| `line_cells.csv` | `analysis/188...` ← the EM→LM tables + rosters | The exact FAFB/male-CNS bodyIds behind the union counts |
+| `candidate_pages.csv` | `analysis/188... --phase pages` ← `185`/`186` picks + broad lines | The 26 selected candidate lines, sample, original/CDM paths and reason |
+| `clock_validated_32types_skeleton_flylight.pdf` (34 pages) | `analysis/189_clock_driver_line_pdfs.py --pdf validated` ← `185` + `187` outputs | Cover, 32-type summary, one A4 page per type: default FlyLight tab MIP (unaligned) + cyan skeleton reference, line/coverage/Yoshii metadata; CDM + white skeletons where no MIP exists |
+| `clock_driver_line_candidates.pdf` (32 pages) | `analysis/189... --pdf candidates` ← `188` outputs | Multi-line-per-group table, multi-group table, all-75-line Yoshii cross-check, 26 line pages with union skeletons + default MIP/CDM + page counts |
+| `data/NB_clock-lines/clock_type_split_lines_all.csv` + `clock_type_split_lines_top30.csv` (+ `README.md`, `provenance.json`) | `analysis/199_nb_splitgal4_table.py --workers 4` ← 32 per-type NB searches (FAFB, `cds`, no images) + the per-body `library` field | **18,379 split-GAL4 type–line rows; 960 top-30 rows** (30/type); columns include `rank_split`, `rank_all`, `top30`, blank `keep`, metrics and `matched_bodyIds`; split filter = library contains `Split-GAL4`; source run folders deleted after writing |
+| `data/NB_clock-lines/<type>.pdf` × **32** (+ `pdf_manifest.csv`, `pdf_provenance.json`, `PROGRESS.md`, `progress.csv`) | `analysis/200_nb_splitgal4_pdfs.py --workers 1` ← `clock_type_split_lines_top30.csv` + `_download_flylight_images_with_category` (`category=['SplitGAL4']`, `image_types=['mip']`, `max_files=12`) + `_generate_image_summaries` (3×2, landscape, black) + Ghostscript `/ebook`; verified by `analysis/214_nb_driverline_pdf_verify.py`, tracked by `analysis/202_track_pdf_progress.py` | **7,982 images, 1,605 pages (45–55/type), 142 MB**; every PDF contains all 30 of its lines (179–298 images/type — FlyLight hosts fewer than 12 MIPs for some lines); working images deleted per type, so the PDF is the only image copy; counts measured from the PDFs themselves |
+| `data/NB_clock-lines-gal4/clock_type_gal4_lines_all.csv` + `clock_type_gal4_lines_top30.csv` (+ `library_counts.csv`, `README.md`, `provenance.json`) | `analysis/215_nb_gal4_lines_subset.py --workers 4` ← 7 per-type NB searches (FAFB, `cds`, no images) + the per-body `library` field | **4,595 GAL4 type–line rows; 210 top-30 rows** (30/type) for `s-CPDN3c1/c2/cd1/d1/d2/d3` + `DN1pE`; filter = exclude lines whose libraries are all Split-GAL4, because NB names the classic drivers `FlyLight Gen1 MCFO v1.1` / `FlyLight Annotator Gen1 MCFO v1.1` (a `library contains "GAL4"` filter returns only split lines); `driver` from the line prefix (`R`/`VT` → GAL4); zero overlap with the split-GAL4 top-30 sets |
+| `data/NB_clock-lines-gal4/<type>.pdf` × **7** (+ `pdf_manifest.csv`, `pdf_provenance.json`) | `analysis/216_nb_gal4_pdfs.py --workers 1` ← `clock_type_gal4_lines_top30.csv` + `_download_flylight_images_with_category` (`category=['GAL4/LEXA']`, `image_types=['mip']`, `max_files=12`) + `_generate_image_summaries` + Ghostscript `/ebook`; verified by `analysis/214_nb_driverline_pdf_verify.py --folder NB_clock-lines-gal4` | **1,574 images, 323 pages (44–50/type), 59.6 MB**; every PDF contains all 30 of its lines and **no line was dropped** — each line is reduced to one projection-kind tier (`mip` = `*_multichannel_mip.png`/`*_signals_mip.png`, else `vt_total` = `*_total.jpg`/`*_ch2_total.jpg`, else CDM, else aligned stack) because `image_types=['mip']` does not filter the VT CDN lane; per-type tallies (17–20 `mip`, 10–13 `vt_total`) in `pdf_manifest.csv → image_kinds`; working images deleted per type |
+| `data/NB_clock-lines/selected/<type>.pdf` × **27** + `all_selected_lines.pdf` (+ `selected_lines.csv`, `image_kinds.csv`, `pdf_manifest.csv`, `pdf_provenance.json`, `README.md`) | `analysis/217_nb_splitgal4_selected_pdfs.py --workers 1` ← `user_data/clock_lines_selected.xlsx` (the user's hand-picked lines) + the same `SplitGAL4` / `mip` download lane and projection-kind ladder as `216`; verified by `analysis/214_nb_driverline_pdf_verify.py --folder NB_clock-lines/selected --top selected_lines.csv` | **94 (type, line) pairs over 27 types → 762 images, 155 pages (1–17/type), 13.5 MB**; every selected line resolved on the `mip` tier and none was dropped; `all_selected_lines.pdf` concatenates the 27 sheets in workbook row order (27 parts). Workbook shorthand normalized (`a1`→`s-CPDN3a1`, the combined `5th-LNv and LNd_CRY+_ITP+` row → both types, `/` → no selection, `IS75400?` → `IS75400` reported). **Additive: the 32 top-30 PDFs in `data/NB_clock-lines/` are untouched** |
+| `user_data/clock_lines_selected.xlsx` | user, Desktop `clock-lines.xlsx`, copied 2026-11-04 | Sheet1, `clock type` + `;`-separated `lines`, 30 rows; the selection `217` consumes read-only; indexed in `user_data/README.md` |
+| deleted 2026-11-02: `data/processed/clock_driver_lines/nb_findlines_by_type/` and `data/NB_clock-lines/*.pdf` | `analysis/190_nb_findlines_by_type.py` | superseded by `199`; about 6.7 GB of image/PDF data removed at the user's request; `records/2026-11-02_nb-findlines-by-type/` kept for provenance |
+
+| `manifest.json`, `README.md` | — | Counts, class definitions, threshold warning, paper cross-check, FlyLight validation, candidate/PDF summary, reproduce commands |
+
+### 2.71 The FAFB+MCNS shared figure set (`149`, `FMshared_BANCsupported`)
+
+`data/clock-network-32types/FMshared_BANCsupported/` (renamed 2026-11-11 from `FMshared/`) is a standalone 28-page figure set
+re-based on the **FAFB∧MCNS shared** connections, with BANC support. Heatmaps:
+**Greens = BANC supported**, **Oranges = FAFB+MCNS only**, shade = FAFB+MCNS
+mean synapses. Networks: edge colour = support, opacity = strength band; the
+relay pair page keeps dashed = indirect. The transmitter page fills with the
+FAFB+MCNS consensus and outlines BANC-supported edges except the grey
+no-agreement cells. The 2026-10-29
+canonical assignment is used throughout (BANC 197).
+
+| File | Basis | Counts |
+| --- | --- | --- |
+| `clock_FMshared_heatmap_heatmap.html` | FAFB∧MCNS type edges; BANC support class | **264** filled (155 BANC / 109 FM-only), 760 white; two parallel bars |
+| `clock_FMshared_colormixer_heatmap.html` | membership sets F+M (rose) / F+M+B (taupe) | two classes |
+| `clock_transmitter_heatmap.html` | FAFB+MCNS consensus NT; outline = BANC, except no-agreement | Glut **177** / ACh **43** / no agreement **44**; **128** outlined |
+| `clock_hemisphere_{ipsi,contra}_FMshared_all_heatmap.html` | mirror-paired in FAFB and MCNS; BANC class | **140** ipsi (52/88), **43** contra (23/20) |
+| `clock_hemisphere_FMshared_all_42node_network.html` | both mirror directions | 64 nodes / **366** edges; saved 64-node layout |
+| `clock_hemisphere_inter_FMshared_all_42node_network.html` | right-sourced | 64 / **183** |
+| `clock_hemisphere_{ipsi,contra}_FMshared_all_network.html` | collapsed mirror halves | 32 / **140** and 32 / **43** |
+| `clock_one_interlayer_FMshared_network.html` | shared-path pairs; NT hue, solid/dashed support | 32 nodes / **65** edges (31 solid / 34 dashed) |
+| `clock_one_interlayer_resolved_relay_network.html` | strongest exact shared path per pair | **60** nodes / **91** edges; 30 classes; solid/dashed BANC direct |
+| `clock_one_interlayer_resolved_relay_adj1pct_network.html` | **new 1 % route-pruned variant** of that page (255) | **32** nodes (21 clock + 11 relay) / **30** hop edges of **19 of 65** complete one-relay routes; 22 solid / 8 dashed; alpha 1–3 % 14 / 3–5 % 6 / >5 % 10 |
+| `clock_one_interlayer_all_FMshared_paths_network.html` | every exact shared path | **81** / **154**; 51 classes; solid/dashed BANC direct |
+| `adj1pct/clock_one_interlayer_FMshared_adj1pct_network.html` | **new 1 % path-adj variant** (151) | **28** nodes / **24** edges; 14 shared paths / 14 pairs / 9 classes; 17 solid / 7 dashed; alpha 1–5 % 0.3 / 5–10 % 0.6 / >10 % 1.0 |
+| `adj1pct/hemisphere/clock_hemisphere_ipsi_FMshared_adj1pct_network.html` | **new 1 % pair-adj ipsi variant** (152) | 32 nodes drawn / **66** edges (28 types with an edge); 44 BANC / 22 FM-only; alpha 1–5 % 60 / 5–10 % 5 / >10 % 1; saved 32-node layout |
+| `adj1pct/hemisphere/clock_hemisphere_contra_FMshared_adj1pct_network.html` | **new 1 % pair-adj contra variant** (152) | 32 nodes drawn / **24** edges (18 types with an edge); 16 BANC / 8 FM-only; alpha 1–5 % 23 / 5–10 % 1; saved 32-node layout |
+| `clock_io_{input,output}_heatmap.html` | FAFB+MCNS shared I/O, BANC class | top **100 of 429** (input) / **100 of 477** (output) × 32 |
+| `clock_io_{input,output}_shared_FAFB_MCNS_BANC_top10_network.html` | the current shared networks, copied | solid/dashed BANC support |
+| `coverage/clock_{presynaptic,postsynaptic,connection}_coverage_{FAFB,MCNS,average}_heatmap.html` | FM-shared coverage (150) | 264 cells/page; 0–100 %; average classed by BANC support |
+| `coverage/clock_bodyid_pair_strength_{FAFB,MCNS,average}_heatmap.html` | mean bodyId-pair strength (150) | 264 cells/page; 0–75 synapses; average classed by BANC support |
+
+Derived tables: `11_fm_shared_classes.csv`, `12_fm_hemisphere_{ipsi,contra}.csv`,
+`16_fm_relay_pairs.csv`, `20_fm_direct_io_shared.csv` (2,267 shared edges,
+823 BANC-supported), `coverage/coverage_manifest.json`; `manifest.json` records
+the counts and paths. All nineteen heatmaps (seven matrices + twelve coverage
+pages) open on the sqrt scale, Show Values on, 0 in the ignore list and
+Square Cells locked (values are toggled from the load handler; enabling them
+before the first render blanks the canvas). Caveats: I/O heatmaps are top-100
+(full sets in the table); copied I/O networks keep solid/dashed; relay pair
+ratio columns are not re-derived; resolved/all-paths edges are support-coloured,
+not NT; the FM maximum weight is 803.5, so one cell saturates the 0–800 domain.
+Records: `records/2026-10-30_type_mapper-clock-network-32types-fmshared-v2/` and `records/2026-10-30_type_mapper-clock-network-32types-fmshared-coverage-v2/`.
+
+### 2.72 Two-hop upstream population of the 32 clock types (`183`)
+
+`data/clock-upstream-2hop/` holds the 2-hop upstream **types and neurons**
+of the canonical 32 clock labels at `connection_ratio_adj > 1 %`, plus the
+transmitter comparison against each volume's global annotation. Basis: a
+direct cache scan at >=3 synapses (bodyId autapses removed from edges and
+kept in the adjusted denominator), gated to reproduce `01_baseline_network_*`
+and `20_direct_io_edges_*` exactly. Clock bodyIds keep the 32-type map;
+non-clock types go through the AUTO mapper to the male-CNS v1.0 namespace,
+with clock-like native types dataset-scoped. **L1** = `U -> T`; **L2** =
+`W -> U` attributed to `T` through each layer-1 `via` type. `n_neurons` =
+realized bodyId participants; the `*_roster` populations count all members
+of the qualifying types.
+
+| File | Basis | Counts |
+| --- | --- | --- |
+| `tables/01_layer1_by_clock_type_<ds>.csv` | one row per (clock type, upstream type) | **655 / 665 / 495** edges; **276 / 275 / 204** types |
+| `tables/02_layer2_by_clock_type_<ds>.csv` | one row per (clock type, via, upstream type) | **13,841 / 13,854 / 8,253** routes; **2,038 / 2,089 / 1,362** types |
+| `tables/03_summary_by_clock_type_<ds>.csv` | per-clock counts, top routes, NT coverage | 32 rows each |
+| `tables/04_nt_distribution_<ds>.csv` | NT counts/fractions for 13 populations | 104 rows each |
+| `tables/05_nt_comparison_<ds>.csv` / `06_nt_tests_<ds>.csv` | fold enrichment / chi-square vs the disjoint rest | 60–80 / 10 rows |
+| `tables/07_nt_by_clock_type_<ds>.csv` / `08_nt_metadata_<ds>.csv` | per-clock NT / annotation audit | 546–655 / 1 row |
+| `tables/09_fmshared_layer1.csv` / `10_fmshared_layer2.csv` | FAFB+MCNS shared routes; BANC direct support | **445** / **6,081**; **276 / 2,915** BANC-supported |
+| `tables/12_banc_verified_sensitivity.csv` | BANC predicted vs verified NT | external L1 **36.3 % DA predicted / 0 % in 86 verified**; L2 **26.9 % / 0 % of 737** |
+| `figures/nt_composition_by_dataset.{png,svg}` | stacked NT composition, three volumes | L1/L2/union vs all annotated |
+| `figures/nt_enrichment_upstream.{png,svg}` | percentage-point difference vs global | external L1/L2 |
+| `figures/upstream_structure_by_clock_type.{png,svg}` | L1 type/neuron counts for all 32 | external vs clock |
+
+**Basis caveat.** FAFB uses FlyWire `nt_type`, MCNS `consensusNt`, BANC
+predicted `nt_type`; within-volume comparisons are valid, between-volume
+composition is annotation-confounded. BANC's predicted dopamine calls are
+contradicted by its verified subset; the primary tables keep the predicted
+call and `12` records both views. Record:
+`records/2026-11-02_type_mapper-clock-upstream-2hop/`.
+
+### 2.73 Inhibitory-shell hypothesis test (`187`)
+
+`data/clock-upstream-2hop/hypothesis_inhibition_wrap/` tests whether the
+two upstream layers form an inhibition→inhibition / excitation→inhibition /
+inhibition→excitation shell that stabilizes the clock. **ACh is the only
+excitatory transmitter; GABA+Glut are inhibitory; DA/Ser/Oct/Tyr/histamine
+are `O` (modulatory/other, purple); unknown is `U`.** The 2×2 E/I motif
+matrix is built from `183`'s realized L2 routes; **gating coverage** is the
+ACh L1→clock weight-weighted fraction of excitatory L1 types receiving
+inhibitory L2 input; **feedback** is the same clock type's 1 %-gated edge
+to W (3-cycle) or U (2-cycle).
+
+- **Feedforward shell supported.** L1 input **46.9 / 42.8 / 20.9 % ACh**,
+  **43.6 / 50.4 / 47.0 % inhibitory**; L2 ACh→ACh **35.4 / 29.0 /
+  53.2 %** of E/I, the three inhibitory motifs **64.6 / 71.0 / 46.8 %**
+  (median **70.5 / 80.5 / 70.8 %**); gating **47.6 / 50.3 / 42.6 %**;
+  **31 / 31 / 30** clock types >50 %. The “most input” claim is partial;
+  the strict three-test feedforward criterion passes in **MCNS only**.
+- **Direct shell / Other.** I→E+I→I is **36.3 / 41.4 / 21.0 %** of E/I
+  weight (>50 % in **12 / 20 / 13** clock types) and **32.0 / 36.6 /
+  14.0 %** of all L2 weight; the purple O/U residual is **11.9 / 11.6 /
+  33.3 %**. The all-three E/I majority is carried substantially by E→I;
+  direct inhibition alone is not the majority.
+- **FAFB+MCNS mean rows (all L2 weight), sorted by I→E+I→I+E→I.**
+  Top all-three **s-CPDN3c2 87.4 %**, s-CPDN3d1 77.0 %, s-CPDN3c1 76.4 %,
+  LPN 76.1 %, DN1pE 74.5 %; direct **s-CPDN3c2 77.1 %**, s-CPDN3c1
+  63.0 %, s-CPDN3d1 61.3 %; bottom APDN3b 3.2 % (direct), 34.1 %
+  (all-three). `13` + figure.
+- **E→E input (ACh→ACh).** Mean split **visual 46.4 % / central 48.4 % /
+  clock 2.4 % / sensory_other 2.8 %** (FAFB visual 50.1 / central 42.5;
+  MCNS 42.6 / 54.3). Top types **Mi15, R8, MeTu3c, MeVP14, HRN_VP1l,
+  Mi10, Tm3, SMP482, aMe4, DNp104**; `14`/`15` + figure.
+- **Non-visual sensory E→E (`232`).** Using the modality cell_class (a
+  superset of the published `sensory_other`, which undercounts because MCNS
+  maps `cb_sensory`→central), non-visual sensory = **13,714.5 mean weight =
+  4.10 %** of E→E: **humidity (HRN) 2.10 %**, **temperature (TRN) 1.43 %**,
+  olfaction (ORN) 0.28 %, gustation (LB/PhG) 0.21 %, unknown sensory 0.09 %.
+  Top types **HRN_VP1l 5,959, TRN_VP2 2,331, TRN_VP3a 1,780**. `16`/`17`;
+  record `records/2026-11-07_type_mapper-ee-sensory-nonvisual/`.
+  **Source-based recount (`18`, clock-paths `208`):** attributing whole paths
+  to their sensory source gives **37.00 %** of all-excitatory input
+  (1,402/3,789) and **20.67 %** of shared input (6,028/29,170) — the two-layer
+  4.10 % misses sensory relayed via central ACh neurons (`233`).
+- **Counterfactual Glut=E.** Stabilizing **22.1 / 26.9 / 29.6 %**; L1 E
+  (ACh+Glut) **83.6 / 85.1 / 59.6 %**; **1 / 1 / 6** clock types >50 %.
+- **Closed circle is a minority, but sign-consistent.** Only **5.4 / 4.8 /
+  5.3 %** of L2 routes have 1 % clock→W feedback; the loops that exist
+  preferentially involve the inhibitory motifs: I→I **6.9 / 6.9 / 5.9 %**,
+  I→E **5.6 / 4.7 / 4.0 %**, E→E **5.0 / 3.7 / 1.5 %**.
+- **BANC predicted NT is unreliable** and is not used for the verdict.
+- The type-edge aggregate reproduces `01` and `20` (input and output)
+  cell for cell. Files: `tables/01`–`17`, `PER_CLOCK_TYPE.md`, `EE_INPUT.md`,
+  five PNG+SVG figures. Record:
+  `records/2026-11-02_type_mapper-clock-upstream-2hop-inhibition-wrap/`.
+
+### 2.74 Bilateral upstream neurons (`193`)
+
+`data/clock-upstream-2hop/bilateral/` answers: for each canonical
+32-type clock label, which **individual non-clock presynaptic neurons**
+synapse (>=3 synapses) onto at least one L and one R clock neuron of the
+**same type**? Clock-to-clock pairs are excluded. Direct bodyId cache
+scan, autapses removed; sides from FAFB `hemisphere`, MCNS `somaSide`
+and the curated BANC 197 side table (101L/96R/0U). **Strict** = one
+bodyId with both sides; **population-only** = the upstream type reaches
+both sides through different neurons. **Type-level 1 % gate:** the
+upstream type → clock-type edge must clear `connection_ratio_adj > 1 %`
+in `183`'s L1 table; a strict body whose upstream type fails is dropped
+and counted (pairs still need ≥3 synapses).
+
+- **Strict rows / unique non-clock bodies / clock types after the
+  gate:** FAFB **465 / 263 / 31/32** (568 before, 103 dropped); MCNS
+  **633 / 329 / 32/32** (868 / 235); BANC **188 / 132 / 29/32**
+  (211 / 23).
+- **Top clock types:** FAFB l-CPDN3 35, s-CPDN3c1 32, LNd_CRY+ 32;
+  MCNS s-CPDN3c1 53, s-CPDN3c2 42, s-CPDN3d2 35; BANC LNd_CRY+ 23,
+  s-CPDN3c2 17, DN1pD 16.
+- **No strict neuron:** FAFB s-LNv; BANC s-LNv, s-CPDN3d3 (right-side
+  only), s-CPDN3e2.
+- **FAFB+MCNS shared:** 332 collective non-clock upstream types, 132
+  strict in both. Upstream classes (strict rows) central/visual
+  **365/100** FAFB, **517/116** MCNS, **142/44** BANC
+  (+2 sensory_other).
+- **Top individual non-clock upstream neurons** (bilateral clock
+  targets, L+R): FAFB SLP270 L **51** (8 types), SLP270 R 47, AVLP594 R
+  34; MCNS SLP270 R **64** (10), AN05B101 R 60, SLP270 L 59; BANC
+  SMP518 L **29** (5), SMP517 R 19, SLP270 L 17. The same neurons reach
+  51 / 47 / 35 (FAFB), 64 / 60 / 59 (MCNS), 37 / 21 / 21 (BANC) clock
+  neurons once unilateral targets of 1 %-passing types are added. Full
+  ranks: `tables/05_top_upstream_neurons_<ds>.csv`.
+- **L/R merge (`tables/06`):** each non-clock type's L-side and R-side
+  cells are pooled and compared on their **bilateral** clock-target
+  weight vectors (unilateral clock types excluded); **37 / 51 / 19**
+  types (FAFB/MCNS/BANC) merge at cosine ≥0.70 and target-set Jaccard
+  ≥0.50, with **36 / 39 / 13** kept separate and **24 / 22 / 34**
+  one-sided. Top merged groups (L + R cells; L + R targets → union):
+  FAFB SLP270 (1+1; 51+47 → **61**), SMP517 (4+5; 42+35 → **45**),
+  SMP082 (2+2; 31+31 → **39**); MCNS SLP270 (1+1; 59+64 → **76**),
+  AN05B101 (1+1; 58+60 → **72**), SMP509 (3+2; 48+44 → **56**); BANC
+  CB0710 (2+2; 16+17 → **20**). BANC's one-sided hubs (SMP518 L, SMP517 R,
+  SLP270 L) have no partner to merge. The earlier all-gated variant put
+  **aMe8** first (69+75); aMe8's cells are strict for only one clock type
+  and its type union is now **2 FAFB / 2 MCNS**, rank 113/140.
+- **FAFB+MCNS aligned (`tables/07`, BANC excluded):** outer join of the
+  two volumes on the mapper's male-CNS `pre_key`, keeping shared and
+  unique types — **69 shared / 28 FAFB-only / 43 MCNS-only** (140). Summed
+  per-type bilateral targets **901 + 1,362 = 2,263** instances; unique
+  clock coverage is **223/242 FAFB + 239/245 MCNS** (462/487), versus
+  **221/242 + 238/245** from the shared types alone — the unique types
+  add **2** FAFB and **1** MCNS clock neurons. Merged-in-both subset:
+  21 types, 510 instances, **153/242 + 177/245**. Top aligned types:
+  SLP270 61+76=137, SMP509 49+56=105, AN05B101 24+72=96, AVLP594 and
+  DNpe053 91 each. Cumulative columns in `07` add new distinct clock
+  neurons in rank order.
+- **Hub-clock upstream (`tables/08`, BANC excluded):** strict bilateral
+  non-clock neurons for **5th-LNv / LNd_CRY+_ITP+ / DN1pA** — 3/13/20
+  FAFB and 7/11/27 MCNS cells. aMe12 supplies all 5th-LNv upstream and
+  dominates LNd_CRY+_ITP+; the two share 3 FAFB / 6 MCNS bodies. DN1pA's
+  central upstream set (SMP523, SMP285, SLP270, PRW041, DNpe035, SMP582)
+  is disjoint, and its cells contact 4–8 DN1pA clock neurons vs 2 for the
+  other two types.
+- **Hub upstream merged by type (`tables/09`):** cells of one upstream
+  type are pooled across the three hub clock types and targets are
+  deduplicated — **12 FAFB / 13 MCNS** upstream types (9 DN1pA + 3
+  5th-LNv+LNd in FAFB; 11 + 2 in MCNS); no type feeds both groups. Top
+  FAFB **SMP285** (2 cells, 4+4=8 targets, 146 syn), DNpe035 (1, 8, 60),
+  SMP523 (5, 7, 89); top MCNS **SMP523** (6, 8, 307), SMP285 (2, 8, 260),
+  SMP582 (2, 8, 146). **aMe12** is the shared visual input: 7 FAFB cells
+  over 2 clock types → 4 targets / 310 syn; 6 MCNS cells → 4 / 571. The
+  `n_targets` union avoids double-counting 5th-LNv + LNd.
+  Files: `tables/01`–`09`, two PNG+SVG figures. Record:
+  `records/2026-11-02_type_mapper-clock-upstream-bilateral/`.
+
+### 2.75 Upstream-gate sensitivity of the shell distribution (`196`)
+
+`data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/` rebuilds
+`187`'s layer-1 composition and layer-2 motif distribution at **3 synapses
+(no ratio gate)**, **>1 % adjusted ratio** (the published version) and
+**>5 %**. Proportions are **synapse-weighted**: a type edge's weight is the
+sum of its ≥3-synapse bodyId-pair weights; each distribution is reported on
+the all-L2 denominator and the E/I-only denominator. The 1 % rebuild
+reproduces `183`'s L1/L2 keys, weights, neuron counts and NT majorities
+cell for cell (`09`, all zero drift).
+
+- **Aggregate is stable in its regime.** FAFB+MCNS mean direct shell
+  **32.8 / 34.3 / 30.6 %** and all-three shell **57.6 / 59.8 / 53.9 %**
+  at 3-syn / 1 % / 5 %; L1 ACh **45.5 / 44.8 / 40.0 %**. The 1 %→5 % move
+  is the largest: direct −3.6 pp, all-three −6.0 pp, E→E visual +9.1 pp,
+  E→E other −7.7 pp, Other +4.5 pp.
+- **Row-order metric = all-three + modulatory** (I→E + I→I + E→I + Other
+  = 1 − E→E): **72.1 / 71.6 / 70.1 %** across the three gates — flatter
+  than all-three alone, because the modulatory residual absorbs part of
+  the gate's effect. Tables `06`–`08`, the ranks and every per-clock
+  figure use this sum.
+- **Weight is concentrated.** At 1 % only **29.0 / 21.8 / 35.8 %** of L1
+  edges and **8.3 / 4.7 / 12.6 %** of L2 routes survive, while
+  **81.2 / 79.0 / 80.9 %** of L1 weight and **18.4 / 15.6 / 40.6 %** of L2
+  weight remain; at 5 % the L2 weight mass is **2.6 / 1.9 / 3.6 %** of
+  3-syn (FAFB / MCNS / BANC).
+- **Per-type ranks are gate-dependent.** Spearman ρ of the order metric
+  across the 32 clock types: **0.691** (3-syn vs 1 %), **0.510** (1 % vs
+  5 %), **0.123** (3-syn vs 5 %); top-10 overlap 7 / 7 / 4. s-CPDN3d3
+  moves 4→21 from 3-syn to 1 %; LPN 9→30 and DN1pB 30→3 from 1 % to 5 %.
+- **Visualizations.** The main figure set is at the 1 % gate and shows the
+  **FAFB+MCNS mean only** (`figures/`: L2 motif distribution, L1
+  composition, per-clock stacked composition and per-clock all-three +
+  modulatory heatmap); the mean-only three-gate comparisons are in
+  `figures/comparison/`. Per-volume values remain in the tables. Every
+  figure is written as PNG **and** editable SVG on a white background with
+  the top and right spines removed and a thin edge line around each stacked
+  row, and the per-clock composition bars fill the axis (no inter-row gap)
+  with each row labelling its five widest blocks.
+- Files: `tables/01`–`09`, four 1 % main figures + four comparison figures
+  (PNG + SVG each). Record:
+  `records/2026-11-04_type_mapper-clock-upstream-2hop-thresholds/`.
+
+### 2.76 FM-shared clock-upstream network (`202`)
+
+`data/clock-upstream-2hop/bilateral/network/` renders **all clock types'**
+strict bilateral upstream edges as a **vispath network**, keeping only
+edges shared by FAFB and MCNS. An FM-shared edge is a strict bilateral type
+edge (`03` `bilateral_mode == single_neuron`) present in both volumes; BANC
+support is DROCAT's direct connection fetch (`_fetch_path_connections`,
+behind `FindDirectConnections`) at ≥3 synapses, following
+`data/clock-paths-32types/CRITERIA.md` §4 and `docs/color_guide.md`.
+**Edge hue = presynaptic NT consensus** (ACh/GABA/Glut/5-HT/…; grey = no
+consensus), solid = BANC direct, dashed = FAFB+MCNS only; edge width/alpha =
+FAFB+MCNS mean synapse strength. Partner nodes are grey, clock nodes use the
+normalized 32-type palette. BANC is annotation only and is not folded into
+the weight. Edge hover carries the NT, each volume's target count,
+**adjusted ratio** and **synapse count**, plus the BANC direct value.
+
+- **132 FM-shared edges / 96 nodes** (65 upstream types + 31 clock types;
+  s-LNv has no shared strict bilateral edge). **BANC direct support
+  85/132 (64.4 %)**; BANC strict bilateral support is narrower (50/132).
+- **Pages:** `clock_upstream_FMshared_all_network.html` (all-clock
+  overview) plus seven clock-family pages (5th-LNv/LNv, LNd, DN1, DN2,
+  APDN3, CPDN3, LPN) and two hub detail pages (DN1pA, 5th-LNv+LNd; 9
+  edges, BANC direct 6/9).
+- Tables `10_fmshared_edges.csv` (all edges, support) and
+  `11_network_nodes.csv` (96 nodes). Record:
+  `records/2026-11-03_type_mapper-clock-upstream-hub-network/`.
+
+### 2.77 Top-10 bilateral upstream neurons (`204`)
+
+`data/clock-upstream-2hop/bilateral/top10/` ranks strict bilateral
+non-clock upstream **neurons** per dataset in three scopes: **global**
+(summed over all clock types), **DN1pA**, and **5th-LNv +
+LNd_CRY+_ITP+**. Ranking is by bilateral clock targets (ties by
+synapses); FAFB and MCNS stay separate because bodyIds are dataset-specific.
+The table also carries `fmshared_edges` and `banc_direct_edges` for the
+row's upstream type as annotation, not target counts.
+
+- **Global top-3:** FAFB SLP270 L **51**, SLP270 R 47, AVLP594 R 34;
+  MCNS SLP270 R **64**, AN05B101 R 60, SLP270 L 59.
+- **DN1pA top:** FAFB SMP285 R **8**, DNpe035 R 8, SMP285 L 7; MCNS
+  SMP285 L/R **8**, SMP523 L 8, DNpe035 L 8.
+- **5th-LNv + LNd_CRY+_ITP+:** aMe12 cells lead with **4** targets
+  (2 per clock type), then MeVPLo2 and VP1l+VP3_ilPN.
+- **FM-shared type coverage top-10** (targets summed over covered clock
+  types, F/M mean; BANC supported edges): SLP270 **63.0** (8 types, BANC
+  7/8), SMP509 51.5 (7, 5/7), SMP082 45.0 (8, 0/8), AVLP594 39.0 (5, 4/5),
+  AN05B101 33.5 (7, 6/7), DNpe053 33.5 (6, 4/6), SMP523 33.5 (5, 5/5),
+  SMP517 33.5 (4, 4/4), SMP582 25.5 (5, 3/5), PRW041 21.5 (3, 1/3).
+- **Ranking by synapses instead of coverage** (`tables/29_top10_rank_comparison.csv`,
+  all 65 FM-shared types, ordinal ranks with `13`'s tie-breakers and the
+  coverage top-10 gated to equal `13` exactly): only **6 of 10** types are in
+  both. The synapse top-10 is SMP082 1,139.5, SMP517 1,076.5, **aMe4 1,056.0**
+  (one clock type — l-LNv), SLP270 997.5, SMP523 823.0, SMP509 691.0,
+  **MeVPaMe1 649.0**, **aMe12 581.5**, **MeVPMe12 550.0**, AN05B101 536.0; it
+  drops AVLP594, DNpe053, PRW041, SMP582. It holds **8,100/17,744 FM-mean
+  synapses (45.6 %) on 47/132 edges (35.6 %)** where the coverage top-10 holds
+  39.1 % on 43.9 %. Hub reach changes both ways: aMe12 enters and brings
+  5th-LNv + LNd_CRY+_ITP+, but DN1pA's feeders fall from 4 to 2 of 6. Per-volume
+  stability: 8/10 with FAFB-only synapses, 9/10 male-CNS-only, 6/10
+  BANC-supported.
+- **Top-10 share of the 132 FM-shared edges:** **58 edges (43.9%)**;
+  **25/31 clock types (80.6%)**; **379.5/735 target instances (51.6%)**;
+  **6,943.5/17,744 synapse mass (39.1%)**; 39/85 BANC-supported edges
+  (45.9%). The 55 non-top types carry 56.1 % of edges and 60.9 % of the
+  synapse mass.
+- **To-clock output fraction of the top-10 types** (numerator all clock
+  targets; denominator all their outgoing synapses, autapses removed):
+  FAFB **8,521/75,102 = 11.35%**, MCNS **11,468/114,399 = 10.02%**,
+  pooled **19,989/189,501 = 10.55%**; the ≥3-pair view is 11.20 / 9.84 /
+  10.34 %. This is not the 39.1 % clock-input share above — that used
+  the clock input as denominator.
+- **To-clock output fraction, scope corrected and drawn** (`204` re-run
+  2026-11-06). `clock_output_fraction()` had hardcoded `extras = {aMe12,
+  MeVPLo2}` and an `all_12` scope from before `205`'s top-3-by-synapses rule;
+  the additions are now read from `15`'s `hub_group`, so the set is the
+  shipped **14** (additions **aMe12, MeVPLo2, SMP285, SMP538**) and the
+  combined scope is `all_14`. Numerator = outgoing synapses onto any clock
+  neuron, denominator = all outgoing synapses of those cells, autapses
+  removed — the opposite denominator to the 39.1 % clock-input share above.
+  Top-10 (unchanged, byte-equal): FAFB **8,521/75,102 = 11.35%**, MCNS
+  **11,468/114,399 = 10.02%**, pooled **19,989/189,501 = 10.55%** (≥3 11.20 /
+  9.84 / 10.34 %). Hub additions, corrected from the two-type version
+  (5.35 / 5.12 / 5.23 %) to four types: FAFB **2,028/32,534 = 6.23%**, MCNS
+  **2,198/34,910 = 6.30%**, pooled **4,226/67,444 = 6.27%** (≥3 6.82 / 6.92 /
+  6.88 %). Combined **all_14**: FAFB **10,549/107,636 = 9.80%**, MCNS
+  **13,666/149,309 = 9.15%**, pooled **24,215/256,945 = 9.42%** — the pooled
+  total is exactly the 14-type mass `218`'s table `22` publishes, which is
+  the cross-check that the scope now matches the shipped selection.
+  `18`/`19` also carry `*_bilateral_cells`: over strict bilateral cells only
+  the all-14 share is **9.94%** raw / **10.02%** at ≥3 (top-10 10.91 %, hub
+  additions 6.96 %). Two standalone pages,
+  `figures/top10_clock_output_share_whole_type.{png,svg}` and
+  `..._bilateral_cells.{png,svg}`, draw all 14 types — bar = pooled share,
+  markers = each volume, strongest first, `+hub` tags and neuron counts, each
+  page naming its types for its own scope and quoting its own pooled number.
+  Per-type rows in `tables/18`, scoped summary in `tables/19`.
+- **Two cell scopes, side by side** (`204` re-runs 2026-11-05 and 11-06, after
+  `230` showed AN05B101 is 4 cells per volume with 2 unilateral): the FM-shared
+  edge a type carries is a **whole-type** number — `193` sums every gated cell
+  of the type — so `13` also carries `targets_bilateral_cells`,
+  `synapses_bilateral_cells`, the two Δ columns, and the **distinct-neuron**
+  columns `neurons_all` / `neurons_bilateral` / `neurons_unilateral` with
+  `natives_all` / `natives_bilateral` / `pre_display_bilateral_cells`; `29`
+  carries `rank_coverage_bilateral_cells`; `41` holds the per-edge reach under
+  both scopes and `42` the selection replay. The scope is drawn as **two
+  standalone pages sharing one x-axis** —
+  `figures/top10_type_coverage_scope_whole_type.{png,svg}` and
+  `figures/top10_type_coverage_scope_bilateral_cells.{png,svg}` — each sorted
+  on its own scope's values **descending from rank 1**, labelled
+  `(N types · K cells)`, the restricted page carrying no per-row commentary
+  except `[published #k]` where the order moved. Over the top-10:
+  **379.5 → 371.0 targets (−2.2 %)** and **6,943.5 → 6,531.5 synapses
+  (−5.9 %)**, from **82 distinct contributing neurons of which 10 are
+  unilateral** (the first cut said "80 of 394", which counted a cell once per
+  clock type — superseded). Per type the drops are SMP523 −11.9 % targets /
+  −23.3 % synapses (18 neurons, 5 unilateral), AN05B101 −3.0 / −15.3 (8, 4),
+  SMP082 −6.7 / −5.6 (8, 0), SMP509 −1.0 / −5.5 (9, 0); SLP270, DNpe053,
+  SMP517, SMP582 lose nothing, and PRW041 / AVLP594 have 1 unilateral neuron
+  whose targets the bilateral ones already reach. **No published number
+  moved**: the ranking, `targets`, `synapses` and every `29` column are
+  byte-equal to the Nov-4 generation, and the gate re-derives the whole-type
+  sums from the same cache and refuses drift beyond 0.01. Rank moves under the
+  second scope: 47 of 65 types shift, inside the top-10 AN05B101 5→7, DNpe053
+  6→5, SMP517 8→6, SMP523 7→8; the largest overall is SLP322 31→53.
+- **Type names are scope-aware, and verified.** `13`'s parenthetical lists the
+  native groups behind a mapped type, so the restricted page trims the groups
+  whose cells are all unilateral: **AN05B101's FAFB side is exactly
+  `AN_multi_92`** (…635527092 L, …620833901 R — both bilateral, the two the
+  deck plots) **and `AN_multi_97`** (…631295506 L, …636263543 R — both
+  unilateral), so page B reads **`AN05B101(AN_multi_92)`** — the only name that
+  changes among the ten, since SMP509/SMP082/PRW041 keep both natives because
+  every cell of theirs is bilateral. The gate proves every native `13` names
+  appears in the whole-type walk, so a restricted name can only shrink; its
+  first version failed because it rebuilt names with `193._display`, which
+  returns the bare core when one native equals the canonical name — not how
+  `202` names them — so trimming the published string replaced it.
+- **Would restricting the criterion change the selection?** (`41`/`42`, same
+  re-run). `205`'s two rules replayed on the bilateral-cells sums — the
+  replay's published column is gated to reproduce `13` and `15`'s shipped
+  node set, so a difference is the scope and not a different rule:
+  **global top-10 membership identical, order changes** (SLP270, SMP509,
+  SMP082, AVLP594, then DNpe053, SMP517, AN05B101, SMP523, SMP582, PRW041);
+  **DN1pA top-3** keeps its three types but SMP285 (203.0, 100 % bilateral)
+  overtakes SMP523 (239.5 → 198.0, 83 %, 11 of 18 cells);
+  **5th-LNv + LNd_CRY+_ITP+ top-3 unchanged** (aMe12, MeVPLo2 — the group has
+  only two FM-shared types); **s-CPDN3d1 top-3 changes membership**:
+  SMP517, SMP538, **DNpe053** replace SMP517, SMP523, SMP538, because
+  SMP523's s-CPDN3d1 edge is only 46 % bilateral-cell mass (92.0 → 42.5 from
+  4 of 14 cells) and falls below DNpe053's 63.0. The **selected upstream node
+  set is the same 14 types either way**, so the network, the four groups, the
+  scenes and all eight deck pages keep their population; only which hub a
+  type is credited through would move.
+- Files: two 3-panel PNG+SVG pages (`top10_bilateral_upstream_FAFB/
+  MCNS` — rank 1 at the top, each row named by **that cell's** native group,
+  so `SMP509(SMP509a) L` rather than the mapped type's two-native name;
+  `12` carries `pre_native` and `cell_display`), the **type-coverage** PNG+SVG
+  and the **two cell-scope pages**
+  (`top10_type_coverage_scope_whole_type` / `..._bilateral_cells`, PNG+SVG),
+  and the **two to-clock output-share pages**
+  (`top10_clock_output_share_whole_type` keeps the bar form;
+  `..._bilateral_cells` since 2026-11-07 uses the symmetry page's grammar —
+  type down by name, share across 0-1, **one point per bilateral cell**
+  (`48_output_share_by_cell_bilateral.csv`; **orange triangle = FAFB, blue
+  circle = male-CNS**, soma sides merged, legend inside the axes), capped
+  cell-IQR line with a vertical pooled tick, x range **0-0.6
+  with percent-scale ticks** (0–60, the `%` in the xlabel
+  `clock-targeted share (%)`; gate: no share above it); the dashed
+  pooled-reference line was removed at the user's ask — the pooled 14-type
+  share is in the title; PNG+SVG) —
+  7 figure pairs in all,
+  `tables/12_top10_bilateral_upstream.csv`, `tables/13_top10_type_coverage.csv`,
+  `tables/17_top10_output_proportion.csv`,
+  `tables/18_*` (per-type incl. hub additions), `tables/19_*`
+  (scoped summary), `tables/41_fmshared_edge_cell_scopes.csv` (per-edge reach
+  under both scopes) and `tables/42_selection_restricted_scope.csv`
+  (the selection replay).
+- **The shipped selection on one scope (`43`, `44`, added 2026-11-06 for
+  `231`).** `231`'s summary folder must report one population at one cell
+  scope, so `204` publishes it rather than letting the index re-derive it.
+  `43_top14_coverage_bilateral_cells.csv` = the 14 selected types (the ten
+  plus `15`'s hub additions) over their **strict bilateral cells only**:
+  `targets`/`synapses` summed from `41`'s per-edge bilateral columns,
+  `n_clock_types` counting only the edges with a bilateral cell,
+  `neurons_bilateral` + `natives_bilateral` + `pre_display_bilateral_cells`
+  from the neuron walk, `selection` (top10 / hub_addition),
+  `published_coverage_rank` (0 for the additions) beside the within-14 `rank`,
+  and the pool-wide `rank_coverage_bilateral_cells` /
+  `rank_synapses_bilateral_cells`. Values 63.0 → 6.5 targets, 109 bilateral
+  neurons, 68 edges; the gate requires the ten shared rows to equal `13`'s
+  bilateral columns and the 14-type sums to equal `29`'s rows for the same
+  types. `44_pool_share_bilateral_cells.csv` is `17`'s question at that scope:
+  the 14 types hold **68/132 edges, 27/31 clock types, 411.5/705.5 targets
+  (58.3 %), 7,481.5/16,389.0 bilateral synapses (45.6 %), 43/85
+  BANC-supported edges and 109/402 bilateral neurons (27.1 %)**. Page
+  `top14_type_coverage_bilateral_cells` draws `43` (14 bars, descending,
+  `[+hub]`, `[published #k]` where a type of the ten moves inside the 14), and
+  `29` gained `rank_synapses_bilateral_cells` +
+  `in_top10_synapses_bilateral_cells` so both orders are read on the same
+  cells.
+- **Cumulative coverage, two populations** (2026-11-07):
+  `tables/46_cumulative_coverage_top14.csv` +
+  `tables/47_cumulative_coverage_all_gated.csv` and the pages
+  `cumulative_coverage_top14_bilateral_cells` /
+  `cumulative_coverage_all_gated_bilateral_cells`. Each step adds one type and
+  **unions** its clock target bodyIds with the running set — a clock neuron
+  contacted by two types counts once, which a sum of per-type targets would
+  not. A: the 14 selected types in `43`'s rank order over the FM-shared edges,
+  ending **196/242 FAFB (81.0 %), 208/245 male-CNS (84.9 %)**. B: every type
+  whose bilateral edge passes the 1 % adjusted-ratio gate in that volume
+  (`193`'s `01`, `pass_1pct`; 97 FAFB / 112 male-CNS types), ranked by that
+  volume's own coverage, ending **223/242 (92.1 %), 239/245 (97.6 %)**. The
+  cache walk lives in `_prepare_volume`, shared with `edge_scope`; gates tie
+  each selected type's union to the sum of its `41` per-volume target columns
+  and keep both curves monotone and roster-bounded. The first run's gate
+  caught population A summing non-FM-shared gated pairs (SMP509 FAFB 49 vs
+  46), which is why A restricts to the FM-shared keys and B does not. **Both curves apply the same cell exclusion**
+  (the user's follow-up): a cell counts for a clock type only when it reaches
+  that type on both sides, so unilateral-projecting bodyIds of a bilateral
+  type are dropped from the full curve exactly as from the 14-type one.
+  Measured effect: FAFB 208 unilateral cell-clock contacts removed (all-cell
+  union 225 -> 223), male-CNS 280 (243 -> 239); a gate refuses a published
+  full curve that is not the bilateral-cell union. The curves are drawn as **step curves, one step per
+  type** (`steps-post`), on the **same axes box as the symmetry and share
+  pages** (4.8 × 4.4 in canvas, `subplots_adjust(0.33, 0.98, 0.10, 0.86)`).
+  Neither cumulative
+  page carries a footnote (2026-11-07): the scope, the exclusion counts and
+  the endpoints live in the README and the run record. Both pages draw **visible y ticks at 0:50:250
+  clock neurons** (the shared style hides y tick marks by default).
+  **2026-11-08:** the 14-type page's **axes height is halved** (canvas 4.8 × 2.2 in,
+  same fractions, so the axes box is half as tall; the all-gated page keeps the
+  full 4.4 in), and a **types-count version** joins it —
+  `tables/49_cumulative_coverage_top14_types.csv` +
+  `figures/cumulative_coverage_top14_types` unions the clock **types** (not
+  bodyIds) reached by each added type's bilateral cells, ending **27/31** FM-shared
+  clock types in both volumes (the two curves coincide), y ticks 0:5:30, same
+  half-height axes. **Style (2026-11-08):** every cumulative line uses the
+  symmetry page's **swarm alpha 0.68** and drops the per-step circle markers
+  (the step carries the information). A second types-count page covers the
+  **all-gated** population — `tables/50_cumulative_coverage_all_gated_types.csv`
+  + `figures/cumulative_coverage_all_gated_types` — per volume ranked by its own
+  coverage against the full **32**-type clock roster (both end 32/32).
+  `45_upstream_types_by_hub_bilateral_cells.csv` then **separates the
+  same population by hub** — each group's own feeding types ranked on the
+  bilateral synapses into it, with `in_top10` / `in_hub_top3_shipped` /
+  `in_both`, `rank_shipped` (whole-type, shipped) beside `rank_in_hub`
+  (bilateral), `hub_share` and `deck_group` (gated to equal `219`'s `24`) —
+  drawn as `figures/top14_upstream_types_by_hub_bilateral_cells` (four panels:
+  DN1pA 5, 5th-LNv + LNd_CRY+_ITP+ 2, s-CPDN3d1 5, `others` 3; solid = shipped
+  top-3, hatched = selected by coverage). **Everything published before these
+  additions is byte-identical** — the
+  seven earlier figure pairs and tables `12`/`13`/`17`–`19`/`41`/`42` hash
+  equal, and `29` differs only by its two new columns.
+  Record:
+  `records/2026-11-08_type_mapper-clock-upstream-top10/` (half-height 14-type
+  axes + the types-count curve), `…-11-07/` (the step curves, exclusion and
+  y ticks), `…-11-06/` (the two-scope pages, the neuron counts and the per-cell
+  naming, then the additive 14-type single-scope tables and page; `…-11-05/`
+  introduced the scope columns, `…-11-04/` added table `29`, `…-11-02/` is the
+  original ranking).
+
+### 2.78 Top-10 + hub upstream network (`205`)
+
+`data/clock-upstream-2hop/bilateral/top10_hub/` is a focused FM-shared
+vispath network: the **top-10 upstream types by clock-target coverage** plus
+**each hub's top-3 upstream types by FM-mean synapses** — DN1pA, 5th-LNv +
+LNd_CRY+_ITP+ (ranked as one group, they share aMe12) and s-CPDN3d1. Every
+FM-shared edge of the selected types is drawn; nothing is clipped to the hub
+clocks.
+
+- **14 upstream types → 27 clock types; 68 edges / 46 nodes.**
+  **BANC direct support 43/68**, mass 8,122.0 FM-mean synapses. Hub additions
+  outside the top-10: aMe12, MeVPLo2, SMP285, SMP538. **2026-11-08:** the 5
+  clock types that receive no bilateral upstream from the 14 (APDN3b, DN1a,
+  l-CPDN3, l-LNv, s-LNv) are drawn as **orphan (edge-less) nodes**, so the page
+  shows what the selection does not reach as well as what it does; `15` marks
+  them with an `orphan` column and the page note lists them.
+- **Selection rule changed 2026-11-05.** It was *every* type with an edge
+  into the then-two hubs, which put DNpe035 in and left s-CPDN3d1 out
+  entirely; the top-3-by-synapses rule swapped **DNpe035 out for SMP538** and
+  kept the node set at 14 upstream / 27 clock, so the saved 41-node
+  arrangement still fits (layout key `…#20261105140535`). Each hub's top-3:
+  DN1pA → SMP523 239.5, SMP285 203.0, PRW041 95.5; 5th-LNv+LNd_CRY+_ITP+ →
+  aMe12 529.5, MeVPLo2 109.0 (**only two exist**, so that list is complete);
+  s-CPDN3d1 → SMP517 270.0, SMP523 92.0, SMP538 81.0.
+- **Whole-type scope since 2026-11-04** (63 → 67 edges at the time, adding
+  MeVPLo2→s-CPDN3a1 61.5, MeVPLo2→APDN3c 44.5, aMe12→APDN3c 52.0 and, for the
+  then-selected types, DNpe035→s-CPDN3d2 33.0); the clipped generation is at
+  `archive/2026-11-04_superseded-top10hub-hubscope/` and the two-hub
+  generation at `archive/2026-11-05_superseded-top10hub-two-hubs/`.
+- Top-10 set: SLP270, SMP509, SMP082, AVLP594, AN05B101, DNpe053,
+  SMP523, SMP517, SMP582, PRW041.
+- **Edge hue = presynaptic NT consensus** from `docs/color_guide.md`;
+  **all edges solid** — the page is FM-only since 2026-11-08 (no BANC anywhere);
+  hover carries NT, per-volume targets, **synapse count**, **plain connection
+  ratio** (edge mass / the post type's threshold-free incoming mass) and
+  **adjusted ratio** (the same mass / its ≥3 incoming mass, so adj ≥ conn by
+  construction). **Default metric = adjusted ratio**: edge width, the edge
+  filter and the line opacity follow it, binned **1-5 % / 5-10 % / >10 %**;
+  synapse strength stays in the metric selector. Partner nodes are grey, clock
+  nodes use the 32-type palette.
+- Files: `figures/clock_top10_hub_FMshared_network.html`, the matching
+  **heatmap** `figures/clock_top10_hub_FMshared_heatmap.html` (14 × 27,
+  **multi-colormap per transmitter** from the clock-network-32types
+  pattern: saved ACh/Glut ramps, otherwise white→NT hue; shade = F/M mean
+  synapses on 0–800; dark outline = BANC direct, `*` = hub addition),
+  `tables/14_top10_hub_edges.csv`, `tables/15_top10_hub_nodes.csv` (new
+  `hub_group` column naming the hub that pulled each addition in) and
+  `tables/16_top10_hub_matrix.csv`.
+- **Node labels are ids** (2026-11-07): the network page draws `pre_key` /
+  clock-type ids (vispath's default) rather than display names, so an exported
+  position file re-applies on import. Display names stay in `14`/`15` and the
+  heatmap row labels. The labels are **centred on their dots with
+  no background chip**: `202`'s page patch no longer sets the white 90 %
+  roundrectangle with 2 px padding (that was the padding), only
+  `text-valign/halign=center`, `text-margin-y=0`,
+  `text-background-opacity=0` and `text-outline-width=0`.
+- **A second heatmap at the strict bilateral-cell scope** (2026-11-06, asked
+  for by the `231` summary folder): `tables/17_top10_hub_matrix_bilateral_cells.csv`
+  + `figures/clock_top10_hub_bilateral_cells_heatmap.html` — the same 14 × 27
+  grid, same transmitter hue / 0–800 shade domain / BANC outlines / `*` hub
+  marks, but each cell is `41`'s **bilateral-cell** synapse count and each row
+  carries `43`'s scope name (`AN05B101(AN_multi_92)`, `MeVPLo2(MTe07)`).
+  **68 filled cells, 7,481.5 FM-mean synapses** against the whole-type page's
+  8,122.0. Gates: same filled-cell set as the network's 68 edges, no
+  bilateral cell above its whole-type edge, row set = the shipped 14, unique
+  scope names. The whole-type page stays published; the folder's copy is
+  `bilateral-upstream-summary/figures/upstream_clock_matrix_bilateral_cells_heatmap.html`.
+  Re-running `205` rolled vispath's render-timestamp layout key
+  (`…#20261105140535` → `…#20261106213445`) on both pages, so heatmap
+  settings saved in Chrome against the old key do not auto-restore.
+- **Left/right concept page** (2026-11-07):
+  `tables/18_top10_hub_lr_sides.csv` +
+  `figures/clock_top10_hub_bilateral_sides_network.html` draw the 14 selected
+  types to the **L clock side** and the **R clock side** over their strict
+  bilateral cells (the 68 FM-shared edges only; the two sides add up to `41`'s
+  bilateral mass). L 3,648.0 vs R 3,833.5 FM-mean synapses, per-type L/R
+  correlation 0.97. The page states it in the simplest form — **one upstream
+  node** (the 14 types) to the **left clock** and the **right clock** — blue =
+  left, red = right, edge labels = mass and share; an earlier 14-node draft
+  did not fit one page, so it was collapsed at the user's ask. vispath
+  hardcodes dagre's spacing, so this page's nodeSep/rankSep are re-spaced
+  after render (60/170) and gated on the page text.
+  Records: `records/2026-11-05_type_mapper-clock-top10-hub-network/`,
+  `records/2026-11-06_type_mapper-clock-top10-hub-network/` and
+  `records/2026-11-07_type_mapper-clock-top10-hub-network/`.
+
+### 2.79 Top-10 + hub upstream symmetry (`208`)
+
+`data/clock-upstream-2hop/bilateral/top10_hub/symmetry/` computes the
+ipsi/contra symmetry of the **strict bilateral cells** of the 14
+top-10 + hub types. Symmetry factor = **contralateral clock synapses /
+ipsilateral clock synapses** (raw weights, autapses removed); ipsi is the
+cell's own soma side, contra the opposite side.
+
+- **109 neurons** (FAFB 55 / MCNS 54) on the current population, up from 107
+  when DNpe035 was in and SMP538 out. Median factor FAFB **1.10**,
+  MCNS **0.96**, pooled **1.03**; mean 1.17 / 1.31 / 1.24.
+- **Direction counts** (<1 / =1 / >1): FAFB **25 / 0 / 30**, MCNS
+  **28 / 1 / 25**, pooled **53 / 1 / 55**.
+- **Type extremes (pooled):** **aMe12 0.29** (strongly ipsilateral) to
+  **SMP538 2.03** (strongly contralateral, the new addition), with SMP523
+  1.87 and MeVPLo2 1.32 between; ipsi-biased aMe12, SMP285, PRW041, SLP270,
+  SMP082, AVLP594; contra-biased SMP582, SMP509, AN05B101, DNpe053, SMP517,
+  MeVPLo2, SMP523, SMP538.
+- **Merged FAFB+MCNS:** pooled aggregate factor **0.936** (11,250 contra /
+  12,023 ipsi), was 0.897 on the two-hub population; per-volume aggregates
+  FAFB 0.974, MCNS 0.908. `tables/20_symmetry_by_type_merged.csv` and
+  `figures/symmetry_factor_merged_by_type.{png,svg}`.
+- Tables `17_symmetry_by_neuron.csv` (+ `pre_native`),
+  `18_symmetry_summary.csv`,
+  `19_symmetry_by_type.csv` and `20_symmetry_by_type_merged.csv` (both +
+  `natives_strict` / `pre_display_strict`),
+  figures `symmetry_factor_by_type.{png,svg}`,
+  `symmetry_factor_merged_by_type.{png,svg}` and, since the user asked
+  `231`'s folder to read as one population,
+  `symmetry_factor_by_neuron_pooled.{png,svg}` — **both volumes on one
+  axis**: all 109 bilateral cells plotted together, colour = volume, marker =
+  soma side (circle L, triangle R). The axis is the **bounded share**
+  `contra / (contra + ipsi)` on 0\u20131 with the balanced line at 0.5 (added
+  at the user's request, replacing the log2 ratio on this page): 0
+  all-ipsilateral, 1 all-contralateral, and a cell with no ipsilateral clock
+  synapse reads 1.0 instead of the ratio's infinity. Ticks are **equal 0.1
+  intervals**. Since 2026-11-07 the page is **rotated** — types down the y
+  axis, share across x, the orientation the merged-by-type page uses, so the
+  per-type cell counts read horizontally instead of at 90\u00b0 — and each
+  type's summary is an **error bar: median with the interquartile range as
+  capped whiskers (q1\u2013q3 over both volumes)**, not a single mark and not
+  a confidence interval. Widest IQR MeVPLo2 0.443\u20130.670 (median 0.602) and
+  SMP523 0.549\u20130.731 (median 0.686); narrowest SMP509 0.510\u20130.551.
+  Canvas then halved again to **3.7 in**; the final mark (the user's
+  clarification) is a **capped horizontal IQR line with the median as a
+  short vertical line on it** — 'no marker' meant no diamond, not no
+  median. Y ticks are the **MCNS type name alone** — since 2026-11-08 the
+  FAFB name in parentheses is dropped (AN05B101, MeVPLo2, SMP082, PRW041,
+  SMP509) and the canvas width is 3/4 of the earlier 4.8 in (**3.6 in**), the
+  same 3/4-width rule applied to the share page; per-type cell counts stay in
+  `19`/`20`. The y axis draws **visible tick marks** (0.8 pt, 3.5 px), matching
+  the share page (2026-11-08). Both SVG pages run `73`'s `_regroup_svg_ticks_with_axis`, so each
+  `axes_N` group holds the spine **and the tick marks**, while the tick-label
+  groups (`xtick_*`/`ytick_*`) stay text-only — selecting the axis in PPT/
+  Illustrator picks up its ticks, not the labels.
+  The whisker, its caps and the vertical median tick share one line
+  weight (1.2 pt). Soma sides are merged (2026-11-07): **orange triangle =
+  FAFB, blue circle = male-CNS**, one point per cell, legend inside the
+  axes. Since 2026-11-07 the page carries **no footnote**, sits on
+  a 4.8 × 6.6 in canvas (+30 % width) and uses a fixed axes box
+  (`subplots_adjust(left=0.33, right=0.98, bottom=0.135, top=0.86)`) shared
+  with the to-clock share page, so the two align side by side; height later
+  cut to two thirds (4.8 × 4.4 in) on both, keeping the shared box. Nothing was re-measured across all these edits: `17`\u2013`20` and the
+  other two PNGs stay byte-identical, the only table change being the
+  additive `contra_share` / `median_share` / `mean_share` columns. Pooled median share **0.508**, 53 cells below 0.5, 1 at 0.5, 55
+  above — the same partition as `factor < 1 / = 1 / > 1`; range 0.090\u2013
+  0.885, no cell fully contralateral. `17` gained `contra_share` and `18`
+  gained `median_share` / `mean_share`, gated against `symmetry_factor`
+  (`share = factor/(1+factor)`) and bounded to 0\u20131. The two-panel
+  `symmetry_factor_by_type` and the merged-by-type factor page keep the
+  ratio — they answer whether the volumes agree and what the aggregate
+  factor is; the pooled page answers where the population sits.
+- **The pages now say which scope they are** (2026-11-06 re-run; no value
+  moved — the population was already strict-bilateral-only). Types are named
+  by the native groups their **plotted** cells involve, so
+  **`AN05B101(AN_multi_92/AN_multi_97)` → `AN05B101(AN_multi_92)`** (4
+  neurons, 2 FAFB / 2 MCNS: the `AN_multi_97` pair is unilateral and never
+  entered) — the only rename among the 14. A gate compares these trimmed
+  names with `204`'s `13.pre_display_bilateral_cells` for the shared types,
+  and `restrict_display` is imported from `204` rather than restated, so the
+  coverage and symmetry families cannot drift apart. Merged page: strongest
+  contra at the top (the old ascending sort plus `barh` put the largest bar
+  at the bottom), labels `(N neurons · F / M)`. Per-neuron page: types run
+  strongest type median first in both panels, tick labels carry the
+  per-volume neuron count. Both footnotes state the scope and point at
+  `230`/`41` for the unilateral cells that are absent.
+  The README's addition list is read from `15`'s `hub_group` column.
+  Record: `records/2026-11-06_type_mapper-clock-upstream-symmetry/`
+  (the scope naming, then the pooled per-neuron page; `…-11-05/` is the
+  four-group population re-run).
+
+### 2.80 Top-10 + hub upstream summary table (`218`)
+
+`data/clock-upstream-2hop/bilateral/top10_hub/summary/` puts the six
+quantities the `top10_hub` lane produced on **one row per upstream type**:
+ipsi and contra clock synapses, the symmetry factor, clock coverage by type
+and by neuron, the cumulative coverage and the to-clock output share.
+
+- **Coverage basis** is the FM-shared edge set of `14` (strict bilateral
+  type edge above `connection_ratio_adj > 1 %` in both volumes), which since
+  2026-11-04 **is** the whole-type set of `10` for these 14 types —
+  `gate_against_10` fails if the two ever disagree.
+  `clock_neurons_*` counts **distinct clock bodyIds** on those shared clock
+  types (≥3 synapses, autapses removed, every cell of the type counted —
+  the same population `14` reports per edge), so the cumulative columns are
+  a true union. Verified equal to `14`'s per-edge sums for all 14 rows.
+- **Ladder** (FAFB / MCNS unique clock neurons): SLP270 61/65 → SMP509
+  106/117 → SMP082 132/137 → AVLP594 141/148 → AN05B101 155/171 → DNpe053
+  173/192 → SMP523 180/197 → SMP517 187/200 → SMP582 **193/204**, where the
+  top-10 plateaus (PRW041 adds nothing) — then the four hub additions rank
+  **SMP538 193/204 → MeVPLo2 196/206 → aMe12 198/208 → SMP285 198/208**:
+  **27/32 clock types, 81.8 % of FAFB and 84.9 % of MCNS clock neurons**.
+  The swap of DNpe035 for SMP538 left the union unchanged, because SMP538's
+  targets were already covered and DNpe035's cost none.
+- **Symmetry** (from `20`, contra/ipsi): per type from **aMe12 0.29** to
+  **SMP538 2.03** and SMP523 **1.87**; pooled over the 14 types **0.936**
+  (11,250 contra / 12,023 ipsi), top-10 **1.009**, the 4 hub additions
+  **0.647**.
+- **To-clock share** (every synapse of every cell of the type as
+  denominator, `18`'s method extended to all 14): **SMP523 44.3 %**,
+  SLP270 **39.9 %**, SMP509 32.8 %, SMP538 18.5 %, SMP517 29.2 % against
+  MeVPLo2 **3.2 %**, DNpe053 3.2 %, AN05B101 5.2 %. Scope totals: top-10
+  **19,989/189,501 = 10.55 %** (reproduces `19`), the 4 hub additions
+  4,226/67,444 = 6.27 %, all 14 **24,215/256,945 = 9.42 %**.
+- **One scope.** The table briefly carried `_all` twin columns because `205`
+  clipped a hub addition to its hub-clock edges; the user took the whole-type
+  reading as the real one on 2026-11-04, so the clip was dropped in `205` and
+  the twins removed here. Widened hub rows then read MeVPLo2 3 clock types /
+  215.0 syn (coverage 11/10), aMe12 3 / 581.5 (8/8), SMP285 1 / 203.0 (8/8) —
+  matching `228`'s table `34` cell for cell — and the current set adds
+  SMP538 3 / 179.0 (17/19) while dropping DNpe035. Edges 63 → 67 → **68**,
+  mass 7,876.0 → 8,067.0 → **8,122.0**, BANC-direct 42 → 44 → **43**.
+  Superseded generations:
+  `archive/2026-11-04_superseded-top10hub-hubscope/` and
+  `archive/2026-11-05_superseded-top10hub-two-hubs/`.
+- Tables `21_top10_hub_upstream_summary.csv` (per type) and
+  `22_top10_hub_summary_totals.csv` (top-10 / hub-addition / all-14).
+  Record: `records/2026-11-05_type_mapper-clock-upstream-summary/`.
+
+### 2.81 The top-10 + hub bilateral upstream in four groups, rendered and plated (`219`–`221`)
+
+`data/clock-upstream-2hop/bilateral/groups/` takes the **14 upstream types of
+the `top10_hub` network** (`15` — the global top-10 by clock-target coverage
+plus each hub's top-3 by synapses) that carry an FM-shared edge, splits them
+by the clock type they reach, renders the groups through the **visualization →
+skeleton** backend and lays them on an A4 portrait sheet in the DN3 sheet's
+grammar.
+
+- **Groups** (`219`), in priority order DN1pA → 5th-LNv+LNd_CRY+_ITP+ →
+  s-CPDN3d1 → others: **DN1pA upstream — 5 types** (SLP270, SMP523, SMP582,
+  PRW041, SMP285; 15/19/12 cells FAFB/MCNS/BANC, 22 FM-shared edges, 17
+  BANC-supported, 2,139/3,213/580 synapses, 15 clock types), **5th-LNv +
+  LNd_CRY+_ITP+ upstream — 2 types** (aMe12, MeVPLo2; 13/14/6, 6 edges, 3
+  supported, 717/876/101, 4 clock types), **s-CPDN3d1 upstream — 4 types**
+  (DNpe053, SMP082, SMP517, SMP538; 19/12/3, 21 edges, 8 supported,
+  2,780/3,054/239, 14 clock types, hue `#8A6FB0`), **other clock upstream —
+  3 types** (SMP509, AVLP594, AN05B101; 8/9/4, 19 edges, 15 supported,
+  1,180/2,285/231, 16 clock types). DN1pA and 5th-LNv+LNd_CRY+_ITP+ are
+  **disjoint** (`09`'s finding, re-derived and asserted at every build), but
+  **s-CPDN3d1 is not**: SMP523 feeds DN1pA and s-CPDN3d1 and stays in DN1pA,
+  so `23` carries `priority_overlaps = SMP523->DN1pA` on the s-CPDN3d1 row
+  and `24` carries `hub_groups_fed` / `hub_groups_lost` — a gate refuses if a
+  group that lost a type fails to name it, so no hub roster reads short by
+  one member. 134 cell rows, and the FAFB+MCNS total **109 is gated against
+  `20`'s per-type neuron census**, so the rendered population cannot drift
+  from the published one.
+- **Scenes** (`220`): per volume a type scene,
+  one layer per group and one all-14-types layer; the group list is read from
+  `23`, so a fifth hub group needs no edit here. **Tube** skeletons (line
+  mode bakes DROCAT's banner into every export), native mesh at `04`'s
+  per-column alpha, **1600×900**; type and group layers export **front and
+  bottom**, the all-types layer adds **left**; expected cell counts are
+  measured from `01`, never hardcoded. **`vnc_mesh` is on for male-CNS and
+  BANC** — their native template's second half is the nerve cord, and that is
+  where the descending and ascending upstream cells project — and **off for
+  FAFB**, whose native template is brain-only. FAFB 55 cells / 14 types, MCNS
+  54 / 14, BANC 25 / 10 types rendered (PRW041, SMP082 and aMe12 have no BANC
+  cell, listed as skipped); 53/53/41 profiles per volume; shipped group scenes
+  15,966,284 / 16,911,087 / 80,736,552 B — each under the §3 100 MB
+  commit ceiling. **`--brain-only`** adds a second type scene per VNC-bearing
+  volume with `vnc_mesh=False` (MCNS 42, BANC 30 per-type profiles; FAFB
+  reuses its existing 42) under `type_profiles_brain`, for the deck's mesh
+  pages: the shipped VNC scenes and `type_profiles` stay untouched, because
+  the skeleton pages still use them.
+- **Deck** (`221`): `figures/type_mapper-clock-upstream-groups.pptx`, **8 A4
+  portrait pages, 41,483,235 B** — group overview **4 groups × (front, bottom)
+  × 3 volumes**, **all 14 types together in front / bottom / left**, the
+  per-type rows over **two pages packed to the row budget (8 + 6)**, one counts
+  page with a subtotal per group, and then **pages 6–8: the same group overview
+  and the same per-type pages cropped to the FULL MESH silhouette plus a 2 %
+  pad** (the whole template, margin included), so no arbor can be cut by a box
+  fitted to another cell. **Each group row names the types it plots**, under
+  the view note, in
+  `24`'s order (DN1pA: SLP270, SMP523, SMP582, PRW041, SMP285; 5th-LNv +
+  LNd_CRY+_ITP+: MeVPLo2, aMe12; s-CPDN3d1: SMP082, SMP517, DNpe053, SMP538;
+  Other clock: SMP509, AVLP594, AN05B101).
+- **Two crop schemes, and the truncation that made the second one** (`27`'s
+  `scheme` column). *skeleton* (pages 1–4) is `50`'s scheme — the cell's own
+  ink box mirrored about the midline of THIS image, padded 2 % of the source —
+  but the ink is no longer only the `dev > 90` skeleton: **`MCNS/AN05B101`'s
+  bottom arbor reached row 1111 while its skeleton box stopped at 1073**, so
+  the crop cut its faint terminal twigs. The box now unions the skeleton with
+  the pixels `EXCESS_MIN = 12` darker than the **per-pixel median of that
+  volume/view's own type profiles** (a fixed threshold cannot separate faint
+  ink from the textured mesh; the consensus-share and white-top-hat
+  discriminators both failed first). It widened **115 of 159** skeleton boxes —
+  largest FAFB `s-CPDN3d1` / `DNpe053` bottom **+616×46 px**, front
+  **+492×14 px** — and `27` keeps `box`, `ink_box`,
+  `box_strong_ink_only`, `widened_px_w/h` so every page states what the term
+  recovered, with a gate that refuses a crop whose box does not hold its own
+  ink. *mesh* (pages 6–8) is **`50`'s 3..90 off-white template mask unioned
+  with the cell's ink and padded 2 % of the source**, not
+  `frames_of()["boxes"]["mesh"]`: that box is `05.content_bbox`, whose
+  **luminance** threshold drops the pale blue/green/orange mesh edge and cut
+  **164 px off FAFB front's right edge, 41 px off MCNS front's left, 27/16/7 px
+  off the FAFB/BANC/MCNS bottom** — the mesh pages read as truncated. The
+  padded silhouette now sits complete inside every panel (minimum margin
+  36 px top/bottom, 64 px left/right), at the cost of a much smaller cell in
+  each panel. **The nerve cord is drawn only where an AN*/DN* cell is
+  plotted** (2026-11-08): per-type rows **DNpe053** and **AN05B101**, and the
+  **s-CPDN3d1 / Other-clock** group rows (their members DNpe053 / AN05B101);
+  every other mesh plot — 12 per-type rows and the DN1pA / 5th-LNv group
+  rows — uses `220`'s `type_profiles_brain` (`vnc_mesh=False`), so the brain
+  fills the panel. A group composite takes one scene for all its members
+  (two camera fits cannot be mixed), which is why those two group rows keep
+  the VNC. 126 of the 150 mesh crops are brain-only, 24 VNC (MCNS/BANC only;
+  FAFB has no VNC mesh); `27` carries the `vnc_mesh` flag per row. Skeleton
+  pages and their group composites still use the VNC profiles. **Which midline is
+  used is recorded per cell in `27`'s `midline_basis`**: FAFB's front panels use
+  the volume's projected midline (gated against the image's own mirror fit, 6 px
+  floor); male-CNS and BANC front panels use the **image's own mirror fit**,
+  because the nerve cord changes exactly the silhouette that projection is
+  fitted on; bottom and left panels use the own fit as well. **309 crops
+  (159 + 150), 0 touching the render frame, 0 needing the full-ink fallback** at
+  this scope (the 65-type generation needed that fallback for two FAFB cells
+  whose faint descending fibers lie inside the mesh band); `gate_page()` hashes
+  every picture back off the saved slide and
+  refuses a page whose panels are not the crops its rows asked for (a first
+  build put the bottom crop in all twelve front panels, and the count gates
+  could not see it because they read the same stale loop variable the page did).
+  **Text-fit gates, both earned by looking:** `gate_label_fit` measures the
+  label column against **Arial Bold** — the face the slide actually uses — which
+  caught `5th-LNv + LNd_CRY+_ITP+` needing 14.2 mm in an 11.5 mm box, so the row
+  labels drop the " upstream" suffix the page title already states; and
+  `gate_head_fit` refuses a header block over the 12 mm above the column titles,
+  because the mesh pages' titles wrapped to two lines and pushed the subtitle
+  onto the panels. `preview_page` draws those same wrapped lines, so the PNG
+  proves the slide instead of contradicting it (the first build passed every
+  count gate while its PNG showed no type lists at all).
+  **Page packing was a bug found by looking:** the split hardcoded "the two
+  hub groups share one page", so the fourth group put **11 types on a page
+  built for 8** and the labels collided with the panels in the lower half
+  while every count gate stayed green — the pages now fill to
+  `ROWS_PER_PAGE // len(PAGE_VIEWS)` types in `24`'s own order, a gate
+  refuses an over-full page, and each page title names the groups actually
+  on it. Group order and titles come from `23` in both `220` and `221`, so a
+  further hub group reaches the deck without an edit.
+- **Which cells the deck leaves out** (`230`): `tables/39` audits **every**
+  bodyId of the 14 types in each volume — 178 cells, of which **134 plotted,
+  34 unilateral, 1 strict but gated out, 9 with no ≥3-synapse clock edge** —
+  with each cell's clock targets and synapses split L/R, the clock types it is
+  strict on, and the types its edge clears 1 % on. It answers the panel note
+  `2 (1|1)`: **AN05B101 is 4 cells in every volume**, and the 2 the deck omits
+  in each one do innervate the clock but only on a single side (male-CNS
+  `556836` 11 targets all-L, `520883` 7 all-R; BANC's two plain `AN05B101`
+  1 and 4 targets; FAFB's two `AN_multi_97` cells 8 all-L and 6 all-R), so the
+  strict bilateral rule, not a render gap, is what excludes them. The single
+  `strict_gated_out` cell is BANC `SLP270` `…591982220`, strict only on DN1pD,
+  whose BANC type edge fails 1 %. `230` imports `193`'s loaders rather than
+  restating them, and its gates force the `plotted` rows onto `25`'s 134
+  membership rows and the per-type counts onto `24`'s `cells_*`.
+- Tables `23`–`26` (groups), `27` (every crop: scheme, box, ink box, the
+  strong-ink-only box, how much the excess term added, symmetrized flag,
+  drift, `vnc_mesh` flag, hash), `28` (counts), `39`–`40` (`230`'s cell audit),
+  `deck_manifest.json` (both schemes and the page
+  range of each); previews `figures/type_mapper-clock-upstream-groups/1-8.png`.
+  The 5-page / 109-crop generation this replaces was overwritten **in place** at
+  the same deck path (the deck is a regenerated deliverable, not an archived
+  one); its manifest is preserved beside the record's current one. Records:
+  `records/2026-11-05_type_mapper-clock-upstream-groups/`, `…-group-scenes/`,
+  `…-group-deck/`, `…-group-cell-audit/`. Superseded: the 65-type generation at
+  `archive/2026-11-04_superseded-upstream-groups-65types/` and the three-group
+  two-hub generation at
+  `archive/2026-11-05_superseded-groups-three-hub-set/`.
+
+- **Coloured by type, not by group (2026-11-07).** Pages 1 and 2 follow
+  the same rule, but *not* via vispath's `per_neuron` mode — that assigns
+  colours in its own row order and scrambled the types. Every type is
+  rendered as its own layer in its own hue (three views), and `221` composites
+  pages 1–2 from those pictures by copying, per pixel, the RGB of the
+  **darkest-luminance render** (elementwise, int32): identical mesh pixels
+  survive, each arbor contributes its type's own shaded colour, and an overlap
+  keeps one type's hue instead of a channel-wise blend. The earlier
+  `ImageChops.darker` merge took the per-channel minimum, which turned the
+  crossing aMe12 / MeVPLo2 arbors into a third, muddy colour (the user's
+  report); the replacement leaves **0** blend pixels in the FAFB 5th panel.
+  The palette itself is chosen for separation: a farthest-point pick of 14
+  dark colours, then a per-group assignment, gated at **within-group CIE76
+  dE >= 45** and a deck-wide minimum of **28.1**. The first ramp left
+  s-CPDN3d1's grey / navy / olive / olive-green too close; the second still
+  paired aMe12's indigo `#393B79` (Lab chroma 40) with MeVPLo2's brown
+  `#6F4E37` (19), which read as one muddy tone in their shared panel. aMe12 is
+  now **violet `#8E24AA`** (79), and MeVPLo2 — the user asked for a blue —
+  is **`#173F8A`** (48.3): the 5th group's closest pair is **46.5** (blue vs
+  violet) and the deck floor **28.1** (PRW041–SMP509), both above the 45/25
+  gates. The user's rule: one type, one colour. `24` gained
+  **`type_color`** — 14 distinct hues in the deck's row order
+  (`TYPE_PALETTE`), each gated to be unique and to clear the same
+  white-distance test as the group colours, because `50`'s ink classifier must
+  still read a single tube as skeleton rather than mesh. `220` draws each type
+  layer in its own hue in three views (front, bottom, left); the shipped group
+  scene keeps the group hue and the all-types scene stays neutral grey for
+  inspection, but the deck uses neither — pages 1–2 are per-type composites in
+  `221`. Every page, group pages included, says `Cell colour = its type`
+  (`24.type_color`), and the annotations carry the same hues: **page 1 writes
+  each type name in its own colour**, and **page 2 carries a 14-name
+  `Type colours:` key** in the same hues (python-pptx runs; the previews draw
+  the identical runs). The current deck: 8 pages / 41,483,235 B, and inside
+  the pptx all 24 pictures on page 1 hash-match their crops, every present
+  type's hue is found in its panel in each volume (75/75 type×volume rows over
+  the 24 panels; MeVPLo2 blue in all three), the FAFB 5th panel holds blue
+  9,014 px / violet 17,413 px, and s-CPDN3d1's FAFB panel separates DNpe053
+  purple 20,444 px / SMP082 olive 7,535 / SMP538 teal 6,670 / SMP517 red
+  4,442. Records: `records/2026-11-08_type_mapper-clock-upstream-groups/`,
+  `…-group-scenes/`, `…-group-scenes-brain-only/`, `…-group-deck/` (the 11-07
+  and 11-05 generations remain as history in their own dated folders).
+
+### 2.82 Per-clock-type top-5 bilateral upstream enrichment (`228`)
+
+`data/clock-upstream-2hop/bilateral/enrichment/` asks the question from the
+clock side: for each clock type, which FM-shared bilateral upstream types
+carry it, and which of them are **over-represented on that clock type**.
+
+- **Basis** is `10`'s 132 FM-shared edges over 31 clock types (non-clock
+  presynaptic, `connection_ratio_adj > 1 %` in both volumes). Mass is the
+  FAFB+male-CNS **mean** synapse count, never the sum.
+- **Three shares per edge (T, C)**: `share_of_clock_input` = weight(T,C) over
+  the clock type's total; `p_T(C)` = weight(T,C) over the upstream type's
+  clock-directed total; `b(C)` = the clock type's share of the whole
+  bilateral input pool. **enrichment = p_T(C) / b(C)**, with all three
+  distributions gated to sum to 1.
+- **Top-5 by mass, ranked uniquely** (`13`'s tie-breakers: synapses, then
+  enrichment, then `pre_key`): 114 rows over 31 clock types. **20 clock types
+  have fewer than 5 FM-shared upstream types**, so the list is usually the
+  complete set rather than a cut — **5th-LNv has exactly one** (aMe12).
+- **Concentration:** 13 clock types take ≥ 50 % of their bilateral input from
+  a single upstream type — 5th-LNv 100 % aMe12, s-CPDN3bd1 76.0 % SMP509,
+  APDN3a 75.1 % MeVPaMe1, LNd_CRY+_ITP+ 68.9 % aMe12, DN1a 62.6 % WED092,
+  DN2 61.3 % SMP582, l-LNv 61.3 % aMe4, DN1pC 52.3 % aMe9.
+- **Preferred targets** (≥ 50 % of the type's clock-directed mass on this one
+  clock type, enrichment ≥ 3, ≥ 100 FM-mean synapses): **30 edges**, topped by
+  DN1a←WED092 106.3×, DN1pE←SMP501 79.7×, APDN3b←WED184 61.5×, APDN3d←CL070_a
+  43.5×, APDN3c←SLP465 34.5×, 5th-LNv←aMe12 30.5×, LNd_CRY+_ITP+←MeVPLo2
+  25.6×. The mass condition is stated rather than assumed: most upstream
+  types touch only 1–3 clock types, so a single-target type always has
+  `p_T(C) = 1` and enrichment alone would call every one of them preferred.
+- **The neurons themselves** (`tables/32`): per clock type per dataset the
+  top-5 strict bilateral bodies by synapses, with the ipsi/contra split,
+  L/R target counts, `clock_type_rank_of_its_type` and
+  `rank_within_pre_key`; filtering to `is_leading_cell_of_its_type` gives the
+  one-cell-per-type view (373 rows, 203 leading cells).
+- **Deduplicated, one row per upstream type** (`tables/34`): the 114 top-5
+  rows collapse to **57 unique types**, and those 57 carry **17,092.5 of
+  17,744.0 FM-mean synapses = 96.3 %** of the FM-shared pool. Each row keeps
+  its clock reach (`clock_types_in_top5` vs `clock_types_shared_total`, mean
+  FAFB/MCNS clock targets), its mass over **all** its FM-shared clock edges,
+  and `208`'s symmetry of its strict bilateral cells (ipsi = own soma side,
+  contra = the other, raw weights, autapses removed, FAFB + male-CNS pooled;
+  the 14 hub types are gated to reproduce table `20` cell for cell).
+  **Pooled 34,297 ipsi / 21,438 contra = 0.625**, 36 types ipsi-heavier vs 21
+  contra-heavier — the opposite of the hub set's 0.936. Most ipsilateral:
+  aMe8 0.03, SMP335 0.09, aMe4 0.11; most contralateral: SLP368 5.85, OCG02c
+  2.91, MeVPMe12 2.22. `tables/35` holds the per-cell split behind every row.
+- **Per-edge symmetry (`tables/36`, `37`)** — the user's five columns:
+  upstream type, the clock type the mass lands on, the symmetry factor as the
+  **average of the FAFB and male-CNS per-volume factors** (`20`'s
+  `mean_dataset_factor`), and ipsi / contra as the **FAFB+MCNS mean of the
+  two volumes' raw counts**. 132 rows = the FM-shared edges, none with zero
+  bilateral mass; median factor 1.05, range **0.08 (SMP335→DN1pD) to 11.54
+  (SLP368→s-CPDN3d3)**, 63 rows ipsi-heavier vs 69 contra-heavier. The
+  averaged and pooled factors differ by >10 % on 23 edges, which is why both
+  are kept — averaging two ratios lets a small-ipsi volume count as much as
+  a large one. `37` adds the per-volume counts and **every** clock type those
+  cells contact (1,094 rows over 32 clock types): the FM-shared edges carry
+  17,948 of the 28,994 FM-mean clock synapses of the bilateral cells
+  (**61.9 %**), so a type's `36` rows do *not* sum to its `34` row — the
+  remaining 38 % sits on clock types below the 1 % gate (aMe8: 374 of its
+  2,386 FM-mean synapses). Gated to add back up to `34` over the full edge
+  set, per volume.
+- **Within-clock rank pair (`tables/38`, added 2026-11-05).** Every FM-shared
+  edge gets its position in each clock type by **synapses** and by
+  **coverage** (distinct target neurons of that clock type, FM mean — the
+  same quantity `13`/`29` rank the pan-clock list by; `31` now carries
+  `rank_in_clock_by_coverage` beside the synapse and enrichment ranks). 132
+  rows over 31 clock types; **the two orders differ on 44 edges.** The three
+  hub clocks: 5th-LNv has **one** FM-shared upstream type (aMe12, 287.5 syn,
+  2/2 targets, 100 % of its clock input), LNd_CRY+_ITP+ **two** (aMe12 242.0,
+  MeVPLo2 109.0 — both 2/2, so the orders agree), DN1pA **six**, where
+  coverage promotes DNpe035 (8/8 targets, 91.0 syn) from 5th to **3rd** and
+  pushes PRW041 and SMP582 (7/7–8) behind it. Gates: each rank column is a
+  unique 1..n permutation per clock type and the synapse order equals `30`.
+- Tables `30_top5_upstream_types_by_clock_type.csv`,
+  `31_upstream_type_enrichment_all_edges.csv` (the auditable 132-edge basis),
+  `32_top5_upstream_cells_by_clock_type.csv`,
+  `33_clock_type_enrichment_summary.csv`,
+  `34_top5_upstream_types_deduplicated.csv`,
+  `35_symmetry_by_cell_deduplicated.csv`,
+  `36_edge_symmetry_summary.csv`, `37_edge_symmetry_detail.csv`,
+  `38_clock_type_synapse_vs_coverage_rank.csv`.
+  Record: `records/2026-11-05_type_mapper-clock-upstream-enrichment/`.
+
+### 2.83 Bilateral upstream summary folder (`231`)
+
+`data/clock-upstream-2hop/bilateral-upstream-summary/` collects the three
+result families of the bilateral upstream lane — **clock-target coverage**,
+**to-clock output proportion**, **symmetry factor** — plus the cell audit that
+explains who is *not* plotted, into one indexed folder with every source cited.
+
+- **One population, one scope** (the user's rule, 2026-11-06): every file
+  carries the **14** selected upstream types (the published top-10 plus `205`'s
+  hub additions) and counts **only the strict bilateral cells** — the neurons
+  that reach a clock type on both sides. At that scope: 68 FM-shared edges,
+  109 bilateral neurons in FAFB+male-CNS (55 / 54) plus 25 BANC cells of direct
+  support, coverage 6.5–63.0 targets, to-clock share 10.91 % top-10 /
+  6.96 % hub additions / 9.94 % all 14, pooled symmetry factor 0.936.
+  Unilateral cells, the other 51 FM-shared types and the whole-type columns are
+  not in this folder; the published tables that carry them are what the index
+  cites.
+- **Each hub's upstream types are separated** (`tables/02`,
+  `figures/upstream_types_by_hub_bilateral_cells`, from `204`'s `45`): for
+  every hub group, the selected types that reach it bilaterally, ranked on the
+  synapses they spend there, labelled `in_top10` / `in_hub_top3_shipped` /
+  `in_both` with `rank_shipped` (whole-type — what `205` shipped) beside
+  `rank_in_hub` (bilateral). **DN1pA** 5 types — SMP285 203.0 (hub top-3),
+  SMP523 198.0 and PRW041 95.5 (**top-3 ∩ top-10**), SMP582 93.5, SLP270 86.5
+  (top-10 only, 9 % of SLP270's bilateral mass).
+  **s-CPDN3d1** 5 — SMP517 263.5 and SMP523 42.5 (**both**), SMP538 66.0 (hub
+  top-3), DNpe053 63.0, SMP082 28.5 (top-10 only); the bilateral order drops
+  SMP523 from shipped 2nd to 4th. **5th-LNv + LNd_CRY+_ITP+** 2 — aMe12 440.5
+  (95 % of its bilateral clock mass) and MeVPLo2 77.0, both hub-only
+  additions. **others** 3 — SMP509, AVLP594, AN05B101, top-10 types that reach
+  none of the three hubs bilaterally, valued on their whole bilateral output.
+  SMP523 appears under both hubs it feeds; the run gates the implied priority
+  grouping against `219`'s published `24_upstream_type_groups.csv`.
+- **Three ways an artifact gets here**, stated per row of
+  `tables/14_sources_index.csv`: *copy* — hash-identical to the published file
+  (10 tables incl. `204`'s `43`/`44`/`45`, 10 figures); *projection* — rows
+  kept only for the 14 types and
+  whole-type columns replaced by the bilateral-cell columns of the same
+  published table, with every retained value compared back to its source cell
+  and a guard that no outside type or whole-type column survives (tables `04`,
+  `05`, `06`, `11`, `12`); *published for this scope* — `204`'s
+  `43_top14_coverage_bilateral_cells.csv`,
+  `44_pool_share_bilateral_cells.csv` and the page
+  `top14_type_coverage_bilateral_cells`, added to the lane script because the
+  summary folder must not own measurements the lane scripts own.
+- **No new measurement.** Nothing is re-walked here; the scope is a restriction
+  of published columns, and `204`'s `43` is gated to reproduce `13`'s bilateral
+  columns for the ten types they share.
+- **White-background PNGs** (2026-11-07): the lane's pages are transparent for
+  slides, so each PNG copy in this folder is composited over white and
+  pixel-gated against that composite (`transform = white-bg copy`); SVG, HTML
+  and table copies remain byte-identical.
+- **`selection_rules.md`** answers "how were the top-10 and the hub upstream
+  neurons chosen", written from the records and with every number read back
+  from the tables here: §1 the population and the ≥3 / 1 %-gate /
+  strict-bilateral definitions (`193`), §2 the FM-shared edge set and what the
+  14 carry of it (`202`, `204`'s `44`), §3 the ordinal coverage ranking with the
+  tie that made an average rank unable to define the boundary, shown for all 14
+  with both the published rank and the within-14 rank (`204`), §4 the per-hub
+  top-3-by-synapses rule and the resulting additions aMe12 / MeVPLo2 / SMP285 /
+  SMP538 (`205`), §5 what this folder counts and where the excluded cells are
+  named (`204`, `230`), §6 the deck grouping (`219`), §7 the to-clock share at
+  this scope.
+- **The network view is in the folder too** (2026-11-06): `tables/14` is
+  `205`'s bilateral-cell matrix and
+  `figures/upstream_clock_matrix_bilateral_cells_heatmap.html` renders it
+  interactively — 14 × 27, 68 filled cells, 7,481.5 FM-mean synapses,
+  transmitter hue with a shared 0–800 shade domain and BANC-direct outlines.
+- **Gates** beyond the hash check: the folder's edge set equals `205`'s shipped
+  68 network edges, and the matrix page's data fills exactly those 68 cells; `01`'s neuron counts equal `230`'s bilateral cells per
+  type; the symmetry rows are exactly the population table's FAFB/male-CNS
+  cells; the hub rule re-derived from the published edges reproduces `15`'s
+  shipped additions; every projection equals its source cell for cell.
+- **Deliberate `AGENTS.md` §3 deviation:** a *cross-run* summary folder (the
+  rule normally puts derived data inside one run's folder) — requested
+  explicitly. The superseded copy-only generation, which mixed populations and
+  scopes, is at `archive/2026-11-06_superseded/172302/`.
+- **Figures are one page per question** (5 pairs): coverage of the 14, the
+  hub split, the to-clock share, the merged symmetry factor by type, and
+  `symmetry_by_neuron_pooled` — the per-neuron symmetry of **both volumes on
+  one axis**, plotted as the bounded `contra/(contra+ipsi)` share on 0\u20131
+  with types down the axis and each type's median shown as an IQR error bar
+  (`208`'s `symmetry_factor_by_neuron_pooled`). It replaced
+  `symmetry_by_neuron_per_volume` when the user asked for the FAFB and male-CNS
+  panels merged, then lost the log2 axis, gained equal 0.1 ticks (now **0 :
+  0.25 : 1**, 2026-11-08), was rotated
+  and took the error bars; the two-panel ratio page stays published in the
+  lane.
+- Files: `README.md` (index + headline numbers), `selection_rules.md`,
+  `tables/01`–`19`, `figures/` (`coverage_*`, `cumulative_coverage_*`,
+  `upstream_types_by_hub_*`, `upstream_clock_matrix_*`, `output_*`,
+  `symmetry_*`, plus three interactive pages: `upstream_clock_network.html`
+  (the 14-type → 27-clock FM-shared network, plus the 5 clock types with no
+  bilateral upstream as orphan nodes — 46 nodes),
+  `upstream_bilateral_sides_network.html` (the L/R concept page) and
+  `upstream_clock_matrix_bilateral_cells_heatmap.html`; PNG + SVG for the
+  matplotlib pages), `manifest.json`. The cumulative pair (`tables/15`/`16` + their two pages)
+  carries the union-based coverage curves: the 14 selected types end at
+  196/242 FAFB and 208/245 male-CNS clock neurons, every gated bilateral type
+  at 223/242 and 239/245. **2026-11-08:** the 14-type page's axes height is
+  halved and a types-count page joins it
+  (`figures/cumulative_coverage_top14_types`, from `204`'s `49`), unioning clock
+  **types** instead of neurons — 27/31 in both volumes, same half-height axes;
+  `figures/cumulative_coverage_all_gated_types` (from `204`'s `50`) does the
+  same for the all-gated population, ending 32/32. All cumulative lines now use
+  alpha 0.68 with no per-step markers.
+  Record: `records/2026-11-08_type_mapper-clock-upstream-bilateral-summary/`
+  (earlier generations `…-11-07/`, `…-11-06/`).
+
+### 2.84 Clock → the 14 bilateral upstream types, reverse lane (`236`)
+
+`data/clock-upstream-2hop/bilateral/clock_to_upstream/` is the mirror of the
+upstream→clock lane: **clock types presynaptic to the 14 selected upstream
+types** (`204`'s `43`), at the same >=3-synapse and >1 % adjusted-ratio gate
+(denominator = the upstream/post type's full >=3 incoming mass). Bilateral is
+measured on the **receiving** side (the user's clarification): an upstream type
+receives bilateral clock feedback when its L and R cells both get clock input.
+`tables/01` per-volume edges (`bilateral_receiving`), `02` the per-upstream-type
+receiving summary (`receives_bilateral`), `03` the FAFB+MCNS shared edges.
+Per volume: FAFB **31** edges / 27 bilateral-receiving, **9/9** receiving types
+bilateral; male-CNS **27** / 26, **8/8**; BANC **20** / 13, **5/6** (SMP517
+R-only). **FM-shared 21** edges over 8 of the 14 types, **20 bilateral-receiving
+in both volumes** (only DN2→SMP523 is FAFB-R-only). Strongest FM-shared:
+DN1pD→SMP285 525.5, s-CPDN3c2→SMP285 355.5, s-CPDN3d1→SMP285 283.0,
+s-CPDN3d1→SMP523 193.0 (~22 % adj). Six types receive no FM-shared clock input
+at the gate: AN05B101, DNpe053, MeVPLo2, PRW041, SMP082, aMe12. So the feedback is
+essentially bilateral at the receiving upstream type, even though only ~a third
+of individual clock neurons are themselves bilateral.
+`figures/clock_to_upstream_FMshared_network.html` draws it in the `205` grammar:
+clock sources (palette) → the 14 upstream targets (grey), edge hue = presynaptic
+clock NT, solid = BANC direct / dashed = FAFB+MCNS only, width/alpha = F/M mean
+synapses; the 6 unreached upstream types are orphan grey nodes (28 nodes / 21
+edges). `figures/clock_upstream_combined_network.html` merges feedforward
+(upstream→clock, 68) + feedback (clock→upstream, 21) = **89 edges / 43 nodes**;
+upstream types that receive clock feedback (the target of a clock→upstream
+edge) are **yellow** — AVLP594, SLP270, SMP285, SMP509, SMP517, SMP523, SMP538,
+SMP582 — other upstream grey, clock palette. (Colouring simplified on
+2026-11-08: it no longer marks reciprocal loops, only clock-input receipt.)
+**Per-dataset hover, FM-only (2026-11-08):** all three networks (forward `205`,
+reverse and combined `236`, plus the summary copy) use `202.render(fm_only=True)`:
+**no BANC** anywhere (node hover shows only FAFB/MCNS native name + cell count or
+roster size; edge labels and legend drop BANC), **all edges solid**, and **every
+edge carries the per-dataset triple** — `FAFB <syn> [<NT>] conn X% / adj Y%;
+MCNS <syn> [<NT>] conn X% / adj Y%` from `202.nt_by_dataset()` (majority
+canonical NT) and `202.attach_connection_ratios()`. **Ratio definitions:** `conn`
+is the plain connection ratio, edge mass / the post type's **threshold-free**
+incoming mass (every pair, weight ≥ 1 — DROCAT's `connection_ratio` basis);
+`adj` is the same edge mass / the post type's **≥3** incoming mass (the lane's
+gate definition). The plain denominator contains the adjusted one, so **adj ≥
+conn by construction** — gated on every edge (132 FM edges, both volumes; min
+adj − conn 0.0023 FAFB / 0.0015 MCNS). The earlier tooltip's `Ratio` field was
+the FAFB *adjusted* ratio, not a connection ratio, which is why it could read
+above `Ratio (adj)` (the F/M mean); it now holds the mean plain connection
+ratio. Forward targets also carry L/R counts. Verified: 0 BANC node/edge
+entries, 0 dashed edges, and 68/21/89/68 edge labels all with FAFB+MCNS
+syn+NT+conn+adj, no NaN. **Default metric = adjusted ratio** on every network
+page (202's family/hub pages, forward `205`, reverse and combined `236`, and
+the summary copy): `currentMetric` and the metric selector are seeded to
+`ratio_adj`, re-asserted after a saved layout restores, and the line opacity is
+binned 1-5 % / 5-10 % / >10 % to match the third legend group (1-5 % light,
+5-10 % mid, >10 % full); the synapse-strength metric remains selectable.
+**Three vispath fixes shipped 2026-11-08:** (1) the embedded Cytoscape's
+`findEndpoints` projected a straight edge's arrow from the node centers even
+when both endpoints are manual, so every anchored edge's arrowhead rotated (up
+to 9.9° measured) and detached from its line — the vendored bundle is patched at
+export to project from the manual endpoint (0° over all 68 edges; DROCAT
+`b1174c7c`); (2) the geometry panel's X/Y fields act as display seeds rather than
+a live move command, so a size edit no longer snaps a node back after a
+drag/nudge/align (a genuine X/Y edit still moves it; `b1174c7c`); (3) restoring
+an exported layout no longer overwrites the current **adj-ratio alpha** with the
+layout's saved synapse-count `baseOpacity` — `edge_alpha` is re-asserted after
+the saved edge styles, and its stored base is refreshed so highlight/unselect
+cannot reintroduce the stale value (DROCAT `f5afdd4e`). Verified: a synthetic
+layout with 0.35 on every edge renders every edge at its adj-bin alpha (68/68
+forward, 21/21 reverse, 89/89 combined), including after a highlight cycle.
+Record: `records/2026-11-08_type_mapper-clock-to-upstream-bilateral/`.
+
+### `data/clock-paths-32types/aMe12-masking/` — aMe12-anchored paths (188)
+
+`analysis/188_ame12_masking_paths.py` re-reads the stored 32-type lanes and
+keeps every path containing **aMe12**, the cholinergic relay anchored by the
+user's **VT-Kir aMe12 + pan-clock** morning-startle experiment. **19,074**
+aMe12 paths; **3,616 strict all-E** (every edge ACh/Glut); **7,024
+E-compatible** (all known edges E, unresolved early edges allowed); **9,455
+mixed E/I**. FAFB R7/R8 **7,945 aMe12 / 3,470 strict**; R1-6 **44 / 25**;
+photo→DN **257 / 99 strict / 108 E-compatible** (DNc 80 strict, DNd 19).
+Shared E-compatible: R7/R8 **2,204**, R1-6 **34**, photo→clock **606**,
+photo→DN **155**, DNpe **14**. **MCNS R7/R8 is 0 strict / 6,838 mixed**
+because its R7p/R8p edge is annotated histaminergic; the MCNS and FAFB signs
+must not be pooled for an all-E claim. Strict families: LNd_CRY+_ITP+ **927**,
+l-CPDN3 **600**, DN1a **580**, s-LNv **287**, l-LNv **84**, 5th-LNv **30**
+(R1-6 5th-LNv 25). DNpe033/048: **18 paths / 14 E-compatible**. Type-level
+inventory, **not a continuous bodyId path**; the Phase-3 bodyId run is the
+continuity check. Full per-path tables live in the ignored
+`data/processed/clock_ame12_paths/`; the compact tables and README are in the
+deliverable. Record:
+`records/2026-11-02_type_mapper-ame12-masking-paths/`. **Glut=I correction
+(191):** these strict counts treat glutamate as E; under Glut=I only **294 /
+19,074** aMe12 paths are strict ACh-only (**995** E-compatible).
+
+### `data/clock-paths-32types/aMe12-masking/leg-circuit/` — descending to leg (189)
+
+`analysis/189_ame12_descending_to_leg.py` extends the aMe12/photo→clock→DN
+inventory to the VNC output side. FAFB is brain-only; MCNS and BANC provide
+the VNC. **316** FM-shared `(photo source, first clock, DN family)` triples
+(**158** BANC-supported, **158** conserved_all). MCNS DN→leg-MN: **8,164**
+bodyId edges / **2,674** type pairs (**2,691** unique); **676** BANC-supported type pairs.
+BANC-supported family leaders: DNg **DNg105→Tr flexor**, DNge
+**DNge079→Tr flexor**, DNp **DNp10→ltm1-tibia**, DN_other
+**DNa14→ltm1-tibia**, DNpe **DNpe045→ltm1-tibia**, DNd
+**DNd05→Tr flexor**. Exact MCNS clock→DN→leg-MN: **41 type routes / 10
+clock-family pairs**; **26** have BANC clock→DN, **1** has BANC DN→MN, and
+**0** have both. GF/DNp01→TTMn is **90 MCNS / 74 BANC**, but there is **no
+direct clock→DNp01** edge. The exact clock→DN link to the BANC-supported
+leg-MN-driving DNs is missing from the **direct** 1 % edges; the typed
+multi-hop follow-up (**190**) found **41,472** paths and **6,138**
+BANC-supported chains, so the direct-edge result is depth-1 only. Record:
+`records/2026-11-02_type_mapper-ame12-descending-leg/`.
+
+### `data/clock-paths-32types/aMe12-masking/leg-circuit/typed-multihop/` — typed multi-hop (190)
+
+`analysis/190_ame12_typed_multihop_to_leg.py` used DROCAT's typed lane
+(type-pruned, strongest-first top-100 per pair, per-pair scope, simple
+revisit, ≥3 synapses, >1 % exact) on MCNS: **32 clock labels × 14
+BANC-supported DN targets**. 448 pairs (400 certified, 34 exhausted, 14
+no_path), 0 phantoms, `time_capped=false`, `filter_complete=true`.
+**41,472 paths / 41,459 multi-hop; 19,323 strict all-E under Glut=E; 19,676
+E-compatible; 961,668 path×MN rows; 9,641 chains; 6,138 BANC-supported
+chains; 30,928 unique paths with BANC DN→MN support; 31 clocks, 10 DNs, 32
+leg-MN types.** Top chains: **DN1pA→DNge035→leg MNs** (77 strict all-E under
+Glut=E, 6–7 hops), **5th-LNv→DNge035** (73), **l-CPDN3→DNg74_b** (strict
+all-E under Glut=E). The direct-edge `189` result is depth-1 only. Type-level
+paths validated by layered bodyId reachability, not bodyId witness rows; BANC
+support is the DN→MN leg, not a BANC clock→DN path. **Glut=I correction
+(191):** only **490 / 41,472** typed paths are strict ACh-only; **8,552**
+all-ACh composite type pairs survive; the top DNg105/DNge079/DNg93/DNg74_b
+chains are GABAergic and not all-E. Full path/chain tables in
+`data/processed/clock_network_32types_paths/clock_to_legDN_typed_v1/MCNS/summary/`;
+raw typed run in the sibling `{discovery,production}/`. Record:
+`records/2026-11-02_type_mapper-ame12-typed-multihop-leg/`.
+
+### `data/clock-paths-32types/aMe12-masking/glut-inhibitory/` — Glut=I summary (191)
+
+`analysis/191_glut_i_circuit_summary.py` re-scores all three legs with
+**E=ACh only; I=Glut/GABA/Hist**. **aMe12 photo→clock:** 19,074 paths,
+**294 strict ACh-only**, 995 E-compatible, 17,728 mixed. **Typed clock→DN:**
+41,472 paths, **490 strict ACh-only**, 505 E-compatible, 40,937 mixed.
+**BANC-supported DN→MN:** 676 type pairs; DN NT **108 ACh / 19 GABA / 12
+Glut / 1 unclear**. **All-ACh composite:** **8,552 type-level pairs** across
+**6 clocks, 4 ACh DNs, 25 MNs** (5th-LNv→DNge049 **108**;
+LNd_CRY+_ITP+→DNge035 **60**; l-CPDN3→DNg100 **42**; LNd_CRY-→DNge035
+**24**). The dominant circuit is mixed/inhibitory; most BANC-supported DNs
+are GABA/Glut, so the final leg is inhibitory. Full tables in
+`data/processed/clock_ame12_glutI/`. Record:
+`records/2026-11-02_type_mapper-ame12-glut-inhibitory/`.
+
+### `data/clock-paths-32types/aMe12-masking/all-photo-clock-MN/` — all-photo circuit (192)
+
+`analysis/192_all_photo_clock_MN_paths.py` removes the aMe12 filter and
+composes the FM-shared photo→clock lanes (photo + OCG) with the typed
+MCNS clock→DN→MN chains under Glut=I. **2,747** photo→clock paths:
+**671 aMe12 / 2,076 non-aMe12**; 4 strict ACh-only (all OCG02c), 314
+E-compatible, 2,428 mixed. **6,138** BANC-supported clock→DN→MN chains;
+**538,560** composite type-level rows: **132,858 aMe12 / 405,702
+non-aMe12**; **0 strict ACh-only** end-to-end. Top non-aMe12 circuits:
+R1-6→L3→Dm20→MeVPMe12→aMe3→aMe8→s-CPDN3a2 (96 photo paths) → DNg100/
+DNg105/DNg93/DNg74_a → leg MNs; R1-6→s-CPDN3d3 (84). Top non-aMe12
+relays: L3 527, PS280 485, MeVC5 481, aMe8 467, MeVP14 334, Cm31b 301.
+The `191` 8,552 all-ACh subset uses the native FAFB aMe12 lane, not this
+shared photo lane. Full composite in
+`data/processed/clock_ame12_glutI/all_photo_clock_MN_composite.csv`. Record:
+`records/2026-11-02_type_mapper-photo-clock-MN/`. **Rule 1:** clock and
+premotor I/E are annotation only, not filters; the connectivity summary is
+`08_connectivity_summary.csv` — **2,747** photo→clock paths (671 aMe12 /
+2,076 non-aMe12), **6,138** BANC clock→DN→MN chains, **538,560** composite
+rows (132,858 / 405,702). **By clock type:** `09_by_clock_summary.csv`
+(32 rows; per-clock photo×chain combos sum to 538,560; 41,472 typed
+clock→DN paths; 31 clocks pair with the same 198 BANC chains; l-LNv has 27
+photo paths, 0 typed clock→DN paths and 0 chains; aMe12 is a minority of
+photo input in all 32 clocks).
+
+### `data/clock-paths-32types/aMe12-masking/shared-leg-network/` — shared DN/leg-MN block (194)
+
+`analysis/194_shared_leg_network.py` intersects the BANC-supported
+clock→DN→MN chain sets over the **31** clocks with typed output. The
+shared block is **10 DNs × 32 leg MNs / 198 BANC pairs**; every one of the
+31 clocks reaches all 10 DNs and all 32 MNs. It carries **30,928** typed
+clock→DN paths, **1,295** MCNS DN→MN bodyId pairs and **41,642 BANC
+synapses**. **29 / 32** MNs receive from ≥2 DNs; **3** from all 10
+(Ti extensor, Tergotr., Sternotrochanter); **3** have one DN input
+(MNhl60←DNg93, MNml78←DNg100, Ta depressor MN←DNg74_b). DN NT: **6 GABA
+/ 4 ACh**. aMe12 and non-aMe12 photo routes both reach the full block
+(30 shared clocks; non-aMe12 reaches 32). **l-LNv** has 27 photo paths
+but no typed clock→DN path and is input-only. The vispath page
+`figures/shared_leg_photo_clock_DN_MN_summary_network.html` has **85
+nodes / 785 edges** in four pinned layers — 11 photo sources → 32 clocks
+→ 10 shared DNs → 32 shared leg MNs — with **277** photo→clock (2,747
+paths; 1–9 hops), **310** clock→DN (30,928; 2–8 hops) and **198** DN→MN
+edges. Edge width = connection count; style = median hop band (solid ≤5,
+dashed 6–7, dotted ≥8); groups: Photo / Clock / Shared DN / Shared leg
+MN. Preview `figures/..._preview.png` (1800×1250). Tables `01`–`09`;
+README and manifest in the folder. Record:
+`records/2026-11-02_type_mapper-shared-leg-network/`.
+
+### `data/clock-paths-32types/aMe12-masking/shared-leg-excitatory-network/` — excitatory output (195)
+
+`analysis/195_shared_leg_excitatory_network.py` keeps only the **ACh
+DN→MN output**: the filter is the DN (premotor) NT under Glut=I, and
+**MN transmitters are ignored** (no MN NT column is read; all 25 MNs are
+kept regardless of their own transmitter). **4 ACh DNs — DNg100,
+DNge035, DNge049, DNp10 — and 25 shared leg MNs**, **61 BANC pairs**.
+All **31** clocks reach all 4 ACh DNs; **12,328** typed clock→DN paths,
+**350** MCNS bodyId pairs, **6,601 BANC synapses**, **6,173 MCNS
+synapses**. **20/25** MNs receive from ≥2 ACh DNs; **3** from all 4
+(Ti extensor, Tergotr., Sternotrochanter); **5** single-DN
+(MNml78/Sternal adductor←DNg100; Ta levator/ltm/ltm2-femur←DNp10). The
+page `figures/shared_leg_excitatory_output_network.html` has **71 nodes /
+454 edges** (11 photo sources, 31 clocks, 4 ACh DNs, 25 MNs; 269
+photo→clock, 124 clock→DN, 61 DN→MN) in four pinned layers; groups:
+Photo / Clock / Excitatory DN / Shared leg MN. **Strict all-hop ACh-only
+= 0** (4 strict photo paths; 77 strict clock→DN paths across 6 clocks;
+no intersection; the zero is from the clock→DN leg, not the MN
+transmitter). Strict core `10_strict_ACh_subset.csv`; check
+`11_strict_all_hop_check.csv`; summary records
+`MN_NT_used_in_E_filter = none (DN NT only)`. Preview
+`figures/..._preview.png` (1800×1250). Tables `01`–`11`; README and
+manifest in the folder. Record:
+`records/2026-11-02_type_mapper-shared-leg-excitatory/`.
+
+### `…/shared-leg-excitatory-network/strict-ACh-clock-DN/` — strict path view (196)
+
+`analysis/196_strict_ACh_clock_DN_network.py` visualizes `195`'s **77
+strict ACh-only typed clock→DN paths**: **15 pairs / 6 clocks / 4 ACh
+DNs**, hops **4–7** (median 6; 1/8/65/3 at 4/5/6/7). Clock totals
+LNd_CRY+ 28, 5th-LNv 16, l-CPDN3 13, LNd_CRY+_ITP+ 11, LNd_CRY- 6,
+LPN 3; DN totals DNg100 29, DNge035 23, DNge049 22, DNp10 3. The 77
+complete paths expand to **115 nodes / 169 unique edges / 105
+non-clock relay types** (plus clock relays LNd_CRY+/LNd_CRY-); top
+relays SMP470 22, CB0244 21, SMP315 19, LNd_CRY+ 17, pC1_15c 14. The
+summary page `figures/strict_ACh_clock_DN_summary_network.html` has
+**10 nodes / 15 edges**, crossing-minimised, labels outside, edge width
+= path count, banner “77 strict ACh-only paths · 6 clocks · 4 ACh DNs ·
+15 clock→DN pairs · hops 4–7”, hover counts/hops/best ratio. Preview
+`figures/..._preview.png` (1800×1250). The 115-node relay page was
+generated but not kept (dagre hairball); full path/relay data in
+`02_strict_paths.csv`, `03_relay_usage.csv`, `06_relay_nodes.csv`,
+`07_relay_edges.csv`. Tables `01`–`09`; README and manifest in the
+folder. Record:
+`records/2026-11-02_type_mapper-strict-ACh-clock-DN/`.
+
+### `…/strict-ACh-clock-DN/direct/` — direct conservation view (197)
+
+`analysis/197_strict_ACh_DN_MN_conservation_network.py` removes the hop
+nodes and groups the 25 MNs into **5 leg-MN classes** (Coxa/thorax 10,
+Femur 2, Tibia 4, Tarsus 1, Unassigned 8): **6 clocks → 4 ACh DNs → 5
+classes**, **15 nodes / 31 edges**. **15 dashed clock→DN edges** carry the
+77 strict ACh paths; no on-edge hop labels — the legend summarizes 4–6
+hop (one pair 7), and per-pair values are in table 03/hover; width =
+strict paths. **16 solid
+DN→class edges** aggregate **direct MCNS DN→MN bodyId edges** (no
+intermediate layer; width = MCNS bodyId pairs; 350 total; 6,601 BANC
+synapses); class nodes are visual aggregation only. Conservation from the
+1% clock→DN type graphs, **gated 15/15**: every clock→DN pair is
+**FAFB+MCNS+BANC** (shortest hops FAFB 3–4 / MCNS 4–5 / BANC 3–5; teal);
+DN→class is **MCNS+BANC** (FAFB no leg MN; amber). **MN transmitters
+ignored**; DN NT must be ACh. Page
+`figures/strict_ACh_clock_DN_legMNclasses_conservation_network.html`:
+labels outside, on-edge `hop` labels, conservation legend, groups 6/4/5,
+edge groups 15/16; hover card bottom-right; preview
+`figures/..._preview.png` (1800×1250). Tables `01`–`09`; class map
+`07_leg_MN_classes.csv`; gate `08_conservation_gate.csv`; README and
+manifest in the folder. Record:
+`records/2026-11-02_type_mapper-strict-ACh-DN-MN-conservation/`.
+
+### `data/clock-paths-32types/clock-to-MN_all-excitatory/` — standalone package (200)
+
+`analysis/200_clock_to_MN_all_excitatory_package.py` copies the `197`
+class-grouped network into a self-contained deliverable (copy, not move;
+`197` stays canonical). **15 nodes / 31 edges**: **6 clocks → 4 ACh DNs →
+5 leg-MN classes**; **15 dashed clock→DN edges** with no on-edge hop labels
+(legend summarizes 4–6 hop; one pair 7; per-pair values in table 03;
+77 strict ACh paths); **16 solid DN→class edges** aggregating direct
+MCNS DN→MN bodyId edges (350 MCNS bodyId pairs; 6,601 BANC synapses); 25
+MN types (Coxa/thorax 10, Femur 2, Tibia 4, Tarsus 1, Unassigned 8).
+Clock→DN conservation gate **15/15 PASS** (FAFB+MCNS+BANC 1% type graphs;
+shortest hops 3–5); DN→class MCNS+BANC (FAFB no leg MN). Tables `01`–`09`
+plus `10_strict_paths.csv` (77); page
+`figures/clock-to-MN_all-excitatory_network.html` and preview; the page
+title and localStorage key are patched for independence; `manifest.json`
+hashes every packaged file. **Additional superclass × hop-layer view:**
+`figures/clock-to-MN_all-excitatory_superclass-hop_network.html`
+(24 nodes / 42 edges; 6 clocks + 14 H1–H6 class-layer nodes + 4 DNs;
+acyclic; no on-edge hop labels) with tables 11–15 and preview. Record:
+`records/2026-11-02_type_mapper-clock-to-MN-all-excitatory/`.
+
+### `data/clock-paths-32types/clock-to-MN_all-excitatory/` — superclass hop view (201)
+
+`analysis/201_clock_to_MN_superclass_hop_view.py` aggregates each
+intermediate position of the 77 strict paths by MCNS superclass
+(cb_intrinsic / descending_neuron / ascending_neuron / vnc_intrinsic),
+with clock relays separate. **24 nodes / 42 edges**: 6 clocks + **14
+H1–H6 class-layer nodes** + 4 ACh DNs; all 77 paths represented; 107
+relay types (105 non-clock + 2 clock relays); **acyclic gate passes** (all
+edges forward). Node color = superclass; edge width = strict path count;
+no on-edge hop labels. Layer-node counts: cb_intrinsic H1–H5 (5),
+descending H3–H5 (3), ascending H4–H6 (3), vnc H4 (1), clock_relay H1/H2
+(2). Tables `11`–`15`; page
+`figures/clock-to-MN_all-excitatory_superclass-hop_network.html` and
+preview. The primary 15/31 page and its conservation gate are unchanged;
+the superclass view is structural and excludes the 5 leg-MN classes.
+Record: `records/2026-11-02_type_mapper-clock-to-MN-superclass-hop/`.
+
+### `data/clock-paths-32types/clock-to-MN_all-excitatory/photo-clock-MN/` — photo → clock → MN (235)
+
+`analysis/235_clock_to_MN_photo_network.py` adds the **strict ACh photo →
+clock** paths to the same clock → ACh DN → leg-MN core. The photo-to-clock
+3 % shared paths are filtered to the six existing strict clocks and to every
+non-clock presynaptic hop (including the photo source) being FAFB+MCNS
+consensus ACh; clock-presynaptic hops are ignored as in the photo lane. The
+shared table stores mapped paths; the lane's source store bridges mapped →
+native and the photo3pct/ocg3pct production rows supply `nt_types`.
+
+**18 nodes / 43 edges** = 14 / 30 core after removing **LNd_CRY-** (no
+all-excitatory photo input; 6 paths + 1 clock→DN edge dropped) + 4 photo
+nodes + 35 all-excitatory paths / 13 photo edges. The photoreceptor source transmitter is **ignored**,
+so R1-6/R7/R8 join OCG02c; targets are 5th-LNv, LNd_CRY+, LNd_CRY+_ITP+,
+LPN and l-CPDN3, orange dashed. Tables `16_photo_clock_paths.csv`,
+`17_photo_clock_edges.csv`, `18_photo_clock_nodes.csv`; page
+`figures/clock-to-MN_all-excitatory_photo-clock-MN_network.html` + preview;
+manifest. Record:
+`records/2026-11-07_type_mapper-clock-to-MN-photo-network/`.
+
+### 2.82 Dataset-level two-layer non-clock baseline (`222`)
+
+`data/clock-upstream-2hop/dataset_baseline/` is the non-clock control for
+`183`/`187`/`196`: the same L1 (W→T) / L2 (V→W) type-edge construction at
+`connection_ratio_adj > 1 %` plus ≥3 synapses, applied to every non-clock
+target type. The 32 clock labels and the 242/245/197 roster are removed
+from targets, L1 and L2; the published `post_in` denominator is kept.
+Signs: E=ACh; **I=GABA+Glut+histamine**; O=DA/Ser/Oct/Tyr; U separate
+(the His=O crosswalk is kept because the clock plates use His=O).
+
+- **Targets.** 7,987 / 11,706 / 10,328 canonical keys; **2,233 / 3,600 /
+  3,648** have ≥5 neurons; 171,051 / 259,089 / 197,733 L1 edges and
+  3,575,021 / 5,618,470 / 3,752,012 L2 type routes. The headline is the
+  equal-weight-per-type mean of the ≥5 set; all-types, neuron-weighted
+  and pooled L2-weight are companions.
+- **Headline (five-segment E/I/O).** FAFB / MCNS / BANC direct shell
+  **39.9 / 43.4 / 38.8 %**, all-three **62.0 / 67.0 / 61.5 %**,
+  all-three + modulatory **69.9 / 68.3 / 74.7 %**. F/M paired mean
+  **38.9 / 61.3 / 66.3 %**; central-only all3+mod **64.8 %**. U is
+  5.0 / 3.9 / 5.2 % of all L2 weight.
+- **Clock overlay.** The 32 clock types in the same non-clock graph sit
+  at **40.4 / 71.7 %** (F/M type-level); realised `183` gives
+  **44.1 / 74.9 %**. The `196` all-L2 crosswalk matches to `1.1e-16`;
+  the five-segment EIO columns of the 196 row are left empty because
+  `196` folds U into Other.
+- **Robustness.** His=O (MCNS O 1.4→1.8 %, BANC 13.2→13.6 %), Glut=E,
+  type-level NT, agreement ≥0.8 (retains 89.2 / 97.4 / 82.7 % of L2
+  weight), strict denominator (adds 489/473/332 edges, loses none),
+  all-types and pooled. Pooled is optic-lobe-heavy (visual ~48 % of
+  MCNS L1 weight; via repetition 37–39×).
+- **Realisation audit.** 119 sampled targets; median realised weight
+  share **98.9 %** (IQR 94.0–100.0 %); median max segment shift **0.3 %**.
+  The worst sampled target is SLP316 (BANC, 12.3 % realised weight);
+  DNES1 (FAFB) shifts 60.9 pp — the type-level route is an approximation
+  for targets whose L1 bodies are not the ones receiving the L2 input.
+- **Clock-style view (`223`).** The ≥5-neuron types are split into **32
+  equal-count bins** sorted by all3+mod and drawn next to the 32 clock
+  types (realised `183`, His=I); the clock is **upper-middle, not
+  top**: all3+mod mean at the **59.6 / 66.2 / 57.5th** all-type
+  percentile (central 60.5 / 73.7th where a category exists), direct at
+  **52.4 / 62.7 / 30.8th** (central 54.1 / 68.3th). BANC's low direct
+  percentile is predicted-NT-driven. `CLOCK_COMPARISON.md`, tables
+  `11`–`14`, figures `type_composition_ranked_<ds>`,
+  `clock_vs_baseline_composition`, `clock_percentile_rank`, and the
+  36-row `clock_bars_fm_with_dataset_baseline` (32 F/M-averaged clock
+  rows + FAFB/MCNS clock-type means + FAFB/MCNS dataset rows, E→E split
+  visual/other); record
+  `records/2026-11-04_type_mapper-dataset-2hop-clock-compare/`.
+- **E→E visual split (`224`).** The 222 E→E L2 cells are split by
+  source category for the dataset rows: FAFB E→E visual **11.70 %** /
+  other **19.72 %** (combined 31.42 %, n=7,987); MCNS **8.78 %** /
+  **25.20 %** (33.98 %, n=11,706). The clock E→E visual/other is the
+  existing `196` per-clock mean. `15_ee_visual_dataset_rows.csv`,
+  `16_ee_visual_by_type_<ds>.csv`; record
+  `records/2026-11-04_type_mapper-dataset-2hop-ee-visual/`.
+- **E→E sensory variant (`234`).** Additive 7-segment version of the 36-row
+  clock bars, `clock_bars_fm_with_dataset_baseline_sensory.{png,svg}`, carving
+  an **E→E sensory** wedge out of E→E other, sharing the visual colour
+  (`#FDB863`) while the visual wedge carries a `///` slash hatch and the
+  visual→sensory border is a solid black line. Sensory = non-visual modality
+  (`232`) **plus the central relay types on sensory→clock paths (`233`),
+  treated as sensory**. Per-clock sensory fraction of E→E ≈ **20.7 % FAFB /
+  16.2 % MCNS**; the 32 clock rows carry a mean sensory wedge of **3.95 %** of
+  EIO; rows still sum to 1. `19_clock_bars_sensory_rows.csv`; record
+  `records/2026-11-09_type_mapper-clock-bars-sensory-ee/`. A raster-bars
+  variant, `clock_bars_fm_with_dataset_baseline_sensory_raster.svg`, embeds the
+  plotted bars as one image (spines/ticks/labels/legend stay vector). The
+  original `223` figure and `14` are untouched.
+- **Files.** `README.md`, `CLOCK_COMPARISON.md`, `manifest.json`, 23
+  tables (`00`–`16` + `19`, with `02`, `13` and `16` per volume), 12 PNG+SVG
+  figure pairs. Records:
+  `records/2026-11-04_type_mapper-dataset-2hop-shell/`,
+  `records/2026-11-04_type_mapper-dataset-2hop-clock-compare/`,
+  `records/2026-11-04_type_mapper-dataset-2hop-ee-visual/` and
+  `records/2026-11-07_type_mapper-clock-bars-sensory-ee/`.
+
 ## 3. Which basis a count on these files carries
 
 Every number below is the *same query* on the *same* `circadian_clock` population, differing
@@ -1097,3 +3516,38 @@ cites are invisible to that checker (`CITE_RE` needs a path before the colon), s
 should name the function, not the line. Column-level meaning of a DROCAT run's own files is
 still the run's `_UserGuide_please_read_me.html`; the toolkit-wide map is
 `docs/ARTIFACT_INDEX.md`, whose §7 now points here.
+
+
+## DROCAT workflow visualization (2026-11-09)
+
+Current figure: `data/DROCAT-workflow-viz/workflow_network.html` (52 nodes/51 edges), with SVG/PNG and native saved-state exports. The author's latest `network_layout_2026-11-09 (1).json` is preserved as author_current_layout.json; all positions and full view settings are restored. Producer: analysis/240_drocat_workflow_viz.py; record: records/2026-11-09_DROCAT-workflow-viz/record.md.
+
+Save persistence fixed: startup defaults no longer override the restored state. Native Save persists browser edits; Save HTML downloads a portable copy embedding current layout, styling and anchors. Fresh-file reopening and subsequent Save/reload are verified, including colour/width/anchor edits (html_save_review.json, review_html_save.mjs). Prior rim and undo fixes remain. Source/output hashes: manifest.json. Earlier generation archived under archive/2026-11-09_workflow-before-html-save-fix/. Editorial schematic, not biological measurements.
+
+Shared backend revision: Save HTML is now implemented in DROCAT vispath, embedding graph/style/view state and reopening without browser storage. The workflow delegates to it. The right-panel node editor offers text size and colour (picker/hex/reset); overrides persist in JSON/HTML. Backend suite: 158 passed, 3 skipped. Workflow portable roundtrip passed again. Previous artifact revision archived at `archive/2026-11-09_workflow-before-backend-portable-save/`.
+
+Committed backend/panel generation: DROCAT `7d190a97` (clean). Right-panel node geometry, text and outline cards use aligned controls; outline hex follows selection. Regenerated HTML/SVG/PNG/layout outputs and verified workflow portable saving again. Previous artifact record/output archived at `archive/2026-11-09_workflow-before-committed-panel-refinement/`.
+
+Font-style generation: clean DROCAT `057a4dd2`. Node text card now includes Bold, Italic, font family and Reset style, with mixed-selection indicators and saved-state/undo support. Suite: 158 passed, 3 skipped. Workflow HTML and exports regenerated; authored positions and portable saving verified again. Prior output archived at `archive/2026-11-09_workflow-before-font-style-controls/`.
+
+Latest backend refresh: regenerated HTML and exports from the updated local backend (dirty state/source hash recorded). Exact author positions and portable saving verified, with no browser errors. Prior output archived at `archive/2026-11-09_workflow-before-backend-refresh-151207`.
+
+2026-11-10 refresh: workflow HTML and exports regenerated from the current local backend. Authored layout and portable saving verified; no browser errors. Prior generation archived at `archive/2026-11-10_workflow-before-backend-refresh-170715`.
+
+2026-11-10 Save HTML naming: current source filename plus `_YYYYMMDD_HHMMSS.html` in browser local time. Backend browser test passed and HTML/exports regenerated. Prior output archived at `archive/2026-11-10_workflow-before-timestamped-save-045207`.
+
+2026-11-10 manual-layout revision: imported the author’s network_saved.html, retained enlarged dataset boxes and all geometry/anchor overrides, refined local alignments, and renamed display labels to DROCAT/web UI/Connection. Producer: `analysis/241_refine_manual_workflow.py`; source snapshot and coordinate refinements accompany current HTML/SVG/PNG. Portable save verified; previous generation archived at `archive/2026-11-10_workflow-before-manual-alignment-045957`.
+
+2026-11-10 naming/palette revision: explicit phantom-excluded type-level label; morphological analog/connectivity homolog finding; Alignment; NeuronBridge batch analysis with directional batch matching and multi-line co-labeling. Dataset fills import project theme colours; Type validation matches Type mapping. Full rationale: `data/DROCAT-workflow-viz/naming_review.md`. HTML/SVG/PNG and QA updated; previous generation archived at `archive/2026-11-10_workflow-before-names-colours-051047`.
+
+2026-11-10 latest author import: workflow_network_20261110_133142.html; all author positions, opacities and the transparent DROCAT logo placeholder retained. Interface/access peers share blue; renamed NeuronBridge integration, EM ↔ LM and Path finding; Type validation bold. Regenerated and browser-verified. Prior generation: `archive/2026-11-10_workflow-before-interface-theme-053459`.
+
+
+2026-11-10 editable PowerPoint export refresh: regenerated from DROCAT `8c45c86f` plus the current working-tree changes (source hashes and dirty state in provenance). Latest author positions and styling retained (52 nodes, 51 edges). The HTML embeds the offline PPTX library and offers a PPTX button for one native editable text box per multiline label; PowerPoint SVG Convert to Shape may still split positioned SVG text. Browser checks passed for exact author positions, portable HTML roundtrip, appearance and anchors; zero browser errors. Prior generation archived at `archive/2026-11-10_workflow-before-pptx-export-141543/`.
+
+2026-11-10 fully native PPTX refresh: regenerated from DROCAT `14b0800e` and the current working-tree changes (provenance records source hashes/dirty state). The workflow PPTX contains 104 native graphic objects (background, 52 nodes, 51 arrows) and 52 native label frames, in separate Graphics and Labels groups. All 51 arrows use native line-end arrowheads; there are zero picture objects and zero embedded media files. Dashed lines preserve native custom dash/gap lengths; dotted lines use native sysDot with round caps. Regression suite: 179 passed, 3 skipped. A transformed fixture verifies dashed/dotted/curved/double-headed arrows, opacity and exact endpoint placement; the fixture and complete workflow were rendered through LibreOffice for visual inspection. Native dot preset was chosen after the tiny custom dash rendered as short pills in LibreOffice. Browser portable save/appearance/anchor checks passed with zero errors. Source layout retained exactly. Prior generation: `archive/2026-11-10_workflow-before-native-pptx-144101/`.
+
+2026-11-10 author layout import: `workflow_network_20261110_143706.html` (SHA-256 `b4d5879d49f3a9a2df0fe9eb828fc66cc70518a55f8cc87d54ef946937f061f8`). Embedded saved state preserved exactly, including positions, styles and anchors. Browser portable save roundtrip passed with 52 nodes and 51 edges, zero errors. Native PPTX has Graphics and Labels groups and 51 native arrows. Previous generation archived at `archive/2026-11-10_workflow-before-author-import-145417/`.
+
+
+2026-11-10 single line spacing: regenerated from DROCAT c8374433; all 69 text paragraphs use native 100% line spacing. Authored layout and portable saving verified. Prior generation: `archive/2026-11-10_workflow-before-single-spacing-160813/`.

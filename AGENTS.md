@@ -154,10 +154,10 @@ Where every artifact lives and what each directory is for. Kept in full at `docs
   `archive/<date>_<what-supersedes-it>/records/`, listed under "archived process
   records" in `records/README.md` with the reason. `records/` never holds a result
   a newer one has replaced.
-- Deliverables are not records: the deck and its previews go to `figures/` (newest
-  only; `05` supersedes the previous set into `archive/`), cropped cells and other
-  regenerable intermediates go to `data/processed/`, and neither inflates a record
-  folder.
+- Deliverables are not records; see `docs/rules/records-rules.md`.
+- `article-level/article_keynotes.md` is the user's notebook: read it, but
+  create or edit it only when the current request explicitly says so; analysis
+  output goes to `records/`.
 - Write the record at the time of the run. A follow-up run updates the same
   folder or opens a new one — never leave a run undocumented.
 - `records/README.md` is the chronological index of run folders, newest last.
@@ -257,6 +257,14 @@ including the per-operation notes after the table, and the four traps that fail 
 | 72 | Re-emit the live connectivity report sets (54 21-type + the three 68 standalone groups) from their saved matrices without re-scoring: embed Plotly on the first heatmap card of `report.html` and every `report_<dataset>.html`, keep jaccard/cosine/rank_union in one column × three rows, archive the old reports and the hidden metric heatmaps, and keep all five CSV matrices … |
 | 73 | Create custom figures under `data/profiling_and_comparison/figures/`: a filled floor scatter (minimum-size-2 repair for skipped high-k draws), the 21-type type-average bodyId Jaccard heatmaps in `docs/type_order.md` order without clustering, and APDN3 + s-CPDN3A-E bodyId Jaccard heatmaps grouped by type with within-type clustering, all rendered through the vispath heatmap backend … |
 | 74 | The bodyId layer under the clock type matrix: the same Network query at `skip_bodyId=False`, twice per volume (floor 1 = pre, floor 3 = the article floor) — per-type bodyId coverage with and without autapses, and per-pair weight + `connection_ratio` + floor-conditioned `connection_ratio_adj`, drawn as two PPT-safe PNG/SVG pages (needs DROCAT `c868dd3`; `--figure-only` redraws from the tracked tables) … |
+| 75 | Append the validated soma side to BANC's validated 198 as a new table (`BANC_validated_198_somaSide.csv`): the 192 `banc_v888` `Soma side` values plus the six empty SMP217 neurons from `37`'s validated skeleton-density rule — 101L/97R, per-type equal to page 3's symmetry table, original columns untouched … |
+| 76 | Per-type bodyId coverage as vispath heatmap pages: presynaptic / postsynaptic coverage per volume (white → the volume's brain-mesh hue, pinned 0–100 %) and the three-volume average coloured like `clock_conservation_heatmap_heatmap.html` (class = volumes carrying the pair: Greys 1 / Greens 2 / Oranges 3), Show Values one decimal except `100`, zero seeded into the ignore list (needs DROCAT `4e1107d`) … |
+| 77 | Clock-to-clock connections through **one non-clock relay neuron** with **no direct synapse at any weight**: Complete Paths (`path_mode='all'`, `max_interlayer=1`, standard ≥3, source = target = the 21 clock types), keep one non-clock intermediate, scan the raw cache for direct pairs at ≥1, rank by the weaker hop (`min_weight`); tables `16_one_interlayer_*` |
+| 79 | The **13 clock pairs that relay through one non-clock neuron in all three datasets** (`77`-qualified) as one 21-node vispath network (strength = Σ all parallel route bottlenecks; three-volume mean; dropdown **Relayed Synapses / Connection Ratio / Adj. Ratio**), plus one relay page per volume, one resolved-intermediate page, one solid conserved-intermediate page (8 routes / 6 classes / 14 edges) and the exportable edge-arrow legend. Details in `docs/rules/reusable-operations.md` |
+| 80 | **R7/R8 → the 21 clock types at ≥3, max 3 interlayers, budgeted + corridor** — one direct FNC run per volume; source = every R7/R8-family bodyId (2,672/2,629/1,843), target = the 685 clock bodyIds; budgeted tau 8/9/3 (bitten/bitten/complete), corridor 2,423/9,366/1,478 routes; all 42 group-pairs and 21 types reached; BANC 23.5 % untyped relays. Details in `docs/rules/reusable-operations.md` |
+| 131 | The **31-type regrouping's intra-clock direct network**: a 31-label LabelMapper derived from `data/clock_validated_31types/combined_31types_per-dataset.csv` (14 non-DN3 + 4 APDN3 + 12 s-CPDN3 + l-CPDN3; 242/245/198), the same Connection > Network backend and ≥3 floor as `63`, outputs file-identical `01_baseline_network_*` tables in `data/clock-network-31types/` (FAFB 319 / male-CNS 339 / BANC 205 edges; 31 labels each), plus the map JSON/CSV and a README; the conservation/hemisphere/relay lanes stay 21-type |
+| 132 | The **31-type per-volume pages** mirroring `66`'s 21-type pair: 31 × 31 network (white → theme, 0–800) and transmitter (dominant NT, dotted = not 100 % consistent) for FAFB/MCNS/BANC; 319/339/205 cells, 51/0/18 dotted edges, plus `07_nt_per_type_edge_*`. Details in `docs/rules/reusable-operations.md` |
+| 133–150 | The **31/32-type figure mirrors** (32 canonical) and the FAFB+MCNS **FMshared** set: conservation, coverage, hemisphere, relay, I/O and conserved matrices; 54 figures each, 28 FMshared. Details in `docs/rules/reusable-operations.md` |
 
 ## 8. Reproducibility state of each artifact
 

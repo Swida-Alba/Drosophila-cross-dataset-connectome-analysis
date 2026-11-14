@@ -1,0 +1,35 @@
+{
+  "script": "analysis/ (status inspection)",
+  "operation": "DROCAT status and clean-vs-dirty parity for clock paths",
+  "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+  "drocat_dirty": true,
+  "origin_head": "9466baa4",
+  "commits_495_to_head": 0,
+  "ahead_of_origin": 5,
+  "working_tree_changes": 95,
+  "unmerged_sibling": {
+    "sha": "86e70a92",
+    "date": "2026-10-23",
+    "note": "older sibling off efad4b43; not on v4.5.0"
+  },
+  "relevant_diffs": {
+    "src/route_plan.py": "only _record_scope_pair_mass (distinct selected edge mass); not path enumeration or route_paths_type.csv",
+    "src/comparison/type_resolver.py": "expand_profile_types status counts; canonical_merge_key unchanged",
+    "src/comparison/mapping_validation.py": "disclosure verification keying; not used by the typed lane",
+    "src/comparison/dataset_config.py": "safe_name dash handling; lane uses its own SAFE map",
+    "src/coana.py": "not imported by CorridorDeepDive.py/route_plan.py",
+    "src/comparison/comparison_analyzer.py": "not used by the typed lane",
+    "vispath.py": "heatmap custom color range only; network rendering unchanged"
+  },
+  "parity": {
+    "check": "type_input_FAFB",
+    "dirty_rows": 404894,
+    "clean_rows": 404894,
+    "paths_equal": true,
+    "metrics_equal": true,
+    "revisits_equal": true,
+    "clean_worktree": "/tmp/drocat-clean-495a6ac5"
+  },
+  "outputs": "data/clock-paths/modules/tables/drocat_status_parity.csv",
+  "written_at": "2026-10-25T15:10:56"
+}

@@ -159,15 +159,20 @@ which provenance here is re-recorded.
 below; no report sits at the root as of that date. The root is again free for a
 future filing.
 
-**Open, filed 2026-10-13**: `DROCAT_issue_heatmap_toggle_labels_dead.md` — the
-interactive heatmap's "Hide/Show Labels" button is dead in every page DROCAT's
-vispath template emits (340 pages under `data/profiling_and_comparison/`), because
-`Plotly.restyle` throws on the nested key `colorbar.title.text` before the
-`Plotly.relayout` that carries `showticklabels` can run. Reproduced in a browser
-against the generated files, isolated call by call, with a verified one-key fix. It
-costs review throughput, not a number: no CSV, matrix or statistic is involved.
-Do not patch the emitted HTML here — re-render `54`/`55`'s visualization folders once
-DROCAT commits, and re-provenance the run records.
+**Open, filed 2026-10-13 — moved to DROCAT and re-scoped**: the heatmap
+"Hide/Show Labels" report (`DROCAT_issue_heatmap_toggle_labels_dead.md`, this repo's
+root) was taken into DROCAT's `_plan/` as
+`_plan/issues-2026-10-13-heatmap-toggle-labels-dead.md` (body verbatim) plus the
+implementation-ready `_plan/plan-2026-10-13-heatmap-label-toggle-dead.md`. DROCAT
+re-measured it from its own templates in headless Chrome and corrected two points:
+the throw is **not** `restyle`-specific — the page stores its titles as strings, so
+`relayout` throws on `title.text` too, and the filed "verified one-key fix" does not
+restore the button (the key shape must change in both update objects); and the
+deprecated `statvis` fallback template really is broken — it reads Python-only names
+into its JS, so that page renders nothing at all. What stands as filed: 340 affected
+pages (re-counted, all vispath), renders only, no number moves, and the same
+instruction here — do not patch the emitted HTML, re-render `54`/`55`'s visualization
+folders once DROCAT commits and re-provenance the run records.
 
 Resolved, and archived on 2026-11-14 with its status block, because the finding is
 the evidence for the rule above:
@@ -176,6 +181,30 @@ the evidence for the rule above:
 flipped.
 Implemented and archived on the day it was filed:
 `archive/2026-10-11_superseded/223931/DROCAT_issue_morph_comparison_labelmapper_axes.md`.
+Resolved 2026-10-20 (see its status block), archived: `DROCAT_issue_pathfinding_autapses.md` — make the
+pathfinding's autapse exclusion explicit and default (`exclude_autapses=True`),
+report the dropped rows/synapses in the run notes, and align or document the
+Network tab, which currently keeps autapses; the two tabs disagree on exactly
+BANC's 21 self-cells (2,360 clock synapses).
+
+Resolved 2026-10-21: `DROCAT_issue_vispath_network_arrowhead_color.md` — on
+`color_edges_by_nt=True` network pages the lines took the NT colour but the
+arrowheads stayed at the global base `#646464`. Closed by DROCAT `8275f0c7`
+(`_edge_payload` emits `arrow_color` only when the row declares it; the base
+rule points both arrow colours at `data(color)`, and an explicit value gets a
+late edge rule). `86`'s 63-edge conserved figure verifies line/arrow equality across every NT group; the older `84`/first-clock pages
+remain pre-fix renders until re-rendered.
+
+Fixed at DROCAT `e6568642`, 2026-10-22: `DROCAT_issue_type_pruned_lane.md` — the typed lane now owns `route_scope_paths_type_pruned/` (the run-folder CLI honours `--out`), `filter_complete`/`type_pruned_complete` account for unresolved ratios and validation truncation, `label_mapper_sha` hashes the recorded mapping, `typed_lane_floor` is explicit, and NT labels are canonical. The `89` 1 % run was repeated on the fix commit and reproduced the accepted path/edge/node tables exactly; 185 relevant tests pass.
+
+Fixed at DROCAT `e6568642`, 2026-10-22: `DROCAT_issue_type_level_refill_guards.md` — male-CNS now refills with `label_convention=native`, BANC's full scope passes its cache guard, and FAFB's full scope is ≥3. The `89` typed lane still uses the lossless full-floor cone, not refill.
+
+
+Implemented at DROCAT `4ce49fa6`, verified 2026-10-22: `DROCAT_issue_per_pair_shortest_scope.md` — optional `--per-pair-scope` typed lane (`Lt_i` shortest bodyId-validated path, external table, bound `Lt+2`, explicit hard cap). The 146-test set passes. The 2026-10-23 rerun uses per-volume **local** Lt_i (not the common max) to keep FAFB/MCNS enumeration under the 2M cap; production completes all three volumes in 5–7 min. See `records/2026-10-23_type_mapper-per-pair-scope-verification/`.
+Fixed at DROCAT `78622540`, verified 2026-10-22: `DROCAT_issue_grouped_source_scope.md` — grouped R7/R8 source mapping now builds the typed universe correctly. MCNS grouped discovery returns 7,020,846 full-floor rows / 35,125 paths / 21 targets (42 pairs with exact R7,R8 sources); BANC grouped is 42 pairs / 4,821 paths; 155 tests pass.
+Fixed at DROCAT `efad4b43`, verified 2026-10-23: `DROCAT_issue_type_pruned_realization_cost.md` — the typed lane now validates each type walk with one layered forward/backward pass over the full-floor cone, reuses a cached `_PairEdges.full` view, writes no bodyId witness rows or realization envelope, and skips the additive synapse ≥1 round unless `--full-scope`. 147 targeted tests pass. The 42-pair grouped production completes FAFB **62,799** / MCNS **68,815** / BANC **9,268** paths with 42/42 exhausted; the final coverage network uses the full 23 conserved paths (top-10 per pair keeps only 2/23).
+FIXED at DROCAT `495a6ac5`, verified 2026-10-23 (205 targeted tests): `DROCAT_issue_typed_lane_topk_clock_relays.md` — strongest-first top-k to the typed lane (`--type-top-k`, target K=1000 per pair) and allow clock neurons as intermediates during pathfinding (`--allow-clock-relays`), then emit first-clock and clock-relay/no-intra/intra path views from one search. Measured: top-1000 per pair keeps all 23 current conserved paths with 16,966 / 21,740 / 8,441 candidates per volume; top-100 loses 6/23. The request also adds per-edge/per-depth diversity quotas (plus MMR/edge-penalised reruns) so one strong edge cannot fill a top-k or class budget; pure and diverse outputs are both reported. The final follow-up closes the diverse-edge table, top-k+clock-relay regression/target stop and no-intra union gaps; top-k scope semantics remain separate (use `topk_certified`). The current per-volume local scope is only a clamp for the current R7/R8 sources.
+FIXED at DROCAT `495a6ac5`, verified 2026-10-23 (205 targeted tests): `DROCAT_issue_labelmapper_group_nt.md` — a custom LabelMapper group carries its transmitter metadata; MCNS R7*/R8* fold to R7/R8, but `_type_nt_map` keys on native types, so all 51 MCNS R7/R8 source edges export `nt_type=NaN` while every member is histamine. The full contract is implemented (`type_nt_consensus.csv`, agreement/votes/ambiguity, LabelMapper.label_metadata); the article production is rerun at `495a6ac5`; `94` now carries source NT agreement/votes.
 
 The archived reports not covered by the status lines above:
 

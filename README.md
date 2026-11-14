@@ -11,8 +11,13 @@ To cite a file this repo produced — which script wrote it, which DROCAT symbol
 which record certifies it, and which *basis* its count sits on — use
 [ARTIFACT_INDEX.md](ARTIFACT_INDEX.md).
 
+Pending analyses and implementation handoffs are indexed in
+[todo-list/README.md](todo-list/README.md). Start there for the connectivity-first
+clock-candidate exploration and vector_v2–NBLAST benchmark plan.
+
 ```
 analysis/         numbered analysis scripts, driving DROCAT
+todo-list/        pending analysis plans and implementation handoffs
 data/raw/         immutable DROCAT exports          (git-ignored)
 data/type_mapping/ the mapping workspace            (ignored; result cores force-added)
 data/clock_*/     the small published tables         (in git)

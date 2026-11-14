@@ -1,5 +1,14 @@
 # 2. Repository layout
 
+**Planning-location addendum, 2026-10-15:** the user requested `todo-list/` at the
+clock-production root for pending plans and implementation handoffs.
+`todo-list/README.md` indexes them; the main project README links to that index.
+These are prospective work documents, separate from produced artifacts in
+`ARTIFACT_INDEX.md` and dated analysis records. The clock-candidate plan and its
+handoff were moved here from the parent DROCAT `_plan/`; literature/article
+structure drafts remain in the parent's `background_research/`. The historical
+layout section below remains intact.
+
 Moved verbatim from `AGENTS.md` section "2. Repository layout" on 2026-10-11 so that `AGENTS.md`
 stays under the project-doc byte budget (see `document-size-budget.md` here). Every line below is
 unchanged from that section; only this header was added.
