@@ -1,0 +1,140 @@
+{
+  "script": "analysis/162_clock_32types_fmshared_noBANC_min1.py",
+  "operation": "162 \u2014 the FMshared_noBANC family at the >=1 synapse floor",
+  "stamp": "v1",
+  "floor": 1,
+  "node_colors": "class hues: 11 slots 360/11 deg apart, single-type slots interleaved so DN1p/s-CPDN3/APDN3 clear >40 deg, 3 deg between members of a class, flat L 0.625 (palette mean x 1.20) and S 0.336 (half the palette mean); relay nodes grey",
+  "edge_alpha": "one-interlayer path networks: strength bands 1-20 / 21-50 / 51-100 / >100 synapses at 20 / 45 / 70 / 100 % edge opacity; other 32-type networks keep 10 / 40 / 70 / 100 %",
+  "basis": "the full FAFB\u2227MCNS shared set at synapse >=1 (161's staged backend tables) drawn with NO BANC data \u2014 BANC is ignored, not subtracted; no support classing, no outlines, no BANC hover fields; the one-interlayer lane is not run at >=1",
+  "backend_tables": "data/clock-network-32types/FMshared_noBANC_min1/backend_tables",
+  "label_map": {
+    "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
+    "sha256": "174e4e3ac8ef03e3ad1c9417fc43f0c53245e098324045ee51643825c841e754"
+  },
+  "counts": {
+    "transmitter": {
+      "no agreement": 89,
+      "glutamate": 436,
+      "acetylcholine": 97
+    },
+    "fm_edges": 622,
+    "hemisphere": {
+      "ipsi": {
+        "pairs": 394
+      },
+      "contra": {
+        "pairs": 125
+      }
+    },
+    "io_edges": 7445,
+    "io_pages": {
+      "input": "data/clock-network-32types/FMshared_noBANC_min1/clock_io_input_heatmap.html",
+      "output": "data/clock-network-32types/FMshared_noBANC_min1/clock_io_output_heatmap.html",
+      "input_network": "data/clock-network-32types/FMshared_noBANC_min1/clock_io_input_shared_FAFB_MCNS_top10_network.html",
+      "output_network": "data/clock-network-32types/FMshared_noBANC_min1/clock_io_output_shared_FAFB_MCNS_top10_network.html"
+    },
+    "coverage_pages": 12,
+    "coverage_edges": 622,
+    "adj1pct_hemisphere": {
+      "ipsi": {
+        "edges": 59,
+        "nodes_drawn": 32,
+        "nodes_with_edges": 27,
+        "adj_bands": {
+          "1\u20135%": 57,
+          "5\u201310%": 2
+        },
+        "adj_range": [
+          0.010108893835202,
+          0.0706315070516133
+        ]
+      },
+      "contra": {
+        "edges": 20,
+        "nodes_drawn": 32,
+        "nodes_with_edges": 17,
+        "adj_bands": {
+          "1\u20135%": 20
+        },
+        "adj_range": [
+          0.010352844755026,
+          0.0458679710628275
+        ]
+      }
+    }
+  },
+  "figures": {
+    "FMshared_matrix": "data/clock-network-32types/FMshared_noBANC_min1/clock_FMshared_heatmap_heatmap.html",
+    "colormixer": "data/clock-network-32types/FMshared_noBANC_min1/clock_FMshared_colormixer_heatmap.html",
+    "transmitter": "data/clock-network-32types/FMshared_noBANC_min1/clock_transmitter_heatmap.html",
+    "ipsi_heat": "data/clock-network-32types/FMshared_noBANC_min1/clock_hemisphere_ipsi_FMshared_all_heatmap.html",
+    "contra_heat": "data/clock-network-32types/FMshared_noBANC_min1/clock_hemisphere_contra_FMshared_all_heatmap.html",
+    "42node": "data/clock-network-32types/FMshared_noBANC_min1/clock_hemisphere_FMshared_all_42node_network.html",
+    "inter": "data/clock-network-32types/FMshared_noBANC_min1/clock_hemisphere_inter_FMshared_all_42node_network.html",
+    "ipsi": "data/clock-network-32types/FMshared_noBANC_min1/clock_hemisphere_ipsi_FMshared_all_network.html",
+    "contra": "data/clock-network-32types/FMshared_noBANC_min1/clock_hemisphere_contra_FMshared_all_network.html",
+    "io_input": "data/clock-network-32types/FMshared_noBANC_min1/clock_io_input_heatmap.html",
+    "io_output": "data/clock-network-32types/FMshared_noBANC_min1/clock_io_output_heatmap.html",
+    "io_input_network": "data/clock-network-32types/FMshared_noBANC_min1/clock_io_input_shared_FAFB_MCNS_top10_network.html",
+    "io_output_network": "data/clock-network-32types/FMshared_noBANC_min1/clock_io_output_shared_FAFB_MCNS_top10_network.html",
+    "coverage_presynaptic_FAFB": "data/clock-network-32types/FMshared_noBANC_min1/coverage/clock_presynaptic_coverage_FAFB_heatmap.html",
+    "coverage_postsynaptic_FAFB": "data/clock-network-32types/FMshared_noBANC_min1/coverage/clock_postsynaptic_coverage_FAFB_heatmap.html",
+    "coverage_connection_FAFB": "data/clock-network-32types/FMshared_noBANC_min1/coverage/clock_connection_coverage_FAFB_heatmap.html",
+    "coverage_strength_FAFB": "data/clock-network-32types/FMshared_noBANC_min1/coverage/clock_bodyid_pair_strength_FAFB_heatmap.html",
+    "coverage_presynaptic_MCNS": "data/clock-network-32types/FMshared_noBANC_min1/coverage/clock_presynaptic_coverage_MCNS_heatmap.html",
+    "coverage_postsynaptic_MCNS": "data/clock-network-32types/FMshared_noBANC_min1/coverage/clock_postsynaptic_coverage_MCNS_heatmap.html",
+    "coverage_connection_MCNS": "data/clock-network-32types/FMshared_noBANC_min1/coverage/clock_connection_coverage_MCNS_heatmap.html",
+    "coverage_strength_MCNS": "data/clock-network-32types/FMshared_noBANC_min1/coverage/clock_bodyid_pair_strength_MCNS_heatmap.html",
+    "coverage_presynaptic_average": "data/clock-network-32types/FMshared_noBANC_min1/coverage/clock_presynaptic_coverage_average_heatmap.html",
+    "coverage_postsynaptic_average": "data/clock-network-32types/FMshared_noBANC_min1/coverage/clock_postsynaptic_coverage_average_heatmap.html",
+    "coverage_connection_average": "data/clock-network-32types/FMshared_noBANC_min1/coverage/clock_connection_coverage_average_heatmap.html",
+    "coverage_strength_average": "data/clock-network-32types/FMshared_noBANC_min1/coverage/clock_bodyid_pair_strength_average_heatmap.html"
+  },
+  "group_separators": {
+    "groups": [
+      [
+        "5th-LNv",
+        "LNd_CRY+_ITP+"
+      ],
+      [
+        "APDN3a",
+        "APDN3b",
+        "APDN3c",
+        "APDN3d"
+      ],
+      "s-CPDN3* (prefix)"
+    ],
+    "closing_rule": "a group touching an axis end is closed against that end too (plate order: s-CPDN3 closes after s-CPDN3e2)",
+    "style": "grey dashed lines, both axes, recomputed from the axis labels on every redraw (transpose/reorder safe)",
+    "row_order": "top-down \u2014 the y axis is reversed (row 0, l-LNv, on top)",
+    "ranges": "exact cell edges ([-0.5, n-0.5] and [n-0.5, -0.5]); no padding band beyond the boundary cells",
+    "frame": "none (the outer outline was removed on the user's request)",
+    "field_hex": "#fafafa (250,250,250) on the zero/none CELLS only; the plot background stays default white because Plotly's background rectangle extends a few px beyond the axes",
+    "pages": "every *_heatmap.html in the folder"
+  },
+  "page_settings": {
+    "scale": "sqrt",
+    "show_cell_values": "on load",
+    "cell_value_ignore": "0",
+    "square_cells": true
+  },
+  "encoding": {
+    "heatmaps": "one class: FAFB+MCNS shared (>=1) in the guide's linear-RGB F+M rose darkened 20 % in HSL lightness (#A6535F); shade = FAFB+MCNS mean synapses; domains re-derived from the >=1 subset; zero/none cells 250,250,250",
+    "networks": "one uniform style; each page's BANC legend group states that BANC was not consulted",
+    "io_networks": "re-rendered with the 108 grammar minus its BANC fields"
+  },
+  "gates": [
+    "32-label map re-pivots",
+    "every page holds the full FAFB+MCNS shared >=1 set",
+    "no BANC field, colour or line style reaches a page",
+    "each page's declared nodes/edges"
+  ],
+  "written_at": "2026-11-11T20:59:36",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v1-3.json",
+    "sha256": "0c84a97b24eecc810fa958bc06517e58768faef6ea71443d948b9082644bf15a",
+    "bytes": 6698,
+    "mtime_s": 1794401588.0757775,
+    "stamp": "v1"
+  }
+}

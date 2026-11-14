@@ -1,0 +1,161 @@
+{
+  "script": "analysis/109_wrap_parenthetical_node_labels.py",
+  "operation": "wrap parenthetical FAFB/BANC alternatives onto a new line",
+  "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+  "drocat_dirty": false,
+  "pages": 25,
+  "newly_wrapped": 533,
+  "two_line_labels": 533,
+  "detail": [
+    {
+      "lane": "photo-to-clock",
+      "page": "photo_to_clock_conserved_all_network.html",
+      "newly_wrapped": 12,
+      "two_line_labels": 12
+    },
+    {
+      "lane": "photo-to-clock",
+      "page": "photo_to_clock_conserved_top3_network.html",
+      "newly_wrapped": 11,
+      "two_line_labels": 11
+    },
+    {
+      "lane": "photo-to-clock",
+      "page": "photo_to_clock_native_BANC_all_network.html",
+      "newly_wrapped": 0,
+      "two_line_labels": 0
+    },
+    {
+      "lane": "photo-to-clock",
+      "page": "photo_to_clock_native_BANC_top3_network.html",
+      "newly_wrapped": 0,
+      "two_line_labels": 0
+    },
+    {
+      "lane": "photo-to-clock",
+      "page": "photo_to_clock_native_FAFB_all_network.html",
+      "newly_wrapped": 0,
+      "two_line_labels": 0
+    },
+    {
+      "lane": "photo-to-clock",
+      "page": "photo_to_clock_native_FAFB_top3_network.html",
+      "newly_wrapped": 0,
+      "two_line_labels": 0
+    },
+    {
+      "lane": "photo-to-clock",
+      "page": "photo_to_clock_native_MCNS_all_network.html",
+      "newly_wrapped": 0,
+      "two_line_labels": 0
+    },
+    {
+      "lane": "photo-to-clock",
+      "page": "photo_to_clock_native_MCNS_top3_network.html",
+      "newly_wrapped": 0,
+      "two_line_labels": 0
+    },
+    {
+      "lane": "photo-to-clock",
+      "page": "photo_to_clock_shared_FAFB_MCNS_BANC_all_network.html",
+      "newly_wrapped": 190,
+      "two_line_labels": 190
+    },
+    {
+      "lane": "photo-to-clock",
+      "page": "photo_to_clock_shared_FAFB_MCNS_BANC_top3_network.html",
+      "newly_wrapped": 47,
+      "two_line_labels": 47
+    },
+    {
+      "lane": "R1_R6_HBeyelet-to-clock",
+      "page": "clock_r1r6_hbeyelet_to_clock_conserved_network.html",
+      "newly_wrapped": 10,
+      "two_line_labels": 10
+    },
+    {
+      "lane": "R1_R6_HBeyelet-to-clock",
+      "page": "clock_r1r6_hbeyelet_to_clock_native_BANC_network.html",
+      "newly_wrapped": 0,
+      "two_line_labels": 0
+    },
+    {
+      "lane": "R1_R6_HBeyelet-to-clock",
+      "page": "clock_r1r6_hbeyelet_to_clock_native_FAFB_network.html",
+      "newly_wrapped": 0,
+      "two_line_labels": 0
+    },
+    {
+      "lane": "R1_R6_HBeyelet-to-clock",
+      "page": "clock_r1r6_hbeyelet_to_clock_native_MCNS_network.html",
+      "newly_wrapped": 0,
+      "two_line_labels": 0
+    },
+    {
+      "lane": "R1_R6_HBeyelet-to-clock",
+      "page": "clock_r1r6_hbeyelet_to_clock_shared_FAFB_MCNS_BANC_network.html",
+      "newly_wrapped": 28,
+      "two_line_labels": 28
+    },
+    {
+      "lane": "R7_R8-to-clock",
+      "page": "clock_r7r8_to_clock_conserved_all_network.html",
+      "newly_wrapped": 9,
+      "two_line_labels": 9
+    },
+    {
+      "lane": "R7_R8-to-clock",
+      "page": "clock_r7r8_to_clock_conserved_top3_network.html",
+      "newly_wrapped": 8,
+      "two_line_labels": 8
+    },
+    {
+      "lane": "R7_R8-to-clock",
+      "page": "clock_r7r8_to_clock_native_BANC_all_network.html",
+      "newly_wrapped": 0,
+      "two_line_labels": 0
+    },
+    {
+      "lane": "R7_R8-to-clock",
+      "page": "clock_r7r8_to_clock_native_BANC_top3_network.html",
+      "newly_wrapped": 0,
+      "two_line_labels": 0
+    },
+    {
+      "lane": "R7_R8-to-clock",
+      "page": "clock_r7r8_to_clock_native_FAFB_all_network.html",
+      "newly_wrapped": 0,
+      "two_line_labels": 0
+    },
+    {
+      "lane": "R7_R8-to-clock",
+      "page": "clock_r7r8_to_clock_native_FAFB_top3_network.html",
+      "newly_wrapped": 0,
+      "two_line_labels": 0
+    },
+    {
+      "lane": "R7_R8-to-clock",
+      "page": "clock_r7r8_to_clock_native_MCNS_all_network.html",
+      "newly_wrapped": 0,
+      "two_line_labels": 0
+    },
+    {
+      "lane": "R7_R8-to-clock",
+      "page": "clock_r7r8_to_clock_native_MCNS_top3_network.html",
+      "newly_wrapped": 0,
+      "two_line_labels": 0
+    },
+    {
+      "lane": "R7_R8-to-clock",
+      "page": "clock_r7r8_to_clock_shared_FAFB_MCNS_BANC_all_network.html",
+      "newly_wrapped": 186,
+      "two_line_labels": 186
+    },
+    {
+      "lane": "R7_R8-to-clock",
+      "page": "clock_r7r8_to_clock_shared_FAFB_MCNS_BANC_top3_network.html",
+      "newly_wrapped": 32,
+      "two_line_labels": 32
+    }
+  ]
+}

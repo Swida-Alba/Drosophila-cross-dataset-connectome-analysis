@@ -1,0 +1,43 @@
+{
+  "script": "analysis/255_fmshared_resolved_relay_adj1pct.py",
+  "operation": "255 \u2014 resolved relay routes at edge adj >1 %",
+  "gate": {
+    "edge_ratio_adj": 0.01,
+    "strict": true,
+    "rule": "a clock->relay->clock route is kept only when both of its hops clear the gate",
+    "basis": "149 hop mean of FAFB/MCNS connection_ratio_adj"
+  },
+  "basis": "strongest exact FAFB+MCNS shared one-interlayer path per clock pair (149 rep_keys), split into its two hops",
+  "support": "BANC direct type edge >=3, DROCAT direct connection fetch",
+  "alpha_bands": {
+    ">5 %": 1.0,
+    "3-5 %": 0.7,
+    "1-3 %": 0.4
+  },
+  "counts": {
+    "source_routes": 65,
+    "routes": 19,
+    "source_edges": 91,
+    "source_nodes": 60,
+    "edges": 30,
+    "nodes": 32,
+    "clock_nodes": 21,
+    "relay_nodes": 11,
+    "support": {
+      "BANC supported": 22,
+      "FM shared": 8
+    },
+    "adj_bands": {
+      "1-3 %": 14,
+      "3-5 %": 6,
+      ">5 %": 10
+    }
+  },
+  "label_map": {
+    "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
+    "sha256": "174e4e3ac8ef03e3ad1c9417fc43f0c53245e098324045ee51643825c841e754"
+  },
+  "figure": "data/clock-network-32types/FMshared_BANCsupported/clock_one_interlayer_resolved_relay_adj1pct_network.html",
+  "edges_table": "data/clock-network-32types/FMshared_BANCsupported/tables/16_resolved_relay_adj1pct_edges.csv",
+  "additive_to": "analysis/149_clock_32types_fmshared.py"
+}
