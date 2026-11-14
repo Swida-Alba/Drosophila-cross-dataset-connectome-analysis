@@ -154,6 +154,11 @@ DROCAT-side issue report at this repo's root (`DROCAT_issue_<topic>.md`). **Neve
 patch DROCAT from an article session** (§1): the fix is DROCAT's own commit, after
 which provenance here is re-recorded.
 
+**All 14 filed reports were archived on 2026-11-14** to
+`archive/2026-11-14_DROCAT-issue-reports/` — filenames unchanged, statuses as
+below; no report sits at the root as of that date. The root is again free for a
+future filing.
+
 **Open, filed 2026-10-13**: `DROCAT_issue_heatmap_toggle_labels_dead.md` — the
 interactive heatmap's "Hide/Show Labels" button is dead in every page DROCAT's
 vispath template emits (340 pages under `data/profiling_and_comparison/`), because
@@ -164,10 +169,18 @@ costs review throughput, not a number: no CSV, matrix or statistic is involved.
 Do not patch the emitted HTML here — re-render `54`/`55`'s visualization folders once
 DROCAT commits, and re-provenance the run records.
 
-Resolved and **left at the root** with its status block, because the finding is
+Resolved, and archived on 2026-11-14 with its status block, because the finding is
 the evidence for the rule above:
 `DROCAT_issue_tier0_plus_label_anchors.md` — closed by DROCAT `5e80190` +
 `8719a99` (2026-10-12), each finding re-read in the source before the status was
 flipped.
 Implemented and archived on the day it was filed:
 `archive/2026-10-11_superseded/223931/DROCAT_issue_morph_comparison_labelmapper_axes.md`.
+
+The archived reports not covered by the status lines above:
+
+- `DROCAT_issue_heatmap_per_cell_style.md` — RESOLVED 2026-10-18, DROCAT `798c025d` + `3119e8d5` (the `cell_fill`/`cell_outline` API used by `66`).
+- `DROCAT_issue_vispath_arrowhead_alpha_blend.md` — fixed at DROCAT `58401e24` (composite translucent arrowheads on canvas and export); the report's header still reads OPEN because its status block was never flipped, but the patch script shipped and the guard is gone from the vendored bundle. Re-render pages drawn before it.
+- **OPEN**: `DROCAT_issue_network_node_label_semantics.md` (filed 2026-11-02, implementation-ready) — one `A(B)` node-label semantic across Cross-Dataset > Paths and vispath networks.
+- **OPEN (toolkit side)**: `DROCAT_issue_vispath_padded_rim_anchors.md` (filed 2026-11-09) — native anchors use content dimensions, ignoring padding/border; `240` carries a guarded artifact-only correction, and `vispath.py`'s `nodeHalfSizes` still reads `numericStyle(width/height)/2` at DROCAT `ba000de7`.
+

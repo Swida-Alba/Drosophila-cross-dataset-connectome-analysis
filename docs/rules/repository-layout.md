@@ -20,7 +20,10 @@ clock-production/
 #                 #   the report moves to `archive/<date>_implemented-<topic>/` with the
 #                 #   finding kept as the only copy, and `records/README.md` says why
 #                 #   (precedent: the 2026-10-11 LabelMapper axes report, filed and
-#                 #   archived the same day). Index of what is open: `drocat-skills.md`.
+#                 #   archived the same day). None open at the root as of 2026-11-14:
+#                 #   the 14 filed reports sit in `archive/2026-11-14_DROCAT-issue-reports/`,
+#                 #   so the next filing takes the root again. Index of what is open:
+#                 #   `drocat-skills.md`.
 ├── analysis/        # analysis scripts (Python, driving DROCAT)
 ├── data/
 │   ├── raw/         # immutable exports from DROCAT — never edit by hand
