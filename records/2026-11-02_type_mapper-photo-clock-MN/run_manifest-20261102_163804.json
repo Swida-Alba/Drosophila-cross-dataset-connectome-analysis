@@ -1,0 +1,14 @@
+{
+  "script": "analysis/192_all_photo_clock_MN_paths.py",
+  "written_at": "2026-11-02T16:38:04",
+  "convention": "Glut=I; E=ACh only",
+  "photo_clock_paths": 2747,
+  "photo_clock_aMe12": 671,
+  "photo_clock_non_aMe12": 2076,
+  "composite_rows": 538560,
+  "composite_aMe12_rows": 132858,
+  "composite_non_aMe12_rows": 405702,
+  "strict_ACh_composite_chains": 0,
+  "record": "records/2026-11-02_type_mapper-photo-clock-MN",
+  "full_table": "data/processed/clock_ame12_glutI/all_photo_clock_MN_composite.csv"
+}

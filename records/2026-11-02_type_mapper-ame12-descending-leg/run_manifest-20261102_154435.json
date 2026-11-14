@@ -1,0 +1,18 @@
+{
+  "script": "analysis/189_ame12_descending_to_leg.py",
+  "written_at": "2026-11-02T15:44:35",
+  "anchor": "aMe12 VT-Kir + pan-clock suppresses lights-on morning startle",
+  "fm_shared_triples": 316,
+  "mcns_dn_leg_rows": 8164,
+  "banc_supported_dn_leg_rows": 3149,
+  "mcns_dn_leg_type_pairs": 2674,
+  "banc_supported_type_pairs": 676,
+  "mcns_exact_routes": 41,
+  "routes_with_banc_both": 0,
+  "gf_rows": 4,
+  "outputs": {
+    "readme": "data/clock-paths-32types/aMe12-masking/leg-circuit/README.md",
+    "tables": "data/clock-paths-32types/aMe12-masking/leg-circuit/tables/",
+    "record": "records/2026-11-02_type_mapper-ame12-descending-leg"
+  }
+}

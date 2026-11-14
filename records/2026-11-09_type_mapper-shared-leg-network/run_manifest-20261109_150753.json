@@ -1,0 +1,14 @@
+{
+  "script": "analysis/194_shared_leg_network.py",
+  "written_at": "2026-11-09T15:07:53",
+  "convention": "type-level; Glut=I annotation only",
+  "shared_DNs": 10,
+  "shared_leg_MNs": 32,
+  "shared_DN_MN_BANC_pairs": 198,
+  "photo_clock_paths": 2747,
+  "clock_DN_typed_paths_shared": 30928,
+  "network_nodes": 85,
+  "network_edges": 785,
+  "page": "data/clock-paths-32types/aMe12-masking/shared-leg-network/figures/shared_leg_photo_clock_DN_MN_summary_network.html",
+  "record": "records/2026-11-09_type_mapper-shared-leg-network"
+}

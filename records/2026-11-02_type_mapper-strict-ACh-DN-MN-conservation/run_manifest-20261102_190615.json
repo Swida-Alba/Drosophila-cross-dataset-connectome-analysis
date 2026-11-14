@@ -1,0 +1,17 @@
+{
+  "script": "analysis/197_strict_ACh_DN_MN_conservation_network.py",
+  "written_at": "2026-11-02T19:06:15",
+  "convention": "direct edges; conservation colours; MN NT ignored",
+  "strict_paths": 77,
+  "clocks": 6,
+  "clock_DN_edges": 15,
+  "ACh_DNs": 4,
+  "DN_MN_edges": 61,
+  "MNs": 25,
+  "network_nodes": 35,
+  "network_edges": 76,
+  "conservation_clock_DN": "FAFB+MCNS+BANC",
+  "conservation_DN_MN": "MCNS+BANC",
+  "page": "data/clock-paths-32types/aMe12-masking/shared-leg-excitatory-network/strict-ACh-clock-DN/direct/figures/strict_ACh_clock_DN_MN_conservation_network.html",
+  "record": "records/2026-11-02_type_mapper-strict-ACh-DN-MN-conservation"
+}

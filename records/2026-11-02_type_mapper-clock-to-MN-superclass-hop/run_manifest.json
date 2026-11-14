@@ -1,0 +1,12 @@
+{
+  "script": "analysis/201_clock_to_MN_superclass_hop_view.py",
+  "written_at": "2026-11-02T20:34:01",
+  "convention": "superclass x hop layer; acyclic; no on-edge hop labels",
+  "strict_paths": 77,
+  "nodes": 24,
+  "edges": 42,
+  "class_layer_nodes": 14,
+  "max_intermediates": 6,
+  "page": "data/clock-paths-32types/clock-to-MN_all-excitatory/figures/clock-to-MN_all-excitatory_superclass-hop_network.html",
+  "record": "records/2026-11-02_type_mapper-clock-to-MN-superclass-hop"
+}

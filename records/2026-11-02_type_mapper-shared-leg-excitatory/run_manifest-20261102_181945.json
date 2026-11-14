@@ -1,0 +1,17 @@
+{
+  "script": "analysis/195_shared_leg_excitatory_network.py",
+  "written_at": "2026-11-02T18:19:45",
+  "convention": "E=ACh only; I=Glut/GABA/Hist; DN-output filter",
+  "excitatory_DNs": 4,
+  "excitatory_leg_MNs": 25,
+  "excitatory_DN_MN_pairs": 61,
+  "clocks_with_ACh_output": 31,
+  "photo_clock_paths": 2720,
+  "clock_DN_typed_paths": 12328,
+  "strict_ACh_clock_DN_paths": 77,
+  "strict_all_hop_composites": 0,
+  "network_nodes": 71,
+  "network_edges": 454,
+  "page": "data/clock-paths-32types/aMe12-masking/shared-leg-excitatory-network/figures/shared_leg_excitatory_output_network.html",
+  "record": "records/2026-11-02_type_mapper-shared-leg-excitatory"
+}

@@ -1,0 +1,19 @@
+{
+  "script": "analysis/191_glut_i_circuit_summary.py",
+  "written_at": "2026-11-02T16:24:26",
+  "convention": "Glut=I; E=ACh only",
+  "aMe12_paths": 19074,
+  "aMe12_strict_ACh": 294,
+  "typed_paths": 41472,
+  "typed_strict_ACh": 490,
+  "allACh_composite_type_pairs": 8552,
+  "allACh_composite_clocks": 6,
+  "allACh_composite_DNs": 4,
+  "allACh_composite_MNs": 25,
+  "record": "records/2026-11-02_type_mapper-ame12-glut-inhibitory",
+  "outputs": {
+    "readme": "data/clock-paths-32types/aMe12-masking/glut-inhibitory/README.md",
+    "tables": "data/clock-paths-32types/aMe12-masking/glut-inhibitory/tables/",
+    "full": "data/processed/clock_ame12_glutI/"
+  }
+}

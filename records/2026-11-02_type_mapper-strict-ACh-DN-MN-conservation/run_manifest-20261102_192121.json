@@ -1,0 +1,19 @@
+{
+  "script": "analysis/197_strict_ACh_DN_MN_conservation_network.py",
+  "written_at": "2026-11-02T19:21:21",
+  "convention": "direct edges; leg MNs merged; conservation gate; MN NT ignored",
+  "strict_paths": 77,
+  "clocks": 6,
+  "clock_DN_edges": 15,
+  "ACh_DNs": 4,
+  "DN_legMNs_edges": 4,
+  "MN_types": 25,
+  "ACh_DN_MN_pairs": 61,
+  "network_nodes": 11,
+  "network_edges": 19,
+  "conservation_clock_DN": "FAFB+MCNS+BANC",
+  "conservation_DN_legMNs": "MCNS+BANC",
+  "clock_DN_conservation_gate": "PASS 15/15",
+  "page": "data/clock-paths-32types/aMe12-masking/shared-leg-excitatory-network/strict-ACh-clock-DN/direct/figures/strict_ACh_clock_DN_legMNs_conservation_network.html",
+  "record": "records/2026-11-02_type_mapper-strict-ACh-DN-MN-conservation"
+}

@@ -1,0 +1,46 @@
+{
+  "script": "analysis/237_photo_clock_all_excitatory_summary_3pct.py",
+  "written_at": "2026-11-09T14:27:12",
+  "threshold_ge2hop": 0.03,
+  "direct_synapse_floor": 3,
+  "rule": ">=2-hop: all non-clock hops after source are F/M consensus ACh and >=3 % ratio. 1-hop: shared FAFB+MCNS direct >=3 synapses and >=2 bodyId pairs per volume, not ratio-gated. All edges solid orange; opacity = hops; weight = sum of min adjusted ratios. Saved node layout preserved.",
+  "counts": {
+    "ge2hop_paths": 209,
+    "ge2hop_edges": 67,
+    "ge2hop_edges_drawn": 66,
+    "direct_edges": 5,
+    "pairs_with_both_classes": 1,
+    "total_edges_drawn": 71,
+    "nodes": 31
+  },
+  "files": {
+    "data/clock-paths-32types/photo-to-clock/3pct/all-excitatory-summary/tables/01_all_excitatory_paths.csv": {
+      "bytes": 26526,
+      "sha256": "22fb41eb1a87af1be4a7de9b36fb52c262df15a7c9175ca9790bbcc880e51f48"
+    },
+    "data/clock-paths-32types/photo-to-clock/3pct/all-excitatory-summary/tables/02_summary_edges.csv": {
+      "bytes": 15804,
+      "sha256": "5c6d512a3bbd218a1d924d5c5bdf65ce88b5ba5f2631b7df223406e1a8bec7f7"
+    },
+    "data/clock-paths-32types/photo-to-clock/3pct/all-excitatory-summary/tables/03_summary_nodes.csv": {
+      "bytes": 1123,
+      "sha256": "67310090a3a0f58e725fade51980373c3707282702674bdcf09eed7f265e12b4"
+    },
+    "data/clock-paths-32types/photo-to-clock/3pct/all-excitatory-summary/tables/04_summary.csv": {
+      "bytes": 311,
+      "sha256": "712d5e599a7a6dc573c8f0b678e9d1f7131e905d42725195f5c7e5483300df3e"
+    },
+    "data/clock-paths-32types/photo-to-clock/3pct/all-excitatory-summary/tables/05_direct_photo_clock_edges.csv": {
+      "bytes": 4272,
+      "sha256": "691c1d4b5bfc9bed581049dcabc716e61333425483d3ed8cc723d37d3e4c0698"
+    },
+    "data/clock-paths-32types/photo-to-clock/3pct/all-excitatory-summary/figures/photo_to_clock_all_excitatory_3pct_summary.html": {
+      "bytes": 2099490,
+      "sha256": "1a0a94cd952b901635f739b7f193fcd6e89bb357d302cdf8f47d0597fe42406d"
+    },
+    "data/clock-paths-32types/photo-to-clock/3pct/all-excitatory-summary/README.md": {
+      "bytes": 1324,
+      "sha256": "b8d6b9092d0fa61203ffb401904b883b91d2e73f7733b214de3473527d419e5e"
+    }
+  }
+}

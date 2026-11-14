@@ -1,0 +1,109 @@
+{
+  "script": "analysis/200_clock_to_MN_all_excitatory_package.py",
+  "packaged_at": "2026-11-02T20:35:24",
+  "source_direct": "data/clock-paths-32types/aMe12-masking/shared-leg-excitatory-network/strict-ACh-clock-DN/direct",
+  "source_strict_paths": "data/clock-paths-32types/aMe12-masking/shared-leg-excitatory-network/strict-ACh-clock-DN/tables/02_strict_paths.csv",
+  "counts": {
+    "strict_paths": 77,
+    "clocks": 6,
+    "ACh_DNs": 4,
+    "leg_MN_classes": 5,
+    "MN_types": 25,
+    "clock_DN_edges": 15,
+    "DN_legMNclass_edges": 16,
+    "network_nodes": 15,
+    "network_edges": 31,
+    "ACh_DN_MN_pairs": 61,
+    "MCNS_bodyid_pairs": 350,
+    "BANC_synapses": 6601,
+    "clock_DN_conservation_gate": "PASS 15/15"
+  },
+  "page": "data/clock-paths-32types/clock-to-MN_all-excitatory/figures/clock-to-MN_all-excitatory_network.html",
+  "record": "records/2026-11-02_type_mapper-clock-to-MN-all-excitatory",
+  "files": {
+    "README.md": {
+      "bytes": 6340,
+      "sha256": "6e58eee3f90964dd4cfbf1fff26dcc91cda9daab1974512d9fa2000fa0488e65"
+    },
+    "figures/clock-to-MN_all-excitatory_network.html": {
+      "bytes": 2060987,
+      "sha256": "11aa62ff6eb524a71f2f1ae91583a144a5d4e6d6be35b201fca7a17be469cde2"
+    },
+    "figures/clock-to-MN_all-excitatory_network_preview.png": {
+      "bytes": 294644,
+      "sha256": "d9df2c729a499d2ee76ddcb8f07f8cca9dc51c6f16484666fe3e8a1212606780"
+    },
+    "figures/clock-to-MN_all-excitatory_superclass-hop_network.html": {
+      "bytes": 2052142,
+      "sha256": "850b779bf9161a94db9b621ae399380d81ba3ea10ca59abcc03040af5d2a062e"
+    },
+    "figures/clock-to-MN_all-excitatory_superclass-hop_network_preview.png": {
+      "bytes": 209007,
+      "sha256": "ad2cfdcf403cc20832641e6d5ec20ad1841019fd23d16e4ed2784dc7fd25d5b2"
+    },
+    "superclass_hop_manifest.json": {
+      "bytes": 485,
+      "sha256": "95bbc6b10c4dad6fdabc0faf19ba800c731871126a33c9ea09e341261518395d"
+    },
+    "tables/01_network_nodes.csv": {
+      "bytes": 1206,
+      "sha256": "f607e9ee9a63ae6e95db33f55034a8ee6cfe6758ad31a899ab1d53fb2cc19852"
+    },
+    "tables/02_network_edges.csv": {
+      "bytes": 5876,
+      "sha256": "89ff6632e11855091368e594e04775b7d636c531f77f88c848dd089c846c16f2"
+    },
+    "tables/03_clock_DN_edges.csv": {
+      "bytes": 1402,
+      "sha256": "4a1a151577300aa7b45ad2cd982d4db251cbe89cc14a13c7433e61e95fdd6dcd"
+    },
+    "tables/04_DN_legMNclasses_edges.csv": {
+      "bytes": 3710,
+      "sha256": "19c130a06160077b3a944571abe59e4ce36da7efa93bd7ae8c0783e99dc0e178"
+    },
+    "tables/05_DN_summary.csv": {
+      "bytes": 459,
+      "sha256": "1c293fdc59afe284e28fb22c8f2640da6a087fd8e1fb9823ef18ed43aad80f85"
+    },
+    "tables/06_MN_summary.csv": {
+      "bytes": 2177,
+      "sha256": "f202b72bdf8c45e5e938fcfac740c47e1be606c60a050c99e822d4909fe08dd6"
+    },
+    "tables/07_leg_MN_classes.csv": {
+      "bytes": 741,
+      "sha256": "65f5a799bc8d5fcb447bb2c75e7342b1692d16d812ae65bf30bcb978cad4b5c6"
+    },
+    "tables/08_conservation_gate.csv": {
+      "bytes": 1038,
+      "sha256": "13eea7b128b409a26d05ba1212d4126e00a06036134fa60d4a9021f3a230546e"
+    },
+    "tables/09_summary.csv": {
+      "bytes": 387,
+      "sha256": "e98d222abe5191ed1790fdc532d264f6929f82c7b819eb2885f3f21662b60b10"
+    },
+    "tables/10_strict_paths.csv": {
+      "bytes": 16454,
+      "sha256": "2532368a0ef99147be614591bd9858f99194e211ff4bf4485c3668664ecc1453"
+    },
+    "tables/11_superclass_hop_nodes.csv": {
+      "bytes": 3244,
+      "sha256": "21ab9759e44daf8353fe91edea0b380ef0d463df3dc4fc46dc36948792163e38"
+    },
+    "tables/12_superclass_hop_edges.csv": {
+      "bytes": 5551,
+      "sha256": "743877caa5d2e4f30058c3806397ec1591124b11ecd3524d810711128aea1828"
+    },
+    "tables/13_superclass_hop_paths.csv": {
+      "bytes": 25934,
+      "sha256": "b45bdac760862b7ffc9d6292c55a242665234d559277e14807e7fb815f6bbc17"
+    },
+    "tables/14_superclass_hop_relay_map.csv": {
+      "bytes": 5495,
+      "sha256": "c3a44b53b2a45c0ea800c1d8daf962892b89cb7b0b5b626953d873c02882d20e"
+    },
+    "tables/15_superclass_hop_summary.csv": {
+      "bytes": 218,
+      "sha256": "e54927b70c6baa83b35e972d2c6a50a065b2e1c80aa6a4509fb741aa1169e87e"
+    }
+  }
+}

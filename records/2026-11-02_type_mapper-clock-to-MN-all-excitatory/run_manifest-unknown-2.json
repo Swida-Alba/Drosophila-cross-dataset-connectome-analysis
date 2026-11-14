@@ -1,0 +1,77 @@
+{
+  "script": "analysis/200_clock_to_MN_all_excitatory_package.py",
+  "packaged_at": "2026-11-02T20:17:40",
+  "source_direct": "data/clock-paths-32types/aMe12-masking/shared-leg-excitatory-network/strict-ACh-clock-DN/direct",
+  "source_strict_paths": "data/clock-paths-32types/aMe12-masking/shared-leg-excitatory-network/strict-ACh-clock-DN/tables/02_strict_paths.csv",
+  "counts": {
+    "strict_paths": 77,
+    "clocks": 6,
+    "ACh_DNs": 4,
+    "leg_MN_classes": 5,
+    "MN_types": 25,
+    "clock_DN_edges": 15,
+    "DN_legMNclass_edges": 16,
+    "network_nodes": 15,
+    "network_edges": 31,
+    "ACh_DN_MN_pairs": 61,
+    "MCNS_bodyid_pairs": 350,
+    "BANC_synapses": 6601,
+    "clock_DN_conservation_gate": "PASS 15/15"
+  },
+  "page": "data/clock-paths-32types/clock-to-MN_all-excitatory/figures/clock-to-MN_all-excitatory_network.html",
+  "record": "records/2026-11-02_type_mapper-clock-to-MN-all-excitatory",
+  "files": {
+    "README.md": {
+      "bytes": 4640,
+      "sha256": "900cc3d6ae94da1e5041123039ba64de7ec1f4e0857030bf2f48bbb747af24cf"
+    },
+    "figures/clock-to-MN_all-excitatory_network.html": {
+      "bytes": 2061667,
+      "sha256": "2cdea79be93b1a23215f56729f0643ada51553f04e01fe5ac233c26ec71b8b1b"
+    },
+    "figures/clock-to-MN_all-excitatory_network_preview.png": {
+      "bytes": 304765,
+      "sha256": "f6dd3859a5a07fe2cbead52a519770fd10707198f1e05684f824aba3381302dc"
+    },
+    "tables/01_network_nodes.csv": {
+      "bytes": 1206,
+      "sha256": "f607e9ee9a63ae6e95db33f55034a8ee6cfe6758ad31a899ab1d53fb2cc19852"
+    },
+    "tables/02_network_edges.csv": {
+      "bytes": 5876,
+      "sha256": "89ff6632e11855091368e594e04775b7d636c531f77f88c848dd089c846c16f2"
+    },
+    "tables/03_clock_DN_edges.csv": {
+      "bytes": 1402,
+      "sha256": "4a1a151577300aa7b45ad2cd982d4db251cbe89cc14a13c7433e61e95fdd6dcd"
+    },
+    "tables/04_DN_legMNclasses_edges.csv": {
+      "bytes": 3710,
+      "sha256": "19c130a06160077b3a944571abe59e4ce36da7efa93bd7ae8c0783e99dc0e178"
+    },
+    "tables/05_DN_summary.csv": {
+      "bytes": 459,
+      "sha256": "1c293fdc59afe284e28fb22c8f2640da6a087fd8e1fb9823ef18ed43aad80f85"
+    },
+    "tables/06_MN_summary.csv": {
+      "bytes": 2177,
+      "sha256": "f202b72bdf8c45e5e938fcfac740c47e1be606c60a050c99e822d4909fe08dd6"
+    },
+    "tables/07_leg_MN_classes.csv": {
+      "bytes": 741,
+      "sha256": "65f5a799bc8d5fcb447bb2c75e7342b1692d16d812ae65bf30bcb978cad4b5c6"
+    },
+    "tables/08_conservation_gate.csv": {
+      "bytes": 1038,
+      "sha256": "13eea7b128b409a26d05ba1212d4126e00a06036134fa60d4a9021f3a230546e"
+    },
+    "tables/09_summary.csv": {
+      "bytes": 387,
+      "sha256": "e98d222abe5191ed1790fdc532d264f6929f82c7b819eb2885f3f21662b60b10"
+    },
+    "tables/10_strict_paths.csv": {
+      "bytes": 16454,
+      "sha256": "2532368a0ef99147be614591bd9858f99194e211ff4bf4485c3668664ecc1453"
+    }
+  }
+}

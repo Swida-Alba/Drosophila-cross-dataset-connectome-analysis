@@ -1,0 +1,16 @@
+{
+  "script": "analysis/196_strict_ACh_clock_DN_network.py",
+  "written_at": "2026-11-07T21:46:23",
+  "convention": "strict ACh-only; target = ACh DN",
+  "strict_paths": 77,
+  "clocks": 6,
+  "DNs": 4,
+  "clock_DN_pairs": 15,
+  "hops_min": 4,
+  "hops_max": 7,
+  "relay_nodes": 115,
+  "relay_edges": 169,
+  "nonclock_relay_types": 105,
+  "summary_page": "data/clock-paths-32types/aMe12-masking/shared-leg-excitatory-network/strict-ACh-clock-DN/figures/strict_ACh_clock_DN_summary_network.html",
+  "record": "records/2026-11-07_type_mapper-strict-ACh-clock-DN"
+}
