@@ -1,0 +1,37 @@
+{
+  "scripts": [
+    "analysis/209_descending_to_clock_paths.py",
+    "analysis/210_descending_clock_shared.py"
+  ],
+  "operation": "descending DN family -> clock 1 % typed-lane production and shared table",
+  "drocat_head": "e087fd53ecec2d6a3945ea92f3308dbcb0db7258",
+  "drocat_dirty": false,
+  "rule": ">=3 synapses, type-simple, exact realized min_ratio_adj > 1 %, top-1000 per pair, clock relays allowed; F/M shared exact paths; BANC path support diagnostic",
+  "source_groups": [
+    "descending_DN_other",
+    "descending_DNc",
+    "descending_DNd",
+    "descending_DNg",
+    "descending_DNge",
+    "descending_DNp",
+    "descending_DNpe"
+  ],
+  "targets": 32,
+  "pairs_per_volume": 224,
+  "production": {
+    "FAFB": 96211,
+    "MCNS": 106657,
+    "BANC": 11777,
+    "no_path_pairs": 0,
+    "max_hops": 9
+  },
+  "FM_shared_paths": 1473,
+  "all_excitatory_paths": 374,
+  "BANC_supported_shared_paths": 4,
+  "tables": [
+    "tables/FM_shared_paths.csv",
+    "tables/family_summary.csv"
+  ],
+  "production_root": "data/processed/clock_network_32types_paths/clock_net_module_paths_descending_input_1pct_v1/",
+  "pooled_into": "208 per-module all-excitatory summary \u2014 the seven families are pooled into the single DN input row (374 / 1,473 = 25.39 %); this folder remains the family-level drill-down"
+}

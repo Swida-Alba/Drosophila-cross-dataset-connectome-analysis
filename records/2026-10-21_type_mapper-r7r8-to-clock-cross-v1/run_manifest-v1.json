@@ -1,0 +1,134 @@
+{
+  "script": "analysis/84_r7r8_clock_cross_backend.py",
+  "operation": "R7/R8 -> 21 clock types through the Cross-dataset > Paths backend; built report/visualizations",
+  "stamp": "v1",
+  "pilot": false,
+  "report_only": true,
+  "report_path_cap": 2000,
+  "report_basis": "the report's path-presence reads are capped to the top N rows per delegate; the FNC path tables are full (11,616 / 14,768 / 36,262 type paths), while the per-dataset Network/Sankey/Heatmap pages are the backend's Phase-4 renders capped at pathN_to_show=500 and edgeN_limit=200 (the FAFB Network page shows 76 nodes / 200 edges / 19 targets; the path table has all 21 targets)",
+  "run_folder": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1",
+  "report_dir": "data/clock-network/reports/clock_r7r8_to_clock_cross",
+  "backend": "comparison.ComparisonAnalyzer, comparison_mode='path', path_mode='all', pathfinding='StrongestFirst', max_interlayer=3, threshold=3, corridor_mode='both', drop_untyped=True, skip_bodyId=True",
+  "visualization_cap": {
+    "pathN_to_show": 500,
+    "auto_type_level_refill": false,
+    "edgeN_limit": 200
+  },
+  "comparison_layer": {
+    "auto_type_mapping": false,
+    "auto_type_mapping_note": "off by default: the stock mapper canonicalizes every path and made the comparison stage >10 min on the pilot; clock targets still take the 21 settled labels via the LabelMapper",
+    "text_report": "skipped (fast placeholder)"
+  },
+  "effective_thresholds": {
+    "flywire_FAFB_v783": {
+      "tau": 8.0,
+      "requested_threshold": 3,
+      "applied_threshold": 8,
+      "strongest_first_budget_bitten": true,
+      "strongest_first_tau": 8.0,
+      "edge_budget_applied": false,
+      "paths_complete": false,
+      "untyped_dropped_rows": null
+    },
+    "male-cns:v1.0": {
+      "tau": 9.0,
+      "requested_threshold": 3,
+      "applied_threshold": 9,
+      "strongest_first_budget_bitten": true,
+      "strongest_first_tau": 9.0,
+      "edge_budget_applied": false,
+      "paths_complete": false,
+      "untyped_dropped_rows": 74
+    },
+    "banc_v888": {
+      "tau": 3.0,
+      "requested_threshold": 3,
+      "applied_threshold": 3,
+      "strongest_first_budget_bitten": false,
+      "strongest_first_tau": 3.0,
+      "edge_budget_applied": false,
+      "paths_complete": true,
+      "untyped_dropped_rows": 1928
+    }
+  },
+  "datasets": [
+    {
+      "dataset": "flywire_FAFB_v783",
+      "volume": "FAFB",
+      "path_table": "720575940605179360_etc_to_720575940619074049_etc_allpaths_type.csv",
+      "network": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1/dataset_data/flywire_FAFB_v783/minsyn_8_applied_floor/visualization/Network_minsyn_3.html",
+      "sankey": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1/dataset_data/flywire_FAFB_v783/minsyn_8_applied_floor/visualization/Sankey_minsyn_3.html",
+      "heatmap": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1/dataset_data/flywire_FAFB_v783/minsyn_8_applied_floor/visualization/Heatmap_minsyn_3.html",
+      "pair_report": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1/dataset_data/flywire_FAFB_v783/minsyn_8_applied_floor/path_report.html",
+      "max_interlayer": 3,
+      "min_synapse_num": 3,
+      "drop_untyped": false,
+      "corridor_mode": null
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "volume": "MCNS",
+      "path_table": "720575940605179360_etc_to_720575940619074049_etc_allpaths_type.csv",
+      "network": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1/dataset_data/male-cns_v1_0/minsyn_9_applied_floor/visualization/Network_minsyn_3.html",
+      "sankey": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1/dataset_data/male-cns_v1_0/minsyn_9_applied_floor/visualization/Sankey_minsyn_3.html",
+      "heatmap": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1/dataset_data/male-cns_v1_0/minsyn_9_applied_floor/visualization/Heatmap_minsyn_3.html",
+      "pair_report": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1/dataset_data/male-cns_v1_0/minsyn_9_applied_floor/path_report.html",
+      "max_interlayer": 3,
+      "min_synapse_num": 3,
+      "drop_untyped": false,
+      "corridor_mode": null
+    },
+    {
+      "dataset": "banc_v888",
+      "volume": "BANC",
+      "path_table": "720575940605179360_etc_to_720575940619074049_etc_allpaths_type.csv",
+      "network": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1/dataset_data/banc_v888/minsyn_3/visualization/Network_minsyn_3.html",
+      "sankey": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1/dataset_data/banc_v888/minsyn_3/visualization/Sankey_minsyn_3.html",
+      "heatmap": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1/dataset_data/banc_v888/minsyn_3/visualization/Heatmap_minsyn_3.html",
+      "pair_report": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1/dataset_data/banc_v888/minsyn_3/path_report.html",
+      "max_interlayer": 3,
+      "min_synapse_num": 3,
+      "drop_untyped": false,
+      "corridor_mode": null
+    }
+  ],
+  "deliverables": {
+    "comparison_report": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1/comparison_report.html",
+    "conserved_paths": [
+      "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1/conserved_paths/conserved_network_t3_heatmap.html",
+      "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1/conserved_paths/conserved_network_t3_network.html"
+    ],
+    "comparison_visualizations": [
+      "density_alignment_threshold_curves.png",
+      "edge_density_threshold_curves.png",
+      "edge_heatmap_3.png",
+      "path_counts.png",
+      "path_heatmap_3.png",
+      "threshold_alignment_matrix.png"
+    ]
+  },
+  "gates": [
+    "all three datasets produced a type-level path table",
+    "comparison_report.html > 100 KB",
+    "comparison_visualizations PNGs exist",
+    "conserved_paths HTMLs exist",
+    "each delegate has Network/Sankey/Heatmap pages",
+    "each delegate has a DROCAT path_report.html"
+  ],
+  "dropped_backend_kwargs": null,
+  "runtime_min": 2.7,
+  "provenance": {
+    "drocat_sha": "17483281953edc2153629a63b3110bb95338b3b5",
+    "drocat_branch": "v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/bin/python"
+  },
+  "written_at": "2026-10-21T16:18:53",
+  "fnc_pass_head": "5f3305de",
+  "report_head": "17483281",
+  "provenance_note": "FNC path pass: DROCAT 5f3305de clean (path tables/visuals written 15:50-16:03). Report-only re-emit: DROCAT 17483281 clean (16:16-16:18). 17483281 changes src/morphology.py and its test only; src/coana.py, src/comparison/ and vispath-subproject/src are unchanged between the heads, so the pathfinding, report and network code is one tree.",
+  "path_conservation_caveat": "The built report's cross-dataset PATH conservation reads 0 common paths (5,279 total path rows in its capped presence matrix) because the native R7/R7y/R8 subtypes and native intermediate labels are not merged when auto_type_mapping=False; its EDGE conservation is 3.0% (262/8,854). The grouped cross-volume view is 81's 18_r7r8_clock_shared.csv (42/42 R7/R8 x clock pairs in all three volumes). The per-dataset Network/Sankey/Heatmap pages are the backend's direct path visualizations and are full.",
+  "threshold_display_note": "The report's Summary row prints 'Applied 3/3/3' (the requested/materialized query label). The pathfinding provenance is tau 8/9/3 (FAFB 8 and MCNS 9 budget-bitten, BANC complete at 3); quote effective_thresholds.json, not the summary row.",
+  "ignored_view_note": "The per-delegate Sankey, Heatmap and path_report.html pages (Phase-4 capped renders; pair reports are typed-only) remain in the ignored run folder under the applied-floor folders; the tracked copy carries the main report, PNG panels, conserved views and per-volume Network pages."
+}

@@ -1,0 +1,270 @@
+{
+  "script": "analysis/120_module_type_diagnostics.py",
+  "pages": 157,
+  "rows": [
+    {
+      "direction": "input",
+      "module": "sensory_ascending",
+      "dataset": "BANC",
+      "top3_paths": 267,
+      "edges": 404,
+      "nodes": 257,
+      "supported_edges": 192,
+      "page": "figures/input/sensory_ascending-to-clock_BANC_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "input",
+      "module": "sensory_ascending",
+      "dataset": "FAFB",
+      "top3_paths": 147,
+      "edges": 297,
+      "nodes": 208,
+      "supported_edges": 99,
+      "page": "figures/input/sensory_ascending-to-clock_FAFB_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "input",
+      "module": "sensory_ascending",
+      "dataset": "MCNS",
+      "top3_paths": 637,
+      "edges": 876,
+      "nodes": 505,
+      "supported_edges": 402,
+      "page": "figures/input/sensory_ascending-to-clock_MCNS_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "descending_DNc",
+      "dataset": "BANC",
+      "top3_paths": 65,
+      "edges": 65,
+      "nodes": 51,
+      "supported_edges": 40,
+      "page": "figures/output/clock-to-descending_DNc_BANC_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "descending_DNc",
+      "dataset": "FAFB",
+      "top3_paths": 108,
+      "edges": 79,
+      "nodes": 57,
+      "supported_edges": 48,
+      "page": "figures/output/clock-to-descending_DNc_FAFB_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "descending_DNc",
+      "dataset": "MCNS",
+      "top3_paths": 108,
+      "edges": 82,
+      "nodes": 60,
+      "supported_edges": 58,
+      "page": "figures/output/clock-to-descending_DNc_MCNS_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_CRZ",
+      "dataset": "BANC",
+      "top3_paths": 51,
+      "edges": 100,
+      "nodes": 72,
+      "supported_edges": 62,
+      "page": "figures/output/clock-to-secretory_CRZ_BANC_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_CRZ",
+      "dataset": "FAFB",
+      "top3_paths": 48,
+      "edges": 75,
+      "nodes": 51,
+      "supported_edges": 39,
+      "page": "figures/output/clock-to-secretory_CRZ_FAFB_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_DH31",
+      "dataset": "BANC",
+      "top3_paths": 37,
+      "edges": 70,
+      "nodes": 51,
+      "supported_edges": 44,
+      "page": "figures/output/clock-to-secretory_DH31_BANC_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_DH31",
+      "dataset": "FAFB",
+      "top3_paths": 49,
+      "edges": 88,
+      "nodes": 60,
+      "supported_edges": 46,
+      "page": "figures/output/clock-to-secretory_DH31_FAFB_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_DH44",
+      "dataset": "BANC",
+      "top3_paths": 44,
+      "edges": 67,
+      "nodes": 48,
+      "supported_edges": 37,
+      "page": "figures/output/clock-to-secretory_DH44_BANC_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_DH44",
+      "dataset": "FAFB",
+      "top3_paths": 57,
+      "edges": 111,
+      "nodes": 78,
+      "supported_edges": 54,
+      "page": "figures/output/clock-to-secretory_DH44_FAFB_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_DH44",
+      "dataset": "MCNS",
+      "top3_paths": 57,
+      "edges": 101,
+      "nodes": 69,
+      "supported_edges": 50,
+      "page": "figures/output/clock-to-secretory_DH44_MCNS_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_DILP",
+      "dataset": "BANC",
+      "top3_paths": 40,
+      "edges": 71,
+      "nodes": 52,
+      "supported_edges": 32,
+      "page": "figures/output/clock-to-secretory_DILP_BANC_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_DILP",
+      "dataset": "FAFB",
+      "top3_paths": 54,
+      "edges": 89,
+      "nodes": 66,
+      "supported_edges": 40,
+      "page": "figures/output/clock-to-secretory_DILP_FAFB_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_DILP",
+      "dataset": "MCNS",
+      "top3_paths": 60,
+      "edges": 132,
+      "nodes": 92,
+      "supported_edges": 64,
+      "page": "figures/output/clock-to-secretory_DILP_MCNS_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_DMS",
+      "dataset": "BANC",
+      "top3_paths": 36,
+      "edges": 62,
+      "nodes": 47,
+      "supported_edges": 30,
+      "page": "figures/output/clock-to-secretory_DMS_BANC_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_DMS",
+      "dataset": "FAFB",
+      "top3_paths": 45,
+      "edges": 87,
+      "nodes": 63,
+      "supported_edges": 36,
+      "page": "figures/output/clock-to-secretory_DMS_FAFB_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_DMS",
+      "dataset": "MCNS",
+      "top3_paths": 59,
+      "edges": 114,
+      "nodes": 83,
+      "supported_edges": 67,
+      "page": "figures/output/clock-to-secretory_DMS_MCNS_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_Hugin",
+      "dataset": "BANC",
+      "top3_paths": 30,
+      "edges": 71,
+      "nodes": 52,
+      "supported_edges": 43,
+      "page": "figures/output/clock-to-secretory_Hugin_BANC_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_Hugin",
+      "dataset": "FAFB",
+      "top3_paths": 47,
+      "edges": 85,
+      "nodes": 61,
+      "supported_edges": 44,
+      "page": "figures/output/clock-to-secretory_Hugin_FAFB_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_Hugin",
+      "dataset": "MCNS",
+      "top3_paths": 52,
+      "edges": 108,
+      "nodes": 80,
+      "supported_edges": 66,
+      "page": "figures/output/clock-to-secretory_Hugin_MCNS_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_ITP",
+      "dataset": "BANC",
+      "top3_paths": 15,
+      "edges": 34,
+      "nodes": 25,
+      "supported_edges": 16,
+      "page": "figures/output/clock-to-secretory_ITP_BANC_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_NSC_unknown",
+      "dataset": "BANC",
+      "top3_paths": 62,
+      "edges": 72,
+      "nodes": 48,
+      "supported_edges": 45,
+      "page": "figures/output/clock-to-secretory_NSC_unknown_BANC_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_NSC_unknown",
+      "dataset": "FAFB",
+      "top3_paths": 114,
+      "edges": 129,
+      "nodes": 85,
+      "supported_edges": 51,
+      "page": "figures/output/clock-to-secretory_NSC_unknown_FAFB_3pct_top3_diagnostic.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_NSC_unknown",
+      "dataset": "MCNS",
+      "top3_paths": 240,
+      "edges": 277,
+      "nodes": 158,
+      "supported_edges": 123,
+      "page": "figures/output/clock-to-secretory_NSC_unknown_MCNS_3pct_top3_diagnostic.html"
+    }
+  ],
+  "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+  "written_at": "2026-10-26T02:27:45",
+  "summary": "data/clock-paths/modules/3pct/tables/diagnostic_summary.csv",
+  "split_by": "clock endpoint"
+}

@@ -1,0 +1,51 @@
+{
+  "script": "analysis/105_module_type_paths.py",
+  "operation": "type-level module paths with inherited group scope",
+  "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038",
+  "inputs": "data/clock-paths-32types/modules/census",
+  "outputs": "data/processed/clock_network_32types_paths/clock_net_module_type_paths_1pct_sparse_output_desc_v1",
+  "gate": [
+    {
+      "direction": "output_desc",
+      "dataset": "FAFB",
+      "paths": 4408725,
+      "pairs_reached": 4659,
+      "pairs_planned": 15040,
+      "type_labels_source": 32,
+      "type_labels_target": 470,
+      "min_ratio_adj_min": 0.0100007905763301,
+      "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038"
+    },
+    {
+      "direction": "output_desc",
+      "dataset": "MCNS",
+      "paths": 4938624,
+      "pairs_reached": 5354,
+      "pairs_planned": 15328,
+      "type_labels_source": 32,
+      "type_labels_target": 479,
+      "min_ratio_adj_min": 0.0100008130742336,
+      "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038"
+    },
+    {
+      "direction": "output_desc",
+      "dataset": "BANC",
+      "paths": 4126274,
+      "pairs_reached": 6102,
+      "pairs_planned": 14656,
+      "type_labels_source": 32,
+      "type_labels_target": 458,
+      "min_ratio_adj_min": 0.0100007463243525,
+      "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038"
+    }
+  ],
+  "scope": "inherited group-level max_hops; every pair is validation_cap, not a type-specific Lt discovery",
+  "written_at": "2026-10-31T05:07:34",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261031_042408.json",
+    "sha256": "89a876c36097d0e6358915002eb7bb7caf972bd80ce68f3f3ec34318f70d1a56",
+    "bytes": 1774,
+    "mtime_s": 1793391848.508146,
+    "stamp": "20261031_042408"
+  }
+}

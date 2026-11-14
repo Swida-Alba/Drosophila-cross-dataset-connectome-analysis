@@ -1,0 +1,153 @@
+{
+  "script": "analysis/122_module_1pct_sparse.py",
+  "operation": "1 % sparse-module shared pages, split diagnostics and per-module threshold outcomes",
+  "drocat_head": "323572bf0487aa3b165c66e7b18af16a52d6c0c2",
+  "run_roots": [
+    "data/processed/clock_network/clock_net_module_type_paths_1pct_sparse_input_v1",
+    "data/processed/clock_network/clock_net_module_type_paths_1pct_sparse_output_nondesc_v1",
+    "data/processed/clock_network/clock_net_module_type_paths_1pct_sparse_output_desc_v1"
+  ],
+  "gate": [
+    {
+      "direction": "input",
+      "part": "input",
+      "dataset": "FAFB",
+      "paths": 49045,
+      "pairs_reached": 194,
+      "pairs_planned": 294,
+      "scope_validation_cap": 231,
+      "scope_no_path": 63,
+      "capped_pairs": 27,
+      "min_ratio_adj_min": 0.0100020206102242,
+      "threshold": 0.01
+    },
+    {
+      "direction": "input",
+      "part": "input",
+      "dataset": "MCNS",
+      "paths": 34308,
+      "pairs_reached": 299,
+      "pairs_planned": 588,
+      "scope_validation_cap": 483,
+      "scope_no_path": 105,
+      "capped_pairs": 5,
+      "min_ratio_adj_min": 0.0100006897027381,
+      "threshold": 0.01
+    },
+    {
+      "direction": "input",
+      "part": "input",
+      "dataset": "BANC",
+      "paths": 38274,
+      "pairs_reached": 212,
+      "pairs_planned": 567,
+      "scope_validation_cap": 504,
+      "scope_no_path": 63,
+      "capped_pairs": 24,
+      "min_ratio_adj_min": 0.0100019611688566,
+      "threshold": 0.01
+    },
+    {
+      "direction": "output",
+      "part": "output_nondesc",
+      "dataset": "FAFB",
+      "paths": 1497031,
+      "pairs_reached": 1795,
+      "pairs_planned": 1869,
+      "scope_validation_cap": 1818,
+      "scope_no_path": 51,
+      "capped_pairs": 1352,
+      "min_ratio_adj_min": 0.0100018871485185,
+      "threshold": 0.01
+    },
+    {
+      "direction": "output",
+      "part": "output_nondesc",
+      "dataset": "MCNS",
+      "paths": 1263597,
+      "pairs_reached": 1512,
+      "pairs_planned": 1638,
+      "scope_validation_cap": 1607,
+      "scope_no_path": 31,
+      "capped_pairs": 1132,
+      "min_ratio_adj_min": 0.0100008130742336,
+      "threshold": 0.01
+    },
+    {
+      "direction": "output",
+      "part": "output_nondesc",
+      "dataset": "BANC",
+      "paths": 964831,
+      "pairs_reached": 1652,
+      "pairs_planned": 1806,
+      "scope_validation_cap": 1751,
+      "scope_no_path": 55,
+      "capped_pairs": 724,
+      "min_ratio_adj_min": 0.0100019611688566,
+      "threshold": 0.01
+    },
+    {
+      "direction": "output",
+      "part": "output_desc",
+      "dataset": "FAFB",
+      "paths": 3925294,
+      "pairs_reached": 4178,
+      "pairs_planned": 9870,
+      "scope_validation_cap": 8398,
+      "scope_no_path": 1472,
+      "capped_pairs": 3729,
+      "min_ratio_adj_min": 0.0100007905763301,
+      "threshold": 0.01
+    },
+    {
+      "direction": "output",
+      "part": "output_desc",
+      "dataset": "MCNS",
+      "paths": 4453559,
+      "pairs_reached": 4882,
+      "pairs_planned": 10059,
+      "scope_validation_cap": 8539,
+      "scope_no_path": 1520,
+      "capped_pairs": 4145,
+      "min_ratio_adj_min": 0.0100004308467095,
+      "threshold": 0.01
+    },
+    {
+      "direction": "output",
+      "part": "output_desc",
+      "dataset": "BANC",
+      "paths": 3915047,
+      "pairs_reached": 5914,
+      "pairs_planned": 9618,
+      "scope_validation_cap": 8190,
+      "scope_no_path": 1428,
+      "capped_pairs": 3095,
+      "min_ratio_adj_min": 0.0100007463243525,
+      "threshold": 0.01
+    }
+  ],
+  "shared_paths": {
+    "input": 38,
+    "output": 71875
+  },
+  "supported_top3": {
+    "input": 38,
+    "output": 7203
+  },
+  "pages": {
+    "shared": 13,
+    "five_pct": 4,
+    "diagnostic": 22
+  },
+  "capped_pairs": 14233,
+  "applied_cutoffs": 14230,
+  "shared_pairs": 9874,
+  "written_at": "2026-10-26T15:55:22",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261026_155449.json",
+    "sha256": "a8a47e4082dbf1336e21090b26accdf2381bd5bb0f73fa679c89ee3d365fe600",
+    "bytes": 4132,
+    "mtime_s": 1793001289.5508435,
+    "stamp": "20261026_155449"
+  }
+}

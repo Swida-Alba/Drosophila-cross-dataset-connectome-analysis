@@ -1,0 +1,40 @@
+{
+  "script": "analysis/105_module_type_paths.py",
+  "operation": "type-level module paths with inherited group scope",
+  "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038",
+  "inputs": "data/clock-paths-32types/modules/census",
+  "outputs": "data/processed/clock_network_32types_paths/clock_net_module_type_paths_2pct_visceral_v1",
+  "gate": [
+    {
+      "direction": "input",
+      "dataset": "MCNS",
+      "paths": 27031,
+      "pairs_reached": 31,
+      "pairs_planned": 32,
+      "type_labels_source": 1,
+      "type_labels_target": 32,
+      "min_ratio_adj_min": 0.0200803212851405,
+      "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038"
+    },
+    {
+      "direction": "input",
+      "dataset": "BANC",
+      "paths": 22918,
+      "pairs_reached": 30,
+      "pairs_planned": 32,
+      "type_labels_source": 1,
+      "type_labels_target": 32,
+      "min_ratio_adj_min": 0.0200086994345367,
+      "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038"
+    }
+  ],
+  "scope": "inherited group-level max_hops; every pair is validation_cap, not a type-specific Lt discovery",
+  "written_at": "2026-10-31T03:23:19",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261031_031550.json",
+    "sha256": "8dc61801212b63aaeebe57a5d2146cfceb457b65f51657a20a3c5c6bf6183519",
+    "bytes": 3425,
+    "mtime_s": 1793387750.8959892,
+    "stamp": "20261031_031550"
+  }
+}

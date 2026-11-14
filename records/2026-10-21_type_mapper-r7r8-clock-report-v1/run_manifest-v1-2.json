@@ -1,0 +1,90 @@
+{
+  "script": "analysis/81_r7r8_clock_report.py",
+  "operation": "R7/R8 clock report + 2x21 networks with synapse, plain ratio and >=3-conditioned ratio",
+  "stamp": "v1",
+  "run_folder": "data/processed/clock_network/clock_net_r7r8_to_clock_v1",
+  "report": "data/clock-network/reports/clock_r7r8_to_clock/report.html",
+  "pair_reports": {
+    "FAFB": "data/processed/clock_network/clock_net_r7r8_to_clock_v1/dataset_data/flywire_FAFB_v783/minsyn_3/path_report.html",
+    "MCNS": "data/processed/clock_network/clock_net_r7r8_to_clock_v1/dataset_data/male-cns_v1_0/minsyn_3/path_report.html",
+    "BANC": "data/processed/clock_network/clock_net_r7r8_to_clock_v1/dataset_data/banc_v888/minsyn_3/path_report.html"
+  },
+  "networks": [
+    "data/clock-network/figures/clock_r7r8_to_clock_FAFB_network.html",
+    "data/clock-network/figures/clock_r7r8_to_clock_MCNS_network.html",
+    "data/clock-network/figures/clock_r7r8_to_clock_BANC_network.html",
+    "data/clock-network/figures/clock_r7r8_to_clock_conserved_network.html"
+  ],
+  "tables": [
+    "19_r7r8_clock_best_paths.csv",
+    "19_r7r8_clock_network_edges.csv",
+    "19_r7r8_clock_report_summary.csv"
+  ],
+  "metric_basis": {
+    "weight": "best typed path's min_weight (bottleneck)",
+    "ratio": "best typed path's weakest-hop connection_ratio",
+    "ratio_adj": "best typed path's weakest-hop path-level share: hop weight / (type edge weight / connection_ratio_adj); raw corridor ratios used where present; BANC adj==plain at its \u22653 floor",
+    "best_typed": "Unknown-free; rank weight, adj ratio, hops, path"
+  },
+  "counts": [
+    {
+      "volume": "FAFB",
+      "pairs": 42,
+      "typed_pairs": 42,
+      "weight_min": 29.0,
+      "weight_max": 545.0,
+      "ratio_min": 0.0016676472459,
+      "ratio_max": 0.108205590622,
+      "adj_min": 0.00202932974069,
+      "adj_max": 0.142201834862,
+      "report": "data/clock-network/reports/clock_r7r8_to_clock/report.html"
+    },
+    {
+      "volume": "MCNS",
+      "pairs": 42,
+      "typed_pairs": 42,
+      "weight_min": 72.0,
+      "weight_max": 789.0,
+      "ratio_min": 0.00157962796148,
+      "ratio_max": 0.10197869102,
+      "adj_min": 0.00215533180488,
+      "adj_max": 0.19458057077,
+      "report": "data/clock-network/reports/clock_r7r8_to_clock/report.html"
+    },
+    {
+      "volume": "BANC",
+      "pairs": 42,
+      "typed_pairs": 42,
+      "weight_min": 6.0,
+      "weight_max": 132.0,
+      "ratio_min": 0.00142730918236,
+      "ratio_max": 0.0470957613815,
+      "adj_min": 0.00142730918236,
+      "adj_max": 0.0470957613815,
+      "report": "data/clock-network/reports/clock_r7r8_to_clock/report.html"
+    }
+  ],
+  "gates": [
+    "42 best pairs per volume",
+    "23 nodes / 42 edges per network page",
+    "weight == min(hop weights), ratio == min(hop ratios), adj == min(hop adj ratios)",
+    "0 <= ratio <= ratio_adj <= 1",
+    "each page offers weight/ratio/ratio_adj and the metric selector",
+    "each delegate has DROCAT's path_report.html"
+  ],
+  "provenance": {
+    "drocat_sha": "5f3305defa77c1c3151f3803b5715de57b33e0dd",
+    "drocat_branch": "v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/bin/python"
+  },
+  "written_at": "2026-10-21T14:40:01",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v1.json",
+    "sha256": "d8773245d2bbec102184cf7d536622e39dc20c7b80761089fa2882abbe25c646",
+    "bytes": 3183,
+    "mtime_s": 1792564762.1343894,
+    "stamp": "v1"
+  }
+}

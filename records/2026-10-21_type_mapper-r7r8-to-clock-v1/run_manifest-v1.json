@@ -1,0 +1,315 @@
+{
+  "script": "analysis/80_r7r8_to_clock_paths.py",
+  "operation": "R7/R8 photoreceptors -> 21 settled clock types, complete paths at synapse>=3, max_interlayer=3, budgeted Complete + corridor Fast lane",
+  "stamp": "v1",
+  "pilot": false,
+  "run_folder": "data/processed/clock_network/clock_net_r7r8_to_clock_v1",
+  "backend": "coana.FindNeuronConnection per volume (the Paths engine the Cross-dataset > Paths tab delegates to), path_mode='all', pathfinding='StrongestFirst', max_interlayer=3, threshold=3, corridor_mode='both', skip_bodyId=True, pathN_to_show=500 (visualization cap)",
+  "runtime_s_by_dataset": {
+    "flywire_FAFB_v783": 340.2,
+    "male-cns:v1.0": 263.8,
+    "banc_v888": 239.1
+  },
+  "source_definition": {
+    "R7": [
+      "R7",
+      "R7p",
+      "R7y",
+      "R7d",
+      "R7_unclear"
+    ],
+    "R8": [
+      "R8",
+      "R8p",
+      "R8y",
+      "R8d",
+      "R8_unclear"
+    ],
+    "excluded": [
+      "R7R8_unclear"
+    ],
+    "native_labels": {
+      "flywire_FAFB_v783": {
+        "R7": [
+          "R7"
+        ],
+        "R8": [
+          "R8"
+        ]
+      },
+      "male-cns:v1.0": {
+        "R7": [
+          "R7_unclear",
+          "R7d",
+          "R7p",
+          "R7y"
+        ],
+        "R8": [
+          "R8_unclear",
+          "R8d",
+          "R8p",
+          "R8y"
+        ]
+      },
+      "banc_v888": {
+        "R7": [
+          "R7",
+          "R7_unclear",
+          "R7p",
+          "R7y"
+        ],
+        "R8": [
+          "R8",
+          "R8_unclear"
+        ]
+      }
+    },
+    "counts": {
+      "FAFB": {
+        "R7": 1333,
+        "R8": 1339
+      },
+      "MCNS": {
+        "R7": 1300,
+        "R8": 1329
+      },
+      "BANC": {
+        "R7": 928,
+        "R8": 915
+      }
+    },
+    "excluded_counts": {
+      "FAFB": 0,
+      "MCNS": 85,
+      "BANC": 0
+    }
+  },
+  "budget": {
+    "max_paths_bodyid": "auto(1000000)",
+    "graph_edge_limit_bodyid": 1000000,
+    "taus": {
+      "flywire_FAFB_v783": {
+        "tau": 8,
+        "tau_canonical": 8,
+        "strongest_first_budget": 1000000,
+        "strongest_first_budget_bitten": true,
+        "strongest_first_tau": 8.0,
+        "strongest_retained_bottleneck": 36.0,
+        "strongest_dropped_bottleneck": 7.0,
+        "edge_budget": 1000000,
+        "edge_budget_applied": false,
+        "edge_weight_floor": null,
+        "paths_complete": false,
+        "path_mode": "all",
+        "max_paths_bodyid": 0,
+        "graph_edge_limit_bodyid": 1000000,
+        "pathN_to_show": 500,
+        "drop_untyped": false,
+        "graph_pruning_record": {
+          "lossless": true,
+          "stage": "edge_budget_fit",
+          "floor_skipped": true,
+          "edge_budget": 1000000,
+          "edges_before": 391259
+        }
+      },
+      "male-cns:v1.0": {
+        "tau": 9,
+        "tau_canonical": 9,
+        "strongest_first_budget": 1000000,
+        "strongest_first_budget_bitten": true,
+        "strongest_first_tau": 9.0,
+        "strongest_retained_bottleneck": 41.0,
+        "strongest_dropped_bottleneck": 8.0,
+        "edge_budget": 1000000,
+        "edge_budget_applied": false,
+        "edge_weight_floor": null,
+        "paths_complete": false,
+        "path_mode": "all",
+        "max_paths_bodyid": 0,
+        "graph_edge_limit_bodyid": 1000000,
+        "pathN_to_show": 500,
+        "drop_untyped": false,
+        "graph_pruning_record": {
+          "lossless": true,
+          "stage": "edge_budget_fit",
+          "floor_skipped": true,
+          "edge_budget": 1000000,
+          "edges_before": 455784
+        }
+      },
+      "banc_v888": {
+        "tau": 3,
+        "tau_canonical": 3,
+        "strongest_first_budget": 1000000,
+        "strongest_first_budget_bitten": false,
+        "strongest_first_tau": 3.0,
+        "strongest_retained_bottleneck": 17.0,
+        "strongest_dropped_bottleneck": null,
+        "edge_budget": 1000000,
+        "edge_budget_applied": false,
+        "edge_weight_floor": null,
+        "paths_complete": true,
+        "path_mode": "all",
+        "max_paths_bodyid": 0,
+        "graph_edge_limit_bodyid": 1000000,
+        "pathN_to_show": 500,
+        "drop_untyped": false,
+        "graph_pruning_record": {
+          "lossless": true,
+          "stage": "edge_budget_fit",
+          "floor_skipped": true,
+          "edge_budget": 1000000,
+          "edges_before": 30167
+        }
+      }
+    },
+    "corridor": {
+      "FAFB": {
+        "status": "complete",
+        "max_interlayer": 3,
+        "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock_network/clock_net_r7r8_to_clock_v1/dataset_data/flywire_FAFB_v783/minsyn_3/route_scope_paths/route_provenance.json"
+      },
+      "MCNS": {
+        "status": "complete",
+        "max_interlayer": 3,
+        "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock_network/clock_net_r7r8_to_clock_v1/dataset_data/male-cns_v1_0/minsyn_3/route_scope_paths/route_provenance.json"
+      },
+      "BANC": {
+        "status": "complete",
+        "max_interlayer": 3,
+        "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock_network/clock_net_r7r8_to_clock_v1/dataset_data/banc_v888/minsyn_3/route_scope_paths/route_provenance.json"
+      }
+    }
+  },
+  "summaries": [
+    {
+      "dataset": "flywire_FAFB_v783",
+      "volume": "FAFB",
+      "pilot": false,
+      "source_r7": 1333,
+      "source_r8": 1339,
+      "source_total": 2672,
+      "excluded_r7r8_unclear": 0,
+      "clock_types_targeted": 21,
+      "clock_bodyids_targeted": 685,
+      "budgeted_rows": 11616,
+      "budgeted_unique": 11616,
+      "corridor_rows": 2423,
+      "corridor_unique": 2423,
+      "union_unique": 12548,
+      "pairs_reached_of_42": 42,
+      "clock_types_reached": 21,
+      "r7_targets_reached": 21,
+      "r8_targets_reached": 21,
+      "max_hops": 4,
+      "best_min_weight": 545.0,
+      "budget_bitten": true,
+      "tau": 8,
+      "paths_complete": false,
+      "edge_budget_applied": false,
+      "untyped_dropped_rows": null,
+      "corridor_status": "complete"
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "volume": "MCNS",
+      "pilot": false,
+      "source_r7": 1300,
+      "source_r8": 1329,
+      "source_total": 2629,
+      "excluded_r7r8_unclear": 85,
+      "clock_types_targeted": 21,
+      "clock_bodyids_targeted": 685,
+      "budgeted_rows": 14768,
+      "budgeted_unique": 14768,
+      "corridor_rows": 9366,
+      "corridor_unique": 9366,
+      "union_unique": 20510,
+      "pairs_reached_of_42": 42,
+      "clock_types_reached": 21,
+      "r7_targets_reached": 21,
+      "r8_targets_reached": 21,
+      "max_hops": 4,
+      "best_min_weight": 789.0,
+      "budget_bitten": true,
+      "tau": 9,
+      "paths_complete": false,
+      "edge_budget_applied": false,
+      "untyped_dropped_rows": null,
+      "corridor_status": "complete"
+    },
+    {
+      "dataset": "banc_v888",
+      "volume": "BANC",
+      "pilot": false,
+      "source_r7": 928,
+      "source_r8": 915,
+      "source_total": 1843,
+      "excluded_r7r8_unclear": 0,
+      "clock_types_targeted": 21,
+      "clock_bodyids_targeted": 685,
+      "budgeted_rows": 36262,
+      "budgeted_unique": 36262,
+      "corridor_rows": 1478,
+      "corridor_unique": 1478,
+      "union_unique": 36270,
+      "pairs_reached_of_42": 42,
+      "clock_types_reached": 21,
+      "r7_targets_reached": 21,
+      "r8_targets_reached": 21,
+      "max_hops": 4,
+      "best_min_weight": 132.0,
+      "budget_bitten": false,
+      "tau": 3,
+      "paths_complete": true,
+      "edge_budget_applied": false,
+      "untyped_dropped_rows": null,
+      "corridor_status": "complete"
+    }
+  ],
+  "mode_difference": [
+    {
+      "dataset": "flywire_FAFB_v783",
+      "volume": "FAFB",
+      "budgeted_unique": 11616,
+      "corridor_unique": 2423,
+      "shared_unique": 1491,
+      "budgeted_only": 10125,
+      "corridor_only": 932,
+      "union_unique": 12548
+    },
+    {
+      "dataset": "male-cns:v1.0",
+      "volume": "MCNS",
+      "budgeted_unique": 14768,
+      "corridor_unique": 9366,
+      "shared_unique": 3624,
+      "budgeted_only": 11144,
+      "corridor_only": 5742,
+      "union_unique": 20510
+    },
+    {
+      "dataset": "banc_v888",
+      "volume": "BANC",
+      "budgeted_unique": 36262,
+      "corridor_unique": 1478,
+      "shared_unique": 1470,
+      "budgeted_only": 34792,
+      "corridor_only": 8,
+      "union_unique": 36270
+    }
+  ],
+  "gates": [
+    "R7/R8 native labels exactly the known family (unknown fails)",
+    "no bodyId collision across volumes",
+    "label map re-pivots to 685 clock bodyIds",
+    "every kept path source is an R7/R8 native label",
+    "every kept path target is one of the 21 clock labels",
+    "every kept path has <= 4 edges",
+    "weights count equals edges and min_weight == min(weights)"
+  ],
+  "dropped_backend_kwargs": null,
+  "runtime_min": 14.05,
+  "written_at": "2026-10-21T14:20:26"
+}

@@ -1,0 +1,101 @@
+{
+  "script": "analysis/226_module_ebfb_output.py",
+  "operation": "clock -> EB / clock -> FB output paths at 1 % (input-only modules asked in the output direction)",
+  "drocat_head": "e83097109a5976fc45406ad6981ff9b4b44a5e10",
+  "drocat_dirty": false,
+  "drocat_fix": "e8309710 fix(corridor): honour --no-full-scope in the CLI",
+  "threshold": 0.01,
+  "type_top_k": 1000,
+  "type_top_k_note": "module-lane convention; a 2000 pilot found +61/+67 % FAFB/MCNS paths but was deleted so the shipped tables are top-1000",
+  "volumes": {
+    "pathfinding": [
+      "FAFB",
+      "male-CNS"
+    ],
+    "banc": "post-hoc direct edge support only; no BANC pathfinding"
+  },
+  "corridor": {
+    "basis": "max(Lt_FAFB, Lt_MCNS)",
+    "measured_effect": "FAFB group run 20,905 paths at this corridor vs 42,129 with +2 hops; the earlier three-volume-scope attempt gave 39,965"
+  },
+  "full_scope": "skipped (provenance full: skipped_not_requested; no route_full_* tables)",
+  "group_paths": {
+    "FAFB": {
+      "total": 20905,
+      "EB": 7651,
+      "FB": 13254
+    },
+    "MCNS": {
+      "total": 24577,
+      "EB": 8047,
+      "FB": 16530
+    }
+  },
+  "type_paths": {
+    "FAFB": {
+      "total": 1459309,
+      "EB": 41109,
+      "FB": 1418200
+    },
+    "MCNS": {
+      "total": 3187636,
+      "EB": 46486,
+      "FB": 3141150
+    }
+  },
+  "shared": {
+    "EB": {
+      "shared_paths": 1303,
+      "banc_complete": 151,
+      "page_edges": 349,
+      "page_nodes": 208
+    },
+    "FB": {
+      "shared_paths": 19296,
+      "banc_complete": 3952,
+      "page_edges": 1623,
+      "page_nodes": 657
+    }
+  },
+  "banc_support": {
+    "hop_pairs": 3990,
+    "supported_hop_pairs": 2434,
+    "paths_with_complete_support": 4103
+  },
+  "direct_edge_context": {
+    "clock->FB": {
+      "FAFB": "22 pairs / 103 synapses",
+      "MCNS": "42 / 202",
+      "BANC": "11 / 59"
+    },
+    "clock->EB": "0 pairs in every volume (relay-only)"
+  },
+  "fold": {
+    "all_ACh_paths": {
+      "total": 1211,
+      "input": 525,
+      "output": 686
+    },
+    "pages": 14,
+    "new_page": "allACh_output_FB_summary.html (5 edges / 106 paths)",
+    "eb_has_no_page": true,
+    "combined": {
+      "edges": 110,
+      "paths": 1488,
+      "nodes": 43
+    },
+    "type_heatmap_output": {
+      "rows": 7,
+      "columns": 146,
+      "cells": 290,
+      "paths": 686,
+      "full_paths": 2524
+    },
+    "proportions_rows": 37
+  },
+  "parser_fix": "164 parse_rows made NaN-safe for length / clock_sequence / intra_clock_edges, which a clock->module output run leaves blank",
+  "source_roots": {
+    "group": "data/processed/clock_network_32types_paths/clock_net_module_paths_ebfb_output_1pct_v1",
+    "type": "data/processed/clock_network_32types_paths/clock_net_module_type_paths_ebfb_output_1pct_v1"
+  }
+}

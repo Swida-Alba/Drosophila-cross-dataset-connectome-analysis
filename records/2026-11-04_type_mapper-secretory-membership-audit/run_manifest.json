@@ -1,0 +1,58 @@
+{
+  "script": "analysis/215_secretory_membership_audit.py",
+  "operation": "secretory module membership vs zero-count audit for 208's proportions table",
+  "drocat_head": "4be59fc52e213e0ee053bffda71b791ee56b67ea",
+  "drocat_dirty": false,
+  "new_pathfinding": false,
+  "sources": {
+    "census": "data/clock-paths-32types/modules/census/module_scope_all.csv",
+    "lane_evidence": "data/processed/clock_network_32types_paths/clock_net_module_paths_1pct_v1/discovery/{input,output}/*/route_provenance.json",
+    "proportions": "data/clock-paths-32types/module-summary/all-excitatory-proportions/tables/module_io_all_excitatory_proportions.csv",
+    "mapper": "comparison.type_resolver.canonical_merge_key (male-cns:v1.0 namespace)"
+  },
+  "mcns_input": {
+    "groups_enrolled": {
+      "CAPA": 8,
+      "DH44": 6,
+      "DILP": 16,
+      "DMS": 6,
+      "Hugin": 4,
+      "ITP": 7,
+      "NSC_unknown": 24
+    },
+    "pairs_asked": 224,
+    "pairs_no_path": 224,
+    "pairs_with_path": 0,
+    "groups_with_no_members": [
+      "CRZ",
+      "DH31"
+    ]
+  },
+  "naming_findings": {
+    "CRZ": "male-CNS CRZ01/CRZ02 (2+2) and FAFB CRZ01 (4) are mapper-recognised but not annotated endocrine, so 102 seeded them into other_peptidergic; BANC's name-pattern seed puts CRZ01,CRZ02 in secretory_CRZ (10 members). The three volumes' secretory_CRZ are not the same neuron set.",
+    "DH31": "no DH31-named neuron exists in the male-CNS index",
+    "dMS": "dMS2/dMS5/dMS9/dMS10 (26 MCNS, 20 BANC) excluded from secretory by 102's documented rule (VNC-intrinsic, not neurosecretory)",
+    "clock_false_positive": "FAFB LNd_CRY+_ITP+ matches the ITP pattern, canonical key 5thsLNv_LNd6"
+  },
+  "itp_output": {
+    "FAFB_pairs_no_path": 32,
+    "MCNS_pairs_no_path": 32,
+    "BANC_pairs_with_path": 30,
+    "BANC_accepted_type_paths": 6641
+  },
+  "row_reason_counts": {
+    "no_path_in_FAFB+MCNS": 4,
+    "no_members_in_MCNS": 4,
+    "no_path_in_MCNS_other_volume_has_cone_paths": 4,
+    "no_exact_shared_type_path": 3,
+    "FM_shared_but_not_all_excitatory": 2,
+    "has_all_excitatory_paths": 1
+  },
+  "tables": [
+    "secretory_membership_per_dataset.csv",
+    "secretory_unenrolled_names.csv",
+    "secretory_path_evidence.csv",
+    "secretory_zero_reasons.csv"
+  ],
+  "decision": "CRZ group rebuild left to the user: folding CRZ01/CRZ02 into secretory_CRZ moves 4 FAFB + 4 MCNS neurons out of other_peptidergic and changes published membership."
+}

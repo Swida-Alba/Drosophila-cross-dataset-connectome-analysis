@@ -1,0 +1,70 @@
+{
+  "script": "analysis/90_r7r8_relay_naming_audit.py",
+  "operation": "read-only relay naming audit for 89",
+  "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+  "inputs": [
+    "data/clock-paths/tables/21_type_pruned_paths_flywire_FAFB_v783.csv",
+    "data/clock-paths/tables/21_type_pruned_paths_male-cns_v1_0.csv",
+    "data/clock-paths/tables/21_type_pruned_paths_banc_v888.csv"
+  ],
+  "mapper": {
+    "requested": true,
+    "active": true,
+    "loaded": true,
+    "source": "male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
+    "source_path": "/private/tmp/drocat-review/datasets/male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
+    "version": "1786874221366468492:46054064",
+    "load_error": null,
+    "policy_version": "1"
+  },
+  "outputs": {
+    "relay_types": "data/clock-paths/tables/22_relay_type_mapping.csv",
+    "conservation": "data/clock-paths/tables/22_path_conservation_by_naming.csv",
+    "consistency": "data/clock-paths/tables/22_raw_conserved_consistency.csv"
+  },
+  "counts": {
+    "raw": {
+      "basis": "raw_exact_strings",
+      "conserved_paths": 20,
+      "shared_paths": 401,
+      "shared_FAFB_MCNS": 323,
+      "shared_FAFB_BANC": 68,
+      "shared_MCNS_BANC": 10,
+      "union_paths": 6407,
+      "at_least_two_paths": 421,
+      "conserved_share": 0.047505938242280284
+    },
+    "mapped": {
+      "basis": "mapped_all_statuses",
+      "conserved_paths": 13,
+      "shared_paths": 1582,
+      "shared_FAFB_MCNS": 1572,
+      "shared_FAFB_BANC": 4,
+      "shared_MCNS_BANC": 6,
+      "union_paths": 5240,
+      "at_least_two_paths": 1595,
+      "conserved_share": 0.008150470219435737
+    },
+    "confident": {
+      "basis": "mapped_confident_only",
+      "conserved_paths": 11,
+      "shared_paths": 1501,
+      "shared_FAFB_MCNS": 1492,
+      "shared_FAFB_BANC": 4,
+      "shared_MCNS_BANC": 5,
+      "union_paths": 4824,
+      "at_least_two_paths": 1512,
+      "conserved_share": 0.007275132275132275
+    },
+    "raw_conserved_mapping_consistent": 1,
+    "raw_conserved": 20,
+    "relay_types": {
+      "FAFB": 219,
+      "MCNS": 216,
+      "BANC": 49
+    },
+    "relay_types_all3": 24,
+    "relay_types_union": 345
+  },
+  "written_at": "2026-10-23T22:42:02"
+}

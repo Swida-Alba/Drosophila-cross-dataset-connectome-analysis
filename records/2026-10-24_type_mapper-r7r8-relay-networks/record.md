@@ -38,3 +38,8 @@ Hover lists `Names by dataset`; the node tables gained `label` and
 `dataset_info`. Labelled nodes: conserved all 9/44 (top-3 8/43), shared all
 186/427 (top-3 32/84). Topology, path sets and every count above are
 unchanged.
+
+**Label line break (109).** Shared/conserved node labels now put the
+`(FAFB/BANC)` alternatives on a second line; `109` rewrote only labels and
+preserved ids/positions/layout keys. See
+`records/2026-10-24_type_mapper-wrap-parenthetical-node-labels/`.

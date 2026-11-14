@@ -1,0 +1,12 @@
+path	bytes	sha256
+data/clock-paths-32types/ebfb-output/1pct/README.md	2713	1ff504dc22221feba46119f3876517ed99813c8423814f5681778e157a7ca383
+data/clock-paths-32types/ebfb-output/1pct/tables/ebfb_output_per_volume.csv	267	953c9f063d0ed960740749081dd9dd3f50bb5a0b422c54179a7d0433963d30e4
+data/clock-paths-32types/modules/fm_shared_all/tables/1pct/output/EB/shared_paths.csv	209914	861fb779d4b0ebf63b669efb4cb1033956910c7e33ad687affc0006274cc6b9c
+data/clock-paths-32types/modules/fm_shared_all/tables/1pct/output/EB/edges.csv	120518	0e4d1609a199a5b1e5b46559cd493ff5c376a7c1f7c348e5ca9ee5100eea3499
+data/clock-paths-32types/modules/fm_shared_all/tables/1pct/output/EB/nodes.csv	23293	aeedb1d46582ee4e36c27ea6cbd4083a5cedfe285a09113afb522fb9b1a278b2
+data/clock-paths-32types/modules/fm_shared_all/figures/1pct/output/clock-to-EB_1pct_shared.html	2416717	4b301078e982b7cc3920d140bcfad8e6d8a09c04587ed7a9e1bfdbe708d4a556
+data/clock-paths-32types/modules/fm_shared_all/tables/1pct/output/FB/shared_paths.csv	3233281	5964fcb9e6e0a09651afee591cc8e1694a2a156e6437494d28aa226dfd09013e
+data/clock-paths-32types/modules/fm_shared_all/tables/1pct/output/FB/edges.csv	563816	92b0f013f89a7363afdd4a4e6f2241b5a53765e3424c02d1b7c78624791526fd
+data/clock-paths-32types/modules/fm_shared_all/tables/1pct/output/FB/nodes.csv	71019	4ecce4392addef7d5903c34978d819e7002350b6a33ce747742c5ab87506f165
+data/clock-paths-32types/modules/fm_shared_all/figures/1pct/output/clock-to-FB_1pct_shared.html	3729069	b9bc2876e945dc10500a80ab743d5456fb9edf1c95e75d279149a0a8fbaa6647
+records/2026-11-04_type_mapper-ebfb-output-paths/record.md	5930	e72bc265401817a5450fab22ebef555937ec418956b59387ab5591fb4936e266

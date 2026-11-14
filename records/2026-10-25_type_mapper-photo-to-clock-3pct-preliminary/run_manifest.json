@@ -1,0 +1,199 @@
+{
+  "script": "analysis/115_photo_3pct_production.py",
+  "pathfinding_script": "analysis/112_photo_2pct_direct.py --threshold 0.03",
+  "operation": "photo-to-clock 3 % preliminary production with per-dataset source stores and 5 % summary",
+  "stamp": "2026-10-25T22:01:00",
+  "drocat": {
+    "drocat_sha": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+    "drocat_branch": "HEAD",
+    "drocat_dirty": false,
+    "data_root": "/private/tmp/drocat-clean-495a6ac5",
+    "python": "/Users/apple/anaconda3/bin/python3"
+  },
+  "datasets": {
+    "FAFB": "flywire_FAFB_v783",
+    "MCNS": "male-cns:v1.0",
+    "BANC": "banc_v888"
+  },
+  "parameters": {
+    "threshold": 0.03,
+    "summary_threshold": 0.05,
+    "min_synapse": 3,
+    "top_k_per_pair": 1000,
+    "revisit_policy": "simple",
+    "allow_clock_relays": true
+  },
+  "pathfinding": {
+    "FAFB": {
+      "raw": 5061,
+      "mapped": 4713
+    },
+    "MCNS": {
+      "raw": 3872,
+      "mapped": 3741
+    },
+    "BANC": {
+      "raw": 2514,
+      "mapped": 2335
+    }
+  },
+  "source_data": {
+    "paths": {
+      "FAFB": 4713,
+      "MCNS": 3741,
+      "BANC": 2335
+    },
+    "note": "per-dataset mapped paths, edges and nodes under source_data/"
+  },
+  "shared": {
+    "paths": 1166,
+    "edges": 454,
+    "nodes": 184,
+    "clock_types": 21,
+    "direct_supported_edges": 190
+  },
+  "direct_finding": {
+    "bodyid_edges": 35015,
+    "canonical_pairs": 173,
+    "visual_pairs": 188,
+    "supported_edges": 190
+  },
+  "pair_budget": {
+    "rows": 441,
+    "applied_cutoffs": 0,
+    "budget_blocked": 0
+  },
+  "summary_5pct": {
+    "paths": 157,
+    "edges": 130,
+    "nodes": 83,
+    "clock_types": 20,
+    "direct_supported_edges": 63
+  },
+  "rendering": {
+    "hue": "NT consensus",
+    "alpha": "mean adjusted-ratio bands",
+    "line_style": "dashed shared without BANC; solid BANC-supported",
+    "page_names": [
+      "photo-to-clock_3pct_shared.html",
+      "photo-to-clock_5pct_shared.html"
+    ],
+    "node_labels": "MCNS name newline (FAFB name) when different",
+    "edge_data": "per-dataset FAFB/MCNS/BANC"
+  },
+  "gates": [
+    "all mapped paths min_ratio_adj > 0.03",
+    "all 84/84/273 pairs top-k certified; none hit 1000",
+    "no budget-blocked pair",
+    "only direct-support pages",
+    "both pages rendered and visually checked"
+  ],
+  "outputs": [
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/figures/photo-to-clock_3pct_shared.html",
+      "bytes": 2474509,
+      "sha256": "e223175f072eed44a45341f6d3525f485bf4ce20ca8fffa76bf669b68efd8994"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/figures/photo-to-clock_5pct_shared.html",
+      "bytes": 2143786,
+      "sha256": "19b8f24a24c2555b49f97682339a38f851812295b86e04bd1b0b40aa8387f299"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/source_data/BANC_edges.csv",
+      "bytes": 57335,
+      "sha256": "eba98bbfa8e7645ca0b0e954b9654e95acc778d1610f08f2475e8f827f1bc1ed"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/source_data/BANC_nodes.csv",
+      "bytes": 16945,
+      "sha256": "74c430eee45c705971bb8fecbbd4140804f58c27b4dee3f629e6d0e6771bc8a7"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/source_data/BANC_paths.csv",
+      "bytes": 392883,
+      "sha256": "97b55a3021a07a5ea29bdb7e7320dd985bfd78075277dccd6eb004518897d2a0"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/source_data/FAFB_edges.csv",
+      "bytes": 76347,
+      "sha256": "7079fe7ada0368d0d53c5b8c61fd08eb687f57d58c0c2a0aebbbd41df548843f"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/source_data/FAFB_nodes.csv",
+      "bytes": 13294,
+      "sha256": "09d8c709cceae45eade6697b4e3c1062843e99ca15c0920a513496684a7ec1db"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/source_data/FAFB_paths.csv",
+      "bytes": 643935,
+      "sha256": "d770a81b4131ddb8c819bc075e2ba929c0ef3c65486de077a00408eb39698dd1"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/source_data/MCNS_edges.csv",
+      "bytes": 70970,
+      "sha256": "3780c43c1dc4c6a7d7f13ba99bc594ae695aa2f4e08add33821697b9c5cad57a"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/source_data/MCNS_nodes.csv",
+      "bytes": 13030,
+      "sha256": "8db9902278d191a9a8f677bf5a3e4226b2f895dc6553dbb8d705c1210a4b927c"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/source_data/MCNS_paths.csv",
+      "bytes": 530918,
+      "sha256": "b97f8b4c8e1d02d0b88289c7da653c6351413012c3f0c3f1e4f88eb40bc5f3bb"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/source_data/README.md",
+      "bytes": 693,
+      "sha256": "ce030157e0b1e2634aa32d2e1ca8223536da088d400c06142392a333e69ccaef"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/tables/115_direct_edges.csv",
+      "bytes": 30721,
+      "sha256": "bef30884731e2525d87e0813d6e369f237ba91a182104eb081c862616c07a8d0"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/tables/115_pair_budget.csv",
+      "bytes": 25503,
+      "sha256": "096bc09740a7370dc023e4e1791c8e9759ed05454a0f878394216b2d4048c4c2"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/tables/115_shared_edges.csv",
+      "bytes": 153364,
+      "sha256": "7cf585a7c1dc0b5614b6d3a2d62c615d597561b5b02258caede966db9b549b27"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/tables/115_shared_nodes.csv",
+      "bytes": 19442,
+      "sha256": "2e1adacb1713976f1289a9f8cddf9bd31ce8619f49114c982ec435a5d3328228"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/tables/115_shared_paths.csv",
+      "bytes": 235668,
+      "sha256": "5c5be201bba498462d0808938038f8085a596cddfe8a91b07523cf8dce806f9d"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/tables/115_summary.csv",
+      "bytes": 262,
+      "sha256": "85c13272578f836097e562f3693437afd704911e287bd78d69ae61ba3b140250"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/tables/5pct/115_shared_edges.csv",
+      "bytes": 43771,
+      "sha256": "39bbb25d52519d328c69fcad099b53c18c82704d903e08be6480a4f99912e4a7"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/tables/5pct/115_shared_nodes.csv",
+      "bytes": 7984,
+      "sha256": "27b56be636baddbb4984e2747798d526d175c2747188d9b57d026f38a55d6275"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/3pct/tables/5pct/115_shared_paths.csv",
+      "bytes": 31026,
+      "sha256": "7ecb218d478dd336d0b3736f7ae7b6c4c7156c2b09f9eaacd03cafecd3db2843"
+    }
+  ],
+  "backend_deviation": "BANC support uses DROCAT _fetch_path_connections (the FindDirectConnections query) rather than the public wrapper matrices/plots"
+}

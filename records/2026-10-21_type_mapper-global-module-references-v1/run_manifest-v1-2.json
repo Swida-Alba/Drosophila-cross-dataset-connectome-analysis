@@ -1,0 +1,42 @@
+{
+  "script": "analysis/82_global_module_references.py",
+  "operation": "identify the plan's six neuron families in the three indexes and record native type/bodyId references",
+  "stamp": "v1",
+  "rows": 96,
+  "submodules": 32,
+  "families": 6,
+  "clock_anchors": [
+    {
+      "dataset": "FAFB",
+      "n_neurons": 242
+    },
+    {
+      "dataset": "MCNS",
+      "n_neurons": 245
+    },
+    {
+      "dataset": "BANC",
+      "n_neurons": 198
+    }
+  ],
+  "known_traps": [
+    "SNpp is cholinergic proprioception, not serotonin",
+    "R2/R5 = ER2/ER5 candidates, not native labels",
+    "dFB = FB2* candidates; FAFB has no FB2",
+    "TPMN is taste-peg tactile, not a feeding MN",
+    "FAFB has no VNC motor neurons",
+    "nociceptors are BANC-only in the annotations"
+  ],
+  "outputs": {
+    "md": "_plan/global_module_neuron_references.md",
+    "csv": "data/clock-network/tables/19_global_module_neuron_references.csv"
+  },
+  "written_at": "2026-10-21T14:44:19",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v1.json",
+    "sha256": "1477f8d0f59eb22a969dd46a2a35c1c29530a67d4bad8fc6c7be2e0be4ecd330",
+    "bytes": 964,
+    "mtime_s": 1792564999.8593872,
+    "stamp": "v1"
+  }
+}

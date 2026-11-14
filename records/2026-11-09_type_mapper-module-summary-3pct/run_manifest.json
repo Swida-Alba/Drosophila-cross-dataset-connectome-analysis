@@ -1,0 +1,53 @@
+{
+  "scripts": [
+    "analysis/203_module_allACh_summary.py --threshold 0.03 --lane module-summary-3pct",
+    "analysis/206_module_allACh_combined.py --threshold 0.03 --lane module-summary-3pct"
+  ],
+  "written_at": "2026-11-09T12:33:25",
+  "threshold": 0.03,
+  "counts": {
+    "nodes": 35,
+    "edges": 32,
+    "paths": 89,
+    "input_paths_by_module": {
+      "AN": 12,
+      "DN": 18,
+      "thermo_hygro": 59
+    },
+    "output_paths": 0
+  },
+  "files": {
+    "data/clock-paths-32types/module-summary-3pct/figures/allACh_all_modules_summary.html": {
+      "bytes": 2072167,
+      "sha256": "a9890f6ade5775983eee05e579a358a11de892747bb006631317e407d2494e06"
+    },
+    "data/clock-paths-32types/module-summary-3pct/figures/allACh_input_thermo_hygro_summary.html": {
+      "bytes": 2056828,
+      "sha256": "f3346942fe94061b9b732bea66f5a126be8b95c2516334dfc5fcc1bd499e1b7e"
+    },
+    "data/clock-paths-32types/module-summary-3pct/tables/allACh_combined_edges.csv": {
+      "bytes": 6711,
+      "sha256": "08af6d708758c72683a86804c29c30cef3d30ea7964ae7d1f8fe5fd41f6736f3"
+    },
+    "data/clock-paths-32types/module-summary-3pct/tables/allACh_combined_nodes.csv": {
+      "bytes": 1498,
+      "sha256": "02b52679e0d6c70cb058f14c742820ca80714c8e99b301fc8a07b72c34fe9af1"
+    },
+    "data/clock-paths-32types/module-summary-3pct/tables/allACh_combined_summary.csv": {
+      "bytes": 147,
+      "sha256": "cf89449c740942a0cfa55fd64931157ecb1d77b938627f908a6bbfacd36948a4"
+    },
+    "data/clock-paths-32types/module-summary-3pct/tables/allACh_edges.csv": {
+      "bytes": 2341,
+      "sha256": "62b23d1bd4c3f139ba541eae9e7a83c05b3e901122737ee95964422cdb16977c"
+    },
+    "data/clock-paths-32types/module-summary-3pct/tables/allACh_paths.csv": {
+      "bytes": 7470,
+      "sha256": "a7b0d1223603f3978228226ba6ff9d3d271e70503ae0633e77133464b1152a30"
+    },
+    "data/clock-paths-32types/module-summary-3pct/README.md": {
+      "bytes": 1691,
+      "sha256": "f6568dc1d5b08153558b957d98a0adc6edb5a1824d747f8c56edff5b70b926a0"
+    }
+  }
+}

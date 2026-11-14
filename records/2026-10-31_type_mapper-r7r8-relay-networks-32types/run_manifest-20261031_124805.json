@@ -1,0 +1,223 @@
+{
+  "script": "analysis/99_relay_network_families.py",
+  "operation": "relay-inclusive native/shared/conserved networks",
+  "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038",
+  "inputs": "data/processed/clock_network_32types_paths/r7r8/production",
+  "criteria": "data/clock-paths/R7_R8-to-clock/CRITERIA.md",
+  "selection": {
+    "ranking": "mean realized min_ratio_adj, then mean min_weight, then support, over path-holding volumes",
+    "top3_per": "(source type, target type) pair",
+    "top3_plus_all_conserved": false,
+    "shared_banc_support": "path-level complete shared path",
+    "budget": "top-1000 per source-target pair (certified)"
+  },
+  "mapping_drops": [
+    {
+      "dataset": "FAFB",
+      "production_rows": 30245,
+      "mapped_paths_kept": 28150,
+      "dropped_or_collapsed": 2095,
+      "note": "source-revisit after mapping and equal-mapped-path collapse; coverage denominators use the kept set"
+    },
+    {
+      "dataset": "MCNS",
+      "production_rows": 26334,
+      "mapped_paths_kept": 24466,
+      "dropped_or_collapsed": 1868,
+      "note": "source-revisit after mapping and equal-mapped-path collapse; coverage denominators use the kept set"
+    },
+    {
+      "dataset": "BANC",
+      "production_rows": 1728,
+      "mapped_paths_kept": 1633,
+      "dropped_or_collapsed": 95,
+      "note": "source-revisit after mapping and equal-mapped-path collapse; coverage denominators use the kept set"
+    }
+  ],
+  "counts": {
+    "conserved": 68,
+    "shared_fafb_mcns": 9335,
+    "networks": [
+      {
+        "view": "native_FAFB",
+        "version": "top3",
+        "paths": 192,
+        "conserved": 7,
+        "edges": 173,
+        "nodes": 90,
+        "intra_edges": 35,
+        "clock_types": 32,
+        "banc_supported_edges": 0
+      },
+      {
+        "view": "native_FAFB",
+        "version": "all",
+        "paths": 28150,
+        "conserved": 68,
+        "edges": 3792,
+        "nodes": 840,
+        "intra_edges": 119,
+        "clock_types": 32,
+        "banc_supported_edges": 0
+      },
+      {
+        "view": "native_MCNS",
+        "version": "top3",
+        "paths": 192,
+        "conserved": 4,
+        "edges": 187,
+        "nodes": 97,
+        "intra_edges": 30,
+        "clock_types": 32,
+        "banc_supported_edges": 0
+      },
+      {
+        "view": "native_MCNS",
+        "version": "all",
+        "paths": 24466,
+        "conserved": 68,
+        "edges": 3803,
+        "nodes": 860,
+        "intra_edges": 110,
+        "clock_types": 32,
+        "banc_supported_edges": 0
+      },
+      {
+        "view": "native_BANC",
+        "version": "top3",
+        "paths": 191,
+        "conserved": 9,
+        "edges": 191,
+        "nodes": 84,
+        "intra_edges": 33,
+        "clock_types": 32,
+        "banc_supported_edges": 0
+      },
+      {
+        "view": "native_BANC",
+        "version": "all",
+        "paths": 1633,
+        "conserved": 68,
+        "edges": 647,
+        "nodes": 207,
+        "intra_edges": 67,
+        "clock_types": 32,
+        "banc_supported_edges": 0
+      },
+      {
+        "view": "shared_FAFB_MCNS_BANC",
+        "version": "top3",
+        "paths": 192,
+        "conserved": 8,
+        "edges": 172,
+        "nodes": 89,
+        "intra_edges": 35,
+        "clock_types": 32,
+        "banc_supported_edges": 17
+      },
+      {
+        "view": "shared_FAFB_MCNS_BANC",
+        "version": "all",
+        "paths": 9335,
+        "conserved": 68,
+        "edges": 1826,
+        "nodes": 468,
+        "intra_edges": 86,
+        "clock_types": 32,
+        "banc_supported_edges": 85
+      },
+      {
+        "view": "conserved",
+        "version": "top3",
+        "paths": 58,
+        "conserved": 58,
+        "edges": 78,
+        "nodes": 50,
+        "intra_edges": 18,
+        "clock_types": 26,
+        "banc_supported_edges": 0
+      },
+      {
+        "view": "conserved",
+        "version": "all",
+        "paths": 68,
+        "conserved": 68,
+        "edges": 85,
+        "nodes": 51,
+        "intra_edges": 19,
+        "clock_types": 26,
+        "banc_supported_edges": 0
+      }
+    ],
+    "missing_conserved_targets": {
+      "APDN3c": {
+        "FAFB": 427,
+        "MCNS": 396,
+        "BANC": 23,
+        "FAFB_MCNS_shared": 195
+      },
+      "DN1pC": {
+        "FAFB": 1694,
+        "MCNS": 1469,
+        "BANC": 92,
+        "FAFB_MCNS_shared": 526
+      },
+      "s-CPDN3a1": {
+        "FAFB": 1066,
+        "MCNS": 1042,
+        "BANC": 127,
+        "FAFB_MCNS_shared": 372
+      },
+      "s-CPDN3c1": {
+        "FAFB": 81,
+        "MCNS": 92,
+        "BANC": 27,
+        "FAFB_MCNS_shared": 51
+      },
+      "s-CPDN3cd1": {
+        "FAFB": 80,
+        "MCNS": 68,
+        "BANC": 22,
+        "FAFB_MCNS_shared": 38
+      },
+      "s-CPDN3d3": {
+        "FAFB": 1063,
+        "MCNS": 1018,
+        "BANC": 52,
+        "FAFB_MCNS_shared": 429
+      }
+    }
+  },
+  "shared_all_coverage": {
+    "FAFB": {
+      "paths": 9335,
+      "path_coverage": 0.3316163410301954,
+      "edges": 1826,
+      "edge_coverage": 0.48154008438818563,
+      "banc_supported_edge_share": 0.13253012048192772
+    },
+    "MCNS": {
+      "paths": 9335,
+      "path_coverage": 0.3815499059919889,
+      "edges": 1826,
+      "edge_coverage": 0.48014725216934,
+      "banc_supported_edge_share": 0.13253012048192772
+    },
+    "BANC": {
+      "paths": 68,
+      "path_coverage": 0.041641151255358236,
+      "edges": 242,
+      "edge_coverage": 0.3740340030911901,
+      "banc_supported_edge_share": 0.13253012048192772
+    }
+  },
+  "outputs": "data/clock-paths/R7_R8-to-clock/tables/29_*",
+  "written_at": "2026-10-31T12:48:05",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261031_025303.json",
+    "sha256": "e363093aa90ea9977eb99a166a6177184ee3ce46a6d9f27638c530337e40baee",
+    "bytes": 5874,
+    "mtime_s": 1793386383.110555,
+    "stamp": "20261031_025303"
+  }
+}

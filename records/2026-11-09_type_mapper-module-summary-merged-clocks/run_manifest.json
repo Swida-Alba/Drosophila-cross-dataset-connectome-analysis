@@ -1,0 +1,25 @@
+{
+  "script": "analysis/238_module_summary_merged_clocks.py",
+  "written_at": "2026-11-09T18:37:01",
+  "merge": {
+    "s-CPDN3": "all except s-CPDN3d1 -> one",
+    "DN1pB-E": "DN1pB/C/D/E -> one",
+    "APDN3": "APDN3a-d -> one"
+  },
+  "counts": {
+    "edges": 60,
+    "nodes": 26,
+    "paths": 1488
+  },
+  "files": {
+    "data/clock-paths-32types/module-summary/figures/allACh_all_modules_summary_merged.html": {
+      "sha256": "244e4176f4889a7faf7f3958b1fc0b9f5bb389178abebc50f0c815d5753e700c"
+    },
+    "data/clock-paths-32types/module-summary/tables/allACh_merged_edges.csv": {
+      "sha256": "7a424b41e1a8c99d46ad768fec3c14b98bcd94d9d9a04db124dbf15cfab29d7d"
+    },
+    "data/clock-paths-32types/module-summary/tables/allACh_merged_nodes.csv": {
+      "sha256": "afcc50cbe908dd6cce246be0829f75212e5a8ed3aaf672440262b31587af7cc5"
+    }
+  }
+}

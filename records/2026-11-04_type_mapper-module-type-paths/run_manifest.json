@@ -1,0 +1,33 @@
+{
+  "script": "analysis/105_module_type_paths.py",
+  "operation": "type-level module paths with inherited group scope",
+  "drocat_head": "e83097109a5976fc45406ad6981ff9b4b44a5e10",
+  "inputs": "data/clock-paths-32types/modules/census",
+  "outputs": "data/processed/clock_network_32types_paths/clock_net_module_type_paths_ebfb_output_1pct_v1",
+  "gate": [
+    {
+      "direction": "output_nondesc",
+      "dataset": "FAFB",
+      "paths": 1459309,
+      "pairs_reached": 2015,
+      "pairs_planned": 2016,
+      "type_labels_source": 32,
+      "type_labels_target": 63,
+      "min_ratio_adj_min": 0.0100022227161591,
+      "drocat_head": "e83097109a5976fc45406ad6981ff9b4b44a5e10"
+    },
+    {
+      "direction": "output_nondesc",
+      "dataset": "MCNS",
+      "paths": 3187636,
+      "pairs_reached": 3749,
+      "pairs_planned": 3872,
+      "type_labels_source": 32,
+      "type_labels_target": 121,
+      "min_ratio_adj_min": 0.0100008130742336,
+      "drocat_head": "e83097109a5976fc45406ad6981ff9b4b44a5e10"
+    }
+  ],
+  "scope": "inherited group-level max_hops; every pair is validation_cap, not a type-specific Lt discovery",
+  "written_at": "2026-11-04T22:38:27"
+}

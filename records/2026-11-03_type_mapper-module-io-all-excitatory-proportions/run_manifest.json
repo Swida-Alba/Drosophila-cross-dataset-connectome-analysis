@@ -1,0 +1,45 @@
+{
+  "script": "analysis/208_module_io_all_excitatory_proportions.py",
+  "operation": "per-module all-excitatory I/O path share at 1 %",
+  "drocat_head": "e83097109a5976fc45406ad6981ff9b4b44a5e10",
+  "drocat_dirty": false,
+  "unit": "full FAFB+MCNS shared 1 % paths before clock-boundary and excitatory-output filters",
+  "rule": "numerator = every non-clock presynaptic hop AFTER the module source has FAFB+MCNS consensus ACh (input source hop excluded 2026-11-04: a DA/OA/5-HT module can never have an ACh first edge); clock-presynaptic ignored; denominator excludes module-side ilPN paths; ilPN relays retained",
+  "table": "tables/module_io_all_excitatory_proportions.csv",
+  "summary": "tables/module_io_all_excitatory_proportions_summary.csv",
+  "totals": {
+    "input": {
+      "total_shared_paths": 29468,
+      "ilpn_module_paths_excluded": 298,
+      "denominator_shared_paths": 29170,
+      "all_excitatory_paths": 3789,
+      "proportion": 0.129894
+    },
+    "output": {
+      "total_shared_paths": 115352,
+      "ilpn_module_paths_excluded": 2711,
+      "denominator_shared_paths": 112641,
+      "all_excitatory_paths": 7761,
+      "proportion": 0.0689
+    },
+    "all": {
+      "total_shared_paths": 144820,
+      "ilpn_module_paths_excluded": 3009,
+      "denominator_shared_paths": 141811,
+      "all_excitatory_paths": 11550,
+      "proportion": 0.081446
+    }
+  },
+  "rows": 37,
+  "modules_with_paths": 20,
+  "modules_empty": 17,
+  "ipc_dh44": "IPC in secretory_DILP (50 bodyIds, 18/16/16); DH44 in secretory_DH44 (18, 6/6/6); both conserved, but DILP output 239 shared/0 all-excitatory and DH44 empty",
+  "empty_status": "empty = no exact FAFB+MCNS shared type path; per-dataset counts distinguish no paths, one-volume-only, F+M paths without exact shared path, and BANC-only",
+  "descending_source": "data/clock-paths-32types/module-summary/descending-to-clock/",
+  "descending_merge": "the seven descending families are pooled into one DN module per direction (input from 209/210, output clock -> DN); shares are pooled path proportions, not means of family shares",
+  "descending_families_table": "tables/module_io_all_excitatory_proportions_descending_families.csv",
+  "descending_families_rows": 14,
+  "ascending_source": "data/clock-paths-32types/ascending/1pct/ (211/212) — AN input 719 shared / 213 all-excitatory; AN output empty (no exact F/M shared path)",
+  "module_overlap": "AN overlaps the census sensory_ascending module; the all row sums module rows and is not a disjoint partition",
+  "folded_ebfb": "2026-11-04: clock->EB/FB output folds in (EB 1,303 shared / 7 all-exc = 0.54 %, FB 19,296 / 1,093 = 5.66 %, both FAFB;MCNS with BANC_paths 0 because BANC is hop-support only); rows 35 -> 37."
+}

@@ -1,0 +1,94 @@
+{
+  "script": "analysis/86_merged_conserved_network.py",
+  "operation": "Path-level conserved/shared R7/R8\u2192clock merged network",
+  "source_run": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_firstclock_v1",
+  "drocat_head": "5a4ba0e2deee58745014629fcd685fffedea852d",
+  "path_rule": {
+    "conserved": "exact type path in all three first-clock tables",
+    "shared": "exact type path in exactly two; kept and dashed",
+    "topology": "union of complete selected paths, not an edge intersection",
+    "conserved_view": "the data figure: all conserved paths only",
+    "shared_view": "on request: the strongest shared path per (source, clock target, pair), dashed",
+    "full_view": "all conserved and all shared paths (reference)"
+  },
+  "metric_rule": {
+    "weight": "mean over volumes holding the edge",
+    "ratio": "mean connection_ratio over volumes holding the edge",
+    "ratio_adj": "mean connection_ratio_adj over volumes holding the edge"
+  },
+  "nt_rule": {
+    "vote": "each volume's dominant NT by summed layer weight",
+    "label": "canonical NT only when >=2 holding volumes agree",
+    "no_consensus": "unknown / grey / No NT consensus group"
+  },
+  "node_rule": {
+    "clock": "data/clock-network/figures/clock_hemisphere_conserved_all_42node_network.html",
+    "source": {
+      "R7": "#4A90E2",
+      "R8": "#4A90E2"
+    },
+    "relay": "#D9D9D9"
+  },
+  "counts": {
+    "paths_conserved": 97,
+    "paths_shared_all": 1384,
+    "paths_shared_figure": 81,
+    "shared_pairs_all": {
+      "FAFB+BANC": 987,
+      "FAFB+MCNS": 356,
+      "MCNS+BANC": 41
+    },
+    "shared_pairs_figure": {
+      "FAFB+BANC": 33,
+      "FAFB+MCNS": 29,
+      "MCNS+BANC": 19
+    },
+    "edges_total": 656,
+    "edges_figure": 151,
+    "edges_figure_conserved": 63,
+    "edges_figure_shared": 88,
+    "edges_conserved": 63,
+    "edges_shared": 593,
+    "nodes_total": 184,
+    "nodes_figure": 73,
+    "nodes_figure_conserved": 28,
+    "nodes_figure_shared": 66,
+    "self_loops_full": 14,
+    "self_loops_figure": 3,
+    "clock_types_present": [
+      "5th-LNv",
+      "APDN3",
+      "DN1a",
+      "DN1pA",
+      "DN1pB",
+      "DN1pC",
+      "DN1pD",
+      "DN1pE",
+      "LNd_CRY+",
+      "LNd_CRY+_ITP+",
+      "LPN",
+      "l-CPDN3",
+      "l-LNv",
+      "s-CPDN3A",
+      "s-CPDN3B",
+      "s-CPDN3D",
+      "s-CPDN3E",
+      "s-LNv"
+    ],
+    "clock_types_missing": [
+      "DN2",
+      "LNd_CRY-",
+      "s-CPDN3C"
+    ],
+    "clock_types_conserved": 11,
+    "clock_types_shared": 15
+  },
+  "outputs": {
+    "network": "data/clock-paths/tables/20_merged_conserved_edges.csv",
+    "paths": "data/clock-paths/tables/20_merged_conserved_paths.csv",
+    "nodes": "data/clock-paths/tables/20_merged_conserved_nodes.csv",
+    "summary": "data/clock-paths/tables/20_merged_conserved_summary.csv",
+    "page": "data/clock-paths/figures/clock_r7r8_to_clock_merged_conserved_network.html"
+  },
+  "written_at": "2026-10-22T02:02:39"
+}

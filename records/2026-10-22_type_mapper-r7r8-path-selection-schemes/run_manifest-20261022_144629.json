@@ -1,0 +1,106 @@
+{
+  "script": "analysis/92_path_selection_schemes.py",
+  "operation": "read-only path-length/top-3 selection exploration",
+  "drocat_head": "e6568642485c3b750baa9ce2303c183c4ab9a514",
+  "inputs": [
+    "data/clock-paths/tables/21_type_pruned_paths_flywire_FAFB_v783.csv",
+    "data/clock-paths/tables/21_type_pruned_paths_male-cns_v1_0.csv",
+    "data/clock-paths/tables/21_type_pruned_paths_banc_v888.csv"
+  ],
+  "counts": {
+    "union_paths": 5003,
+    "conserved_paths": 16,
+    "schemes": {
+      "all_1pct": {
+        "scope": "all_three_union",
+        "scheme": "all_1pct",
+        "paths": 5003,
+        "edges": 1354,
+        "nodes": 306,
+        "targets": 21,
+        "pairs": 42,
+        "conserved_paths_retained": 16,
+        "conserved_paths_total": 16
+      },
+      "shortest_plus_1": {
+        "scope": "all_three_union",
+        "scheme": "shortest_plus_1",
+        "paths": 1343,
+        "edges": 813,
+        "nodes": 224,
+        "targets": 21,
+        "pairs": 42,
+        "conserved_paths_retained": 9,
+        "conserved_paths_total": 16
+      },
+      "top3": {
+        "scope": "all_three_union",
+        "scheme": "top3",
+        "paths": 124,
+        "edges": 173,
+        "nodes": 97,
+        "targets": 21,
+        "pairs": 42,
+        "conserved_paths_retained": 4,
+        "conserved_paths_total": 16
+      },
+      "shortest_plus_1_top3": {
+        "scope": "all_three_union",
+        "scheme": "shortest_plus_1_top3",
+        "paths": 123,
+        "edges": 156,
+        "nodes": 89,
+        "targets": 21,
+        "pairs": 42,
+        "conserved_paths_retained": 5,
+        "conserved_paths_total": 16
+      },
+      "shortest_plus_1_top3_plus_conserved": {
+        "scope": "all_three_union",
+        "scheme": "shortest_plus_1_top3_plus_conserved",
+        "paths": 134,
+        "edges": 174,
+        "nodes": 96,
+        "targets": 21,
+        "pairs": 42,
+        "conserved_paths_retained": 16,
+        "conserved_paths_total": 16
+      },
+      "top3_plus_conserved": {
+        "scope": "all_three_union",
+        "scheme": "top3_plus_conserved",
+        "paths": 136,
+        "edges": 187,
+        "nodes": 102,
+        "targets": 21,
+        "pairs": 42,
+        "conserved_paths_retained": 16,
+        "conserved_paths_total": 16
+      }
+    },
+    "fafb_mcns_sparse": {
+      "paths": 115,
+      "edges": 137,
+      "nodes": 77,
+      "targets": 19,
+      "pairs": 38,
+      "BANC_supported_edges": 45,
+      "BANC_absent_edges": 92
+    }
+  },
+  "outputs": {
+    "pair_profile": "data/clock-paths/tables/24_pair_length_profile.csv",
+    "schemes": "data/clock-paths/tables/24_selection_schemes.csv",
+    "thresholds": "data/clock-paths/tables/24_threshold_reachability.csv",
+    "sparse_summary": "data/clock-paths/tables/24_fafb_mcns_sparse_summary.csv",
+    "selected_paths": "data/clock-paths/tables/24_global_selected_paths.csv"
+  },
+  "written_at": "2026-10-22T14:46:29",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261022_144608.json",
+    "sha256": "8a4c135ea0bcdb0530065b922d2850e90a13b2ce1a8c6a5568870c2bb2b5208a",
+    "bytes": 2924,
+    "mtime_s": 1792651568.4072483,
+    "stamp": "20261022_144608"
+  }
+}

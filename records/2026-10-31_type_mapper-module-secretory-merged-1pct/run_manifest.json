@@ -1,0 +1,42 @@
+{
+  "script": "analysis/162_module_secretory_merged.py",
+  "operation": "merged secretory family at 1% (32-type lane)",
+  "drocat_head": "5727693e040e49e83452dec99864406e3e469893",
+  "inputs": "data/processed/clock_network_32types_paths/clock_net_module_paths_1pct_v1",
+  "rule": "stored 1% group paths; FAFB+MCNS shared output; FAFB diagnostic input; independent substance nodes",
+  "counts": {
+    "output": {
+      "shared_paths": 7393,
+      "edges": 1440,
+      "nodes": 428,
+      "supported_edges": 762,
+      "absent_edges": 678,
+      "secretory_nodes": 6,
+      "clock_types": 30
+    },
+    "input": {
+      "shared_paths": 0,
+      "edges": 587,
+      "nodes": 272,
+      "supported_edges": 275,
+      "absent_edges": 312,
+      "secretory_nodes": 5,
+      "clock_types": 32,
+      "paths_FAFB": 31329,
+      "paths_MCNS": 0,
+      "paths_BANC": 23168
+    },
+    "output_5pct": 0,
+    "output_max_shared_ratio_adj": 0.0298507462686567
+  },
+  "pages": {
+    "output": "data/clock-paths-32types/modules/1pct_secretory/figures/output/clock-to-secretory_1pct_shared.html",
+    "input": "data/clock-paths-32types/modules/1pct_secretory/figures/input/secretory-to-clock_1pct_network.html"
+  },
+  "caveats": [
+    "MCNS has zero secretory->clock paths at 1%",
+    "no 5% output page (max 2.985%)",
+    "submodule pages remain drill-downs",
+    "32-type lane only"
+  ]
+}

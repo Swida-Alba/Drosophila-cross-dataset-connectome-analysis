@@ -1,0 +1,94 @@
+{
+  "scripts": [
+    "analysis/211_ascending_to_clock_paths.py",
+    "analysis/212_ascending_clock_shared.py",
+    "analysis/213_ascending_clock_networks.py"
+  ],
+  "operation": "new ascending-neuron module (AN) and AN <-> clock 1 % typed-lane paths",
+  "drocat_head": "e087fd53ecec2d6a3945ea92f3308dbcb0db7258",
+  "drocat_dirty": false,
+  "membership": {
+    "rule": "superclass label contains 'ascending' (FAFB super_class == 'ascending')",
+    "FAFB": 2362,
+    "MCNS": 2393,
+    "BANC": 2371
+  },
+  "production": {
+    "input": {
+      "FAFB": 5310,
+      "MCNS": 5681,
+      "BANC": 2015
+    },
+    "output": {
+      "FAFB": 13399,
+      "MCNS": 645,
+      "BANC": 0
+    }
+  },
+  "caps_rank1000": {
+    "input_FAFB": 1,
+    "input_MCNS": 1,
+    "input_BANC": 0,
+    "output_FAFB": 4,
+    "output_MCNS": 0,
+    "output_BANC": 0
+  },
+  "input_shared": {
+    "paths": 719,
+    "clocks": 32,
+    "all_excitatory": 213,
+    "BANC_supported": 234,
+    "hops_min": 1,
+    "hops_max": 4
+  },
+  "output_shared": {
+    "exact_paths": 0,
+    "prefix2": 146,
+    "clocks": 28,
+    "hops_min": 5,
+    "hops_max": 7,
+    "FAFB_paths_behind_prefixes": 6222,
+    "MCNS_paths_behind_prefixes": 383,
+    "FAFB_distinct_prefixes_all": 497,
+    "MCNS_distinct_prefixes_all": 262
+  },
+  "missing_pairs": {
+    "input": {
+      "FAFB": [],
+      "MCNS": [],
+      "BANC": []
+    },
+    "output": {
+      "FAFB": [
+        "DN1pB",
+        "DN2"
+      ],
+      "MCNS": [
+        "l-LNv",
+        "s-CPDN3c1",
+        "s-CPDN3cd1"
+      ],
+      "BANC": [
+        "APDN3b",
+        "l-CPDN3",
+        "s-CPDN3a1"
+      ]
+    }
+  },
+  "banc_output_note": "discovery capped at 6 hops (29 capped / 3 no_path); 1 % production empty",
+  "tables": [
+    "tables/AN_scope.csv",
+    "tables/input_FM_shared_paths.csv",
+    "tables/output_FM_shared_paths.csv",
+    "tables/output_paths_FAFB.csv",
+    "tables/output_paths_MCNS.csv",
+    "tables/output_paths_BANC.csv",
+    "tables/output_clock_backbone_FM.csv",
+    "tables/summary.csv"
+  ],
+  "figures": [
+    "figures/AN_to_clock_shared_paths_network.html",
+    "figures/clock_to_AN_backbone_network.html"
+  ],
+  "production_root": "data/processed/clock_network_32types_paths/clock_net_module_paths_AN_1pct_v1"
+}

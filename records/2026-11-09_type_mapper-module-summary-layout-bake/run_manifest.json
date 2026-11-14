@@ -1,0 +1,9 @@
+{
+  "source_layout": "/Users/apple/Downloads/module-layout-3-bak.json",
+  "source_sha256": "fed02e828e727993c47a60c7d52eec6ad74aeceb086a6ba792b22d0ae8412a6b",
+  "page": "data/clock-paths-32types/module-summary/figures/allACh_all_modules_summary.html",
+  "page_sha256": "a14a39f24c752fc56797e147a4e2d1ef5f864d565e218c52574ab128d28efd91",
+  "positions": 43,
+  "change": "BAKED_LAYOUT positions only; node/edge data and styles unchanged",
+  "written_at": "2026-11-09T14:51:20"
+}

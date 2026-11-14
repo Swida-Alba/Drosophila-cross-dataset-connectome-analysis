@@ -1,0 +1,150 @@
+{
+  "script": "analysis/203_module_allACh_summary.py",
+  "operation": "all-ACh module summary pages at 1 % (module family + 32 clock types, edge hop labels, ilPN exclusion, hops>3 dashed, excitatory clock outputs only)",
+  "drocat_head": "e83097109a5976fc45406ad6981ff9b4b44a5e10",
+  "drocat_dirty": false,
+  "all_ACh_rule": "every non-clock-presynaptic edge has FAFB+MCNS consensus ACh; clock-presynaptic edges ignored",
+  "excitatory_output_rule": "output paths kept only when the last clock (output source) is an excitatory ACh clock",
+  "excitatory_clock_types": [
+    "s-LNv",
+    "5th-LNv",
+    "LNd_CRY+",
+    "LNd_CRY+_ITP+",
+    "LNd_CRY-",
+    "LPN",
+    "l-CPDN3"
+  ],
+  "total_paths": 1211,
+  "input_paths": 525,
+  "output_paths": 686,
+  "summary_edges": 76,
+  "input_edges": 31,
+  "output_edges": 45,
+  "lane": "data/clock-paths-32types/module-summary/",
+  "edge_style_rule": "solid only when the edge has a 1-hop path (hops_min == 1); dashed when every path is > 1 hop",
+  "line_style_counts": {
+    "all_edges": {
+      "dashed": 75,
+      "solid": 1
+    },
+    "input_edges": {
+      "dashed": 31
+    },
+    "output_edges": {
+      "dashed": 44,
+      "solid": 1
+    },
+    "combined_edges": {
+      "dashed": 87,
+      "solid": 23
+    }
+  },
+  "pages": 14,
+  "page_names": [
+    "allACh_input_FB_summary.html",
+    "allACh_input_thermo_hygro_summary.html",
+    "allACh_output_FB_summary.html",
+    "allACh_output_descending_DN_other_summary.html",
+    "allACh_output_descending_DNd_summary.html",
+    "allACh_output_descending_DNg_summary.html",
+    "allACh_output_descending_DNge_summary.html",
+    "allACh_output_descending_DNp_summary.html",
+    "allACh_output_descending_DNpe_summary.html",
+    "allACh_output_dopamine_summary.html",
+    "allACh_output_octopamine_tyramine_summary.html",
+    "allACh_output_other_peptidergic_summary.html",
+    "allACh_output_secretory_Hugin_summary.html",
+    "allACh_output_serotonin_summary.html"
+  ],
+  "node_layout": "module centre + 32 clock types on a ring; BAKED_LAYOUT at 0.72 zoom",
+  "edge_label": "full-path hop count, range if mixed; hover gives hop distribution",
+  "edge_width": "number of all-ACh paths",
+  "tables": [
+    "allACh_paths.csv",
+    "allACh_edges.csv",
+    "allACh_summary.csv",
+    "allACh_input_FB_edges.csv",
+    "allACh_input_edges.csv",
+    "allACh_input_other_peptidergic_edges.csv",
+    "allACh_input_thermo_hygro_edges.csv",
+    "allACh_output_descending_DN_other_edges.csv",
+    "allACh_output_descending_DNd_edges.csv",
+    "allACh_output_descending_DNg_edges.csv",
+    "allACh_output_descending_DNge_edges.csv",
+    "allACh_output_descending_DNp_edges.csv",
+    "allACh_output_descending_DNpe_edges.csv",
+    "allACh_output_dopamine_edges.csv",
+    "allACh_output_edges.csv",
+    "allACh_output_octopamine_tyramine_edges.csv",
+    "allACh_output_other_peptidergic_edges.csv",
+    "allACh_output_secretory_Hugin_edges.csv",
+    "allACh_output_serotonin_edges.csv"
+  ],
+  "archived_overviews": "archive/2026-11-02_superseded/211330/",
+  "combined_page": "figures/allACh_all_modules_summary.html",
+  "combined_script": "analysis/206_module_allACh_combined.py (203 edges, 210 descending table, 212 ascending input table)",
+  "combined": {
+    "nodes": 43,
+    "edges": 110,
+    "paths": 1488,
+    "input_modules": 4,
+    "input_only_modules": 2,
+    "output_modules": 7,
+    "reciprocal_modules": 0,
+    "dn_nodes": {
+      "IN::DN": {
+        "edges": 27,
+        "paths": 165
+      },
+      "OUT::DN": {
+        "edges": 5,
+        "paths": 400
+      }
+    },
+    "dn_families_merged": 7,
+    "dn_in_full_paths": 374,
+    "dn_in_boundary_paths": 165,
+    "an_edges": 27,
+    "an_paths": 112,
+    "an_full_paths": 213,
+    "an_boundary_paths": 112,
+    "layout_positions": 42,
+    "layout_extended_with": [
+      "IN::AN",
+      "IN::DN",
+      "OUT::FB"
+    ],
+    "solid_edges": 23,
+    "dashed_edges": 87
+  },
+  "combined_note": "descending families merged into one DN module drawn as two nodes: input DN->clock (IN::DN) and output clock->DN (OUT::DN); AN adds its all-excitatory AN->clock subset; clock->AN not drawn (no exact shared path)",
+  "combined_layout": "module-summary-layout-bak.json (user export; 40 positions; positions-only, fit on open; DN->clock edges reuse OUT::DN)",
+  "untruncated_paths": 8165,
+  "paths_with_clock_clock_hops": 5880,
+  "clock_clock_hops_removed": 11488,
+  "duplicates_collapsed": null,
+  "boundary_paths_before_excitatory_filter": 3161,
+  "boundary_input_paths": 525,
+  "boundary_output_paths_before_excitatory_filter": 3154,
+  "nonexcitatory_output_paths_excluded": 2468,
+  "clock_boundary_rule": "input stops at first clock; output starts at last clock; truncated paths deduplicated",
+  "archived_pre_truncation": "archive/2026-11-02_superseded/213037/",
+  "archived_pre_excitatory": "archive/2026-11-02_superseded/214442/",
+  "module_labels": {
+    "thermo_hygro": "HRNs/TRNs",
+    "FB": "FB",
+    "other_peptidergic": "peptidergic",
+    "octopamine_tyramine": "OANs",
+    "secretory_Hugin": "Hugin",
+    "DN": "DNs",
+    "serotonin": "5-HT",
+    "dopamine": "DANs"
+  },
+  "node_label_note": "display labels only; internal ids and layout keys unchanged; no (in)/(out) suffix",
+  "ilpn_module_paths_excluded": 74,
+  "ilpn_rule": "path module-side endpoint is ilPN; ilPNs remain allowed as relays in other modules",
+  "archived_pre_ilpn": "archive/2026-11-03_superseded/133053/data/clock-paths-32types/module-summary/",
+  "path_metrics": "allACh_paths.csv carries n_full_paths, mean_min_ratio_adj and bottleneck_min_synapses; bottleneck is the minimum synapse count along a path, kept as the minimum over the full paths behind each boundary path",
+  "ilpn_paths_excluded": 350,
+  "folded_ebfb": "2026-11-04: clock->EB/FB output (226) folds in; FB adds 106 all-ACh boundary paths / 5 edges and one page, EB adds none; DROCAT e8309710."
+}

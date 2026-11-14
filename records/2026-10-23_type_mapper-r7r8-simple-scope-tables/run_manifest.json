@@ -1,0 +1,53 @@
+{
+  "script": "analysis/95_build_simple_scope_tables.py",
+  "operation": "assemble simple-policy per-pair scope tables",
+  "drocat_head": "efad4b4301fbf24180ba362c197008e639b64f98",
+  "inputs": "data/processed/clock_network/clock_net_r7r8_grouped_scope_v1/scoped_simple_v1/discover",
+  "outputs": {
+    "common": {
+      "FAFB": "data/processed/clock_network/clock_net_r7r8_grouped_scope_v1/scoped_simple_v1/external/scope_max_flywire_FAFB_v783.csv",
+      "MCNS": "data/processed/clock_network/clock_net_r7r8_grouped_scope_v1/scoped_simple_v1/external/scope_max_male-cns_v1_0.csv",
+      "BANC": "data/processed/clock_network/clock_net_r7r8_grouped_scope_v1/scoped_simple_v1/external/scope_max_banc_v888.csv"
+    },
+    "local": {
+      "FAFB": "data/processed/clock_network/clock_net_r7r8_grouped_scope_v1/scoped_simple_v1/external_local/scope_local_flywire_FAFB_v783.csv",
+      "MCNS": "data/processed/clock_network/clock_net_r7r8_grouped_scope_v1/scoped_simple_v1/external_local/scope_local_male-cns_v1_0.csv",
+      "BANC": "data/processed/clock_network/clock_net_r7r8_grouped_scope_v1/scoped_simple_v1/external_local/scope_local_banc_v888.csv"
+    }
+  },
+  "counts": {
+    "pairs": 42,
+    "common_max_Lt": 6,
+    "common_bounds": {
+      "4": 3,
+      "5": 11,
+      "6": 16,
+      "7": 10,
+      "8": 2
+    },
+    "common_statuses": {
+      "exhausted": 42
+    },
+    "no_path": [],
+    "type_map_sha": {
+      "FAFB": "bf4908dff149",
+      "MCNS": "d997b9e7056c",
+      "BANC": "2a8bfacc7765"
+    }
+  },
+  "rule": {
+    "revisit_policy": "simple",
+    "scope_pad": 2,
+    "scope_hard_cap": 8,
+    "asked": 3,
+    "threshold": 0.01
+  },
+  "written_at": "2026-10-23T14:18:04",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261023_132744.json",
+    "sha256": "88b0c2daa5cb238b308b40ca0bd87d8997777b794e3d15353e6b1cfc95075409",
+    "bytes": 1196,
+    "mtime_s": 1792733264.8210616,
+    "stamp": "20261023_132744"
+  }
+}

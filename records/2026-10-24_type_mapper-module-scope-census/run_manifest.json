@@ -1,0 +1,94 @@
+{
+  "script": "analysis/102_module_scope_census.py",
+  "operation": "module scope census and exclusive assignment",
+  "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+  "mapper": {
+    "requested": true,
+    "active": true,
+    "loaded": true,
+    "source": "male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
+    "source_path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/datasets/male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
+    "version": "1786874221366468492:46054064",
+    "load_error": null,
+    "policy_version": "1"
+  },
+  "precedence": {
+    "secretory": 1,
+    "dopamine": 2,
+    "octopamine_tyramine": 2,
+    "serotonin": 2,
+    "sleep": 3,
+    "descending": 4,
+    "thermo_hygro": 5,
+    "visceral": 6,
+    "sensory_ascending": 7,
+    "other_peptidergic": 8
+  },
+  "counts": {
+    "candidate_rows": 9946,
+    "assigned_rows": 9897,
+    "overlap_bodyIds": 49,
+    "kept_bodyIds": 7088,
+    "dropped_unique_bodyIds": 2809,
+    "runnable_submodules": [
+      [
+        "descending",
+        "descending"
+      ],
+      [
+        "dopamine",
+        "dopamine"
+      ],
+      [
+        "octopamine_tyramine",
+        "octopamine_tyramine"
+      ],
+      [
+        "other_peptidergic",
+        "other_peptidergic"
+      ],
+      [
+        "secretory",
+        "secretory"
+      ],
+      [
+        "sensory_ascending",
+        "sensory_ascending"
+      ],
+      [
+        "serotonin",
+        "serotonin"
+      ],
+      [
+        "sleep",
+        "sleep_AstA1"
+      ],
+      [
+        "sleep",
+        "sleep_ER2"
+      ],
+      [
+        "sleep",
+        "sleep_ER5"
+      ],
+      [
+        "thermo_hygro",
+        "thermo_hygro"
+      ],
+      [
+        "visceral",
+        "visceral"
+      ]
+    ],
+    "not_runnable_submodules": []
+  },
+  "outputs": "data/clock-paths/modules/census",
+  "written_at": "2026-10-24T16:48:24",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261024_163408.json",
+    "sha256": "669241fe051d607272061011905f56f8f4e0e6e74cc673a94955b87a8b0622cf",
+    "bytes": 2155,
+    "mtime_s": 1792830848.509339,
+    "stamp": "20261024_163408"
+  }
+}

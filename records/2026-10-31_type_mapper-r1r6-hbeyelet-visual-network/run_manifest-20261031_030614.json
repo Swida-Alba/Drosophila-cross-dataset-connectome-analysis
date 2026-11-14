@@ -1,0 +1,88 @@
+{
+  "script": "analysis/100_visual_combined_network.py",
+  "operation": "R1-6/HBeyelet -> clock, five-page visual lane",
+  "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038",
+  "inputs": "data/processed/clock_network_32types_paths/r1r6",
+  "counts": {
+    "fafb_paths": 10536,
+    "mcns_paths": 7845,
+    "banc_downstream_paths": 8234,
+    "shared_fafb_mcns": 2517,
+    "conserved": 0,
+    "missing_conserved_targets": [
+      "5th-LNv",
+      "APDN3a",
+      "APDN3b",
+      "APDN3c",
+      "APDN3d",
+      "DN1a",
+      "DN1pA",
+      "DN1pB",
+      "DN1pC",
+      "DN1pD",
+      "DN1pE",
+      "DN2",
+      "LNd_CRY+",
+      "LNd_CRY+_ITP+",
+      "LNd_CRY-",
+      "LPN",
+      "l-CPDN3",
+      "l-LNv",
+      "s-CPDN3a1",
+      "s-CPDN3a2",
+      "s-CPDN3ab1",
+      "s-CPDN3b1",
+      "s-CPDN3bd1",
+      "s-CPDN3c1",
+      "s-CPDN3c2",
+      "s-CPDN3cd1",
+      "s-CPDN3d1",
+      "s-CPDN3d2",
+      "s-CPDN3d3",
+      "s-CPDN3e1",
+      "s-CPDN3e2",
+      "s-LNv"
+    ],
+    "supported_shared_paths": 0,
+    "networks": [
+      [
+        "native_FAFB",
+        186,
+        193,
+        101
+      ],
+      [
+        "native_MCNS",
+        190,
+        200,
+        101
+      ],
+      [
+        "native_BANC",
+        192,
+        155,
+        86
+      ],
+      [
+        "shared_FAFB_MCNS_BANC",
+        185,
+        178,
+        92
+      ],
+      [
+        "conserved",
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "rule": {
+    "top3": "per (source group, target) pair",
+    "conserved": "all accepted top-1000; downstream suffix",
+    "banc_page": "native downstream layer-2 sources",
+    "shared_support": "path-level downstream; first layer dashed"
+  },
+  "outputs": "data/clock-paths-32types/R1_R6_HBeyelet-to-clock",
+  "written_at": "2026-10-31T03:06:14"
+}

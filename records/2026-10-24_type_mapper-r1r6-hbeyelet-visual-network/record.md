@@ -33,3 +33,8 @@ not listed). Clock targets, `R1-6`/`HBeyelet`, and BANC's bootstrap groups
 `Names by dataset`; node tables gained `label` and `dataset_info`.
 Labelled nodes: conserved 10/56, shared 28/97. Topology and counts are
 unchanged.
+
+**Label line break (109).** Shared/conserved node labels now put the
+`(FAFB/BANC)` alternatives on a second line; `109` rewrote only labels and
+preserved ids/positions/layout keys. See
+`records/2026-10-24_type_mapper-wrap-parenthetical-node-labels/`.

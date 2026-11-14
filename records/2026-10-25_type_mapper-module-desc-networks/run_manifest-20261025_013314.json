@@ -1,0 +1,300 @@
+{
+  "script": "analysis/107_module_desc_networks.py",
+  "operation": "descending type-level networks (streamed)",
+  "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+  "paths": {
+    "FAFB": 3755219,
+    "MCNS": 4453573,
+    "BANC": 3866084
+  },
+  "conserved_paths": 11309,
+  "figures": [
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_native_FAFB_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_native_MCNS_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_native_BANC_top3_network.html",
+    "data/clock-paths/modules/figures/type/conserved/types_output_desc_conserved_all_network.html",
+    "data/clock-paths/modules/figures/type/conserved/types_output_desc_descending_DN_other_conserved_all_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DN_other_native_FAFB_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DN_other_native_MCNS_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DN_other_native_BANC_top3_network.html",
+    "data/clock-paths/modules/figures/type/conserved/types_output_desc_descending_DNc_conserved_all_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNc_native_FAFB_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNc_native_MCNS_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNc_native_BANC_top3_network.html",
+    "data/clock-paths/modules/figures/type/conserved/types_output_desc_descending_DNd_conserved_all_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNd_native_FAFB_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNd_native_MCNS_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNd_native_BANC_top3_network.html",
+    "data/clock-paths/modules/figures/type/conserved/types_output_desc_descending_DNg_conserved_all_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNg_native_FAFB_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNg_native_MCNS_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNg_native_BANC_top3_network.html",
+    "data/clock-paths/modules/figures/type/conserved/types_output_desc_descending_DNge_conserved_all_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNge_native_FAFB_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNge_native_MCNS_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNge_native_BANC_top3_network.html",
+    "data/clock-paths/modules/figures/type/conserved/types_output_desc_descending_DNp_conserved_all_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNp_native_FAFB_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNp_native_MCNS_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNp_native_BANC_top3_network.html",
+    "data/clock-paths/modules/figures/type/conserved/types_output_desc_descending_DNpe_conserved_all_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNpe_native_FAFB_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNpe_native_MCNS_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/descending/types_output_desc_descending_DNpe_native_BANC_top3_network.html"
+  ],
+  "coverage": [
+    {
+      "direction": "output_desc",
+      "view": "native_FAFB",
+      "version": "top3",
+      "paths": 12164,
+      "conserved": 11309
+    },
+    {
+      "direction": "output_desc",
+      "view": "native_MCNS",
+      "version": "top3",
+      "paths": 14636,
+      "conserved": 11309
+    },
+    {
+      "direction": "output_desc",
+      "view": "native_BANC",
+      "version": "top3",
+      "paths": 17543,
+      "conserved": 11309
+    },
+    {
+      "direction": "output_desc",
+      "view": "conserved",
+      "version": "all",
+      "paths": 11309,
+      "conserved": 11309
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DN_other",
+      "view": "conserved",
+      "version": "all",
+      "paths": 1797,
+      "conserved": 1797
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DN_other",
+      "view": "native_FAFB",
+      "version": "top3",
+      "paths": 1347,
+      "conserved": 1797
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DN_other",
+      "view": "native_MCNS",
+      "version": "top3",
+      "paths": 1584,
+      "conserved": 1797
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DN_other",
+      "view": "native_BANC",
+      "version": "top3",
+      "paths": 2257,
+      "conserved": 1797
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNc",
+      "view": "conserved",
+      "version": "all",
+      "paths": 278,
+      "conserved": 278
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNc",
+      "view": "native_FAFB",
+      "version": "top3",
+      "paths": 66,
+      "conserved": 278
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNc",
+      "view": "native_MCNS",
+      "version": "top3",
+      "paths": 72,
+      "conserved": 278
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNc",
+      "view": "native_BANC",
+      "version": "top3",
+      "paths": 85,
+      "conserved": 278
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNd",
+      "view": "conserved",
+      "version": "all",
+      "paths": 430,
+      "conserved": 430
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNd",
+      "view": "native_FAFB",
+      "version": "top3",
+      "paths": 356,
+      "conserved": 430
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNd",
+      "view": "native_MCNS",
+      "version": "top3",
+      "paths": 360,
+      "conserved": 430
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNd",
+      "view": "native_BANC",
+      "version": "top3",
+      "paths": 462,
+      "conserved": 430
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNg",
+      "view": "conserved",
+      "version": "all",
+      "paths": 2380,
+      "conserved": 2380
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNg",
+      "view": "native_FAFB",
+      "version": "top3",
+      "paths": 3280,
+      "conserved": 2380
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNg",
+      "view": "native_MCNS",
+      "version": "top3",
+      "paths": 3954,
+      "conserved": 2380
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNg",
+      "view": "native_BANC",
+      "version": "top3",
+      "paths": 4468,
+      "conserved": 2380
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNge",
+      "view": "conserved",
+      "version": "all",
+      "paths": 3000,
+      "conserved": 3000
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNge",
+      "view": "native_FAFB",
+      "version": "top3",
+      "paths": 3704,
+      "conserved": 3000
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNge",
+      "view": "native_MCNS",
+      "version": "top3",
+      "paths": 4812,
+      "conserved": 3000
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNge",
+      "view": "native_BANC",
+      "version": "top3",
+      "paths": 5194,
+      "conserved": 3000
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNp",
+      "view": "conserved",
+      "version": "all",
+      "paths": 1638,
+      "conserved": 1638
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNp",
+      "view": "native_FAFB",
+      "version": "top3",
+      "paths": 1978,
+      "conserved": 1638
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNp",
+      "view": "native_MCNS",
+      "version": "top3",
+      "paths": 2295,
+      "conserved": 1638
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNp",
+      "view": "native_BANC",
+      "version": "top3",
+      "paths": 2992,
+      "conserved": 1638
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNpe",
+      "view": "conserved",
+      "version": "all",
+      "paths": 1786,
+      "conserved": 1786
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNpe",
+      "view": "native_FAFB",
+      "version": "top3",
+      "paths": 1433,
+      "conserved": 1786
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNpe",
+      "view": "native_MCNS",
+      "version": "top3",
+      "paths": 1559,
+      "conserved": 1786
+    },
+    {
+      "direction": "output_desc",
+      "family": "descending_DNpe",
+      "view": "native_BANC",
+      "version": "top3",
+      "paths": 2085,
+      "conserved": 1786
+    }
+  ],
+  "written_at": "2026-10-25T01:33:14"
+}

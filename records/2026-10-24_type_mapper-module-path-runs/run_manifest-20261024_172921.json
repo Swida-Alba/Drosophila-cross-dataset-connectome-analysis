@@ -1,0 +1,46 @@
+{
+  "script": "analysis/103_module_path_runs.py",
+  "operation": "module input/output typed-lane productions",
+  "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+  "inputs": "data/clock-paths/modules/census",
+  "run_root": "data/processed/clock_network/clock_net_module_paths_v1",
+  "gate": [
+    {
+      "direction": "input",
+      "dataset": "FAFB",
+      "paths": 107810,
+      "pairs_reached": 315,
+      "pairs_planned": 378,
+      "clock_sources": 0,
+      "clock_targets": 21,
+      "min_ratio_adj_min": 0.0100020206102242,
+      "min_weight_min": 3.0,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    },
+    {
+      "direction": "input",
+      "dataset": "MCNS",
+      "paths": 108696,
+      "pairs_reached": 210,
+      "pairs_planned": 357,
+      "clock_sources": 0,
+      "clock_targets": 21,
+      "min_ratio_adj_min": 0.0100026775809968,
+      "min_weight_min": 3.0,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    },
+    {
+      "direction": "input",
+      "dataset": "BANC",
+      "paths": 48566,
+      "pairs_reached": 251,
+      "pairs_planned": 399,
+      "clock_sources": 0,
+      "clock_targets": 21,
+      "min_ratio_adj_min": 0.010006615944426,
+      "min_weight_min": 3.0,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    }
+  ],
+  "written_at": "2026-10-24T17:29:21"
+}

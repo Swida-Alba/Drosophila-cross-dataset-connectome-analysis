@@ -1,0 +1,44 @@
+{
+  "script": "analysis/105_module_type_paths.py",
+  "operation": "type-level module paths with inherited group scope",
+  "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+  "inputs": "data/clock-paths/modules/census",
+  "outputs": "data/processed/clock_network/clock_net_module_type_paths_v1",
+  "gate": [
+    {
+      "direction": "output_nondesc",
+      "dataset": "FAFB",
+      "paths": 1543059,
+      "pairs_reached": 1897,
+      "pairs_planned": 1974,
+      "type_labels_source": 21,
+      "type_labels_target": 94,
+      "min_ratio_adj_min": 0.0100018871485185,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    },
+    {
+      "direction": "output_nondesc",
+      "dataset": "MCNS",
+      "paths": 1354699,
+      "pairs_reached": 1710,
+      "pairs_planned": 1848,
+      "type_labels_source": 21,
+      "type_labels_target": 88,
+      "min_ratio_adj_min": 0.0100008130742336,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    },
+    {
+      "direction": "output_nondesc",
+      "dataset": "BANC",
+      "paths": 993002,
+      "pairs_reached": 1804,
+      "pairs_planned": 1974,
+      "type_labels_source": 21,
+      "type_labels_target": 94,
+      "min_ratio_adj_min": 0.0100019611688566,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    }
+  ],
+  "scope": "inherited group-level max_hops; every pair is validation_cap, not a type-specific Lt discovery",
+  "written_at": "2026-10-25T00:00:48"
+}

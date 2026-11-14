@@ -1,0 +1,178 @@
+{
+  "script": "analysis/85_r7r8_group_relabel.py",
+  "operation": "R7/R8 grouped labels + first clock layer only, adj-bearing type-edge network, report re-emit",
+  "stamp": "v1",
+  "run_folder": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_firstclock_v1",
+  "report_dir": "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock",
+  "copied": [
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_report.html",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_visualizations/edge_density_threshold_curves.png",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_visualizations/edge_heatmap_3.png",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_visualizations/path_counts.png",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_visualizations/path_heatmap_3.png",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_visualizations/threshold_alignment_matrix.png",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/conserved_paths/conserved_network_t3_heatmap.html",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/conserved_paths/conserved_network_t3_network.html",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/dataset_metadata_comparison.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/degree_in.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/degree_out.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/degree_statistics.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/edge_density_per_threshold.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/edge_presence_matrix.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/edge_presence_matrix_minsyn_3.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/edge_weight_comparison.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/motif_analysis.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/neuron_counts_by_type.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/neuron_counts_summary.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/path_count_comparison.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/path_presence_matrix.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/path_presence_matrix_minsyn_3.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/pathfinding_provenance.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/threshold_alignment_best_matches.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/threshold_alignment_matrix.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/threshold_combinations.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/threshold_sensitivity.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/top_edges_comparison.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/top_edges_overlap.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/type_resolution_union.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/unified_edge_comparison.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/unified_summary.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/unique_to_banc_v888.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/unique_to_flywire_FAFB_v783.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/comparison_results/unique_to_male-cns_v1_0.csv",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/delegates/flywire_FAFB_v783/Network_minsyn_3.html",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/delegates/male-cns_v1_0/Network_minsyn_3.html",
+    "data/clock-network/reports/clock_r7r8_to_clock_cross_firstclock/delegates/banc_v888/Network_minsyn_3.html"
+  ],
+  "ignored_views": {
+    "flywire_FAFB_v783": {
+      "sankey": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_firstclock_v1/dataset_data/flywire_FAFB_v783/minsyn_8_applied_floor/visualization/Sankey_minsyn_3.html",
+      "heatmap": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_firstclock_v1/dataset_data/flywire_FAFB_v783/minsyn_8_applied_floor/visualization/Heatmap_minsyn_3.html",
+      "pair_report": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_firstclock_v1/dataset_data/flywire_FAFB_v783/minsyn_8_applied_floor/path_report.html"
+    },
+    "male-cns:v1.0": {
+      "sankey": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_firstclock_v1/dataset_data/male-cns_v1_0/minsyn_9_applied_floor/visualization/Sankey_minsyn_3.html",
+      "heatmap": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_firstclock_v1/dataset_data/male-cns_v1_0/minsyn_9_applied_floor/visualization/Heatmap_minsyn_3.html",
+      "pair_report": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_firstclock_v1/dataset_data/male-cns_v1_0/minsyn_9_applied_floor/path_report.html"
+    },
+    "banc_v888": {
+      "sankey": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_firstclock_v1/dataset_data/banc_v888/minsyn_3/visualization/Sankey_minsyn_3.html",
+      "heatmap": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_firstclock_v1/dataset_data/banc_v888/minsyn_3/visualization/Heatmap_minsyn_3.html",
+      "pair_report": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_firstclock_v1/dataset_data/banc_v888/minsyn_3/path_report.html"
+    }
+  },
+  "fnc_cap": {
+    "pathN_to_show": 500,
+    "auto_type_level_refill": false,
+    "note": "visualization-only cap; path tables/report/conserved paths use the full enumeration"
+  },
+  "provenance": {
+    "drocat_sha": "17483281953edc2153629a63b3110bb95338b3b5",
+    "drocat_branch": "v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/bin/python"
+  },
+  "source_run": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1",
+  "first_clock_run": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_firstclock_v1",
+  "grouping": {
+    "source_run": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_v1",
+    "first_clock_run": "data/processed/clock_network/clock_net_r7r8_to_clock_cross_firstclock_v1",
+    "rule": {
+      "R7": [
+        "R7",
+        "R7_unclear",
+        "R7d",
+        "R7p",
+        "R7y"
+      ],
+      "R8": [
+        "R8",
+        "R8_unclear",
+        "R8d",
+        "R8p",
+        "R8y"
+      ],
+      "unchanged": [
+        "R7R8_unclear"
+      ],
+      "first_clock_layer": "exactly one clock token, and it is the final node; clock\u2192clock paths/edges dropped",
+      "edge_metrics": "weight summed; ratio/adj re-derived from summed implied denominators",
+      "network": "type-level source/target/weight/ratio/ratio_adj edge table rendered via VisualizePath"
+    },
+    "datasets": {
+      "FAFB": {
+        "folder": "minsyn_8_applied_floor",
+        "native_path_rows": 11616,
+        "first_layer_path_rows": 8955,
+        "clock_clock_paths_dropped": 2661,
+        "native_edge_rows": 2646,
+        "first_layer_edge_rows": 2430,
+        "clock_clock_edges": 88,
+        "off_first_layer_edges": 216,
+        "untyped_edges": 0,
+        "network": {
+          "nodes": 501,
+          "edges": 2280,
+          "weight_min": 8.0,
+          "weight_max": 34415.0,
+          "ratio_adj_min": 1.75543691727e-05,
+          "ratio_adj_max": 0.4639874739039666
+        }
+      },
+      "MCNS": {
+        "folder": "minsyn_9_applied_floor",
+        "native_path_rows": 14768,
+        "first_layer_path_rows": 7278,
+        "clock_clock_paths_dropped": 2257,
+        "native_edge_rows": 2497,
+        "first_layer_edge_rows": 2184,
+        "clock_clock_edges": 90,
+        "off_first_layer_edges": 156,
+        "untyped_edges": 74,
+        "network": {
+          "nodes": 459,
+          "edges": 2081,
+          "weight_min": 9.0,
+          "weight_max": 35704.0,
+          "ratio_adj_min": 1.27161929413e-05,
+          "ratio_adj_max": 0.5088888888888888
+        }
+      },
+      "BANC": {
+        "folder": "minsyn_3",
+        "native_path_rows": 36262,
+        "first_layer_path_rows": 30111,
+        "clock_clock_paths_dropped": 6093,
+        "native_edge_rows": 7837,
+        "first_layer_edge_rows": 5590,
+        "clock_clock_edges": 143,
+        "off_first_layer_edges": 346,
+        "untyped_edges": 1928,
+        "network": {
+          "nodes": 966,
+          "edges": 5357,
+          "weight_min": 3.0,
+          "weight_max": 6321.0,
+          "ratio_adj_min": 1.18247570997e-05,
+          "ratio_adj_max": 0.3257261410788382
+        }
+      }
+    }
+  },
+  "report_outcome": {
+    "applied": "8/9/3",
+    "total_edges": 8289,
+    "common_edges": 234,
+    "edge_pct": "2.8%",
+    "total_paths": 4829,
+    "common_paths": 24,
+    "path_pct": "0.5%"
+  },
+  "fnc_pass_head": "5f3305de",
+  "report_head": "17483281",
+  "provenance_note": "FNC path pass: DROCAT 5f3305de clean (84's path tables/visuals). First-clock report re-emit: DROCAT 17483281 clean. 17483281 changes only src/morphology.py; coana/comparison/vispath are unchanged between the heads.",
+  "first_clock_rule": "exactly one clock token, at the final node; clock\u2192clock paths and edges are excluded",
+  "network_metrics": "source,target,weight,ratio,ratio_adj embedded; metric selector offers all three",
+  "written_at": "2026-10-21T20:28:42"
+}

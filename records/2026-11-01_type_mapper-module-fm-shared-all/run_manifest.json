@@ -1,0 +1,110 @@
+{
+  "script": [
+    "analysis/163_module_fm_shared_all.py",
+    "analysis/164_module_fm_shared_views.py"
+  ],
+  "operation": "all-module exact-native-type FM shared networks at 1/3/5 %",
+  "drocat_head": "5727693e040e49e83452dec99864406e3e469893",
+  "inputs": {
+    "1pct_sparse": [
+      "clock_net_module_type_paths_1pct_sparse_input_v1",
+      "clock_net_module_type_paths_1pct_sparse_output_nondesc_v1",
+      "clock_net_module_type_paths_1pct_sparse_output_desc_v1"
+    ],
+    "1pct_dense": [
+      "clock_net_module_type_paths_1pct_dense_in_1pctscope_v1",
+      "clock_net_module_type_paths_1pct_capa_out_v1"
+    ],
+    "3pct": [
+      "clock_net_module_type_paths_3pct_v1"
+    ]
+  },
+  "counts": {
+    "pages": 114,
+    "shared": 38,
+    "empty": 76,
+    "by_direction_threshold": [
+      {
+        "direction": "input",
+        "threshold": 0.01,
+        "status": "empty",
+        "n": 10
+      },
+      {
+        "direction": "input",
+        "threshold": 0.01,
+        "status": "shared",
+        "n": 8
+      },
+      {
+        "direction": "input",
+        "threshold": 0.03,
+        "status": "empty",
+        "n": 11
+      },
+      {
+        "direction": "input",
+        "threshold": 0.03,
+        "status": "shared",
+        "n": 7
+      },
+      {
+        "direction": "input",
+        "threshold": 0.05,
+        "status": "empty",
+        "n": 13
+      },
+      {
+        "direction": "input",
+        "threshold": 0.05,
+        "status": "shared",
+        "n": 5
+      },
+      {
+        "direction": "output",
+        "threshold": 0.01,
+        "status": "empty",
+        "n": 6
+      },
+      {
+        "direction": "output",
+        "threshold": 0.01,
+        "status": "shared",
+        "n": 14
+      },
+      {
+        "direction": "output",
+        "threshold": 0.03,
+        "status": "empty",
+        "n": 19
+      },
+      {
+        "direction": "output",
+        "threshold": 0.03,
+        "status": "shared",
+        "n": 1
+      },
+      {
+        "direction": "output",
+        "threshold": 0.05,
+        "status": "empty",
+        "n": 17
+      },
+      {
+        "direction": "output",
+        "threshold": 0.05,
+        "status": "shared",
+        "n": 3
+      }
+    ],
+    "gate_shared_3pct": 3843,
+    "gate_3pct_in_1pct": 602,
+    "gate_3pct_missing_from_1pct": 3241
+  },
+  "caveats": [
+    "threshold sets are per-production, not nested",
+    "exact native-type shared match leaves 76 empty states",
+    "full all-module 1% union run stopped after >10 min; dense/CAPA targeted roots used",
+    "visceral MCNS-only exception"
+  ]
+}

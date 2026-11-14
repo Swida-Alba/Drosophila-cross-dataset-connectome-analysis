@@ -1,0 +1,146 @@
+{
+  "script": "analysis/122_module_1pct_sparse.py",
+  "operation": "1 % sparse-module shared pages, split diagnostics and per-module threshold outcomes",
+  "drocat_head": "84b5d0b2fc8f769cb9b37665cd4c5c26678c481c",
+  "run_roots": [
+    "data/processed/clock_network_32types_paths/clock_net_module_type_paths_1pct_sparse_input_v1",
+    "data/processed/clock_network_32types_paths/clock_net_module_type_paths_1pct_sparse_output_nondesc_v1",
+    "data/processed/clock_network_32types_paths/clock_net_module_type_paths_1pct_sparse_output_desc_v1"
+  ],
+  "gate": [
+    {
+      "direction": "input",
+      "part": "input",
+      "dataset": "FAFB",
+      "paths": 75090,
+      "pairs_reached": 297,
+      "pairs_planned": 448,
+      "scope_validation_cap": 352,
+      "scope_no_path": 96,
+      "capped_pairs": 41,
+      "min_ratio_adj_min": 0.0100020206102242,
+      "threshold": 0.01
+    },
+    {
+      "direction": "input",
+      "part": "input",
+      "dataset": "MCNS",
+      "paths": 50245,
+      "pairs_reached": 461,
+      "pairs_planned": 896,
+      "scope_validation_cap": 736,
+      "scope_no_path": 160,
+      "capped_pairs": 11,
+      "min_ratio_adj_min": 0.0100006897027381,
+      "threshold": 0.01
+    },
+    {
+      "direction": "input",
+      "part": "input",
+      "dataset": "BANC",
+      "paths": 53118,
+      "pairs_reached": 315,
+      "pairs_planned": 864,
+      "scope_validation_cap": 768,
+      "scope_no_path": 96,
+      "capped_pairs": 35,
+      "min_ratio_adj_min": 0.0100019611688566,
+      "threshold": 0.01
+    },
+    {
+      "direction": "output",
+      "part": "output_nondesc",
+      "dataset": "FAFB",
+      "paths": 2469155,
+      "pairs_reached": 2835,
+      "pairs_planned": 2880,
+      "scope_validation_cap": 2869,
+      "scope_no_path": 11,
+      "capped_pairs": 2250,
+      "min_ratio_adj_min": 0.0100018871485185,
+      "threshold": 0.01
+    },
+    {
+      "direction": "output",
+      "part": "output_nondesc",
+      "dataset": "MCNS",
+      "paths": 2100125,
+      "pairs_reached": 2410,
+      "pairs_planned": 2528,
+      "scope_validation_cap": 2517,
+      "scope_no_path": 11,
+      "capped_pairs": 1893,
+      "min_ratio_adj_min": 0.0100008130742336,
+      "threshold": 0.01
+    },
+    {
+      "direction": "output",
+      "part": "output_nondesc",
+      "dataset": "BANC",
+      "paths": 1487723,
+      "pairs_reached": 2657,
+      "pairs_planned": 2784,
+      "scope_validation_cap": 2775,
+      "scope_no_path": 9,
+      "capped_pairs": 1094,
+      "min_ratio_adj_min": 0.0100019611688566,
+      "threshold": 0.01
+    },
+    {
+      "direction": "output",
+      "part": "output_desc",
+      "dataset": "FAFB",
+      "paths": 4408725,
+      "pairs_reached": 4659,
+      "pairs_planned": 15040,
+      "scope_validation_cap": 12345,
+      "scope_no_path": 2695,
+      "capped_pairs": 4195,
+      "min_ratio_adj_min": 0.0100007905763301,
+      "threshold": 0.01
+    },
+    {
+      "direction": "output",
+      "part": "output_desc",
+      "dataset": "MCNS",
+      "paths": 4938624,
+      "pairs_reached": 5354,
+      "pairs_planned": 15328,
+      "scope_validation_cap": 12538,
+      "scope_no_path": 2790,
+      "capped_pairs": 4642,
+      "min_ratio_adj_min": 0.0100008130742336,
+      "threshold": 0.01
+    },
+    {
+      "direction": "output",
+      "part": "output_desc",
+      "dataset": "BANC",
+      "paths": 4126274,
+      "pairs_reached": 6102,
+      "pairs_planned": 14656,
+      "scope_validation_cap": 12029,
+      "scope_no_path": 2627,
+      "capped_pairs": 3210,
+      "min_ratio_adj_min": 0.0100007463243525,
+      "threshold": 0.01
+    }
+  ],
+  "shared_paths": {
+    "input": 61,
+    "output": 94330
+  },
+  "supported_top3": {
+    "input": 51,
+    "output": 8525
+  },
+  "pages": {
+    "shared": 14,
+    "five_pct": 3,
+    "diagnostic": 22
+  },
+  "capped_pairs": 17371,
+  "applied_cutoffs": 17368,
+  "shared_pairs": 12800,
+  "written_at": "2026-11-07T23:11:09"
+}

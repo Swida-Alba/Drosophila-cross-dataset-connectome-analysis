@@ -1,0 +1,6 @@
+path	bytes	sha256
+data/clock-paths-32types/module-summary/secretory-audit/README.md	4154	d9f6da0cf3b032ad59d7053cd2054e6cf72fe2d52667bafb1269f8d055355a76
+data/clock-paths-32types/module-summary/secretory-audit/tables/secretory_membership_per_dataset.csv	2395	c161f03628f851ac5e154b171a5554a3f94738376ea0c49176ee1d567f6b9da3
+data/clock-paths-32types/module-summary/secretory-audit/tables/secretory_path_evidence.csv	1955	d62611751ef61f3d8c16c4893409630e8649593a487eed27ea0eebd4099f8c46
+data/clock-paths-32types/module-summary/secretory-audit/tables/secretory_unenrolled_names.csv	635	00488924a7c0836492ec8de5fd230359bf258bd5ef511951e93846f2eb0637c2
+data/clock-paths-32types/module-summary/secretory-audit/tables/secretory_zero_reasons.csv	3030	92fb889799e6576dd79419ff241b6827e2694757943865f678192fb416ecc1f8

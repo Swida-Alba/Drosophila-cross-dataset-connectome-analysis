@@ -1,0 +1,388 @@
+{
+  "script": "analysis/106_module_type_networks.py",
+  "operation": "type-level module networks",
+  "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+  "inputs": "data/processed/clock_network/clock_net_module_type_paths_v1",
+  "outputs": "data/clock-paths/modules/figures/type",
+  "figures": [
+    "data/clock-paths/modules/figures/type/output/combined/types_output_nondesc_native_FAFB_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/combined/types_output_nondesc_native_MCNS_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/combined/types_output_nondesc_native_BANC_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/combined/types_output_nondesc_shared_top3_network.html",
+    "data/clock-paths/modules/figures/type/conserved/types_output_nondesc_conserved_all_network.html",
+    "data/clock-paths/modules/figures/type/output/octopamine_tyramine/types_output_nondesc_octopamine_tyramine_native_FAFB_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/octopamine_tyramine/types_output_nondesc_octopamine_tyramine_native_MCNS_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/octopamine_tyramine/types_output_nondesc_octopamine_tyramine_native_BANC_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/octopamine_tyramine/types_output_nondesc_octopamine_tyramine_shared_top3_network.html",
+    "data/clock-paths/modules/figures/type/conserved/types_output_nondesc_octopamine_tyramine_conserved_all_network.html",
+    "data/clock-paths/modules/figures/type/output/secretory/types_output_nondesc_secretory_native_FAFB_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/secretory/types_output_nondesc_secretory_native_MCNS_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/secretory/types_output_nondesc_secretory_native_BANC_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/secretory/types_output_nondesc_secretory_shared_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/other_peptidergic/types_output_nondesc_other_peptidergic_native_FAFB_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/other_peptidergic/types_output_nondesc_other_peptidergic_native_MCNS_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/other_peptidergic/types_output_nondesc_other_peptidergic_native_BANC_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/other_peptidergic/types_output_nondesc_other_peptidergic_shared_top3_network.html",
+    "data/clock-paths/modules/figures/type/conserved/types_output_nondesc_other_peptidergic_conserved_all_network.html",
+    "data/clock-paths/modules/figures/type/output/serotonin/types_output_nondesc_serotonin_native_FAFB_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/serotonin/types_output_nondesc_serotonin_native_MCNS_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/serotonin/types_output_nondesc_serotonin_native_BANC_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/serotonin/types_output_nondesc_serotonin_shared_top3_network.html",
+    "data/clock-paths/modules/figures/type/conserved/types_output_nondesc_serotonin_conserved_all_network.html",
+    "data/clock-paths/modules/figures/type/output/dopamine/types_output_nondesc_dopamine_native_FAFB_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/dopamine/types_output_nondesc_dopamine_native_MCNS_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/dopamine/types_output_nondesc_dopamine_native_BANC_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/dopamine/types_output_nondesc_dopamine_shared_top3_network.html",
+    "data/clock-paths/modules/figures/type/conserved/types_output_nondesc_dopamine_conserved_all_network.html",
+    "data/clock-paths/modules/figures/type/output/sleep/types_output_nondesc_sleep_native_FAFB_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/sleep/types_output_nondesc_sleep_native_MCNS_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/sleep/types_output_nondesc_sleep_native_BANC_top3_network.html",
+    "data/clock-paths/modules/figures/type/output/sleep/types_output_nondesc_sleep_shared_top3_network.html",
+    "data/clock-paths/modules/figures/type/conserved/types_output_nondesc_sleep_conserved_all_network.html"
+  ],
+  "coverage": [
+    {
+      "direction": "output_nondesc",
+      "view": "native_FAFB",
+      "version": "top3",
+      "paths": 5685,
+      "volume_paths": 1474426,
+      "conserved": 1811,
+      "shared": 75544
+    },
+    {
+      "direction": "output_nondesc",
+      "view": "native_MCNS",
+      "version": "top3",
+      "paths": 5129,
+      "volume_paths": 1354699,
+      "conserved": 1811,
+      "shared": 75544
+    },
+    {
+      "direction": "output_nondesc",
+      "view": "native_BANC",
+      "version": "top3",
+      "paths": 5373,
+      "volume_paths": 967558,
+      "conserved": 1811,
+      "shared": 75544
+    },
+    {
+      "direction": "output_nondesc",
+      "view": "shared",
+      "version": "top3",
+      "paths": 4666,
+      "volume_paths": 75544,
+      "conserved": 1811,
+      "shared": 75544
+    },
+    {
+      "direction": "output_nondesc",
+      "view": "conserved",
+      "version": "all",
+      "paths": 1811,
+      "volume_paths": 1811,
+      "conserved": 1811,
+      "shared": 75544
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "octopamine_tyramine",
+      "view": "native_FAFB",
+      "version": "top3",
+      "paths": 1183,
+      "volume_paths": 232866,
+      "conserved": 432,
+      "shared": 13045
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "octopamine_tyramine",
+      "view": "native_MCNS",
+      "version": "top3",
+      "paths": 1140,
+      "volume_paths": 241425,
+      "conserved": 432,
+      "shared": 13045
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "octopamine_tyramine",
+      "view": "native_BANC",
+      "version": "top3",
+      "paths": 1239,
+      "volume_paths": 97998,
+      "conserved": 432,
+      "shared": 13045
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "octopamine_tyramine",
+      "view": "shared",
+      "version": "top3",
+      "paths": 1059,
+      "volume_paths": 13045,
+      "conserved": 432,
+      "shared": 13045
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "octopamine_tyramine",
+      "view": "conserved",
+      "version": "all",
+      "paths": 432,
+      "volume_paths": 432,
+      "conserved": 432,
+      "shared": 13045
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "secretory",
+      "view": "native_FAFB",
+      "version": "top3",
+      "paths": 563,
+      "volume_paths": 102404,
+      "conserved": 0,
+      "shared": 2641
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "secretory",
+      "view": "native_MCNS",
+      "version": "top3",
+      "paths": 660,
+      "volume_paths": 124425,
+      "conserved": 0,
+      "shared": 2641
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "secretory",
+      "view": "native_BANC",
+      "version": "top3",
+      "paths": 625,
+      "volume_paths": 41719,
+      "conserved": 0,
+      "shared": 2641
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "secretory",
+      "view": "shared",
+      "version": "top3",
+      "paths": 416,
+      "volume_paths": 2641,
+      "conserved": 0,
+      "shared": 2641
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "other_peptidergic",
+      "view": "native_FAFB",
+      "version": "top3",
+      "paths": 441,
+      "volume_paths": 126108,
+      "conserved": 55,
+      "shared": 6776
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "other_peptidergic",
+      "view": "native_MCNS",
+      "version": "top3",
+      "paths": 420,
+      "volume_paths": 119843,
+      "conserved": 55,
+      "shared": 6776
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "other_peptidergic",
+      "view": "native_BANC",
+      "version": "top3",
+      "paths": 278,
+      "volume_paths": 46643,
+      "conserved": 55,
+      "shared": 6776
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "other_peptidergic",
+      "view": "shared",
+      "version": "top3",
+      "paths": 403,
+      "volume_paths": 6776,
+      "conserved": 55,
+      "shared": 6776
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "other_peptidergic",
+      "view": "conserved",
+      "version": "all",
+      "paths": 55,
+      "volume_paths": 55,
+      "conserved": 55,
+      "shared": 6776
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "serotonin",
+      "view": "native_FAFB",
+      "version": "top3",
+      "paths": 1422,
+      "volume_paths": 431798,
+      "conserved": 157,
+      "shared": 14083
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "serotonin",
+      "view": "native_MCNS",
+      "version": "top3",
+      "paths": 810,
+      "volume_paths": 263304,
+      "conserved": 157,
+      "shared": 14083
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "serotonin",
+      "view": "native_BANC",
+      "version": "top3",
+      "paths": 1508,
+      "volume_paths": 431652,
+      "conserved": 157,
+      "shared": 14083
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "serotonin",
+      "view": "shared",
+      "version": "top3",
+      "paths": 988,
+      "volume_paths": 14083,
+      "conserved": 157,
+      "shared": 14083
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "serotonin",
+      "view": "conserved",
+      "version": "all",
+      "paths": 157,
+      "volume_paths": 157,
+      "conserved": 157,
+      "shared": 14083
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "dopamine",
+      "view": "native_FAFB",
+      "version": "top3",
+      "paths": 1890,
+      "volume_paths": 560696,
+      "conserved": 1101,
+      "shared": 37754
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "dopamine",
+      "view": "native_MCNS",
+      "version": "top3",
+      "paths": 1740,
+      "volume_paths": 548553,
+      "conserved": 1101,
+      "shared": 37754
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "dopamine",
+      "view": "native_BANC",
+      "version": "top3",
+      "paths": 1437,
+      "volume_paths": 344606,
+      "conserved": 1101,
+      "shared": 37754
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "dopamine",
+      "view": "shared",
+      "version": "top3",
+      "paths": 1655,
+      "volume_paths": 37754,
+      "conserved": 1101,
+      "shared": 37754
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "dopamine",
+      "view": "conserved",
+      "version": "all",
+      "paths": 1101,
+      "volume_paths": 1101,
+      "conserved": 1101,
+      "shared": 37754
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "sleep",
+      "view": "native_FAFB",
+      "version": "top3",
+      "paths": 186,
+      "volume_paths": 20554,
+      "conserved": 66,
+      "shared": 1245
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "sleep",
+      "view": "native_MCNS",
+      "version": "top3",
+      "paths": 359,
+      "volume_paths": 57149,
+      "conserved": 66,
+      "shared": 1245
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "sleep",
+      "view": "native_BANC",
+      "version": "top3",
+      "paths": 286,
+      "volume_paths": 4940,
+      "conserved": 66,
+      "shared": 1245
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "sleep",
+      "view": "shared",
+      "version": "top3",
+      "paths": 145,
+      "volume_paths": 1245,
+      "conserved": 66,
+      "shared": 1245
+    },
+    {
+      "direction": "output_nondesc",
+      "family": "sleep",
+      "view": "conserved",
+      "version": "all",
+      "paths": 66,
+      "volume_paths": 66,
+      "conserved": 66,
+      "shared": 1245
+    }
+  ],
+  "written_at": "2026-10-25T02:00:48",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261025_014548.json",
+    "sha256": "504cf464aa8302ef0be1e19b13e089eaf82b3b7120f62446eae7f52a56d68818",
+    "bytes": 15033,
+    "mtime_s": 1792863948.4626465,
+    "stamp": "20261025_014548"
+  }
+}

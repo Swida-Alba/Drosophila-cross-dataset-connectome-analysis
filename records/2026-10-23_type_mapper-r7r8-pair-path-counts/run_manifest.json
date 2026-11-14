@@ -1,0 +1,100 @@
+{
+  "script": "analysis/96_pair_path_counts.py",
+  "operation": "per-pair and per-depth path counts",
+  "drocat_head": "efad4b4301fbf24180ba362c197008e639b64f98",
+  "inputs": "data/processed/clock_network/clock_net_r7r8_grouped_scope_v1/scoped_simple_v1/production",
+  "counts": {
+    "per_dataset": {
+      "FAFB": 62799,
+      "MCNS": 68815,
+      "BANC": 9268
+    },
+    "total": 140882,
+    "pairs": 42,
+    "top_pairs": [
+      {
+        "source": "R8",
+        "target": "s-CPDN3C",
+        "total_paths": 52339
+      },
+      {
+        "source": "R7",
+        "target": "s-CPDN3C",
+        "total_paths": 22308
+      },
+      {
+        "source": "R8",
+        "target": "DN1pE",
+        "total_paths": 11016
+      },
+      {
+        "source": "R8",
+        "target": "s-CPDN3B",
+        "total_paths": 7476
+      },
+      {
+        "source": "R7",
+        "target": "s-CPDN3B",
+        "total_paths": 4203
+      },
+      {
+        "source": "R8",
+        "target": "LNd_CRY-",
+        "total_paths": 3346
+      },
+      {
+        "source": "R8",
+        "target": "DN1pA",
+        "total_paths": 3005
+      },
+      {
+        "source": "R8",
+        "target": "DN2",
+        "total_paths": 2949
+      },
+      {
+        "source": "R7",
+        "target": "LPN",
+        "total_paths": 2519
+      },
+      {
+        "source": "R7",
+        "target": "DN1pC",
+        "total_paths": 2258
+      }
+    ],
+    "lengths": {
+      "FAFB": {
+        "2": 30,
+        "3": 267,
+        "4": 2895,
+        "5": 7747,
+        "6": 17328,
+        "7": 34532
+      },
+      "MCNS": {
+        "2": 11,
+        "3": 227,
+        "4": 2609,
+        "5": 14768,
+        "6": 17510,
+        "7": 33690
+      },
+      "BANC": {
+        "2": 4,
+        "3": 29,
+        "4": 199,
+        "5": 759,
+        "6": 1976,
+        "7": 4845,
+        "8": 1456
+      }
+    }
+  },
+  "outputs": {
+    "pairs": "data/clock-paths/tables/27_pair_path_counts.csv",
+    "lengths": "data/clock-paths/tables/27_pair_path_lengths.csv",
+    "targets": "data/clock-paths/tables/27_target_path_counts.csv"
+  },
+  "written_at": "2026-10-23T14:40:51"
+}

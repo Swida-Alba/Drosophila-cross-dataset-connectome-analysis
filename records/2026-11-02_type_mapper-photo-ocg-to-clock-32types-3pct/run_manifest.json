@@ -1,0 +1,252 @@
+{
+  "script": "analysis/198_photo_ocg_3pct_32.py",
+  "operation": "integrate OCG 3 % paths into photo-to-clock 32-type lane",
+  "method": "exact union of disjoint-source photo3pct and ocg3pct accepted path sets; no pathfinding rerun",
+  "drocat_head": "e087fd53ecec2d6a3945ea92f3308dbcb0db7258",
+  "drocat_dirty": false,
+  "inputs": {
+    "photo_production": "data/processed/clock_network_32types_paths/photo3pct/production",
+    "ocg_production": "data/processed/clock_network_32types_paths/ocg3pct/production",
+    "photo_record": "records/2026-10-31_type_mapper-clock-paths-32types/",
+    "ocg_record": "records/2026-10-31_type_mapper-ocg-to-clock-32types-3pct/",
+    "archived_photo_only": "archive/2026-11-02_superseded/190551/data/clock-paths-32types/photo-to-clock"
+  },
+  "raw_paths": {
+    "FAFB": 66746,
+    "MCNS": 19189,
+    "BANC": 4364
+  },
+  "raw_parts": {
+    "photo_FAFB_raw": 7703.0,
+    "photo_MCNS_raw": 6393.0,
+    "photo_BANC_raw": 3501.0,
+    "ocg_FAFB_raw": 59043.0,
+    "ocg_MCNS_raw": 12796.0,
+    "ocg_BANC_raw": 863.0
+  },
+  "source_stores": {
+    "FAFB": 65707,
+    "MCNS": 19063,
+    "BANC": 4084
+  },
+  "shared": {
+    "paths": 2747,
+    "edges": 662,
+    "nodes": 269,
+    "supported_edges": 310,
+    "unsupported_edges": 352,
+    "source_types": [
+      "HBeyelet",
+      "OCG01a",
+      "OCG01b",
+      "OCG01d",
+      "OCG01e",
+      "OCG01f",
+      "OCG02a",
+      "OCG02c",
+      "R1-6",
+      "R7",
+      "R8"
+    ],
+    "targets": 32
+  },
+  "five_pct": {
+    "paths": 283,
+    "edges": 167,
+    "nodes": 101,
+    "supported_edges": 93
+  },
+  "topk_cutoffs": [
+    {
+      "dataset": "FAFB",
+      "source_type": "R1-6",
+      "target_type": "s-CPDN3bd1",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0402757619738751,
+      "next_bound": 0.0402676198267598,
+      "applied_adj_threshold": 0.0402757619738751
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01b",
+      "target_type": "DN1pA",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0329225848932367,
+      "next_bound": 0.0329079211053686,
+      "applied_adj_threshold": 0.0329225848932367
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "5th-LNv",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309278350515463,
+      "next_bound": 0.0309248554913294,
+      "applied_adj_threshold": 0.0309278350515463
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "APDN3a",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309278350515463,
+      "next_bound": 0.0309248554913294,
+      "applied_adj_threshold": 0.0309278350515463
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "APDN3c",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309278350515463,
+      "next_bound": 0.0309252845126175,
+      "applied_adj_threshold": 0.0309278350515463
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "DN1pA",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309278350515463,
+      "next_bound": 0.0309248554913294,
+      "applied_adj_threshold": 0.0309278350515463
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "LNd_CRY+",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309278350515463,
+      "next_bound": 0.0309248554913294,
+      "applied_adj_threshold": 0.0309278350515463
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "LNd_CRY+_ITP+",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309278350515463,
+      "next_bound": 0.0309248554913294,
+      "applied_adj_threshold": 0.0309278350515463
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "s-CPDN3d1",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309278350515463,
+      "next_bound": 0.0309248554913294,
+      "applied_adj_threshold": 0.0309278350515463
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "s-CPDN3d2",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309278350515463,
+      "next_bound": 0.0309248554913294,
+      "applied_adj_threshold": 0.0309278350515463
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01b",
+      "target_type": "s-CPDN3cd1",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309148264984227,
+      "next_bound": 0.0308888421937381,
+      "applied_adj_threshold": 0.0309148264984227
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01d",
+      "target_type": "s-CPDN3cd1",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309148264984227,
+      "next_bound": 0.0308901635861482,
+      "applied_adj_threshold": 0.0309148264984227
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "s-CPDN3cd1",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.030507754408328,
+      "next_bound": 0.0305029107338384,
+      "applied_adj_threshold": 0.030507754408328
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01b",
+      "target_type": "s-CPDN3a1",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0304881683256839,
+      "next_bound": 0.0304774805282763,
+      "applied_adj_threshold": 0.0304881683256839
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "LPN",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0301267995042425,
+      "next_bound": 0.030114722753346,
+      "applied_adj_threshold": 0.0301267995042425
+    }
+  ],
+  "union_proof": {
+    "photo_shared_paths": 1854,
+    "ocg_shared_paths": 893,
+    "union_paths": 2747,
+    "photo_5pct": 255,
+    "ocg_5pct": 28,
+    "union_5pct": 283
+  },
+  "banc_direct_finding": {
+    "rows": 36031,
+    "canonical_type_edges": 289,
+    "visual_type_edges": 306
+  },
+  "outputs": {
+    "deliverable": "data/clock-paths-32types/photo-to-clock/3pct",
+    "raw_combined_root": "data/processed/clock_network_32types_paths/photo_ocg3pct/"
+  },
+  "pathfinding_heads": {
+    "photo": "7482f314",
+    "ocg": "5727693e"
+  },
+  "merge_render_head": "e087fd53ecec2d6a3945ea92f3308dbcb0db7258",
+  "nt_consensus": {
+    "acetylcholine": 318,
+    "glutamate": 198,
+    "gaba": 89,
+    "unknown": 45,
+    "histamine": 8,
+    "serotonin": 3,
+    "octopamine": 1
+  },
+  "nt_agreement": {
+    "2/2": 307,
+    "3/3": 198,
+    "2/3": 112,
+    "0/2": 45
+  },
+  "nt_rule": "FAFB+MCNS+BANC when BANC supports the edge; FAFB+MCNS otherwise; >=2 agreeing volumes",
+  "layout": {
+    "source": "/Users/apple/Downloads/photo-to-clock-layout-cat-bak2.json",
+    "applied_to": "photo-to-clock_5pct_shared.html",
+    "mode": "baked positions-only; current edge styles preserved",
+    "nodes": 101,
+    "max_position_error": 0.0,
+    "zoom": 0.3154013336597543,
+    "pan": {
+      "x": 720.5938061606206,
+      "y": 152.3999442696256
+    },
+    "storage_key": "cytoscape_layout_photo-to-clock_5pct_shared_network#20261102192243",
+    "backup": "data/clock-paths-32types/photo-to-clock/3pct/figures/photo-to-clock_5pct_shared-layout-bak.json",
+    "edge_styles": "167 current styles; ACh 74 / Glu 62 / GABA 7 / His 6 / unknown 18",
+    "html_baked": true,
+    "local_storage_saved": false,
+    "pre_bake_archive": "archive/2026-11-02_superseded/193639/"
+  }
+}

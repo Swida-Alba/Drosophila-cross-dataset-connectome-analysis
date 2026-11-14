@@ -1,0 +1,131 @@
+{
+  "scripts": [
+    "analysis/102_module_scope_census.py",
+    "analysis/103_module_path_runs.py --threshold 0.03",
+    "analysis/105_module_type_paths.py --threshold 0.03",
+    "analysis/119_module_type_3pct_views.py"
+  ],
+  "group_root": "data/processed/clock_network/clock_net_module_paths_3pct_v1",
+  "type_root": "data/processed/clock_network/clock_net_module_type_paths_3pct_v1",
+  "deliverables": "data/clock-paths/modules/3pct",
+  "pages": [
+    {
+      "direction": "input",
+      "module": "EB",
+      "threshold": 0.03,
+      "shared_paths": 70,
+      "top3_paths": 68,
+      "all5_paths": 4,
+      "supported_top3": 57,
+      "page": "figures/input/EB-to-clock_3pct_shared.html"
+    },
+    {
+      "direction": "input",
+      "module": "FB",
+      "threshold": 0.03,
+      "shared_paths": 123,
+      "top3_paths": 102,
+      "all5_paths": 6,
+      "supported_top3": 74,
+      "page": "figures/input/FB-to-clock_3pct_shared.html"
+    },
+    {
+      "direction": "input",
+      "module": "dopamine",
+      "threshold": 0.03,
+      "shared_paths": 268,
+      "top3_paths": 167,
+      "all5_paths": 0,
+      "supported_top3": 97,
+      "page": "figures/input/dopamine-to-clock_3pct_shared.html"
+    },
+    {
+      "direction": "input",
+      "module": "octopamine_tyramine",
+      "threshold": 0.03,
+      "shared_paths": 509,
+      "top3_paths": 138,
+      "all5_paths": 31,
+      "supported_top3": 104,
+      "page": "figures/input/octopamine_tyramine-to-clock_3pct_shared.html"
+    },
+    {
+      "direction": "input",
+      "module": "other_peptidergic",
+      "threshold": 0.03,
+      "shared_paths": 411,
+      "top3_paths": 138,
+      "all5_paths": 26,
+      "supported_top3": 94,
+      "page": "figures/input/other_peptidergic-to-clock_3pct_shared.html"
+    },
+    {
+      "direction": "input",
+      "module": "serotonin",
+      "threshold": 0.03,
+      "shared_paths": 15,
+      "top3_paths": 15,
+      "all5_paths": 0,
+      "supported_top3": 17,
+      "page": "figures/input/serotonin-to-clock_3pct_shared.html"
+    },
+    {
+      "direction": "input",
+      "module": "thermo_hygro",
+      "threshold": 0.03,
+      "shared_paths": 568,
+      "top3_paths": 269,
+      "all5_paths": 51,
+      "supported_top3": 130,
+      "page": "figures/input/thermo_hygro-to-clock_3pct_shared.html"
+    },
+    {
+      "direction": "input",
+      "module": "visceral",
+      "threshold": 0.02,
+      "shared_paths": 454,
+      "top3_paths": 52,
+      "all5_paths": 0,
+      "supported_top3": 29,
+      "page": "figures/input/visceral-to-clock_2pct_shared.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_CAPA",
+      "threshold": 0.03,
+      "shared_paths": 58,
+      "top3_paths": 26,
+      "all5_paths": 0,
+      "supported_top3": 35,
+      "page": "figures/output/clock-to-secretory_CAPA_3pct_shared.html"
+    }
+  ],
+  "shared": {
+    "input_paths": 1964,
+    "output_paths": 58,
+    "input_modules": 8,
+    "output_modules": 1
+  },
+  "type_paths": {
+    "input_FAFB": 272831,
+    "input_MCNS": 321809,
+    "input_BANC": 10658,
+    "output_nondesc_FAFB": 23553,
+    "output_nondesc_MCNS": 14149,
+    "output_nondesc_BANC": 2703,
+    "output_desc_FAFB": 1648,
+    "output_desc_MCNS": 744,
+    "output_desc_BANC": 192
+  },
+  "direct_finding": {
+    "input_bodyid_rows": 54141,
+    "input_type_edges": 512,
+    "output_bodyid_rows": 1107,
+    "output_type_edges": 47
+  },
+  "cutoffs": {
+    "applied_rows": 142,
+    "five_pct_false_rows": 16002
+  },
+  "written_at": "2026-10-26T02:23:25"
+}

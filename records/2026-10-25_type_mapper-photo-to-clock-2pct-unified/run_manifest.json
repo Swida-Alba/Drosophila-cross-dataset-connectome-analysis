@@ -1,0 +1,225 @@
+{
+  "script": "analysis/113_photo_2pct_three_banc_support_networks.py",
+  "pathfinding_script": "analysis/112_photo_2pct_direct.py",
+  "operation": "photo-to-clock 2 % shared production under the unified 2026-10-25 criteria",
+  "stamp": "2026-10-25T21:10:00",
+  "drocat": {
+    "drocat_sha": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+    "drocat_branch": "HEAD",
+    "drocat_dirty": false,
+    "data_root": "/private/tmp/drocat-clean-495a6ac5",
+    "python": "/Users/apple/anaconda3/bin/python3"
+  },
+  "datasets": {
+    "FAFB": "flywire_FAFB_v783",
+    "MCNS": "male-cns:v1.0",
+    "BANC": "banc_v888"
+  },
+  "parameters": {
+    "threshold": 0.02,
+    "min_synapse": 3,
+    "top_k_per_pair": 1000,
+    "revisit_policy": "simple",
+    "allow_clock_relays": true,
+    "scope_fafb_mcns": "common max-of-local Lt",
+    "scope_banc": "local Lt",
+    "banc_support": "DROCAT direct connection fetch at min_synapse_num=3"
+  },
+  "paths": {
+    "FAFB": {
+      "raw": 5491,
+      "mapped": 5124
+    },
+    "MCNS": {
+      "raw": 6336,
+      "mapped": 6119
+    },
+    "BANC": {
+      "raw": 8769,
+      "mapped": 8508
+    },
+    "shared": 1476,
+    "shared_edges": 611,
+    "shared_nodes": 215,
+    "clock_types": 21
+  },
+  "direct_finding": {
+    "method": "DROCAT _fetch_path_connections (query behind FindDirectConnections)",
+    "bodyid_edges": 37062,
+    "canonical_pairs": 247,
+    "visual_pairs": 261,
+    "supported_edges": 266,
+    "path_supported_edges": 56,
+    "path_edge_supported_edges": 136,
+    "complete_paths": 64
+  },
+  "pair_budget": {
+    "rows": 441,
+    "applied_cutoffs": 0,
+    "shared_applied_cutoffs": 0,
+    "budget_blocked": 0
+  },
+  "storage": {
+    "min_ratio_adj_is": "minimum over holders",
+    "mean_min_ratio_adj_is": "mean over holders",
+    "shared_min_ratio_adj": "min(FAFB,MCNS)",
+    "threshold_views": {
+      "2pct": 1476,
+      "5pct": 103,
+      "10pct": 6
+    }
+  },
+  "representability": {
+    "shared_nodes": 215,
+    "banc_representable_nodes": 140,
+    "unrepresentable_nodes": 75,
+    "edges": 611,
+    "unrepresentable_edges": 296,
+    "representable_edges": 315,
+    "representable_direct_supported": 266,
+    "representable_direct_absent": 49
+  },
+  "rendering": {
+    "hue": "NT consensus",
+    "alpha": "mean adjusted-ratio bands 0.3/0.6/1.0",
+    "line_style": "dashed shared without BANC; solid BANC-supported",
+    "legend": "NT + strength + line style"
+  },
+  "gates": [
+    "all mapped paths min_ratio_adj > 0.02",
+    "all shared paths exact in FAFB+MCNS",
+    "all 84/84/273 pairs top-k certified; none hit 1000",
+    "no budget-blocked pair",
+    "no visual first-layer edge supported",
+    "min_ratio_adj is minimum over holders",
+    "threshold views reproducible from stored table",
+    "page payload has NT hue, edge_alpha and solid/dashed line style"
+  ],
+  "outputs": [
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/figures/photo_to_clock_2pct_shared_banc_direct_edge_support_network.html",
+      "bytes": 2612796,
+      "sha256": "ced49423ff55d08cf28c1a6dc90f58753f2ebbae0b8bfb53e1234cc396d6d3d3"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/figures/photo_to_clock_2pct_shared_banc_path_edge_support_network.html",
+      "bytes": 2612177,
+      "sha256": "9d3c726a01b781b9ec1ed8081732db9e8e9651ce82b583ac212be71f28fc2afd"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/figures/photo_to_clock_2pct_shared_banc_path_support_network.html",
+      "bytes": 2611864,
+      "sha256": "f21c89ed3f5c376539c0415d59fbb9f14658fdcd5098ce2e338aa3a8ce509c13"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/figures/thresholds/3pct/photo_to_clock_2pct_shared_banc_direct_edge_support_3pct_network.html",
+      "bytes": 2204201,
+      "sha256": "df8ae32cfba373c12fa9fd61d28155209f2f2fe81768409a3c966b4a8a877967"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/figures/thresholds/5pct/photo_to_clock_2pct_shared_banc_direct_edge_support_5pct_network.html",
+      "bytes": 2078067,
+      "sha256": "6cfca508d9b5dc6baab01af65b459d75e01755395b26bfb8017c2b621f56aa1e"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/113_banc_direct_shared_edges.csv",
+      "bytes": 23936,
+      "sha256": "26e64dbadf6479be7d29beb7eec4479e4c7d0117f232061076a6e18f4ad2c67f"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/113_mapping_drops.csv",
+      "bytes": 288,
+      "sha256": "f4adce017aa7d2854ce0ee6b8ff31e596aeb05ca3c1a069f5ac8a0c8c7cc5ec8"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/113_pair_budget.csv",
+      "bytes": 25953,
+      "sha256": "dd8bbdfbe623df3823c7c47be4f07ac751eb54536907fe6965932b253f78a550"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/113_shared_edges.csv",
+      "bytes": 215833,
+      "sha256": "dfd2848f1310a7368cd6ea581d346de8b395fbe83882028afaa39f5d04141751"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/113_shared_nodes.csv",
+      "bytes": 9638,
+      "sha256": "576d6f59456c7c0b8a22c9064147e7cd3100f428482c4f80a4195c19682730b3"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/113_shared_paths.csv",
+      "bytes": 329976,
+      "sha256": "181493968d7b0d02542cef73518624dbf22aea29f249892441b4b6b7567cb080"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/113_summary.csv",
+      "bytes": 800,
+      "sha256": "408301167deb15fcdbaaaf49e8ec16a5fb0fbc97ea4d1552d6f0a5fbc2b784f1"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/113_support_by_view.csv",
+      "bytes": 466,
+      "sha256": "518f33eec49802777c6645cf732f81ac228c3b3e38c520a44597bd3f1b3b87ab"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/thresholds/114_threshold_summary.csv",
+      "bytes": 570,
+      "sha256": "cf31cf7e952242a705024128fd535485a8855f05f1842a82b3d8cc59af21569e"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/thresholds/3pct/114_edges.csv",
+      "bytes": 63161,
+      "sha256": "dbc2be7e75b0fc0da83f52dd21cd04ba1ae6f85d9bb8b10846cdded35da9b21b"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/thresholds/3pct/114_nodes.csv",
+      "bytes": 4250,
+      "sha256": "e808ea477e762f9493ef4eeef105e7293ec407c976b25eff133b41793a258471"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/thresholds/3pct/114_paths.csv",
+      "bytes": 118161,
+      "sha256": "e18e0ee809f278d3adccaebfead7140eac831c12ef95a1a6e6d05debbc9bb5fa"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/thresholds/3pct/114_summary.csv",
+      "bytes": 244,
+      "sha256": "da67a6a29608afa2e9133eef768d48e2d29b5b9fd9d181772baf04c2fe104808"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/thresholds/5pct/114_edges.csv",
+      "bytes": 22075,
+      "sha256": "9beef2c570a1e07d94c7eb072a7bff31d79c58da8db97667277c2d7b19906a04"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/thresholds/5pct/114_nodes.csv",
+      "bytes": 2323,
+      "sha256": "a4e2b656ad3c7f1b34945a7476682f4445f626fa84cb6eb65abe6b8e5f9624cc"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/thresholds/5pct/114_paths.csv",
+      "bytes": 22365,
+      "sha256": "761798e12a803f3986eb2d6a0a3b52235520621180da2ddddabe5718b19316ef"
+    },
+    {
+      "path": "data/clock-paths/photo-to-clock/2pct-direct/tables/thresholds/5pct/114_summary.csv",
+      "bytes": 225,
+      "sha256": "0863946777f1a0252868044cbdce54dbf492f3d0a76abe370e36b275b3529b6f"
+    }
+  ],
+  "backend_deviation": "uses DROCAT _fetch_path_connections instead of the public FindDirectConnections wrapper; the wrapper matrices/plots are not part of the support set",
+  "threshold_views": {
+    "3pct": {
+      "paths": 537,
+      "edges": 314,
+      "nodes": 133,
+      "direct_supported_edges": 148
+    },
+    "5pct": {
+      "paths": 103,
+      "edges": 110,
+      "nodes": 72,
+      "direct_supported_edges": 55
+    }
+  }
+}

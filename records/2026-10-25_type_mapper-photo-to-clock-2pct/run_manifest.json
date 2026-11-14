@@ -1,0 +1,77 @@
+{
+  "script": "analysis/110_photo_to_clock_2pct.py",
+  "operation": "photo\u2192clock 2% path-level pilot",
+  "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+  "threshold": 0.02,
+  "before": {
+    "FAFB": 26660,
+    "MCNS": 22265,
+    "BANC": 6524
+  },
+  "after": {
+    "FAFB": 7765,
+    "MCNS": 5604,
+    "BANC": 968
+  },
+  "shared_paths": 2321,
+  "networks": [
+    {
+      "view": "native_FAFB",
+      "version": "top3",
+      "paths": 231,
+      "edges": 246,
+      "nodes": 125
+    },
+    {
+      "view": "native_FAFB",
+      "version": "all",
+      "paths": 7765,
+      "edges": 1666,
+      "nodes": 502
+    },
+    {
+      "view": "native_MCNS",
+      "version": "top3",
+      "paths": 246,
+      "edges": 269,
+      "nodes": 127
+    },
+    {
+      "view": "native_MCNS",
+      "version": "all",
+      "paths": 5604,
+      "edges": 1417,
+      "nodes": 449
+    },
+    {
+      "view": "native_BANC",
+      "version": "top3",
+      "paths": 284,
+      "edges": 205,
+      "nodes": 104
+    },
+    {
+      "view": "native_BANC",
+      "version": "all",
+      "paths": 968,
+      "edges": 335,
+      "nodes": 157
+    },
+    {
+      "view": "shared_FAFB_MCNS_BANC",
+      "version": "top3",
+      "paths": 218,
+      "edges": 230,
+      "nodes": 115
+    },
+    {
+      "view": "shared_FAFB_MCNS_BANC",
+      "version": "all",
+      "paths": 2321,
+      "edges": 760,
+      "nodes": 255
+    }
+  ],
+  "outputs": "data/clock-paths/photo-to-clock/2pct-pilot",
+  "written_at": "2026-10-25T16:14:18"
+}

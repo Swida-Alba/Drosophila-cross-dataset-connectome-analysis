@@ -1,0 +1,239 @@
+{
+  "script": "analysis/207_module_type_heatmap.py",
+  "operation": "all-ACh module-type \u00d7 clock-type path count, path-averaged min adj ratio, and per-cell bottleneck (minimum path min-synapse count) heatmaps",
+  "drocat_head": "ba000de75ca41d3d88c401ec31edaad9ad5ba807",
+  "drocat_dirty": false,
+  "source": "data/clock-paths-32types/module-summary/tables/allACh_paths.csv + an-dn-type-paths/tables/type_pair_metrics.csv (256, native-type variant) / the group-level AN and DN shared tables (merged variant)",
+  "metric": "number of all-ACh boundary module paths per module-type \u00d7 clock-type pair",
+  "directions": {
+    "input": {
+      "rows": "10 native module types + 32 AN + 20 DN in-path native types",
+      "columns": "27 clocks with at least one path (32 canonical, 5 empty dropped)",
+      "module_types": 62,
+      "clock_types_with_paths": 27,
+      "filled_cells": 293,
+      "all_ACh_paths": 794,
+      "page": "figures/input_module_type_clock_paths_heatmap.html",
+      "min_bottleneck_synapses": 3,
+      "max_bottleneck_synapses": 112,
+      "full_paths": 1980,
+      "path_avg_min_adj_ratio": 0.017228,
+      "max_paths_per_cell": 27,
+      "type_level_rows": {
+        "AN": 32,
+        "DN": 20,
+        "rule": "labels with >=1 all-ACh boundary path only (in-path types only)"
+      }
+    },
+    "output": {
+      "rows": "5 excitatory clocks with output paths",
+      "columns": "146 module types",
+      "module_types": 146,
+      "clock_types_with_paths": 5,
+      "filled_cells": 290,
+      "all_ACh_paths": 686,
+      "page": "figures/output_clock_type_module_type_paths_heatmap.html",
+      "min_bottleneck_synapses": 8,
+      "max_bottleneck_synapses": 188,
+      "full_paths": 2524,
+      "path_avg_min_adj_ratio": 0.018107,
+      "max_paths_per_cell": 22,
+      "zero_rows_removed": [
+        "s-LNv",
+        "LNd_CRY-"
+      ]
+    }
+  },
+  "row_order": "module family, then bare type",
+  "clock_order": "canonical 32-type order",
+  "figure_rule": "labels visible; integer Show Values; zero labels ignored; zero cells RGB 250 250 250 (#fafafa); empty rows and columns dropped",
+  "tables": [
+    "input_module_type_clock_paths.csv",
+    "output_module_type_clock_paths.csv",
+    "input_module_type_clock_matrix.csv",
+    "input_module_type_clock_avg_min_adj_ratio_matrix.csv",
+    "input_module_type_clock_bottleneck_min_synapses_matrix.csv",
+    "output_clock_type_module_type_matrix.csv",
+    "output_clock_type_module_type_avg_min_adj_ratio_matrix.csv",
+    "output_clock_type_module_type_bottleneck_min_synapses_matrix.csv",
+    "module_type_heatmap_summary.csv"
+  ],
+  "README": "data/clock-paths-32types/module-summary/type-heatmap/README.md",
+  "all_ACh_only": true,
+  "rule": "1,211 boundary all-ACh paths from the module census after the ilPN exclusion, clock-boundary truncation and excitatory output filter, plus the 256 type-level AN/DN all-ACh cells",
+  "archived_full_shared": "archive/2026-11-03_superseded/130829/data/clock-paths-32types/module-summary/type-heatmap/",
+  "ilPN_excluded": true,
+  "ilPN_note": "five ilPN types removed from other_peptidergic (ALPN/ACh, no verified neuropeptide); ilPNs remain allowed as relays in other modules",
+  "excitatory_output_rows": true,
+  "archived_module_row_output": "archive/2026-11-03_superseded/132904/data/clock-paths-32types/module-summary/type-heatmap/",
+  "metrics": [
+    "n_paths (unique boundary paths)",
+    "path_avg_min_adj_ratio (full-path weighted)",
+    "bottleneck_min_synapses (minimum over full paths of each path min synapse count; not summed)"
+  ],
+  "full_paths": {
+    "input": 1980,
+    "output": 2524,
+    "total": 4504
+  },
+  "path_avg_min_adj_ratio": {
+    "input": 0.017228,
+    "output": 0.018107
+  },
+  "bottleneck_min_synapses": {
+    "input": {
+      "min": 3,
+      "max": 112
+    },
+    "output": {
+      "min": 8,
+      "max": 188
+    }
+  },
+  "archived_summed_bottleneck": "archive/2026-11-03_superseded/140515/data/clock-paths-32types/module-summary/type-heatmap/",
+  "scale_behaviour": "backend behaviour since DROCAT eb683f96 and hardened in 4be59fc5 (fix(vispath): harden heatmap scale and custom range state): pages auto-range the colour domain from the active matrix on every linear/sqrt/log10 switch, colourbar tick labels stay in original units with transformed positions, panel Min/Max fields stay in metric units, and a custom range is stored per metric in metric units and re-placed on each scale switch (blank/reversed panel values are refused). 207 injects no page-level patch and gates on the backend's formatColorbarValue/colorTicks code being present in each page.",
+  "folded_ebfb": "2026-11-04: output grows to 7 x 146 / 290 cells / 686 paths / 2,524 full paths (ratio 0.018107) after the clock->EB/FB output fold; EB adds no column.",
+  "folded_dn": "2026-11-13 (superseded): input 12 x 32 / 184 cells / 802 paths / 2,017 full paths (ratio 0.017656) after the pooled DN input fold.",
+  "superseded_pre_dn": "archive/2026-11-13_module-type-heatmap-before-DN-input/",
+  "an_dn_source": "data/clock-paths-32types/module-summary/an-dn-type-paths/tables/type_pair_metrics.csv \u2014 256: 783 labels, 6,003 exact FAFB+MCNS shared paths, 550 all-ACh, 163 cells over 52 in-path labels (AN 32 / DN 20); group scope inherited (validation_cap), no new discovery",
+  "folded_types": "2026-11-13: the native-type variant (`type-heatmap/`) uses 256's in-path native types (62 x 27 / 293 cells / 794 paths / 1,980 full paths, ratio 0.017228, bottleneck 3-112; output 5 rows) and the merged variant (`type-heatmap/merged/`) keeps pooled ANs + DN name stems (6 input / 12 output; 17 x 27 / 220 cells / 794 / 1,980, ratio 0.017228, bottleneck 3-112; output 5 x 68 / 184, ratio 0.018107, bottleneck 8-98).",
+  "superseded_pre_types": "archive/2026-11-13_module-type-heatmap-before-native-types/",
+  "variants": {
+    "types": "type-heatmap/",
+    "merged": "type-heatmap/merged/"
+  },
+  "script_variant_arg": "--variant types|merged|both (default both)",
+  "merged_variant": {
+    "input": {
+      "rows": "10 native module types + pooled ANs + 6 DN name stems",
+      "module_types": 17,
+      "filled_cells": 220,
+      "all_ACh_paths": 794,
+      "full_paths": 1980,
+      "path_avg_min_adj_ratio": 0.017228,
+      "min_bottleneck_synapses": 3,
+      "max_bottleneck_synapses": 112,
+      "max_paths_per_cell": 27,
+      "columns": "27 clocks with at least one path (32 canonical, 5 empty dropped)",
+      "an_input": "pooled (all 32 native types into one ANs row)",
+      "dn_input": "name stems (6: DNbe, DNde, DNg, DNge, DNp, DNpe)",
+      "dn_input_stems": {
+        "DNbe": {
+          "cells": 2,
+          "boundary_paths": 3,
+          "full_paths": 3
+        },
+        "DNde": {
+          "cells": 1,
+          "boundary_paths": 1,
+          "full_paths": 1
+        },
+        "DNg": {
+          "cells": 21,
+          "boundary_paths": 65,
+          "full_paths": 119
+        },
+        "DNge": {
+          "cells": 4,
+          "boundary_paths": 6,
+          "full_paths": 10
+        },
+        "DNp": {
+          "cells": 23,
+          "boundary_paths": 69,
+          "full_paths": 139
+        },
+        "DNpe": {
+          "cells": 19,
+          "boundary_paths": 42,
+          "full_paths": 149
+        }
+      }
+    },
+    "output": {
+      "rows": "5 excitatory clocks with output paths",
+      "module_types": 146,
+      "filled_cells": 184,
+      "all_ACh_paths": 686,
+      "full_paths": 2524,
+      "path_avg_min_adj_ratio": 0.018107,
+      "min_bottleneck_synapses": 8,
+      "max_bottleneck_synapses": 98,
+      "zero_rows_removed": [
+        "s-LNv",
+        "LNd_CRY-"
+      ],
+      "columns": 68,
+      "max_paths_per_cell": 64,
+      "dn_columns_merged": "name_stems",
+      "dn_native_columns": 90,
+      "dn_boundary_paths": 400,
+      "dn_full_paths": 1271,
+      "dn_stems": {
+        "DNa": {
+          "cells": 2,
+          "boundary_paths": 27,
+          "full_paths": 81
+        },
+        "DNae": {
+          "cells": 2,
+          "boundary_paths": 25,
+          "full_paths": 112
+        },
+        "DNb": {
+          "cells": 1,
+          "boundary_paths": 2,
+          "full_paths": 2
+        },
+        "DNbe": {
+          "cells": 4,
+          "boundary_paths": 37,
+          "full_paths": 125
+        },
+        "DNd": {
+          "cells": 1,
+          "boundary_paths": 17,
+          "full_paths": 25
+        },
+        "DNde": {
+          "cells": 2,
+          "boundary_paths": 15,
+          "full_paths": 28
+        },
+        "DNg": {
+          "cells": 3,
+          "boundary_paths": 70,
+          "full_paths": 156
+        },
+        "DNg_a": {
+          "cells": 4,
+          "boundary_paths": 10,
+          "full_paths": 49
+        },
+        "DNg_b": {
+          "cells": 4,
+          "boundary_paths": 8,
+          "full_paths": 43
+        },
+        "DNge": {
+          "cells": 4,
+          "boundary_paths": 69,
+          "full_paths": 229
+        },
+        "DNp": {
+          "cells": 5,
+          "boundary_paths": 61,
+          "full_paths": 205
+        },
+        "DNpe": {
+          "cells": 5,
+          "boundary_paths": 59,
+          "full_paths": 216
+        }
+      }
+    },
+    "rule": "input AN native types + DN name stems and output DN name stems from allACh/256; output keeps the five clocks with paths"
+  },
+  "empty_axes": "all-zero rows and columns removed from every page and matrix",
+  "zero_fill": "#fafafa (RGB 250 250 250)"
+}

@@ -1,0 +1,259 @@
+{
+  "script": "analysis/153_clock_paths_32types_production.py --lane ocg3pct; analysis/161_ocg_3pct_32.py",
+  "operation": "OCG projection neurons -> 32 clock types, 3 % photo-lane contract",
+  "drocat_head": "5727693e040e49e83452dec99864406e3e469893",
+  "drocat_dirty": false,
+  "source_scope": {
+    "FAFB": [
+      "OCG01a",
+      "OCG01b",
+      "OCG01c",
+      "OCG01d",
+      "OCG01e",
+      "OCG01f",
+      "OCG02a",
+      "OCG02b",
+      "OCG02c"
+    ],
+    "MCNS": [
+      "OCG01a",
+      "OCG01b",
+      "OCG01c",
+      "OCG01d",
+      "OCG01e",
+      "OCG01f",
+      "OCG02a",
+      "OCG02b",
+      "OCG02c"
+    ],
+    "BANC": [
+      "OCG01a",
+      "OCG01b",
+      "OCG01c",
+      "OCG01d",
+      "OCG01e",
+      "OCG01f",
+      "OCG02a",
+      "OCG02b",
+      "OCG02c",
+      "OCG08"
+    ],
+    "mapping": "MCNS native OCG03 -> OCG02a; BANC OCG08 is BANC-only"
+  },
+  "production": {
+    "FAFB": {
+      "paths": 59043,
+      "sources": 8,
+      "targets": 32,
+      "clock_types": 32
+    },
+    "MCNS": {
+      "paths": 12796,
+      "sources": 9,
+      "targets": 32,
+      "clock_types": 32
+    },
+    "BANC": {
+      "paths": 863,
+      "sources": 4,
+      "targets": 32,
+      "clock_types": 32
+    }
+  },
+  "shared": {
+    "paths": 893,
+    "edges": 373,
+    "nodes": 189,
+    "supported_edges": 208,
+    "unsupported_edges": 165,
+    "source_types": [
+      "OCG01a",
+      "OCG01b",
+      "OCG01d",
+      "OCG01e",
+      "OCG01f",
+      "OCG02a",
+      "OCG02c"
+    ]
+  },
+  "five_pct": {
+    "paths": 28,
+    "edges": 28,
+    "nodes": 25,
+    "supported_edges": 23
+  },
+  "topk_cutoffs": [
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01b",
+      "target_type": "DN1pA",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0329225848932367,
+      "next_bound": 0.0329079211053686,
+      "applied_adj_threshold": 0.0329225848932367
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01b",
+      "target_type": "s-CPDN3a1",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0304881683256839,
+      "next_bound": 0.0304774805282763,
+      "applied_adj_threshold": 0.0304881683256839
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01b",
+      "target_type": "s-CPDN3cd1",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309148264984227,
+      "next_bound": 0.0308888421937381,
+      "applied_adj_threshold": 0.0309148264984227
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01d",
+      "target_type": "s-CPDN3cd1",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309148264984227,
+      "next_bound": 0.0308901635861482,
+      "applied_adj_threshold": 0.0309148264984227
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "5th-LNv",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309278350515463,
+      "next_bound": 0.0309248554913294,
+      "applied_adj_threshold": 0.0309278350515463
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "APDN3a",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309278350515463,
+      "next_bound": 0.0309248554913294,
+      "applied_adj_threshold": 0.0309278350515463
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "APDN3c",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309278350515463,
+      "next_bound": 0.0309252845126175,
+      "applied_adj_threshold": 0.0309278350515463
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "DN1pA",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309278350515463,
+      "next_bound": 0.0309248554913294,
+      "applied_adj_threshold": 0.0309278350515463
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "LNd_CRY+",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309278350515463,
+      "next_bound": 0.0309248554913294,
+      "applied_adj_threshold": 0.0309278350515463
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "LNd_CRY+_ITP+",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309278350515463,
+      "next_bound": 0.0309248554913294,
+      "applied_adj_threshold": 0.0309278350515463
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "LPN",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0301267995042425,
+      "next_bound": 0.030114722753346,
+      "applied_adj_threshold": 0.0301267995042425
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "s-CPDN3cd1",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.030507754408328,
+      "next_bound": 0.0305029107338384,
+      "applied_adj_threshold": 0.030507754408328
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "s-CPDN3d1",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309278350515463,
+      "next_bound": 0.0309248554913294,
+      "applied_adj_threshold": 0.0309278350515463
+    },
+    {
+      "dataset": "FAFB",
+      "source_type": "OCG01e",
+      "target_type": "s-CPDN3d2",
+      "accepted": 1000,
+      "weakest_accepted_adj": 0.0309278350515463,
+      "next_bound": 0.0309248554913294,
+      "applied_adj_threshold": 0.0309278350515463
+    }
+  ],
+  "source_stores": {
+    "FAFB": {
+      "paths": 58427,
+      "edges": 2619,
+      "nodes": 988
+    },
+    "MCNS": {
+      "paths": 12786,
+      "edges": 2611,
+      "nodes": 1083
+    },
+    "BANC": {
+      "paths": 863,
+      "edges": 525,
+      "nodes": 305
+    },
+    "drops_vs_raw": {
+      "FAFB": {
+        "total": 616,
+        "visual_intermediate_filtered": 3,
+        "duplicate_mapped_paths": 613,
+        "unmatched": 0
+      },
+      "MCNS": {
+        "total": 10,
+        "visual_intermediate_filtered": 10,
+        "duplicate_mapped_paths": 0,
+        "unmatched": 0
+      },
+      "BANC": {
+        "total": 0,
+        "visual_intermediate_filtered": 0,
+        "duplicate_mapped_paths": 0,
+        "unmatched": 0
+      }
+    }
+  },
+  "banc_direct_finding": {
+    "rows": 7274,
+    "canonical_type_edges": 198,
+    "visual_type_edges": 205
+  },
+  "paths": {
+    "deliverable": "data/clock-paths-32types/ocg-to-clock/3pct",
+    "raw_root": "data/processed/clock_network_32types_paths/ocg3pct"
+  }
+}

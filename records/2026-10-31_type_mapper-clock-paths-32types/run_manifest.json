@@ -1,0 +1,97 @@
+{
+  "script": "analysis/153_clock_paths_32types_production.py + lane mirrors 154/155/157/158/159/160",
+  "operation": "clock-paths 32-type mirror (all current lanes)",
+  "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038",
+  "label_map": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
+  "population": {
+    "FAFB": 242,
+    "MCNS": 245,
+    "BANC": 197
+  },
+  "lanes": {
+    "r7r8": {
+      "paths": [
+        30245,
+        26334,
+        1728
+      ],
+      "conserved_paths": 68,
+      "shared_paths": 9335,
+      "pages": 10
+    },
+    "r1r6": {
+      "paths": [
+        10565,
+        7848,
+        8242
+      ],
+      "shared_paths": 2836,
+      "conserved_paths": 165,
+      "conserved_edges": 119,
+      "conserved_nodes": 60,
+      "pages": 5
+    },
+    "photo3pct": {
+      "paths": [
+        7703,
+        6393,
+        3501
+      ],
+      "shared_paths": 1854,
+      "shared_edges": 475,
+      "shared_nodes": 179,
+      "banc_direct_edges": 216,
+      "pages": 2
+    },
+    "modules_3pct": {
+      "type_paths": {
+        "input": [
+          429283,
+          562952,
+          15377
+        ],
+        "output_nondesc": [
+          31890,
+          28403,
+          3873
+        ],
+        "output_desc": [
+          1438,
+          1430,
+          194
+        ]
+      },
+      "shared_input": 3757,
+      "shared_output": 86,
+      "pages": 229
+    },
+    "modules_1pct_sparse": {
+      "type_paths": {
+        "input": [
+          75090,
+          50245,
+          53118
+        ],
+        "output_nondesc": [
+          2469155,
+          2100125,
+          1487723
+        ],
+        "output_desc": [
+          4408725,
+          4938624,
+          4126274
+        ]
+      },
+      "shared_input": 61,
+      "shared_output": 94330,
+      "pages": 39
+    }
+  },
+  "omitted": [
+    "photo legacy 1pct 31_*",
+    "R7/R8 historical 18-28",
+    "photo 2pct-direct/2pct-pilot/5pct-pilot"
+  ],
+  "correction": "per-volume mappings; F/M maps exclude BANC-only layer-2 labels; BANC support-only"
+}

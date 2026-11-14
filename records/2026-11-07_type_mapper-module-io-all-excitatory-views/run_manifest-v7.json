@@ -1,0 +1,95 @@
+{
+  "stamp": "v7",
+  "finished_at": "2026-11-07T18:01:06",
+  "question": "views of the per-module all-excitatory I/O share (208)",
+  "unit": "full FAFB+MCNS shared 1% paths before clock-boundary and ACh-output filters",
+  "inputs": [
+    {
+      "path": "data/clock-paths-32types/module-summary/all-excitatory-proportions/tables/module_io_all_excitatory_proportions.csv",
+      "sha256": "8801e8f67da7dfc94ddae484e39286f196bb7fd131ebb5cac03e1d4bde181222",
+      "bytes": 4667
+    },
+    {
+      "path": "data/clock-paths-32types/module-summary/all-excitatory-proportions/tables/module_io_all_excitatory_proportions_summary.csv",
+      "sha256": "ae6bec0a727e70fa4f9f250cf9e1881b5521f3869a56daad83b04b17057afc8d",
+      "bytes": 526
+    },
+    {
+      "path": "data/clock-paths-32types/module-summary/all-excitatory-proportions/README.md",
+      "sha256": "4fbbf789db3882b5cc2910f79716f7b1ae440cb8b1fc376665e49eb3f0541758",
+      "bytes": 12307
+    }
+  ],
+  "outputs": [
+    {
+      "path": "data/clock-paths-32types/module-summary/all-excitatory-proportions/figures/module_io_all_excitatory_proportions.png",
+      "sha256": "9c540087334384eef398da20410b295c5681a3f6f819e0d46acac8a11d9af138",
+      "bytes": 488149
+    },
+    {
+      "path": "data/clock-paths-32types/module-summary/all-excitatory-proportions/figures/module_io_all_excitatory_proportions.svg",
+      "sha256": "a79ef93b015c5ee06fe41d37470a90856d9167eec9b3d049edb83d09bdea24b9",
+      "bytes": 26754
+    },
+    {
+      "path": "data/clock-paths-32types/module-summary/all-excitatory-proportions/figures/module_io_all_excitatory_proportions_heatmap.html",
+      "sha256": "222a953a1d9eaa28b71f4d578930db4305b8333a28dde91c7fa1a9321d1fd074",
+      "bytes": 5079284
+    },
+    {
+      "path": "data/clock-paths-32types/module-summary/all-excitatory-proportions/README.md",
+      "sha256": "4fbbf789db3882b5cc2910f79716f7b1ae440cb8b1fc376665e49eb3f0541758",
+      "bytes": 12307
+    },
+    {
+      "path": "data/clock-paths-32types/module-summary/all-excitatory-proportions/manifest.json",
+      "sha256": "6b0d0251d08e64c68de0d3effc6843723e41a84e8d8acb1c18943123c54cbb1e",
+      "bytes": 4562
+    }
+  ],
+  "provenance": {
+    "drocat_sha": "4af51c064a54ca1deecef7018976fb175f0eb09c",
+    "drocat_branch": "heads/v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  },
+  "totals": [
+    {
+      "direction": "input",
+      "total_shared_paths": 29468,
+      "ilpn_module_paths_excluded": 298,
+      "denominator_shared_paths": 29170,
+      "all_excitatory_paths": 3790,
+      "proportion": 0.1299280082,
+      "percent": 12.9928008228,
+      "restrictive_all_excitatory_paths": 2017,
+      "restrictive_proportion": 0.0691463833,
+      "restrictive_percent": 6.914638327
+    },
+    {
+      "direction": "output",
+      "total_shared_paths": 115352,
+      "ilpn_module_paths_excluded": 2711,
+      "denominator_shared_paths": 112641,
+      "all_excitatory_paths": 8002,
+      "proportion": 0.0710398523,
+      "percent": 7.1039852274,
+      "restrictive_all_excitatory_paths": 1948,
+      "restrictive_proportion": 0.0172938806,
+      "restrictive_percent": 1.7293880559
+    },
+    {
+      "direction": "all",
+      "total_shared_paths": 144820,
+      "ilpn_module_paths_excluded": 3009,
+      "denominator_shared_paths": 141811,
+      "all_excitatory_paths": 11792,
+      "proportion": 0.0831529289,
+      "percent": 8.3152928898,
+      "restrictive_all_excitatory_paths": 3965,
+      "restrictive_proportion": 0.0279597492,
+      "restrictive_percent": 2.7959749244
+    }
+  ]
+}

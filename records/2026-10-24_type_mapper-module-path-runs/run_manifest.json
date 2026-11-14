@@ -1,0 +1,101 @@
+{
+  "script": "analysis/103_module_path_runs.py",
+  "operation": "module input/output typed-lane productions",
+  "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+  "inputs": "data/clock-paths/modules/census",
+  "run_root": "data/processed/clock_network/clock_net_module_paths_v1",
+  "gate": [
+    {
+      "direction": "input",
+      "dataset": "FAFB",
+      "paths": 104190,
+      "pairs_reached": 315,
+      "pairs_planned": 378,
+      "validation_cap_pairs": 0,
+      "no_path_pairs": 63,
+      "clock_sources": 0,
+      "clock_targets": 21,
+      "min_ratio_adj_min": 0.0100020206102242,
+      "min_weight_min": 3.0,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    },
+    {
+      "direction": "input",
+      "dataset": "MCNS",
+      "paths": 105635,
+      "pairs_reached": 210,
+      "pairs_planned": 357,
+      "validation_cap_pairs": 0,
+      "no_path_pairs": 63,
+      "clock_sources": 0,
+      "clock_targets": 21,
+      "min_ratio_adj_min": 0.0100026775809968,
+      "min_weight_min": 3.0,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    },
+    {
+      "direction": "input",
+      "dataset": "BANC",
+      "paths": 40959,
+      "pairs_reached": 251,
+      "pairs_planned": 399,
+      "validation_cap_pairs": 0,
+      "no_path_pairs": 63,
+      "clock_sources": 0,
+      "clock_targets": 21,
+      "min_ratio_adj_min": 0.0100062539086929,
+      "min_weight_min": 3.0,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    },
+    {
+      "direction": "output",
+      "dataset": "FAFB",
+      "paths": 185516,
+      "pairs_reached": 441,
+      "pairs_planned": 483,
+      "validation_cap_pairs": 181,
+      "no_path_pairs": 19,
+      "clock_sources": 21,
+      "clock_targets": 0,
+      "min_ratio_adj_min": 0.0100000414080389,
+      "min_weight_min": 3.0,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    },
+    {
+      "direction": "output",
+      "dataset": "MCNS",
+      "paths": 147143,
+      "pairs_reached": 334,
+      "pairs_planned": 441,
+      "validation_cap_pairs": 180,
+      "no_path_pairs": 19,
+      "clock_sources": 20,
+      "clock_targets": 0,
+      "min_ratio_adj_min": 0.0100004308467095,
+      "min_weight_min": 3.0,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    },
+    {
+      "direction": "output",
+      "dataset": "BANC",
+      "paths": 61831,
+      "pairs_reached": 382,
+      "pairs_planned": 483,
+      "validation_cap_pairs": 181,
+      "no_path_pairs": 19,
+      "clock_sources": 20,
+      "clock_targets": 0,
+      "min_ratio_adj_min": 0.0100051089918256,
+      "min_weight_min": 3.0,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    }
+  ],
+  "written_at": "2026-10-24T23:37:47",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261024_184124.json",
+    "sha256": "c3484879ef162cefeaf82c7bb80911e20c2581baf983217cdecafe8070386bb3",
+    "bytes": 3002,
+    "mtime_s": 1792838484.4011338,
+    "stamp": "20261024_184124"
+  }
+}

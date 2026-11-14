@@ -1,0 +1,331 @@
+{
+  "scripts": [
+    "analysis/103_module_path_runs.py --threshold 0.03",
+    "analysis/116_module_3pct_source_data.py",
+    "analysis/117_module_3pct_networks.py --reuse-direct"
+  ],
+  "run_root": "data/processed/clock_network/clock_net_module_paths_3pct_v1",
+  "deliverables": "data/clock-paths/modules/3pct",
+  "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2",
+  "gate": [
+    {
+      "direction": "input",
+      "dataset": "FAFB",
+      "paths": 56908,
+      "pairs_reached": 179,
+      "pairs_planned": 378,
+      "validation_cap_pairs": 22,
+      "no_path_pairs": 189,
+      "clock_sources": 0,
+      "clock_targets": 21,
+      "min_ratio_adj_min": 0.0300344657804037,
+      "min_weight_min": 3.0,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    },
+    {
+      "direction": "input",
+      "dataset": "MCNS",
+      "paths": 62625,
+      "pairs_reached": 207,
+      "pairs_planned": 357,
+      "validation_cap_pairs": 24,
+      "no_path_pairs": 148,
+      "clock_sources": 0,
+      "clock_targets": 21,
+      "min_ratio_adj_min": 0.0300037979491074,
+      "min_weight_min": 3.0,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    },
+    {
+      "direction": "input",
+      "dataset": "BANC",
+      "paths": 5916,
+      "pairs_reached": 183,
+      "pairs_planned": 399,
+      "validation_cap_pairs": 24,
+      "no_path_pairs": 190,
+      "clock_sources": 0,
+      "clock_targets": 21,
+      "min_ratio_adj_min": 0.0300088261253309,
+      "min_weight_min": 3.0,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    },
+    {
+      "direction": "output",
+      "dataset": "FAFB",
+      "paths": 12090,
+      "pairs_reached": 183,
+      "pairs_planned": 483,
+      "validation_cap_pairs": 129,
+      "no_path_pairs": 277,
+      "clock_sources": 19,
+      "clock_targets": 0,
+      "min_ratio_adj_min": 0.030050083472454,
+      "min_weight_min": 6.0,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    },
+    {
+      "direction": "output",
+      "dataset": "MCNS",
+      "paths": 7316,
+      "pairs_reached": 147,
+      "pairs_planned": 441,
+      "validation_cap_pairs": 114,
+      "no_path_pairs": 270,
+      "clock_sources": 20,
+      "clock_targets": 0,
+      "min_ratio_adj_min": 0.030062893081761,
+      "min_weight_min": 6.0,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    },
+    {
+      "direction": "output",
+      "dataset": "BANC",
+      "paths": 1055,
+      "pairs_reached": 119,
+      "pairs_planned": 483,
+      "validation_cap_pairs": 129,
+      "no_path_pairs": 277,
+      "clock_sources": 16,
+      "clock_targets": 0,
+      "min_ratio_adj_min": 0.0300404390525707,
+      "min_weight_min": 3.0,
+      "drocat_head": "495a6ac52c4bc7e946ad0b26cedd2bfa273b79a2"
+    }
+  ],
+  "shared": {
+    "input_paths": 5124,
+    "input_shared_edges": 2267,
+    "output_paths": 324,
+    "output_shared_edges": 305,
+    "visceral_2pct_paths": 235
+  },
+  "cutoffs": {
+    "rows": 73,
+    "min": 0.0300881151944981,
+    "max": 0.0429468120251073,
+    "budget_blocked": 0
+  },
+  "pages": [
+    {
+      "direction": "input",
+      "module": "dopamine",
+      "threshold": 0.03,
+      "shared_paths": 1083,
+      "shared_5pct": 8,
+      "edges": 500,
+      "supported_edges": 294,
+      "page": "figures/input/dopamine-to-clock_3pct_shared.html",
+      "summary_page": "figures/input/dopamine-to-clock_5pct_shared.html"
+    },
+    {
+      "direction": "input",
+      "module": "octopamine_tyramine",
+      "threshold": 0.03,
+      "shared_paths": 2096,
+      "shared_5pct": 104,
+      "edges": 703,
+      "supported_edges": 295,
+      "page": "figures/input/octopamine_tyramine-to-clock_3pct_shared.html",
+      "summary_page": "figures/input/octopamine_tyramine-to-clock_5pct_shared.html"
+    },
+    {
+      "direction": "input",
+      "module": "other_peptidergic",
+      "threshold": 0.03,
+      "shared_paths": 749,
+      "shared_5pct": 47,
+      "edges": 263,
+      "supported_edges": 187,
+      "page": "figures/input/other_peptidergic-to-clock_3pct_shared.html",
+      "summary_page": "figures/input/other_peptidergic-to-clock_5pct_shared.html"
+    },
+    {
+      "direction": "input",
+      "module": "sensory_ascending",
+      "threshold": 0.03,
+      "shared_paths": 3,
+      "shared_5pct": 0,
+      "edges": 12,
+      "supported_edges": 6,
+      "page": "figures/input/sensory_ascending-to-clock_3pct_shared.html",
+      "summary_page": NaN
+    },
+    {
+      "direction": "input",
+      "module": "serotonin",
+      "threshold": 0.03,
+      "shared_paths": 23,
+      "shared_5pct": 0,
+      "edges": 40,
+      "supported_edges": 19,
+      "page": "figures/input/serotonin-to-clock_3pct_shared.html",
+      "summary_page": NaN
+    },
+    {
+      "direction": "input",
+      "module": "sleep_AstA1",
+      "threshold": 0.03,
+      "shared_paths": 364,
+      "shared_5pct": 4,
+      "edges": 283,
+      "supported_edges": 115,
+      "page": "figures/input/sleep_AstA1-to-clock_3pct_shared.html",
+      "summary_page": "figures/input/sleep_AstA1-to-clock_5pct_shared.html"
+    },
+    {
+      "direction": "input",
+      "module": "sleep_ER2",
+      "threshold": 0.03,
+      "shared_paths": 236,
+      "shared_5pct": 2,
+      "edges": 176,
+      "supported_edges": 136,
+      "page": "figures/input/sleep_ER2-to-clock_3pct_shared.html",
+      "summary_page": "figures/input/sleep_ER2-to-clock_5pct_shared.html"
+    },
+    {
+      "direction": "input",
+      "module": "sleep_ER5",
+      "threshold": 0.03,
+      "shared_paths": 8,
+      "shared_5pct": 0,
+      "edges": 24,
+      "supported_edges": 22,
+      "page": "figures/input/sleep_ER5-to-clock_3pct_shared.html",
+      "summary_page": NaN
+    },
+    {
+      "direction": "input",
+      "module": "thermo_hygro",
+      "threshold": 0.03,
+      "shared_paths": 562,
+      "shared_5pct": 83,
+      "edges": 266,
+      "supported_edges": 210,
+      "page": "figures/input/thermo_hygro-to-clock_3pct_shared.html",
+      "summary_page": "figures/input/thermo_hygro-to-clock_5pct_shared.html"
+    },
+    {
+      "direction": "input",
+      "module": "visceral",
+      "threshold": 0.02,
+      "shared_paths": 235,
+      "shared_5pct": 0,
+      "edges": 268,
+      "supported_edges": 92,
+      "page": "figures/input/visceral-to-clock_2pct_shared.html",
+      "summary_page": NaN
+    },
+    {
+      "direction": "output",
+      "module": "descending_DNc",
+      "threshold": 0.03,
+      "shared_paths": 84,
+      "shared_5pct": 0,
+      "edges": 45,
+      "supported_edges": 34,
+      "page": "figures/output/clock-to-descending_DNc_3pct_shared.html",
+      "summary_page": NaN
+    },
+    {
+      "direction": "output",
+      "module": "octopamine_tyramine",
+      "threshold": 0.03,
+      "shared_paths": 6,
+      "shared_5pct": 2,
+      "edges": 15,
+      "supported_edges": 12,
+      "page": "figures/output/clock-to-octopamine_tyramine_3pct_shared.html",
+      "summary_page": "figures/output/clock-to-octopamine_tyramine_5pct_shared.html"
+    },
+    {
+      "direction": "output",
+      "module": "secretory_DH44",
+      "threshold": 0.03,
+      "shared_paths": 25,
+      "shared_5pct": 0,
+      "edges": 35,
+      "supported_edges": 18,
+      "page": "figures/output/clock-to-secretory_DH44_3pct_shared.html",
+      "summary_page": NaN
+    },
+    {
+      "direction": "output",
+      "module": "secretory_DILP",
+      "threshold": 0.03,
+      "shared_paths": 2,
+      "shared_5pct": 0,
+      "edges": 7,
+      "supported_edges": 2,
+      "page": "figures/output/clock-to-secretory_DILP_3pct_shared.html",
+      "summary_page": NaN
+    },
+    {
+      "direction": "output",
+      "module": "secretory_DMS",
+      "threshold": 0.03,
+      "shared_paths": 8,
+      "shared_5pct": 0,
+      "edges": 23,
+      "supported_edges": 9,
+      "page": "figures/output/clock-to-secretory_DMS_3pct_shared.html",
+      "summary_page": NaN
+    },
+    {
+      "direction": "output",
+      "module": "secretory_Hugin",
+      "threshold": 0.03,
+      "shared_paths": 1,
+      "shared_5pct": 0,
+      "edges": 7,
+      "supported_edges": 3,
+      "page": "figures/output/clock-to-secretory_Hugin_3pct_shared.html",
+      "summary_page": NaN
+    },
+    {
+      "direction": "output",
+      "module": "secretory_NSC_unknown",
+      "threshold": 0.03,
+      "shared_paths": 83,
+      "shared_5pct": 0,
+      "edges": 55,
+      "supported_edges": 44,
+      "page": "figures/output/clock-to-secretory_NSC_unknown_3pct_shared.html",
+      "summary_page": NaN
+    },
+    {
+      "direction": "output",
+      "module": "sleep_ER2",
+      "threshold": 0.03,
+      "shared_paths": 46,
+      "shared_5pct": 6,
+      "edges": 54,
+      "supported_edges": 25,
+      "page": "figures/output/clock-to-sleep_ER2_3pct_shared.html",
+      "summary_page": "figures/output/clock-to-sleep_ER2_5pct_shared.html"
+    },
+    {
+      "direction": "output",
+      "module": "sleep_ER5",
+      "threshold": 0.03,
+      "shared_paths": 69,
+      "shared_5pct": 16,
+      "edges": 64,
+      "supported_edges": 20,
+      "page": "figures/output/clock-to-sleep_ER5_3pct_shared.html",
+      "summary_page": "figures/output/clock-to-sleep_ER5_5pct_shared.html"
+    }
+  ],
+  "written_at": "2026-10-25T23:49:04",
+  "direct_finding": {
+    "input_bodyid_edges": 52742,
+    "input_type_edges": 820,
+    "output_bodyid_edges": 9267,
+    "output_type_edges": 96,
+    "min_synapse_num": 3
+  },
+  "status": "pre-change under the 2026-10-26 module rerun rules (type-level endpoints, directional input/output sets minus sleep, sleep removed/ER5-ER2->EB/AstA1->other_peptidergic, EB/FB input-only, 3% top-3 / 5% all)",
+  "superseded_by_rule": "data/clock-paths/modules/CRITERIA.md#type-level-endpoints-2026-10-26",
+  "superseded_by_plan": "_plan/plan-2026-10-25-unified-clock-path-criteria-rerun.md#01-2026-10-26-update--all-modules-ebfb-top-3all-5"
+}

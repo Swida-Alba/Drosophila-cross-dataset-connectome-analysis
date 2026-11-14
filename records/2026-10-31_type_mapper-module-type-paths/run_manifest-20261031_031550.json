@@ -1,0 +1,110 @@
+{
+  "script": "analysis/105_module_type_paths.py",
+  "operation": "type-level module paths with inherited group scope",
+  "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038",
+  "inputs": "data/clock-paths-32types/modules/census",
+  "outputs": "data/processed/clock_network_32types_paths/clock_net_module_type_paths_3pct_v1",
+  "gate": [
+    {
+      "direction": "input",
+      "dataset": "FAFB",
+      "paths": 429283,
+      "pairs_reached": 3272,
+      "pairs_planned": 5312,
+      "type_labels_source": 166,
+      "type_labels_target": 32,
+      "min_ratio_adj_min": 0.0300019481784531,
+      "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038"
+    },
+    {
+      "direction": "input",
+      "dataset": "MCNS",
+      "paths": 562952,
+      "pairs_reached": 4892,
+      "pairs_planned": 7296,
+      "type_labels_source": 228,
+      "type_labels_target": 32,
+      "min_ratio_adj_min": 0.0300027525461051,
+      "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038"
+    },
+    {
+      "direction": "input",
+      "dataset": "BANC",
+      "paths": 15377,
+      "pairs_reached": 1228,
+      "pairs_planned": 6912,
+      "type_labels_source": 216,
+      "type_labels_target": 32,
+      "min_ratio_adj_min": 0.0300088261253309,
+      "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038"
+    },
+    {
+      "direction": "output_nondesc",
+      "dataset": "FAFB",
+      "paths": 31890,
+      "pairs_reached": 194,
+      "pairs_planned": 2912,
+      "type_labels_source": 32,
+      "type_labels_target": 91,
+      "min_ratio_adj_min": 0.0300039478878799,
+      "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038"
+    },
+    {
+      "direction": "output_nondesc",
+      "dataset": "MCNS",
+      "paths": 28403,
+      "pairs_reached": 271,
+      "pairs_planned": 2624,
+      "type_labels_source": 32,
+      "type_labels_target": 82,
+      "min_ratio_adj_min": 0.0300039478878799,
+      "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038"
+    },
+    {
+      "direction": "output_nondesc",
+      "dataset": "BANC",
+      "paths": 3873,
+      "pairs_reached": 132,
+      "pairs_planned": 2816,
+      "type_labels_source": 32,
+      "type_labels_target": 88,
+      "min_ratio_adj_min": 0.0300804477089891,
+      "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038"
+    },
+    {
+      "direction": "output_desc",
+      "dataset": "FAFB",
+      "paths": 1438,
+      "pairs_reached": 50,
+      "pairs_planned": 15040,
+      "type_labels_source": 32,
+      "type_labels_target": 470,
+      "min_ratio_adj_min": 0.030050083472454,
+      "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038"
+    },
+    {
+      "direction": "output_desc",
+      "dataset": "MCNS",
+      "paths": 1430,
+      "pairs_reached": 52,
+      "pairs_planned": 15328,
+      "type_labels_source": 32,
+      "type_labels_target": 479,
+      "min_ratio_adj_min": 0.030062893081761,
+      "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038"
+    },
+    {
+      "direction": "output_desc",
+      "dataset": "BANC",
+      "paths": 194,
+      "pairs_reached": 25,
+      "pairs_planned": 14656,
+      "type_labels_source": 32,
+      "type_labels_target": 458,
+      "min_ratio_adj_min": 0.0300829875518672,
+      "drocat_head": "7482f31451ecb26dc589f0e614f5d7e343247038"
+    }
+  ],
+  "scope": "inherited group-level max_hops; every pair is validation_cap, not a type-specific Lt discovery",
+  "written_at": "2026-10-31T03:15:50"
+}

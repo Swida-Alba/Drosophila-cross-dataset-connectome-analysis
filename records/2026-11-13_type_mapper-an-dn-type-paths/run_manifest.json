@@ -1,0 +1,98 @@
+{
+  "script": "analysis/256_an_dn_type_paths.py",
+  "operation": "type-level AN/DN paths with inherited group scope, shared exact FAFB+MCNS and all-ACh cells",
+  "drocat_head": "ba000de75ca41d3d88c401ec31edaad9ad5ba807",
+  "drocat_dirty": false,
+  "datasets": {
+    "FAFB": "flywire_FAFB_v783",
+    "MCNS": "male-cns:v1.0",
+    "BANC": "banc_v888"
+  },
+  "threshold": 0.01,
+  "labels": 783,
+  "labelled_neurons": 6639,
+  "groups": [
+    "AN",
+    "descending_DN_other",
+    "descending_DNc",
+    "descending_DNd",
+    "descending_DNg",
+    "descending_DNge",
+    "descending_DNp",
+    "descending_DNpe"
+  ],
+  "shared_paths": 6003,
+  "all_excitatory_paths": 550,
+  "cells": 163,
+  "in_path_labels": 52,
+  "gate": [
+    {
+      "dataset": "FAFB",
+      "paths": 220832,
+      "pairs_reached": 8032,
+      "pairs_planned": 25056,
+      "type_labels_source": 783,
+      "type_labels_target": 32,
+      "min_ratio_adj_min": 0.010002,
+      "drocat_head": "ba000de75ca41d3d88c401ec31edaad9ad5ba807"
+    },
+    {
+      "dataset": "MCNS",
+      "paths": 291313,
+      "pairs_reached": 9498,
+      "pairs_planned": 25056,
+      "type_labels_source": 783,
+      "type_labels_target": 32,
+      "min_ratio_adj_min": 0.010002,
+      "drocat_head": "ba000de75ca41d3d88c401ec31edaad9ad5ba807"
+    },
+    {
+      "dataset": "BANC",
+      "paths": 54201,
+      "pairs_reached": 5618,
+      "pairs_planned": 22592,
+      "type_labels_source": 706,
+      "type_labels_target": 32,
+      "min_ratio_adj_min": 0.010002,
+      "drocat_head": "ba000de75ca41d3d88c401ec31edaad9ad5ba807"
+    }
+  ],
+  "rule": "inherited group Lt / max_hops (validation_cap); >=3 synapses; exact realized min_ratio_adj > 1 %; top-1000 per pair; clock relays allowed",
+  "outputs": "data/processed/clock_network_32types_paths/clock_net_module_type_paths_1pct_andn_input_v1",
+  "deliverable": "data/clock-paths-32types/module-summary/an-dn-type-paths",
+  "written_at": "2026-11-13T23:12:13",
+  "catalog": {
+    "labels": 783,
+    "groups": {
+      "AN": 336,
+      "DN": 447
+    },
+    "labelled_neurons": 6639,
+    "shared_canonical_keys": "both volumes required",
+    "in_path_labels": 52,
+    "in_path_AN": 32,
+    "in_path_DN": 20
+  },
+  "shared": {
+    "exact_paths": 6003,
+    "all_excitatory_paths": 550,
+    "boundary_cells": 163,
+    "boundary_paths": 269,
+    "full_paths": 550,
+    "AN": {
+      "boundary": 83,
+      "full": 129
+    },
+    "DN": {
+      "boundary": 186,
+      "full": 421
+    }
+  },
+  "scope": "inherited group Lt / max_hops; every pair validation_cap; no type-specific discovery",
+  "banc_role": "diagnostic support only; never enters shared metrics; 706 labels (77 without BANC neurons omitted), 22,592 pairs",
+  "caveats": [
+    "type-level boundaries can exceed the group-level count because the group label collapses source neurons",
+    "shared requires identical relay type tokens in FAFB and MCNS",
+    "FAFB-only or MCNS-only canonical keys are not run"
+  ]
+}
