@@ -33,9 +33,21 @@ jackknife at >=3 keeps the sign 100% (in-12254, out-11901), 98.4% (out-12254) an
 92.2% (in-11901); eps=1e-2 flips in-11901. Details in llr_robustness.csv,
 llr_scores.csv, llr_combined.csv.
 
+**Significance (>=3).** One neuron per (side x type) cell means no across-neuron
+test exists; the posed question is whether counting noise could flip the
+assignment. Multinomial synapse bootstrap (B=2000, seed=20261110; anchors
+resampled once per replicate, coupled):
+12254 +0.187 [+0.081, +0.289] P(wrong sign)=0.0005; 11901 -0.384 [-0.501, -0.272] P(wrong sign)=0.0000; difference_12254_minus_11901 +0.571 [+0.430, +0.716] P(wrong sign)=0.0000.
+Permutation cross-check (anchor log-ratio permuted across partner types, B=20000,
+two-sided): 12254/combined p=0.7722; 11901/combined p=0.5361.
+Full tables: llr_bootstrap.csv, llr_permutation.csv. Caveats: synapses within a
+connection are clumped (multinomial is anti-conservative); partner-type support is
+held fixed (bootstrap cannot invent unobserved partners).
+
 **Decisions.** Read-only; no curation/deck/table edited. The settlement stands;
 this is the graceful full-partner connectivity confirmation the user asked for.
 
 **Files.** analysis/244_...; data/profiling_and_comparison/figures/
-5thslnv_lnd6_full_partner_llr/ (scores, contributions, robustness, baseline cosine,
-figure, README); this record + provenance + manifest.
+5thslnv_lnd6_full_partner_llr/ (scores, combined, bootstrap, permutation,
+contributions, robustness, baseline cosine, error-bar figure, README);
+this record + provenance + manifest.

@@ -1,0 +1,440 @@
+{
+  "script": "analysis/140_5thslnv_lnd6_shared_partner_validation.py",
+  "stamp": "20261027_200121",
+  "dataset": "male-cns:v1.0",
+  "safe_name": "male-cns_v1_0",
+  "connection_cache": "cache/male-cns_v1_0/connections.parquet",
+  "neuron_table": "datasets/male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
+  "curation": "user_data/mcns_double_claimed_assignments.csv",
+  "original_pairing_run": "profiling_MCNS_5thsLNv_LNd6_20260924_170711",
+  "ids": [
+    "12254",
+    "13531",
+    "11901",
+    "14633"
+  ],
+  "assignment": {
+    "12254": "5th-LNv",
+    "13531": "5th-LNv",
+    "11901": "LNd_CRY+_ITP+",
+    "14633": "LNd_CRY+_ITP+"
+  },
+  "anchors": {
+    "5th-LNv": "13531",
+    "LNd_CRY+_ITP+": "14633"
+  },
+  "primary_threshold": 3,
+  "thresholds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    15
+  ],
+  "definitions": {
+    "unit": "partner type (native MCNS type), side-agnostic",
+    "l_shared": "partner types connected by both 13531 and 14633",
+    "share": "weight on a type / weight over the L-shared set",
+    "differential": "|share(13531) - share(14633)|, top 10 per direction",
+    "verdict": {
+      "supported": "both R margins >= 0.01 and curated partition margin >= 0.05",
+      "weak": "curated wins but a margin is below those floors",
+      "contradicted": "an R neuron is closer to the other anchor"
+    }
+  },
+  "counts": {
+    "scopes": {
+      "out": {
+        "l_shared": 39,
+        "group_shared": 58,
+        "group_only": 19
+      },
+      "in": {
+        "l_shared": 24,
+        "group_shared": 31,
+        "group_only": 7
+      }
+    },
+    "partner_bodyids_l_shared": {
+      "out": 76,
+      "in": 51
+    },
+    "untyped_at_primary": {
+      "out": {
+        "rows_at_threshold": 546,
+        "untyped_rows": 3,
+        "untyped_partner_bodyids": 2,
+        "untyped_synapses": 11.0,
+        "typed_rows": 543,
+        "typed_synapses": 4552.0
+      },
+      "in": {
+        "rows_at_threshold": 295,
+        "untyped_rows": 2,
+        "untyped_partner_bodyids": 2,
+        "untyped_synapses": 6.0,
+        "typed_rows": 293,
+        "typed_synapses": 6155.0
+      }
+    },
+    "untyped_by_threshold": {
+      "out": {
+        "1": {
+          "rows_at_threshold": 1402,
+          "untyped_rows": 23,
+          "untyped_partner_bodyids": 14,
+          "untyped_synapses": 41.0,
+          "typed_rows": 1379,
+          "typed_synapses": 5629.0
+        },
+        "2": {
+          "rows_at_threshold": 797,
+          "untyped_rows": 13,
+          "untyped_partner_bodyids": 8,
+          "untyped_synapses": 31.0,
+          "typed_rows": 784,
+          "typed_synapses": 5034.0
+        },
+        "3": {
+          "rows_at_threshold": 546,
+          "untyped_rows": 3,
+          "untyped_partner_bodyids": 2,
+          "untyped_synapses": 11.0,
+          "typed_rows": 543,
+          "typed_synapses": 4552.0
+        },
+        "4": {
+          "rows_at_threshold": 406,
+          "untyped_rows": 2,
+          "untyped_partner_bodyids": 1,
+          "untyped_synapses": 8.0,
+          "typed_rows": 404,
+          "typed_synapses": 4135.0
+        },
+        "5": {
+          "rows_at_threshold": 310,
+          "untyped_rows": 0,
+          "untyped_partner_bodyids": 0,
+          "untyped_synapses": 0.0,
+          "typed_rows": 310,
+          "typed_synapses": 3759.0
+        },
+        "6": {
+          "rows_at_threshold": 260,
+          "untyped_rows": 0,
+          "untyped_partner_bodyids": 0,
+          "untyped_synapses": 0.0,
+          "typed_rows": 260,
+          "typed_synapses": 3509.0
+        },
+        "8": {
+          "rows_at_threshold": 193,
+          "untyped_rows": 0,
+          "untyped_partner_bodyids": 0,
+          "untyped_synapses": 0.0,
+          "typed_rows": 193,
+          "typed_synapses": 3080.0
+        },
+        "10": {
+          "rows_at_threshold": 144,
+          "untyped_rows": 0,
+          "untyped_partner_bodyids": 0,
+          "untyped_synapses": 0.0,
+          "typed_rows": 144,
+          "typed_synapses": 2667.0
+        },
+        "15": {
+          "rows_at_threshold": 75,
+          "untyped_rows": 0,
+          "untyped_partner_bodyids": 0,
+          "untyped_synapses": 0.0,
+          "typed_rows": 75,
+          "typed_synapses": 1860.0
+        }
+      },
+      "in": {
+        "1": {
+          "rows_at_threshold": 749,
+          "untyped_rows": 10,
+          "untyped_partner_bodyids": 8,
+          "untyped_synapses": 16.0,
+          "typed_rows": 739,
+          "typed_synapses": 6713.0
+        },
+        "2": {
+          "rows_at_threshold": 409,
+          "untyped_rows": 4,
+          "untyped_partner_bodyids": 4,
+          "untyped_synapses": 10.0,
+          "typed_rows": 405,
+          "typed_synapses": 6379.0
+        },
+        "3": {
+          "rows_at_threshold": 295,
+          "untyped_rows": 2,
+          "untyped_partner_bodyids": 2,
+          "untyped_synapses": 6.0,
+          "typed_rows": 293,
+          "typed_synapses": 6155.0
+        },
+        "4": {
+          "rows_at_threshold": 243,
+          "untyped_rows": 0,
+          "untyped_partner_bodyids": 0,
+          "untyped_synapses": 0.0,
+          "typed_rows": 243,
+          "typed_synapses": 6005.0
+        },
+        "5": {
+          "rows_at_threshold": 205,
+          "untyped_rows": 0,
+          "untyped_partner_bodyids": 0,
+          "untyped_synapses": 0.0,
+          "typed_rows": 205,
+          "typed_synapses": 5853.0
+        },
+        "6": {
+          "rows_at_threshold": 183,
+          "untyped_rows": 0,
+          "untyped_partner_bodyids": 0,
+          "untyped_synapses": 0.0,
+          "typed_rows": 183,
+          "typed_synapses": 5743.0
+        },
+        "8": {
+          "rows_at_threshold": 152,
+          "untyped_rows": 0,
+          "untyped_partner_bodyids": 0,
+          "untyped_synapses": 0.0,
+          "typed_rows": 152,
+          "typed_synapses": 5545.0
+        },
+        "10": {
+          "rows_at_threshold": 138,
+          "untyped_rows": 0,
+          "untyped_partner_bodyids": 0,
+          "untyped_synapses": 0.0,
+          "typed_rows": 138,
+          "typed_synapses": 5423.0
+        },
+        "15": {
+          "rows_at_threshold": 107,
+          "untyped_rows": 0,
+          "untyped_partner_bodyids": 0,
+          "untyped_synapses": 0.0,
+          "typed_rows": 107,
+          "typed_synapses": 5059.0
+        }
+      }
+    }
+  },
+  "results": {
+    "verdict": [
+      {
+        "direction": "out",
+        "r_neuron": "12254",
+        "assigned_anchor": "13531",
+        "cosine_assigned": 0.9590336884131073,
+        "cosine_other": 0.9363810922543498,
+        "margin_assigned_minus_other": 0.022652596158757476,
+        "r_status": "supported",
+        "top10_cosine_margin": 0.015306260667821925,
+        "direction_status": "supported"
+      },
+      {
+        "direction": "out",
+        "r_neuron": "11901",
+        "assigned_anchor": "14633",
+        "cosine_assigned": 0.9489448378916961,
+        "cosine_other": 0.891357860960416,
+        "margin_assigned_minus_other": 0.05758697693128012,
+        "r_status": "supported",
+        "top10_cosine_margin": 0.06420842754292966,
+        "direction_status": "supported"
+      },
+      {
+        "direction": "in",
+        "r_neuron": "12254",
+        "assigned_anchor": "13531",
+        "cosine_assigned": 0.9825070685652623,
+        "cosine_other": 0.9316890634034216,
+        "margin_assigned_minus_other": 0.05081800516184065,
+        "r_status": "supported",
+        "top10_cosine_margin": 0.047502327011079926,
+        "direction_status": "weak"
+      },
+      {
+        "direction": "in",
+        "r_neuron": "11901",
+        "assigned_anchor": "14633",
+        "cosine_assigned": 0.9696820401285591,
+        "cosine_other": 0.967488575451182,
+        "margin_assigned_minus_other": 0.0021934646773770217,
+        "r_status": "weak",
+        "top10_cosine_margin": 0.005004089041542259,
+        "direction_status": "weak"
+      }
+    ],
+    "partition_at_primary": [
+      {
+        "direction": "out",
+        "winner": "curated",
+        "curated_cosine_sum": 1.9156127402136611,
+        "curated_minus_best_alternative": 0.07693758198727818,
+        "jackknife_curated_wins": 25.0,
+        "jackknife_usable": 25.0,
+        "jackknife_min_margin": 0.04045904419165902
+      },
+      {
+        "direction": "in",
+        "winner": "curated",
+        "curated_cosine_sum": 1.9531520483496752,
+        "curated_minus_best_alternative": 0.021391432846541658,
+        "jackknife_curated_wins": 22.0,
+        "jackknife_usable": 22.0,
+        "jackknife_min_margin": 0.0003901823113081626
+      }
+    ],
+    "polarity": [
+      {
+        "direction": "out",
+        "threshold": 3,
+        "r_neuron": "12254",
+        "n_l_shared_types": 39,
+        "corr_deviation_vs_anchor_diff": 0.22526361061741576,
+        "weighted_sign_agreement": 0.4455427120884736,
+        "sign_agree": 19,
+        "sign_disagree": 20,
+        "sign_tie": 0,
+        "top10_cosine_margin": 0.015306260667821925
+      },
+      {
+        "direction": "out",
+        "threshold": 3,
+        "r_neuron": "11901",
+        "n_l_shared_types": 39,
+        "corr_deviation_vs_anchor_diff": -0.40056417776831704,
+        "weighted_sign_agreement": 0.26805661247229645,
+        "sign_agree": 13,
+        "sign_disagree": 26,
+        "sign_tie": 0,
+        "top10_cosine_margin": 0.06420842754292966
+      },
+      {
+        "direction": "in",
+        "threshold": 3,
+        "r_neuron": "12254",
+        "n_l_shared_types": 24,
+        "corr_deviation_vs_anchor_diff": 0.6925780214773584,
+        "weighted_sign_agreement": 0.8453708354710555,
+        "sign_agree": 17,
+        "sign_disagree": 7,
+        "sign_tie": 0,
+        "top10_cosine_margin": 0.047502327011079926
+      },
+      {
+        "direction": "in",
+        "threshold": 3,
+        "r_neuron": "11901",
+        "n_l_shared_types": 24,
+        "corr_deviation_vs_anchor_diff": -0.0880547601473903,
+        "weighted_sign_agreement": 0.39836440753087055,
+        "sign_agree": 11,
+        "sign_disagree": 13,
+        "sign_tie": 0,
+        "top10_cosine_margin": 0.005004089041542259
+      }
+    ]
+  },
+  "figures": {
+    "shared_partner_contrast": {
+      "png": "shared_partner_contrast.png",
+      "png_bytes": 561308,
+      "svg": "shared_partner_contrast.svg",
+      "svg_bytes": 66925,
+      "colour_scale": "row-normalised raw synapses (0-1)",
+      "rows": {
+        "out": 10,
+        "in": 10
+      },
+      "outlined_R_cells": {
+        "out|12254": 4,
+        "out|11901": 7,
+        "in|12254": 9,
+        "in|11901": 6
+      },
+      "top10_cosine_margin": {
+        "out|12254": 0.015306260667821925,
+        "out|11901": 0.06420842754292966,
+        "in|12254": 0.047502327011079926,
+        "in|11901": 0.005004089041542259
+      }
+    },
+    "assignment_margin": {
+      "png": "assignment_margin.png",
+      "png_bytes": 365113,
+      "svg": "assignment_margin.svg",
+      "svg_bytes": 32472
+    }
+  },
+  "outputs": {
+    "README.md": "data/profiling_and_comparison/figures/5thslnv_lnd6_shared_partner_validation/README.md",
+    "assignment_margin.png": "data/profiling_and_comparison/figures/5thslnv_lnd6_shared_partner_validation/assignment_margin.png",
+    "assignment_margin.svg": "data/profiling_and_comparison/figures/5thslnv_lnd6_shared_partner_validation/assignment_margin.svg",
+    "assignment_verdict.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_shared_partner_validation/assignment_verdict.csv",
+    "bodyid_level_diagnostic.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_shared_partner_validation/bodyid_level_diagnostic.csv",
+    "differential_partner_types.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_shared_partner_validation/differential_partner_types.csv",
+    "differential_polarity.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_shared_partner_validation/differential_polarity.csv",
+    "pairwise_similarity.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_shared_partner_validation/pairwise_similarity.csv",
+    "partition_scores.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_shared_partner_validation/partition_scores.csv",
+    "shared_partner_contrast.png": "data/profiling_and_comparison/figures/5thslnv_lnd6_shared_partner_validation/shared_partner_contrast.png",
+    "shared_partner_contrast.svg": "data/profiling_and_comparison/figures/5thslnv_lnd6_shared_partner_validation/shared_partner_contrast.svg",
+    "shared_partner_types.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_shared_partner_validation/shared_partner_types.csv",
+    "threshold_sensitivity.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_shared_partner_validation/threshold_sensitivity.csv"
+  },
+  "digests": {
+    "README.md": "453a45bb9c9bb8636817f9f9f24d166da77f7e977addc1b047d5875e4e24f3ba",
+    "assignment_margin.png": "cf33c6aec9923b1f45283e6dba94da6863a62ea1da95383908c3a0d545240ddc",
+    "assignment_margin.svg": "79cfa802a3c120d6e80065eb1c2e89ca3ac893d9b31672302cc01101b50594e2",
+    "assignment_verdict.csv": "8c5dcf9279f1e517a217525c07a1c47db012446bb00146b5a05827df4ec00652",
+    "bodyid_level_diagnostic.csv": "9b030ee37196ef70c93ceb58cd73b0ea94ac50c45bf2ac487b4373fc48e138c4",
+    "differential_partner_types.csv": "663f897c123639c1222b54f94f99ff10af2595458b0eaf34553a08f7da1949fd",
+    "differential_polarity.csv": "2c34e474558464ec0880e0cde8fe404e3a702cf2899d906e5bc5ef33609a5643",
+    "pairwise_similarity.csv": "d8b2b7e3bf00126cc735c916c2ce6312db64e150f9cc203797d5e00c9851ca59",
+    "partition_scores.csv": "79545276b908afac70cdc48dfbd80dddb76b324aa8c96eee11c41cfc55171a7e",
+    "shared_partner_contrast.png": "3466aec401f6cbcf4c1d852fafec3b94429eeecf26b785b39c750cfa446ab72a",
+    "shared_partner_contrast.svg": "b8b7777107cf031bd9bad3945258c66c196deb3ba803931e936a94427034d3e5",
+    "shared_partner_types.csv": "63f02a6e7d86f21168b8d9a708309309cb23a7532fa8d2b19c9c57405cb52b5b",
+    "threshold_sensitivity.csv": "b65be9c373041ccb24c7197d5684f2fc192c8985cabade30f20b5e9292a83325"
+  },
+  "gates": [
+    "four ids and letters equal the curation; all four are pairing rows citing one evidence run",
+    "native type is 5thsLNv_LNd6 and somaSide is L/R as recorded for all four",
+    "cache rows unique and all weights positive",
+    "typed + untyped edge sets partition the thresholded rows",
+    "L-shared type counts are 39/24 at >=3",
+    "differential ranks are a 1..N permutation per direction",
+    "each 2+2 partition covers every neuron exactly once",
+    "verdict labels are derived by the pre-registered rule",
+    "figure PNG/SVG size floors",
+    "no autapses among the four at >=3 (checked below)"
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261027_195857.json",
+    "sha256": "0786c4a8d9e74e2ebe0d6ca432d204cfd8d51fbcdc97257b63ab05e73923e858",
+    "bytes": 15415,
+    "mtime_s": 1793102337.701367,
+    "stamp": "20261027_195857"
+  },
+  "caveats": [
+    "The input-side 11901 tie is threshold-sensitive; the output-side assignment is stable across 1\u201315 synapses.",
+    "Partner types exclude untyped partners; the full cache is used, not the original profile's top-25 bodyIds.",
+    "BodyId-level shared partners are hemisphere-bound and are reported as a diagnostic only.",
+    "vector_v2/NBLAST morphology matrices are hemisphere-dominated and are not used as evidence."
+  ],
+  "autapses_at_any_weight": []
+}

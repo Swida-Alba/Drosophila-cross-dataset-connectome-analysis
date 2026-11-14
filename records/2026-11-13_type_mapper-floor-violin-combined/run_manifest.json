@@ -1,0 +1,110 @@
+{
+  "written_at": "2026-11-13T13:59:53",
+  "script": "analysis/252_floor_violin_combined.py",
+  "question": "the hierarchical seaborn floor violin with y = within-group combined connectivity similarity",
+  "formula": "S = (Jaccard + (rank_union + 1)/2 + cosine)/3",
+  "partitions": "same hierarchical no-sampling cuts as the Jaccard version (complete: jaccard/rank_union; Ward: vector_v2); min-size-2 repair driven by Jaccard",
+  "profiling_run": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625",
+  "rows": 4356,
+  "non_dn3_combined": {
+    "male-cns:v1.0": {
+      "mean": 0.6762115768990593,
+      "sd": 0.13080529874952102
+    },
+    "flywire_FAFB_v783": {
+      "mean": 0.653151375594145,
+      "sd": 0.11675172223897189
+    },
+    "banc_v888": {
+      "mean": 0.5449062736441042,
+      "sd": 0.17479306746049605
+    }
+  },
+  "current_combined": {
+    "APDN3": {
+      "male-cns:v1.0": {
+        "mean": 0.3428469588270632,
+        "pairs": 66,
+        "n_neurons": 12,
+        "n_groups": 1
+      },
+      "flywire_FAFB_v783": {
+        "mean": 0.3288795567567917,
+        "pairs": 66,
+        "n_neurons": 12,
+        "n_groups": 1
+      },
+      "banc_v888": {
+        "mean": 0.30540659365467315,
+        "pairs": 66,
+        "n_neurons": 12,
+        "n_groups": 1
+      }
+    },
+    "s-CPDN3A-E": {
+      "male-cns:v1.0": {
+        "mean": 0.25762592649691723,
+        "min": 0.21267085785204384,
+        "max": 0.32376717783597475,
+        "n_groups": 5,
+        "pairs": 2566,
+        "per_group": {
+          "s-CPDN3A": 0.2622598809188012,
+          "s-CPDN3B": 0.2690125695544685,
+          "s-CPDN3C": 0.22041914632329762,
+          "s-CPDN3D": 0.21267085785204384,
+          "s-CPDN3E": 0.32376717783597475
+        }
+      },
+      "flywire_FAFB_v783": {
+        "mean": 0.2653687075641362,
+        "min": 0.23046123350915793,
+        "max": 0.34385937711317427,
+        "n_groups": 5,
+        "pairs": 2465,
+        "per_group": {
+          "s-CPDN3A": 0.23046123350915793,
+          "s-CPDN3B": 0.24293525331025526,
+          "s-CPDN3C": 0.2711239588779505,
+          "s-CPDN3D": 0.23846371501014302,
+          "s-CPDN3E": 0.34385937711317427
+        }
+      },
+      "banc_v888": {
+        "mean": 0.18664331457745612,
+        "min": 0.16026002576220338,
+        "max": 0.2509585351823621,
+        "n_groups": 5,
+        "pairs": 1424,
+        "per_group": {
+          "s-CPDN3A": 0.2509585351823621,
+          "s-CPDN3B": 0.16037578233535135,
+          "s-CPDN3C": 0.19327008647763383,
+          "s-CPDN3D": 0.16026002576220338,
+          "s-CPDN3E": 0.16835214312972996
+        }
+      }
+    }
+  },
+  "outputs": {
+    "floor_scatter_group_violin_hierarchical_seaborn_combined.png": {
+      "bytes": 1075022,
+      "sha256": "f20cc99cb356f69ba4a25cf4426a58c4ae565caefc36d064673a5c424d0100a5"
+    },
+    "floor_scatter_group_violin_hierarchical_seaborn_combined.svg": {
+      "bytes": 1998260,
+      "sha256": "734fd868ceef70bb02cb6a47a8290b9a10d66ed43b8b3b8c56232e9edff17063"
+    },
+    "group_tests_hierarchical_nosample_combined.csv": {
+      "bytes": 267471,
+      "sha256": "a2d6f2ff7229727319f45966c7a1cd71192e4b65a069f0141ea0280a4c234285"
+    }
+  },
+  "gates": [
+    "one row per group per (group, dataset, method, k)",
+    "every partition has all groups >= 2 neurons",
+    "combined S within [0,1]",
+    "non-DN3 and current references finite and in combined units",
+    "PNG above 50 KB and SVG present"
+  ]
+}

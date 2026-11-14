@@ -1,0 +1,175 @@
+{
+  "written_at": "2026-11-13T13:49:20",
+  "script": "analysis/251_combined_21types.py",
+  "question": "combined connectivity similarity of the 21 clock types, per dataset \u2014 the combined-metric counterparts of the three jaccard_21types pages",
+  "formula": "S = (Jaccard + (rank_union + 1)/2 + cosine)/3",
+  "metric_label": "combined connectivity",
+  "averaging": "type-average bodyId matrices from the profiling run (UI Similarity > Connectivity convention); S linear, so equal to averaging bodyId-level S over the same pairs",
+  "rank_union": "raw signed Spearman on [-1,1], mapped via (R+1)/2",
+  "profiling_run": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625",
+  "type_order": [
+    "l-LNv",
+    "s-LNv",
+    "5th-LNv",
+    "LNd_CRY+_ITP+",
+    "LNd_CRY+",
+    "LNd_CRY-",
+    "LPN",
+    "DN1a",
+    "DN1pA",
+    "DN1pB",
+    "DN1pC",
+    "DN1pD",
+    "DN1pE",
+    "DN2",
+    "APDN3",
+    "l-CPDN3",
+    "s-CPDN3A",
+    "s-CPDN3B",
+    "s-CPDN3C",
+    "s-CPDN3D",
+    "s-CPDN3E"
+  ],
+  "display_order": [
+    "l-LNv",
+    "s-LNv",
+    "5th-LNv",
+    "LNd_CRY+_ITP+",
+    "LNd_CRY+",
+    "LNd_CRY-",
+    "LPN",
+    "DN1a",
+    "DN1pA",
+    "DN1pB",
+    "DN1pC",
+    "DN1pD",
+    "DN1pE",
+    "DN2",
+    "l-CPDN3",
+    "APDN3",
+    "s-CPDN3A",
+    "s-CPDN3B",
+    "s-CPDN3C",
+    "s-CPDN3D",
+    "s-CPDN3E"
+  ],
+  "display_order_note": "docs/type_order.md with APDN3 and l-CPDN3 swapped so APDN3 + s-CPDN3A-E is contiguous",
+  "zero_color": "#FAFAFA",
+  "zero_color_note": "RGB 250,250,250 at 0 (user 2026-11-13), matching vispath's native empty-cell paint",
+  "color_scale": "#FAFAFA -> dataset blended top (80% theme + 20% Jaccard red), zmin 0 / zmax 1",
+  "frame": [
+    15,
+    6
+  ],
+  "iframe": false,
+  "pages": {
+    "male-cns:v1.0": {
+      "abbrev": "MCNS",
+      "html": "data/profiling_and_comparison/figures/combined_21types/combined_21types_MCNS_heatmap.html",
+      "csv": "data/profiling_and_comparison/figures/combined_21types/MCNS_type_avg_combined.csv",
+      "shape": [
+        21,
+        21
+      ],
+      "bytes": 5173024,
+      "sha256": "37ce914d8673c0262c209b908ddfacf6a8e6b86d7904ebdd1172f511a2f9c473",
+      "csv_sha256": "ec70be7db5c98af586b9a44eb28dcf5746fd614e32e740262378a9f12e107fe7",
+      "color_top": "#536CA3",
+      "zero_color": "#FAFAFA",
+      "diagonal_min": 0.21267085785204384,
+      "diagonal_max": 0.8596681877324004,
+      "offdiagonal_min": 0.02390541076188657,
+      "offdiagonal_max": 0.8250386275122114,
+      "offdiagonal_mean": 0.08377572147686307,
+      "frame": [
+        15,
+        6
+      ]
+    },
+    "flywire_FAFB_v783": {
+      "abbrev": "FAFB",
+      "html": "data/profiling_and_comparison/figures/combined_21types/combined_21types_FAFB_heatmap.html",
+      "csv": "data/profiling_and_comparison/figures/combined_21types/FAFB_type_avg_combined.csv",
+      "shape": [
+        21,
+        21
+      ],
+      "bytes": 5173005,
+      "sha256": "88e8b47b3115a093e675efcae3de2f1ec37842cfc67cbfa0b10a797ffa32177d",
+      "csv_sha256": "7e8ddfc93c0339d0352db48180cf28fc55ceb57083661a19f614ce6c77d2ab11",
+      "color_top": "#F07310",
+      "zero_color": "#FAFAFA",
+      "diagonal_min": 0.2304612335091579,
+      "diagonal_max": 0.8169801428185726,
+      "offdiagonal_min": 0.02506591728725312,
+      "offdiagonal_max": 0.5973193895303588,
+      "offdiagonal_mean": 0.09473549766132083,
+      "frame": [
+        15,
+        6
+      ]
+    },
+    "banc_v888": {
+      "abbrev": "BANCv888",
+      "html": "data/profiling_and_comparison/figures/combined_21types/combined_21types_BANCv888_heatmap.html",
+      "csv": "data/profiling_and_comparison/figures/combined_21types/BANCv888_type_avg_combined.csv",
+      "shape": [
+        21,
+        21
+      ],
+      "bytes": 5173038,
+      "sha256": "68c58b2f2690cece8d09356bd7edca24d5148cf31ed7e78d8bc6321bf039759c",
+      "csv_sha256": "c27be7ad36d0e1b1587da0fdc7b701400e9f150430d01d828806a3e4c1e59b15",
+      "color_top": "#579128",
+      "zero_color": "#FAFAFA",
+      "diagonal_min": 0.16026002576220336,
+      "diagonal_max": 0.7838747387012828,
+      "offdiagonal_min": 0.026846090496448687,
+      "offdiagonal_max": 0.7019481491271465,
+      "offdiagonal_mean": 0.09084332658334283,
+      "frame": [
+        15,
+        6
+      ]
+    }
+  },
+  "gates": [
+    "21x21 with the documented labels on both axes",
+    "the Jaccard component reproduces the published jaccard_21types/<VOL>_type_avg_jaccard.csv",
+    "combined S symmetric, finite, within [0,1]",
+    "every page above the hollow-page floor and names all 21 types",
+    "every page carries the solid frame and embeds no iframe",
+    "every page uses #FAFAFA at 0",
+    "README and record present"
+  ],
+  "outputs": {
+    "BANCv888_type_avg_combined.csv": {
+      "bytes": 9112,
+      "sha256": "c27be7ad36d0e1b1587da0fdc7b701400e9f150430d01d828806a3e4c1e59b15"
+    },
+    "FAFB_type_avg_combined.csv": {
+      "bytes": 9097,
+      "sha256": "7e8ddfc93c0339d0352db48180cf28fc55ceb57083661a19f614ce6c77d2ab11"
+    },
+    "MCNS_type_avg_combined.csv": {
+      "bytes": 9120,
+      "sha256": "ec70be7db5c98af586b9a44eb28dcf5746fd614e32e740262378a9f12e107fe7"
+    },
+    "README.md": {
+      "bytes": 1826,
+      "sha256": "e37f63ea13bfeee617b68b7864884caf6347bd7251839400ec441f6c261e739f"
+    },
+    "combined_21types_BANCv888_heatmap.html": {
+      "bytes": 5173038,
+      "sha256": "68c58b2f2690cece8d09356bd7edca24d5148cf31ed7e78d8bc6321bf039759c"
+    },
+    "combined_21types_FAFB_heatmap.html": {
+      "bytes": 5173005,
+      "sha256": "88e8b47b3115a093e675efcae3de2f1ec37842cfc67cbfa0b10a797ffa32177d"
+    },
+    "combined_21types_MCNS_heatmap.html": {
+      "bytes": 5173024,
+      "sha256": "37ce914d8673c0262c209b908ddfacf6a8e6b86d7904ebdd1172f511a2f9c473"
+    }
+  }
+}

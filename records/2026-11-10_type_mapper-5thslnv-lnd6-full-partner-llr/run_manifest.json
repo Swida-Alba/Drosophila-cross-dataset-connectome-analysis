@@ -1,6 +1,6 @@
 {
   "script": "analysis/244_5thslnv_lnd6_full_partner_llr.py",
-  "stamp": "20261110_220837",
+  "stamp": "20261110_235658",
   "dataset": "male-cns:v1.0",
   "ids": [
     "12254",
@@ -243,41 +243,127 @@
       "jackknife_max": 0.04916621385914464
     }
   ],
+  "bootstrap": {
+    "model": "multinomial synapse resampling, anchors resampled once per replicate (coupled)",
+    "B": 2000,
+    "seed": 20261110,
+    "primary": [
+      {
+        "threshold": 3,
+        "r_neuron": "12254",
+        "llr_obs": 0.18684358912342727,
+        "ci95_lo": 0.08141242191425317,
+        "ci95_hi": 0.28945566298099984,
+        "p_wrong_sign": 0.0005
+      },
+      {
+        "threshold": 3,
+        "r_neuron": "11901",
+        "llr_obs": -0.38428716591767675,
+        "ci95_lo": -0.5007961385230059,
+        "ci95_hi": -0.272134049995607,
+        "p_wrong_sign": 0.0
+      },
+      {
+        "threshold": 3,
+        "r_neuron": "difference_12254_minus_11901",
+        "llr_obs": 0.571130755041104,
+        "ci95_lo": 0.42992532629586894,
+        "ci95_hi": 0.7157753381905674,
+        "p_wrong_sign": 0.0
+      }
+    ]
+  },
+  "permutation": {
+    "model": "anchor log-ratio permuted across partner types; two-sided on |LLR|",
+    "B": 20000,
+    "seed": 20261111,
+    "primary": [
+      {
+        "threshold": 3,
+        "r_neuron": "12254",
+        "scope": "combined",
+        "llr_obs": 0.18684358912342727,
+        "p_two_sided": 0.77225
+      },
+      {
+        "threshold": 3,
+        "r_neuron": "12254",
+        "scope": "out",
+        "llr_obs": 0.04427289533443244,
+        "p_two_sided": 0.90165
+      },
+      {
+        "threshold": 3,
+        "r_neuron": "12254",
+        "scope": "in",
+        "llr_obs": 0.14257069378899484,
+        "p_two_sided": 0.7597
+      },
+      {
+        "threshold": 3,
+        "r_neuron": "11901",
+        "scope": "combined",
+        "llr_obs": -0.38428716591767675,
+        "p_two_sided": 0.5361
+      },
+      {
+        "threshold": 3,
+        "r_neuron": "11901",
+        "scope": "out",
+        "llr_obs": -0.36467860616533504,
+        "p_two_sided": 0.27935
+      },
+      {
+        "threshold": 3,
+        "r_neuron": "11901",
+        "scope": "in",
+        "llr_obs": -0.019608559752341718,
+        "p_two_sided": 0.96425
+      }
+    ]
+  },
   "figure": {
-    "png_bytes": 169736,
-    "svg_bytes": 10435
+    "png_bytes": 197430,
+    "svg_bytes": 19016
   },
   "outputs": {
     "README.md": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/README.md",
     "baseline_cosine.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/baseline_cosine.csv",
+    "llr_bootstrap.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/llr_bootstrap.csv",
     "llr_combined.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/llr_combined.csv",
     "llr_contributions.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/llr_contributions.csv",
+    "llr_permutation.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/llr_permutation.csv",
     "llr_robustness.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/llr_robustness.csv",
     "llr_scores.csv": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/llr_scores.csv",
     "llr_separation.png": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/llr_separation.png",
     "llr_separation.svg": "data/profiling_and_comparison/figures/5thslnv_lnd6_full_partner_llr/llr_separation.svg"
   },
   "digests": {
-    "README.md": "3817732cc8934a1f05932bfdd0b97bdbc0711b88c3f7c66156d41fa98361aa52",
+    "README.md": "a69306c97430098218c13d3b141df8a25edeee2bd57d5031e18f36976c41627c",
     "baseline_cosine.csv": "82d2dd575e1f05f04bab615d8b6ac48165c7d38d82f4b46c0ef44be747753f8e",
+    "llr_bootstrap.csv": "9073bbdcf57de3037c803859cf82bcc62ecc352a997ab4fe75ea9c1222ee9eb5",
     "llr_combined.csv": "ed64a1fd141207403025ce2e07d8261a826d2fe2a5b4accd6d24e90d048a7725",
     "llr_contributions.csv": "b5c231ce4e847755fad6087bf6e25b9668352365b1f9b16ca4f4bc6573dba573",
+    "llr_permutation.csv": "622c79f9958ecbf6564fb1a64c46e946e90cd2eaa121d04f8cc74a1346318eb3",
     "llr_robustness.csv": "34fd6687bc714751e695c9f1ecfc0347de907a8663081da99f4ee45ce7c5989a",
     "llr_scores.csv": "f3e271902c26582e6dfd33135b27be8c0e5bf434364d7d2bf5d0450dc9470d2a",
-    "llr_separation.png": "0de6a8ec6725ee6cbbeb6657c8d931c51efc3c84b59f79658b69de240f5d0ead",
-    "llr_separation.svg": "7328588529a386761bdae70932ed4b72dbd02d29b60e20cffd98589d97500846"
+    "llr_separation.png": "b58d33e8efee289fc6249e7cf429ca4feebc2dc6c5ddcb1e912b7779efdb6668",
+    "llr_separation.svg": "3e32f5e1ff07ef7a262d24ac558a5bd7b8c7f368b4936b70d46fbdb7883310e4"
   },
   "same_folder_previous_run": {
-    "preserved_as": "run_manifest-20261110_220411.json",
-    "sha256": "9de2dbdada27909f3398d3b5be17dd19af3770fbcae146820e31cb6b1b7d602c",
-    "bytes": 7942,
-    "mtime_s": 1794319451.08823,
-    "stamp": "20261110_220411"
+    "preserved_as": "run_manifest-20261110_235605.json",
+    "sha256": "31e537ec15132585d10f25859c557755c3ea36f4e5498e569353ca059dc370fa",
+    "bytes": 10531,
+    "mtime_s": 1794326165.0286424,
+    "stamp": "20261110_235605"
   },
   "gates": [
     "curation/type/side agree; cache unique+positive; no autapses",
     ">=20 partner types per direction at primary",
     "primary LLR sign assignment is a bijection equal to curation",
+    "combined sign equals the curation at every threshold",
+    "bootstrap/permutation p-values in [0,1]; CI brackets the observed combined score",
     "figure size floors"
   ]
 }
