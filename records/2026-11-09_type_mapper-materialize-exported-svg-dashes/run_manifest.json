@@ -1,0 +1,35 @@
+{
+  "script": "analysis/239_materialize_exported_svg_dashes.py",
+  "written_at": "2026-11-09T15:41:33",
+  "inputs": {
+    "/Users/apple/Downloads/network_selected_paths (49).svg": {
+      "sha256": "55f19430eb6f7a329832af8c98a06519f60139a7be3de8f04a85abd6e16fb01d"
+    },
+    "/Users/apple/Downloads/network_selected_paths (50).svg": {
+      "sha256": "f1f56dd05dc28ef359d948d8e6e862e2dc4d849ee1656bbd68f54eba266c35e9"
+    },
+    "/Users/apple/Downloads/network_selected_paths (51).svg": {
+      "sha256": "66d4caf57bdcef4fcf6b5e40b5159f11cda9e1252e54bec9485899829f84766e"
+    },
+    "/Users/apple/Downloads/network_selected_paths (52).svg": {
+      "sha256": "7812b0e38680338e45bcbf861a51fb4fe1666c69a1da8695ce3e3df7542abd99"
+    }
+  },
+  "outputs": {
+    "/Users/apple/Downloads/network_selected_paths (49)_ppt.svg": {
+      "sha256": "815fe1d060cae7e3b70d881ddf423623b6ab689ac9ca319ae7f0419d4e6eea85"
+    },
+    "/Users/apple/Downloads/network_selected_paths (50)_ppt.svg": {
+      "sha256": "e2c1dd41a06b7c8d960b0fb3e028c1740542722c6f8ed65ec073cf5cbf373651"
+    },
+    "/Users/apple/Downloads/network_selected_paths (51)_ppt.svg": {
+      "sha256": "d3050eba747fda694bccb1919f062d7a7f74cede7c7af263b14345788925c21c"
+    },
+    "/Users/apple/Downloads/network_selected_paths (52)_ppt.svg": {
+      "sha256": "69c723fa6e4737e4b2795644a128f703c67389ed74c7e526168040f21c6a1e3f"
+    }
+  },
+  "dash_rule": "width-scaled: dash=max(1.5,3*w), gap=max(1.2,2*w); dotted: round-cap dots gap=max(1.5,2*w)",
+  "dash_mult": 3.0,
+  "gap_mult": 2.0
+}
