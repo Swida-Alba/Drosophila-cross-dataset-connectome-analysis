@@ -167,6 +167,15 @@ def load_palette(types):
     return m
 
 
+#: Deck-scoped type-hue override for the validation-expansion deck's double claim (user 2026-11-11):
+#: `5th-LNv` (#ffbb78) and `LNd_CRY+_ITP+` (#ff7f0e) are both orange and read as one ink on the MCNS
+#: crop-scheme pages. `5th-LNv` moves to `219`'s purple #9467bd — CIE76 dE 111.8 from the orange,
+#: L* 51, dark enough that `50`'s `dev > 90` classifier reads the tubes as skeleton — while
+#: `LNd_CRY+_ITP+` keeps its orange. Applied by `45`/`52` AFTER `load_palette`; the plate and every
+#: other consumer do NOT apply it, so this is a deck-scoped override, not a palette change.
+TYPE_HUE_OVERRIDE = {"5th-LNv": "#9467bd"}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--types", default="", help="comma list; empty = all 21")

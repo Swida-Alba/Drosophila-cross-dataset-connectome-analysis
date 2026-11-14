@@ -2,8 +2,9 @@
 """52 — the crop schemes drawn on the neurons they are assigned to: pages of the validation deck.
 
 Question
-    The user named 53 neurons across four published groups on 2026-10-09 and added BANC's SMP217 (6
-    more) on 2026-10-10, so the gallery is 59 rows in 16 groups, each neuron visualized under
+    The user named 53 neurons across four published groups on 2026-10-09, added BANC's SMP217 (6
+    more) on 2026-10-10, and the 198→197 fragment cut added the excluded CB3767, so the gallery is
+    60 rows in 16 groups, each neuron visualized under
     **the crop scheme that applies to it** — its `block-wide` or `block-dorsal` frame, plus `mesh`,
     `population` and `skeleton` — following `docs/crop_guide.md`. The point is the comparison a single
     number cannot make: the same neurons, four framings, side by side.
@@ -28,6 +29,17 @@ red for it", and "use neuron alpha = 0.8 in these renderings". Both are render-t
 `05` refuses to plate a render whose palette sha differs from the table on disk, because the pixels
 carry the palette they were drawn with — so this script renders rather than recolouring existing
 PNGs, which would have stated an alpha the pixels never had.
+
+One ink is overridden, and a colour change is a RE-RENDER, never a recolour
+    The user (2026-11-10): the retyped CB2989 (`720575941473335616`, native `s-CPDN3E`, settled
+    `s-CPDN3A`) is not discriminative in s-CPDN3A's palette green on BANC's green mesh — measured,
+    CIE76 dE 32.5 from the mesh wash — so that ONE neuron draws `NEURON_HUE_OVERRIDE`'s darker,
+    non-green purple instead of its settled letter's hue. Because a hue is a render-time property,
+    changing it invalidates every scene that carries the neuron — the volume's portraits scene
+    (one scene holds every neuron of the volume) and each group aggregate whose members include
+    it — while the scenes that carry no overridden neuron are untouched. `--reuse-stamp NAME`
+    reuses those scenes from NAME's stamp (the same reuse `--skip-render` does, per scene rather
+    than per run), so a one-neuron recolour does not re-render seventeen scenes.
     Both are written INTO the deck `22.deck_path()` names — `figures/<producer>-validation-expansion
     .pptx` — because the user asked for A4 like that deck and its pages added there directly. The
     standalone A4-landscape gallery this script first produced is retired beside the other
@@ -45,25 +57,28 @@ What is NOT re-rendered is anything above these pages: `22`'s and `45`'s pages k
 copied: the ink split, the box convention, the fraction projection, the padding, the block lookup,
 the header-fit measurement and a page's picture identity all come from the files that define them.
 
-The 59 neurons are DERIVED, not typed
+The 60 neurons are DERIVED, not typed
     `MCNS_validated_245.csv`  the six `SMP227` rows (3 settling `s-CPDN3B`, 3 `s-CPDN3D`), the four
         `5thsLNv_LNd6` rows, and the 26 `route_added` rows grouped by source and settled letter
         (14 `s-CPDN3C`, 6 `s-CPDN3D`, 6 `s-CPDN3A`).
-    `BANC_validated_198.csv`  the six rows whose `match_annotation` is `retyped_clock`, grouped by
+    `BANC_validated_197.csv`  the six rows whose `match_annotation` is `retyped_clock`, grouped by
         the letter each settles (`DN1pD` carries two, which is the user's "2 DN1pD together"), the
         six `SMP217` rows the user added on 2026-10-10 (gated to be exactly the table's `not_mapped`
         class, all settling `s-CPDN3A` on a curator's annotation with no token and no mapper value,
         which is a DIFFERENT basis from male-CNS's `SMP217 → s-CPDN3A` row of 24's window rule), and
         the one `verified_added` row (`SMP540`).
-    `BANC_validated_unmatched22_edgelist.csv`  the ten neurons `46` draws into `DN3 fragments`
-        (renamed 2026-10-10 so the list and its view share one stem).
+    `BANC_validated_unmatched22_edgelist.csv`  the ten curated neurons `46` draws into `DN3
+        fragments`, plus the validated-table fragment exclusion CB3767 `720575941487532610` that
+        the 2026-10-28 198→197 cut removed; the eleven make the `DN3 fragments` group, ten kept
+        from the curation and one read out of `BANC_validated_198.csv` for its settled letter.
     A row that is asked for and not found in a table refuses the run, and so does a selected row with
     no image on disk — the deck's population is the intersection, measured both ways.
 
 The groups are the user's enumeration, and it is finer than any column
-    Fifteen groups: `SMP227` by letter (2), the double claim as {13531, 14633} + 11901 + 12254 (3),
+    Sixteen groups: `SMP227` by letter (2), the double claim as {13531, 14633} + 11901 + 12254 (3),
     the 26 `route_added` by source and letter (3), BANC's retyped by letter (5), the fragments (1),
-    `SMP540` (1). All but the double-claim split are read off the tables. That one is DECLARED
+    `SMP540` (1), plus BANC's `SMP217` (1) added 2026-10-10. All but the double-claim split are read
+    off the tables. That one is DECLARED
     (`DOUBLE_CLAIM_GROUPS`) and gated: it must partition exactly the rows the table holds for that
     type, AND the two-neuron group must be the volume's `_L` instance — which is what the user's list
     actually is, so the declaration stays a rule rather than a transcription, and a roster change
@@ -71,18 +86,21 @@ The groups are the user's enumeration, and it is finer than any column
 
 Which block, and the one borrowed answer
     `50.block_of(settled_type)` resolves a letter through the SAME `BLOCK_GROUPS` prefix rule that
-    built the blocks, and a neuron resolving to zero or two blocks refuses the row. The ten DN3
-    fragments settle BLANK — they are in no block's population — and the user assigned them
+    built the blocks, and a neuron resolving to zero or two blocks refuses the row. The ten curated
+    DN3 fragments settle BLANK — they are in no block's population — and the user assigned them
     `block-dorsal` anyway, so `borrowed: true` rides in the row's caption and in the manifest rather
-    than being silently folded into the column.
+    than being silently folded into the column. The eleventh fragment is the validated exclusion
+    CB3767: its settled letter is read from the 198 provenance (`s-CPDN3C`) and its own block is
+    `block-dorsal`, but it keeps the borrowed frame and the group's red.
 
 Gates (each refuses rather than drawing something plausible)
     1. the population: every asked id resolves through its table, every selected row is on disk, and
-       the census is 59 rows / 16 groups / 9 of more than one neuron — printed from measurement,
-       not asserted (53 and 15 were the 2026-10-09 census; BANC's SMP217 added 6 and 1);
+       the census is 60 rows / 16 groups / 9 of more than one neuron — printed from measurement,
+       not asserted (53 and 15 were the 2026-10-09 census; BANC's SMP217 added 6 and 1, and the
+       2026-10-28 fragment exclusion added 1);
     2. the block: one hit per settled letter, and ONE block per group — an aggregate panel carries
        one frame, so a group spanning two blocks is two pages or a refusal, never one lying panel;
-    3. the alpha and the palette: every image — each of the 59 profiles and each of the 16
+    3. the alpha and the palette: every image — each of the 60 profiles and each of the 16
        aggregates — comes from a scene whose own `render_params.json` says `neuron_alpha 0.8`, this
        column, this dataset and this layer count, and its hues are read from
        `user_data/clock_neuron_palette.csv` through `04.load_palette`, which refuses a type with no
@@ -105,15 +123,18 @@ Gates (each refuses rather than drawing something plausible)
        clip (AGENTS §7), and the saved deck is re-opened with `05.check_geometry`.
 
 Outputs
-    `figures/<producer>-validation-expansion.pptx` — 15 pages appended over the deck's own 10, and
-    `figures/<deck stem>/<11..25>.png` previews. The pre-append bytes supersede to `archive/`.
+    `figures/<producer>-validation-expansion.pptx` — this script's 9 pages over the deck's own 10,
+    replacing its own earlier 9 (pages 11-19), and `figures/<deck stem>/<11..19>.png` previews.
+    The pre-append bytes supersede to `archive/`; a scratch `--out-deck` leaves that decision to
+    the caller.
     `data/processed/<producer>-crop-scheme-gallery-<stamp>/{crops,aggregates,gallery_rows.csv}`
     (ignored), and `records/<date>_<producer>-crop-scheme-gallery/{run_manifest.json, record.md,
     provenance.json}`.
 
 Usage
     python analysis/52_crop_scheme_gallery.py [--stamp NAME] [--out-deck PATH]
-        [--blocks groups,rows] [--no-page] [--dry-run]
+        [--blocks groups,rows] [--skip-render] [--reuse-stamp NAME] [--only SUBSTR]
+        [--no-page] [--consensus-src VOL=DIR,...] [--dry-run]
 """
 from __future__ import annotations
 
@@ -138,7 +159,10 @@ import drocat_backend as be  # noqa: E402
 MEASUREMENT = (be.RECORDS / "2026-10-09_type_mapper-cropping-midline-test"
                / "midline_measurement.json")
 TABLE_MCNS = be.PROJECT / "data/clock_validated_expanded/MCNS_validated_245.csv"
-TABLE_BANC = be.PROJECT / "data/clock_validated_expanded/BANC_validated_198.csv"
+TABLE_BANC = be.PROJECT / "data/clock_validated_expanded/BANC_validated_197.csv"
+#: The pre-exclusion 198 table stays as PROVENANCE for the one fragment the 197 cut removed; the
+#: active population and every membership gate read the 197 table.
+TABLE_BANC_198 = be.PROJECT / "data/clock_validated_expanded/BANC_validated_198.csv"
 LIST_46 = be.PROJECT / "data/clock_validated_expanded/BANC_validated_unmatched22_edgelist.csv"
 #: The on-disk portrait inventory this script used to read (`px_<bodyId>.png` under three earlier
 #: stamps' crop folders, plus a named fallback for SMP540's `full.png`) is GONE: since the
@@ -198,6 +222,10 @@ M50 = load_module("cropping_test", "50_cropping_test.py")
 M05 = load_module("profile_plate", "05_profile_plate_pptx.py")
 M22 = load_module("unmatched_scene", "22_tmvev_unmatched_annotation_scene.py")
 M04 = load_module("render04", "04_export_clock_profiles.py")
+#: `219` owns the CIE76 Lab conversion the palette-separation floors are stated in; imported so
+#: the override ink's gate reads the same dE the rest of the repo gates on, not a second copy of
+#: the formula.
+M219 = load_module("upstream_groups_palette", "219_upstream_bilateral_groups.py")
 
 
 def sha256(path: Path) -> str:
@@ -213,16 +241,17 @@ def rel(path: Path) -> str:
 
 # ---- the population, in the user's groups -----------------------------------------------------
 def read_population() -> list:
-    """The 59 rows, each carrying the table that named it and the user's group it belongs to."""
+    """The 60 rows, each carrying the table that named it and the user's group it belongs to."""
     mcns = pd.read_csv(TABLE_MCNS, dtype=str).fillna("")
     banc = pd.read_csv(TABLE_BANC, dtype=str).fillna("")
+    banc_198 = pd.read_csv(TABLE_BANC_198, dtype=str).fillna("")
     e46 = pd.read_csv(LIST_46, dtype=str).fillna("")
     # itertuples rows are NAMEDTUPLES — `r["source"]` raises "tuple indices must be integers",
     # which AGENTS §7 already records for 41 (§7: a checker's own arithmetic is code too)
     frags = sorted({r.source for r in e46.itertuples()
                     if r.target == "DN3 fragments" and r.source.isdigit()})
-    if len(frags) != 10:
-        raise SystemExit(f"[52] 46's filed list draws {len(frags)} DN3 fragments, not 10")
+    if len(frags) != 11:
+        raise SystemExit(f"[52] 46's filed list draws {len(frags)} DN3 fragments, not 11")
     rows = []
 
     def take(df, mask, group, vol):
@@ -270,13 +299,35 @@ def read_population() -> list:
                   & (banc.settled_type == letter),
                   f"BANC · retyped → {letter} ({k})", "BANC")
     if len(banc[banc.bodyId.isin(frags)]) != 0:
-        raise SystemExit("[52] some DN3 fragment neurons are back in 35's published table — they "
-                         "were removed by 27, so a crop of them is not a crop of the population")
+        raise SystemExit("[52] some DN3 fragment neurons are back in 35's published 197 table — "
+                         "they were removed by 27 or the 2026-10-28 fragment cut, so a crop of "
+                         "them is not a crop of the population")
+    # Exactly one of the eleven is the fragment-only cell the 198→197 cut removed. Its native
+    # name and settled letter live in the pre-exclusion table; reading them from there keeps the
+    # deck's caption honest without putting the cell back into the active population.
+    removed = banc_198[banc_198.bodyId.isin(frags)]
+    if len(removed) != 1:
+        raise SystemExit(f"[52] {len(removed)} filed fragments are in the 198 provenance table, "
+                         "not the one validated exclusion the 197 cut removed")
+    removed = removed.iloc[0]
+    removed_block = M50.block_of(removed.settled_type)
+    if len(removed_block) != 1:
+        raise SystemExit(f"[52] the excluded fragment {removed.bodyId} settles "
+                         f"{removed.settled_type!r}, which resolves to {removed_block} — the "
+                         "borrowed frame is not a block of the table")
     for b in frags:
-        rows.append({"vol": "BANC", "bodyId": b, "type": "", "instance": "", "settled": "",
-                     "status": "removed (unmatched_fragments)", "also": "",
-                     "group": "BANC · DN3 fragments (borrowed)", "block": "block-dorsal",
-                     "borrowed": True})
+        if b == removed.bodyId:
+            rows.append({"vol": "BANC", "bodyId": b, "type": removed.type,
+                         "instance": removed.instance, "settled": removed.settled_type,
+                         "status": "removed (validated fragment exclusion)",
+                         "also": removed.fafb_mapped_type,
+                         "group": "BANC · DN3 fragments (borrowed)",
+                         "block": removed_block[0], "borrowed": True})
+        else:
+            rows.append({"vol": "BANC", "bodyId": b, "type": "", "instance": "", "settled": "",
+                         "status": "removed (unmatched_fragments)", "also": "",
+                         "group": "BANC · DN3 fragments (borrowed)", "block": "block-dorsal",
+                         "borrowed": True})
         n += 1
     added = banc[banc.mapper_status == "verified_added"]
     if len(added) != 1:
@@ -304,8 +355,8 @@ def read_population() -> list:
                          "`curated, no flow` in its key is no longer true of it")
     n += take(banc, banc.type == "SMP217",
               "BANC · SMP217 (curated, no flow) → s-CPDN3A", "BANC")
-    if n != len(rows) or len(rows) != 59:
-        raise SystemExit(f"[52] the gallery resolves to {len(rows)} rows, not 59")
+    if n != len(rows) or len(rows) != 60:
+        raise SystemExit(f"[52] the gallery resolves to {len(rows)} rows, not 60")
     return rows
 
 
@@ -408,21 +459,48 @@ def measure_one(path: Path, m: dict, block: str) -> dict:
 NEURON_ALPHA = 0.8
 VIEWPORT, SCALE = "1600x900", 2          # the plate's framing, so §4's projection still applies
 DATASETS = {"MCNS": "male-cns:v1.0", "BANC": "banc_v888"}
-#: the ten DN3 fragments keep red by the user's instruction. It is `22.GROUP_HUE`'s fragments red —
+#: the DN3 fragments (ten curated + the validated exclusion) keep red by the user's instruction.
+#: It is `22.GROUP_HUE`'s fragments red —
 #: imported, not retyped — and it is also the palette's own `LNd_CRY-`, which the record states: no
 #: group in this figure contains an LNd_CRY- neuron, so the two do not collide here.
 FRAGMENT_HUE = M22.GROUP_HUE["unmatched_fragments"]   # the token, which is what 22 keys on
 
+#: The user's instruction of 2026-11-10: the retyped CB2989 (`720575941473335616`, native
+#: `s-CPDN3E`, settled `s-CPDN3A`) is not discriminative in s-CPDN3A's palette green on BANC's
+#: green mesh — measured, CIE76 dE 32.5 from the mesh wash — so this ONE neuron draws a darker,
+#: non-green ink instead of its settled letter's. `#8e24aa` is `219`'s deck purple: L* 37.7,
+#: dark enough that `50`'s `dev > 90` classifier reads the tubes as skeleton ink, and its
+#: closest in-use page mate (DN2's `#393b79`) sits 46.5 dE away — past the floor below. Declared
+#: by bodyId and gated: an id the population does not hold refuses the run.
+NEURON_HUE_OVERRIDE = {
+    "720575941473335616": {
+        "color": "#8e24aa",
+        "reason": "the user, 2026-11-10: the palette green is not discriminative on BANC's "
+                  "green mesh — darker, non-green ink for this retyped neuron",
+    },
+}
+OVERRIDE_DE_FLOOR = 25   # `219`'s deck-wide CIE76 floor, applied to the override ink vs page mates
+
 
 def hue_of(r: dict, palette: dict) -> str:
-    """The palette colour for one neuron: its settled letter, or the fragments' red."""
+    """The palette colour for one neuron: its settled letter, the fragments' red, or an override."""
+    if r["bodyId"] in NEURON_HUE_OVERRIDE:
+        return NEURON_HUE_OVERRIDE[r["bodyId"]]["color"]
+    if r["settled"] in M04.TYPE_HUE_OVERRIDE:
+        return M04.TYPE_HUE_OVERRIDE[r["settled"]]
+    if r["borrowed"]:
+        return FRAGMENT_HUE
     if r["settled"] in palette:
         return palette[r["settled"]]
-    if r["borrowed"] and not r["settled"]:
-        return FRAGMENT_HUE
     raise SystemExit(f"[52] {r['bodyId']} settles {r['settled']!r}, which has no entry in "
                      f"{M04.PALETTE_FILE} — the deck cannot colour a neuron the plate has no hue for, "
                      "and inventing one here is how a figure leaves the shared vocabulary")
+
+
+def carries_override(r: dict) -> bool:
+    """True when a row's ink differs from the plain palette — any scene holding it must re-render,
+    because a hue is a render-time property (`--reuse-stamp` refreshes exactly these scenes)."""
+    return r["bodyId"] in NEURON_HUE_OVERRIDE or r["settled"] in M04.TYPE_HUE_OVERRIDE
 
 
 def render_scene(col: str, layers: list, labels: list, hues: list, out_dir: Path, tag: str) -> Path:
@@ -498,6 +576,43 @@ def certify(scene: Path, col: str, layers: int) -> dict:
     return p
 
 
+def fresh_portraits(col: str, mine: list, root: Path) -> dict:
+    """One volume's portraits scene, exported per neuron — the inner half of `render_all`, shared
+    with `mixed_render` so the two render paths cannot drift about what a portrait is."""
+    scene = render_scene(col, [[int(r["bodyId"])] for r in mine],
+                         [f"n{r['bodyId']}" for r in mine], [r["hue"] for r in mine],
+                         root / "portraits" / col, f"{col} portraits")
+    certify(scene, col, len(mine))
+    profiles = scene / "individual_profiles"
+    out = {}
+    for r in mine:
+        hit = sorted(profiles.glob(f"front_*n{r['bodyId']}*.png"))
+        if len(hit) != 1:
+            raise SystemExit(f"[52] {r['bodyId']} matched {len(hit)} exported profiles in "
+                             f"{profiles} — one neuron, one source image")
+        out[r["bodyId"]] = hit[0]
+    return out
+
+
+def fresh_aggregate(g: dict, root: Path) -> Path:
+    """One group's aggregate scene — every member as its own layer under ONE shared name: at
+    granularity 'legend' the exporter collapses the layers into a single profile while each
+    neuron keeps its own colour, which is `07`'s documented trick and what makes an aggregate a
+    RENDER rather than a merge — so crossing arbors blend the way DROCAT draws them and no pixel
+    is lost to a max operator."""
+    col = g["rows"][0]["vol"]
+    scene = render_scene(col, [[int(r["bodyId"])] for r in g["rows"]],
+                         [group_slug(g["key"])] * len(g["rows"]),
+                         [r["hue"] for r in g["rows"]],
+                         root / "aggregates" / col, f"{col} · {g['key']}")
+    certify(scene, col, len(g["rows"]))
+    hit = sorted((scene / "individual_profiles").glob(f"front_*{group_slug(g['key'])}*.png"))
+    if len(hit) != 1:
+        raise SystemExit(f"[52] group {g['key']} matched {len(hit)} aggregate profiles — "
+                         "the exporter names a collapsed layer by its shared label")
+    return hit[0]
+
+
 def render_all(rows: list, groups: list, root: Path, only: str) -> dict:
     """Draw every neuron once (the rows) and every group once (the aggregates)."""
     out = {"portraits": {}, "aggregates": {}}
@@ -505,35 +620,11 @@ def render_all(rows: list, groups: list, root: Path, only: str) -> dict:
         mine = [r for r in rows if r["vol"] == col]
         if only and only.lower() not in col.lower():
             continue
-        scene = render_scene(col, [[int(r["bodyId"])] for r in mine],
-                             [f"n{r['bodyId']}" for r in mine], [r["hue"] for r in mine],
-                             root / "portraits" / col, f"{col} portraits")
-        certify(scene, col, len(mine))
-        profiles = scene / "individual_profiles"
-        for r in mine:
-            hit = sorted(profiles.glob(f"front_*n{r['bodyId']}*.png"))
-            if len(hit) != 1:
-                raise SystemExit(f"[52] {r['bodyId']} matched {len(hit)} exported profiles in "
-                                 f"{profiles} — one neuron, one source image")
-            out["portraits"][r["bodyId"]] = hit[0]
+        out["portraits"].update(fresh_portraits(col, mine, root))
     for g in groups:
         if only and only.lower() not in g["key"].lower():
             continue
-        col = g["rows"][0]["vol"]
-        # every member as its own layer under ONE shared name: at granularity 'legend' the exporter
-        # collapses the layers into a single profile while each neuron keeps its own colour, which is
-        # `07`'s documented trick and what makes an aggregate a RENDER rather than a merge — so
-        # crossing arbors blend the way DROCAT draws them and no pixel is lost to a max operator
-        scene = render_scene(col, [[int(r["bodyId"])] for r in g["rows"]],
-                             [group_slug(g["key"])] * len(g["rows"]),
-                             [r["hue"] for r in g["rows"]],
-                             root / "aggregates" / col, f"{col} · {g['key']}")
-        certify(scene, col, len(g["rows"]))
-        hit = sorted((scene / "individual_profiles").glob(f"front_*{group_slug(g['key'])}*.png"))
-        if len(hit) != 1:
-            raise SystemExit(f"[52] group {g['key']} matched {len(hit)} aggregate profiles — "
-                             "the exporter names a collapsed layer by its shared label")
-        out["aggregates"][g["key"]] = hit[0]
+        out["aggregates"][g["key"]] = fresh_aggregate(g, root)
     (root / "render_index.json").write_text(json.dumps(
         {k: {kk: str(vv) for kk, vv in v.items()} for k, v in out.items()}, indent=2) + "\n",
         encoding="utf-8")
@@ -567,6 +658,64 @@ def reuse_render(root: Path, rows: list, groups: list) -> dict:
             encoding="utf-8"))["layers"])
         assert params["granularity"] == "legend"
     return out
+
+
+def mixed_render(rows: list, groups: list, root: Path, old_stamp: str) -> tuple:
+    """--reuse-stamp OLD: reuse every scene that carries no overridden neuron, re-render the rest.
+
+    A hue is a render-time property, so a one-neuron recolour invalidates only the scenes that
+    carry that neuron — the volume's portraits scene (one scene holds every neuron of the volume)
+    and each group aggregate whose members include it. Everything else keeps OLD's pixels, which
+    `certify` still vouches for: the alpha, the column, the layer count and the dataset live in
+    each scene's own render_params.json, and the scenes that stay were drawn with the same hues
+    they would be drawn with now. The merged index lands under THIS stamp's rendered/, so a later
+    --skip-render reads one generation's description no matter which stamp its pixels came from.
+    """
+    old_file = (be.PROCESSED / f"{be.PRODUCER}-crop-scheme-gallery-{old_stamp}"
+                / "rendered" / "render_index.json")
+    if not old_file.is_file():
+        raise SystemExit(f"[52] --reuse-stamp {old_stamp}: {old_file} does not exist — there is "
+                         "nothing to partially reuse; render fresh or drop the flag")
+    old = json.loads(old_file.read_text(encoding="utf-8"))
+    out = {"portraits": {}, "aggregates": {}}
+    reused = {"portraits": [], "aggregates": []}
+    fresh = {"portraits": [], "aggregates": []}
+
+    def take_reused(kind: str, key, pth):
+        p = Path(pth) if pth else None
+        if not p or not p.is_file():
+            raise SystemExit(f"[52] --reuse-stamp: no reused {kind} on disk for {key!r} ({pth})")
+        scene, col = p.parent.parent, p.parent.parent.parent.name
+        params = certify(scene, col, json.loads((scene / "render_params.json").read_text(
+            encoding="utf-8"))["layers"])
+        assert params["granularity"] == "legend"
+        return p
+
+    for col in ("MCNS", "BANC"):
+        mine = [r for r in rows if r["vol"] == col]
+        if any(carries_override(r) for r in mine):
+            out["portraits"].update(fresh_portraits(col, mine, root))
+            fresh["portraits"].append(f"{col} portraits ({len(mine)} neurons re-exported)")
+        else:
+            for r in mine:
+                out["portraits"][r["bodyId"]] = take_reused("portrait", r["bodyId"],
+                                                            old["portraits"].get(r["bodyId"]))
+            reused["portraits"].append(f"{col} portraits ({len(mine)} neurons)")
+    for g in groups:
+        if any(carries_override(r) for r in g["rows"]):
+            out["aggregates"][g["key"]] = fresh_aggregate(g, root)
+            fresh["aggregates"].append(g["key"])
+        else:
+            out["aggregates"][g["key"]] = take_reused("aggregate", g["key"],
+                                                      old["aggregates"].get(g["key"]))
+            reused["aggregates"].append(g["key"])
+    (root / "render_index.json").write_text(json.dumps(
+        {k: {kk: str(vv) for kk, vv in out[k].items()} for k in ("portraits", "aggregates")},
+        indent=2) + "\n", encoding="utf-8")
+    print(f"[52] mixed render from stamp {old_stamp}: reused "
+          f"{len(reused['portraits']) + len(reused['aggregates'])} scene sets, re-rendered "
+          f"{fresh['portraits']} + {fresh['aggregates']} (the scenes carrying an overridden hue)")
+    return out, {"mode": f"mixed reuse of stamp {old_stamp}", "reused": reused, "fresh": fresh}
 
 
 # ---- the aggregate: one image per group, built from the members' own pixels -------------------
@@ -782,7 +931,9 @@ def build_row_pages(prs, blank, deck, pages, note, start, geo):
                 tf = tb.text_frame
                 tf.text = r["bodyId"]
                 tf.paragraphs[0].font.size = Pt(6)
-                sub = ((r["settled"] or "settled blank") + " · " + r["block"]
+                excluded = (" (excluded)" if r["status"]
+                            == "removed (validated fragment exclusion)" else "")
+                sub = ((r["settled"] or "settled blank") + excluded + " · " + r["block"]
                        + (" [borrowed]" if r["borrowed"] else ""))
                 p2 = tf.add_paragraph()
                 p2.text = sub
@@ -944,6 +1095,11 @@ def main() -> int:
                     help="reuse the scenes this stamp already rendered (their render_index.json "
                          "certifies the alpha); an absent index refuses, because the alternative is "
                          "0.5-alpha pixels on a page that states 0.8")
+    ap.add_argument("--reuse-stamp", default=None, metavar="NAME",
+                    help="reuse every scene of this earlier stamp that carries no overridden hue "
+                         "(NEURON_HUE_OVERRIDE), re-render the rest — a hue is a render-time "
+                         "property, so the scenes carrying the neuron recolour only by re-render; "
+                         "the merged render index lands under this --stamp")
     ap.add_argument("--only", default=None, metavar="SUBSTR",
                     help="render only the scenes whose volume or group key contains SUBSTR — the "
                          "smallest group is a 30-second check that the pipeline works before the "
@@ -977,6 +1133,25 @@ def main() -> int:
     palette = M04.load_palette(sorted({r["settled"] for r in rows if r["settled"]}))
     for r in rows:
         r["hue"] = hue_of(r, palette)
+    dead = sorted(set(NEURON_HUE_OVERRIDE) - {r["bodyId"] for r in rows})
+    dead_types = sorted(set(M04.TYPE_HUE_OVERRIDE) - {r["settled"] for r in rows})
+    if dead or dead_types:
+        raise SystemExit(f"[52] overrides name absent population members: ids {dead}, types "
+                         f"{dead_types} — a dead override is a silent promise, so it refuses rather "
+                         "than colouring nothing")
+    for r in (x for x in rows if carries_override(x)):
+        # only DIFFERENT inks are page mates to separate from: neurons of one type legitimately
+        # share a hue (the palette convention), so equal hues are not a discriminability failure.
+        mates = {x["hue"] for x in rows if x["vol"] == r["vol"] and x["hue"] != r["hue"]}
+        mates.add(FRAGMENT_HUE)
+        close = {m: round(M219.de76(r["hue"], m), 1) for m in sorted(mates)
+                 if M219.de76(r["hue"], m) < OVERRIDE_DE_FLOOR}
+        if close:
+            raise SystemExit(f"[52] the override ink {r['hue']} for {r['bodyId']} sits closer than "
+                             f"{OVERRIDE_DE_FLOOR} CIE76 dE to {close} — a hue that near a page "
+                             "mate recreates the indistinguishability the override exists to fix")
+        print(f"[52] hue override: {r['bodyId']} (settled {r['settled']}) draws {r['hue']} "
+              f"(L* {M219.lab76(r['hue'])[0]:.0f}), not the palette's {palette[r['settled']]}")
     groups = group_census(rows)
     multi = [g for g in groups if len(g["rows"]) > 1]
     print(f"[52] {len(rows)} neurons · {len(groups)} groups ({len(multi)} of more than one neuron) "
@@ -995,8 +1170,13 @@ def main() -> int:
 
     crops_dir, agg_dir = out_dir / "crops", out_dir / "aggregates"
     render_root = out_dir / "rendered"
-    rendered = (reuse_render(out_dir, rows, groups) if args.skip_render
-                else render_all(rows, groups, render_root, args.only))
+    render_info = None
+    if args.skip_render:
+        rendered = reuse_render(out_dir, rows, groups)
+    elif args.reuse_stamp:
+        rendered, render_info = mixed_render(rows, groups, render_root, args.reuse_stamp)
+    else:
+        rendered = render_all(rows, groups, render_root, args.only)
     crops_dir.mkdir(parents=True, exist_ok=True)
     agg_dir.mkdir(parents=True, exist_ok=True)
     table = []
@@ -1055,8 +1235,9 @@ def main() -> int:
         "script": "analysis/52_crop_scheme_gallery.py", "stamp": args.stamp,
         "run_kind": ("PROBE — a scratch --out-deck or --no-page compose; the deliverable deck and "
                      "its record are untouched" if probe else "the deliverable run"),
-        "basis": "the four published tables and 46's filed list; the 59 ids are derived, not typed, "
-                 "and the 16 groups are that enumeration plus BANC's SMP217, added 2026-10-10",
+        "basis": "the four published tables and 46's filed list; the 60 ids are derived, not typed, "
+                 "and the 16 groups are that enumeration plus BANC's SMP217 (2026-10-10) and the "
+                 "validated fragment exclusion (2026-10-28)",
         "population": {"rows": len(rows), "groups": len(groups),
                        # `len(aggs)` stood here, which is EVERY group: an aggregate is drawn for a
                        # singleton too, so the field reported 16 while the line above printed 9 for
@@ -1065,7 +1246,12 @@ def main() -> int:
                        "crops": len(rows) * len(SCHEME_COLS),
                        "by_group": {g["key"]: len(g["rows"]) for g in groups},
                        "by_block": dict(Counter(r["block"] for r in rows)),
-                       "borrowed_block_rows": [r["bodyId"] for r in rows if r["borrowed"]]},
+                       "borrowed_block_rows": [r["bodyId"] for r in rows if r["borrowed"]],
+                       "neuron_hue_override": {
+                           k: {**v, "settled": next(r["settled"] for r in rows if r["bodyId"] == k)}
+                           for k, v in NEURON_HUE_OVERRIDE.items()}},
+        "render": render_info or {"mode": "reuse of this stamp (--skip-render)" if args.skip_render
+                                  else "fresh render of every scene"},
         "schemes": {c: {"source_of_box": ("05.content_bbox on the image" if c == "mesh" else
                                           "50's as_fraction_of_template projected onto this "
                                           "image's own template bbox" if c != "skeleton" else
@@ -1113,13 +1299,19 @@ def main() -> int:
             "export, which is why the deck shows four framings rather than three",
             "every ink percentage in 50's measurement is a share of the dev>90 CORE; the arbor "
             "holds 1.09x..3.47x as many pixels depending on the image (crop_schemes.ink_measure)",
-            "the ten DN3 fragments are plated under block-dorsal by the user's instruction, not by "
-            "derivation — they settle blank, so they are in no block's population",
+            "the ten curated DN3 fragments are plated under block-dorsal by the user's instruction, "
+            "not by derivation — they settle blank, so they are in no block's population; the "
+            "eleventh is the validated exclusion CB3767 720575941487532610, whose s-CPDN3C is read "
+            "from the 198 provenance and whose own block is block-dorsal",
             f"every pixel of both page kinds was drawn at neuron alpha {NEURON_ALPHA} from "
             f"{M04.PALETTE_FILE}; 22's and 45's pages above these were drawn at 0.5, so the deck is "
             "multi-alpha and each page's own note line names its alpha",
             "the double claim's three groups are the user's enumeration, declared here and gated to "
             "the table's rows and instance sides — no column of 26 yields that pairing",
+            "the retyped CB2989 720575941473335616 draws NEURON_HUE_OVERRIDE's purple, not its "
+            "settled letter's palette green (the user, 2026-11-10: green is not discriminative on "
+            "BANC's green mesh); BANC's other s-CPDN3A-settled neurons (the SMP217 group) keep the "
+            "palette green, because the override is by bodyId for the one neuron it names",
         ],
     }
     # A date-keyed record folder holds ONE manifest (§7), so a second pass of this topic on the

@@ -29,7 +29,7 @@ Inputs
         the same 26 ids are read from it, so the deck page and the network cannot drift apart.
     `records/2026-10-05_type_mapper-mcns-validated-245/run_manifest.json`   `26`'s `graded_rows`,
         which is the only place the ready/hold grade lives; it rides in each caption.
-    `data/clock_validated_expanded/BANC_validated_198.csv` + `user_data/banc_verified_additions.csv`
+    `data/clock_validated_expanded/BANC_validated_197.csv` + `user_data/banc_verified_additions.csv`
         the added neuron, and the letter the curation promised for it.
     `neuron_indexes/{male-cns_v1_0,banc_v888}/neuron_index.parquet`   every id must exist in its
         own volume before a scene is asked to draw it.
@@ -103,7 +103,7 @@ EDGELIST_41 = be.PROJECT / "data/clock_validated_expanded/SMP227_validated_edgel
 PACK_25 = be.PROCESSED / ("MCNS_candidate_CB4091_SMP217_map_back_FAFB/"
                           "CB4091_SMP217_to_FAFB_sCPDN3_mapping.csv")
 MANIFEST_26 = be.RECORDS / "2026-10-05_type_mapper-mcns-validated-245/run_manifest.json"
-TABLE_BANC = be.PROJECT / "data/clock_validated_expanded/BANC_validated_198.csv"
+TABLE_BANC = be.PROJECT / "data/clock_validated_expanded/BANC_validated_197.csv"
 ADDITIONS = be.USER_DATA / "banc_verified_additions.csv"
 PACK_34 = be.PROCESSED / "BANC_candidate_SMP540_map_back_FAFB/pack_manifest.json"
 EVIDENCE_33 = be.PROCESSED / "type_mapper-smp540-map-back-20261005_194943/summary.json"
@@ -469,6 +469,9 @@ def read_double_claim() -> dict:
     rows, table, claimed = A47.read_rows()
     letters = list(A47.LETTERS)
     hues = A04.load_palette(letters)
+    # deck-scoped double-claim override (04.TYPE_HUE_OVERRIDE): 5th-LNv's palette peach reads as the
+    # same ink as LNd_CRY+_ITP+'s orange on the MCNS pages; the override separates them.
+    hues = {l: A04.TYPE_HUE_OVERRIDE.get(l, hues[l]) for l in letters}
     order = pd.read_csv(be.USER_DATA / "clock_plate_row_order.csv", dtype=str,
                         keep_default_na=False)
     rank = {r.fafb_type.strip(): int(r.rank) for r in order.itertuples()}
