@@ -1,0 +1,31 @@
+{
+  "script": "analysis/221_upstream_group_deck.py",
+  "deck": "figures/type_mapper-clock-upstream-groups.pptx",
+  "written_at": "2026-11-05T14:31:06",
+  "pages": [
+    "Bilateral clock upstream — the 4 groups, front, bottom views, one panel per volume",
+    "All 14 upstream types together — front, bottom, left views",
+    "DN1pA + 5th-LNv + LNd_CRY+_ITP+ upstream types — 11 upstream types, front, bottom views",
+    "Other clock upstream types — 3 upstream types, front, bottom views",
+    "Top-10 + hub bilateral upstream — cells per volume"
+  ],
+  "crop_scheme": "skeleton box symmetrized about the volume midline, padded 2% of the source image (50's skeleton scheme)",
+  "rows_per_page": 16,
+  "counts": {
+    "crops": 109,
+    "types": 14,
+    "groups": 3,
+    "cells_touching_render_edge": 0
+  },
+  "files": [
+    "figures/type_mapper-clock-upstream-groups.pptx",
+    "figures/type_mapper-clock-upstream-groups/1.png",
+    "figures/type_mapper-clock-upstream-groups/2.png",
+    "figures/type_mapper-clock-upstream-groups/3.png",
+    "figures/type_mapper-clock-upstream-groups/4.png",
+    "figures/type_mapper-clock-upstream-groups/5.png",
+    "data/clock-upstream-2hop/bilateral/groups/tables/27_group_deck_crops.csv",
+    "data/clock-upstream-2hop/bilateral/groups/tables/28_group_deck_counts.csv"
+  ],
+  "edge_cut_rows": []
+}

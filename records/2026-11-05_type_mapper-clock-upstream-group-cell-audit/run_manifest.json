@@ -1,0 +1,16 @@
+{
+  "script": "analysis/230_upstream_group_cell_audit.py",
+  "written_at": "2026-11-05T17:18:32",
+  "types": 14,
+  "cells": 178,
+  "verdicts": {
+    "plotted": 134,
+    "unilateral": 34,
+    "no_clock_contact": 9,
+    "strict_gated_out": 1
+  },
+  "files": [
+    "data/clock-upstream-2hop/bilateral/groups/tables/39_group_cell_audit.csv",
+    "data/clock-upstream-2hop/bilateral/groups/tables/40_group_cell_audit_summary.csv"
+  ]
+}

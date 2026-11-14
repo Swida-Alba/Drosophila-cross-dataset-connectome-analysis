@@ -1,0 +1,28 @@
+{
+  "script": "analysis/204_top10_bilateral_upstream.py",
+  "operation": "204 — top-10 bilateral non-clock upstream neurons",
+  "written_at": "2026-11-04T21:57:17",
+  "rule": "strict bilateral non-clock cells; rank by bilateral clock targets then synapses; FAFB/MCNS separate; BANC columns are FM-shared type-edge annotations; table 29 re-ranks the 65 FM-shared types by FM-mean clock synapses",
+  "files": [
+    "data/clock-upstream-2hop/bilateral/top10/tables/12_top10_bilateral_upstream.csv",
+    "data/clock-upstream-2hop/bilateral/top10/tables/13_top10_type_coverage.csv",
+    "data/clock-upstream-2hop/bilateral/top10/tables/29_top10_rank_comparison.csv",
+    "data/clock-upstream-2hop/bilateral/top10/tables/17_top10_output_proportion.csv",
+    "data/clock-upstream-2hop/bilateral/top10/tables/18_top10_clock_output_fraction.csv",
+    "data/clock-upstream-2hop/bilateral/top10/tables/19_top10_clock_output_summary.csv",
+    "data/clock-upstream-2hop/bilateral/top10/figures/top10_bilateral_upstream_FAFB.png",
+    "data/clock-upstream-2hop/bilateral/top10/figures/top10_bilateral_upstream_FAFB.svg",
+    "data/clock-upstream-2hop/bilateral/top10/figures/top10_bilateral_upstream_MCNS.png",
+    "data/clock-upstream-2hop/bilateral/top10/figures/top10_bilateral_upstream_MCNS.svg",
+    "data/clock-upstream-2hop/bilateral/top10/figures/top10_type_coverage_FMshared.png",
+    "data/clock-upstream-2hop/bilateral/top10/figures/top10_type_coverage_FMshared.svg",
+    "data/clock-upstream-2hop/bilateral/top10/README.md"
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261104_215407.json",
+    "sha256": "b3356d8ddca793361244ab894ba923aef15c499f3f8b7fef05d2136494ec9c16",
+    "bytes": 1791,
+    "mtime_s": 1793800447.4209764,
+    "stamp": "20261104_215407"
+  }
+}

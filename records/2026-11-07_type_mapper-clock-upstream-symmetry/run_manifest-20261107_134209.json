@@ -1,0 +1,34 @@
+{
+  "script": "analysis/208_top10_hub_symmetry.py",
+  "operation": "208 — top-10 + hub upstream symmetry",
+  "written_at": "2026-11-07T13:42:09",
+  "rule": "strict bilateral cells of the 14 top-10_hub types; ipsi = same-side clock synapses, contra = opposite-side; factor = contra / ipsi; raw weights; autapses removed; type names trimmed to the native groups the bilateral cells involve, gated against 204's table 13",
+  "scope_names_renamed": {
+    "AN05B101": "AN05B101(AN_multi_92)"
+  },
+  "counts": {
+    "neurons": 109,
+    "FAFB": 55,
+    "MCNS": 54
+  },
+  "files": [
+    "data/clock-upstream-2hop/bilateral/top10_hub/symmetry/tables/17_symmetry_by_neuron.csv",
+    "data/clock-upstream-2hop/bilateral/top10_hub/symmetry/tables/18_symmetry_summary.csv",
+    "data/clock-upstream-2hop/bilateral/top10_hub/symmetry/tables/19_symmetry_by_type.csv",
+    "data/clock-upstream-2hop/bilateral/top10_hub/symmetry/tables/20_symmetry_by_type_merged.csv",
+    "data/clock-upstream-2hop/bilateral/top10_hub/symmetry/figures/symmetry_factor_by_type.png",
+    "data/clock-upstream-2hop/bilateral/top10_hub/symmetry/figures/symmetry_factor_by_type.svg",
+    "data/clock-upstream-2hop/bilateral/top10_hub/symmetry/figures/symmetry_factor_merged_by_type.png",
+    "data/clock-upstream-2hop/bilateral/top10_hub/symmetry/figures/symmetry_factor_merged_by_type.svg",
+    "data/clock-upstream-2hop/bilateral/top10_hub/symmetry/figures/symmetry_factor_by_neuron_pooled.png",
+    "data/clock-upstream-2hop/bilateral/top10_hub/symmetry/figures/symmetry_factor_by_neuron_pooled.svg",
+    "data/clock-upstream-2hop/bilateral/top10_hub/symmetry/README.md"
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261107_134117.json",
+    "sha256": "7eccc405fd9f6d01eb7f79fc00dd33c31841ac653f48965d2da0bce5b59be8ce",
+    "bytes": 1904,
+    "mtime_s": 1794030077.9336743,
+    "stamp": "20261107_134117"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "script": "analysis/205_clock_top10_hub_network.py",
+  "operation": "205 — top-10 FM-shared upstream plus hub upstream network",
+  "written_at": "2026-11-07T19:37:59",
+  "rule": "top-10 FM-shared types by clock coverage, plus each hub's top-3 upstream types by FM-mean synapses (DN1pA; 5th-LNv + LNd_CRY+_ITP+ ranked together; s-CPDN3d1); every FM-shared edge of the selected types is drawn; BANC direct support annotation",
+  "counts": {
+    "edges": 68,
+    "nodes": 41,
+    "upstream_types": 14,
+    "clock_types": 27,
+    "banc_direct": 43
+  },
+  "files": [
+    "data/clock-upstream-2hop/bilateral/top10_hub/tables/14_top10_hub_edges.csv",
+    "data/clock-upstream-2hop/bilateral/top10_hub/tables/15_top10_hub_nodes.csv",
+    "data/clock-upstream-2hop/bilateral/top10_hub/figures/clock_top10_hub_FMshared_network.html",
+    "data/clock-upstream-2hop/bilateral/top10_hub/figures/clock_top10_hub_FMshared_heatmap.html",
+    "data/clock-upstream-2hop/bilateral/top10_hub/tables/16_top10_hub_matrix.csv",
+    "data/clock-upstream-2hop/bilateral/top10_hub/figures/clock_top10_hub_bilateral_cells_heatmap.html",
+    "data/clock-upstream-2hop/bilateral/top10_hub/tables/17_top10_hub_matrix_bilateral_cells.csv",
+    "data/clock-upstream-2hop/bilateral/top10_hub/figures/clock_top10_hub_bilateral_sides_network.html",
+    "data/clock-upstream-2hop/bilateral/top10_hub/tables/18_top10_hub_lr_sides.csv",
+    "data/clock-upstream-2hop/bilateral/top10_hub/README.md"
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261107_193746.json",
+    "sha256": "03e9c6ce97d06477e99c17fa55d0e29ee39327da93879c8a19884aeffda005e3",
+    "bytes": 1733,
+    "mtime_s": 1794051466.463473,
+    "stamp": "20261107_193746"
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "stamp": "v1",
+  "finished_at": "2026-11-04T17:28:46",
+  "question": "clock-style per-row view and clock-vs-baseline comparison",
+  "parameters": {
+    "bins": 32,
+    "min_neurons": 5,
+    "clock_source": "realized_183, His=I",
+    "percentile": "mean rank"
+  },
+  "inputs": [
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/02_per_type_composition_flywire_FAFB_v783.csv",
+      "sha256": "87ec124cb6f97a3bdca227defd1cf84a7ed28ccb5b3da7d886824949eb4a912c",
+      "bytes": 3414501
+    },
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/02_per_type_composition_male-cns_v1_0.csv",
+      "sha256": "27011196575e22dc2043726aa274b9be6484c742cf1239c177aed3f8acc262d3",
+      "bytes": 4911400
+    },
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/02_per_type_composition_banc_v888.csv",
+      "sha256": "4090907e7c4491c005b8b3c8efdb865ea295052c31bd61e602dcccac46ac84bd",
+      "bytes": 4388032
+    },
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/07_clock_overlay.csv",
+      "sha256": "1579000da53e3f7d5aa959091c40a34332e4e2ee6582a14189ed72ed7c6ad890",
+      "bytes": 115245
+    }
+  ],
+  "outputs": [
+    {
+      "path": "CLOCK_COMPARISON.md",
+      "sha256": "290e2e2aa163690f9b48f351c7277f6dc8661e91902ee02c511b8fb312328079",
+      "bytes": 5008
+    },
+    {
+      "path": "tables/11_clock_percentiles.csv",
+      "sha256": "1eb8aa3f52b06d657018547f98bc63899b7a1fdcac5a00fc4a18230e084750ad",
+      "bytes": 209947
+    },
+    {
+      "path": "tables/12_clock_comparison_summary.csv",
+      "sha256": "03f44f3310aaccf831e089c567839296c8a3dd9f5ba9cc7d1d64aaa431bce98e",
+      "bytes": 9420
+    },
+    {
+      "path": "tables/14_clock_bars_fm_dataset_rows.csv",
+      "sha256": "afb1acaef53db0e9baaa0d1c3c3097eda0af3bcc863fc2cc041219961ff3a3ca",
+      "bytes": 8128
+    },
+    {
+      "path": "tables/13_type_bins_banc_v888.csv",
+      "sha256": "7a989d39719ccf12c5abd7b7b044c0591bd910e3e75764b370b0fcb7a44e58a1",
+      "bytes": 6747
+    },
+    {
+      "path": "tables/13_type_bins_flywire_FAFB_v783.csv",
+      "sha256": "2c6d1d477843cbba10e1ebbcaedcca3193d2a2ad1799cf6f9ebfc06966f190b0",
+      "bytes": 6776
+    },
+    {
+      "path": "tables/13_type_bins_male-cns_v1_0.csv",
+      "sha256": "adb0daddfb90fa480067e5c5d34aeb6aa4548af835442cc787f6a656721beb41",
+      "bytes": 6797
+    },
+    {
+      "path": "figures/clock_vs_baseline_composition.png",
+      "sha256": "54153f2a46b33ffc2e2f8bc57555d2c76dd2138d8b9637b3328614ca7ee81638",
+      "bytes": 448719
+    },
+    {
+      "path": "figures/clock_vs_baseline_composition.svg",
+      "sha256": "93bf7ac0c4c4ce8a9293e9e3b351f53ca75fa62ead39e4567b61835519a303eb",
+      "bytes": 343713
+    },
+    {
+      "path": "figures/clock_percentile_rank.png",
+      "sha256": "59bfb95f2416a3ee3f6d0ea0402684279c5c34d26652419b3a57939333b617e4",
+      "bytes": 226728
+    },
+    {
+      "path": "figures/clock_percentile_rank.svg",
+      "sha256": "c8a291e6b826b0324060578f261458d35d9dd5dece6860cb805d830d9294646a",
+      "bytes": 69515
+    },
+    {
+      "path": "figures/clock_bars_fm_with_dataset_baseline.png",
+      "sha256": "ffa79ef0618a9e6e9366da9aa857997436b87f277ce90627cd6828a9886d66cd",
+      "bytes": 347011
+    },
+    {
+      "path": "figures/clock_bars_fm_with_dataset_baseline.svg",
+      "sha256": "64c0def8abaf617894d73232d76b562d12f9b3784206afddbd3e1c841fc784c8",
+      "bytes": 92083
+    },
+    {
+      "path": "figures/type_composition_ranked_banc_v888.png",
+      "sha256": "772461fa7e67615c812776d4b0d3f0c8802b17ba5629dc2bc75e3bf2a5979d84",
+      "bytes": 359143
+    },
+    {
+      "path": "figures/type_composition_ranked_banc_v888.svg",
+      "sha256": "1f414fabbafe75fef84c6ae352c277c067438c5cc5d01bf3826daea6c6597631",
+      "bytes": 86625
+    },
+    {
+      "path": "figures/type_composition_ranked_flywire_FAFB_v783.png",
+      "sha256": "1c249ac9c701b5425a474270765c4e03142c2cee21782812cf024abe950b6140",
+      "bytes": 365864
+    },
+    {
+      "path": "figures/type_composition_ranked_flywire_FAFB_v783.svg",
+      "sha256": "4de2a55810b99c2a98f6ccd36a365ba2bcf1ba358cbf689ee96c86f2a2e22b9b",
+      "bytes": 85892
+    },
+    {
+      "path": "figures/type_composition_ranked_male-cns_v1_0.png",
+      "sha256": "6070617a20973ba8feba55bacde82be4988e6ab0f125e9560d0f659c86ff694e",
+      "bytes": 367059
+    },
+    {
+      "path": "figures/type_composition_ranked_male-cns_v1_0.svg",
+      "sha256": "c30e0809e52205c2a24c3433dbc25bdd65c5dea32ac940f32a32b0a138c1ee57",
+      "bytes": 86655
+    }
+  ],
+  "provenance": {
+    "drocat_sha": "4be59fc52e213e0ee053bffda71b791ee56b67ea",
+    "drocat_branch": "v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  },
+  "summary_rows": 48,
+  "percentile_rows": 1536
+}

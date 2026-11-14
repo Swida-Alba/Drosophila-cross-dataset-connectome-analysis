@@ -1,0 +1,348 @@
+{
+  "script": "analysis/183_clock_upstream_2hop.py",
+  "operation": "183 — 2-hop upstream types of the 32 clock types at adjusted ratio >1 %",
+  "stamp": "v1",
+  "written_at": "2026-11-02T14:07:02",
+  "gate": {
+    "min_synapse_num": 3,
+    "connection_ratio_adj": 0.01,
+    "strict": true
+  },
+  "basis": "DROCAT connection cache; bodyId autapses removed from edges and kept in the adjusted denominator; non-clock types through the AUTO mapper into the male-CNS v1.0 namespace",
+  "nt_columns": {
+    "FAFB": "nt_type",
+    "MCNS": "consensusNt",
+    "BANC": "nt_type"
+  },
+  "label_map": {
+    "path": "data/clock_validated_32types/LabelMapper_clock_32types_FAFB-MCNS-BANC.json",
+    "sha256": "174e4e3ac8ef03e3ad1c9417fc43f0c53245e098324045ee51643825c841e754"
+  },
+  "combined": {
+    "path": "data/clock_validated_32types/combined_32types_per-dataset.csv",
+    "sha256": "29ea3ca30f2b466426b852dff973bec5188f23f008a134a9b56122adb4e524c5"
+  },
+  "counts": {
+    "FAFB": {
+      "clock_neurons": 242,
+      "l1_edges": 655,
+      "l1_types": 276,
+      "l1_external_types": 249,
+      "l1_clock_types": 27,
+      "l2_edges": 13841,
+      "l2_types": 2038,
+      "l2_external_types": 2006,
+      "l2_clock_types": 32,
+      "l1_neurons": 1138,
+      "l1_external_neurons": 943,
+      "l1_clock_neurons": 195,
+      "l2_neurons": 19442,
+      "l2_external_neurons": 19155,
+      "l2_clock_neurons": 240,
+      "l1_nt": {
+        "acetylcholine": 618,
+        "gaba": 67,
+        "glutamate": 190,
+        "serotonin": 19,
+        "dopamine": 8,
+        "octopamine": 4
+      },
+      "l2_nt": {
+        "glutamate": 3101,
+        "acetylcholine": 11553,
+        "gaba": 2380,
+        "serotonin": 190,
+        "dopamine": 54,
+        "octopamine": 18
+      }
+    },
+    "MCNS": {
+      "clock_neurons": 245,
+      "l1_edges": 665,
+      "l1_types": 275,
+      "l1_external_types": 250,
+      "l1_clock_types": 25,
+      "l2_edges": 13854,
+      "l2_types": 2089,
+      "l2_external_types": 2058,
+      "l2_clock_types": 31,
+      "l1_neurons": 1376,
+      "l1_external_neurons": 1188,
+      "l1_clock_neurons": 188,
+      "l2_neurons": 25503,
+      "l2_external_neurons": 25220,
+      "l2_clock_neurons": 231,
+      "l1_nt": {
+        "acetylcholine": 814,
+        "glutamate": 226,
+        "gaba": 97,
+        "histamine": 7,
+        "serotonin": 4
+      },
+      "l2_nt": {
+        "acetylcholine": 16140,
+        "glutamate": 5080,
+        "gaba": 2764,
+        "histamine": 880,
+        "dopamine": 6,
+        "serotonin": 24,
+        "octopamine": 14
+      }
+    },
+    "BANC": {
+      "clock_neurons": 197,
+      "l1_edges": 495,
+      "l1_types": 204,
+      "l1_external_types": 182,
+      "l1_clock_types": 22,
+      "l2_edges": 8253,
+      "l2_types": 1362,
+      "l2_external_types": 1330,
+      "l2_clock_types": 32,
+      "l1_neurons": 569,
+      "l1_external_neurons": 472,
+      "l1_clock_neurons": 97,
+      "l2_neurons": 3861,
+      "l2_external_neurons": 3654,
+      "l2_clock_neurons": 157,
+      "l1_nt": {
+        "dopamine": 168,
+        "glutamate": 109,
+        "acetylcholine": 111,
+        "serotonin": 22,
+        "gaba": 53
+      },
+      "l2_nt": {
+        "dopamine": 960,
+        "serotonin": 182,
+        "acetylcholine": 1208,
+        "glutamate": 670,
+        "gaba": 479,
+        "histamine": 33,
+        "octopamine": 36,
+        "tyramine": 1
+      }
+    }
+  },
+  "files": [
+    "data/clock-upstream-2hop/tables/01_layer1_by_clock_type_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/tables/02_layer2_by_clock_type_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/tables/03_summary_by_clock_type_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/tables/04_nt_distribution_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/tables/05_nt_comparison_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/tables/06_nt_tests_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/tables/07_nt_by_clock_type_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/tables/08_nt_metadata_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/tables/01_layer1_by_clock_type_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/tables/02_layer2_by_clock_type_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/tables/03_summary_by_clock_type_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/tables/04_nt_distribution_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/tables/05_nt_comparison_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/tables/06_nt_tests_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/tables/07_nt_by_clock_type_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/tables/08_nt_metadata_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/tables/01_layer1_by_clock_type_banc_v888.csv",
+    "data/clock-upstream-2hop/tables/02_layer2_by_clock_type_banc_v888.csv",
+    "data/clock-upstream-2hop/tables/03_summary_by_clock_type_banc_v888.csv",
+    "data/clock-upstream-2hop/tables/04_nt_distribution_banc_v888.csv",
+    "data/clock-upstream-2hop/tables/05_nt_comparison_banc_v888.csv",
+    "data/clock-upstream-2hop/tables/06_nt_tests_banc_v888.csv",
+    "data/clock-upstream-2hop/tables/07_nt_by_clock_type_banc_v888.csv",
+    "data/clock-upstream-2hop/tables/08_nt_metadata_banc_v888.csv",
+    "data/clock-upstream-2hop/tables/09_fmshared_layer1.csv",
+    "data/clock-upstream-2hop/tables/10_fmshared_layer2.csv",
+    "data/clock-upstream-2hop/tables/11_fmshared_summary.csv",
+    "data/clock-upstream-2hop/tables/12_banc_verified_sensitivity.csv",
+    "data/clock-upstream-2hop/figures/nt_composition_by_dataset.png",
+    "data/clock-upstream-2hop/figures/nt_enrichment_upstream.png",
+    "data/clock-upstream-2hop/figures/upstream_structure_by_clock_type.png",
+    "data/clock-upstream-2hop/figures/nt_composition_by_dataset.svg",
+    "data/clock-upstream-2hop/figures/nt_enrichment_upstream.svg",
+    "data/clock-upstream-2hop/figures/upstream_structure_by_clock_type.svg"
+  ],
+  "file_digests": [
+    {
+      "path": "data/clock-upstream-2hop/tables/01_layer1_by_clock_type_flywire_FAFB_v783.csv",
+      "sha256": "b1028e273554f33a4e0c1bdb7acc5c31c1b1315c3dda619a3fc1326c99878509",
+      "bytes": 99668
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/02_layer2_by_clock_type_flywire_FAFB_v783.csv",
+      "sha256": "37b689ad6e3e09c32409e81ec8991c4eb5fcc7c9bddf3db1a6eaa2285d08ac37",
+      "bytes": 2162145
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/03_summary_by_clock_type_flywire_FAFB_v783.csv",
+      "sha256": "c37c37136363a6a0461a9dba968fe6f318682267f93639a35c6f05f7447c6b62",
+      "bytes": 14211
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/04_nt_distribution_flywire_FAFB_v783.csv",
+      "sha256": "c67a0d628eabf74ca92f121016aaed19b09cddd18ce3fafd2cfbb51a4caf0a67",
+      "bytes": 7500
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/05_nt_comparison_flywire_FAFB_v783.csv",
+      "sha256": "276ce05d0e573e2ec1781436b5e99d8325e83f286f234bcf8eb4f1fa32569500",
+      "bytes": 5929
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/06_nt_tests_flywire_FAFB_v783.csv",
+      "sha256": "1db393590c58abed04ae612f78ac94a5eeb822585cb2aedca3b4e043e357a045",
+      "bytes": 1319
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/07_nt_by_clock_type_flywire_FAFB_v783.csv",
+      "sha256": "3a9bb1de2a2593fb316c8819244ab096c7770c58550513e4a8f7be7a5d16fcff",
+      "bytes": 30354
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/08_nt_metadata_flywire_FAFB_v783.csv",
+      "sha256": "7f0b17e72ac3c4b02bebdfc6a27fe17c199fc838e84696fca96434a30f04ff12",
+      "bytes": 422
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/01_layer1_by_clock_type_male-cns_v1_0.csv",
+      "sha256": "12b80fe2f1f969977989e0ac174d36aa684d9d6e641e2b5afab6beda8b2cc7e2",
+      "bytes": 98468
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/02_layer2_by_clock_type_male-cns_v1_0.csv",
+      "sha256": "5e7bd721b7f1ccbe4b8a8b2c58a291d7b2c33d2b9010f5cde9250149e21d55dc",
+      "bytes": 2083854
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/03_summary_by_clock_type_male-cns_v1_0.csv",
+      "sha256": "7a4c4d26736a399d8693a5e324f90ce0056b87f84b201f9ecfd1a284a7c8914f",
+      "bytes": 13082
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/04_nt_distribution_male-cns_v1_0.csv",
+      "sha256": "d45645a5d2708a165299f863fff7ebf29d28666f286675b377e45ebe8d03dd2f",
+      "bytes": 7577
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/05_nt_comparison_male-cns_v1_0.csv",
+      "sha256": "62b2d4d613b94a3c1d4217ca5d8cd04fdbee9ad08998ec9511a78452e5dc2f14",
+      "bytes": 6724
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/06_nt_tests_male-cns_v1_0.csv",
+      "sha256": "651e1fce0891e827e9d817b2343f7a0cd3c32f852f33679fed1e3de14e8179ae",
+      "bytes": 1322
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/07_nt_by_clock_type_male-cns_v1_0.csv",
+      "sha256": "d970829a316ef549ce68867ef425dd89ceff1fd8b3c1fc7c7e72f4b36f5055e1",
+      "bytes": 29001
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/08_nt_metadata_male-cns_v1_0.csv",
+      "sha256": "293e3ae38bcdb31c4a3656545dba0ea0c7873531ef940f4656d0c5951631039d",
+      "bytes": 436
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/01_layer1_by_clock_type_banc_v888.csv",
+      "sha256": "e3234f4997443005dd3406c86878c962c9482809612d2c8d44fe417d3bd84dd2",
+      "bytes": 73551
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/02_layer2_by_clock_type_banc_v888.csv",
+      "sha256": "3b7f6500d836a34815d7dccf0a415694220a06011f44f097a3015d0b8eedaeca",
+      "bytes": 1268942
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/03_summary_by_clock_type_banc_v888.csv",
+      "sha256": "8c6a5ba30a5153d77472442078d362fd926f59e38d2ca14e6e67208ffed95b91",
+      "bytes": 13349
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/04_nt_distribution_banc_v888.csv",
+      "sha256": "5adf8647cef532f3bf71198ff1c04f83f2a4f0941056db9b1da1d18df3175c86",
+      "bytes": 7639
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/05_nt_comparison_banc_v888.csv",
+      "sha256": "fabc962b832dbea71a96965fd18d29dfe1d12a20bdefa4c3e27e91191da83fd3",
+      "bytes": 7715
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/06_nt_tests_banc_v888.csv",
+      "sha256": "5826bc7745b1d9225a669c04ef5de6bcc392794529dc35ca849331f3ecfca5a0",
+      "bytes": 1300
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/07_nt_by_clock_type_banc_v888.csv",
+      "sha256": "42520c603cb8a2f6eb379a34148154df93c0679e74648aed0271711d8b58df9c",
+      "bytes": 33494
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/08_nt_metadata_banc_v888.csv",
+      "sha256": "f16a7a83f3b6447bf161b90673d6fb8416c3fc2f4bd929d51257484962835eeb",
+      "bytes": 634
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/09_fmshared_layer1.csv",
+      "sha256": "fef3f20c0fb09861a9c09f9fac376bec0a9581f386149ddd224e82cb2ab095f0",
+      "bytes": 87992
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/10_fmshared_layer2.csv",
+      "sha256": "a2b4d8f3e484fbbe259e3e07d6f303c8ecada5b0e3b73d389bce3499e71043e9",
+      "bytes": 1524283
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/11_fmshared_summary.csv",
+      "sha256": "3425d367908c93df261feee9ffaacaeacc105d0b6488a78c972cf7d09f4e4532",
+      "bytes": 356
+    },
+    {
+      "path": "data/clock-upstream-2hop/tables/12_banc_verified_sensitivity.csv",
+      "sha256": "ad62713bb6f0c4b2cb0c2053588c14d95c506c556075c84ba881f9f1cb90ffdc",
+      "bytes": 1175
+    },
+    {
+      "path": "data/clock-upstream-2hop/figures/nt_composition_by_dataset.png",
+      "sha256": "cd7afa61527717a3fa7e3a36b72ed293521b6b48331f6d4a72a3294da53892e3",
+      "bytes": 177572
+    },
+    {
+      "path": "data/clock-upstream-2hop/figures/nt_enrichment_upstream.png",
+      "sha256": "fb1171a93c5e1ec1cd76e871302bcab77b48355558ac6510fb025b554dbd1436",
+      "bytes": 149884
+    },
+    {
+      "path": "data/clock-upstream-2hop/figures/upstream_structure_by_clock_type.png",
+      "sha256": "2df4a5d89b5e8ab96a64579de5a3b2682100a8d927843d825bf423a3068378cd",
+      "bytes": 261002
+    },
+    {
+      "path": "data/clock-upstream-2hop/figures/nt_composition_by_dataset.svg",
+      "sha256": "ba7163d3ebe232db3db32045fc2fdcdf0c7d29fa1a41da33bab0fda52ff8bf38",
+      "bytes": 54849
+    },
+    {
+      "path": "data/clock-upstream-2hop/figures/nt_enrichment_upstream.svg",
+      "sha256": "b56672ef23af83f0e00c49a42453b4667e35d5472c41c2b2ef9b8184ea9dc990",
+      "bytes": 29279
+    },
+    {
+      "path": "data/clock-upstream-2hop/figures/upstream_structure_by_clock_type.svg",
+      "sha256": "54a16a85dd8b16e8247844b5f161be7e71acbc6333aaca67ae21fc7d24aab47c",
+      "bytes": 155034
+    }
+  ],
+  "classes": {
+    "layer1": "type edge U->T with ratio_adj > 0.01; T a 32 clock label",
+    "layer2": "type edge W->U with ratio_adj > 0.01 for a layer-1 U of T",
+    "participating": "bodyIds with a >=3 edge into the previous layer",
+    "roster": "all bodyIds of the qualifying upstream types"
+  },
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v1-2.json",
+    "sha256": "12393a5de55f76b5fcf023330b0876bb9f291dbe847c9cfd5b66dce7de8fa035",
+    "bytes": 13371,
+    "mtime_s": 1793599261.4836519,
+    "stamp": "v1"
+  }
+}

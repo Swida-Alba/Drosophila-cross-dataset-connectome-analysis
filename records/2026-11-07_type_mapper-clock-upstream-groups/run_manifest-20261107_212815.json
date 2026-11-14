@@ -1,0 +1,46 @@
+{
+  "script": "analysis/219_upstream_bilateral_groups.py",
+  "operation": "219 — bilateral upstream in four groups",
+  "written_at": "2026-11-07T21:28:15",
+  "rule": "group = FM-shared upstream type by the clock type it reaches, in priority order DN1pA > 5th-LNv+LNd_CRY+_ITP+ > s-CPDN3d1 > others; cells = strict bilateral bodies of the type per volume",
+  "counts": {
+    "DN1pA": {
+      "types": 5,
+      "cells_FAFB": 15,
+      "cells_MCNS": 19,
+      "cells_BANC": 12
+    },
+    "5th-LNv+LNd_CRY+_ITP+": {
+      "types": 2,
+      "cells_FAFB": 13,
+      "cells_MCNS": 14,
+      "cells_BANC": 6
+    },
+    "s-CPDN3d1": {
+      "types": 4,
+      "cells_FAFB": 19,
+      "cells_MCNS": 12,
+      "cells_BANC": 3
+    },
+    "others": {
+      "types": 3,
+      "cells_FAFB": 8,
+      "cells_MCNS": 9,
+      "cells_BANC": 4
+    }
+  },
+  "files": [
+    "data/clock-upstream-2hop/bilateral/groups/tables/23_group_definition.csv",
+    "data/clock-upstream-2hop/bilateral/groups/tables/24_upstream_type_groups.csv",
+    "data/clock-upstream-2hop/bilateral/groups/tables/25_group_membership.csv",
+    "data/clock-upstream-2hop/bilateral/groups/tables/26_group_summary_by_volume.csv",
+    "data/clock-upstream-2hop/bilateral/groups/README.md"
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261107_194525.json",
+    "sha256": "ce84733d97200ec353b837bd8dd801cae608973be4035da7cacd5b3c5f9d8442",
+    "bytes": 1244,
+    "mtime_s": 1794051925.7287085,
+    "stamp": "20261107_194525"
+  }
+}

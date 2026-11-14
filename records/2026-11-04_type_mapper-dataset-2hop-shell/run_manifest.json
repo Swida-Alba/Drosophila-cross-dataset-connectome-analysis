@@ -1,0 +1,615 @@
+{
+  "stamp": "v1",
+  "finished_at": "2026-11-04T17:04:27",
+  "question": "dataset-level two-layer non-clock shell at >1% adj ratio",
+  "decisions": {
+    "signs": "E=ACh; I=GABA+Glut+histamine; O=DA/Ser/Oct/Tyr; U separate",
+    "his_crosswalk": "His=O recomputation kept",
+    "aggregation": "equal weight per target type; neuron-weighted and pooled companions",
+    "target_filter": ">=5 neurons primary; all-types sensitivity",
+    "clock_exclusion": "graph-wide; published 1% gate and post_in; strict denominator sensitivity",
+    "routes": "type-level L2 rows; no full bodyId realisation; clock parity and sampled audit",
+    "category": "target category visual/central/other; all-types and central-only"
+  },
+  "parameters": {
+    "gate": 0.01,
+    "floor": 3,
+    "min_neurons": 5,
+    "datasets": [
+      "FAFB",
+      "MCNS",
+      "BANC"
+    ],
+    "clock_labels": 32
+  },
+  "counts": [
+    {
+      "dataset": "FAFB",
+      "clock_neurons": 242,
+      "nonclock_typed_bodies": 139255,
+      "targets_all": 7987,
+      "targets_ge5": 2233,
+      "targets_central": 1755,
+      "targets_visual": 363,
+      "l1_edges": 171051,
+      "l2_type_routes": 3575021,
+      "l2_weight": 1794432391.0,
+      "nt_known_l1": 0.9936097443624841,
+      "nt_known_l2": 0.98107334655218,
+      "category_coverage_types": 1.0,
+      "category_coverage_weight": 1.0,
+      "strict_new_edges": 489,
+      "strict_lost_edges": 0,
+      "clock_pre_weight_share": 0.0009313675702193394,
+      "audit_targets": 39,
+      "audit_median_share": 0.9967081543718845
+    },
+    {
+      "dataset": "MCNS",
+      "clock_neurons": 245,
+      "nonclock_typed_bodies": 164506,
+      "targets_all": 11706,
+      "targets_ge5": 3600,
+      "targets_central": 2001,
+      "targets_visual": 379,
+      "l1_edges": 259089,
+      "l2_type_routes": 5618470,
+      "l2_weight": 3096978125.0,
+      "nt_known_l1": 0.9886410505015154,
+      "nt_known_l2": 0.9737432107306215,
+      "category_coverage_types": 1.0,
+      "category_coverage_weight": 1.0,
+      "strict_new_edges": 473,
+      "strict_lost_edges": 0,
+      "clock_pre_weight_share": 0.0007942958494482987,
+      "audit_targets": 40,
+      "audit_median_share": 0.9990151484356709
+    },
+    {
+      "dataset": "BANC",
+      "clock_neurons": 197,
+      "nonclock_typed_bodies": 118748,
+      "targets_all": 10328,
+      "targets_ge5": 3648,
+      "targets_central": 0,
+      "targets_visual": 0,
+      "l1_edges": 197733,
+      "l2_type_routes": 3752012,
+      "l2_weight": 635325613.0,
+      "nt_known_l1": 0.9960271140507335,
+      "nt_known_l2": 0.9905880498477558,
+      "category_coverage_types": 0.0,
+      "category_coverage_weight": 0.0,
+      "strict_new_edges": 332,
+      "strict_lost_edges": 0,
+      "clock_pre_weight_share": 0.0007323544793980389,
+      "audit_targets": 40,
+      "audit_median_share": 0.945463768362439
+    }
+  ],
+  "headline_ge5_equal_type": {
+    "FAFB": {
+      "all3": 0.6198815983945494,
+      "all3mod": 0.6985404689544702,
+      "direct": 0.3989474423616104,
+      "central_all3mod": 0.6907069017139559,
+      "n_types": 2233
+    },
+    "MCNS": {
+      "all3": 0.6695175902836329,
+      "all3mod": 0.6833853751760651,
+      "direct": 0.4343991883567071,
+      "central_all3mod": 0.6406015422207857,
+      "n_types": 3600
+    },
+    "BANC": {
+      "all3": 0.6149834111902639,
+      "all3mod": 0.7465576457854272,
+      "direct": 0.38838332334181996,
+      "central_all3mod": null,
+      "n_types": 3648
+    }
+  },
+  "validation": [
+    {
+      "dataset": "FAFB",
+      "check": "cache_passes",
+      "value": "ratio_adj > 0.01",
+      "status": "PASS",
+      "note": "cached parquet passes column verified"
+    },
+    {
+      "dataset": "FAFB",
+      "check": "no_clock_labels",
+      "value": 0,
+      "status": "PASS",
+      "note": "non-clock graph carries no bare clock label"
+    },
+    {
+      "dataset": "FAFB",
+      "check": "clock_l1_keys",
+      "value": "522 vs 522",
+      "status": "PASS",
+      "note": "key diff 0"
+    },
+    {
+      "dataset": "FAFB",
+      "check": "clock_l1_weight_mismatches",
+      "value": 0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "dataset": "FAFB",
+      "check": "clock_l2_keys",
+      "value": "10474 vs 10474",
+      "status": "PASS",
+      "note": "key diff 0"
+    },
+    {
+      "dataset": "FAFB",
+      "check": "clock_l2_weight_mismatches",
+      "value": 0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "dataset": "FAFB",
+      "check": "clock_l1_nt_majority_mismatches",
+      "value": 0,
+      "status": "PASS",
+      "note": "522 L1 edges compared"
+    },
+    {
+      "dataset": "FAFB",
+      "check": "clock_l1_nt_n_mismatches",
+      "value": 0,
+      "status": "PASS",
+      "note": "522 L1 edges compared"
+    },
+    {
+      "dataset": "FAFB",
+      "check": "segment_sum_eio_max_abs",
+      "value": 0.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "dataset": "FAFB",
+      "check": "segment_sum_all_max_abs",
+      "value": 0.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "dataset": "FAFB",
+      "check": "l1_edges",
+      "value": 171051,
+      "status": "PASS",
+      "note": "reported"
+    },
+    {
+      "dataset": "FAFB",
+      "check": "l2_routes",
+      "value": 3575021,
+      "status": "PASS",
+      "note": "rows 3575021 vs per 3575021"
+    },
+    {
+      "dataset": "FAFB",
+      "check": "l2_weight",
+      "value": 1794432391.0,
+      "status": "PASS",
+      "note": "rows 1794432391.0 vs per 1794432391.0"
+    },
+    {
+      "dataset": "FAFB",
+      "check": "nt_known_l1",
+      "value": 0.9936,
+      "status": "PASS",
+      "note": "share of L1 weight with a known pre NT"
+    },
+    {
+      "dataset": "FAFB",
+      "check": "nt_known_l2",
+      "value": 0.9811,
+      "status": "PASS",
+      "note": "share of L2 weight with both pre NTs known"
+    },
+    {
+      "dataset": "FAFB",
+      "check": "category_coverage_types",
+      "value": 1.0,
+      "status": "PASS",
+      "note": "share of target types with a non-unclassified category"
+    },
+    {
+      "dataset": "FAFB",
+      "check": "category_coverage_weight",
+      "value": 1.0,
+      "status": "PASS",
+      "note": "share of L2 weight with a non-unclassified category"
+    },
+    {
+      "dataset": "MCNS",
+      "check": "cache_passes",
+      "value": "ratio_adj > 0.01",
+      "status": "PASS",
+      "note": "cached parquet passes column verified"
+    },
+    {
+      "dataset": "MCNS",
+      "check": "no_clock_labels",
+      "value": 0,
+      "status": "PASS",
+      "note": "non-clock graph carries no bare clock label"
+    },
+    {
+      "dataset": "MCNS",
+      "check": "clock_l1_keys",
+      "value": "547 vs 547",
+      "status": "PASS",
+      "note": "key diff 0"
+    },
+    {
+      "dataset": "MCNS",
+      "check": "clock_l1_weight_mismatches",
+      "value": 0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "dataset": "MCNS",
+      "check": "clock_l2_keys",
+      "value": "10694 vs 10694",
+      "status": "PASS",
+      "note": "key diff 0"
+    },
+    {
+      "dataset": "MCNS",
+      "check": "clock_l2_weight_mismatches",
+      "value": 0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "dataset": "MCNS",
+      "check": "clock_l1_nt_majority_mismatches",
+      "value": 0,
+      "status": "PASS",
+      "note": "547 L1 edges compared"
+    },
+    {
+      "dataset": "MCNS",
+      "check": "clock_l1_nt_n_mismatches",
+      "value": 0,
+      "status": "PASS",
+      "note": "547 L1 edges compared"
+    },
+    {
+      "dataset": "MCNS",
+      "check": "segment_sum_eio_max_abs",
+      "value": 0.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "dataset": "MCNS",
+      "check": "segment_sum_all_max_abs",
+      "value": 0.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "dataset": "MCNS",
+      "check": "l1_edges",
+      "value": 259089,
+      "status": "PASS",
+      "note": "reported"
+    },
+    {
+      "dataset": "MCNS",
+      "check": "l2_routes",
+      "value": 5618470,
+      "status": "PASS",
+      "note": "rows 5618470 vs per 5618470"
+    },
+    {
+      "dataset": "MCNS",
+      "check": "l2_weight",
+      "value": 3096978125.0,
+      "status": "PASS",
+      "note": "rows 3096978125.0 vs per 3096978125.0"
+    },
+    {
+      "dataset": "MCNS",
+      "check": "nt_known_l1",
+      "value": 0.9886,
+      "status": "PASS",
+      "note": "share of L1 weight with a known pre NT"
+    },
+    {
+      "dataset": "MCNS",
+      "check": "nt_known_l2",
+      "value": 0.9737,
+      "status": "PASS",
+      "note": "share of L2 weight with both pre NTs known"
+    },
+    {
+      "dataset": "MCNS",
+      "check": "category_coverage_types",
+      "value": 1.0,
+      "status": "PASS",
+      "note": "share of target types with a non-unclassified category"
+    },
+    {
+      "dataset": "MCNS",
+      "check": "category_coverage_weight",
+      "value": 1.0,
+      "status": "PASS",
+      "note": "share of L2 weight with a non-unclassified category"
+    },
+    {
+      "dataset": "BANC",
+      "check": "cache_passes",
+      "value": "ratio_adj > 0.01",
+      "status": "PASS",
+      "note": "cached parquet passes column verified"
+    },
+    {
+      "dataset": "BANC",
+      "check": "no_clock_labels",
+      "value": 0,
+      "status": "PASS",
+      "note": "non-clock graph carries no bare clock label"
+    },
+    {
+      "dataset": "BANC",
+      "check": "clock_l1_keys",
+      "value": "397 vs 397",
+      "status": "PASS",
+      "note": "key diff 0"
+    },
+    {
+      "dataset": "BANC",
+      "check": "clock_l1_weight_mismatches",
+      "value": 0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "dataset": "BANC",
+      "check": "clock_l2_keys",
+      "value": "6297 vs 6297",
+      "status": "PASS",
+      "note": "key diff 0"
+    },
+    {
+      "dataset": "BANC",
+      "check": "clock_l2_weight_mismatches",
+      "value": 0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "dataset": "BANC",
+      "check": "clock_l1_nt_majority_mismatches",
+      "value": 0,
+      "status": "PASS",
+      "note": "397 L1 edges compared"
+    },
+    {
+      "dataset": "BANC",
+      "check": "clock_l1_nt_n_mismatches",
+      "value": 0,
+      "status": "PASS",
+      "note": "397 L1 edges compared"
+    },
+    {
+      "dataset": "BANC",
+      "check": "segment_sum_eio_max_abs",
+      "value": 0.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "dataset": "BANC",
+      "check": "segment_sum_all_max_abs",
+      "value": 0.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "dataset": "BANC",
+      "check": "l1_edges",
+      "value": 197733,
+      "status": "PASS",
+      "note": "reported"
+    },
+    {
+      "dataset": "BANC",
+      "check": "l2_routes",
+      "value": 3752012,
+      "status": "PASS",
+      "note": "rows 3752012 vs per 3752012"
+    },
+    {
+      "dataset": "BANC",
+      "check": "l2_weight",
+      "value": 635325613.0,
+      "status": "PASS",
+      "note": "rows 635325613.0 vs per 635325613.0"
+    },
+    {
+      "dataset": "BANC",
+      "check": "nt_known_l1",
+      "value": 0.996,
+      "status": "PASS",
+      "note": "share of L1 weight with a known pre NT"
+    },
+    {
+      "dataset": "BANC",
+      "check": "nt_known_l2",
+      "value": 0.9906,
+      "status": "PASS",
+      "note": "share of L2 weight with both pre NTs known"
+    },
+    {
+      "dataset": "BANC",
+      "check": "category_coverage_types",
+      "value": 0.0,
+      "status": "PASS",
+      "note": "share of target types with a non-unclassified category"
+    },
+    {
+      "dataset": "BANC",
+      "check": "category_coverage_weight",
+      "value": 0.0,
+      "status": "PASS",
+      "note": "share of L2 weight with a non-unclassified category"
+    },
+    {
+      "dataset": "FAFB+MCNS",
+      "check": "clock_realized_his_o_vs_196_max_abs",
+      "value": 1.1102230246251565e-16,
+      "status": "PASS",
+      "note": "{\"IE\": 0.0, \"II\": 0.0, \"EI\": 0.0, \"EE\": 0.0, \"other\": 0.0}"
+    },
+    {
+      "dataset": "all",
+      "check": "realization_audit_median_weight_share",
+      "value": 0.9893029566753968,
+      "status": "PASS",
+      "note": "119 sampled targets"
+    }
+  ],
+  "provenance": {
+    "drocat_sha": "4be59fc52e213e0ee053bffda71b791ee56b67ea",
+    "drocat_branch": "v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "0966aaebd8de11f3a1230751d11c3b8e521bf108210d6cc42591205e2d6fbb04",
+      "bytes": 14395
+    },
+    {
+      "path": "tables/00_counts.csv",
+      "sha256": "551ee1cfa280519b6fb2f79ead57e5a04655df0e78b137ca0936c1b374ace488",
+      "bytes": 767
+    },
+    {
+      "path": "tables/01_dataset_distribution.csv",
+      "sha256": "28e3b9bdaea198aefc8c11da5404aabc161a900a5f888939b50a823e881f9bfb",
+      "bytes": 15407
+    },
+    {
+      "path": "tables/02_per_type_composition_banc_v888.csv",
+      "sha256": "4090907e7c4491c005b8b3c8efdb865ea295052c31bd61e602dcccac46ac84bd",
+      "bytes": 4388032
+    },
+    {
+      "path": "tables/02_per_type_composition_flywire_FAFB_v783.csv",
+      "sha256": "87ec124cb6f97a3bdca227defd1cf84a7ed28ccb5b3da7d886824949eb4a912c",
+      "bytes": 3414501
+    },
+    {
+      "path": "tables/02_per_type_composition_male-cns_v1_0.csv",
+      "sha256": "27011196575e22dc2043726aa274b9be6484c742cf1239c177aed3f8acc262d3",
+      "bytes": 4911400
+    },
+    {
+      "path": "tables/03_type_quantiles.csv",
+      "sha256": "419242858e0e5dec915d0f7f2382468094769f8e64c30683fff719d18d6851d8",
+      "bytes": 14432
+    },
+    {
+      "path": "tables/04_motif_matrix.csv",
+      "sha256": "6777339e794b72c4852ed8f090d6fb6a978a0cf86c1f7a5925b28594543d0920",
+      "bytes": 2982
+    },
+    {
+      "path": "tables/05_fm_mean.csv",
+      "sha256": "629238a3640c4a4a2b8e7f69319a0c8105f812b498f39ecabe719d922ae1b588",
+      "bytes": 3835
+    },
+    {
+      "path": "tables/06_aggregation_comparison.csv",
+      "sha256": "d91d01899b7a1884b6c292ef8a1d43c08f9c6560ee0127b88cff4c72377b7ae5",
+      "bytes": 17400
+    },
+    {
+      "path": "tables/07_clock_overlay.csv",
+      "sha256": "1579000da53e3f7d5aa959091c40a34332e4e2ee6582a14189ed72ed7c6ad890",
+      "bytes": 115245
+    },
+    {
+      "path": "tables/08_sensitivity_nt.csv",
+      "sha256": "773723ba6e090a833ac7192a13433aa449ef6924f05b747541c444335c3d5752",
+      "bytes": 5076
+    },
+    {
+      "path": "tables/09_validation.csv",
+      "sha256": "a1d4c580e8a2e361ecf42fa43a3e232df0121ca768fc5e1e2aafd5d7c974a7b7",
+      "bytes": 3302
+    },
+    {
+      "path": "tables/10_realization_audit.csv",
+      "sha256": "aa09124d611500d4ae258ffdd2ee37806ac7af4c27dd72176e6ccc3e6383daae",
+      "bytes": 32424
+    },
+    {
+      "path": "figures/aggregation_comparison.png",
+      "sha256": "c5a4f8f267c79b9b78d27e3d197a43dbb980ea08bb6b935b2156614c95d58512",
+      "bytes": 83935
+    },
+    {
+      "path": "figures/aggregation_comparison.svg",
+      "sha256": "e68cc0f7d329e2b75589900b1bf70ccbc4b072fde6d9f029cb8c29660fc7b611",
+      "bytes": 27233
+    },
+    {
+      "path": "figures/clock_overlay_scatter.png",
+      "sha256": "0854c45c66d695ffea3b7a6287a187d00f3ac055fe01bd411af1e590986d07e2",
+      "bytes": 733628
+    },
+    {
+      "path": "figures/clock_overlay_scatter.svg",
+      "sha256": "1701d6b24cff4cb7fa8e86d476b5a4d945df05600b8402079f9f097cbf418845",
+      "bytes": 193661
+    },
+    {
+      "path": "figures/dataset_motif_distribution.png",
+      "sha256": "53e2b218add0b717cca947c1defbde08ae11e54a2eb06a08f0ed18b3a56528a7",
+      "bytes": 180763
+    },
+    {
+      "path": "figures/dataset_motif_distribution.svg",
+      "sha256": "a10e54f1f8216f71cadc617d39e88d7cae340bde0c10d999727ea97ef3ba551f",
+      "bytes": 31809
+    },
+    {
+      "path": "figures/per_type_quantiles.png",
+      "sha256": "588c1b6e1c22ff5a2ea01ca44cf1bf1d1bb2df546a04e6721c8bf03262200397",
+      "bytes": 118963
+    },
+    {
+      "path": "figures/per_type_quantiles.svg",
+      "sha256": "8b0e05d4c7e76e1aec550a2dc89f6b11dc046f2058b221873ad026b27be98adc",
+      "bytes": 38126
+    },
+    {
+      "path": "figures/sensitivity_summary.png",
+      "sha256": "1c24fdc604d964599257c69d0e90f2d7ead76715d4ea46bdb0288154e1f2ced0",
+      "bytes": 166363
+    },
+    {
+      "path": "figures/sensitivity_summary.svg",
+      "sha256": "6ceb5a66cc1e8907507122a8a2fe931f4d15169320a3609b27e46fd88208c005",
+      "bytes": 27651
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "script": "analysis/221_upstream_group_deck.py",
+  "deck": "figures/type_mapper-clock-upstream-groups.pptx",
+  "written_at": "2026-11-05T16:55:55",
+  "pages": [
+    "Bilateral clock upstream — the 4 groups, front & bottom, one panel per volume",
+    "All 14 upstream types together — front, bottom, left views",
+    "DN1pA + 5th-LNv + LNd_CRY+_ITP+ + s-CPDN3d1 (1/2) — 8 types, front & bottom",
+    "s-CPDN3d1 + Other clock (2/2) — 6 types, front & bottom",
+    "Top-10 + hub bilateral upstream — cells per volume",
+    "Bilateral clock upstream — the 4 groups, front & bottom, full mesh crop",
+    "DN1pA + 5th-LNv + LNd_CRY+_ITP+ + s-CPDN3d1 (1/2) — 8 types, front & bottom, mesh",
+    "s-CPDN3d1 + Other clock (2/2) — 6 types, front & bottom, mesh"
+  ],
+  "crop_scheme": "skeleton: ink box (skeleton plus the cell-specific dev excess over the per-pixel median of that volume/view's profiles) symmetrized about the volume midline, padded 2% of the source image (50's skeleton scheme, widened); mesh: the full template content box, on the trailing copy of the group and per-type pages",
+  "schemes_in_deck": [
+    "skeleton",
+    "mesh"
+  ],
+  "page_ranges": {
+    "skeleton_group": 1,
+    "all_types": 2,
+    "skeleton_types": [
+      3,
+      4
+    ],
+    "counts": 5,
+    "mesh_group": 6,
+    "mesh_types": [
+      7,
+      8
+    ]
+  },
+  "rows_per_page": 16,
+  "group_page_labels": {
+    "DN1pA upstream": "SLP270, SMP523, SMP582, PRW041, SMP285",
+    "5th-LNv + LNd_CRY+_ITP+ upstream": "MeVPLo2, aMe12",
+    "s-CPDN3d1 upstream": "SMP082, SMP517, DNpe053, SMP538",
+    "Other clock upstream": "SMP509, AVLP594, AN05B101"
+  },
+  "group_row_labels": {
+    "DN1pA": "DN1pA",
+    "5th-LNv+LNd_CRY+_ITP+": "5th-LNv + LNd_CRY+_ITP+",
+    "s-CPDN3d1": "s-CPDN3d1",
+    "others": "Other clock"
+  },
+  "counts": {
+    "crops": 209,
+    "crops_by_scheme": {
+      "skeleton": 109,
+      "mesh": 100
+    },
+    "skeleton_boxes_widened_by_ink_excess": 101,
+    "types": 14,
+    "groups": 4,
+    "cells_touching_render_edge": 0
+  },
+  "files": [
+    "figures/type_mapper-clock-upstream-groups.pptx",
+    "figures/type_mapper-clock-upstream-groups/1.png",
+    "figures/type_mapper-clock-upstream-groups/2.png",
+    "figures/type_mapper-clock-upstream-groups/3.png",
+    "figures/type_mapper-clock-upstream-groups/4.png",
+    "figures/type_mapper-clock-upstream-groups/5.png",
+    "figures/type_mapper-clock-upstream-groups/6.png",
+    "figures/type_mapper-clock-upstream-groups/7.png",
+    "figures/type_mapper-clock-upstream-groups/8.png",
+    "data/clock-upstream-2hop/bilateral/groups/tables/27_group_deck_crops.csv",
+    "data/clock-upstream-2hop/bilateral/groups/tables/28_group_deck_counts.csv"
+  ],
+  "edge_cut_rows": [],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261105_164533.json",
+    "sha256": "fc261602c41b46615f774cba21400528df563fdf74c6f3ba4ec2aedc0b1f7222",
+    "bytes": 2837,
+    "mtime_s": 1793868333.1278439,
+    "stamp": "20261105_164533"
+  }
+}

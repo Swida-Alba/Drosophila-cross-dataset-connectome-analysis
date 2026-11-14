@@ -1,0 +1,36 @@
+{
+  "script": "analysis/228_clock_upstream_enrichment.py",
+  "operation": "228 — per-clock-type top-5 bilateral upstream enrichment",
+  "written_at": "2026-11-05T13:46:20",
+  "rule": "FM-shared strict bilateral edges of `10`; mass = FAFB+MCNS mean synapses; enrichment = p_T(C)/b(C) with p_T the share of the upstream type's clock-directed mass and b the clock type's share of the whole bilateral input pool; top-5 by mass, enrichment rank beside it",
+  "counts": {
+    "edges": 132,
+    "clock_types": 31,
+    "top5_rows": 114,
+    "cells_rows": 373,
+    "concentrated_edges": 30,
+    "deduplicated_types": 57,
+    "symmetry_cells": 381,
+    "edge_symmetry_rows": 132,
+    "edge_symmetry_detail_rows": 1094,
+    "edge_symmetry_no_mass": 0,
+    "bilateral_clock_mass_fm_mean": 28994.0,
+    "bilateral_clock_mass_on_shared_edges": 17948.5,
+    "shared_mass_share": 0.619,
+    "rank_pair_rows": 132,
+    "rank_pair_orders_differ": 44,
+    "symmetry_gated_types": 14
+  },
+  "files": [
+    "data/clock-upstream-2hop/bilateral/enrichment/tables/30_top5_upstream_types_by_clock_type.csv",
+    "data/clock-upstream-2hop/bilateral/enrichment/tables/31_upstream_type_enrichment_all_edges.csv",
+    "data/clock-upstream-2hop/bilateral/enrichment/tables/32_top5_upstream_cells_by_clock_type.csv",
+    "data/clock-upstream-2hop/bilateral/enrichment/tables/33_clock_type_enrichment_summary.csv",
+    "data/clock-upstream-2hop/bilateral/enrichment/tables/34_top5_upstream_types_deduplicated.csv",
+    "data/clock-upstream-2hop/bilateral/enrichment/tables/35_symmetry_by_cell_deduplicated.csv",
+    "data/clock-upstream-2hop/bilateral/enrichment/tables/36_edge_symmetry_summary.csv",
+    "data/clock-upstream-2hop/bilateral/enrichment/tables/37_edge_symmetry_detail.csv",
+    "data/clock-upstream-2hop/bilateral/enrichment/tables/38_clock_type_synapse_vs_coverage_rank.csv",
+    "data/clock-upstream-2hop/bilateral/enrichment/README.md"
+  ]
+}

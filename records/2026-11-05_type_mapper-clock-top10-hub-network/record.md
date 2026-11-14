@@ -1,0 +1,29 @@
+# 205 — top-10 + hub upstream network  (2026-11-05)
+
+**Question.** A focused FM-shared network: what do the top-10
+upstream types by clock-target coverage plus the upstream sets of
+5th-LNv+LNd_CRY+_ITP+ and DN1pA look like together?
+
+**Result.** 14 upstream types → 27 clock types; 68 edges / 41 nodes; BANC direct 43/68. Hub additions outside the top-10: MeVPLo2, SMP285, SMP538, aMe12.
+
+**Method.** The node SET is the top-10 types of `13` plus each hub's
+top-3 upstream types by FM-mean synapses into it — DN1pA,
+5th-LNv + LNd_CRY+_ITP+ (ranked together) and s-CPDN3d1; the edge
+set is every FM-shared edge of those types, no hub clipping. This
+replaced the earlier every-type-with-a-hub-edge rule on 2026-11-05,
+which swapped DNpe035 out for SMP538 on the same 41-node set, so the
+saved arrangement still fits. Edges are strict bilateral edges
+present in both FAFB and MCNS.
+Edge hue = presynaptic NT consensus from `docs/color_guide.md`;
+solid = BANC direct, dashed = FM only; hover carries per-volume
+targets, adjusted ratio and synapses. Heatmap uses the
+clock-network-32types multi-colormap pattern: one NT ramp per
+transmitter (saved ACh/Glut ramps, otherwise white→NT hue), shade =
+synapses on a shared 0–800 domain; dark outline = BANC direct.
+
+**Pages.** `data/clock-upstream-2hop/bilateral/top10_hub/figures/clock_top10_hub_FMshared_network.html`; heatmap
+`data/clock-upstream-2hop/bilateral/top10_hub/figures/clock_top10_hub_FMshared_heatmap.html`.
+
+**Provenance.** DROCAT `e83097109a5976fc45406ad6981ff9b4b44a5e10`,
+dirty=False; script
+`analysis/205_clock_top10_hub_network.py`.

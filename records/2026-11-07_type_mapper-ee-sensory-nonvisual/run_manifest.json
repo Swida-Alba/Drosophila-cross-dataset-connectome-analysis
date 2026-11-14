@@ -1,0 +1,106 @@
+{
+  "stamp": "v1",
+  "finished_at": "2026-11-07T14:59:16",
+  "question": "non-visual sensory share of the two-layer E\u2192E input",
+  "method": "187 14 table; cell_class modality / sensory superclass, excluding visual; superset of published sensory_other",
+  "inputs": [
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/14_ee_input_by_type.csv",
+      "sha256": "c4f099c5af645d31e6ea3eb92a5d1ee4ac5c540f08ee7191b97fa70166b241f9",
+      "bytes": 117917
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/15_ee_input_by_category.csv",
+      "sha256": "861e59a9b95451ab1d82ef85ed96f89af9958d3285bc912f9e7268935ca21ee9",
+      "bytes": 617
+    },
+    {
+      "path": "data/clock-paths-32types/module-summary/all-excitatory-proportions/tables/module_io_all_excitatory_proportions.csv",
+      "sha256": "8fa663bffa95985dd311c1ebdcf1701ff59ff8fbcde96d650bfd36f92ef6313d",
+      "bytes": 3960
+    }
+  ],
+  "outputs": [
+    {
+      "path": "tables/16_ee_sensory_nonvisual_by_modality.csv",
+      "sha256": "c8b3031056fea8e0e6b3c1e328ef6327a960ff4cfdfb7221f7f8fdfd0243984f",
+      "bytes": 348
+    },
+    {
+      "path": "tables/17_ee_sensory_nonvisual_by_type.csv",
+      "sha256": "643d926764b9f7317484bab5ab04963bb7191fd0bbb419405cd0d638d1b280aa",
+      "bytes": 4014
+    },
+    {
+      "path": "tables/18_sensory_source_proportion.csv",
+      "sha256": "631d5bba63a6d7d63d8e7ddb8ccea217a33ce78c08ba709759cc6013bfb8559d",
+      "bytes": 146
+    }
+  ],
+  "provenance": {
+    "drocat_sha": "0437e855dda5d341720bd3e20de7a84178f09042",
+    "drocat_branch": "v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  },
+  "total_EE_mean": 334326.5,
+  "sensory_mean": 13714.5,
+  "sensory_share": 0.04102127710486605,
+  "source_based": [
+    {
+      "denominator": "all-excitatory input paths",
+      "sensory": 1402.0,
+      "total": 3789.0,
+      "share": 0.3700184745
+    },
+    {
+      "denominator": "shared input paths",
+      "sensory": 6028.0,
+      "total": 29170.0,
+      "share": 0.2066506685
+    }
+  ],
+  "by_modality": [
+    {
+      "modality": "humidity (HRN)",
+      "n_types": 4,
+      "w_FAFB": 9247.0,
+      "w_MCNS": 4783.0,
+      "w_mean": 7015.0,
+      "share_of_EE": 0.0209824827
+    },
+    {
+      "modality": "temperature (TRN)",
+      "n_types": 4,
+      "w_FAFB": 5256.0,
+      "w_MCNS": 4308.0,
+      "w_mean": 4782.0,
+      "share_of_EE": 0.0143033831
+    },
+    {
+      "modality": "olfaction (ORN)",
+      "n_types": 10,
+      "w_FAFB": 251.0,
+      "w_MCNS": 1590.0,
+      "w_mean": 920.5,
+      "share_of_EE": 0.0027532966
+    },
+    {
+      "modality": "gustation (LB/PhG)",
+      "n_types": 15,
+      "w_FAFB": 682.0,
+      "w_MCNS": 743.0,
+      "w_mean": 712.5,
+      "share_of_EE": 0.0021311502
+    },
+    {
+      "modality": "unknown sensory",
+      "n_types": 3,
+      "w_FAFB": 9.0,
+      "w_MCNS": 560.0,
+      "w_mean": 284.5,
+      "share_of_EE": 0.0008509646
+    }
+  ]
+}

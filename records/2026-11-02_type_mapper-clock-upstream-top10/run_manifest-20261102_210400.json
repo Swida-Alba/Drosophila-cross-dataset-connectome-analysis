@@ -1,0 +1,14 @@
+{
+  "script": "analysis/204_top10_bilateral_upstream.py",
+  "operation": "204 — top-10 bilateral non-clock upstream neurons",
+  "written_at": "2026-11-02T21:04:00",
+  "rule": "strict bilateral non-clock cells; rank by bilateral clock targets then synapses; FAFB/MCNS separate; BANC columns are FM-shared type-edge annotations",
+  "files": [
+    "data/clock-upstream-2hop/bilateral/top10/tables/12_top10_bilateral_upstream.csv",
+    "data/clock-upstream-2hop/bilateral/top10/figures/top10_bilateral_upstream_FAFB.png",
+    "data/clock-upstream-2hop/bilateral/top10/figures/top10_bilateral_upstream_FAFB.svg",
+    "data/clock-upstream-2hop/bilateral/top10/figures/top10_bilateral_upstream_MCNS.png",
+    "data/clock-upstream-2hop/bilateral/top10/figures/top10_bilateral_upstream_MCNS.svg",
+    "data/clock-upstream-2hop/bilateral/top10/README.md"
+  ]
+}

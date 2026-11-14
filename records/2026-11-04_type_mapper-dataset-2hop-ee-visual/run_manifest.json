@@ -1,0 +1,81 @@
+{
+  "stamp": "v1",
+  "finished_at": "2026-11-04T17:45:37",
+  "question": "E\u2192E visual/other split of the dataset-level rows",
+  "method": "222 L2 rows, via E + source E, source category visual vs non-visual; equal-type mean over all targets",
+  "inputs": [
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/01_dataset_distribution.csv",
+      "sha256": "28e3b9bdaea198aefc8c11da5404aabc161a900a5f888939b50a823e881f9bfb",
+      "bytes": 15407
+    },
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/02_per_type_composition_flywire_FAFB_v783.csv",
+      "sha256": "87ec124cb6f97a3bdca227defd1cf84a7ed28ccb5b3da7d886824949eb4a912c",
+      "bytes": 3414501
+    },
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/02_per_type_composition_male-cns_v1_0.csv",
+      "sha256": "27011196575e22dc2043726aa274b9be6484c742cf1239c177aed3f8acc262d3",
+      "bytes": 4911400
+    }
+  ],
+  "outputs": [
+    {
+      "path": "tables/15_ee_visual_dataset_rows.csv",
+      "sha256": "8046e4f7addf44cfa9462e43d94bd94aa92211be96da37e533d3314cf76bbbfc",
+      "bytes": 615
+    },
+    {
+      "path": "tables/16_ee_visual_by_type_flywire_FAFB_v783.csv",
+      "sha256": "825aa460a84f670bd49b5b3d074ca50d5ada5b4b73e35de9933834164214fabf",
+      "bytes": 800607
+    },
+    {
+      "path": "tables/16_ee_visual_by_type_male-cns_v1_0.csv",
+      "sha256": "3bb583d8409610999edfbb7f63a4bd348e015d1058b6d7ed30cc5015ce070a2a",
+      "bytes": 1164326
+    }
+  ],
+  "provenance": {
+    "drocat_sha": "4be59fc52e213e0ee053bffda71b791ee56b67ea",
+    "drocat_branch": "v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  },
+  "counts": [
+    {
+      "dataset": "FAFB",
+      "n_types": 7987,
+      "IE_eio": 0.2673420742,
+      "II_eio": 0.1235976855,
+      "EI_eio": 0.2272515069,
+      "O_eio": 0.067649056,
+      "EE_eio": 0.3141596775,
+      "EE_visual_eio": 0.1169853045,
+      "EE_other_eio": 0.197174373,
+      "EE_visual_fraction": 0.3723753011,
+      "U_all": 0.0471953207,
+      "direct_eio": 0.3909397596,
+      "all3_eio": 0.6181912665,
+      "all3mod_eio": 0.6858403225
+    },
+    {
+      "dataset": "MCNS",
+      "n_types": 11706,
+      "IE_eio": 0.2681824757,
+      "II_eio": 0.1409809398,
+      "EI_eio": 0.237517111,
+      "O_eio": 0.0135338653,
+      "EE_eio": 0.3397856082,
+      "EE_visual_eio": 0.0877611792,
+      "EE_other_eio": 0.252024429,
+      "EE_visual_fraction": 0.25828398,
+      "U_all": 0.0379245642,
+      "direct_eio": 0.4091634155,
+      "all3_eio": 0.6466805265,
+      "all3mod_eio": 0.6602143918
+    }
+  ]
+}

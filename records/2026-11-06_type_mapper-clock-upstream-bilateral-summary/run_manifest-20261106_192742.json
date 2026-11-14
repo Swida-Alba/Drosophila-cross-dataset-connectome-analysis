@@ -1,0 +1,51 @@
+{
+  "script": "analysis/231_upstream_bilateral_summary.py",
+  "operation": "231 — indexed bilateral clock-upstream summary folder",
+  "written_at": "2026-11-06T19:27:42",
+  "scope": "the 14 selected upstream types (top-10 + hub additions), strict bilateral cells only",
+  "rule": "same numbers, one scope: copies are hash-identical to the published file, projections keep only the rows of the 14 types and the bilateral-cell columns of the same published table with every retained value compared back, and the 14-type table and page come from `204`, which publishes them at this scope and is gated to reproduce `13` for the ten",
+  "counts": {
+    "tables": 13,
+    "figures": 10,
+    "selected_types": 14,
+    "edges": 68,
+    "bilateral_neurons_FAFB_MCNS": 109,
+    "bilateral_cells_BANC": 25,
+    "all_14_to_clock_share": 0.0994385671070397
+  },
+  "files": [
+    "data/clock-upstream-2hop/bilateral-upstream-summary/tables/01_coverage_top14_bilateral_cells.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/tables/02_upstream_types_by_hub.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/tables/03_selection_replay_by_scope.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/tables/04_pool_share_bilateral_cells.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/tables/05_fmshared_edges_top14_bilateral_cells.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/tables/06_to_clock_output_fraction_by_type.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/tables/07_to_clock_output_fraction_summary.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/tables/08_symmetry_by_neuron.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/tables/09_symmetry_summary.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/tables/10_symmetry_by_type_and_volume.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/tables/11_symmetry_by_type_merged.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/tables/12_bilateral_cell_population.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/tables/13_bilateral_cells_per_type.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/tables/14_sources_index.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/figures/coverage_top14_bilateral_cells.png",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/figures/output_to_clock_share_bilateral_cells.png",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/figures/symmetry_by_neuron_pooled.png",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/figures/symmetry_factor_by_type.png",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/figures/upstream_types_by_hub_bilateral_cells.png",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/figures/coverage_top14_bilateral_cells.svg",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/figures/output_to_clock_share_bilateral_cells.svg",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/figures/symmetry_by_neuron_pooled.svg",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/figures/symmetry_factor_by_type.svg",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/figures/upstream_types_by_hub_bilateral_cells.svg",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/README.md",
+    "data/clock-upstream-2hop/bilateral-upstream-summary/selection_rules.md"
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261106_180801.json",
+    "sha256": "5fd5381e9a9cdb278d5f651bb1f21fbfd647076d31e343f1c485285f12d59abf",
+    "bytes": 3693,
+    "mtime_s": 1793959681.5932453,
+    "stamp": "20261106_180801"
+  }
+}

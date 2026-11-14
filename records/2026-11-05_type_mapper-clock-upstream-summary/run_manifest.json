@@ -1,0 +1,19 @@
+{
+  "script": "analysis/218_top10_hub_upstream_summary.py",
+  "operation": "218 — top-10 + hub bilateral upstream summary table",
+  "written_at": "2026-11-05T14:03:29",
+  "rule": "14 upstream nodes of `15`; fan-in is the whole-type FM-shared edge set — since 2026-11-04 `14` equals `10` for these types (gated); distinct clock bodyIds at >=3 synapses, autapses removed; symmetry from `20`; outgoing share over every synapse of every cell of the type",
+  "counts": {
+    "types": 14,
+    "clock_neurons_FAFB": 198,
+    "clock_neurons_MCNS": 208,
+    "clock_types": 27,
+    "fm_edges": 68,
+    "fm_edges_in_10": 68
+  },
+  "files": [
+    "data/clock-upstream-2hop/bilateral/top10_hub/summary/tables/21_top10_hub_upstream_summary.csv",
+    "data/clock-upstream-2hop/bilateral/top10_hub/summary/tables/22_top10_hub_summary_totals.csv",
+    "data/clock-upstream-2hop/bilateral/top10_hub/summary/README.md"
+  ]
+}

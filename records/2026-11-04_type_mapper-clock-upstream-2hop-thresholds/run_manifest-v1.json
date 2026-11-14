@@ -1,0 +1,635 @@
+{
+  "script": "analysis/196_clock_upstream_thresholds.py",
+  "operation": "196 — upstream-gate sensitivity of the clock shell distribution",
+  "stamp": "v1",
+  "written_at": "2026-11-04T15:11:46",
+  "parent": [
+    "analysis/183_clock_upstream_2hop.py",
+    "analysis/187_clock_upstream_inhibition_wrap.py"
+  ],
+  "gates": [
+    {
+      "key": "syn3",
+      "label": "3 synapses (no ratio gate)",
+      "ratio_gate": 0.0,
+      "synapse_floor": 3
+    },
+    {
+      "key": "adj1",
+      "label": ">1% adjusted ratio",
+      "ratio_gate": 0.01,
+      "synapse_floor": 3
+    },
+    {
+      "key": "adj5",
+      "label": ">5% adjusted ratio",
+      "ratio_gate": 0.05,
+      "synapse_floor": 3
+    }
+  ],
+  "figure_gate": "adj1",
+  "figure_scope": "FAFB+MCNS mean only",
+  "sort_metric": "L2_all3_other_all",
+  "counts": [
+    {
+      "dataset": "FAFB",
+      "threshold": "syn3",
+      "gate": "3 synapses (no ratio gate)",
+      "ratio_gate": 0.0,
+      "synapse_floor": 3,
+      "L1_edges": 2259,
+      "L1_upstream_types": 734,
+      "L1_clock_types": 32,
+      "L1_neurons": 1945,
+      "L1_weight": 63315.0,
+      "L2_routes": 160749,
+      "L2_upstream_types": 6446,
+      "L2_via_types": 734,
+      "L2_neurons": 44227,
+      "L2_weight": 8466561.0,
+      "L1_ratio_median": 0.0045841519,
+      "L1_ratio_p90": 0.0360942452,
+      "L2_ratio_median": 0.0033308941,
+      "L2_ratio_p90": 0.0266288718,
+      "L1_edge_retention": 1.0,
+      "L2_route_retention": 1.0,
+      "L1_weight_retention": 1.0,
+      "L2_weight_retention": 1.0,
+      "L1_types_only_here": 458,
+      "L1_types_missing_vs_adj1": 0,
+      "L2_types_only_here": 4470
+    },
+    {
+      "dataset": "FAFB",
+      "threshold": "adj1",
+      "gate": ">1% adjusted ratio",
+      "ratio_gate": 0.01,
+      "synapse_floor": 3,
+      "L1_edges": 655,
+      "L1_upstream_types": 276,
+      "L1_clock_types": 32,
+      "L1_neurons": 1138,
+      "L1_weight": 51401.0,
+      "L2_routes": 13269,
+      "L2_upstream_types": 1976,
+      "L2_via_types": 275,
+      "L2_neurons": 19442,
+      "L2_weight": 1556628.0,
+      "L1_ratio_median": 0.0228013029,
+      "L1_ratio_p90": 0.0886607676,
+      "L2_ratio_median": 0.0212337543,
+      "L2_ratio_p90": 0.0780448332,
+      "L1_edge_retention": 0.2899513059,
+      "L2_route_retention": 0.082544837,
+      "L1_weight_retention": 0.8118297402,
+      "L2_weight_retention": 0.1838559954,
+      "L1_types_only_here": 0,
+      "L1_types_missing_vs_adj1": 0,
+      "L2_types_only_here": 0
+    },
+    {
+      "dataset": "FAFB",
+      "threshold": "adj5",
+      "gate": ">5% adjusted ratio",
+      "ratio_gate": 0.05,
+      "synapse_floor": 3,
+      "L1_edges": 156,
+      "L1_upstream_types": 83,
+      "L1_clock_types": 32,
+      "L1_neurons": 456,
+      "L1_weight": 29539.0,
+      "L2_routes": 727,
+      "L2_upstream_types": 216,
+      "L2_via_types": 83,
+      "L2_neurons": 6218,
+      "L2_weight": 218528.0,
+      "L1_ratio_median": 0.0822644847,
+      "L1_ratio_p90": 0.166453764,
+      "L2_ratio_median": 0.0845434202,
+      "L2_ratio_p90": 0.1742190368,
+      "L1_edge_retention": 0.0690571049,
+      "L2_route_retention": 0.0045225787,
+      "L1_weight_retention": 0.4665403143,
+      "L2_weight_retention": 0.0258107158,
+      "L1_types_only_here": 0,
+      "L1_types_missing_vs_adj1": 193,
+      "L2_types_only_here": 0
+    },
+    {
+      "dataset": "MCNS",
+      "threshold": "syn3",
+      "gate": "3 synapses (no ratio gate)",
+      "ratio_gate": 0.0,
+      "synapse_floor": 3,
+      "L1_edges": 3046,
+      "L1_upstream_types": 955,
+      "L1_clock_types": 32,
+      "L1_neurons": 2657,
+      "L1_weight": 108533.0,
+      "L2_routes": 292289,
+      "L2_upstream_types": 7478,
+      "L2_via_types": 955,
+      "L2_neurons": 57392,
+      "L2_weight": 16393244.0,
+      "L1_ratio_median": 0.0025743707,
+      "L1_ratio_p90": 0.0253622873,
+      "L2_ratio_median": 0.0024675111,
+      "L2_ratio_p90": 0.0199101778,
+      "L1_edge_retention": 1.0,
+      "L2_route_retention": 1.0,
+      "L1_weight_retention": 1.0,
+      "L2_weight_retention": 1.0,
+      "L1_types_only_here": 680,
+      "L1_types_missing_vs_adj1": 0,
+      "L2_types_only_here": 5405
+    },
+    {
+      "dataset": "MCNS",
+      "threshold": "adj1",
+      "gate": ">1% adjusted ratio",
+      "ratio_gate": 0.01,
+      "synapse_floor": 3,
+      "L1_edges": 665,
+      "L1_upstream_types": 275,
+      "L1_clock_types": 32,
+      "L1_neurons": 1376,
+      "L1_weight": 85690.0,
+      "L2_routes": 13628,
+      "L2_upstream_types": 2073,
+      "L2_via_types": 275,
+      "L2_neurons": 25503,
+      "L2_weight": 2559170.0,
+      "L1_ratio_median": 0.0226123178,
+      "L1_ratio_p90": 0.0784667746,
+      "L2_ratio_median": 0.0204442298,
+      "L2_ratio_p90": 0.0691949058,
+      "L1_edge_retention": 0.218319107,
+      "L2_route_retention": 0.0466250868,
+      "L1_weight_retention": 0.7895294519,
+      "L2_weight_retention": 0.1561112614,
+      "L1_types_only_here": 0,
+      "L1_types_missing_vs_adj1": 0,
+      "L2_types_only_here": 0
+    },
+    {
+      "dataset": "MCNS",
+      "threshold": "adj5",
+      "gate": ">5% adjusted ratio",
+      "ratio_gate": 0.05,
+      "synapse_floor": 3,
+      "L1_edges": 143,
+      "L1_upstream_types": 85,
+      "L1_clock_types": 32,
+      "L1_neurons": 568,
+      "L1_weight": 45932.0,
+      "L2_routes": 624,
+      "L2_upstream_types": 217,
+      "L2_via_types": 84,
+      "L2_neurons": 9101,
+      "L2_weight": 316874.0,
+      "L1_ratio_median": 0.0774329617,
+      "L1_ratio_p90": 0.182806171,
+      "L2_ratio_median": 0.0784391889,
+      "L2_ratio_p90": 0.1895293669,
+      "L1_edge_retention": 0.0469468155,
+      "L2_route_retention": 0.0021348734,
+      "L1_weight_retention": 0.423207688,
+      "L2_weight_retention": 0.0193295482,
+      "L1_types_only_here": 0,
+      "L1_types_missing_vs_adj1": 190,
+      "L2_types_only_here": 0
+    },
+    {
+      "dataset": "BANC",
+      "threshold": "syn3",
+      "gate": "3 synapses (no ratio gate)",
+      "ratio_gate": 0.0,
+      "synapse_floor": 3,
+      "L1_edges": 1384,
+      "L1_upstream_types": 481,
+      "L1_clock_types": 32,
+      "L1_neurons": 1000,
+      "L1_weight": 22213.0,
+      "L2_routes": 54119,
+      "L2_upstream_types": 4494,
+      "L2_via_types": 477,
+      "L2_neurons": 12081,
+      "L2_weight": 1567905.0,
+      "L1_ratio_median": 0.0063875089,
+      "L1_ratio_p90": 0.043042778,
+      "L2_ratio_median": 0.0051890289,
+      "L2_ratio_p90": 0.0342371233,
+      "L1_edge_retention": 1.0,
+      "L2_route_retention": 1.0,
+      "L1_weight_retention": 1.0,
+      "L2_weight_retention": 1.0,
+      "L1_types_only_here": 277,
+      "L1_types_missing_vs_adj1": 0,
+      "L2_types_only_here": 3268
+    },
+    {
+      "dataset": "BANC",
+      "threshold": "adj1",
+      "gate": ">1% adjusted ratio",
+      "ratio_gate": 0.01,
+      "synapse_floor": 3,
+      "L1_edges": 495,
+      "L1_upstream_types": 204,
+      "L1_clock_types": 32,
+      "L1_neurons": 569,
+      "L1_weight": 17973.0,
+      "L2_routes": 6839,
+      "L2_upstream_types": 1226,
+      "L2_via_types": 202,
+      "L2_neurons": 3861,
+      "L2_weight": 635817.0,
+      "L1_ratio_median": 0.0238568588,
+      "L1_ratio_p90": 0.0893117571,
+      "L2_ratio_median": 0.021347565,
+      "L2_ratio_p90": 0.0731707317,
+      "L1_edge_retention": 0.3576589595,
+      "L2_route_retention": 0.1263696668,
+      "L1_weight_retention": 0.8091207851,
+      "L2_weight_retention": 0.4055201049,
+      "L1_types_only_here": 0,
+      "L1_types_missing_vs_adj1": 0,
+      "L2_types_only_here": 0
+    },
+    {
+      "dataset": "BANC",
+      "threshold": "adj5",
+      "gate": ">5% adjusted ratio",
+      "ratio_gate": 0.05,
+      "synapse_floor": 3,
+      "L1_edges": 113,
+      "L1_upstream_types": 63,
+      "L1_clock_types": 32,
+      "L1_neurons": 227,
+      "L1_weight": 11332.0,
+      "L2_routes": 388,
+      "L2_upstream_types": 126,
+      "L2_via_types": 61,
+      "L2_neurons": 586,
+      "L2_weight": 57129.0,
+      "L1_ratio_median": 0.0785714286,
+      "L1_ratio_p90": 0.1980983865,
+      "L2_ratio_median": 0.0779588944,
+      "L2_ratio_p90": 0.1727546779,
+      "L1_edge_retention": 0.0816473988,
+      "L2_route_retention": 0.007169386,
+      "L1_weight_retention": 0.510151713,
+      "L2_weight_retention": 0.0364365188,
+      "L1_types_only_here": 0,
+      "L1_types_missing_vs_adj1": 141,
+      "L2_types_only_here": 0
+    }
+  ],
+  "spearman": [
+    {
+      "a": "syn3",
+      "b": "adj1",
+      "n": 32,
+      "rho": 0.690615835777126,
+      "p": 1.215694348699536e-05,
+      "top10_overlap": 7.0
+    },
+    {
+      "a": "adj1",
+      "b": "adj5",
+      "n": 32,
+      "rho": 0.5103106977715286,
+      "p": 0.0028450129454350684,
+      "top10_overlap": 7.0
+    },
+    {
+      "a": "syn3",
+      "b": "adj5",
+      "n": 32,
+      "rho": 0.12262854052052895,
+      "p": 0.5037359037822974,
+      "top10_overlap": 4.0
+    }
+  ],
+  "validation": [
+    {
+      "dataset": "FAFB",
+      "check": "L1 keys",
+      "n_got": 655,
+      "n_ref": 655,
+      "keys_equal": true,
+      "max_weight_diff": 0.0,
+      "nt_majority_mismatch": 0,
+      "nt_n_mismatch": 0,
+      "n_neurons_mismatch": 0
+    },
+    {
+      "dataset": "FAFB",
+      "check": "L2 keys",
+      "n_got": 13269,
+      "n_ref": 13269,
+      "keys_equal": true,
+      "max_weight_diff": 0.0,
+      "nt_majority_mismatch": 0,
+      "nt_n_mismatch": 0,
+      "n_neurons_mismatch": 0
+    },
+    {
+      "dataset": "FAFB",
+      "check": "motif matrix",
+      "n_got": 16,
+      "n_ref": 16,
+      "keys_equal": true,
+      "max_weight_diff": 0.0,
+      "nt_majority_mismatch": 0,
+      "nt_n_mismatch": 0,
+      "n_neurons_mismatch": 0
+    },
+    {
+      "dataset": "MCNS",
+      "check": "L1 keys",
+      "n_got": 665,
+      "n_ref": 665,
+      "keys_equal": true,
+      "max_weight_diff": 0.0,
+      "nt_majority_mismatch": 0,
+      "nt_n_mismatch": 0,
+      "n_neurons_mismatch": 0
+    },
+    {
+      "dataset": "MCNS",
+      "check": "L2 keys",
+      "n_got": 13628,
+      "n_ref": 13628,
+      "keys_equal": true,
+      "max_weight_diff": 0.0,
+      "nt_majority_mismatch": 0,
+      "nt_n_mismatch": 0,
+      "n_neurons_mismatch": 0
+    },
+    {
+      "dataset": "MCNS",
+      "check": "motif matrix",
+      "n_got": 16,
+      "n_ref": 16,
+      "keys_equal": true,
+      "max_weight_diff": 0.0,
+      "nt_majority_mismatch": 0,
+      "nt_n_mismatch": 0,
+      "n_neurons_mismatch": 0
+    },
+    {
+      "dataset": "BANC",
+      "check": "L1 keys",
+      "n_got": 495,
+      "n_ref": 495,
+      "keys_equal": true,
+      "max_weight_diff": 0.0,
+      "nt_majority_mismatch": 0,
+      "nt_n_mismatch": 0,
+      "n_neurons_mismatch": 0
+    },
+    {
+      "dataset": "BANC",
+      "check": "L2 keys",
+      "n_got": 6839,
+      "n_ref": 6839,
+      "keys_equal": true,
+      "max_weight_diff": 0.0,
+      "nt_majority_mismatch": 0,
+      "nt_n_mismatch": 0,
+      "n_neurons_mismatch": 0
+    },
+    {
+      "dataset": "BANC",
+      "check": "motif matrix",
+      "n_got": 16,
+      "n_ref": 16,
+      "keys_equal": true,
+      "max_weight_diff": 0.0,
+      "nt_majority_mismatch": 0,
+      "nt_n_mismatch": 0,
+      "n_neurons_mismatch": 0
+    }
+  ],
+  "files": [
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/01_threshold_counts_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/02_l1_composition_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/03_motif_matrix_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/04_distribution_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/06_per_clock_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/01_threshold_counts_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/02_l1_composition_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/03_motif_matrix_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/04_distribution_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/06_per_clock_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/01_threshold_counts_banc_v888.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/02_l1_composition_banc_v888.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/03_motif_matrix_banc_v888.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/04_distribution_banc_v888.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/06_per_clock_banc_v888.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/05_distribution_fafb_mcns_mean.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/07_per_clock_fafb_mcns_mean.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/08_rank_shift.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/09_validation.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/README.md",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/l1_composition_1pct.png",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/motif_distribution_1pct.png",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/per_clock_all3_heatmap_1pct.png",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/per_clock_composition_1pct.png",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/l1_composition_1pct.svg",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/motif_distribution_1pct.svg",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/per_clock_all3_heatmap_1pct.svg",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/per_clock_composition_1pct.svg",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/comparison/threshold_motif_distribution.png",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/comparison/threshold_per_clock_heatmap.png",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/comparison/threshold_rank_shift.png",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/comparison/threshold_shell_trend.png",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/comparison/threshold_motif_distribution.svg",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/comparison/threshold_per_clock_heatmap.svg",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/comparison/threshold_rank_shift.svg",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/comparison/threshold_shell_trend.svg"
+  ],
+  "file_digests": [
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/01_threshold_counts_flywire_FAFB_v783.csv",
+      "sha256": "05dafcc386f2bc5fbae01aac1e1b629b185ac3c83962379730529347b662c781",
+      "bytes": 1089
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/02_l1_composition_flywire_FAFB_v783.csv",
+      "sha256": "6a6addbcc56cb30be40c8e2a6c648d9c39dda6eea727560def96de896e01c132",
+      "bytes": 684
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/03_motif_matrix_flywire_FAFB_v783.csv",
+      "sha256": "cfaba5fb7d9548ea6ae3968b7d2ad8d9a96f7dbfaa94f82bbd86b0b940437ae1",
+      "bytes": 2530
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/04_distribution_flywire_FAFB_v783.csv",
+      "sha256": "3b21d3ff7a2bdbd8c774dc6e9c0f2ad5adc5c98b24ab5ba91e9e3eacb0656ff8",
+      "bytes": 1892
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/06_per_clock_flywire_FAFB_v783.csv",
+      "sha256": "3ab2a4f21448012daee662faec3bdc6484718124177b1c5a760bc8284c7d537e",
+      "bytes": 34504
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/01_threshold_counts_male-cns_v1_0.csv",
+      "sha256": "1c9304f1457cb8e5f8ce0ddd3b54d6865421782894b3718bca6954c04a0505b1",
+      "bytes": 1094
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/02_l1_composition_male-cns_v1_0.csv",
+      "sha256": "39bde4e8f2808f9333bdb3f8e13b0ff0d38ccee7c19490878a5ec517ae66f764",
+      "bytes": 688
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/03_motif_matrix_male-cns_v1_0.csv",
+      "sha256": "baf2b5be9410f3081601fcb8113726267c30465333c80cfa6d9b039a90f1b066",
+      "bytes": 2474
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/04_distribution_male-cns_v1_0.csv",
+      "sha256": "e8ced2475dbdb3ed80c40f5149e6ed491866b462400aa80befe9e8e712a65034",
+      "bytes": 1903
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/06_per_clock_male-cns_v1_0.csv",
+      "sha256": "4321f936632cd3084c609d3f1864676a2ea795636f90411109dbd448b1123d76",
+      "bytes": 34260
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/01_threshold_counts_banc_v888.csv",
+      "sha256": "3f34a9e6cc6134fa0c47e08eeff2a8ae15776f04ca8e5cee49c3b0d00498e122",
+      "bytes": 1077
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/02_l1_composition_banc_v888.csv",
+      "sha256": "1ac3179903b6d55eca8f99ad11955a5ddefb267b7a9de191f928f7024c13a17f",
+      "bytes": 677
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/03_motif_matrix_banc_v888.csv",
+      "sha256": "d18f80bc0e4af99b32d0890420df0678ad933a099747d76244fd8f7236ad7956",
+      "bytes": 2504
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/04_distribution_banc_v888.csv",
+      "sha256": "a6bdcdcff49dd1b8c8dc5e803839204cb1293ad981eee22b7798558ce43537b5",
+      "bytes": 1840
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/06_per_clock_banc_v888.csv",
+      "sha256": "1e7c25bd17ec580301198a7f1c0196f5debb053b6f1a11211086048f08be2125",
+      "bytes": 30799
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/05_distribution_fafb_mcns_mean.csv",
+      "sha256": "256dc00dccf1946a993c105cdecbba156f03f17f8a8ee442c391340f9ef3e2f8",
+      "bytes": 1951
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/07_per_clock_fafb_mcns_mean.csv",
+      "sha256": "ebe2dbd585b5f07c4e30f2e9ce50caa8ca3750bf14fc7701f5e42b8915655835",
+      "bytes": 35021
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/08_rank_shift.csv",
+      "sha256": "ecea3bc47b1e9cf4fb213b65aaa163e0aeeb4eea88e6c7913773fbd7489c9001",
+      "bytes": 2686
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/09_validation.csv",
+      "sha256": "f5ef1824e2437f0966a347a81146bf89b049924c93044cb4b8301e3c0134294e",
+      "bytes": 450
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/README.md",
+      "sha256": "aa1309304b4325460ec583c46bd8d057a6ecc5e2529f03fa1d388c420c2fa042",
+      "bytes": 10592
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/l1_composition_1pct.png",
+      "sha256": "9f46cfb50f622f77e9b9f1b283697b5a9741e0c51bbb4bb46fadc2ad132f5a99",
+      "bytes": 64972
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/motif_distribution_1pct.png",
+      "sha256": "c5a73d41738ca49a8143c00d1787a93da7ac8a56aa0b38f085bae83a4203f8e8",
+      "bytes": 90781
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/per_clock_all3_heatmap_1pct.png",
+      "sha256": "ae76512cbc5b492e91ad1f2e8c045ea0e14cda81ce4ab8888d7b02265905b7de",
+      "bytes": 173981
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/per_clock_composition_1pct.png",
+      "sha256": "0ab487d0471726f8a6e38dcc5806b1417b4e284f878f0c18e273c4abd238bc4c",
+      "bytes": 298382
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/l1_composition_1pct.svg",
+      "sha256": "860188d9543494d15da8bccb96711b11d4e982e73b8bb8c09d94525a4927b589",
+      "bytes": 8338
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/motif_distribution_1pct.svg",
+      "sha256": "f8bb5fee2e01bb736cf716663689d78a79060c60b7662db139441cfe49bda58e",
+      "bytes": 10425
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/per_clock_all3_heatmap_1pct.svg",
+      "sha256": "b2d916bd39d268544b6c7815bdb1d241031e69cfe5a9874fe452e2ab491f01c6",
+      "bytes": 29353
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/per_clock_composition_1pct.svg",
+      "sha256": "9c61ba25f918cb534e5eb1b3a978f3fd807b7bc4372cd6a8716740c734fc30d6",
+      "bytes": 87043
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/comparison/threshold_motif_distribution.png",
+      "sha256": "b8f14833c953fe0e2cf98e104bdaa484d8bfeec209819eccc3324f73d8287169",
+      "bytes": 150996
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/comparison/threshold_per_clock_heatmap.png",
+      "sha256": "c0850b9cd651b5e873784fa8daf604ba0de01eb37f52fc416381e13069538002",
+      "bytes": 248675
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/comparison/threshold_rank_shift.png",
+      "sha256": "5af41b15dd562f623d4e7b019fc340a2f1c46782c4eb5a05c814949036f3e045",
+      "bytes": 508182
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/comparison/threshold_shell_trend.png",
+      "sha256": "05c7b9502226db5e7ce971a648e1ab8712ebd2b13d2bda7dea2420144315a454",
+      "bytes": 93457
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/comparison/threshold_motif_distribution.svg",
+      "sha256": "91b5421ec6ac23e285f9f12812017ecda6f98a3d74b92eb272407d5f4f553ffd",
+      "bytes": 16574
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/comparison/threshold_per_clock_heatmap.svg",
+      "sha256": "d74d258b0696aa1c2b49c98869b5c1ee84cc74a7f012229ee26e0435aa06cf1c",
+      "bytes": 44950
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/comparison/threshold_rank_shift.svg",
+      "sha256": "cbf2570c463f144d947fea9809e8548cf2eb99f0ef3d4db3cddd814ba59f5cd1",
+      "bytes": 19463
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/figures/comparison/threshold_shell_trend.svg",
+      "sha256": "3c463d7ac567fbf87dc8659c5d912561c76a902972ee918bd8301cb33619b9e5",
+      "bytes": 10851
+    }
+  ],
+  "caveat": "anatomy and transmitter identity, not physiology; synapse weight is not functional strength; BANC predicted NT is not used for the verdict"
+}

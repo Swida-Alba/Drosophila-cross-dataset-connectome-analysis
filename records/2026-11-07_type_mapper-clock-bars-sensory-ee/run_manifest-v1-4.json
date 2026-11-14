@@ -1,0 +1,37 @@
+{
+  "stamp": "v1",
+  "finished_at": "2026-11-07T17:02:49",
+  "question": "clock-bar variant with the E\u2192E sensory wedge",
+  "method": "196 adj1 L2 E\u2192E modality fraction + central relays on sensory paths (233) x row E\u2192E eio, carved from E\u2192E other; additive variant of 223",
+  "inputs": [
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/14_clock_bars_fm_dataset_rows.csv",
+      "sha256": "ed19c689532a29282dc529ab32d5da6aaa231974016f298b883747c00ec748b2",
+      "bytes": 10165
+    }
+  ],
+  "outputs": [
+    {
+      "path": "tables/19_clock_bars_sensory_rows.csv",
+      "sha256": "f8b8bb5444d39516b9eee48f4d3f73f59205a880e4d4f43466890622c2262cd0",
+      "bytes": 10671
+    },
+    {
+      "path": "figures/clock_bars_fm_with_dataset_baseline_sensory.png",
+      "sha256": "9f4329d392e1586be835cd1837032a3731840c68f6fe03d744b838bff8c4a5e2",
+      "bytes": 438687
+    },
+    {
+      "path": "figures/clock_bars_fm_with_dataset_baseline_sensory.svg",
+      "sha256": "3720d949c3a5e590e478fcf7a3fd7f465ed86be4fbf979a9767af01e48e1d745",
+      "bytes": 135896
+    }
+  ],
+  "provenance": {
+    "drocat_sha": "4af51c064a54ca1deecef7018976fb175f0eb09c",
+    "drocat_branch": "heads/v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  }
+}

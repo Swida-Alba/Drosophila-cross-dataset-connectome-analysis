@@ -1,0 +1,26 @@
+{
+  "script": "analysis/202_clock_upstream_hub_network.py",
+  "operation": "202 — FM-shared clock-upstream network (all clocks)",
+  "written_at": "2026-11-08T22:53:50",
+  "rule": "FM-shared = strict bilateral type edge in both FAFB and MCNS; BANC support = direct BANC bodyId edge >=3 synapses via DROCAT direct connection fetch",
+  "counts": {
+    "edges": 132,
+    "nodes": 96,
+    "banc_direct": 85
+  },
+  "files": [
+    "data/clock-upstream-2hop/bilateral/network/tables/10_fmshared_edges.csv",
+    "data/clock-upstream-2hop/bilateral/network/tables/11_network_nodes.csv",
+    "data/clock-upstream-2hop/bilateral/network/figures/clock_upstream_FMshared_all_network.html",
+    "data/clock-upstream-2hop/bilateral/network/figures/clock_upstream_FMshared_5th-LNvLNv_network.html",
+    "data/clock-upstream-2hop/bilateral/network/figures/clock_upstream_FMshared_LNd_network.html",
+    "data/clock-upstream-2hop/bilateral/network/figures/clock_upstream_FMshared_DN1_network.html",
+    "data/clock-upstream-2hop/bilateral/network/figures/clock_upstream_FMshared_DN2_network.html",
+    "data/clock-upstream-2hop/bilateral/network/figures/clock_upstream_FMshared_APDN3_network.html",
+    "data/clock-upstream-2hop/bilateral/network/figures/clock_upstream_FMshared_CPDN3_network.html",
+    "data/clock-upstream-2hop/bilateral/network/figures/clock_upstream_FMshared_LPN_network.html",
+    "data/clock-upstream-2hop/bilateral/network/figures/clock_hub_upstream_FMshared_DN1pA_network.html",
+    "data/clock-upstream-2hop/bilateral/network/figures/clock_hub_upstream_FMshared_5thLNd_network.html",
+    "data/clock-upstream-2hop/bilateral/network/README.md"
+  ]
+}

@@ -1,0 +1,471 @@
+{
+  "script": "analysis/187_clock_upstream_inhibition_wrap.py",
+  "operation": "187 — inhibitory two-layer shell hypothesis test",
+  "stamp": "v1",
+  "written_at": "2026-11-02T17:02:03",
+  "parent": "analysis/183_clock_upstream_2hop.py",
+  "signs": {
+    "E": [
+      "acetylcholine"
+    ],
+    "I": [
+      "gaba",
+      "glutamate"
+    ],
+    "O": [
+      "dopamine",
+      "histamine",
+      "octopamine",
+      "serotonin",
+      "tyramine"
+    ],
+    "U": [
+      "",
+      "<na>",
+      "mixed",
+      "nan",
+      "none",
+      "unclear",
+      "unknown"
+    ]
+  },
+  "verdict": [
+    {
+      "dataset": "FAFB",
+      "L1_ACh_share_all": 0.46857065037645185,
+      "L1_inhibitory_share_all": 0.43580864185521684,
+      "L1_modulatory_share_all": 0.05101068072605591,
+      "L1_unknown_share_all": 0.044610027042275444,
+      "L1_ACh_share_EI": 0.5181129802521189,
+      "L1_ACh_share_median_EI": 0.5083499990937048,
+      "L2_EtoE_share_overall": 0.35393112197469295,
+      "L2_EtoE_share_median": 0.29452148333752326,
+      "L2_stabilizing_share_overall": 0.646068878025307,
+      "L2_stabilizing_share_median": 0.7054785166624766,
+      "L2_shell_direct_share_overall": 0.3627080211876301,
+      "L2_shell_direct_share_median": 0.4088096802566188,
+      "L2_shell_all_three_share_overall": 0.646068878025307,
+      "L2_EtoI_share_overall": 0.2833608568376769,
+      "L2_shell_direct_share_all": 0.3195843836806225,
+      "L2_shell_all_three_share_all": 0.5692554675876317,
+      "L2_other_share_all": 0.11889353140249304,
+      "n_clock_direct_all_dominant": 6,
+      "n_clock_shell_direct_dominant": 12,
+      "n_clock_shell_all_three_dominant": 31,
+      "gating_coverage_median": 0.47571882861389486,
+      "n_clock_stabilizing_dominant": 31,
+      "n_clock_gating_ge_20pct": 32,
+      "l1_feedback_gt1_share": 0.17862595419847327,
+      "l2_feedback_gt1_share": 0.05403572236038888,
+      "l1_l2_reciprocal_share": 0.4297987791092019,
+      "glut_E_L1_ACh_share_all": 0.8355479465380051,
+      "glut_E_L1_ACh_share_EI": 0.9238910639762509,
+      "glut_E_stabilizing_share": 0.22086026444437154,
+      "glut_E_gating_coverage_median": 0.11903087556573515,
+      "glut_E_n_clock_stabilizing_dominant": 1,
+      "feedforward_shell_primary": false,
+      "global_shell_primary": false,
+      "feedforward_shell_glut_E": false,
+      "global_shell_glut_E": false,
+      "circle_supported": false
+    },
+    {
+      "dataset": "MCNS",
+      "L1_ACh_share_all": 0.42785622593068035,
+      "L1_inhibitory_share_all": 0.5044929396662388,
+      "L1_modulatory_share_all": 0.011004784688995215,
+      "L1_unknown_share_all": 0.056646049714085656,
+      "L1_ACh_share_EI": 0.45890128046261874,
+      "L1_ACh_share_median_EI": 0.4463029850126624,
+      "L2_EtoE_share_overall": 0.2903555964480128,
+      "L2_EtoE_share_median": 0.19517971770308923,
+      "L2_stabilizing_share_overall": 0.7096444035519872,
+      "L2_stabilizing_share_median": 0.8048202822969108,
+      "L2_shell_direct_share_overall": 0.4139344878087152,
+      "L2_shell_direct_share_median": 0.569375497381023,
+      "L2_shell_all_three_share_overall": 0.7096444035519872,
+      "L2_EtoI_share_overall": 0.295709915743272,
+      "L2_shell_direct_share_all": 0.36600538455827475,
+      "L2_shell_all_three_share_all": 0.627475314262046,
+      "L2_other_share_all": 0.11578910349839988,
+      "n_clock_direct_all_dominant": 12,
+      "n_clock_shell_direct_dominant": 20,
+      "n_clock_shell_all_three_dominant": 31,
+      "gating_coverage_median": 0.5034398892177315,
+      "n_clock_stabilizing_dominant": 31,
+      "n_clock_gating_ge_20pct": 32,
+      "l1_feedback_gt1_share": 0.17293233082706766,
+      "l2_feedback_gt1_share": 0.0478426768417963,
+      "l1_l2_reciprocal_share": 0.43704138538303494,
+      "glut_E_L1_ACh_share_all": 0.8509044229198273,
+      "glut_E_L1_ACh_share_EI": 0.9126456635750316,
+      "glut_E_stabilizing_share": 0.26859936557768405,
+      "glut_E_gating_coverage_median": 0.09658934466927185,
+      "glut_E_n_clock_stabilizing_dominant": 1,
+      "feedforward_shell_primary": true,
+      "global_shell_primary": false,
+      "feedforward_shell_glut_E": false,
+      "global_shell_glut_E": false,
+      "circle_supported": false
+    },
+    {
+      "dataset": "BANC",
+      "L1_ACh_share_all": 0.20864630278751461,
+      "L1_inhibitory_share_all": 0.46970455683525286,
+      "L1_modulatory_share_all": 0.2909364046069104,
+      "L1_unknown_share_all": 0.03071273577032215,
+      "L1_ACh_share_EI": 0.3075787401574804,
+      "L1_ACh_share_median_EI": 0.2731157731157731,
+      "L2_EtoE_share_overall": 0.5315378662035639,
+      "L2_EtoE_share_median": 0.2918375261337146,
+      "L2_stabilizing_share_overall": 0.46846213379643614,
+      "L2_stabilizing_share_median": 0.7081624738662854,
+      "L2_shell_direct_share_overall": 0.21031929553005135,
+      "L2_shell_direct_share_median": 0.4802805146774983,
+      "L2_shell_all_three_share_overall": 0.46846213379643614,
+      "L2_EtoI_share_overall": 0.2581428382663848,
+      "L2_shell_direct_share_all": 0.1401897086740367,
+      "L2_shell_all_three_share_all": 0.31225651405986316,
+      "L2_other_share_all": 0.33344342790457004,
+      "n_clock_direct_all_dominant": 0,
+      "n_clock_shell_direct_dominant": 13,
+      "n_clock_shell_all_three_dominant": 30,
+      "gating_coverage_median": 0.4261539985294156,
+      "n_clock_stabilizing_dominant": 30,
+      "n_clock_gating_ge_20pct": 29,
+      "l1_feedback_gt1_share": 0.15353535353535352,
+      "l2_feedback_gt1_share": 0.053370375785933614,
+      "l1_l2_reciprocal_share": 0.42901008919432665,
+      "glut_E_L1_ACh_share_all": 0.596338952873755,
+      "glut_E_L1_ACh_share_EI": 0.8791010498687664,
+      "glut_E_stabilizing_share": 0.29572117562669886,
+      "glut_E_gating_coverage_median": 0.10386853292676557,
+      "glut_E_n_clock_stabilizing_dominant": 6,
+      "feedforward_shell_primary": false,
+      "global_shell_primary": false,
+      "feedforward_shell_glut_E": false,
+      "global_shell_glut_E": false,
+      "circle_supported": false
+    }
+  ],
+  "fmshared": [
+    {
+      "volume": "FAFB",
+      "w_EE": 310277.0,
+      "w_EI": 245791.0,
+      "w_IE": 171544.0,
+      "w_II": 114565.0,
+      "w_total": 842177.0,
+      "w_EtoE_share": 0.36842255250380856,
+      "w_EtoI_share": 0.29185195036197853,
+      "w_ItoE_share": 0.20369114806032462,
+      "w_ItoI_share": 0.13603434907388826,
+      "w_stabilizing_share": 0.6315774474961914,
+      "w_suppressive_share": 0.49554309842230315,
+      "w_I_onto_E_share": 0.44201608436378287,
+      "w_E_onto_I_share": 0.5995756861895292,
+      "w_OR_I_onto_E": 1.1861509634710532,
+      "w_OR_CI_low": 1.1753334142567686,
+      "w_OR_CI_high": 1.197068075387788,
+      "w_chi2": 1334.9350452367146,
+      "w_dof": 1,
+      "w_p": 2.893499078800974e-292,
+      "routes": 6015,
+      "w_routes": NaN
+    },
+    {
+      "volume": "MCNS",
+      "w_EE": 402428.0,
+      "w_EI": 376592.0,
+      "w_IE": 264081.0,
+      "w_II": 196273.0,
+      "w_total": 1239374.0,
+      "w_EtoE_share": 0.32470263213525535,
+      "w_EtoI_share": 0.30385662439263694,
+      "w_ItoE_share": 0.213076117459298,
+      "w_ItoI_share": 0.1583646260128097,
+      "w_stabilizing_share": 0.6752973678647446,
+      "w_suppressive_share": 0.5169327418519349,
+      "w_I_onto_E_share": 0.4834176272752946,
+      "w_E_onto_I_share": 0.5736476711400357,
+      "w_OR_I_onto_E": 1.259097886508913,
+      "w_OR_CI_low": 1.2498906913355976,
+      "w_OR_CI_high": 1.2683729055675868,
+      "w_chi2": 3790.7818082275066,
+      "w_dof": 1,
+      "w_p": 0.0,
+      "routes": 6059,
+      "w_routes": NaN
+    },
+    {
+      "volume": "consensus",
+      "w_EE": 327187.0,
+      "w_EI": 232791.5,
+      "w_IE": 173565.0,
+      "w_II": 116924.5,
+      "w_total": 850468.0,
+      "w_EtoE_share": 0.38471406331572733,
+      "w_EtoI_share": 0.27372164502368107,
+      "w_ItoE_share": 0.20408175263501976,
+      "w_ItoI_share": 0.1374825390255718,
+      "w_stabilizing_share": 0.6152859366842727,
+      "w_suppressive_share": 0.47780339765870083,
+      "w_I_onto_E_share": 0.4157150676320609,
+      "w_E_onto_I_share": 0.5974914755955034,
+      "w_OR_I_onto_E": 1.0561551236740656,
+      "w_OR_CI_low": 1.0465634450511256,
+      "w_OR_CI_high": 1.0658347093409988,
+      "w_chi2": 137.78434907247146,
+      "w_dof": 1,
+      "w_p": 8.123667233129788e-32,
+      "routes": 6081,
+      "w_routes": 4576.0
+    }
+  ],
+  "files": [
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/01_sign_composition_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/02_motif_matrix_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/03_motif_enrichment_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/04_by_clock_type_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/06_feedback_cycles_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/10_feedback_by_motif_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/01_sign_composition_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/02_motif_matrix_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/03_motif_enrichment_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/04_by_clock_type_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/06_feedback_cycles_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/10_feedback_by_motif_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/01_sign_composition_banc_v888.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/02_motif_matrix_banc_v888.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/03_motif_enrichment_banc_v888.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/04_by_clock_type_banc_v888.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/06_feedback_cycles_banc_v888.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/10_feedback_by_motif_banc_v888.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/05_fmshared_motifs.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/12_per_clock_type_summary.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/13_direct_shell_avg_fafb_mcns.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/14_ee_input_by_type.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/15_ee_input_by_category.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/11_feedback_by_motif_summary.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/07_sensitivity_glut_E.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/08_sensitivity_agreement.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/09_verdict_summary.csv",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/PER_CLOCK_TYPE.md",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/EE_INPUT.md",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/direct_shell_by_clock_type_avg.png",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/ee_input_by_category.png",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/hypothesis_summary.png",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/motif_composition_by_clock_type.png",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/sign_matrix_by_dataset.png",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/direct_shell_by_clock_type_avg.svg",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/ee_input_by_category.svg",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/hypothesis_summary.svg",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/motif_composition_by_clock_type.svg",
+    "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/sign_matrix_by_dataset.svg"
+  ],
+  "file_digests": [
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/01_sign_composition_flywire_FAFB_v783.csv",
+      "sha256": "4d0d597b83f7bcca112386a6aad1d913f0571ab9aa1232dff09f98f05547e82d",
+      "bytes": 2737
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/02_motif_matrix_flywire_FAFB_v783.csv",
+      "sha256": "9de904f43577c9ef17f60df57a9a2ce849df434219ed7da7fb7226e67767185a",
+      "bytes": 834
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/03_motif_enrichment_flywire_FAFB_v783.csv",
+      "sha256": "4030456fb00e3865d41caa346893072ffab2fffb5ebc1affac24f9e71733264d",
+      "bytes": 1084
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/04_by_clock_type_flywire_FAFB_v783.csv",
+      "sha256": "9bebd97afe8ac86778edc278c37e83f143d4c68d7c6dd8a67659a1c405ce52e9",
+      "bytes": 24061
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/06_feedback_cycles_flywire_FAFB_v783.csv",
+      "sha256": "b48b9b5fa56ac87481b3e902bf307364da5378f0701b14239396d153ea3bca1e",
+      "bytes": 355
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/10_feedback_by_motif_flywire_FAFB_v783.csv",
+      "sha256": "e99dd0d5bfa9be7c2fc026f025326e0803ece0990246b90a8dc049dba06b0d7f",
+      "bytes": 565
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/01_sign_composition_male-cns_v1_0.csv",
+      "sha256": "24f823c387f11b5df9de9eae7fa7dd99d2f69c8530225324af8df8ed7a1447b1",
+      "bytes": 2689
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/02_motif_matrix_male-cns_v1_0.csv",
+      "sha256": "27683e4ee057329d626aae354d4330d11d58c584536b5ac597250c1e848e9407",
+      "bytes": 807
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/03_motif_enrichment_male-cns_v1_0.csv",
+      "sha256": "4a54132660f785a5e513b6873b074cb71ba3f565371163d982470a711158fcc3",
+      "bytes": 1089
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/04_by_clock_type_male-cns_v1_0.csv",
+      "sha256": "3b37214cc5ae16e2204e8f390966ed89e0d6805e241484c6a49b9cc80603cc1e",
+      "bytes": 23682
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/06_feedback_cycles_male-cns_v1_0.csv",
+      "sha256": "eb0d62f142007b7caadbf6fa6111cc05b70b458f4146fd95655642d74dd108e8",
+      "bytes": 356
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/10_feedback_by_motif_male-cns_v1_0.csv",
+      "sha256": "f697929142dd2c76fb1a9fff905c5d92a732472a7191293cb5f98c4dcfa51cc0",
+      "bytes": 497
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/01_sign_composition_banc_v888.csv",
+      "sha256": "343cc550a94f73072d5265dbc0788d76c716171ded864df0c6ebe0a95f89fe83",
+      "bytes": 2772
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/02_motif_matrix_banc_v888.csv",
+      "sha256": "850e2d3559c7238a182d240a46ca9dd904ce5a6c85ae94314086ac853b679262",
+      "bytes": 825
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/03_motif_enrichment_banc_v888.csv",
+      "sha256": "a449929af614996723f28a198beb27882ad68430d50eb39486cee81b1661d663",
+      "bytes": 1086
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/04_by_clock_type_banc_v888.csv",
+      "sha256": "705e87b914f6382ad828aef1f4a94dc35e9c66c83ce860635442b63c7cab2a73",
+      "bytes": 22066
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/06_feedback_cycles_banc_v888.csv",
+      "sha256": "0bfc702021a05ddf72a59378567746a039e80dcb84ecef2fb244dcf971319313",
+      "bytes": 356
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/10_feedback_by_motif_banc_v888.csv",
+      "sha256": "ceb8740c30ba299bcbe1d45d31e07ef3804c3e5d8550df2a533d316d7e03ac5f",
+      "bytes": 582
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/05_fmshared_motifs.csv",
+      "sha256": "37c6fdc2f380ca75bd21fa7230b932036ddea0428ac50cb1f01e6f6cec284c25",
+      "bytes": 1161
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/12_per_clock_type_summary.csv",
+      "sha256": "4fa40234fbc64b13f3ac1b00a88baee2ff2c23a7b20868c2dfa2cfef18a6a66b",
+      "bytes": 45436
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/13_direct_shell_avg_fafb_mcns.csv",
+      "sha256": "f2bd72463d9ecb7d1ed26963054a1295d88027cf7cc9f7ab31e0ef05b7ed1278",
+      "bytes": 19930
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/14_ee_input_by_type.csv",
+      "sha256": "c4f099c5af645d31e6ea3eb92a5d1ee4ac5c540f08ee7191b97fa70166b241f9",
+      "bytes": 117917
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/15_ee_input_by_category.csv",
+      "sha256": "861e59a9b95451ab1d82ef85ed96f89af9958d3285bc912f9e7268935ca21ee9",
+      "bytes": 617
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/11_feedback_by_motif_summary.csv",
+      "sha256": "b66feb0881c3c55c3913dcdc0ddbf0e39971b2d4c883ec9c4ec3b70b7ab46a58",
+      "bytes": 512
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/07_sensitivity_glut_E.csv",
+      "sha256": "34a7bad182af1e6caff85b36cfa54cdb4987fe312f8a5b375f4177cb8f297296",
+      "bytes": 1441
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/08_sensitivity_agreement.csv",
+      "sha256": "655925273aadd5c2fc37a87edf3fc96c4ecebc497a1d92009052b50d0dc07355",
+      "bytes": 1188
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/09_verdict_summary.csv",
+      "sha256": "a3f52c5f009115f6a3f78d340060c304a1f96381263b7bb106d7835b1fbed4e8",
+      "bytes": 2514
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/PER_CLOCK_TYPE.md",
+      "sha256": "c9d0fd99f042bc01b5996a9d8ab0346eb0f240d39df47c0960fc35f5460314a2",
+      "bytes": 19712
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/EE_INPUT.md",
+      "sha256": "626ec21435171f16c898c452e8203399754493b3b42f468ce39280b72732493c",
+      "bytes": 4176
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/direct_shell_by_clock_type_avg.png",
+      "sha256": "cbc755043a644739f7d0e7e1c1ed4f2b73fa2372814efa434b53d51942940fa4",
+      "bytes": 328868
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/ee_input_by_category.png",
+      "sha256": "0df63bd2c15091f1af795c7964b5292f89aa45cba2a13a96e9af5f912bbb3949",
+      "bytes": 239336
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/hypothesis_summary.png",
+      "sha256": "945d89e4506a8b2450ffb03ce8f07e22cb2d3668b1c0f840343fdf955035a8c0",
+      "bytes": 186501
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/motif_composition_by_clock_type.png",
+      "sha256": "27e9ab3046484040f451e3382c3189a4000b1dcda61483b2a19530d872e92e54",
+      "bytes": 257544
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/sign_matrix_by_dataset.png",
+      "sha256": "791424c9c9d2c660d554e9bde2797df3aea88f44a6dba550b0dd0770923b9fcb",
+      "bytes": 195907
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/direct_shell_by_clock_type_avg.svg",
+      "sha256": "06b5de5a193e822db5cf4910ca68c207f237ec100c5953fc1302e5bcae966446",
+      "bytes": 171061
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/ee_input_by_category.svg",
+      "sha256": "b35a76d4b247684f909cbf0dd1061e91c0ec05e5f0c965698366517db87dfda9",
+      "bytes": 90848
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/hypothesis_summary.svg",
+      "sha256": "a1b83a8e5c1b7ebdc1331d8a98f3ac8f64bc72ee2b4e7ac832a6bb3fad626680",
+      "bytes": 86102
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/motif_composition_by_clock_type.svg",
+      "sha256": "9a6aaff1dfa6ae12321413fcce4199c0a6c41b9505ffbacf677d0146d4439471",
+      "bytes": 299484
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/figures/sign_matrix_by_dataset.svg",
+      "sha256": "d034186cbd1e03d7db5c2ca743e46fe8064581960264a907944a7cbfc11f57e1",
+      "bytes": 78654
+    }
+  ],
+  "caveat": "anatomy and transmitter identity, not physiology; BANC predicted NT is unreliable and is not used for the verdict",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v1.json",
+    "sha256": "b486f891135648f953ad5b4b18318f26e1a5a4dac07cab9ddfb66271688f34ed",
+    "bytes": 21403,
+    "mtime_s": 1793609685.468263,
+    "stamp": "v1"
+  }
+}

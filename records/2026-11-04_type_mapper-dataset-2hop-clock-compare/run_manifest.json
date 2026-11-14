@@ -1,0 +1,164 @@
+{
+  "stamp": "v1",
+  "finished_at": "2026-11-04T18:01:56",
+  "question": "clock-style per-row view and clock-vs-baseline comparison",
+  "parameters": {
+    "bins": 32,
+    "min_neurons": 5,
+    "clock_source": "realized_183, His=I",
+    "percentile": "mean rank"
+  },
+  "inputs": [
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/02_per_type_composition_flywire_FAFB_v783.csv",
+      "sha256": "87ec124cb6f97a3bdca227defd1cf84a7ed28ccb5b3da7d886824949eb4a912c",
+      "bytes": 3414501
+    },
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/02_per_type_composition_male-cns_v1_0.csv",
+      "sha256": "27011196575e22dc2043726aa274b9be6484c742cf1239c177aed3f8acc262d3",
+      "bytes": 4911400
+    },
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/02_per_type_composition_banc_v888.csv",
+      "sha256": "4090907e7c4491c005b8b3c8efdb865ea295052c31bd61e602dcccac46ac84bd",
+      "bytes": 4388032
+    },
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/07_clock_overlay.csv",
+      "sha256": "1579000da53e3f7d5aa959091c40a34332e4e2ee6582a14189ed72ed7c6ad890",
+      "bytes": 115245
+    },
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/01_dataset_distribution.csv",
+      "sha256": "28e3b9bdaea198aefc8c11da5404aabc161a900a5f888939b50a823e881f9bfb",
+      "bytes": 15407
+    },
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/15_ee_visual_dataset_rows.csv",
+      "sha256": "8046e4f7addf44cfa9462e43d94bd94aa92211be96da37e533d3314cf76bbbfc",
+      "bytes": 615
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/thresholds/tables/07_per_clock_fafb_mcns_mean.csv",
+      "sha256": "ebe2dbd585b5f07c4e30f2e9ce50caa8ca3750bf14fc7701f5e42b8915655835",
+      "bytes": 35021
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/04_by_clock_type_flywire_FAFB_v783.csv",
+      "sha256": "9bebd97afe8ac86778edc278c37e83f143d4c68d7c6dd8a67659a1c405ce52e9",
+      "bytes": 24061
+    },
+    {
+      "path": "data/clock-upstream-2hop/hypothesis_inhibition_wrap/tables/04_by_clock_type_male-cns_v1_0.csv",
+      "sha256": "3b37214cc5ae16e2204e8f390966ed89e0d6805e241484c6a49b9cc80603cc1e",
+      "bytes": 23682
+    }
+  ],
+  "outputs": [
+    {
+      "path": "CLOCK_COMPARISON.md",
+      "sha256": "9b0d8d8adbd7a567eee9493b9bdcb2a67e98ebad9f0fcd85617fa32e670effa2",
+      "bytes": 6031
+    },
+    {
+      "path": "tables/11_clock_percentiles.csv",
+      "sha256": "1eb8aa3f52b06d657018547f98bc63899b7a1fdcac5a00fc4a18230e084750ad",
+      "bytes": 209947
+    },
+    {
+      "path": "tables/12_clock_comparison_summary.csv",
+      "sha256": "03f44f3310aaccf831e089c567839296c8a3dd9f5ba9cc7d1d64aaa431bce98e",
+      "bytes": 9420
+    },
+    {
+      "path": "tables/14_clock_bars_fm_dataset_rows.csv",
+      "sha256": "ed19c689532a29282dc529ab32d5da6aaa231974016f298b883747c00ec748b2",
+      "bytes": 10165
+    },
+    {
+      "path": "tables/13_type_bins_banc_v888.csv",
+      "sha256": "7a989d39719ccf12c5abd7b7b044c0591bd910e3e75764b370b0fcb7a44e58a1",
+      "bytes": 6747
+    },
+    {
+      "path": "tables/13_type_bins_flywire_FAFB_v783.csv",
+      "sha256": "2c6d1d477843cbba10e1ebbcaedcca3193d2a2ad1799cf6f9ebfc06966f190b0",
+      "bytes": 6776
+    },
+    {
+      "path": "tables/13_type_bins_male-cns_v1_0.csv",
+      "sha256": "adb0daddfb90fa480067e5c5d34aeb6aa4548af835442cc787f6a656721beb41",
+      "bytes": 6797
+    },
+    {
+      "path": "figures/clock_vs_baseline_composition.png",
+      "sha256": "54153f2a46b33ffc2e2f8bc57555d2c76dd2138d8b9637b3328614ca7ee81638",
+      "bytes": 448719
+    },
+    {
+      "path": "figures/clock_vs_baseline_composition.svg",
+      "sha256": "d348b263ec4d3ad019846fc6de3b107d8f62fc5855f7d2adfa9a6ce8015f5078",
+      "bytes": 343713
+    },
+    {
+      "path": "figures/clock_percentile_rank.png",
+      "sha256": "59bfb95f2416a3ee3f6d0ea0402684279c5c34d26652419b3a57939333b617e4",
+      "bytes": 226728
+    },
+    {
+      "path": "figures/clock_percentile_rank.svg",
+      "sha256": "133b330a982c5b3d597e74a23ad367c011c80aad94f7e795d10a05adc9478d55",
+      "bytes": 69515
+    },
+    {
+      "path": "figures/clock_bars_fm_with_dataset_baseline.png",
+      "sha256": "357de9021a60068a14a94c5c27a96b8963a962c2a07c380819eef3a133ee91a9",
+      "bytes": 401892
+    },
+    {
+      "path": "figures/clock_bars_fm_with_dataset_baseline.svg",
+      "sha256": "fa4cdcd70592b8064951069502de436e9fd99cf7116a72b02dabb41dc7a7a640",
+      "bytes": 112975
+    },
+    {
+      "path": "figures/type_composition_ranked_banc_v888.png",
+      "sha256": "772461fa7e67615c812776d4b0d3f0c8802b17ba5629dc2bc75e3bf2a5979d84",
+      "bytes": 359143
+    },
+    {
+      "path": "figures/type_composition_ranked_banc_v888.svg",
+      "sha256": "4501d5c95a344a1cf56484fa183491945a890da2b24b02d9b30f6d25af2dc2b0",
+      "bytes": 86625
+    },
+    {
+      "path": "figures/type_composition_ranked_flywire_FAFB_v783.png",
+      "sha256": "1c249ac9c701b5425a474270765c4e03142c2cee21782812cf024abe950b6140",
+      "bytes": 365864
+    },
+    {
+      "path": "figures/type_composition_ranked_flywire_FAFB_v783.svg",
+      "sha256": "08bc85f75671ab59698b1b8581097221de52554eb02bc55142c52a8d683df8b5",
+      "bytes": 85892
+    },
+    {
+      "path": "figures/type_composition_ranked_male-cns_v1_0.png",
+      "sha256": "6070617a20973ba8feba55bacde82be4988e6ab0f125e9560d0f659c86ff694e",
+      "bytes": 367059
+    },
+    {
+      "path": "figures/type_composition_ranked_male-cns_v1_0.svg",
+      "sha256": "7416863b40f7c10153140079c050ed02fd4281bfed38f1ed11c24e731a6db7ca",
+      "bytes": 86655
+    }
+  ],
+  "provenance": {
+    "drocat_sha": "4be59fc52e213e0ee053bffda71b791ee56b67ea",
+    "drocat_branch": "v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  },
+  "summary_rows": 48,
+  "percentile_rows": 1536
+}

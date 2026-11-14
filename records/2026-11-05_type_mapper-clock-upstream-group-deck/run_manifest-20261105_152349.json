@@ -1,0 +1,44 @@
+{
+  "script": "analysis/221_upstream_group_deck.py",
+  "deck": "figures/type_mapper-clock-upstream-groups.pptx",
+  "written_at": "2026-11-05T15:23:49",
+  "pages": [
+    "Bilateral clock upstream — the 4 groups, front, bottom views, one panel per volume",
+    "All 14 upstream types together — front, bottom, left views",
+    "DN1pA upstream + 5th-LNv + LNd_CRY+_ITP+ upstream + s-CPDN3d1 upstream types (1/2) — 8 upstream types, front, bottom views",
+    "s-CPDN3d1 upstream + Other clock upstream types (2/2) — 6 upstream types, front, bottom views",
+    "Top-10 + hub bilateral upstream — cells per volume"
+  ],
+  "crop_scheme": "skeleton box symmetrized about the volume midline, padded 2% of the source image (50's skeleton scheme)",
+  "rows_per_page": 16,
+  "group_page_labels": {
+    "DN1pA upstream": "SLP270, SMP523, SMP582, PRW041, SMP285",
+    "5th-LNv + LNd_CRY+_ITP+ upstream": "MeVPLo2, aMe12",
+    "s-CPDN3d1 upstream": "SMP082, SMP517, DNpe053, SMP538",
+    "Other clock upstream": "SMP509, AVLP594, AN05B101"
+  },
+  "counts": {
+    "crops": 109,
+    "types": 14,
+    "groups": 4,
+    "cells_touching_render_edge": 0
+  },
+  "files": [
+    "figures/type_mapper-clock-upstream-groups.pptx",
+    "figures/type_mapper-clock-upstream-groups/1.png",
+    "figures/type_mapper-clock-upstream-groups/2.png",
+    "figures/type_mapper-clock-upstream-groups/3.png",
+    "figures/type_mapper-clock-upstream-groups/4.png",
+    "figures/type_mapper-clock-upstream-groups/5.png",
+    "data/clock-upstream-2hop/bilateral/groups/tables/27_group_deck_crops.csv",
+    "data/clock-upstream-2hop/bilateral/groups/tables/28_group_deck_counts.csv"
+  ],
+  "edge_cut_rows": [],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261105_152058.json",
+    "sha256": "4f82a50d0a75fe3448418c9ce6ae3eafd140a1b6761aa36faf0744f987a46e15",
+    "bytes": 1939,
+    "mtime_s": 1793863259.0575745,
+    "stamp": "20261105_152058"
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "stamp": "v1",
+  "finished_at": "2026-11-07T14:54:21",
+  "question": "two-layer neurons inside sensory\u2192clock paths",
+  "method": "last/second-last relay of each shared path; sensory census / 183 CLOCK / 187 category",
+  "inputs": [
+    {
+      "path": "data/clock-paths-32types/modules/fm_shared_all/tables/1pct/input/thermo_hygro/shared_paths.csv",
+      "sha256": "019c49c98c3f59508d69121550927f7a6f6bb91c2cb20c25d9e61cdb83343ed6",
+      "bytes": 1210203
+    },
+    {
+      "path": "data/clock-paths-32types/modules/fm_shared_all/tables/1pct/input/sensory_ascending/shared_paths.csv",
+      "sha256": "507ef26eae495ae71c1862ed2c54aee395780ac7385d460c319a5c45be3f4e21",
+      "bytes": 12660
+    },
+    {
+      "path": "data/clock-paths-32types/modules/census/module_scope_thermo_hygro.csv",
+      "sha256": "b138fceb42765b05c98d89ae22e2f7653aec4c95d4891928200979a688845c43",
+      "bytes": 37757
+    },
+    {
+      "path": "data/clock-paths-32types/modules/census/module_scope_sensory_ascending.csv",
+      "sha256": "d6225f3696077afe0dc922124c876a2378a5db9b63ae89b59189a766a0a78b42",
+      "bytes": 507701
+    }
+  ],
+  "outputs": [
+    {
+      "path": "tables/relay_layers_by_type.csv",
+      "sha256": "8be7e4a72dbe4fbd64a4c404999db2d8f727c813d6e08a6ff26f2581a1e41299",
+      "bytes": 16736
+    },
+    {
+      "path": "tables/relay_layer_summary.csv",
+      "sha256": "99bdc36c44ab78989a831342bb6bdf34e3b9a5023b9d5bcd29b8e08d7400f24a",
+      "bytes": 416
+    }
+  ],
+  "provenance": {
+    "drocat_sha": "0437e855dda5d341720bd3e20de7a84178f09042",
+    "drocat_branch": "v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  },
+  "summary": [
+    {
+      "module": "sensory_ascending",
+      "layer": "L1",
+      "category": "central",
+      "n_types": 22,
+      "n_paths": 38
+    },
+    {
+      "module": "sensory_ascending",
+      "layer": "L1",
+      "category": "clock",
+      "n_types": 6,
+      "n_paths": 23
+    },
+    {
+      "module": "sensory_ascending",
+      "layer": "L2",
+      "category": "central",
+      "n_types": 19,
+      "n_paths": 59
+    },
+    {
+      "module": "sensory_ascending",
+      "layer": "L2",
+      "category": "clock",
+      "n_types": 1,
+      "n_paths": 2
+    },
+    {
+      "module": "thermo_hygro",
+      "layer": "L1",
+      "category": "central",
+      "n_types": 76,
+      "n_paths": 3489
+    },
+    {
+      "module": "thermo_hygro",
+      "layer": "L1",
+      "category": "clock",
+      "n_types": 22,
+      "n_paths": 2363
+    },
+    {
+      "module": "thermo_hygro",
+      "layer": "L1",
+      "category": "visual",
+      "n_types": 5,
+      "n_paths": 115
+    },
+    {
+      "module": "thermo_hygro",
+      "layer": "L2",
+      "category": "central",
+      "n_types": 187,
+      "n_paths": 4675
+    },
+    {
+      "module": "thermo_hygro",
+      "layer": "L2",
+      "category": "clock",
+      "n_types": 21,
+      "n_paths": 1165
+    },
+    {
+      "module": "thermo_hygro",
+      "layer": "L2",
+      "category": "sensory",
+      "n_types": 5,
+      "n_paths": 70
+    },
+    {
+      "module": "thermo_hygro",
+      "layer": "L2",
+      "category": "sensory_other",
+      "n_types": 1,
+      "n_paths": 5
+    },
+    {
+      "module": "thermo_hygro",
+      "layer": "L2",
+      "category": "visual",
+      "n_types": 2,
+      "n_paths": 32
+    }
+  ]
+}

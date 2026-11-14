@@ -1,0 +1,124 @@
+{
+  "stamp": "v1",
+  "finished_at": "2026-11-04T17:17:22",
+  "question": "clock-style per-row view and clock-vs-baseline comparison",
+  "parameters": {
+    "bins": 32,
+    "min_neurons": 5,
+    "clock_source": "realized_183, His=I",
+    "percentile": "mean rank"
+  },
+  "inputs": [
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/02_per_type_composition_flywire_FAFB_v783.csv",
+      "sha256": "87ec124cb6f97a3bdca227defd1cf84a7ed28ccb5b3da7d886824949eb4a912c",
+      "bytes": 3414501
+    },
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/02_per_type_composition_male-cns_v1_0.csv",
+      "sha256": "27011196575e22dc2043726aa274b9be6484c742cf1239c177aed3f8acc262d3",
+      "bytes": 4911400
+    },
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/02_per_type_composition_banc_v888.csv",
+      "sha256": "4090907e7c4491c005b8b3c8efdb865ea295052c31bd61e602dcccac46ac84bd",
+      "bytes": 4388032
+    },
+    {
+      "path": "data/clock-upstream-2hop/dataset_baseline/tables/07_clock_overlay.csv",
+      "sha256": "1579000da53e3f7d5aa959091c40a34332e4e2ee6582a14189ed72ed7c6ad890",
+      "bytes": 115245
+    }
+  ],
+  "outputs": [
+    {
+      "path": "CLOCK_COMPARISON.md",
+      "sha256": "ad76cd511f982078d8fab4152f21a0d1ff28f9200857e2dc9056241b0d8a58c5",
+      "bytes": 4153
+    },
+    {
+      "path": "tables/11_clock_percentiles.csv",
+      "sha256": "a7aa2ad83eb52ee770255562e183da50c5675c9bef84ff07dc945721f3b6483b",
+      "bytes": 209947
+    },
+    {
+      "path": "tables/12_clock_comparison_summary.csv",
+      "sha256": "fc18ae4f4984aec4a4fe72d198045388089e81cfc77e6bcacada0dadaf4f0c83",
+      "bytes": 9420
+    },
+    {
+      "path": "tables/13_type_bins_banc_v888.csv",
+      "sha256": "3cfe6eac97c78b304f9d706a320ca2a70ffd026ca9025234febfeec292ab776f",
+      "bytes": 6747
+    },
+    {
+      "path": "tables/13_type_bins_flywire_FAFB_v783.csv",
+      "sha256": "a5bc15f7639f2e92c0396deb1a0b83fa80f118ee760a8897b03328a06a20e807",
+      "bytes": 6776
+    },
+    {
+      "path": "tables/13_type_bins_male-cns_v1_0.csv",
+      "sha256": "924c67dd894a8fff9cbc9ff67f2e1fc330ae235bdc5b610f87adc17a81b9cb71",
+      "bytes": 6797
+    },
+    {
+      "path": "figures/clock_vs_baseline_composition.png",
+      "sha256": "d030214a02e13185f964a65d478c0efc33ea03036eb382f3a42a62f3c424609c",
+      "bytes": 450171
+    },
+    {
+      "path": "figures/clock_vs_baseline_composition.svg",
+      "sha256": "af98c54ad0adc3d3998f9e893c3eccf6c73a7370327d84338580fbc265ce6d7a",
+      "bytes": 343709
+    },
+    {
+      "path": "figures/clock_percentile_rank.png",
+      "sha256": "59bfb95f2416a3ee3f6d0ea0402684279c5c34d26652419b3a57939333b617e4",
+      "bytes": 226728
+    },
+    {
+      "path": "figures/clock_percentile_rank.svg",
+      "sha256": "685dc9b734427e1b03cf53e627c48e6016171536b6a93667d6bdb9d19a5e364a",
+      "bytes": 69515
+    },
+    {
+      "path": "figures/type_composition_ranked_banc_v888.png",
+      "sha256": "99e07fd95634c86ebf086a4fe3acf53ad317ea09ecae3616c46317719a96fddb",
+      "bytes": 359048
+    },
+    {
+      "path": "figures/type_composition_ranked_banc_v888.svg",
+      "sha256": "bd472ed689eb6de62e18b5f81a204c627e3f644dbed0f2733bd139800be45150",
+      "bytes": 86639
+    },
+    {
+      "path": "figures/type_composition_ranked_flywire_FAFB_v783.png",
+      "sha256": "927cfe1233b0c28fc4bb997552582066dd8cda3dd2cbace44f94257eb1c26308",
+      "bytes": 365816
+    },
+    {
+      "path": "figures/type_composition_ranked_flywire_FAFB_v783.svg",
+      "sha256": "b29900b05937d18a9bc49c402d7992a64bc5171c452920ab44fe99b38c3ab887",
+      "bytes": 85906
+    },
+    {
+      "path": "figures/type_composition_ranked_male-cns_v1_0.png",
+      "sha256": "6180b0352bad7c3ae67f199c35eb1c7fa221b1f8d63a896c269488d785fa6281",
+      "bytes": 366992
+    },
+    {
+      "path": "figures/type_composition_ranked_male-cns_v1_0.svg",
+      "sha256": "0416b3409d375b7a562ed300b1128839d7d31b92ac96a2464f951528fcf00fbd",
+      "bytes": 86679
+    }
+  ],
+  "provenance": {
+    "drocat_sha": "4be59fc52e213e0ee053bffda71b791ee56b67ea",
+    "drocat_branch": "v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  },
+  "summary_rows": 48,
+  "percentile_rows": 1536
+}

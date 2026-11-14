@@ -1,0 +1,223 @@
+{
+  "script": "analysis/193_clock_upstream_bilateral.py",
+  "operation": "193 — non-clock upstream neurons projecting to both sides of the same clock type",
+  "stamp": "v1",
+  "written_at": "2026-11-02T19:38:30",
+  "basis": "direct bodyId pairs >=3; autapses removed; non-clock upstream only (clock-to-clock excluded); canonical 32-type clock roster; type-level connection_ratio_adj >1% gate from 183; strict single-neuron bilateral; L/R type merge at cosine >=0.70 and target Jaccard >=0.50",
+  "sides": {
+    "FAFB": "FAFB hemisphere / MCNS somaSide / BANC curated 197 side table",
+    "MCNS": "FAFB hemisphere / MCNS somaSide / BANC curated 197 side table",
+    "BANC": "FAFB hemisphere / MCNS somaSide / BANC curated 197 side table"
+  },
+  "counts": {
+    "FAFB": {
+      "strict_before_gate": 568,
+      "gate_dropped": 103,
+      "before_unique": 297,
+      "strict_rows": 465,
+      "unique_bodies": 263,
+      "clock_types_with_strict": 31,
+      "non_clock_unique": 263,
+      "population_only_types": 289
+    },
+    "MCNS": {
+      "strict_before_gate": 868,
+      "gate_dropped": 235,
+      "before_unique": 428,
+      "strict_rows": 633,
+      "unique_bodies": 329,
+      "clock_types_with_strict": 32,
+      "non_clock_unique": 329,
+      "population_only_types": 288
+    },
+    "BANC": {
+      "strict_before_gate": 211,
+      "gate_dropped": 23,
+      "before_unique": 148,
+      "strict_rows": 188,
+      "unique_bodies": 132,
+      "clock_types_with_strict": 29,
+      "non_clock_unique": 132,
+      "population_only_types": 112
+    }
+  },
+  "fmshared": {
+    "types": 332,
+    "strict_both": 132
+  },
+  "lr_merge": {
+    "FAFB": {
+      "merged_types": 37,
+      "kept_separate": 36,
+      "one_side_only": 24
+    },
+    "MCNS": {
+      "merged_types": 51,
+      "kept_separate": 39,
+      "one_side_only": 22
+    },
+    "BANC": {
+      "merged_types": 19,
+      "kept_separate": 13,
+      "one_side_only": 34
+    }
+  },
+  "fm_aligned": {
+    "types_total": 140,
+    "shared": 69,
+    "FAFB_only": 28,
+    "MCNS_only": 43,
+    "merged_both_types": 21,
+    "merged_both_targets_FAFB": 238,
+    "merged_both_targets_MCNS": 272,
+    "merged_both_coverage_FAFB": 153,
+    "merged_both_coverage_MCNS": 177,
+    "targets_sum_FAFB": 901,
+    "targets_sum_MCNS": 1362,
+    "targets_sum_all": 2263,
+    "shared_coverage_FAFB": 221,
+    "shared_coverage_MCNS": 238,
+    "coverage_FAFB": 223,
+    "coverage_MCNS": 239,
+    "coverage_all": 462,
+    "clock_FAFB": 242,
+    "clock_MCNS": 245
+  },
+  "files": [
+    "data/clock-upstream-2hop/bilateral/tables/01_bilateral_neurons_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/bilateral/tables/02_summary_by_clock_type_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/bilateral/tables/03_bilateral_types_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/bilateral/tables/01_bilateral_neurons_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/bilateral/tables/02_summary_by_clock_type_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/bilateral/tables/03_bilateral_types_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/bilateral/tables/01_bilateral_neurons_banc_v888.csv",
+    "data/clock-upstream-2hop/bilateral/tables/02_summary_by_clock_type_banc_v888.csv",
+    "data/clock-upstream-2hop/bilateral/tables/03_bilateral_types_banc_v888.csv",
+    "data/clock-upstream-2hop/bilateral/tables/05_top_upstream_neurons_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/bilateral/tables/06_lr_merge_by_type_flywire_FAFB_v783.csv",
+    "data/clock-upstream-2hop/bilateral/tables/05_top_upstream_neurons_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/bilateral/tables/06_lr_merge_by_type_male-cns_v1_0.csv",
+    "data/clock-upstream-2hop/bilateral/tables/05_top_upstream_neurons_banc_v888.csv",
+    "data/clock-upstream-2hop/bilateral/tables/06_lr_merge_by_type_banc_v888.csv",
+    "data/clock-upstream-2hop/bilateral/tables/04_fmshared_bilateral_types.csv",
+    "data/clock-upstream-2hop/bilateral/tables/07_fm_aligned_types.csv",
+    "data/clock-upstream-2hop/bilateral/figures/bilateral_classes_by_clock_type.png",
+    "data/clock-upstream-2hop/bilateral/figures/bilateral_counts_by_clock_type.png",
+    "data/clock-upstream-2hop/bilateral/figures/bilateral_classes_by_clock_type.svg",
+    "data/clock-upstream-2hop/bilateral/figures/bilateral_counts_by_clock_type.svg"
+  ],
+  "file_digests": [
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/01_bilateral_neurons_flywire_FAFB_v783.csv",
+      "sha256": "ae57814a2729490d415001b5bf32ffe7c2cbabf93cef2497d816eede94534b41",
+      "bytes": 84505
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/02_summary_by_clock_type_flywire_FAFB_v783.csv",
+      "sha256": "51db5ccc8cc5c4c0e09bfa52255950c2e4c38620cfca8ee59c0dc357124978af",
+      "bytes": 6265
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/03_bilateral_types_flywire_FAFB_v783.csv",
+      "sha256": "c623d6a4f960c379f33c24937927ad31f04734121e5c8770155053f9609d78cf",
+      "bytes": 81143
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/01_bilateral_neurons_male-cns_v1_0.csv",
+      "sha256": "4ebfa5ffa30117d6017e862ab3e8b25ae6189e54487dadf1ab162ebb09ef640b",
+      "bytes": 104530
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/02_summary_by_clock_type_male-cns_v1_0.csv",
+      "sha256": "a4892c9c013f64666e98dca052737c630d7ce152c29d9e378417b9dc282080fb",
+      "bytes": 5814
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/03_bilateral_types_male-cns_v1_0.csv",
+      "sha256": "b66eb25b39d8afb9af8c7108cb72f8f27c759fbf6618e0da1e502984aaa1bad4",
+      "bytes": 89922
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/01_bilateral_neurons_banc_v888.csv",
+      "sha256": "8c342dc30f1a18080cb34d534aab81c08244a1d7488527ec3840c4346120307b",
+      "bytes": 33627
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/02_summary_by_clock_type_banc_v888.csv",
+      "sha256": "f2417e07af99cda694808fa062af3c71376c86affab8463cbc0602c7113cac8c",
+      "bytes": 5124
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/03_bilateral_types_banc_v888.csv",
+      "sha256": "92e329eb9a929a0cdbedeaf8e67d390799ec27072933a41963e88c7c20417873",
+      "bytes": 36575
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/05_top_upstream_neurons_flywire_FAFB_v783.csv",
+      "sha256": "11c1211310ad37fc0fe46a40a3ae7596758a6c5af1f54be31d4dcde40ebd4e4d",
+      "bytes": 22978
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/06_lr_merge_by_type_flywire_FAFB_v783.csv",
+      "sha256": "a4b929196c9eb98432117198d5433fa09e7a13002f069eab8f3ad7e5a91abbdc",
+      "bytes": 14290
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/05_top_upstream_neurons_male-cns_v1_0.csv",
+      "sha256": "6535f75224cebe54ea2367550953891536cda2c67046c01ecfea3b6f3817c8d2",
+      "bytes": 23429
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/06_lr_merge_by_type_male-cns_v1_0.csv",
+      "sha256": "ffbbccfa051a97a1329e181822a0a9fc13a7d6472ab4c8abfd069fd4554707ef",
+      "bytes": 12604
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/05_top_upstream_neurons_banc_v888.csv",
+      "sha256": "3994c6bb4e25b22c468a6350286dd1783419d3cb1307e140b3cc2f7ad132abde",
+      "bytes": 11589
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/06_lr_merge_by_type_banc_v888.csv",
+      "sha256": "e67adf14e3fa4fe6c2d27c315fdc17ce509203f5fe53e8c1e4abf31756e13e84",
+      "bytes": 8217
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/04_fmshared_bilateral_types.csv",
+      "sha256": "082703a5a702f381e8c48130daaf6bec57acb4bcf356c7a4453df75aee738dde",
+      "bytes": 43018
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/tables/07_fm_aligned_types.csv",
+      "sha256": "462411f34d3e310be360babdb8d3d464293b8e22f00cbc93d24eec7c900f10ad",
+      "bytes": 13915
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/figures/bilateral_classes_by_clock_type.png",
+      "sha256": "ba8c2362cf4721a8c035fabf4d098466ea16fb8a48e6f03f156643e9dd4e6b6f",
+      "bytes": 137459
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/figures/bilateral_counts_by_clock_type.png",
+      "sha256": "7a9f6465f3ec3619aaa787a4dc413335f136d66c6ae949e0c3c68a22b10e1f22",
+      "bytes": 168582
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/figures/bilateral_classes_by_clock_type.svg",
+      "sha256": "c7b72f5d0adc42686ca866aceeabb225ddee8310758de07ee725b740146389b7",
+      "bytes": 163089
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral/figures/bilateral_counts_by_clock_type.svg",
+      "sha256": "5577acc1914f9c97f3a4f40ddc1f579d9c882ed8d16afa9cbec2d6636d537e9e",
+      "bytes": 164704
+    }
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-v1-8.json",
+    "sha256": "34ceeffa6e9e20817a9a29290495a4ee38468b167f74d930e476e425cad99d94",
+    "bytes": 9127,
+    "mtime_s": 1793618535.8909433,
+    "stamp": "v1"
+  }
+}
