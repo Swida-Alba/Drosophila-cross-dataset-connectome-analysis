@@ -5684,6 +5684,54 @@ class TestComponents:
         assert "clearEditor" not in _SUGGEST_KEYNAV_SCRIPT
         assert "dispatchEvent" not in _SUGGEST_KEYNAV_SCRIPT
 
+    def test_history_numeric_hint_uses_batched_membership(
+        self, tmp_path, monkeypatch
+    ):
+        from nicegui import Client
+        from nicegui.page import page
+        import ui.history_store as hs
+        import ui.type_suggestions as ts
+        from ui.components.common import neuron_list_input
+
+        monkeypatch.setattr(hs, "_HISTORY_PATH", tmp_path / "neuron_history.json")
+        monkeypatch.setattr(ts, "get_dataset_pools", lambda dataset: {
+            "bodyId": [("5813", "aMe12_L")],
+        })
+        hs.record(["5813"], now="2026-08-11T10:00:00",
+                  datasets=["male-cns:v1.0"])
+        calls = []
+
+        def suggest(text):
+            calls.append(text)
+            return [("5813", "wrong-provider-hint")]
+
+        client = Client(page("/neuron-history-batched-numeric"))
+        with client:
+            container = neuron_list_input(
+                label="Source Neurons",
+                suggestions=suggest,
+                available_neurons=lambda: "male-cns:v1.0",
+            )
+
+        chip = container.chip_input
+        focus = next(l for l in chip._event_listeners.values() if l.type == "focus")
+        chip._handle_event({"listener_id": focus.id, "args": None})
+
+        def subtree_texts(el):
+            out = [getattr(el, "text", "")]
+            for child in el.default_slot.children:
+                out.extend(subtree_texts(child))
+            return out
+
+        item = next(
+            subtree_texts(el)
+            for el in client.elements.values()
+            if type(el).__name__ == "Item" and "5813" in subtree_texts(el)
+        )
+        assert "aMe12_L" in item
+        assert "wrong-provider-hint" not in item
+        assert calls == []
+
     def test_history_body_id_has_instance_hint_and_removable_entry(self, tmp_path, monkeypatch):
         """Blank-input history rows expose the cached body-ID instance and a
         close action that removes only that history value."""
@@ -6014,6 +6062,49 @@ class TestComponents:
         assert menu.value is False
         texts = [el.text for el in client.elements.values() if getattr(el, "text", "")]
         assert "aMe12" not in texts and "aMap" not in texts
+
+    def test_neuron_list_input_suggestion_scope_invalidates_continuation(
+        self, tmp_path, monkeypatch
+    ):
+        from nicegui import Client
+        from nicegui.page import page
+        import ui.config as cfg_mod
+        import ui.history_store as hs
+        from ui.components.common import neuron_list_input
+
+        monkeypatch.setattr(cfg_mod, "LOCAL_CONFIG_FILE", tmp_path / "local_config.json")
+        monkeypatch.setattr(hs, "_HISTORY_PATH", tmp_path / "neuron_history.json")
+        selected = {"value": ["dataset-a"]}
+        calls = []
+
+        def suggest(text):
+            calls.append((text, list(selected["value"])))
+            return [(f"{text}-{selected['value'][0]}", "type")]
+
+        client = Client(page("/neuron-input-suggest-scope"))
+        with client:
+            container = neuron_list_input(
+                label="Source Neurons",
+                suggestions=suggest,
+                suggestion_scope=lambda: selected["value"],
+            )
+
+        chip = container.chip_input
+        focus = next(l for l in chip._event_listeners.values() if l.type == "focus")
+        native = next(
+            l for l in chip._event_listeners.values()
+            if l.type == "input" and l.handler.__name__ == "_on_suggest_input"
+        )
+        assert "setTimeout" in native.js_handler
+        assert "120" in native.js_handler
+
+        chip._handle_event({"listener_id": focus.id, "args": None})
+        chip._handle_event({"listener_id": native.id, "args": "a"})
+        assert calls == [("a", ["dataset-a"])]
+
+        selected["value"] = ["dataset-b"]
+        chip._handle_event({"listener_id": native.id, "args": "aM"})
+        assert calls == [("a", ["dataset-a"]), ("aM", ["dataset-b"])]
 
     def test_neuron_list_input_suggestions_finish_and_focus(self, tmp_path, monkeypatch):
         """Graceful lifecycle: a finished input (suggestion pick) holds the

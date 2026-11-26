@@ -9,6 +9,7 @@ mtime-keyed caching).
 import polars as pl
 import pytest
 
+from ui import type_suggestions as ts
 from ui.type_suggestions import (
     _POOL_CACHE, _folder_pools, dataset_aware_suggestions, entry_hint,
     filter_candidate_entries, get_dataset_pools, match_suggestions,
@@ -27,10 +28,16 @@ POOLS = {
 
 @pytest.fixture(autouse=True)
 def _clear_pool_cache():
-    """Pools are cached in a module-level dict; keep tests independent."""
+    """Pools are cached in module-level dicts; keep tests independent."""
     _POOL_CACHE.clear()
+    ts._METADATA_TABLE_CACHE.clear()
+    ts._MEMBERSHIP_LOOKUP_CACHE.clear()
+    ts._BODYID_KIND_CACHE.clear()
     yield
     _POOL_CACHE.clear()
+    ts._METADATA_TABLE_CACHE.clear()
+    ts._MEMBERSHIP_LOOKUP_CACHE.clear()
+    ts._BODYID_KIND_CACHE.clear()
 
 
 @pytest.fixture
@@ -254,6 +261,74 @@ class TestPoolSources:
         assert "last_fetched" not in pools
         assert "roiInfo" not in pools
 
+    def test_search_sidecar_matches_full_index_with_narrow_identity_read(
+        self, local_dirs, monkeypatch
+    ):
+        from src.neuron_index_builder import (
+            build_search_cache_frame, search_cache_path, viewer_search_columns,
+        )
+
+        indexes, _ = local_dirs
+        folder = "test_v1"
+        (indexes / folder).mkdir()
+        frame = pl.DataFrame({
+            "bodyId": [1, 2, 3],
+            "type": ["APL", "MBON01", "APL"],
+            "instance": ["APL_1", "MBON01_1", "APL_2"],
+            "flywireType": ["FW_APL", "FW_MBON", "FW_APL"],
+            "class": ["Kenyon", "Projection", "Kenyon"],
+            "post": [1, 2, 3],
+        })
+        index = indexes / folder / "neuron_index.parquet"
+        frame.write_parquet(index)
+        build_search_cache_frame(
+            frame, viewer_search_columns(frame.columns)
+        ).write_parquet(search_cache_path(index))
+
+        reads = []
+        original = pl.read_parquet
+
+        def spy(path, *args, **kwargs):
+            reads.append((path.name, kwargs.get("columns")))
+            return original(path, *args, **kwargs)
+
+        monkeypatch.setattr(pl, "read_parquet", spy)
+        pools = ts._index_pools(folder)
+
+        assert pools == ts._pools_from_frame(frame)
+        assert ("neuron_index_search.parquet", None) in reads
+        assert ("neuron_index.parquet", ["bodyId", "instance"]) in reads
+        assert not any(
+            name == "neuron_index.parquet" and columns is None
+            for name, columns in reads
+        )
+
+    def test_stale_search_sidecar_falls_back_to_full_index(self, local_dirs):
+        import os
+        from src.neuron_index_builder import (
+            build_search_cache_frame, search_cache_path, viewer_search_columns,
+        )
+
+        indexes, _ = local_dirs
+        folder = "test_v1"
+        (indexes / folder).mkdir()
+        frame = pl.DataFrame({
+            "bodyId": [1, 2],
+            "type": ["APL", "MBON01"],
+            "instance": ["APL_1", "MBON01_1"],
+            "class": ["Kenyon", "Projection"],
+        })
+        index = indexes / folder / "neuron_index.parquet"
+        frame.write_parquet(index)
+        sidecar = search_cache_path(index)
+        build_search_cache_frame(
+            frame, viewer_search_columns(frame.columns)
+        ).write_parquet(sidecar)
+        os.utime(index, ns=(2_000_000_000, 2_000_000_000))
+        os.utime(sidecar, ns=(1_000_000_000, 1_000_000_000))
+
+        assert ts._index_pools(folder) == ts._pools_from_frame(frame)
+
     def test_table_fallback_pools(self, local_dirs):
         """datasets/<folder> neuron tables (no index file) build pools
         for type/class taxonomy columns, not arbitrary metadata."""
@@ -407,6 +482,7 @@ class TestPoolSources:
             "bodyId": [1], "type": ["MBON01"], "instance": ["MBON01_1"],
         }).write_parquet(index)
         assert _folder_pools(folder)["type"] == [("MBON01", "type")]
+        assert len(_POOL_CACHE) == 1
 
 
 class TestSuggestionPool:
@@ -534,6 +610,57 @@ class TestDatasetsResolving:
         from ui.type_suggestions import datasets_resolving
 
         assert datasets_resolving(["", "  ", None], ["A", "B"]) == {}
+
+
+def test_history_metadata_uses_one_membership_pass(monkeypatch):
+    calls = []
+    original = ts._membership_pairs
+
+    def spy(values, datasets):
+        calls.append((list(values), list(datasets)))
+        return original(values, datasets)
+
+    monkeypatch.setattr(ts, "_membership_pairs", spy)
+    pools = {
+        "A": {
+            "type": [("APL", "type")],
+            "bodyId": [("123", "APL_1")],
+        },
+    }
+    monkeypatch.setattr(ts, "get_dataset_pools", lambda dataset: pools[dataset])
+
+    hints, resolved = ts.dataset_aware_history_metadata(
+        ["APL", "123"], ["A"], include_dataset_hints=False
+    )
+
+    assert calls == [(["APL", "123"], ["A"])]
+    assert hints == {"APL": "type", "123": "APL_1"}
+    assert resolved == {"APL": ["A"], "123": ["A"]}
+
+
+def test_membership_cache_retains_more_than_eight_datasets(monkeypatch):
+    datasets = [f"ds-{index}" for index in range(10)]
+    pools = {
+        dataset: {
+            "type": [("APL", "type")],
+            "bodyId": [("123", "APL_1")],
+        }
+        for dataset in datasets
+    }
+    monkeypatch.setattr(ts, "get_dataset_pools", lambda dataset: pools[dataset])
+
+    assert ts.datasets_resolving(["APL", "123"], datasets) == {
+        "APL": datasets,
+        "123": datasets,
+    }
+    first = dict(ts._MEMBERSHIP_LOOKUP_CACHE)
+    assert len(first) == 10
+
+    assert ts.datasets_resolving(["APL", "123"], datasets) == {
+        "APL": datasets,
+        "123": datasets,
+    }
+    assert dict(ts._MEMBERSHIP_LOOKUP_CACHE) == first
 
 
 def test_clean_split_breaks_combined_cells_into_names():

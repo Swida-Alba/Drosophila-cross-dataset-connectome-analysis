@@ -93,6 +93,8 @@ def _migrate_legacy_neuron_indexes() -> None:
 # (as the UI test suite does) never mutates the real repo directory.
 if "PYTEST_CURRENT_TEST" not in os.environ:
     _migrate_legacy_neuron_indexes()
+    from ui.type_suggestions import prewarm_suggestion_catalogs
+    prewarm_suggestion_catalogs()
 
 
 def _saved_dark_mode() -> bool | None:

@@ -216,7 +216,7 @@ def _bodyid_digit_only(pools: Dict[str, List[Tuple[str, str]]]) -> bool:
         return hit[1]
     digit_only = all(str(value).isdigit() for value, _ in entries)
     _BODYID_DIGIT_ONLY_CACHE[key] = (pools, digit_only)
-    while len(_BODYID_DIGIT_ONLY_CACHE) > 8:
+    while len(_BODYID_DIGIT_ONLY_CACHE) > 64:
         _BODYID_DIGIT_ONLY_CACHE.popitem(last=False)
     return digit_only
 
@@ -228,6 +228,7 @@ def match_search_pools(
     limit: Optional[int] = 50,
     *,
     all_prefix_matches: bool = False,
+    bodyid_digit_only: Optional[bool] = None,
 ) -> List[Tuple[str, str]]:
     """Apply :func:`search_plan` to the value pools used by UI inputs.
 
@@ -244,7 +245,8 @@ def match_search_pools(
     if not query or not pools:
         return []
     if (not is_numeric_search(query) and "bodyId" in pools
-            and _bodyid_digit_only(pools)):
+            and (_bodyid_digit_only(pools)
+                 if bodyid_digit_only is None else bodyid_digit_only)):
         pools = {k: v for k, v in pools.items() if k != "bodyId"}
 
     def collect(columns: Sequence[str], predicate) -> List[Tuple[str, str]]:

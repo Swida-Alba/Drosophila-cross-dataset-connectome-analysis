@@ -68,6 +68,20 @@ _OUTPUT_DIR_INPUTS = []
 # ``drocat-suggest-menu-<n>`` class pair.
 _SUGGEST_TOKEN = itertools.count(1)
 
+_SUGGEST_INPUT_DEBOUNCE_MS = 120
+_SUGGEST_INPUT_JS = (
+    "(event) => {"
+    "  const editor = event?.target?.closest?.('.q-field')"
+    "    || document.activeElement?.closest?.('.q-field')"
+    "    || document.activeElement;"
+    "  if (!editor) return;"
+    "  clearTimeout(editor.__drocatSuggestTimer);"
+    "  editor.__drocatSuggestTimer = setTimeout(() => {"
+    "    emit(document.activeElement?.value ?? '');"
+    f"  }}, {_SUGGEST_INPUT_DEBOUNCE_MS});"
+    "}"
+)
+
 # Client-side Expand/Collapse toggle for the chip editor. The click flips the
 # shell class (which drives the field's max-height) and the button label in
 # the browser immediately, so a long chip list answers instantly even while
@@ -1078,6 +1092,7 @@ def neuron_list_input(
     max_items: Optional[int] = None,
     initial: Optional[List] = None,
     suggestions: Optional[Callable[[str], List[Tuple[str, str]]]] = None,
+    suggestion_scope: Optional[Callable[[], object]] = None,
     available_neurons: Optional[Callable[[], object]] = None,
     history_datasets: Optional[Callable[[], object]] = None,
     history_kind: Optional[str] = None,
@@ -1170,6 +1185,8 @@ def neuron_list_input(
     opening shows the history list. New typed text starts its own round, and
     picking from the history list keeps showing that list.
 
+    - ``suggestion_scope``: optional getter whose value invalidates the
+      continuation candidate cache when the suggestion dataset scope changes.
     - ``available_neurons``: optional zero-argument dataset getter. When
       supplied, a ``See available neurons`` link opens the rendered,
       searchable cached neuron-index viewer for the current dataset.
@@ -1772,7 +1789,7 @@ def neuron_list_input(
         # Each input owns its own candidate history. Appended characters can
         # filter this list locally; a full backend match is needed only after
         # the continuation no longer has candidates.
-        _candidate_state = {"text": None, "entries": []}
+        _candidate_state = {"text": None, "entries": [], "scope": None}
         # Whether the open menu currently shows the Recent/Frequent history
         # (as opposed to type-ahead suggestions). Drives the editor
         # click-to-toggle: click shows the history, the next click hides it,
@@ -1805,6 +1822,21 @@ def neuron_list_input(
         def _reset_candidate_state():
             _candidate_state["text"] = None
             _candidate_state["entries"] = []
+            _candidate_state["scope"] = None
+
+        def _current_suggestion_scope():
+            if suggestion_scope is None:
+                return None
+            try:
+                value = suggestion_scope()
+            except Exception:
+                return None
+            if isinstance(value, str):
+                return (value,)
+            try:
+                return tuple(str(item) for item in value)
+            except TypeError:
+                return (str(value),)
 
         def _get_suggestions(text: str) -> List[Tuple[str, str]]:
             """Reuse a case-sensitive continuation candidate list when it
@@ -1815,12 +1847,14 @@ def neuron_list_input(
                 _reset_candidate_state()
                 return []
 
+            scope = _current_suggestion_scope()
             previous_text = _candidate_state["text"]
             previous_entries = _candidate_state["entries"]
-            if previous_text == query:
+            if previous_text == query and _candidate_state["scope"] == scope:
                 return list(previous_entries)
 
-            if previous_text and query.startswith(previous_text):
+            if (previous_text and query.startswith(previous_text)
+                    and _candidate_state["scope"] == scope):
                 from ..type_suggestions import filter_candidate_entries
 
                 narrowed = filter_candidate_entries(query, previous_entries)
@@ -1832,6 +1866,7 @@ def neuron_list_input(
             entries = list(suggestions(query) or []) if suggestions else []
             _candidate_state["text"] = query
             _candidate_state["entries"] = entries
+            _candidate_state["scope"] = scope
             return entries
 
         def _refresh_menu():
@@ -2055,13 +2090,12 @@ def neuron_list_input(
                 _close_suggest()
                 return
 
-            # Suggestion-style hints (Type Mapping panel): one batched,
-            # exact-membership lookup over the getter's datasets annotates
-            # every row with the matched column and dataset(s) — the same
-            # gray hint its auto-suggestion rows show. Built once per menu
-            # render; a dataset without local pools simply contributes no
-            # hint, and the history list itself stays unscoped.
+            # Resolve category hints and dataset badges together. A history
+            # render previously unioned every pool and then searched it again
+            # once per numeric row; one exact membership pass now serves both.
             _history_hints = None
+            _resolved_datasets = None
+            hint_datasets = []
             if history_hint_datasets is not None:
                 try:
                     hint_datasets = [
@@ -2071,29 +2105,28 @@ def neuron_list_input(
                     ]
                 except Exception:
                     hint_datasets = []
-                if hint_datasets:
+            metadata_datasets = hint_datasets or dataset_scope or []
+            if history_kind != "line" and metadata_datasets:
+                try:
                     from ..type_suggestions import (
-                        dataset_aware_history_hints,
+                        dataset_aware_history_metadata,
+                        datasets_resolving,
                     )
 
-                    _history_hints = dataset_aware_history_hints(
-                        [*recents, *freqs], hint_datasets)
-
-            # Dataset provenance tags (cross-dataset tab): one batched,
-            # exact-membership lookup over the selected datasets' local pools.
-            # A badge then claims only datasets where the value actually
-            # resolves — the recorded run scope alone would tag every chip
-            # of a multi-dataset run with the whole selection. Only a failed
-            # lookup (None) falls back to the recorded scope below.
-            _resolved_datasets = None
-            if show_history_datasets and history_kind != "line" \
-                    and dataset_scope is not None:
-                try:
-                    from ..type_suggestions import datasets_resolving
-
-                    _resolved_datasets = datasets_resolving(
-                        [*recents, *freqs], dataset_scope)
+                    hints, resolved = dataset_aware_history_metadata(
+                        [*recents, *freqs],
+                        metadata_datasets,
+                        include_dataset_hints=history_hint_datasets is not None,
+                    )
+                    _history_hints = hints
+                    if (show_history_datasets and dataset_scope is not None
+                            and list(metadata_datasets) == list(dataset_scope)):
+                        _resolved_datasets = resolved
+                    elif show_history_datasets and dataset_scope is not None:
+                        _resolved_datasets = datasets_resolving(
+                            [*recents, *freqs], dataset_scope)
                 except Exception:
+                    _history_hints = None
                     _resolved_datasets = None
 
             def _remove_history_value(value: str):
@@ -2125,23 +2158,11 @@ def neuron_list_input(
                     try:
                         for candidate, hint in suggestions(text) or []:
                             if str(candidate) == text and hint:
-                                # Body-ID pools use the corresponding
-                                # instance as their hint; do not display the
-                                # generic fallback.
                                 if str(hint).casefold() != "bodyid":
                                     return str(hint)
                     except Exception:
-                        # History must remain usable when a dataset is not
-                        # local.
                         return None
-                    return None
-                # Non-bodyId values: resolve the searched column from the
-                # selected dataset pools (lookup built lazily, once per menu
-                # render, only when a non-bodyId row needs a hint).
-                if dataset_scope is None:
-                    return None
-                lookup = _column_lookup()
-                return lookup.get(text) if lookup is not None else None
+                return None
 
             def _history_datasets(value: str) -> List[str]:
                 """Dataset tags for one row, restricted to the datasets
@@ -2172,39 +2193,6 @@ def neuron_list_input(
                     dataset for dataset in _datasets_of(value)
                     if dataset in scope
                 ]
-
-            _column_lookup_state = {"built": False, "lookup": None}
-
-            def _column_lookup():
-                """Value -> searched column over the selected datasets'
-                pools, for history category hints. Built lazily so menus
-                without non-bodyId rows never pay for the pool scan."""
-                if _column_lookup_state["built"]:
-                    return _column_lookup_state["lookup"]
-                _column_lookup_state["built"] = True
-                try:
-                    from ..type_suggestions import (
-                        get_dataset_pools,
-                        suggestion_pool,
-                    )
-
-                    if len(dataset_scope) == 1:
-                        pools = get_dataset_pools(dataset_scope[0])
-                    else:
-                        pools = suggestion_pool(dataset_scope)
-                    lookup = {}
-                    # bodyId is intentionally skipped: numeric history rows
-                    # resolve through the instance-hint path above, and the
-                    # bodyId pool is by far the largest column.
-                    for column in ("type", "instance"):
-                        for candidate, _ in pools.get(column, []):
-                            # First matching column wins (type priority).
-                            lookup.setdefault(str(candidate), column)
-                    _column_lookup_state["lookup"] = lookup
-                except Exception:
-                    # History must remain usable without local pools.
-                    _column_lookup_state["lookup"] = None
-                return _column_lookup_state["lookup"]
 
             suggest_menu.clear()
             # History rows carry the same marks as suggestion rows: a value the
@@ -2299,6 +2287,10 @@ def neuron_list_input(
         def _on_suggest_input(event):
             # The editor text changed: refresh the list immediately (the
             # settings toggles switch suggestions and history off at runtime).
+            if not _focused["value"]:
+                _reset_candidate_state()
+                _close_suggest()
+                return
             if not _feature_enabled():
                 _reset_candidate_state()
                 _close_suggest()
@@ -2511,18 +2503,14 @@ def neuron_list_input(
         suggest_menu.client._drocat_suggestion_menus = registry
 
         chip_input.on("input", _on_suggest_input,
-                      js_handler="(event) => emit(event?.target?.value ?? '')")
+                      js_handler=_SUGGEST_INPUT_JS)
         # This is Quasar's canonical QSelect editor event. Keep it as a
         # second input source so updates continue even when the native DOM
         # input event is swallowed during popup/selection transitions.
         chip_input.on(
             "input-value",
             _on_suggest_input_value,
-            # Quasar can emit this Vue event with the value from the previous
-            # render while the native editor already contains the next
-            # character. Read the focused editor at dispatch time so a stale
-            # payload cannot reopen the previous query's rows.
-            js_handler="() => emit(document.activeElement?.value ?? '')",
+            js_handler=_SUGGEST_INPUT_JS,
         )
         chip_input.on("focus", _on_suggest_focus)
         chip_input.on(

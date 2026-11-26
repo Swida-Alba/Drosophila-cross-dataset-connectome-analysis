@@ -12,9 +12,11 @@ bundled datasets whose indexes ship with the repository).
 
 from __future__ import annotations
 
+from bisect import bisect_left, bisect_right
 from collections import OrderedDict
 from pathlib import Path
 import re
+import threading
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from .config import PROJECT_ROOT
@@ -26,18 +28,22 @@ from .search_logic import (
 
 try:
     from src.neuron_index_builder import (
+        is_search_cache_compatible,
         metadata_candidates,
         metadata_columns,
         priority_metadata_columns,
         read_metadata_projection,
+        search_cache_path,
         viewer_search_columns,
     )
 except ImportError:
     from neuron_index_builder import (
+        is_search_cache_compatible,
         metadata_candidates,
         metadata_columns,
         priority_metadata_columns,
         read_metadata_projection,
+        search_cache_path,
         viewer_search_columns,
     )
 
@@ -49,6 +55,11 @@ _DATASETS_DIR = PROJECT_ROOT / "datasets"
 _INDEX_DIR = PROJECT_ROOT / "neuron_indexes"
 
 _POOL_CACHE: Dict[tuple, Dict[str, List[Entry]]] = {}
+_POOL_CACHE_LOCK = threading.RLock()
+_METADATA_TABLE_CACHE: Dict[tuple, Tuple[int, List[Path]]] = {}
+_BODYID_KIND_CACHE: Dict[int, tuple] = {}
+_PREWARM_LOCK = threading.Lock()
+_PREWARM_STARTED = False
 
 # Columns whose distinct values become suggestion pools (hint = column name).
 _TYPE_COLUMNS = ("type", "instance")
@@ -120,6 +131,75 @@ def _clean_split(values) -> List[str]:
     return _clean(expanded)
 
 
+def _pools_from_frame(frame) -> Dict[str, List[Entry]]:
+    import polars as pl
+
+    cols = set(frame.columns)
+    pools: Dict[str, List[Entry]] = {}
+    for col in _TYPE_COLUMNS:
+        if col not in cols:
+            continue
+        values = frame[col].cast(pl.Utf8, strict=False).to_list()
+        pools[col] = [(v, col) for v in _clean_split(values)]
+    for col in priority_metadata_columns(frame.columns):
+        if col in pools or col in ("bodyId", "type", "instance"):
+            continue
+        values = frame[col].cast(pl.Utf8, strict=False).to_list()
+        pools[col] = [(v, col) for v in _clean_split(values)]
+    if "bodyId" in cols:
+        body_ids = frame["bodyId"].cast(pl.Utf8, strict=False).to_list()
+        instances = (
+            frame["instance"].cast(pl.Utf8, strict=False).to_list()
+            if "instance" in cols else [None] * len(body_ids)
+        )
+        pools["bodyId"] = _body_id_entries(body_ids, instances)
+    return pools
+
+
+def _sidecar_index_pools(
+    index: Path,
+    schema_columns: Sequence[str],
+) -> Optional[Dict[str, List[Entry]]]:
+    import polars as pl
+
+    sidecar = search_cache_path(index)
+    if not sidecar.is_file():
+        return None
+    try:
+        if sidecar.stat().st_mtime_ns < index.stat().st_mtime_ns:
+            return None
+        search_frame = pl.read_parquet(sidecar)
+        if not is_search_cache_compatible(search_frame, schema_columns):
+            return None
+        names = search_frame.filter(pl.col("search_column") != "bodyId")
+        values_by_column = {
+            (column[0] if isinstance(column, tuple) else column):
+                frame.get_column("search_value").to_list()
+            for column, frame in names.partition_by(
+                "search_column", as_dict=True
+            ).items()
+        }
+        pools: Dict[str, List[Entry]] = {}
+        for column in viewer_search_columns(schema_columns):
+            if column == "bodyId":
+                continue
+            pools[column] = [
+                (value, column)
+                for value in _clean_split(values_by_column.get(column, []))
+            ]
+        identity_columns = [
+            column for column in ("bodyId", "instance")
+            if column in schema_columns
+        ]
+        identity = pl.read_parquet(index, columns=identity_columns)
+        identity_pools = _pools_from_frame(identity)
+        if "bodyId" in identity_pools:
+            pools["bodyId"] = identity_pools["bodyId"]
+        return pools
+    except Exception:
+        return None
+
+
 def _index_pools(folder: str) -> Optional[Dict[str, List[Entry]]]:
     """Pools from neuron_indexes/<folder>/neuron_index.parquet (None when absent)."""
     index = _INDEX_DIR / folder / "neuron_index.parquet"
@@ -129,6 +209,9 @@ def _index_pools(folder: str) -> Optional[Dict[str, List[Entry]]]:
         import polars as pl
 
         schema_columns = pl.scan_parquet(index).collect_schema().names()
+        pools = _sidecar_index_pools(index, schema_columns)
+        if pools is not None:
+            return pools
         selected_columns = [
             column for column in (
                 "bodyId", "type", "instance",
@@ -140,32 +223,7 @@ def _index_pools(folder: str) -> Optional[Dict[str, List[Entry]]]:
             index,
             columns=list(dict.fromkeys(selected_columns)),
         )
-        cols = set(frame.columns)
-        pools: Dict[str, List[Entry]] = {}
-        for col in _TYPE_COLUMNS:
-            if col not in cols:
-                continue
-            values = frame[col].drop_nulls().to_list()
-            pools[col] = [(v, col) for v in _clean_split(values)]
-        # Auto-suggestion expands beyond the canonical type column only into
-        # type/class taxonomy fields.  The viewer still displays every
-        # retained string field and searches it when explicitly requested.
-        for col in priority_metadata_columns(frame.columns):
-            if col not in cols:
-                continue
-            values = frame[col].cast(pl.Utf8, strict=False).to_list()
-            pools[col] = [(v, col) for v in _clean_split(values)]
-        # bodyId pool: string-form ids, hint = the corresponding instance.
-        if "bodyId" in cols:
-            bid_col = frame["bodyId"].cast(pl.Utf8, strict=False)
-            inst_col = frame["instance"].cast(pl.Utf8, strict=False) \
-                if "instance" in cols else None
-            pools["bodyId"] = _body_id_entries(
-                bid_col.to_list(),
-                inst_col.to_list() if inst_col is not None
-                else [None] * len(bid_col),
-            )
-        return pools
+        return _pools_from_frame(frame)
     except Exception:
         return None
 
@@ -207,7 +265,25 @@ def _index_has_search_projection(folder: str) -> bool:
 
 def _metadata_tables(folder: str) -> List[Path]:
     """Find pulled neuron metadata using the shared builder ordering."""
-    return metadata_candidates(folder_to_dataset(folder), _DATASETS_DIR)
+    ds_dir = _DATASETS_DIR / folder
+    if not ds_dir.is_dir():
+        return []
+    try:
+        directory_mtime = ds_dir.stat().st_mtime_ns
+    except OSError:
+        return []
+    key = (str(ds_dir), directory_mtime)
+    with _POOL_CACHE_LOCK:
+        cached = _METADATA_TABLE_CACHE.get(key)
+    if cached is not None:
+        return cached[1]
+    candidates = metadata_candidates(folder_to_dataset(folder), _DATASETS_DIR)
+    with _POOL_CACHE_LOCK:
+        for old_key in [old_key for old_key in _METADATA_TABLE_CACHE
+                        if old_key[0] == str(ds_dir)]:
+            _METADATA_TABLE_CACHE.pop(old_key, None)
+        _METADATA_TABLE_CACHE[key] = (directory_mtime, candidates)
+    return candidates
 
 
 def _table_pools(folder: str) -> Optional[Dict[str, List[Entry]]]:
@@ -220,32 +296,10 @@ def _table_pools(folder: str) -> Optional[Dict[str, List[Entry]]]:
         return None
     for table in candidates:
         try:
-            import polars as pl
             frame = read_metadata_projection(table)
-            cols = set(frame.columns)
-            if not {"bodyId", "type"}.issubset(cols):
+            if not {"bodyId", "type"}.issubset(frame.columns):
                 continue
-            pools: Dict[str, List[Entry]] = {}
-            for col in _TYPE_COLUMNS:
-                if col in cols:
-                    values = frame[col].cast(pl.Utf8, strict=False).to_list()
-                    pools[col] = [(v, col) for v in _clean_split(values)]
-            for col in priority_metadata_columns(frame.columns):
-                if col in pools or col in ("bodyId", "type", "instance"):
-                    continue
-                values = frame[col].cast(pl.Utf8, strict=False).to_list()
-                pools[col] = [(v, col) for v in _clean_split(values)]
-            if "bodyId" in cols:
-                body_ids = frame["bodyId"].cast(pl.Utf8, strict=False).to_list()
-                inst_series = (
-                    frame["instance"].cast(pl.Utf8, strict=False).to_list()
-                    if "instance" in cols else [None] * len(body_ids)
-                )
-                pools["bodyId"] = _body_id_entries(
-                    body_ids,
-                    inst_series,
-                )
-            return pools
+            return _pools_from_frame(frame)
         except Exception:
             continue
     return None
@@ -283,8 +337,25 @@ def _merge_pools(
                 entries.append((value, hint))
                 seen.add(value)
         if entries:
+            if column == "bodyId":
+                entries.sort(key=lambda entry: entry[0])
             merged[column] = entries
     return merged
+
+
+def _remember_bodyid_kind(folder: str, pools: Dict[str, List[Entry]]) -> None:
+    entries = pools.get("bodyId", [])
+    digit_only = bool(entries) and all(str(value).isdigit() for value, _ in entries)
+    with _POOL_CACHE_LOCK:
+        for key in [key for key, entry in _BODYID_KIND_CACHE.items()
+                    if entry[0] == folder]:
+            _BODYID_KIND_CACHE.pop(key, None)
+        _BODYID_KIND_CACHE[id(pools)] = (folder, pools, digit_only)
+
+
+def _bodyid_kind(pools: Dict[str, List[Entry]]) -> Optional[bool]:
+    entry = _BODYID_KIND_CACHE.get(id(pools))
+    return entry[2] if entry is not None and entry[1] is pools else None
 
 
 def _folder_pools(folder: str) -> Dict[str, List[Entry]]:
@@ -298,8 +369,10 @@ def _folder_pools(folder: str) -> Dict[str, List[Entry]]:
     for p in tables:
         sources.append((str(p), p.stat().st_mtime_ns))
     key = ("pools", folder, tuple(sorted(sources)))
-    if key in _POOL_CACHE:
-        return _POOL_CACHE[key]
+    with _POOL_CACHE_LOCK:
+        cached = _POOL_CACHE.get(key)
+    if cached is not None:
+        return cached
     index_pools = _index_pools(folder)
     if index_pools is not None and _index_has_search_projection(folder):
         # The generated rich index already contains the pulled metadata; do
@@ -329,7 +402,15 @@ def _folder_pools(folder: str) -> Dict[str, List[Entry]]:
             pools = table_pools
     if pools is None:
         pools = _EMPTY_POOLS
-    _POOL_CACHE[key] = pools
+    with _POOL_CACHE_LOCK:
+        cached = _POOL_CACHE.get(key)
+        if cached is not None:
+            return cached
+        for old_key in [old_key for old_key in _POOL_CACHE
+                        if old_key[1] == folder]:
+            _POOL_CACHE.pop(old_key, None)
+        _POOL_CACHE[key] = pools
+        _remember_bodyid_kind(folder, pools)
     return pools
 
 
@@ -339,6 +420,33 @@ def get_dataset_pools(dataset: str) -> Dict[str, List[Entry]]:
     if not dataset:
         return _EMPTY_POOLS
     return _folder_pools(dataset_to_folder(str(dataset)))
+
+
+def prewarm_suggestion_catalogs(datasets: Optional[Sequence[str]] = None) -> None:
+    """Build local suggestion catalogs once, outside the UI event loop."""
+    global _PREWARM_STARTED
+    with _PREWARM_LOCK:
+        if _PREWARM_STARTED:
+            return
+        _PREWARM_STARTED = True
+    if datasets is None:
+        from .config import DATASETS
+        datasets = DATASETS
+
+    def _worker():
+        for dataset in datasets:
+            try:
+                pools = get_dataset_pools(str(dataset))
+                if pools:
+                    match_suggestions("a", pools, limit=1)
+            except Exception:
+                continue
+
+    threading.Thread(
+        target=_worker,
+        name="drocat-suggestion-prewarm",
+        daemon=True,
+    ).start()
 
 
 def suggestion_pool(datasets: Sequence[str]) -> Dict[str, List[Entry]]:
@@ -431,29 +539,23 @@ def dataset_aware_suggestions(
     return entries
 
 
-# (pools id) -> (pools, columns, per-column sets, bodyId-dict holder). Keeping
-# the pools object itself alive pins the id, so a stale key can never resolve
-# to a newer pool generation. Bounded: the newest few generations win.
-_MEMBERSHIP_LOOKUP_CACHE: "OrderedDict[int, tuple]" = OrderedDict()
+# ((dataset, pools id) -> (pools, columns, per-column sets, bodyId entries)).
+# Keeping the pools object alive pins the id; one current generation per
+# dataset is retained so an all-dataset pass cannot evict its own earlier work.
+_MEMBERSHIP_LOOKUP_CACHE: "OrderedDict[tuple, tuple]" = OrderedDict()
 
 
 def _membership_lookup(dataset: str, pools: Dict[str, List[Entry]]) -> tuple:
-    """Per-dataset membership index shared by every history/badge lookup.
-
-    Building the per-column value sets costs tens of milliseconds over a
-    large dataset (10^5-entry columns), and a history render pays it on
-    every chip commit; the sets only change when the pools object itself is
-    rebuilt (the pool cache keys on source-file mtimes), so identity is a
-    safe cache key here. The bodyId->instance map stays lazy (``holder``):
-    name-only lookups never pay for the largest column.
-    """
-    key = id(pools)
+    key = (str(dataset), id(pools))
     entry = _MEMBERSHIP_LOOKUP_CACHE.get(key)
     if entry is None:
         columns = [
             column for column in viewer_search_columns(pools.keys())
             if column != "bodyId"
         ]
+        body_entries = pools.get("bodyId", [])
+        if _bodyid_kind(pools) is None:
+            body_entries = sorted(body_entries, key=lambda entry: entry[0])
         entry = (
             pools,
             columns,
@@ -461,10 +563,13 @@ def _membership_lookup(dataset: str, pools: Dict[str, List[Entry]]) -> tuple:
                 column: {v for v, _ in pools.get(column, [])}
                 for column in columns
             },
-            {"built": False, "map": {}},
+            body_entries,
         )
+        for old_key in [old_key for old_key in _MEMBERSHIP_LOOKUP_CACHE
+                        if old_key[0] == str(dataset)]:
+            _MEMBERSHIP_LOOKUP_CACHE.pop(old_key, None)
         _MEMBERSHIP_LOOKUP_CACHE[key] = entry
-        while len(_MEMBERSHIP_LOOKUP_CACHE) > 4:
+        while len(_MEMBERSHIP_LOOKUP_CACHE) > 64:
             _MEMBERSHIP_LOOKUP_CACHE.popitem(last=False)
     return entry
 
@@ -473,16 +578,7 @@ def _membership_pairs(
     values: Sequence[str],
     datasets: Sequence[str],
 ) -> Tuple[List[str], Dict[str, List[Tuple[str, str]]]]:
-    """Exact local-pool membership scan shared by the history hint strings
-    and the per-value resolving-datasets map.
-
-    Returns the deduplicated ``wanted`` values and, for every value found in
-    at least one pool, its ``(column_hint, dataset)`` pairs in the caller's
-    dataset order. Membership uses the same staged priority as suggestions:
-    a type match hides same-value matches in the other columns (suggestions
-    stop at the first non-empty stage), and a numeric value resolves through
-    the bodyId pool to its cached instance.
-    """
+    """Return exact ``(hint, dataset)`` matches for a batch of history values."""
     wanted: List[str] = []
     seen: set = set()
     for value in values or []:
@@ -491,7 +587,6 @@ def _membership_pairs(
             seen.add(text)
             wanted.append(text)
 
-    # value -> [(hint, dataset)] in the caller's dataset order.
     pairs: Dict[str, List[Tuple[str, str]]] = {}
     for dataset in datasets or []:
         if not dataset:
@@ -499,25 +594,19 @@ def _membership_pairs(
         pools = get_dataset_pools(str(dataset))
         if not pools:
             continue
-        # Per-column membership sets, built once per dataset pool generation
-        # (see :func:`_membership_lookup`) and reused across the whole batch
-        # of history rows. The bodyId map builds lazily on the first numeric
-        # value, so name-only lookups never scan the largest column.
-        _pools, columns, sets, body_ids_holder = _membership_lookup(
+        _pools, columns, sets, body_entries = _membership_lookup(
             str(dataset), pools)
         for value in wanted:
             if re.fullmatch(r"\d+(?:\.0+)?", value):
-                if not body_ids_holder["built"]:
-                    body_ids_holder["map"] = {
-                        v: hint for v, hint in pools.get("bodyId", [])
-                    }
-                    body_ids_holder["built"] = True
                 key = (value.split(".", 1)[0]
                        if re.fullmatch(r"\d+\.0+", value) else value)
-                hint = body_ids_holder["map"].get(key)
-                if hint:
+                index = bisect_left(
+                    body_entries, key, key=lambda entry: entry[0]
+                )
+                if (index < len(body_entries)
+                        and body_entries[index][0] == key):
                     pairs.setdefault(value, []).append(
-                        (str(hint), str(dataset)))
+                        (str(body_entries[index][1]), str(dataset)))
                 continue
             if value in sets.get("type", set()):
                 pairs.setdefault(value, []).append(("type", str(dataset)))
@@ -529,32 +618,54 @@ def _membership_pairs(
     return wanted, pairs
 
 
+def dataset_aware_history_metadata(
+    values: Sequence[str],
+    datasets: Sequence[str],
+    *,
+    include_dataset_hints: bool = True,
+) -> Tuple[Dict[str, Optional[str]], Dict[str, List[str]]]:
+    """Resolve history hints and dataset badges in one membership pass."""
+    wanted, pairs = _membership_pairs(values, datasets)
+    hints: Dict[str, Optional[str]] = {}
+    resolved: Dict[str, List[str]] = {}
+    for value in wanted:
+        entries = pairs.get(value, [])
+        if include_dataset_hints:
+            grouped: Dict[str, List[str]] = {}
+            for hint, dataset in entries:
+                grouped.setdefault(hint, []).append(dataset)
+            hints[value] = " · ".join(
+                f"{hint} · {', '.join(dataset_list)}"
+                for hint, dataset_list in grouped.items()
+            ) or None
+        elif re.fullmatch(r"\d+(?:\.0+)?", value):
+            hint = entries[0][0] if entries else None
+            hints[value] = hint if hint and hint.casefold() != "bodyid" else None
+        else:
+            hints[value] = next(
+                (hint for hint, _dataset in entries
+                 if hint in {"type", "instance"}),
+                None,
+            )
+        seen_datasets: set = set()
+        ordered: List[str] = []
+        for _hint, dataset in entries:
+            if dataset not in seen_datasets:
+                seen_datasets.add(dataset)
+                ordered.append(dataset)
+        if ordered:
+            resolved[value] = ordered
+    return hints, resolved
+
+
 def dataset_aware_history_hints(
     values: Sequence[str],
     datasets: Sequence[str],
 ) -> Dict[str, Optional[str]]:
-    """Suggestion-style gray hints for query-history rows.
-
-    The cross-dataset counterpart of :func:`dataset_aware_suggestions` for
-    COMPLETE stored queries: each value gets the same gray hint its
-    auto-suggestion row shows — the matched column and the dataset it came
-    from (``type · male-cns:v1.0``), with identical columns grouped across
-    datasets (``type · ds1, ds2``) and differing columns listed per dataset
-    (``type · ds1 · instance · ds2``). Membership is exact (see
-    :func:`_membership_pairs`). Values found in no local pool map to
-    ``None`` so their rows stay unannotated — history also keeps regex
-    patterns that no pool contains.
-    """
-    wanted, pairs = _membership_pairs(values, datasets)
-    hints: Dict[str, Optional[str]] = {value: None for value in wanted}
-    for value, entries in pairs.items():
-        grouped: Dict[str, List[str]] = {}
-        for hint, dataset in entries:
-            grouped.setdefault(hint, []).append(dataset)
-        hints[value] = " · ".join(
-            f"{hint} · {', '.join(ds_list)}"
-            for hint, ds_list in grouped.items()
-        )
+    """Suggestion-style gray hints for query-history rows."""
+    hints, _resolved = dataset_aware_history_metadata(
+        values, datasets, include_dataset_hints=True
+    )
     return hints
 
 
@@ -562,25 +673,10 @@ def datasets_resolving(
     values: Sequence[str],
     datasets: Sequence[str],
 ) -> Dict[str, List[str]]:
-    """Datasets whose local pools contain each value, in caller order.
-
-    The badge counterpart of :func:`dataset_aware_history_hints`: exact
-    membership (see :func:`_membership_pairs`) per value, deduplicated while
-    keeping the caller's dataset order. Values found in no local pool —
-    regex patterns, or names living only in datasets without local tables —
-    are absent from the mapping, so callers can distinguish "resolves here"
-    from "no local evidence".
-    """
-    _wanted, pairs = _membership_pairs(values, datasets)
-    resolved: Dict[str, List[str]] = {}
-    for value, entries in pairs.items():
-        seen_datasets: set = set()
-        ordered: List[str] = []
-        for _hint, dataset in entries:
-            if dataset not in seen_datasets:
-                seen_datasets.add(dataset)
-                ordered.append(dataset)
-        resolved[value] = ordered
+    """Datasets whose local pools contain each value, in caller order."""
+    _hints, resolved = dataset_aware_history_metadata(
+        values, datasets, include_dataset_hints=False
+    )
     return resolved
 
 
@@ -626,12 +722,27 @@ def match_suggestions(
     each continuation is narrowed; limiting here would make names outside
     the first page impossible to reach by typing more characters.
     """
+    query = str(text).strip()
+    scope = str(search_columns or "auto").strip().casefold()
+    if (query and scope in {"auto", "bodyid"}
+            and re.fullmatch(r"\d+", query)
+            and _bodyid_kind(pools) is not None):
+        entries = pools.get("bodyId", [])
+        if entries:
+            lower = bisect_left(entries, query, key=lambda entry: entry[0])
+            upper = bisect_right(
+                entries, query + "\U0010ffff", key=lambda entry: entry[0]
+            )
+            matches = entries[lower:upper]
+            if matches:
+                return matches[:limit] if limit is not None else matches
     return match_search_pools(
         text,
         pools,
         search_columns,
         limit,
         all_prefix_matches=all_prefix_matches,
+        bodyid_digit_only=_bodyid_kind(pools),
     )
 
 

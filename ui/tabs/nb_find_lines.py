@@ -72,6 +72,7 @@ def create_nb_find_lines_tab():
                 label="EM Neurons (bodyId, type, or instance)",
                 hint="Enter EM neuron identifiers. Use Match by for pattern matching across types.",
                 suggestions=_type_suggest,
+                suggestion_scope=lambda: _selected_datasets() or DATASETS,
                 available_neurons=lambda: _selected_datasets() or DATASETS,
                 show_history_datasets=True,
             )
