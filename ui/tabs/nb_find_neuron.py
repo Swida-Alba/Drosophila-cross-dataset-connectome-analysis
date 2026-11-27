@@ -5,10 +5,12 @@ from ..config import MATCH_ALGORITHMS, get_user_default
 from ..components.common import (
     neuron_list_input, number_input, select_input, checkbox_input,
     dir_input, section_header, param_grid, tool_page, output_detail_control,
+    profile_formats, enable_only_when,
 )
 from ..components.output_panel import OutputPanel
 from ..components.skeleton_visualization_settings import skeleton_visualization_settings
 from ..runner import ScriptRunner
+from src.neuronbridge_params import TYPE_SORT_KEYS
 
 
 def create_nb_find_neuron_tab():
@@ -86,15 +88,15 @@ def create_nb_find_neuron_tab():
             ).classes("w-full drocat-section-expansion"):
                 with param_grid(2):
                     sort_by = select_input(
-                        "Sort By", ["max_score", "type_avg_score"], "max_score",
-                        hint="Sorting key for matched neuron results.",
+                        "Sort By", list(TYPE_SORT_KEYS), TYPE_SORT_KEYS[0],
+                        hint=(
+                            "Sorting key for matched neuron results: which "
+                            "score statistic of each labeled type decides the "
+                            "order (max, median, Q3, Q1, average)."
+                        ),
                     )
                     pdf_cols = number_input("Profile Images Per Page (cols)", 4, 1, 6)
                     pdf_rows = number_input("Profile Images Per Page (rows)", 3, 1, 6)
-                    background_color = select_input(
-                        "Profile Background", ["white", "black"], "white",
-                        hint="Background color for individual profile PDFs.",
-                    )
                     min_score = number_input(
                         "Score Cutoff",
                         get_user_default("nb_min_score"),
@@ -106,7 +108,18 @@ def create_nb_find_neuron_tab():
                             "still retain all ranked matches, including lower scores."
                         ),
                     )
-                generate_pdf = checkbox_input("PDF Summary", True, hint="Generate PDF/PPTX with individual neuron profiles.")
+                profile_pdf = checkbox_input(
+                    "Profile PDF",
+                    True,
+                    hint=(
+                        "Individual profile PDF — requires 'Visualize Top Neurons'. "
+                        "Its background is the Advanced Visualization 'Background'."
+                    ),
+                )
+
+                # Profile outputs are a child of the 3D visualization: with
+                # 'Visualize Top Neurons' off the backend renders nothing.
+                enable_only_when(visualize, profile_pdf, pdf_cols, pdf_rows)
 
 
     with results_col:
@@ -139,12 +152,16 @@ def create_nb_find_neuron_tab():
                 visualization_values["visualize_top_n"]
                 if visualize.value else 0
             ),
-            "generate_individual_profiles": ['pdf'] if generate_pdf.value else None,
+            "generate_individual_profiles": profile_formats(
+                profile_pdf.value, visualize.value),
             "visualize_by": visualization_values["visualize_by"],
             "visualization_settings": visualization_values,
             "sort_by": sort_by.value,
             "pdf_images_per_page": (int(pdf_cols.value), int(pdf_rows.value)),
-            "background_color": background_color.value,
+            # The profile background comes from the Advanced Visualization
+            # panel's 'Background'; the backend lets visualization_settings win,
+            # so record the value that is actually used.
+            "background_color": visualization_values.get("background_color", "white"),
             "keep_per_match_csv": detail_flags()["keep_per_match_csv"],
         }
 

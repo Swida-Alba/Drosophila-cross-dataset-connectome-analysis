@@ -463,3 +463,71 @@ class TestTypeMappingHistoryHints:
         ]
         assert "APDN3" in texts
         assert "type · ds-a · instance · ds-b" in texts
+
+
+# ---------------------------------------------------------------------------
+# History stores the chips the user typed, never the filter mode's patterns
+# (NB-UI-07).  Every case above runs in the default Exact mode, which is why
+# the bug stayed invisible: exact passes chips through unchanged.
+# ---------------------------------------------------------------------------
+
+def _match_filters(client):
+    """Every 'Match by' select in the tab (tabs may hold several inputs)."""
+    return [
+        element for element in client.elements.values()
+        if type(element).__name__ == "Select"
+        and element._props.get("label") == "Match by"
+    ]
+
+
+def _set_contains(client):
+    filters = _match_filters(client)
+    assert filters, "tab has no Match by select"
+    for filter_mode in filters:
+        filter_mode.set_value("contains")
+
+
+class TestPatternModesRecordRawChips:
+    def test_connectivity_comparison_records_raw_chip_not_pattern(
+        self, isolated_history, monkeypatch
+    ):
+        captured = _mock_output_panel_run(monkeypatch)
+        client = Client(page("/history-pattern-connectivity"))
+        with client:
+            create_connectivity_tab()
+        _chip_input(client, "Neurons to Compare").add_values(["aMe12"])
+        _set_contains(client)
+        _click_run(client, "Run Comparison")
+
+        # The pattern still reaches the backend...
+        assert ".*aMe12.*" in str(captured[0])
+        # ...while history keeps the chip.
+        assert isolated_history.recent() == ["aMe12"]
+
+    def test_morphology_comparison_records_raw_chip_not_pattern(
+        self, isolated_history, monkeypatch
+    ):
+        captured = _mock_output_panel_run(monkeypatch)
+        client = Client(page("/history-pattern-morphology"))
+        with client:
+            create_morphology_tab()
+        _chip_input(client, "Neurons to Compare").add_values(["aMe12"])
+        _set_contains(client)
+        _click_run(client, "Run Comparison")
+
+        assert ".*aMe12.*" in str(captured[0])
+        assert isolated_history.recent() == ["aMe12"]
+
+    def test_connectivity_similar_records_raw_chip_not_pattern(
+        self, isolated_history, monkeypatch
+    ):
+        _mock_output_panel_run(monkeypatch)
+        client = Client(page("/history-pattern-similar"))
+        with client:
+            create_connectivity_tab()
+        _chip_input(client, "Source Neuron(s) (type or bodyId)").add_values(
+            ["aMe12"])
+        _set_contains(client)
+        _click_run(client, "Find Homologs")
+
+        assert isolated_history.recent() == ["aMe12"]

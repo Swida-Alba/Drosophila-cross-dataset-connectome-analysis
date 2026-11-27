@@ -1036,8 +1036,10 @@ def create_morphology_tab():
                 # In custom mode the query is ignored, so its chips are not a
                 # record of what this comparison actually used.
                 from ..history_store import record as _record_history
+                # Raw chips, pre-pattern: `query` carries the mode's regex
+                # patterns and history re-inserts chips verbatim (NB-UI-07).
                 _record_history(
-                    [str(v) for v in query],
+                    [str(v) for v in neurons],
                     datasets=selected,
                 )
             files = result.get("files", [])

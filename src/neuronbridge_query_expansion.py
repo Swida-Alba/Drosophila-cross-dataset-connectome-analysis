@@ -63,6 +63,8 @@ import pandas as pd
 
 try:  # ``src/`` on sys.path (runner scripts) vs package imports
     from src.neuronbridge_coverage import (
+        STATUS_UNAVAILABLE,
+        STATUS_UNKNOWN,
         CoverageSnapshot,
         load_snapshot,
         refresh as refresh_coverage,
@@ -74,6 +76,8 @@ try:  # ``src/`` on sys.path (runner scripts) vs package imports
     )
 except ImportError:  # pragma: no cover - bare ``src`` layout
     from neuronbridge_coverage import (
+        STATUS_UNAVAILABLE,
+        STATUS_UNKNOWN,
         CoverageSnapshot,
         load_snapshot,
         refresh as refresh_coverage,
@@ -271,8 +275,31 @@ class ExpandedLineFinder:
                          "using the persisted snapshot if any.")
             return load_snapshot(cache_root)
 
+    @staticmethod
+    def _coverage_lists(
+        scope: Sequence[str],
+        snapshot: Optional[CoverageSnapshot],
+    ) -> Tuple[List[str], List[str]]:
+        """``(unavailable, unverified)`` scope datasets, in scope order.
+
+        ``unverified`` is the ``unknown`` set: NeuronBridge may host those
+        datasets, the snapshot just never confirmed it.  A missing snapshot
+        (offline, no cache) leaves every dataset unverified.
+        """
+        if snapshot is None:
+            return [], list(scope)
+        unavailable: List[str] = []
+        unverified: List[str] = []
+        for dataset in scope:
+            status = snapshot.coverage_of(dataset).status
+            if status == STATUS_UNAVAILABLE:
+                unavailable.append(dataset)
+            elif status == STATUS_UNKNOWN:
+                unverified.append(dataset)
+        return unavailable, unverified
+
+    @staticmethod
     def _covered(
-        self,
         scope: List[str],
         snapshot: Optional[CoverageSnapshot],
     ) -> Tuple[Dict[str, str], List[str]]:
@@ -281,16 +308,32 @@ class ExpandedLineFinder:
         Warn-don't-block contract: an unavailable snapshot or a failed
         refresh degrades to the ordinary (unrouted) query path, never to a
         refusal or a fabricated verdict.
+
+        Static (no instance state) so the routing decision can be inspected
+        directly in tests: ``ExpandedLineFinder._covered(scope, snapshot)``.
         """
         if snapshot is None:
             return {}, []
-        unavailable = snapshot.unavailable_datasets(scope)
         warnings = warnings_for(scope, snapshot)
         covered = snapshot.covered_datasets(scope)
         if not covered:
             # Nothing verified (offline refresh, all-unknown): run the
             # ordinary path over the user's own selection instead.
             return {}, warnings
+        # Name expansion only reaches VERIFIED releases, so an `unknown`
+        # dataset is skipped exactly like an unavailable one — but without
+        # a word about it the run reads as "searched everywhere". Say it
+        # once, in one line (NB-UI-01); bodyId chips still reach those
+        # datasets through the ordinary path.
+        _, unverified = ExpandedLineFinder._coverage_lists(scope, snapshot)
+        if unverified:
+            warnings.append(
+                f"NeuronBridge coverage is unverified for {len(unverified)} "
+                f"selected dataset(s); name queries were not routed there: "
+                f"{', '.join(unverified)}. bodyId queries are searched "
+                f"directly - turn 'Expand query names across datasets' off "
+                f"to search them by name."
+            )
         return covered, warnings
 
     # ------------------------------------------------------------------
@@ -567,6 +610,7 @@ class ExpandedLineFinder:
                 run_root, chips=chips, dataset=dataset, scope=scope,
                 covered=covered, warnings=warnings,
                 expansion_rows=expansion_rows,
+                snapshot=snapshot,
                 output_detail={
                     "keep_per_match_csv": keep_per_match_csv,
                     "cleanup_source_images": cleanup_source_images,
@@ -706,6 +750,7 @@ class ExpandedLineFinder:
         covered: Dict[str, str],
         warnings: List[str],
         expansion_rows: List[Dict[str, str]],
+        snapshot: Optional[CoverageSnapshot] = None,
         output_detail: Optional[Dict[str, Any]] = None,
         cleanup: Optional[Dict[str, Any]] = None,
         retention: Optional[Dict[str, Any]] = None,
@@ -714,8 +759,17 @@ class ExpandedLineFinder:
         coverage routing that shaped the run, and the output-detail cleanup
         audit.  The per-chip ``parameters.json`` files only show the hosted
         releases, so this file is the provenance for what was selected, why
-        releases were added (alignment) or dropped (unavailable), and what
-        Compact removed."""
+        releases were added (alignment) or dropped, and what Compact
+        removed.
+
+        Two different reasons keep a selected dataset out of the routing and
+        the record keeps them apart: ``unavailable_datasets`` (NeuronBridge
+        says it is not hosted) and ``coverage_unknown_datasets`` (never
+        verified — the dataset may work, name queries simply were not routed
+        there).  Lumping them together, as an earlier revision did, claimed
+        a verdict the snapshot never reached.
+        """
+        unavailable, unverified = self._coverage_lists(scope, snapshot)
         payload = {
             "tool": "nb_find_lines_expanded",
             "created_at": datetime.now(
@@ -724,9 +778,8 @@ class ExpandedLineFinder:
             "selected_datasets": dataset,
             "scope_datasets": scope,
             "covered_datasets": dict(covered),
-            "unavailable_datasets": [
-                ds for ds in scope if ds not in covered
-            ],
+            "unavailable_datasets": unavailable,
+            "coverage_unknown_datasets": unverified,
             "warnings": warnings,
             "expansion": expansion_rows,
             "output_detail": output_detail or {},

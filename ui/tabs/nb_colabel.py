@@ -5,10 +5,12 @@ from ..config import DATASETS, MATCH_ALGORITHMS, get_user_default
 from ..components.common import (
     dataset_selector, neuron_list_input, number_input, select_input, checkbox_input,
     dir_input, section_header, param_grid, tool_page, output_detail_control,
+    profile_formats, enable_only_when,
 )
 from ..components.output_panel import OutputPanel
 from ..components.skeleton_visualization_settings import skeleton_visualization_settings
 from ..runner import ScriptRunner
+from src.neuronbridge_params import TYPE_SORT_KEYS
 
 
 def create_nb_colabel_tab():
@@ -73,6 +75,15 @@ def create_nb_colabel_tab():
                     False,
                     hint="Render optional 3D skeletons of top co-labeled types.",
                 )
+                profile_pdf = checkbox_input(
+                    "Profile PDF",
+                    False,
+                    hint=(
+                        "Individual profile PDF for each visualized type — "
+                        "requires '3D Skeleton'. Its background is the Advanced "
+                        "Visualization 'Background'."
+                    ),
+                )
             visualization_settings = skeleton_visualization_settings(
                 default_top_n=5,
                 top_n_label="Visualize Top N Types",
@@ -122,15 +133,21 @@ def create_nb_colabel_tab():
                     )
                 with param_grid(3):
                     sort_by = select_input(
-                        "Sort By", ["max_score", "type_avg_score"], "max_score",
-                        hint="Sorting key for expression matrices.",
-                    )
-                    background_color = select_input(
-                        "Profile Background", ["white", "black"], "white",
-                        hint="Background color for individual profile PDFs.",
+                        "Sort By", list(TYPE_SORT_KEYS), TYPE_SORT_KEYS[0],
+                        hint=(
+                            "Which score statistic of each labeled type orders "
+                            "the type tables and the profile galleries (max, "
+                            "median, Q3, Q1, average). The expression and "
+                            "similarity matrices are ordered by total "
+                            "expression instead."
+                        ),
                     )
                     pdf_cols = number_input("Profile Images Per Page (cols)", 3, 1, 6)
                     pdf_rows = number_input("Profile Images Per Page (rows)", 2, 1, 6)
+
+        # Profile outputs are a child of the 3D skeleton rendering: with
+        # '3D Skeleton' off the backend renders nothing.
+        enable_only_when(visualize_3d, profile_pdf, pdf_cols, pdf_rows)
 
     with results_col:
         output_panel.create(run_label="Run Co-Labeling", run_icon="play_arrow")
@@ -157,6 +174,12 @@ def create_nb_colabel_tab():
         visualization_values = visualization_settings.values()
         if visualize_3d.value:
             visualization_settings.warn_empty_custom_palettes()
+        if gen_report.value and not gen_heatmap.value:
+            ui.notify(
+                "Heatmaps are off: the HTML report will link the CSV outputs "
+                "without embedded heatmap frames.",
+                type="info",
+            )
         constructor_params = {
             "verbose": True,
             "use_cache": bool(get_user_default("nb_use_cache")),
@@ -173,11 +196,16 @@ def create_nb_colabel_tab():
                 visualization_values["visualize_top_n"]
                 if visualize_3d.value else 0
             ),
+            "generate_individual_profiles": profile_formats(
+                profile_pdf.value, visualize_3d.value),
             "top_n_neurons": int(top_n.value),
             "min_score": float(min_score.value),
             "min_type_avg_score": float(min_type_avg_score.value),
             "sort_by": sort_by.value,
-            "background_color": background_color.value,
+            # The profile background comes from the Advanced Visualization
+            # panel's 'Background'; the backend lets visualization_settings win,
+            # so record the value that is actually used.
+            "background_color": visualization_values.get("background_color", "white"),
             "pdf_images_per_page": (int(pdf_cols.value), int(pdf_rows.value)),
             "datasets_to_visualize": ds,
             "visualize_by": visualization_values["visualize_by"],

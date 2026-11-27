@@ -12,7 +12,7 @@ Find GAL4 / Split-GAL4 driver lines whose expression matches EM neurons, using N
 ## Quick start
 
 1. Enter EM neurons (bodyIds, types, instances, or patterns) — the box auto-suggests type/instance/bodyId names with the dataset they come from, and the history list tags each value with its datasets. Picking a suggestion adds the chip and keeps that query's rows listed (in either list a name already added stays, tinted and ticked, and clicking it again takes the chip back out), so several entries go in without retyping.
-2. Pick one or more <b>Datasets</b>, or keep the exclusive <code>(all)</code> indicator to search everywhere. Datasets NeuronBridge does not host are greyed out (advisory — runs still proceed with a warning).
+2. Pick one or more <b>Datasets</b>, or keep the exclusive <code>(all)</code> indicator to search everywhere. Datasets NeuronBridge does not host are greyed out (advisory — the run still proceeds and names the datasets it could not serve).
 3. Keep <b>Expand query names across datasets</b> on to find every hosted release's equivalent of each name.
 4. Click <b>Find Driver Lines</b>.
 
@@ -23,7 +23,8 @@ NeuronBridge hosts EM bodies for a subset of DROCAT's datasets, and only at spec
 
 - <b>Hosted exactly</b> — searched as-is (e.g. hemibrain:v1.2.1, male-cns:v0.9, manc:v1.2.1, flywire FAFB v783).
 - <b>Aligned</b> — the same bodies live in another hosted release (e.g. <code>male-cns:v1.0 → male-cns:v0.9</code>, <code>manc:v1.2.3 → manc:v1.2.1</code>); expansion searches the hosted release's names.
-- <b>Not hosted (disabled)</b> — datasets with no NeuronBridge records (e.g. BANC, optic-lobe, fib19, mushroombody) are greyed out; runs targeting them warn but never block, in case a snapshot is stale or the refresh failed.
+- <b>Not hosted (disabled)</b> — datasets with no NeuronBridge records (e.g. the BANC releases, <code>optic-lobe:v1.1</code>) are greyed out; runs targeting them warn but never block, in case a snapshot is stale or the refresh failed.
+- <b>Coverage unverified</b> — datasets the snapshot never confirmed (offline start, or a probe that could not answer) stay selectable. With expansion on, the pre-run notice lists them as skipped, and bodyId chips still search them directly.
 
   
 ## Inputs &amp; examples
@@ -60,14 +61,14 @@ NeuronBridge hosts EM bodies for a subset of DROCAT's datasets, and only at spec
   
 ## Image download options
 
-- <b>Download Images</b> from NeuronBridge and/or <b>From FlyLight</b>. FlyLight misses automatically fall back to NeuronBridge.
-- <b>Image Formats</b>: png/jpg (NeuronBridge); h5j/mp4/json added for FlyLight.
+- <b>From NeuronBridge</b> (off) and <b>From FlyLight</b> (on) are two independent image sources: check either, both, or neither. From FlyLight already falls back to NeuronBridge for the lines it misses; From NeuronBridge also pulls CDM/MIP images for every matched line. With neither checked no images are downloaded and the summaries are disabled.
+- <b>Image Formats</b>: png/jpg (NeuronBridge); h5j/lsm/mp4/json added for FlyLight.
 - <b>Image Types</b>: cdm/mip, aligned, translation, metadata.
 - <b>Max Images / Line</b>: download cap per line.
 - <b>FlyLight Collections</b>: searched in priority order; missing lines automatically fall back to MCFO, RawImages, then NeuronBridge.
 - <b>Simple Mode</b> (labeled "Simple Mode (fewer files)"): fewer representative files.
 - <b>Organize by Region</b>: Brain/VNC subfolders for the downloaded images (off saves everything directly in the output root).
-- <b>PDF Summary</b> (on), <b>PPTX Summary</b> (off), <b>Summary Background</b> (black / white), and the <b>PDF Images Per Page</b> (cols 3 / rows 2) layout.
+- <b>PDF Summary</b> (on), <b>PPTX Summary</b> (off), <b>Summary Background</b> (black / white), and the <b>PDF Images Per Page</b> (cols 3 / rows 2) layout. Both summaries need a checked image source — they are built from the downloaded images.
 - The <b>Output Directory</b> control (it inherits your saved default otherwise) sits above the run button.
 
   

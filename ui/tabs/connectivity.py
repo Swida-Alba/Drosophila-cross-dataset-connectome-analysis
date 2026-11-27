@@ -679,8 +679,10 @@ def create_connectivity_tab():
             # group mode, where those chips were not what the run used.
             if succeeded and not is_custom_group:
                 from ..history_store import record as _record_history
+                # Raw chips, pre-pattern: `query` holds the mode's regex
+                # patterns and history re-inserts chips verbatim (NB-UI-07).
                 _record_history(
-                    [str(v) for v in query],
+                    [str(v) for v in neurons],
                     datasets=list(selected_datasets),
                 )
 

@@ -216,6 +216,46 @@ def test_input_mode_reaches_backend_as_exact_or_explicit_prefix():
     assert set(prefix_ids) == {1, 2}
 
 
+def test_regex_mode_keeps_the_pattern_unescaped():
+    """Regex mode used to run the pattern through ``re.escape`` (the literal
+    modes' treatment), so ``KC.*`` searched for a type literally named
+    ``KC.*`` (NB-UI-11)."""
+    from ui.components.common import apply_filter_mode
+
+    assert apply_filter_mode(["KC.*"], "regex") == ["KC.*"]
+    assert apply_filter_mode([r"^VT\d+$"], "regex") == [r"^VT\d+$"]
+    assert apply_filter_mode([".*_R"], "regex") == [".*_R"]
+
+
+def test_literal_modes_still_escape_metacharacters():
+    from ui.components.common import apply_filter_mode
+
+    assert apply_filter_mode(["KC.*"], "contains") == [r".*KC\.\*.*"]
+    assert apply_filter_mode(["KC.*"], "startswith") == [r"KC\.\*.*"]
+    assert apply_filter_mode(["KC.*"], "endswith") == [r".*KC\.\*$"]
+    assert apply_filter_mode(["KC.*"], "exact") == ["KC.*"]
+
+
+def test_regex_mode_resolves_the_documented_wildcard_form():
+    """``KC.*`` in Regex mode must reach every KC-prefixed type, not just a
+    type spelled ``KC.*``."""
+    from ui.components.common import apply_filter_mode
+
+    frame = pd.DataFrame({
+        "bodyId": [1, 2, 3, 4],
+        "type": ["KC", "KCa'b", "KCab", "gKC"],
+        "instance": ["", "", "", ""],
+    })
+    tokens = apply_filter_mode(["KC.*"], "regex")
+    matched = []
+    for token in tokens:
+        ids, _ = _process_single_neuron(
+            token, frame, frame["bodyId"].tolist(), verbose=False)
+        matched.extend(ids)
+
+    assert set(matched) == {1, 2, 3}
+
+
 def test_exact_and_prefix_queries_stop_before_later_type_columns():
     """A type identity must not expand into a matching taxonomy spelling."""
     frame = pd.DataFrame({

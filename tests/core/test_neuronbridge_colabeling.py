@@ -103,3 +103,125 @@ def test_colabeling_writes_cutoff_warning_notes(tmp_path, monkeypatch):
     text = notes.read_text(encoding="utf-8")
     assert "expression_matrix.csv" in text
     assert "top-N (3)" in text
+
+
+# ---------------------------------------------------------------------------
+# Expression-matrix CSVs are data outputs; the report must only link what the
+# run actually wrote (NB-UI-03).
+# ---------------------------------------------------------------------------
+
+def _install_fake_vispath(monkeypatch):
+    """Register a fake ``vispath_pkg`` that writes a stub HTML per heatmap."""
+    import sys
+    import types
+
+    class VisConnMatInteractive:
+        def __init__(self, df, filename=None, title=None, **kwargs):
+            if filename:
+                Path(filename).parent.mkdir(parents=True, exist_ok=True)
+                Path(filename).write_text("<html>fake heatmap</html>", encoding="utf-8")
+
+    module = types.ModuleType("vispath_pkg")
+    module.VisConnMatInteractive = VisConnMatInteractive
+    monkeypatch.setitem(sys.modules, "vispath_pkg", module)
+
+
+def _block_vispath(monkeypatch):
+    """Force both vispath import attempts to fail (sys.modules entry of None)."""
+    import sys
+
+    monkeypatch.setitem(sys.modules, "vispath_pkg", None)
+
+
+def _run_colabel(finder, tmp_path, monkeypatch, **overrides):
+    frames = _matches()
+
+    def fake_line_to_neuron(line_name, match_type="cds", top_n=-1):
+        result = frames[line_name].copy()
+        return result.head(top_n) if top_n > 0 else result
+
+    monkeypatch.setattr(finder, "line_to_neuron", fake_line_to_neuron)
+    monkeypatch.setattr(
+        finder, "_save_dataset_categorized_files", lambda *args, **kwargs: None)
+
+    params = {
+        "lines": ["L1", "L2"],
+        "top_n_neurons": 4,
+        "similarity_methods": ["jaccard"],
+        "output_dir": str(tmp_path / "output"),
+        "generate_report": True,
+        "visualize": False,
+        "min_score": 0.0,
+        "min_type_avg_score": 0.0,
+    }
+    params.update(overrides)
+    finder.analyze_colabeling(**params)
+    run_dir = next(Path(tmp_path / "output").glob("NB-colabeling_*"))
+    return run_dir, (run_dir / "colabeling_report.html").read_text(encoding="utf-8")
+
+
+def _assert_links_resolve(run_dir, report):
+    import re
+
+    hrefs = re.findall(r'href="([^"]+)"', report)
+    assert hrefs, "report lists no output files"
+    for href in hrefs:
+        assert (run_dir / href.rstrip("/")).exists(), f"dead link: {href}"
+
+
+def test_colabeling_keeps_expression_csvs_when_heatmaps_off(tmp_path, monkeypatch):
+    """Heatmaps off must still write the two expression matrices."""
+    _block_vispath(monkeypatch)
+    finder = _finder(tmp_path, monkeypatch)
+
+    run_dir, report = _run_colabel(finder, tmp_path, monkeypatch, visualize=False)
+
+    assert (run_dir / "expression_matrix.csv").exists()
+    assert (run_dir / "expression_matrix_viz.csv").exists()
+    assert (run_dir / "expression_matrix_merged.csv").exists()
+    assert (run_dir / "expression_matrix_merged_viz.csv").exists()
+    # ...and no heatmap is claimed.
+    assert not (run_dir / "expression_matrix.html").exists()
+    assert "<iframe" not in report
+    _assert_links_resolve(run_dir, report)
+
+
+def test_colabeling_report_with_heatmaps_off_names_the_method(tmp_path, monkeypatch):
+    """A Jaccard-only run reports on Jaccard, not on a matrix it never built."""
+    _block_vispath(monkeypatch)
+    finder = _finder(tmp_path, monkeypatch)
+
+    run_dir, report = _run_colabel(finder, tmp_path, monkeypatch, visualize=False)
+
+    assert "Binary Jaccard similarity &gt; 0.1" in report
+    assert "colabeling_matrix_weighted_jaccard" not in report
+    assert "colabeling_matrix_jaccard.csv" in report
+
+
+def test_colabeling_report_embeds_only_written_heatmaps(tmp_path, monkeypatch):
+    _install_fake_vispath(monkeypatch)
+    finder = _finder(tmp_path, monkeypatch)
+
+    run_dir, report = _run_colabel(finder, tmp_path, monkeypatch, visualize=True)
+
+    assert 'src="expression_matrix.html"' in report
+    assert 'src="colabeling_matrix_jaccard.html"' in report
+    assert "colabeling_matrix_weighted_jaccard.html" not in report
+    assert "Co-Labeling Similarity Matrix (Binary Jaccard)" in report
+    _assert_links_resolve(run_dir, report)
+
+
+def test_colabeling_compact_report_drops_pruned_links(tmp_path, monkeypatch):
+    """Compact deletes two artifacts; the report must not advertise them."""
+    _install_fake_vispath(monkeypatch)
+    finder = _finder(tmp_path, monkeypatch)
+
+    run_dir, report = _run_colabel(
+        finder, tmp_path, monkeypatch, visualize=True, keep_per_match_csv=False)
+
+    assert not (run_dir / "line_labeled_neurons").exists()
+    assert not (run_dir / "distribution_data_by_neuron.csv").exists()
+    assert "line_labeled_neurons/" not in report
+    assert "distribution_data_by_neuron.csv" not in report
+    assert "Output detail = Compact" in report
+    _assert_links_resolve(run_dir, report)

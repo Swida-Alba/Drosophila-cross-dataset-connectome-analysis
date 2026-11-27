@@ -436,10 +436,16 @@ class TestRun:
     def test_all_datasets_unknown_scope_still_expands_hosted_only(
         self, monkeypatch, fake_finder, tmp_path
     ):
-        """'(all)': expansion targets only the hosted releases; the unknown
-        (not-yet-probed) datasets stay on the ordinary query path instead of
-        being silently dropped."""
-        registry = _install_mapper(
+        """'(all)' with an unverified dataset in scope: expansion targets the
+        hosted release only, and the run SAYS so.
+
+        The unknown dataset is still not a name-expansion target (routing a
+        name at an unverified release is the silent-wrong-answer case), so
+        the old ``len(calls) == 1`` assertion was right — but it sat under a
+        docstring claiming the dataset "stays on the ordinary query path",
+        which is exactly what does not happen (NB-UI-01).
+        """
+        _install_mapper(
             monkeypatch, lambda chip, ds: _resolution("mapped", targets=("L2",)))
         _fake_snapshot(monkeypatch, {
             "male-cns:v1.0": {
@@ -449,7 +455,7 @@ class TestRun:
             },
         })
         finder = _make_finder()
-        finder.run(
+        frame = finder.run(
             queries=["L2"], dataset=None,
             expand_names=True,
             coverage_datasets=["male-cns:v1.0", "banc_v888"],
@@ -457,6 +463,94 @@ class TestRun:
         )
         assert len(fake_finder.calls) == 1
         assert fake_finder.calls[0]["dataset"] == ["male-cns:v1.0"]
+
+        run_root = next(p for p in tmp_path.glob("NB-find-lines-expanded_*"))
+        notes = (run_root / "user_warning_notes.txt").read_text(encoding="utf-8")
+        assert "coverage:" in notes
+        assert "banc_v888" in notes
+        assert "unverified" in notes
+        assert not frame.empty
+
+
+class TestCoveredDisclosure:
+    """`_covered` is the routing decision; it must not drop a dataset in
+    silence (NB-UI-01)."""
+
+    @staticmethod
+    def _snapshot(monkeypatch, payload):
+        return _fake_snapshot(monkeypatch, payload)
+
+    def test_mixed_scope_discloses_the_unverified_dataset(self, monkeypatch):
+        snapshot = self._snapshot(monkeypatch, {
+            "male-cns:v1.0": {
+                "status": "exact",
+                "hosted_version": "male-cns:v1.0",
+                "checked_at": "2026-09-15T00:00:00+00:00",
+            },
+            "banc_v888": {
+                "status": "unavailable",
+                "evidence": ["404"],
+                "checked_at": "2026-09-15T00:00:00+00:00",
+            },
+            "mushroombody": {
+                "status": "unknown",
+                "checked_at": "2026-09-15T00:00:00+00:00",
+            },
+        })
+        covered, warnings = nqe.ExpandedLineFinder._covered(
+            ["male-cns:v1.0", "banc_v888", "mushroombody"], snapshot)
+
+        assert covered == {"male-cns:v1.0": "male-cns:v1.0"}
+        assert len(warnings) == 2
+        joined = "\n".join(warnings)
+        assert "banc_v888" in joined and "not hosted" in joined
+        assert "mushroombody" in joined and "unverified" in joined
+        assert "male-cns:v1.0" not in joined
+
+    def test_all_unverified_scope_keeps_the_silent_fallback(self, monkeypatch):
+        snapshot = self._snapshot(monkeypatch, {
+            "mushroombody": {
+                "status": "unknown",
+                "checked_at": "2026-09-15T00:00:00+00:00",
+            },
+        })
+        assert nqe.ExpandedLineFinder._covered(["mushroombody"], snapshot) \
+            == ({}, [])
+
+    def test_summary_separates_unavailable_from_unverified(
+        self, monkeypatch, fake_finder, tmp_path
+    ):
+        _install_mapper(
+            monkeypatch, lambda chip, ds: _resolution("mapped", targets=("L2",)))
+        _fake_snapshot(monkeypatch, {
+            "male-cns:v1.0": {
+                "status": "exact",
+                "hosted_version": "male-cns:v1.0",
+                "checked_at": "2026-09-15T00:00:00+00:00",
+            },
+            "banc_v888": {
+                "status": "unavailable",
+                "evidence": ["404"],
+                "checked_at": "2026-09-15T00:00:00+00:00",
+            },
+            "mushroombody": {
+                "status": "unknown",
+                "checked_at": "2026-09-15T00:00:00+00:00",
+            },
+        })
+        finder = _make_finder()
+        finder.run(
+            queries=["L2"],
+            dataset=["male-cns:v1.0", "banc_v888", "mushroombody"],
+            expand_names=True, output_dir=str(tmp_path),
+        )
+
+        run_root = next(p for p in tmp_path.glob("NB-find-lines-expanded_*"))
+        summary = json.loads(
+            (run_root / "expansion_summary.json").read_text(encoding="utf-8"))
+        assert summary["unavailable_datasets"] == ["banc_v888"]
+        assert summary["coverage_unknown_datasets"] == ["mushroombody"]
+        assert "mushroombody" in "\n".join(summary["warnings"])
 
 
 def test_chip_dirs_disambiguate_sanitization_collisions(

@@ -2000,8 +2000,8 @@ folder — flat for single-chip runs, one **`chip_{query}/`** subfolder per
 query chip for multi-chip runs — plus the orchestration reports at the root:
 
 *   **`expansion_map.csv`**: Per chip — columns `source_query`, `expanded_name`, `nb_dataset` (hosted release queried), `mapping_status`, `mapping_kind`. Conflict/evidence-only chips appear with an empty `expanded_name` and `mapping_status=conflict`; unmapped chips keep the raw name (`status=unmapped`, the counted long-tail fallback)
-*   **`expansion_summary.json`**: Self-describing run record — `queries`, `selected_datasets` (the user's original selection), `scope_datasets`, `covered_datasets` (selected → hosted release, e.g. `male-cns:v1.0 → male-cns:v0.9`), `unavailable_datasets`, `warnings`, `expansion`, `output_detail`, `cleanup`
-*   **`user_warning_notes.txt`**: Run notes; coverage warnings for datasets the snapshot classifies as not hosted carry a `coverage:` prefix (runs proceed; nothing blocks)
+*   **`expansion_summary.json`**: Self-describing run record — `queries`, `selected_datasets` (the user's original selection), `scope_datasets`, `covered_datasets` (selected → hosted release, e.g. `male-cns:v1.0 → male-cns:v0.9`), `unavailable_datasets` (NeuronBridge does not host it), `coverage_unknown_datasets` (never verified — the dataset may work, name queries were simply not routed there), `warnings`, `expansion`, `output_detail`, `cleanup`
+*   **`user_warning_notes.txt`**: Run notes; coverage warnings carry a `coverage:` prefix — one line per unhosted dataset, plus one consolidated line naming the selected datasets whose coverage is unverified (runs proceed; nothing blocks)
 *   **Per-chip folders (`chip_{query}/`)** or top-level chip files (single-chip runs): the Section 9a outputs for that chip, with every result row carrying the original chip as `source_query` and `parameters.json` recording the hosted releases
 *   **`cleanup_audit.json`**: Output-detail cleanup audit (Compact runs)
 
@@ -2028,7 +2028,7 @@ LM→EM mapping (EM neurons matching a driver line). Example: `NB-find-neurons_S
 *   **`labeling_distribution.html`**: Score distribution visualization
 *   **`parameters.json`**: Analysis parameters
 *   **`user_warning_notes.txt`**: Notes when score-cutoff behavior affects interpretation
-*   **`plot-3d_{ABBREV}_{dataset_folder}/`**: Per-dataset 3D skeleton visualizations (only when `visualize_top_n > 0`; same layout as Section 3)
+*   **`plot-3d_{ABBREV}_{dataset_folder}/`**: Per-dataset 3D skeleton visualizations (only when `visualize_top_n > 0`; same layout as Section 3, including `individual_profiles/` and its `individual_profiles_summary.pdf` when the run's Profile PDF switch is on)
 
 ### 9c. Co-Labeling Mode (`NB-colabeling_{lines}_{ts}/`)
 
@@ -2037,7 +2037,7 @@ Multi-line co-labeling analysis. Example: `NB-colabeling_SS01015_VT037867_SS4611
 #### Expression Matrices
 *   **`expression_matrix.csv`**: Type × Line score matrix (types prefixed with dataset abbreviations, e.g. `MCNS_aMe12`, `FAFB_Dm4`, `HEMI_Unknown`)
 *   **`expression_matrix_merged.csv`**: Same data with types merged across datasets (max score aggregation)
-*   **`expression_matrix.html`** / **`expression_matrix_merged.html`**: Interactive heatmaps
+*   **`expression_matrix.html`** / **`expression_matrix_merged.html`**: Interactive heatmaps (only when Heatmaps / HTML Report is on — the two CSVs above are written either way)
 *   **`expression_matrix_viz.csv`** / **`expression_matrix_merged_viz.csv`**: Reduced matrices for visualization
 
 The expression and labeling matrices honor the run's `min_score` after the
@@ -2059,8 +2059,8 @@ full requested top-N, including matches below the cutoff; see
 *   **`line_labeled_neurons/`**: Per-line neuron details (`{line}_neurons.csv`, `{line}_{dataset_folder}_neurons.csv`, `{line}_{dataset_folder}_types.csv`, `{line}_type_mapped.csv`) — row-level source data; **Compact** output detail removes the folder after the matrices/report are written
 *   **`parameters.json`**: Analysis parameters
 *   **`user_warning_notes.txt`**: Notes describing score-cutoff filtering and retained top-N records
-*   **`colabeling_report.html`**: Comprehensive HTML report
-*   **`plot-3d_{ABBREV}_{dataset_folder}/`**: Per-dataset 3D visualizations (only when `visualize_top_n > 0`; same layout as Section 3)
+*   **`colabeling_report.html`**: Comprehensive HTML report. It embeds and links only the artifacts this run actually wrote (no iframes for heatmaps that were off, no links to matrices for similarity methods that were not computed), and names the similarity method the top-pairs table came from
+*   **`plot-3d_{ABBREV}_{dataset_folder}/`**: Per-dataset 3D visualizations (only when `visualize_top_n > 0`; same layout as Section 3, including `individual_profiles/` and its `individual_profiles_summary.pdf` when the run's Profile PDF switch is on)
 
 ### Expression Matrix Columns
 - Row index: Neuron type (with or without dataset prefix)

@@ -27,10 +27,10 @@ Analyze overlap between driver lines: which neuron types each line labels, Jacca
   <tr><td>Top N Matches Per Line</td><td>50</td><td>Ranked matches retrieved per line before score filtering</td></tr>
   <tr><td>Score Cutoff</td><td>30000</td><td>Filters expression/labeling matrices and similarity inputs after top-N retrieval</td></tr>
   <tr><td>Min Type Avg Score</td><td>10000</td><td>Additional filter for the co-labeling similarity matrices; it does <b>not</b> filter the expression matrix</td></tr>
-  <tr><td>Heatmaps / HTML Report</td><td>on</td><td>Interactive outputs</td></tr>
+  <tr><td>Heatmaps / HTML Report</td><td>on</td><td>Interactive outputs. The two expression matrices (<code>expression_matrix.csv</code>, <code>expression_matrix_merged.csv</code>) are data outputs and are written even with heatmaps off; the report then links them without embedding frames</td></tr>
   <tr><td>3D Skeleton</td><td>off</td><td>Render top co-labeled types; <b>3D Dataset</b> (default <b>(all)</b>) limits which dataset the optional 3D output draws from, and enabling it reveals the <b>Advanced Visualization</b> expansion (Visualize Top N = 5 by default, Visualize By type/bodyId, appearance, synapse/region and export settings)</td></tr>
-  <tr><td>Sort By</td><td>max_score</td><td>Advanced Settings: max_score or type_avg_score ordering</td></tr>
-  <tr><td>Profile Background / Images Per Page</td><td>white / 3 cols × 2 rows</td><td>Advanced Settings: PDF/PPTX profile layout</td></tr>
+  <tr><td>Sort By</td><td>max_score</td><td>Advanced Settings: which score statistic of each type orders the type tables and the profile galleries (max_score, median_score, Q3_score, Q1_score, avg_score). The expression and similarity matrices are ordered by total expression instead</td></tr>
+  <tr><td>Profile PDF / Images Per Page</td><td>off / 3 cols × 2 rows</td><td>Advanced Settings: individual profile PDF for each rendered type, written to <code>individual_profiles/</code>. It is a child of <b>3D Skeleton</b>: with that off, this switch and its layout controls are disabled. Profile background follows the <b>Background</b> setting in the Advanced Visualization expansion</td></tr>
 </table>
 
 The <b>Output Directory</b> control (it inherits your saved default otherwise) sits above the run button.
@@ -52,7 +52,8 @@ labeling_info.csv
 line_summary.csv            (specificity statistics)
 line_labeled_neurons/...    # per-line neuron details
 colabeling_report.html
-plot-3d_{dataset}/...       # 3D views (when Visualize Top N > 0)
+plot-3d_{dataset}/...       # 3D views (when 3D Skeleton is on)
+individual_profiles/...     # profile PNGs + PDF (when Profile PDF is on)
 user_warning_notes.txt      # cutoff interpretation notes
 parameters.json</code></pre>
 

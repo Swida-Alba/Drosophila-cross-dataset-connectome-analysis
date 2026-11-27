@@ -70,7 +70,7 @@ previously loaded list.</p>
   <tr><td>Neuron type</td><td><code>aMe12</code></td><td>Matches all bodyIds of that type</td></tr>
   <tr><td>BodyId</td><td><code>720575940610453042</code></td><td>Kept as an integer</td></tr>
   <tr><td>Instance</td><td><code>aMe12_R</code></td><td>Hemisphere-specific instance</td></tr>
-  <tr><td>Regex pattern</td><td><code>KC.*</code>, <code>PPL.*</code>, <code>.*_R</code></td><td>Use with Match by = Regex (or the other Match by modes)</td></tr>
+  <tr><td>Regex pattern</td><td><code>KC.*</code>, <code>PPL.*</code>, <code>.*_R</code></td><td>Use with Match by = Regex (or the other Match by modes). The pattern is sent as written; the backend classifies a query by shape, so a pattern must contain <code>*</code> or <code>.*</code> to be read as one — <code>MBON\d{2}</code> without a wildcard is still treated as an exact name</td></tr>
 </table>
 
 <h2>Path files (Complete Paths output)</h2>

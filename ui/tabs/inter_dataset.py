@@ -1054,7 +1054,10 @@ def create_inter_dataset_tab():
             # selected for the same run. Unresolvable chips (regex patterns,
             # names matched through remote-only data) fall back to the whole
             # selection and keep the run-scope meaning.
-            values = [str(v) for v in sources + targets]
+            # Record the chips the user typed, not the run payload: `sources`
+            # and `targets` carry the mode's regex patterns, and a history
+            # chip is re-inserted verbatim (NB-UI-07).
+            values = [str(v) for v in src_neurons + tgt_neurons]
             try:
                 from ..type_suggestions import datasets_resolving
                 value_datasets = datasets_resolving(

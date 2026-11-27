@@ -284,8 +284,10 @@ def create_network_tab():
         match_info = result.get("neuron_match") or {}
         if match_info.get("any_pair"):
             from ..history_store import record as _record_history
+            # Raw chips, pre-pattern: `query` holds the mode's regex
+            # patterns and history re-inserts chips verbatim (NB-UI-07).
             _record_history(
-                [str(v) for v in query],
+                [str(v) for v in neurons],
                 datasets=[dataset.value] if dataset.value else [],
             )
 

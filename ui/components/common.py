@@ -2806,6 +2806,38 @@ def checkbox_input(
     return cb
 
 
+def profile_formats(profile_pdf: bool, visualize: bool) -> Optional[List[str]]:
+    """Return the ``generate_individual_profiles`` value for a profile switch.
+
+    Individual profile PDFs are rendered by the 3D visualization step, so the
+    switch only takes effect while its parent (``Visualize Top Neurons`` /
+    ``3D Skeleton``) is on.  Off-parent must record ``None``, never ``['pdf']``:
+    the run would otherwise claim a PDF it will not write.
+    """
+    return ['pdf'] if (profile_pdf and visualize) else None
+
+
+def enable_only_when(parent, *dependents) -> None:
+    """Enable *dependents* only while *parent* is checked, now and on change.
+
+    *parent* may also be a list/tuple of toggles; the dependents are then
+    enabled while **any** of them is checked (two independent image sources,
+    for instance).  Used instead of ``bind_enabled_from`` so the dependency is
+    expressed by the same value-change path the run reads: a control that is
+    visible but cannot take effect is disabled rather than silently ignored.
+    """
+    parents = tuple(parent) if isinstance(parent, (list, tuple)) else (parent,)
+
+    def _sync(*_args) -> None:
+        enabled = any(bool(item.value) for item in parents)
+        for control in dependents:
+            control.set_enabled(enabled)
+
+    for item in parents:
+        item.on_value_change(_sync)
+    _sync()
+
+
 def _list_subdirs(path: str) -> List[str]:
     """Sorted subdirectory names under *path* ('' when not a directory)."""
     try:
@@ -3413,19 +3445,22 @@ def apply_filter_mode(neurons: List, mode: str) -> List:
         return list(neurons or [])
     result = []
     for n in neurons:
+        if normalized == "regex":
+            # Regex mode IS the pattern: passing it through `re.escape`
+            # turned every expression into a literal search, so `^DNp.*`
+            # matched nothing (NB-UI-11).
+            result.append(str(n))
+            continue
         # Starts/contains/ends-with are literal text modes.  Escape user
         # punctuation so their backend representation cannot accidentally
-        # become a different regex query; the explicit Regex mode remains
-        # available for callers who intentionally need regular expressions.
+        # become a different regex query.
         s = re.escape(str(n))
         if normalized == "startswith":
             result.append(f"{s}.*")
         elif normalized == "contains":
             result.append(f".*{s}.*")
-        elif normalized == "endswith":
+        else:  # endswith
             result.append(f".*{s}$")
-        else:
-            result.append(s)
     return result
 
 

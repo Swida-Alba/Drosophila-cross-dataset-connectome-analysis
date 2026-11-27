@@ -10,6 +10,7 @@ every hosted release before searching.
 """
 
 import json
+import time
 
 from nicegui import ui
 from ..config import DATASETS, MATCH_ALGORITHMS, get_user_default
@@ -17,6 +18,7 @@ from ..components.common import (
     dataset_multi_selector, neuron_list_input, number_input, select_input,
     checkbox_input, dir_input, multi_select_input, output_detail_control,
     apply_filter_mode, section_header, param_grid, tool_page,
+    enable_only_when,
 )
 from ..components.output_panel import OutputPanel
 from ..runner import ScriptRunner
@@ -30,15 +32,91 @@ _ALL_LABEL = "(all) — search everywhere"
 # EVERY browser session, so kicking it per page build piled identical slow
 # requests onto the process each time a client connected. Run it once per
 # server process; later tab builds reuse the persisted snapshot.
+# `_COVERAGE_REFRESH_STARTED` latches a *successful* probe; a failed attempt
+# clears it and arms a short cooldown so an offline server is not retried on
+# every page build (NB-UI-10).
 _COVERAGE_REFRESH_STARTED = False
+_COVERAGE_REFRESH_COOLDOWN_S = 60.0
+_COVERAGE_REFRESH_COOLDOWN_UNTIL = 0.0
 
 
 def _coverage_module():
     try:
         from src import neuronbridge_coverage as coverage
     except ImportError:
-        from neuronbridge_coverage import coverage  # type: ignore
+        # ``src/`` is already on sys.path (app.py), so the module is
+        # importable by its bare name.  The old fallback imported a
+        # non-existent attribute ``coverage`` and could only raise again.
+        import neuronbridge_coverage as coverage  # type: ignore
     return coverage
+
+
+def coverage_refresh_allowed(now=None):
+    """Whether this tab build may start a coverage refresh.
+
+    Latching the *attempt* (the pre-NB-UI-10 behaviour) meant a process that
+    started while NeuronBridge was unreachable never probed again; latching
+    only a *successful* probe needs a cooldown so an offline server is not
+    re-threaded on every page build.
+    """
+    if _COVERAGE_REFRESH_STARTED:
+        return False
+    return (time.monotonic() if now is None else now) >= _COVERAGE_REFRESH_COOLDOWN_UNTIL
+
+
+def note_coverage_refresh_outcome(probed, now=None):
+    """Record a finished refresh: latch a probed snapshot, cool down otherwise.
+
+    ``refresh()`` does not raise when the server is unreachable — it returns
+    an all-unknown snapshot (or the persisted one) with ``nb_version=None``.
+    That shape is the only reliable "we did not probe" signal.
+    """
+    global _COVERAGE_REFRESH_STARTED, _COVERAGE_REFRESH_COOLDOWN_UNTIL
+    if probed:
+        _COVERAGE_REFRESH_STARTED = True
+        return
+    _COVERAGE_REFRESH_STARTED = False
+    _COVERAGE_REFRESH_COOLDOWN_UNTIL = (
+        (time.monotonic() if now is None else now) + _COVERAGE_REFRESH_COOLDOWN_S)
+
+
+def coverage_probed(snapshot):
+    """Whether *snapshot* carries a real probe result (``nb_version`` set)."""
+    if snapshot is None or snapshot is False:
+        return False
+    return getattr(snapshot, "nb_version", None) is not None
+
+
+def coverage_notices(scope, snapshot, expand):
+    """Pre-run coverage notices for this tab (pure; unit-tested).
+
+    Two different run shapes need two different sentences.  An ordinary run
+    still searches every selected dataset, so ``warnings_for``'s "searching
+    it anyway — results may be empty" is accurate.  An expanded run routes
+    name chips to VERIFIED releases only, so a dataset the snapshot does not
+    cover is skipped outright — repeating the ordinary text there described
+    the opposite of what the run does (NB-UI-01).  The skipped list keeps
+    the two reasons apart, because "not hosted" is a verdict and
+    "unverified" is the absence of one.
+    """
+    if snapshot is None:
+        return []
+    coverage = _coverage_module()
+    covered = snapshot.covered_datasets(scope)
+    if not (expand and covered):
+        return list(coverage.warnings_for(scope, snapshot))
+    skipped = []
+    for dataset in scope:
+        if dataset in covered:
+            continue
+        status = snapshot.coverage_of(dataset).status
+        if status == coverage.STATUS_UNAVAILABLE:
+            skipped.append(f"{dataset} (not hosted by NeuronBridge)")
+        elif status == coverage.STATUS_UNKNOWN:
+            skipped.append(f"{dataset} (coverage unverified)")
+    if not skipped:
+        return []
+    return ["Name queries will be skipped for: " + ", ".join(skipped) + "."]
 
 
 def create_nb_find_lines_tab():
@@ -178,11 +256,14 @@ def create_nb_find_lines_tab():
             def _kick_coverage_refresh():
                 """Background snapshot refresh; the UI updates via a short
                 polling timer so elements are only touched on the event
-                loop. The network refresh itself runs once per server
-                process (module-level guard): every later tab build just
-                re-applies the persisted snapshot."""
+                loop.
+
+                The latch records a *successful* probe, not an attempt:
+                `refresh()` returns quietly when the server is unreachable,
+                so latching on the attempt would freeze an unprobed snapshot
+                for the rest of the process (NB-UI-10)."""
                 global _COVERAGE_REFRESH_STARTED
-                if _COVERAGE_REFRESH_STARTED:
+                if not coverage_refresh_allowed():
                     return
                 _COVERAGE_REFRESH_STARTED = True
                 holder = {"snapshot": None}
@@ -198,6 +279,7 @@ def create_nb_find_lines_tab():
                     import threading
                     threading.Thread(target=_worker, daemon=True).start()
                 except Exception:
+                    note_coverage_refresh_outcome(False)
                     return
 
                 polls = {"left": 120}
@@ -205,15 +287,20 @@ def create_nb_find_lines_tab():
                 def _poll():
                     polls["left"] -= 1
                     snapshot = holder["snapshot"]
-                    if snapshot is False or polls["left"] <= 0:
-                        timer.active = False
-                    elif snapshot is not None:
+                    if coverage_probed(snapshot):
                         timer.active = False
                         _apply_coverage(snapshot)
+                        return
+                    if snapshot is False or polls["left"] <= 0:
+                        timer.active = False
+                        # Offline / no verdict: a later tab build may retry
+                        # once the cooldown has elapsed.
+                        note_coverage_refresh_outcome(False)
 
                 try:
                     timer = ui.timer(1.0, _poll)
                 except Exception:
+                    note_coverage_refresh_outcome(False)
                     return
 
             _kick_coverage_refresh()
@@ -245,7 +332,8 @@ def create_nb_find_lines_tab():
                     "into every NeuronBridge-hosted release before searching "
                     "(e.g. a male-cns v1.0 type also finds its v0.9 name, and "
                     "FAFB/hemibrain equivalents). Datasets NeuronBridge does "
-                    "not host are skipped with a warning — never a block."
+                    "not host, or whose coverage is unverified, are skipped "
+                    "with a notice — never a block."
                 ),
             ).props('id="checkbox-nb-expand-names"')
             _, detail_flags = output_detail_control(
@@ -276,13 +364,17 @@ def create_nb_find_lines_tab():
 
         with ui.card().classes("w-full drocat-card").props('id="card-nb-image-download"'):
             section_header("Image Download", "image")
+            ui.label(
+                "Sources: check either, both, or neither."
+            ).classes("text-caption text-gray-6")
             with ui.row().classes("gap-4"):
                 download_images = checkbox_input(
-                    "Download Images",
+                    "From NeuronBridge",
                     False,
                     hint=(
-                        "Download matched line images. FlyLight is searched first; "
-                        "missing lines automatically fall back to NeuronBridge."
+                        "Also download NeuronBridge CDM/MIP images. Independent "
+                        "of From FlyLight, which already falls back to "
+                        "NeuronBridge for lines it misses."
                     ),
                 )
                 download_flylight = checkbox_input(
@@ -295,10 +387,18 @@ def create_nb_find_lines_tab():
                 ).props('id=checkbox-flylight')
                 generate_pdf = checkbox_input("PDF Summary", True, hint="Create a PDF with downloaded images ordered by score.")
                 generate_pptx = checkbox_input("PPTX Summary", False, hint="Create a PowerPoint summary alongside the PDF.")
+            # The summaries are built from downloaded images: with neither
+            # source checked they would be written empty (or not at all).
+            enable_only_when(
+                (download_images, download_flylight), generate_pdf, generate_pptx)
             with param_grid(2):
                 image_formats = multi_select_input(
-                    "Image Formats", ["png", "jpg"], ["png", "jpg"],
-                    hint="File formats to download (neuronbridge: png/jpg; flylight adds h5j/mp4/json).",
+                    "Image Formats", ["png", "jpg", "h5j", "lsm", "mp4", "json"],
+                    ["png", "jpg"],
+                    hint=(
+                        "File formats to download (NeuronBridge: png/jpg; "
+                        "FlyLight adds h5j/lsm/mp4/json)."
+                    ),
                 )
                 image_types = multi_select_input(
                     "Image Types", ["cdm", "mip", "aligned", "translation", "metadata"], ["cdm", "mip"],
@@ -373,13 +473,13 @@ def create_nb_find_lines_tab():
         ds = selected or None  # '(all)' or empty -> search everywhere
         expand = bool(expand_names.value)
 
-        # Advisory coverage warnings from the persisted snapshot: notify and
+        # Advisory coverage notices from the persisted snapshot: notify and
         # proceed.  A missing snapshot warns about nothing and blocks nothing.
         try:
             coverage = _coverage_module()
             snapshot = coverage.load_snapshot()
-            for warning in coverage.warnings_for(selected or DATASETS, snapshot):
-                ui.notify(warning, type="warning")
+            for notice in coverage_notices(selected or DATASETS, snapshot, expand):
+                ui.notify(notice, type="warning")
         except Exception:
             pass
 
@@ -451,7 +551,12 @@ def create_nb_find_lines_tab():
         # male-cns-only type never carries the other datasets' tags.
         if result["returncode"] == 0:
             from ..history_store import record as _record_history
-            values = [str(v) for v in query]
+            # Record the chips the user typed, not the run payload: `query`
+            # holds the mode's regex patterns, and a history chip is
+            # re-inserted verbatim, so `.*PPL.*` came back as a literal type
+            # name (NB-UI-07). `history_store.record` documents "raw chips,
+            # pre-pattern".
+            values = [str(v) for v in neurons]
             value_datasets = {}
             try:
                 from ..type_suggestions import datasets_resolving

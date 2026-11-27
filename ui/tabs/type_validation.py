@@ -578,8 +578,13 @@ def create_type_validation_tab():
         action_row = ui.row().classes("w-full items-center gap-2")
 
     async def run_validation():
-        _mode, queries = query_input.get_value()
-        queries = apply_filter_mode(queries, _mode)
+        _mode, raw_queries = query_input.get_value()
+        # Raw chips, pre-pattern: history re-inserts them verbatim, while the
+        # run payload needs the mode's regex patterns (NB-UI-07).
+        raw_values = [
+            str(q).strip() for q in (raw_queries or []) if str(q).strip()
+        ]
+        queries = apply_filter_mode(raw_queries, _mode)
         queries = [str(q).strip() for q in (queries or []) if str(q).strip()]
         if not queries:
             ui.notify("Provide at least one source type or category to validate.",
@@ -728,10 +733,10 @@ def create_type_validation_tab():
                 from ..history_store import record as _record_history
                 try:
                     from ..type_suggestions import datasets_resolving
-                    vd = datasets_resolving(queries, [source, target])
+                    vd = datasets_resolving(raw_values, [source, target])
                 except Exception:
                     vd = {}
-                _record_history(queries, datasets=[source], value_datasets=vd)
+                _record_history(raw_values, datasets=[source], value_datasets=vd)
             except Exception:
                 pass
 

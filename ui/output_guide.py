@@ -3662,7 +3662,8 @@ TOOL_GUIDE_SPECS = {
                             "section above)."},
             {"pattern": "plot-3d_*/**",
              "description": "Per-dataset 3D skeleton visualizations (only "
-                            "when Visualize Top N > 0)."},
+                            "when Visualize Top N > 0), plus individual_profiles/ "
+                            "with the profile PNGs and PDF when Profile PDF is on."},
         ],
     },
     "nb_colabel": {
@@ -3740,7 +3741,8 @@ TOOL_GUIDE_SPECS = {
              "description": "Comprehensive HTML report."},
             {"pattern": "plot-3d_*/**",
              "description": "Per-dataset 3D visualizations (only when "
-                            "Visualize Top N > 0)."},
+                            "Visualize Top N > 0), plus individual_profiles/ "
+                            "with the profile PNGs and PDF when Profile PDF is on."},
         ],
     },
     "flylight_download": {

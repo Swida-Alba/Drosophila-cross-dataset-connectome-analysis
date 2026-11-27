@@ -152,6 +152,23 @@ except ImportError:
         CrossDatasetTypeMapper = None  # type: ignore
         get_type_mapper = None  # type: ignore
 
+# Parameter vocabularies shared with the UI (stdlib-only module).  The type
+# summary sorts by `TYPE_SORT_KEYS` with `DEFAULT_TYPE_SORT_KEY` as the fallback
+# for an unrecognized key, and both UI dropdowns are built from the same tuple,
+# so the two cannot drift (NB-UI-04).
+try:
+    from neuronbridge_params import (  # type: ignore[import-not-found]
+        DEFAULT_TYPE_SORT_KEY,
+        SIMILARITY_METHODS,
+        TYPE_SORT_KEYS,
+    )
+except ImportError:  # pragma: no cover - ``src/`` on sys.path imports
+    from src.neuronbridge_params import (
+        DEFAULT_TYPE_SORT_KEY,
+        SIMILARITY_METHODS,
+        TYPE_SORT_KEYS,
+    )
+
 # Output-detail policy (Compact prune passes for the three batch methods)
 try:
     from neuronbridge_output_policy import (
@@ -296,9 +313,26 @@ SPLIT_GAL4_PREFIXES = ('SS', 'LH', 'MB', 'IS', 'OL', 'LC', 'LLPC', 'LPC', 'JRC_S
 # Valid input values for validation (case-insensitive)
 VALID_MATCH_TYPES = {'cds', 'pppm', 'both'}
 VALID_REGIONS = {'brain', 'vnc', 'all'}
-VALID_SIMILARITY_METHODS = {'jaccard', 'weighted_jaccard', 'rank_correlation'}
+VALID_SIMILARITY_METHODS = set(SIMILARITY_METHODS)
 _EM_IMAGE_NOT_PROVIDED = object()
 VALID_SORT_BY = {'completeness', 'max'}
+
+# Human-readable names for the co-labeling similarity methods. Shared by the
+# heatmap titles and the HTML report so both name a matrix identically, and
+# the report can say which method its "Top Co-Labeling Pairs" table used.
+SIMILARITY_METHOD_NAMES = {
+    'jaccard': 'Binary Jaccard',
+    'weighted_jaccard': 'Weighted Jaccard',
+    'rank_correlation': 'Rank Correlation',
+}
+
+# Artifacts that the Compact output-detail policy removes from a Co-Labeling run
+# folder (src/neuronbridge_output_policy.py::prune_colabel_run). The HTML report
+# is written first, so it must not link them.
+_COMPACT_PRUNED = frozenset({
+    'line_labeled_neurons/',
+    'distribution_data_by_neuron.csv',
+})
 
 
 def _extract_base_type(prefixed_type: str, merge_mapping=None) -> str:
@@ -2414,6 +2448,38 @@ class NeuronBridgeFinder:
         
         return mi_df, expression_df, line_neurons_dict, labeling_info
     
+    def _load_visconnmat_interactive(self):
+        """Import ``VisConnMatInteractive``, adding vispath's ``src`` if needed.
+
+        Returns the class, or ``None`` when vispath is unavailable. Callers use
+        this *after* writing their CSV outputs, so a missing vispath costs the
+        HTML heatmap only — never the data files.
+        """
+        try:
+            from vispath_pkg import VisConnMatInteractive
+            return VisConnMatInteractive
+        except ImportError:
+            pass
+
+        # Try to add vispath-subproject/src to path
+        import sys
+        from pathlib import Path
+
+        # Find repo root (assuming we are in src/)
+        current_file = Path(__file__).resolve()
+        repo_root = current_file.parent.parent
+        vispath_src = repo_root / 'vispath-subproject' / 'src'
+
+        if vispath_src.exists() and str(vispath_src) not in sys.path:
+            sys.path.append(str(vispath_src))
+
+        try:
+            from vispath_pkg import VisConnMatInteractive
+            return VisConnMatInteractive
+        except ImportError:
+            self._vprint("   ⚠️ Could not import VisConnMatInteractive from vispath_pkg")
+            return None
+
     def visualize_expression_matrix(
         self,
         expression_df: pd.DataFrame,
@@ -2422,7 +2488,8 @@ class NeuronBridgeFinder:
         title: str = "Line × Type Expression Matrix",
         color_scale: str = 'green',
         top_n_types: int = 100,
-        type_filter: Optional[Dict[str, Union[str, List[str]]]] = None
+        type_filter: Optional[Dict[str, Union[str, List[str]]]] = None,
+        create_html: bool = True,
     ) -> str:
         """
         Visualize the expression matrix (lines × types) as a heatmap.
@@ -2466,33 +2533,17 @@ class NeuronBridgeFinder:
             
             Set to None or {} to disable filtering (visualize all top types).
             Does not affect the full data CSV - only the viz CSV and heatmap.
+        create_html : bool, default True
+            Also render the interactive heatmap. Set to False to write only the
+            data outputs ('expression_matrix.csv', 'expression_matrix_viz.csv');
+            the method then returns '' and never needs vispath.
             
         Returns
         -------
         str
-            Path to the created heatmap file.
+            Path to the created heatmap file, or '' when no HTML was requested
+            or produced.
         """
-        try:
-            from vispath_pkg import VisConnMatInteractive
-        except ImportError:
-            # Try to add vispath-subproject/src to path
-            import sys
-            from pathlib import Path
-            
-            # Find repo root (assuming we are in src/)
-            current_file = Path(__file__).resolve()
-            repo_root = current_file.parent.parent
-            vispath_src = repo_root / 'vispath-subproject' / 'src'
-            
-            if vispath_src.exists() and str(vispath_src) not in sys.path:
-                sys.path.append(str(vispath_src))
-            
-            try:
-                from vispath_pkg import VisConnMatInteractive
-            except ImportError:
-                self._vprint("   ⚠️ Could not import VisConnMatInteractive from vispath_pkg")
-                return ""
-        
         os.makedirs(output_path, exist_ok=True)
         
         # Transpose first to get types as rows
@@ -2547,6 +2598,13 @@ class NeuronBridgeFinder:
         expression_transposed.to_csv(viz_csv_path)
         self._vprint(f"   💾 Saved viz expression matrix: {viz_csv_path}")
         
+        if not create_html:
+            return ""
+        
+        VisConnMatInteractive = self._load_visconnmat_interactive()
+        if VisConnMatInteractive is None:
+            return ""
+        
         # Handle empty dataframe gracefully
         if expression_transposed.empty:
             self._vprint(f"   ⚠️ No types to visualize after filtering - skipping heatmap creation")
@@ -2600,6 +2658,7 @@ class NeuronBridgeFinder:
         aggregation: str = 'max',
         type_filter: Optional[Dict[str, Union[str, List[str]]]] = None,
         use_auto_type_mapping: bool = True,
+        create_html: bool = True,
     ) -> str:
         """
         Visualize the expression matrix with same neuron types merged across datasets.
@@ -2654,33 +2713,18 @@ class NeuronBridgeFinder:
         use_auto_type_mapping : bool, default True
             Use CrossDatasetTypeMapper to merge types that have different names
             across datasets (e.g., 'MeVPLo2' in male-cns = 'MTe07' in FAFB).
+        create_html : bool, default True
+            Also render the interactive heatmap. Set to False to write only the
+            data outputs ('expression_matrix_merged.csv',
+            'expression_matrix_merged_viz.csv'); the method then returns '' and
+            never needs vispath.
             
         Returns
         -------
         str
-            Path to the created heatmap file.
+            Path to the created heatmap file, or '' when no HTML was requested
+            or produced.
         """
-        try:
-            from vispath_pkg import VisConnMatInteractive
-        except ImportError:
-            # Try to add vispath-subproject/src to path
-            import sys
-            from pathlib import Path
-            
-            # Find repo root (assuming we are in src/)
-            current_file = Path(__file__).resolve()
-            repo_root = current_file.parent.parent
-            vispath_src = repo_root / 'vispath-subproject' / 'src'
-            
-            if vispath_src.exists() and str(vispath_src) not in sys.path:
-                sys.path.append(str(vispath_src))
-            
-            try:
-                from vispath_pkg import VisConnMatInteractive
-            except ImportError:
-                self._vprint("   ⚠️ Could not import VisConnMatInteractive from vispath_pkg")
-                return ""
-        
         os.makedirs(output_path, exist_ok=True)
         
         # Step 1: Build merge mapping
@@ -2820,6 +2864,13 @@ class NeuronBridgeFinder:
         viz_csv_path = os.path.join(output_path, 'expression_matrix_merged_viz.csv')
         expression_transposed.to_csv(viz_csv_path)
         self._vprint(f"   💾 Saved viz merged expression matrix: {viz_csv_path}")
+        
+        if not create_html:
+            return ""
+        
+        VisConnMatInteractive = self._load_visconnmat_interactive()
+        if VisConnMatInteractive is None:
+            return ""
         
         # Handle empty dataframe gracefully
         if expression_transposed.empty:
@@ -6623,8 +6674,10 @@ class NeuronBridgeFinder:
         # Sort by specified metric descending (primary), then by labeled_N descending (secondary)
         # This ensures top-N types are the ones with highest match scores
         if score_col:
-            # Use sort_by if it's a valid column, otherwise default to max_score
-            sort_column = sort_by if sort_by in type_stats.columns else 'max_score'
+            # Use sort_by if it is one of the type-summary metrics, else the
+            # documented fallback (`DEFAULT_TYPE_SORT_KEY`).
+            sort_column = (
+                sort_by if sort_by in TYPE_SORT_KEYS else DEFAULT_TYPE_SORT_KEY)
             type_stats = type_stats.sort_values([sort_column, 'labeled_N'], ascending=[False, False])
         else:
             type_stats = type_stats.sort_values('labeled_N', ascending=False)
@@ -6802,12 +6855,12 @@ class NeuronBridgeFinder:
                 count=('bodyId', 'count')
             ).reset_index()
             
-            # Determine sort column
-            if sort_by in type_stats.columns:
+            # Determine sort column (TYPE_SORT_KEYS is the single source of
+            # truth shared with the UI dropdowns)
+            if sort_by in TYPE_SORT_KEYS:
                 sort_column = sort_by
             else:
-                # Default to max_score if invalid sort_by
-                sort_column = 'max_score'
+                sort_column = DEFAULT_TYPE_SORT_KEY
             
             type_stats = type_stats.sort_values(sort_column, ascending=False)
             if top_n is not None:
@@ -6843,20 +6896,20 @@ class NeuronBridgeFinder:
         score_col = 'score' if 'score' in ds_df.columns else None
         
         if score_col:
-            # Calculate the score metric based on sort_by
-            if sort_by == 'max_score':
-                type_scores = ds_df.groupby('type_label')[score_col].max()
-            elif sort_by == 'median_score':
-                type_scores = ds_df.groupby('type_label')[score_col].median()
-            elif sort_by == 'Q3_score':
-                type_scores = ds_df.groupby('type_label')[score_col].quantile(0.75)
-            elif sort_by == 'Q1_score':
-                type_scores = ds_df.groupby('type_label')[score_col].quantile(0.25)
-            elif sort_by == 'avg_score':
-                type_scores = ds_df.groupby('type_label')[score_col].mean()
-            else:
-                # Default to max_score if invalid sort_by
-                type_scores = ds_df.groupby('type_label')[score_col].max()
+            # An unrecognized key falls back to `DEFAULT_TYPE_SORT_KEY`, the
+            # same default the other two type-summary paths use (NB-UI-04).
+            key = sort_by if sort_by in TYPE_SORT_KEYS else DEFAULT_TYPE_SORT_KEY
+            grouped = ds_df.groupby('type_label')[score_col]
+            if key == 'median_score':
+                type_scores = grouped.median()
+            elif key == 'Q3_score':
+                type_scores = grouped.quantile(0.75)
+            elif key == 'Q1_score':
+                type_scores = grouped.quantile(0.25)
+            elif key == 'avg_score':
+                type_scores = grouped.mean()
+            else:  # 'max_score'
+                type_scores = grouped.max()
             
             return type_scores.to_dict()
         else:
@@ -8369,12 +8422,11 @@ class NeuronBridgeFinder:
                 
                 # Create visualization
                 if visualize:
-                    method_titles = {
-                        'jaccard': 'Co-Labeling Matrix (Binary Jaccard)',
-                        'weighted_jaccard': 'Co-Labeling Matrix (Weighted Jaccard)',
-                        'rank_correlation': 'Co-Labeling Matrix (Rank Correlation)'
-                    }
-                    title = method_titles.get(method, f'Co-Labeling Matrix ({method})')
+                    title = (
+                        f"Co-Labeling Matrix ({SIMILARITY_METHOD_NAMES[method]})"
+                        if method in SIMILARITY_METHOD_NAMES
+                        else f'Co-Labeling Matrix ({method})'
+                    )
                     html_filename = f'colabeling_matrix_{method}.html'
                     self.visualize_colabeling_matrix(
                         co_labeling_matrix=matrix,
@@ -8384,15 +8436,18 @@ class NeuronBridgeFinder:
                         filename=html_filename
                     )
         
-        # Visualize expression matrix (use already sorted expression_transposed.T to get Lines × Types)
-        if output_path and visualize:
+        # Expression-matrix CSVs are data outputs, not decorations: they are
+        # written whether or not heatmaps were requested (create_html=visualize),
+        # so turning heatmaps off no longer drops them.
+        if output_path:
             # Pass the sorted matrix (transpose back to Lines × Types format expected by visualize_expression_matrix)
             self.visualize_expression_matrix(
                 expression_df=expression_transposed.T,
                 output_path=output_path,
                 queried_types=[],
                 title=f"Expression Matrix ({len(line_list)} Lines × Types)",
-                type_filter=type_filter
+                type_filter=type_filter,
+                create_html=visualize,
             )
             
             # Create merged dataset version (same types across datasets combined)
@@ -8402,16 +8457,18 @@ class NeuronBridgeFinder:
                 queried_types=[],
                 title=f"Expression Matrix ({len(line_list)} Lines × Types) - Merged Datasets",
                 aggregation='max',  # Use max score across datasets for same type
-                type_filter=type_filter
+                type_filter=type_filter,
+                create_html=visualize,
             )
             
-            # Visualize labeling distribution (mountain-shaped histogram)
-            self.visualize_colabeling_distribution(
-                line_neurons_dict=line_neurons_dict,
-                output_path=output_path,
-                min_score=min_score,
-                title=f"Labeling Score Distribution ({len(line_list)} Lines)"
-            )
+            if visualize:
+                # Visualize labeling distribution (mountain-shaped histogram)
+                self.visualize_colabeling_distribution(
+                    line_neurons_dict=line_neurons_dict,
+                    output_path=output_path,
+                    min_score=min_score,
+                    title=f"Labeling Score Distribution ({len(line_list)} Lines)"
+                )
         
         # Step 3: Calculate line summary statistics
         self._progress(4, total_steps, "Computing line statistics and saving summaries")
@@ -8507,7 +8564,9 @@ class NeuronBridgeFinder:
                 line_list=line_list,
                 match_type=match_type,
                 top_n_neurons=top_n_neurons,
-                output_path=output_path
+                output_path=output_path,
+                similarity_methods=similarity_methods,
+                keep_per_match_csv=keep_per_match_csv,
             )
             results['report_path'] = report_path
         
@@ -8566,9 +8625,17 @@ class NeuronBridgeFinder:
         line_list: List[str],
         match_type: str,
         top_n_neurons: int,
-        output_path: str
+        output_path: str,
+        similarity_methods: Optional[List[str]] = None,
+        keep_per_match_csv: bool = True,
     ) -> str:
-        """Generate a comprehensive HTML report for co-labeling analysis."""
+        """Generate a comprehensive HTML report for co-labeling analysis.
+
+        The report only embeds and links artifacts this run actually wrote:
+        every iframe/link is guarded by an existence check, so a run with
+        heatmaps off (or with a single similarity method) produces a report
+        with no dead frames and no 404 links.
+        """
         from datetime import datetime
         
         report_path = os.path.join(output_path, 'colabeling_report.html')
@@ -8577,10 +8644,55 @@ class NeuronBridgeFinder:
         line_summary = results.get('line_summary', pd.DataFrame())
         colabeling_matrices = results.get('colabeling_matrices', {})
         
+        def _exists(name: str) -> bool:
+            return os.path.exists(os.path.join(output_path, name))
+        
+        def _iframe(name: str, heading: str, description: str,
+                    height: int = 700) -> str:
+            if not _exists(name):
+                return ''
+            return f'''
+        <h3>{heading}</h3>
+        <p>{description}</p>
+        <iframe src="{name}" width="100%" height="{height}" frameborder="0" style="border: 1px solid #ddd; border-radius: 8px;"></iframe>
+'''
+        
+        def _file_link(name: str, description: str) -> str:
+            # prune_colabel_run removes these two right after the report is
+            # written, so a Compact run must not advertise them.
+            if not keep_per_match_csv and name in _COMPACT_PRUNED:
+                return ''
+            if not _exists(name):
+                return ''
+            return (f'            <li><a class="file-link" href="{name}">{name}</a>'
+                    f' - {description}</li>\n')
+        
+        # Methods that were actually computed, in the requested order.
+        available_methods = [
+            m for m in (similarity_methods or [])
+            if m in colabeling_matrices and not colabeling_matrices[m].empty
+        ]
+        if not available_methods:
+            available_methods = [
+                m for m, matrix in colabeling_matrices.items()
+                if not matrix.empty
+            ]
+        
+        # Weighted Jaccard is the reference metric; with a single method
+        # requested, name that one instead of silently reporting on it.
+        primary_method = (
+            'weighted_jaccard' if 'weighted_jaccard' in available_methods
+            else (available_methods[0] if available_methods else None)
+        )
+        primary_label = (
+            SIMILARITY_METHOD_NAMES.get(primary_method, primary_method)
+            if primary_method else None
+        )
+        
         # Get top co-labeling pairs
         top_pairs = []
-        if 'weighted_jaccard' in colabeling_matrices:
-            matrix = colabeling_matrices['weighted_jaccard']
+        if primary_method:
+            matrix = colabeling_matrices[primary_method]
             for i, line_i in enumerate(matrix.index):
                 for j, line_j in enumerate(matrix.columns):
                     if i < j:  # Only upper triangle
@@ -8694,11 +8806,22 @@ class NeuronBridgeFinder:
             </tr>
 '''
         
-        html_content += '''
+        if primary_label:
+            pairs_intro = (
+                f'<p>Lines with highest overlap in labeled neuron types '
+                f'({primary_label} similarity &gt; 0.1):</p>'
+            )
+        else:
+            pairs_intro = (
+                '<p><em>No co-labeling similarity matrix was computed for this '
+                'run.</em></p>'
+            )
+        
+        html_content += f'''
         </table>
         
         <h2>🔗 Top Co-Labeling Pairs</h2>
-        <p>Lines with highest overlap in labeled neuron types (weighted Jaccard similarity &gt; 0.1):</p>
+        {pairs_intro}
 '''
         
         if top_pairs:
@@ -8713,8 +8836,11 @@ class NeuronBridgeFinder:
             <small>Similarity: {pair['similarity']:.3f}</small>
         </div>
 '''
-        else:
-            html_content += '<p><em>No significant co-labeling pairs found (all similarities ≤ 0.1)</em></p>'
+        elif primary_label:
+            html_content += (
+                f'<p><em>No significant co-labeling pairs found '
+                f'({primary_label} similarities all ≤ 0.1)</em></p>'
+            )
         
         html_content += '''
         <h2>🎯 Most Specific Lines</h2>
@@ -8742,51 +8868,119 @@ class NeuronBridgeFinder:
         
         html_content += '''
         </table>
+'''
         
+        # Only embed what this run wrote: heatmaps exist only when the run was
+        # asked for them, and only the requested similarity methods have one.
+        viz_blocks = ''.join([
+            _iframe(
+                'expression_matrix.html',
+                'Expression Matrix Heatmap',
+                'Interactive heatmap showing which neuron types each line labels. '
+                'Types prefixed with dataset abbreviations (HEMI_, MCNS_, FAFB_).',
+            ),
+            _iframe(
+                'expression_matrix_merged.html',
+                'Expression Matrix (Merged Datasets)',
+                'Same expression matrix but with types merged across datasets. '
+                'Same neuron types from different datasets (e.g., MCNS_aMe12, '
+                'FAFB_aMe12) are combined into a single row (aMe12) using max score.',
+            ),
+            *[
+                _iframe(
+                    f'colabeling_matrix_{method}.html',
+                    f'Co-Labeling Similarity Matrix ({SIMILARITY_METHOD_NAMES.get(method, method)})',
+                    'Pairwise similarity between lines based on their labeled '
+                    f'neuron types ({SIMILARITY_METHOD_NAMES.get(method, method)}).',
+                )
+                for method in available_methods
+            ],
+            _iframe(
+                'labeling_distribution_by_type.html',
+                'Labeling Distribution (by Type)',
+                'Score distribution for each line aggregated by neuron type. '
+                'Mountain-shaped with highest scores in center.',
+                height=800,
+            ),
+            _iframe(
+                'labeling_distribution_by_neuron.html',
+                'Labeling Distribution (by Neuron)',
+                'Score distribution for each line showing individual neuron scores.',
+                height=800,
+            ),
+            _iframe(
+                'labeling_distribution_stacked.html',
+                'Stacked Labeling Distribution',
+                'All lines overlaid to show comparative labeling patterns.',
+                height=600,
+            ),
+        ])
+        if not viz_blocks:
+            viz_blocks = (
+                '        <p><em>No visualizations were written for this run '
+                '(heatmap output was off). The CSV outputs above are complete.</em></p>\n'
+            )
+        
+        html_content += f'''
         <h2>📈 Visualizations</h2>
         
-        <h3>Expression Matrix Heatmap</h3>
-        <p>Interactive heatmap showing which neuron types each line labels. Types prefixed with dataset abbreviations (HEMI_, MCNS_, FAFB_).</p>
-        <iframe src="expression_matrix.html" width="100%" height="700" frameborder="0" style="border: 1px solid #ddd; border-radius: 8px;"></iframe>
-        
-        <h3>Expression Matrix (Merged Datasets)</h3>
-        <p>Same expression matrix but with types merged across datasets. Same neuron types from different datasets (e.g., MCNS_aMe12, FAFB_aMe12) are combined into a single row (aMe12) using max score.</p>
-        <iframe src="expression_matrix_merged.html" width="100%" height="700" frameborder="0" style="border: 1px solid #ddd; border-radius: 8px;"></iframe>
-        
-        <h3>Co-Labeling Similarity Matrix</h3>
-        <p>Pairwise similarity between lines based on their labeled neuron types (weighted Jaccard).</p>
-        <iframe src="colabeling_matrix_weighted_jaccard.html" width="100%" height="700" frameborder="0" style="border: 1px solid #ddd; border-radius: 8px;"></iframe>
-        
-        <h3>Labeling Distribution (by Type)</h3>
-        <p>Score distribution for each line aggregated by neuron type. Mountain-shaped with highest scores in center.</p>
-        <iframe src="labeling_distribution_by_type.html" width="100%" height="800" frameborder="0" style="border: 1px solid #ddd; border-radius: 8px;"></iframe>
-        
-        <h3>Labeling Distribution (by Neuron)</h3>
-        <p>Score distribution for each line showing individual neuron scores.</p>
-        <iframe src="labeling_distribution_by_neuron.html" width="100%" height="800" frameborder="0" style="border: 1px solid #ddd; border-radius: 8px;"></iframe>
-        
-        <h3>Stacked Labeling Distribution</h3>
-        <p>All lines overlaid to show comparative labeling patterns.</p>
-        <iframe src="labeling_distribution_stacked.html" width="100%" height="600" frameborder="0" style="border: 1px solid #ddd; border-radius: 8px;"></iframe>
-        
+{viz_blocks}        
         <h2>📁 Output Files</h2>
         <ul>
-            <li><a class="file-link" href="expression_matrix.csv">expression_matrix.csv</a> - Type × Line score matrix (types prefixed with dataset: HEMI_, MCNS_, FAFB_)</li>
-            <li><a class="file-link" href="expression_matrix_merged.csv">expression_matrix_merged.csv</a> - Type × Line score matrix with types merged across datasets</li>
-            <li><a class="file-link" href="labeling_info.csv">labeling_info.csv</a> - Case-sensitive type × Line matrix with dataset column</li>
-            <li><a class="file-link" href="expression_matrix.html">expression_matrix.html</a> - Interactive heatmap (per-dataset types)</li>
-            <li><a class="file-link" href="expression_matrix_merged.html">expression_matrix_merged.html</a> - Interactive heatmap (merged types)</li>
-            <li><a class="file-link" href="colabeling_matrix_weighted_jaccard.csv">colabeling_matrix_weighted_jaccard.csv</a> - Line similarity matrix</li>
-            <li><a class="file-link" href="colabeling_matrix_weighted_jaccard.html">colabeling_matrix_weighted_jaccard.html</a> - Interactive heatmap</li>
-            <li><a class="file-link" href="labeling_distribution_by_type.html">labeling_distribution_by_type.html</a> - Score distribution by type</li>
-            <li><a class="file-link" href="labeling_distribution_by_neuron.html">labeling_distribution_by_neuron.html</a> - Score distribution by neuron</li>
-            <li><a class="file-link" href="labeling_distribution_stacked.html">labeling_distribution_stacked.html</a> - Stacked distribution</li>
-            <li><a class="file-link" href="distribution_data_by_neuron.csv">distribution_data_by_neuron.csv</a> - Raw neuron data (unfiltered)</li>
-            <li><a class="file-link" href="distribution_data_by_type.csv">distribution_data_by_type.csv</a> - Aggregated type data (unfiltered)</li>
-            <li><a class="file-link" href="line_labeled_neurons/">line_labeled_neurons/</a> - Per-line neuron details</li>
-            <li><a class="file-link" href="line_summary.csv">line_summary.csv</a> - Summary statistics</li>
-            <li><a class="file-link" href="parameters.json">parameters.json</a> - Analysis parameters for reproducibility</li>
-        </ul>
+'''
+        
+        file_links = ''.join([
+            _file_link('expression_matrix.csv',
+                       'Type × Line score matrix (types prefixed with dataset: HEMI_, MCNS_, FAFB_)'),
+            _file_link('expression_matrix_merged.csv',
+                       'Type × Line score matrix with types merged across datasets'),
+            _file_link('expression_matrix_viz.csv',
+                       'Type × Line score matrix as displayed in the heatmap (filtered/truncated)'),
+            _file_link('expression_matrix_merged_viz.csv',
+                       'Merged score matrix as displayed in the heatmap (filtered/truncated)'),
+            _file_link('labeling_info.csv',
+                       'Case-sensitive type × Line matrix with dataset column'),
+            _file_link('expression_matrix.html',
+                       'Interactive heatmap (per-dataset types)'),
+            _file_link('expression_matrix_merged.html',
+                       'Interactive heatmap (merged types)'),
+            *[
+                _file_link(f'colabeling_matrix_{method}.csv',
+                           f'Line similarity matrix ({SIMILARITY_METHOD_NAMES.get(method, method)})')
+                for method in available_methods
+            ],
+            *[
+                _file_link(f'colabeling_matrix_{method}.html',
+                           f'Interactive heatmap ({SIMILARITY_METHOD_NAMES.get(method, method)})')
+                for method in available_methods
+            ],
+            _file_link('labeling_distribution_by_type.html',
+                       'Score distribution by type'),
+            _file_link('labeling_distribution_by_neuron.html',
+                       'Score distribution by neuron'),
+            _file_link('labeling_distribution_stacked.html',
+                       'Stacked distribution'),
+            _file_link('distribution_data_by_neuron.csv',
+                       'Raw neuron data (unfiltered)'),
+            _file_link('distribution_data_by_type.csv',
+                       'Aggregated type data (unfiltered)'),
+            _file_link('line_labeled_neurons/', 'Per-line neuron details'),
+            _file_link('line_summary.csv', 'Summary statistics'),
+            _file_link('parameters.json', 'Analysis parameters for reproducibility'),
+        ])
+        html_content += file_links
+        
+        # Compact output detail prunes these two once the matrices/report exist
+        # (src/neuronbridge_output_policy.py::prune_colabel_run); say so rather
+        # than advertising files that are about to be deleted.
+        if not keep_per_match_csv:
+            html_content += (
+                '            <li><em>Per-line neuron details and the by-neuron '
+                'distribution data were removed by Output detail = Compact '
+                '(see cleanup_audit.json).</em></li>\n'
+            )
+        
+        html_content += '''        </ul>
         
         <h2>📖 Interpretation Guide</h2>
         <h3>Expression Matrix</h3>
@@ -8886,11 +9080,12 @@ class NeuronBridgeFinder:
         output_dir : str, optional
             Directory to save results. If provided, saves individual and combined CSVs.
         download_images : str, optional
-            Image download source (case-insensitive):
-            - 'neuronbridge': Download CDM images from NeuronBridge
-            - 'flylight': Download images from FlyLight (S3/HTTP CDN)
-            - 'both': Download from both sources
-            - None/False: No image download (default)
+            Image download source (case-insensitive). FlyLight is the default
+            source and already falls back to NeuronBridge for lines it misses:
+            - 'flylight': FlyLight first, NeuronBridge for misses (default)
+            - 'neuronbridge': NeuronBridge CDM/MIP images only
+            - 'both': NeuronBridge images for every line, plus FlyLight
+            - None/False: No image download
         download_img_for_top_n_lines : int, optional
             Download images only for top N lines (by aggregate score/rank).
             Default: 30 (None downloads for all lines)

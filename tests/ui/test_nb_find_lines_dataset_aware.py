@@ -338,3 +338,225 @@ def test_settings_default_nb_use_cache_off_by_default():
     spec = DEFAULT_SETTING_SPECS["nb_use_cache"]
     assert spec["kind"] == "bool"
     assert "NeuronBridge" in spec["label"]
+
+
+# ---------------------------------------------------------------------------
+# pre-run coverage notices (NB-UI-01): an expanded run must say what it skips
+# ---------------------------------------------------------------------------
+
+class TestCoverageNotices:
+    @staticmethod
+    def _snapshot(payload):
+        return nbc.CoverageSnapshot.from_dict({
+            "nb_version": "v3_10_0",
+            "created_at": "2026-09-15T00:00:00+00:00",
+            "datasets": payload,
+        })
+
+    def _mixed(self):
+        return self._snapshot({
+            "male-cns:v1.0": {
+                "status": "exact",
+                "hosted_version": "male-cns:v1.0",
+                "checked_at": "2026-09-15T00:00:00+00:00",
+            },
+            "banc_v888": {
+                "status": "unavailable",
+                "evidence": ["404"],
+                "checked_at": "2026-09-15T00:00:00+00:00",
+            },
+            "mushroombody": {
+                "status": "unknown",
+                "checked_at": "2026-09-15T00:00:00+00:00",
+            },
+        })
+
+    def test_expanded_run_says_what_will_be_skipped(self):
+        from ui.tabs.nb_find_lines import coverage_notices
+
+        notices = coverage_notices(
+            ["male-cns:v1.0", "banc_v888", "mushroombody"], self._mixed(),
+            expand=True)
+
+        assert len(notices) == 1
+        notice = notices[0]
+        assert "will be skipped" in notice
+        assert "banc_v888" in notice and "not hosted" in notice
+        assert "mushroombody" in notice and "unverified" in notice
+        assert "male-cns:v1.0" not in notice
+
+    def test_ordinary_run_keeps_the_searching_anyway_text(self):
+        from ui.tabs.nb_find_lines import coverage_notices
+
+        notices = coverage_notices(
+            ["male-cns:v1.0", "banc_v888", "mushroombody"], self._mixed(),
+            expand=False)
+
+        joined = "\n".join(notices)
+        assert "searching it anyway" in joined
+        assert "will be skipped" not in joined
+
+    def test_nothing_to_report_when_every_dataset_is_covered(self):
+        from ui.tabs.nb_find_lines import coverage_notices
+
+        snapshot = self._snapshot({
+            "male-cns:v1.0": {
+                "status": "exact",
+                "hosted_version": "male-cns:v1.0",
+                "checked_at": "2026-09-15T00:00:00+00:00",
+            },
+        })
+        assert coverage_notices(["male-cns:v1.0"], snapshot, expand=True) == []
+
+    def test_all_unverified_scope_stays_silent(self):
+        from ui.tabs.nb_find_lines import coverage_notices
+
+        snapshot = self._snapshot({
+            "mushroombody": {
+                "status": "unknown",
+                "checked_at": "2026-09-15T00:00:00+00:00",
+            },
+        })
+        # Nothing is covered, so the run takes the ordinary path: the
+        # dataset is attempted, not skipped.
+        assert coverage_notices(["mushroombody"], snapshot, expand=True) == []
+
+    def test_missing_snapshot_notifies_nothing(self):
+        from ui.tabs.nb_find_lines import coverage_notices
+
+        assert coverage_notices(["male-cns:v1.0"], None, expand=True) == []
+
+
+class TestCoverageRefreshLatch:
+    """The refresh latch records a successful probe, not an attempt
+    (NB-UI-10)."""
+
+    @pytest.fixture(autouse=True)
+    def _reset_latch(self, monkeypatch):
+        from ui.tabs import nb_find_lines as tab
+
+        monkeypatch.setattr(tab, "_COVERAGE_REFRESH_STARTED", False)
+        monkeypatch.setattr(tab, "_COVERAGE_REFRESH_COOLDOWN_UNTIL", 0.0)
+        return tab
+
+    def test_offline_refresh_is_retried_after_the_cooldown(self, _reset_latch):
+        tab = _reset_latch
+        assert tab.coverage_refresh_allowed(now=1000.0)
+
+        # The offline shape: refresh() returns quietly with nb_version=None.
+        offline = nbc.CoverageSnapshot.from_dict({
+            "nb_version": None,
+            "created_at": None,
+            "datasets": {"male-cns:v1.0": {"status": "unknown"}},
+        })
+        assert tab.coverage_probed(offline) is False
+        tab.note_coverage_refresh_outcome(tab.coverage_probed(offline), now=1000.0)
+
+        assert not tab.coverage_refresh_allowed(now=1000.0)
+        assert not tab.coverage_refresh_allowed(now=1059.0)
+        assert tab.coverage_refresh_allowed(now=1060.0)
+
+    def test_probed_refresh_latches_for_the_process(self, _reset_latch):
+        tab = _reset_latch
+        probed = nbc.CoverageSnapshot.from_dict({
+            "nb_version": "v3_10_0",
+            "created_at": "2026-09-15T00:00:00+00:00",
+            "datasets": {"male-cns:v1.0": {"status": "exact"}},
+        })
+        assert tab.coverage_probed(probed) is True
+        tab.note_coverage_refresh_outcome(tab.coverage_probed(probed), now=1000.0)
+
+        assert not tab.coverage_refresh_allowed(now=1000.0)
+        assert not tab.coverage_refresh_allowed(now=10_000_000.0)
+
+    def test_crashed_worker_counts_as_a_failed_attempt(self, _reset_latch):
+        tab = _reset_latch
+        assert tab.coverage_probed(False) is False
+        tab.note_coverage_refresh_outcome(tab.coverage_probed(False), now=500.0)
+        assert not tab.coverage_refresh_allowed(now=500.0)
+        assert tab.coverage_refresh_allowed(now=560.0)
+
+    def test_fallback_import_returns_the_module(self, monkeypatch):
+        """The old fallback imported a non-existent attribute `coverage`."""
+        import sys
+
+        from ui.tabs import nb_find_lines as tab
+
+        monkeypatch.setitem(sys.modules, "src.neuronbridge_coverage", None)
+        coverage = tab._coverage_module()
+        assert hasattr(coverage, "load_snapshot")
+        assert hasattr(coverage, "STATUS_UNKNOWN")
+
+
+# ---------------------------------------------------------------------------
+# Image Download is two sources, not a master switch (NB-UI-08), and the
+# format list has to contain what its hint promises (NB-UI-09)
+# ---------------------------------------------------------------------------
+
+def _labelled_controls(client):
+    controls = {}
+    for element in client.elements.values():
+        props = getattr(element, "_props", {})
+        label = props.get("label")
+        if label:
+            controls.setdefault(label, element)
+        text = getattr(element, "text", None)
+        if isinstance(text, str) and text:
+            controls.setdefault(text, element)
+    return controls
+
+
+class TestImageDownloadSources:
+    def test_first_source_is_labelled_from_neuronbridge(
+        self, isolated_history, coverage_isolated
+    ):
+        controls = _labelled_controls(_build_tab("/nbfl-image-sources"))
+        assert "From NeuronBridge" in controls
+        assert "From FlyLight" in controls
+        # The old label claimed to be the master switch for all images.
+        assert "Download Images" not in controls
+        assert controls["From NeuronBridge"].value is False
+        assert controls["From FlyLight"].value is True
+
+    def test_summaries_are_disabled_when_no_source_is_checked(
+        self, isolated_history, coverage_isolated
+    ):
+        controls = _labelled_controls(_build_tab("/nbfl-image-summaries"))
+        pdf = controls["PDF Summary"]
+        pptx = controls["PPTX Summary"]
+        assert pdf.enabled and pptx.enabled  # From FlyLight is on by default
+
+        controls["From FlyLight"].set_value(False)
+        assert not pdf.enabled and not pptx.enabled
+
+        controls["From NeuronBridge"].set_value(True)
+        assert pdf.enabled and pptx.enabled
+
+    def test_image_formats_offer_every_format_the_hint_promises(
+        self, isolated_history, coverage_isolated
+    ):
+        from src.flylight_downloader import FILE_FORMATS
+
+        controls = _labelled_controls(_build_tab("/nbfl-image-formats"))
+        formats = controls["Image Formats"]
+        # G2: the list is the downloader's own vocabulary, not a second copy.
+        assert list(formats.options) == [
+            key for key in FILE_FORMATS if key != "all"]
+        assert list(formats.value) == ["png", "jpg"]
+
+    def test_selected_formats_and_default_source_reach_the_run(
+        self, isolated_history, coverage_isolated, monkeypatch
+    ):
+        captured = _mock_output_panel_run(monkeypatch)
+        client = _build_tab("/nbfl-image-formats-payload")
+        controls = _labelled_controls(client)
+        controls["Image Formats"].set_value(["h5j", "json"])
+        _chip_input(client, "EM Neurons (bodyId, type, or instance)").add_values(
+            ["Tm4"])
+        _click_run(client, "Find Driver Lines")
+
+        params = captured[0]["method_params"]
+        assert params["image_formats"] == ["h5j", "json"]
+        # NB-UI-08: renaming the control changed no run behaviour — the
+        # untouched default is still a FlyLight download.
+        assert params["download_images"] == "flylight"

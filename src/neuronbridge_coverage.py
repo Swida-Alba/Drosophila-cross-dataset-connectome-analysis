@@ -514,10 +514,11 @@ def refresh(
 ) -> CoverageSnapshot:
     """Refresh and persist the coverage snapshot for ``datasets``.
 
-    Per-dataset TTL: verdicts younger than ``ttl_days`` survive without
-    re-probing, and a NeuronBridge version change invalidates everything.
-    An unreachable NeuronBridge returns the persisted snapshot untouched —
-    never a blanket ``unknown`` rewrite.
+    Per-dataset TTL: settled verdicts (exact / aligned / unavailable)
+    younger than ``ttl_days`` survive without re-probing, ``unknown``
+    verdicts are always re-probed, and a NeuronBridge version change
+    invalidates everything.  An unreachable NeuronBridge returns the
+    persisted snapshot untouched — never a blanket ``unknown`` rewrite.
     """
     requested = [str(dataset) for dataset in datasets or [] if str(dataset)]
     with _LOCK:
@@ -553,6 +554,12 @@ def refresh(
         same_version = existing is not None and existing.nb_version == live_version
         if same_version:
             for dataset, coverage in existing.datasets.items():
+                # Only SETTLED verdicts are reused.  ``unknown`` means "we
+                # could not tell" — caching that for the whole TTL would pin
+                # a dataset that a later probe can verify (NB-UI-01), so it
+                # is re-probed on every refresh instead.
+                if coverage.status == STATUS_UNKNOWN:
+                    continue
                 if _age_days(coverage.checked_at) <= ttl_days:
                     merged[dataset] = coverage
 

@@ -7,6 +7,7 @@ happens inside pytest ``tmp_path``.  No network, no multiprocessing.
 
 import json
 import os
+import re
 import sys
 import types
 import warnings
@@ -1506,6 +1507,10 @@ def test_analyze_colabeling_end_to_end(finder_with_client, tmp_path, monkeypatch
     report = (out / "colabeling_report.html").read_text(encoding="utf-8")
     assert "Co-Labeling Analysis Report" in report
     assert "pair-card" in report  # shared MBON01 -> weighted_jaccard > 0.1
+    # The report only links artifacts this run wrote (NB-UI-03).
+    hrefs = re.findall(r'href="([^"]+)"', report)
+    assert hrefs and all((out / h.rstrip("/")).exists() for h in hrefs)
+    assert 'src="colabeling_matrix_rank_correlation.html"' in report
 
     # Heatmaps created via the fake VisConnMatInteractive
     assert len(viz_calls) >= 5

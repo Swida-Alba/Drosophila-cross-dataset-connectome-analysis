@@ -244,6 +244,54 @@ class TestRefresh:
         assert snapshot.coverage_of("hemibrain:v1.2.1").status == "exact"
         assert "banc_v626" not in snapshot.datasets
 
+    def test_unknown_verdicts_are_reprobed_within_the_ttl(
+            self, fresh_root, frozen_clock, monkeypatch):
+        """`unknown` means "we could not tell", not a fact: TTL-protecting it
+        pinned a dataset a later probe can verify for up to seven days, and
+        expanded runs routed names around it (NB-UI-01)."""
+        monkeypatch.setattr(nbc, "sample_body_ids", lambda ds, **kw: ["1"])
+        checked = _stamp(frozen_clock, days_ago=0)
+        _write_snapshot(fresh_root, {
+            "nb_version": "v3_10_0",
+            "created_at": checked,
+            "datasets": {
+                "manc:v1.2.3": {"status": "unknown", "checked_at": checked},
+            },
+        })
+        client = StubClient(lambda url: _records_response(
+            _Record("FlyEM_MANC_v1.2.1", "manc:v1.2.1:10120")))
+        snapshot = nbc.refresh(
+            ["manc:v1.2.3"], client=client,
+            cache_root=fresh_root, nb_version="v3_10_0",
+        )
+        assert client.calls, "a fresh `unknown` verdict must still be probed"
+        assert snapshot.coverage_of("manc:v1.2.3").status == "aligned"
+
+    def test_settled_verdicts_survive_a_refresh_of_another_dataset(
+            self, fresh_root, frozen_clock, monkeypatch):
+        """De-sticking `unknown` must not disturb the settled entries."""
+        monkeypatch.setattr(nbc, "sample_body_ids", lambda ds, **kw: ["1"])
+        checked = _stamp(frozen_clock, days_ago=nbc.DEFAULT_TTL_DAYS - 1)
+        _write_snapshot(fresh_root, {
+            "nb_version": "v3_10_0",
+            "created_at": checked,
+            "datasets": {
+                "male-cns:v1.0": {
+                    "status": "aligned",
+                    "hosted_version": "male-cns:v0.9",
+                    "checked_at": checked,
+                },
+                "banc_v888": {"status": "unknown", "checked_at": checked},
+            },
+        })
+        client = StubClient(lambda url: {"results": []})
+        snapshot = nbc.refresh(
+            ["banc_v888"], client=client,
+            cache_root=fresh_root, nb_version="v3_10_0",
+        )
+        assert snapshot.coverage_of("male-cns:v1.0").status == "aligned"
+        assert client.calls  # banc_v888 re-probed, male-cns reused
+
     def test_fresh_snapshot_reuses_verdicts_without_probing(
             self, fresh_root, frozen_clock):
         checked = _stamp(
