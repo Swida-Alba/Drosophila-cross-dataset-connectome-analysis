@@ -8916,9 +8916,12 @@ class NeuronBridgeFinder:
             ),
         ])
         if not viz_blocks:
+            # Reached with Heatmaps off, but also when a requested plot could
+            # not be rendered — so state what is known, not why.
             viz_blocks = (
-                '        <p><em>No visualizations were written for this run '
-                '(heatmap output was off). The CSV outputs above are complete.</em></p>\n'
+                '        <p><em>No interactive visualizations were written for '
+                'this run (Heatmaps were off, or the plots could not be '
+                'rendered). The CSV outputs listed below are complete.</em></p>\n'
             )
         
         html_content += f'''

@@ -118,8 +118,12 @@ def create_nb_find_neuron_tab():
                 )
 
                 # Profile outputs are a child of the 3D visualization: with
-                # 'Visualize Top Neurons' off the backend renders nothing.
-                enable_only_when(visualize, profile_pdf, pdf_cols, pdf_rows)
+                # 'Visualize Top Neurons' off the backend renders nothing,
+                # and the layout inputs only shape the profile PDF.
+                enable_only_when(visualize, profile_pdf)
+                enable_only_when(
+                    (visualize, profile_pdf), pdf_cols, pdf_rows,
+                    require_all=True)
 
 
     with results_col:

@@ -2817,19 +2817,22 @@ def profile_formats(profile_pdf: bool, visualize: bool) -> Optional[List[str]]:
     return ['pdf'] if (profile_pdf and visualize) else None
 
 
-def enable_only_when(parent, *dependents) -> None:
+def enable_only_when(parent, *dependents, require_all: bool = False) -> None:
     """Enable *dependents* only while *parent* is checked, now and on change.
 
     *parent* may also be a list/tuple of toggles; the dependents are then
     enabled while **any** of them is checked (two independent image sources,
-    for instance).  Used instead of ``bind_enabled_from`` so the dependency is
-    expressed by the same value-change path the run reads: a control that is
-    visible but cannot take effect is disabled rather than silently ignored.
+    for instance) — or, with ``require_all``, while **every** one of them is
+    (a layout control that needs the 3D parent AND the Profile PDF switch).
+    Used instead of ``bind_enabled_from`` so the dependency is expressed by
+    the same value-change path the run reads: a control that is visible but
+    cannot take effect is disabled rather than silently ignored.
     """
     parents = tuple(parent) if isinstance(parent, (list, tuple)) else (parent,)
 
     def _sync(*_args) -> None:
-        enabled = any(bool(item.value) for item in parents)
+        values = [bool(item.value) for item in parents]
+        enabled = all(values) if require_all else any(values)
         for control in dependents:
             control.set_enabled(enabled)
 

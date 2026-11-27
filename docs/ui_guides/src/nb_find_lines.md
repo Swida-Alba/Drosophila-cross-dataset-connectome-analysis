@@ -24,7 +24,7 @@ NeuronBridge hosts EM bodies for a subset of DROCAT's datasets, and only at spec
 - <b>Hosted exactly</b> — searched as-is (e.g. hemibrain:v1.2.1, male-cns:v0.9, manc:v1.2.1, flywire FAFB v783).
 - <b>Aligned</b> — the same bodies live in another hosted release (e.g. <code>male-cns:v1.0 → male-cns:v0.9</code>, <code>manc:v1.2.3 → manc:v1.2.1</code>); expansion searches the hosted release's names.
 - <b>Not hosted (disabled)</b> — datasets with no NeuronBridge records (e.g. the BANC releases, <code>optic-lobe:v1.1</code>) are greyed out; runs targeting them warn but never block, in case a snapshot is stale or the refresh failed.
-- <b>Coverage unverified</b> — datasets the snapshot never confirmed (offline start, or a probe that could not answer) stay selectable. With expansion on, the pre-run notice lists them as skipped, and bodyId chips still search them directly.
+- <b>Coverage unverified</b> — datasets the snapshot never confirmed (no local neuron table to sample from, an offline start, or a probe that could not answer) stay selectable. With expansion on, the pre-run notice lists them as skipped and the run's <code>user_warning_notes.txt</code> names them; bodyId chips still search them directly. An unverified verdict is re-probed at the next refresh rather than held for the usual 7 days.
 
   
 ## Inputs &amp; examples

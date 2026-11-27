@@ -89,8 +89,12 @@ nbc.warnings_for(["banc_v626"], snapshot)     # advisory warning strings
 
 Contract: `unknown` never disables; `unavailable` only warns — a stale or
 failed refresh must never lock out a dataset that works. Snapshot persisted
-at `cache/neuronbridge/coverage_snapshot.json`, per-dataset 7-day TTL keyed
-on NeuronBridge's `current.txt` version.
+at `cache/neuronbridge/coverage_snapshot.json`; settled verdicts (`exact`,
+`aligned`, `unavailable`) are reused for 7 days, keyed on NeuronBridge's
+`current.txt` version, while an `unknown` verdict is re-probed on every
+refresh (it means "could not tell", not a fact). An unreachable NeuronBridge
+makes `refresh()` return the persisted snapshot — or an all-`unknown` one
+with `nb_version=None` — without raising.
 
 ### `src/neuronbridge_query_expansion.py`
 
@@ -101,8 +105,19 @@ chip, resolve cross-dataset equivalents with the row-based type resolver
 one `find_lines_batch` per chip. Writes `expansion_map.csv`,
 `expansion_summary.json`, and `user_warning_notes.txt` (coverage notes
 carry a `coverage:` prefix) into one
-`NB-find-lines-expanded_*` run folder. Mapper-unavailable or coverage-unknown
-degrades to the plain query path. See `skills/drocat-usage/tabs/nb-find-lines.md`.
+`NB-find-lines-expanded_*` run folder. A missing mapper, or a selection with
+no verified dataset, degrades to the plain query path; in a mixed selection
+name chips go to the verified releases only, and one `coverage:` line in
+`user_warning_notes.txt` names the unverified datasets (the summary keeps
+`unavailable_datasets` and `coverage_unknown_datasets` apart). See
+`skills/drocat-usage/tabs/nb-find-lines.md`.
+
+### `src/neuronbridge_params.py`
+
+Stdlib-only vocabularies shared by the engine and the UI, so the two cannot
+drift: `TYPE_SORT_KEYS` (the `sort_by` of `find_neurons_batch` /
+`analyze_colabeling`; an unrecognized key falls back to
+`DEFAULT_TYPE_SORT_KEY`, `max_score`) and `SIMILARITY_METHODS`.
 
 ## Notes
 

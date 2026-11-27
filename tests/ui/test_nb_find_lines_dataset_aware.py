@@ -16,6 +16,8 @@ Covers the plan
 import asyncio
 import json
 import sys
+import threading
+import time
 import types
 from pathlib import Path
 
@@ -289,6 +291,34 @@ class TestRunPayloadAndHistory:
         assert hs.recent() == ["PPL.*"]
         assert hs.datasets_of("PPL.*") == []
 
+    def test_contains_mode_records_the_chip_not_the_pattern(
+        self, isolated_history, coverage_isolated, monkeypatch
+    ):
+        """Match by = Contains sends `.*aMe12.*` to the backend; history must
+        keep the chip the user typed, because a history chip is re-inserted
+        verbatim (NB-UI-07)."""
+        captured = _mock_output_panel_run(monkeypatch)
+        pools = {"male-cns:v1.0": {"type": [("aMe12", "type")]}}
+        monkeypatch.setattr(ts, "get_dataset_pools", lambda ds: pools.get(str(ds), {}))
+
+        client = _build_tab("/nbfl-run-contains-mode")
+        _dataset_selector(client).value = ["male-cns:v1.0"]
+        _chip_input(client, "EM Neurons (bodyId, type, or instance)").add_values(
+            ["aMe12"])
+        match_by = next(
+            element for element in client.elements.values()
+            if type(element).__name__ == "Select"
+            and element._props.get("label") == "Match by"
+        )
+        match_by.set_value("contains")
+        _click_run(client, "Find Driver Lines")
+
+        # The pattern still reaches the backend...
+        assert captured[0]["method_params"]["queries"] == [".*aMe12.*"]
+        # ...while history keeps the chip, with its resolved dataset badge.
+        assert hs.recent() == ["aMe12"]
+        assert hs.datasets_of("aMe12") == ["male-cns:v1.0"]
+
     def test_expansion_toggle_off_routes_to_the_plain_tool(
         self, isolated_history, coverage_isolated, monkeypatch
     ):
@@ -476,6 +506,85 @@ class TestCoverageRefreshLatch:
         assert not tab.coverage_refresh_allowed(now=500.0)
         assert tab.coverage_refresh_allowed(now=560.0)
 
+    # -- the wiring, not just the helpers: the WORKER records the outcome --
+
+    @staticmethod
+    def _build_and_wait_for_worker(monkeypatch, url, refresh):
+        """Build the tab with ``refresh`` stubbed; return ``(tab, event)``
+        with ``event`` set once the worker thread has recorded its outcome."""
+        from ui.tabs import nb_find_lines as tab
+
+        recorded = threading.Event()
+        real_note = tab.note_coverage_refresh_outcome
+
+        def _spy(probed, now=None):
+            real_note(probed, now)
+            recorded.set()
+
+        monkeypatch.setattr(nbc, "refresh", refresh)
+        monkeypatch.setattr(tab, "note_coverage_refresh_outcome", _spy)
+        _build_tab(url)
+        return tab, recorded
+
+    def test_unprobed_worker_releases_the_latch_without_a_poll(
+        self, _reset_latch, isolated_history, coverage_isolated, monkeypatch
+    ):
+        """The real offline shape is a snapshot with ``nb_version=None``. The
+        poll used to treat only ``False`` and an exhausted budget as
+        finished, so this result kept it ticking for the whole 120 s budget
+        — and a page closed before that left the latch set for the rest of
+        the process."""
+        offline = nbc.CoverageSnapshot.from_dict({
+            "nb_version": None,
+            "created_at": None,
+            "datasets": {
+                dataset: {"status": "unknown"} for dataset in DATASETS},
+        })
+        tab, recorded = self._build_and_wait_for_worker(
+            monkeypatch, "/nbfl-latch-unprobed-worker",
+            lambda datasets, **kwargs: offline)
+
+        assert recorded.wait(10.0), "the worker never recorded an outcome"
+        assert tab._COVERAGE_REFRESH_STARTED is False
+        assert not tab.coverage_refresh_allowed()  # inside the cooldown
+        assert tab.coverage_refresh_allowed(now=time.monotonic() + 61.0)
+
+    def test_crashed_worker_releases_the_latch_without_a_poll(
+        self, _reset_latch, isolated_history, coverage_isolated, monkeypatch
+    ):
+        def _unreachable(datasets, **kwargs):
+            raise ConnectionError("simulated unreachable NeuronBridge")
+
+        tab, recorded = self._build_and_wait_for_worker(
+            monkeypatch, "/nbfl-latch-crashed-worker", _unreachable)
+
+        assert recorded.wait(10.0), "the worker never recorded an outcome"
+        assert tab._COVERAGE_REFRESH_STARTED is False
+        assert tab.coverage_refresh_allowed(now=time.monotonic() + 61.0)
+
+    def test_probed_worker_latches_without_a_poll(
+        self, _reset_latch, isolated_history, coverage_isolated, monkeypatch
+    ):
+        probed = nbc.CoverageSnapshot.from_dict({
+            "nb_version": "v3_10_0",
+            "created_at": "2026-09-15T00:00:00+00:00",
+            "datasets": {
+                "male-cns:v1.0": {
+                    "status": "exact",
+                    "hosted_version": "male-cns:v1.0",
+                    "checked_at": "2026-09-15T00:00:00+00:00",
+                },
+            },
+        })
+        tab, recorded = self._build_and_wait_for_worker(
+            monkeypatch, "/nbfl-latch-probed-worker",
+            lambda datasets, **kwargs: probed)
+
+        assert recorded.wait(10.0), "the worker never recorded an outcome"
+        assert tab._COVERAGE_REFRESH_STARTED is True
+        assert tab._COVERAGE_REFRESH_COOLDOWN_UNTIL == 0.0
+        assert not tab.coverage_refresh_allowed(now=time.monotonic() + 10 ** 6)
+
     def test_fallback_import_returns_the_module(self, monkeypatch):
         """The old fallback imported a non-existent attribute `coverage`."""
         import sys
@@ -560,3 +669,23 @@ class TestImageDownloadSources:
         # NB-UI-08: renaming the control changed no run behaviour — the
         # untouched default is still a FlyLight download.
         assert params["download_images"] == "flylight"
+
+    def test_no_source_records_no_summary_request(
+        self, isolated_history, coverage_isolated, monkeypatch
+    ):
+        """Both sources off: nothing downloads, so the run must not record a
+        summary that its (still checked, but disabled) checkbox appears to
+        ask for — the summaries are built from downloaded images."""
+        captured = _mock_output_panel_run(monkeypatch)
+        client = _build_tab("/nbfl-no-source-payload")
+        controls = _labelled_controls(client)
+        controls["From FlyLight"].set_value(False)
+        assert controls["PDF Summary"].value is True  # checked, yet disabled
+        _chip_input(client, "EM Neurons (bodyId, type, or instance)").add_values(
+            ["Tm4"])
+        _click_run(client, "Find Driver Lines")
+
+        params = captured[0]["method_params"]
+        assert params["download_images"] is None
+        assert params["summary_format"] is None
+        assert params["download_img_for_top_n_lines"] is None

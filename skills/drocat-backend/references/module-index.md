@@ -119,11 +119,15 @@ BodyId-level type-mapping **validate-expand-visualize** orchestrator (CLI
 
 - `refresh(datasets, client=None, force=False, ttl_days=7, nb_version=None)` → advisory `CoverageSnapshot` (exact / aligned / unavailable / unknown per dataset)
 - `load_snapshot()`, `snapshot.covered_datasets(...)`, `snapshot.unavailable_datasets(...)`, `warnings_for(...)`, `sample_body_ids(dataset)`, `probe_coverage(...)`, `classify_records(...)`
-- Snapshot: `cache/neuronbridge/coverage_snapshot.json`; offline never invalidates state
+- Snapshot: `cache/neuronbridge/coverage_snapshot.json`; offline never invalidates state (settled verdicts are TTL-reused, `unknown` is re-probed on every refresh, an unreachable server returns without raising)
 
 ## neuronbridge_query_expansion (`src/neuronbridge_query_expansion.py`)
 
 - `ExpandedLineFinder(verbose, separate_splitgal4, region, max_workers).run(queries, dataset, expand_names, coverage_datasets, ...)` → coverage-routed, name-expanded Find Lines (one `find_lines_batch` per chip; `NB-find-lines-expanded_*` run folder with `expansion_map.csv` / `expansion_summary.json` / `user_warning_notes.txt`)
+
+## neuronbridge_params (`src/neuronbridge_params.py`)
+
+- `TYPE_SORT_KEYS`, `DEFAULT_TYPE_SORT_KEY`, `SIMILARITY_METHODS` — stdlib-only vocabularies shared by the engine and the UI tabs (both `Sort By` dropdowns are built from `TYPE_SORT_KEYS`; an unrecognized key falls back to `max_score`)
 
 ## flylight_downloader (`src/flylight_downloader.py`)
 

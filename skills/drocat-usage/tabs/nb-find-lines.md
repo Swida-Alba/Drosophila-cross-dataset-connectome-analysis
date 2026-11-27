@@ -94,10 +94,13 @@ runs:
 - `expansion_map.csv` — chip → expanded name → hosted release → mapping
   status/kind;
 - `expansion_summary.json` — the original selection, the coverage routing
-  (selected vs covered vs unavailable datasets), the output-detail mode and
+  (selected vs covered; `unavailable_datasets` = not hosted,
+  `coverage_unknown_datasets` = never verified), the output-detail mode and
   the cleanup audit;
-- `user_warning_notes.txt` — advisory notes for unavailable datasets
-  (`coverage:` prefix), the same convention as the other NB tools;
+- `user_warning_notes.txt` — advisory notes (`coverage:` prefix): one line
+  per unavailable dataset, plus one line naming the unverified datasets that
+  name queries were not routed to — the same convention as the other NB
+  tools;
 - per-chip Find Lines outputs: `{query}_lines.csv`, `line_summary.csv`,
   `gal4_lexa_summary.csv` / `split_gal4_summary.csv` (Split-GAL4
   separation), `parameters.json`, optional `images/` and PDF/PPTX

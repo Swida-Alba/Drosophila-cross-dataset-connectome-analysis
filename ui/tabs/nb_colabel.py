@@ -136,18 +136,22 @@ def create_nb_colabel_tab():
                         "Sort By", list(TYPE_SORT_KEYS), TYPE_SORT_KEYS[0],
                         hint=(
                             "Which score statistic of each labeled type orders "
-                            "the type tables and the profile galleries (max, "
-                            "median, Q3, Q1, average). The expression and "
-                            "similarity matrices are ordered by total "
-                            "expression instead."
+                            "the per-line type tables (*_types.csv, "
+                            "*_type_mapped.csv): max, median, Q3, Q1, average. "
+                            "The expression and similarity matrices keep their "
+                            "own order."
                         ),
                     )
                     pdf_cols = number_input("Profile Images Per Page (cols)", 3, 1, 6)
                     pdf_rows = number_input("Profile Images Per Page (rows)", 2, 1, 6)
 
         # Profile outputs are a child of the 3D skeleton rendering: with
-        # '3D Skeleton' off the backend renders nothing.
-        enable_only_when(visualize_3d, profile_pdf, pdf_cols, pdf_rows)
+        # '3D Skeleton' off the backend renders nothing, and the layout
+        # inputs only shape the profile PDF.
+        enable_only_when(visualize_3d, profile_pdf)
+        enable_only_when(
+            (visualize_3d, profile_pdf), pdf_cols, pdf_rows,
+            require_all=True)
 
     with results_col:
         output_panel.create(run_label="Run Co-Labeling", run_icon="play_arrow")

@@ -4182,12 +4182,22 @@ class TestTabs:
         # the deep-layer warning label exists (hidden until layers >= 4)
         assert any("Layers ≥ 4" in t for t in texts), "deep-layer warning missing"
 
-    def test_find_lines_tab_top_lines_default_is_30(self):
+    def test_find_lines_tab_top_lines_default_is_30(self, monkeypatch, tmp_path):
         """The Find Driver Lines image/visualization top-N defaults to 30
         lines (was 20)."""
         from nicegui import Client
         from nicegui.page import page
         from ui.tabs.nb_find_lines import create_nb_find_lines_tab
+        import src.neuronbridge_coverage as nbc
+
+        # Building the tab kicks the background coverage refresh. Keep the
+        # build network-free and off the real cache: the refresh latch is
+        # released after an unprobed attempt (NB-UI-10), so a build late in a
+        # test session would otherwise probe NeuronBridge for real.
+        monkeypatch.setattr(
+            nbc, "default_cache_root", lambda: tmp_path / "nb-cache")
+        monkeypatch.setattr(
+            nbc, "refresh", lambda datasets, **kwargs: False)
 
         client = Client(page("/nbfindlines-top30"))
         with client:

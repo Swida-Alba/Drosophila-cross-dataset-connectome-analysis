@@ -39,7 +39,8 @@ def isolated_history(tmp_path, monkeypatch):
     return hs
 
 
-def _mock_output_panel_run(monkeypatch, returncode=0, neuron_match=None):
+def _mock_output_panel_run(monkeypatch, returncode=0, neuron_match=None,
+                           output_folder=None):
     """Stub the panel runner and its UI-touching methods.
 
     The run handlers are driven through ``asyncio.run``, which runs on a
@@ -53,7 +54,7 @@ def _mock_output_panel_run(monkeypatch, returncode=0, neuron_match=None):
                        method_name, method_params=None, output_dir=None):
         captured.append((tool_name, constructor_params, method_params))
         return {"returncode": returncode, "files": [], "duration": 0,
-                "cancelled": False, "output_folder": None,
+                "cancelled": False, "output_folder": output_folder,
                 "neuron_match": neuron_match}
 
     monkeypatch.setattr(OutputPanel, "run", fake_run)
@@ -531,3 +532,104 @@ class TestPatternModesRecordRawChips:
         _click_run(client, "Find Homologs")
 
         assert isolated_history.recent() == ["aMe12"]
+
+    def test_inter_dataset_records_raw_chips_not_patterns(
+        self, isolated_history, monkeypatch
+    ):
+        captured = _mock_output_panel_run(
+            monkeypatch, neuron_match={"any_pair": True})
+
+        from ui import type_suggestions as ts
+        from ui.tabs.inter_dataset import create_inter_dataset_tab
+
+        # aMe12 exists only in male-cns, so its badge proves the CHIP was
+        # matched against the pools: a pattern resolves in no pool and falls
+        # back to stamping the whole run selection.
+        pools = {
+            "banc_v888": {"type": [("LNd_b", "type")]},
+            "male-cns:v1.0": {"type": [("aMe12", "type"), ("LNd_b", "type")]},
+        }
+        monkeypatch.setattr(
+            ts, "get_dataset_pools", lambda ds: pools.get(str(ds), {}))
+
+        client = Client(page("/history-pattern-inter-dataset"))
+        with client:
+            create_inter_dataset_tab()
+
+        selector = next(
+            element for element in client.elements.values()
+            if type(element).__name__ == "Select"
+            and str(element._props.get("label", "")).startswith(
+                "Datasets to compare")
+        )
+        selector.value = ["banc_v888", "male-cns:v1.0"]
+        _chip_input(client, "Source Neurons").add_values(["aMe12"])
+        _chip_input(client, "Target Neurons").add_values(["LNd_b"])
+        _set_contains(client)
+        _click_run(client, "Run Comparison")
+
+        assert captured and captured[0][0] == "inter_dataset"
+        assert ".*aMe12.*" in str(captured[0])
+        assert isolated_history.recent() == ["aMe12", "LNd_b"]
+        assert isolated_history.datasets_of("aMe12") == ["male-cns:v1.0"]
+        assert isolated_history.datasets_of("LNd_b") == [
+            "banc_v888", "male-cns:v1.0"]
+
+    def test_network_records_raw_chip_not_pattern(
+        self, isolated_history, monkeypatch
+    ):
+        captured = _mock_output_panel_run(
+            monkeypatch, neuron_match={"any_pair": True})
+
+        from ui.tabs.network import create_network_tab
+
+        client = Client(page("/history-pattern-network"))
+        with client:
+            create_network_tab()
+        _chip_input(client, "Query Neurons").add_values(["aMe12"])
+        _set_contains(client)
+        _click_run(client, "Find Network")
+
+        assert captured and captured[0][0] == "find_network"
+        assert ".*aMe12.*" in str(captured[0])
+        assert isolated_history.recent() == ["aMe12"]
+
+    def test_type_validation_records_raw_chip_not_pattern(
+        self, isolated_history, monkeypatch, tmp_path
+    ):
+        # A run folder that does not exist keeps the post-run notices and the
+        # "Open run folder" buttons (UI the page-less handler cannot build)
+        # out of the test.
+        captured = _mock_output_panel_run(
+            monkeypatch, output_folder=str(tmp_path / "missing-run"))
+        monkeypatch.setattr(OutputPanel, "set_notice", lambda self, text: None)
+        monkeypatch.setattr(OutputPanel, "clear_notice", lambda self: None)
+
+        from ui import type_suggestions as ts
+        from ui.tabs import type_validation as tab_module
+        from ui.tabs.type_validation import create_type_validation_tab
+
+        pools = {"male-cns:v1.0": {"type": [("aMe12", "type")]}}
+        monkeypatch.setattr(
+            ts, "get_dataset_pools", lambda ds: pools.get(str(ds), {}))
+        monkeypatch.setattr(tab_module, "_scene_cap_line", lambda run_dir: None)
+
+        client = Client(page("/history-pattern-type-validation"))
+        with client:
+            create_type_validation_tab()
+
+        source = next(
+            element for element in client.elements.values()
+            if type(element).__name__ == "Select"
+            and element._props.get("label") == "Source Dataset"
+        )
+        source.value = "male-cns:v1.0"
+        _chip_input(client, "Source Types / Categories").add_values(["aMe12"])
+        _set_contains(client)
+        _click_run(client, "Run Validation")
+
+        assert captured and captured[0][0] == "type_mapping_validation"
+        # The pattern rides in the constructor params (``query_types``).
+        assert ".*aMe12.*" in str(captured[0][1])
+        assert isolated_history.recent() == ["aMe12"]
+        assert isolated_history.datasets_of("aMe12") == ["male-cns:v1.0"]

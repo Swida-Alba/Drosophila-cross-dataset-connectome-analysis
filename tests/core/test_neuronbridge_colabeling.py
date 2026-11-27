@@ -183,6 +183,12 @@ def test_colabeling_keeps_expression_csvs_when_heatmaps_off(tmp_path, monkeypatc
     # ...and no heatmap is claimed.
     assert not (run_dir / "expression_matrix.html").exists()
     assert "<iframe" not in report
+    # The notice points at the file list, which the report prints after the
+    # Visualizations section — so "below", never "above".
+    notice_at = report.index("No interactive visualizations")
+    assert "CSV outputs listed below" in report[notice_at:]
+    assert "CSV outputs above" not in report
+    assert notice_at < report.index("<h2>📁 Output Files</h2>")
     _assert_links_resolve(run_dir, report)
 
 

@@ -69,15 +69,18 @@ def note_coverage_refresh_outcome(probed, now=None):
 
     ``refresh()`` does not raise when the server is unreachable — it returns
     an all-unknown snapshot (or the persisted one) with ``nb_version=None``.
-    That shape is the only reliable "we did not probe" signal.
+    That shape is the only reliable "we did not probe" signal.  Called from
+    the worker thread, so the failure path arms the cooldown BEFORE it
+    clears the in-flight flag: a tab build must never see the window between
+    the two writes and start a second refresh inside it.
     """
     global _COVERAGE_REFRESH_STARTED, _COVERAGE_REFRESH_COOLDOWN_UNTIL
     if probed:
         _COVERAGE_REFRESH_STARTED = True
         return
-    _COVERAGE_REFRESH_STARTED = False
     _COVERAGE_REFRESH_COOLDOWN_UNTIL = (
         (time.monotonic() if now is None else now) + _COVERAGE_REFRESH_COOLDOWN_S)
+    _COVERAGE_REFRESH_STARTED = False
 
 
 def coverage_probed(snapshot):
@@ -261,10 +264,17 @@ def create_nb_find_lines_tab():
                 The latch records a *successful* probe, not an attempt:
                 `refresh()` returns quietly when the server is unreachable,
                 so latching on the attempt would freeze an unprobed snapshot
-                for the rest of the process (NB-UI-10)."""
+                for the rest of the process (NB-UI-10).  The WORKER records
+                the outcome, never `_poll`: the timer dies with its page, so
+                a latch released from the poll would stay set whenever the
+                page closed before the worker finished, and an unprobed
+                result (a snapshot, not ``False``) would keep the poll
+                ticking out its whole budget before releasing it."""
                 global _COVERAGE_REFRESH_STARTED
                 if not coverage_refresh_allowed():
                     return
+                # In-flight guard: a second tab build must not start a
+                # second thread while this one runs.
                 _COVERAGE_REFRESH_STARTED = True
                 holder = {"snapshot": None}
 
@@ -274,11 +284,15 @@ def create_nb_find_lines_tab():
                         holder["snapshot"] = coverage.refresh(DATASETS)
                     except Exception:
                         holder["snapshot"] = False  # stop the polling
+                    finally:
+                        note_coverage_refresh_outcome(
+                            coverage_probed(holder["snapshot"]))
 
                 try:
                     import threading
                     threading.Thread(target=_worker, daemon=True).start()
                 except Exception:
+                    # The worker never ran, so it never recorded an outcome.
                     note_coverage_refresh_outcome(False)
                     return
 
@@ -287,20 +301,19 @@ def create_nb_find_lines_tab():
                 def _poll():
                     polls["left"] -= 1
                     snapshot = holder["snapshot"]
-                    if coverage_probed(snapshot):
+                    # Any finished worker (``False`` or a snapshot), or a
+                    # poll budget spent on a slow one.  The worker owns the
+                    # latch either way; this only applies the result.
+                    if snapshot is not None or polls["left"] <= 0:
                         timer.active = False
-                        _apply_coverage(snapshot)
-                        return
-                    if snapshot is False or polls["left"] <= 0:
-                        timer.active = False
-                        # Offline / no verdict: a later tab build may retry
-                        # once the cooldown has elapsed.
-                        note_coverage_refresh_outcome(False)
+                        if coverage_probed(snapshot):
+                            _apply_coverage(snapshot)
 
                 try:
                     timer = ui.timer(1.0, _poll)
                 except Exception:
-                    note_coverage_refresh_outcome(False)
+                    # No poller: the worker still records the outcome, and its
+                    # snapshot is persisted, so the next tab build applies it.
                     return
 
             _kick_coverage_refresh()
@@ -503,12 +516,17 @@ def create_nb_find_lines_tab():
         elif download_images.value:
             dl_source = 'neuronbridge'
 
-        # Summary formats: PDF and/or PPTX (the backend accepts a list)
+        # Summary formats: PDF and/or PPTX (the backend accepts a list). The
+        # summaries are built from downloaded images, so with no source
+        # checked they are not requested: the checkboxes keep their values
+        # while disabled, and the run must not record a summary it cannot
+        # write.
         summary_formats = []
-        if generate_pdf.value:
-            summary_formats.append("pdf")
-        if generate_pptx.value:
-            summary_formats.append("pptx")
+        if dl_source:
+            if generate_pdf.value:
+                summary_formats.append("pdf")
+            if generate_pptx.value:
+                summary_formats.append("pptx")
 
         method_params = {
             "queries": query,

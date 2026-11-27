@@ -28,7 +28,7 @@ result = finder.find_neurons_batch(
     generate_individual_profiles=None,  # ["pdf"] if profiles requested
     visualize_by="bodyId",
     visualization_settings={},          # skeleton settings when visualizing
-    sort_by="score",
+    sort_by="max_score",                # max / median / Q3 / Q1 / avg _score
     pdf_images_per_page=(3, 2),
     background_color="#ffffff",
 )

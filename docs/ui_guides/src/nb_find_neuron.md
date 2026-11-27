@@ -42,7 +42,7 @@ Each chip input takes <b>one line name at a time</b>: commit with Enter (or by l
   <tr><td>Visualize Top N</td><td>10</td><td>How many top matches to render (1–100) in the Advanced Visualization expansion</td></tr>
   <tr><td>Visualize By</td><td>type</td><td>Group visualizations by type or bodyId</td></tr>
   <tr><td>Sort By</td><td>max_score</td><td>Which score statistic of each labeled type orders the results: max_score, median_score, Q3_score, Q1_score or avg_score</td></tr>
-  <tr><td>Profile PDF</td><td>on</td><td>Individual profile PDF for each visualized type, written to <code>individual_profiles/</code>. It is a child of <b>Visualize Top Neurons</b>: with that off, this switch and its <b>Profile Images Per Page (cols/rows)</b> (4/3) layout controls are disabled. Profile background follows the <b>Background</b> setting in the Advanced Visualization expansion. The PDF layout controls sit in Advanced Settings, next to the <b>Output Directory</b> (which inherits your saved default)</td></tr>
+  <tr><td>Profile PDF</td><td>on</td><td>Individual profile PDF for each visualized type, written to <code>individual_profiles/</code> inside each <code>plot-3d_*</code> folder. It is a child of <b>Visualize Top Neurons</b>: with that off, this switch and its <b>Profile Images Per Page (cols/rows)</b> (4/3) layout controls are disabled; the layout controls also stay disabled while this switch is off. Profile background follows the <b>Background</b> setting in the Advanced Visualization expansion. The PDF layout controls sit in Advanced Settings, next to the <b>Output Directory</b> (which inherits your saved default)</td></tr>
 </table>
 
 <div class="callout warn">
@@ -69,7 +69,7 @@ labeling_distribution.html            # score distribution
 user_warning_notes.txt                 # cutoff interpretation notes (when applicable)
 parameters.json
 plot-3d_{ABBREV}_{dataset_folder}/...  # 3D views (when Visualize Top N > 0)
-individual_profiles/...               # PDF/PPTX (when enabled)</code></pre>
+  individual_profiles/...             # profile PNGs + PDF (when Profile PDF is on)</code></pre>
 
   
 ## Output detail
