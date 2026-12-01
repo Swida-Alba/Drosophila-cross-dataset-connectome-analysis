@@ -177,7 +177,7 @@ Where every artifact lives and what each directory is for. Kept in full at `docs
   (`01: fetch clock neuron list from flywire_FAFB_v783`).
 - Published as the rewritten `clock-production` branch of the DROCAT GitHub
   repo (code only, via `publish_clock_production.sh`); never merged into
-  `v4.5.0` (see `README.md`).
+  `main` (see `README.md`).
 
 ## 7. Reusable operations
 

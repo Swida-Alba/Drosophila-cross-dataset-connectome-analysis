@@ -32,7 +32,7 @@ archive/          everything superseded, mirrored by path
 
 This folder is a repository of its own, with history unrelated to DROCAT — the
 effect of an orphan branch, without the coupling: a real branch of DROCAT would
-delete this folder every time you `git switch` back to `v4.5.0`.
+delete this folder every time you `git switch` back to `main`.
 
 - branch `clock-production`; `archive/clock-connectome` holds the two commits
   inherited from the retired `~/Desktop/clock-connectome` skeleton (local only)
@@ -47,7 +47,7 @@ delete this folder every time you `git switch` back to `v4.5.0`.
   expected file digests
 - publishing is repeatable and rewrites history: `./publish_clock_production.sh`
   mirrors this folder, strips the excluded paths with `git-filter-repo`, and
-  force-pushes the single leaf branch — which never merges into `v4.5.0`; this
+  force-pushes the single leaf branch — which never merges into `main`; this
   checkout stays the source of truth
 - a standalone checkout of the published branch is not inside a DROCAT tree,
   so `drocat_backend.py` needs `DROCAT_ROOT` pointing at your DROCAT clone;
@@ -55,7 +55,7 @@ delete this folder every time you `git switch` back to `v4.5.0`.
   (or `git clone --branch clock-production --single-branch`), never by
   switching branches inside a DROCAT checkout
 - DROCAT still ignores this folder through `.git/info/exclude`, a local file,
-  so `v4.5.0` carries no commit for it
+  so `main` carries no commit for it
 
 ## Reaching the backend
 
