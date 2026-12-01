@@ -1,0 +1,276 @@
+{
+  "written_at": "2026-11-22T14:00:22",
+  "script": "analysis/319_floor_violin_combined_morph.py",
+  "question": "the hierarchical seaborn floor violin in three views \u2014 both clustering metrics on the combined-connectivity axis, connectivity alone, morphology alone",
+  "y_axes": {
+    "combined": "S3 = (Jaccard + (rank_union + 1)/2 + cosine)/3",
+    "connectivity": "S3 = (Jaccard + (rank_union + 1)/2 + cosine)/3",
+    "morphology": "raw vector_v2"
+  },
+  "series": {
+    "combined_connectivity": {
+      "color": "#C9A227",
+      "partition": "complete linkage on 1 - S3"
+    },
+    "morphology": {
+      "color": "#33A7B3",
+      "partition": "Ward linkage on 1 - (vector_v2 + 1)/2"
+    }
+  },
+  "repair": "min-size-2 driven by Jaccard, as in the 73/252 reference; the same partitions feed all three figures",
+  "profiling_run": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625",
+  "morphology_run": "data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261020_212314",
+  "rows": 2904,
+  "non_dn3": {
+    "male-cns:v1.0": {
+      "combined_connectivity": {
+        "mean": 0.6762115768990593,
+        "sd": 0.13080529874952102
+      },
+      "morphology": {
+        "mean": 0.678249995452257,
+        "sd": 0.12166608904435325
+      }
+    },
+    "flywire_FAFB_v783": {
+      "combined_connectivity": {
+        "mean": 0.653151375594145,
+        "sd": 0.11675172223897189
+      },
+      "morphology": {
+        "mean": 0.5790374881316314,
+        "sd": 0.22204982238994622
+      }
+    },
+    "banc_v888": {
+      "combined_connectivity": {
+        "mean": 0.5449062736441042,
+        "sd": 0.17479306746049605
+      },
+      "morphology": {
+        "mean": 0.7278985041163137,
+        "sd": 0.09131779846452742
+      }
+    }
+  },
+  "current": {
+    "APDN3": {
+      "male-cns:v1.0": {
+        "combined_connectivity": {
+          "mean": 0.3428469588270632,
+          "n_groups": 1,
+          "pairs": 66
+        },
+        "morphology": {
+          "mean": 0.5875111212904034,
+          "n_groups": 1,
+          "pairs": 66
+        }
+      },
+      "flywire_FAFB_v783": {
+        "combined_connectivity": {
+          "mean": 0.3288795567567917,
+          "n_groups": 1,
+          "pairs": 66
+        },
+        "morphology": {
+          "mean": 0.3734352375449605,
+          "n_groups": 1,
+          "pairs": 66
+        }
+      },
+      "banc_v888": {
+        "combined_connectivity": {
+          "mean": 0.30540659365467315,
+          "n_groups": 1,
+          "pairs": 66
+        },
+        "morphology": {
+          "mean": 0.5699944634757851,
+          "n_groups": 1,
+          "pairs": 66
+        }
+      }
+    },
+    "s-CPDN3A-E": {
+      "male-cns:v1.0": {
+        "combined_connectivity": {
+          "mean": 0.25762592649691723,
+          "min": 0.21267085785204384,
+          "max": 0.32376717783597475,
+          "n_groups": 5,
+          "pairs": 2566,
+          "per_group": {
+            "s-CPDN3A": 0.2622598809188012,
+            "s-CPDN3B": 0.2690125695544685,
+            "s-CPDN3C": 0.22041914632329762,
+            "s-CPDN3D": 0.21267085785204384,
+            "s-CPDN3E": 0.32376717783597475
+          }
+        },
+        "morphology": {
+          "mean": 0.5146576311918034,
+          "min": 0.4649597066862649,
+          "max": 0.5606418801058598,
+          "n_groups": 5,
+          "pairs": 2566,
+          "per_group": {
+            "s-CPDN3A": 0.5154049124069435,
+            "s-CPDN3B": 0.5606418801058598,
+            "s-CPDN3C": 0.49085029978556727,
+            "s-CPDN3D": 0.4649597066862649,
+            "s-CPDN3E": 0.5414313569743818
+          }
+        }
+      },
+      "flywire_FAFB_v783": {
+        "combined_connectivity": {
+          "mean": 0.2653687075641362,
+          "min": 0.23046123350915793,
+          "max": 0.34385937711317427,
+          "n_groups": 5,
+          "pairs": 2465,
+          "per_group": {
+            "s-CPDN3A": 0.23046123350915793,
+            "s-CPDN3B": 0.24293525331025526,
+            "s-CPDN3C": 0.2711239588779505,
+            "s-CPDN3D": 0.23846371501014302,
+            "s-CPDN3E": 0.34385937711317427
+          }
+        },
+        "morphology": {
+          "mean": 0.4681961198986312,
+          "min": 0.43384828721164365,
+          "max": 0.5392920127328579,
+          "n_groups": 5,
+          "pairs": 2465,
+          "per_group": {
+            "s-CPDN3A": 0.46473260469947314,
+            "s-CPDN3B": 0.43384828721164365,
+            "s-CPDN3C": 0.5392920127328579,
+            "s-CPDN3D": 0.4442668792591294,
+            "s-CPDN3E": 0.458840815590052
+          }
+        }
+      },
+      "banc_v888": {
+        "combined_connectivity": {
+          "mean": 0.18664331457745612,
+          "min": 0.16026002576220338,
+          "max": 0.2509585351823621,
+          "n_groups": 5,
+          "pairs": 1424,
+          "per_group": {
+            "s-CPDN3A": 0.2509585351823621,
+            "s-CPDN3B": 0.16037578233535135,
+            "s-CPDN3C": 0.19327008647763383,
+            "s-CPDN3D": 0.16026002576220338,
+            "s-CPDN3E": 0.16835214312972996
+          }
+        },
+        "morphology": {
+          "mean": 0.5746119586796553,
+          "min": 0.41620818958950273,
+          "max": 0.6852395812116451,
+          "n_groups": 5,
+          "pairs": 1424,
+          "per_group": {
+            "s-CPDN3A": 0.592964511792554,
+            "s-CPDN3B": 0.6852395812116451,
+            "s-CPDN3C": 0.6423356878467996,
+            "s-CPDN3D": 0.5363118229577749,
+            "s-CPDN3E": 0.41620818958950273
+          }
+        }
+      }
+    }
+  },
+  "cuts_with_repair": {
+    "APDN3|banc_v888|combined_connectivity|6": 6,
+    "APDN3|banc_v888|morphology|2": 2,
+    "APDN3|banc_v888|morphology|3": 3,
+    "APDN3|banc_v888|morphology|4": 4,
+    "APDN3|banc_v888|morphology|5": 5,
+    "APDN3|banc_v888|morphology|6": 6,
+    "APDN3|flywire_FAFB_v783|combined_connectivity|5": 5,
+    "APDN3|flywire_FAFB_v783|combined_connectivity|6": 6,
+    "APDN3|flywire_FAFB_v783|morphology|4": 4,
+    "APDN3|flywire_FAFB_v783|morphology|5": 5,
+    "APDN3|flywire_FAFB_v783|morphology|6": 6,
+    "APDN3|male-cns:v1.0|combined_connectivity|5": 5,
+    "APDN3|male-cns:v1.0|combined_connectivity|6": 6,
+    "APDN3|male-cns:v1.0|morphology|5": 5,
+    "APDN3|male-cns:v1.0|morphology|6": 6,
+    "s-CPDN3A-E|banc_v888|combined_connectivity|19": 19,
+    "s-CPDN3A-E|banc_v888|combined_connectivity|20": 20,
+    "s-CPDN3A-E|banc_v888|combined_connectivity|21": 21,
+    "s-CPDN3A-E|banc_v888|combined_connectivity|22": 22,
+    "s-CPDN3A-E|banc_v888|combined_connectivity|23": 23,
+    "s-CPDN3A-E|banc_v888|combined_connectivity|24": 24,
+    "s-CPDN3A-E|banc_v888|combined_connectivity|25": 25,
+    "s-CPDN3A-E|banc_v888|combined_connectivity|26": 26,
+    "s-CPDN3A-E|banc_v888|combined_connectivity|27": 27,
+    "s-CPDN3A-E|banc_v888|combined_connectivity|28": 28,
+    "s-CPDN3A-E|banc_v888|combined_connectivity|29": 29,
+    "s-CPDN3A-E|banc_v888|combined_connectivity|30": 30,
+    "s-CPDN3A-E|banc_v888|morphology|18": 18,
+    "s-CPDN3A-E|banc_v888|morphology|19": 19,
+    "s-CPDN3A-E|banc_v888|morphology|20": 20,
+    "s-CPDN3A-E|banc_v888|morphology|21": 21,
+    "s-CPDN3A-E|banc_v888|morphology|22": 22,
+    "s-CPDN3A-E|banc_v888|morphology|23": 23,
+    "s-CPDN3A-E|banc_v888|morphology|24": 24,
+    "s-CPDN3A-E|banc_v888|morphology|25": 25,
+    "s-CPDN3A-E|banc_v888|morphology|26": 26,
+    "s-CPDN3A-E|banc_v888|morphology|27": 27,
+    "s-CPDN3A-E|banc_v888|morphology|28": 28,
+    "s-CPDN3A-E|banc_v888|morphology|29": 29,
+    "s-CPDN3A-E|banc_v888|morphology|30": 30,
+    "s-CPDN3A-E|flywire_FAFB_v783|combined_connectivity|30": 30
+  },
+  "outputs": {
+    "floor_scatter_group_violin_hierarchical_seaborn_combined_morph.png": {
+      "bytes": 930525,
+      "sha256": "92de84e8c5eddffa9fe62de1bc0e0facb10c69e3027d2218935e295a078d19c9"
+    },
+    "floor_scatter_group_violin_hierarchical_seaborn_combined_morph.svg": {
+      "bytes": 1364455,
+      "sha256": "e4bfcbf6771ace192822409a49bf01598f79375708ccd50f8f7a0f4ed0a428e7"
+    },
+    "floor_scatter_group_violin_hierarchical_seaborn_combined_morph_connectivity.png": {
+      "bytes": 726136,
+      "sha256": "0bd041075889678bc62514b394f0bb161a39e97f2aad580cd7f02fc10344f47b"
+    },
+    "floor_scatter_group_violin_hierarchical_seaborn_combined_morph_connectivity.svg": {
+      "bytes": 732011,
+      "sha256": "812a4a6af0f4903d8caf4cd80339285f2899412ee3e529794d14475aa250ec48"
+    },
+    "floor_scatter_group_violin_hierarchical_seaborn_combined_morph_morphology.png": {
+      "bytes": 799531,
+      "sha256": "a54cf23cb487e853d1244ccde69c516760be00de8ae13f48d24f7223b327ca26"
+    },
+    "floor_scatter_group_violin_hierarchical_seaborn_combined_morph_morphology.svg": {
+      "bytes": 682015,
+      "sha256": "011de750d799d566683e9dc6dc3146f0a1dd1927ada414c0174011350aaf2b9b"
+    },
+    "group_tests_hierarchical_combined_morph.csv": {
+      "bytes": 304647,
+      "sha256": "a143aa4c0d45a159ef7252c27d70001673bb996bbbfb44bde2d0404180fc1a06"
+    }
+  },
+  "gates": [
+    "exactly k group rows per (group, dataset, series, k)",
+    "every cut returns k groups; every group >= 2 neurons after min-size-2 repair",
+    "within_combined and within_series finite; S3 within [0,1]",
+    "non-DN3 and current references finite in each figure's units",
+    "the three PNGs above 50 KB and the three SVGs present",
+    "no panel keeps seaborn's raw column name as its y label"
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261122_135535.json",
+    "sha256": "b79953f99a4310b13f7a7537a0634bc7b74bdb2ffbd5be4ae3c1a7c9c88b27cf",
+    "bytes": 6199,
+    "mtime_s": 1795326935.0369925,
+    "stamp": "20261122_135535"
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "written_at": "2026-11-22T14:20:35",
+  "script": "analysis/320_fig4_panelb_connectivity.py",
+  "task": "deck pages 6 (Figure 4B) and 17 (Figure S6A) copied into a two-page PPTX with the composite violin panels replaced by the connectivity SVG as native editable shapes",
+  "source_deck": "article-level/KRL-clock-connectome-A4-20261119.pptx",
+  "source_deck_sha256": "8c5c2f22640fe90b9a3c7c1e0fcc8a4eee638b6fc4f048181c5028033fe21fe2",
+  "source_svg": "data/profiling_and_comparison/figures/floor_scatter/floor_scatter_group_violin_hierarchical_seaborn_combined_morph_connectivity.svg",
+  "source_svg_sha256": "812a4a6af0f4903d8caf4cd80339285f2899412ee3e529794d14475aa250ec48",
+  "output": "article-level/KRL-clock-connectome-A4-20261119_fig4-panelB-connectivity.pptx",
+  "output_sha256": "39c1617beffd1d59b14a2d1b67ba839674be4a83200ca37afd789983699b2eaa",
+  "pages": [
+    6,
+    17
+  ],
+  "jobs": [
+    {
+      "job": "fig4-panelB",
+      "page": 6,
+      "removed": 1044,
+      "inserted": 348,
+      "per_dataset": [
+        {
+          "dataset": "MCNS",
+          "axes_rect_in": [
+            1.539,
+            3.914,
+            1.684,
+            0.921
+          ],
+          "svg_clip": [
+            40.862,
+            326.68,
+            363.657,
+            194.036
+          ],
+          "svg_top": 0.8,
+          "article_top": 0.85,
+          "violin": 29,
+          "quartile": 29,
+          "median": 29,
+          "mean": 29
+        },
+        {
+          "dataset": "FAFB",
+          "axes_rect_in": [
+            3.413,
+            3.914,
+            1.684,
+            0.921
+          ],
+          "svg_clip": [
+            435.769,
+            326.68,
+            363.657,
+            194.036
+          ],
+          "svg_top": 0.8500000000000001,
+          "article_top": 0.85,
+          "violin": 29,
+          "quartile": 29,
+          "median": 29,
+          "mean": 29
+        },
+        {
+          "dataset": "BANC",
+          "axes_rect_in": [
+            5.287,
+            3.914,
+            1.684,
+            0.921
+          ],
+          "svg_clip": [
+            830.676,
+            326.68,
+            363.657,
+            194.036
+          ],
+          "svg_top": 0.8,
+          "article_top": 0.85,
+          "violin": 29,
+          "quartile": 29,
+          "median": 29,
+          "mean": 29
+        }
+      ]
+    },
+    {
+      "job": "S6-panelA",
+      "page": 17,
+      "removed": 180,
+      "inserted": 60,
+      "per_dataset": [
+        {
+          "dataset": "MCNS",
+          "axes_rect_in": [
+            1.499,
+            2.226,
+            1.423,
+            0.779
+          ],
+          "svg_clip": [
+            40.862,
+            78.704,
+            363.657,
+            194.036
+          ],
+          "svg_top": 0.9,
+          "article_top": 0.95,
+          "violin": 5,
+          "quartile": 5,
+          "median": 5,
+          "mean": 5
+        },
+        {
+          "dataset": "FAFB",
+          "axes_rect_in": [
+            3.46,
+            2.226,
+            1.423,
+            0.779
+          ],
+          "svg_clip": [
+            435.769,
+            78.704,
+            363.657,
+            194.036
+          ],
+          "svg_top": 0.9500000000000001,
+          "article_top": 0.95,
+          "violin": 5,
+          "quartile": 5,
+          "median": 5,
+          "mean": 5
+        },
+        {
+          "dataset": "BANC",
+          "axes_rect_in": [
+            5.311,
+            2.226,
+            1.423,
+            0.779
+          ],
+          "svg_clip": [
+            830.676,
+            78.704,
+            363.657,
+            194.036
+          ],
+          "svg_top": 0.8,
+          "article_top": 0.95,
+          "violin": 5,
+          "quartile": 5,
+          "median": 5,
+          "mean": 5
+        }
+      ]
+    }
+  ],
+  "mapping": "SVG axes rect -> article axes rect (same x range); y range -0.05..svg_top -> the page's -0.05..0.85 (Figure 4B) or -0.05..0.95 (S6A)",
+  "stroke_width_pt": 0.18503937007874016,
+  "gates": [
+    "source deck unchanged",
+    "two slides in the output, page numbers frozen to 6 and 17",
+    "1,044 + 180 method shapes removed (348 / 60 per volume)",
+    "348 + 60 connectivity freeforms inserted (29 / 5 of each kind per volume)",
+    "axes, bands, baselines, red boxes, titles and reference rows untouched",
+    "both legends say Connectivity",
+    "22 / 3 pictures preserved, none added"
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261122_141527.json",
+    "sha256": "9ace21f723390c8bdae359bbf3d0486d9b0f1d5fb41ef02029a33b47968d4017",
+    "bytes": 2714,
+    "mtime_s": 1795328127.3724484,
+    "stamp": "20261122_141527"
+  }
+}

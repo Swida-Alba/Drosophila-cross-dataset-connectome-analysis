@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-11-16T17:04:17",
+  "script": "analysis/266_fig10_logy_variant.py",
+  "source_figure": "figures/fig10_user_selection.svg",
+  "inputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock-network-32types/threshold_sweep_1_50/tables/01_edge_survival.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock-network-32types/threshold_sweep_1_50/tables/03_pairwise_similarity.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock-network-32types/threshold_sweep_1_50/tables/04_adjratio_edge_survival.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock-network-32types/threshold_sweep_1_50/tables/06_adjratio_pairwise_similarity.csv"
+  ],
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock-network-32types/threshold_sweep_1_50/figures/fig10_user_selection_logy.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/clock-network-32types/threshold_sweep_1_50/figures/fig10_user_selection_logy.svg"
+  ],
+  "panels": [
+    "E(t)/32 (log y)",
+    "Jaccard(t)",
+    "E(r)/32 (log y)",
+    "Jaccard(r)"
+  ],
+  "y_ticks_per_type": [
+    0.1,
+    1,
+    10,
+    100
+  ],
+  "jaccard_ylim": [
+    0,
+    1
+  ]
+}

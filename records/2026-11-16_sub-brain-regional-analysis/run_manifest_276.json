@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-11-16T19:37:39",
+  "script": "analysis/276_module_symmetry_ratio.py",
+  "definition": "bilateral_edge_share = n_shared / n_type_edges; shared = type edge with both L and R presynaptic bodyIds; unknown-only stays in denominator",
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/18_module_symmetry_ratio.csv"
+  ],
+  "gates": {
+    "rows": 7152,
+    "axes": {
+      "synapse": 2352,
+      "ratio": 4800
+    },
+    "counts_sum": true,
+    "share_in_0_1": true,
+    "all_pooled": true
+  }
+}

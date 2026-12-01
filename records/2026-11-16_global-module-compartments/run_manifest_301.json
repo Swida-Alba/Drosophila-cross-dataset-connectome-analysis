@@ -1,0 +1,42 @@
+{
+  "generated_at": "2026-11-16T23:45:50",
+  "script": "analysis/301_threshold_schematic.py",
+  "kind": "conceptual schematic; no data",
+  "figsize_in": [
+    5.7333,
+    3.2
+  ],
+  "toy_inputs": {
+    "A": 50,
+    "B": 30,
+    "C": 10,
+    "D": 5
+  },
+  "target": {
+    "X": {
+      "total": 500,
+      "other": 405
+    }
+  },
+  "rules": {
+    "t": {
+      "threshold": 10,
+      "kept": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "r": {
+      "threshold": "5%",
+      "kept": [
+        "A",
+        "B"
+      ]
+    }
+  },
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig0_threshold_schematic.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig0_threshold_schematic.svg"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-11-16T19:00:40",
+  "script": "analysis/274_module_symmetry_swarm.py",
+  "definition": "left_weight / (left_weight + right_weight) per type pair; pre-soma L vs R; bodyId edges >=3",
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/16_module_symmetry_type_pairs.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/17_module_symmetry_summary.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig4_symmetry_violin_FB.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig4_symmetry_violin_FB.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig4_symmetry_violin_EB.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig4_symmetry_violin_EB.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig4_symmetry_violin_optic.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig4_symmetry_violin_optic.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig4_symmetry_violin_MB.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig4_symmetry_violin_MB.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig4_symmetry_violin_clock.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig4_symmetry_violin_clock.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig4_symmetry_violin_LH.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig4_symmetry_violin_LH.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig4_symmetry_violin_AL.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig4_symmetry_violin_AL.svg"
+  ],
+  "figure_type": "seaborn violin",
+  "archived_scatter_figures": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/archive/2026-11-16_superseded-symmetry-swarm-figures/data/sub_brain_regional/figures"
+}

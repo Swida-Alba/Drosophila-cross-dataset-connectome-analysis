@@ -1,0 +1,24 @@
+{
+  "generated_at": "2026-11-16T17:17:44",
+  "modules": [
+    "FB",
+    "EB",
+    "optic",
+    "MB",
+    "clock",
+    "LH",
+    "AL"
+  ],
+  "clock_bodyids": {
+    "FAFB": 242,
+    "MCNS": 245,
+    "BANC": 197
+  },
+  "inventory_rows": 3287,
+  "collisions": [],
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/01_module_definitions.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/02_module_type_inventory.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/12_clock32_membership.csv"
+  ]
+}

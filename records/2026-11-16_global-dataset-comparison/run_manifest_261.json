@@ -1,0 +1,68 @@
+{
+  "dataset": "male-cns:v1.0",
+  "generated_at": "2026-11-16T14:53:21",
+  "batch_posts": 2000,
+  "before": {
+    "rows": 29264686,
+    "pairs": 25434803,
+    "synapses": 122299121,
+    "unique_pre_post_roi": 29264686,
+    "duplicate_rows": 0,
+    "posts_complete": 166115,
+    "posts_index": 176422,
+    "posts_missing": 10307,
+    "roi_count": 142,
+    "main_pairs": 25862574,
+    "main_synapses": 126320080,
+    "corrected_pairs": 25862574,
+    "corrected_synapses": 125024863,
+    "blank_roi_duplicate_pairs": 83835,
+    "incoming_vs_corrected_mismatch": 427771,
+    "max_pair_diff": 725,
+    "sha256": "dda316327d0bdc5a4076c3a7f9f92f2344ea7ecce8545983464fc9c1aea9bc3e"
+  },
+  "after": {
+    "rows": 29746299,
+    "pairs": 25862574,
+    "synapses": 125024863,
+    "unique_pre_post_roi": 29746299,
+    "duplicate_rows": 0,
+    "posts_complete": 176422,
+    "posts_index": 176422,
+    "posts_missing": 0,
+    "roi_count": 142,
+    "main_pairs": 25862574,
+    "main_synapses": 126320080,
+    "corrected_pairs": 25862574,
+    "corrected_synapses": 125024863,
+    "blank_roi_duplicate_pairs": 83835,
+    "incoming_vs_corrected_mismatch": 0,
+    "max_pair_diff": 0,
+    "sha256": "44ce3bddbbb8e7e248d4bebe0aa891ecd3838df8e239a22c12bf66a059a96007"
+  },
+  "primary_rois": 144,
+  "observed_rois": 142,
+  "primary_rois_absent": [
+    "AbN1(L)",
+    "PrN(R)",
+    "ProCN(R)"
+  ],
+  "observed_rois_extra": [
+    "NotPrimary"
+  ],
+  "cache_files": {
+    "incoming_connections": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/incoming_connections.parquet",
+    "incoming_complete": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/incoming_complete.json",
+    "connections": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/connections.parquet"
+  },
+  "gates": {
+    "all_posts_complete": true,
+    "no_duplicate_rows": true,
+    "post_sums_match_corrected": true
+  },
+  "outputs": {
+    "roi_edges": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/global_dataset_comparison/mcns_completion/mcns_incoming_roi_edges.parquet",
+    "manifest": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/global_dataset_comparison/mcns_completion/mcns_completion_manifest.json",
+    "census": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/global_dataset_comparison/mcns_completion/before_after_census.csv"
+  }
+}

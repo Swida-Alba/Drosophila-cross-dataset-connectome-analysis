@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-11-16T17:18:13",
+  "script": "analysis/272_module_figures.py",
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig1_module_inventory.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig1_module_inventory.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig2_module_matrix.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig2_module_matrix.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig3_module_io.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/figures/fig3_module_io.svg"
+  ]
+}

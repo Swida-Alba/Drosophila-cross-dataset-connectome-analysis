@@ -1,0 +1,134 @@
+{
+  "generated_at": "2026-11-18T22:41:07",
+  "script": "analysis/308_gng_site_distribution.py",
+  "datasets": {
+    "FAFB": "flywire_FAFB_v783",
+    "MCNS": "male-cns_v1_0"
+  },
+  "types": {
+    "PRW041": {
+      "FAFB": "CB1230",
+      "MCNS": "PRW041"
+    },
+    "SMP582": {
+      "FAFB": "SMP582",
+      "MCNS": "SMP582"
+    }
+  },
+  "mesh_space": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/meshes_transformed/FLYWIRE",
+  "rule": "GNG mesh membership for FAFB; MCNS ROI table; all annotated cells plus 300-strict subset",
+  "inputs": [
+    {
+      "path": "datasets/flywire_FAFB_v783/flywire_FAFB_v783_synapse_table.parquet",
+      "bytes": 913957811
+    },
+    {
+      "path": "datasets/flywire_FAFB_v783/flywire_FAFB_v783_allneurons_neuron_df.parquet",
+      "bytes": 9426628,
+      "sha256": "88ad36b03741518322259c17db046c5da231c4404d0bd4171cb540fe6f42490b"
+    },
+    {
+      "path": "datasets/male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
+      "bytes": 46054064,
+      "sha256": "b27d9118d0ea25e034ed45ce9412a6ed881fa8e1001952d476774fa038f641ac"
+    },
+    {
+      "path": "datasets/male-cns_v1_0/male-cns_v1_0_allneurons_roi_count_df.parquet",
+      "bytes": 28449182,
+      "sha256": "4fb97bd6b8875912f25ef36812844fbc61395b8750274f6cddc130017702fa94"
+    },
+    {
+      "path": "clock-production/data/clock-upstream-2hop/bilateral-upstream-300synpases/tables/12_bilateral_cell_population.csv",
+      "bytes": 23871,
+      "sha256": "47c4154407b2b125128158124ca21cd59b132901a3d481f8ae1dd43c235d5996"
+    },
+    {
+      "path": "cache/flywire_FAFB_v783/meshes_transformed/FLYWIRE/GNG.json",
+      "bytes": 4171791,
+      "sha256": "92382fd0b17ce88a8ff370335d58ef8554f3f5f26342883110001d6db21bdcab"
+    },
+    {
+      "path": "cache/flywire_FAFB_v783/meshes_transformed/FLYWIRE/C_e_n_t_r_a_lB_r_a_i_n.json",
+      "bytes": 6216295,
+      "sha256": "05061c309be5c49159ec697cbfb15b13cbf6d13df793b45139a2a51b7f47e224"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/gng_site_distribution/tables/01_cell_site_counts.csv",
+      "bytes": 1605,
+      "sha256": "f8accc701ebf711ec4e8db57e26351dceca18005667cc613ade20ce8ee632abd"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/gng_site_distribution/tables/02_type_site_summary.csv",
+      "bytes": 1061,
+      "sha256": "de736a3ff0ef8086ee59c07f7bcd00591697756e8796229ae7fb6d8619e10be3"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/gng_site_distribution/tables/03_site_distribution_by_region.csv",
+      "bytes": 2261,
+      "sha256": "5c9173e7dd579a95c89e4cf6168eda7903c7b725c06ffbb501d99d6449bd96dc"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/gng_site_distribution/tables/04_fafb_fine_roi_distribution.csv",
+      "bytes": 1781,
+      "sha256": "00b640567375d8c06ff9ed88dfb4190da19cef82b4a5092b5826b513368b34ca"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/gng_site_distribution/tables/05_mcns_fine_roi_rows.csv",
+      "bytes": 5768,
+      "sha256": "c40406c55286dd69be9679e35f50bf854b1953ed291babff8ac0fdbf8707f4f0"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/gng_site_distribution/figures/fig1_gng_site_share.png",
+      "bytes": 67467,
+      "sha256": "3ba2119eff46cd22cc00f5f7a5ee631ba0c55251e95b84134161f764a33f34a1"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/gng_site_distribution/figures/fig1_gng_site_share.svg",
+      "bytes": 11614,
+      "sha256": "33353d14d5323099f49d4cce94a4d1557bf8384c58d04df937678321dcd23eec"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/gng_site_distribution/README.md",
+      "bytes": 3744,
+      "sha256": "39fea69f94da7e60f0209c64c2329cab12d2be03a9435cdf8de44d3e62bc6530"
+    },
+    {
+      "path": "records/2026-11-18_type_mapper-gng-site-distribution/record.md",
+      "bytes": 2376,
+      "sha256": "73c3ee668a219347fe81eb0fca0ab07c6a4898b5d853b727381f21f06ee11e83"
+    }
+  ],
+  "gates": {
+    "fafb_cells": 7,
+    "mcns_cells": 8,
+    "gng_counts": {
+      "FAFB|PRW041|all_annotated_cells": [
+        1,
+        21
+      ],
+      "FAFB|SMP582|all_annotated_cells": [
+        0,
+        0
+      ],
+      "MCNS|PRW041|all_annotated_cells": [
+        1,
+        63
+      ],
+      "MCNS|SMP582|all_annotated_cells": [
+        0,
+        0
+      ]
+    },
+    "gng_post_total": 84,
+    "max_gng_post_share": 0.026503996634413125
+  },
+  "provenance": {
+    "drocat_sha": "3d5b98e90335c86ecd42185da64360dd36927e41",
+    "drocat_branch": "heads/v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  }
+}

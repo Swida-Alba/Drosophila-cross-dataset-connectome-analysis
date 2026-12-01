@@ -1,0 +1,106 @@
+{
+  "generated_at": "2026-11-20T16:40:13",
+  "script": "analysis/315_rank_correlation_basis.py",
+  "families": {
+    "topprop": "third thresholding basis: GLOBAL top-p% of the comparator's inter-type connections (weight desc, source/target key asc tie-break; keep ceil(p%*n_total)); geometric 100%*0.95^n to 0.1% on a log reversed axis",
+    "rankcorr": "Spearman rank_similarity of shared inter-type edge weights beside Jaccard on the existing t/r sweeps"
+  },
+  "grids": {
+    "modules_brain": {
+      "t": [
+        3,
+        100
+      ],
+      "r_pct": [
+        0.1,
+        20.0
+      ],
+      "prop_pct": "100*0.95^n -> 0.1 (log)"
+    },
+    "intra_clock": {
+      "t": [
+        1,
+        50
+      ],
+      "r_pct": [
+        0.0,
+        10.0
+      ],
+      "prop_pct": "100*0.95^n -> 0.1 (log)"
+    }
+  },
+  "comparators": [
+    "optic",
+    "central_brain",
+    "VNC",
+    "GNG-SEZ",
+    "brain_only",
+    "intra_clock"
+  ],
+  "vnc_note": "VNC has no FAFB series",
+  "rank_support": "rank_similarity undefined below 3 shared edges (backend)",
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_topprop_optic.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_topprop_optic.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_optic.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_optic.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_topprop_central_brain.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_topprop_central_brain.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_central_brain.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_central_brain.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_topprop_VNC.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_topprop_VNC.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_VNC.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_VNC.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_topprop_GNG-SEZ.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_topprop_GNG-SEZ.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_GNG-SEZ.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_GNG-SEZ.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_topprop_brain_only.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_topprop_brain_only.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_brain_only.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_brain_only.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_topprop_intra_clock.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_topprop_intra_clock.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_intra_clock.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_intra_clock.svg"
+  ],
+  "table_sha256": {
+    "data/global_module_compartments/tables/rank_correlation/01_topprop_sweep.csv": "afb8a90e46782cadc8224aeaf551c6815de7b3f5027f9437a98302d7bfed95e5",
+    "data/global_module_compartments/tables/rank_correlation/02_topprop_pair_similarity.csv": "31138340937e917e117f919b9f07035ece655b06cb500e4927cc43d80652a0a9",
+    "data/global_module_compartments/tables/rank_correlation/03_rankcorr_sweep.csv": "16add42aebab41ca4d5f7bfd177fdd8249925fd2054f2aabfb967451fb82fd9c",
+    "data/global_module_compartments/tables/rank_correlation/04_rankcorr_pair_similarity.csv": "8909517afb7481995f34fc13ce94d981889e514908628fc79f976cee82ed40d9",
+    "data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_GNG-SEZ.png": "815085e2a375f0e7b9b920d997b449eebfbab5b930703ee499bb0849e1470d7e",
+    "data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_GNG-SEZ.svg": "910d91ebf5ab41c762db3c6873d97b8c48b033a33b6e1ba97133aba977d86d1b",
+    "data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_VNC.png": "268b1b1da40c00610ffeab0847bfcdf0db275caf64d318d4cdcc3c4a73d10b82",
+    "data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_VNC.svg": "1f605c40fc8921cb9ddf7a1795f426049286a6d744a5189335aa69a70586072a",
+    "data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_brain_only.png": "1525c11b5194272b482718a03daa3411127e2595f979d7527fafa15ed24b8aab",
+    "data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_brain_only.svg": "ece70d60dc9bbd42438387beb68b8c5d7faa7bc5ccea91a6bbfe76988677600a",
+    "data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_central_brain.png": "3040a254516be9b14f6f06ba9c025ab644556b4cc24f45c7725b739d49d4ae4f",
+    "data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_central_brain.svg": "0940c5bedc4ee151806baa132024831b3b2c708a6f5f6680f5b3ba887d9385f0",
+    "data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_intra_clock.png": "ba141f7c79ed5c52b894ff027cb425e0cb7c1ff2b9e2752ef7537c46c2371930",
+    "data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_intra_clock.svg": "146f3fe84734ee5b4f239652aaac8157c891fc2170a6e2dc7d09406c33bbe263",
+    "data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_optic.png": "55d6d090fc93376ecb6b52d3577eead2e16a8bcc4254aed6cffc494ec4cc9749",
+    "data/global_module_compartments/figures/rank_correlation/fig1_rankcorr_optic.svg": "df94119bab3c612c0dd41bbea1a90cc10641a4cc62538cb0ddd3f33ff0f87323",
+    "data/global_module_compartments/figures/rank_correlation/fig1_topprop_GNG-SEZ.png": "35cbc11b9de6f4f2d47d908ac5fdb43219feb3355b5bcfe58f96ed69070d840c",
+    "data/global_module_compartments/figures/rank_correlation/fig1_topprop_GNG-SEZ.svg": "9fd67985367cb5dd0431f354ebd816b4c47abadd8a6dd4a484e9e9a488ab3b52",
+    "data/global_module_compartments/figures/rank_correlation/fig1_topprop_VNC.png": "18be104ca49ce4b04b383aa53ec8a79fc7e28dfc81266bfd3039c3153e957e99",
+    "data/global_module_compartments/figures/rank_correlation/fig1_topprop_VNC.svg": "e2eaa6a78bb2551d4faad9bb98284ef967fec2bc398afe5c2c53c5e2ffe66ca3",
+    "data/global_module_compartments/figures/rank_correlation/fig1_topprop_brain_only.png": "31f4ffd7ca7d45fba04bac241c4eb92b817e3e490756c2cae5cc01c758112fdd",
+    "data/global_module_compartments/figures/rank_correlation/fig1_topprop_brain_only.svg": "adf4588a5a4f004be20751903dafdb7af2612e15d5c132de01fd95bea7192a11",
+    "data/global_module_compartments/figures/rank_correlation/fig1_topprop_central_brain.png": "af06ba48fcb91923050c841d5b00f5820c172342215bd37f8d3b1b264694a2bb",
+    "data/global_module_compartments/figures/rank_correlation/fig1_topprop_central_brain.svg": "9119bc83912736186742c6773ca95ac2c5beee9a3b1929aad721173a8b67dc00",
+    "data/global_module_compartments/figures/rank_correlation/fig1_topprop_intra_clock.png": "7d4941e9f1c80bacad67a8a73120c84251ca28fcead386caeff1681b7c67a030",
+    "data/global_module_compartments/figures/rank_correlation/fig1_topprop_intra_clock.svg": "5f9bd85e106072e7ab33f2837e98aede15570af1ed4a4808d6924930744c24e7",
+    "data/global_module_compartments/figures/rank_correlation/fig1_topprop_optic.png": "2297c8b92c250b199bc9688e62970ff56a5bfae0fa20d657cf23932dc391f669",
+    "data/global_module_compartments/figures/rank_correlation/fig1_topprop_optic.svg": "6e145aef1ff19baa540edff4ab1f0d958553005c2b07d234a47fb03cd5e1fdd6",
+    "data/global_module_compartments/figures/rank_correlation/README.md": "952d410c3bb498061ee425b05e387f5db5da527627a0bb86214d33e337170815"
+  },
+  "gates": {
+    "topprop_monotone": true,
+    "topprop_p100_eq_base": true,
+    "intra_clock_E_matches_250": true,
+    "svg_panel_groups": true,
+    "svg_ppt_safe": true
+  }
+}

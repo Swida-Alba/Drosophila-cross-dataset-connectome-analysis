@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-11-16T15:11:34",
+  "gates": {
+    "synapse_grid_98": true,
+    "ratio_grid_200": true,
+    "partition_synapse": true,
+    "partition_ratio": true,
+    "monotone_synapse": true,
+    "monotone_ratio": true,
+    "t3_equals_base": true,
+    "orphan_selfonly_partition": true,
+    "node_sum_FAFB": true,
+    "node_sum_MCNS": true,
+    "node_sum_BANC": true,
+    "parity_63": true
+  },
+  "parity_63": {
+    "flywire_FAFB_v783": {
+      "edges": 208,
+      "ref_edges": 208,
+      "edge_missing": 0,
+      "edge_extra": 0,
+      "weight_diff": 0,
+      "exact": true
+    },
+    "male-cns:v1.0": {
+      "edges": 207,
+      "ref_edges": 207,
+      "edge_missing": 0,
+      "edge_extra": 0,
+      "weight_diff": 0,
+      "exact": true
+    },
+    "banc_v888": {
+      "edges": 144,
+      "ref_edges": 144,
+      "edge_missing": 0,
+      "edge_extra": 0,
+      "weight_diff": 0,
+      "exact": true
+    }
+  },
+  "brain_only_fafb_mcns": {
+    "brain_only_roi_partition": true,
+    "brain_only_sweep_98": true,
+    "brain_only_ratio_200": true,
+    "brain_only_base_t3": true,
+    "brain_only_jaccard_bounds": true
+  },
+  "proportions": {
+    "typed_plus_unknown": true,
+    "orphan_counts": true,
+    "shares_in_range": true
+  },
+  "brain_only_fafb_banc": {
+    "roi_partition": true,
+    "sweep_98": true,
+    "ratio_200": true,
+    "base_t3": true,
+    "jaccard_bounds": true
+  }
+}

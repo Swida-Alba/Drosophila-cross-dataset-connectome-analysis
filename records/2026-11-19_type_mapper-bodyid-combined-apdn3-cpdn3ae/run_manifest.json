@@ -1,0 +1,123 @@
+{
+  "script": "analysis/307_bodyid_combined_apdn3_cpdn3ae.py",
+  "stamp": "20261119_135440",
+  "formula": "S = (Jaccard + (rank_union + 1) / 2 + cosine) / 3",
+  "raw_run": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625",
+  "labels": [
+    "APDN3",
+    "s-CPDN3A",
+    "s-CPDN3B",
+    "s-CPDN3C",
+    "s-CPDN3D",
+    "s-CPDN3E"
+  ],
+  "clustering": "average linkage on 1 - S within each type block",
+  "ramp": "#FAFAFA -> dataset blended top, fixed 0..1",
+  "colorbar": {
+    "zmin": 0.0,
+    "zmax": 1.0,
+    "tick_step": 0.2,
+    "ticks": [
+      0.0,
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      1.0
+    ]
+  },
+  "datasets": {
+    "MCNS": {
+      "raw_dataset": "male-cns:v1.0",
+      "shape": [
+        171,
+        171
+      ],
+      "type_counts": {
+        "APDN3": 12,
+        "s-CPDN3A": 37,
+        "s-CPDN3B": 23,
+        "s-CPDN3C": 36,
+        "s-CPDN3D": 39,
+        "s-CPDN3E": 24
+      },
+      "range": [
+        0.022251381584754204,
+        0.8556109586770854
+      ],
+      "offdiag_mean": 0.12680086890925935,
+      "offdiag_median": 0.09147412144723736,
+      "outputs": {
+        "html": "data/profiling_and_comparison/figures/bodyid_combined_apdn3_cpdn3ae/bodyid_combined_apdn3_cpdn3ae_MCNS_heatmap.html",
+        "matrix": "data/profiling_and_comparison/figures/bodyid_combined_apdn3_cpdn3ae/MCNS_bodyid_combined_ordered.csv",
+        "order": "data/profiling_and_comparison/figures/bodyid_combined_apdn3_cpdn3ae/MCNS_bodyid_order.csv"
+      }
+    },
+    "FAFB": {
+      "raw_dataset": "flywire_FAFB_v783",
+      "shape": [
+        169,
+        169
+      ],
+      "type_counts": {
+        "APDN3": 12,
+        "s-CPDN3A": 38,
+        "s-CPDN3B": 25,
+        "s-CPDN3C": 32,
+        "s-CPDN3D": 37,
+        "s-CPDN3E": 25
+      },
+      "range": [
+        0.020365131626983852,
+        0.8662316740277238
+      ],
+      "offdiag_mean": 0.13521416229724145,
+      "offdiag_median": 0.10039814497839888,
+      "outputs": {
+        "html": "data/profiling_and_comparison/figures/bodyid_combined_apdn3_cpdn3ae/bodyid_combined_apdn3_cpdn3ae_FAFB_heatmap.html",
+        "matrix": "data/profiling_and_comparison/figures/bodyid_combined_apdn3_cpdn3ae/FAFB_bodyid_combined_ordered.csv",
+        "order": "data/profiling_and_comparison/figures/bodyid_combined_apdn3_cpdn3ae/FAFB_bodyid_order.csv"
+      }
+    },
+    "BANCv888": {
+      "raw_dataset": "banc_v888",
+      "shape": [
+        126,
+        126
+      ],
+      "type_counts": {
+        "APDN3": 12,
+        "s-CPDN3A": 31,
+        "s-CPDN3B": 16,
+        "s-CPDN3C": 18,
+        "s-CPDN3D": 35,
+        "s-CPDN3E": 14
+      },
+      "range": [
+        0.0,
+        0.7240480037454623
+      ],
+      "offdiag_mean": 0.10912441420192766,
+      "offdiag_median": 0.0734319801152764,
+      "outputs": {
+        "html": "data/profiling_and_comparison/figures/bodyid_combined_apdn3_cpdn3ae/bodyid_combined_apdn3_cpdn3ae_BANCv888_heatmap.html",
+        "matrix": "data/profiling_and_comparison/figures/bodyid_combined_apdn3_cpdn3ae/BANCv888_bodyid_combined_ordered.csv",
+        "order": "data/profiling_and_comparison/figures/bodyid_combined_apdn3_cpdn3ae/BANCv888_bodyid_order.csv"
+      }
+    }
+  },
+  "gates": [
+    "the six labels on every volume, each present and contiguous",
+    "the three component matrices share one axis order",
+    "S symmetric, finite, unit-diagonal, inside [0, 1]",
+    "the reordered Jaccard reproduces the profiling matrix",
+    "every page above the hollow-page floor and naming every axis",
+    "the colorbar is 0..1 in 0.2 steps",
+    "five metric summary rows per volume"
+  ],
+  "caveats": [
+    "Intra-dataset only; not a cross-dataset matrix.",
+    "Rank-union is mapped to [0, 1] before averaging.",
+    "BANC connectivity is reference only."
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-11-16T19:57:19",
+  "script": "analysis/279_expanded_module_comparison.py",
+  "modules": [
+    "optic",
+    "MB",
+    "clock",
+    "LH",
+    "AL",
+    "CX",
+    "VNC",
+    "SEZ"
+  ],
+  "canonical_rows": 13906,
+  "partner_conservation_rows": 44,
+  "region_rows": 13906,
+  "overlap_rows": 15,
+  "gates": {
+    "vnc_absent_FAFB": true,
+    "cx_contains_fb_eb": true
+  },
+  "outputs": [
+    "01_module_definitions.csv",
+    "02_module_type_inventory.csv",
+    "03_module_scope.csv",
+    "03_region_share_candidates.csv",
+    "04_intra_module_edges_BANC.csv",
+    "04_intra_module_edges_FAFB.csv",
+    "04_intra_module_edges_MCNS.csv",
+    "04b_cx_submodule_edges_BANC.csv",
+    "04b_cx_submodule_edges_FAFB.csv",
+    "04b_cx_submodule_edges_MCNS.csv",
+    "05_upstream_edges_BANC.csv",
+    "05_upstream_edges_FAFB.csv",
+    "05_upstream_edges_MCNS.csv",
+    "06_downstream_edges_BANC.csv",
+    "06_downstream_edges_FAFB.csv",
+    "06_downstream_edges_MCNS.csv",
+    "07_module_matrix_BANC.csv",
+    "07_module_matrix_FAFB.csv",
+    "07_module_matrix_MCNS.csv",
+    "08_module_top_partners.csv",
+    "09_module_cross_volume.csv",
+    "09_module_matrix_similarity.csv",
+    "09_module_partner_conservation.csv",
+    "10_module_type_canonical.csv",
+    "11_module_region_check.csv",
+    "12_module_mapper_coverage.csv",
+    "13_expanded_overlap_audit.csv"
+  ]
+}

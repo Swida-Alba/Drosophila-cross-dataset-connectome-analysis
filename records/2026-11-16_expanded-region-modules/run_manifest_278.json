@@ -1,0 +1,142 @@
+{
+  "generated_at": "2026-11-16T19:55:40",
+  "script": "analysis/278_expanded_module_connectivity.py",
+  "modules": [
+    "optic",
+    "MB",
+    "clock",
+    "LH",
+    "AL",
+    "CX",
+    "VNC",
+    "SEZ"
+  ],
+  "matrix_order": [
+    "optic",
+    "MB",
+    "clock",
+    "LH",
+    "AL",
+    "CX",
+    "VNC",
+    "SEZ",
+    "other"
+  ],
+  "pair_source": {
+    "FAFB": {
+      "brain": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/global_dataset_comparison/type_graph/FAFB/base_pairs_index.parquet"
+    },
+    "MCNS": {
+      "brain": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/global_dataset_comparison/type_graph/MCNS/mcns_brain_pairs.parquet",
+      "full": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/global_dataset_comparison/type_graph/MCNS/base_pairs_index.parquet"
+    },
+    "BANC": {
+      "brain": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/global_dataset_comparison/type_graph/BANC/banc_brain_pairs.parquet",
+      "full": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/global_dataset_comparison/type_graph/BANC/base_pairs_index.parquet"
+    }
+  },
+  "scope": "FAFB brain-only; MCNS/BANC brain graph plus full-volume edges touching a VNC bodyId",
+  "gates": {
+    "intra_optic_FAFB": {
+      "pass": true,
+      "old": 22206068,
+      "new": 22206068
+    },
+    "intra_MB_FAFB": {
+      "pass": true,
+      "old": 383767,
+      "new": 383767
+    },
+    "intra_clock_FAFB": {
+      "pass": true,
+      "old": 14188,
+      "new": 14188
+    },
+    "intra_LH_FAFB": {
+      "pass": true,
+      "old": 193753,
+      "new": 193753
+    },
+    "intra_AL_FAFB": {
+      "pass": true,
+      "old": 1206568,
+      "new": 1206568
+    },
+    "intra_optic_MCNS": {
+      "pass": true,
+      "old": 28852138,
+      "new": 28852138
+    },
+    "intra_MB_MCNS": {
+      "pass": true,
+      "old": 52846,
+      "new": 52846
+    },
+    "intra_clock_MCNS": {
+      "pass": true,
+      "old": 19766,
+      "new": 19766
+    },
+    "intra_LH_MCNS": {
+      "pass": true,
+      "old": 441547,
+      "new": 441547
+    },
+    "intra_AL_MCNS": {
+      "pass": true,
+      "old": 1611883,
+      "new": 1611883
+    },
+    "intra_optic_BANC": {
+      "pass": true,
+      "old": 3490950,
+      "new": 3490950
+    },
+    "intra_MB_BANC": {
+      "pass": true,
+      "old": 14774,
+      "new": 14774
+    },
+    "intra_clock_BANC": {
+      "pass": true,
+      "old": 4162,
+      "new": 4162
+    },
+    "intra_LH_BANC": {
+      "pass": true,
+      "old": 35224,
+      "new": 35224
+    },
+    "intra_AL_BANC": {
+      "pass": true,
+      "old": 818386,
+      "new": 818386
+    },
+    "vnc_only_MCNS_BANC": {
+      "pass": true,
+      "note": "FAFB has no VNC row by design"
+    }
+  },
+  "outputs": [
+    "01_module_definitions.csv",
+    "02_module_type_inventory.csv",
+    "03_module_scope.csv",
+    "03_region_share_candidates.csv",
+    "04_intra_module_edges_BANC.csv",
+    "04_intra_module_edges_FAFB.csv",
+    "04_intra_module_edges_MCNS.csv",
+    "04b_cx_submodule_edges_BANC.csv",
+    "04b_cx_submodule_edges_FAFB.csv",
+    "04b_cx_submodule_edges_MCNS.csv",
+    "05_upstream_edges_BANC.csv",
+    "05_upstream_edges_FAFB.csv",
+    "05_upstream_edges_MCNS.csv",
+    "06_downstream_edges_BANC.csv",
+    "06_downstream_edges_FAFB.csv",
+    "06_downstream_edges_MCNS.csv",
+    "07_module_matrix_BANC.csv",
+    "07_module_matrix_FAFB.csv",
+    "07_module_matrix_MCNS.csv",
+    "08_module_top_partners.csv"
+  ]
+}

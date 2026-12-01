@@ -1,0 +1,105 @@
+{
+  "generated_at": "2026-11-16T19:40:02",
+  "gates": {
+    "assignments_close_FAFB": true,
+    "clock_count_FAFB": true,
+    "clock_labels_FAFB": true,
+    "matrix_total_FAFB": true,
+    "05_upstream_share_FAFB": true,
+    "06_downstream_share_FAFB": true,
+    "assignments_close_MCNS": true,
+    "clock_count_MCNS": true,
+    "clock_labels_MCNS": true,
+    "matrix_total_MCNS": true,
+    "05_upstream_share_MCNS": true,
+    "06_downstream_share_MCNS": true,
+    "assignments_close_BANC": true,
+    "clock_count_BANC": true,
+    "clock_labels_BANC": true,
+    "matrix_total_BANC": true,
+    "05_upstream_share_BANC": true,
+    "06_downstream_share_BANC": true,
+    "symmetry_denominator_known_side_only": true,
+    "symmetry_all_pairs_have_known_side": true,
+    "symmetry_unknown_side_reported_separately": true,
+    "module_deck_all_seven_modules": true,
+    "module_deck_no_neuron_layers": true,
+    "module_deck_brain_mesh_native": true,
+    "module_deck_roi_purple_alpha_0_3": true,
+    "module_deck_clock_no_roi": true,
+    "module_deck_written": true,
+    "module_deck_whole_brain_page": true,
+    "module_deck_scene_count": true,
+    "module_deck_cover_whole_brain_tile": true,
+    "bilateral_edge_share_counts_sum": true,
+    "bilateral_edge_share_all_pooled": true
+  },
+  "module_counts": {
+    "FAFB": {
+      "FB": 485,
+      "EB": 355,
+      "optic": 77557,
+      "MB": 5177,
+      "clock": 242,
+      "LH": 1158,
+      "AL": 1150
+    },
+    "MCNS": {
+      "FB": 602,
+      "EB": 358,
+      "optic": 89349,
+      "MB": 4064,
+      "clock": 245,
+      "LH": 2026,
+      "AL": 1119
+    },
+    "BANC": {
+      "FB": 611,
+      "EB": 344,
+      "optic": 46191,
+      "MB": 4552,
+      "clock": 197,
+      "LH": 1111,
+      "AL": 1165
+    }
+  },
+  "clock_counts": {
+    "FAFB": 242,
+    "MCNS": 245,
+    "BANC": 197
+  },
+  "module_figures": {
+    "type_edge_audit_rows": 6258,
+    "jaccard_audit_rows": 6258,
+    "jaccard_from_aggregated_type_edges": true,
+    "mapper_coverage_rows": 21,
+    "clock32_all_volumes": true,
+    "jaccard_panel_basis": "aggregated canonical type-pair edges"
+  },
+  "symmetry": {
+    "pair_rows": 131490,
+    "summary_rows": 21,
+    "banc_optic": {
+      "median_left_ratio": 0.0,
+      "mean_left_ratio": 0.2700685126644318,
+      "left_weight": 361817,
+      "right_weight": 2433367,
+      "unknown_side_weight": 693362
+    },
+    "metrics": "left-source share = left_weight/(left_weight+right_weight)",
+    "figure_type": "seaborn violin",
+    "archived_scatter_figures": "archive/2026-11-16_superseded-symmetry-swarm-figures/data/sub_brain_regional/figures",
+    "bilateral_edge_share_table": "tables/18_module_symmetry_ratio.csv",
+    "bilateral_edge_share_definition": "n_shared / n_type_edges",
+    "bilateral_edge_share_rows": 7152
+  },
+  "module_positions_deck": {
+    "slides": 10,
+    "sha256": "56be7f92f368dfa4f45f90ff7c5f8909aa9fb42438727012c6082267899c187b",
+    "scene_index": "data/processed/sub_brain_regional/module_positions/scene_index.json",
+    "scenes": 8,
+    "whole_brain_page": true,
+    "bytes": 7501302,
+    "cover_whole_brain_tile": true
+  }
+}

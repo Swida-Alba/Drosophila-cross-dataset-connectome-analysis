@@ -1,0 +1,49 @@
+{
+  "script": "analysis/257_bilateral_500_selection.py",
+  "threshold": 500.0,
+  "metric": "synapses_fm_mean (FAFB+MCNS mean of summed FM-shared clock synapses, whole-type scope)",
+  "types": [
+    "SMP082",
+    "SMP517",
+    "aMe4",
+    "SLP270",
+    "SMP523",
+    "SMP509",
+    "MeVPaMe1",
+    "aMe12",
+    "MeVPMe12",
+    "AN05B101",
+    "DNpe053",
+    "AVLP594"
+  ],
+  "counts": {
+    "types": 12,
+    "edges": 58,
+    "clock_types": 27,
+    "cells": {
+      "FAFB": 56,
+      "MCNS": 52,
+      "BANC": 24
+    },
+    "entered_vs_14": [
+      "MeVPMe12",
+      "MeVPaMe1",
+      "aMe4"
+    ],
+    "dropped_vs_14": [
+      "MeVPLo2",
+      "PRW041",
+      "SMP285",
+      "SMP538",
+      "SMP582"
+    ]
+  },
+  "files": [
+    "data/clock-upstream-2hop/bilateral/selection_500/tables/01_selection.csv",
+    "data/clock-upstream-2hop/bilateral/selection_500/tables/02_membership.csv",
+    "data/clock-upstream-2hop/bilateral/selection_500/tables/03_edge_scopes.csv",
+    "data/clock-upstream-2hop/bilateral/selection_500/tables/04_type_volume.csv",
+    "data/clock-upstream-2hop/bilateral/selection_500/tables/05_clock_types.csv"
+  ],
+  "written_at": "2026-11-16T14:27:33"
+}

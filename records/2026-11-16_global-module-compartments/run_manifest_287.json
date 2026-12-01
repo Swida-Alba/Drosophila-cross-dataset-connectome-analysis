@@ -1,0 +1,40 @@
+{
+  "generated_at": "2026-11-16T20:19:16",
+  "script": "analysis/287_global_module_comparison.py",
+  "modules": [
+    "optic",
+    "central_brain",
+    "VNC",
+    "GNG/SEZ"
+  ],
+  "matrix_similarity_rows": 3,
+  "untyped": [
+    {
+      "volume": "FAFB",
+      "typed": 139255,
+      "untyped": 0,
+      "untyped_share": 0.0,
+      "typed_other": 0
+    },
+    {
+      "volume": "MCNS",
+      "typed": 164506,
+      "untyped": 11916,
+      "untyped_share": 0.0675425967282992,
+      "typed_other": 0
+    },
+    {
+      "volume": "BANC",
+      "typed": 118748,
+      "untyped": 69760,
+      "untyped_share": 0.3700638699683833,
+      "typed_other": 0
+    }
+  ],
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/09_global_module_cross_volume.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/09_global_module_matrix_similarity.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/10_global_module_mapper_coverage.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/11_global_module_untyped.csv"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "script": "analysis/297_bilateral_300_selection.py",
+  "threshold": 300.0,
+  "metric": "synapses_fm_mean (FAFB+MCNS mean of summed FM-shared clock synapses, whole-type scope)",
+  "types": [
+    "SMP082",
+    "SMP517",
+    "aMe4",
+    "SLP270",
+    "SMP523",
+    "SMP509",
+    "MeVPaMe1",
+    "aMe12",
+    "MeVPMe12",
+    "AN05B101",
+    "DNpe053",
+    "AVLP594",
+    "aMe9",
+    "SMP373",
+    "aMe8",
+    "MeVP15",
+    "SMP582",
+    "SMP338",
+    "SMP161",
+    "PRW041"
+  ],
+  "counts": {
+    "types": 20,
+    "edges": 75,
+    "clock_types": 29,
+    "cells": {
+      "FAFB": 92,
+      "MCNS": 96,
+      "BANC": 41
+    },
+    "entered_vs_14": [
+      "MeVP15",
+      "MeVPMe12",
+      "MeVPaMe1",
+      "SMP161",
+      "SMP338",
+      "SMP373",
+      "aMe4",
+      "aMe8",
+      "aMe9"
+    ],
+    "dropped_vs_14": [
+      "MeVPLo2",
+      "SMP285",
+      "SMP538"
+    ]
+  },
+  "files": [
+    "data/clock-upstream-2hop/bilateral/selection_300/tables/01_selection.csv",
+    "data/clock-upstream-2hop/bilateral/selection_300/tables/02_membership.csv",
+    "data/clock-upstream-2hop/bilateral/selection_300/tables/03_edge_scopes.csv",
+    "data/clock-upstream-2hop/bilateral/selection_300/tables/04_type_volume.csv",
+    "data/clock-upstream-2hop/bilateral/selection_300/tables/05_clock_types.csv",
+    "data/clock-upstream-2hop/bilateral/selection_300/tables/06_type_colors.csv"
+  ],
+  "written_at": "2026-11-16T21:45:29",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261116_204302.json",
+    "sha256": "1ecd3f177a5207caebf79484b367df6764d2d9f45e176862446c9025ed4ff52b",
+    "bytes": 1424,
+    "mtime_s": 1794832982.394457,
+    "stamp": "20261116_204302"
+  }
+}

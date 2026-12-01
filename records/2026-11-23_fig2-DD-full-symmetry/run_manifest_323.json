@@ -1,0 +1,112 @@
+{
+  "generated_at": "2026-11-23T17:06:44",
+  "script": "analysis/323_fig2_DD_full_dataset_symmetry_deck.py",
+  "source_deck": {
+    "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/article-level/KRL-clock-connectome-A4-20261122.pptx",
+    "sha256": "2af07faa5c147393dd99fd8bbe4826ca4b3c05d9a393f9ef3f137994bba7eeec"
+  },
+  "output_deck": {
+    "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/article-level/KRL-clock-connectome-A4-20261122_fig2-DD-full-symmetry.pptx",
+    "sha256": "4505550b876b3ffa3a01c53f1fa644d3e1187a5f4b32bd1d9c383cabffe7d40f",
+    "bytes": 1804368,
+    "slides": 1
+  },
+  "inputs": [
+    {
+      "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/18_module_symmetry_ratio.csv",
+      "sha256": "84efe2715e554698c2dac10eb960bc74f8edd66c130c3d16bb18a24ad880b180"
+    },
+    {
+      "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/19_full_dataset_bilateral_share.csv",
+      "sha256": "d6d1017db428f433532e7da3c081edb058dbaa35b5764e63c9479175b88c6250"
+    },
+    {
+      "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_pan_dataset_comparison.svg",
+      "sha256": "368c2f81d28131f06e8281ee6017b13e7c908d922666251ad91de59d704f5c7e"
+    },
+    {
+      "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_pan_dataset_comparison_full_dataset_symmetry.svg",
+      "sha256": "26ddc63e5544572542674b88b6eae1008dcbf6dfd7ed6c42b847f7a5280fb5a8"
+    }
+  ],
+  "panels": [
+    {
+      "panel": "D",
+      "volume": "FAFB",
+      "markers": 98,
+      "path_points": 98,
+      "old_fit_max_residual_emu": 0.529,
+      "new_share_t3_or_r01": 0.4919622408563869,
+      "new_share_end": 0.613262599469496,
+      "old_share_t3_or_r01": 0.6175974935320785,
+      "old_share_end": 0.6309090909090909
+    },
+    {
+      "panel": "D",
+      "volume": "MCNS",
+      "markers": 98,
+      "path_points": 98,
+      "old_fit_max_residual_emu": 0.503,
+      "new_share_t3_or_r01": 0.4846788784109711,
+      "new_share_end": 0.6011379242691779,
+      "old_share_t3_or_r01": 0.5888966725043783,
+      "old_share_end": 0.6238767650834403
+    },
+    {
+      "panel": "D",
+      "volume": "BANC",
+      "markers": 98,
+      "path_points": 98,
+      "old_fit_max_residual_emu": 0.538,
+      "new_share_t3_or_r01": 0.3397557003888287,
+      "new_share_end": 0.4617842221676087,
+      "old_share_t3_or_r01": 0.4055447437604561,
+      "old_share_end": 0.4018264840182648
+    },
+    {
+      "panel": "D\u2019",
+      "volume": "FAFB",
+      "markers": 200,
+      "path_points": 200,
+      "old_fit_max_residual_emu": 0.52,
+      "new_share_t3_or_r01": 0.6065405680274094,
+      "new_share_end": 0.8852228852228852,
+      "old_share_t3_or_r01": 0.6966489679665249,
+      "old_share_end": 0.9400452488687784
+    },
+    {
+      "panel": "D\u2019",
+      "volume": "MCNS",
+      "markers": 200,
+      "path_points": 200,
+      "old_fit_max_residual_emu": 0.503,
+      "new_share_t3_or_r01": 0.628499457410399,
+      "new_share_end": 0.751869476546567,
+      "old_share_t3_or_r01": 0.6412999452002573,
+      "old_share_end": 0.956896551724138
+    },
+    {
+      "panel": "D\u2019",
+      "volume": "BANC",
+      "markers": 200,
+      "path_points": 200,
+      "old_fit_max_residual_emu": 0.526,
+      "new_share_t3_or_r01": 0.3791787492476883,
+      "new_share_end": 0.7253576072821847,
+      "old_share_t3_or_r01": 0.4533618018923218,
+      "old_share_end": 0.659238625812442
+    }
+  ],
+  "gates": {
+    "old_fit_max_residual_emu": 2,
+    "series_per_panel": 3,
+    "markers_D": 98,
+    "markers_Dprime": 200,
+    "other_top_level_shapes_unchanged": true,
+    "pictures": 3,
+    "slide_number": 4,
+    "slides": 1,
+    "source_deck_unchanged": true,
+    "notes_split_B-C_and_D-D": true
+  }
+}

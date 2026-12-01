@@ -1,0 +1,137 @@
+{
+  "written_at": "2026-11-22T13:42:27",
+  "script": "analysis/319_floor_violin_combined_morph.py",
+  "question": "the hierarchical seaborn floor violin with y = within-group combined connectivity + morphology similarity and one combined hierarchical cut per k",
+  "formula": "S4 = (Jaccard + (rank_union + 1)/2 + cosine + (vector_v2 + 1)/2)/4",
+  "partitions": "one complete-linkage cut on 1 - S4 per group/dataset/k; min-size-2 repair driven by the same combined matrix; per-group values counted on S4",
+  "profiling_run": "data/profiling_and_comparison/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625",
+  "morphology_run": "data/profiling_and_comparison/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_APDN3_DN1a_DN1pA_etc_20261020_212314",
+  "rows": 1452,
+  "non_dn3_combined_morph": {
+    "male-cns:v1.0": {
+      "mean": 0.7169399321058265,
+      "sd": 0.09996871891414762
+    },
+    "flywire_FAFB_v783": {
+      "mean": 0.6872432177120628,
+      "sd": 0.0993166090713313
+    },
+    "banc_v888": {
+      "mean": 0.6246670182476173,
+      "sd": 0.14012538222277862
+    }
+  },
+  "current_combined_morph": {
+    "APDN3": {
+      "male-cns:v1.0": {
+        "mean": 0.45557410928159786,
+        "pairs": 66,
+        "n_neurons": 12,
+        "n_groups": 1
+      },
+      "flywire_FAFB_v783": {
+        "mean": 0.4183390722607139,
+        "pairs": 66,
+        "n_neurons": 12,
+        "n_groups": 1
+      },
+      "banc_v888": {
+        "mean": 0.425304253175478,
+        "pairs": 66,
+        "n_neurons": 12,
+        "n_groups": 1
+      }
+    },
+    "s-CPDN3A-E": {
+      "male-cns:v1.0": {
+        "mean": 0.3825516487716633,
+        "min": 0.342623106724816,
+        "max": 0.4355043029987788,
+        "n_groups": 5,
+        "pairs": 2566,
+        "per_group": {
+          "s-CPDN3A": 0.3861205247399688,
+          "s-CPDN3B": 0.3968396621790839,
+          "s-CPDN3C": 0.3516706472156691,
+          "s-CPDN3D": 0.342623106724816,
+          "s-CPDN3E": 0.4355043029987788
+        }
+      },
+      "flywire_FAFB_v783": {
+        "mean": 0.382551045660431,
+        "min": 0.3559375007193026,
+        "max": 0.4402496347836372,
+        "n_groups": 5,
+        "pairs": 2465,
+        "per_group": {
+          "s-CPDN3A": 0.3559375007193026,
+          "s-CPDN3B": 0.3614324758841469,
+          "s-CPDN3C": 0.3957544707500701,
+          "s-CPDN3D": 0.35938114616499844,
+          "s-CPDN3E": 0.4402496347836372
+        }
+      },
+      "banc_v888": {
+        "mean": 0.336808980768049,
+        "min": 0.30329013104598523,
+        "max": 0.38733946536084085,
+        "n_groups": 5,
+        "pairs": 1424,
+        "per_group": {
+          "s-CPDN3A": 0.38733946536084085,
+          "s-CPDN3B": 0.3309367844029692,
+          "s-CPDN3C": 0.35024452583907534,
+          "s-CPDN3D": 0.3122339971913744,
+          "s-CPDN3E": 0.30329013104598523
+        }
+      }
+    }
+  },
+  "cuts_with_repair": {
+    "APDN3|banc_v888|6": 6,
+    "APDN3|flywire_FAFB_v783|5": 5,
+    "APDN3|flywire_FAFB_v783|6": 6,
+    "APDN3|male-cns:v1.0|5": 5,
+    "APDN3|male-cns:v1.0|6": 6,
+    "s-CPDN3A-E|banc_v888|14": 14,
+    "s-CPDN3A-E|banc_v888|15": 15,
+    "s-CPDN3A-E|banc_v888|16": 16,
+    "s-CPDN3A-E|banc_v888|17": 17,
+    "s-CPDN3A-E|banc_v888|18": 18,
+    "s-CPDN3A-E|banc_v888|19": 19,
+    "s-CPDN3A-E|banc_v888|20": 20,
+    "s-CPDN3A-E|banc_v888|21": 21,
+    "s-CPDN3A-E|banc_v888|22": 22,
+    "s-CPDN3A-E|banc_v888|23": 23,
+    "s-CPDN3A-E|banc_v888|24": 24,
+    "s-CPDN3A-E|banc_v888|25": 25,
+    "s-CPDN3A-E|banc_v888|26": 26,
+    "s-CPDN3A-E|banc_v888|27": 27,
+    "s-CPDN3A-E|banc_v888|28": 28,
+    "s-CPDN3A-E|banc_v888|29": 29,
+    "s-CPDN3A-E|banc_v888|30": 30,
+    "s-CPDN3A-E|flywire_FAFB_v783|30": 30,
+    "s-CPDN3A-E|male-cns:v1.0|30": 30
+  },
+  "outputs": {
+    "floor_scatter_group_violin_hierarchical_seaborn_combined_morph.png": {
+      "bytes": 711250,
+      "sha256": "8d3558ffecbf13ebaea484f9713a045ab192b6231ebf7faaf263bbb334eebcdc"
+    },
+    "floor_scatter_group_violin_hierarchical_seaborn_combined_morph.svg": {
+      "bytes": 737303,
+      "sha256": "0948f4df17814fb19c29f9f2b1c142d5089a20e2339263b3d3ab9e391c23e780"
+    },
+    "group_tests_hierarchical_combined_morph.csv": {
+      "bytes": 113504,
+      "sha256": "68e894acfe1a5faf8874d8a9c250321f40f91fb98a314fe16d95363e7e324cc2"
+    }
+  },
+  "gates": [
+    "exactly k group rows per (group, dataset, k)",
+    "every cut returns k groups; every group >= 2 neurons after min-size-2 repair",
+    "combined S4 within [0,1]",
+    "non-DN3 and current references finite and in S4 units",
+    "PNG above 50 KB and SVG present"
+  ]
+}

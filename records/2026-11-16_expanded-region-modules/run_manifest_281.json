@@ -1,0 +1,10 @@
+{
+  "generated_at": "2026-11-16T20:13:45",
+  "script": "analysis/281_expanded_module_manifest.py",
+  "outputs": [
+    "data/sub_brain_regional_expanded/manifest.json"
+  ],
+  "gates": {
+    "old_lane_kept": true
+  }
+}

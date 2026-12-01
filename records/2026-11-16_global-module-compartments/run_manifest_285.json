@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-11-16T20:17:31",
+  "script": "analysis/285_global_module_assignment.py",
+  "modules": [
+    "optic",
+    "central_brain",
+    "VNC",
+    "GNG/SEZ"
+  ],
+  "rule": "dominant coarse ROI mass; tie order GNG/SEZ > VNC > optic > central; fallback to expanded-lane module",
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/01_global_module_definitions.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/02_global_module_census.csv"
+  ]
+}

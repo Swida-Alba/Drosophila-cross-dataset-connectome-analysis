@@ -1,0 +1,72 @@
+{
+  "generated_at": "2026-11-23T16:48:41",
+  "script": "analysis/322_full_dataset_symmetry_panels.py",
+  "question": "pan-dataset comparison with symmetry panels on full typed edges (VNC included), not the seven-module pool",
+  "scope": {
+    "FAFB": {
+      "typed_bodyIds": 139255,
+      "body_edges_min3": 6588042,
+      "type_pairs_t3": 821311,
+      "type_edge_weight_t3": 60318795
+    },
+    "MCNS": {
+      "typed_bodyIds": 164506,
+      "body_edges_min3": 10349832,
+      "type_pairs_t3": 1500086,
+      "type_edge_weight_t3": 102854262
+    },
+    "BANC": {
+      "typed_bodyIds": 118748,
+      "body_edges_min3": 2782715,
+      "type_pairs_t3": 774377,
+      "type_edge_weight_t3": 23622806
+    }
+  },
+  "definition": "shared = canonical type edge whose surviving presynaptic bodyIds include both soma sides; unknown-only stays in the denominator; ratio denominator = full typed postsynaptic weight at t=3",
+  "thresholds": {
+    "synapse": [
+      3,
+      100
+    ],
+    "ratio_bp": [
+      1,
+      200
+    ]
+  },
+  "gates": {
+    "rows": 894,
+    "synapse_rows": 294,
+    "ratio_rows": 600,
+    "counts_sum": true,
+    "share_in_0_1": true
+  },
+  "impact_t3_vs_module_pool": {
+    "FAFB": {
+      "module_pool_share": 0.6175974935320785,
+      "module_pool_edges": 42131,
+      "full_share": 0.4919622408563869,
+      "full_edges": 821311
+    },
+    "MCNS": {
+      "module_pool_share": 0.5888966725043783,
+      "module_pool_edges": 57100,
+      "full_share": 0.4846788784109711,
+      "full_edges": 1500086
+    },
+    "BANC": {
+      "module_pool_share": 0.4055447437604561,
+      "module_pool_edges": 29289,
+      "full_share": 0.3397557003888287,
+      "full_edges": 774377
+    }
+  },
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/19_full_dataset_bilateral_share.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_pan_dataset_comparison_full_dataset_symmetry.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_pan_dataset_comparison_full_dataset_symmetry.svg"
+  ],
+  "baseline_untouched": [
+    "data/global_module_compartments/figures/fig1_pan_dataset_comparison.svg",
+    "data/global_dataset_comparison/figures/fig1_user_selection.svg"
+  ]
+}

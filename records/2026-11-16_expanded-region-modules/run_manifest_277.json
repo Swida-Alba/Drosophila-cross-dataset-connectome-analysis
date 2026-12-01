@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-11-16T19:56:26",
+  "script": "analysis/277_expanded_module_inventory.py",
+  "modules": [
+    "optic",
+    "MB",
+    "clock",
+    "LH",
+    "AL",
+    "CX",
+    "VNC",
+    "SEZ"
+  ],
+  "submodules": [
+    "CX_FB",
+    "CX_EB",
+    "CX_other"
+  ],
+  "definitions": "CX=EB|FB|PB|NO; VNC=VNC-majority; SEZ=GNG proxy",
+  "precedence": "clock > AL > LH > MB > optic > VNC > CX > SEZ > other",
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional_expanded/tables/01_module_definitions.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional_expanded/tables/02_module_type_inventory.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional_expanded/tables/03_region_share_candidates.csv"
+  ],
+  "region_share_method": "0.5*(pre region/pre total + post region/post total); a type is selected when >=50% of its typed bodyIds have share>=0.5 and then enters whole"
+}

@@ -1,0 +1,97 @@
+{
+  "written_at": "2026-11-17T14:24:31",
+  "inputs": {
+    "data/NB_clock-lines/user_selection.xlsx": {
+      "bytes": 10468,
+      "sha256": "fdae329f704f2cf6fa0667e6e2e0b7f823f3fe45410155a0da7b75f3d2b1b7de"
+    },
+    "data/NB_clock-lines/selected/selected_lines.csv": {
+      "bytes": 2969,
+      "sha256": "f840b1669426ad90aa3b7a888c5ff4a1bff536a92eecfc95f5c9bbb7c84896ad"
+    },
+    "data/NB_clock-lines/clock_type_split_lines_all.csv": {
+      "bytes": 8266759,
+      "sha256": "98c665d9a8688fff814cb88686f9a713038ca16602a854132ca3c87999a8cda5"
+    },
+    "docs/type_order.md": {
+      "bytes": 8178,
+      "sha256": "b078c10305a23a1705bcc8999594d34b696b0ff19f0507535edf3e021378c5b0"
+    }
+  },
+  "outputs": {
+    "data/NB_clock-lines/user_selection_table/user_selection_table.png": {
+      "bytes": 346413,
+      "sha256": "6a4bc99502602b99b104412f4378a1fc79501d630124f8baf0451779793c7eef"
+    },
+    "data/NB_clock-lines/user_selection_table/user_selection_table_vertical.png": {
+      "bytes": 364953,
+      "sha256": "36522f90d83a8f1a68892131aaa3e30f2c300827b4d046beaeaa6639071d7b39"
+    }
+  },
+  "svg": {
+    "data/NB_clock-lines/user_selection_table/user_selection_table.svg": {
+      "text_objects": 150,
+      "groups": {
+        "table-rules": 6,
+        "grouped": true
+      }
+    },
+    "data/NB_clock-lines/user_selection_table/user_selection_table_vertical.svg": {
+      "text_objects": 148,
+      "groups": {
+        "table-rules": 3,
+        "grouped": true
+      }
+    }
+  },
+  "table_csv": "data/NB_clock-lines/user_selection_table/user_selection_table.csv",
+  "shape": {
+    "types": 32,
+    "types_with_selection": 27,
+    "selected_pairs": 96,
+    "types_without_selection": [
+      "DN1pE",
+      "APDN3d",
+      "s-CPDN3c1",
+      "s-CPDN3d1",
+      "s-CPDN3d2"
+    ]
+  },
+  "workbook_interpretation": [
+    "row 2 'APDN3a': bolded first ['IS46059', 'IS32696', 'SS46059']",
+    "row 3 'APDN3b': bolded first ['IS74557']",
+    "row 4 'APDN3c': bolded first ['SS23879', 'SS31867', 'SS32671', 'IS32674', 'IS33117']",
+    "row 5 'APDN3d': '/' = no selection",
+    "row 6 'a1': bolded first ['SS46042', 'SS46042', 'IS29337', 'IS71193']",
+    "row 6 s-CPDN3a1: duplicate 'SS46042' dropped",
+    "row 11 'c1': '/' = no selection",
+    "row 14 'd1': '/' = no selection",
+    "row 15 'd2': '/' = no selection",
+    "row 17 'e1': bolded first ['IS84112']",
+    "row 18 'e2': bolded first ['IS64917']",
+    "row 19 'l-LNv': bolded first ['SS00645', 'SS00675', 'SS87651', 'IS37510']",
+    "row 20 's-LNv': bolded first ['SS49963']",
+    "row 21 '5th-LNv and LNd_CRY+_ITP+': bolded first ['SS00639', 'SS36428']",
+    "row 21: '5th-LNv and LNd_CRY+_ITP+' shared by ['5th-LNv', 'LNd_CRY+_ITP+']",
+    "row 22 'LNd_CRY+': bolded first ['SS30452']",
+    "row 24 'LPN': bolded first ['SS31829', 'SS31850', 'SS44630', 'IS39797']",
+    "row 25 'DN1a': bolded first ['MB403B', 'SS41972', 'IS74085', 'IS23213']",
+    "row 26 'DN1pA': bolded first ['SS32041', 'LH2453', 'MB072C', 'SS21692', 'SS32038', 'SS21691', 'SS21687', 'SS33047', 'SS25938']",
+    "row 27 'DN1pB': bolded first ['SS57167', 'SS74572', 'SS25933']",
+    "row 28 'DN1pC': bolded first ['SS65818', 'SS65842', 'IS65842']",
+    "row 30 'DN1pE': '/' = no selection",
+    "row 31 'DN2': bolded first ['SS14761']",
+    "row 32 'l-CPDN3': bolded first ['SS14760']"
+  ],
+  "selection_drift": {
+    "added_vs_selected_lines_csv": [],
+    "removed_vs_selected_lines_csv": [],
+    "pairs_absent_from_split_screen": []
+  },
+  "gates": [
+    "every selected type is in the canonical 32",
+    "drift vs selected/selected_lines.csv reported (workbook authoritative; selected/ PDFs lag)",
+    "pairs absent from the split-GAL4 screen reported",
+    "SVG real-text object count >= 32"
+  ]
+}

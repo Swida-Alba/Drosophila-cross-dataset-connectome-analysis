@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-11-16T20:02:05",
+  "script": "analysis/273_module_user_selection_figures.py",
+  "modules": [
+    "FB",
+    "EB",
+    "optic",
+    "MB",
+    "clock",
+    "LH",
+    "AL"
+  ],
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig1_user_selection_FB.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig1_user_selection_FB.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig1_user_selection_EB.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig1_user_selection_EB.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig1_user_selection_optic.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig1_user_selection_optic.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig1_user_selection_MB.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig1_user_selection_MB.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig1_user_selection_clock.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig1_user_selection_clock.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig1_user_selection_LH.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig1_user_selection_LH.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig1_user_selection_AL.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig1_user_selection_AL.svg"
+  ],
+  "audits": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/13_module_sweep_type_edges.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/14_module_jaccard_audit.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/15_module_mapper_coverage.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/18_module_symmetry_ratio.csv"
+  ],
+  "panel_2_5_basis": "aggregated canonical type-pair edges",
+  "bilateral_edge_share": "n_shared / n_type_edges per module; shared = type edge with both L and R presynaptic bodyIds",
+  "panels": [
+    "per-type E(t)",
+    "Jaccard(t)",
+    "bilateral edge share(t)",
+    "per-type E(r)",
+    "Jaccard(r)",
+    "bilateral edge share(r)"
+  ],
+  "layout": "2 rows x 3 columns; row 1 synapse count, row 2 ratio"
+}

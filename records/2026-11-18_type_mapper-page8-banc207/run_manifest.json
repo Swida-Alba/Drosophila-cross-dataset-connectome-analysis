@@ -1,0 +1,116 @@
+{
+  "stamp": "banc207-banc03",
+  "deck": "type_mapper-clock_profile_plate_banc03_32types.pptx",
+  "page": 8,
+  "deck_sha256_before": "0b11e6fd6cd3fc551dd8c863146344a14dbd675651719050bce1b4c54da3655b",
+  "deck_sha256_after": "fa4fa09f7f20e2c2a5116587882d45fdb5be16b1d97776893b3ea6512045f0ee",
+  "membership": {
+    "source": "data/clock_native_and_mapper/BANC_native_and_mapper.csv",
+    "rows_in": 213,
+    "dropped": 6,
+    "dropped_type": "SMP217",
+    "kept": 207,
+    "native_types": 42,
+    "tiers": {
+      "claimed": 198,
+      "evidence_reached": 7,
+      "pooled": 2
+    },
+    "per_row": {
+      "l-LNv": 6,
+      "s-LNv": 8,
+      "5th-LNv": 2,
+      "LNd_CRY+_ITP+": 2,
+      "LNd_CRY+": 4,
+      "LNd_CRY-": 6,
+      "LPN": 7,
+      "DN1a": 4,
+      "DN1pA": 8,
+      "DN1pB": 4,
+      "DN1pC": 5,
+      "DN1pD": 7,
+      "DN1pE": 5,
+      "DN2": 3,
+      "APDN3": 12,
+      "l-CPDN3": 2,
+      "s-CPDN3A": 30,
+      "s-CPDN3B": 16,
+      "s-CPDN3C": 20,
+      "s-CPDN3D": 40,
+      "s-CPDN3E": 16
+    }
+  },
+  "render": {
+    "panel": "data/raw/skeleton_profiles/type_mapper-population-banc207-banc03/BANC/BANC.png",
+    "sha256": "f677f13018880880fdcef9ba4e95b8c973693ee2ad60b9e63f63a3eb47b4a67a",
+    "px": [
+      1861,
+      590
+    ],
+    "crop_box": [
+      702,
+      603,
+      2563,
+      1193
+    ],
+    "crop_box_source": "records/2026-10-11_type_mapper-banc-213-pages-banc213-banc03/plate_manifest.json",
+    "settings": {
+      "skeleton_mode": "tube",
+      "brain_mesh": "native",
+      "mesh_alpha_BANC": 0.03,
+      "neuron_alpha": 0.2,
+      "viewport": "1600x900",
+      "export_scale": 2,
+      "legend_name": "clock population",
+      "granularity": "legend"
+    },
+    "seconds": 220.9,
+    "drawn_this_run": false,
+    "outline_delta_vs_213_px": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "page8": {
+    "pictures": 9,
+    "replaced_digest": "a12b2df81a7c300778a0f57d206a176ac5bd648b58f561183e9c50962e3b75e0",
+    "new_digest": "f677f13018880880fdcef9ba4e95b8c973693ee2ad60b9e63f63a3eb47b4a67a",
+    "texts": [
+      "Mapped populations",
+      "219 / 242 / 207",
+      "207 neurons / 42 native types",
+      "BANC 42 in the page note"
+    ],
+    "other_pages_unchanged": true
+  },
+  "preview": {
+    "path": "figures/type_mapper-clock_profile_plate_banc03_32types/8.png",
+    "sha256": "0fe522ef126522671e4376cc0162d7ca0caf8220f170e0e6ee9d4a935341a389",
+    "px": [
+      1241,
+      1754
+    ],
+    "dpi": 150
+  },
+  "archive": "archive/2026-11-18_page8-banc207/figures",
+  "overflow": {
+    "pre_run": [
+      "slide 2 shape 2",
+      "slide 3 shape 3"
+    ],
+    "after": [
+      "slide 2 shape 2",
+      "slide 3 shape 3"
+    ],
+    "added": []
+  },
+  "provenance": {
+    "drocat_sha": "ba000de75ca41d3d88c401ec31edaad9ad5ba807",
+    "drocat_branch": "heads/v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  }
+}

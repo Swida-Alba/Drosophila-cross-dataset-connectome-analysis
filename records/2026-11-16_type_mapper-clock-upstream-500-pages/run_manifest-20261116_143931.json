@@ -1,0 +1,25 @@
+{
+  "script": "analysis/260_bilateral_500_pages.py",
+  "written_at": "2026-11-16T14:39:31",
+  "pages": [
+    "upstream_clock_network.html",
+    "upstream_clock_matrix_bilateral_cells_heatmap.html",
+    "upstream_bilateral_sides_network.html"
+  ],
+  "types": [
+    "SMP082",
+    "SMP517",
+    "aMe4",
+    "SLP270",
+    "SMP523",
+    "SMP509",
+    "MeVPaMe1",
+    "aMe12",
+    "MeVPMe12",
+    "AN05B101",
+    "DNpe053",
+    "AVLP594"
+  ],
+  "edges": 58,
+  "nodes": 44
+}

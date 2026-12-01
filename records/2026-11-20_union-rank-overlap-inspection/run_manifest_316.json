@@ -1,0 +1,89 @@
+{
+  "generated_at": "2026-11-20T15:41:24",
+  "script": "analysis/316_union_rank_overlap.py",
+  "status": "inspection draft; union = all threshold-passing edges, absent completed at bottom",
+  "metrics": [
+    "jaccard",
+    "rank_union (Spearman union zero-fill)",
+    "footrule_sim (partial footrule, bottom location)",
+    "kendall_sim (partial Kendall tau-b, bottom location)"
+  ],
+  "grids": {
+    "modules_brain": {
+      "t": [
+        3,
+        5,
+        10,
+        20,
+        30,
+        50,
+        75,
+        100
+      ],
+      "r_pct": [
+        0.1,
+        1,
+        3,
+        5,
+        10,
+        15,
+        20
+      ]
+    },
+    "intra_clock": {
+      "t": [
+        1,
+        3,
+        5,
+        10,
+        20,
+        30,
+        50
+      ],
+      "r_pct": [
+        0,
+        0.1,
+        1,
+        3,
+        5,
+        10
+      ]
+    }
+  },
+  "note": "coarse inspection grid; rank_correlation/ (315) untouched, top-k keep/drop pending",
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/union_rank_overlap/fig1_union_optic.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/union_rank_overlap/fig1_union_optic.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/union_rank_overlap/fig1_union_central_brain.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/union_rank_overlap/fig1_union_central_brain.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/union_rank_overlap/fig1_union_VNC.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/union_rank_overlap/fig1_union_VNC.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/union_rank_overlap/fig1_union_GNG-SEZ.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/union_rank_overlap/fig1_union_GNG-SEZ.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/union_rank_overlap/fig1_union_brain_only.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/union_rank_overlap/fig1_union_brain_only.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/union_rank_overlap/fig1_union_intra_clock.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/union_rank_overlap/fig1_union_intra_clock.svg"
+  ],
+  "table_sha256": {
+    "data/global_module_compartments/tables/union_rank_overlap/01_union_pair_similarity.csv": "bc6e740d204117ca4a21364cf86a4d96b779c587eb3aee9e3f76ea13352241de",
+    "data/global_module_compartments/figures/union_rank_overlap/fig1_union_GNG-SEZ.png": "f7d9fd4b94dba8ea1ae1fae183f08d75daa013b217fe4f3846f3f69fd8914a1c",
+    "data/global_module_compartments/figures/union_rank_overlap/fig1_union_GNG-SEZ.svg": "130c63aea2e0c49e757cb35b237b8d37f388cc8b36180bebb7f43439fe8867e4",
+    "data/global_module_compartments/figures/union_rank_overlap/fig1_union_VNC.png": "f281216ba644fd73a5643f6ef17409f0baec19f3d462647e7b5a27f4da08dcdb",
+    "data/global_module_compartments/figures/union_rank_overlap/fig1_union_VNC.svg": "1bf3e6aa252438cc6e540a9466694014f6e566adf81ad6e785e64bf8c4323611",
+    "data/global_module_compartments/figures/union_rank_overlap/fig1_union_brain_only.png": "f77df20379e13d3f89c173795e6593f0521b4f100e7101a81145a971d7c2b3af",
+    "data/global_module_compartments/figures/union_rank_overlap/fig1_union_brain_only.svg": "f453aec944e495f43532690e299e3ad370d6db895c76ad7cff11d60ba362a725",
+    "data/global_module_compartments/figures/union_rank_overlap/fig1_union_central_brain.png": "b4b985d4d0a6dc4c5743a67d4e64c94a644354ba95f22f73c06231513a03ae97",
+    "data/global_module_compartments/figures/union_rank_overlap/fig1_union_central_brain.svg": "15e5dfef07841d3003a705a73d4c637c3deecefe17c025238f97fb97bdf7aecc",
+    "data/global_module_compartments/figures/union_rank_overlap/fig1_union_intra_clock.png": "29af0462f2ee0e5da644b14bd3a19e7ba41f4869c9a5265895465cebf2dc9537",
+    "data/global_module_compartments/figures/union_rank_overlap/fig1_union_intra_clock.svg": "55f69b3b819fca0880bceea5c68193c27d377f7db7a212e7d330b47b8694d424",
+    "data/global_module_compartments/figures/union_rank_overlap/fig1_union_optic.png": "8a9ee31a832faaaaf81e1709bbc10fd12ddac78c7f4a111fb64fe8c6d080e5c9",
+    "data/global_module_compartments/figures/union_rank_overlap/fig1_union_optic.svg": "ef0e248154b631a113a180ed01b9b6446a8b2b37ddb0978605acc1e130d501f2",
+    "data/global_module_compartments/figures/union_rank_overlap/README.md": "2777f79043e9738a6d25e57d6c9ae7559cb299b3b0ce1b52058d779596d075ac"
+  },
+  "gates": {
+    "svg_panel_groups_8": true,
+    "svg_ppt_safe": true
+  },
+  "readme": "data/global_module_compartments/figures/union_rank_overlap/README.md"
+}

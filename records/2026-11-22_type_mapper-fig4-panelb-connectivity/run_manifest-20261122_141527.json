@@ -1,0 +1,94 @@
+{
+  "written_at": "2026-11-22T14:15:27",
+  "script": "analysis/320_fig4_panelb_connectivity.py",
+  "task": "page 6 (Figure 4) panel B replaced by the connectivity violin SVG as native editable shapes",
+  "source_deck": "article-level/KRL-clock-connectome-A4-20261119.pptx",
+  "source_deck_sha256": "8c5c2f22640fe90b9a3c7c1e0fcc8a4eee638b6fc4f048181c5028033fe21fe2",
+  "source_svg": "data/profiling_and_comparison/figures/floor_scatter/floor_scatter_group_violin_hierarchical_seaborn_combined_morph_connectivity.svg",
+  "source_svg_sha256": "812a4a6af0f4903d8caf4cd80339285f2899412ee3e529794d14475aa250ec48",
+  "output": "article-level/KRL-clock-connectome-A4-20261119_fig4-panelB-connectivity.pptx",
+  "output_sha256": "74be6e4c47cdcfeec721e85c6214859dece30465d5df4641ef7db9d570174506",
+  "page": 6,
+  "removed_method_shapes": 1044,
+  "inserted_shapes": 348,
+  "per_dataset": [
+    {
+      "dataset": "MCNS",
+      "axes_rect_in": [
+        1.539,
+        3.914,
+        1.684,
+        0.921
+      ],
+      "svg_clip": [
+        40.862,
+        326.68,
+        363.657,
+        194.036
+      ],
+      "svg_top": 0.8,
+      "violin": 29,
+      "quartile": 29,
+      "median": 29,
+      "mean": 29
+    },
+    {
+      "dataset": "FAFB",
+      "axes_rect_in": [
+        3.413,
+        3.914,
+        1.684,
+        0.921
+      ],
+      "svg_clip": [
+        435.769,
+        326.68,
+        363.657,
+        194.036
+      ],
+      "svg_top": 0.8500000000000001,
+      "violin": 29,
+      "quartile": 29,
+      "median": 29,
+      "mean": 29
+    },
+    {
+      "dataset": "BANC",
+      "axes_rect_in": [
+        5.287,
+        3.914,
+        1.684,
+        0.921
+      ],
+      "svg_clip": [
+        830.676,
+        326.68,
+        363.657,
+        194.036
+      ],
+      "svg_top": 0.8,
+      "violin": 29,
+      "quartile": 29,
+      "median": 29,
+      "mean": 29
+    }
+  ],
+  "mapping": "SVG axes rect -> article axes rect (same x range); y range -0.05..0.8/0.85 -> -0.05..0.85",
+  "stroke_width_pt": 0.18503937007874016,
+  "gates": [
+    "source deck unchanged",
+    "one slide in the output",
+    "1,044 method shapes removed (348 per volume), 348 connectivity freeforms inserted (29 violins + 29 quartiles + 29 medians + 29 means per volume)",
+    "axes, band, baseline, red boxes and titles untouched",
+    "legend says Connectivity and keeps the two reference rows",
+    "22 pictures preserved, none added",
+    "no picture holds the violin"
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261122_141446.json",
+    "sha256": "6498a807e1d16c857760ec178d7484ffb1be6f94a8a20c4526fb332c7d87d0ba",
+    "bytes": 2779,
+    "mtime_s": 1795328086.9343548,
+    "stamp": "20261122_141446"
+  }
+}

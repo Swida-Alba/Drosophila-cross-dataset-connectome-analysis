@@ -1,0 +1,2670 @@
+{
+  "script": "analysis/299_bilateral_300_scenes.py",
+  "stamp": "20261117_020637",
+  "views": [
+    "front",
+    "bottom",
+    "left"
+  ],
+  "skeleton_mode": "tube",
+  "viewport": "1600x900",
+  "vnc_mesh": {
+    "FAFB": false,
+    "MCNS": true,
+    "BANC": true
+  },
+  "volumes": {
+    "FAFB": {
+      "dataset": "flywire_FAFB_v783",
+      "cells": 92,
+      "types_rendered": 20,
+      "types_skipped": [],
+      "views": [
+        "front",
+        "bottom",
+        "left"
+      ],
+      "vnc_mesh": false,
+      "type_profiles": {
+        "SLP270": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SLP270.png",
+              "bytes": 195868,
+              "sha256": "7b41a3c063a4ab7a"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SLP270.png",
+              "bytes": 188361,
+              "sha256": "47701bac5805c9f6"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SLP270.png",
+              "bytes": 157516,
+              "sha256": "213fbb062ac89401"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SLP270.png",
+          "bytes": 195868,
+          "sha256": "7b41a3c063a4ab7a"
+        },
+        "SMP509": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP509.png",
+              "bytes": 185440,
+              "sha256": "ff6ff527d62d9b0c"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SMP509.png",
+              "bytes": 185478,
+              "sha256": "e9aa25fae16193f8"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SMP509.png",
+              "bytes": 153670,
+              "sha256": "ffe9cdb2eac9e13d"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP509.png",
+          "bytes": 185440,
+          "sha256": "ff6ff527d62d9b0c"
+        },
+        "SMP082": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP082.png",
+              "bytes": 207676,
+              "sha256": "3a1294b56657526c"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SMP082.png",
+              "bytes": 233390,
+              "sha256": "6258090e54571c70"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SMP082.png",
+              "bytes": 173754,
+              "sha256": "7cc326f125a254a1"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP082.png",
+          "bytes": 207676,
+          "sha256": "3a1294b56657526c"
+        },
+        "AVLP594": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_AVLP594.png",
+              "bytes": 251357,
+              "sha256": "94572bf1794e1dea"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_AVLP594.png",
+              "bytes": 238341,
+              "sha256": "7f63af023bcdbe99"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_AVLP594.png",
+              "bytes": 205287,
+              "sha256": "23938c7689395ccb"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_AVLP594.png",
+          "bytes": 251357,
+          "sha256": "94572bf1794e1dea"
+        },
+        "AN05B101": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_AN05B101.png",
+              "bytes": 220173,
+              "sha256": "3b8446373aed9733"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_AN05B101.png",
+              "bytes": 225540,
+              "sha256": "ca7144045c37f09f"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_AN05B101.png",
+              "bytes": 198526,
+              "sha256": "2438b534b917afd4"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_AN05B101.png",
+          "bytes": 220173,
+          "sha256": "3b8446373aed9733"
+        },
+        "DNpe053": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_DNpe053.png",
+              "bytes": 302260,
+              "sha256": "5a7d3dca0174b738"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_DNpe053.png",
+              "bytes": 271250,
+              "sha256": "b85a2d1115311615"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_DNpe053.png",
+              "bytes": 266691,
+              "sha256": "7546739774e0c3a3"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_DNpe053.png",
+          "bytes": 302260,
+          "sha256": "5a7d3dca0174b738"
+        },
+        "SMP523": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP523.png",
+              "bytes": 172167,
+              "sha256": "b4b9a1c4e8d1b00b"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SMP523.png",
+              "bytes": 174147,
+              "sha256": "47bbd202c4ed2177"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SMP523.png",
+              "bytes": 146237,
+              "sha256": "8256aaf6dc1ae18c"
+            }
+          },
+          "neurons": 6,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP523.png",
+          "bytes": 172167,
+          "sha256": "b4b9a1c4e8d1b00b"
+        },
+        "SMP517": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP517.png",
+              "bytes": 181730,
+              "sha256": "317bb2412bb21368"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SMP517.png",
+              "bytes": 185973,
+              "sha256": "3db842110484473a"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SMP517.png",
+              "bytes": 154198,
+              "sha256": "70b41ba71fac4e26"
+            }
+          },
+          "neurons": 9,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP517.png",
+          "bytes": 181730,
+          "sha256": "317bb2412bb21368"
+        },
+        "SMP582": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP582.png",
+              "bytes": 172571,
+              "sha256": "a8914c33baa08522"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SMP582.png",
+              "bytes": 170356,
+              "sha256": "fac8910e44af1607"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SMP582.png",
+              "bytes": 151629,
+              "sha256": "f3a7c3995b01107c"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP582.png",
+          "bytes": 172571,
+          "sha256": "a8914c33baa08522"
+        },
+        "PRW041": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_PRW041.png",
+              "bytes": 163333,
+              "sha256": "df7008ea127afedd"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_PRW041.png",
+              "bytes": 162896,
+              "sha256": "5a7b01c294f9861f"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_PRW041.png",
+              "bytes": 148837,
+              "sha256": "922c30cd82359bae"
+            }
+          },
+          "neurons": 3,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_PRW041.png",
+          "bytes": 163333,
+          "sha256": "df7008ea127afedd"
+        },
+        "SMP338": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP338.png",
+              "bytes": 170644,
+              "sha256": "1a654ce55bc3a4a5"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SMP338.png",
+              "bytes": 172324,
+              "sha256": "3915ead0c6271e77"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SMP338.png",
+              "bytes": 139170,
+              "sha256": "4d7ff63fabef097c"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP338.png",
+          "bytes": 170644,
+          "sha256": "1a654ce55bc3a4a5"
+        },
+        "MeVPaMe1": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_MeVPaMe1.png",
+              "bytes": 283994,
+              "sha256": "6c844f9fcfa4bb49"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_MeVPaMe1.png",
+              "bytes": 268364,
+              "sha256": "79fa17949034e79c"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_MeVPaMe1.png",
+              "bytes": 269438,
+              "sha256": "0f14c4a376660106"
+            }
+          },
+          "neurons": 3,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_MeVPaMe1.png",
+          "bytes": 283994,
+          "sha256": "6c844f9fcfa4bb49"
+        },
+        "aMe9": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_aMe9.png",
+              "bytes": 291824,
+              "sha256": "ea57ab977281b785"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_aMe9.png",
+              "bytes": 268921,
+              "sha256": "1f221859fbc54a4d"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_aMe9.png",
+              "bytes": 275873,
+              "sha256": "b236d2b89a4713d6"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_aMe9.png",
+          "bytes": 291824,
+          "sha256": "ea57ab977281b785"
+        },
+        "aMe12": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_aMe12.png",
+              "bytes": 403045,
+              "sha256": "7526c75210baac27"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_aMe12.png",
+              "bytes": 386205,
+              "sha256": "a71875fb504ee54a"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_aMe12.png",
+              "bytes": 384800,
+              "sha256": "7b36f400be3287d2"
+            }
+          },
+          "neurons": 7,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_aMe12.png",
+          "bytes": 403045,
+          "sha256": "7526c75210baac27"
+        },
+        "aMe4": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_aMe4.png",
+              "bytes": 491370,
+              "sha256": "6aad688f07b9320b"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_aMe4.png",
+              "bytes": 449244,
+              "sha256": "ef4a19d45a1c5790"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_aMe4.png",
+              "bytes": 432866,
+              "sha256": "ca0f02e110de1489"
+            }
+          },
+          "neurons": 12,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_aMe4.png",
+          "bytes": 491370,
+          "sha256": "6aad688f07b9320b"
+        },
+        "SMP373": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP373.png",
+              "bytes": 166195,
+              "sha256": "1cb5b190b2445583"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SMP373.png",
+              "bytes": 166542,
+              "sha256": "3aeb27aab680fb6b"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SMP373.png",
+              "bytes": 138471,
+              "sha256": "830e0f6d796a2e01"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP373.png",
+          "bytes": 166195,
+          "sha256": "1cb5b190b2445583"
+        },
+        "MeVPMe12": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_MeVPMe12.png",
+              "bytes": 388356,
+              "sha256": "42a6075d73528ef6"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_MeVPMe12.png",
+              "bytes": 389199,
+              "sha256": "c67e18c9bd48ff0f"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_MeVPMe12.png",
+              "bytes": 370762,
+              "sha256": "87f9304581a346cc"
+            }
+          },
+          "neurons": 3,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_MeVPMe12.png",
+          "bytes": 388356,
+          "sha256": "42a6075d73528ef6"
+        },
+        "SMP161": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP161.png",
+              "bytes": 176820,
+              "sha256": "4cbda4b13ff80360"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SMP161.png",
+              "bytes": 175067,
+              "sha256": "1f0d093ce2eeb66c"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SMP161.png",
+              "bytes": 146038,
+              "sha256": "99e8cbbe829b27fa"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP161.png",
+          "bytes": 176820,
+          "sha256": "4cbda4b13ff80360"
+        },
+        "aMe8": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_aMe8.png",
+              "bytes": 210353,
+              "sha256": "28775542fd9f8d1c"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_aMe8.png",
+              "bytes": 184179,
+              "sha256": "462558d349d201c9"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_aMe8.png",
+              "bytes": 174432,
+              "sha256": "7f63163028c11e38"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_aMe8.png",
+          "bytes": 210353,
+          "sha256": "28775542fd9f8d1c"
+        },
+        "MeVP15": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_MeVP15.png",
+              "bytes": 204223,
+              "sha256": "bd10288d8d8e2b47"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_MeVP15.png",
+              "bytes": 210228,
+              "sha256": "c7c52a65fc2b04c0"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_MeVP15.png",
+              "bytes": 186137,
+              "sha256": "6019466a8685fdee"
+            }
+          },
+          "neurons": 15,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_MeVP15.png",
+          "bytes": 204223,
+          "sha256": "bd10288d8d8e2b47"
+        }
+      },
+      "type_profiles_brain": {
+        "SLP270": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SLP270.png",
+              "bytes": 195868,
+              "sha256": "7b41a3c063a4ab7a"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SLP270.png",
+              "bytes": 188361,
+              "sha256": "47701bac5805c9f6"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SLP270.png",
+              "bytes": 157516,
+              "sha256": "213fbb062ac89401"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SLP270.png",
+          "bytes": 195868,
+          "sha256": "7b41a3c063a4ab7a"
+        },
+        "SMP509": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP509.png",
+              "bytes": 185440,
+              "sha256": "ff6ff527d62d9b0c"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SMP509.png",
+              "bytes": 185478,
+              "sha256": "e9aa25fae16193f8"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SMP509.png",
+              "bytes": 153670,
+              "sha256": "ffe9cdb2eac9e13d"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP509.png",
+          "bytes": 185440,
+          "sha256": "ff6ff527d62d9b0c"
+        },
+        "SMP082": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP082.png",
+              "bytes": 207676,
+              "sha256": "3a1294b56657526c"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SMP082.png",
+              "bytes": 233390,
+              "sha256": "6258090e54571c70"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SMP082.png",
+              "bytes": 173754,
+              "sha256": "7cc326f125a254a1"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP082.png",
+          "bytes": 207676,
+          "sha256": "3a1294b56657526c"
+        },
+        "AVLP594": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_AVLP594.png",
+              "bytes": 251357,
+              "sha256": "94572bf1794e1dea"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_AVLP594.png",
+              "bytes": 238341,
+              "sha256": "7f63af023bcdbe99"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_AVLP594.png",
+              "bytes": 205287,
+              "sha256": "23938c7689395ccb"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_AVLP594.png",
+          "bytes": 251357,
+          "sha256": "94572bf1794e1dea"
+        },
+        "AN05B101": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_AN05B101.png",
+              "bytes": 220173,
+              "sha256": "3b8446373aed9733"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_AN05B101.png",
+              "bytes": 225540,
+              "sha256": "ca7144045c37f09f"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_AN05B101.png",
+              "bytes": 198526,
+              "sha256": "2438b534b917afd4"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_AN05B101.png",
+          "bytes": 220173,
+          "sha256": "3b8446373aed9733"
+        },
+        "DNpe053": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_DNpe053.png",
+              "bytes": 302260,
+              "sha256": "5a7d3dca0174b738"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_DNpe053.png",
+              "bytes": 271250,
+              "sha256": "b85a2d1115311615"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_DNpe053.png",
+              "bytes": 266691,
+              "sha256": "7546739774e0c3a3"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_DNpe053.png",
+          "bytes": 302260,
+          "sha256": "5a7d3dca0174b738"
+        },
+        "SMP523": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP523.png",
+              "bytes": 172167,
+              "sha256": "b4b9a1c4e8d1b00b"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SMP523.png",
+              "bytes": 174147,
+              "sha256": "47bbd202c4ed2177"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SMP523.png",
+              "bytes": 146237,
+              "sha256": "8256aaf6dc1ae18c"
+            }
+          },
+          "neurons": 6,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP523.png",
+          "bytes": 172167,
+          "sha256": "b4b9a1c4e8d1b00b"
+        },
+        "SMP517": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP517.png",
+              "bytes": 181730,
+              "sha256": "317bb2412bb21368"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SMP517.png",
+              "bytes": 185973,
+              "sha256": "3db842110484473a"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SMP517.png",
+              "bytes": 154198,
+              "sha256": "70b41ba71fac4e26"
+            }
+          },
+          "neurons": 9,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP517.png",
+          "bytes": 181730,
+          "sha256": "317bb2412bb21368"
+        },
+        "SMP582": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP582.png",
+              "bytes": 172571,
+              "sha256": "a8914c33baa08522"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SMP582.png",
+              "bytes": 170356,
+              "sha256": "fac8910e44af1607"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SMP582.png",
+              "bytes": 151629,
+              "sha256": "f3a7c3995b01107c"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP582.png",
+          "bytes": 172571,
+          "sha256": "a8914c33baa08522"
+        },
+        "PRW041": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_PRW041.png",
+              "bytes": 163333,
+              "sha256": "df7008ea127afedd"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_PRW041.png",
+              "bytes": 162896,
+              "sha256": "5a7b01c294f9861f"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_PRW041.png",
+              "bytes": 148837,
+              "sha256": "922c30cd82359bae"
+            }
+          },
+          "neurons": 3,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_PRW041.png",
+          "bytes": 163333,
+          "sha256": "df7008ea127afedd"
+        },
+        "SMP338": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP338.png",
+              "bytes": 170644,
+              "sha256": "1a654ce55bc3a4a5"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SMP338.png",
+              "bytes": 172324,
+              "sha256": "3915ead0c6271e77"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SMP338.png",
+              "bytes": 139170,
+              "sha256": "4d7ff63fabef097c"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP338.png",
+          "bytes": 170644,
+          "sha256": "1a654ce55bc3a4a5"
+        },
+        "MeVPaMe1": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_MeVPaMe1.png",
+              "bytes": 283994,
+              "sha256": "6c844f9fcfa4bb49"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_MeVPaMe1.png",
+              "bytes": 268364,
+              "sha256": "79fa17949034e79c"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_MeVPaMe1.png",
+              "bytes": 269438,
+              "sha256": "0f14c4a376660106"
+            }
+          },
+          "neurons": 3,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_MeVPaMe1.png",
+          "bytes": 283994,
+          "sha256": "6c844f9fcfa4bb49"
+        },
+        "aMe9": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_aMe9.png",
+              "bytes": 291824,
+              "sha256": "ea57ab977281b785"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_aMe9.png",
+              "bytes": 268921,
+              "sha256": "1f221859fbc54a4d"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_aMe9.png",
+              "bytes": 275873,
+              "sha256": "b236d2b89a4713d6"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_aMe9.png",
+          "bytes": 291824,
+          "sha256": "ea57ab977281b785"
+        },
+        "aMe12": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_aMe12.png",
+              "bytes": 403045,
+              "sha256": "7526c75210baac27"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_aMe12.png",
+              "bytes": 386205,
+              "sha256": "a71875fb504ee54a"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_aMe12.png",
+              "bytes": 384800,
+              "sha256": "7b36f400be3287d2"
+            }
+          },
+          "neurons": 7,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_aMe12.png",
+          "bytes": 403045,
+          "sha256": "7526c75210baac27"
+        },
+        "aMe4": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_aMe4.png",
+              "bytes": 491370,
+              "sha256": "6aad688f07b9320b"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_aMe4.png",
+              "bytes": 449244,
+              "sha256": "ef4a19d45a1c5790"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_aMe4.png",
+              "bytes": 432866,
+              "sha256": "ca0f02e110de1489"
+            }
+          },
+          "neurons": 12,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_aMe4.png",
+          "bytes": 491370,
+          "sha256": "6aad688f07b9320b"
+        },
+        "SMP373": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP373.png",
+              "bytes": 166195,
+              "sha256": "1cb5b190b2445583"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SMP373.png",
+              "bytes": 166542,
+              "sha256": "3aeb27aab680fb6b"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SMP373.png",
+              "bytes": 138471,
+              "sha256": "830e0f6d796a2e01"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP373.png",
+          "bytes": 166195,
+          "sha256": "1cb5b190b2445583"
+        },
+        "MeVPMe12": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_MeVPMe12.png",
+              "bytes": 388356,
+              "sha256": "42a6075d73528ef6"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_MeVPMe12.png",
+              "bytes": 389199,
+              "sha256": "c67e18c9bd48ff0f"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_MeVPMe12.png",
+              "bytes": 370762,
+              "sha256": "87f9304581a346cc"
+            }
+          },
+          "neurons": 3,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_MeVPMe12.png",
+          "bytes": 388356,
+          "sha256": "42a6075d73528ef6"
+        },
+        "SMP161": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP161.png",
+              "bytes": 176820,
+              "sha256": "4cbda4b13ff80360"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_SMP161.png",
+              "bytes": 175067,
+              "sha256": "1f0d093ce2eeb66c"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_SMP161.png",
+              "bytes": 146038,
+              "sha256": "99e8cbbe829b27fa"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_SMP161.png",
+          "bytes": 176820,
+          "sha256": "4cbda4b13ff80360"
+        },
+        "aMe8": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_aMe8.png",
+              "bytes": 210353,
+              "sha256": "28775542fd9f8d1c"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_aMe8.png",
+              "bytes": 184179,
+              "sha256": "462558d349d201c9"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_aMe8.png",
+              "bytes": 174432,
+              "sha256": "7f63163028c11e38"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_aMe8.png",
+          "bytes": 210353,
+          "sha256": "28775542fd9f8d1c"
+        },
+        "MeVP15": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_MeVP15.png",
+              "bytes": 204223,
+              "sha256": "bd10288d8d8e2b47"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/bottom_MeVP15.png",
+              "bytes": 210228,
+              "sha256": "c7c52a65fc2b04c0"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/left_MeVP15.png",
+              "bytes": 186137,
+              "sha256": "6019466a8685fdee"
+            }
+          },
+          "neurons": 15,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/front_profiles/front_MeVP15.png",
+          "bytes": 204223,
+          "sha256": "bd10288d8d8e2b47"
+        }
+      },
+      "brain_only": false,
+      "types_seconds": 226.9,
+      "brain_seconds": 0.0,
+      "scene": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/plot-3d_FAFB_SLP270_SMP509_etc18_20261117_020644/SLP270_SMP509_etc18.html",
+      "brain_scene": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/FAFB/types/plot-3d_FAFB_SLP270_SMP509_etc18_20261117_020644/SLP270_SMP509_etc18.html"
+    },
+    "MCNS": {
+      "dataset": "male-cns:v1.0",
+      "cells": 96,
+      "types_rendered": 20,
+      "types_skipped": [],
+      "views": [
+        "front",
+        "bottom",
+        "left"
+      ],
+      "vnc_mesh": true,
+      "type_profiles": {
+        "SLP270": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SLP270.png",
+              "bytes": 208704,
+              "sha256": "dfc21da454d706ef"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_SLP270.png",
+              "bytes": 180523,
+              "sha256": "d7793473ec78b74a"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_SLP270.png",
+              "bytes": 168972,
+              "sha256": "f20e25db48dd20c3"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SLP270.png",
+          "bytes": 208704,
+          "sha256": "dfc21da454d706ef"
+        },
+        "SMP509": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SMP509.png",
+              "bytes": 214756,
+              "sha256": "46583136f011ba48"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_SMP509.png",
+              "bytes": 187052,
+              "sha256": "6e772f2f988d7471"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_SMP509.png",
+              "bytes": 173009,
+              "sha256": "cb45544e15847ab7"
+            }
+          },
+          "neurons": 5,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SMP509.png",
+          "bytes": 214756,
+          "sha256": "46583136f011ba48"
+        },
+        "SMP082": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SMP082.png",
+              "bytes": 216141,
+              "sha256": "741b00bf0937305c"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_SMP082.png",
+              "bytes": 194656,
+              "sha256": "3c5cf43ad5e1a2d5"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_SMP082.png",
+              "bytes": 177738,
+              "sha256": "d5143332d1401be4"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SMP082.png",
+          "bytes": 216141,
+          "sha256": "741b00bf0937305c"
+        },
+        "AVLP594": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_AVLP594.png",
+              "bytes": 252416,
+              "sha256": "24e518b833745087"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_AVLP594.png",
+              "bytes": 202677,
+              "sha256": "402e1d9a10463b31"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_AVLP594.png",
+              "bytes": 192069,
+              "sha256": "f73c5b95a6f13054"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_AVLP594.png",
+          "bytes": 252416,
+          "sha256": "24e518b833745087"
+        },
+        "AN05B101": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_AN05B101.png",
+              "bytes": 239540,
+              "sha256": "8ed4d3cb43ecca86"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_AN05B101.png",
+              "bytes": 217043,
+              "sha256": "d0fc26dce8228daf"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_AN05B101.png",
+              "bytes": 210769,
+              "sha256": "9e0a2a34f130c8dd"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_AN05B101.png",
+          "bytes": 239540,
+          "sha256": "8ed4d3cb43ecca86"
+        },
+        "DNpe053": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_DNpe053.png",
+              "bytes": 311338,
+              "sha256": "da204ae4a0d788f1"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_DNpe053.png",
+              "bytes": 254163,
+              "sha256": "daa9b26a004e28f1"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_DNpe053.png",
+              "bytes": 252803,
+              "sha256": "b97bd0089025b9e4"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_DNpe053.png",
+          "bytes": 311338,
+          "sha256": "da204ae4a0d788f1"
+        },
+        "SMP523": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SMP523.png",
+              "bytes": 199042,
+              "sha256": "fefe423a30a5ab04"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_SMP523.png",
+              "bytes": 179735,
+              "sha256": "4be02703656a3777"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_SMP523.png",
+              "bytes": 168391,
+              "sha256": "c0f272633473e196"
+            }
+          },
+          "neurons": 7,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SMP523.png",
+          "bytes": 199042,
+          "sha256": "fefe423a30a5ab04"
+        },
+        "SMP517": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SMP517.png",
+              "bytes": 197929,
+              "sha256": "1e1e9bd3845e5770"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_SMP517.png",
+              "bytes": 179172,
+              "sha256": "c071181c57001317"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_SMP517.png",
+              "bytes": 168945,
+              "sha256": "fe9e76241df9a813"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SMP517.png",
+          "bytes": 197929,
+          "sha256": "1e1e9bd3845e5770"
+        },
+        "SMP582": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SMP582.png",
+              "bytes": 205771,
+              "sha256": "876d079adc17ae8f"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_SMP582.png",
+              "bytes": 182188,
+              "sha256": "ccb2496258e70065"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_SMP582.png",
+              "bytes": 175070,
+              "sha256": "5f237bf2b4304a04"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SMP582.png",
+          "bytes": 205771,
+          "sha256": "876d079adc17ae8f"
+        },
+        "PRW041": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_PRW041.png",
+              "bytes": 200143,
+              "sha256": "ffbaf5230e3e1ecc"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_PRW041.png",
+              "bytes": 179958,
+              "sha256": "a35197fd67197737"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_PRW041.png",
+              "bytes": 175353,
+              "sha256": "c27c7d66c0390c8b"
+            }
+          },
+          "neurons": 6,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_PRW041.png",
+          "bytes": 200143,
+          "sha256": "ffbaf5230e3e1ecc"
+        },
+        "SMP338": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SMP338.png",
+              "bytes": 197942,
+              "sha256": "1b5bd311d329d86b"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_SMP338.png",
+              "bytes": 178478,
+              "sha256": "349a812e84ddb699"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_SMP338.png",
+              "bytes": 166425,
+              "sha256": "25a0239772dea60c"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SMP338.png",
+          "bytes": 197942,
+          "sha256": "1b5bd311d329d86b"
+        },
+        "MeVPaMe1": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_MeVPaMe1.png",
+              "bytes": 272414,
+              "sha256": "e05fc94823959ab2"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_MeVPaMe1.png",
+              "bytes": 219421,
+              "sha256": "04a32ec1c8f2fd80"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_MeVPaMe1.png",
+              "bytes": 211494,
+              "sha256": "6e6701f75a9a40eb"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_MeVPaMe1.png",
+          "bytes": 272414,
+          "sha256": "e05fc94823959ab2"
+        },
+        "aMe9": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_aMe9.png",
+              "bytes": 306734,
+              "sha256": "58f16451a8f0f958"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_aMe9.png",
+              "bytes": 226054,
+              "sha256": "930f1e86ed7c932e"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_aMe9.png",
+              "bytes": 228938,
+              "sha256": "f458abcbd092c697"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_aMe9.png",
+          "bytes": 306734,
+          "sha256": "58f16451a8f0f958"
+        },
+        "aMe12": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_aMe12.png",
+              "bytes": 368654,
+              "sha256": "fdeea00b091a5fc4"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_aMe12.png",
+              "bytes": 260101,
+              "sha256": "25a5df60f32e7139"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_aMe12.png",
+              "bytes": 263263,
+              "sha256": "60f0021e381228e1"
+            }
+          },
+          "neurons": 6,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_aMe12.png",
+          "bytes": 368654,
+          "sha256": "fdeea00b091a5fc4"
+        },
+        "aMe4": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_aMe4.png",
+              "bytes": 392461,
+              "sha256": "2e96e845328e9332"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_aMe4.png",
+              "bytes": 264936,
+              "sha256": "5974b12c96330f59"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_aMe4.png",
+              "bytes": 263679,
+              "sha256": "df9620f7726910e0"
+            }
+          },
+          "neurons": 12,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_aMe4.png",
+          "bytes": 392461,
+          "sha256": "2e96e845328e9332"
+        },
+        "SMP373": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SMP373.png",
+              "bytes": 194238,
+              "sha256": "ab35dccef1f62b1b"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_SMP373.png",
+              "bytes": 175742,
+              "sha256": "c98bea298992b696"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_SMP373.png",
+              "bytes": 164848,
+              "sha256": "ef581043a4da5eb6"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SMP373.png",
+          "bytes": 194238,
+          "sha256": "ab35dccef1f62b1b"
+        },
+        "MeVPMe12": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_MeVPMe12.png",
+              "bytes": 428079,
+              "sha256": "fc0320661638b591"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_MeVPMe12.png",
+              "bytes": 271420,
+              "sha256": "a429d705f49e37a3"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_MeVPMe12.png",
+              "bytes": 281675,
+              "sha256": "944f1adadca2d111"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_MeVPMe12.png",
+          "bytes": 428079,
+          "sha256": "fc0320661638b591"
+        },
+        "SMP161": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SMP161.png",
+              "bytes": 200761,
+              "sha256": "0ed7b40f720bddb9"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_SMP161.png",
+              "bytes": 180232,
+              "sha256": "cf6eddd8d8ff066a"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_SMP161.png",
+              "bytes": 169096,
+              "sha256": "aa402501aaab7d91"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_SMP161.png",
+          "bytes": 200761,
+          "sha256": "0ed7b40f720bddb9"
+        },
+        "aMe8": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_aMe8.png",
+              "bytes": 226231,
+              "sha256": "dcbeefbe36f61742"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_aMe8.png",
+              "bytes": 184513,
+              "sha256": "c7bf6bcc0cbe406c"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_aMe8.png",
+              "bytes": 179065,
+              "sha256": "9f0e0640c162b51f"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_aMe8.png",
+          "bytes": 226231,
+          "sha256": "dcbeefbe36f61742"
+        },
+        "MeVP15": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_MeVP15.png",
+              "bytes": 236296,
+              "sha256": "45ab9dfc66118703"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/bottom_MeVP15.png",
+              "bytes": 200475,
+              "sha256": "5ceaddcc975d478f"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/left_MeVP15.png",
+              "bytes": 186316,
+              "sha256": "ba794be6f0b1bfcb"
+            }
+          },
+          "neurons": 20,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/front_profiles/front_MeVP15.png",
+          "bytes": 236296,
+          "sha256": "45ab9dfc66118703"
+        }
+      },
+      "type_profiles_brain": {
+        "SLP270": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SLP270.png",
+              "bytes": 259265,
+              "sha256": "3cfeff64ef8a0984"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_SLP270.png",
+              "bytes": 257875,
+              "sha256": "bad71a0a27d97a35"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_SLP270.png",
+              "bytes": 225696,
+              "sha256": "fabec983026ec945"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SLP270.png",
+          "bytes": 259265,
+          "sha256": "3cfeff64ef8a0984"
+        },
+        "SMP509": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SMP509.png",
+              "bytes": 269795,
+              "sha256": "cf367270b9248e22"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_SMP509.png",
+              "bytes": 271141,
+              "sha256": "15c7d0f7e39b5a27"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_SMP509.png",
+              "bytes": 232841,
+              "sha256": "5cc95a77b53eb017"
+            }
+          },
+          "neurons": 5,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SMP509.png",
+          "bytes": 269795,
+          "sha256": "cf367270b9248e22"
+        },
+        "SMP082": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SMP082.png",
+              "bytes": 277346,
+              "sha256": "a3f5c0f2120c7898"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_SMP082.png",
+              "bytes": 295248,
+              "sha256": "619fa177120caecf"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_SMP082.png",
+              "bytes": 248671,
+              "sha256": "0b184a5579f7ee0c"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SMP082.png",
+          "bytes": 277346,
+          "sha256": "a3f5c0f2120c7898"
+        },
+        "AVLP594": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_AVLP594.png",
+              "bytes": 333098,
+              "sha256": "231af1477fcfef92"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_AVLP594.png",
+              "bytes": 311294,
+              "sha256": "e642a90f9d2b2dd8"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_AVLP594.png",
+              "bytes": 277742,
+              "sha256": "b93b05c892b9f5c3"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_AVLP594.png",
+          "bytes": 333098,
+          "sha256": "231af1477fcfef92"
+        },
+        "AN05B101": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_AN05B101.png",
+              "bytes": 227616,
+              "sha256": "a39fe6ce2110b97e"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_AN05B101.png",
+              "bytes": 198203,
+              "sha256": "65159f9c6a004bf0"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_AN05B101.png",
+              "bytes": 194876,
+              "sha256": "751a6f5b34616fb9"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_AN05B101.png",
+          "bytes": 227616,
+          "sha256": "a39fe6ce2110b97e"
+        },
+        "DNpe053": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_DNpe053.png",
+              "bytes": 296963,
+              "sha256": "943a551337060cb1"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_DNpe053.png",
+              "bytes": 211220,
+              "sha256": "fa0b592b08814ee6"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_DNpe053.png",
+              "bytes": 216528,
+              "sha256": "95fadaf367ea4776"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_DNpe053.png",
+          "bytes": 296963,
+          "sha256": "943a551337060cb1"
+        },
+        "SMP523": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SMP523.png",
+              "bytes": 246236,
+              "sha256": "aa7605025258621d"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_SMP523.png",
+              "bytes": 253065,
+              "sha256": "6c3bb9395c428247"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_SMP523.png",
+              "bytes": 222763,
+              "sha256": "f431de74c5ef0183"
+            }
+          },
+          "neurons": 7,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SMP523.png",
+          "bytes": 246236,
+          "sha256": "aa7605025258621d"
+        },
+        "SMP517": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SMP517.png",
+              "bytes": 243742,
+              "sha256": "2f1253b92e7ac9cc"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_SMP517.png",
+              "bytes": 252990,
+              "sha256": "b850731674636799"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_SMP517.png",
+              "bytes": 223374,
+              "sha256": "a2ee647f622ae6f8"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SMP517.png",
+          "bytes": 243742,
+          "sha256": "2f1253b92e7ac9cc"
+        },
+        "SMP582": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SMP582.png",
+              "bytes": 256113,
+              "sha256": "d9ccb21c3268081f"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_SMP582.png",
+              "bytes": 260509,
+              "sha256": "2eda5b3162dc82c5"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_SMP582.png",
+              "bytes": 237520,
+              "sha256": "0e9dcd00e84227d3"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SMP582.png",
+          "bytes": 256113,
+          "sha256": "d9ccb21c3268081f"
+        },
+        "PRW041": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_PRW041.png",
+              "bytes": 246581,
+              "sha256": "f8201855f5c2ea87"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_PRW041.png",
+              "bytes": 256783,
+              "sha256": "4459ccbdea29218f"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_PRW041.png",
+              "bytes": 237225,
+              "sha256": "2a8281f1d5888ff0"
+            }
+          },
+          "neurons": 6,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_PRW041.png",
+          "bytes": 246581,
+          "sha256": "f8201855f5c2ea87"
+        },
+        "SMP338": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SMP338.png",
+              "bytes": 241624,
+              "sha256": "acf57d168e813380"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_SMP338.png",
+              "bytes": 251235,
+              "sha256": "7898364de948e4dc"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_SMP338.png",
+              "bytes": 217181,
+              "sha256": "fa9d109c1722472d"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SMP338.png",
+          "bytes": 241624,
+          "sha256": "acf57d168e813380"
+        },
+        "MeVPaMe1": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_MeVPaMe1.png",
+              "bytes": 359430,
+              "sha256": "f5445184d3815149"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_MeVPaMe1.png",
+              "bytes": 350581,
+              "sha256": "f738efc312917efc"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_MeVPaMe1.png",
+              "bytes": 320579,
+              "sha256": "95532209f5488d57"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_MeVPaMe1.png",
+          "bytes": 359430,
+          "sha256": "f5445184d3815149"
+        },
+        "aMe9": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_aMe9.png",
+              "bytes": 410964,
+              "sha256": "4405467d8ef0be1d"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_aMe9.png",
+              "bytes": 370365,
+              "sha256": "f8d18b0608292774"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_aMe9.png",
+              "bytes": 372097,
+              "sha256": "420882891a3043f4"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_aMe9.png",
+          "bytes": 410964,
+          "sha256": "4405467d8ef0be1d"
+        },
+        "aMe12": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_aMe12.png",
+              "bytes": 518249,
+              "sha256": "edee9039543a61e3"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_aMe12.png",
+              "bytes": 468008,
+              "sha256": "48f5c118b8ff22fd"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_aMe12.png",
+              "bytes": 442793,
+              "sha256": "e3a6ce1fd920f09a"
+            }
+          },
+          "neurons": 6,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_aMe12.png",
+          "bytes": 518249,
+          "sha256": "edee9039543a61e3"
+        },
+        "aMe4": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_aMe4.png",
+              "bytes": 559829,
+              "sha256": "81e5d1726bda73da"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_aMe4.png",
+              "bytes": 485398,
+              "sha256": "9eeb549720a830a0"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_aMe4.png",
+              "bytes": 457448,
+              "sha256": "82ce03cbf59d1bb5"
+            }
+          },
+          "neurons": 12,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_aMe4.png",
+          "bytes": 559829,
+          "sha256": "81e5d1726bda73da"
+        },
+        "SMP373": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SMP373.png",
+              "bytes": 235225,
+              "sha256": "870058d0e17cd362"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_SMP373.png",
+              "bytes": 243445,
+              "sha256": "3a8bd3ee1159a57e"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_SMP373.png",
+              "bytes": 214624,
+              "sha256": "30a65f4004d93c0e"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SMP373.png",
+          "bytes": 235225,
+          "sha256": "870058d0e17cd362"
+        },
+        "MeVPMe12": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_MeVPMe12.png",
+              "bytes": 612225,
+              "sha256": "061e32ddea5e1d32"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_MeVPMe12.png",
+              "bytes": 520815,
+              "sha256": "6e43e9f13c97d9c3"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_MeVPMe12.png",
+              "bytes": 516120,
+              "sha256": "b71c7fbd95c639d9"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_MeVPMe12.png",
+          "bytes": 612225,
+          "sha256": "061e32ddea5e1d32"
+        },
+        "SMP161": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SMP161.png",
+              "bytes": 246876,
+              "sha256": "f26f9521eb2966d5"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_SMP161.png",
+              "bytes": 254714,
+              "sha256": "f6fb20ad6a69e267"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_SMP161.png",
+              "bytes": 223688,
+              "sha256": "bc9642f37792aca0"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_SMP161.png",
+          "bytes": 246876,
+          "sha256": "f26f9521eb2966d5"
+        },
+        "aMe8": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_aMe8.png",
+              "bytes": 290399,
+              "sha256": "f9dbaada17626552"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_aMe8.png",
+              "bytes": 266303,
+              "sha256": "4114e93b72b7b79b"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_aMe8.png",
+              "bytes": 250094,
+              "sha256": "b0ff9cd35b754961"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_aMe8.png",
+          "bytes": 290399,
+          "sha256": "f9dbaada17626552"
+        },
+        "MeVP15": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_MeVP15.png",
+              "bytes": 303966,
+              "sha256": "46d5e9ab40f7eea4"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/bottom_MeVP15.png",
+              "bytes": 303361,
+              "sha256": "eaa3adcc7e08cc49"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/left_MeVP15.png",
+              "bytes": 274407,
+              "sha256": "78c41fe6dfc145f6"
+            }
+          },
+          "neurons": 20,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/front_profiles/front_MeVP15.png",
+          "bytes": 303966,
+          "sha256": "46d5e9ab40f7eea4"
+        }
+      },
+      "brain_only": true,
+      "types_seconds": 150.3,
+      "brain_seconds": 142.7,
+      "scene": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types/plot-3d_MCNS_SLP270_SMP509_etc18_20261117_021038/SLP270_SMP509_etc18.html",
+      "brain_scene": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/MCNS/types_brain/plot-3d_MCNS_SLP270_SMP509_etc18_20261117_021302/SLP270_SMP509_etc18.html"
+    },
+    "BANC": {
+      "dataset": "banc_v888",
+      "cells": 41,
+      "types_rendered": 16,
+      "types_skipped": [
+        "PRW041",
+        "SMP082",
+        "SMP338",
+        "aMe12"
+      ],
+      "views": [
+        "front",
+        "bottom",
+        "left"
+      ],
+      "vnc_mesh": true,
+      "type_profiles": {
+        "SLP270": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_SLP270.png",
+              "bytes": 174863,
+              "sha256": "8c282524c769494a"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/bottom_SLP270.png",
+              "bytes": 191765,
+              "sha256": "015196d68887d32e"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/left_SLP270.png",
+              "bytes": 156834,
+              "sha256": "22ca67cf4116b838"
+            }
+          },
+          "neurons": 1,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_SLP270.png",
+          "bytes": 174863,
+          "sha256": "8c282524c769494a"
+        },
+        "SMP509": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_SMP509.png",
+              "bytes": 168449,
+              "sha256": "cee47a50a8182be5"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/bottom_SMP509.png",
+              "bytes": 188543,
+              "sha256": "9225a44e6c8cbe8a"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/left_SMP509.png",
+              "bytes": 153622,
+              "sha256": "4a08eccdb24901de"
+            }
+          },
+          "neurons": 1,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_SMP509.png",
+          "bytes": 168449,
+          "sha256": "cee47a50a8182be5"
+        },
+        "AVLP594": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_AVLP594.png",
+              "bytes": 195962,
+              "sha256": "ca07798c6b624fa5"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/bottom_AVLP594.png",
+              "bytes": 204668,
+              "sha256": "9a4a511b309d4eaa"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/left_AVLP594.png",
+              "bytes": 165988,
+              "sha256": "23eba67dc1c43984"
+            }
+          },
+          "neurons": 1,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_AVLP594.png",
+          "bytes": 195962,
+          "sha256": "ca07798c6b624fa5"
+        },
+        "AN05B101": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_AN05B101.png",
+              "bytes": 211771,
+              "sha256": "0b6c56fd16d471c0"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/bottom_AN05B101.png",
+              "bytes": 227296,
+              "sha256": "827af5d4bce855ab"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/left_AN05B101.png",
+              "bytes": 190492,
+              "sha256": "64b4a6a716421eeb"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_AN05B101.png",
+          "bytes": 211771,
+          "sha256": "0b6c56fd16d471c0"
+        },
+        "DNpe053": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_DNpe053.png",
+              "bytes": 272720,
+              "sha256": "ccc0973d4925edbe"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/bottom_DNpe053.png",
+              "bytes": 280376,
+              "sha256": "fffae9d4e7ab618c"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/left_DNpe053.png",
+              "bytes": 231900,
+              "sha256": "a0f91cdcc7165bf1"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_DNpe053.png",
+          "bytes": 272720,
+          "sha256": "ccc0973d4925edbe"
+        },
+        "SMP523": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_SMP523.png",
+              "bytes": 179137,
+              "sha256": "c52df21a11e0a6e0"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/bottom_SMP523.png",
+              "bytes": 196729,
+              "sha256": "bb72eca854cfdfc0"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/left_SMP523.png",
+              "bytes": 157968,
+              "sha256": "f3f7c23c615ecc35"
+            }
+          },
+          "neurons": 7,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_SMP523.png",
+          "bytes": 179137,
+          "sha256": "c52df21a11e0a6e0"
+        },
+        "SMP517": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_SMP517.png",
+              "bytes": 165812,
+              "sha256": "5f736424be8556ce"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/bottom_SMP517.png",
+              "bytes": 188331,
+              "sha256": "3b83da2a9a4df9de"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/left_SMP517.png",
+              "bytes": 152603,
+              "sha256": "9fd459949443b936"
+            }
+          },
+          "neurons": 1,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_SMP517.png",
+          "bytes": 165812,
+          "sha256": "5f736424be8556ce"
+        },
+        "SMP582": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_SMP582.png",
+              "bytes": 189416,
+              "sha256": "fcac54c435400ae5"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/bottom_SMP582.png",
+              "bytes": 201021,
+              "sha256": "0e13847997a8f6d6"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/left_SMP582.png",
+              "bytes": 168055,
+              "sha256": "df6f1e70f6b29fb9"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_SMP582.png",
+          "bytes": 189416,
+          "sha256": "fcac54c435400ae5"
+        },
+        "MeVPaMe1": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_MeVPaMe1.png",
+              "bytes": 236629,
+              "sha256": "309fb97ef57a5cad"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/bottom_MeVPaMe1.png",
+              "bytes": 224022,
+              "sha256": "d9fe03bc42b555ed"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/left_MeVPaMe1.png",
+              "bytes": 188235,
+              "sha256": "e6be55e30193a6ca"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_MeVPaMe1.png",
+          "bytes": 236629,
+          "sha256": "309fb97ef57a5cad"
+        },
+        "aMe9": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_aMe9.png",
+              "bytes": 196155,
+              "sha256": "c08efa93c7395b04"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/bottom_aMe9.png",
+              "bytes": 205234,
+              "sha256": "0f1a8407d2b45be3"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/left_aMe9.png",
+              "bytes": 166130,
+              "sha256": "bad19fa2a571403e"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_aMe9.png",
+          "bytes": 196155,
+          "sha256": "c08efa93c7395b04"
+        },
+        "aMe4": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_aMe4.png",
+              "bytes": 247601,
+              "sha256": "073fca2935b848ec"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/bottom_aMe4.png",
+              "bytes": 234616,
+              "sha256": "408f3484e03efe20"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/left_aMe4.png",
+              "bytes": 204364,
+              "sha256": "8a29f8e52b07ce94"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_aMe4.png",
+          "bytes": 247601,
+          "sha256": "073fca2935b848ec"
+        },
+        "SMP373": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_SMP373.png",
+              "bytes": 175930,
+              "sha256": "a61291a801690f3c"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/bottom_SMP373.png",
+              "bytes": 194130,
+              "sha256": "d0823485b1ff264d"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/left_SMP373.png",
+              "bytes": 155474,
+              "sha256": "ab2942795b3b950e"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_SMP373.png",
+          "bytes": 175930,
+          "sha256": "a61291a801690f3c"
+        },
+        "MeVPMe12": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_MeVPMe12.png",
+              "bytes": 290331,
+              "sha256": "f4ea8266833d1efe"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/bottom_MeVPMe12.png",
+              "bytes": 260295,
+              "sha256": "4f8df9d0085fa370"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/left_MeVPMe12.png",
+              "bytes": 219231,
+              "sha256": "fa319677e8ee45fa"
+            }
+          },
+          "neurons": 3,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_MeVPMe12.png",
+          "bytes": 290331,
+          "sha256": "f4ea8266833d1efe"
+        },
+        "SMP161": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_SMP161.png",
+              "bytes": 177896,
+              "sha256": "bb499818d19c570e"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/bottom_SMP161.png",
+              "bytes": 197376,
+              "sha256": "c2ed1d0017f6d3ee"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/left_SMP161.png",
+              "bytes": 158638,
+              "sha256": "94e8f372ea3e63d5"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_SMP161.png",
+          "bytes": 177896,
+          "sha256": "bb499818d19c570e"
+        },
+        "aMe8": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_aMe8.png",
+              "bytes": 220101,
+              "sha256": "2aa9de5319d55960"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/bottom_aMe8.png",
+              "bytes": 208756,
+              "sha256": "d6ad126858fa4eec"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/left_aMe8.png",
+              "bytes": 178698,
+              "sha256": "f97028fa7f387f0a"
+            }
+          },
+          "neurons": 5,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_aMe8.png",
+          "bytes": 220101,
+          "sha256": "2aa9de5319d55960"
+        },
+        "MeVP15": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_MeVP15.png",
+              "bytes": 183094,
+              "sha256": "f18c6f75af2599c6"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/bottom_MeVP15.png",
+              "bytes": 196415,
+              "sha256": "d85d0fa98803d93f"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/left_MeVP15.png",
+              "bytes": 159986,
+              "sha256": "50c1640f54a43d33"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/front_profiles/front_MeVP15.png",
+          "bytes": 183094,
+          "sha256": "f18c6f75af2599c6"
+        }
+      },
+      "type_profiles_brain": {
+        "SLP270": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_SLP270.png",
+              "bytes": 164111,
+              "sha256": "ac95c813638a2e9b"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/bottom_SLP270.png",
+              "bytes": 177202,
+              "sha256": "9ea89a63a4ed7e12"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/left_SLP270.png",
+              "bytes": 174621,
+              "sha256": "36533837e03bf301"
+            }
+          },
+          "neurons": 1,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_SLP270.png",
+          "bytes": 164111,
+          "sha256": "ac95c813638a2e9b"
+        },
+        "SMP509": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_SMP509.png",
+              "bytes": 152075,
+              "sha256": "2a1327ea9abbcf84"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/bottom_SMP509.png",
+              "bytes": 168577,
+              "sha256": "9555da5bc9b1d90e"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/left_SMP509.png",
+              "bytes": 167727,
+              "sha256": "968b1f8218f0b871"
+            }
+          },
+          "neurons": 1,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_SMP509.png",
+          "bytes": 152075,
+          "sha256": "2a1327ea9abbcf84"
+        },
+        "AVLP594": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_AVLP594.png",
+              "bytes": 193874,
+              "sha256": "326370b79e922bf1"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/bottom_AVLP594.png",
+              "bytes": 201738,
+              "sha256": "ca1197677fb6e98b"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/left_AVLP594.png",
+              "bytes": 190915,
+              "sha256": "64295f8ce6e8a3be"
+            }
+          },
+          "neurons": 1,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_AVLP594.png",
+          "bytes": 193874,
+          "sha256": "326370b79e922bf1"
+        },
+        "AN05B101": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_AN05B101.png",
+              "bytes": 187745,
+              "sha256": "b8daa681cc8cd544"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/bottom_AN05B101.png",
+              "bytes": 184133,
+              "sha256": "b681b58935bbf5e5"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/left_AN05B101.png",
+              "bytes": 175378,
+              "sha256": "b9e0e725e82b60b5"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_AN05B101.png",
+          "bytes": 187745,
+          "sha256": "b8daa681cc8cd544"
+        },
+        "DNpe053": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_DNpe053.png",
+              "bytes": 249889,
+              "sha256": "9e6808272e835c63"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/bottom_DNpe053.png",
+              "bytes": 216760,
+              "sha256": "3d50c076a95aea80"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/left_DNpe053.png",
+              "bytes": 196779,
+              "sha256": "2bbcddee407d133a"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_DNpe053.png",
+          "bytes": 249889,
+          "sha256": "9e6808272e835c63"
+        },
+        "SMP523": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_SMP523.png",
+              "bytes": 171525,
+              "sha256": "a3f6b1e81df46da7"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/bottom_SMP523.png",
+              "bytes": 184961,
+              "sha256": "a02354dbbb8c72b7"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/left_SMP523.png",
+              "bytes": 176476,
+              "sha256": "9dfbe0cc3a0e8635"
+            }
+          },
+          "neurons": 7,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_SMP523.png",
+          "bytes": 171525,
+          "sha256": "a3f6b1e81df46da7"
+        },
+        "SMP517": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_SMP517.png",
+              "bytes": 149805,
+              "sha256": "f2fbb268ccb9a72e"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/bottom_SMP517.png",
+              "bytes": 168468,
+              "sha256": "eeea583f830a9d29"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/left_SMP517.png",
+              "bytes": 166943,
+              "sha256": "4162a262bce4e92e"
+            }
+          },
+          "neurons": 1,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_SMP517.png",
+          "bytes": 149805,
+          "sha256": "f2fbb268ccb9a72e"
+        },
+        "SMP582": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_SMP582.png",
+              "bytes": 188232,
+              "sha256": "c8933832163b5516"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/bottom_SMP582.png",
+              "bytes": 192108,
+              "sha256": "b631a9b14303fa48"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/left_SMP582.png",
+              "bytes": 194370,
+              "sha256": "65d24c0d8e152fc2"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_SMP582.png",
+          "bytes": 188232,
+          "sha256": "c8933832163b5516"
+        },
+        "MeVPaMe1": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_MeVPaMe1.png",
+              "bytes": 246238,
+              "sha256": "50a8073aac23709c"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/bottom_MeVPaMe1.png",
+              "bytes": 242524,
+              "sha256": "67353b815a9a2d2b"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/left_MeVPaMe1.png",
+              "bytes": 235794,
+              "sha256": "2474fe0abfe446bc"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_MeVPaMe1.png",
+          "bytes": 246238,
+          "sha256": "50a8073aac23709c"
+        },
+        "aMe9": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_aMe9.png",
+              "bytes": 190578,
+              "sha256": "bba64335a8c49a1c"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/bottom_aMe9.png",
+              "bytes": 203284,
+              "sha256": "5db9e506521497ae"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/left_aMe9.png",
+              "bytes": 191045,
+              "sha256": "1504689fbcdb4dbc"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_aMe9.png",
+          "bytes": 190578,
+          "sha256": "bba64335a8c49a1c"
+        },
+        "aMe4": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_aMe4.png",
+              "bytes": 264385,
+              "sha256": "9421bb4382934efc"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/bottom_aMe4.png",
+              "bytes": 268052,
+              "sha256": "3253d9c1815850bd"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/left_aMe4.png",
+              "bytes": 263727,
+              "sha256": "1ed3ecc61cb77714"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_aMe4.png",
+          "bytes": 264385,
+          "sha256": "9421bb4382934efc"
+        },
+        "SMP373": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_SMP373.png",
+              "bytes": 166215,
+              "sha256": "04dbc34920ea4cee"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/bottom_SMP373.png",
+              "bytes": 180148,
+              "sha256": "4e5537c4468a567d"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/left_SMP373.png",
+              "bytes": 173792,
+              "sha256": "e0a0b03ffc22e892"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_SMP373.png",
+          "bytes": 166215,
+          "sha256": "04dbc34920ea4cee"
+        },
+        "MeVPMe12": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_MeVPMe12.png",
+              "bytes": 323968,
+              "sha256": "c017b4382fc7cc4d"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/bottom_MeVPMe12.png",
+              "bytes": 319880,
+              "sha256": "f4ad3050b68ac081"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/left_MeVPMe12.png",
+              "bytes": 287510,
+              "sha256": "955a2df61b0b8203"
+            }
+          },
+          "neurons": 3,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_MeVPMe12.png",
+          "bytes": 323968,
+          "sha256": "c017b4382fc7cc4d"
+        },
+        "SMP161": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_SMP161.png",
+              "bytes": 169286,
+              "sha256": "d6edf1f2388a7681"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/bottom_SMP161.png",
+              "bytes": 186826,
+              "sha256": "157b00bf41450e70"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/left_SMP161.png",
+              "bytes": 178342,
+              "sha256": "007c11aca1c3bcd8"
+            }
+          },
+          "neurons": 2,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_SMP161.png",
+          "bytes": 169286,
+          "sha256": "d6edf1f2388a7681"
+        },
+        "aMe8": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_aMe8.png",
+              "bytes": 227580,
+              "sha256": "3b9923c9748e7357"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/bottom_aMe8.png",
+              "bytes": 212240,
+              "sha256": "1ae699be94a88784"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/left_aMe8.png",
+              "bytes": 208504,
+              "sha256": "fcbf32132cf9363d"
+            }
+          },
+          "neurons": 5,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_aMe8.png",
+          "bytes": 227580,
+          "sha256": "3b9923c9748e7357"
+        },
+        "MeVP15": {
+          "views": {
+            "front": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_MeVP15.png",
+              "bytes": 174331,
+              "sha256": "72cb2467cae773a4"
+            },
+            "bottom": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/bottom_MeVP15.png",
+              "bytes": 185274,
+              "sha256": "21faf31d50dfc242"
+            },
+            "left": {
+              "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/left_MeVP15.png",
+              "bytes": 180268,
+              "sha256": "5275e117b2bce696"
+            }
+          },
+          "neurons": 4,
+          "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/front_profiles/front_MeVP15.png",
+          "bytes": 174331,
+          "sha256": "72cb2467cae773a4"
+        }
+      },
+      "brain_only": true,
+      "types_seconds": 240.3,
+      "brain_seconds": 244.2,
+      "scene": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types/plot-3d_BANC_SLP270_SMP509_etc14_20261117_021524/SLP270_SMP509_etc14.html",
+      "brain_scene": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/processed/clock-upstream-300-scenes-20261117_020637/BANC/types_brain/plot-3d_BANC_SLP270_SMP509_etc14_20261117_021924/SLP270_SMP509_etc14.html"
+    }
+  },
+  "written_at": "2026-11-17T02:23:23",
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261117_012431.json",
+    "sha256": "d201843b89dcf4412a990678ac8145a06f84f4df08402f5e0e906c9552396d1e",
+    "bytes": 156381,
+    "mtime_s": 1794850966.7189538,
+    "stamp": "20261117_012431"
+  }
+}

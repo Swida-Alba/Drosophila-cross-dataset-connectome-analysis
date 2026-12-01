@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-11-16T17:17:55",
+  "modules": [
+    "FB",
+    "EB",
+    "optic",
+    "MB",
+    "clock",
+    "LH",
+    "AL"
+  ],
+  "matrix_order": [
+    "FB",
+    "EB",
+    "optic",
+    "MB",
+    "clock",
+    "LH",
+    "AL",
+    "other"
+  ],
+  "outputs": [
+    "01_module_definitions.csv",
+    "02_module_type_inventory.csv",
+    "03_module_scope.csv",
+    "04_intra_module_edges_BANC.csv",
+    "04_intra_module_edges_FAFB.csv",
+    "04_intra_module_edges_MCNS.csv",
+    "05_upstream_edges_BANC.csv",
+    "05_upstream_edges_FAFB.csv",
+    "05_upstream_edges_MCNS.csv",
+    "06_downstream_edges_BANC.csv",
+    "06_downstream_edges_FAFB.csv",
+    "06_downstream_edges_MCNS.csv",
+    "07_module_matrix_BANC.csv",
+    "07_module_matrix_FAFB.csv",
+    "07_module_matrix_MCNS.csv",
+    "08_module_top_partners.csv",
+    "09_module_cross_volume.csv",
+    "09_module_matrix_similarity.csv",
+    "09_module_partner_conservation.csv",
+    "10_module_type_canonical.csv",
+    "11_module_region_check.csv",
+    "12_clock32_membership.csv",
+    "13_module_sweep_type_edges.csv",
+    "14_module_jaccard_audit.csv",
+    "15_module_mapper_coverage.csv"
+  ]
+}

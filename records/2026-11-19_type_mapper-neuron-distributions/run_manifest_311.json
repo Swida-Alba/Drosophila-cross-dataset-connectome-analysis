@@ -1,0 +1,125 @@
+{
+  "generated_at": "2026-11-19T15:41:28",
+  "script": "analysis/311_neuron_distributions.py",
+  "rule": "one point per strict bilateral cell; FAFB+MCNS; coverage = 12.clock_targets; synapses = 17.to_clock_synapses",
+  "inputs": [
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/tables/12_bilateral_cell_population.csv",
+      "bytes": 23871,
+      "sha256": "47c4154407b2b125128158124ca21cd59b132901a3d481f8ae1dd43c235d5996"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/tables/17_output_share_by_cell_bilateral.csv",
+      "bytes": 12965,
+      "sha256": "ea34f2a1c515cc4c66ca0c32321e8d41e8aac9af03ca5d03f8c29b5d87ae9cca"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/tables/13_bilateral_cells_per_type.csv",
+      "bytes": 1502,
+      "sha256": "a38e6685ba9d8d4aa6d9461cb94cb3878d92705cf1969300915a0975b368eb14"
+    }
+  ],
+  "outputs": {
+    "data/clock-upstream-2hop/bilateral-upstream-300synpases/neuron_distributions/tables/01_per_cell_coverage_and_to_clock_synapses.csv": {
+      "bytes": 13267,
+      "sha256": "71926b7165f0f92a12172685ffa165b6f8b101b1f0b22318b7465591f3d7bad5"
+    },
+    "data/clock-upstream-2hop/bilateral-upstream-300synpases/neuron_distributions/tables/02_distribution_summary.csv": {
+      "bytes": 8762,
+      "sha256": "f47cccdf0e73ae1752e4b937f88d23249dfeba87222b8a739bb0ce76927e54c0"
+    },
+    "data/clock-upstream-2hop/bilateral-upstream-300synpases/neuron_distributions/figures/fig1_coverage_distribution_by_neuron.png": {
+      "bytes": 125540,
+      "sha256": "5046bf557829db7f6a71021f8072a912e77041b5c991a5d079793e070bec1f44"
+    },
+    "data/clock-upstream-2hop/bilateral-upstream-300synpases/neuron_distributions/figures/fig1_coverage_distribution_by_neuron.svg": {
+      "bytes": 53695,
+      "sha256": "00da57d4be068dae37a6a9912b6104d2b26a009400ef7de8af0218b9bd7c0637"
+    },
+    "data/clock-upstream-2hop/bilateral-upstream-300synpases/neuron_distributions/figures/fig2_to_clock_synapses_distribution_by_neuron.png": {
+      "bytes": 131429,
+      "sha256": "0e10af361b3b81cd44e79b1268b14fd8f43a07cab47705cea9dc918624fe5b4e"
+    },
+    "data/clock-upstream-2hop/bilateral-upstream-300synpases/neuron_distributions/figures/fig2_to_clock_synapses_distribution_by_neuron.svg": {
+      "bytes": 46939,
+      "sha256": "785b11f3aeef3d80104ae4911d94018befc518a8f37114f79381d761c8d809eb"
+    },
+    "data/clock-upstream-2hop/bilateral-upstream-300synpases/neuron_distributions/README.md": {
+      "bytes": 3483,
+      "sha256": "20d512aa411521bcf9b167d74de79718f0059fe8904cbd37a8c9fee4fc68e9fe"
+    }
+  },
+  "counts": {
+    "cells": 188,
+    "FAFB": 92,
+    "MCNS": 96,
+    "types": 20,
+    "cells_per_type_min": 4,
+    "cells_per_type_max": 35
+  },
+  "coverage": {
+    "overall_median": 16.0,
+    "q1": 9.0,
+    "q3": 26.0,
+    "min": 2,
+    "max": 78,
+    "order_top_to_bottom": [
+      "SLP270",
+      "DNpe053",
+      "AVLP594",
+      "AN05B101",
+      "SMP582",
+      "aMe8",
+      "SMP509",
+      "SMP082",
+      "SMP517",
+      "SMP338",
+      "MeVPaMe1",
+      "SMP523",
+      "aMe9",
+      "PRW041",
+      "SMP161",
+      "SMP373",
+      "aMe12",
+      "MeVP15",
+      "MeVPMe12",
+      "aMe4"
+    ]
+  },
+  "to_clock_synapses": {
+    "overall_median": 160.5,
+    "q1": 82.0,
+    "q3": 257.25,
+    "min": 13,
+    "max": 846,
+    "order_top_to_bottom": [
+      "SLP270",
+      "aMe8",
+      "DNpe053",
+      "AVLP594",
+      "AN05B101",
+      "SMP082",
+      "SMP582",
+      "MeVPaMe1",
+      "SMP373",
+      "SMP517",
+      "SMP509",
+      "SMP161",
+      "SMP523",
+      "SMP338",
+      "aMe9",
+      "MeVPMe12",
+      "aMe12",
+      "PRW041",
+      "aMe4",
+      "MeVP15"
+    ]
+  },
+  "provenance": {
+    "drocat_sha": "3d5b98e90335c86ecd42185da64360dd36927e41",
+    "drocat_branch": "heads/v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  }
+}

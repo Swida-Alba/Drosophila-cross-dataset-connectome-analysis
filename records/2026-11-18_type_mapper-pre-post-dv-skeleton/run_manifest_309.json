@@ -1,0 +1,212 @@
+{
+  "generated_at": "2026-11-18T23:41:50",
+  "script": "analysis/309_pre_post_dv_skeleton.py",
+  "datasets": {
+    "FAFB": "flywire_FAFB_v783",
+    "MCNS": "male-cns_v1_0"
+  },
+  "types": {
+    "PRW041": {
+      "FAFB": "CB1230",
+      "MCNS": "PRW041"
+    },
+    "SMP582": {
+      "FAFB": "SMP582",
+      "MCNS": "SMP582"
+    }
+  },
+  "render": {
+    "synapse_mode": "pre_post",
+    "pre_post_scatter": true,
+    "skeleton_mode": "line",
+    "views": [
+      "front",
+      "left"
+    ],
+    "pre_color": "#E69F00",
+    "post_color": "#0072B2",
+    "gng_mesh": true,
+    "all_annotated_cells": true
+  },
+  "mcns_fetch": {
+    "server": "https://neuprint.janelia.org",
+    "dataset": "male-cns:v1.0",
+    "query": "MATCH (s:Synapse {bodyId:<id>}) RETURN s.bodyId, s.type, s.location",
+    "cache": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/tables/00_mcns_synapse_sites_raw.csv",
+    "rows": 8562
+  },
+  "inputs": [
+    {
+      "path": "datasets/flywire_FAFB_v783/flywire_FAFB_v783_synapse_table.parquet",
+      "bytes": 913957811
+    },
+    {
+      "path": "datasets/flywire_FAFB_v783/flywire_FAFB_v783_allneurons_neuron_df.parquet",
+      "bytes": 9426628,
+      "sha256": "88ad36b03741518322259c17db046c5da231c4404d0bd4171cb540fe6f42490b"
+    },
+    {
+      "path": "datasets/male-cns_v1_0/male-cns_v1_0_allneurons_neuron_df.csv",
+      "bytes": 46054064,
+      "sha256": "b27d9118d0ea25e034ed45ce9412a6ed881fa8e1001952d476774fa038f641ac"
+    },
+    {
+      "path": "datasets/male-cns_v1_0/male-cns_v1_0_allneurons_roi_count_df.parquet",
+      "bytes": 28449182,
+      "sha256": "4fb97bd6b8875912f25ef36812844fbc61395b8750274f6cddc130017702fa94"
+    },
+    {
+      "path": "clock-production/data/clock-upstream-2hop/bilateral-upstream-300synpases/gng_site_distribution/tables/02_type_site_summary.csv",
+      "bytes": 1061,
+      "sha256": "de736a3ff0ef8086ee59c07f7bcd00591697756e8796229ae7fb6d8619e10be3"
+    },
+    {
+      "path": "clock-production/data/clock-upstream-2hop/bilateral-upstream-300synpases/tables/12_bilateral_cell_population.csv",
+      "bytes": 23871,
+      "sha256": "47c4154407b2b125128158124ca21cd59b132901a3d481f8ae1dd43c235d5996"
+    },
+    {
+      "path": "cache/flywire_FAFB_v783/meshes_transformed/FLYWIRE/GNG.json",
+      "bytes": 4171791,
+      "sha256": "92382fd0b17ce88a8ff370335d58ef8554f3f5f26342883110001d6db21bdcab"
+    },
+    {
+      "path": "clock-production/data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/tables/00_mcns_synapse_sites_raw.csv",
+      "bytes": 347165,
+      "sha256": "50e39dfac2c6d8a0ae8b78214fca93de04eb733ac7ba5f49139b376429d2f627"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/tables/00_mcns_synapse_sites_raw.csv",
+      "bytes": 347165,
+      "sha256": "50e39dfac2c6d8a0ae8b78214fca93de04eb733ac7ba5f49139b376429d2f627"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/tables/01_site_counts.csv",
+      "bytes": 718,
+      "sha256": "ce0fa5c6d639596a828dd2f819a78f682a96b920be473da8033f4123a2aba009"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/tables/02_dv_profile.csv",
+      "bytes": 18889,
+      "sha256": "f895bafd92a904cfdfa82227c85c572b7d172e3073353c188eb4b90a1c8342fa"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/tables/03_site_coordinates.csv",
+      "bytes": 964920,
+      "sha256": "ff0d5404f23ba5a300a5a4343839efe0d275798eede5025eee81e1af3d720e81"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/figures/fig1_pre_post_dv_skeleton.png",
+      "bytes": 1526053,
+      "sha256": "8c152a055dd8b85cb2e32041a52b2e81247f9fce8b41cbce7a8167b64ee8b23e"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/figures/fig1_pre_post_dv_skeleton.svg",
+      "bytes": 348203,
+      "sha256": "ac8b58f3154f4a35e763be9e839ed22804d7b3c696a0623d994c00417af66473"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/README.md",
+      "bytes": 2600,
+      "sha256": "4d92d691a928a0b50621919a2b02be2b50d806f554e3c6771cb369e4652d3ccc"
+    },
+    {
+      "path": "records/2026-11-18_type_mapper-pre-post-dv-skeleton/record.md",
+      "bytes": 1713,
+      "sha256": "e05c01ec915fef952783a19c8cd14c98474d889f52690b47aa84b0fbd204e216"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/scenes/FAFB_PRW041/plot-3d_FAFB_PRW041_20261118_234056/PRW041.html",
+      "bytes": 6764974,
+      "sha256": "eda3c7c1da052b836b9a50212173052fece0c0041d3656452d7e5ecdbab867f5"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/scenes/FAFB_SMP582/plot-3d_FAFB_SMP582_20261118_234111/SMP582.html",
+      "bytes": 6680757,
+      "sha256": "f70c08df56c248477e4b3381c729b2ebab25f83d3f5b2cc9e0b6ac62aac91a76"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/scenes/MCNS_PRW041/plot-3d_MCNS_PRW041_20261118_234128/PRW041.html",
+      "bytes": 7932584,
+      "sha256": "14e317e5d01b6923d6951d6fbb6167eaf11bf0fbabea6af6323ca8c83733d0a3"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/scenes/MCNS_SMP582/plot-3d_MCNS_SMP582_20261118_234138/SMP582.html",
+      "bytes": 7854919,
+      "sha256": "77bc11c735cccf911c1382bd31e56affb61053dc34d9bfac57dc0c94990cf775"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/figures/panels/FAFB_PRW041_front.png",
+      "bytes": 133443,
+      "sha256": "6020372c07edee65240f21ecca132d8b5e074be85a860741f47dda8ef3910536"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/figures/panels/FAFB_PRW041_left.png",
+      "bytes": 159986,
+      "sha256": "4dc101a1ef30dae508f51df56711c72a8498a7740c9fa1f0551aa0dc4a4a1965"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/figures/panels/FAFB_SMP582_front.png",
+      "bytes": 163938,
+      "sha256": "0ddfd0a1ce8bfc7ae4307bf1cd94f0d6f55bb99864023bd57a8625ab060b643e"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/figures/panels/FAFB_SMP582_left.png",
+      "bytes": 160497,
+      "sha256": "a288a803ea11636eced5d634fd48ae2a0b431eb4417f4b80a75388dfd27ef7ef"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/figures/panels/MCNS_PRW041_front.png",
+      "bytes": 139473,
+      "sha256": "f84425d73c425e92160406124f42295f63c95c277cb48f3ea85004778d620f83"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/figures/panels/MCNS_PRW041_left.png",
+      "bytes": 104438,
+      "sha256": "5884905a6790b5b41f828c616ac50c10fc9b84b5385e8d4688fb310332ef16ef"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/figures/panels/MCNS_SMP582_front.png",
+      "bytes": 154027,
+      "sha256": "b2f7b51291a2d7d93ae1f6d171b0d0b108942a3e87f7907691d9463837ef8fb4"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/pre_post_dv/figures/panels/MCNS_SMP582_left.png",
+      "bytes": 104641,
+      "sha256": "a5556dbeb13aff36cd3a832fbcedea5a61d3f3fedf04096b73ed8e99caeae520"
+    }
+  ],
+  "gates": {
+    "scene_count": 4,
+    "scene_html": 4,
+    "panels": 8,
+    "site_counts": {
+      "FAFB|PRW041": [
+        2365,
+        1138
+      ],
+      "FAFB|SMP582": [
+        1657,
+        1213
+      ],
+      "MCNS|PRW041": [
+        2128,
+        2377
+      ],
+      "MCNS|SMP582": [
+        1520,
+        2537
+      ]
+    },
+    "no_banc": true
+  },
+  "provenance": {
+    "drocat_sha": "3d5b98e90335c86ecd42185da64360dd36927e41",
+    "drocat_branch": "heads/v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  }
+}

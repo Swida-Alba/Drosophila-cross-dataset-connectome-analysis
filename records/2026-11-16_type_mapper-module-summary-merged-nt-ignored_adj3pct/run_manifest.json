@@ -1,0 +1,28 @@
+{
+  "script": "analysis/239_module_summary_merged_nt_ignored.py",
+  "written_at": "2026-11-16T15:26:03",
+  "rule": "exact FAFB+MCNS shared module<->clock paths at adj >= 3 %; transmitters ignored",
+  "merge": {
+    "s-CPDN3": "all except s-CPDN3d1 -> one",
+    "DN1pB-E": "DN1pB/C/D/E -> one",
+    "APDN3": "APDN3a-d -> one",
+    "descending DNs": "descending_DN_* -> one DN node"
+  },
+  "counts": {
+    "edges": 61,
+    "nodes": 24,
+    "paths": 2248,
+    "adj_gate": 0.03
+  },
+  "files": {
+    "data/clock-paths-32types/module-summary/figures/all_modules_summary_merged_nt_ignored_adj3pct.html": {
+      "sha256": "2e38a6d11599a00f2020642b795120b4f2c5d937f9e96c0045d4f1f1e49f8e38"
+    },
+    "data/clock-paths-32types/module-summary/tables/allNTignored_merged_edges_adj3pct.csv": {
+      "sha256": "3d3fc679c1079ad07d1c3ab911991d40bf287bd38cc28174f292962bf506d152"
+    },
+    "data/clock-paths-32types/module-summary/tables/allNTignored_merged_nodes_adj3pct.csv": {
+      "sha256": "b5631440f432d4c0a47b99ea5e80dd2b33c130e8b4fa6864733a59b87efe9b57"
+    }
+  }
+}

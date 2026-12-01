@@ -1,0 +1,83 @@
+{
+  "written_at": "2026-11-21T14:34:05",
+  "same_folder_previous_run": {
+    "preserved_as": "deck_manifest-20261121_142534.json",
+    "sha256": "80a8d7514ea45087d99c5ca6b03fc7f76b02159c0d6aa6b3380eaf5e2882345c",
+    "bytes": 2015,
+    "mtime_s": 1795242334.7059658,
+    "stamp": "20261121_142534"
+  },
+  "inputs": {
+    "data/clock_validated_32types/combined_32types_per-bodyId.csv": {
+      "bytes": 17355,
+      "sha256": "e467da935ece4bff3ccdb1dcf192f00549be024ddc6568e007c2fddfd489840f"
+    }
+  },
+  "source_generation": {
+    "record": "records/2026-11-13_combined-32types-per-bodyid/combine_manifest.json",
+    "matches_254_output_sha": true
+  },
+  "output_pptx": {
+    "path": "data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types.pptx",
+    "bytes": 46866,
+    "sha256": "98e2c971a9e40983015527ac5a24d7526782f9a0e0793fe008de06a3411cd846"
+  },
+  "superseded_generation": {
+    "path": "archive/2026-11-21_annotation-table-deck-3pages/data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types.pptx",
+    "bytes": 49043,
+    "sha256": "da4d9a6b407fb9b91a7679bafdde18f53d48261074d10309b60296b8d0cdb1a5"
+  },
+  "deck": {
+    "slide_size_in": [
+      8.268,
+      11.693
+    ],
+    "slides": 3,
+    "rows_per_slide": [
+      86,
+      83,
+      83
+    ],
+    "blocks_per_slide": [
+      19,
+      6,
+      7
+    ],
+    "filled_bodyid_cells": {
+      "FAFB bodyId": 242,
+      "MCNS bodyId": 245,
+      "BANC bodyId": 197
+    }
+  },
+  "style": {
+    "body_pt": 5.0,
+    "title_pt": 12.0,
+    "subtitle_pt": 8.0,
+    "footnote_pt": 7.5,
+    "font": "Arial",
+    "table_style": "No Style, No Grid",
+    "rules_pt": {
+      "top": 1.1,
+      "header": 0.55,
+      "block": 0.3,
+      "bottom": 1.1
+    },
+    "cell_margins_in": {
+      "lr": 0.04,
+      "tb": 0.004
+    },
+    "row_height_pt": 8.0,
+    "row_pad_pt": 1.125,
+    "table_top_in": 1.03,
+    "merged_first_column": false,
+    "block_label": "first row of each block"
+  },
+  "gates": [
+    "252 rows / 7 columns / 32 contiguous blocks",
+    "684 filled bodyId cells (242/245/197)",
+    "input sha == 254-recorded output sha",
+    "pagination 86/83/83 on block boundaries",
+    "read-back 3 slides x (page rows + 1) x 7, headers exact",
+    "read-back 684 filled bodyId cells, 5 pt Arial, A4 portrait"
+  ]
+}

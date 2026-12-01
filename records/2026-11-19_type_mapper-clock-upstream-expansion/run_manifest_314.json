@@ -1,0 +1,66 @@
+{
+  "generated_at": "2026-11-20T18:48:00",
+  "script": "analysis/314_expansion_deck.py",
+  "deck": "figures/type_mapper-clock-upstream-expansion.pptx",
+  "bytes": 4796477,
+  "sha256": "f155c3b44e28fda7a5d54ffbf08084a4429304293b6d64d01d641bca5da5dde6",
+  "slides": 5,
+  "pictures": {
+    "1": 6,
+    "2": 6,
+    "3": 6,
+    "4": 6,
+    "5": 4
+  },
+  "inputs": {
+    "captions": "figures/type_mapper-clock-upstream-expansion/tables/captions.json",
+    "images": [
+      "FAFB_MeVPMe12_bottom.png",
+      "FAFB_MeVPMe12_front.png",
+      "FAFB_PRW041_merged.png",
+      "FAFB_PRW041_merged_prw.png",
+      "FAFB_PRW041_post.png",
+      "FAFB_PRW041_post_prw.png",
+      "FAFB_PRW041_pre.png",
+      "FAFB_PRW041_pre_prw.png",
+      "FAFB_SMP582_merged.png",
+      "FAFB_SMP582_merged_prw.png",
+      "FAFB_SMP582_post.png",
+      "FAFB_SMP582_post_prw.png",
+      "FAFB_SMP582_pre.png",
+      "FAFB_SMP582_pre_prw.png",
+      "MCNS_MeVPMe12_bottom.png",
+      "MCNS_MeVPMe12_front.png",
+      "MCNS_PRW041_merged.png",
+      "MCNS_PRW041_merged_prw.png",
+      "MCNS_PRW041_post.png",
+      "MCNS_PRW041_post_prw.png",
+      "MCNS_PRW041_pre.png",
+      "MCNS_PRW041_pre_prw.png",
+      "MCNS_SMP582_merged.png",
+      "MCNS_SMP582_merged_prw.png",
+      "MCNS_SMP582_post.png",
+      "MCNS_SMP582_post_prw.png",
+      "MCNS_SMP582_pre.png",
+      "MCNS_SMP582_pre_prw.png"
+    ]
+  },
+  "gates": {
+    "slide_count": 5,
+    "picture_counts": [
+      6,
+      6,
+      6,
+      6,
+      4
+    ],
+    "image_hashes": "match"
+  },
+  "provenance": {
+    "drocat_sha": "8a0a56dc3fa611e9364226cc55231841248b78ff",
+    "drocat_branch": "heads/v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  }
+}

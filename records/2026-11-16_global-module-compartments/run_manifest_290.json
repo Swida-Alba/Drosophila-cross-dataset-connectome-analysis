@@ -1,0 +1,17 @@
+{
+  "generated_at": "2026-11-16T22:10:12",
+  "script": "analysis/290_global_module_manifest.py",
+  "outputs": [
+    "data/global_module_compartments/manifest.json"
+  ],
+  "gates": {
+    "typed_sums": {
+      "FAFB": true,
+      "MCNS": true,
+      "BANC": true
+    },
+    "no_typed_other": true,
+    "vnc_absent_FAFB": true,
+    "matrix_is_4x4": true
+  }
+}

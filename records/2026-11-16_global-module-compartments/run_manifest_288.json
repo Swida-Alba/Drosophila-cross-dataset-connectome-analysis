@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-11-16T20:33:34",
+  "script": "analysis/288_global_module_figures.py",
+  "modules": [
+    "optic",
+    "central_brain",
+    "VNC",
+    "GNG/SEZ"
+  ],
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_global_module_inventory.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_global_module_inventory.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig2_global_module_matrix.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig2_global_module_matrix.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig3_global_module_io.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig3_global_module_io.svg"
+  ],
+  "per_neuron_table": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/13_global_module_per_neuron_io.csv"
+}

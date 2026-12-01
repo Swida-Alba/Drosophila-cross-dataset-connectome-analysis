@@ -1,0 +1,134 @@
+{
+  "generated_at": "2026-11-16T19:11:09",
+  "script": "analysis/275_module_positions_deck.py",
+  "stamp": "20261116_191108",
+  "dataset": "male-cns:v1.0",
+  "approach": "DROCAT visualize_skeleton; brain mesh native, ROI mesh purple alpha 0.3; no neuron layers",
+  "deck": "figures/type_mapper-sub-brain-modules.pptx",
+  "deck_sha256": "56be7f92f368dfa4f45f90ff7c5f8909aa9fb42438727012c6082267899c187b",
+  "deck_slides": 10,
+  "scene_index": "data/processed/sub_brain_regional/module_positions/scene_index.json",
+  "cover_sheet": "data/processed/sub_brain_regional/module_positions/cover_module_positions.png",
+  "cover_sheet_sha256": "9a7d67720cb5972527ad370bcb6d96414fe84a1b5b48ee2b44dabbe933341a05",
+  "scenes": [
+    {
+      "module": "FB",
+      "roi": "FB",
+      "scene": "data/processed/sub_brain_regional/module_positions/FB_20261116_185609/plot-3d_MCNS_FB_module_20261116_185618",
+      "front": "data/processed/sub_brain_regional/module_positions/FB_20261116_185609/plot-3d_MCNS_FB_module_20261116_185618/clean/FB_front.png",
+      "top": "data/processed/sub_brain_regional/module_positions/FB_20261116_185609/plot-3d_MCNS_FB_module_20261116_185618/clean/FB_top.png",
+      "front_sha256": "d57228d323d662840505b75c3aa29486c8b5c3c4ff4c98be382e613836bf2465",
+      "top_sha256": "3b219e3e25316aacd6e8e0372e163b947d05759f2eb5af0b34ce789f63253eb9",
+      "n_neurons": 602,
+      "n_types": 167
+    },
+    {
+      "module": "EB",
+      "roi": "EB",
+      "scene": "data/processed/sub_brain_regional/module_positions/EB_20261116_185609/plot-3d_MCNS_EB_module_20261116_185636",
+      "front": "data/processed/sub_brain_regional/module_positions/EB_20261116_185609/plot-3d_MCNS_EB_module_20261116_185636/clean/EB_front.png",
+      "top": "data/processed/sub_brain_regional/module_positions/EB_20261116_185609/plot-3d_MCNS_EB_module_20261116_185636/clean/EB_top.png",
+      "front_sha256": "5f288271b057ddcf39c8642a09c8ed52bb3e6cd83f8e3bf2cd7e474ada8435f0",
+      "top_sha256": "f6ad633a32faccb2a25854f671bbc58ccef9d8d5c09b4fd5172de46d726f0297",
+      "n_neurons": 358,
+      "n_types": 36
+    },
+    {
+      "module": "optic",
+      "roi": [
+        "ME",
+        "LO",
+        "LOP",
+        "AME"
+      ],
+      "scene": "data/processed/sub_brain_regional/module_positions/optic_20261116_185609/plot-3d_MCNS_optic_module_20261116_185651",
+      "front": "data/processed/sub_brain_regional/module_positions/optic_20261116_185609/plot-3d_MCNS_optic_module_20261116_185651/clean/optic_front.png",
+      "top": "data/processed/sub_brain_regional/module_positions/optic_20261116_185609/plot-3d_MCNS_optic_module_20261116_185651/clean/optic_top.png",
+      "front_sha256": "6478a7730d51c144f4bd53e1a17329b6fbe016c9677b626bc443712843943c90",
+      "top_sha256": "00eeb3a81babe6b26261dcc21460f5e6120881d02fedb48e44146ec0a344dc02",
+      "n_neurons": 89349,
+      "n_types": 270
+    },
+    {
+      "module": "MB",
+      "roi": [
+        "CA",
+        "PED",
+        "aL",
+        "bL",
+        "gL",
+        "a'L",
+        "b'L"
+      ],
+      "scene": "data/processed/sub_brain_regional/module_positions/MB_20261116_185609/plot-3d_MCNS_MB_module_20261116_185708",
+      "front": "data/processed/sub_brain_regional/module_positions/MB_20261116_185609/plot-3d_MCNS_MB_module_20261116_185708/clean/MB_front.png",
+      "top": "data/processed/sub_brain_regional/module_positions/MB_20261116_185609/plot-3d_MCNS_MB_module_20261116_185708/clean/MB_top.png",
+      "front_sha256": "261c6edb7e10e77918111254700814bc6588ee878cce03619484baf97bae09df",
+      "top_sha256": "b024d9ce31af7ede5da517fc42eae444803a3416592bc6ddc4e087e73f534ae3",
+      "n_neurons": 4064,
+      "n_types": 15
+    },
+    {
+      "module": "clock",
+      "roi": null,
+      "scene": "data/processed/sub_brain_regional/module_positions/clock_20261116_185609/plot-3d_MCNS_clock_module_20261116_185722",
+      "front": "data/processed/sub_brain_regional/module_positions/clock_20261116_185609/plot-3d_MCNS_clock_module_20261116_185722/clean/clock_front.png",
+      "top": "data/processed/sub_brain_regional/module_positions/clock_20261116_185609/plot-3d_MCNS_clock_module_20261116_185722/clean/clock_top.png",
+      "front_sha256": "da971211bcae942f356b2e4455efec74306f0673c4ffb2b543c3a40019605c84",
+      "top_sha256": "6b8ebebc5694fff04dcb919288ea0d2dd85b0a60482ef66695ddad6efe42fd0b",
+      "n_neurons": 245,
+      "n_types": 32
+    },
+    {
+      "module": "LH",
+      "roi": "LH",
+      "scene": "data/processed/sub_brain_regional/module_positions/LH_20261116_185609/plot-3d_MCNS_LH_module_20261116_185736",
+      "front": "data/processed/sub_brain_regional/module_positions/LH_20261116_185609/plot-3d_MCNS_LH_module_20261116_185736/clean/LH_front.png",
+      "top": "data/processed/sub_brain_regional/module_positions/LH_20261116_185609/plot-3d_MCNS_LH_module_20261116_185736/clean/LH_top.png",
+      "front_sha256": "5e1fd6c613d51e3efc67ba0312026bc44c1e0eacc7a56330e6b8a641a96902f7",
+      "top_sha256": "9e2ecde2366aa87610ff65f74b250045702334ea6f34224678af58380ef96936",
+      "n_neurons": 2026,
+      "n_types": 421
+    },
+    {
+      "module": "AL",
+      "roi": "AL",
+      "scene": "data/processed/sub_brain_regional/module_positions/AL_20261116_185609/plot-3d_MCNS_AL_module_20261116_185750",
+      "front": "data/processed/sub_brain_regional/module_positions/AL_20261116_185609/plot-3d_MCNS_AL_module_20261116_185750/clean/AL_front.png",
+      "top": "data/processed/sub_brain_regional/module_positions/AL_20261116_185609/plot-3d_MCNS_AL_module_20261116_185750/clean/AL_top.png",
+      "front_sha256": "45ae05bb6faf79da1f3fcb09549942acbee0e532aa6ba735a97bc09aa390f7c7",
+      "top_sha256": "b397ee3cd618941f88582d6bd47c7c51764fbb32ff7d18f5c68afd481e83c14d",
+      "n_neurons": 1119,
+      "n_types": 275
+    },
+    {
+      "module": "whole_brain",
+      "roi": null,
+      "scene": "data/processed/sub_brain_regional/module_positions/whole_brain_20261116_185609/plot-3d_MCNS_whole_brain_module_20261116_185807",
+      "front": "data/processed/sub_brain_regional/module_positions/whole_brain_20261116_185609/plot-3d_MCNS_whole_brain_module_20261116_185807/clean/whole_brain_front.png",
+      "top": "data/processed/sub_brain_regional/module_positions/whole_brain_20261116_185609/plot-3d_MCNS_whole_brain_module_20261116_185807/clean/whole_brain_top.png",
+      "front_sha256": "e6b531b824e263cf770a55c83c5cb6e25f44d3e3c7cb4c689eadd9aea6c23eb7",
+      "top_sha256": "2004b48510dee74a28dbc4355e55c0f30ed49ae380d4ca8674b7a64fe07fe1ef",
+      "n_neurons": null,
+      "n_types": null
+    }
+  ],
+  "gates": {
+    "all_seven_modules_rendered": true,
+    "whole_brain_scene": true,
+    "no_neuron_layers": true,
+    "brain_mesh_native": true,
+    "roi_mesh_purple_alpha_0_3": true,
+    "whole_brain_purple_alpha_0_3": true,
+    "clock_has_no_roi": true,
+    "deck_written": true,
+    "deck_nonempty": true
+  },
+  "provenance": {
+    "drocat_sha": "ba000de75ca41d3d88c401ec31edaad9ad5ba807",
+    "drocat_branch": "heads/v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  }
+}

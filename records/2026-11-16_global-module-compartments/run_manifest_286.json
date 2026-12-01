@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-11-16T20:18:01",
+  "script": "analysis/286_global_module_connectivity.py",
+  "modules": [
+    "optic",
+    "central_brain",
+    "VNC",
+    "GNG/SEZ"
+  ],
+  "matrix_order": [
+    "optic",
+    "central_brain",
+    "VNC",
+    "GNG/SEZ"
+  ],
+  "gates": {
+    "typed_total_FAFB": true,
+    "typed_total_MCNS": true,
+    "typed_total_BANC": true
+  },
+  "outputs": [
+    "01_global_module_definitions.csv",
+    "02_global_module_census.csv",
+    "03_global_module_scope.csv",
+    "04_intra_module_edges_BANC.csv",
+    "04_intra_module_edges_FAFB.csv",
+    "04_intra_module_edges_MCNS.csv",
+    "05_upstream_edges_BANC.csv",
+    "05_upstream_edges_FAFB.csv",
+    "05_upstream_edges_MCNS.csv",
+    "06_downstream_edges_BANC.csv",
+    "06_downstream_edges_FAFB.csv",
+    "06_downstream_edges_MCNS.csv",
+    "07_global_module_matrix_BANC.csv",
+    "07_global_module_matrix_FAFB.csv",
+    "07_global_module_matrix_MCNS.csv",
+    "08_global_module_top_partners.csv"
+  ]
+}

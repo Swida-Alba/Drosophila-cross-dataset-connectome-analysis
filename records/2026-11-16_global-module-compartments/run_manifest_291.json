@@ -1,0 +1,94 @@
+{
+  "generated_at": "2026-11-16T20:51:52",
+  "script": "analysis/291_global_module_positions_deck.py",
+  "dataset": "male-cns:v1.0",
+  "deck": "figures/type_mapper-sub-brain-modules.pptx",
+  "deck_sha256": "097c8088883a463605040ff0382b5512f107116a2729f9be826d03e50b1fc140",
+  "deck_slides": 6,
+  "old_deck_archived": null,
+  "scenes": {
+    "optic": {
+      "module": "optic",
+      "roi": [
+        "ME",
+        "LO",
+        "LOP",
+        "AME"
+      ],
+      "roi_label": "ME + LO + LOP + AME (L/R)",
+      "view2_name": "top",
+      "scene": "data/processed/global_module_compartments/module_positions/optic_20261116_205043/plot-3d_MCNS_optic_module_20261116_205048",
+      "html": "data/processed/global_module_compartments/module_positions/optic_20261116_205043/plot-3d_MCNS_optic_module_20261116_205048/optic_module.html",
+      "front": "data/processed/global_module_compartments/module_positions/optic_20261116_205043/plot-3d_MCNS_optic_module_20261116_205048/clean/optic_front.png",
+      "view2": "data/processed/global_module_compartments/module_positions/optic_20261116_205043/plot-3d_MCNS_optic_module_20261116_205048/clean/optic_top.png",
+      "neuron_layers": 0,
+      "brain_mesh": "native",
+      "vnc_mesh": false,
+      "mesh_color": "#9467bd",
+      "mesh_alpha": 0.3,
+      "n_neurons": 103554,
+      "n_types": 644
+    },
+    "central_brain": {
+      "module": "central_brain",
+      "roi": [
+        "CentralBrain"
+      ],
+      "roi_label": "CentralBrain",
+      "view2_name": "top",
+      "scene": "data/processed/global_module_compartments/module_positions/central_brain_20261116_205043/plot-3d_MCNS_central_brain_module_20261116_205108",
+      "html": "data/processed/global_module_compartments/module_positions/central_brain_20261116_205043/plot-3d_MCNS_central_brain_module_20261116_205108/central_brain_module.html",
+      "front": "data/processed/global_module_compartments/module_positions/central_brain_20261116_205043/plot-3d_MCNS_central_brain_module_20261116_205108/clean/central_brain_front.png",
+      "view2": "data/processed/global_module_compartments/module_positions/central_brain_20261116_205043/plot-3d_MCNS_central_brain_module_20261116_205108/clean/central_brain_top.png",
+      "neuron_layers": 0,
+      "brain_mesh": "native",
+      "vnc_mesh": false,
+      "mesh_color": "#9467bd",
+      "mesh_alpha": 0.3,
+      "n_neurons": 36308,
+      "n_types": 6898
+    },
+    "VNC": {
+      "module": "VNC",
+      "roi": null,
+      "roi_label": "VNC envelope",
+      "view2_name": "bottom",
+      "scene": "data/processed/global_module_compartments/module_positions/VNC_20261116_205043/plot-3d_MCNS_VNC_module_20261116_205123",
+      "html": "data/processed/global_module_compartments/module_positions/VNC_20261116_205043/plot-3d_MCNS_VNC_module_20261116_205123/VNC_module.html",
+      "front": "data/processed/global_module_compartments/module_positions/VNC_20261116_205043/plot-3d_MCNS_VNC_module_20261116_205123/clean/VNC_front.png",
+      "view2": "data/processed/global_module_compartments/module_positions/VNC_20261116_205043/plot-3d_MCNS_VNC_module_20261116_205123/clean/VNC_bottom.png",
+      "neuron_layers": 0,
+      "brain_mesh": "native",
+      "vnc_mesh": true,
+      "mesh_color": "#9467bd",
+      "mesh_alpha": 0.3,
+      "n_neurons": 21453,
+      "n_types": 3661
+    },
+    "GNG-SEZ": {
+      "module": "GNG-SEZ",
+      "roi": [
+        "GNG"
+      ],
+      "roi_label": "GNG",
+      "view2_name": "top",
+      "scene": "data/processed/global_module_compartments/module_positions/GNG-SEZ_20261116_205043/plot-3d_MCNS_GNG-SEZ_module_20261116_205138",
+      "html": "data/processed/global_module_compartments/module_positions/GNG-SEZ_20261116_205043/plot-3d_MCNS_GNG-SEZ_module_20261116_205138/GNG-SEZ_module.html",
+      "front": "data/processed/global_module_compartments/module_positions/GNG-SEZ_20261116_205043/plot-3d_MCNS_GNG-SEZ_module_20261116_205138/clean/GNG-SEZ_front.png",
+      "view2": "data/processed/global_module_compartments/module_positions/GNG-SEZ_20261116_205043/plot-3d_MCNS_GNG-SEZ_module_20261116_205138/clean/GNG-SEZ_top.png",
+      "neuron_layers": 0,
+      "brain_mesh": "native",
+      "vnc_mesh": false,
+      "mesh_color": "#9467bd",
+      "mesh_alpha": 0.3,
+      "n_neurons": 3191,
+      "n_types": 802
+    }
+  },
+  "gates": {
+    "four_modules": true,
+    "vnc_bottom_view": true,
+    "no_neuron_layers": true,
+    "deck_written": true
+  }
+}

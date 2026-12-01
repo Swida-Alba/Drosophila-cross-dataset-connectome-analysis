@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-11-20T18:47:46",
+  "script": "analysis/317_expansion_prw_images.py",
+  "mesh_roi": [
+    "PRW"
+  ],
+  "mesh_color": "rgba(148,103,189,0.08)",
+  "images": [
+    "FAFB_PRW041_merged_prw.png",
+    "FAFB_PRW041_post_prw.png",
+    "FAFB_PRW041_pre_prw.png",
+    "FAFB_SMP582_merged_prw.png",
+    "FAFB_SMP582_post_prw.png",
+    "FAFB_SMP582_pre_prw.png",
+    "MCNS_PRW041_merged_prw.png",
+    "MCNS_PRW041_post_prw.png",
+    "MCNS_PRW041_pre_prw.png",
+    "MCNS_SMP582_merged_prw.png",
+    "MCNS_SMP582_post_prw.png",
+    "MCNS_SMP582_pre_prw.png"
+  ],
+  "counts": {
+    "MCNS_PRW041": {
+      "pre": 2128,
+      "post": 2377,
+      "merged": "MCNS_PRW041_merged_prw.png"
+    },
+    "MCNS_SMP582": {
+      "pre": 1520,
+      "post": 2537,
+      "merged": "MCNS_SMP582_merged_prw.png"
+    },
+    "FAFB_PRW041": {
+      "pre": 2365,
+      "post": 1138,
+      "merged": "FAFB_PRW041_merged_prw.png"
+    },
+    "FAFB_SMP582": {
+      "pre": 1657,
+      "post": 1213,
+      "merged": "FAFB_SMP582_merged_prw.png"
+    }
+  },
+  "gates": {
+    "prw_images": 12,
+    "site_counts_match_308": true
+  },
+  "provenance": {
+    "drocat_sha": "8a0a56dc3fa611e9364226cc55231841248b78ff",
+    "drocat_branch": "heads/v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  }
+}

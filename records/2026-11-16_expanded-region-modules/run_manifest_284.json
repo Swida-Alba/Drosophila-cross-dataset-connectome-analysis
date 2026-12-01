@@ -1,0 +1,9 @@
+{
+  "generated_at": "2026-11-16T20:13:30",
+  "script": "analysis/284_expanded_leftover_regions.py",
+  "method": "FAFB/BANC equal split across distinct ROI tokens; MCNS coarse share uses the disjoint top-level ROIs",
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional_expanded/tables/18_expanded_leftover_region_occupancy.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional_expanded/tables/19_expanded_leftover_top_rois.csv"
+  ]
+}

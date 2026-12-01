@@ -1,0 +1,71 @@
+{
+  "script": "analysis/304_intra_type_contralateral.py",
+  "scope": "all neurons of the 20 selected upstream types",
+  "floor_synapses": 3,
+  "types": [
+    "SMP082",
+    "SMP517",
+    "aMe4",
+    "SLP270",
+    "SMP523",
+    "SMP509",
+    "MeVPaMe1",
+    "aMe12",
+    "MeVPMe12",
+    "AN05B101",
+    "DNpe053",
+    "AVLP594",
+    "aMe9",
+    "SMP373",
+    "aMe8",
+    "MeVP15",
+    "SMP582",
+    "SMP338",
+    "SMP161",
+    "PRW041"
+  ],
+  "totals": [
+    {
+      "dataset": "FAFB",
+      "same_type_pairs": 156,
+      "same_type_synapses": 1251.0,
+      "contra_pairs": 43,
+      "contra_synapses": 456.0,
+      "ipsi_pairs": 113,
+      "ipsi_synapses": 795.0,
+      "contra_pair_share": 0.27564102564102566,
+      "contra_synapse_share": 0.3645083932853717
+    },
+    {
+      "dataset": "MCNS",
+      "same_type_pairs": 128,
+      "same_type_synapses": 1893.0,
+      "contra_pairs": 51,
+      "contra_synapses": 963.0,
+      "ipsi_pairs": 77,
+      "ipsi_synapses": 930.0,
+      "contra_pair_share": 0.3984375,
+      "contra_synapse_share": 0.508716323296355
+    },
+    {
+      "dataset": "BANC",
+      "same_type_pairs": 58,
+      "same_type_synapses": 842.0,
+      "contra_pairs": 27,
+      "contra_synapses": 335.0,
+      "ipsi_pairs": 31,
+      "ipsi_synapses": 507.0,
+      "contra_pair_share": 0.46551724137931033,
+      "contra_synapse_share": 0.3978622327790974
+    }
+  ],
+  "fm_both_volumes": 10,
+  "fm_none": 6,
+  "files": [
+    "data/clock-upstream-2hop/bilateral-upstream-300synpases/intra_type/01_intra_type_contralateral_all_volumes.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-300synpases/intra_type/02_intra_type_contralateral_fmshared.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-300synpases/intra_type/03_intra_type_totals.csv",
+    "data/clock-upstream-2hop/bilateral-upstream-300synpases/intra_type/README.md"
+  ],
+  "written_at": "2026-11-17T14:18:25"
+}

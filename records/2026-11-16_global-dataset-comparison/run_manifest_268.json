@@ -1,0 +1,30 @@
+{
+  "generated_at": "2026-11-16T15:50:45",
+  "scope": {
+    "pair": "FAFB-BANC_brain",
+    "banc_total_rows": 10196509,
+    "banc_total_synapses": 47514993,
+    "banc_brain_rows": 7912209,
+    "banc_brain_synapses": 35665497,
+    "banc_vnc_rows": 2283517,
+    "banc_vnc_synapses": 11846512,
+    "banc_neck_rows": 783,
+    "banc_neck_synapses": 2984,
+    "banc_brain_row_share": 0.77597234504476,
+    "banc_brain_synapse_share": 0.7506156425194044,
+    "brain_rois": 84,
+    "vnc_rois": 28,
+    "neck_rois": 2,
+    "base_shared_edges": 80696,
+    "base_jaccard": 0.06498706636901598,
+    "base_rank_similarity": 0.6159524119663432,
+    "base_count_distance": 0.38965321565217814
+  },
+  "outputs": [
+    "tables/27_fafb_banc_brain_only_base3.csv",
+    "tables/28_sweep_synapse_fafb_banc_brain_only.csv",
+    "tables/29_sweep_ratio_fafb_banc_brain_only.csv",
+    "tables/30_banc_brain_only_scope.csv",
+    "tables/31_banc_brain_only_rois.csv"
+  ]
+}

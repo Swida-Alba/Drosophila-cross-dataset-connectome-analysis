@@ -1,0 +1,33 @@
+{
+  "script": "analysis/260_bilateral_500_pages.py",
+  "written_at": "2026-11-16T19:05:08",
+  "pages": [
+    "upstream_clock_network.html",
+    "clock_to_upstream_network.html",
+    "upstream_clock_matrix_bilateral_cells_heatmap.html",
+    "upstream_bilateral_sides_network.html"
+  ],
+  "types": [
+    "SMP082",
+    "SMP517",
+    "aMe4",
+    "SLP270",
+    "SMP523",
+    "SMP509",
+    "MeVPaMe1",
+    "aMe12",
+    "MeVPMe12",
+    "AN05B101",
+    "DNpe053",
+    "AVLP594"
+  ],
+  "edges": 58,
+  "nodes": 44,
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261116_170233.json",
+    "sha256": "b92c3fd16dbe00504358395f7f44cb17cda4bc581febc77c39efb971f2f41450",
+    "bytes": 766,
+    "mtime_s": 1794819753.5136929,
+    "stamp": "20261116_170233"
+  }
+}

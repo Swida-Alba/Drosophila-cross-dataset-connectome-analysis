@@ -1,0 +1,152 @@
+{
+  "generated_at": "2026-11-23T17:31:48",
+  "script": "analysis/324_unknown_excluded_symmetry_figures.py",
+  "definition": "bilateral_edge_share_known_side = n_shared / (n_shared + n_left_only + n_right_only); unknown-only edges leave the denominator",
+  "module_gates": {
+    "rows": 3576,
+    "ref_rows": 3576,
+    "n_type_edges_equal": true,
+    "n_shared_equal": true,
+    "all_share_max_abs_diff": 1.1102230246251565e-16,
+    "counts_sum": true,
+    "known_share_0_1": true
+  },
+  "pan_gates": {
+    "rows": 894,
+    "counts_sum": true,
+    "known_share_0_1": true
+  },
+  "module_figures": [
+    {
+      "module": "optic",
+      "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_user_selection_optic_unknown_excluded.svg",
+      "same_panels": [
+        "panel_1",
+        "panel_2",
+        "panel_4",
+        "panel_5"
+      ],
+      "diff_panels": [
+        "panel_3",
+        "panel_6"
+      ]
+    },
+    {
+      "module": "central_brain",
+      "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_user_selection_central_brain_unknown_excluded.svg",
+      "same_panels": [
+        "panel_1",
+        "panel_2",
+        "panel_4",
+        "panel_5"
+      ],
+      "diff_panels": [
+        "panel_3",
+        "panel_6"
+      ]
+    },
+    {
+      "module": "VNC",
+      "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_user_selection_VNC_unknown_excluded.svg",
+      "same_panels": [
+        "panel_1",
+        "panel_2",
+        "panel_4",
+        "panel_5"
+      ],
+      "diff_panels": [
+        "panel_3",
+        "panel_6"
+      ]
+    },
+    {
+      "module": "GNG/SEZ",
+      "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_user_selection_GNG-SEZ_unknown_excluded.svg",
+      "same_panels": [
+        "panel_1",
+        "panel_2",
+        "panel_4",
+        "panel_5"
+      ],
+      "diff_panels": [
+        "panel_3",
+        "panel_6"
+      ]
+    }
+  ],
+  "pan_figure": {
+    "svg": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_pan_dataset_comparison_full_dataset_symmetry_unknown_excluded.svg",
+    "same_panels": [
+      "panel_1",
+      "panel_2",
+      "panel_4",
+      "panel_5"
+    ],
+    "diff_panels": [
+      "panel_3",
+      "panel_6"
+    ]
+  },
+  "outputs": [
+    {
+      "file": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/23_global_module_bilateral_edge_share_unknown_excluded.csv",
+      "sha256": "a2663c688c2e5affde50c3f2b6eb14bcfc6f805a9d04279eae6c83b96c201c04",
+      "bytes": 276953
+    },
+    {
+      "file": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/24_full_dataset_bilateral_share_unknown_excluded.csv",
+      "sha256": "4ccacab760fc7b5c7d260e36c9821df5ac5d235dcc021f00342c20741ce9084e",
+      "bytes": 69533
+    },
+    {
+      "file": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_user_selection_optic_unknown_excluded.svg",
+      "sha256": "194a7fa9b896cefe9a646c0530c12fb101ef6cc58573227887cd9c9313c752e3",
+      "bytes": 551277
+    },
+    {
+      "file": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_user_selection_central_brain_unknown_excluded.svg",
+      "sha256": "4813f53eb5567608e2d8326cdc9b7f0d05e86a919ef15f9f215c54abed36a8ea",
+      "bytes": 548021
+    },
+    {
+      "file": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_user_selection_VNC_unknown_excluded.svg",
+      "sha256": "5001898be153dac6bd86169b37711f32ca307a40c77764d33c2cf4faad114106",
+      "bytes": 339593
+    },
+    {
+      "file": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_user_selection_GNG-SEZ_unknown_excluded.svg",
+      "sha256": "2e5de8e3d9654fea0bf4d00aa81677d9491499f6bb04d94b277f660c0e9544b0",
+      "bytes": 556502
+    },
+    {
+      "file": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_pan_dataset_comparison_full_dataset_symmetry_unknown_excluded.svg",
+      "sha256": "0ff599c89b38e8f3ad2100279c9f9a5528c392cf1a58622008fcae17dd25203b",
+      "bytes": 579765
+    },
+    {
+      "file": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_user_selection_optic_unknown_excluded.png",
+      "sha256": "a1521403ba50dec4745e757b09de260f6fbc2ec81f5c3ffcb88a242d71a8831f",
+      "bytes": 346281
+    },
+    {
+      "file": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_user_selection_central_brain_unknown_excluded.png",
+      "sha256": "30fb2c352edcc82e0a01e766264cf513377d63f5dba9b4cd37860029d185c6d0",
+      "bytes": 360548
+    },
+    {
+      "file": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_user_selection_VNC_unknown_excluded.png",
+      "sha256": "d7bc9bbe93b57aeed4b7ddbedd67ce9aa8c9d6acc7fac5a2b044b7bfc4b3a564",
+      "bytes": 275879
+    },
+    {
+      "file": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_user_selection_GNG-SEZ_unknown_excluded.png",
+      "sha256": "c4ceefd9768d92d44aa25b6ba506ea0f376462911ef66a8dec399866e6cb6207",
+      "bytes": 375404
+    },
+    {
+      "file": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_pan_dataset_comparison_full_dataset_symmetry_unknown_excluded.png",
+      "sha256": "dc2eef1bfa7ae9092794b196da542f2eacaab8e1bbf7e387c3f9ce27ab13e687",
+      "bytes": 345336
+    }
+  ]
+}

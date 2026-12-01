@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-11-16T20:01:17",
+  "script": "analysis/282_expanded_module_user_selection_figures.py",
+  "modules": [
+    "CX",
+    "VNC",
+    "SEZ"
+  ],
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional_expanded/figures/fig1_user_selection_CX.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional_expanded/figures/fig1_user_selection_CX.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional_expanded/figures/fig1_user_selection_VNC.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional_expanded/figures/fig1_user_selection_VNC.svg",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional_expanded/figures/fig1_user_selection_SEZ.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional_expanded/figures/fig1_user_selection_SEZ.svg"
+  ],
+  "panels": [
+    "per-type E(t)",
+    "Jaccard(t)",
+    "bilateral edge share(t)",
+    "per-type E(r)",
+    "Jaccard(r)",
+    "bilateral edge share(r)"
+  ],
+  "vnc_note": "VNC has no FAFB series; only MCNS\u2013BANC is drawn"
+}

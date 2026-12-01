@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-11-16T21:09:59",
+  "script": "analysis/292_brain_only_pan_dataset.py",
+  "volumes": [
+    "FAFB",
+    "MCNS",
+    "BANC"
+  ],
+  "vnc_excluded": true,
+  "typed_types": "distinct native types in brain bodyId edges",
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/14_brain_only_synapse_sweep.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/15_brain_only_ratio_sweep.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/16_brain_only_pair_similarity.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/17_brain_only_bilateral_share.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/18_brain_only_scope.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_pan_dataset_comparison_brain_only.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_pan_dataset_comparison_brain_only.svg"
+  ],
+  "scope": [
+    {
+      "volume": "FAFB",
+      "typed_bodyIds": 139255,
+      "vnc_bodyIds_excluded": 0,
+      "brain_typed_types": 8568,
+      "type_edges_t3": 821202,
+      "atom_edges": 6588042
+    },
+    {
+      "volume": "MCNS",
+      "typed_bodyIds": 164506,
+      "vnc_bodyIds_excluded": 21453,
+      "brain_typed_types": 8166,
+      "type_edges_t3": 989681,
+      "atom_edges": 8339204
+    },
+    {
+      "volume": "BANC",
+      "typed_bodyIds": 118748,
+      "vnc_bodyIds_excluded": 23840,
+      "brain_typed_types": 7833,
+      "type_edges_t3": 465045,
+      "atom_edges": 1823854
+    }
+  ]
+}

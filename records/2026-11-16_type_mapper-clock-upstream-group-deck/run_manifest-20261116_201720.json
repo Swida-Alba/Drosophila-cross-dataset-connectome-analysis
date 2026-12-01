@@ -1,0 +1,285 @@
+{
+  "script": "analysis/221_upstream_group_deck.py",
+  "deck": "figures/type_mapper-clock-upstream-groups.pptx",
+  "written_at": "2026-11-16T20:17:20",
+  "pages": [
+    "Bilateral clock upstream — the 4 groups, front & bottom, one panel per volume",
+    "All 14 upstream types together — front, bottom, left views",
+    "DN1pA + 5th-LNv + LNd_CRY+_ITP+ + s-CPDN3d1 (1/2) — 8 types, front & bottom",
+    "s-CPDN3d1 + Other clock (2/2) — 6 types, front & bottom",
+    "Top-10 + hub bilateral upstream — cells per volume",
+    "Bilateral clock upstream — the 4 groups, front & bottom, full mesh crop",
+    "DN1pA + 5th-LNv + LNd_CRY+_ITP+ + s-CPDN3d1 (1/2) — 8 types, front & bottom, mesh",
+    "s-CPDN3d1 + Other clock (2/2) — 6 types, front & bottom, mesh",
+    "FM-shared upstream > 500 mean clock synapses — 12 types, front & bottom",
+    "500-synapse upstream (1/2) — 8 types, front & bottom",
+    "500-synapse upstream (2/2) — 4 types, front & bottom",
+    "FM-shared upstream > 500 — cells per volume",
+    "FM-shared upstream > 500 — 12 types, front & bottom, full mesh",
+    "500-synapse upstream mesh (1/2) — 8 types, front & bottom",
+    "500-synapse upstream mesh (2/2) — 4 types, front & bottom",
+    "FM-shared upstream > 500 — the 4 groups, front & bottom, one panel per volume",
+    "DN1pA + s-CPDN3d1 + LNv/LNd trio (1/2) — 8 types, front & bottom",
+    "Other clock (2/2) — 4 types, front & bottom",
+    "FM-shared upstream > 500 — cells per volume, by group",
+    "FM-shared upstream > 500 — the 4 groups, front & bottom, full mesh crop",
+    "DN1pA + s-CPDN3d1 + LNv/LNd trio (1/2) — 8 types, front & bottom, mesh",
+    "Other clock (2/2) — 4 types, front & bottom, mesh"
+  ],
+  "crop_scheme": "skeleton: ink box (skeleton plus the cell-specific dev excess over the per-pixel median of that volume/view's profiles) symmetrized about the volume midline, padded 2% of the source image (50's skeleton scheme, widened); mesh: the full template silhouette (50's 3..90 off-white mask) unioned with the cell's ink and padded 2% of the source image, on the trailing copy of the group and per-type pages (not 05.content_bbox, whose luminance threshold drops the pale mesh edge); the mesh pages use brain-only profiles except where an AN*/DN* cell is plotted",
+  "schemes_in_deck": [
+    "skeleton",
+    "mesh"
+  ],
+  "page_ranges": {
+    "skeleton_group": 1,
+    "all_types": 2,
+    "skeleton_types": [
+      3,
+      4
+    ],
+    "counts": 5,
+    "mesh_group": 6,
+    "mesh_types": [
+      7,
+      8
+    ],
+    "500": {
+      "500_overview": 9,
+      "500_types_1": 10,
+      "500_types_2": 11,
+      "500_counts": 12,
+      "500_mesh_overview": 13,
+      "500_mesh_types_1": 14,
+      "500_mesh_types_2": 15
+    },
+    "500_groups": {
+      "500_group_overview": 16,
+      "500_group_types_1": 17,
+      "500_group_types_2": 18,
+      "500_group_counts": 19,
+      "500_group_mesh_overview": 20,
+      "500_group_mesh_types_1": 21,
+      "500_group_mesh_types_2": 22
+    }
+  },
+  "rows_per_page": 16,
+  "group_page_labels": {
+    "DN1pA upstream": "SLP270, SMP523, SMP582, PRW041, SMP285",
+    "5th-LNv + LNd_CRY+_ITP+ upstream": "MeVPLo2, aMe12",
+    "s-CPDN3d1 upstream": "SMP082, SMP517, DNpe053, SMP538",
+    "Other clock upstream": "SMP509, AVLP594, AN05B101"
+  },
+  "group_page_labels_500": {
+    "DN1pA upstream": [
+      "SLP270",
+      "SMP523"
+    ],
+    "s-CPDN3d1 upstream": [
+      "SMP082",
+      "SMP517",
+      "DNpe053"
+    ],
+    "5th-LNv + LNd_CRY+_ITP+ + l-LNv upstream": [
+      "aMe4",
+      "MeVPMe12",
+      "aMe12"
+    ],
+    "Other clock upstream": [
+      "SMP509",
+      "AVLP594",
+      "AN05B101",
+      "MeVPaMe1"
+    ]
+  },
+  "group_row_labels": {
+    "DN1pA": "DN1pA",
+    "5th-LNv+LNd_CRY+_ITP+": "5th-LNv + LNd_CRY+_ITP+",
+    "s-CPDN3d1": "s-CPDN3d1",
+    "others": "Other clock"
+  },
+  "groups_500": {
+    "DN1pA": [
+      "SLP270",
+      "SMP523"
+    ],
+    "s-CPDN3d1": [
+      "SMP082",
+      "SMP517",
+      "DNpe053"
+    ],
+    "5th-LNv+LNd_CRY+_ITP++l-LNv": [
+      "aMe4",
+      "MeVPMe12",
+      "aMe12"
+    ],
+    "other": [
+      "SMP509",
+      "AVLP594",
+      "AN05B101",
+      "MeVPaMe1"
+    ]
+  },
+  "counts": {
+    "crops": 309,
+    "crops_by_scheme": {
+      "skeleton": 159,
+      "mesh": 150
+    },
+    "skeleton_boxes_widened_by_ink_excess": 115,
+    "types": 14,
+    "groups": 4,
+    "cells_touching_render_edge": 0,
+    "types_500": 12,
+    "crops_500": 148,
+    "types_500_groups": 12,
+    "groups_500": 4,
+    "crops_500_groups": 184
+  },
+  "pages_500": {
+    "keys": [
+      "SMP082",
+      "SMP517",
+      "aMe4",
+      "SLP270",
+      "SMP523",
+      "SMP509",
+      "MeVPaMe1",
+      "aMe12",
+      "MeVPMe12",
+      "AN05B101",
+      "DNpe053",
+      "AVLP594"
+    ],
+    "new_vs_14": [
+      "MeVPMe12",
+      "MeVPaMe1",
+      "aMe4"
+    ],
+    "crops": 148,
+    "cells": {
+      "MCNS": 52,
+      "FAFB": 56,
+      "BANC": 24
+    },
+    "edges": 58,
+    "clock_types": 27,
+    "page_ranges": {
+      "500_overview": 9,
+      "500_types_1": 10,
+      "500_types_2": 11,
+      "500_counts": 12,
+      "500_mesh_overview": 13,
+      "500_mesh_types_1": 14,
+      "500_mesh_types_2": 15
+    }
+  },
+  "pages_500_groups": {
+    "groups": {
+      "DN1pA": [
+        "SLP270",
+        "SMP523"
+      ],
+      "s-CPDN3d1": [
+        "SMP082",
+        "SMP517",
+        "DNpe053"
+      ],
+      "5th-LNv+LNd_CRY+_ITP++l-LNv": [
+        "aMe4",
+        "MeVPMe12",
+        "aMe12"
+      ],
+      "other": [
+        "SMP509",
+        "AVLP594",
+        "AN05B101",
+        "MeVPaMe1"
+      ]
+    },
+    "crops": 184,
+    "page_ranges": {
+      "500_group_overview": 16,
+      "500_group_types_1": 17,
+      "500_group_types_2": 18,
+      "500_group_counts": 19,
+      "500_group_mesh_overview": 20,
+      "500_group_mesh_types_1": 21,
+      "500_group_mesh_types_2": 22
+    },
+    "group_vnc": {
+      "DN1pA": false,
+      "s-CPDN3d1": true,
+      "5th-LNv+LNd_CRY+_ITP++l-LNv": false,
+      "other": true
+    }
+  },
+  "mesh_vnc_scope": {
+    "rule": "the nerve-cord mesh is drawn only where an AN*/DN* cell is plotted; a group panel uses the VNC scene for all members if any member is AN*/DN*",
+    "vnc_types": [
+      "DNpe053",
+      "AN05B101"
+    ],
+    "brain_only_types": [
+      "SLP270",
+      "SMP523",
+      "SMP582",
+      "PRW041",
+      "SMP285",
+      "MeVPLo2",
+      "aMe12",
+      "SMP082",
+      "SMP517",
+      "SMP538",
+      "SMP509",
+      "AVLP594"
+    ],
+    "vnc_groups": [
+      "s-CPDN3d1",
+      "others"
+    ],
+    "brain_only_groups": [
+      "DN1pA",
+      "5th-LNv+LNd_CRY+_ITP+"
+    ],
+    "brain_only_mesh_crops": 126,
+    "vnc_mesh_crops": 24
+  },
+  "files": [
+    "figures/type_mapper-clock-upstream-groups.pptx",
+    "figures/type_mapper-clock-upstream-groups/1.png",
+    "figures/type_mapper-clock-upstream-groups/2.png",
+    "figures/type_mapper-clock-upstream-groups/3.png",
+    "figures/type_mapper-clock-upstream-groups/4.png",
+    "figures/type_mapper-clock-upstream-groups/5.png",
+    "figures/type_mapper-clock-upstream-groups/6.png",
+    "figures/type_mapper-clock-upstream-groups/7.png",
+    "figures/type_mapper-clock-upstream-groups/8.png",
+    "figures/type_mapper-clock-upstream-groups/9.png",
+    "figures/type_mapper-clock-upstream-groups/10.png",
+    "figures/type_mapper-clock-upstream-groups/11.png",
+    "figures/type_mapper-clock-upstream-groups/12.png",
+    "figures/type_mapper-clock-upstream-groups/13.png",
+    "figures/type_mapper-clock-upstream-groups/14.png",
+    "figures/type_mapper-clock-upstream-groups/15.png",
+    "figures/type_mapper-clock-upstream-groups/16.png",
+    "figures/type_mapper-clock-upstream-groups/17.png",
+    "figures/type_mapper-clock-upstream-groups/18.png",
+    "figures/type_mapper-clock-upstream-groups/19.png",
+    "figures/type_mapper-clock-upstream-groups/20.png",
+    "figures/type_mapper-clock-upstream-groups/21.png",
+    "figures/type_mapper-clock-upstream-groups/22.png",
+    "data/clock-upstream-2hop/bilateral/groups/tables/27_group_deck_crops.csv",
+    "data/clock-upstream-2hop/bilateral/selection_500/tables/07_deck_crops.csv",
+    "data/clock-upstream-2hop/bilateral/selection_500/tables/08_group_deck_crops.csv",
+    "data/clock-upstream-2hop/bilateral/groups/tables/28_group_deck_counts.csv"
+  ],
+  "edge_cut_rows": [],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261116_200142.json",
+    "sha256": "d31bf389358f4a141c213a1af45bd16de751fdc382b0e79b267aa65cf9ae9952",
+    "bytes": 8462,
+    "mtime_s": 1794830502.8081539,
+    "stamp": "20261116_200142"
+  }
+}

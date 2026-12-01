@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-11-23T17:57:51",
+  "script": "analysis/326_fix_deck_spine_widths.py",
+  "deck": {
+    "path": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/article-level/KRL-clock-connectome-A4-20261122_fig2-DD-full-symmetry.pptx",
+    "sha256": "e989c13014b537ffedea643ea67effd48a6ea4fb2612ccd6da749327d4da61b4",
+    "bytes": 6150714,
+    "slides": 2,
+    "pictures": [
+      3,
+      8
+    ]
+  },
+  "archived_previous_deck": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/archive/2026-11-23_fig2-S1-known-side-before-spine-width/KRL-clock-connectome-A4-20261122_fig2-DD-full-symmetry.pptx",
+  "spines": {
+    "total": 60,
+    "changed": 48,
+    "unchanged": 12,
+    "old_widths": [
+      0.489,
+      0.75
+    ],
+    "new_width_pt": 0.75
+  },
+  "by_page": {
+    "4": 24,
+    "12": 36
+  },
+  "gates": {
+    "panels": 30,
+    "spines": 60,
+    "changed_489_to_750": 48,
+    "non_spine_shapes_unchanged": true,
+    "source_deck_unchanged": true,
+    "pictures": [
+      3,
+      8
+    ],
+    "page_numbers": [
+      4,
+      12
+    ]
+  },
+  "source_deck_sha256": "2af07faa5c147393dd99fd8bbe4826ca4b3c05d9a393f9ef3f137994bba7eeec"
+}

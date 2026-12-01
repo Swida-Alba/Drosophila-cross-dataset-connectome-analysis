@@ -1,0 +1,73 @@
+{
+  "written_at": "2026-11-14T21:13:24",
+  "inputs": {
+    "data/NB_clock-lines/user_selection.xlsx": {
+      "bytes": 10026,
+      "sha256": "e5a3d451233b522e39325377d11c27386055bbf0ecbf70f28c3dfae64db02a79"
+    },
+    "data/NB_clock-lines/selected/selected_lines.csv": {
+      "bytes": 2969,
+      "sha256": "f840b1669426ad90aa3b7a888c5ff4a1bff536a92eecfc95f5c9bbb7c84896ad"
+    },
+    "data/NB_clock-lines/clock_type_split_lines_all.csv": {
+      "bytes": 8266759,
+      "sha256": "98c665d9a8688fff814cb88686f9a713038ca16602a854132ca3c87999a8cda5"
+    },
+    "docs/type_order.md": {
+      "bytes": 8178,
+      "sha256": "b078c10305a23a1705bcc8999594d34b696b0ff19f0507535edf3e021378c5b0"
+    }
+  },
+  "outputs": {
+    "data/NB_clock-lines/user_selection_table/user_selection_table.png": {
+      "bytes": 324769,
+      "sha256": "a54e878e195f69daf27fa6587a8e8c03ddb7ab28adbdc2a4a8977e177e458c12"
+    },
+    "data/NB_clock-lines/user_selection_table/user_selection_table_vertical.png": {
+      "bytes": 337112,
+      "sha256": "f08b3afdfd89a5771d66685884f998681a0eefb033e537cbbe18ad454ccd52e5"
+    }
+  },
+  "svg": {
+    "data/NB_clock-lines/user_selection_table/user_selection_table.svg": {
+      "text_objects": 72
+    },
+    "data/NB_clock-lines/user_selection_table/user_selection_table_vertical.svg": {
+      "text_objects": 69
+    }
+  },
+  "table_csv": "data/NB_clock-lines/user_selection_table/user_selection_table.csv",
+  "shape": {
+    "types": 32,
+    "types_with_selection": 27,
+    "selected_pairs": 96,
+    "types_without_selection": [
+      "DN1pE",
+      "APDN3d",
+      "s-CPDN3c1",
+      "s-CPDN3d1",
+      "s-CPDN3d2"
+    ]
+  },
+  "workbook_interpretation": [
+    "row 5 'APDN3d': '/' = no selection",
+    "row 6 s-CPDN3a1: duplicate 'SS46042' dropped",
+    "row 11 'c1': '/' = no selection",
+    "row 13 'cd1': 'IS75400?' -> 'IS75400'",
+    "row 14 'd1': '/' = no selection",
+    "row 15 'd2': '/' = no selection",
+    "row 21: '5th-LNv and LNd_CRY+_ITP+' shared by ['5th-LNv', 'LNd_CRY+_ITP+']",
+    "row 30 'DN1pE': '/' = no selection"
+  ],
+  "selection_drift": {
+    "added_vs_selected_lines_csv": [],
+    "removed_vs_selected_lines_csv": [],
+    "pairs_absent_from_split_screen": []
+  },
+  "gates": [
+    "every selected type is in the canonical 32",
+    "drift vs selected/selected_lines.csv reported (workbook authoritative; selected/ PDFs lag)",
+    "pairs absent from the split-GAL4 screen reported",
+    "SVG real-text object count >= 32"
+  ]
+}

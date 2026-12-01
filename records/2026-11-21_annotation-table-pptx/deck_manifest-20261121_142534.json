@@ -1,0 +1,78 @@
+{
+  "written_at": "2026-11-21T14:25:34",
+  "same_folder_previous_run": {
+    "preserved_as": "deck_manifest-20261121_142519.json",
+    "sha256": "d2be4e29a884b4b9ab33b1bee8dfd9903a6d86f6196d2aa32f1645d2487f332a",
+    "bytes": 2015,
+    "mtime_s": 1795242319.3639693,
+    "stamp": "20261121_142519"
+  },
+  "inputs": {
+    "data/clock_validated_32types/combined_32types_per-bodyId.csv": {
+      "bytes": 17355,
+      "sha256": "e467da935ece4bff3ccdb1dcf192f00549be024ddc6568e007c2fddfd489840f"
+    }
+  },
+  "source_generation": {
+    "record": "records/2026-11-13_combined-32types-per-bodyid/combine_manifest.json",
+    "matches_254_output_sha": true
+  },
+  "output_pptx": {
+    "path": "data/clock_validated_32types/figures/annotation_table_per-bodyId/annotation_table_32types.pptx",
+    "bytes": 49043,
+    "sha256": "da4d9a6b407fb9b91a7679bafdde18f53d48261074d10309b60296b8d0cdb1a5"
+  },
+  "deck": {
+    "slide_size_in": [
+      8.268,
+      11.693
+    ],
+    "slides": 4,
+    "rows_per_slide": [
+      80,
+      75,
+      72,
+      25
+    ],
+    "blocks_per_slide": [
+      17,
+      7,
+      6,
+      2
+    ],
+    "filled_bodyid_cells": {
+      "FAFB bodyId": 242,
+      "MCNS bodyId": 245,
+      "BANC bodyId": 197
+    }
+  },
+  "style": {
+    "body_pt": 5.0,
+    "title_pt": 12.0,
+    "subtitle_pt": 8.0,
+    "footnote_pt": 7.5,
+    "font": "Arial",
+    "table_style": "No Style, No Grid",
+    "rules_pt": {
+      "top": 1.1,
+      "header": 0.55,
+      "block": 0.3,
+      "bottom": 1.1
+    },
+    "cell_margins_in": {
+      "lr": 0.04,
+      "tb": 0.004
+    },
+    "row_height_pt": 8.55,
+    "merged_first_column": false,
+    "block_label": "first row of each block"
+  },
+  "gates": [
+    "252 rows / 7 columns / 32 contiguous blocks",
+    "684 filled bodyId cells (242/245/197)",
+    "input sha == 254-recorded output sha",
+    "pagination 80/75/72/25 on block boundaries",
+    "read-back 4 slides x (page rows + 1) x 7, headers exact",
+    "read-back 684 filled bodyId cells, 5 pt Arial, A4 portrait"
+  ]
+}

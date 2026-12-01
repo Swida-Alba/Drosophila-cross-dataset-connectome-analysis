@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-11-16T15:40:45",
+  "script": "analysis/267_proportion_figure.py",
+  "inputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/tables/01_volume_scope.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/tables/03_orphan_census_base3.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/tables/06_sweep_synapse_edge_census.csv"
+  ],
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/tables/26_proportion_census.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig2_proportions.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig2_proportions.svg"
+  ],
+  "panels": [
+    "typed/untyped composition",
+    "orphan rates",
+    "unknown/outside edge/weight shares"
+  ]
+}

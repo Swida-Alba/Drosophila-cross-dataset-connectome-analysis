@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-11-16T17:18:11",
+  "modules": [
+    "FB",
+    "EB",
+    "optic",
+    "MB",
+    "clock",
+    "LH",
+    "AL"
+  ],
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/09_module_cross_volume.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/09_module_matrix_similarity.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/09_module_partner_conservation.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/10_module_type_canonical.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/11_module_region_check.csv"
+  ]
+}

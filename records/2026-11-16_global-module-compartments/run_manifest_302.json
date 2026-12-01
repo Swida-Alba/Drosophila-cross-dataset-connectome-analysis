@@ -1,0 +1,1014 @@
+{
+  "generated_at": "2026-11-17T16:33:48",
+  "script": "analysis/302_module_and_dataset_mesh_deck.py",
+  "deck": "figures/type_mapper-sub-brain-modules.pptx",
+  "deck_sha256": "5391cdcedc464b8584b2c95d0151d273efc54ec3921ccd8485bb39dc41e51ab3",
+  "deck_slides": 8,
+  "old_deck_archived": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/archive/2026-11-17_superseded/163018/figures/type_mapper-sub-brain-modules.pptx",
+  "theme_source": "analysis/04_export_clock_profiles.py BRAIN_MESH_HEX + MESH_ALPHA_ALL; docs/color_guide.md",
+  "roi_style": {
+    "color": "#9467bd",
+    "alpha": 0.3
+  },
+  "roi_base_alpha": 0.05,
+  "full_mesh_alpha": {
+    "FAFB": 0.02,
+    "MCNS": 0.02,
+    "BANC": 0.03
+  },
+  "camera_source": "visualize_skeleton.dataset_view_cameras, distance 2.5",
+  "mesh_derivations": {
+    "MCNS": {
+      "source": "data/processed/global_module_compartments/mesh_derivations/MCNS/CBNOGNG.json",
+      "cache": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/male-cns_v1_0/meshes/CBNOGNG.json",
+      "sha256": "3b406f9d4807138a0948e9d8a451814ffa9a6b64c03b7e5390f89847754a4c8c"
+    },
+    "FLYWIRE": {
+      "source": "data/processed/global_module_compartments/mesh_derivations/FLYWIRE/CBNOGNG.json",
+      "cache": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/flywire_FAFB_v783/meshes_transformed/FLYWIRE/CBNOGNG.json",
+      "sha256": "1f6ab3ea5d840d410024356e9f8614e770664a28380a43a1197b385acb7be13f"
+    },
+    "BANC": {
+      "source": "data/processed/global_module_compartments/mesh_derivations/BANC/CBNOGNG.json",
+      "cache": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/cache/banc_v888/meshes_transformed/BANC/CBNOGNG.json",
+      "sha256": "55ae142c1539994d5849430c8f6b7526d8702845013a50656e8948221748dd05"
+    }
+  },
+  "modules": {
+    "optic": {
+      "module": "optic",
+      "roi": [
+        "ME",
+        "LO",
+        "LOP",
+        "AME"
+      ],
+      "roi_label": "ME + LO + LOP + AME (L/R)",
+      "vnc_mesh": false,
+      "view2_name": "top",
+      "scene": "data/processed/global_module_compartments/module_positions/optic_20261117_163018/plot-3d_MCNS_optic_module_20261117_163024",
+      "html": "data/processed/global_module_compartments/module_positions/optic_20261117_163018/plot-3d_MCNS_optic_module_20261117_163024/optic_module.html",
+      "views": {
+        "front": "data/processed/global_module_compartments/module_positions/optic_20261117_163018/plot-3d_MCNS_optic_module_20261117_163024/clean/optic_front.png",
+        "top": "data/processed/global_module_compartments/module_positions/optic_20261117_163018/plot-3d_MCNS_optic_module_20261117_163024/clean/optic_top.png"
+      },
+      "cameras": {
+        "front": {
+          "eye": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.5
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": -1,
+            "z": 0
+          }
+        },
+        "top": {
+          "eye": {
+            "x": 0.0,
+            "y": -2.5,
+            "z": 0.0
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": 0,
+            "z": 1
+          }
+        }
+      },
+      "neuron_layers": 0,
+      "brain_mesh": "native",
+      "roi_color": "#9467bd",
+      "roi_alpha": 0.3,
+      "full_mesh_color": "#1F77B4",
+      "full_mesh_alpha": 0.05,
+      "n_neurons": 103554,
+      "n_types": 644,
+      "context": {
+        "FAFB": {
+          "dataset": "FAFB",
+          "release": "flywire_FAFB_v783",
+          "vnc": false,
+          "roi": [
+            "ME",
+            "LO",
+            "LOP",
+            "AME"
+          ],
+          "theme_hex": "#FF7F0E",
+          "alpha": 0.05,
+          "scene": "data/processed/global_module_compartments/dataset_meshes/optic_FAFB_ctx_20261117_163018/plot-3d_FAFB_optic_FAFB_ctx_20261117_163140",
+          "html": "data/processed/global_module_compartments/dataset_meshes/optic_FAFB_ctx_20261117_163018/plot-3d_FAFB_optic_FAFB_ctx_20261117_163140/optic_FAFB_ctx.html",
+          "views": {
+            "front": "data/processed/global_module_compartments/dataset_meshes/optic_FAFB_ctx_20261117_163018/plot-3d_FAFB_optic_FAFB_ctx_20261117_163140/clean/optic_FAFB_ctx_front.png",
+            "top": "data/processed/global_module_compartments/dataset_meshes/optic_FAFB_ctx_20261117_163018/plot-3d_FAFB_optic_FAFB_ctx_20261117_163140/clean/optic_FAFB_ctx_top.png"
+          },
+          "cameras": {
+            "front": {
+              "eye": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -2.5
+              },
+              "center": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "up": {
+                "x": 0,
+                "y": -1,
+                "z": 0
+              }
+            },
+            "top": {
+              "eye": {
+                "x": 0.0,
+                "y": -2.5,
+                "z": 0.0
+              },
+              "center": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "up": {
+                "x": 0,
+                "y": 0,
+                "z": 1
+              }
+            }
+          },
+          "neuron_layers": 0,
+          "brain_mesh": "native",
+          "roi_color": "#9467bd",
+          "roi_alpha": 0.3
+        },
+        "BANC": {
+          "dataset": "BANC",
+          "release": "banc_v888",
+          "vnc": false,
+          "roi": [
+            "ME",
+            "LO",
+            "LOP",
+            "AME"
+          ],
+          "theme_hex": "#2CA02C",
+          "alpha": 0.05,
+          "scene": "data/processed/global_module_compartments/dataset_meshes/optic_BANC_ctx_20261117_163018/plot-3d_BANC_optic_BANC_ctx_20261117_163155",
+          "html": "data/processed/global_module_compartments/dataset_meshes/optic_BANC_ctx_20261117_163018/plot-3d_BANC_optic_BANC_ctx_20261117_163155/optic_BANC_ctx.html",
+          "views": {
+            "front": "data/processed/global_module_compartments/dataset_meshes/optic_BANC_ctx_20261117_163018/plot-3d_BANC_optic_BANC_ctx_20261117_163155/clean/optic_BANC_ctx_front.png",
+            "top": "data/processed/global_module_compartments/dataset_meshes/optic_BANC_ctx_20261117_163018/plot-3d_BANC_optic_BANC_ctx_20261117_163155/clean/optic_BANC_ctx_top.png"
+          },
+          "cameras": {
+            "front": {
+              "eye": {
+                "x": 0.0,
+                "y": -2.5,
+                "z": 0.0
+              },
+              "center": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "up": {
+                "x": 0,
+                "y": 0,
+                "z": 1
+              }
+            },
+            "top": {
+              "eye": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 2.5
+              },
+              "center": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "up": {
+                "x": 0,
+                "y": 1,
+                "z": 0
+              }
+            }
+          },
+          "neuron_layers": 0,
+          "brain_mesh": "native",
+          "roi_color": "#9467bd",
+          "roi_alpha": 0.3
+        }
+      }
+    },
+    "central_brain": {
+      "module": "central_brain",
+      "roi": [
+        "CBNOGNG"
+      ],
+      "roi_label": "CentralBrain ROIs \u2212 GNG",
+      "vnc_mesh": false,
+      "view2_name": "top",
+      "scene": "data/processed/global_module_compartments/module_positions/central_brain_20261117_163018/plot-3d_MCNS_central_brain_module_20261117_163041",
+      "html": "data/processed/global_module_compartments/module_positions/central_brain_20261117_163018/plot-3d_MCNS_central_brain_module_20261117_163041/central_brain_module.html",
+      "views": {
+        "front": "data/processed/global_module_compartments/module_positions/central_brain_20261117_163018/plot-3d_MCNS_central_brain_module_20261117_163041/clean/central_brain_front.png",
+        "top": "data/processed/global_module_compartments/module_positions/central_brain_20261117_163018/plot-3d_MCNS_central_brain_module_20261117_163041/clean/central_brain_top.png"
+      },
+      "cameras": {
+        "front": {
+          "eye": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.5
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": -1,
+            "z": 0
+          }
+        },
+        "top": {
+          "eye": {
+            "x": 0.0,
+            "y": -2.5,
+            "z": 0.0
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": 0,
+            "z": 1
+          }
+        }
+      },
+      "neuron_layers": 0,
+      "brain_mesh": "native",
+      "roi_color": "#9467bd",
+      "roi_alpha": 0.3,
+      "full_mesh_color": "#1F77B4",
+      "full_mesh_alpha": 0.05,
+      "n_neurons": 36308,
+      "n_types": 6898,
+      "context": {
+        "FAFB": {
+          "dataset": "FAFB",
+          "release": "flywire_FAFB_v783",
+          "vnc": false,
+          "roi": [
+            "CBNOGNG"
+          ],
+          "theme_hex": "#FF7F0E",
+          "alpha": 0.05,
+          "scene": "data/processed/global_module_compartments/dataset_meshes/central_brain_FAFB_ctx_20261117_163018/plot-3d_FAFB_central_brain_FAFB_ctx_20261117_163209",
+          "html": "data/processed/global_module_compartments/dataset_meshes/central_brain_FAFB_ctx_20261117_163018/plot-3d_FAFB_central_brain_FAFB_ctx_20261117_163209/central_brain_FAFB_ctx.html",
+          "views": {
+            "front": "data/processed/global_module_compartments/dataset_meshes/central_brain_FAFB_ctx_20261117_163018/plot-3d_FAFB_central_brain_FAFB_ctx_20261117_163209/clean/central_brain_FAFB_ctx_front.png",
+            "top": "data/processed/global_module_compartments/dataset_meshes/central_brain_FAFB_ctx_20261117_163018/plot-3d_FAFB_central_brain_FAFB_ctx_20261117_163209/clean/central_brain_FAFB_ctx_top.png"
+          },
+          "cameras": {
+            "front": {
+              "eye": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -2.5
+              },
+              "center": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "up": {
+                "x": 0,
+                "y": -1,
+                "z": 0
+              }
+            },
+            "top": {
+              "eye": {
+                "x": 0.0,
+                "y": -2.5,
+                "z": 0.0
+              },
+              "center": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "up": {
+                "x": 0,
+                "y": 0,
+                "z": 1
+              }
+            }
+          },
+          "neuron_layers": 0,
+          "brain_mesh": "native",
+          "roi_color": "#9467bd",
+          "roi_alpha": 0.3
+        },
+        "BANC": {
+          "dataset": "BANC",
+          "release": "banc_v888",
+          "vnc": false,
+          "roi": [
+            "CBNOGNG"
+          ],
+          "theme_hex": "#2CA02C",
+          "alpha": 0.05,
+          "scene": "data/processed/global_module_compartments/dataset_meshes/central_brain_BANC_ctx_20261117_163018/plot-3d_BANC_central_brain_BANC_ctx_20261117_163239",
+          "html": "data/processed/global_module_compartments/dataset_meshes/central_brain_BANC_ctx_20261117_163018/plot-3d_BANC_central_brain_BANC_ctx_20261117_163239/central_brain_BANC_ctx.html",
+          "views": {
+            "front": "data/processed/global_module_compartments/dataset_meshes/central_brain_BANC_ctx_20261117_163018/plot-3d_BANC_central_brain_BANC_ctx_20261117_163239/clean/central_brain_BANC_ctx_front.png",
+            "top": "data/processed/global_module_compartments/dataset_meshes/central_brain_BANC_ctx_20261117_163018/plot-3d_BANC_central_brain_BANC_ctx_20261117_163239/clean/central_brain_BANC_ctx_top.png"
+          },
+          "cameras": {
+            "front": {
+              "eye": {
+                "x": 0.0,
+                "y": -2.5,
+                "z": 0.0
+              },
+              "center": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "up": {
+                "x": 0,
+                "y": 0,
+                "z": 1
+              }
+            },
+            "top": {
+              "eye": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 2.5
+              },
+              "center": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "up": {
+                "x": 0,
+                "y": 1,
+                "z": 0
+              }
+            }
+          },
+          "neuron_layers": 0,
+          "brain_mesh": "native",
+          "roi_color": "#9467bd",
+          "roi_alpha": 0.3
+        }
+      }
+    },
+    "VNC": {
+      "module": "VNC",
+      "roi": null,
+      "roi_label": "VNC envelope",
+      "vnc_mesh": true,
+      "view2_name": "bottom",
+      "scene": "data/processed/global_module_compartments/module_positions/VNC_20261117_163018/plot-3d_MCNS_VNC_module_20261117_163112",
+      "html": "data/processed/global_module_compartments/module_positions/VNC_20261117_163018/plot-3d_MCNS_VNC_module_20261117_163112/VNC_module.html",
+      "views": {
+        "front": "data/processed/global_module_compartments/module_positions/VNC_20261117_163018/plot-3d_MCNS_VNC_module_20261117_163112/clean/VNC_front.png",
+        "bottom": "data/processed/global_module_compartments/module_positions/VNC_20261117_163018/plot-3d_MCNS_VNC_module_20261117_163112/clean/VNC_bottom.png"
+      },
+      "cameras": {
+        "front": {
+          "eye": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.5
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": -1,
+            "z": 0
+          }
+        },
+        "bottom": {
+          "eye": {
+            "x": 0.0,
+            "y": 2.5,
+            "z": 0.0
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": 0,
+            "z": -1
+          }
+        }
+      },
+      "neuron_layers": 0,
+      "brain_mesh": "native",
+      "roi_color": "#9467bd",
+      "roi_alpha": 0.3,
+      "full_mesh_color": "#1F77B4",
+      "full_mesh_alpha": 0.05,
+      "n_neurons": 21453,
+      "n_types": 3661,
+      "context": {
+        "BANC": {
+          "dataset": "BANC",
+          "release": "banc_v888",
+          "vnc": true,
+          "roi": null,
+          "theme_hex": "#2CA02C",
+          "alpha": 0.05,
+          "scene": "data/processed/global_module_compartments/dataset_meshes/VNC_BANC_ctx_20261117_163018/plot-3d_BANC_VNC_BANC_ctx_20261117_163309",
+          "html": "data/processed/global_module_compartments/dataset_meshes/VNC_BANC_ctx_20261117_163018/plot-3d_BANC_VNC_BANC_ctx_20261117_163309/VNC_BANC_ctx.html",
+          "views": {
+            "front": "data/processed/global_module_compartments/dataset_meshes/VNC_BANC_ctx_20261117_163018/plot-3d_BANC_VNC_BANC_ctx_20261117_163309/clean/VNC_BANC_ctx_front.png",
+            "bottom": "data/processed/global_module_compartments/dataset_meshes/VNC_BANC_ctx_20261117_163018/plot-3d_BANC_VNC_BANC_ctx_20261117_163309/clean/VNC_BANC_ctx_bottom.png"
+          },
+          "cameras": {
+            "front": {
+              "eye": {
+                "x": 0.0,
+                "y": -2.5,
+                "z": 0.0
+              },
+              "center": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "up": {
+                "x": 0,
+                "y": 0,
+                "z": 1
+              }
+            },
+            "bottom": {
+              "eye": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -2.5
+              },
+              "center": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "up": {
+                "x": 0,
+                "y": -1,
+                "z": 0
+              }
+            }
+          },
+          "neuron_layers": 0,
+          "brain_mesh": "native",
+          "roi_color": "#9467bd",
+          "roi_alpha": 0.3
+        }
+      }
+    },
+    "GNG-SEZ": {
+      "module": "GNG-SEZ",
+      "roi": [
+        "GNG"
+      ],
+      "roi_label": "GNG",
+      "vnc_mesh": false,
+      "view2_name": "top",
+      "scene": "data/processed/global_module_compartments/module_positions/GNG-SEZ_20261117_163018/plot-3d_MCNS_GNG-SEZ_module_20261117_163127",
+      "html": "data/processed/global_module_compartments/module_positions/GNG-SEZ_20261117_163018/plot-3d_MCNS_GNG-SEZ_module_20261117_163127/GNG-SEZ_module.html",
+      "views": {
+        "front": "data/processed/global_module_compartments/module_positions/GNG-SEZ_20261117_163018/plot-3d_MCNS_GNG-SEZ_module_20261117_163127/clean/GNG-SEZ_front.png",
+        "top": "data/processed/global_module_compartments/module_positions/GNG-SEZ_20261117_163018/plot-3d_MCNS_GNG-SEZ_module_20261117_163127/clean/GNG-SEZ_top.png"
+      },
+      "cameras": {
+        "front": {
+          "eye": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.5
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": -1,
+            "z": 0
+          }
+        },
+        "top": {
+          "eye": {
+            "x": 0.0,
+            "y": -2.5,
+            "z": 0.0
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": 0,
+            "z": 1
+          }
+        }
+      },
+      "neuron_layers": 0,
+      "brain_mesh": "native",
+      "roi_color": "#9467bd",
+      "roi_alpha": 0.3,
+      "full_mesh_color": "#1F77B4",
+      "full_mesh_alpha": 0.05,
+      "n_neurons": 3191,
+      "n_types": 802,
+      "context": {
+        "FAFB": {
+          "dataset": "FAFB",
+          "release": "flywire_FAFB_v783",
+          "vnc": false,
+          "roi": [
+            "GNG"
+          ],
+          "theme_hex": "#FF7F0E",
+          "alpha": 0.05,
+          "scene": "data/processed/global_module_compartments/dataset_meshes/GNG-SEZ_FAFB_ctx_20261117_163018/plot-3d_FAFB_GNG-SEZ_FAFB_ctx_20261117_163322",
+          "html": "data/processed/global_module_compartments/dataset_meshes/GNG-SEZ_FAFB_ctx_20261117_163018/plot-3d_FAFB_GNG-SEZ_FAFB_ctx_20261117_163322/GNG-SEZ_FAFB_ctx.html",
+          "views": {
+            "front": "data/processed/global_module_compartments/dataset_meshes/GNG-SEZ_FAFB_ctx_20261117_163018/plot-3d_FAFB_GNG-SEZ_FAFB_ctx_20261117_163322/clean/GNG-SEZ_FAFB_ctx_front.png",
+            "top": "data/processed/global_module_compartments/dataset_meshes/GNG-SEZ_FAFB_ctx_20261117_163018/plot-3d_FAFB_GNG-SEZ_FAFB_ctx_20261117_163322/clean/GNG-SEZ_FAFB_ctx_top.png"
+          },
+          "cameras": {
+            "front": {
+              "eye": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -2.5
+              },
+              "center": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "up": {
+                "x": 0,
+                "y": -1,
+                "z": 0
+              }
+            },
+            "top": {
+              "eye": {
+                "x": 0.0,
+                "y": -2.5,
+                "z": 0.0
+              },
+              "center": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "up": {
+                "x": 0,
+                "y": 0,
+                "z": 1
+              }
+            }
+          },
+          "neuron_layers": 0,
+          "brain_mesh": "native",
+          "roi_color": "#9467bd",
+          "roi_alpha": 0.3
+        },
+        "BANC": {
+          "dataset": "BANC",
+          "release": "banc_v888",
+          "vnc": false,
+          "roi": [
+            "GNG"
+          ],
+          "theme_hex": "#2CA02C",
+          "alpha": 0.05,
+          "scene": "data/processed/global_module_compartments/dataset_meshes/GNG-SEZ_BANC_ctx_20261117_163018/plot-3d_BANC_GNG-SEZ_BANC_ctx_20261117_163335",
+          "html": "data/processed/global_module_compartments/dataset_meshes/GNG-SEZ_BANC_ctx_20261117_163018/plot-3d_BANC_GNG-SEZ_BANC_ctx_20261117_163335/GNG-SEZ_BANC_ctx.html",
+          "views": {
+            "front": "data/processed/global_module_compartments/dataset_meshes/GNG-SEZ_BANC_ctx_20261117_163018/plot-3d_BANC_GNG-SEZ_BANC_ctx_20261117_163335/clean/GNG-SEZ_BANC_ctx_front.png",
+            "top": "data/processed/global_module_compartments/dataset_meshes/GNG-SEZ_BANC_ctx_20261117_163018/plot-3d_BANC_GNG-SEZ_BANC_ctx_20261117_163335/clean/GNG-SEZ_BANC_ctx_top.png"
+          },
+          "cameras": {
+            "front": {
+              "eye": {
+                "x": 0.0,
+                "y": -2.5,
+                "z": 0.0
+              },
+              "center": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "up": {
+                "x": 0,
+                "y": 0,
+                "z": 1
+              }
+            },
+            "top": {
+              "eye": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 2.5
+              },
+              "center": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "up": {
+                "x": 0,
+                "y": 1,
+                "z": 0
+              }
+            }
+          },
+          "neuron_layers": 0,
+          "brain_mesh": "native",
+          "roi_color": "#9467bd",
+          "roi_alpha": 0.3
+        }
+      }
+    }
+  },
+  "datasets": {
+    "MCNS": {
+      "dataset": "MCNS",
+      "release": "male-cns:v1.0",
+      "vnc": true,
+      "theme_hex": "#1F77B4",
+      "alpha": 0.02,
+      "variant": "base",
+      "scene": "data/processed/global_module_compartments/dataset_meshes/MCNS_20261117_002924/plot-3d_MCNS_MCNS_dataset_20261117_003039",
+      "html": "data/processed/global_module_compartments/dataset_meshes/MCNS_20261117_002924/plot-3d_MCNS_MCNS_dataset_20261117_003039/MCNS_dataset.html",
+      "views": {
+        "front": "data/processed/global_module_compartments/dataset_meshes/MCNS_20261117_002924/plot-3d_MCNS_MCNS_dataset_20261117_003039/clean/MCNS_front.png",
+        "bottom": "data/processed/global_module_compartments/dataset_meshes/MCNS_20261117_002924/plot-3d_MCNS_MCNS_dataset_20261117_003039/clean/MCNS_bottom.png"
+      },
+      "cameras": {
+        "front": {
+          "eye": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.5
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": -1,
+            "z": 0
+          }
+        },
+        "bottom": {
+          "eye": {
+            "x": 0.0,
+            "y": 2.5,
+            "z": 0.0
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": 0,
+            "z": -1
+          }
+        }
+      },
+      "neuron_layers": 0,
+      "brain_mesh": "native"
+    },
+    "FAFB": {
+      "dataset": "FAFB",
+      "release": "flywire_FAFB_v783",
+      "vnc": false,
+      "theme_hex": "#FF7F0E",
+      "alpha": 0.02,
+      "variant": "base",
+      "scene": "data/processed/global_module_compartments/dataset_meshes/FAFB_20261117_002924/plot-3d_FAFB_FAFB_dataset_20261117_003107",
+      "html": "data/processed/global_module_compartments/dataset_meshes/FAFB_20261117_002924/plot-3d_FAFB_FAFB_dataset_20261117_003107/FAFB_dataset.html",
+      "views": {
+        "front": "data/processed/global_module_compartments/dataset_meshes/FAFB_20261117_002924/plot-3d_FAFB_FAFB_dataset_20261117_003107/clean/FAFB_front.png",
+        "bottom": "data/processed/global_module_compartments/dataset_meshes/FAFB_20261117_002924/plot-3d_FAFB_FAFB_dataset_20261117_003107/clean/FAFB_bottom.png"
+      },
+      "cameras": {
+        "front": {
+          "eye": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.5
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": -1,
+            "z": 0
+          }
+        },
+        "bottom": {
+          "eye": {
+            "x": 0.0,
+            "y": 2.5,
+            "z": 0.0
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": 0,
+            "z": -1
+          }
+        }
+      },
+      "neuron_layers": 0,
+      "brain_mesh": "native"
+    },
+    "BANC": {
+      "dataset": "BANC",
+      "release": "banc_v888",
+      "vnc": true,
+      "theme_hex": "#2CA02C",
+      "alpha": 0.03,
+      "variant": "base",
+      "scene": "data/processed/global_module_compartments/dataset_meshes/BANC_20261117_002924/plot-3d_BANC_BANC_dataset_20261117_003132",
+      "html": "data/processed/global_module_compartments/dataset_meshes/BANC_20261117_002924/plot-3d_BANC_BANC_dataset_20261117_003132/BANC_dataset.html",
+      "views": {
+        "front": "data/processed/global_module_compartments/dataset_meshes/BANC_20261117_002924/plot-3d_BANC_BANC_dataset_20261117_003132/clean/BANC_front.png",
+        "bottom": "data/processed/global_module_compartments/dataset_meshes/BANC_20261117_002924/plot-3d_BANC_BANC_dataset_20261117_003132/clean/BANC_bottom.png"
+      },
+      "cameras": {
+        "front": {
+          "eye": {
+            "x": 0.0,
+            "y": -2.5,
+            "z": 0.0
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": 0,
+            "z": 1
+          }
+        },
+        "bottom": {
+          "eye": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.5
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": -1,
+            "z": 0
+          }
+        }
+      },
+      "neuron_layers": 0,
+      "brain_mesh": "native"
+    }
+  },
+  "datasets_alpha10": {
+    "MCNS": {
+      "dataset": "MCNS",
+      "release": "male-cns:v1.0",
+      "vnc": true,
+      "theme_hex": "#1F77B4",
+      "alpha": 0.1,
+      "variant": "_a10",
+      "scene": "data/processed/global_module_compartments/dataset_meshes/MCNS_a10_20261117_002924/plot-3d_MCNS_MCNS_a10_dataset_20261117_003054",
+      "html": "data/processed/global_module_compartments/dataset_meshes/MCNS_a10_20261117_002924/plot-3d_MCNS_MCNS_a10_dataset_20261117_003054/MCNS_a10_dataset.html",
+      "views": {
+        "front": "data/processed/global_module_compartments/dataset_meshes/MCNS_a10_20261117_002924/plot-3d_MCNS_MCNS_a10_dataset_20261117_003054/clean/MCNS_a10_front.png",
+        "bottom": "data/processed/global_module_compartments/dataset_meshes/MCNS_a10_20261117_002924/plot-3d_MCNS_MCNS_a10_dataset_20261117_003054/clean/MCNS_a10_bottom.png"
+      },
+      "cameras": {
+        "front": {
+          "eye": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.5
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": -1,
+            "z": 0
+          }
+        },
+        "bottom": {
+          "eye": {
+            "x": 0.0,
+            "y": 2.5,
+            "z": 0.0
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": 0,
+            "z": -1
+          }
+        }
+      },
+      "neuron_layers": 0,
+      "brain_mesh": "native"
+    },
+    "FAFB": {
+      "dataset": "FAFB",
+      "release": "flywire_FAFB_v783",
+      "vnc": false,
+      "theme_hex": "#FF7F0E",
+      "alpha": 0.1,
+      "variant": "_a10",
+      "scene": "data/processed/global_module_compartments/dataset_meshes/FAFB_a10_20261117_002924/plot-3d_FAFB_FAFB_a10_dataset_20261117_003119",
+      "html": "data/processed/global_module_compartments/dataset_meshes/FAFB_a10_20261117_002924/plot-3d_FAFB_FAFB_a10_dataset_20261117_003119/FAFB_a10_dataset.html",
+      "views": {
+        "front": "data/processed/global_module_compartments/dataset_meshes/FAFB_a10_20261117_002924/plot-3d_FAFB_FAFB_a10_dataset_20261117_003119/clean/FAFB_a10_front.png",
+        "bottom": "data/processed/global_module_compartments/dataset_meshes/FAFB_a10_20261117_002924/plot-3d_FAFB_FAFB_a10_dataset_20261117_003119/clean/FAFB_a10_bottom.png"
+      },
+      "cameras": {
+        "front": {
+          "eye": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.5
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": -1,
+            "z": 0
+          }
+        },
+        "bottom": {
+          "eye": {
+            "x": 0.0,
+            "y": 2.5,
+            "z": 0.0
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": 0,
+            "z": -1
+          }
+        }
+      },
+      "neuron_layers": 0,
+      "brain_mesh": "native"
+    },
+    "BANC": {
+      "dataset": "BANC",
+      "release": "banc_v888",
+      "vnc": true,
+      "theme_hex": "#2CA02C",
+      "alpha": 0.1,
+      "variant": "_a10",
+      "scene": "data/processed/global_module_compartments/dataset_meshes/BANC_a10_20261117_002924/plot-3d_BANC_BANC_a10_dataset_20261117_003145",
+      "html": "data/processed/global_module_compartments/dataset_meshes/BANC_a10_20261117_002924/plot-3d_BANC_BANC_a10_dataset_20261117_003145/BANC_a10_dataset.html",
+      "views": {
+        "front": "data/processed/global_module_compartments/dataset_meshes/BANC_a10_20261117_002924/plot-3d_BANC_BANC_a10_dataset_20261117_003145/clean/BANC_a10_front.png",
+        "bottom": "data/processed/global_module_compartments/dataset_meshes/BANC_a10_20261117_002924/plot-3d_BANC_BANC_a10_dataset_20261117_003145/clean/BANC_a10_bottom.png"
+      },
+      "cameras": {
+        "front": {
+          "eye": {
+            "x": 0.0,
+            "y": -2.5,
+            "z": 0.0
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": 0,
+            "z": 1
+          }
+        },
+        "bottom": {
+          "eye": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.5
+          },
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": -1,
+            "z": 0
+          }
+        }
+      },
+      "neuron_layers": 0,
+      "brain_mesh": "native"
+    }
+  },
+  "gates": {
+    "four_modules": true,
+    "three_datasets": true,
+    "roi_mesh_present": true,
+    "roi_style": true,
+    "central_brain_roi_derived": true,
+    "full_mesh_alpha_convention": true,
+    "banc_front_is_anterior_eye": true,
+    "banc_bottom_is_ventral_eye": true,
+    "vnc_bottom_view": true,
+    "non_vnc_pages_no_vnc_mesh": true,
+    "vnc_page_no_fafb": true,
+    "context_roi_purple": true,
+    "no_neuron_layers": true,
+    "deck_written": true,
+    "eight_slides": true,
+    "alpha10_page": true
+  }
+}

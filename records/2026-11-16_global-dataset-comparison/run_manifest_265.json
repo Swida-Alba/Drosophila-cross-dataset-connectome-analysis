@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-11-16T15:23:54",
+  "scope": {
+    "pair": "FAFB-MCNS_brain",
+    "mcns_total_rows": 29746299,
+    "mcns_total_synapses": 125024863,
+    "mcns_brain_rows": 23939311,
+    "mcns_brain_synapses": 98289113,
+    "mcns_excluded_rows": 5806988,
+    "mcns_excluded_synapses": 26735750,
+    "mcns_brain_row_share": 0.8047828403795713,
+    "mcns_brain_synapse_share": 0.7861565343206974,
+    "brain_rois": 75,
+    "excluded_rois": 67,
+    "base_shared_edges": 411683,
+    "base_jaccard": 0.28311740470268004,
+    "base_rank_similarity": 0.7561433170544211,
+    "base_count_distance": 0.21385081965329872
+  },
+  "outputs": [
+    "tables/21_fafb_mcns_brain_only_base3.csv",
+    "tables/22_sweep_synapse_fafb_mcns_brain_only.csv",
+    "tables/23_sweep_ratio_fafb_mcns_brain_only.csv",
+    "tables/24_mcns_brain_only_scope.csv",
+    "tables/25_mcns_brain_only_rois.csv"
+  ]
+}

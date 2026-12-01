@@ -1,0 +1,52 @@
+{
+  "generated_at": "2026-11-18T23:58:51",
+  "script": "analysis/310_coverage_intra_type_table.py",
+  "rule": "coverage 300 + 304 intra-type contra; all type neurons; FM = FAFB+MCNS; BANC support",
+  "inputs": [
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/tables/03_coverage_vs_synapse_rank.csv",
+      "bytes": 897,
+      "sha256": "3856ed33690802d7aa490709d105710f8983edce0150c83fd629d1fbc9f3768a"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/tables/01_coverage_top20_bilateral_cells.csv",
+      "bytes": 2740,
+      "sha256": "1d3c4e40c3fdd04e1c93a81ca6c94727b6e630becfa9a141fcd1b9d0bf06f070"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/intra_type/01_intra_type_contralateral_all_volumes.csv",
+      "bytes": 3386,
+      "sha256": "11a746b81b111289fc5b2e8f705b239495ad3754c07ff926933858f9a8e35b3a"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/intra_type/02_intra_type_contralateral_fmshared.csv",
+      "bytes": 1103,
+      "sha256": "42dbb25f7235311cd15be5c236539c97b97aaeaafdaf97c87cdb3155e0523977"
+    }
+  ],
+  "output": {
+    "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/coverage_intra_type/01_coverage_with_intra_type.csv",
+    "bytes": 2625,
+    "sha256": "38725252d5f67338a6f3a16690d1c6cea2eb2cda10dc589863212e0d20b5d690"
+  },
+  "gates": {
+    "rows": 20,
+    "fm_pattern": {
+      "both": 10,
+      "FAFB_only": 1,
+      "MCNS_only": 3,
+      "none": 6
+    },
+    "all_three_contra": 8,
+    "any_volume_contra": 15,
+    "banc_only_contra": 1,
+    "banc_zero_neurons": 3
+  },
+  "provenance": {
+    "drocat_sha": "3d5b98e90335c86ecd42185da64360dd36927e41",
+    "drocat_branch": "heads/v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  }
+}

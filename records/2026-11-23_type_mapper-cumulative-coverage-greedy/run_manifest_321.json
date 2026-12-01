@@ -1,0 +1,69 @@
+{
+  "generated_at": "2026-11-23T15:35:27",
+  "script": "analysis/321_cumulative_coverage_greedy.py",
+  "source_order": "data/clock-upstream-2hop/bilateral-upstream-300synpases/tables/15_cumulative_coverage_top20.csv",
+  "original": "data/clock-upstream-2hop/bilateral-upstream-300synpases/figures/cumulative_coverage_top20_bilateral_cells.svg",
+  "outputs": [
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/coverage_greedy/fig1_cumulative_coverage_greedy.png",
+      "bytes": 236741,
+      "sha256": "a896f2c13e71ee8091fd1ca3b30f5b0dcfe6d0557f68b73023113bb683e1a2fd"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/coverage_greedy/fig1_cumulative_coverage_greedy.svg",
+      "bytes": 39311,
+      "sha256": "29c7403c4208ae9305b140d06202fcacb530226a6896803fc8c5bccd65754c72"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/coverage_greedy/tables/01_greedy_coverage_order.csv",
+      "bytes": 2058,
+      "sha256": "7fffed27e374e2f56f1d34a68ce6f1fb096eb94fe58db31ddf66ffb7776e37bd"
+    },
+    {
+      "path": "data/clock-upstream-2hop/bilateral-upstream-300synpases/coverage_greedy/README.md",
+      "bytes": 1376,
+      "sha256": "b0273f94e267162fa37f5324b13054250bfaa97b14a225ffffbc35be256bff83"
+    },
+    {
+      "path": "records/2026-11-23_type_mapper-cumulative-coverage-greedy/record.md",
+      "bytes": 1164,
+      "sha256": "444965f1c2813a4f6204838a281f09d15b93d6bf62ee44ca7f0624c7714d13ab"
+    }
+  ],
+  "gates": {
+    "rows": 20,
+    "greedy_order": [
+      "SLP270",
+      "SMP509",
+      "DNpe053",
+      "SMP082",
+      "AN05B101",
+      "SMP582",
+      "aMe4",
+      "SMP517",
+      "AVLP594",
+      "aMe12",
+      "aMe8",
+      "SMP523",
+      "MeVPaMe1",
+      "aMe9",
+      "SMP373",
+      "SMP338",
+      "SMP161",
+      "PRW041",
+      "MeVPMe12",
+      "MeVP15"
+    ],
+    "new_mean_nonincreasing": true,
+    "final_FAFB": 207,
+    "final_MCNS": 218,
+    "type_coverage_rank": "1..20"
+  },
+  "provenance": {
+    "drocat_sha": "8a0a56dc3fa611e9364226cc55231841248b78ff",
+    "drocat_branch": "heads/v4.5.0",
+    "drocat_dirty": false,
+    "data_root": "/Users/apple/Local/connection_data/DROCAT_data",
+    "python": "/Users/apple/anaconda3/envs/drocat-4.5.0/bin/python"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "script": "analysis/300_bilateral_300_pages.py",
+  "written_at": "2026-11-16T23:09:54",
+  "pages": [
+    "upstream_clock_network.html",
+    "clock_to_upstream_network.html",
+    "upstream_clock_matrix_bilateral_cells_heatmap.html",
+    "upstream_bilateral_sides_network.html"
+  ],
+  "types": [
+    "SMP082",
+    "SMP517",
+    "aMe4",
+    "SLP270",
+    "SMP523",
+    "SMP509",
+    "MeVPaMe1",
+    "aMe12",
+    "MeVPMe12",
+    "AN05B101",
+    "DNpe053",
+    "AVLP594",
+    "aMe9",
+    "SMP373",
+    "aMe8",
+    "MeVP15",
+    "SMP582",
+    "SMP338",
+    "SMP161",
+    "PRW041"
+  ],
+  "edges": 75,
+  "nodes": 52,
+  "style_layouts": [
+    "user_data/network_layouts/clock_upstream_14type_forward_layout.json",
+    "user_data/network_layouts/clock_upstream_14type_reverse_layout.json"
+  ],
+  "same_folder_previous_run": {
+    "preserved_as": "run_manifest-20261116_210203.json",
+    "sha256": "a86e6a84edebe47171a39042a47455a7685c0e22ed1d151a093b840fccd78008",
+    "bytes": 789,
+    "mtime_s": 1794836838.7882318,
+    "stamp": "20261116_210203"
+  }
+}

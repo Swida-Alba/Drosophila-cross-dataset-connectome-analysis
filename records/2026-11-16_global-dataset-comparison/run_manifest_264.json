@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-11-16T21:11:28",
+  "script": "analysis/264_global_dataset_user_selection_figure.py",
+  "inputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/tables/01_volume_scope.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/tables/06_sweep_synapse_edge_census.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/tables/09_sweep_synapse_similarity.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/tables/10_sweep_ratio_edge_census.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/tables/12_sweep_ratio_similarity.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/tables/22_sweep_synapse_fafb_mcns_brain_only.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/tables/23_sweep_ratio_fafb_mcns_brain_only.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/tables/28_sweep_synapse_fafb_banc_brain_only.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/tables/29_sweep_ratio_fafb_banc_brain_only.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional/tables/18_module_symmetry_ratio.csv"
+  ],
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig1_user_selection.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_dataset_comparison/figures/fig1_user_selection.svg"
+  ],
+  "panels": [
+    "E(t)/typed types",
+    "Jaccard of edges(t)",
+    "symmetry score(t)",
+    "E(r)/typed types",
+    "Jaccard of edges(r)",
+    "symmetry score(r)"
+  ],
+  "layout": "2 rows x 3 columns; row 1 synapse count, row 2 ratio",
+  "bilateral_edge_share": "n_shared / n_type_edges; shared = type edge with both L and R presynaptic bodyIds",
+  "brain_only_pairs": [
+    "FAFB\u2013MCNS",
+    "FAFB\u2013BANC"
+  ],
+  "grids": {
+    "synapse": [
+      3,
+      100,
+      1,
+      98
+    ],
+    "ratio_pct": [
+      0.1,
+      20.0,
+      0.1,
+      200
+    ]
+  }
+}

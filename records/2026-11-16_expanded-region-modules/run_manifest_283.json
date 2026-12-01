@@ -1,0 +1,14 @@
+{
+  "generated_at": "2026-11-16T20:12:55",
+  "script": "analysis/283_expanded_leftover_audit.py",
+  "groups": [
+    "other",
+    "untyped",
+    "leftover_all"
+  ],
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional_expanded/tables/15_expanded_leftover_summary.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional_expanded/tables/16_expanded_leftover_superclass.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/sub_brain_regional_expanded/tables/17_expanded_leftover_top_types.csv"
+  ]
+}

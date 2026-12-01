@@ -1,0 +1,17 @@
+{
+  "generated_at": "2026-11-16T21:26:46",
+  "script": "analysis/293_global_module_io_violin.py",
+  "modules": [
+    "optic",
+    "central_brain",
+    "VNC",
+    "GNG/SEZ"
+  ],
+  "face_alpha": 0.6,
+  "threshold": 3,
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/19_global_module_per_neuron_summary.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig3_global_module_io_violin.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig3_global_module_io_violin.svg"
+  ]
+}

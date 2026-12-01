@@ -1,0 +1,58 @@
+{
+  "generated_at": "2026-11-16T21:59:23",
+  "script": "analysis/297_dataset_mesh_deck.py",
+  "deck": "figures/type_mapper-sub-brain-modules.pptx",
+  "deck_sha256": "7bd1553696391b45c18ea76321b7acc9cbd1cfc86d8fd711a697ea8f2c7ce248",
+  "deck_slides": 5,
+  "old_deck_archived": "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/archive/2026-11-16_superseded/215830/figures/type_mapper-sub-brain-modules.pptx",
+  "theme_source": "analysis/04_export_clock_profiles.py BRAIN_MESH_HEX; docs/color_guide.md",
+  "alpha": 0.3,
+  "scenes": {
+    "MCNS": {
+      "dataset": "MCNS",
+      "release": "male-cns:v1.0",
+      "vnc": true,
+      "theme_hex": "#1F77B4",
+      "alpha": 0.3,
+      "scene": "data/processed/global_module_compartments/dataset_meshes/MCNS_20261116_215830/plot-3d_MCNS_MCNS_dataset_20261116_215843",
+      "html": "data/processed/global_module_compartments/dataset_meshes/MCNS_20261116_215830/plot-3d_MCNS_MCNS_dataset_20261116_215843/MCNS_dataset.html",
+      "front": "data/processed/global_module_compartments/dataset_meshes/MCNS_20261116_215830/plot-3d_MCNS_MCNS_dataset_20261116_215843/clean/MCNS_front.png",
+      "bottom": "data/processed/global_module_compartments/dataset_meshes/MCNS_20261116_215830/plot-3d_MCNS_MCNS_dataset_20261116_215843/clean/MCNS_bottom.png",
+      "neuron_layers": 0,
+      "brain_mesh": "native"
+    },
+    "FAFB": {
+      "dataset": "FAFB",
+      "release": "flywire_FAFB_v783",
+      "vnc": false,
+      "theme_hex": "#FF7F0E",
+      "alpha": 0.3,
+      "scene": "data/processed/global_module_compartments/dataset_meshes/FAFB_20261116_215830/plot-3d_FAFB_FAFB_dataset_20261116_215856",
+      "html": "data/processed/global_module_compartments/dataset_meshes/FAFB_20261116_215830/plot-3d_FAFB_FAFB_dataset_20261116_215856/FAFB_dataset.html",
+      "front": "data/processed/global_module_compartments/dataset_meshes/FAFB_20261116_215830/plot-3d_FAFB_FAFB_dataset_20261116_215856/clean/FAFB_front.png",
+      "bottom": "data/processed/global_module_compartments/dataset_meshes/FAFB_20261116_215830/plot-3d_FAFB_FAFB_dataset_20261116_215856/clean/FAFB_bottom.png",
+      "neuron_layers": 0,
+      "brain_mesh": "native"
+    },
+    "BANC": {
+      "dataset": "BANC",
+      "release": "banc_v888",
+      "vnc": true,
+      "theme_hex": "#2CA02C",
+      "alpha": 0.3,
+      "scene": "data/processed/global_module_compartments/dataset_meshes/BANC_20261116_215830/plot-3d_BANC_BANC_dataset_20261116_215910",
+      "html": "data/processed/global_module_compartments/dataset_meshes/BANC_20261116_215830/plot-3d_BANC_BANC_dataset_20261116_215910/BANC_dataset.html",
+      "front": "data/processed/global_module_compartments/dataset_meshes/BANC_20261116_215830/plot-3d_BANC_BANC_dataset_20261116_215910/clean/BANC_front.png",
+      "bottom": "data/processed/global_module_compartments/dataset_meshes/BANC_20261116_215830/plot-3d_BANC_BANC_dataset_20261116_215910/clean/BANC_bottom.png",
+      "neuron_layers": 0,
+      "brain_mesh": "native"
+    }
+  },
+  "gates": {
+    "three_datasets": true,
+    "front_and_bottom": true,
+    "no_neuron_layers": true,
+    "fafb_no_vnc": true,
+    "deck_written": true
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-11-16T21:48:35",
+  "script": "analysis/296_intra_clock_enriched.py",
+  "source": "250 threshold_sweep_1_50 tables + 15_bodyid_pair_edges",
+  "panels": [
+    "E(t)/32",
+    "Jaccard(t)",
+    "symmetry score(t)",
+    "E(r)/32",
+    "Jaccard(r)",
+    "symmetry score(r)"
+  ],
+  "outputs": [
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/tables/21_intra_clock_symmetry_score.csv",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_intra_clock_enriched.png",
+    "/Users/apple/Documents/GitHub/DROCAT-Drosophila-connectome-analysis-toolkit/clock-production/data/global_module_compartments/figures/fig1_intra_clock_enriched.svg"
+  ]
+}
