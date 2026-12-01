@@ -22,6 +22,8 @@ render colours a volume's mesh with its own hue (`21`, `30`, `41`, `46`, `50`,
 it too, so a volume is the same colour in a matrix as in every anatomical
 figure. Never retype the hexes; import them.
 
+
+The module-position deck `figures/type_mapper-sub-brain-modules.pptx` uses these three hues for the full dataset brain + VNC meshes at the per-volume profile alpha — 2% for FAFB and MCNS, 3% for BANC (`04` `MESH_ALPHA_ALL`), with a companion grid page at 10% — and at 5% for the base brain meshes on its four ROI-module pages, where every column (MCNS, FAFB, BANC) carries the module ROI mesh in purple #9467bd at 30% (the FAFB/BANC ROIs are male-cns meshes bridged into each native space; no VNC mesh on non-VNC pages; the VNC page omits FAFB and shows the BANC native VNC mesh in purple). No neuron skeletons.
 Per-volume heatmaps use a two-point ramp from **white at 0** to that hue at 800.
 
 ## The FM shared colour (BANC-free family)

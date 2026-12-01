@@ -1764,8 +1764,12 @@ confirmed, 2 paper-only, 39 not in CDS). `189` renders the two PDFs. Record:
 | `data/NB_clock-lines/<type>.pdf` × **32** (+ `pdf_manifest.csv`, `pdf_provenance.json`, `PROGRESS.md`, `progress.csv`) | `analysis/200_nb_splitgal4_pdfs.py --workers 1` ← `clock_type_split_lines_top30.csv` + `_download_flylight_images_with_category` (`category=['SplitGAL4']`, `image_types=['mip']`, `max_files=12`) + `_generate_image_summaries` (3×2, landscape, black) + Ghostscript `/ebook`; verified by `analysis/214_nb_driverline_pdf_verify.py`, tracked by `analysis/202_track_pdf_progress.py` | **7,982 images, 1,605 pages (45–55/type), 142 MB**; every PDF contains all 30 of its lines (179–298 images/type — FlyLight hosts fewer than 12 MIPs for some lines); working images deleted per type, so the PDF is the only image copy; counts measured from the PDFs themselves |
 | `data/NB_clock-lines-gal4/clock_type_gal4_lines_all.csv` + `clock_type_gal4_lines_top30.csv` (+ `library_counts.csv`, `README.md`, `provenance.json`) | `analysis/215_nb_gal4_lines_subset.py --workers 4` ← 7 per-type NB searches (FAFB, `cds`, no images) + the per-body `library` field | **4,595 GAL4 type–line rows; 210 top-30 rows** (30/type) for `s-CPDN3c1/c2/cd1/d1/d2/d3` + `DN1pE`; filter = exclude lines whose libraries are all Split-GAL4, because NB names the classic drivers `FlyLight Gen1 MCFO v1.1` / `FlyLight Annotator Gen1 MCFO v1.1` (a `library contains "GAL4"` filter returns only split lines); `driver` from the line prefix (`R`/`VT` → GAL4); zero overlap with the split-GAL4 top-30 sets |
 | `data/NB_clock-lines-gal4/<type>.pdf` × **7** (+ `pdf_manifest.csv`, `pdf_provenance.json`) | `analysis/216_nb_gal4_pdfs.py --workers 1` ← `clock_type_gal4_lines_top30.csv` + `_download_flylight_images_with_category` (`category=['GAL4/LEXA']`, `image_types=['mip']`, `max_files=12`) + `_generate_image_summaries` + Ghostscript `/ebook`; verified by `analysis/214_nb_driverline_pdf_verify.py --folder NB_clock-lines-gal4` | **1,574 images, 323 pages (44–50/type), 59.6 MB**; every PDF contains all 30 of its lines and **no line was dropped** — each line is reduced to one projection-kind tier (`mip` = `*_multichannel_mip.png`/`*_signals_mip.png`, else `vt_total` = `*_total.jpg`/`*_ch2_total.jpg`, else CDM, else aligned stack) because `image_types=['mip']` does not filter the VT CDN lane; per-type tallies (17–20 `mip`, 10–13 `vt_total`) in `pdf_manifest.csv → image_kinds`; working images deleted per type |
-| `data/NB_clock-lines/selected/<type>.pdf` × **27** + `all_selected_lines.pdf` (+ `selected_lines.csv`, `image_kinds.csv`, `pdf_manifest.csv`, `pdf_provenance.json`, `README.md`) | `analysis/217_nb_splitgal4_selected_pdfs.py --workers 1` ← `user_data/clock_lines_selected.xlsx` (the user's hand-picked lines) + the same `SplitGAL4` / `mip` download lane and projection-kind ladder as `216`; verified by `analysis/214_nb_driverline_pdf_verify.py --folder NB_clock-lines/selected --top selected_lines.csv` | **94 (type, line) pairs over 27 types → 762 images, 155 pages (1–17/type), 13.5 MB**; every selected line resolved on the `mip` tier and none was dropped; `all_selected_lines.pdf` concatenates the 27 sheets in workbook row order (27 parts). Workbook shorthand normalized (`a1`→`s-CPDN3a1`, the combined `5th-LNv and LNd_CRY+_ITP+` row → both types, `/` → no selection, `IS75400?` → `IS75400` reported). **Additive: the 32 top-30 PDFs in `data/NB_clock-lines/` are untouched** |
-| `user_data/clock_lines_selected.xlsx` | user, Desktop `clock-lines.xlsx`, copied 2026-11-04 | Sheet1, `clock type` + `;`-separated `lines`, 30 rows; the selection `217` consumes read-only; indexed in `user_data/README.md` |
+| `data/NB_clock-lines/selected/<type>.pdf` × **27** + `all_selected_lines.pdf` (+ `selected_lines.csv`, `image_kinds.csv`, `pdf_manifest.csv`, `pdf_provenance.json`, `README.md`) | `analysis/217_nb_splitgal4_selected_pdfs.py --workers 1` ← `user_data/clock_lines_selected.xlsx` (the user's hand-picked lines) + the same `SplitGAL4` / `mip` download lane and projection-kind ladder as `216`; verified by `analysis/214_nb_driverline_pdf_verify.py --folder NB_clock-lines/selected --top selected_lines.csv` | **96 (type, line) pairs over 27 types (91 unique lines) → 785 images, 159 pages (1–17/type), 13.9 MB**; every selected line resolved on the `mip` tier and none was dropped; `all_selected_lines.pdf` concatenates the 27 sheets in workbook row order (27 parts). Workbook revised 2026-11-14: `APDN3d` → `/` (its sheets moved to `data/processed/clock_driver_lines/nb_selected_superseded_20261114/`) and `l-CPDN3` added with 3 lines. Shorthand normalized (`a1`→`s-CPDN3a1`, the combined `5th-LNv and LNd_CRY+_ITP+` row → both types, `/` → no selection, `IS75400?` → `IS75400` reported). **Additive: the 32 top-30 PDFs in `data/NB_clock-lines/` are untouched** |
+| `data/NB_clock-lines/selected/labeled/<type>.pdf` × **27** + `all_selected_lines.pdf` (+ `label_manifest.csv`, `pdf_manifest.csv`, `provenance.json`) | `analysis/218_nb_selected_page_labels.py` ← the 27 sheets above; PyMuPDF reads each page's existing label span and right-aligns the clock type 12 pt left of it in the same 14 pt Helvetica-Bold white | **159 pages stamped, 785 images, 13.9 MB** — headers now read e.g. `DN1pA  SS32041 (1/2)`; page and embedded-image counts verified identical to the sources, every page carries its type plus one selected line; sources read-only, nothing outside `labeled/` written |
+| `data/NB_clock-lines/selected/line_type_multiplicity.csv` + `multiplicity_summary.md` | `analysis/219_selected_line_multiplicity.py` ← `selected_lines.csv` + `clock_type_split_lines_all.csv` | One row per unique selected line (91): types matched, `exclusive`, `clean` (matched types == selected types), rank in its own type, best rank elsewhere, top-5 types. **5 lines duplicated inside the workbook** (all from the combined `5th-LNv and LNd_CRY+_ITP+` cell); **84/91 match >1 clock type** in the full search; **7 exclusive lines**: `IS32696` (APDN3a), `IS37510`/`SS00645`/`SS00675`/`SS87651` (l-LNv), `SS00681` (s-LNv), `IS74085` (DN1a); broadest `SS36774` matches all 32 |
+| `data/NB_clock-lines/selected/matrix/` (`line_type_matrix.csv`, `line_type_matrix_long.csv`, `.png`, `.svg`, `.html`, `matrix_summary.md`) | `analysis/220_selected_line_type_matrix.py` ← `selected_lines.csv` only (the user's workbook); columns in the canonical order of `clock_32types_dictionary.csv` | **Presence matrix of the manual selection: 91 lines × 32 types, 96 filled cells (3.3 %)** — a tick exists exactly where the user wrote that line under that type. No NB rank/coverage/cell data, and no ranking implied: rows follow workbook appearance order (`appearance_in_cell`), 86 lines appear under one type, **5 under two** (the combined `5th-LNv and LNd_CRY+_ITP+` cell), **5 types have none** (`DN1pE`, `APDN3d`, `s-CPDN3c1/d1/d2`). SVG keeps text editable for PowerPoint; HTML cites each tick's workbook row. The earlier NB-derived coverage/rank/cells variant was retired to `data/processed/clock_driver_lines/nb_selected_superseded_20261114/matrix_nb_derived/` |
+| `data/NB_clock-lines/user_selection_table/` (`user_selection_table.png/.svg`, `user_selection_table_vertical.png/.svg`, `user_selection_table.csv`, `README.md`) | `analysis/253_nb_selected_lines_table.py` ← the workbook's rich-text runs + `docs/type_order.md` canonical order, drawn through the shared `_publication_table.py` | Article table, `Neuron type` / `Split-GAL4 line`, 32 rows in canonical order, two A4-portrait layouts (left/right balanced at `APDN3a`, row 16/32; plus a single-column vertical variant). **The 49 lines the user bolded as type-specific lead their cells and are drawn in bold Arial runs** (18 types affected, 47 unique tokens); `openpyxl(data_only=True)` drops formatting, so `xl/sharedStrings.xml` is parsed per character (Excel merges same-format characters, so run boundaries are not token boundaries). CSV columns now `class, type, lines, n, specific, n_bold`. 5 pt Arial, real-text PPT-safe SVG; `253` verifies the SVG's bold runs equal the CSV `specific` set. **The SVG is regrouped into two layers** — `<g id="table-rules">` (6 / 3 booktabs rules) and `<g id="table-text">` (149 / 147 text objects) — ids preserved, regrouping idempotent, and `253` fails the run if it did not happen. **`user_selection_table_vertical.pptx`** (`305`) is the same table as an editable A4-portrait slide, Arial 8 pt, 33x2, booktabs rules and a real bold run per type-specific line |
+| `data/NB_clock-lines/user_selection.xlsx` | user, Desktop `clock-lines.xlsx`; **the single authoritative selection workbook**, read by `217`, `220` and `253` (cited by `article-level/figure_index.md`) | Sheet1, `clock type` + `;`-separated `lines`, 31 rows; current state **96 (type, line) pairs over 27 types / 91 unique lines**, with **49 bold-marked (type-specific) line mentions across 18 types**; last synced 2026-11-17. The duplicate `user_data/clock_lines_selected.xlsx` was retired 2026-11-14 to `data/processed/clock_driver_lines/nb_selected_superseded_20261114/` |
 | deleted 2026-11-02: `data/processed/clock_driver_lines/nb_findlines_by_type/` and `data/NB_clock-lines/*.pdf` | `analysis/190_nb_findlines_by_type.py` | superseded by `199`; about 6.7 GB of image/PDF data removed at the user's request; `records/2026-11-02_nb-findlines-by-type/` kept for provenance |
 
 | `manifest.json`, `README.md` | — | Counts, class definitions, threshold warning, paper cross-check, FlyLight validation, candidate/PDF summary, reproduce commands |
@@ -2554,8 +2558,8 @@ grammar.
   reuses its existing 42) under `type_profiles_brain`, for the deck's mesh
   pages: the shipped VNC scenes and `type_profiles` stay untouched, because
   the skeleton pages still use them.
-- **Deck** (`221`): `figures/type_mapper-clock-upstream-groups.pptx`, **8 A4
-  portrait pages, 41,483,235 B** — group overview **4 groups × (front, bottom)
+- **Deck** (`221`): `figures/type_mapper-clock-upstream-groups.pptx`, **32 A4
+  portrait pages, 98,638,436 B** — group overview **4 groups × (front, bottom)
   × 3 volumes**, **all 14 types together in front / bottom / left**, the
   per-type rows over **two pages packed to the row budget (8 + 6)**, one counts
   page with a subtotal per group, and then **pages 6–8: the same group overview
@@ -2565,7 +2569,14 @@ grammar.
   the view note, in
   `24`'s order (DN1pA: SLP270, SMP523, SMP582, PRW041, SMP285; 5th-LNv +
   LNd_CRY+_ITP+: MeVPLo2, aMe12; s-CPDN3d1: SMP082, SMP517, DNpe053, SMP538;
-  Other clock: SMP509, AVLP594, AN05B101).
+  Other clock: SMP509, AVLP594, AN05B101). **Pages 9–15 are the
+  12-type >500-synapse section** added 2026-11-16 (overview, 8+4 per-type,
+  counts, mesh copies); its own crops and annotations are in
+  `selection_500/` and described in §2.85. **Pages 16–22 are that section's
+  four hub groups** — 16 the group overview (DN1pA / s-CPDN3d1 / LNv-LNd trio
+  / Other, one composite panel per volume, front+bottom), 17–18 the per-type
+  rows inside them (8 + 4), 19 the counts with a subtotal per group, 20–22 the
+  same three pages as full-mesh crops.
 - **Two crop schemes, and the truncation that made the second one** (`27`'s
   `scheme` column). *skeleton* (pages 1–4) is `50`'s scheme — the cell's own
   ink box mirrored about the midline of THIS image, padded 2 % of the source —
@@ -2687,7 +2698,7 @@ grammar.
   (`24.type_color`), and the annotations carry the same hues: **page 1 writes
   each type name in its own colour**, and **page 2 carries a 14-name
   `Type colours:` key** in the same hues (python-pptx runs; the previews draw
-  the identical runs). The current deck: 8 pages / 41,483,235 B, and inside
+  the identical runs). The current deck: 32 pages / 98,638,436 B (pages 9–15 are the 500-synapse section, 16–22 its four hub groups, 23–32 the 300-synapse section and group page), and inside
   the pptx all 24 pictures on page 1 hash-match their crops, every present
   type's hue is found in its panel in each volume (75/75 type×volume rows over
   the 24 panels; MeVPLo2 blue in all three), the FAFB 5th panel holds blue
@@ -2957,6 +2968,189 @@ cannot reintroduce the stale value (DROCAT `f5afdd4e`). Verified: a synthetic
 layout with 0.35 on every edge renders every edge at its adj-bin alpha (68/68
 forward, 21/21 reverse, 89/89 combined), including after a highlight cycle.
 Record: `records/2026-11-08_type_mapper-clock-to-upstream-bilateral/`.
+
+### 2.85 The 12-type >500-synapse bilateral summary and deck section (`257`–`260`)
+
+The FM-shared pool has **12 upstream types with `synapses_fm_mean > 500`**:
+SMP082 1,139.5, SMP517 1,076.5, aMe4 1,056.0, SLP270 997.5, SMP523 823.0,
+SMP509 691.0, MeVPaMe1 649.0, aMe12 581.5, MeVPMe12 550.0, AN05B101 536.0,
+DNpe053 522.0, AVLP594 505.5. They carry **58 FM-shared edges / 27 clock
+types**; on strict bilateral cells they are **56 FAFB + 52 MCNS cells** plus
+**24 BANC support cells**. Three are outside the shipped 14 (aMe4, MeVPaMe1,
+MeVPMe12); five shipped types are below 500 and drop (SMP582, PRW041, SMP538,
+MeVPLo2, SMP285). Selection is whole-type; every summary value is the
+strict-bilateral-cell scope, the same as the 14 folder.
+
+- **`selection_500/` (`257`)**: `tables/01_selection.csv` (rank by syn,
+  F/M/mean synapses, coverage rank, targets, clock types, cells/sides,
+  shipped-14 flag), `02_membership.csv` (the strict cells), `03_edge_scopes.csv`
+  (the 58 edges), `04_type_volume.csv`, `05_clock_types.csv`,
+  `06_type_colors.csv` (nine shipped hues kept; aMe4 `#FF1493`, MeVPaMe1
+  `#8C564B`, MeVPMe12 `#00CED1`; floor 31.6 CIE76). Gate: 12 / 58 / 27 /
+  56+52+24.
+- **`data/clock-upstream-2hop/bilateral-upstream-500synpases/` (`258`,
+  `260`)**: the parallel 12-type summary, same table/figure grammar (20 CSVs including the audit; 22 figure files including four interactive pages) and
+  strict-cell scope. Projects coverage/edges/matrix/sides from `41`; computes
+  output, symmetry and the cell audit for all 12 with the 204/208/230
+  functions (9 shared types gate against the 14 values; 3 new types computed);
+  keeps the all-gated cumulative as copied context. Results: **199/242 FAFB +
+  212/245 MCNS** cumulative clock neurons (types added greedily by newly covered clock neurons), **27/31 FAFB + 27/31 MCNS** clock
+  types, **108 strict cells**, **7.30 %** pooled to-clock share, symmetry
+  **0.867** contra/ipsi. `260` adds the 12×27 bilateral-cell heatmap, the
+  12→27 FM-shared network (58 edges / 44 nodes including 5 orphan clocks), the
+  reverse clock→12-upstream network (10 edges / 22 nodes; 7 upstream types
+  receive no FM-shared feedback) and the 12-type left/right concept page.
+- **Scenes (`259`)**: one 12-layer type scene per volume (coverage-rank order,
+  shared camera) plus a brain-only variant for MCNS/BANC; profiles in
+  `selection_500/scenes/profiles_<VOL>.json` (FAFB reuses its brain-only set).
+  BANC renders 10 types (SMP082 and aMe12 have no BANC cell).
+- **Deck (`221`)**: pages **9–15** appended after the shipped 14 pages:
+  9 all-12 overview front+bottom, 10–11 per-type rows (8 + 4), 12 counts,
+  13–15 the same three pages as full-mesh crops. Row notes carry the FM-mean
+  synapses and published coverage rank; `†` marks the three types not in the
+  shipped 14; mesh pages draw the VNC only for AN05B101/DNpe053. **Pages
+  16–22 add the 12-type hub groups in the 14-type grammar**: 16 group overview
+  (DN1pA, s-CPDN3d1, 5th-LNv+LNd_CRY+_ITP++l-LNv, Other; one composite panel
+  per volume, front/bottom), 17–18 per-type rows (8 + 4), 19 counts with a
+  group subtotal, 20–22 the same as full-mesh crops. **Pages 23–32 append
+  the 20-type >300 section and its group page** (all-20 overview, per-type 8 + 8 + 4, counts and
+  full-mesh copies; 236 crops; page 32 adds 24 group crops). 901 crops; 32 pages / 98,638,436 B; pages
+  1–4 and 6–22 stay picture-identical; page 5's syn column now reads
+  F / M / B, matching its header (the old build printed M / F / B).
+  Records: `records/2026-11-16_type_mapper-clock-upstream-500-selection/`,
+  `…-500-summary/`, `…-500-scenes/`, `…-500-pages/`,
+  `…-group-deck/`.
+
+### 2.86 The 20-type >300-synapse bilateral summary (`297`–`300`)
+
+The parallel 300-synapse cut of the same FM-shared pool: **20 upstream types
+with `synapses_fm_mean > 300`** (the 12 above 500 plus aMe9, SMP373, aMe8,
+MeVP15, SMP582, SMP338, SMP161, PRW041). They carry **75 FM-shared edges /
+29 clock types**; on strict bilateral cells **92 FAFB + 96 MCNS** plus **41
+BANC**. Nine are outside the shipped 14 (the three >500 newcomers plus aMe9,
+aMe8, MeVP15, SMP373, SMP338, SMP161); the shipped types below 300 are
+SMP538, MeVPLo2 and SMP285. Selection is whole-type; summary values are the
+strict-bilateral-cell scope, exactly as in §2.85.
+
+- **`selection_300/` (`297`)**: the same six tables as `selection_500/`;
+  20 / 75 / 29 / 92+96+41; **Bokeh Category20's 10 dark hues in two rounds**:
+  the 10 Other-clock types take one full round, the other 10 a second round
+  with aMe12 green `#2ca02c`, aMe4 orange `#ff7f0e` and MeVPMe12 purple
+  `#9467bd`. Hues repeat only across the two rounds, never inside a group.
+  Within-group CIE76 minima: DN1pA **59.9**, s-CPDN3d1 **28.5**, LNv/LNd
+  **100.6**, Other **27.7**; global uniqueness is intentionally not claimed.
+- **`data/clock-upstream-2hop/bilateral-upstream-300synpases/` (`298`)**:
+  the complete parallel folder — 20 tables (including the cell audit and
+  population) and **22 figures** (the same six static pages plus their SVG
+  twins, two copied all-gated pages, the 20×29 heatmap, the two networks and
+  the sides page). Results: **207/242 FAFB + 218/245 MCNS** cumulative clock
+  neurons, **29/31 + 29/31** clock types, **188 strict cells**, **9.57 %**
+  pooled to-clock share, symmetry **0.577** contra/ipsi. `300` adds the
+  interactive pages: 20×29 heatmap, 20→27 clock network (75 edges / 52 nodes
+  including 5 orphan clocks), reverse clock→upstream network (14 edges / 32
+  nodes; 14 no-feedback upstreams hidden) and the 20-type left/right concept
+  page. Both networks now use the user's saved **20-type** layouts
+  (`user_data/network_layouts/clock_upstream_20type_{forward,reverse}_layout.json`):
+  all 52 / 32 positions and the saved zoom/pan, with the current Category20
+  colours, font 16, node 60, 120×40 ellipses, feedback `#66BBE5` /
+  no-feedback `#CCCCCC` (reverse: 14 no-feedback upstreams hidden).
+- **Scenes (`299`)**: one 20-layer scene per volume, coverage-rank order,
+  shared camera; FAFB 20/92 cells, MCNS 20/96, BANC 16/41 (PRW041, SMP082,
+  SMP338, aMe12 have no BANC cell), plus brain-only MCNS/BANC variants.
+- **Intra-type contralateral (`304`)**: `intra_type/` — direct same-type pairs
+  at ≥3 synapses, all neurons of the type. **10/20** types have contralateral
+  same-type connections in both FAFB and MCNS; **6/20** have none in either.
+  FAFB 43/156 pairs and 456/1,251 synapses are contralateral; MCNS 51/128
+  pairs and 963/1,893 synapses. Tables `01` per type×volume, `02` the FM view,
+  `03` volume totals; record `records/2026-11-17_type_mapper-clock-upstream-300-intra-type/`.
+- **GNG site distribution (`308`)**: `gng_site_distribution/` answers
+  whether PRW041 and SMP582 mainly receive input in the gnathal ganglion,
+  MCNS + FAFB only. FAFB uses the raw synapse table (pre sites from
+  `pre_x/y/z`, post sites from `post_x/y/z`) and the FLYWIRE-transformed
+  ROI meshes; MCNS uses the ROI count table (`CentralBrain - GNG` is the
+  central-brain remainder). All annotated cells: PRW041 (FAFB native
+  CB1230) **21/1,138** FAFB + **63/2,377** MCNS postsynaptic sites in GNG
+  (**1.85% / 2.65%**), pre **1/2,365** + **1/2,128**; SMP582 **0/1,213** +
+  **0/2,537** post, **0/1,657** + **0/1,520** pre. The 300 strict subset
+  gives FAFB PRW041 **4/639** post (0.63%). GNG is input-biased for
+  PRW041 but a small minority of input; SMP582 has no GNG sites. Tables
+  `01`–`05` (cell, type/scope, coarse region, FAFB fine ROI, MCNS
+  ROI rows), figure `fig1_gng_site_share.png|svg`; record
+  `records/2026-11-18_type_mapper-gng-site-distribution/`.
+- **Pre/post DV skeletons (`309`)**: `pre_post_dv/` draws the four
+  volume×type scenes as DROCAT line skeletons with presynaptic sites
+  (orange diamonds) and postsynaptic sites (blue circles), in lateral
+  DV–AP and frontal LR–DV views; the GNG mesh is purple. FAFB uses the
+  local raw synapse table; MCNS uses NeuPrint `male-cns:v1.0` `Synapse`
+  nodes (`bodyId` owner, `type`, `location.coordinates`), fetched per
+  cell and cached, then injected into `synapse_mode='pre_post'`.
+  Counts: FAFB 2,365/1,138 (PRW041), 1,657/1,213 (SMP582); MCNS
+  2,128/2,377, 1,520/2,537. Four interactive scenes, a four-row
+  composite with 50-bin DV profiles, site counts/coordinates and
+  manifest in the folder; record
+  `records/2026-11-18_type_mapper-pre-post-dv-skeleton/`.
+- **Coverage + intra-type (`310`)**: `coverage_intra_type/` merges the
+  20-type coverage order with the `304` intra-type contralateral counts.
+  Intra-type uses all neurons of the type (not the strict subset);
+  FAFB/MCNS columns are the FM view, BANC is additional support. FM
+  pattern: **10 both, 1 FAFB-only (SMP517), 3 MCNS-only (SMP509,
+  SMP082, SMP161), 6 none**; **8 all three**, **15 any**, **SMP523
+  BANC-only**. SMP082, SMP338 and aMe12 have no BANC neurons (`no
+  cells`). Output `coverage_intra_type/01_coverage_with_intra_type.csv`
+  (25 columns incl. neuron counts, pairs/synapses, shares, all-three/
+  any/BANC-only flags); record
+  `records/2026-11-18_type_mapper-coverage-intra-type-table/`.
+- **Single-cell distributions (`311`)**: `neuron_distributions/` plots one
+  point per strict bilateral cell for the 20 types, FAFB+MCNS only (188
+  cells: 92 F + 96 M; 4–35 per type; BANC has no per-cell synapse field in
+  `17`). Coverage is `12.clock_targets` (distinct clock neurons with ≥3
+  synapses): median **16**, IQR 9–26, range 2–78. Synapses are
+  `17.to_clock_synapses` (all synapses onto clock neurons, including sub-3
+  contacts; not total outgoing and not the strict ≥3 sum): median **160.5**,
+  IQR 82–257, range 13–846. The two rankings differ, so each page is sorted
+  by its own type median (SLP270 leads both 68 / 632; aMe8 is second in
+  synapses but sixth in coverage). Two tables, two PNG/SVG pairs, README
+  and manifest; record
+  `records/2026-11-19_type_mapper-neuron-distributions/`.
+- **Greedy coverage copy (`321`)**: `coverage_greedy/` is a labeled copy
+  of the cumulative coverage ordered by the largest **newly uncovered**
+  clock-neuron set at each step (the greedy walk already stored in
+  `15_cumulative_coverage_top20.csv` by `298`), not by each type's own
+  coverage. Greedy order: SLP270, SMP509, DNpe053, SMP082, AN05B101,
+  SMP582, aMe4, SMP517, AVLP594, aMe12, aMe8, SMP523, MeVPaMe1, aMe9,
+  SMP373, SMP338, SMP161, PRW041, MeVPMe12, MeVP15; first 13 steps add
+  ≥1 neuron (final 207/242 FAFB, 218/245 MCNS), last 7 add none. Figure,
+  `tables/01_greedy_coverage_order.csv` (new F/M/mean, cumulative,
+  type-coverage rank and shifts) and manifest in the subfolder; original
+  SVG untouched. Record
+  `records/2026-11-23_type_mapper-cumulative-coverage-greedy/`.
+- **Upstream expansion deck (`313`/`314`/`317`)**: five A4 pages expanding
+  pages 29–31. Pages 1–2: PRW041 and SMP582 pre/post sites on their
+  skeletons, front view, merged/presynaptic/postsynaptic, MCNS and FAFB
+  separate (12 images); full brain mesh, no VNC, FAFB mesh #FF7F0E, MCNS
+  #1F77B4; GNG purple. Pages 3–4: the same PRW041 and SMP582 scenes with
+  the **PRW (prow) mesh purple instead of GNG** (12 `_prw` images from
+  `317`) — the input just dorsal to GNG arrives in PRW/FLA, not GNG.
+  Page 5: MeVPMe12 contralateral intra-type connections,
+  front/bottom, full brain mesh (no VNC), L skeleton pink `#CC79A7` and
+  R green `#009E73`, only the paired contralateral synapses drawn at
+  their midpoints in one colour `#333333` (4 images; 8/111 MCNS, 7/43
+  FAFB directional pairs/synapses). Site size 5.5 on pages 1–4;
+  pre `#E69F00`, post `#0072B2`. Deck
+  `figures/type_mapper-clock-upstream-expansion.pptx` (5 slides, 6/6/6/6/4
+  pictures, every embedded image hash matches its source; pages 1–2
+  images byte-identical to the 3-slide generation); images,
+  counts and pair table under
+  `figures/type_mapper-clock-upstream-expansion/`; records
+  `records/2026-11-19_type_mapper-clock-upstream-expansion/` and
+  `records/2026-11-20_type_mapper-expansion-prw-pages/`.
+- **Deck (`221`)**: pages **23–32** append the 20-type >300 section and its group page (all-20
+  overview, per-type 8 + 8 + 4, counts, and the full-mesh copies); the deck
+  is now **32 pages / 98,638,436 B**, with a cell-level gate that refuses a
+  plotted neuron unless `01_bilateral_neurons` gives it both L and R targets
+  of the same clock type (92 FAFB + 96 MCNS + 41 BANC strict cells).
+- Records: `records/2026-11-16_type_mapper-clock-upstream-300-selection/`,
+  `…-300-summary/`, `…-300-scenes/`, `…-300-pages/`.
 
 ### `data/clock-paths-32types/aMe12-masking/` — aMe12-anchored paths (188)
 
