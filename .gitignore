@@ -78,3 +78,14 @@ figures/type_mapper-page4-population-scenes/
 # 72's superseded connectivity report renders (old reports, hidden metric
 # heatmaps, root plotly.min.js) stay on disk under AGENTS.md §3; not committed.
 archive/2026-10-19_superseded-connectivity-reports/
+
+# Literature stays out of git (README: the collection lives in the DROCAT
+# checkout's ignored background_research/). The 2026-11-22 reference folder is
+# 1.0 GB of journal PDFs, two of them above GitHub's 100 MiB file cap (Kind-2021
+# 178.6 MB, Sturner-2025 116.8 MB), and one third-party blind-review thesis
+# (22.6 MB) sits at article-level's root. The references README + manifest stay
+# tracked as the collection's index; force-add a PDF only if a result depends
+# on the exact file (AGENTS.md §3).
+article-level/*.pdf
+article-level/references_*/*.pdf
+archive/**/references_*/*.pdf
