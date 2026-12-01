@@ -28,7 +28,13 @@ Inputs
     `…/profiling_MCNS_FAFB_BANC_5th-LNv_etc_20261018_170625/` — the live
     21-type connectivity profiling results
     `…/morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_…/` — the live
-    21-type morphology suite (vector_v2, NBLAST)
+    21-type morphology suite (vector_v2, NBLAST). The vector_v2 source is the
+    corrected 2026-10-20 suite: the 2026-10-21 clock-midline override
+    generation predates DROCAT 466f3388 and inflated FAFB (overall mean 0.412
+    vs 0.170; same-side 0.754 vs 0.573), measured in
+    `records/2026-10-29_scpdn3-group-schemes-intertype/`. It stays on disk as
+    history but is excluded from the vector_v2 source selection;
+    `--morph-run` points at another suite explicitly.
     The six-label bodyId matrix is a subset of the 21-type profiling matrix;
     no standalone group run and no new connectivity run is used.
 
@@ -124,10 +130,17 @@ BASE = be.PROJECT / "data" / "profiling_and_comparison"
 FIGS = BASE / "figures"
 FLOOR = BASE / "standalone_type_comparisons" / "floor_separation_tests"
 TYPE_RUN = next(BASE.glob("profiling_MCNS_FAFB_BANC_5th-LNv_etc_*"))
-def _complete_morph_run(filename: str):
+def _run_stamp(path: Path) -> str:
+    """The trailing ``YYYYMMDD_HHMMSS`` stamp of a morphology run folder."""
+    return "_".join(path.name.split("_")[-2:])
+
+
+def _complete_morph_run(filename: str, exclude: tuple[str, ...] = ()):
     """Newest morphology run carrying the file for all three volumes."""
     runs = []
     for p in BASE.glob("morphology_comparison_MCNS_FAFB_BANCv888_5th-LNv_*"):
+        if _run_stamp(p) in exclude:
+            continue
         if all((p / "intra_dataset" / v / "bodyid_level" / filename).is_file()
                for v in ("MCNS", "FAFB", "BANCv888")):
             runs.append(p)
@@ -137,7 +150,33 @@ def _complete_morph_run(filename: str):
     return max(runs, key=lambda p: p.stat().st_mtime)
 
 
-MORPH_RUN = _complete_morph_run("bodyid_similarity_vector_v2.csv")
+# The 2026-10-21 clock-midline override suite (531,828 nm) predates DROCAT
+# 466f3388: rows vectorized on the previous plane were reused and on-demand
+# rows skipped the explicit reflect side, so its FAFB values are inflated
+# (records/2026-10-29_scpdn3-group-schemes-intertype/record.md: overall mean
+# 0.412 vs 0.170 on the corrected suite, same-side 0.754 vs 0.573). Never
+# select it for the vector_v2 source; it remains on disk as history.
+SUPERSEDED_VECTOR_SUITES = ("20261021_161936",)
+MORPH_RUN = _complete_morph_run("bodyid_similarity_vector_v2.csv",
+                                exclude=SUPERSEDED_VECTOR_SUITES)
+
+
+def _resolve_morph_run(value: str) -> Path:
+    """A morphology run by path or trailing stamp, gated for all volumes."""
+    cand = Path(value).expanduser()
+    if cand.is_dir():
+        run = cand.resolve()
+    else:
+        hits = sorted(BASE.glob(f"morphology_comparison_*_{value}"))
+        if len(hits) != 1:
+            fail(f"--morph-run {value!r} matched {len(hits)} runs")
+        run = hits[0]
+    missing = [v for v in ("MCNS", "FAFB", "BANCv888")
+               if not (run / "intra_dataset" / v / "bodyid_level"
+                       / "bodyid_similarity_vector_v2.csv").is_file()]
+    if missing:
+        fail(f"--morph-run {run.name} lacks vector_v2 for {missing}")
+    return run
 # The corrected suite does not re-emit NBLAST; the last run that does keeps
 # the table-only series while vector_v2 comes from the refined matrix.
 MORPH_NBLAST_RUN = _complete_morph_run("bodyid_similarity_nblast.csv")
@@ -1648,7 +1687,7 @@ def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
              extra_html: str = "", margin_left=None,
              margin_bottom=None, zmin=0.0, zmax=1.0,
              title: str | None = None, init_width=None,
-             init_height=None) -> Path:
+             init_height=None, colorbar_ticks=None) -> Path:
     """Render with the report's Jaccard style; optional type-range axis."""
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{name}_heatmap.html"
@@ -1669,6 +1708,14 @@ def _heatmap(matrix: pd.DataFrame, out_dir: Path, name: str,
     # would print only 0 and 1 on the colorbar.
     text = text.replace("tickformat: ratioMetric ? '.1%' : '.0f'",
                         "tickformat: ratioMetric ? '.1%' : '.1f'")
+    if colorbar_ticks:
+        # niceTicks(0, 1, 6) is exactly 0, 0.2, ..., 1.
+        old = "const colorTicks = niceTicks(colorMin, colorMax, 5);"
+        if old not in text:
+            fail(f"{name}: colorbar tick source absent from the page")
+        text = text.replace(
+            old, f"const colorTicks = niceTicks(colorMin, colorMax, "
+                 f"{int(colorbar_ticks)});")
     text = text.replace('<option value="weight">Synapse Count</option>',
                         f'<option value="weight">{label}</option>')
     text = text.replace(
@@ -1937,7 +1984,9 @@ def _bodyid_vector_heatmaps(order: list[str]) -> dict:
         prepared.append({
             "dataset": dataset, "abbrev": abbrev, "ordered": ordered,
             "blocks": blocks, "csv": csv, "order_csv": order_csv,
-            "scale": ((0.0, "#5B6B7F"), (0.5, "#FFFFFF"), (1.0, top))})
+            # The colorbar is truncated to 0...1 in 0.2 steps; values below
+            # 0 are clamped to the #FAFAFA zero colour by the 0 domain start.
+            "scale": ((0.0, "#FAFAFA"), (1.0, top))})
     left, bottom = heatmap_margins(
         [str(label) for item in prepared
          for label in item["ordered"].columns],
@@ -1949,7 +1998,8 @@ def _bodyid_vector_heatmaps(order: list[str]) -> dict:
             item["ordered"], out, f"bodyid_vector_v2_{item['abbrev']}",
             "vector_v2 (bodyId)", color_scale=item["scale"],
             blocks=(item["blocks"], item["blocks"]),
-            margin_left=left, margin_bottom=bottom, zmin=-1.0, zmax=1.0,
+            margin_left=left, margin_bottom=bottom, zmin=0.0, zmax=1.0,
+            colorbar_ticks=6,
             title=f"vector_v2 Matrix - bodyid_vector_v2_{item['abbrev']}")
         values = item["ordered"].to_numpy(float)
         results[item["dataset"]] = {
@@ -2148,7 +2198,17 @@ def main():
     ap.add_argument("--reuse-hier", action="store_true",
                     help="with --stages hier, redraw the stored hierarchical "
                          "table instead of recomputing it")
+    ap.add_argument("--morph-run", default=None,
+                    help="morphology suite for the vector stage, as a path or "
+                         "a trailing stamp; default: the newest suite carrying "
+                         "vector_v2 for all three volumes, excluding the "
+                         "superseded clock-midline override generation "
+                         f"{'/'.join(SUPERSEDED_VECTOR_SUITES)}")
     args = ap.parse_args()
+    global MORPH_RUN
+    if args.morph_run:
+        MORPH_RUN = _resolve_morph_run(args.morph_run)
+    print(f"[73] vector_v2 source suite: {MORPH_RUN.name}")
     stages = {s.strip() for s in args.stages.split(",") if s.strip()}
     unknown = stages - {"floor", "types", "bodyid", "vector", "hier"}
     if unknown:
@@ -2589,11 +2649,15 @@ def main():
         "cosine, subset to the same six labels; the bodyIds are clustered "
         "<b>within each type on vector_v2</b> (average linkage on 1 − "
         "vector_v2), so this axis order is metric-specific and is not "
-        "cell-aligned with section 3. The colorbar spans −1 … 1 on a "
-        "diverging ramp: muted slate at −1, white at 0, the dataset theme at "
-        "+1; negative (anti-similar) pairs are not clipped. The six type "
-        "blocks, dotted frames, reversed y-axis and label button match the "
-        "Jaccard pages.</p>",
+        "cell-aligned with section 3. The colorbar is truncated to 0 … 1 "
+        "with 0.2 steps; values below 0 are outside its domain and render "
+        "in the #FAFAFA (RGB 250,250,250) zero colour, while 0 → 1 runs to "
+        "the dataset theme. The data and hover keep the true negative "
+        "(anti-similar) values. The six type blocks, dotted frames, reversed y-axis and "
+        "label button match the Jaccard pages. Source suite: the corrected 2026-10-20 morphology "
+        "generation; the 2026-10-21 clock-midline override generation is "
+        "excluded because its FAFB values are inflated (its cache predates "
+        "DROCAT 466f3388).</p>",
     ]
     for ds, _safe, abbrev in VOLUMES:
         info = vector_maps[ds]
@@ -2656,10 +2720,13 @@ def main():
         "suite's bodyId vector_v2 cosine subset to APDN3 + s-CPDN3A-E, with "
         "bodyIds clustered **within each type on vector_v2** (average linkage "
         "on 1 − vector_v2); the axis order is therefore metric-specific, not "
-        "the Jaccard order. The ramp is diverging (−1 slate, 0 white, +1 "
-        "dataset theme) on a fixed −1…1 domain, so negative cosine values are "
-        "shown rather than clipped; the type frames and label toggle match "
-        "the Jaccard pages.",
+        "the Jaccard order. The colorbar is truncated to 0…1 with 0.2 steps; "
+        "values below 0 are outside its domain and take the #FAFAFA "
+        "(RGB 250,250,250) zero colour, while the data and hover keep the "
+        "true negative values; the type frames and label toggle match the "
+        "Jaccard pages. The source is the corrected 2026-10-20 suite; "
+        "the 2026-10-21 clock-midline override generation is excluded as "
+        "inflated (its cache predates DROCAT 466f3388).",
         "",
         "Open `report.html` (or run `open_report_in_chrome.command`) for links "
         "to every heatmap and the floor figure.",
@@ -2783,8 +2850,20 @@ def main():
             "value_range": v.get("value_range", []),
             "canvas_margins": v.get("canvas_margins", {})}
             for ds, v in vector_maps.items()},
+        "vector_colorbar": {
+            "zmin": 0.0, "zmax": 1.0, "tick_step": 0.2,
+            "ticks": [0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
+            "below_zero": "outside the bar; clamped to the #FAFAFA zero "
+                          "colour (data and hover keep the true values)",
+            "zero_colour": "#FAFAFA"},
         "profiling_run": str(TYPE_RUN.relative_to(be.PROJECT)),
         "morphology_run": str(MORPH_RUN.relative_to(be.PROJECT)),
+        "superseded_vector_suites": list(SUPERSEDED_VECTOR_SUITES),
+        "vector_source_rule": "newest morphology suite carrying vector_v2 for "
+                              "all three volumes, excluding the 2026-10-21 "
+                              "clock-midline override generation (inflated "
+                              "FAFB; predates DROCAT 466f3388); --morph-run "
+                              "overrides",
         "bodyid_matrices": {ds: {
             "path": str(v["csv"].relative_to(be.PROJECT)),
             "sha256": sha256(v["csv"])} for ds, v in body_maps.items()},

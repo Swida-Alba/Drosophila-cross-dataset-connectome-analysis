@@ -465,26 +465,37 @@ def _despine(ax):
     ax.tick_params(width=0.7, length=3)
 
 
+def _log_minor_ticks(ax):
+    from matplotlib.ticker import LogLocator, NullFormatter
+    ax.yaxis.set_minor_locator(LogLocator(base=10, subs=np.arange(2, 10) * 0.1))
+    ax.yaxis.set_minor_formatter(NullFormatter())
+    ax.tick_params(axis="y", which="minor", width=0.5, length=1.7)
+
+
 PANEL_W_IN = 1.8        # every panel's axes box is PANEL_W_IN x PANEL_H_IN
 PANEL_H_IN = 1.2
 GAP_X_IN = 0.95
+GAP_Y_IN = 0.55
 M_L_IN, M_R_IN, M_B_IN, M_T_IN = 0.9, 0.3, 0.75, 0.15
 
 
-def _panel_fig(ncols):
-    """Figure with ncols identical PANEL_W_IN x PANEL_H_IN axes boxes.
+def _panel_fig(ncols, nrows=1):
+    """Figure with a row-major grid of identical PANEL_W_IN x PANEL_H_IN boxes.
 
-    Explicit axes rectangles (not tight_layout) so every panel in every
-    figure has the same physical axis size.
+    `axes` are returned top row first, left to right. Explicit axes rectangles
+    (not tight_layout) so every panel in every figure has the same physical
+    axis size.
     """
     fig_w = M_L_IN + ncols * PANEL_W_IN + (ncols - 1) * GAP_X_IN + M_R_IN
-    fig_h = M_B_IN + PANEL_H_IN + M_T_IN
+    fig_h = (M_B_IN + nrows * PANEL_H_IN + (nrows - 1) * GAP_Y_IN + M_T_IN)
     fig = plt.figure(figsize=(fig_w, fig_h))
     axes = []
-    for c in range(ncols):
-        x = (M_L_IN + c * (PANEL_W_IN + GAP_X_IN)) / fig_w
-        axes.append(fig.add_axes([x, M_B_IN / fig_h, PANEL_W_IN / fig_w,
-                                  PANEL_H_IN / fig_h]))
+    for r in range(nrows):
+        y = (M_B_IN + (nrows - 1 - r) * (PANEL_H_IN + GAP_Y_IN)) / fig_h
+        for c in range(ncols):
+            x = (M_L_IN + c * (PANEL_W_IN + GAP_X_IN)) / fig_w
+            axes.append(fig.add_axes([x, y, PANEL_W_IN / fig_w,
+                                      PANEL_H_IN / fig_h]))
     return fig, axes
 
 
@@ -538,13 +549,34 @@ def _group_svg(path):
                    if g.get("id") == "figure_1"), None)
     if figure is None:
         cs.fail(f"{path.name}: SVG has no figure_1 group")
-    panels = [g for g in figure if g.get("id", "").startswith("axes_")]
-    if not panels:
-        cs.fail(f"{path.name}: SVG has no axes groups")
-
     def _pstyle(g):
         p = g.find(f"{{{svg}}}path")
         return "" if p is None else (p.get("style") or "")
+
+    axes_groups = [g for g in figure
+                   if g.get("id", "").startswith("axes_")]
+    if not axes_groups:
+        cs.fail(f"{path.name}: SVG has no axes groups")
+
+    # A twin axis (the fifth symmetry panel) is a second axes group with no
+    # white background patch. Merge its children into the preceding panel so
+    # the SVG still exposes exactly one panel_N group per visible panel.
+    panels = []
+    for g in axes_groups:
+        bg = [ch for ch in g
+              if ch.get("id", "").startswith("patch_")
+              and "fill: #ffffff" in _pstyle(ch)
+              and "stroke" not in _pstyle(ch)]
+        if not bg and panels:
+            target = panels[-1]
+            for child in list(g):
+                if child.get("id") == "frame":
+                    continue
+                g.remove(child)
+                target.append(child)
+            figure.remove(g)
+            continue
+        panels.append(g)
 
     for i, panel in enumerate(panels, start=1):
         panel.set("id", f"panel_{i}")
@@ -556,9 +588,9 @@ def _group_svg(path):
                   if ch.get("id", "").startswith("patch_")
                   and "stroke: #333333" in _pstyle(ch)]
         ticks = [el for el in panel.iter()
-                 if el.get("id", "").startswith(("xtick_", "ytick_"))]
+                 if str(el.get("id") or "").startswith(("xtick_", "ytick_"))]
         labels = [el for el in panel.iter()
-                  if el.get("id") in ("x-tick-label", "y-tick-label")]
+                  if (el.get("id") or "") in ("x-tick-label", "y-tick-label")]
         frame = etree.Element(f"{{{svg}}}g")
         frame.set("id", "frame")
         for el in bg + ticks + spines:

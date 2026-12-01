@@ -14,7 +14,9 @@ helper only: it owns no data and writes no record.
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+import re
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 import matplotlib
 matplotlib.use("Agg")
@@ -25,6 +27,10 @@ from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.text import Text  # noqa: E402
 
 FONT = "Arial"
+
+#: SVG namespaces, needed when the emitted file is re-parsed to regroup layers.
+SVG_NS = "http://www.w3.org/2000/svg"
+XLINK_NS = "http://www.w3.org/1999/xlink"
 
 #: A4 portrait in points (210 x 297 mm).
 A4_PORTRAIT = (595.276, 841.890)
@@ -50,6 +56,12 @@ class Column:
     wrap: bool = True
     color: str = "black"
     header_align: str | None = None
+    #: When set, `row[bold_key]` holds the substrings of this cell to draw in
+    #: bold (a list, or a `;`-separated string). The cell is then emitted as
+    #: per-line runs instead of one text object, so the SVG keeps real Arial
+    #: text with the right weight. Wrapping is measured in bold metrics, which
+    #: is the conservative direction (never wider than the column).
+    bold_key: str | None = None
 
 
 @dataclass
@@ -111,9 +123,33 @@ def _wrap(text: str, max_w: float, fp, measure: _Measurer) -> list[str]:
     return lines or [""]
 
 
-def _cell_lines(value, col: Column, measure: _Measurer) -> list[str]:
+def _bold_tokens(row: dict, col: Column) -> list[str]:
+    """The substrings of this row's cell in `col` that are drawn bold."""
+    if not col.bold_key:
+        return []
+    v = row.get(col.bold_key, "")
+    if v is None or (not isinstance(v, (list, tuple, set))
+                     and str(v).lower() in ("", "nan", "none")):
+        return []
+    items = list(v) if isinstance(v, (list, tuple, set)) else str(v).split(";")
+    return [str(t).strip() for t in items if str(t).strip()]
+
+
+def _segments(line: str, tokens: list[str]) -> list[tuple[str, bool]]:
+    """Split one wrapped cell line into (text, bold) runs."""
+    if not tokens:
+        return [(line, False)]
+    pat = re.compile("(" + "|".join(re.escape(t) for t in
+                                    sorted(tokens, key=len, reverse=True)) + ")")
+    out = [(part, bool(k % 2)) for k, part in enumerate(pat.split(line))
+           if part != ""]
+    return out or [(line, False)]
+
+
+def _cell_lines(value, col: Column, measure: _Measurer,
+                tokens: list[str] | None = None) -> list[str]:
     s = "" if value is None else str(value)
-    fp = _fp(col.fontsize, col.bold)
+    fp = _fp(col.fontsize, col.bold or bool(tokens))
     if not col.wrap:
         return [s]
     return _wrap(s, col.width - 2 * TableStyle().col_pad, fp, measure)
@@ -137,7 +173,7 @@ def _layout(columns, rows, style: TableStyle, merge_first: bool):
                 else:
                     blocks.append(i)
                 prev_first = row.get(c.key, "")
-            ls = _cell_lines(val, c, measure)
+            ls = _cell_lines(val, c, measure, _bold_tokens(row, c))
             cells[c.key] = ls
             nlines = max(nlines, len(ls))
             max_fs = max(max_fs, c.fontsize)
@@ -231,6 +267,7 @@ def _draw_page(columns, rows, wrapped, heights, blocks, *, out_base: Path,
     measure.close()
 
     # body
+    measure = _Measurer()
     block_set = set(blocks) if merge_first else set()
     for i, (cells, rh) in enumerate(zip(wrapped, heights)):
         if merge_first and i in block_set and i != 0:
@@ -243,12 +280,34 @@ def _draw_page(columns, rows, wrapped, heights, blocks, *, out_base: Path,
                 continue
             tx = _tx(cx, c, c.align, style.col_pad)
             fp = _fp(c.fontsize, c.bold)
-            t = ax.text(tx, y + style.row_pad, "\n".join(ls), ha=c.align,
-                        va="top", fontproperties=fp, color=c.color,
-                        linespacing=style.line_gap)
-            t.set_gid(f"row{i}-{c.key}")
+            tokens = _bold_tokens(rows[i], c) if i < len(rows) else []
+            if not tokens:
+                t = ax.text(tx, y + style.row_pad, "\n".join(ls), ha=c.align,
+                            va="top", fontproperties=fp, color=c.color,
+                            linespacing=style.line_gap)
+                t.set_gid(f"row{i}-{c.key}")
+            else:
+                # One run per (bold | regular) segment, on the same baseline
+                # grid the multi-line text object would have used.
+                fp_b = _fp(c.fontsize, True)
+                for j, line in enumerate(ls):
+                    segs = _segments(line, tokens)
+                    widths = [measure.width(s, fp_b if b else fp)
+                              for s, b in segs]
+                    total = sum(widths)
+                    cursor = (tx if c.align == "left" else
+                              tx - total if c.align == "right" else
+                              tx - total / 2.0)
+                    yy = y + style.row_pad + j * c.fontsize * style.line_gap
+                    for k, ((s, b), w) in enumerate(zip(segs, widths)):
+                        t = ax.text(cursor, yy, s, ha="left", va="top",
+                                    fontproperties=fp_b if b else fp,
+                                    color=c.color)
+                        t.set_gid(f"row{i}-{c.key}-{j}-{k}")
+                        cursor += w
             cx += c.width
         y += rh
+    measure.close()
 
     rule(y, style.heavy, "rule-bottom")
     y += style.heavy
@@ -269,10 +328,66 @@ def _draw_page(columns, rows, wrapped, heights, blocks, *, out_base: Path,
     fig.savefig(png, dpi=dpi, facecolor="white", bbox_inches=bb, pad_inches=pad)
     fig.savefig(svg, facecolor="white", bbox_inches=bb, pad_inches=pad)
     plt.close(fig)
+    layers = group_svg_layers(svg)
     n_text = svg.read_text(encoding="utf-8").count("<text")
     return {"png": str(png), "svg": str(svg), "width_pt": W, "height_pt": H,
             "rows": len(rows), "svg_text_objects": n_text,
+            "svg_rules": layers["rules"], "svg_grouped": layers["grouped"],
             "page_label": page_label}
+
+
+def group_svg_layers(svg: Path) -> dict:
+    """Rewrite the SVG so the booktabs rules and the text are two groups.
+
+    matplotlib emits one ``<g id=...>`` per artist, so a table's rules and its
+    ~150 text runs are siblings in drawing order. PowerPoint selects by group,
+    so they are separated into ``<g id="table-rules">`` and
+    ``<g id="table-text">``, each element keeping its own id (``rule-top-0``,
+    ``p0-row8-lines-0-1``, ``footnote`` …) so individual items stay selectable.
+    Idempotent: a file that is already grouped is returned untouched.
+    """
+    ET.register_namespace("", SVG_NS)
+    ET.register_namespace("xlink", XLINK_NS)
+    tree = ET.parse(svg)
+    target, kids = None, []
+    for g in tree.getroot().iter(f"{{{SVG_NS}}}g"):
+        children = list(g)
+        ids = [c.get("id", "") for c in children]
+        if any(i in ("table-rules", "table-text") for i in ids):
+            return {"grouped": True, "rules": _count(children, "table-rules"),
+                    "text": _count(children, "table-text"), "skipped": True}
+        if (any(i.startswith("rule-") for i in ids)
+                and any(c.find(f"{{{SVG_NS}}}text") is not None for c in children)):
+            target, kids = g, children
+            break
+    if target is None:
+        return {"grouped": False, "rules": 0, "text": 0, "skipped": False}
+
+    rules = [c for c in kids if c.get("id", "").startswith("rule-")]
+    texts = [c for c in kids if c.find(f"{{{SVG_NS}}}text") is not None]
+    rest = [c for c in kids if c not in rules and c not in texts]
+    for c in kids:
+        target.remove(c)
+    gr = ET.SubElement(target, f"{{{SVG_NS}}}g")
+    gr.set("id", "table-rules")
+    for c in rules:
+        gr.append(c)
+    gt = ET.SubElement(target, f"{{{SVG_NS}}}g")
+    gt.set("id", "table-text")
+    for c in texts:
+        gt.append(c)
+    for c in rest:
+        target.append(c)
+    tree.write(svg, xml_declaration=True, encoding="utf-8")
+    return {"grouped": True, "rules": len(rules), "text": len(texts),
+            "skipped": False}
+
+
+def _count(children: list, group_id: str) -> int:
+    for c in children:
+        if c.get("id", "") == group_id:
+            return len(list(c))
+    return 0
 
 
 def _tx(cx, col: Column, ha: str, pad: float) -> float:
@@ -436,6 +551,7 @@ def render_column_groups(groups, *, out_base, page_size, style: TableStyle | Non
         ph = (heading_h + style.heavy + header_h + style.light
               + sum(heights) + style.heavy)
         panels.append({"cols": cols, "wrapped": wrapped, "heights": heights,
+                       "rows": g["rows"],
                        "heading": g.get("heading"), "header_h": header_h,
                        "heading_h": heading_h, "height": ph})
 
@@ -516,11 +632,32 @@ def render_column_groups(groups, *, out_base, page_size, style: TableStyle | Non
                 if not any(s.strip() for s in ls):
                     cx += c.width
                     continue
-                t = ax.text(_tx(cx, c, c.align, style.col_pad),
-                            yy + style.row_pad, "\n".join(ls), ha=c.align,
-                            va="top", fontproperties=_fp(c.fontsize, c.bold),
-                            color=c.color, linespacing=style.line_gap)
-                t.set_gid(f"p{i}-row{r}-{c.key}")
+                tokens = _bold_tokens(p["rows"][r], c)
+                fp = _fp(c.fontsize, c.bold)
+                if not tokens:
+                    t = ax.text(_tx(cx, c, c.align, style.col_pad),
+                                yy + style.row_pad, "\n".join(ls), ha=c.align,
+                                va="top", fontproperties=fp,
+                                color=c.color, linespacing=style.line_gap)
+                    t.set_gid(f"p{i}-row{r}-{c.key}")
+                else:
+                    fp_b = _fp(c.fontsize, True)
+                    for j, line in enumerate(ls):
+                        segs = _segments(line, tokens)
+                        widths = [m.width(s, fp_b if b else fp)
+                                  for s, b in segs]
+                        total = sum(widths)
+                        anchor = _tx(cx, c, c.align, style.col_pad)
+                        cursor = (anchor if c.align == "left" else
+                                  anchor - total if c.align == "right" else
+                                  anchor - total / 2.0)
+                        ly = yy + style.row_pad + j * c.fontsize * style.line_gap
+                        for k, ((s, b), w) in enumerate(zip(segs, widths)):
+                            t = ax.text(cursor, ly, s, ha="left", va="top",
+                                        fontproperties=fp_b if b else fp,
+                                        color=c.color)
+                            t.set_gid(f"p{i}-row{r}-{c.key}-{j}-{k}")
+                            cursor += w
                 cx += c.width
             yy += rh
         rule(yy, style.heavy, f"rule-bottom-{i}")
@@ -540,8 +677,10 @@ def render_column_groups(groups, *, out_base, page_size, style: TableStyle | Non
     fig.savefig(png, dpi=dpi, facecolor="white", bbox_inches=None, pad_inches=0.0)
     fig.savefig(svg, facecolor="white", bbox_inches=None, pad_inches=0.0)
     plt.close(fig)
+    layers = group_svg_layers(svg)
     body_h = max(p["height"] for p in panels)
     return {"png": str(png), "svg": str(svg), "width_pt": W, "height_pt": H,
             "rows": sum(len(g["rows"]) for g in groups),
             "panels": n, "body_height_pt": body_h,
+            "svg_rules": layers["rules"], "svg_grouped": layers["grouped"],
             "svg_text_objects": svg.read_text(encoding="utf-8").count("<text")}

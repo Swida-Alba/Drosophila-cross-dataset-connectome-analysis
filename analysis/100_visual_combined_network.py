@@ -332,23 +332,25 @@ def build_edges(selected, view, frames, Bc, Bdown, conserved, supported, src_nt)
                 if r.nt_types[i]:
                     rec["nt"][r.nt_types[i]] += 1
             elif view in ("shared_FAFB_MCNS_BANC", "conserved"):
-                # BANC downstream only: use the BANC table's hop i-1
+                # BANC downstream only. Bc prepends the borrowed F/M first
+                # hop to both path and weights, so combined edge i (i>=1)
+                # reads Bc hop i (= native hop i-1); the borrowed first hop
+                # (i==0) has no BANC edge of its own.
                 if p not in set(Bc.path):
                     continue
                 r = Bc.set_index("path").loc[p]
                 if isinstance(r, pd.DataFrame):
                     r = r.iloc[0]
-                j = i - 1
-                if j < 0:
+                if i == 0:
                     continue
                 rec = edge_lab[e]["BANC"]
                 rec["n"] += 1
-                rec["w"] += float(r.weights[j])
-                rec["r"] += float(r.ratios[j])
-                rec["adj"] += (float(r.ratios_adj[j])
-                               if r.ratios_adj[j] is not None else 0.0)
-                if r.nt_types[j]:
-                    rec["nt"][r.nt_types[j]] += 1
+                rec["w"] += float(r.weights[i])
+                rec["r"] += float(r.ratios[i])
+                rec["adj"] += (float(r.ratios_adj[i])
+                               if r.ratios_adj[i] is not None else 0.0)
+                if r.nt_types[i]:
+                    rec["nt"][r.nt_types[i]] += 1
         if is_shared:
             n_sup, n_unsup = (1, 0) if p in supported else (0, 1)
             for i in range(len(toks) - 1):

@@ -3,8 +3,9 @@
 
 Question
     The user selected driver lines by hand in
-    `user_data/clock_lines_selected.xlsx` (one row per clock type, `;`-separated
-    line names). Build a contact sheet of exactly those lines for each type,
+    `data/NB_clock-lines/user_selection.xlsx` (one row per clock type,
+    `;`-separated line names) — the same workbook `253` renders as the article
+    table, so one file governs both lanes. Build a contact sheet of exactly those lines for each type,
     plus one combined sheet, without touching the existing top-30 generation.
 
 Method
@@ -21,7 +22,7 @@ Method
     existing `data/NB_clock-lines/*.pdf` files are never read or rewritten.
 
 Inputs
-    user_data/clock_lines_selected.xlsx   (Sheet1: `clock type`, `lines`)
+    data/NB_clock-lines/user_selection.xlsx   (Sheet1: `clock type`, `lines`)
     data/NB_clock-lines/clock_type_split_lines_all.csv   (rank lookup only)
 
 Outputs
@@ -61,7 +62,7 @@ import drocat_backend as be  # noqa: E402
 
 sys.path[:0] = [str(be.SRC), str(be.DROCAT), str(be.VISPATH)]
 
-XLSX = be.PROJECT / "user_data" / "clock_lines_selected.xlsx"
+XLSX = be.PROJECT / "data" / "NB_clock-lines" / "user_selection.xlsx"
 SPLIT_ALL = be.PROJECT / "data" / "NB_clock-lines" / "clock_type_split_lines_all.csv"
 BASE = be.PROCESSED / "clock_driver_lines" / "nb_splitgal4_selected"
 OUT = be.PROJECT / "data" / "NB_clock-lines" / "selected"
@@ -117,10 +118,11 @@ def _read_selection() -> pd.DataFrame:
             print(f"[217] {str(cell_type).strip()}: no lines selected, skipped")
             continue
         for type32 in _types_in(cell_type):
-            for line in tokens:
+            for k, line in enumerate(tokens, start=1):
                 if known and line not in known:
                     unknown.append((type32, line))
                 rows.append({"clock_type": type32, "line": line,
+                             "appearance_in_cell": k,
                              "source_label": str(cell_type).strip(),
                              "source_row": i})
     df = pd.DataFrame(rows).drop_duplicates(["clock_type", "line"],
@@ -128,7 +130,8 @@ def _read_selection() -> pd.DataFrame:
     if SPLIT_ALL.exists():
         rank = pd.read_csv(SPLIT_ALL)[["clock_type", "line", "rank_split"]]
         df = df.merge(rank, on=["clock_type", "line"], how="left")
-    df = df[["clock_type", "line", "rank_split", "source_label", "source_row"]]
+    df = df[["clock_type", "line", "appearance_in_cell", "rank_split",
+             "source_label", "source_row"]]
     if skipped:
         print(f"[217] workbook tokens interpreted: {skipped}")
     if unknown:

@@ -95,7 +95,25 @@ M08 = load("plate08_for221", "08_banc_clock_sets_vs_mapped.py")
 ROOT = be.PROJECT / "data" / "clock-upstream-2hop" / "bilateral"
 OUT = ROOT / "groups"
 SCENES = OUT / "scenes"
+SEL500 = ROOT / "selection_500"
+SCENES500 = SEL500 / "scenes"
+TABLES500 = SEL500 / "tables"
+SEL300 = ROOT / "selection_300"
+SCENES300 = SEL300 / "scenes"
+TABLES300 = SEL300 / "tables"
 TABLES = OUT / "tables"
+PAGE500 = ["front", "bottom"]
+#: the 12-type deck's hub groups, in the user's order. A type that reaches
+#: two hubs joins the first group it matches (SMP523: DN1pA before s-CPDN3d1).
+GROUPS500 = [
+    ("DN1pA", "DN1pA upstream", "DN1pA", {"DN1pA"}),
+    ("s-CPDN3d1", "s-CPDN3d1 upstream", "s-CPDN3d1", {"s-CPDN3d1"}),
+    ("5th-LNv+LNd_CRY+_ITP++l-LNv",
+     "5th-LNv + LNd_CRY+_ITP+ + l-LNv upstream",
+     "5th-LNv + LNd_CRY+_ITP+ + l-LNv",
+     {"5th-LNv", "LNd_CRY+_ITP+", "l-LNv"}),
+    ("other", "Other clock upstream", "Other clock", set()),
+]
 DECK = be.PROJECT / "figures" / "type_mapper-clock-upstream-groups.pptx"
 PREVIEW = be.PROJECT / "figures" / "type_mapper-clock-upstream-groups"
 MEASUREMENT = (be.PROJECT / "records/2026-10-09_type_mapper-cropping-midline-test"
@@ -617,7 +635,7 @@ def counts_page(prs, frame: pd.DataFrame, title: str, subtitle: str,
         rows.append([
             r.pre_key, r.pre_class, str(int(r.clock_types_shared)),
             _n(r, "MCNS"), _n(r, "FAFB"), _n(r, "BANC"),
-            f"{r.syn_MCNS:,.0f} / {r.syn_FAFB:,.0f} / {r.syn_BANC:,.0f}"])
+            f"{r.syn_FAFB:,.0f} / {r.syn_MCNS:,.0f} / {r.syn_BANC:,.0f}"])
     for x in subtotals:
         rows.append([x["label"], "", str(x["types"]), _n(x, "MCNS"),
                      _n(x, "FAFB"), _n(x, "BANC"), x["syn"]])
@@ -679,27 +697,36 @@ def preview_counts(path: Path, frame: pd.DataFrame, title: str,
     for r in frame.itertuples():
         rows.append([r.pre_key, r.pre_class, str(int(r.clock_types_shared)),
                      _n(r, "MCNS"), _n(r, "FAFB"), _n(r, "BANC"),
-                     f"{r.syn_MCNS:,.0f} / {r.syn_FAFB:,.0f} / {r.syn_BANC:,.0f}"])
+                     f"{r.syn_FAFB:,.0f} / {r.syn_MCNS:,.0f} / {r.syn_BANC:,.0f}"])
     for t in subtotals:
         rows.append([t["label"], "", str(t["types"]), _n(t, "MCNS"),
                      _n(t, "FAFB"), _n(t, "BANC"), t["syn"]])
     y = 14
     widths = (40, 20, 16, 30, 30, 28, 30)
+    placed = []
     for i, row in enumerate(rows):
-        x = 8
         h = 4.2 if i else 4.6
         fill = ((228, 228, 228) if i == 0 else (242, 242, 242)
                 if i >= len(rows) - len(subtotals) else (255, 255, 255))
+        x = 8
         for c, value in enumerate(row):
             w = widths[c]
             draw.rectangle([x * px, y * px, (x + w) * px, (y + h) * px],
                            fill=fill, outline=(150, 150, 150))
+            x += w
+        placed.append((y, h, row))
+        y += h
+    #: text after every fill: a long group label otherwise disappears under
+    #: the next column's rectangle (the slide table wraps it inside its cell)
+    for y, h, row in placed:
+        x = 8
+        for c, value in enumerate(row):
+            w = widths[c]
             draw.text(((x + 1.2) * px if c < 2 else x * px + w * px / 2,
                        y * px + h * px / 2),
                       value if uni else ascii_label(value), fill=(20, 20, 20),
                       font=cell, anchor="lm" if c < 2 else "mm")
             x += w
-        y += h
     canvas.save(path)
 
 
@@ -827,6 +854,1055 @@ def cell_text(entry) -> str:
     u = entry.get("U") or (entry["cells"] - entry["L"] - entry["R"])
     return (f"{entry['cells']} ({entry['L']}|{entry['R']}"
             + (f"|{u}u" if u else "") + ")")
+
+
+def build_500_pages(prs, first_page: int, frames: dict, vnc: dict):
+    """Append the 7-page 500-synapse section (pages 9-15) to the deck.
+
+    Pages: overview front/bottom, per-type 8 + 4, counts, then the same three
+    pages cropped to the full mesh. The 12 types are ordered by their
+    to-clock synapse rank; every row note carries the FM-mean synapses and
+    the published coverage rank; `†` marks the three types that are not in
+    the shipped 14. Mesh pages draw the VNC only for AN*/DN* types.
+    """
+    sel = pd.read_csv(TABLES500 / "01_selection.csv", dtype={"pre_key": str})
+    mem = pd.read_csv(TABLES500 / "02_membership.csv",
+                      dtype={"pre_key": str, "bodyId_pre": str})
+    colors = pd.read_csv(TABLES500 / "06_type_colors.csv",
+                         dtype={"pre_key": str})
+    keys = list(sel.sort_values("rank_syn").pre_key)
+    if len(keys) != 12:
+        fail(f"500 selection has {len(keys)} types, expected 12")
+    hue = dict(zip(colors.pre_key, colors.type_color))
+    new = set(colors.loc[colors.new_vs_14.astype(bool), "pre_key"])
+    profiles = {vol: json.loads(
+        (SCENES500 / f"profiles_{vol}.json").read_text(encoding="utf-8"))
+        for vol in VOLUMES}
+    types = {vol: {k: {v: Path(x["path"]) for v, x in val["views"].items()}
+                   for k, val in profiles[vol]["type_profiles"].items()}
+             for vol in VOLUMES}
+    brain = {vol: {k: {v: Path(x["path"]) for v, x in val["views"].items()}
+                   for k, val in profiles[vol]["type_profiles_brain"].items()}
+             for vol in VOLUMES}
+    sel_by = sel.set_index("pre_key")
+    cells_by = {}
+    for k in keys:
+        r = sel_by.loc[k]
+        cells_by[k] = {vol: {
+            "cells": int(getattr(r, f"cells_{vol}")),
+            "L": int(getattr(r, f"L_{vol}")),
+            "R": int(getattr(r, f"R_{vol}")),
+            "U": int(getattr(r, f"U_{vol}"))}
+            for vol in VOLUMES if int(getattr(r, f"cells_{vol}"))}
+    total = {vol: {
+        "cells": int(sum(getattr(sel_by.loc[k], f"cells_{vol}") for k in keys)),
+        "L": int(sum(getattr(sel_by.loc[k], f"L_{vol}") for k in keys)),
+        "R": int(sum(getattr(sel_by.loc[k], f"R_{vol}") for k in keys)),
+        "U": int(sum(getattr(sel_by.loc[k], f"U_{vol}") for k in keys))}
+        for vol in VOLUMES}
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    work = be.PROCESSED / f"clock-upstream-500-deck-{stamp}"
+    crops_root = work / "crops"
+    crops_root.mkdir(parents=True, exist_ok=True)
+    templates = {}
+    for vol in VOLUMES:
+        for view in PAGE500:
+            paths = [types[vol][k][view] for k in types[vol]
+                     if view in types[vol][k]]
+            if len(paths) >= 3:
+                templates[(vol, view)] = median_template(paths)
+    all12 = {vol: {} for vol in VOLUMES}
+    all12_brain = {vol: {} for vol in VOLUMES}
+    for vol in VOLUMES:
+        for view in PAGE500:
+            all12[vol][view] = _ink_composite(
+                [types[vol][k][view] for k in types[vol]],
+                work / f"all12_{vol}_{view}.png")
+            bpaths = [(types[vol][k][view] if needs_vnc(k)
+                       else brain[vol][k][view]) for k in types[vol]]
+            all12_brain[vol][view] = _ink_composite(
+                bpaths, work / f"all12_brain_{vol}_{view}.png")
+    c500 = {s: {vol: {} for vol in VOLUMES}
+            for s in ("skeleton", "mesh")}
+    rows_meta, cut = [], []
+
+    def crop500(vol, name, src, view, scheme, vnc_mesh):
+        box, drift, touches, core, sym, basis, fit, box_strong = skeleton_box(
+            src, frames[vol], view, vnc=vnc[vol],
+            template=templates.get((vol, view)), scheme=scheme)
+        if touches:
+            cut.append({"volume": vol, "row": name, "edges": ",".join(touches)})
+        image = Image.open(src).convert("RGB")
+        if box[0] < 0 or box[1] < 0 or box[2] >= image.width or \
+                box[3] >= image.height:
+            fail(f"300 {vol}/{name}: box {box} outside {image.size}")
+        out = crops_root / f"{vol}__{name}__{view}__{scheme}.png"
+        M50.save_crop(image, box, out)
+        with Image.open(out) as im:
+            w, h = im.size
+        if w < MIN_CROP_PX or h < MIN_CROP_PX:
+            fail(f"300 {vol}/{name}: crop {(w, h)}")
+        c500[scheme][vol][(name, view)] = out
+        rows_meta.append({"volume": vol, "row": name, "view": view,
+                          "scheme": scheme, "vnc_mesh": bool(vnc_mesh),
+                          "profile": str(src), "crop": str(out),
+                          "box": json.dumps([int(x) for x in box]),
+                          "ink_box": json.dumps([int(x) for x in core]),
+                          "width": w, "height": h,
+                          "sha256": sha(out)[:16]})
+
+    for vol in VOLUMES:
+        for view in PAGE500:
+            crop500(vol, "all12", all12[vol][view], view, "skeleton", vnc[vol])
+            crop500(vol, "all12", all12_brain[vol][view], view, "mesh",
+                    bool(vnc[vol]))
+        for k in types[vol]:
+            for view in PAGE500:
+                crop500(vol, k, types[vol][k][view], view, "skeleton",
+                        vnc[vol])
+                src = (types[vol][k][view] if needs_vnc(k)
+                       else brain[vol][k][view])
+                crop500(vol, k, src, view, "mesh",
+                        bool(needs_vnc(k) and vnc[vol]))
+    pd.DataFrame(rows_meta).to_csv(TABLES500 / "07_deck_crops.csv",
+                                   index=False)
+    for r in rows_meta:
+        b, ink = json.loads(r["box"]), json.loads(r["ink_box"])
+        if not (b[0] <= ink[0] and b[2] >= ink[2] and b[1] <= ink[1]
+                and b[3] >= ink[3]):
+            fail(f"500 {r['volume']}/{r['row']}/{r['scheme']}: box does not "
+                 f"hold ink")
+
+    def spec500(label, note, key, view, scheme):
+        c = {vol: c500[scheme][vol][(key, view)] for vol in VOLUMES
+             if (key, view) in c500[scheme][vol]}
+        if key == "all12":
+            cells = {vol: total[vol] for vol in c}
+        else:
+            cells = {vol: cells_by[key][vol] for vol in c}
+        return {"label": label, "note": note, "types": "", "type_hues": None,
+                "crops": c,
+                "cells": {vol: cell_text(cells.get(vol)) for vol in c}}
+
+    def panel_count(rows):
+        return sum(len(r["crops"]) for r in rows)
+
+    pages, ranges = [], {}
+    no = first_page
+    key_types = [(k, hue[k]) for k in keys]
+    mark = lambda k: (k + "\u2020") if k in new else k
+    syn_of = sel_by.synapses_fm_mean
+    cov_of = sel_by.rank_coverage
+
+    # page 9 - all 12, front & bottom
+    rows = [spec500("All 12 types" if v == PAGE500[0] else "",
+                    f"{v} view", "all12", v, "skeleton")
+            for v in PAGE500]
+    title = ("FM-shared upstream > 500 mean clock synapses \u2014 12 types, "
+             "front & bottom")
+    subtitle = ("58 FM-shared edges over 27 clock types; 56 FAFB + 52 MCNS "
+                "strict bilateral cells. Types ordered by to-clock synapses; "
+                "row notes give syn / coverage rank; \u2020 = not in the "
+                "shipped 14.")
+    slide, layout = image_page(prs, title, subtitle, rows, key_types=key_types)
+    gate_label_fit(rows, layout, "500 overview")
+    gate_pics(slide, panel_count(rows), "500 overview")
+    gate_page(slide, rows, "500 overview")
+    preview_page(PREVIEW / f"{no}.png", title, subtitle, rows, layout,
+                 key_types=key_types)
+    ranges["500_overview"] = no
+    pages.append(title)
+    no += 1
+
+    chunks = [keys[i:i + 8] for i in range(0, len(keys), 8)]
+    for ci, part in enumerate(chunks, 1):
+        rows = []
+        for k in part:
+            for v in PAGE500:
+                note = (f"{v} view \u00b7 syn {syn_of[k]:,.1f} \u00b7 "
+                        f"cov #{int(cov_of[k])}") if v == PAGE500[0] else \
+                    f"{v} view"
+                rows.append(spec500(mark(k) if v == PAGE500[0] else "",
+                                    note, k, v, "skeleton"))
+        absent = len(part) * len(PAGE500) * len(VOLUMES) - panel_count(rows)
+        title = (f"500-synapse upstream ({ci}/{len(chunks)}) \u2014 "
+                 f"{len(part)} types, front & bottom")
+        subtitle = ("Two rows per type, front above and bottom below; the "
+                    "first note gives the FM-mean synapses and published "
+                    "coverage rank. \u2020 = not in the shipped 14."
+                    + (f" {absent} panel(s) absent: no cell in that volume."
+                       if absent else ""))
+        slide, layout = image_page(prs, title, subtitle, rows)
+        gate_label_fit(rows, layout, "500 per-type")
+        gate_pics(slide, panel_count(rows), title)
+        gate_page(slide, rows, title)
+        preview_page(PREVIEW / f"{no}.png", title, subtitle, rows, layout)
+        ranges[f"500_types_{ci}"] = no
+        pages.append(title)
+        no += 1
+
+    # counts page
+    e10 = pd.read_csv(ROOT / "network" / "tables" / "10_fmshared_edges.csv",
+                      dtype={"pre_key": str})
+    t500 = []
+    for k in keys:
+        r = sel_by.loc[k]
+        e = e10[e10.pre_key == k]
+        row = {"pre_key": mark(k), "pre_class": r.pre_class,
+               "clock_types_shared": int(e.clock_type.nunique()),
+               "syn_MCNS": float(e.syn_MCNS.sum()),
+               "syn_FAFB": float(e.syn_FAFB.sum()),
+               "syn_BANC": float(e.banc_direct_syn.sum())}
+        for lab in VOLUMES:
+            row[f"cells_{lab}"] = int(getattr(r, f"cells_{lab}"))
+            row[f"{lab}_L"] = int(getattr(r, f"L_{lab}"))
+            row[f"{lab}_R"] = int(getattr(r, f"R_{lab}"))
+        t500.append(row)
+    t500 = pd.DataFrame(t500)
+    subtotal = {"label": "All 12", "types": 12,
+                "syn": " / ".join(f"{t500[f'syn_{lab}'].sum():,.0f}"
+                                  for lab in ("FAFB", "MCNS", "BANC"))}
+    for lab in VOLUMES:
+        subtotal[f"cells_{lab}"] = int(t500[f"cells_{lab}"].sum())
+        subtotal[f"{lab}_L"] = int(t500[f"{lab}_L"].sum())
+        subtotal[f"{lab}_R"] = int(t500[f"{lab}_R"].sum())
+    title = "FM-shared upstream > 500 \u2014 cells per volume"
+    subtitle = ("syn = synapses onto clock neurons over the type's FM-shared "
+                "edges (BANC direct support only); n (L / R) per volume. "
+                "\u2020 = not in the shipped 14.")
+    slide = counts_page(prs, t500, title, subtitle, [subtotal])
+    preview_counts(PREVIEW / f"{no}.png", t500, title, [subtotal])
+    ranges["500_counts"] = no
+    pages.append(title)
+    no += 1
+
+    # mesh section
+    rows = [spec500("All 12 types" if v == PAGE500[0] else "",
+                    f"{v} view", "all12", v, "mesh")
+            for v in PAGE500]
+    title = ("FM-shared upstream > 500 \u2014 12 types, front & bottom, "
+             "full mesh")
+    subtitle = ("The same rows cropped to the FULL MESH box; the nerve-cord "
+                "mesh is drawn only for AN*/DN* types (AN05B101, DNpe053). "
+                "\u2020 = not in the shipped 14.")
+    slide, layout = image_page(prs, title, subtitle, rows, key_types=key_types)
+    gate_label_fit(rows, layout, "500 mesh overview")
+    gate_pics(slide, panel_count(rows), "500 mesh overview")
+    gate_page(slide, rows, "500 mesh overview")
+    preview_page(PREVIEW / f"{no}.png", title, subtitle, rows, layout,
+                 key_types=key_types)
+    ranges["500_mesh_overview"] = no
+    pages.append(title)
+    no += 1
+
+    for ci, part in enumerate(chunks, 1):
+        rows = []
+        for k in part:
+            for v in PAGE500:
+                note = (f"{v} view \u00b7 syn {syn_of[k]:,.1f} \u00b7 "
+                        f"cov #{int(cov_of[k])}") if v == PAGE500[0] else \
+                    f"{v} view"
+                rows.append(spec500(mark(k) if v == PAGE500[0] else "",
+                                    note, k, v, "mesh"))
+        absent = len(part) * len(PAGE500) * len(VOLUMES) - panel_count(rows)
+        title = (f"500-synapse upstream mesh ({ci}/{len(chunks)}) \u2014 "
+                 f"{len(part)} types, front & bottom")
+        subtitle = ("The same rows cropped to the FULL MESH box; VNC only for "
+                    "AN*/DN* types. \u2020 = not in the shipped 14."
+                    + (f" {absent} panel(s) absent: no cell in that volume."
+                       if absent else ""))
+        slide, layout = image_page(prs, title, subtitle, rows)
+        gate_label_fit(rows, layout, "500 mesh per-type")
+        gate_pics(slide, panel_count(rows), title)
+        gate_page(slide, rows, title)
+        preview_page(PREVIEW / f"{no}.png", title, subtitle, rows, layout)
+        ranges[f"500_mesh_types_{ci}"] = no
+        pages.append(title)
+        no += 1
+
+    meta = {"keys": keys, "new_vs_14": sorted(new),
+            "crops": len(rows_meta), "cells": {v: total[v]["cells"]
+                                               for v in VOLUMES},
+            "edges": 58, "clock_types": 27, "page_ranges": ranges}
+    return no - 1, pages, ranges, meta
+
+
+def build_500_group_pages(prs, first_page: int, frames: dict, vnc: dict):
+    """Append the 12-type hub-group section, in the 14-type group grammar.
+
+    Four groups in the user's order — DN1pA, s-CPDN3d1, the 5th-LNv /
+    LNd_CRY+_ITP+ / l-LNv trio, and Other — each drawn as one composite
+    panel per volume (front/bottom), then the per-type rows inside those
+    groups (8 + 4), a counts page with a subtotal per group, and the same
+    three pages cropped to the full mesh. The first matching group wins
+    (SMP523 reaches DN1pA and s-CPDN3d1; DN1pA is listed first).
+    """
+    sel = pd.read_csv(TABLES500 / "01_selection.csv", dtype={"pre_key": str})
+    colors = pd.read_csv(TABLES500 / "06_type_colors.csv",
+                         dtype={"pre_key": str})
+    keys = list(sel.sort_values("rank_syn").pre_key)
+    if len(keys) != 12:
+        fail(f"500 selection has {len(keys)} types, expected 12")
+    hue = dict(zip(colors.pre_key, colors.type_color))
+    new = set(colors.loc[colors.new_vs_14.astype(bool), "pre_key"])
+    scopes = pd.read_csv(TABLES500 / "03_edge_scopes.csv",
+                         dtype={"pre_key": str, "clock_type": str})
+    members, assigned = {}, {}
+    for k in keys:
+        for gid, _label, _short, hubs in GROUPS500:
+            if hubs and k in set(scopes[scopes.clock_type.isin(hubs)]
+                                 .pre_key):
+                assigned[k] = gid
+                break
+        else:
+            assigned[k] = "other"
+    sel_by = sel.set_index("pre_key")
+    for gid, *_ in GROUPS500:
+        members[gid] = sorted(
+            [k for k in keys if assigned[k] == gid],
+            key=lambda k: (-float(sel_by.loc[k, "targets_bilateral_cells"]),
+                           -float(sel_by.loc[k, "synapses_bilateral_cells"]),
+                           k))
+    if sum(len(v) for v in members.values()) != 12 or set(assigned) != set(keys):
+        fail(f"500 groups do not cover the 12: {members}")
+    log("[221] 500 groups: " + "; ".join(
+        f"{label} = {', '.join(members[gid])}"
+        for gid, label, _short, _hubs in GROUPS500))
+
+    profiles = {vol: json.loads(
+        (SCENES500 / f"profiles_{vol}.json").read_text(encoding="utf-8"))
+        for vol in VOLUMES}
+    types = {vol: {k: {v: Path(x["path"]) for v, x in val["views"].items()}
+                   for k, val in profiles[vol]["type_profiles"].items()}
+             for vol in VOLUMES}
+    brain = {vol: {k: {v: Path(x["path"]) for v, x in val["views"].items()}
+                   for k, val in profiles[vol]["type_profiles_brain"].items()}
+             for vol in VOLUMES}
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    work = be.PROCESSED / f"clock-upstream-500-groups-{stamp}"
+    work.mkdir(parents=True, exist_ok=True)
+    group_vnc = {gid: any(needs_vnc(k) for k in members[gid])
+                 for gid, *_ in GROUPS500}
+    comp = {}
+    for vol in VOLUMES:
+        for view in PAGE500:
+            for gid, label, _short, _hubs in GROUPS500:
+                avail = [k for k in members[gid]
+                         if k in types[vol] and view in types[vol][k]]
+                if not avail:
+                    continue
+                comp[("skeleton", vol, view, gid)] = _ink_composite(
+                    [types[vol][k][view] for k in avail],
+                    work / f"grp_{gid}_skeleton_{vol}_{view}.png")
+                src = types if group_vnc[gid] else brain
+                avail = [k for k in members[gid]
+                         if k in src[vol] and view in src[vol][k]]
+                if avail:
+                    comp[("mesh", vol, view, gid)] = _ink_composite(
+                        [src[vol][k][view] for k in avail],
+                        work / f"grp_{gid}_mesh_{vol}_{view}.png")
+
+    templates = {}
+    for vol in VOLUMES:
+        for view in PAGE500:
+            paths = [types[vol][k][view] for k in types[vol]
+                     if view in types[vol][k]]
+            if len(paths) >= 3:
+                templates[(vol, view)] = median_template(paths)
+    c = {s: {vol: {} for vol in VOLUMES} for s in ("skeleton", "mesh")}
+    rows_meta, cut = [], []
+
+    def crop(vol, name, src, view, scheme, vnc_mesh):
+        box, drift, touches, core, sym, basis, fit, box_strong = skeleton_box(
+            src, frames[vol], view, vnc=vnc[vol],
+            template=templates.get((vol, view)), scheme=scheme)
+        if touches:
+            cut.append({"volume": vol, "row": name, "edges": ",".join(touches)})
+        image = Image.open(src).convert("RGB")
+        if box[0] < 0 or box[1] < 0 or box[2] >= image.width or \
+                box[3] >= image.height:
+            fail(f"500 group {vol}/{name}: box {box} outside {image.size}")
+        out = work / "crops" / f"{vol}__{name}__{view}__{scheme}.png"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        M50.save_crop(image, box, out)
+        with Image.open(out) as im:
+            w, h = im.size
+        if w < MIN_CROP_PX or h < MIN_CROP_PX:
+            fail(f"500 group {vol}/{name}: crop {(w, h)}")
+        c[scheme][vol][(name, view)] = out
+        rows_meta.append({"volume": vol, "row": name, "view": view,
+                          "scheme": scheme, "vnc_mesh": bool(vnc_mesh),
+                          "profile": str(src), "crop": str(out),
+                          "box": json.dumps([int(x) for x in box]),
+                          "ink_box": json.dumps([int(x) for x in core]),
+                          "width": w, "height": h, "sha256": sha(out)[:16]})
+
+    for vol in VOLUMES:
+        for view in PAGE500:
+            for gid, *_ in GROUPS500:
+                for scheme in ("skeleton", "mesh"):
+                    src = comp.get((scheme, vol, view, gid))
+                    if src:
+                        crop(vol, f"grp_{gid}", src, view, scheme,
+                             bool(group_vnc[gid] and vnc[vol])
+                             if scheme == "mesh" else vnc[vol])
+            for k in types[vol]:
+                crop(vol, k, types[vol][k][view], view, "skeleton", vnc[vol])
+                src = (types[vol][k][view] if needs_vnc(k)
+                       else brain[vol][k][view])
+                crop(vol, k, src, view, "mesh",
+                     bool(needs_vnc(k) and vnc[vol]))
+    pd.DataFrame(rows_meta).to_csv(TABLES500 / "08_group_deck_crops.csv",
+                                   index=False)
+    for r in rows_meta:
+        b, ink = json.loads(r["box"]), json.loads(r["ink_box"])
+        if not (b[0] <= ink[0] and b[2] >= ink[2] and b[1] <= ink[1]
+                and b[3] >= ink[3]):
+            fail(f"500 group {r['volume']}/{r['row']}/{r['scheme']}: box "
+                 "does not hold ink")
+
+    def gcells(gid):
+        sub = sel_by.loc[members[gid]]
+        return {vol: {"cells": int(sub[f"cells_{vol}"].sum()),
+                      "L": int(sub[f"L_{vol}"].sum()),
+                      "R": int(sub[f"R_{vol}"].sum()),
+                      "U": int(sub[f"U_{vol}"].sum())}
+                for vol in VOLUMES}
+
+    cells_type = {}
+    for k in keys:
+        r = sel_by.loc[k]
+        cells_type[k] = {vol: {"cells": int(getattr(r, f"cells_{vol}")),
+                               "L": int(getattr(r, f"L_{vol}")),
+                               "R": int(getattr(r, f"R_{vol}")),
+                               "U": int(getattr(r, f"U_{vol}"))}
+                         for vol in VOLUMES}
+
+    def spec(label, note, key, view, scheme, types_txt="", hues=None,
+             cells=None):
+        pool = c[scheme]
+        crops = {vol: pool[vol][(key, view)] for vol in VOLUMES
+                 if (key, view) in pool[vol]}
+        return {"label": label, "note": note, "types": types_txt,
+                "type_hues": hues,
+                "crops": crops,
+                "cells": {vol: cell_text((cells or {}).get(vol))
+                          for vol in crops}}
+
+    def panel_count(rows):
+        return sum(len(r["crops"]) for r in rows)
+
+    pages, ranges = [], {}
+    no = first_page
+    mark = lambda k: (k + "\u2020") if k in new else k
+    group_short = {gid: short for gid, _l, short, _h in GROUPS500}
+    group_compact = {"DN1pA": "DN1pA", "s-CPDN3d1": "s-CPDN3d1",
+                     "5th-LNv+LNd_CRY+_ITP++l-LNv": "LNv/LNd trio",
+                     "other": "Other clock"}
+    group_title = {gid: label for gid, label, _s, _h in GROUPS500}
+
+    # group overview, skeleton
+    rows = [spec(group_short[gid] if v == PAGE500[0] else "", f"{v} view",
+                 f"grp_{gid}", v, "skeleton",
+                 ", ".join(members[gid]) if v == PAGE500[0] else "",
+                 [(k, hue[k]) for k in members[gid]]
+                 if v == PAGE500[0] else None, gcells(gid))
+            for gid, *_ in GROUPS500 for v in PAGE500]
+    title = ("FM-shared upstream > 500 \u2014 the 4 groups, front & bottom, "
+             "one panel per volume")
+    subtitle = ("All strict bilateral upstream neurons of the group in that "
+                "volume, skeleton ink mirrored about the image's midline. "
+                "Cell colour = its type (`06_type_colors.csv`); panel note: "
+                "cells (L|R); each row names its group and its types. "
+                "A type reaching two hubs joins the first listed "
+                "(SMP523 \u2192 DN1pA).")
+    slide, layout = image_page(prs, title, subtitle, rows)
+    gate_label_fit(rows, layout, "500 group overview")
+    gate_pics(slide, panel_count(rows), "500 group overview")
+    gate_page(slide, rows, "500 group overview")
+    preview_page(PREVIEW / f"{no}.png", title, subtitle, rows, layout)
+    ranges["500_group_overview"] = no
+    pages.append(title)
+    no += 1
+    skel_group_no = ranges["500_group_overview"]
+
+    # per-type rows inside the groups: 8 + 4
+    ordered = [k for gid, *_ in GROUPS500 for k in members[gid]]
+    chunks = [ordered[i:i + 8] for i in range(0, len(ordered), 8)]
+
+    def type_pages(scheme):
+        nonlocal no
+        out = []
+        for ci, part in enumerate(chunks, 1):
+            rows, absent = [], 0
+            for k in part:
+                for v in PAGE500:
+                    absent += sum(1 for vol in VOLUMES
+                                  if (k, v) not in c[scheme][vol])
+                    rows.append(spec(mark(k) if v == PAGE500[0] else "",
+                                     f"{v} view", k, v, scheme,
+                                     cells=cells_type[k]))
+            gnames = [group_compact[gid] for gid, *_ in GROUPS500
+                      if any(k in part for k in members[gid])]
+            suffix = f" ({ci}/{len(chunks)})" if len(chunks) > 1 else ""
+            title = (f"{' + '.join(gnames)}{suffix} \u2014 {len(part)} types, "
+                     f"{' & '.join(PAGE500)}"
+                     + ("" if scheme == "skeleton" else ", mesh"))
+            subtitle = ("Two rows per upstream type: its strict bilateral "
+                        "cells, front above and bottom below, "
+                        + ("mirrored about the image's midline. "
+                           if scheme == "skeleton" else
+                           "cropped to the FULL MESH box so no arbor is cut; "
+                           "VNC only where an AN*/DN* cell is plotted. ")
+                        + "Each type carries its own colour; "
+                        "\u2020 = not in the shipped 14.")
+            if "5th-LNv+LNd_CRY+_ITP++l-LNv" in {
+                    gid for gid, *_ in GROUPS500
+                    if any(k in part for k in members[gid])}:
+                subtitle += (" LNv/LNd trio = 5th-LNv + LNd_CRY+_ITP+ + "
+                             "l-LNv.")
+            if absent:
+                subtitle += (f" {absent} panel(s) absent: no cell in that "
+                             "volume.")
+            slide, layout = image_page(prs, title, subtitle, rows)
+            gate_label_fit(rows, layout, f"500 group types {ci}")
+            gate_pics(slide, panel_count(rows), title)
+            gate_page(slide, rows, title)
+            preview_page(PREVIEW / f"{no}.png", title, subtitle, rows, layout)
+            ranges[f"500_group_{'mesh_' if scheme == 'mesh' else ''}"
+                   f"types_{ci}"] = no
+            out.append(title)
+            no += 1
+        return out
+
+    pages += type_pages("skeleton")
+
+    # counts page, one subtotal per group
+    e10 = pd.read_csv(ROOT / "network" / "tables" / "10_fmshared_edges.csv",
+                      dtype={"pre_key": str})
+    t500 = []
+    for gid, *_ in GROUPS500:
+        for k in members[gid]:
+            r = sel_by.loc[k]
+            e = e10[e10.pre_key == k]
+            row = {"pre_key": mark(k), "pre_class": r.pre_class,
+                   "clock_types_shared": int(e.clock_type.nunique()),
+                   "syn_MCNS": float(e.syn_MCNS.sum()),
+                   "syn_FAFB": float(e.syn_FAFB.sum()),
+                   "syn_BANC": float(e.banc_direct_syn.sum())}
+            for lab in VOLUMES:
+                row[f"cells_{lab}"] = int(getattr(r, f"cells_{lab}"))
+                row[f"{lab}_L"] = int(getattr(r, f"L_{lab}"))
+                row[f"{lab}_R"] = int(getattr(r, f"R_{lab}"))
+            t500.append(row)
+    t500 = pd.DataFrame(t500)
+
+    def subtotal(gid, label):
+        sub = e10[e10.pre_key.isin(members[gid])]
+        out = {"label": label, "types": len(members[gid]),
+               "syn": (f"{sub.syn_FAFB.sum():,.0f} / "
+                       f"{sub.syn_MCNS.sum():,.0f} / "
+                       f"{sub.banc_direct_syn.sum():,.0f}")}
+        for lab in VOLUMES:
+            out[f"cells_{lab}"] = int(
+                sel_by.loc[members[gid], f"cells_{lab}"].sum())
+            out[f"{lab}_L"] = int(
+                sel_by.loc[members[gid], f"L_{lab}"].sum())
+            out[f"{lab}_R"] = int(
+                sel_by.loc[members[gid], f"R_{lab}"].sum())
+            out[f"{lab}_U"] = (out[f"cells_{lab}"] - out[f"{lab}_L"]
+                               - out[f"{lab}_R"])
+        return out
+
+    subs = [subtotal(gid, group_title[gid]) for gid, *_ in GROUPS500]
+    allsub = {"label": "All 12 types", "types": 12,
+              "syn": " / ".join(f"{t500[f'syn_{lab}'].sum():,.0f}"
+                                for lab in ("FAFB", "MCNS", "BANC"))}
+    for lab in VOLUMES:
+        allsub[f"cells_{lab}"] = int(t500[f"cells_{lab}"].sum())
+        allsub[f"{lab}_L"] = int(t500[f"{lab}_L"].sum())
+        allsub[f"{lab}_R"] = int(t500[f"{lab}_R"].sum())
+        allsub[f"{lab}_U"] = (allsub[f"cells_{lab}"] - allsub[f"{lab}_L"]
+                              - allsub[f"{lab}_R"])
+    subs.append(allsub)
+    title = "FM-shared upstream > 500 \u2014 cells per volume, by group"
+    subtitle = ("One row per upstream type in its group order, then a "
+                "subtotal per group. n and left/right soma side per volume; "
+                "syn = synapses onto clock neurons over the type's FM-shared "
+                "edges (BANC direct support only). \u2020 = not in the "
+                "shipped 14.")
+    slide = counts_page(prs, t500, title, subtitle, subs)
+    preview_counts(PREVIEW / f"{no}.png", t500, title, subs)
+    ranges["500_group_counts"] = no
+    pages.append(title)
+    no += 1
+
+    # mesh copies of the group overview and per-type pages
+    rows = [spec(group_short[gid] if v == PAGE500[0] else "", f"{v} view",
+                 f"grp_{gid}", v, "mesh",
+                 ", ".join(members[gid]) if v == PAGE500[0] else "",
+                 [(k, hue[k]) for k in members[gid]]
+                 if v == PAGE500[0] else None, gcells(gid))
+            for gid, *_ in GROUPS500 for v in PAGE500]
+    title = ("FM-shared upstream > 500 \u2014 the 4 groups, front & bottom, "
+             "full mesh crop")
+    subtitle = (f"The same rows as page {skel_group_no}, cropped to the FULL "
+                "MESH box; VNC only where an AN*/DN* cell is plotted. "
+                "Cell colour = its type; panel note: cells (L|R); each row "
+                "names its types.")
+    slide, layout = image_page(prs, title, subtitle, rows)
+    gate_label_fit(rows, layout, "500 group mesh overview")
+    gate_pics(slide, panel_count(rows), "500 group mesh overview")
+    gate_page(slide, rows, "500 group mesh overview")
+    preview_page(PREVIEW / f"{no}.png", title, subtitle, rows, layout)
+    ranges["500_group_mesh_overview"] = no
+    pages.append(title)
+    no += 1
+    pages += type_pages("mesh")
+
+    meta = {"groups": {gid: members[gid] for gid, *_ in GROUPS500},
+            "crops": len(rows_meta), "page_ranges": ranges,
+            "group_vnc": group_vnc}
+    return no - 1, pages, ranges, meta
+
+
+def build_300_pages(prs, first_page: int, frames: dict, vnc: dict):
+    """Append the 9-page 300-synapse section to the deck.
+
+    Pages: overview front/bottom, per-type 8 + 8 + 4, counts, then the same pages
+    cropped to the full mesh. The 20 types are ordered by their
+    to-clock synapse rank; every row note carries the FM-mean synapses and
+    the published coverage rank; `†` marks the nine types that are not in
+    the shipped 14. Mesh pages draw the VNC only for AN*/DN* types.
+    """
+    sel = pd.read_csv(TABLES300 / "01_selection.csv", dtype={"pre_key": str})
+    mem = pd.read_csv(TABLES300 / "02_membership.csv",
+                      dtype={"pre_key": str, "bodyId_pre": str})
+    #: every plotted cell must be strict-bilateral for its type: at least one
+    #: left and one right >=3-synapse target of the same clock type (193's
+    #: definition). A unilateral-only cell of the type is not in `02`.
+    for lab, safe in (("FAFB", "flywire_FAFB_v783"),
+                      ("MCNS", "male-cns_v1_0"),
+                      ("BANC", "banc_v888")):
+        raw = pd.read_csv(ROOT / "tables"
+                          / f"01_bilateral_neurons_{safe}.csv",
+                          dtype={"bodyId_pre": str, "pre_key": str})
+        sub = mem[mem.dataset == lab]
+        chk = sub.merge(raw[["clock_type", "pre_key", "bodyId_pre",
+                             "n_targets_L", "n_targets_R"]],
+                        on=["pre_key", "bodyId_pre"], how="left")
+        side = chk.groupby(["pre_key", "bodyId_pre"]).agg(
+            L=("n_targets_L", "max"), R=("n_targets_R", "max"))
+        bad = side[(side.L < 1) | (side.R < 1) | side.L.isna()
+                   | side.R.isna()]
+        if len(bad):
+            fail(f"300 {lab}: {len(bad)} membership cells are not strict "
+                 f"bilateral: {bad.head(3).index.tolist()}")
+    got_mem = mem.groupby("dataset").bodyId_pre.nunique().to_dict()
+    if got_mem != {"FAFB": 92, "MCNS": 96, "BANC": 41}:
+        fail(f"300 membership cells {got_mem}, expected 92/96/41")
+    colors = pd.read_csv(TABLES300 / "06_type_colors.csv",
+                         dtype={"pre_key": str})
+    keys = list(sel.sort_values("rank_syn").pre_key)
+    if len(keys) != 20:
+        fail(f"300 selection has {len(keys)} types, expected 20")
+    hue = dict(zip(colors.pre_key, colors.type_color))
+    new = set(colors.loc[colors.new_vs_14.astype(bool), "pre_key"])
+    profiles = {vol: json.loads(
+        (SCENES300 / f"profiles_{vol}.json").read_text(encoding="utf-8"))
+        for vol in VOLUMES}
+    types = {vol: {k: {v: Path(x["path"]) for v, x in val["views"].items()}
+                   for k, val in profiles[vol]["type_profiles"].items()}
+             for vol in VOLUMES}
+    brain = {vol: {k: {v: Path(x["path"]) for v, x in val["views"].items()}
+                   for k, val in profiles[vol]["type_profiles_brain"].items()}
+             for vol in VOLUMES}
+    sel_by = sel.set_index("pre_key")
+    cells_by = {}
+    for k in keys:
+        r = sel_by.loc[k]
+        cells_by[k] = {vol: {
+            "cells": int(getattr(r, f"cells_{vol}")),
+            "L": int(getattr(r, f"L_{vol}")),
+            "R": int(getattr(r, f"R_{vol}")),
+            "U": int(getattr(r, f"U_{vol}"))}
+            for vol in VOLUMES if int(getattr(r, f"cells_{vol}"))}
+    total = {vol: {
+        "cells": int(sum(getattr(sel_by.loc[k], f"cells_{vol}") for k in keys)),
+        "L": int(sum(getattr(sel_by.loc[k], f"L_{vol}") for k in keys)),
+        "R": int(sum(getattr(sel_by.loc[k], f"R_{vol}") for k in keys)),
+        "U": int(sum(getattr(sel_by.loc[k], f"U_{vol}") for k in keys))}
+        for vol in VOLUMES}
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    work = be.PROCESSED / f"clock-upstream-300-deck-{stamp}"
+    crops_root = work / "crops"
+    crops_root.mkdir(parents=True, exist_ok=True)
+    templates = {}
+    for vol in VOLUMES:
+        for view in PAGE500:
+            paths = [types[vol][k][view] for k in types[vol]
+                     if view in types[vol][k]]
+            if len(paths) >= 3:
+                templates[(vol, view)] = median_template(paths)
+    all20 = {vol: {} for vol in VOLUMES}
+    all20_brain = {vol: {} for vol in VOLUMES}
+    for vol in VOLUMES:
+        for view in PAGE500:
+            all20[vol][view] = _ink_composite(
+                [types[vol][k][view] for k in types[vol]],
+                work / f"all20_{vol}_{view}.png")
+            bpaths = [(types[vol][k][view] if needs_vnc(k)
+                       else brain[vol][k][view]) for k in types[vol]]
+            all20_brain[vol][view] = _ink_composite(
+                bpaths, work / f"all20_brain_{vol}_{view}.png")
+    c500 = {s: {vol: {} for vol in VOLUMES}
+            for s in ("skeleton", "mesh")}
+    rows_meta, cut = [], []
+
+    def crop500(vol, name, src, view, scheme, vnc_mesh):
+        box, drift, touches, core, sym, basis, fit, box_strong = skeleton_box(
+            src, frames[vol], view, vnc=vnc[vol],
+            template=templates.get((vol, view)), scheme=scheme)
+        if touches:
+            cut.append({"volume": vol, "row": name, "edges": ",".join(touches)})
+        image = Image.open(src).convert("RGB")
+        if box[0] < 0 or box[1] < 0 or box[2] >= image.width or \
+                box[3] >= image.height:
+            fail(f"300 {vol}/{name}: box {box} outside {image.size}")
+        out = crops_root / f"{vol}__{name}__{view}__{scheme}.png"
+        M50.save_crop(image, box, out)
+        with Image.open(out) as im:
+            if im.width > 600:
+                im.resize((600, round(im.height * 600 / im.width)),
+                          Image.LANCZOS).save(out)
+        with Image.open(out) as im:
+            w, h = im.size
+        if w < MIN_CROP_PX or h < MIN_CROP_PX:
+            fail(f"300 {vol}/{name}: crop {(w, h)}")
+        c500[scheme][vol][(name, view)] = out
+        rows_meta.append({"volume": vol, "row": name, "view": view,
+                          "scheme": scheme, "vnc_mesh": bool(vnc_mesh),
+                          "profile": str(src), "crop": str(out),
+                          "box": json.dumps([int(x) for x in box]),
+                          "ink_box": json.dumps([int(x) for x in core]),
+                          "width": w, "height": h,
+                          "sha256": sha(out)[:16]})
+
+    for vol in VOLUMES:
+        for view in PAGE500:
+            crop500(vol, "all20", all20[vol][view], view, "skeleton", vnc[vol])
+            crop500(vol, "all20", all20_brain[vol][view], view, "mesh",
+                    bool(vnc[vol]))
+        for k in types[vol]:
+            for view in PAGE500:
+                crop500(vol, k, types[vol][k][view], view, "skeleton",
+                        vnc[vol])
+                src = (types[vol][k][view] if needs_vnc(k)
+                       else brain[vol][k][view])
+                crop500(vol, k, src, view, "mesh",
+                        bool(needs_vnc(k) and vnc[vol]))
+    pd.DataFrame(rows_meta).to_csv(TABLES300 / "07_deck_crops.csv",
+                                   index=False)
+    for r in rows_meta:
+        b, ink = json.loads(r["box"]), json.loads(r["ink_box"])
+        if not (b[0] <= ink[0] and b[2] >= ink[2] and b[1] <= ink[1]
+                and b[3] >= ink[3]):
+            fail(f"500 {r['volume']}/{r['row']}/{r['scheme']}: box does not "
+                 f"hold ink")
+
+    def spec500(label, note, key, view, scheme):
+        c = {vol: c500[scheme][vol][(key, view)] for vol in VOLUMES
+             if (key, view) in c500[scheme][vol]}
+        if key == "all20":
+            cells = {vol: total[vol] for vol in c}
+        else:
+            cells = {vol: cells_by[key][vol] for vol in c}
+        return {"label": label, "note": note, "types": "", "type_hues": None,
+                "crops": c,
+                "cells": {vol: cell_text(cells.get(vol)) for vol in c}}
+
+    def panel_count(rows):
+        return sum(len(r["crops"]) for r in rows)
+
+    pages, ranges = [], {}
+    no = first_page
+    key_types = [(k, hue[k]) for k in keys]
+    mark = lambda k: (k + "\u2020") if k in new else k
+    syn_of = sel_by.synapses_fm_mean
+    cov_of = sel_by.rank_coverage
+
+    # all 20, front & bottom
+    rows = [spec500("All 20 types" if v == PAGE500[0] else "",
+                    f"{v} view", "all20", v, "skeleton")
+            for v in PAGE500]
+    title = ("FM-shared upstream > 300 mean clock synapses \u2014 20 types, "
+             "front & bottom")
+    subtitle = ("75 FM-shared edges over 29 clock types; 92 FAFB + 96 MCNS "
+                "strict bilateral cells plus 41 BANC. Types ordered by "
+                "to-clock synapses; "
+                "row notes give syn / coverage rank; \u2020 = not in the "
+                "shipped 14.")
+    slide, layout = image_page(prs, title, subtitle, rows, key_types=key_types)
+    gate_label_fit(rows, layout, "300 overview")
+    gate_pics(slide, panel_count(rows), "300 overview")
+    gate_page(slide, rows, "300 overview")
+    preview_page(PREVIEW / f"{no}.png", title, subtitle, rows, layout,
+                 key_types=key_types)
+    ranges["300_overview"] = no
+    pages.append(title)
+    no += 1
+
+    chunks = [keys[i:i + 8] for i in range(0, len(keys), 8)]
+    for ci, part in enumerate(chunks, 1):
+        rows = []
+        for k in part:
+            for v in PAGE500:
+                note = (f"{v} view \u00b7 syn {syn_of[k]:,.1f} \u00b7 "
+                        f"cov #{int(cov_of[k])}") if v == PAGE500[0] else \
+                    f"{v} view"
+                rows.append(spec500(mark(k) if v == PAGE500[0] else "",
+                                    note, k, v, "skeleton"))
+        absent = len(part) * len(PAGE500) * len(VOLUMES) - panel_count(rows)
+        title = (f"300-synapse upstream ({ci}/{len(chunks)}) \u2014 "
+                 f"{len(part)} types, front & bottom")
+        subtitle = ("Two rows per type, front above and bottom below; the "
+                    "first note gives the FM-mean synapses and published "
+                    "coverage rank. \u2020 = not in the shipped 14."
+                    + (f" {absent} panel(s) absent: no cell in that volume."
+                       if absent else ""))
+        slide, layout = image_page(prs, title, subtitle, rows)
+        gate_label_fit(rows, layout, "300 per-type")
+        gate_pics(slide, panel_count(rows), title)
+        gate_page(slide, rows, title)
+        preview_page(PREVIEW / f"{no}.png", title, subtitle, rows, layout)
+        ranges[f"300_types_{ci}"] = no
+        pages.append(title)
+        no += 1
+
+    # counts page
+    e10 = pd.read_csv(ROOT / "network" / "tables" / "10_fmshared_edges.csv",
+                      dtype={"pre_key": str})
+    t500 = []
+    for k in keys:
+        r = sel_by.loc[k]
+        e = e10[e10.pre_key == k]
+        row = {"pre_key": mark(k), "pre_class": r.pre_class,
+               "clock_types_shared": int(e.clock_type.nunique()),
+               "syn_MCNS": float(e.syn_MCNS.sum()),
+               "syn_FAFB": float(e.syn_FAFB.sum()),
+               "syn_BANC": float(e.banc_direct_syn.sum())}
+        for lab in VOLUMES:
+            row[f"cells_{lab}"] = int(getattr(r, f"cells_{lab}"))
+            row[f"{lab}_L"] = int(getattr(r, f"L_{lab}"))
+            row[f"{lab}_R"] = int(getattr(r, f"R_{lab}"))
+        t500.append(row)
+    t500 = pd.DataFrame(t500)
+    subtotal = {"label": "All 20", "types": 20,
+                "syn": " / ".join(f"{t500[f'syn_{lab}'].sum():,.0f}"
+                                  for lab in ("FAFB", "MCNS", "BANC"))}
+    for lab in VOLUMES:
+        subtotal[f"cells_{lab}"] = int(t500[f"cells_{lab}"].sum())
+        subtotal[f"{lab}_L"] = int(t500[f"{lab}_L"].sum())
+        subtotal[f"{lab}_R"] = int(t500[f"{lab}_R"].sum())
+    title = "FM-shared upstream > 300 \u2014 cells per volume"
+    subtitle = ("syn = synapses onto clock neurons over the type's FM-shared "
+                "edges (BANC direct support only); n (L / R) per volume. "
+                "\u2020 = not in the shipped 14.")
+    slide = counts_page(prs, t500, title, subtitle, [subtotal])
+    preview_counts(PREVIEW / f"{no}.png", t500, title, [subtotal])
+    ranges["300_counts"] = no
+    pages.append(title)
+    no += 1
+
+    # mesh section
+    rows = [spec500("All 20 types" if v == PAGE500[0] else "",
+                    f"{v} view", "all20", v, "mesh")
+            for v in PAGE500]
+    title = ("FM-shared upstream > 300 \u2014 20 types, front & bottom, "
+             "full mesh")
+    subtitle = ("The same rows cropped to the FULL MESH box; the nerve-cord "
+                "mesh is drawn only for AN*/DN* types (AN05B101, DNpe053). "
+                "\u2020 = not in the shipped 14.")
+    slide, layout = image_page(prs, title, subtitle, rows, key_types=key_types)
+    gate_label_fit(rows, layout, "300 mesh overview")
+    gate_pics(slide, panel_count(rows), "300 mesh overview")
+    gate_page(slide, rows, "300 mesh overview")
+    preview_page(PREVIEW / f"{no}.png", title, subtitle, rows, layout,
+                 key_types=key_types)
+    ranges["300_mesh_overview"] = no
+    pages.append(title)
+    no += 1
+
+    for ci, part in enumerate(chunks, 1):
+        rows = []
+        for k in part:
+            for v in PAGE500:
+                note = (f"{v} view \u00b7 syn {syn_of[k]:,.1f} \u00b7 "
+                        f"cov #{int(cov_of[k])}") if v == PAGE500[0] else \
+                    f"{v} view"
+                rows.append(spec500(mark(k) if v == PAGE500[0] else "",
+                                    note, k, v, "mesh"))
+        absent = len(part) * len(PAGE500) * len(VOLUMES) - panel_count(rows)
+        title = (f"300-synapse upstream mesh ({ci}/{len(chunks)}) \u2014 "
+                 f"{len(part)} types, front & bottom")
+        subtitle = ("The same rows cropped to the FULL MESH box; VNC only for "
+                    "AN*/DN* types. \u2020 = not in the shipped 14."
+                    + (f" {absent} panel(s) absent: no cell in that volume."
+                       if absent else ""))
+        slide, layout = image_page(prs, title, subtitle, rows)
+        gate_label_fit(rows, layout, "300 mesh per-type")
+        gate_pics(slide, panel_count(rows), title)
+        gate_page(slide, rows, title)
+        preview_page(PREVIEW / f"{no}.png", title, subtitle, rows, layout)
+        ranges[f"300_mesh_types_{ci}"] = no
+        pages.append(title)
+        no += 1
+
+    meta = {"keys": keys, "new_vs_14": sorted(new),
+            "crops": len(rows_meta), "cells": {v: total[v]["cells"]
+                                               for v in VOLUMES},
+            "edges": 75, "clock_types": 29, "page_ranges": ranges}
+    return no - 1, pages, ranges, meta
+
+
+
+
+def build_300_group_page(prs, page_no: int, frames: dict, vnc: dict):
+    """The 300 page 20 parallel: four group composites, front + bottom, mesh.
+
+    The same four groups as the 500 section, with the 20 types assigned by
+    the first hub they reach. Mesh composites use one camera per group:
+    the VNC scene for all members when any member is AN*/DN*, brain-only
+    otherwise. Captions and cell counts come from the strict membership.
+    """
+    sel = pd.read_csv(TABLES300 / "01_selection.csv", dtype={"pre_key": str})
+    scopes = pd.read_csv(TABLES300 / "03_edge_scopes.csv",
+                         dtype={"pre_key": str, "clock_type": str})
+    keys = list(sel.sort_values("rank_syn").pre_key)
+    sel_by = sel.set_index("pre_key")
+    groups = [("DN1pA", "DN1pA", {"DN1pA"}),
+              ("s-CPDN3d1", "s-CPDN3d1", {"s-CPDN3d1"}),
+              ("5th-LNv+LNd_CRY+_ITP++l-LNv",
+               "5th-LNv + LNd_CRY+_ITP+ + l-LNv",
+               {"5th-LNv", "LNd_CRY+_ITP+", "l-LNv"}),
+              ("other", "Other clock", set())]
+    assigned = {}
+    for k in keys:
+        for gid, _short, hubs in groups:
+            if hubs and k in set(scopes[scopes.clock_type.isin(hubs)].pre_key):
+                assigned[k] = gid
+                break
+        else:
+            assigned[k] = "other"
+    members = {gid: sorted([k for k in keys if assigned[k] == gid],
+                           key=lambda k: (-float(sel_by.loc[
+                               k, "targets_bilateral_cells"]),
+                               -float(sel_by.loc[k,
+                                                "synapses_bilateral_cells"]),
+                               k)) for gid, _s, _h in groups}
+    if sum(len(v) for v in members.values()) != 20:
+        fail(f"300 groups do not cover the 20: {members}")
+    profiles = {vol: json.loads(
+        (SCENES300 / f"profiles_{vol}.json").read_text(encoding="utf-8"))
+        for vol in VOLUMES}
+    types = {vol: {k: {v: Path(x["path"]) for v, x in val["views"].items()}
+                   for k, val in profiles[vol]["type_profiles"].items()}
+             for vol in VOLUMES}
+    brain = {vol: {k: {v: Path(x["path"]) for v, x in val["views"].items()}
+                   for k, val in profiles[vol]["type_profiles_brain"].items()}
+             for vol in VOLUMES}
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    work = be.PROCESSED / f"clock-upstream-300-group-{stamp}"
+    work.mkdir(parents=True, exist_ok=True)
+    templates = {}
+    for vol in VOLUMES:
+        for view in PAGE500:
+            paths = [types[vol][k][view] for k in types[vol]
+                     if view in types[vol][k]]
+            if len(paths) >= 3:
+                templates[(vol, view)] = median_template(paths)
+    group_vnc = {gid: any(needs_vnc(k) for k in members[gid])
+                 for gid, _s, _h in groups}
+    crops, rows_meta = {}, []
+    for gid, _short, _hubs in groups:
+        crops[gid] = {}
+        src = types if group_vnc[gid] else brain
+        for view in PAGE500:
+            for vol in VOLUMES:
+                avail = [k for k in members[gid]
+                         if k in src[vol] and view in src[vol][k]]
+                if not avail:
+                    continue
+                comp = _ink_composite([src[vol][k][view] for k in avail],
+                                      work / f"grp_{gid}_{vol}_{view}.png")
+                box, drift, touches, core, sym, basis, fit, box_strong = \
+                    skeleton_box(comp, frames[vol], view, vnc=vnc[vol],
+                                 template=templates.get((vol, view)),
+                                 scheme="mesh")
+                if box[0] < 0 or box[1] < 0 or box[2] >= 3200 or \
+                        box[3] >= 1800:
+                    fail(f"300 group {gid}/{vol}/{view}: box outside")
+                out = work / "deck" / f"{vol}__grp_{gid}__{view}.png"
+                out.parent.mkdir(parents=True, exist_ok=True)
+                M50.save_crop(Image.open(comp).convert("RGB"), box, out)
+                with Image.open(out) as im:
+                    if im.width > 600:
+                        im = im.resize((600, round(im.height * 600
+                                                   / im.width)),
+                                       Image.LANCZOS)
+                        im.save(out)
+                crops[gid][(vol, view)] = out
+                rows_meta.append({"volume": vol, "row": gid, "view": view,
+                                  "scheme": "mesh",
+                                  "vnc_mesh": bool(group_vnc[gid]
+                                                   and vnc[vol]),
+                                  "crop": str(out),
+                                  "width": Image.open(out).width,
+                                  "height": Image.open(out).height,
+                                  "sha256": sha(out)[:16]})
+    pd.DataFrame(rows_meta).to_csv(
+        TABLES300 / "08_group_deck_crops.csv", index=False)
+
+    def gcells(gid):
+        sub = sel_by.loc[members[gid]]
+        return {vol: {"cells": int(sub[f"cells_{vol}"].sum()),
+                      "L": int(sub[f"L_{vol}"].sum()),
+                      "R": int(sub[f"R_{vol}"].sum()),
+                      "U": int(sub[f"U_{vol}"].sum())}
+                for vol in VOLUMES}
+
+    hue = dict(zip(sel.pre_key,
+                   pd.read_csv(TABLES300 / "06_type_colors.csv",
+                               dtype={"pre_key": str}).type_color))
+    rows = []
+    for gid, short, _hubs in groups:
+        for v in PAGE500:
+            c = {vol: crops[gid][(vol, v)] for vol in VOLUMES
+                 if (vol, v) in crops[gid]}
+            cells = gcells(gid)
+            rows.append({
+                "label": short if v == PAGE500[0] else "",
+                "note": f"{v} view",
+                "types": ", ".join(members[gid]) if v == PAGE500[0] else "",
+                "type_hues": ([(k, hue[k]) for k in members[gid]]
+                              if v == PAGE500[0] else None),
+                "crops": c,
+                "cells": {vol: cell_text(cells.get(vol)) for vol in c}})
+    title = ("FM-shared upstream > 300 \u2014 the 4 groups, front & bottom, "
+             "full mesh crop")
+    subtitle = ("The same four groups as the 500 section: DN1pA, "
+                "s-CPDN3d1, 5th-LNv + LNd_CRY+_ITP+ + l-LNv, and Other. "
+                "Full mesh crop; VNC only where an AN*/DN* cell is plotted. "
+                "Cell colour = its type; panel note: cells (L|R); each row "
+                "names its types. A type reaching two hubs joins the first "
+                "listed.")
+    slide, layout = image_page(prs, title, subtitle, rows)
+    gate_label_fit(rows, layout, "300 group overview")
+    gate_pics(slide, sum(len(r["crops"]) for r in rows), "300 group overview")
+    gate_page(slide, rows, "300 group overview")
+    preview_page(PREVIEW / f"{page_no}.png", title, subtitle, rows, layout)
+    return title, {"groups": {gid: members[gid] for gid, _s, _h in groups},
+                   "crops": len(rows_meta), "page": page_no}
 
 
 def main():
@@ -1189,8 +2265,8 @@ def main():
     # one counts page: every type, then a subtotal per group and the total
     def total_of(frame, label):
         out = {"label": label, "types": int(len(frame)),
-               "syn": (f"{frame.syn_MCNS.sum():,.0f} / "
-                       f"{frame.syn_FAFB.sum():,.0f} / "
+               "syn": (f"{frame.syn_FAFB.sum():,.0f} / "
+                       f"{frame.syn_MCNS.sum():,.0f} / "
                        f"{frame.syn_BANC.sum():,.0f}")}
         for lab in VOLUMES:
             out[f"cells_{lab}"] = int(frame[f"cells_{lab}"].sum())
@@ -1230,6 +2306,45 @@ def main():
     if page_ranges["counts"] != 3 + len(blocks):
         fail(f"page map out of order: {page_ranges}")
 
+    #: the 500-synapse section: pages 9-15, appended after the shipped 8
+    if not (SCENES500 / "profiles_FAFB.json").is_file():
+        fail(f"missing 500 profiles under {SCENES500}; run analysis/259")
+    page_no, pages500, ranges500, meta500 = build_500_pages(
+        prs, page_no + 1, frames, vnc)
+    pages += pages500
+    page_ranges["500"] = ranges500
+    log(f"[221] 500-synapse section: pages "
+        f"{min(ranges500.values())}-{max(ranges500.values())}, "
+        f"{meta500['crops']} crops, cells {meta500['cells']}")
+
+    #: the 12-type hub groups, in the 14-type group-page grammar
+    page_no, pages500g, ranges500g, meta500g = build_500_group_pages(
+        prs, page_no + 1, frames, vnc)
+    pages += pages500g
+    page_ranges["500_groups"] = ranges500g
+    log(f"[221] 500-synapse group section: pages "
+        f"{min(ranges500g.values())}-{max(ranges500g.values())}, "
+        f"{meta500g['crops']} crops, "
+        + "; ".join(f"{gid}={len(v)}" for gid, v in
+                    meta500g["groups"].items()))
+
+    #: the 20-type >300-synapse section, flat like the 500 section
+    page_no, pages300, ranges300, meta300 = build_300_pages(
+        prs, page_no + 1, frames, vnc)
+    pages += pages300
+    page_ranges["300"] = ranges300
+    log(f"[221] 300-synapse section: pages "
+        f"{min(ranges300.values())}-{max(ranges300.values())}, "
+        f"{meta300['crops']} crops, cells {meta300['cells']}")
+
+    #: the 300 page 20 parallel: four group composites, full-mesh crop
+    page_no += 1
+    title300g, meta300g = build_300_group_page(prs, page_no, frames, vnc)
+    pages.append(title300g)
+    page_ranges["300_groups"] = page_no
+    log(f"[221] 300-synapse group page: page {page_no}, "
+        f"{meta300g['crops']} crops")
+
     if len(prs.slides._sldIdLst) != page_no:
         fail(f"deck has {len(prs.slides._sldIdLst)} pages, expected {page_no}")
     prs.save(DECK)
@@ -1259,13 +2374,29 @@ def main():
                         for k, v in page_ranges.items()},
         "rows_per_page": ROWS_PER_PAGE,
         "group_page_labels": {GROUP_TITLE[g]: group_types[g] for g in GROUP_ORDER},
+        "group_page_labels_500": {
+            label: meta500g["groups"][gid]
+            for gid, label, _s, _h in GROUPS500},
         "group_row_labels": group_short,
+        "groups_500": {gid: members for gid, members in
+                       meta500g["groups"].items()},
         "counts": {"crops": int(len(manifest_rows)),
                    "crops_by_scheme": {s: int((manifest_rows.scheme == s).sum())
                                        for s in ("skeleton", "mesh")},
                    "skeleton_boxes_widened_by_ink_excess": int(len(grew)),
                    "types": int(len(t)), "groups": len(GROUP_ORDER),
-                   "cells_touching_render_edge": len(cut)},
+                   "cells_touching_render_edge": len(cut),
+                   "types_500": 12, "crops_500": int(meta500["crops"]),
+                   "types_500_groups": 12,
+                   "groups_500": len(GROUPS500),
+                   "crops_500_groups": int(meta500g["crops"]),
+                   "types_300": 20, "crops_300": int(meta300["crops"]),
+                   "crops_300_groups": int(meta300g["crops"]),
+                   "groups_300": len(meta300g["groups"])},
+        "pages_500": meta500,
+        "pages_500_groups": meta500g,
+        "pages_300": meta300,
+        "pages_300_groups": meta300g,
         "mesh_vnc_scope": {
             "rule": ("the nerve-cord mesh is drawn only where an AN*/DN* "
                      "cell is plotted; a group panel uses the VNC scene for "
@@ -1282,6 +2413,12 @@ def main():
             str((PREVIEW / f"{i}.png").relative_to(be.PROJECT))
             for i in range(1, page_no + 1)] + [
             str((TABLES / "27_group_deck_crops.csv").relative_to(be.PROJECT)),
+            str((TABLES500 / "07_deck_crops.csv").relative_to(be.PROJECT)),
+            str((TABLES500 / "08_group_deck_crops.csv")
+                .relative_to(be.PROJECT)),
+            str((TABLES300 / "07_deck_crops.csv").relative_to(be.PROJECT)),
+            str((TABLES300 / "08_group_deck_crops.csv")
+                .relative_to(be.PROJECT)),
             str((TABLES / "28_group_deck_counts.csv").relative_to(be.PROJECT))],
         "edge_cut_rows": cut,
     }
@@ -1303,7 +2440,12 @@ def main():
         "**Result.**",
     ] + [f"{i}. {p}" for i, p in enumerate(pages, 1)] + [
         "",
-        f"{len(manifest_rows)} crops over {page_no} A4 portrait pages; "
+        f"{len(manifest_rows) + int(meta500['crops']) + int(meta500g['crops']) + int(meta300['crops']) + int(meta300g['crops'])} "
+        f"crops over {page_no} A4 portrait pages "
+        f"({len(manifest_rows)} + {int(meta500['crops'])} in the 500 section "
+        f"+ {int(meta500g['crops'])} in the 500 group section "
+        f"+ {int(meta300['crops'])} in the 300 section "
+        f"+ {int(meta300g['crops'])} in the 300 group page); "
         f"{len(cut)} cells touch the render frame "
         f"({sorted({c['volume'] for c in cut})}).",
         "",
@@ -1342,6 +2484,49 @@ def main():
         "all its members (mixing the two would mix two camera fits), which is "
         "why the whole s-CPDN3d1 / Other-clock panel keeps the VNC. Skeleton "
         "pages, including their group composites, still use the VNC profiles.",
+        "",
+        "**500-synapse section (pages 9-15).** The 12 FM-shared upstream",
+        "types with `synapses_fm_mean > 500` (SMP082, SMP517, aMe4, SLP270,",
+        "SMP523, SMP509, MeVPaMe1, aMe12, MeVPMe12, AN05B101, DNpe053,",
+        "AVLP594) form a second section: page 9 all 12 front+bottom, pages",
+        "10-11 the per-type rows (8 + 4), page 12 the counts, then pages",
+        "13-15 the same three pages as full-mesh crops. Row notes carry the",
+        "FM-mean synapses and the published coverage rank; `†` marks the",
+        "three types not in the shipped 14 (aMe4, MeVPaMe1, MeVPMe12). The",
+        "mesh pages draw the VNC only for AN05B101/DNpe053. The 12 types are",
+        "58 FM-shared edges / 27 clock types / 56 F + 52 M + 24 B strict",
+        "cells; their profiles are `selection_500/scenes/` (259).",
+        "",
+        f"**500-synapse hub groups (pages "
+        f"{min(ranges500g.values())}-{max(ranges500g.values())}).** The 12",
+        "types are regrouped in the user's order — DN1pA, s-CPDN3d1, the",
+        "5th-LNv / LNd_CRY+_ITP+ / l-LNv trio, and Other — and drawn in the",
+        "14-type group grammar: one composite panel per group per volume",
+        "(front + bottom), the per-type rows inside the groups (8 + 4), a",
+        "counts page with a subtotal per group, then the same three pages",
+        "as full-mesh crops. DN1pA = SLP270, SMP523; s-CPDN3d1 = DNpe053,",
+        "SMP082, SMP517; the LNv/LNd trio = aMe4, MeVPMe12, aMe12; Other =",
+        "SMP509, AVLP594, AN05B101, MeVPaMe1. SMP523 reaches DN1pA and",
+        "s-CPDN3d1 and joins DN1pA (first listed). The group mesh composites",
+        "keep one camera each: s-CPDN3d1 and Other use the VNC profiles",
+        "(DNpe053 / AN05B101), the other two are brain-only.",
+        "",
+        f"**300-synapse section (pages "
+        f"{min(ranges300.values())}-{max(ranges300.values())}).** The same",
+        "flat pages for the 20 types above 300 FM-mean synapses: all-20",
+        "overview, per-type rows in three pages (8 + 8 + 4), counts, then",
+        "the same pages as full-mesh crops. The membership gate re-checks",
+        "every plotted cell against `01_bilateral_neurons`: 92 FAFB + 96",
+        "MCNS + 41 BANC, all strict-bilateral (a cell with only unilateral",
+        "clock projection is not plotted). `†` marks the nine types outside",
+        "the shipped 14.",
+        "",
+        f"**300-synapse group page (page {page_ranges['300_groups']}).** The",
+        "same four groups as the 500 section (DN1pA, s-CPDN3d1, 5th-LNv +",
+        "LNd_CRY+_ITP+ + l-LNv, Other) as full-mesh composites, front and",
+        "bottom. The 20 types are assigned to the first hub they reach;",
+        "each group uses one camera, VNC for s-CPDN3d1 and Other (DNpe053 /",
+        "AN05B101), brain-only for DN1pA and the LNv/LNd trio.",
         "",
         "**Why the skeleton box changed.** `MCNS/AN05B101`'s ink reaches "
         "further than the strong `dev > 90` skeleton box — "
