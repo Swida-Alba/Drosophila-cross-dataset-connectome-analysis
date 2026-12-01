@@ -35,12 +35,27 @@ effect of an orphan branch, without the coupling: a real branch of DROCAT would
 delete this folder every time you `git switch` back to `v4.5.0`.
 
 - branch `clock-production`; `archive/clock-connectome` holds the two commits
-  inherited from the retired `~/Desktop/clock-connectome` skeleton
-- **no remote** — this lives on this machine only, and DROCAT ignores it through
-  `.git/info/exclude`, a local file, so `v4.5.0` carries no commit for it and
-  nothing here can be staged into the app by accident
-- to publish later, as a standalone branch beside `v4.5.0` in the same GitHub
-  repo: `git remote add origin https://github.com/Swida-Alba/Drosophila-cross-dataset-connectome-analysis.git && git push -u origin clock-production`
+  inherited from the retired `~/Desktop/clock-connectome` skeleton (local only)
+- **published** as the rewritten `clock-production` branch of the
+  [DROCAT GitHub repository](https://github.com/Swida-Alba/Drosophila-cross-dataset-connectome-analysis/tree/clock-production):
+  code and records only — `analysis/`, `records/`, `docs/`, `README.md`,
+  `AGENTS.md`, `ARTIFACT_INDEX.md`, `drocat_backend.py`, `.gitignore`,
+  `.gitattributes` and `publish_clock_production.sh`. `data/`, `figures/`,
+  `archive/`, `workspaces/`, `article-level/`, `_plan/`, `todo-list/` and
+  `user_data/` stay on this machine; `data/` and `figures/` regenerate by
+  re-running `analysis/` in order against DROCAT, and the records carry the
+  expected file digests
+- publishing is repeatable and rewrites history: `./publish_clock_production.sh`
+  mirrors this folder, strips the excluded paths with `git-filter-repo`, and
+  force-pushes the single leaf branch — which never merges into `v4.5.0`; this
+  checkout stays the source of truth
+- a standalone checkout of the published branch is not inside a DROCAT tree,
+  so `drocat_backend.py` needs `DROCAT_ROOT` pointing at your DROCAT clone;
+  check the branch out with `git worktree add ../clock-produced clock-production`
+  (or `git clone --branch clock-production --single-branch`), never by
+  switching branches inside a DROCAT checkout
+- DROCAT still ignores this folder through `.git/info/exclude`, a local file,
+  so `v4.5.0` carries no commit for it
 
 ## Reaching the backend
 

@@ -175,9 +175,9 @@ Where every artifact lives and what each directory is for. Kept in full at `docs
   under `data/` except the force-add exception in §3.
 - Commit in small steps with messages describing the analysis step
   (`01: fetch clock neuron list from flywire_FAFB_v783`).
-- No remote is configured. When this is published it goes to the DROCAT GitHub
-  repository as a standalone branch, never merged into `v4.5.0`
-  (see `README.md`).
+- Published as the rewritten `clock-production` branch of the DROCAT GitHub
+  repo (code only, via `publish_clock_production.sh`); never merged into
+  `v4.5.0` (see `README.md`).
 
 ## 7. Reusable operations
 
