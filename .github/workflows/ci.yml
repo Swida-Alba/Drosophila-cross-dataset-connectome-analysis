@@ -156,7 +156,9 @@ jobs:
         # first runner run failed collecting 25 ui files without it.
         run: python -m pip install --quiet -e ".[ui]"
       - name: Install test runner
-        run: python -m pip install --quiet pytest
+        # pyflakes backs tests/ui/test_lint_gate.py (the UI-011 zero-warning
+        # gate); without it that file skips wholesale and the gate is dead.
+        run: python -m pip install --quiet pytest pyflakes
       - name: Collect the whole suite (no collection errors)
         run: python -m pytest --collect-only -q
       - name: Curated offline slice
@@ -181,5 +183,6 @@ jobs:
           tests/core/test_installer_audit_fixes.py
           tests/docs/test_pathfinding_doc_consistency.py
           tests/test_drocat_usage_skill.py
+          tests/ui/test_lint_gate.py
           tests/vispath
           -q -p no:cacheprovider
