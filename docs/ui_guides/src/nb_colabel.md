@@ -35,6 +35,16 @@ Analyze overlap between driver lines: which neuron types each line labels, Jacca
 
 The <b>Output Directory</b> control (it inherits your saved default otherwise) sits above the run button.
 
+The finder's parallelism is fixed at its backend default
+(<code>max\_workers = 8</code>, <code>src/neuronbridge\_finder.py</code>)
+for Colabeling. The <b>Max Workers</b> control on Find Lines feeds that same
+constructor argument, so it does drive the search itself; only FlyLight's
+Max Workers is download-only. In addition, one
+engine parameter has no control: <code>type\_filter</code>
+(<code>analyze\_colabeling</code>) stays at its backend default — it is
+CLI-only, so a <code>parameters.json</code> recording the default for it is
+expected.
+
   
 ## Output
 

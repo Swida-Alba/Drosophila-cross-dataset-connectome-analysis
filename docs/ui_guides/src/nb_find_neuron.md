@@ -54,6 +54,13 @@ Each chip input takes <b>one line name at a time</b>: commit with Enter (or by l
 </div>
 
   
+The finder's parallelism is fixed at its backend default
+(<code>max\_workers = 8</code>, <code>src/neuronbridge\_finder.py</code>)
+for Find Neuron. The <b>Max Workers</b> control on Find Lines feeds that same
+constructor argument, so it does drive the search itself; only FlyLight's
+Max Workers is download-only.
+
+  
 ## Output
 
   

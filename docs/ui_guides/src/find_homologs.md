@@ -42,6 +42,20 @@ Find neurons similar to a source neuron via connectivity profile similarity (for
 </table>
 
   
+The tab intentionally exposes only the parameters above; the engine
+accepts further tuning knobs that stay at their backend defaults and are
+reached only through the CLI (<code>src/comparison/profile\_comparator.py</code>,
+<code>HomologFinder.find\_homologs\_multi</code>): the candidate-tuning set
+(<code>score\_weights</code>, <code>min\_shared\_partners</code>,
+<code>vector\_prune\_fraction</code>, <code>prefilter\_rank\_metric</code>,
+<code>min\_weight</code>, <code>include\_partner\_details</code>,
+<code>top\_n\_details</code>) and the statistical shuffle-test set
+(<code>run\_shuffle\_test</code>, <code>n\_shuffles</code>,
+<code>shuffle\_seed</code>, <code>morph\_null\_k</code>) — every saved
+<code>parameters.json</code> therefore shows values you never chose for
+these; they are the engine's own defaults.
+
+  
 ## Similarity metric formulas
 
 Each pair is scored with the same metrics (all are always computed; <b>Sort By</b> only picks the ranking cutoff). Let A and B be two connectivity profiles (partner type → weight, top-K per direction) and ρ the Spearman rank correlation of two weight vectors. Rank correlations are raw (−1 to 1); there is no normalized 0–1 variant and no <code>combined</code> score.

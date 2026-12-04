@@ -73,6 +73,16 @@
     (3) and <b>Summary Rows</b> (2) set the per-page grid.</td></tr>
 </table>
 
+<p>The download engine carries a few more knobs this tab does not expose:
+<code>collections</code>, <code>auto_discover</code>,
+<code>simple_mode_min_files</code>, <code>automatic_fallback</code>
+(constructor) and <code>dry_run</code>, <code>background_color</code>
+(download call) stay at their backend defaults — CLI-only. Two flags are
+<b>forced on</b> by the tab instead of offered:
+<code>use_boto3</code> (without it the public bucket rate-limits the
+per-file HTTP fallback hard) and <code>include_vt_lines</code> (the
+split half of the line search). A <code>parameters.json</code> recording
+<code>true</code> for both is the tab's doing, not a choice you made.</p>
 <h2>Notes</h2>
 <ul>
 <li>Downloads need internet access to <code>s3.amazonaws.com</code> and <code>flimg.janelia.org</code>; no API token is required (public data).</li>

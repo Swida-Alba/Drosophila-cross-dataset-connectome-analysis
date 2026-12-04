@@ -36,6 +36,15 @@
 </table>
 
 <p>The <b>Output Directory</b> control (it inherits your saved default otherwise) sits above the run button.</p>
+<p>The finder's parallelism is fixed at its backend default
+(<code>max_workers = 8</code>, <code>src/neuronbridge_finder.py</code>)
+for Colabeling. The <b>Max Workers</b> control on Find Lines feeds that same
+constructor argument, so it does drive the search itself; only FlyLight's
+Max Workers is download-only. In addition, one
+engine parameter has no control: <code>type_filter</code>
+(<code>analyze_colabeling</code>) stays at its backend default — it is
+CLI-only, so a <code>parameters.json</code> recording the default for it is
+expected.</p>
 <h2>Output</h2>
 <pre><code>{output_dir}/NB-colabeling_SS01015_VT037867_SS46115_20260815_145150/
 expression_matrix.csv, expression_matrix.html

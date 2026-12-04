@@ -34,6 +34,17 @@ Two methods are available. Find Similar uses raw skeletons only. Raw skeletons a
 Dotprops were benchmarked on the 8,839-node raw aMe12 skeleton: building them with <code>k=20</code> took about 28 ms, while a compressed serialized dotprops object was about 144 KB. A compressed raw skeleton was about 48 KB in the same benchmark, so dotprops caching would use more space while saving only tens of milliseconds per neuron. It is not enabled by default. NBLAST score caching was evaluated separately. A final pair-score cache would need a dataset revision, ordered bodyId pair, navis/NBLAST version, dotprop parameters, scale and scoring options in its key. In practice the reusable cost is raw skeleton/vector preparation; the current design keeps those assets and recomputes dotprops/scores so stale scores cannot survive a dataset or parameter change.
 
   
+The tab sends its visible controls only; the comparison engine's
+remaining constructor knobs (<code>metric</code>, <code>type\_agg</code>,
+<code>expand\_top\_types</code>, <code>expand\_per\_type</code>,
+<code>min\_shared\_partners</code>, <code>min\_weight</code>,
+<code>check\_extrusions</code>, <code>v2\_block\_weights</code>) stay at
+their backend defaults — they are CLI-only, so a
+<code>parameters.json</code> recording the engine default for them is
+expected, not a run you configured. Parallelism is fixed at 8 skeleton
+workers (see the <a href="morphology.html">Morphology</a> guide).
+
+  
 ## Candidate source
 
 <b>Level</b> controls the result granularity. <b>auto</b> (default) follows the query kind: a <b>type query returns type-to-type</b> rows (each row = one target type), a <b>bodyId query returns bodyId-to-bodyId</b> rows. <code>bodyid</code>/<code>type</code> force a level for multi-neuron or mixed queries.

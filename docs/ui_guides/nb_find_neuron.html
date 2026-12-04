@@ -50,6 +50,11 @@
   live in the tab's <b>Advanced Visualization</b> expansion.
 </div>
 
+<p>The finder's parallelism is fixed at its backend default
+(<code>max_workers = 8</code>, <code>src/neuronbridge_finder.py</code>)
+for Find Neuron. The <b>Max Workers</b> control on Find Lines feeds that same
+constructor argument, so it does drive the search itself; only FlyLight's
+Max Workers is download-only.</p>
 <h2>Output</h2>
 <pre><code>{output_dir}/NB-find-neurons_SS01015_20260815_143937/
 all_neurons.csv                       # combined matches across datasets

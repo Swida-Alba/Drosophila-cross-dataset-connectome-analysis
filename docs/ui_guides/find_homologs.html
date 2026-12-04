@@ -39,6 +39,18 @@
   <tr><td>Sort By</td><td>jaccard</td><td>Ordering metric for the candidate list (top-N cut) — jaccard, rank_union, cosine (rank_corr is always computed but not selectable). Sorting only: ALL metrics are always computed (same metric set as the sibling Comparison sub-tab).</td></tr>
 </table>
 
+<p>The tab intentionally exposes only the parameters above; the engine
+accepts further tuning knobs that stay at their backend defaults and are
+reached only through the CLI (<code>src/comparison/profile_comparator.py</code>,
+<code>HomologFinder.find_homologs_multi</code>): the candidate-tuning set
+(<code>score_weights</code>, <code>min_shared_partners</code>,
+<code>vector_prune_fraction</code>, <code>prefilter_rank_metric</code>,
+<code>min_weight</code>, <code>include_partner_details</code>,
+<code>top_n_details</code>) and the statistical shuffle-test set
+(<code>run_shuffle_test</code>, <code>n_shuffles</code>,
+<code>shuffle_seed</code>, <code>morph_null_k</code>) — every saved
+<code>parameters.json</code> therefore shows values you never chose for
+these; they are the engine's own defaults.</p>
 <h2>Similarity metric formulas</h2>
 <p>Each pair is scored with the same metrics (all are always computed; <b>Sort By</b> only picks the ranking cutoff). Let A and B be two connectivity profiles (partner type → weight, top-K per direction) and ρ the Spearman rank correlation of two weight vectors. Rank correlations are raw (−1 to 1); there is no normalized 0–1 variant and no <code>combined</code> score.</p>
 <table>

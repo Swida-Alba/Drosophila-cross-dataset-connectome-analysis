@@ -79,6 +79,18 @@ Download FlyLight driver-line imagery directly from the Janelia S3 bucket (<code
 </table>
 
   
+The download engine carries a few more knobs this tab does not expose:
+<code>collections</code>, <code>auto\_discover</code>,
+<code>simple\_mode\_min\_files</code>, <code>automatic\_fallback</code>
+(constructor) and <code>dry\_run</code>, <code>background\_color</code>
+(download call) stay at their backend defaults — CLI-only. Two flags are
+<b>forced on</b> by the tab instead of offered:
+<code>use\_boto3</code> (without it the public bucket rate-limits the
+per-file HTTP fallback hard) and <code>include\_vt\_lines</code> (the
+split half of the line search). A <code>parameters.json</code> recording
+<code>true</code> for both is the tab's doing, not a choice you made.
+
+  
 ## Notes
 
 - Downloads need internet access to <code>s3.amazonaws.com</code> and <code>flimg.janelia.org</code>; no API token is required (public data).

@@ -20,6 +20,15 @@ The Morphology tab holds the skeleton-based similarity workflows, switched with 
   <a href="cross_dataset_morphology.html">Cross-Dataset guide</a>.
 </div>
 
+<div class="callout info">
+  <b>Parallelism is fixed, not a setting:</b> every morphological run
+  (Find Similar, intra-dataset Comparison, and cross-dataset comparison)
+  uses <b>8 parallel skeleton workers</b>, pinned by the tab itself
+  (<code>src/morphology.py</code>). The Max Workers controls on
+  FlyLight, NeuronBridge Find Lines, and Cross-Dataset apply to their own
+  subprocesses only and never affect morphology.
+</div>
+
   
 ## Which sub-tab do I need?
 
