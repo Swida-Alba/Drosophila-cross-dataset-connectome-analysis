@@ -136,55 +136,53 @@ def create_nb_find_neuron_tab():
             return
 
         output_panel.clear()
-        output_panel.set_running(True)
-        visualization_values = visualization_settings.values()
-        if visualize.value:
-            visualization_settings.warn_empty_custom_palettes()
+        with output_panel.running():
+            visualization_values = visualization_settings.values()
+            if visualize.value:
+                visualization_settings.warn_empty_custom_palettes()
 
-        constructor_params = {
-            "verbose": True,
-            "use_cache": bool(get_user_default("nb_use_cache")),
-        }
+            constructor_params = {
+                "verbose": True,
+                "use_cache": bool(get_user_default("nb_use_cache")),
+            }
 
-        method_params = {
-            "line_names": lines,
-            "output_dir": output_dir.value,
-            "match_type": match_algo.value,
-            "top_n": int(top_n.value),
-            "min_score": float(min_score.value),
-            "visualize_top_n": (
-                visualization_values["visualize_top_n"]
-                if visualize.value else 0
-            ),
-            "generate_individual_profiles": profile_formats(
-                profile_pdf.value, visualize.value),
-            "visualize_by": visualization_values["visualize_by"],
-            "visualization_settings": visualization_values,
-            "sort_by": sort_by.value,
-            "pdf_images_per_page": (int(pdf_cols.value), int(pdf_rows.value)),
-            # The profile background comes from the Advanced Visualization
-            # panel's 'Background'; the backend lets visualization_settings win,
-            # so record the value that is actually used.
-            "background_color": visualization_values.get("background_color", "white"),
-            "keep_per_match_csv": detail_flags()["keep_per_match_csv"],
-        }
+            method_params = {
+                "line_names": lines,
+                "output_dir": output_dir.value,
+                "match_type": match_algo.value,
+                "top_n": int(top_n.value),
+                "min_score": float(min_score.value),
+                "visualize_top_n": (
+                    visualization_values["visualize_top_n"]
+                    if visualize.value else 0
+                ),
+                "generate_individual_profiles": profile_formats(
+                    profile_pdf.value, visualize.value),
+                "visualize_by": visualization_values["visualize_by"],
+                "visualization_settings": visualization_values,
+                "sort_by": sort_by.value,
+                "pdf_images_per_page": (int(pdf_cols.value), int(pdf_rows.value)),
+                # The profile background comes from the Advanced Visualization
+                # panel's 'Background'; the backend lets visualization_settings win,
+                # so record the value that is actually used.
+                "background_color": visualization_values.get("background_color", "white"),
+                "keep_per_match_csv": detail_flags()["keep_per_match_csv"],
+            }
 
-        result = await output_panel.run(runner, "nb_find_neuron", constructor_params, "find_neurons",
-                                        method_params=method_params,
-                                        output_dir=output_dir.value)
+            result = await output_panel.run(runner, "nb_find_neuron", constructor_params, "find_neurons",
+                                            method_params=method_params,
+                                            output_dir=output_dir.value)
 
-        # A completed search means the driver lines matched EM neurons; keep
-        # them in the query history without dataset provenance (NeuronBridge
-        # searches every dataset). Driver-line history is intentionally kept
-        # separate from the neuron-query history.
-        if result["returncode"] == 0:
-            from ..line_history_store import record as _record_history
-            _record_history([str(v) for v in lines])
+            # A completed search means the driver lines matched EM neurons; keep
+            # them in the query history without dataset provenance (NeuronBridge
+            # searches every dataset). Driver-line history is intentionally kept
+            # separate from the neuron-query history.
+            if result["returncode"] == 0:
+                from ..line_history_store import record as _record_history
+                _record_history([str(v) for v in lines])
 
-        output_panel.set_running(False)
-        output_panel.set_status("Completed" if result["returncode"] == 0 else "Failed",
-                                "green" if result["returncode"] == 0 else "red")
-        output_panel.show_files(result["files"], result.get("output_folder") or output_dir.value)
+            output_panel.set_status("Completed" if result["returncode"] == 0 else "Failed",
+                                    "green" if result["returncode"] == 0 else "red")
+            output_panel.show_files(result["files"], result.get("output_folder") or output_dir.value)
 
     output_panel.run_button.on_click(run_find_neuron)
-    output_panel.cancel_button.on_click(runner.cancel)

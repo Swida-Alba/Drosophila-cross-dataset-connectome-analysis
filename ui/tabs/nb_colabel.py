@@ -163,75 +163,72 @@ def create_nb_colabel_tab():
             return
 
         output_panel.clear()
-        output_panel.set_running(True)
+        with output_panel.running():
 
-        ds = "all" if dataset.value in (None, "(all)") else dataset.value
+            ds = "all" if dataset.value in (None, "(all)") else dataset.value
 
-        methods = []
-        if method_jaccard.value: methods.append("jaccard")
-        if method_weighted.value: methods.append("weighted_jaccard")
-        if not methods:
-            ui.notify("Select at least one similarity method", type="warning")
-            output_panel.set_running(False)
-            return
+            methods = []
+            if method_jaccard.value: methods.append("jaccard")
+            if method_weighted.value: methods.append("weighted_jaccard")
+            if not methods:
+                ui.notify("Select at least one similarity method", type="warning")
+                return
 
-        visualization_values = visualization_settings.values()
-        if visualize_3d.value:
-            visualization_settings.warn_empty_custom_palettes()
-        if gen_report.value and not gen_heatmap.value:
-            ui.notify(
-                "Heatmaps are off: the HTML report will link the CSV outputs "
-                "without embedded heatmap frames.",
-                type="info",
-            )
-        constructor_params = {
-            "verbose": True,
-            "use_cache": bool(get_user_default("nb_use_cache")),
-        }
+            visualization_values = visualization_settings.values()
+            if visualize_3d.value:
+                visualization_settings.warn_empty_custom_palettes()
+            if gen_report.value and not gen_heatmap.value:
+                ui.notify(
+                    "Heatmaps are off: the HTML report will link the CSV outputs "
+                    "without embedded heatmap frames.",
+                    type="info",
+                )
+            constructor_params = {
+                "verbose": True,
+                "use_cache": bool(get_user_default("nb_use_cache")),
+            }
 
-        method_params = {
-            "lines": lines,
-            "match_type": match_algo.value,
-            "output_dir": output_dir.value,
-            "similarity_methods": methods,
-            "generate_report": gen_report.value,
-            "visualize": gen_heatmap.value,
-            "visualize_top_n": (
-                visualization_values["visualize_top_n"]
-                if visualize_3d.value else 0
-            ),
-            "generate_individual_profiles": profile_formats(
-                profile_pdf.value, visualize_3d.value),
-            "top_n_neurons": int(top_n.value),
-            "min_score": float(min_score.value),
-            "min_type_avg_score": float(min_type_avg_score.value),
-            "sort_by": sort_by.value,
-            # The profile background comes from the Advanced Visualization
-            # panel's 'Background'; the backend lets visualization_settings win,
-            # so record the value that is actually used.
-            "background_color": visualization_values.get("background_color", "white"),
-            "pdf_images_per_page": (int(pdf_cols.value), int(pdf_rows.value)),
-            "datasets_to_visualize": ds,
-            "visualize_by": visualization_values["visualize_by"],
-            "visualization_settings": visualization_values,
-            "keep_per_match_csv": detail_flags()["keep_per_match_csv"],
-        }
+            method_params = {
+                "lines": lines,
+                "match_type": match_algo.value,
+                "output_dir": output_dir.value,
+                "similarity_methods": methods,
+                "generate_report": gen_report.value,
+                "visualize": gen_heatmap.value,
+                "visualize_top_n": (
+                    visualization_values["visualize_top_n"]
+                    if visualize_3d.value else 0
+                ),
+                "generate_individual_profiles": profile_formats(
+                    profile_pdf.value, visualize_3d.value),
+                "top_n_neurons": int(top_n.value),
+                "min_score": float(min_score.value),
+                "min_type_avg_score": float(min_type_avg_score.value),
+                "sort_by": sort_by.value,
+                # The profile background comes from the Advanced Visualization
+                # panel's 'Background'; the backend lets visualization_settings win,
+                # so record the value that is actually used.
+                "background_color": visualization_values.get("background_color", "white"),
+                "pdf_images_per_page": (int(pdf_cols.value), int(pdf_rows.value)),
+                "datasets_to_visualize": ds,
+                "visualize_by": visualization_values["visualize_by"],
+                "visualization_settings": visualization_values,
+                "keep_per_match_csv": detail_flags()["keep_per_match_csv"],
+            }
 
-        result = await output_panel.run(runner, "nb_colabel", constructor_params, "colabel",
-                                        method_params=method_params,
-                                        output_dir=output_dir.value)
+            result = await output_panel.run(runner, "nb_colabel", constructor_params, "colabel",
+                                            method_params=method_params,
+                                            output_dir=output_dir.value)
 
-        # Co-labeling always searches every NeuronBridge dataset, so the
-        # Driver lines use their own history list; co-labeling is not a neuron
-        # query and must not pollute the neuron history.
-        if result["returncode"] == 0:
-            from ..line_history_store import record as _record_history
-            _record_history([str(v) for v in lines])
+            # Co-labeling always searches every NeuronBridge dataset, so the
+            # Driver lines use their own history list; co-labeling is not a neuron
+            # query and must not pollute the neuron history.
+            if result["returncode"] == 0:
+                from ..line_history_store import record as _record_history
+                _record_history([str(v) for v in lines])
 
-        output_panel.set_running(False)
-        output_panel.set_status("Completed" if result["returncode"] == 0 else "Failed",
-                                "green" if result["returncode"] == 0 else "red")
-        output_panel.show_files(result["files"], result.get("output_folder") or output_dir.value)
+            output_panel.set_status("Completed" if result["returncode"] == 0 else "Failed",
+                                    "green" if result["returncode"] == 0 else "red")
+            output_panel.show_files(result["files"], result.get("output_folder") or output_dir.value)
 
     output_panel.run_button.on_click(run_colabel)
-    output_panel.cancel_button.on_click(runner.cancel)

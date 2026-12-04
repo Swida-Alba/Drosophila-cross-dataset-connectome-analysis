@@ -694,8 +694,6 @@ def create_connectivity_tab():
             comparison_output.set_running(False)
 
     similar_output.run_button.on_click(run_similar)
-    similar_output.cancel_button.on_click(similar_runner.cancel)
     comparison_output.run_button.on_click(run_comparison)
-    comparison_output.cancel_button.on_click(comparison_runner.cancel)
 
     sync_mode()

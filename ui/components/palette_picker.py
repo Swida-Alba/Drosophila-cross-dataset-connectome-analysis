@@ -347,7 +347,7 @@ def _render_color_strip(
     whose color matches.
     """
     if len(colors) > 20 and click is None:
-        strip = ui.element("div").classes(f"drocat-palette-strip {classes}").style(
+        ui.element("div").classes(f"drocat-palette-strip {classes}").style(
             _gradient_style(colors, height)
         )
         return
@@ -607,7 +607,7 @@ def palette_editor(
             swatch_area = ui.row().classes(
                 "gap-0 flex-grow drocat-palette-swatches"
             )
-            reset_button = ui.button(
+            ui.button(
                 icon="restart_alt", on_click=lambda: reset_all()
             ).props(
                 'flat dense round aria-label="Reset palette"'

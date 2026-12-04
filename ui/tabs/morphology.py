@@ -17,7 +17,6 @@ from nicegui import ui
 
 from ..config import (
     CANDIDATE_SOURCE_OPTIONS,
-    DEFAULTS,
     MORPH_LEVEL_OPTIONS,
     MORPH_METHOD_OPTIONS,
     PROJECT_ROOT,
@@ -331,17 +330,17 @@ def create_morphology_tab():
                 with ui.row().classes("w-full items-center gap-4"):
                     visualize = checkbox_input(
                         "Visualize Top Results",
-                        DEFAULTS["morph_visualize_top_n"] > 0,
+                        get_user_default("morph_visualize_top_n") > 0,
                         hint="Render optional 3D skeletons for the highest-ranked results.",
                     )
                 visualization_settings = skeleton_visualization_settings(
-                    default_top_n=DEFAULTS["morph_visualize_top_n"],
+                    default_top_n=get_user_default("morph_visualize_top_n"),
                     top_n_label="Visualize Top N Types / Neurons",
                     top_n_hint=(
                         "Number of top results to render. The grouping choice "
                         "controls whether types or individual bodyIds are shown."
                     ),
-                    default_visualize_by=DEFAULTS["morph_visualize_by"],
+                    default_visualize_by=get_user_default("morph_visualize_by"),
                     show_high_quality_warning=True,
                     dataset_provider=lambda: dataset.value,
                     dataset_watchers=[dataset],
@@ -816,6 +815,10 @@ def create_morphology_tab():
             "output_dir": morph_output_dir.value,
             "saveas": "",
             "verbose": True,
+            # Fixed at the engine's own default (UI audit UI-007): unlike
+            # the worker controls on FlyLight / Find Lines / Cross-Dataset,
+            # morphology runs never expose a worker knob — the value is
+            # documented in the morphology guides instead.
             "n_workers": 8,
             "use_cache": get_user_default("use_cache"),
             # Raw skeleton persistence is now unconditional and shared with
@@ -873,7 +876,6 @@ def create_morphology_tab():
             output_panel.set_running(False)
 
     output_panel.run_button.on_click(run_find_similar)
-    output_panel.cancel_button.on_click(similar_runner.cancel)
 
     async def run_comparison():
         selected = list(comparison_datasets.value or [])
@@ -985,6 +987,8 @@ def create_morphology_tab():
                     "generate_heatmaps": bool(comparison_heatmaps.value),
                     "show_figures": bool(comparison_show_figures.value),
                     "verbose": True,
+                    # Fixed at the engine default — see the Find Similar
+                    # payload comment (UI-007).
                     "n_workers": 8,
                 }
                 if mapping_path:
@@ -1007,6 +1011,8 @@ def create_morphology_tab():
                     "generate_heatmaps": bool(comparison_heatmaps.value),
                     "show_figures": bool(comparison_show_figures.value),
                     "verbose": True,
+                    # Fixed at the engine default — see the Find Similar
+                    # payload comment (UI-007).
                     "n_workers": 8,
                     "use_cache": bool(comparison_use_cache.value),
                     "visualize": viz_on,
@@ -1053,7 +1059,6 @@ def create_morphology_tab():
             comparison_output.set_running(False)
 
     comparison_output.run_button.on_click(run_comparison)
-    comparison_output.cancel_button.on_click(comparison_runner.cancel)
 
     sync_mode()
     on_dataset_change()

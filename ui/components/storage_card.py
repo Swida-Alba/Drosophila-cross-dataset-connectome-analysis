@@ -411,7 +411,7 @@ class StorageCard:
 
     def _render_roots(self) -> None:
         """Rebuild the recorded-root chips (✕ forgets the root)."""
-        from ..config import get_storage_scan_roots, remove_storage_scan_root
+        from ..config import get_storage_scan_roots
         self.roots_row.clear()
         roots = get_storage_scan_roots()
         with self.roots_row:

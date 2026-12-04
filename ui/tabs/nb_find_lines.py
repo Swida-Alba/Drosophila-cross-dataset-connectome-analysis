@@ -9,7 +9,6 @@ toggle routes each query chip through the cross-dataset type mapper into
 every hosted release before searching.
 """
 
-import json
 import time
 
 from nicegui import ui
@@ -497,101 +496,99 @@ def create_nb_find_lines_tab():
             pass
 
         output_panel.clear()
-        output_panel.set_running(True)
+        with output_panel.running():
 
-        constructor_params = {
-            "verbose": True,
-            "separate_splitgal4": separate_split.value,
-            "region": region.value,
-            "max_workers": int(max_workers.value),
-            "use_cache": bool(get_user_default("nb_use_cache")),
-        }
+            constructor_params = {
+                "verbose": True,
+                "separate_splitgal4": separate_split.value,
+                "region": region.value,
+                "max_workers": int(max_workers.value),
+                "use_cache": bool(get_user_default("nb_use_cache")),
+            }
 
-        # Determine download_images source
-        dl_source = None
-        if download_images.value and download_flylight.value:
-            dl_source = 'both'
-        elif download_flylight.value:
-            dl_source = 'flylight'
-        elif download_images.value:
-            dl_source = 'neuronbridge'
+            # Determine download_images source
+            dl_source = None
+            if download_images.value and download_flylight.value:
+                dl_source = 'both'
+            elif download_flylight.value:
+                dl_source = 'flylight'
+            elif download_images.value:
+                dl_source = 'neuronbridge'
 
-        # Summary formats: PDF and/or PPTX (the backend accepts a list). The
-        # summaries are built from downloaded images, so with no source
-        # checked they are not requested: the checkboxes keep their values
-        # while disabled, and the run must not record a summary it cannot
-        # write.
-        summary_formats = []
-        if dl_source:
-            if generate_pdf.value:
-                summary_formats.append("pdf")
-            if generate_pptx.value:
-                summary_formats.append("pptx")
+            # Summary formats: PDF and/or PPTX (the backend accepts a list). The
+            # summaries are built from downloaded images, so with no source
+            # checked they are not requested: the checkboxes keep their values
+            # while disabled, and the run must not record a summary it cannot
+            # write.
+            summary_formats = []
+            if dl_source:
+                if generate_pdf.value:
+                    summary_formats.append("pdf")
+                if generate_pptx.value:
+                    summary_formats.append("pptx")
 
-        method_params = {
-            "queries": query,
-            "dataset": ds,
-            "output_dir": output_dir.value,
-            "match_type": match_algo.value,
-            "download_images": dl_source,
-            "download_img_for_top_n_lines": int(top_image_lines.value) if dl_source else None,
-            "summary_format": summary_formats or None,
-            "sort_by": sort_by.value,
-            "image_formats": image_formats.value or ["png"],
-            "image_types": image_types.value or ["cdm"],
-            "max_download_images_per_line": int(max_download_images.value) if dl_source else None,
-            "flylight_category": flylight_category.value or None,
-            "simple_mode": simple_mode.value,
-            "organize_by_region": organize_by_region.value,
-            "pdf_images_per_page": (int(pdf_cols.value), int(pdf_rows.value)),
-            "summary_background_color": summary_background.value,
-        }
-        tool_name = "nb_find_lines"
-        if expand:
-            tool_name = "nb_find_lines_expanded"
-            method_params["expand_names"] = True
-            method_params["coverage_datasets"] = list(DATASETS)
-            # Retention is orchestrator-level: only the expanded tool owns
-            # the run folder the window sweeps.
-            method_params.update(detail_flags())
-            method_params["compact_keep_last_n"] = int(compact_keep_last_n.value)
-        else:
-            method_params.update(detail_flags())
+            method_params = {
+                "queries": query,
+                "dataset": ds,
+                "output_dir": output_dir.value,
+                "match_type": match_algo.value,
+                "download_images": dl_source,
+                "download_img_for_top_n_lines": int(top_image_lines.value) if dl_source else None,
+                "summary_format": summary_formats or None,
+                "sort_by": sort_by.value,
+                "image_formats": image_formats.value or ["png"],
+                "image_types": image_types.value or ["cdm"],
+                "max_download_images_per_line": int(max_download_images.value) if dl_source else None,
+                "flylight_category": flylight_category.value or None,
+                "simple_mode": simple_mode.value,
+                "organize_by_region": organize_by_region.value,
+                "pdf_images_per_page": (int(pdf_cols.value), int(pdf_rows.value)),
+                "summary_background_color": summary_background.value,
+            }
+            tool_name = "nb_find_lines"
+            if expand:
+                tool_name = "nb_find_lines_expanded"
+                method_params["expand_names"] = True
+                method_params["coverage_datasets"] = list(DATASETS)
+                # Retention is orchestrator-level: only the expanded tool owns
+                # the run folder the window sweeps.
+                method_params.update(detail_flags())
+                method_params["compact_keep_last_n"] = int(compact_keep_last_n.value)
+            else:
+                method_params.update(detail_flags())
 
-        result = await output_panel.run(runner, tool_name, constructor_params, "find_lines",
-                                        method_params=method_params,
-                                        output_dir=output_dir.value)
+            result = await output_panel.run(runner, tool_name, constructor_params, "find_lines",
+                                            method_params=method_params,
+                                            output_dir=output_dir.value)
 
-        # A completed search means the queried EM identifiers resolved.
-        # A dataset-scoped run records that scope; '(all)' leaves the
-        # entries unscoped so they appear in every dataset's history list.
-        # Per-value badges use exact local-pool membership, so a
-        # male-cns-only type never carries the other datasets' tags.
-        if result["returncode"] == 0:
-            from ..history_store import record as _record_history
-            # Record the chips the user typed, not the run payload: `query`
-            # holds the mode's regex patterns, and a history chip is
-            # re-inserted verbatim, so `.*PPL.*` came back as a literal type
-            # name (NB-UI-07). `history_store.record` documents "raw chips,
-            # pre-pattern".
-            values = [str(v) for v in neurons]
-            value_datasets = {}
-            try:
-                from ..type_suggestions import datasets_resolving
-                value_datasets = datasets_resolving(
-                    values, selected or DATASETS)
-            except Exception:
+            # A completed search means the queried EM identifiers resolved.
+            # A dataset-scoped run records that scope; '(all)' leaves the
+            # entries unscoped so they appear in every dataset's history list.
+            # Per-value badges use exact local-pool membership, so a
+            # male-cns-only type never carries the other datasets' tags.
+            if result["returncode"] == 0:
+                from ..history_store import record as _record_history
+                # Record the chips the user typed, not the run payload: `query`
+                # holds the mode's regex patterns, and a history chip is
+                # re-inserted verbatim, so `.*PPL.*` came back as a literal type
+                # name (NB-UI-07). `history_store.record` documents "raw chips,
+                # pre-pattern".
+                values = [str(v) for v in neurons]
                 value_datasets = {}
-            _record_history(
-                values,
-                datasets=selected or None,
-                value_datasets=value_datasets,
-            )
+                try:
+                    from ..type_suggestions import datasets_resolving
+                    value_datasets = datasets_resolving(
+                        values, selected or DATASETS)
+                except Exception:
+                    value_datasets = {}
+                _record_history(
+                    values,
+                    datasets=selected or None,
+                    value_datasets=value_datasets,
+                )
 
-        output_panel.set_running(False)
-        output_panel.set_status("Completed" if result["returncode"] == 0 else "Failed",
-                                "green" if result["returncode"] == 0 else "red")
-        output_panel.show_files(result["files"], result.get("output_folder") or output_dir.value)
+            output_panel.set_status("Completed" if result["returncode"] == 0 else "Failed",
+                                    "green" if result["returncode"] == 0 else "red")
+            output_panel.show_files(result["files"], result.get("output_folder") or output_dir.value)
 
     output_panel.run_button.on_click(run_find_lines)
-    output_panel.cancel_button.on_click(runner.cancel)

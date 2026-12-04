@@ -2997,10 +2997,6 @@ def _render_index(
                 "__map_origin": _fit(column_texts["__map_origin"], 170, 360),
             }
             try:
-                from comparison.mapping_visualization import (
-                    build_mapping_flows,
-                )
-
                 flows, pools = _mapping_flows_and_pools(entry)
             except Exception:
                 flows, pools = [], {}

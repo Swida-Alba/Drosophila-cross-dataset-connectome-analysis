@@ -51,6 +51,10 @@ def _build_downloader(
         simple_mode=simple_mode,
         max_workers=max_workers,
         verbose=verbose,
+        # Forced True, never exposed (UI audit UI-009): without boto3 the
+        # downloader falls back to per-file HTTP, which the public bucket
+        # rate-limits hard; VT lines are the split half the tab's line
+        # search exists to cover — turning either off only degrades runs.
         use_boto3=True,
         include_vt_lines=True,
     )
@@ -84,7 +88,7 @@ def create_flylight_tab():
         icon="download",
         tag="FlyLight",
         tag_color="green",
-        doc="flylight_downloader.html",
+        doc="flylight_downloader.md",
     )
 
     with form_col:
@@ -275,58 +279,57 @@ def create_flylight_tab():
             return
 
         output_panel.clear()
-        output_panel.set_running(True)
+        with output_panel.running():
 
-        constructor_params = {
-            "output_dir": selected_output_dir,
-            "formats": formats.value or ["png"],
-            "image_types": image_types.value or ["mip"],
-            "region": region.value,
-            "collection_category": categories.value or None,
-            "max_workers": int(max_workers.value),
-            "simple_mode": simple_mode.value,
-            "use_boto3": True,
-            "include_vt_lines": True,
-            "verbose": "pbar",
-        }
+            constructor_params = {
+                "output_dir": selected_output_dir,
+                "formats": formats.value or ["png"],
+                "image_types": image_types.value or ["mip"],
+                "region": region.value,
+                "collection_category": categories.value or None,
+                "max_workers": int(max_workers.value),
+                "simple_mode": simple_mode.value,
+                # Forced True, never exposed — see the constructor comment.
+                "use_boto3": True,
+                "include_vt_lines": True,
+                "verbose": "pbar",
+            }
 
-        summary_value = None if summary.value == "none" else summary.value
-        if summary_value == "pdf + pptx":
-            summary_value = ["pdf", "pptx"]
+            summary_value = None if summary.value == "none" else summary.value
+            if summary_value == "pdf + pptx":
+                summary_value = ["pdf", "pptx"]
 
-        method_params = {
-            "line_name": line_names,
-            "output_dir": selected_output_dir,
-            "max_files": int(max_files.value) if max_files.value else None,
-            "flat_structure": flat_structure.value,
-            "add_timestamp": add_timestamp.value,
-            "generate_summary": summary_value,
-            "summary_images_per_page": (int(summary_cols.value), int(summary_rows.value)),
-        }
+            method_params = {
+                "line_name": line_names,
+                "output_dir": selected_output_dir,
+                "max_files": int(max_files.value) if max_files.value else None,
+                "flat_structure": flat_structure.value,
+                "add_timestamp": add_timestamp.value,
+                "generate_summary": summary_value,
+                "summary_images_per_page": (int(summary_cols.value), int(summary_rows.value)),
+            }
 
-        result = await output_panel.run(
-            runner, "flylight_download", constructor_params, "download",
-            method_params=method_params,
-            output_dir=selected_output_dir,
-        )
+            result = await output_panel.run(
+                runner, "flylight_download", constructor_params, "download",
+                method_params=method_params,
+                output_dir=selected_output_dir,
+            )
 
-        # A completed download means the driver lines existed on FlyLight;
-        # Keep them in the separate driver-line history (imagery is not tied
-        # to a connectome dataset).
-        if result["returncode"] == 0:
-            from ..line_history_store import record as _record_history
-            _record_history([str(v) for v in line_names])
+            # A completed download means the driver lines existed on FlyLight;
+            # Keep them in the separate driver-line history (imagery is not tied
+            # to a connectome dataset).
+            if result["returncode"] == 0:
+                from ..line_history_store import record as _record_history
+                _record_history([str(v) for v in line_names])
 
-        output_panel.set_running(False)
-        output_panel.set_status(
-            "Completed" if result["returncode"] == 0 else "Failed",
-            "green" if result["returncode"] == 0 else "red",
-        )
-        output_panel.show_files(
-            result["files"], result.get("output_folder") or selected_output_dir
-        )
+            output_panel.set_status(
+                "Completed" if result["returncode"] == 0 else "Failed",
+                "green" if result["returncode"] == 0 else "red",
+            )
+            output_panel.show_files(
+                result["files"], result.get("output_folder") or selected_output_dir
+            )
 
     output_panel.run_button.on_click(run_download)
-    output_panel.cancel_button.on_click(runner.cancel)
     search_btn.on_click(do_search)
     list_btn.on_click(do_list)
