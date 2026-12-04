@@ -118,3 +118,7 @@ background_research/
 # ZCode's ignore config (tool state, like .zcode/): synced from this
 # .gitignore + ZCode defaults; kept local, never committed.
 .zcodeignore
+
+# Agent background-task output (call_*.output files). Tool state, never
+# committed.
+.runtime/
