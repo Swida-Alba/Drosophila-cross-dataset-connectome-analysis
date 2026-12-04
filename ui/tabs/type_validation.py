@@ -656,111 +656,109 @@ def create_type_validation_tab():
                 cp[field] = float(widget.value) if is_float else int(widget.value)
 
         output_panel.clear()
-        output_panel.set_running(True)
-        result = await output_panel.run(runner, "type_mapping_validation", cp, "run",
-                                        output_dir=output_dir.value)
-        rc = result.get("returncode")
-        run_dir = result.get("output_folder") or output_dir.value or ""
+        with output_panel.running():
+            result = await output_panel.run(runner, "type_mapping_validation", cp, "run",
+                                            output_dir=output_dir.value)
+            rc = result.get("returncode")
+            run_dir = result.get("output_folder") or output_dir.value or ""
 
-        # Post-run provenance banner. An unsupported pair / out-of-scope query is
-        # NOT an error — it writes an empty run — so surface "no branches"
-        # explicitly. set_coverage.json holds two ROLE-named blocks plus the
-        # dataset labels:
-        #   {"source_dataset", "target_dataset",
-        #    "source": {total_queried, assigned, fill_proposed_only,
-        #               unpaired_unproposed, per_type:{...}}, "target": {...}}
-        try:
-            if rc != 0:
-                output_panel.clear_notice()
-            else:
-                n_branches = -1
-                pair_path = os.path.join(run_dir, "validation", "pair_summary.csv")
-                if os.path.isfile(pair_path):
-                    try:
-                        with open(pair_path, encoding="utf-8") as pf:
-                            n_branches = sum(1 for _ in pf) - 1  # minus header
-                    except Exception:
-                        n_branches = -1
-                bits = []
-                cov_path = os.path.join(run_dir, "set_coverage.json")
-                if os.path.isfile(cov_path):
-                    with open(cov_path, encoding="utf-8") as fh:
-                        cov = json.load(fh)
-                    for ds, block in list(cov.items())[:4]:
-                        if isinstance(block, dict):
-                            total = block.get("total_queried")
-                            assigned = block.get("assigned")
-                            fill = block.get("fill_proposed_only")
-                            unpaired = block.get("unpaired_unproposed")
-                            if total is not None and assigned is not None:
-                                bits.append(
-                                    f"{ds}: {assigned}/{total} assigned"
-                                    + (f", {fill} fill-only" if fill is not None else "")
-                                    + (f", {unpaired} unpaired" if unpaired is not None else ""))
-                        elif isinstance(block, (int, float)):
-                            bits.append(f"{ds}={block}")
-                if not bits and n_branches <= 0:
-                    output_panel.set_notice(
-                        "Completed — but NO type pairs / branches were resolved for "
-                        "this scope, so the report is empty. The mapping covers none "
-                        "of the queried types, or the source→target pair is not "
-                        "supported. Try a type present in both datasets.")
-                elif bits:
-                    output_panel.set_notice("Set coverage — " + "; ".join(bits))
+            # Post-run provenance banner. An unsupported pair / out-of-scope query is
+            # NOT an error — it writes an empty run — so surface "no branches"
+            # explicitly. set_coverage.json holds two ROLE-named blocks plus the
+            # dataset labels:
+            #   {"source_dataset", "target_dataset",
+            #    "source": {total_queried, assigned, fill_proposed_only,
+            #               unpaired_unproposed, per_type:{...}}, "target": {...}}
+            try:
+                if rc != 0:
+                    output_panel.clear_notice()
                 else:
-                    output_panel.set_notice(
-                        f"Completed — {n_branches} branch(es) validated.")
-        except Exception as exc:
-            # This reader includes the ONLY signal for a successful-but-empty
-            # run (unsupported dataset pair); a silent drop leaves a bare
-            # "Completed". Keep the UI stable but leave a trace.
-            logging.debug("set-coverage notice unavailable: %s", exc)
-
-        # Cap-and-warn (§3.2): surface the backend's scenes cap as a
-        # persistent notice (user decision 2026-09-19: cap properly and tell
-        # the user to split the run).
-        if rc == 0 and run_dir and os.path.isdir(run_dir):
-            try:
-                cap_line = _scene_cap_line(run_dir)
-                if cap_line:
-                    output_panel.set_notice(cap_line)
+                    n_branches = -1
+                    pair_path = os.path.join(run_dir, "validation", "pair_summary.csv")
+                    if os.path.isfile(pair_path):
+                        try:
+                            with open(pair_path, encoding="utf-8") as pf:
+                                n_branches = sum(1 for _ in pf) - 1  # minus header
+                        except Exception:
+                            n_branches = -1
+                    bits = []
+                    cov_path = os.path.join(run_dir, "set_coverage.json")
+                    if os.path.isfile(cov_path):
+                        with open(cov_path, encoding="utf-8") as fh:
+                            cov = json.load(fh)
+                        for ds, block in list(cov.items())[:4]:
+                            if isinstance(block, dict):
+                                total = block.get("total_queried")
+                                assigned = block.get("assigned")
+                                fill = block.get("fill_proposed_only")
+                                unpaired = block.get("unpaired_unproposed")
+                                if total is not None and assigned is not None:
+                                    bits.append(
+                                        f"{ds}: {assigned}/{total} assigned"
+                                        + (f", {fill} fill-only" if fill is not None else "")
+                                        + (f", {unpaired} unpaired" if unpaired is not None else ""))
+                            elif isinstance(block, (int, float)):
+                                bits.append(f"{ds}={block}")
+                    if not bits and n_branches <= 0:
+                        output_panel.set_notice(
+                            "Completed — but NO type pairs / branches were resolved for "
+                            "this scope, so the report is empty. The mapping covers none "
+                            "of the queried types, or the source→target pair is not "
+                            "supported. Try a type present in both datasets.")
+                    elif bits:
+                        output_panel.set_notice("Set coverage — " + "; ".join(bits))
+                    else:
+                        output_panel.set_notice(
+                            f"Completed — {n_branches} branch(es) validated.")
             except Exception as exc:
-                logging.debug("scene-cap notice unavailable: %s", exc)
+                # This reader includes the ONLY signal for a successful-but-empty
+                # run (unsupported dataset pair); a silent drop leaves a bare
+                # "Completed". Keep the UI stable but leave a trace.
+                logging.debug("set-coverage notice unavailable: %s", exc)
 
-        # Record query chips into the shared history (single-dataset scope).
-        if rc == 0:
-            try:
-                from ..history_store import record as _record_history
+            # Cap-and-warn (§3.2): surface the backend's scenes cap as a
+            # persistent notice (user decision 2026-09-19: cap properly and tell
+            # the user to split the run).
+            if rc == 0 and run_dir and os.path.isdir(run_dir):
                 try:
-                    from ..type_suggestions import datasets_resolving
-                    vd = datasets_resolving(raw_values, [source, target])
+                    cap_line = _scene_cap_line(run_dir)
+                    if cap_line:
+                        output_panel.set_notice(cap_line)
+                except Exception as exc:
+                    logging.debug("scene-cap notice unavailable: %s", exc)
+
+            # Record query chips into the shared history (single-dataset scope).
+            if rc == 0:
+                try:
+                    from ..history_store import record as _record_history
+                    try:
+                        from ..type_suggestions import datasets_resolving
+                        vd = datasets_resolving(raw_values, [source, target])
+                    except Exception:
+                        vd = {}
+                    _record_history(raw_values, datasets=[source], value_datasets=vd)
                 except Exception:
-                    vd = {}
-                _record_history(raw_values, datasets=[source], value_datasets=vd)
-            except Exception:
-                pass
+                    pass
 
-        output_panel.set_running(False)
-        output_panel.set_status("Completed" if rc == 0 else "Failed",
-                                "green" if rc == 0 else "red")
-        output_panel.show_files(result.get("files", []), run_dir)
+            output_panel.set_status("Completed" if rc == 0 else "Failed",
+                                    "green" if rc == 0 else "red")
+            output_panel.show_files(result.get("files", []), run_dir)
 
-        # Post-run action row.
-        action_row.clear()
-        if rc == 0 and run_dir and os.path.isdir(run_dir):
-            report = os.path.join(run_dir, "report.html")
-            if os.path.isfile(report):
-                ui.button("Open report", icon="insert_chart_outlined",
-                          on_click=lambda p=report: open_file(p)).props("outline dense")
-            ui.button("Open run folder", icon="folder_open",
-                      on_click=lambda d=run_dir: open_folder(d)).props("outline dense")
-            scenes = sorted(glob.glob(os.path.join(
-                run_dir, "visualization", "plot-3d_*", "branches_*.html")),
-                key=os.path.getmtime) if os.path.isdir(
-                os.path.join(run_dir, "visualization")) else []
-            if scenes:
-                ui.button("Open latest scene", icon="view_in_ar",
-                          on_click=lambda s=scenes[-1]: open_file(s)).props("outline dense")
+            # Post-run action row.
+            action_row.clear()
+            if rc == 0 and run_dir and os.path.isdir(run_dir):
+                report = os.path.join(run_dir, "report.html")
+                if os.path.isfile(report):
+                    ui.button("Open report", icon="insert_chart_outlined",
+                              on_click=lambda p=report: open_file(p)).props("outline dense")
+                ui.button("Open run folder", icon="folder_open",
+                          on_click=lambda d=run_dir: open_folder(d)).props("outline dense")
+                scenes = sorted(glob.glob(os.path.join(
+                    run_dir, "visualization", "plot-3d_*", "branches_*.html")),
+                    key=os.path.getmtime) if os.path.isdir(
+                    os.path.join(run_dir, "visualization")) else []
+                if scenes:
+                    ui.button("Open latest scene", icon="view_in_ar",
+                              on_click=lambda s=scenes[-1]: open_file(s)).props("outline dense")
 
     output_panel.run_button.on_click(run_validation)
-    output_panel.cancel_button.on_click(runner.cancel)

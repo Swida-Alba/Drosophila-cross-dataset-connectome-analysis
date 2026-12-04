@@ -211,22 +211,6 @@ def create_find_path_tab():
                          "Type a keyword and press Enter (or leave the field) to add it as a chip.",
                 )
 
-                with param_grid(3):
-                    # F9: ratio/probability filters are disabled (ratio is a
-                    # readout column now). The entrances stay in the code,
-                    # hidden, for the future ratio-weighted mode. They are the
-                    # raw 0-1 knobs and are read by NO payload — the payload's
-                    # ratio comes from the percent field in Core (one unit,
-                    # one conversion point; plan 2026-10-16 A2).
-                    min_ratio = number_input(
-                        "Min Connection Ratio", 0, 0, 1, 0.01,
-                        hint=pc.DORMANT_RATIO_HINT,
-                    ).set_visibility(False)
-                    min_traversal = number_input(
-                        "Min Traversal Prob.", 0, 0, 1, 0.01,
-                        hint="Disabled: traversal_probability is a readout column "
-                             "(ratio/0.3, capped at 1.0) — it no longer filters.",
-                    ).set_visibility(False)
                 with ui.row().classes("gap-4"):
                     with ui.column().classes("gap-0"):
                         max_paths_bodyid = number_input(
@@ -320,76 +304,76 @@ def create_find_path_tab():
             return
 
         output_panel.clear()
-        output_panel.set_running(True)
+        with output_panel.running():
 
-        # Parse keyword filter (chips are already individual keywords)
-        keywords = [str(k) for k in keyword_filter.get_value()[1]] or ['None']
+            # Parse keyword filter (chips are already individual keywords)
+            keywords = [str(k) for k in keyword_filter.get_value()[1]] or ['None']
 
-        constructor_params = {
-            "dataset": dataset.value,
-            "sourceNeurons": sources,
-            "targetNeurons": targets,
-            "output_dir": output_dir.value,
-            # One derivation for the threshold regime (shared with Shortest
-            # Paths and Network): the percent field is converted in exactly
-            # one place, so no tab can read the same engine key in a
-            # different unit.
-            **pc.ratio_payloads(threshold_basis, threshold_combination,
-                                min_synapse, min_ratio_threshold),
-            "min_traversal_probability": 0.0,
-            "max_interlayer": 0 if (src_all or tgt_all) else int(max_interlayer.value),
-            "filter_by": filter_by.value,
-            # F1: StrongestFirst is the only 'all'-mode algorithm; the
-            # selector was removed.
-            "pathfinding": "StrongestFirst",
-            # Corridor lane (plan-corridor-lane.md): off/auto/on; auto
-            # runs the standalone route-scoped pass after deep runs.
-            "corridor_mode": run_mode.value,
-            **run_mode.payload(),
-            # Fix D: the Edge Budget (lossy floor above the N-th strongest
-            # edge, w0 = w1 + 1). 0 = off.
-            "graph_edge_limit_bodyid": int(edge_budget.value),
-            "max_paths_bodyid": int(max_paths_bodyid.value) or None,
-            # Complete Paths no longer exposes the early network preview in
-            # the UI; keep the backend behavior explicitly disabled.
-            "visualize_before_reconstruct": False,
-            "search_columns": search_columns.value,
-            "network_layout": network_layout.value,
-            "use_cache": use_cache.value,
-            "edgeN_limit": int(edge_limit.value),
-            "output_format": output_format.value,
-            "skip_bodyId": skip_bodyid.value,
-            "showfig": show_fig.value,
-            "custom_source_name": custom_source_name.value or '',
-            "custom_target_name": custom_target_name.value or '',
-            "keyword_in_path_to_remove": keywords,
-            "cache_only": cache_only.value,
-            "drop_untyped": drop_untyped.value,
-            "saveas": saveas.value.strip() or "",
-            **hemi.payload(),
-            "find_reciprocal": find_reciprocal.value,
-        }
-        if mapping_path:
-            constructor_params["custom_mapping_file"] = mapping_path
+            constructor_params = {
+                "dataset": dataset.value,
+                "sourceNeurons": sources,
+                "targetNeurons": targets,
+                "output_dir": output_dir.value,
+                # One derivation for the threshold regime (shared with Shortest
+                # Paths and Network): the percent field is converted in exactly
+                # one place, so no tab can read the same engine key in a
+                # different unit.
+                **pc.ratio_payloads(threshold_basis, threshold_combination,
+                                    min_synapse, min_ratio_threshold),
+                # F9 readout column — never a filter. The literal satisfies
+                # the engine signature (see the F9 note in ui/config.py).
+                "min_traversal_probability": 0.0,
+                "max_interlayer": 0 if (src_all or tgt_all) else int(max_interlayer.value),
+                "filter_by": filter_by.value,
+                # F1: StrongestFirst is the only 'all'-mode algorithm; the
+                # selector was removed.
+                "pathfinding": "StrongestFirst",
+                # Corridor lane (plan-corridor-lane.md): off/auto/on; auto
+                # runs the standalone route-scoped pass after deep runs.
+                "corridor_mode": run_mode.value,
+                **run_mode.payload(),
+                # Fix D: the Edge Budget (lossy floor above the N-th strongest
+                # edge, w0 = w1 + 1). 0 = off.
+                "graph_edge_limit_bodyid": int(edge_budget.value),
+                "max_paths_bodyid": int(max_paths_bodyid.value) or None,
+                # Complete Paths no longer exposes the early network preview in
+                # the UI; keep the backend behavior explicitly disabled.
+                "visualize_before_reconstruct": False,
+                "search_columns": search_columns.value,
+                "network_layout": network_layout.value,
+                "use_cache": use_cache.value,
+                "edgeN_limit": int(edge_limit.value),
+                "output_format": output_format.value,
+                "skip_bodyId": skip_bodyid.value,
+                "showfig": show_fig.value,
+                "custom_source_name": custom_source_name.value or '',
+                "custom_target_name": custom_target_name.value or '',
+                "keyword_in_path_to_remove": keywords,
+                "cache_only": cache_only.value,
+                "drop_untyped": drop_untyped.value,
+                "saveas": saveas.value.strip() or "",
+                **hemi.payload(),
+                "find_reciprocal": find_reciprocal.value,
+            }
+            if mapping_path:
+                constructor_params["custom_mapping_file"] = mapping_path
 
-        result = await output_panel.run(runner, "find_path", constructor_params, "find_all_path",
-                                        output_dir=output_dir.value)
+            result = await output_panel.run(runner, "find_path", constructor_params, "find_all_path",
+                                            output_dir=output_dir.value)
 
-        # InitializeNeuronInfo runs before the path search and reports the
-        # resolved source/target counts. Record only after that confirmation;
-        # unknown queries that resolve to zero neurons never enter history.
-        match_info = result.get("neuron_match") or {}
-        if match_info.get("any_pair"):
-            from ..history_store import record as _record_history
-            _record_history(
-                [str(v) for v in src_neurons + tgt_neurons],
-                datasets=[dataset.value] if dataset.value else [],
-            )
+            # InitializeNeuronInfo runs before the path search and reports the
+            # resolved source/target counts. Record only after that confirmation;
+            # unknown queries that resolve to zero neurons never enter history.
+            match_info = result.get("neuron_match") or {}
+            if match_info.get("any_pair"):
+                from ..history_store import record as _record_history
+                _record_history(
+                    [str(v) for v in src_neurons + tgt_neurons],
+                    datasets=[dataset.value] if dataset.value else [],
+                )
 
-        output_panel.set_running(False)
-        output_panel.set_status("Completed" if result["returncode"] == 0 else "Failed",
-                                "green" if result["returncode"] == 0 else "red")
-        output_panel.show_files(result["files"], result.get("output_folder") or output_dir.value)
+            output_panel.set_status("Completed" if result["returncode"] == 0 else "Failed",
+                                    "green" if result["returncode"] == 0 else "red")
+            output_panel.show_files(result["files"], result.get("output_folder") or output_dir.value)
 
     output_panel.run_button.on_click(run_pathfinding)
-    output_panel.cancel_button.on_click(runner.cancel)

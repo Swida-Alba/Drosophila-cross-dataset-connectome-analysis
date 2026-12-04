@@ -856,20 +856,11 @@ def create_inter_dataset_tab():
                 )
 
                 with param_grid(3):
-                    # F9: ratio/probability filters are disabled (ratio is a
-                    # readout column now). Only these single-knob FILTER
-                    # entrances stay hidden; the ratio basis itself is live
-                    # here (weight_basis below), and the tiers it compares
-                    # come from the ratio threshold editor above.
-                    min_ratio = number_input(
-                        "Min Connection Ratio", 0, 0, 1, 0.01,
-                        hint=pc.DORMANT_RATIO_HINT,
-                    ).set_visibility(False)
-                    min_prob = number_input(
-                        "Min Traversal Prob.", 0, 0, 1, 0.01,
-                        hint="Disabled: traversal_probability is a readout column "
-                             "(ratio/0.3, capped at 1.0) — it no longer filters.",
-                    ).set_visibility(False)
+                    # F9: the former hidden single-knob FILTER entrances are
+                    # gone; the payload sends the readout literals (see the
+                    # F9 note in ui/config.py). The ratio basis itself is
+                    # live here (weight_basis below), and the tiers it
+                    # compares come from the ratio threshold editor above.
                     output_format = select_input(
                         "Output Format", ["csv", "xlsx"], get_user_default("output_format"),
                         hint="Format for exported data tables.",
@@ -954,126 +945,126 @@ def create_inter_dataset_tab():
             return
 
         output_panel.clear()
-        output_panel.set_running(True)
+        with output_panel.running():
 
-        constructor_params = {
-            "datasets": datasets,
-            "source_neurons": sources,
-            "target_neurons": targets,
-            "output_folder": output_dir.value,
-            "comparison_mode": comparison_mode.value,
-            "path_mode": path_mode.value,
-            "max_interlayer": int(max_interlayer.value),
-            "corridor_mode": run_mode.value,
-            **run_mode.payload(),
-            "thresholds": thresholds,
-            "threshold_mode": threshold_mode,
-            "threshold_dataset_order": list(datasets),
-            "threshold_combinations": threshold_combinations,
-            "density_normalizer": "per_node",
-            "weight_basis": ("connection_ratio"
-                             if threshold_basis.value == "Connection ratio"
-                             else "synapse"),
-            # Ratio replay is fully supported (float tiers since Phase 3) —
-            # pass the checkboxes through; F7's k × τ ladder has a float
-            # analog under the ratio basis (capped at the (0, 1] domain).
-            "replay_paths": replay_paths.value,
-            "auto_extend_thresholds": auto_extend_thresholds.value,
-            "drop_untyped": drop_untyped.value,
-            "top_edges": int(top_edges.value),
-            # Fix D: the Edge Budget (lossy floor above the N-th strongest
-            # edge, w0 = w1 + 1). 0 = off; shortest mode never floors.
-            "graph_edge_limit_bodyid": int(edge_budget.value),
-            # Shortest-mode coverage early-stop (ignored in 'all' mode —
-            # the engine only reads these under path_mode='shortest').
-            "shortest_source_coverage": (
-                _xcoverage_payload(shortest_source_coverage)
-                if path_mode.value == 'shortest' else None),
-            "shortest_target_coverage": (
-                _xcoverage_payload(shortest_target_coverage)
-                if path_mode.value == 'shortest' else None),
-            "max_paths_bodyid": int(max_paths_bodyid.value) or None,
-            "edgeN_limit": int(edge_limit_viz.value),
-            # F1: StrongestFirst is the only 'all'-mode algorithm; the
-            # selector was removed.
-            "pathfinding": "StrongestFirst",
-            "search_columns": search_columns.value,
-            "skip_bodyId": skip_bodyid.value,
-            "cache_only": cache_only.value,
-            "auto_type_mapping": auto_type_mapping.value,
-            # F9: ratio/probability filters are disabled — hidden UI,
-            # metadata-only keys, sent 0.
-            "_min_ratio": 0.0,
-            "_min_prob": 0.0,
-            "_output_format": output_format.value,
-            "parallel": parallel.value,
-            "max_workers": int(max_workers.value) if parallel.value else None,
-            "separate_hemispheres": separate_hemi.value,
-            "keep_only_hemisphere_conserved_connections": keep_hemi_conserved.value,
-            "symmetry_analysis": symmetry_analysis.value,
-            "find_reciprocal": find_reciprocal.value,
-        }
-        if mapping_path:
-            constructor_params["overall_mapping_json"] = mapping_path
+            constructor_params = {
+                "datasets": datasets,
+                "source_neurons": sources,
+                "target_neurons": targets,
+                "output_folder": output_dir.value,
+                "comparison_mode": comparison_mode.value,
+                "path_mode": path_mode.value,
+                "max_interlayer": int(max_interlayer.value),
+                "corridor_mode": run_mode.value,
+                **run_mode.payload(),
+                "thresholds": thresholds,
+                "threshold_mode": threshold_mode,
+                "threshold_dataset_order": list(datasets),
+                "threshold_combinations": threshold_combinations,
+                "density_normalizer": "per_node",
+                "weight_basis": ("connection_ratio"
+                                 if threshold_basis.value == "Connection ratio"
+                                 else "synapse"),
+                # Ratio replay is fully supported (float tiers since Phase 3) —
+                # pass the checkboxes through; F7's k × τ ladder has a float
+                # analog under the ratio basis (capped at the (0, 1] domain).
+                "replay_paths": replay_paths.value,
+                "auto_extend_thresholds": auto_extend_thresholds.value,
+                "drop_untyped": drop_untyped.value,
+                "top_edges": int(top_edges.value),
+                # Fix D: the Edge Budget (lossy floor above the N-th strongest
+                # edge, w0 = w1 + 1). 0 = off; shortest mode never floors.
+                "graph_edge_limit_bodyid": int(edge_budget.value),
+                # Shortest-mode coverage early-stop (ignored in 'all' mode —
+                # the engine only reads these under path_mode='shortest').
+                "shortest_source_coverage": (
+                    _xcoverage_payload(shortest_source_coverage)
+                    if path_mode.value == 'shortest' else None),
+                "shortest_target_coverage": (
+                    _xcoverage_payload(shortest_target_coverage)
+                    if path_mode.value == 'shortest' else None),
+                "max_paths_bodyid": int(max_paths_bodyid.value) or None,
+                "edgeN_limit": int(edge_limit_viz.value),
+                # F1: StrongestFirst is the only 'all'-mode algorithm; the
+                # selector was removed.
+                "pathfinding": "StrongestFirst",
+                "search_columns": search_columns.value,
+                "skip_bodyId": skip_bodyid.value,
+                "cache_only": cache_only.value,
+                "auto_type_mapping": auto_type_mapping.value,
+                # F9: ratio/probability filters are disabled — hidden UI,
+                # F9 readout columns — never filters. The metadata-only
+                # literals satisfy ComparisonParameters' internal fields (see
+                # the F9 note in ui/config.py).
+                "_min_ratio": 0.0,
+                "_min_prob": 0.0,
+                "_output_format": output_format.value,
+                "parallel": parallel.value,
+                "max_workers": int(max_workers.value) if parallel.value else None,
+                "separate_hemispheres": separate_hemi.value,
+                "keep_only_hemisphere_conserved_connections": keep_hemi_conserved.value,
+                "symmetry_analysis": symmetry_analysis.value,
+                "find_reciprocal": find_reciprocal.value,
+            }
+            if mapping_path:
+                constructor_params["overall_mapping_json"] = mapping_path
 
-        result = await output_panel.run(runner, "inter_dataset", constructor_params, "run",
-                                        output_dir=output_dir.value)
+            result = await output_panel.run(runner, "inter_dataset", constructor_params, "run",
+                                            output_dir=output_dir.value)
 
-        # Persistent threshold/bottleneck provenance notice — the analyzer
-        # writes effective_thresholds.json for every completed comparison
-        # mode, including shortest and complete (non-collapsed) runs.
-        try:
-            run_folder = result.get("output_folder") or output_dir.value or ""
-            notice_path = os.path.join(run_folder,
-                                       "effective_thresholds.json")
-            if os.path.isfile(notice_path):
-                with open(notice_path, "r", encoding="utf-8") as nf:
-                    notice = json.load(nf)
-                banner = notice.get("banner")
-                if banner:
-                    output_panel.set_notice(banner)
+            # Persistent threshold/bottleneck provenance notice — the analyzer
+            # writes effective_thresholds.json for every completed comparison
+            # mode, including shortest and complete (non-collapsed) runs.
+            try:
+                run_folder = result.get("output_folder") or output_dir.value or ""
+                notice_path = os.path.join(run_folder,
+                                           "effective_thresholds.json")
+                if os.path.isfile(notice_path):
+                    with open(notice_path, "r", encoding="utf-8") as nf:
+                        notice = json.load(nf)
+                    banner = notice.get("banner")
+                    if banner:
+                        output_panel.set_notice(banner)
+                    else:
+                        output_panel.clear_notice()
                 else:
                     output_panel.clear_notice()
-            else:
-                output_panel.clear_notice()
-        except Exception as exc:
-            # The banner is the only surface for threshold-collapse
-            # provenance; dropping it silently hides exactly the confusing
-            # outcome. Keep the UI stable but leave a trace.
-            logging.debug("threshold provenance notice unavailable: %s", exc)
+            except Exception as exc:
+                # The banner is the only surface for threshold-collapse
+                # provenance; dropping it silently hides exactly the confusing
+                # outcome. Keep the UI stable but leave a trace.
+                logging.debug("threshold provenance notice unavailable: %s", exc)
 
-        # Each dataset-level path analysis initializes its neuron sets before
-        # comparing them. Record only when at least one source/target pair was
-        # resolved to real neurons in that process.
-        match_info = result.get("neuron_match") or {}
-        if match_info.get("any_pair"):
-            from ..history_store import record as _record_history
-            # Per-value dataset provenance: stamp only the selected datasets
-            # whose local pools actually contain the value, so a male-cns-only
-            # type never carries banc/flywire badges just because they were
-            # selected for the same run. Unresolvable chips (regex patterns,
-            # names matched through remote-only data) fall back to the whole
-            # selection and keep the run-scope meaning.
-            # Record the chips the user typed, not the run payload: `sources`
-            # and `targets` carry the mode's regex patterns, and a history
-            # chip is re-inserted verbatim (NB-UI-07).
-            values = [str(v) for v in src_neurons + tgt_neurons]
-            try:
-                from ..type_suggestions import datasets_resolving
-                value_datasets = datasets_resolving(
-                    values, list(datasets_select.value or []))
-            except Exception:
-                value_datasets = {}
-            _record_history(
-                values,
-                datasets=list(datasets_select.value or []),
-                value_datasets=value_datasets,
-            )
+            # Each dataset-level path analysis initializes its neuron sets before
+            # comparing them. Record only when at least one source/target pair was
+            # resolved to real neurons in that process.
+            match_info = result.get("neuron_match") or {}
+            if match_info.get("any_pair"):
+                from ..history_store import record as _record_history
+                # Per-value dataset provenance: stamp only the selected datasets
+                # whose local pools actually contain the value, so a male-cns-only
+                # type never carries banc/flywire badges just because they were
+                # selected for the same run. Unresolvable chips (regex patterns,
+                # names matched through remote-only data) fall back to the whole
+                # selection and keep the run-scope meaning.
+                # Record the chips the user typed, not the run payload: `sources`
+                # and `targets` carry the mode's regex patterns, and a history
+                # chip is re-inserted verbatim (NB-UI-07).
+                values = [str(v) for v in src_neurons + tgt_neurons]
+                try:
+                    from ..type_suggestions import datasets_resolving
+                    value_datasets = datasets_resolving(
+                        values, list(datasets_select.value or []))
+                except Exception:
+                    value_datasets = {}
+                _record_history(
+                    values,
+                    datasets=list(datasets_select.value or []),
+                    value_datasets=value_datasets,
+                )
 
-        output_panel.set_running(False)
-        output_panel.set_status("Completed" if result["returncode"] == 0 else "Failed",
-                                "green" if result["returncode"] == 0 else "red")
-        output_panel.show_files(result["files"], result.get("output_folder") or output_dir.value)
+            output_panel.set_status("Completed" if result["returncode"] == 0 else "Failed",
+                                    "green" if result["returncode"] == 0 else "red")
+            output_panel.show_files(result["files"], result.get("output_folder") or output_dir.value)
 
     output_panel.run_button.on_click(run_comparison)
-    output_panel.cancel_button.on_click(runner.cancel)

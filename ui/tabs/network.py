@@ -176,26 +176,17 @@ def create_network_tab():
                 "Advanced Settings", icon="settings_suggest",
             ).classes("w-full drocat-section-expansion"):
                 with param_grid(2):
-                    # F9: ratio/probability filters are disabled (ratio is a
-                    # readout column now). The entrances stay in the code,
-                    # hidden, for the future ratio-weighted mode; the payload's
-                    # ratio comes from the percent field in Core (shared with
-                    # the path tabs — one unit, one conversion point).
-                    min_ratio = number_input(
-                        "Min Connection Ratio", 0, 0, 1, 0.01,
-                        hint=pc.DORMANT_RATIO_HINT,
-                    ).set_visibility(False)
-                    min_traversal = number_input(
-                        "Min Traversal Prob.", 0, 0, 1, 0.01,
-                        hint="Disabled: traversal_probability is a readout column "
-                             "(ratio/0.3, capped at 1.0) — it no longer filters.",
-                    ).set_visibility(False)
-                search_columns = select_input(
-                    "Search Columns", SEARCH_COLUMNS, get_user_default("search_columns"),
-                    hint="Which columns to search when resolving neuron names. "
-                         "'auto': all columns (bodyId -> type -> instance -> flywireType/others). "
-                         "Use 'type'/'instance'/'bodyId' to restrict the search.",
-                )
+                    # F9: the former hidden ratio/probability knobs are gone —
+                    # the payload sends the readout literal and the live ratio
+                    # threshold is the percent field in Core (shared with the
+                    # path tabs — one unit, one conversion point).
+                    search_columns = select_input(
+                        "Search Columns", SEARCH_COLUMNS,
+                        get_user_default("search_columns"),
+                        hint="Which columns to search when resolving neuron names. "
+                             "'auto': all columns (bodyId -> type -> instance -> flywireType/others). "
+                             "Use 'type'/'instance'/'bodyId' to restrict the search.",
+                    )
                 with ui.row().classes("gap-4"):
                     use_cache = checkbox_input(
                         "Use Cache", get_user_default("use_cache"),
@@ -242,59 +233,59 @@ def create_network_tab():
             return
 
         output_panel.clear()
-        output_panel.set_running(True)
+        with output_panel.running():
 
-        constructor_params = {
-            "dataset": dataset.value,
-            # FindNetwork uses the queried set as both source and target
-            # (mutual direct connections == source == target).
-            "sourceNeurons": query,
-            "targetNeurons": query,
-            "output_dir": output_dir.value,
-            # One derivation, shared with the two path tabs: the percent
-            # field converts in exactly one place, and 'or' vs Both (AND)
-            # means the same thing on all three pages.
-            **pc.ratio_payloads(threshold_basis, threshold_combination,
-                                min_synapse, min_ratio_threshold),
-            # F9: ratio/probability filters disabled — hidden UI, sent 0.
-            "min_traversal_probability": 0.0,
-            "search_columns": search_columns.value,
-            "network_layout": network_layout.value,
-            "use_cache": use_cache.value,
-            "edgeN_limit": int(edge_limit.value),
-            "output_format": output_format.value,
-            "skip_bodyId": skip_bodyid.value,
-            "showfig": show_fig.value,
-            "drop_untyped": drop_untyped.value,
-            "custom_source_name": custom_group_name.value or '',
-            "custom_target_name": custom_target_name.value or '',
-            "cache_only": cache_only.value,
-            "saveas": saveas.value.strip() or "",
-            **hemi.payload(),
-        }
-        if mapping_path:
-            constructor_params["custom_mapping_file"] = mapping_path
+            constructor_params = {
+                "dataset": dataset.value,
+                # FindNetwork uses the queried set as both source and target
+                # (mutual direct connections == source == target).
+                "sourceNeurons": query,
+                "targetNeurons": query,
+                "output_dir": output_dir.value,
+                # One derivation, shared with the two path tabs: the percent
+                # field converts in exactly one place, and 'or' vs Both (AND)
+                # means the same thing on all three pages.
+                **pc.ratio_payloads(threshold_basis, threshold_combination,
+                                    min_synapse, min_ratio_threshold),
+                # F9: ratio/probability filters disabled — hidden UI, sent 0.
+                # F9 readout column — never a filter. The literal satisfies
+                # the engine signature (see the F9 note in ui/config.py).
+                "min_traversal_probability": 0.0,
+                "search_columns": search_columns.value,
+                "network_layout": network_layout.value,
+                "use_cache": use_cache.value,
+                "edgeN_limit": int(edge_limit.value),
+                "output_format": output_format.value,
+                "skip_bodyId": skip_bodyid.value,
+                "showfig": show_fig.value,
+                "drop_untyped": drop_untyped.value,
+                "custom_source_name": custom_group_name.value or '',
+                "custom_target_name": custom_target_name.value or '',
+                "cache_only": cache_only.value,
+                "saveas": saveas.value.strip() or "",
+                **hemi.payload(),
+            }
+            if mapping_path:
+                constructor_params["custom_mapping_file"] = mapping_path
 
-        result = await output_panel.run(runner, "find_network", constructor_params, "find_network",
-                                        output_dir=output_dir.value)
+            result = await output_panel.run(runner, "find_network", constructor_params, "find_network",
+                                            output_dir=output_dir.value)
 
-        # FindNetwork initializes the queried neuron set before looking for
-        # connections. Keep a query only when that resolution found neurons;
-        # zero-match strings are not useful history entries.
-        match_info = result.get("neuron_match") or {}
-        if match_info.get("any_pair"):
-            from ..history_store import record as _record_history
-            # Raw chips, pre-pattern: `query` holds the mode's regex
-            # patterns and history re-inserts chips verbatim (NB-UI-07).
-            _record_history(
-                [str(v) for v in neurons],
-                datasets=[dataset.value] if dataset.value else [],
-            )
+            # FindNetwork initializes the queried neuron set before looking for
+            # connections. Keep a query only when that resolution found neurons;
+            # zero-match strings are not useful history entries.
+            match_info = result.get("neuron_match") or {}
+            if match_info.get("any_pair"):
+                from ..history_store import record as _record_history
+                # Raw chips, pre-pattern: `query` holds the mode's regex
+                # patterns and history re-inserts chips verbatim (NB-UI-07).
+                _record_history(
+                    [str(v) for v in neurons],
+                    datasets=[dataset.value] if dataset.value else [],
+                )
 
-        output_panel.set_running(False)
-        output_panel.set_status("Completed" if result["returncode"] == 0 else "Failed",
-                                "green" if result["returncode"] == 0 else "red")
-        output_panel.show_files(result["files"], result.get("output_folder") or output_dir.value)
+            output_panel.set_status("Completed" if result["returncode"] == 0 else "Failed",
+                                    "green" if result["returncode"] == 0 else "red")
+            output_panel.show_files(result["files"], result.get("output_folder") or output_dir.value)
 
     output_panel.run_button.on_click(run_network)
-    output_panel.cancel_button.on_click(runner.cancel)

@@ -302,7 +302,7 @@ def create_skeleton_tab():
             # selection buttons (synapse mode on the left, threshold on the
             # right). The marker-shape sub-selectors live in the Synapse Colors
             # panel further down.
-            with ui.row().classes("w-full items-center gap-4 flex-nowrap") as synapse_mode_row:
+            with ui.row().classes("w-full items-center gap-4 flex-nowrap"):
                 synapse_view_mode = select_input(
                     "Synapse Mode", SYNAPSE_VIEW_MODES, "synapse",
                     hint="'synapse': paired synapses between adjacent layers. "
@@ -376,7 +376,7 @@ def create_skeleton_tab():
                         "Columns: layer, neuron, color, synapse_color, "
                         "pre_synaptic_color, post_synaptic_color."
                     ).classes("text-caption drocat-muted")
-                    with ui.row().classes("w-full items-center gap-2") as upload_row:
+                    with ui.row().classes("w-full items-center gap-2"):
                         with ui.button(icon="upload_file").props("flat dense round").classes(
                             "drocat-upload-trigger"
                         ).tooltip("Upload a custom-layer CSV"):
@@ -1245,24 +1245,26 @@ def create_skeleton_tab():
         method_params=None,
     ):
         output_panel.clear()
-        output_panel.set_running(True)
-        result = await output_panel.run(
-            runner,
-            tool_name,
-            constructor_params,
-            "plot",
-            method_params=method_params,
-            output_dir=output_dir_for_scan,
-        )
-        output_panel.set_running(False)
-        output_panel.set_status(
-            "Completed" if result["returncode"] == 0 else "Failed",
-            "green" if result["returncode"] == 0 else "red",
-        )
-        output_panel.show_files(
-            result["files"],
-            result.get("output_folder") or output_dir_for_scan,
-        )
+        with output_panel.running():
+            result = await output_panel.run(
+                runner,
+                tool_name,
+                constructor_params,
+                "plot",
+                method_params=method_params,
+                output_dir=output_dir_for_scan,
+            )
+            output_panel.set_status(
+                "Completed" if result["returncode"] == 0 else "Failed",
+                "green" if result["returncode"] == 0 else "red",
+            )
+            output_panel.show_files(
+                result["files"],
+                result.get("output_folder") or output_dir_for_scan,
+            )
+        # Outside the guard: running() swallows post-run display failures, so
+        # a return inside it would silently become None and mask the real
+        # result with a TypeError at the call site.
         return result
 
     async def run_skeleton():
@@ -1505,7 +1507,6 @@ def create_skeleton_tab():
                 layer_style.cleanup_transient_csv()
 
     skeleton_output.run_button.on_click(run_skeleton)
-    skeleton_output.cancel_button.on_click(skeleton_runner.cancel)
     return recovery_offer
 
 
@@ -1734,23 +1735,22 @@ def create_net_viz_tab():
 
     async def run_panel(constructor_params):
         net_viz_output.clear()
-        net_viz_output.set_running(True)
-        result = await net_viz_output.run(
-            net_viz_runner,
-            "plot_path",
-            constructor_params,
-            "plot",
-            output_dir=path_file_path.get("output_folder") or path_output_dir.value,
-        )
-        net_viz_output.set_running(False)
-        net_viz_output.set_status(
-            "Completed" if result["returncode"] == 0 else "Failed",
-            "green" if result["returncode"] == 0 else "red",
-        )
-        net_viz_output.show_files(
-            result["files"],
-            result.get("output_folder") or path_file_path.get("output_folder") or path_output_dir.value,
-        )
+        with net_viz_output.running():
+            result = await net_viz_output.run(
+                net_viz_runner,
+                "plot_path",
+                constructor_params,
+                "plot",
+                output_dir=path_file_path.get("output_folder") or path_output_dir.value,
+            )
+            net_viz_output.set_status(
+                "Completed" if result["returncode"] == 0 else "Failed",
+                "green" if result["returncode"] == 0 else "red",
+            )
+            net_viz_output.show_files(
+                result["files"],
+                result.get("output_folder") or path_file_path.get("output_folder") or path_output_dir.value,
+            )
 
     def make_plotpath_folder(empty_canvas=False):
         """Create the per-run output subfolder (plot-network_{name}_{timestamp}).
@@ -1836,7 +1836,6 @@ def create_net_viz_tab():
         await execute_net_viz(empty_canvas=True)
 
     net_viz_output.run_button.on_click(run_net_viz)
-    net_viz_output.cancel_button.on_click(net_viz_runner.cancel)
     empty_canvas_button.on_click(create_empty_canvas)
 
 

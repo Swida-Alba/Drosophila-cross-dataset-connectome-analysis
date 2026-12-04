@@ -314,21 +314,13 @@ def create_find_shortest_tab():
                          "Type a keyword and press Enter (or leave the field) to add it as a chip.",
                 )
 
-                with param_grid(3):
-                    # F9: the probability knob stays a hidden readout
-                    # entrance (kept for a future probability-weighted mode);
-                    # the RATIO knob moved to Core as the shared percent field
-                    # (plan 2026-10-16 A2: a raw 0-1 field here read "1" as
-                    # 100% while the other tabs read it as 1%).
-                    min_traversal = number_input(
-                        "Min Traversal Prob.", 0, 0, 1, 0.01,
-                        hint="Disabled: traversal_probability is a readout column "
-                             "(ratio/0.3, capped at 1.0) — it no longer filters.",
-                    ).set_visibility(False)
-                    # Fix C: the lossy bodyId edge limit is deprecated and
-                    # ignored — shortest paths are always complete.
-                    # (The ratio/AND controls moved to Core with the shared
-                    # threshold block; there is nothing left to sync here.)
+                # F9: the former hidden probability knob is gone — the
+                # payload sends the readout literal (see the F9 note in
+                # ui/config.py). The RATIO threshold lives in Core as the
+                # shared percent field (plan 2026-10-16 A2: a raw 0-1 field
+                # here read "1" as 100% while the other tabs read it as 1%).
+                # Fix C: the lossy bodyId edge limit is deprecated and
+                # ignored — shortest paths are always complete.
 
                 with param_grid(3):
                     # plan-shortest-batched-discovery: discovery memory for
@@ -454,89 +446,89 @@ def create_find_shortest_tab():
             return
 
         output_panel.clear()
-        output_panel.set_running(True)
+        with output_panel.running():
 
-        # Parse keyword filter (chips are already individual keywords); the
-        # empty-field default matches Complete Paths — the backend's own
-        # 'None' default is overridden by an explicit empty list
-        keywords = [str(k) for k in keyword_filter.get_value()[1]] or ['None']
+            # Parse keyword filter (chips are already individual keywords); the
+            # empty-field default matches Complete Paths — the backend's own
+            # 'None' default is overridden by an explicit empty list
+            keywords = [str(k) for k in keyword_filter.get_value()[1]] or ['None']
 
-        constructor_params = {
-            "dataset": dataset.value,
-            "sourceNeurons": sources,
-            "targetNeurons": targets,
-            "output_dir": output_dir.value,
-            # One derivation for the whole threshold regime, shared with
-            # Complete Paths and Network (plan 2026-10-16 A1/A2/A3): this tab
-            # now reaches the engine's ratio lane (implemented and tested for
-            # shortest mode) and enters the ratio in PERCENT like its siblings,
-            # so 'Both (AND)' can no longer be selected into an inert 0.
-            **pc.ratio_payloads(threshold_basis, threshold_combination,
-                                min_synapse, min_ratio_threshold),
-            "min_traversal_probability": 0.0,
-            "max_interlayer": 0 if (src_all or tgt_all) else int(max_interlayer.value),
-            "filter_by": filter_by.value,
-            "max_paths_bodyid": int(max_paths.value) or None,
-            # Fix C/D: shortest mode is never floored — the Edge Budget
-            # does not apply here.
-            "graph_edge_limit_bodyid": 0,
-            # plan-shortest-batched-discovery: batched discovery +
-            # budgeted enumeration (0 = legacy monolithic path).
-            "discovery_batch_budget": int(discovery_batch_budget.value) or 0,
-            # Corridor lane: standalone route-scoped pass (auto at L>=4).
-            # NOTE (plan-corridor-lane.md §24): validation currently runs
-            # against a fresh lossless prune at the asked threshold, not
-            # yet the run's shortest-DAG store — refinement pending.
-            "corridor_mode": run_mode.value,
-            **run_mode.payload(),
-            "target_batch_size": int(target_batch_size.value) or 0,
-            # plan-shortest-store-retention: post-run store handling.
-            "discovery_store_retention": store_retention.value,
-            # Coverage early-stop: UI defaults Any source + Full target.
-            "shortest_source_coverage": _coverage_side_payload(
-                shortest_source_coverage),
-            "shortest_target_coverage": _coverage_side_payload(
-                shortest_target_coverage),
-            # Shortest Paths no longer exposes the early network preview in
-            # the UI; keep the backend behavior explicitly disabled.
-            "visualize_before_reconstruct": False,
-            "search_columns": search_columns.value,
-            "network_layout": network_layout.value,
-            "use_cache": use_cache.value,
-            "edgeN_limit": int(edge_limit.value),
-            "output_format": output_format.value,
-            "skip_bodyId": skip_bodyid.value,
-            "showfig": show_fig.value,
-            "custom_source_name": custom_source_name.value or '',
-            "custom_target_name": custom_target_name.value or '',
-            "keyword_in_path_to_remove": keywords,
-            "cache_only": cache_only.value,
-            "drop_untyped": drop_untyped.value,
-            "saveas": saveas.value.strip() or "",
-            **hemi.payload(),
-            "find_reciprocal": find_reciprocal.value,
-        }
-        if mapping_path:
-            constructor_params["custom_mapping_file"] = mapping_path
+            constructor_params = {
+                "dataset": dataset.value,
+                "sourceNeurons": sources,
+                "targetNeurons": targets,
+                "output_dir": output_dir.value,
+                # One derivation for the whole threshold regime, shared with
+                # Complete Paths and Network (plan 2026-10-16 A1/A2/A3): this tab
+                # now reaches the engine's ratio lane (implemented and tested for
+                # shortest mode) and enters the ratio in PERCENT like its siblings,
+                # so 'Both (AND)' can no longer be selected into an inert 0.
+                **pc.ratio_payloads(threshold_basis, threshold_combination,
+                                    min_synapse, min_ratio_threshold),
+                # F9 readout column — never a filter. The literal satisfies
+                # the engine signature (see the F9 note in ui/config.py).
+                "min_traversal_probability": 0.0,
+                "max_interlayer": 0 if (src_all or tgt_all) else int(max_interlayer.value),
+                "filter_by": filter_by.value,
+                "max_paths_bodyid": int(max_paths.value) or None,
+                # Fix C/D: shortest mode is never floored — the Edge Budget
+                # does not apply here.
+                "graph_edge_limit_bodyid": 0,
+                # plan-shortest-batched-discovery: batched discovery +
+                # budgeted enumeration (0 = legacy monolithic path).
+                "discovery_batch_budget": int(discovery_batch_budget.value) or 0,
+                # Corridor lane: standalone route-scoped pass (auto at L>=4).
+                # NOTE (plan-corridor-lane.md §24): validation currently runs
+                # against a fresh lossless prune at the asked threshold, not
+                # yet the run's shortest-DAG store — refinement pending.
+                "corridor_mode": run_mode.value,
+                **run_mode.payload(),
+                "target_batch_size": int(target_batch_size.value) or 0,
+                # plan-shortest-store-retention: post-run store handling.
+                "discovery_store_retention": store_retention.value,
+                # Coverage early-stop: UI defaults Any source + Full target.
+                "shortest_source_coverage": _coverage_side_payload(
+                    shortest_source_coverage),
+                "shortest_target_coverage": _coverage_side_payload(
+                    shortest_target_coverage),
+                # Shortest Paths no longer exposes the early network preview in
+                # the UI; keep the backend behavior explicitly disabled.
+                "visualize_before_reconstruct": False,
+                "search_columns": search_columns.value,
+                "network_layout": network_layout.value,
+                "use_cache": use_cache.value,
+                "edgeN_limit": int(edge_limit.value),
+                "output_format": output_format.value,
+                "skip_bodyId": skip_bodyid.value,
+                "showfig": show_fig.value,
+                "custom_source_name": custom_source_name.value or '',
+                "custom_target_name": custom_target_name.value or '',
+                "keyword_in_path_to_remove": keywords,
+                "cache_only": cache_only.value,
+                "drop_untyped": drop_untyped.value,
+                "saveas": saveas.value.strip() or "",
+                **hemi.payload(),
+                "find_reciprocal": find_reciprocal.value,
+            }
+            if mapping_path:
+                constructor_params["custom_mapping_file"] = mapping_path
 
-        result = await output_panel.run(runner, "find_shortest", constructor_params, "find_shortest",
-                                        output_dir=output_dir.value)
+            result = await output_panel.run(runner, "find_shortest", constructor_params, "find_shortest",
+                                            output_dir=output_dir.value)
 
-        # InitializeNeuronInfo runs before the shortest-path search and
-        # reports the resolved source/target counts. Record only after that
-        # confirmation so zero-match queries stay out of history.
-        match_info = result.get("neuron_match") or {}
-        if match_info.get("any_pair"):
-            from ..history_store import record as _record_history
-            _record_history(
-                [str(v) for v in src_neurons + tgt_neurons],
-                datasets=[dataset.value] if dataset.value else [],
-            )
+            # InitializeNeuronInfo runs before the shortest-path search and
+            # reports the resolved source/target counts. Record only after that
+            # confirmation so zero-match queries stay out of history.
+            match_info = result.get("neuron_match") or {}
+            if match_info.get("any_pair"):
+                from ..history_store import record as _record_history
+                _record_history(
+                    [str(v) for v in src_neurons + tgt_neurons],
+                    datasets=[dataset.value] if dataset.value else [],
+                )
 
-        output_panel.set_running(False)
-        output_panel.set_status("Completed" if result["returncode"] == 0 else "Failed",
-                                "green" if result["returncode"] == 0 else "red")
-        output_panel.show_files(result["files"], result.get("output_folder") or output_dir.value)
+            output_panel.set_status("Completed" if result["returncode"] == 0 else "Failed",
+                                    "green" if result["returncode"] == 0 else "red")
+            output_panel.show_files(result["files"], result.get("output_folder") or output_dir.value)
 
     output_panel.run_button.on_click(run_shortest)
-    output_panel.cancel_button.on_click(runner.cancel)
