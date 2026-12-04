@@ -424,6 +424,42 @@ class TestRunner:
         assert "datasets_to_visualize" in colabel_script
         assert "male-cns:v1.0" in colabel_script
 
+    def test_neuronbridge_generator_follows_the_registry_call(self):
+        """UI-013: the dispatch method comes from the registry's call string
+        (``var.method(**method_params)``), not from a tool-name ternary that
+        restates each method name as a literal and so goes stale when the
+        registry is edited."""
+        from ui.runner import ScriptRunner, TOOL_REGISTRY
+        sr = ScriptRunner()
+        for tool_name, real in (
+                ("nb_find_lines", "find_lines_batch"),
+                ("nb_find_neuron", "find_neurons_batch"),
+                ("nb_colabel", "analyze_colabeling")):
+            script = sr._generate_neuronbridge_script(
+                tool_name, {"verbose": True}, {})
+            assert f"finder.{real}(" in script, (tool_name, script)
+
+        entry = dict(TOOL_REGISTRY["nb_find_lines"])
+        entry["methods"] = {"custom": "finder.find_emilarities(**method_params)"}
+        TOOL_REGISTRY["nb_fourth"] = entry
+        try:
+            script = sr._generate_neuronbridge_script("nb_fourth", {}, {})
+        finally:
+            del TOOL_REGISTRY["nb_fourth"]
+        assert "finder.find_emilarities(" in script
+        assert "analyze_colabeling" not in script
+
+        # A call string that is not var.<method>(...) is refused, not
+        # mis-parsed.
+        bad = dict(entry)
+        bad["methods"] = {"run": "module_level_call(**method_params)"}
+        TOOL_REGISTRY["nb_bad"] = bad
+        try:
+            with pytest.raises(ValueError):
+                sr._generate_neuronbridge_script("nb_bad", {}, {})
+        finally:
+            del TOOL_REGISTRY["nb_bad"]
+
     def test_generated_scripts_include_vispath(self):
         """The PlotPath tool must resolve vispath_pkg in a fresh subprocess."""
         from ui.runner import ScriptRunner, VISPATH_DIR
@@ -2841,7 +2877,10 @@ class TestDatasetService:
         }
         service.refresh_availability(["demo:v1.0"])
         monkeypatch.setattr(dataset_service_module, "get_dataset_service", lambda: service)
-        monkeypatch.setattr(settings_module, "get_dataset_service", lambda: service)
+        # The settings tab resolves the service through a function-local
+        # `from ..dataset_service import get_dataset_service` (UI-011 removed
+        # the shadowed module-level import), so the one patch on the source
+        # module above covers every reader.
 
         client = Client(page("/settings-availability-mapping"))
         with client:

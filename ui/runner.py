@@ -1097,9 +1097,26 @@ print("[DROCAT] Done.")
         init_params_str = _format_params(constructor_params)
         method_params_str = _format_params(method_params or {})
 
-        tool = TOOL_REGISTRY[tool_name]
-        method_name = "find_lines_batch" if tool_name == "nb_find_lines" else \
-                       "find_neurons_batch" if tool_name == "nb_find_neuron" else "analyze_colabeling"
+        # The method name comes from the registry's call string
+        # ("{var}.{method}(**method_params)"), NOT from a tool-name ternary:
+        # the ternary restated each NB method name as a literal, so renaming
+        # a method in TOOL_REGISTRY left this generator emitting a script
+        # that called the old name (UI audit 2026-11-27, UI-013).
+        entry = TOOL_REGISTRY[tool_name]
+        calls = entry["methods"]
+        if len(calls) != 1:
+            raise ValueError(
+                f"{tool_name} must register exactly one method call; "
+                f"got {sorted(calls)}")
+        (call,) = calls.values()
+        var = entry["var"]
+        head = call.split("(", 1)[0].strip()
+        prefix = f"{var}."
+        if not head.startswith(prefix) or "." in head[len(prefix):]:
+            raise ValueError(
+                f"{tool_name}: call {call!r} must be '{prefix}<method>("
+                "**method_params)'")
+        method_name = head[len(prefix):]
 
         script = f'''#!/usr/bin/env python
 """Auto-generated DROCAT runner script for {tool_name}."""

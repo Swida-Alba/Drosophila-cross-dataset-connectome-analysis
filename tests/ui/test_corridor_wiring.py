@@ -14,10 +14,6 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "vispath-subproject" / "src"))
 
-FIELDS = {"corridor_mode": "'complete'", "route_top_m_base": "10",
-          "route_length_decay": "1.5",
-          "route_path_budget_per_pair_length": "100"}
-
 
 def _make_cache_only_fnc():
     import coana
@@ -43,11 +39,15 @@ def test_fnc_has_corridor_fields_with_defaults():
 
 
 def test_config_defaults_present():
+    """Route-lane constants are engine-owned (UI audit 2026-11-27, UI-002):
+    the backend ctor owns them and nothing in ui/ reads them, so the UI
+    DEFAULTS carry no entries for them; the engine defaults themselves stay
+    pinned by test_fnc_has_corridor_fields_with_defaults."""
     import ui.config as cfg
-    for name, val in FIELDS.items():
-        assert cfg.DEFAULTS[name] is not None, name
     assert cfg.DEFAULTS["corridor_mode"] == "complete"
-    assert cfg.DEFAULTS["route_path_budget_per_pair_length"] == 100
+    for name in ("route_top_m_base", "route_length_decay",
+                 "route_path_budget_per_pair_length"):
+        assert name not in cfg.DEFAULTS, name
 
 
 def _tab_wired(rel, need_control=True):
@@ -270,7 +270,7 @@ def test_run_export_attributes_excludes_corridor_fields():
     inst = _make_cache_only_fnc()
     attrs = inst._run_export_attributes("all")
     leaked = [k for k in attrs
-              if k in FIELDS or k.startswith("route_")]
+              if k == "corridor_mode" or k.startswith("route_")]
     assert leaked == []
     assert attrs.get("path_mode") == "all"
 

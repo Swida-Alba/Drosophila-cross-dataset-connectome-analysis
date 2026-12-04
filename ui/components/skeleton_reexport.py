@@ -262,37 +262,37 @@ def create_skeleton_reexport(form_col, results_col):
                 return
 
             output.clear()
-            output.set_running(True)
-            result = await output.run(
-                runner,
-                'plot3d_reexport',
-                {'html_file': page},
-                'reexport',
-                method_params={
-                    'export_individual_profiles': bool(export_profiles.value),
-                    'granularity': granularity.value,
-                    'views': views.value or ['front'],
-                    'export_video': bool(export_video.value),
-                    'fps': int(fps.value),
-                    'degree_per_frame': float(degree_per_frame.value),
-                    'rotate': rotate.value,
-                    'export_gif': bool(export_gif.value),
-                    'gif_scale': float(gif_scale.value),
-                    'export_method': export_method.value,
-                    'export_scale': int(export_scale.value),
-                    'auto_crop': bool(auto_crop.value),
-                },
-                output_dir=os.path.dirname(page),
-            )
-            output.set_running(False)
-            output.set_status(
-                'Completed' if result['returncode'] == 0 else 'Failed',
-                'green' if result['returncode'] == 0 else 'red',
-            )
-            output.show_files(
-                result['files'],
-                result.get('output_folder') or os.path.dirname(page),
-            )
+            with output.running():
+                result = await output.run(
+                    runner,
+                    'plot3d_reexport',
+                    {'html_file': page},
+                    'reexport',
+                    method_params={
+                        'export_individual_profiles': bool(export_profiles.value),
+                        'granularity': granularity.value,
+                        'views': views.value or ['front'],
+                        'export_video': bool(export_video.value),
+                        'fps': int(fps.value),
+                        'degree_per_frame': float(degree_per_frame.value),
+                        'rotate': rotate.value,
+                        'export_gif': bool(export_gif.value),
+                        'gif_scale': float(gif_scale.value),
+                        'export_method': export_method.value,
+                        'export_scale': int(export_scale.value),
+                        'auto_crop': bool(auto_crop.value),
+                    },
+                    output_dir=os.path.dirname(page),
+                )
+                output.set_status(
+                    'Completed' if result['returncode'] == 0 else 'Failed',
+                    'green' if result['returncode'] == 0 else 'red',
+                )
+                output.show_files(
+                    result['files'],
+                    result.get('output_folder') or os.path.dirname(page),
+                )
 
         output.run_button.on_click(run_reexport)
-        output.cancel_button.on_click(runner.cancel)
+        # Cancel is wired once, by the panel, through RUN_MANAGER (a
+        # refresh-safe route; the per-runner binding duplicated it).

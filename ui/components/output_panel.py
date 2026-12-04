@@ -6,6 +6,7 @@ live log console and output files rendered as selectable cards.
 """
 
 from nicegui import ui
+from contextlib import contextmanager
 from typing import Any, Callable, List, Optional, Dict
 from pathlib import Path
 import re
@@ -201,6 +202,9 @@ class OutputPanel:
         self.run_meta_label: Optional[ui.label] = None
         self.run_summary_label: Optional[ui.label] = None
         self._run_id: Optional[str] = None
+        self._status: str = "Idle"
+        self._cancel_pending = False
+        self._run_started = False
         self._unsubscribe: Optional[Callable[[], None]] = None
         self._client = None
         self._ui_alive = True
@@ -242,10 +246,12 @@ class OutputPanel:
                     f'id="{self._dom_id}-cancel" aria-label="Cancel execution"'
                 )
                 self.cancel_button.disable()
-                # Keep cancellation attached to the run manager as well as
-                # the tab's legacy runner callback. This makes Cancel work
-                # after a page refresh, when the tab owns a new ScriptRunner
-                # instance but the application still owns the active run.
+                # Cancel is wired exactly once, through the application's
+                # run manager: that route survives a page refresh, when the
+                # tab owns a new ScriptRunner instance but the application
+                # still owns the active run. (The tabs' former per-runner
+                # binding duplicated this handler; removed with the UI
+                # audit 2026-11-27, UI-004.)
                 self.cancel_button.on_click(self._cancel_current_run)
 
             self.restore_label = ui.label("").classes(
@@ -429,8 +435,18 @@ class OutputPanel:
 
     def _cancel_current_run(self, _event: Any = None) -> None:
         """Cancel through the application manager so refresh remains safe."""
-        if not RUN_MANAGER.request_cancel(self._run_id) and self._ui_is_live():
-            self.log("No active in-process execution is available to cancel.", "error")
+        if RUN_MANAGER.request_cancel(self._run_id):
+            return
+        # No runner is registered yet: the handler may still be assembling
+        # its payload inside running(), which already enabled Cancel. Hold
+        # the request so run() can apply it the moment the runner registers.
+        self._cancel_pending = True
+        if self._ui_is_live():
+            self.log(
+                "Cancellation requested; the run will stop as soon as it "
+                "starts.",
+                "info",
+            )
 
     def _on_run_event(self, event: dict) -> None:
         """Apply a manager event to this page-local view."""
@@ -643,6 +659,7 @@ class OutputPanel:
 
     def set_status(self, status: str, color: str = "grey"):
         """Update the status pill."""
+        self._status = status
         if not self._ui_is_live():
             return
         color = _STATUS_COLORS.get(status.lower(), color)
@@ -665,6 +682,11 @@ class OutputPanel:
 
     def set_running(self, running: bool):
         """Update UI for running state."""
+        if running:
+            # Tracked before the liveness guard so the panel's logical state
+            # stays correct even when the page can no longer be updated.
+            self._cancel_pending = False
+            self._status = "Running"
         if not self._ui_is_live():
             return
         if running:
@@ -705,6 +727,43 @@ class OutputPanel:
             # ScriptRunner reports its collect phase before returning. Keep
             # that last real phase/value unchanged until the caller applies
             # the final Completed or Failed status.
+
+    @contextmanager
+    def running(self):
+        """Own the run-button lifecycle for one handler invocation (UI-001).
+
+        Entering marks the panel Running (Run disabled, Cancel enabled);
+        leaving — normally, by early return, or by exception — always
+        re-enables Run. An exception raised while assembling the payload
+        or applying the result — everything outside ``OutputPanel.run``'s
+        own protection — is converted into a visible failure instead of a
+        dead tab: Failed status plus the traceback in the execution log.
+        Exceptions raised *inside* ``run()`` are already caught there and
+        arrive as a ``returncode: -1`` result, so this guard is the outer
+        net for the handler code around it.
+        """
+        self._run_started = False
+        self.set_running(True)
+        try:
+            yield self
+        except Exception as exc:  # noqa: BLE001 — surfaced in the log below
+            import traceback
+            self.log(
+                f"[DROCAT] Unexpected UI error: {type(exc).__name__}: {exc}",
+                "error",
+            )
+            self.log(traceback.format_exc().rstrip(), "error")
+            # A handler that already applied a terminal status (Completed
+            # after a successful run, Cancelled) keeps it: the failure is in
+            # the post-run display, not in the run itself.
+            if self._status.lower() == "running":
+                self.set_status("Failed")
+        finally:
+            # An early return before any run left the pill on "Running";
+            # set_running(False) only re-enables the buttons.
+            if not self._run_started and self._status.lower() == "running":
+                self.set_status("Idle")
+            self.set_running(False)
 
     def _stop_file_streaming(self):
         """Stop the output-folder polling timer (run finished or cancelled)."""
@@ -796,6 +855,10 @@ class OutputPanel:
             )
             self._run_id = run_record["run_id"]
             RUN_MANAGER.register_runner(self._run_id, runner)
+            self._run_started = True
+            if self._cancel_pending:
+                self._cancel_pending = False
+                RUN_MANAGER.request_cancel(self._run_id)
             result = await runner.run(
                 tool_name,
                 constructor_params,
