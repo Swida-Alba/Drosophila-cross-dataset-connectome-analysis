@@ -354,6 +354,11 @@ def _coerce_user_default(key: str, value):
         if high is not None and number > high:
             return None
         return number
+    if kind == "text":
+        # Free-text values (e.g. a path). A blank string is not a saved
+        # default — clearing the field is what Reset is for.
+        return (value.strip()
+                if isinstance(value, str) and value.strip() else None)
     if kind == "combo":
         # Dropdown options plus free text matching the backend's fold
         # notation ('real', any number, 'Nx real'); anything else is
@@ -482,14 +487,18 @@ DEFAULTS = {
     "min_synapse_num": 3,
     "threshold_basis": "synapse",
     "threshold_combination": "or",
-    "min_ratio": 0.0,
-    "min_traversal_probability": 0.0,
+    # (min_ratio / min_traversal_probability: F9 readout columns, not
+    # filters — the sending payloads hardcode 0.0 and nothing in ui/ reads
+    # these, so no registry entry exists. See the F9 note at the thresholds
+    # specs.)
     "max_interlayer": 2,
     "edgeN_limit": 500,
     "filter_by": "bodyId",
     "search_columns": "auto",
     "output_format": "csv",
-    "pathfinding": "StrongestFirst",
+    # (pathfinding: every sending tab hardcodes "StrongestFirst" in its
+    # payload — PATHFINDING_ALGORITHMS below documents the vocabulary, and
+    # the DEFAULTS entry duplicated that literal without a reader.)
     # Fix A: 0 = auto (StrongestFirst uses its internal 1M budget;
     # complete enumerators run unbounded). Explicit >0 = that budget.
     # Applies to FindAllPath and FindShortestPath (min-hop paths) alike.
@@ -499,21 +508,26 @@ DEFAULTS = {
     # weight (w0 = w1 + 1). 0 = off.
     "graph_edge_limit_bodyid": 1000000,
     "corridor_mode": "complete",
-    "route_top_m_base": 10,
-    "route_length_decay": 1.5,
-    "route_path_budget_per_pair_length": 100,
+    # (route_top_m_base / route_length_decay /
+    # route_path_budget_per_pair_length: engine-owned route-lane defaults
+    # (see src/coana's constructor); no UI surface reads them.)
     # Type-pruned COMPLETE lane (plan-drocat-type-pruned-pathfinding) is the
     # `typed` Run Mode — there is no separate on/off default. Its knobs are
     # saved here.
     "type_prune_basis": "ratio_adj",
-    "type_prune_scope": "full_floor",
+    # (type_prune_scope: "full_floor" is the only value the engine accepts
+    # — route_plan refuses anything else — so the payload sends the
+    # literal and no registry entry exists.)
     "type_min_ratio_adj": 0.01,
     "type_min_synapse": 0,
     "type_min_wmax": 0,
     "type_revisit_policy": "bounded",
     "type_max_type_visits": 0,
     "type_walk_cap": 2000000,
-    "type_validate_work_cap": 2000000,
+    # (type_validate_work_cap: removed 2026-11-28 — the knob was never
+    # enforced by the engine (accepted-but-ignored since introduction);
+    # src/coana keeps its own constructor default, so payloads simply stop
+    # sending it.)
     # Per-pair shortest scope (issue 2026-10-22): optional; replaces the
     # typed lane's global max_interlayer bound.
     "per_pair_scope": False,
@@ -636,6 +650,15 @@ LEGACY_CORRIDOR_MODE = {
     "on": "complete",
     "auto": "complete",
     "both": "complete",
+}
+
+# Type-pruned lane: pair-level coarse filter basis. The shared pathfinding
+# controls select on the labels and map back to these engine keys; the
+# Settings registry stores the engine keys directly.
+TYPE_PRUNE_BASIS_CHOICES = {
+    "ratio_adj": "Adjusted ratio",
+    "connection_ratio": "Connection ratio",
+    "synapse": "Synapse mass",
 }
 
 
@@ -818,8 +841,9 @@ DEFAULT_SETTING_SPECS = {
     },
     # F9: Min Connection Ratio / Min Traversal Probability are READOUT
     # columns now (weight / all-post incoming weight; ratio/0.3 capped) —
-    # the Settings entrances were removed with the tab entrances. The
-    # DEFAULTS keys survive for payload/back-compat.
+    # the Settings entrances were removed with the tab entrances, and the
+    # DEFAULTS entries with them. Payloads that must satisfy an engine
+    # signature send literal 0.0.
     "threshold_basis": {
         "label": "Threshold Basis",
         "group": "thresholds",
@@ -1056,6 +1080,82 @@ DEFAULT_SETTING_SPECS = {
         "hint": "Deepest hop count discovery may search for a validated "
                 "Lt before reporting the pair capped/no_path.",
     },
+    # --- Type-pruned lane (typed Run Mode) ----------------------------------
+    # Seeded by the shared pathfinding controls' Type-pruned panel; these
+    # specs make those seeds persistable user defaults (UI audit 2026-11-27,
+    # UI-002).
+    "type_prune_basis": {
+        "label": "Type Prune Basis",
+        "group": "pathfinding_output",
+        "kind": "select",
+        "options": TYPE_PRUNE_BASIS_CHOICES,
+        "hint": "Coarse pair-level filter of the type-pruned lane. The "
+                "exact path gate is the realized min_ratio_adj, not this "
+                "pair value.",
+    },
+    "type_min_ratio_adj": {
+        "label": "Type Ratio Floor (fraction)",
+        "group": "pathfinding_output",
+        "kind": "float",
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.005,
+        "hint": "Pair-level floor on the adjusted connection ratio, as a "
+                "fraction (0.01 = 1%). The Type-pruned panels display the "
+                "same value in percent.",
+    },
+    "type_min_synapse": {
+        "label": "Type Pair Min Synapses",
+        "group": "pathfinding_output",
+        "kind": "int",
+        "min": 0,
+        "max": 1000000000,
+        "step": 1,
+        "hint": "0 = the run's asked synapse floor for the synapse basis.",
+    },
+    "type_min_wmax": {
+        "label": "Type Pair Min w_max",
+        "group": "pathfinding_output",
+        "kind": "int",
+        "min": 0,
+        "max": 1000000000,
+        "step": 1,
+        "hint": "Pair-level floor on the strongest edge weight (w_max).",
+    },
+    "type_revisit_policy": {
+        "label": "Type Revisits",
+        "group": "pathfinding_output",
+        "kind": "select",
+        "options": ["bounded", "simple"],
+        "hint": "'bounded': the complete revisit set for the hop bound; "
+                "'simple': no repeated types.",
+    },
+    "type_max_type_visits": {
+        "label": "Max Visits Per Type",
+        "group": "pathfinding_output",
+        "kind": "int",
+        "min": 0,
+        "max": 1000,
+        "step": 1,
+        "hint": "0 = the hop bound (complete for walks up to it).",
+    },
+    "type_walk_cap": {
+        "label": "Type Walk Cap",
+        "group": "pathfinding_output",
+        "kind": "int",
+        "min": 1,
+        "max": 100000000,
+        "step": 1,
+        "hint": "Work cap on type-walk enumeration in the type-pruned lane.",
+    },
+    "scope_table": {
+        "label": "Scope Table (external)",
+        "group": "pathfinding_output",
+        "kind": "text",
+        "hint": "Path to an external per-pair scope table (CSV), used when "
+                "Scope Lt mode = external. Empty = none; clear a saved "
+                "value with Reset.",
+    },
     # --- 3D Skeleton Rendering ---------------------------------------------
     "skeleton_mode": {
         "label": "Skeleton Mode (Skeleton tab)",
@@ -1260,6 +1360,26 @@ DEFAULT_SETTING_SPECS = {
         "kind": "select",
         "options": MORPH_METHOD_OPTIONS,
         "hint": "'vector': fast morphometrics. 'nblast': canonical NBLAST.",
+    },
+    # Morphology tab's optional 3D visualization seeds (UI audit 2026-11-27,
+    # UI-002: seeded from DEFAULTS but spec-less, so unpersistable).
+    "morph_visualize_top_n": {
+        "label": "Morphology Visualize Top N",
+        "group": "similarity",
+        "kind": "int",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "hint": "How many top Find-Similar results the Morphology tab "
+                "renders as optional 3D skeletons (Advanced Visualization).",
+    },
+    "morph_visualize_by": {
+        "label": "Morphology Visualize By",
+        "group": "similarity",
+        "kind": "select",
+        "options": ["type", "bodyId"],
+        "hint": "'type': group member neurons by type. 'bodyId': individual "
+                "neurons.",
     },
     "match_algorithm": {
         "label": "NeuronBridge Algorithm",

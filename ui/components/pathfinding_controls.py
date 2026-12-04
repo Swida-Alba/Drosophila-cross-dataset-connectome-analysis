@@ -22,10 +22,23 @@ from nicegui import ui
 
 from ..config import (
     CORRIDOR_MODE_CHOICES, THRESHOLD_BASIS_CHOICES,
-    THRESHOLD_COMBINATION_CHOICES, get_user_default,
-    split_corridor_mode,
+    THRESHOLD_COMBINATION_CHOICES, TYPE_PRUNE_BASIS_CHOICES,
+    get_user_default, split_corridor_mode,
 )
-from .common import checkbox_input, number_input, param_grid, select_input
+from .common import (
+    checkbox_input, number_input, param_grid, select_input, text_input,
+)
+
+
+def _saved(key: str, fallback):
+    """Saved user default, or *fallback* only when the key was never saved.
+
+    ``get_user_default(key) or fallback`` rewrites a saved 0 to the
+    fallback, and 0 is a meaningful value for every knob that uses this.
+    """
+    value = get_user_default(key)
+    return fallback if value is None else value
+
 
 # --- Threshold regime -------------------------------------------------------
 
@@ -61,14 +74,10 @@ COMBINATION_HINT = (
     "carries both tiers."
 )
 
-DORMANT_RATIO_HINT = (
-    "Dormant entrance, read by NO payload: this is the old raw 0-1 knob. The "
-    "live ratio threshold is the PERCENT field in Core, and the ratio filters "
-    "the graph whenever Threshold Basis is Connection ratio (or Combine "
-    "Thresholds is Both (AND) with a ratio above 0). In 'Any one' synapse "
-    "mode connection_ratio is a readout column (weight / all-post incoming "
-    "mass) and does not filter."
-)
+# (The former DORMANT_RATIO_HINT — the tooltip of the hidden raw 0-1 ratio
+# knob — went with the knob it described: the entrances were deleted with
+# the UI audit 2026-11-27 (UI-005), and the F9 rationale lives once, in the
+# note at ui/config.py's threshold specs.)
 
 INERT_AND_HINT = (
     "Both (AND) is selected but the ratio is 0, so NOTHING is co-thresholded "
@@ -250,11 +259,8 @@ def run_mode_note_text(mode: str) -> str:
             "are off.")
 
 
-TYPE_PRUNE_BASIS_CHOICES = {
-    "ratio_adj": "Adjusted ratio",
-    "connection_ratio": "Connection ratio",
-    "synapse": "Synapse mass",
-}
+# Engine keys live in ui.config.TYPE_PRUNE_BASIS_CHOICES (shared with the
+# Settings registry); the panels select on the labels and map back here.
 _TYPE_PRUNE_BASIS_KEYS = {label: key
                           for key, label in TYPE_PRUNE_BASIS_CHOICES.items()}
 
@@ -287,7 +293,7 @@ class RunModeControl:
         _basis_default = TYPE_PRUNE_BASIS_CHOICES.get(
             str(get_user_default("type_prune_basis")), "Adjusted ratio")
         _ratio_default = float(
-            get_user_default("type_min_ratio_adj") or 0.01) * 100.0
+            _saved("type_min_ratio_adj", 0.01)) * 100.0
         with param_grid(3) as self._type_row:
             self.type_basis = select_input(
                 "Type prune basis", list(TYPE_PRUNE_BASIS_CHOICES.values()),
@@ -330,13 +336,9 @@ class RunModeControl:
                     get_user_default("type_walk_cap") or 2_000_000),
                 min_val=1, max_val=100_000_000, step=1,
             )
-            self.type_validate_work_cap = number_input(
-                "Validation work cap (legacy)", int(
-                    get_user_default("type_validate_work_cap") or 2_000_000),
-                min_val=1, max_val=1_000_000_000, step=1,
-                hint="Accepted but ignored: layered forward/backward "
-                     "validation has no bodyId witness work cap.",
-            )
+            # (No "Validation work cap" control: the engine never enforced
+            # it — accepted-but-ignored since introduction. Removed with the
+            # UI audit 2026-11-27, UI-003.)
             ui.label("Scope: full_floor").classes(
                 "text-caption text-blue-8")
         _lt_default = str(
@@ -350,18 +352,20 @@ class RunModeControl:
                      "scope_table.csv; external reads the supplied table.",
                 inline=True,
             )
-            self.scope_table = ui.input(
+            self.scope_table = text_input(
                 "Scope table (external)",
-                value=str(get_user_default("scope_table") or ""),
-            ).props("dense outlined").classes("w-full")
+                default=str(_saved("scope_table", "")),
+                hint="Path to an external per-pair scope table (CSV), used "
+                     "when Scope Lt mode = external. Empty = none.",
+            )
             self.scope_pad = number_input(
-                "Scope pad", int(get_user_default("scope_pad") or 2),
+                "Scope pad", int(_saved("scope_pad", 2)),
                 min_val=0, max_val=10, step=1,
                 hint="Hops added to the validated shortest length.",
             )
             self.scope_hard_cap = number_input(
                 "Scope hard cap",
-                int(get_user_default("scope_hard_cap") or 6),
+                int(_saved("scope_hard_cap", 6)),
                 min_val=0, max_val=10, step=1,
                 hint="0 = no cap. A pair cut by the cap is reported capped.",
             )
@@ -415,8 +419,6 @@ class RunModeControl:
             "type_revisit_policy": self.type_revisit_policy.value,
             "type_max_type_visits": int(self.type_max_visits.value or 0),
             "type_walk_cap": int(self.type_walk_cap.value or 2_000_000),
-            "type_validate_work_cap": int(
-                self.type_validate_work_cap.value or 2_000_000),
             "per_pair_scope": bool(self.per_pair_scope.value),
         }
         if self.per_pair_scope.value:

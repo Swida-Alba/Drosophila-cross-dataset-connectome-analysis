@@ -72,8 +72,11 @@ class TestDatasetLists:
         assert "banc_v888" in DATASETS
 
     def test_defaults_contain_core_parameters(self):
-        for key in ("min_synapse_num", "min_ratio", "min_traversal_probability",
-                    "max_interlayer", "output_format"):
+        # min_ratio / min_traversal_probability were removed from DEFAULTS
+        # with the other registry-less keys (UI audit 2026-11-27 UI-002 —
+        # tests/ui/test_settings_registry.py pins their absence); the
+        # engine constants live on the dataclass, not in the registry.
+        for key in ("min_synapse_num", "max_interlayer", "output_format"):
             assert key in DEFAULTS
 
 

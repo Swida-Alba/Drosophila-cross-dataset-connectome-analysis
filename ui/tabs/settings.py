@@ -14,7 +14,6 @@ from ..codex_pull import codex_puller, human_bytes
 from ..config import (
     CACHE_SIMPLIFICATION_OPTIONS,
     BANC_DATASETS,
-    DATASETS,
     NEUPRINT_DATASETS,
     DEFAULT_OUTPUT_DIR,
     APP_DOCS_BRANCH,
@@ -29,6 +28,7 @@ from ..config import (
     get_default_output_dir,
     get_show_history_enabled,
     get_user_default,
+    reset_user_default,
     reset_user_defaults,
     set_auto_suggest_enabled,
     set_default_output_dir,
@@ -47,11 +47,11 @@ from ..components.common import (
     section_header,
     select_input,
     sync_output_dir_fields,
+    text_input,
 )
 from ..components.custom_grouper import to_canonical_dict
 from ..components.mapping_editor import custom_grouping_block
 from ..components.storage_card import create_storage_card
-from ..dataset_service import get_dataset_service
 from .. import mapping_store
 
 
@@ -181,7 +181,7 @@ def create_settings_tab():
                 project_root=PROJECT_ROOT)
 
             codex_gate_label = ui.label("").classes("text-caption drocat-warn")
-            necessary_check = ui.checkbox(
+            ui.checkbox(
                 "1 · Necessary data — always included ("
                 f"{human_bytes(codex_downloader.level_bytes(codex_downloader.LEVEL_NECESSARY))}, 7 files: "
                 "neuron table, connections and metadata for the FAFB converter)",
@@ -400,7 +400,7 @@ def create_settings_tab():
                 ).props("outlined").classes("drocat-select").style("min-width: 200px").tooltip(
                     "BANC release version; never mix files across versions.")
 
-            banc_necessary_check = ui.checkbox(
+            ui.checkbox(
                 "1 · Necessary data — always included (metadata + "
                 "connections; ~134 MB from the bucket, ~186 MB total on "
                 "disk after conversion; no token)",
@@ -1097,6 +1097,11 @@ def create_settings_tab():
                         spec["label"], spec["options"], value,
                         hint=spec.get("hint", ""),
                     )
+                if spec["kind"] == "text":
+                    return text_input(
+                        spec["label"], value or "",
+                        hint=spec.get("hint", ""),
+                    )
                 return number_input(
                     spec["label"], value,
                     spec.get("min", 0), spec.get("max"),
@@ -1148,6 +1153,8 @@ def create_settings_tab():
                         value = str(value or "").strip()
                         if not value:
                             return None, spec["label"]
+                    elif spec["kind"] == "text":
+                        value = str(value or "").strip()
                     values[key] = value
                 return values, None
 
@@ -1160,6 +1167,13 @@ def create_settings_tab():
                     )
                     return
                 for key, value in values.items():
+                    if (DEFAULT_SETTING_SPECS[key]["kind"] == "text"
+                            and not value):
+                        # An emptied free-text field means "no saved
+                        # default" (e.g. the external scope table), not an
+                        # invalid value — clearing it restores the built-in.
+                        reset_user_default(key)
+                        continue
                     if not set_user_default(key, value):
                         ui.notify(
                             f"Invalid value for {DEFAULT_SETTING_SPECS[key]['label']}",

@@ -3400,6 +3400,19 @@ def combo_input(
     return sel
 
 
+def text_input(
+    label: str,
+    default: str = "",
+    hint: str = "",
+) -> ui.input:
+    """Create a free-text input with tooltip (paths, free-form values)."""
+    inp = ui.input(label=label, value=default or "").classes(
+        "w-full drocat-input").props("dense outlined")
+    if hint:
+        inp.tooltip(hint)
+    return inp
+
+
 # =============================================================================
 # Utility Functions
 # =============================================================================
